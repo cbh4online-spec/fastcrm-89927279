@@ -98,20 +98,8 @@ export function MetaConnectionsPage() {
   // Páginas, leads e mensagens ligam-se agora em Meta → Formulários.
   const handleConnect = () => navigate("/dashboard/meta/lead-forms");
 
-  const handleConnectInstagram = async () => {
-    if (!currentWorkspace?.id || !user?.id) return;
-    try {
-      const data = await igOauthStart.mutateAsync({
-        workspaceId: currentWorkspace.id,
-        userId: user.id,
-      });
-      if (data?.auth_url) {
-        window.location.href = data.auth_url;
-      }
-    } catch (err) {
-      toast.error("Falha ao iniciar autenticação Instagram");
-    }
-  };
+  // O Instagram liga-se pela Página do Facebook a que está associado, também em Meta → Formulários.
+  const handleConnectInstagram = () => navigate("/dashboard/meta/lead-forms");
 
   const handleSync = (connectionId: string) => {
     if (!currentWorkspace?.id) return;
