@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { handleLeadAdsPayload } from "../../../supabase/functions/_shared/metaLeadAds/handler";
+
+const SECRET = "segredo-da-app";
+const PAGE = "1099529166585791";
+const FORM = "984009127736509";
+const WORKSPACE = "430c7917-8398-4c71-9c2d-d39389ad04e5";
+
+async function sign(body: Uint8Array) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return "sha256=" + Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", key, body)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** Cliente falso: só o que o fluxo usa (select/eq/maybeSingle, upsert, insert, rpc). */
+function fakeAdmin(state: { pages: any[]; forms: any[]; rpcCalls: any[]; notifications: any[]; rpcError?: { message: string } }) {
+  return {
+    from(table: string) {
+      const rows = table === "meta_lead_pages" ? state.pages : table === "meta_lead_forms" ? state.forms : state.notifications;
+      const filters: [string, unknown][] = [];
+      const builder: any = {
+        select: () => builder,
+        eq: (column: string, value: unknown) => { filters.push([column, value]); return builder; },
+        maybeSingle: async () => ({ data: rows.find((row) => filters.every(([column, value]) => row[column] === value)) ?? null, error: null }),
+        upsert: async (row: any) => { if (!rows.some((item) => item.form_id === row.form_id)) rows.push({ tags: [], ...row }); return { error: null }; },
+        insert: async (row: any) => { rows.push(row); return { error: null }; },
+      };
+      return builder;
+    },
+    rpc: async (name: string, params: any) => {
+      state.rpcCalls.push({ name, params });
+      if (state.rpcError) return { data: null, error: state.rpcError };
+      return { data: { status: "accepted", meta_lead_id: "m1", lead_id: "l1", disposition: "created" }, error: null };
+    },
+  };
+}
+
+const graph = (overrides: { leadStatus?: number; leadCode?: number } = {}) => (async (input: URL | string) => {
+  const url = new URL(String(input));
+  const id = url.pathname.split("/").pop();
+  const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+  if (id === FORM) {
+    return reply({ id: FORM, name: "myMIA | Free PT", status: "ACTIVE", questions: [{ key: "tem_microscopio", label: "Já tem microscópio capilar?", options: [{ key: "nao", value: "Ainda não" }] }] });
+  }
+  if (overrides.leadStatus) return reply({ error: { code: overrides.leadCode ?? 2 } }, overrides.leadStatus);
+  return reply({ id, form_id: FORM, created_time: "2026-11-28T19:00:00+0000", campaign_id: "120254989782350184",
+    field_data: [{ name: "full_name", values: ["Ana Silva"] }, { name: "email", values: ["ana@exemplo.pt"] }, { name: "tem_microscopio", values: ["nao"] }] });
+}) as typeof fetch;
+
+const newState = (page: Record<string, unknown> = {}) => ({
+  pages: [{ page_id: PAGE, workspace_id: WORKSPACE, page_name: "My Mia", page_access_token: "token-de-pagina", accept_all_forms: true, default_tags: ["myMIA"], is_active: true, ...page }],
+  forms: [] as any[], rpcCalls: [] as any[], notifications: [] as any[],
+});
+
+async function deliver(state: ReturnType<typeof newState>, fetchImpl = graph(), leadId = "555", signature?: string) {
+  const body = new TextEncoder().encode(JSON.stringify({ object: "page", entry: [{ id: PAGE, changes: [{ field: "leadgen", value: { leadgen_id: leadId, form_id: FORM, page_id: PAGE } }] }] }));
+  const response = await handleLeadAdsPayload(fakeAdmin(state), { appId: "1", appSecret: SECRET }, body, signature ?? await sign(body), fetchImpl);
+  return { status: response.status, body: await response.json() };
+}
+
+describe("webhook genérico de Meta Lead Ads", () => {
+  it("regista o formulário novo e grava o lead no workspace da Página", async () => {
+    const state = newState();
+    const result = await deliver(state);
+    expect(result).toMatchObject({ status: 200, body: { status: "accepted", accepted: 1 } });
+    expect(state.forms[0]).toMatchObject({ form_id: FORM, form_name: "myMIA | Free PT", enabled: true, workspace_id: WORKSPACE });
+    const params = state.rpcCalls[0].params;
+    expect(params).toMatchObject({ p_workspace_id: WORKSPACE, p_page_id: PAGE, p_form_id: FORM, p_lead_id_external: "555", p_tags: ["myMIA"] });
+    expect(params.p_notes).toContain("Já tem microscópio capilar?\nAinda não");
+    expect(state.notifications).toHaveLength(1);
+  });
+
+  it("recusa assinaturas inválidas sem tocar em nada", async () => {
+    const state = newState();
+    expect((await deliver(state, graph(), "555", "sha256=00")).status).toBe(401);
+    expect(state.rpcCalls).toHaveLength(0);
+  });
+
+  it("ignora Páginas não ligadas e formulários desativados", async () => {
+    const off = newState({ is_active: false });
+    expect((await deliver(off)).body).toMatchObject({ status: "ignored", ignored: 1 });
+    const manual = newState({ accept_all_forms: false });
+    expect((await deliver(manual)).body).toMatchObject({ status: "ignored", ignored: 1 });
+    expect(manual.forms[0]).toMatchObject({ form_id: FORM, enabled: false });
+    expect(manual.rpcCalls).toHaveLength(0);
+  });
+
+  it("pede nova entrega em falhas temporárias, mas não quando o token foi recusado", async () => {
+    expect((await deliver(newState(), graph({ leadStatus: 500 }))).status).toBe(503);
+    expect((await deliver(newState(), graph({ leadStatus: 400, leadCode: 190 }))).body).toMatchObject({ status: "ignored" });
+    const storeDown = newState();
+    (storeDown as any).rpcError = { message: "connection reset" };
+    expect((await deliver(storeDown)).status).toBe(503);
+  });
+});

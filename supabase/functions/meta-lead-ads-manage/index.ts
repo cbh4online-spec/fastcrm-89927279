@@ -1,0 +1,283 @@
+// Gestão de Meta Lead Ads por workspace: ligar Páginas, escolher formulários e importar leads.
+// Só gestores do workspace alteram; o token de Página fica no servidor e nunca é devolvido.
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { z } from "npm:zod@3";
+import { corsHeaders } from "../_shared/cors.ts";
+import { requireAuth } from "../_shared/security.ts";
+import { ENSI_PAGE_ID, EXCLUDED_FORM_IDS, isMetaId, mergeTags, parseGraphLead } from "../_shared/metaLeadAds/core.ts";
+import { readWebhookConfig } from "../_shared/metaLeadAds/handler.ts";
+import {
+  type AdminClient,
+  type MetaLeadAdsConfig,
+  graphRequest,
+  parseFormMeta,
+  processLead,
+} from "../_shared/metaLeadAds/pipeline.ts";
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+
+const metaId = z.string().regex(/^\d{1,64}$/);
+const tags = z.array(z.string().trim().min(1).max(60)).max(10);
+const Body = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("status"), workspaceId: z.string().uuid() }),
+  z.object({ action: z.literal("connect"), workspaceId: z.string().uuid(),
+    token: z.string().trim().min(20).max(2000), pageIds: z.array(metaId).max(25).optional() }),
+  z.object({ action: z.literal("sync_forms"), workspaceId: z.string().uuid(), pageId: metaId }),
+  z.object({ action: z.literal("update_page"), workspaceId: z.string().uuid(), pageId: metaId,
+    acceptAllForms: z.boolean().optional(), defaultTags: tags.optional() }),
+  z.object({ action: z.literal("update_form"), workspaceId: z.string().uuid(), formId: metaId,
+    enabled: z.boolean().optional(), tags: tags.optional() }),
+  z.object({ action: z.literal("import_leads"), workspaceId: z.string().uuid(), formId: metaId }),
+  z.object({ action: z.literal("disconnect"), workspaceId: z.string().uuid(), pageId: metaId }),
+]);
+
+const PAGE_PUBLIC = "page_id, page_name, accept_all_forms, default_tags, is_active, subscribed_at, token_expires_at, created_at";
+const FORM_PUBLIC = "form_id, page_id, form_name, form_status, enabled, tags, leads_count, last_lead_at";
+
+type Candidate = { id: string; name: string | null; token: string };
+
+/** Aceita um token de utilizador (lista as Páginas que gere) ou um token de Página (só essa). */
+async function resolveCandidates(config: MetaLeadAdsConfig, token: string): Promise<Candidate[] | null> {
+  let userToken = token;
+  // Troca por token de longa duração: os tokens de Página que dele derivam não expiram.
+  if (config.appId) {
+    try {
+      const url = new URL("https://graph.facebook.com/v26.0/oauth/access_token");
+      url.searchParams.set("grant_type", "fb_exchange_token");
+      url.searchParams.set("client_id", config.appId);
+      url.searchParams.set("client_secret", config.appSecret);
+      url.searchParams.set("fb_exchange_token", token);
+      const response = await fetch(url, { headers: { Accept: "application/json" } });
+      const body = response.ok ? await response.json() : null;
+      if (typeof body?.access_token === "string" && body.access_token.length >= 20) userToken = body.access_token;
+    } catch {
+      // segue com o token original
+    }
+  }
+
+  const accounts = await graphRequest(config, userToken, "me/accounts", { params: { fields: "id,name,access_token", limit: "100" } });
+  if (accounts.ok) {
+    const list = (accounts.data as { data?: unknown[] }).data;
+    if (Array.isArray(list) && list.length) {
+      const candidates: Candidate[] = [];
+      for (const item of list as { id?: unknown; name?: unknown; access_token?: unknown }[]) {
+        if (isMetaId(item?.id) && typeof item.access_token === "string") {
+          candidates.push({ id: item.id, name: typeof item.name === "string" ? item.name.slice(0, 200) : null, token: item.access_token });
+        }
+      }
+      if (candidates.length) return candidates;
+    }
+  }
+  // Token de Página: /me é a própria Página.
+  const me = await graphRequest(config, token, "me", { params: { fields: "id,name" } });
+  if (!me.ok) return null;
+  const page = me.data as { id?: unknown; name?: unknown };
+  if (!isMetaId(page.id)) return null;
+  return [{ id: page.id, name: typeof page.name === "string" ? page.name.slice(0, 200) : null, token }];
+}
+
+async function tokenExpiry(config: MetaLeadAdsConfig, token: string): Promise<string | null> {
+  if (!config.appId) return null;
+  try {
+    const url = new URL("https://graph.facebook.com/v26.0/debug_token");
+    url.searchParams.set("input_token", token);
+    url.searchParams.set("access_token", `${config.appId}|${config.appSecret}`);
+    const response = await fetch(url, { headers: { Accept: "application/json" } });
+    const expires = response.ok ? (await response.json())?.data?.expires_at : null;
+    return typeof expires === "number" && expires > 0 ? new Date(expires * 1000).toISOString() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function syncForms(admin: AdminClient, config: MetaLeadAdsConfig, page: { page_id: string; workspace_id: string; page_access_token: string; accept_all_forms: boolean }) {
+  const result = await graphRequest(config, page.page_access_token, `${page.page_id}/leadgen_forms`, {
+    params: { fields: "id,name,status,questions{key,label,type,options{key,value}}", limit: "100" },
+  });
+  if (!result.ok) return { ok: false as const, code: result.code };
+  const list = (result.data as { data?: unknown[] }).data;
+  let synced = 0;
+  for (const item of Array.isArray(list) ? list : []) {
+    const meta = parseFormMeta(item);
+    if (!meta || EXCLUDED_FORM_IDS.has(meta.id)) continue;
+    const { data: existing } = await admin.from("meta_lead_forms").select("form_id, workspace_id").eq("form_id", meta.id).maybeSingle();
+    if (existing && existing.workspace_id !== page.workspace_id) continue;
+    const fresh = { form_name: meta.name, form_status: meta.status, questions: meta.questions, updated_at: new Date().toISOString() };
+    const { error } = existing
+      ? await admin.from("meta_lead_forms").update(fresh).eq("form_id", meta.id)
+      : await admin.from("meta_lead_forms").insert({ form_id: meta.id, page_id: page.page_id, workspace_id: page.workspace_id, enabled: page.accept_all_forms, ...fresh });
+    if (!error) synced += 1;
+  }
+  return { ok: true as const, synced };
+}
+
+const graphMessage = (code: number | null) =>
+  code === 190 ? "A Meta recusou o token (inválido ou expirado). Gere um novo e volte a ligar."
+    : code === 10 || code === 200 ? "O token não tem as permissões necessárias (leads_retrieval, pages_manage_metadata, pages_show_list, pages_read_engagement)."
+    : "A Meta não respondeu como esperado. Tente de novo dentro de momentos.";
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  try {
+    const auth = await requireAuth(req);
+    const parsed = Body.safeParse(await req.json().catch(() => ({})));
+    if (!parsed.success) return json({ error: "invalid_input", message: "Pedido inválido." }, 400);
+    const body = parsed.data;
+    const ws = body.workspaceId;
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const [{ data: isSuper }, { data: isMember }, { data: canManage }] = await Promise.all([
+      admin.rpc("is_super_admin", { _user_id: auth.userId }),
+      admin.rpc("is_workspace_member", { _user_id: auth.userId, _workspace_id: ws }),
+      admin.rpc("can_manage_workspace", { _user_id: auth.userId, _workspace_id: ws }),
+    ]);
+    if (!isMember && !isSuper) return json({ error: "forbidden", message: "Sem acesso a esta organização." }, 403);
+    const manager = !!canManage || !!isSuper;
+
+    const webhook = readWebhookConfig((name) => Deno.env.get(name));
+    const configured = !!webhook.appSecret && !!webhook.verifyToken;
+
+    if (body.action === "status") {
+      const [{ data: pages }, { data: forms }] = await Promise.all([
+        admin.from("meta_lead_pages").select(PAGE_PUBLIC).eq("workspace_id", ws).eq("is_active", true).order("created_at"),
+        admin.from("meta_lead_forms").select(FORM_PUBLIC).eq("workspace_id", ws).order("last_lead_at", { ascending: false, nullsFirst: false }),
+      ]);
+      return json({ manager, configured, pages: pages ?? [], forms: forms ?? [] });
+    }
+
+    if (!manager) return json({ error: "forbidden", message: "Só gestores podem alterar a ligação à Meta." }, 403);
+    if (!webhook.appSecret) return json({ error: "not_configured", message: "A ligação à Meta ainda não está configurada no servidor." }, 503);
+    const config: MetaLeadAdsConfig = { appId: webhook.appId ?? null, appSecret: webhook.appSecret };
+
+    const loadPage = async (pageId: string) => {
+      const { data } = await admin.from("meta_lead_pages")
+        .select("page_id, workspace_id, page_name, page_access_token, accept_all_forms, default_tags, is_active")
+        .eq("page_id", pageId).eq("workspace_id", ws).maybeSingle();
+      return data as { page_id: string; workspace_id: string; page_name: string | null; page_access_token: string | null; accept_all_forms: boolean; default_tags: string[]; is_active: boolean } | null;
+    };
+
+    if (body.action === "connect") {
+      const candidates = await resolveCandidates(config, body.token);
+      if (!candidates) return json({ error: "invalid_token", message: graphMessage(190) }, 400);
+      // Sem escolha e com várias Páginas: devolve a lista para o gestor escolher (sem guardar nada).
+      if (!body.pageIds && candidates.length > 1) {
+        return json({ needsSelection: true, pages: candidates.map(({ id, name }) => ({ id, name })) });
+      }
+      const chosen = body.pageIds ? candidates.filter((candidate) => body.pageIds!.includes(candidate.id)) : candidates;
+      if (!chosen.length) return json({ error: "no_pages", message: "O token não dá acesso às Páginas escolhidas." }, 400);
+
+      const results: { pageId: string; name: string | null; ok: boolean; message?: string; forms?: number }[] = [];
+      for (const candidate of chosen) {
+        const { data: existing } = await admin.from("meta_lead_pages").select("workspace_id").eq("page_id", candidate.id).maybeSingle();
+        if (existing && existing.workspace_id !== ws) {
+          results.push({ pageId: candidate.id, name: candidate.name, ok: false, message: "Esta Página já está ligada a outra organização." });
+          continue;
+        }
+        // Subscreve a app aos leads da Página: é isto que faz a Meta avisar o CRM de cada lead.
+        const subscribed = await graphRequest(config, candidate.token, `${candidate.id}/subscribed_apps`, {
+          method: "POST", params: { subscribed_fields: "leadgen" },
+        });
+        if (!subscribed.ok) {
+          results.push({ pageId: candidate.id, name: candidate.name, ok: false, message: graphMessage(subscribed.code) });
+          continue;
+        }
+        const now = new Date().toISOString();
+        const row = {
+          page_name: candidate.name, page_access_token: candidate.token, token_expires_at: await tokenExpiry(config, candidate.token),
+          is_active: true, subscribed_at: now, updated_at: now,
+        };
+        const { error } = existing
+          ? await admin.from("meta_lead_pages").update(row).eq("page_id", candidate.id)
+          : await admin.from("meta_lead_pages").insert({ page_id: candidate.id, workspace_id: ws, created_by: auth.userId, ...row });
+        if (error) {
+          results.push({ pageId: candidate.id, name: candidate.name, ok: false, message: "Não foi possível guardar a ligação." });
+          continue;
+        }
+        const page = await loadPage(candidate.id);
+        const forms = page?.page_access_token
+          ? await syncForms(admin, config, { ...page, page_access_token: page.page_access_token })
+          : { ok: false as const, code: null };
+        results.push({ pageId: candidate.id, name: candidate.name, ok: true, forms: forms.ok ? forms.synced : 0,
+          ...(forms.ok ? {} : { message: "Página ligada, mas não foi possível ler os formulários. Use «Atualizar formulários»." }) });
+      }
+      return json({ ok: results.some((result) => result.ok), results });
+    }
+
+    if (body.action === "update_form") {
+      const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+      if (body.enabled !== undefined) patch.enabled = body.enabled;
+      if (body.tags !== undefined) patch.tags = mergeTags(body.tags);
+      const { data, error } = await admin.from("meta_lead_forms").update(patch).eq("form_id", body.formId).eq("workspace_id", ws).select("form_id");
+      if (error || !data?.length) return json({ error: "not_found", message: "Formulário não encontrado." }, 404);
+      return json({ ok: true });
+    }
+
+    if (body.action === "import_leads") {
+      const { data: form } = await admin.from("meta_lead_forms").select("form_id, page_id, enabled").eq("form_id", body.formId).eq("workspace_id", ws).maybeSingle();
+      if (!form) return json({ error: "not_found", message: "Formulário não encontrado." }, 404);
+      if (!form.enabled) return json({ error: "form_disabled", message: "Ative o formulário antes de importar." }, 400);
+      const page = await loadPage(form.page_id);
+      if (!page?.is_active || !page.page_access_token) return json({ error: "not_connected", message: "A Página deste formulário não está ligada." }, 400);
+      const result = await graphRequest(config, page.page_access_token, `${form.form_id}/leads`, {
+        params: { fields: "id,form_id,created_time,field_data,campaign_id,adset_id,ad_id", limit: "200" },
+      });
+      if (!result.ok) return json({ error: "graph_failed", message: graphMessage(result.code) }, 502);
+      const list = (result.data as { data?: unknown[] }).data;
+      const counts = { imported: 0, duplicates: 0, ignored: 0, failed: 0 };
+      for (const item of Array.isArray(list) ? list : []) {
+        // O endpoint de leads do formulário nem sempre repete o form_id em cada linha.
+        const lead = parseGraphLead({ form_id: form.form_id, ...(item as Record<string, unknown>) });
+        if (!lead) { counts.ignored += 1; continue; }
+        const outcome = await processLead(admin, config, { leadId: lead.id, formId: form.form_id, pageId: page.page_id }, { prefetched: lead, notify: false });
+        if (outcome.kind === "accepted") counts.imported += 1;
+        else if (outcome.kind === "duplicate") counts.duplicates += 1;
+        else if (outcome.kind === "ignored") counts.ignored += 1;
+        else counts.failed += 1;
+      }
+      return json({ ok: true, ...counts });
+    }
+
+    // Ações sobre uma Página já ligada a este workspace.
+    const page = await loadPage(body.pageId);
+    if (!page) return json({ error: "not_found", message: "Página não encontrada nesta organização." }, 404);
+
+    if (body.action === "update_page") {
+      const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+      if (body.acceptAllForms !== undefined) patch.accept_all_forms = body.acceptAllForms;
+      if (body.defaultTags !== undefined) patch.default_tags = mergeTags(body.defaultTags);
+      const { error } = await admin.from("meta_lead_pages").update(patch).eq("page_id", page.page_id);
+      if (error) return json({ error: "store_failed", message: "Não foi possível guardar." }, 500);
+      return json({ ok: true });
+    }
+
+    if (body.action === "sync_forms") {
+      if (!page.page_access_token) return json({ error: "not_connected", message: "Volte a ligar esta Página." }, 400);
+      const forms = await syncForms(admin, config, { ...page, page_access_token: page.page_access_token });
+      if (!forms.ok) return json({ error: "graph_failed", message: graphMessage(forms.code) }, 502);
+      return json({ ok: true, forms: forms.synced });
+    }
+
+    if (body.action === "disconnect") {
+      // A Página ENSI partilha a mesma app: nunca se cancela a subscrição dela por aqui.
+      if (page.page_access_token && page.page_id !== ENSI_PAGE_ID) {
+        // Melhor esforço: deixar de receber eventos desta Página.
+        await graphRequest(config, page.page_access_token, `${page.page_id}/subscribed_apps`, { method: "DELETE" });
+      }
+      const { error } = await admin.from("meta_lead_pages")
+        .update({ is_active: false, page_access_token: null, subscribed_at: null, updated_at: new Date().toISOString() })
+        .eq("page_id", page.page_id);
+      if (error) return json({ error: "store_failed", message: "Não foi possível desligar." }, 500);
+      return json({ ok: true });
+    }
+
+    return json({ error: "invalid_input" }, 400);
+  } catch (error) {
+    if (error instanceof Response) return error;
+    console.warn(JSON.stringify({ event: "meta_lead_ads_manage", category: "unexpected" }));
+    return json({ error: "unexpected", message: "Ocorreu um erro inesperado." }, 500);
+  }
+});

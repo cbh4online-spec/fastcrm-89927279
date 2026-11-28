@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createEnsiMetaLeadsHandler } from "./handler.ts";
+import { handleLeadAdsPayload, readWebhookConfig } from "../_shared/metaLeadAds/handler.ts";
 
 Deno.serve((request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -14,7 +15,7 @@ Deno.serve((request) => {
   const store = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  return createEnsiMetaLeadsHandler({
+  const ensiHandler = createEnsiMetaLeadsHandler({
     store,
     notifyNewLead: async ({ metaLeadId, fullName }) => {
       const { data } = await store
@@ -36,5 +37,25 @@ Deno.serve((request) => {
       verifyToken: Deno.env.get("ENSI_META_VERIFY_TOKEN"),
       pageAccessToken: Deno.env.get("ENSI_META_PAGE_ACCESS_TOKEN"),
     },
-  })(request);
+  });
+
+  if (request.method !== "POST") return ensiHandler(request);
+
+  // A app Meta só tem um endereço de webhook. O fluxo ENSI trata primeiro o seu formulário
+  // (sem alterações); a seguir, o mesmo corpo assinado passa pelo fluxo genérico, que trata
+  // os formulários das Páginas ligadas noutros workspaces e ignora o formulário ENSI.
+  return (async () => {
+    const rawBody = new Uint8Array(await request.arrayBuffer());
+    const signature = request.headers.get("x-hub-signature-256");
+    const ensiResponse = await ensiHandler(new Request(request.url, { method: "POST", headers: request.headers, body: rawBody }));
+    if (ensiResponse.status !== 200) return ensiResponse;
+    try {
+      const generic = await handleLeadAdsPayload(store, readWebhookConfig((name) => Deno.env.get(name)), rawBody, signature);
+      // Só uma falha temporária do fluxo genérico muda a resposta, para a Meta repetir a entrega.
+      if (generic.status === 503) return generic;
+    } catch {
+      // o fluxo genérico nunca pode fazer falhar a entrada de leads ENSI
+    }
+    return ensiResponse;
+  })();
 });

@@ -62,6 +62,12 @@ verify_jwt = false
 [functions.ensi-meta-leads]
 verify_jwt = false
 
+[functions.meta-lead-ads-webhook]
+verify_jwt = false
+
+[functions.meta-lead-ads-manage]
+verify_jwt = false
+
 [functions.meta-lead-processor]
 verify_jwt = false
 

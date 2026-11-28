@@ -1,0 +1,82 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
+
+export type MetaLeadPage = {
+  page_id: string;
+  page_name: string | null;
+  accept_all_forms: boolean;
+  default_tags: string[];
+  is_active: boolean;
+  subscribed_at: string | null;
+  token_expires_at: string | null;
+  created_at: string;
+};
+
+export type MetaLeadForm = {
+  form_id: string;
+  page_id: string;
+  form_name: string | null;
+  form_status: string | null;
+  enabled: boolean;
+  tags: string[];
+  leads_count: number;
+  last_lead_at: string | null;
+};
+
+export type MetaLeadAdsStatus = {
+  manager: boolean;
+  configured: boolean;
+  pages: MetaLeadPage[];
+  forms: MetaLeadForm[];
+};
+
+export type MetaLeadAdsAction =
+  | { action: "connect"; token: string; pageIds?: string[] }
+  | { action: "sync_forms"; pageId: string }
+  | { action: "update_page"; pageId: string; acceptAllForms?: boolean; defaultTags?: string[] }
+  | { action: "update_form"; formId: string; enabled?: boolean; tags?: string[] }
+  | { action: "import_leads"; formId: string }
+  | { action: "disconnect"; pageId: string };
+
+/** Chama `meta-lead-ads-manage` e devolve a mensagem do servidor quando o pedido é recusado. */
+async function callManage<T>(body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.functions.invoke("meta-lead-ads-manage", { body });
+  if (error) {
+    let message = "Não foi possível concluir o pedido.";
+    try {
+      const details = await (error as { context?: Response }).context?.json();
+      if (typeof details?.message === "string") message = details.message;
+    } catch {
+      // mantém a mensagem genérica
+    }
+    throw new Error(message);
+  }
+  return data as T;
+}
+
+export function useMetaLeadAdsStatus() {
+  const { currentWorkspace } = useWorkspace();
+  const workspaceId = currentWorkspace?.id;
+  return useQuery({
+    queryKey: ["meta-lead-ads", workspaceId],
+    queryFn: () => callManage<MetaLeadAdsStatus>({ action: "status", workspaceId }),
+    enabled: !!workspaceId,
+  });
+}
+
+export function useMetaLeadAdsAction<T = { ok: boolean }>() {
+  const { currentWorkspace } = useWorkspace();
+  const workspaceId = currentWorkspace?.id;
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: MetaLeadAdsAction) => {
+      if (!workspaceId) throw new Error("Escolha uma organização.");
+      return callManage<T>({ ...input, workspaceId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["meta-lead-ads", workspaceId] });
+      queryClient.invalidateQueries({ queryKey: ["meta-leads"] });
+    },
+  });
+}

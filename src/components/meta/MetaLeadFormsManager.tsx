@@ -1,0 +1,369 @@
+import { useState } from "react";
+import { toast } from "sonner";
+import { Download, Link2, Loader2, Plus, RefreshCw, Unplug } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+import {
+  type MetaLeadForm,
+  type MetaLeadPage,
+  useMetaLeadAdsAction,
+  useMetaLeadAdsStatus,
+} from "@/hooks/useMetaLeadAds";
+
+type ConnectResult = {
+  ok?: boolean;
+  needsSelection?: boolean;
+  pages?: { id: string; name: string | null }[];
+  results?: { pageId: string; name: string | null; ok: boolean; message?: string; forms?: number }[];
+};
+type ImportResult = { imported: number; duplicates: number; ignored: number; failed: number };
+
+const parseTags = (value: string) =>
+  [...new Set(value.split(",").map((tag) => tag.trim()).filter(Boolean))].slice(0, 10);
+
+const formatDate = (value: string | null) =>
+  value ? new Date(value).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon", dateStyle: "short", timeStyle: "short" }) : "—";
+
+/** Campo de etiquetas separado por vírgulas; guarda ao sair do campo se tiver mudado. */
+function TagsInput({ value, disabled, onSave, label }: { value: string[]; disabled: boolean; onSave: (tags: string[]) => void; label: string }) {
+  const [draft, setDraft] = useState(value.join(", "));
+  return (
+    <Input
+      aria-label={label}
+      value={draft}
+      disabled={disabled}
+      placeholder="ex.: myMIA, Free"
+      className="h-8 min-w-[160px]"
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={() => {
+        const tags = parseTags(draft);
+        if (tags.join("|") !== value.join("|")) onSave(tags);
+      }}
+    />
+  );
+}
+
+function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const connect = useMetaLeadAdsAction<ConnectResult>();
+  const [token, setToken] = useState("");
+  const [choices, setChoices] = useState<{ id: string; name: string | null }[] | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+
+  const close = () => {
+    setToken("");
+    setChoices(null);
+    setSelected([]);
+    onOpenChange(false);
+  };
+
+  const submit = async (pageIds?: string[]) => {
+    try {
+      const result = await connect.mutateAsync({ action: "connect", token: token.trim(), pageIds });
+      if (result.needsSelection && result.pages) {
+        setChoices(result.pages);
+        setSelected([]);
+        return;
+      }
+      for (const item of result.results ?? []) {
+        const name = item.name ?? item.pageId;
+        if (item.ok) toast.success(`${name} ligada`, { description: item.message ?? `${item.forms ?? 0} formulário(s) encontrados.` });
+        else toast.error(`${name}: não foi possível ligar`, { description: item.message });
+      }
+      if (result.ok) close();
+    } catch (error) {
+      toast.error((error as Error).message);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Ligar Página do Facebook</DialogTitle>
+          <DialogDescription>
+            Cole um token de acesso da Meta com as permissões <code>leads_retrieval</code>, <code>pages_manage_metadata</code>,{" "}
+            <code>pages_show_list</code> e <code>pages_read_engagement</code>. O token fica guardado no servidor e nunca volta a ser mostrado.
+          </DialogDescription>
+        </DialogHeader>
+
+        {choices ? (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">Este token gere várias Páginas. Escolha as que quer ligar a esta organização:</p>
+            <div className="max-h-64 space-y-2 overflow-y-auto">
+              {choices.map((page) => (
+                <label key={page.id} className="flex cursor-pointer items-center gap-3 rounded-md border p-3 text-sm">
+                  <Checkbox
+                    checked={selected.includes(page.id)}
+                    onCheckedChange={(checked) =>
+                      setSelected((current) => (checked ? [...current, page.id] : current.filter((id) => id !== page.id)))}
+                  />
+                  <span className="font-medium">{page.name ?? page.id}</span>
+                  <span className="ml-auto text-xs text-muted-foreground">{page.id}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Label htmlFor="meta-lead-token">Token de acesso</Label>
+            <Input
+              id="meta-lead-token"
+              type="password"
+              autoComplete="off"
+              value={token}
+              onChange={(event) => setToken(event.target.value)}
+              placeholder="EAA…"
+            />
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button variant="outline" onClick={close}>Cancelar</Button>
+          {choices ? (
+            <Button disabled={!selected.length || connect.isPending} onClick={() => submit(selected)}>
+              {connect.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Ligar {selected.length || ""} Página{selected.length === 1 ? "" : "s"}
+            </Button>
+          ) : (
+            <Button disabled={token.trim().length < 20 || connect.isPending} onClick={() => submit()}>
+              {connect.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Continuar
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function PageCard({ page, forms, manager }: { page: MetaLeadPage; forms: MetaLeadForm[]; manager: boolean }) {
+  const action = useMetaLeadAdsAction();
+  const importLeads = useMetaLeadAdsAction<ImportResult>();
+  const [importing, setImporting] = useState<string | null>(null);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+  const expiresSoon = page.token_expires_at && new Date(page.token_expires_at).getTime() - Date.now() < 7 * 86_400_000;
+
+  const run = (input: Parameters<typeof action.mutate>[0], success: string) =>
+    action.mutate(input, {
+      onSuccess: () => toast.success(success),
+      onError: (error) => toast.error((error as Error).message),
+    });
+
+  const runImport = (form: MetaLeadForm) => {
+    setImporting(form.form_id);
+    importLeads.mutate({ action: "import_leads", formId: form.form_id }, {
+      onSuccess: (result) =>
+        toast.success(`${result.imported} lead(s) importados`, {
+          description: `${result.duplicates} já existiam, ${result.ignored} sem contacto válido${result.failed ? `, ${result.failed} falharam` : ""}.`,
+        }),
+      onError: (error) => toast.error((error as Error).message),
+      onSettled: () => setImporting(null),
+    });
+  };
+
+  return (
+    <Card>
+      <CardHeader className="gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <CardTitle className="text-base">{page.page_name ?? `Página ${page.page_id}`}</CardTitle>
+            <CardDescription>ID {page.page_id} · ligada em {formatDate(page.subscribed_at ?? page.created_at)}</CardDescription>
+          </div>
+          {manager && (
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" disabled={action.isPending}
+                onClick={() => run({ action: "sync_forms", pageId: page.page_id }, "Formulários atualizados")}>
+                <RefreshCw className="mr-2 h-4 w-4" />Atualizar formulários
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setConfirmDisconnect(true)}>
+                <Unplug className="mr-2 h-4 w-4" />Desligar
+              </Button>
+            </div>
+          )}
+        </div>
+        {expiresSoon && (
+          <Alert variant="destructive">
+            <AlertTitle>O acesso a esta Página expira em {formatDate(page.token_expires_at)}</AlertTitle>
+            <AlertDescription>Volte a ligar a Página com um token novo para os leads continuarem a entrar.</AlertDescription>
+          </Alert>
+        )}
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-md border bg-muted/30 p-3">
+          <label className="flex items-center gap-3 text-sm">
+            <Switch
+              checked={page.accept_all_forms}
+              disabled={!manager || action.isPending}
+              onCheckedChange={(checked) =>
+                run({ action: "update_page", pageId: page.page_id, acceptAllForms: checked },
+                  checked ? "Formulários novos passam a entrar automaticamente" : "Formulários novos ficam à espera de ativação")}
+            />
+            Receber automaticamente os formulários novos desta Página
+          </label>
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Etiquetas em todos os leads:</span>
+            <TagsInput
+              label="Etiquetas da Página"
+              value={page.default_tags ?? []}
+              disabled={!manager}
+              onSave={(tags) => run({ action: "update_page", pageId: page.page_id, defaultTags: tags }, "Etiquetas guardadas")}
+            />
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        {forms.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Esta Página ainda não tem formulários. Assim que criar um anúncio com formulário, ele aparece aqui.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-left text-muted-foreground">
+                  <th className="py-2 pr-4 font-medium">Formulário</th>
+                  <th className="py-2 pr-4 font-medium">Recebe leads</th>
+                  <th className="py-2 pr-4 font-medium">Etiquetas</th>
+                  <th className="py-2 pr-4 font-medium">Leads</th>
+                  <th className="py-2 pr-4 font-medium">Último lead</th>
+                  <th className="py-2 font-medium" />
+                </tr>
+              </thead>
+              <tbody>
+                {forms.map((form) => (
+                  <tr key={form.form_id} className="border-b last:border-0">
+                    <td className="py-2 pr-4">
+                      <div className="font-medium">{form.form_name ?? `Formulário ${form.form_id}`}</div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        {form.form_id}
+                        {form.form_status && form.form_status !== "ACTIVE" && <Badge variant="secondary">{form.form_status}</Badge>}
+                      </div>
+                    </td>
+                    <td className="py-2 pr-4">
+                      <Switch
+                        aria-label={`Receber leads de ${form.form_name ?? form.form_id}`}
+                        checked={form.enabled}
+                        disabled={!manager || action.isPending}
+                        onCheckedChange={(checked) =>
+                          run({ action: "update_form", formId: form.form_id, enabled: checked }, checked ? "Formulário ativado" : "Formulário desativado")}
+                      />
+                    </td>
+                    <td className="py-2 pr-4">
+                      <TagsInput
+                        label={`Etiquetas de ${form.form_name ?? form.form_id}`}
+                        value={form.tags ?? []}
+                        disabled={!manager}
+                        onSave={(tags) => run({ action: "update_form", formId: form.form_id, tags }, "Etiquetas guardadas")}
+                      />
+                    </td>
+                    <td className="py-2 pr-4 tabular-nums">{form.leads_count}</td>
+                    <td className="py-2 pr-4 whitespace-nowrap">{formatDate(form.last_lead_at)}</td>
+                    <td className="py-2 text-right">
+                      {manager && (
+                        <Button variant="ghost" size="sm" disabled={!form.enabled || importing !== null} onClick={() => runImport(form)}>
+                          {importing === form.form_id
+                            ? <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            : <Download className="mr-2 h-4 w-4" />}
+                          Importar leads anteriores
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </CardContent>
+
+      <Dialog open={confirmDisconnect} onOpenChange={setConfirmDisconnect}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Desligar {page.page_name ?? "esta Página"}?</DialogTitle>
+            <DialogDescription>
+              Os leads dos anúncios desta Página deixam de entrar no CRM. Os leads já recebidos ficam como estão.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmDisconnect(false)}>Cancelar</Button>
+            <Button variant="destructive" disabled={action.isPending}
+              onClick={() => action.mutate({ action: "disconnect", pageId: page.page_id }, {
+                onSuccess: () => { toast.success("Página desligada"); setConfirmDisconnect(false); },
+                onError: (error) => toast.error((error as Error).message),
+              })}>
+              Desligar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
+  );
+}
+
+export function MetaLeadFormsManager() {
+  const { data, isLoading, error } = useMetaLeadAdsStatus();
+  const [connectOpen, setConnectOpen] = useState(false);
+
+  if (isLoading) return <Skeleton className="h-64 w-full" />;
+  if (error || !data) {
+    return (
+      <Alert variant="destructive">
+        <AlertTitle>Não foi possível carregar os formulários</AlertTitle>
+        <AlertDescription>{(error as Error | null)?.message ?? "Tente de novo dentro de momentos."}</AlertDescription>
+      </Alert>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">Formulários de anúncios (Lead Ads)</h2>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Ligue uma Página uma vez. A partir daí, quem preencher um formulário dos seus anúncios entra logo como lead no CRM,
+            com as respostas nas notas. Anúncios novos na mesma Página não precisam de configuração.
+          </p>
+        </div>
+        {data.manager && (
+          <Button onClick={() => setConnectOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" />Ligar Página
+          </Button>
+        )}
+      </div>
+
+      {!data.configured && (
+        <Alert variant="destructive">
+          <AlertTitle>A ligação à Meta ainda não está configurada no servidor</AlertTitle>
+          <AlertDescription>Fale com o administrador do FastCRM antes de ligar Páginas.</AlertDescription>
+        </Alert>
+      )}
+
+      {data.pages.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
+            <Link2 className="h-8 w-8 text-muted-foreground" />
+            <p className="font-medium">Ainda não há Páginas ligadas</p>
+            <p className="max-w-md text-sm text-muted-foreground">
+              {data.manager
+                ? "Ligue a Página do Facebook onde correm os seus anúncios para os leads começarem a entrar."
+                : "Peça a um gestor desta organização para ligar a Página do Facebook."}
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        data.pages.map((page) => (
+          <PageCard key={page.page_id} page={page} manager={data.manager}
+            forms={data.forms.filter((form) => form.page_id === page.page_id)} />
+        ))
+      )}
+
+      <ConnectDialog open={connectOpen} onOpenChange={setConnectOpen} />
+    </div>
+  );
+}

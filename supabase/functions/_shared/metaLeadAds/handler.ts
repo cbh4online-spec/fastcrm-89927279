@@ -1,0 +1,78 @@
+// Meta Lead Ads genérico — webhook (verificação GET + eventos leadgen assinados).
+import { isValidMetaSignature, parseMetaJson, selectLeadReferences } from "./core.ts";
+import { type AdminClient, type MetaLeadAdsConfig, processLead } from "./pipeline.ts";
+
+function json(status: number, body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+}
+
+export type WebhookConfig = { appId?: string | null; appSecret?: string; verifyToken?: string };
+
+/** Lê a configuração do webhook; por omissão usa a mesma app Meta do fluxo ENSI. */
+export function readWebhookConfig(env: (name: string) => string | undefined): WebhookConfig {
+  return {
+    appId: env("META_LEAD_ADS_APP_ID") ?? env("ENSI_META_APP_ID") ?? "2582678412103949",
+    appSecret: env("META_LEAD_ADS_APP_SECRET") ?? env("ENSI_META_APP_SECRET"),
+    verifyToken: env("META_LEAD_ADS_VERIFY_TOKEN") ?? env("ENSI_META_VERIFY_TOKEN"),
+  };
+}
+
+/** Trata um corpo de webhook já lido (bytes originais) com a assinatura recebida. */
+export async function handleLeadAdsPayload(
+  admin: AdminClient,
+  config: WebhookConfig,
+  rawBody: Uint8Array,
+  signature: string | null,
+  fetchImpl?: typeof fetch,
+): Promise<Response> {
+  if (!config.appSecret) return json(503, { error: "configuration_unavailable" });
+  if (!await isValidMetaSignature(rawBody, signature, config.appSecret)) return json(401, { error: "invalid_signature" });
+  if (rawBody.byteLength > 256_000) return json(413, { error: "payload_too_large" });
+
+  let payload: unknown;
+  try {
+    payload = parseMetaJson(new TextDecoder("utf-8", { fatal: true }).decode(rawBody));
+  } catch {
+    return json(400, { error: "invalid_payload" });
+  }
+  const selection = selectLeadReferences(payload);
+  if (!selection.valid) return json(400, { error: "invalid_payload" });
+
+  const pipelineConfig: MetaLeadAdsConfig = { appId: config.appId ?? null, appSecret: config.appSecret };
+  let accepted = 0;
+  let duplicates = 0;
+  let ignored = selection.ignoredEvents + selection.invalidEvents;
+  for (const reference of selection.references) {
+    const outcome = await processLead(admin, pipelineConfig, reference, { fetchImpl });
+    if (outcome.kind === "transient") {
+      // 503 faz a Meta repetir a entrega; o que já entrou é idempotente.
+      return json(503, { status: "transient_error", reason: outcome.reason, retryable: true, completed: accepted + duplicates });
+    }
+    if (outcome.kind === "accepted") accepted += 1;
+    else if (outcome.kind === "duplicate") duplicates += 1;
+    else ignored += 1;
+  }
+  return json(200, { status: accepted ? "accepted" : duplicates ? "duplicate" : "ignored", accepted, duplicates, ignored });
+}
+
+export function createMetaLeadAdsHandler(deps: { admin: AdminClient; config: WebhookConfig; fetchImpl?: typeof fetch }) {
+  return async (request: Request): Promise<Response> => {
+    if (request.method === "GET") {
+      const url = new URL(request.url);
+      const challenge = url.searchParams.get("hub.challenge");
+      if (!deps.config.verifyToken) return json(503, { error: "configuration_unavailable" });
+      if (url.searchParams.get("hub.mode") === "subscribe" && challenge
+        && url.searchParams.get("hub.verify_token") === deps.config.verifyToken) {
+        return new Response(challenge, { status: 200, headers: { "Cache-Control": "no-store" } });
+      }
+      return json(403, { error: "verification_failed" });
+    }
+    if (request.method !== "POST") return json(405, { error: "method_not_allowed" });
+    // HMAC sobre os bytes originais; só depois se descodifica o envelope.
+    const rawBody = new Uint8Array(await request.arrayBuffer());
+    return handleLeadAdsPayload(deps.admin, deps.config, rawBody, request.headers.get("x-hub-signature-256"), deps.fetchImpl);
+  };
+}

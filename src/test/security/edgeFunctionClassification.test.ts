@@ -14,6 +14,7 @@ export const EDGE_FUNCTION_CLASSIFICATIONS = {
   "handle-email-suppression": "public-webhook",
   "stripe-renewal-webhook": "public-webhook",
   "meta-webhook-hub": "public-webhook",
+  "meta-lead-ads-webhook": "public-webhook",
 
   // Public tokenized — no JWT, access via signed/expirable token
   "public-booking": "public-tokenized",
@@ -35,6 +36,7 @@ export const EDGE_FUNCTION_CLASSIFICATIONS = {
   "meta-messenger-send": "private-authenticated",
   "meta-health-check": "private-authenticated",
   "meta-asset-sync": "private-authenticated",
+  "meta-lead-ads-manage": "private-authenticated",
   "ebook-generate": "private-authenticated",
   "marketing-mcp": "private-authenticated",
 
