@@ -183,7 +183,7 @@ export async function processLead(
       params: { fields: LEAD_FIELDS },
       fetchImpl: options.fetchImpl,
     });
-    if (!result.ok) {
+    if (result.ok === false) {
       logMetaLeadAds("graph_http", { http_status: result.status, ...(result.code !== null ? { meta_error_code: result.code } : {}) });
       // Token inválido ou sem permissão: repetir não resolve (e a Meta desligaria o webhook).
       // O lead recupera-se depois de religar a Página, com «Importar leads anteriores».

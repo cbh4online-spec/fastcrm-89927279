@@ -8,7 +8,7 @@ const WORKSPACE = "430c7917-8398-4c71-9c2d-d39389ad04e5";
 
 async function sign(body: Uint8Array) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return "sha256=" + Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", key, body)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return "sha256=" + Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", key, new Uint8Array(body))), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 /** Cliente falso: só o que o fluxo usa (select/eq/maybeSingle, upsert, insert, rpc). */

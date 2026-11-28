@@ -85,3 +85,7 @@
 
 ## IVA das propostas (2026-11-26)
 - [x] Respeitar preços de catálogo com IVA incluído na criação e edição; cinco testes aprovados e rascunho da Karine confirmado após refresh: 16,18 € + 3,72 € IVA = 19,90 €, custos intactos. Vistas Gestão/Documento verificadas sem erros; layout móvel existente apresenta cortes (não alterado neste pedido).
+
+## Publicação Meta Lead Ads (2026-11-28)
+- [x] Main confirmada; 0159 aplicada pelo migrador (registo idempotente adicional 0160); três funções publicadas; compilação automática OK e 20 testes Meta aprovados, sem alterar ENSI.
+- [x] Validação final concluída e aplicação preparada para o pedido de publicação.

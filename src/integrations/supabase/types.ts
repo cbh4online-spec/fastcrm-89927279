@@ -60535,6 +60535,82 @@ export type Database = {
           },
         ]
       }
+      meta_lead_ads_receipts: {
+        Row: {
+          created_at: string
+          disposition: string
+          form_id: string
+          lead_id: string | null
+          lead_id_external: string
+          meta_lead_id: string
+          page_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          disposition: string
+          form_id: string
+          lead_id?: string | null
+          lead_id_external: string
+          meta_lead_id: string
+          page_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          disposition?: string
+          form_id?: string
+          lead_id?: string | null
+          lead_id_external?: string
+          meta_lead_id?: string
+          page_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meta_lead_ads_receipts_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_lead_ads_receipts_meta_lead_id_fkey"
+            columns: ["meta_lead_id"]
+            isOneToOne: true
+            referencedRelation: "meta_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_lead_ads_receipts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_lead_ads_receipts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "meta_lead_ads_receipts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_lead_ads_receipts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meta_lead_field_mappings: {
         Row: {
           created_at: string
@@ -60596,6 +60672,161 @@ export type Database = {
           },
           {
             foreignKeyName: "meta_lead_field_mappings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meta_lead_forms: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          form_id: string
+          form_name: string | null
+          form_status: string | null
+          last_lead_at: string | null
+          leads_count: number
+          page_id: string
+          questions: Json
+          tags: string[]
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          form_id: string
+          form_name?: string | null
+          form_status?: string | null
+          last_lead_at?: string | null
+          leads_count?: number
+          page_id: string
+          questions?: Json
+          tags?: string[]
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          form_id?: string
+          form_name?: string | null
+          form_status?: string | null
+          last_lead_at?: string | null
+          leads_count?: number
+          page_id?: string
+          questions?: Json
+          tags?: string[]
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meta_lead_forms_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "meta_lead_pages"
+            referencedColumns: ["page_id"]
+          },
+          {
+            foreignKeyName: "meta_lead_forms_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_lead_forms_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "meta_lead_forms_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_lead_forms_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meta_lead_pages: {
+        Row: {
+          accept_all_forms: boolean
+          created_at: string
+          created_by: string | null
+          default_tags: string[]
+          is_active: boolean
+          page_access_token: string | null
+          page_id: string
+          page_name: string | null
+          subscribed_at: string | null
+          token_expires_at: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          accept_all_forms?: boolean
+          created_at?: string
+          created_by?: string | null
+          default_tags?: string[]
+          is_active?: boolean
+          page_access_token?: string | null
+          page_id: string
+          page_name?: string | null
+          subscribed_at?: string | null
+          token_expires_at?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          accept_all_forms?: boolean
+          created_at?: string
+          created_by?: string | null
+          default_tags?: string[]
+          is_active?: boolean
+          page_access_token?: string | null
+          page_id?: string
+          page_name?: string | null
+          subscribed_at?: string | null
+          token_expires_at?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meta_lead_pages_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_lead_pages_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "meta_lead_pages_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_lead_pages_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces_public"
@@ -112559,6 +112790,23 @@ export type Database = {
               sku: string
             }[]
           }
+      meta_lead_ads_ingest: {
+        Args: {
+          p_ad_id: string
+          p_adset_id: string
+          p_campaign_id: string
+          p_form_id: string
+          p_lead_id_external: string
+          p_normalized_payload: Json
+          p_notes: string
+          p_page_id: string
+          p_raw_payload: Json
+          p_received_at: string
+          p_tags: string[]
+          p_workspace_id: string
+        }
+        Returns: Json
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
