@@ -60763,6 +60763,9 @@ export type Database = {
       meta_lead_pages: {
         Row: {
           accept_all_forms: boolean
+          check_contacts: boolean
+          create_opportunity: boolean
+          create_task: boolean
           created_at: string
           created_by: string | null
           default_tags: string[]
@@ -60771,12 +60774,16 @@ export type Database = {
           page_id: string
           page_name: string | null
           subscribed_at: string | null
+          task_due_hours: number
           token_expires_at: string | null
           updated_at: string
           workspace_id: string
         }
         Insert: {
           accept_all_forms?: boolean
+          check_contacts?: boolean
+          create_opportunity?: boolean
+          create_task?: boolean
           created_at?: string
           created_by?: string | null
           default_tags?: string[]
@@ -60785,12 +60792,16 @@ export type Database = {
           page_id: string
           page_name?: string | null
           subscribed_at?: string | null
+          task_due_hours?: number
           token_expires_at?: string | null
           updated_at?: string
           workspace_id: string
         }
         Update: {
           accept_all_forms?: boolean
+          check_contacts?: boolean
+          create_opportunity?: boolean
+          create_task?: boolean
           created_at?: string
           created_by?: string | null
           default_tags?: string[]
@@ -60799,6 +60810,7 @@ export type Database = {
           page_id?: string
           page_name?: string | null
           subscribed_at?: string | null
+          task_due_hours?: number
           token_expires_at?: string | null
           updated_at?: string
           workspace_id?: string
