@@ -15,6 +15,9 @@ export type MetaLeadPage = {
   task_due_hours: number;
   check_contacts: boolean;
   create_opportunity: boolean;
+  /** A Meta aceitou a subscrição de mensagens desta Página (Messenger e, se houver conta ligada, Instagram). */
+  messaging_enabled?: boolean;
+  instagram_username?: string | null;
 };
 
 export type MetaLeadForm = {

@@ -38,7 +38,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("disconnect"), workspaceId: z.string().uuid(), pageId: metaId }),
 ]);
 
-const PAGE_PUBLIC = "page_id, page_name, accept_all_forms, default_tags, is_active, subscribed_at, token_expires_at, created_at, create_task, task_due_hours, check_contacts, create_opportunity";
+const PAGE_PUBLIC = "page_id, page_name, accept_all_forms, default_tags, is_active, subscribed_at, token_expires_at, created_at, create_task, task_due_hours, check_contacts, create_opportunity, messaging_enabled, instagram_username";
 const FORM_PUBLIC = "form_id, page_id, form_name, form_status, enabled, tags, leads_count, last_lead_at";
 
 type Candidate = { id: string; name: string | null; token: string };
@@ -106,7 +106,10 @@ function loginConfigId(appId: string): string | null {
 
 /** Caminho da página que inicia e recebe o «Ligar com o Facebook»; o resto do endereço é validado pela Meta. */
 const OAUTH_RETURN_PATH = "/dashboard/meta/lead-forms";
-export const OAUTH_SCOPES = ["leads_retrieval", "pages_manage_metadata", "pages_show_list", "pages_read_engagement", "business_management"];
+export const OAUTH_SCOPES = [
+  "leads_retrieval", "pages_manage_metadata", "pages_show_list", "pages_read_engagement", "business_management",
+  "pages_messaging", "instagram_basic", "instagram_manage_messages",
+];
 
 /** Troca o código devolvido pelo ecrã de autorização da Meta por um token de utilizador. */
 async function exchangeOAuthCode(config: MetaLeadAdsConfig, code: string, redirectUri: string): Promise<string | null> {
@@ -251,19 +254,37 @@ Deno.serve(async (req) => {
           results.push({ pageId: candidate.id, name: candidate.name, ok: false, message: "Esta Página já está ligada a outra organização." });
           continue;
         }
-        // Subscreve a app aos leads da Página: é isto que faz a Meta avisar o CRM de cada lead.
-        const subscribed = await graphRequest(config, candidate.token, `${candidate.id}/subscribed_apps`, {
-          method: "POST", params: { subscribed_fields: "leadgen" },
+        // Subscreve a app à Página: é isto que faz a Meta avisar o CRM de cada lead e de cada mensagem.
+        // Sem a permissão de mensagens, a Meta recusa o pedido completo; nesse caso ficam só os leads.
+        let subscribed = await graphRequest(config, candidate.token, `${candidate.id}/subscribed_apps`, {
+          method: "POST", params: { subscribed_fields: "leadgen,messages,messaging_postbacks" },
         });
+        const messagingEnabled = subscribed.ok;
+        if (!subscribed.ok) {
+          subscribed = await graphRequest(config, candidate.token, `${candidate.id}/subscribed_apps`, {
+            method: "POST", params: { subscribed_fields: "leadgen" },
+          });
+        }
         if (!subscribed.ok) {
           results.push({ pageId: candidate.id, name: candidate.name, ok: false, message: graphMessage(subscribed.code) });
           continue;
         }
         const now = new Date().toISOString();
         const expiresAt = await tokenExpiry(config, candidate.token);
+        // Conta profissional de Instagram ligada à Página (melhor esforço): identifica as mensagens do Instagram.
+        let instagram: { id: string; username: string | null } | null = null;
+        if (messagingEnabled) {
+          const linked = await graphRequest(config, candidate.token, candidate.id, { params: { fields: "instagram_business_account{id,username}" } });
+          const account = linked.ok ? (linked.data as { instagram_business_account?: { id?: unknown; username?: unknown } }).instagram_business_account : null;
+          if (account && isMetaId(account.id)) {
+            const { data: taken } = await admin.from("meta_lead_pages").select("page_id").eq("instagram_account_id", account.id).neq("page_id", candidate.id).maybeSingle();
+            if (!taken) instagram = { id: account.id, username: typeof account.username === "string" ? account.username.slice(0, 100) : null };
+          }
+        }
         const row = {
           page_name: candidate.name, page_access_token: candidate.token, token_expires_at: expiresAt,
           is_active: true, subscribed_at: now, updated_at: now,
+          messaging_enabled: messagingEnabled, instagram_account_id: instagram?.id ?? null, instagram_username: instagram?.username ?? null,
         };
         const { error } = existing
           ? await admin.from("meta_lead_pages").update(row).eq("page_id", candidate.id)
@@ -397,7 +418,7 @@ Deno.serve(async (req) => {
         await graphRequest(config, page.page_access_token, `${page.page_id}/subscribed_apps`, { method: "DELETE" });
       }
       const { error } = await admin.from("meta_lead_pages")
-        .update({ is_active: false, page_access_token: null, subscribed_at: null, updated_at: new Date().toISOString() })
+        .update({ is_active: false, page_access_token: null, subscribed_at: null, messaging_enabled: false, instagram_account_id: null, updated_at: new Date().toISOString() })
         .eq("page_id", page.page_id);
       if (error) return json({ error: "store_failed", message: "Não foi possível desligar." }, 500);
       return json({ ok: true });

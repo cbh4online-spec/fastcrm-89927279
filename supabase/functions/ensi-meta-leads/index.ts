@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createEnsiMetaLeadsHandler } from "./handler.ts";
 import { handleLeadAdsPayload, readWebhookConfig } from "../_shared/metaLeadAds/handler.ts";
+import { normalizeIncomingMessage } from "../_shared/normalize-message.ts";
 
 Deno.serve((request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -48,11 +49,15 @@ Deno.serve((request) => {
     const rawBody = new Uint8Array(await request.arrayBuffer());
     const signature = request.headers.get("x-hub-signature-256");
     const ensiResponse = await ensiHandler(new Request(request.url, { method: "POST", headers: request.headers, body: rawBody }));
-    if (ensiResponse.status !== 200) return ensiResponse;
+    // 400 do fluxo ENSI = envelope sem `changes` (mensagens do Messenger): não é erro, é para o fluxo genérico.
+    if (ensiResponse.status !== 200 && ensiResponse.status !== 400) return ensiResponse;
     try {
-      const generic = await handleLeadAdsPayload(store, readWebhookConfig((name) => Deno.env.get(name)), rawBody, signature);
-      // Só uma falha temporária do fluxo genérico muda a resposta, para a Meta repetir a entrega.
+      const generic = await handleLeadAdsPayload(
+        store, readWebhookConfig((name) => Deno.env.get(name)), rawBody, signature, undefined, normalizeIncomingMessage,
+      );
+      // Uma falha temporária do fluxo genérico faz a Meta repetir a entrega; o resto não altera a resposta ENSI.
       if (generic.status === 503) return generic;
+      if (ensiResponse.status === 400) return generic;
     } catch {
       // o fluxo genérico nunca pode fazer falhar a entrada de leads ENSI
     }

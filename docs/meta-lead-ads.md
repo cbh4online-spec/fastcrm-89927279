@@ -46,6 +46,20 @@ Definido em «Quando chega um lead» (`0161_meta_lead_ads_followup.sql`, na mesm
 
 Uma falha no seguimento nunca impede o lead de entrar; fica registada em `meta_leads.error_message`.
 
+## Mensagens do Messenger e do Instagram
+
+Ao ligar uma Página, o servidor pede também a subscrição de mensagens (`messages`, `messaging_postbacks`).
+Se a Meta aceitar, `messaging_enabled` fica ativo e guarda-se a conta profissional de Instagram ligada à Página.
+
+- **Receber**: as mensagens chegam pelo mesmo webhook, entram na caixa de entrada pela camada partilhada
+  `normalize-message.ts`, com `channel_metadata.source = "meta_page"`. Ecos (o que a Página enviou) são ignorados.
+- **Responder**: `meta-messages-send`, a partir da caixa de entrada; a Meta só aceita respostas até 24 horas
+  depois da última mensagem da pessoa.
+- **Na app Meta**: caso de uso Messenger, permissões `pages_messaging`, `instagram_basic`,
+  `instagram_manage_messages` e `business_management` na configuração de login, e o campo `messages` subscrito
+  nos webhooks de Página e de Instagram. Com acesso padrão, só chegam mensagens de pessoas com função na app
+  ou na Página; para o público em geral é preciso acesso avançado (App Review).
+
 ## Configuração do servidor
 
 Usa os segredos da app ENSI por omissão (`ENSI_META_APP_SECRET`, `ENSI_META_VERIFY_TOKEN`).

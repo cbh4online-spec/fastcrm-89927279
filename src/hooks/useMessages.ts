@@ -200,6 +200,34 @@ export function useSendMessage() {
         } as Message;
       }
 
+      // Messenger e Instagram de uma Página ligada em Meta → Formulários: a função envia e guarda a mensagem.
+      if (!isGHLConversation && ["messenger", "instagram"].includes(conversation.channel) && channelMeta?.source === "meta_page") {
+        const { data, error } = await mainClient.functions.invoke("meta-messages-send", {
+          body: { conversationId, message: content },
+        });
+        if (error) {
+          const { message } = await readFunctionError(error, "Falha ao enviar mensagem");
+          throw new Error(message);
+        }
+        if (data?.error) throw new Error(data.message || data.error);
+        return {
+          id: data?.messageId || crypto.randomUUID(),
+          conversation_id: conversationId,
+          workspace_id: currentWorkspace.id,
+          direction: "outbound" as MessageDirection,
+          content,
+          attachments: [],
+          sender_id: user.id,
+          sent_at: new Date().toISOString(),
+          delivered_at: new Date().toISOString(),
+          read_at: null,
+          created_at: new Date().toISOString(),
+          email_subject: null,
+          email_message_id: null,
+          email_in_reply_to: null,
+        } as Message;
+      }
+
       // For WhatsApp (Z-API primary, supports DMs and groups)
       if (conversation.channel === "whatsapp" && !isGHLConversation) {
         const isGroup = (channelMeta as any)?.is_group === true;
