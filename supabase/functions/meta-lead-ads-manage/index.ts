@@ -219,7 +219,9 @@ Deno.serve(async (req) => {
         admin.from("meta_lead_forms").select(FORM_PUBLIC).eq("workspace_id", ws).order("last_lead_at", { ascending: false, nullsFirst: false }),
       ]);
       return json({ manager, configured, pages: pages ?? [], forms: forms ?? [],
-        oauth: webhook.appId ? { appId: webhook.appId, scopes: OAUTH_SCOPES, graphVersion: "v26.0" } : null });
+        // A app usa «Facebook Login for Business»: quando há uma configuração de login, vai o seu ID em vez dos âmbitos.
+        oauth: webhook.appId ? { appId: webhook.appId, scopes: OAUTH_SCOPES, graphVersion: "v26.0",
+          configId: /^\d{5,32}$/.test(Deno.env.get("META_LEAD_ADS_LOGIN_CONFIG_ID") ?? "") ? Deno.env.get("META_LEAD_ADS_LOGIN_CONFIG_ID") : null } : null });
     }
 
     if (!manager) return json({ error: "forbidden", message: "Só gestores podem alterar a ligação à Meta." }, 403);

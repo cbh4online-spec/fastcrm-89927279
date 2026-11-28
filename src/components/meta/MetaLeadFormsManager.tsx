@@ -74,7 +74,9 @@ function startFacebookLogin(oauth: NonNullable<MetaLeadAdsStatus["oauth"]>, work
   url.searchParams.set("client_id", oauth.appId);
   url.searchParams.set("redirect_uri", `${window.location.origin}${OAUTH_RETURN_PATH}`);
   url.searchParams.set("state", state);
-  url.searchParams.set("scope", oauth.scopes.join(","));
+  url.searchParams.set("response_type", "code");
+  if (oauth.configId) url.searchParams.set("config_id", oauth.configId);
+  else url.searchParams.set("scope", oauth.scopes.join(","));
   window.location.assign(url.toString());
 }
 

@@ -25,8 +25,11 @@ Em **Meta → Formulários** (`/dashboard/meta/lead-forms`):
 
 O servidor subscreve a app aos leads da Página, guarda o token (nunca devolvido) e lista os formulários.
 
-Requisito único na app Meta (Facebook Login → Definições): acrescentar a «Valid OAuth Redirect URIs»
-`https://fastcrm.metodopare.ai/dashboard/meta/lead-forms`. Enquanto a app não tiver acesso avançado às
+Requisitos na app Meta (Facebook Login for Business):
+1. Definições → «Valid OAuth Redirect URIs»: acrescentar `https://fastcrm.metodopare.ai/dashboard/meta/lead-forms`.
+2. Configurações → criar uma configuração de token de utilizador com acesso a Páginas e as permissões acima,
+   e guardar o seu ID no segredo `META_LEAD_ADS_LOGIN_CONFIG_ID` (sem ele, o pedido usa os âmbitos diretamente).
+ Enquanto a app não tiver acesso avançado às
 permissões (App Review), só quem tem função na app consegue autorizar.
 
 - **Receber automaticamente os formulários novos**: ligado por omissão; anúncios novos não precisam de configuração.

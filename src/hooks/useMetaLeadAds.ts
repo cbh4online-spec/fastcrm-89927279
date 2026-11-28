@@ -34,7 +34,7 @@ export type MetaLeadAdsStatus = {
   pages: MetaLeadPage[];
   forms: MetaLeadForm[];
   /** Dados públicos para abrir o ecrã de autorização da Meta («Ligar com o Facebook»). */
-  oauth: { appId: string; scopes: string[]; graphVersion: string } | null;
+  oauth: { appId: string; scopes: string[]; graphVersion: string; configId?: string | null } | null;
 };
 
 export type MetaLeadAdsAction =
