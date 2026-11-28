@@ -68,6 +68,9 @@ verify_jwt = false
 [functions.meta-lead-ads-manage]
 verify_jwt = false
 
+[functions.meta-messages-send]
+verify_jwt = false
+
 [functions.meta-lead-processor]
 verify_jwt = false
 

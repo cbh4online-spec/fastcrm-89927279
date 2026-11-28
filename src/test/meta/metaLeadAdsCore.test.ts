@@ -114,3 +114,34 @@ describe("isValidMetaSignature", () => {
     expect(await isValidMetaSignature(body, null, "segredo")).toBe(false);
   });
 });
+
+describe("selectMessagingEvents", () => {
+  const msg = (over: Record<string, unknown> = {}, message: Record<string, unknown> = { mid: "m_1", text: "Olá" }) =>
+    ({ sender: { id: "777" }, recipient: { id: PAGE }, timestamp: 1795900000000, message, ...over });
+
+  it("extrai mensagens do Messenger e do Instagram", async () => {
+    const { selectMessagingEvents } = await import("../../../supabase/functions/_shared/metaLeadAds/core");
+    const page = selectMessagingEvents({ object: "page", entry: [{ id: PAGE, messaging: [msg()] }] });
+    expect(page).toEqual([expect.objectContaining({ channel: "messenger", accountId: PAGE, senderId: "777", recipientId: PAGE, messageId: "m_1", text: "Olá" })]);
+    const ig = selectMessagingEvents({ object: "instagram", entry: [{ id: PAGE, messaging: [msg({}, { mid: "m_2", attachments: [{ type: "image", payload: { url: "https://x/y.jpg" } }] })] }] });
+    expect(ig[0]).toMatchObject({ channel: "instagram", text: "", attachments: [{ type: "image", url: "https://x/y.jpg" }] });
+  });
+
+  it("ignora ecos, eventos sem mensagem e mensagens de outras contas", async () => {
+    const { selectMessagingEvents } = await import("../../../supabase/functions/_shared/metaLeadAds/core");
+    const events = selectMessagingEvents({ object: "page", entry: [{ id: PAGE, messaging: [
+      msg({}, { mid: "m_3", text: "eco", is_echo: true }),
+      msg({ sender: { id: PAGE }, recipient: { id: "777" } }),
+      { sender: { id: "777" }, recipient: { id: PAGE }, timestamp: 1, read: { watermark: 1 } },
+      msg({ recipient: { id: "999" } }),
+      msg({}, { mid: "m_4" }),
+    ] }] });
+    expect(events).toEqual([]);
+    expect(selectMessagingEvents({ object: "user", entry: [{ id: PAGE, messaging: [msg()] }] })).toEqual([]);
+  });
+
+  it("um envelope só com mensagens continua válido para os leads (sem referências)", () => {
+    const result = selectLeadReferences({ object: "page", entry: [{ id: PAGE, messaging: [msg()] }] });
+    expect(result).toMatchObject({ valid: true, references: [] });
+  });
+});

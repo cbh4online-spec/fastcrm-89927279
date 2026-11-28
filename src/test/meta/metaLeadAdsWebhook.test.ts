@@ -91,4 +91,28 @@ describe("webhook genérico de Meta Lead Ads", () => {
     (storeDown as any).rpcError = { message: "connection reset" };
     expect((await deliver(storeDown)).status).toBe(503);
   });
+
+  it("guarda mensagens do Messenger só de Páginas com mensagens ligadas e pede nova entrega se falhar", async () => {
+    const send = async (state: ReturnType<typeof newState>, normalize: any) => {
+      const body = new TextEncoder().encode(JSON.stringify({ object: "page", entry: [{ id: PAGE, time: 1, messaging: [
+        { sender: { id: "777" }, recipient: { id: PAGE }, timestamp: 1795900000000, message: { mid: "m_1", text: "Quero saber mais" } }] }] }));
+      const profile = (async () => new Response(JSON.stringify({ first_name: "Ana", last_name: "Silva" }))) as typeof fetch;
+      const response = await handleLeadAdsPayload(fakeAdmin(state), { appId: "1", appSecret: SECRET }, body, await sign(body), profile, normalize);
+      return { status: response.status, body: await response.json() };
+    };
+    const stored: any[] = [];
+    const normalize = async (_admin: unknown, message: any) => { stored.push(message); return { is_duplicate: false }; };
+
+    expect((await send(newState(), normalize)).body).toMatchObject({ status: "ignored", messages: 0 });
+    expect(stored).toHaveLength(0);
+
+    const on = await send(newState({ messaging_enabled: true }), normalize);
+    expect(on).toMatchObject({ status: 200, body: { status: "accepted", messages: 1 } });
+    expect(stored[0]).toMatchObject({ workspace_id: WORKSPACE, channel: "messenger", sender_id: "777", sender_name: "Ana Silva",
+      content: "Quero saber mais", external_message_id: "m_1", external_thread_id: `messenger_777_${PAGE}` });
+    expect(stored[0].channel_metadata).toMatchObject({ source: "meta_page", page_id: PAGE, sender_id: "777" });
+
+    const failing = async () => { throw new Error("db"); };
+    expect((await send(newState({ messaging_enabled: true }), failing)).status).toBe(503);
+  });
 });

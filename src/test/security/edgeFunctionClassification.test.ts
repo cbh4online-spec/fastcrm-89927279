@@ -37,6 +37,7 @@ export const EDGE_FUNCTION_CLASSIFICATIONS = {
   "meta-health-check": "private-authenticated",
   "meta-asset-sync": "private-authenticated",
   "meta-lead-ads-manage": "private-authenticated",
+  "meta-messages-send": "private-authenticated",
   "ebook-generate": "private-authenticated",
   "marketing-mcp": "private-authenticated",
 

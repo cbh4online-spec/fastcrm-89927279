@@ -1,5 +1,6 @@
 // Meta Lead Ads genérico — webhook (verificação GET + eventos leadgen assinados).
-import { isValidMetaSignature, parseMetaJson, selectLeadReferences } from "./core.ts";
+import { isValidMetaSignature, parseMetaJson, selectLeadReferences, selectMessagingEvents } from "./core.ts";
+import { type NormalizeMessage, processMessagingEvent } from "./messaging.ts";
 import { type AdminClient, type MetaLeadAdsConfig, processLead } from "./pipeline.ts";
 
 function json(status: number, body: Record<string, unknown>) {
@@ -27,6 +28,8 @@ export async function handleLeadAdsPayload(
   rawBody: Uint8Array,
   signature: string | null,
   fetchImpl?: typeof fetch,
+  /** Sem a camada da caixa de entrada, as mensagens são ignoradas e só os leads são tratados. */
+  normalizeMessage?: NormalizeMessage,
 ): Promise<Response> {
   if (!config.appSecret) return json(503, { error: "configuration_unavailable" });
   if (!await isValidMetaSignature(rawBody, signature, config.appSecret)) return json(401, { error: "invalid_signature" });
@@ -55,10 +58,21 @@ export async function handleLeadAdsPayload(
     else if (outcome.kind === "duplicate") duplicates += 1;
     else ignored += 1;
   }
-  return json(200, { status: accepted ? "accepted" : duplicates ? "duplicate" : "ignored", accepted, duplicates, ignored });
+  let messages = 0;
+  if (normalizeMessage) {
+    for (const event of selectMessagingEvents(payload)) {
+      const outcome = await processMessagingEvent(admin, pipelineConfig, event, normalizeMessage, fetchImpl);
+      if (outcome === "transient") {
+        return json(503, { status: "transient_error", reason: "message_store_failed", retryable: true, completed: accepted + duplicates + messages });
+      }
+      if (outcome === "stored") messages += 1;
+      else if (outcome === "ignored") ignored += 1;
+    }
+  }
+  return json(200, { status: accepted || messages ? "accepted" : duplicates ? "duplicate" : "ignored", accepted, duplicates, ignored, messages });
 }
 
-export function createMetaLeadAdsHandler(deps: { admin: AdminClient; config: WebhookConfig; fetchImpl?: typeof fetch }) {
+export function createMetaLeadAdsHandler(deps: { admin: AdminClient; config: WebhookConfig; fetchImpl?: typeof fetch; normalizeMessage?: NormalizeMessage }) {
   return async (request: Request): Promise<Response> => {
     if (request.method === "GET") {
       const url = new URL(request.url);
@@ -73,6 +87,6 @@ export function createMetaLeadAdsHandler(deps: { admin: AdminClient; config: Web
     if (request.method !== "POST") return json(405, { error: "method_not_allowed" });
     // HMAC sobre os bytes originais; só depois se descodifica o envelope.
     const rawBody = new Uint8Array(await request.arrayBuffer());
-    return handleLeadAdsPayload(deps.admin, deps.config, rawBody, request.headers.get("x-hub-signature-256"), deps.fetchImpl);
+    return handleLeadAdsPayload(deps.admin, deps.config, rawBody, request.headers.get("x-hub-signature-256"), deps.fetchImpl, deps.normalizeMessage);
   };
 }

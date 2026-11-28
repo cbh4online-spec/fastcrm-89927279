@@ -212,6 +212,17 @@ function PageCard({ page, forms, manager }: { page: MetaLeadPage; forms: MetaLea
           <div>
             <CardTitle className="text-base">{page.page_name ?? `Página ${page.page_id}`}</CardTitle>
             <CardDescription>ID {page.page_id} · ligada em {formatDate(page.subscribed_at ?? page.created_at)}</CardDescription>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Badge variant="secondary">Leads dos anúncios</Badge>
+              {page.messaging_enabled ? (
+                <>
+                  <Badge variant="secondary">Mensagens do Messenger</Badge>
+                  {page.instagram_username && <Badge variant="secondary">Mensagens do Instagram @{page.instagram_username}</Badge>}
+                </>
+              ) : (
+                <Badge variant="outline">Mensagens por ligar — volte a «Ligar com o Facebook»</Badge>
+              )}
+            </div>
           </div>
           {manager && (
             <div className="flex gap-2">

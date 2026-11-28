@@ -51,8 +51,11 @@ export function selectLeadReferences(payload: unknown): {
   if (payload.object !== "page") return { valid: true, references, ignoredEvents: payload.entry.length, invalidEvents };
 
   for (const entry of payload.entry) {
-    if (!isRecord(entry) || !isMetaId(entry.id) || !Array.isArray(entry.changes) || entry.changes.length > 50) return none;
-    for (const change of entry.changes) {
+    if (!isRecord(entry) || !isMetaId(entry.id)) return none;
+    // As entradas de mensagens (Messenger/Instagram) não trazem `changes`.
+    const changes = entry.changes === undefined ? [] : entry.changes;
+    if (!Array.isArray(changes) || changes.length > 50) return none;
+    for (const change of changes) {
       if (!isRecord(change) || change.field !== "leadgen") {
         ignoredEvents += 1;
         continue;
@@ -71,6 +74,59 @@ export function selectLeadReferences(payload: unknown): {
     }
   }
   return { valid: true, references, ignoredEvents, invalidEvents };
+}
+
+export type MessagingEvent = {
+  channel: "messenger" | "instagram";
+  /** ID da Página (Messenger) ou da conta profissional de Instagram que recebeu a mensagem. */
+  accountId: string;
+  senderId: string;
+  recipientId: string;
+  messageId: string | null;
+  text: string;
+  attachments: { type: string; url: string | null }[];
+  timestamp: string;
+};
+
+/** Extrai as mensagens recebidas (Messenger e Instagram) de um envelope de webhook; ignora ecos e eventos sem mensagem. */
+export function selectMessagingEvents(payload: unknown): MessagingEvent[] {
+  if (!isRecord(payload) || !Array.isArray(payload.entry) || payload.entry.length > 25) return [];
+  if (payload.object !== "page" && payload.object !== "instagram") return [];
+  const channel = payload.object === "instagram" ? "instagram" : "messenger";
+  const events: MessagingEvent[] = [];
+  for (const entry of payload.entry) {
+    if (!isRecord(entry) || !isMetaId(entry.id) || !Array.isArray(entry.messaging)) continue;
+    for (const item of entry.messaging.slice(0, 50)) {
+      if (!isRecord(item) || !isRecord(item.sender) || !isRecord(item.recipient) || !isRecord(item.message)) continue;
+      const senderId = item.sender.id;
+      const recipientId = item.recipient.id;
+      if (!isMetaId(senderId) || !isMetaId(recipientId)) continue;
+      // Ecos (o que a própria Página enviou) e mensagens que não são para esta conta ficam de fora.
+      if (item.message.is_echo === true || senderId === entry.id || recipientId !== entry.id) continue;
+      const attachments: MessagingEvent["attachments"] = [];
+      if (Array.isArray(item.message.attachments)) {
+        for (const attachment of item.message.attachments.slice(0, 10)) {
+          if (!isRecord(attachment)) continue;
+          const url = isRecord(attachment.payload) && typeof attachment.payload.url === "string" ? attachment.payload.url.slice(0, 2000) : null;
+          attachments.push({ type: typeof attachment.type === "string" ? attachment.type.slice(0, 40) : "file", url });
+        }
+      }
+      const text = typeof item.message.text === "string" ? item.message.text.replace(/\u0000/g, "").slice(0, 8000) : "";
+      if (!text && !attachments.length) continue;
+      const millis = typeof item.timestamp === "number" && Number.isFinite(item.timestamp) ? item.timestamp : Date.now();
+      events.push({
+        channel,
+        accountId: entry.id,
+        senderId,
+        recipientId,
+        messageId: typeof item.message.mid === "string" && item.message.mid.length <= 500 ? item.message.mid : null,
+        text,
+        attachments,
+        timestamp: new Date(millis).toISOString(),
+      });
+    }
+  }
+  return events;
 }
 
 export type GraphLead = {
