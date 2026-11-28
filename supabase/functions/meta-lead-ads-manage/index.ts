@@ -355,7 +355,15 @@ Deno.serve(async (req) => {
         else if (outcome.kind === "ignored") counts.ignored += 1;
         else counts.failed += 1;
       }
-      return json({ ok: true, ...counts });
+      // Leads que entraram antes de o seguimento existir (ou em que falhou) recebem agora a tarefa em falta.
+      let followups = 0;
+      try {
+        const { data: requested } = await admin.rpc("meta_lead_ads_request_followup", { p_workspace_id: ws, p_form_id: form.form_id });
+        followups = typeof requested === "number" ? requested : 0;
+      } catch {
+        // o seguimento em falta nunca faz falhar a importação
+      }
+      return json({ ok: true, ...counts, followups });
     }
 
     // Ações sobre uma Página já ligada a este workspace.

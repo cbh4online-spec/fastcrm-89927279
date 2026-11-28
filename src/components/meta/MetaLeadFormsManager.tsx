@@ -28,7 +28,7 @@ type ConnectResult = {
   ticket?: string;
   results?: { pageId: string; name: string | null; ok: boolean; message?: string; forms?: number }[];
 };
-type ImportResult = { imported: number; duplicates: number; ignored: number; failed: number };
+type ImportResult = { imported: number; duplicates: number; ignored: number; failed: number; followups?: number };
 
 const parseTags = (value: string) =>
   [...new Set(value.split(",").map((tag) => tag.trim()).filter(Boolean))].slice(0, 10);
@@ -197,7 +197,8 @@ function PageCard({ page, forms, manager }: { page: MetaLeadPage; forms: MetaLea
     importLeads.mutate({ action: "import_leads", formId: form.form_id }, {
       onSuccess: (result) =>
         toast.success(`${result.imported} lead(s) importados`, {
-          description: `${result.duplicates} já existiam, ${result.ignored} sem contacto válido${result.failed ? `, ${result.failed} falharam` : ""}.`,
+          description: `${result.duplicates} já existiam, ${result.ignored} sem contacto válido${result.failed ? `, ${result.failed} falharam` : ""}.`
+            + (result.followups ? ` Seguimento em falta criado para ${result.followups} lead(s).` : ""),
         }),
       onError: (error) => toast.error((error as Error).message),
       onSettled: () => setImporting(null),
