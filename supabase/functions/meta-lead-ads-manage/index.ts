@@ -37,44 +37,55 @@ const FORM_PUBLIC = "form_id, page_id, form_name, form_status, enabled, tags, le
 
 type Candidate = { id: string; name: string | null; token: string };
 
-/** Aceita um token de utilizador (lista as Páginas que gere) ou um token de Página (só essa). */
-async function resolveCandidates(config: MetaLeadAdsConfig, token: string): Promise<Candidate[] | null> {
-  let userToken = token;
-  // Troca por token de longa duração: os tokens de Página que dele derivam não expiram.
-  if (config.appId) {
-    try {
-      const url = new URL("https://graph.facebook.com/v26.0/oauth/access_token");
-      url.searchParams.set("grant_type", "fb_exchange_token");
-      url.searchParams.set("client_id", config.appId);
-      url.searchParams.set("client_secret", config.appSecret);
-      url.searchParams.set("fb_exchange_token", token);
-      const response = await fetch(url, { headers: { Accept: "application/json" } });
-      const body = response.ok ? await response.json() : null;
-      if (typeof body?.access_token === "string" && body.access_token.length >= 20) userToken = body.access_token;
-    } catch {
-      // segue com o token original
-    }
+/** Troca um token curto por um de longa duração; devolve null (com o código de erro registado) se a Meta recusar. */
+async function exchangeLongLived(config: MetaLeadAdsConfig, token: string): Promise<string | null> {
+  if (!config.appId) return null;
+  try {
+    const url = new URL("https://graph.facebook.com/v26.0/oauth/access_token");
+    url.searchParams.set("grant_type", "fb_exchange_token");
+    url.searchParams.set("client_id", config.appId);
+    url.searchParams.set("client_secret", config.appSecret);
+    url.searchParams.set("fb_exchange_token", token);
+    const response = await fetch(url, { headers: { Accept: "application/json" } });
+    const body = await response.json().catch(() => null);
+    if (response.ok && typeof body?.access_token === "string" && body.access_token.length >= 20) return body.access_token;
+    const code = body?.error?.code;
+    console.warn(JSON.stringify({ event: "meta_lead_ads_manage", category: "token_exchange_failed",
+      http_status: response.status, ...(Number.isSafeInteger(code) ? { meta_error_code: code } : {}) }));
+  } catch {
+    console.warn(JSON.stringify({ event: "meta_lead_ads_manage", category: "token_exchange_exception" }));
   }
+  return null;
+}
 
-  const accounts = await graphRequest(config, userToken, "me/accounts", { params: { fields: "id,name,access_token", limit: "100" } });
-  if (accounts.ok) {
+/**
+ * Aceita um token de utilizador (lista as Páginas que gere) ou um token de Página (só essa).
+ * Usa primeiro o token de longa duração: os tokens de Página que dele derivam não expiram.
+ */
+async function resolveCandidates(config: MetaLeadAdsConfig, token: string): Promise<Candidate[] | null> {
+  const longLived = await exchangeLongLived(config, token);
+  const attempts = longLived && longLived !== token ? [longLived, token] : [token];
+
+  for (const attempt of attempts) {
+    const accounts = await graphRequest(config, attempt, "me/accounts", { params: { fields: "id,name,access_token", limit: "100" } });
+    if (!accounts.ok) continue;
     const list = (accounts.data as { data?: unknown[] }).data;
-    if (Array.isArray(list) && list.length) {
-      const candidates: Candidate[] = [];
-      for (const item of list as { id?: unknown; name?: unknown; access_token?: unknown }[]) {
-        if (isMetaId(item?.id) && typeof item.access_token === "string") {
-          candidates.push({ id: item.id, name: typeof item.name === "string" ? item.name.slice(0, 200) : null, token: item.access_token });
-        }
+    const candidates: Candidate[] = [];
+    for (const item of (Array.isArray(list) ? list : []) as { id?: unknown; name?: unknown; access_token?: unknown }[]) {
+      if (isMetaId(item?.id) && typeof item.access_token === "string") {
+        candidates.push({ id: item.id, name: typeof item.name === "string" ? item.name.slice(0, 200) : null, token: item.access_token });
       }
-      if (candidates.length) return candidates;
     }
+    if (candidates.length) return candidates;
   }
   // Token de Página: /me é a própria Página.
-  const me = await graphRequest(config, token, "me", { params: { fields: "id,name" } });
-  if (!me.ok) return null;
-  const page = me.data as { id?: unknown; name?: unknown };
-  if (!isMetaId(page.id)) return null;
-  return [{ id: page.id, name: typeof page.name === "string" ? page.name.slice(0, 200) : null, token }];
+  for (const attempt of attempts) {
+    const me = await graphRequest(config, attempt, "me", { params: { fields: "id,name" } });
+    if (!me.ok) continue;
+    const page = me.data as { id?: unknown; name?: unknown };
+    if (isMetaId(page.id)) return [{ id: page.id, name: typeof page.name === "string" ? page.name.slice(0, 200) : null, token: attempt }];
+  }
+  return null;
 }
 
 async function tokenExpiry(config: MetaLeadAdsConfig, token: string): Promise<string | null> {
@@ -186,8 +197,9 @@ Deno.serve(async (req) => {
           continue;
         }
         const now = new Date().toISOString();
+        const expiresAt = await tokenExpiry(config, candidate.token);
         const row = {
-          page_name: candidate.name, page_access_token: candidate.token, token_expires_at: await tokenExpiry(config, candidate.token),
+          page_name: candidate.name, page_access_token: candidate.token, token_expires_at: expiresAt,
           is_active: true, subscribed_at: now, updated_at: now,
         };
         const { error } = existing
@@ -201,8 +213,10 @@ Deno.serve(async (req) => {
         const forms = page?.page_access_token
           ? await syncForms(admin, config, { ...page, page_access_token: page.page_access_token })
           : { ok: false as const, code: null };
+        const warning = !forms.ok ? "Página ligada, mas não foi possível ler os formulários. Use «Atualizar formulários»."
+          : expiresAt ? "Página ligada, mas a Meta só deu um acesso temporário. Volte a ligar antes de expirar." : undefined;
         results.push({ pageId: candidate.id, name: candidate.name, ok: true, forms: forms.ok ? forms.synced : 0,
-          ...(forms.ok ? {} : { message: "Página ligada, mas não foi possível ler os formulários. Use «Atualizar formulários»." }) });
+          ...(warning ? { message: warning } : {}) });
       }
       return json({ ok: results.some((result) => result.ok), results });
     }
