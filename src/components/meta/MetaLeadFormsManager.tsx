@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
 import {
   type MetaLeadForm,
   type MetaLeadPage,
@@ -309,7 +310,17 @@ function PageCard({ page, forms, manager }: { page: MetaLeadPage; forms: MetaLea
 export function MetaLeadFormsManager() {
   const { data, isLoading, error } = useMetaLeadAdsStatus();
   const [connectOpen, setConnectOpen] = useState(false);
+  const { currentWorkspace } = useWorkspace();
 
+  // Sem organização escolhida (ou sem sessão) não há pedido ao servidor: não é um erro de carregamento.
+  if (!currentWorkspace) {
+    return (
+      <Alert>
+        <AlertTitle>Escolha uma organização</AlertTitle>
+        <AlertDescription>Inicie sessão e escolha a organização onde quer receber os leads dos anúncios.</AlertDescription>
+      </Alert>
+    );
+  }
   if (isLoading) return <Skeleton className="h-64 w-full" />;
   if (error || !data) {
     return (
