@@ -28,7 +28,7 @@ O servidor subscreve a app aos leads da Página, guarda o token (nunca devolvido
 Requisitos na app Meta (Facebook Login for Business):
 1. Definições → «Valid OAuth Redirect URIs»: acrescentar `https://fastcrm.metodopare.ai/dashboard/meta/lead-forms`.
 2. Configurações → criar uma configuração de token de utilizador com acesso a Páginas e as permissões acima,
-   e guardar o seu ID no segredo `META_LEAD_ADS_LOGIN_CONFIG_ID` (sem ele, o pedido usa os âmbitos diretamente).
+   (na app FastCRM: «FastCRM Lead Ads», ID 1562796209240114, já assumido no código). Outra app define o seu ID em `META_LEAD_ADS_LOGIN_CONFIG_ID`.
  Enquanto a app não tiver acesso avançado às
 permissões (App Review), só quem tem função na app consegue autorizar.
 

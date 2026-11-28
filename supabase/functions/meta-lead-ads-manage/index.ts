@@ -94,6 +94,16 @@ async function resolveCandidates(config: MetaLeadAdsConfig, token: string): Prom
   return null;
 }
 
+// A app usa «Facebook Login for Business»: o pedido de autorização leva o ID de uma configuração de login
+// (permissões de leads e Páginas) em vez dos âmbitos. Não é segredo. Outra app define o seu por variável.
+const DEFAULT_APP_ID = "2582678412103949";
+const DEFAULT_LOGIN_CONFIG_ID = "1562796209240114"; // «FastCRM Lead Ads»
+function loginConfigId(appId: string): string | null {
+  const fromEnv = Deno.env.get("META_LEAD_ADS_LOGIN_CONFIG_ID") ?? "";
+  if (/^\d{5,32}$/.test(fromEnv)) return fromEnv;
+  return appId === DEFAULT_APP_ID ? DEFAULT_LOGIN_CONFIG_ID : null;
+}
+
 /** Caminho da página que inicia e recebe o «Ligar com o Facebook»; o resto do endereço é validado pela Meta. */
 const OAUTH_RETURN_PATH = "/dashboard/meta/lead-forms";
 export const OAUTH_SCOPES = ["leads_retrieval", "pages_manage_metadata", "pages_show_list", "pages_read_engagement", "business_management"];
@@ -219,9 +229,7 @@ Deno.serve(async (req) => {
         admin.from("meta_lead_forms").select(FORM_PUBLIC).eq("workspace_id", ws).order("last_lead_at", { ascending: false, nullsFirst: false }),
       ]);
       return json({ manager, configured, pages: pages ?? [], forms: forms ?? [],
-        // A app usa «Facebook Login for Business»: quando há uma configuração de login, vai o seu ID em vez dos âmbitos.
-        oauth: webhook.appId ? { appId: webhook.appId, scopes: OAUTH_SCOPES, graphVersion: "v26.0",
-          configId: /^\d{5,32}$/.test(Deno.env.get("META_LEAD_ADS_LOGIN_CONFIG_ID") ?? "") ? Deno.env.get("META_LEAD_ADS_LOGIN_CONFIG_ID") : null } : null });
+        oauth: webhook.appId ? { appId: webhook.appId, scopes: OAUTH_SCOPES, graphVersion: "v26.0", configId: loginConfigId(webhook.appId) } : null });
     }
 
     if (!manager) return json({ error: "forbidden", message: "Só gestores podem alterar a ligação à Meta." }, 403);
