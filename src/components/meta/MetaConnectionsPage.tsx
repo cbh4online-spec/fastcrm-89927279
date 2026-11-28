@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -77,6 +77,7 @@ export function MetaConnectionsPage() {
   const { data: connections = [], isLoading } = useMetaConnections();
   const { data: assets = [] } = useMetaAssets();
   const oauthStart = useMetaOAuthStart();
+  const navigate = useNavigate();
   const igOauthStart = useInstagramOAuthStart();
   const syncAssets = useSyncAssets();
   const deleteConnection = useDeleteConnection();
@@ -93,35 +94,12 @@ export function MetaConnectionsPage() {
     setSearchParams(searchParams, { replace: true });
   };
 
-  const handleConnect = async () => {
-    if (!currentWorkspace?.id || !user?.id) return;
-    try {
-      const data = await oauthStart.mutateAsync({
-        workspaceId: currentWorkspace.id,
-        userId: user.id,
-      });
-      if (data?.auth_url) {
-        window.location.href = data.auth_url;
-      }
-    } catch (err) {
-      toast.error("Falha ao iniciar autenticação Meta");
-    }
-  };
+  // A ligação antiga usava uma app Meta que já não está ativa («App not active»).
+  // Páginas, leads e mensagens ligam-se agora em Meta → Formulários.
+  const handleConnect = () => navigate("/dashboard/meta/lead-forms");
 
-  const handleConnectInstagram = async () => {
-    if (!currentWorkspace?.id || !user?.id) return;
-    try {
-      const data = await igOauthStart.mutateAsync({
-        workspaceId: currentWorkspace.id,
-        userId: user.id,
-      });
-      if (data?.auth_url) {
-        window.location.href = data.auth_url;
-      }
-    } catch (err) {
-      toast.error("Falha ao iniciar autenticação Instagram");
-    }
-  };
+  // O Instagram liga-se pela Página do Facebook a que está associado, também em Meta → Formulários.
+  const handleConnectInstagram = () => navigate("/dashboard/meta/lead-forms");
 
   const handleSync = (connectionId: string) => {
     if (!currentWorkspace?.id) return;
