@@ -87,6 +87,7 @@
 - [x] Respeitar preços de catálogo com IVA incluído na criação e edição; cinco testes aprovados e rascunho da Karine confirmado após refresh: 16,18 € + 3,72 € IVA = 19,90 €, custos intactos. Vistas Gestão/Documento verificadas sem erros; layout móvel existente apresenta cortes (não alterado neste pedido).
 
 ## Publicação Meta Lead Ads (2026-11-28)
+- [x] Publicação das 22:09 UTC: main alinhada com origin/main (f6b6394e4), meta-lead-ads-manage publicada, compilação automática OK e 20 testes Meta aprovados; análise de segurança concluída sem resultados críticos, preparada para solicitar publicação do site.
 - [x] Main confirmada; 0159 aplicada pelo migrador (registo idempotente adicional 0160); três funções publicadas; compilação automática OK e 20 testes Meta aprovados, sem alterar ENSI.
 - [x] Validação final concluída e aplicação preparada para o pedido de publicação.
 - [x] Seguimento Meta: main alinhada com origin/main; 0161 aplicada pelo migrador (registo idempotente 0162), quatro opções e trigger confirmados antes do deploy de meta-lead-ads-manage; compilação automática OK e 20 testes Meta aprovados. Preparado para solicitar publicação.
