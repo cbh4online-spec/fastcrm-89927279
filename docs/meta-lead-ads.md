@@ -15,9 +15,19 @@ no workspace que ligou a Página, com as respostas nas notas e as etiquetas esco
 
 ## Ligar uma Página (gestores)
 
-Em **Meta → Formulários** (`/dashboard/meta/lead-forms`): «Ligar Página», colar um token com
-`leads_retrieval`, `pages_manage_metadata`, `pages_show_list` e `pages_read_engagement`.
+Em **Meta → Formulários** (`/dashboard/meta/lead-forms`):
+
+- **Ligar com o Facebook**: abre o ecrã de autorização da Meta, o gestor escolhe as Páginas e volta ao CRM.
+  O código devolvido é trocado no servidor por um token de longa duração. Com várias Páginas autorizadas,
+  o gestor escolhe quais ficam na organização (o token viaja cifrado num bilhete de 10 minutos, nunca em claro).
+- **Ligar com token**: alternativa manual, com um token com `leads_retrieval`, `pages_manage_metadata`,
+  `pages_show_list` e `pages_read_engagement`.
+
 O servidor subscreve a app aos leads da Página, guarda o token (nunca devolvido) e lista os formulários.
+
+Requisito único na app Meta (Facebook Login → Definições): acrescentar a «Valid OAuth Redirect URIs»
+`https://fastcrm.metodopare.ai/dashboard/meta/lead-forms`. Enquanto a app não tiver acesso avançado às
+permissões (App Review), só quem tem função na app consegue autorizar.
 
 - **Receber automaticamente os formulários novos**: ligado por omissão; anúncios novos não precisam de configuração.
 - **Etiquetas**: por Página e por formulário; somam-se a «Meta Lead Ads».

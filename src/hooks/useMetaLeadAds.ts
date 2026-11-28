@@ -33,10 +33,13 @@ export type MetaLeadAdsStatus = {
   configured: boolean;
   pages: MetaLeadPage[];
   forms: MetaLeadForm[];
+  /** Dados públicos para abrir o ecrã de autorização da Meta («Ligar com o Facebook»). */
+  oauth: { appId: string; scopes: string[]; graphVersion: string } | null;
 };
 
 export type MetaLeadAdsAction =
-  | { action: "connect"; token: string; pageIds?: string[] }
+  | { action: "connect"; token?: string; ticket?: string; pageIds?: string[] }
+  | { action: "oauth_connect"; code: string; redirectUri: string }
   | { action: "sync_forms"; pageId: string }
   | {
     action: "update_page"; pageId: string; acceptAllForms?: boolean; defaultTags?: string[];

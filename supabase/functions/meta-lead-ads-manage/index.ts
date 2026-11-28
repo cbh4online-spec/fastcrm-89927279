@@ -21,8 +21,12 @@ const metaId = z.string().regex(/^\d{1,64}$/);
 const tags = z.array(z.string().trim().min(1).max(60)).max(10);
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("status"), workspaceId: z.string().uuid() }),
+  // `token`: colado pelo gestor. `ticket`: autorização «Ligar com o Facebook» à espera da escolha de Páginas.
   z.object({ action: z.literal("connect"), workspaceId: z.string().uuid(),
-    token: z.string().trim().min(20).max(2000), pageIds: z.array(metaId).max(25).optional() }),
+    token: z.string().trim().min(20).max(2000).optional(), ticket: z.string().min(40).max(6000).optional(),
+    pageIds: z.array(metaId).max(25).optional() }),
+  z.object({ action: z.literal("oauth_connect"), workspaceId: z.string().uuid(),
+    code: z.string().trim().min(10).max(2000), redirectUri: z.string().url().max(500) }),
   z.object({ action: z.literal("sync_forms"), workspaceId: z.string().uuid(), pageId: metaId }),
   z.object({ action: z.literal("update_page"), workspaceId: z.string().uuid(), pageId: metaId,
     acceptAllForms: z.boolean().optional(), defaultTags: tags.optional(),
@@ -88,6 +92,61 @@ async function resolveCandidates(config: MetaLeadAdsConfig, token: string): Prom
     if (isMetaId(page.id)) return [{ id: page.id, name: typeof page.name === "string" ? page.name.slice(0, 200) : null, token: attempt }];
   }
   return null;
+}
+
+/** Caminho da página que inicia e recebe o «Ligar com o Facebook»; o resto do endereço é validado pela Meta. */
+const OAUTH_RETURN_PATH = "/dashboard/meta/lead-forms";
+export const OAUTH_SCOPES = ["leads_retrieval", "pages_manage_metadata", "pages_show_list", "pages_read_engagement", "business_management"];
+
+/** Troca o código devolvido pelo ecrã de autorização da Meta por um token de utilizador. */
+async function exchangeOAuthCode(config: MetaLeadAdsConfig, code: string, redirectUri: string): Promise<string | null> {
+  if (!config.appId) return null;
+  try {
+    const url = new URL("https://graph.facebook.com/v26.0/oauth/access_token");
+    url.searchParams.set("client_id", config.appId);
+    url.searchParams.set("client_secret", config.appSecret);
+    url.searchParams.set("redirect_uri", redirectUri);
+    url.searchParams.set("code", code);
+    const response = await fetch(url, { headers: { Accept: "application/json" } });
+    const body = await response.json().catch(() => null);
+    if (response.ok && typeof body?.access_token === "string" && body.access_token.length >= 20) return body.access_token;
+    const errorCode = body?.error?.code;
+    console.warn(JSON.stringify({ event: "meta_lead_ads_manage", category: "oauth_code_exchange_failed",
+      http_status: response.status, ...(Number.isSafeInteger(errorCode) ? { meta_error_code: errorCode } : {}) }));
+  } catch {
+    console.warn(JSON.stringify({ event: "meta_lead_ads_manage", category: "oauth_code_exchange_exception" }));
+  }
+  return null;
+}
+
+// Bilhete: o token de utilizador cifrado (AES-GCM) e preso a quem autorizou e à organização, válido 10 minutos.
+// Permite escolher as Páginas num segundo passo sem o token passar em claro pelo browser nem ser guardado.
+async function ticketKey(config: MetaLeadAdsConfig) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`meta-lead-ads-ticket:${config.appSecret}`));
+  return crypto.subtle.importKey("raw", digest, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+const toBase64Url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const fromBase64Url = (text: string) => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (char) => char.charCodeAt(0));
+
+async function sealTicket(config: MetaLeadAdsConfig, token: string, userId: string, workspaceId: string): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plain = new TextEncoder().encode(JSON.stringify({ t: token, u: userId, w: workspaceId, e: Date.now() + 10 * 60_000 }));
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await ticketKey(config), plain));
+  const out = new Uint8Array(iv.length + cipher.length);
+  out.set(iv); out.set(cipher, iv.length);
+  return toBase64Url(out);
+}
+
+async function openTicket(config: MetaLeadAdsConfig, ticket: string, userId: string, workspaceId: string): Promise<string | null> {
+  try {
+    const bytes = fromBase64Url(ticket);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, await ticketKey(config), bytes.slice(12));
+    const data = JSON.parse(new TextDecoder().decode(plain)) as { t?: unknown; u?: unknown; w?: unknown; e?: unknown };
+    if (typeof data.t !== "string" || data.u !== userId || data.w !== workspaceId || typeof data.e !== "number" || data.e < Date.now()) return null;
+    return data.t;
+  } catch {
+    return null;
+  }
 }
 
 async function tokenExpiry(config: MetaLeadAdsConfig, token: string): Promise<string | null> {
@@ -159,7 +218,8 @@ Deno.serve(async (req) => {
         admin.from("meta_lead_pages").select(PAGE_PUBLIC).eq("workspace_id", ws).eq("is_active", true).order("created_at"),
         admin.from("meta_lead_forms").select(FORM_PUBLIC).eq("workspace_id", ws).order("last_lead_at", { ascending: false, nullsFirst: false }),
       ]);
-      return json({ manager, configured, pages: pages ?? [], forms: forms ?? [] });
+      return json({ manager, configured, pages: pages ?? [], forms: forms ?? [],
+        oauth: webhook.appId ? { appId: webhook.appId, scopes: OAUTH_SCOPES, graphVersion: "v26.0" } : null });
     }
 
     if (!manager) return json({ error: "forbidden", message: "Só gestores podem alterar a ligação à Meta." }, 403);
@@ -173,16 +233,7 @@ Deno.serve(async (req) => {
       return data as { page_id: string; workspace_id: string; page_name: string | null; page_access_token: string | null; accept_all_forms: boolean; default_tags: string[]; is_active: boolean } | null;
     };
 
-    if (body.action === "connect") {
-      const candidates = await resolveCandidates(config, body.token);
-      if (!candidates) return json({ error: "invalid_token", message: graphMessage(190) }, 400);
-      // Sem escolha e com várias Páginas: devolve a lista para o gestor escolher (sem guardar nada).
-      if (!body.pageIds && candidates.length > 1) {
-        return json({ needsSelection: true, pages: candidates.map(({ id, name }) => ({ id, name })) });
-      }
-      const chosen = body.pageIds ? candidates.filter((candidate) => body.pageIds!.includes(candidate.id)) : candidates;
-      if (!chosen.length) return json({ error: "no_pages", message: "O token não dá acesso às Páginas escolhidas." }, 400);
-
+    const connectPages = async (chosen: Candidate[]) => {
       const results: { pageId: string; name: string | null; ok: boolean; message?: string; forms?: number }[] = [];
       for (const candidate of chosen) {
         const { data: existing } = await admin.from("meta_lead_pages").select("workspace_id").eq("page_id", candidate.id).maybeSingle();
@@ -220,6 +271,46 @@ Deno.serve(async (req) => {
         results.push({ pageId: candidate.id, name: candidate.name, ok: true, forms: forms.ok ? forms.synced : 0,
           ...(warning ? { message: warning } : {}) });
       }
+      return results;
+    };
+
+    if (body.action === "oauth_connect") {
+      let redirect: URL;
+      try { redirect = new URL(body.redirectUri); } catch { return json({ error: "invalid_input", message: "Pedido inválido." }, 400); }
+      if (redirect.protocol !== "https:" || redirect.pathname !== OAUTH_RETURN_PATH || redirect.search || redirect.hash) {
+        return json({ error: "invalid_redirect", message: "Endereço de retorno inválido." }, 400);
+      }
+      const userToken = await exchangeOAuthCode(config, body.code, body.redirectUri);
+      if (!userToken) return json({ error: "oauth_failed", message: "A Meta não confirmou a autorização. Tente ligar de novo." }, 400);
+      // A Meta só devolve as Páginas que o utilizador escolheu no ecrã de autorização.
+      const candidates = await resolveCandidates(config, userToken);
+      if (!candidates?.length) {
+        return json({ error: "no_pages", message: "A autorização não incluiu nenhuma Página. Volte a ligar e escolha a Página no ecrã da Meta." }, 400);
+      }
+      // Várias Páginas autorizadas: o gestor escolhe quais ficam nesta organização.
+      if (candidates.length > 1) {
+        return json({ needsSelection: true, pages: candidates.map(({ id, name }) => ({ id, name })),
+          ticket: await sealTicket(config, userToken, auth.userId, ws) });
+      }
+      const results = await connectPages(candidates);
+      return json({ ok: results.some((result) => result.ok), results });
+    }
+
+    if (body.action === "connect") {
+      const token = body.ticket ? await openTicket(config, body.ticket, auth.userId, ws) : body.token ?? null;
+      if (!token) {
+        return json({ error: "invalid_token", message: body.ticket ? "A autorização expirou. Volte a ligar com o Facebook." : "Cole um token de acesso." }, 400);
+      }
+      const candidates = await resolveCandidates(config, token);
+      if (!candidates) return json({ error: "invalid_token", message: graphMessage(190) }, 400);
+      // Sem escolha e com várias Páginas: devolve a lista para o gestor escolher (sem guardar nada).
+      if (!body.pageIds && candidates.length > 1) {
+        return json({ needsSelection: true, pages: candidates.map(({ id, name }) => ({ id, name })) });
+      }
+      const chosen = body.pageIds ? candidates.filter((candidate) => body.pageIds!.includes(candidate.id)) : candidates;
+      if (!chosen.length) return json({ error: "no_pages", message: "O token não dá acesso às Páginas escolhidas." }, 400);
+
+      const results = await connectPages(chosen);
       return json({ ok: results.some((result) => result.ok), results });
     }
 

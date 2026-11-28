@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Download, Link2, Loader2, Plus, RefreshCw, Unplug } from "lucide-react";
+import { Download, Facebook, KeyRound, Link2, Loader2, RefreshCw, Unplug } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,16 +13,19 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import {
+  type MetaLeadAdsStatus,
   type MetaLeadForm,
   type MetaLeadPage,
   useMetaLeadAdsAction,
   useMetaLeadAdsStatus,
 } from "@/hooks/useMetaLeadAds";
 
+type PageChoice = { id: string; name: string | null };
 type ConnectResult = {
   ok?: boolean;
   needsSelection?: boolean;
-  pages?: { id: string; name: string | null }[];
+  pages?: PageChoice[];
+  ticket?: string;
   results?: { pageId: string; name: string | null; ok: boolean; message?: string; forms?: number }[];
 };
 type ImportResult = { imported: number; duplicates: number; ignored: number; failed: number };
@@ -52,32 +55,61 @@ function TagsInput({ value, disabled, onSave, label }: { value: string[]; disabl
   );
 }
 
-function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+const OAUTH_STATE_KEY = "meta-lead-ads-oauth";
+const OAUTH_RETURN_PATH = "/dashboard/meta/lead-forms";
+
+function showConnectResults(result: ConnectResult) {
+  for (const item of result.results ?? []) {
+    const name = item.name ?? item.pageId;
+    if (item.ok) toast.success(`${name} ligada`, { description: item.message ?? `${item.forms ?? 0} formulário(s) encontrados.` });
+    else toast.error(`${name}: não foi possível ligar`, { description: item.message });
+  }
+}
+
+/** Abre o ecrã de autorização da Meta; o `state` fica neste browser para validar o regresso. */
+function startFacebookLogin(oauth: NonNullable<MetaLeadAdsStatus["oauth"]>, workspaceId: string) {
+  const state = crypto.randomUUID();
+  sessionStorage.setItem(OAUTH_STATE_KEY, JSON.stringify({ state, workspaceId }));
+  const url = new URL(`https://www.facebook.com/${oauth.graphVersion}/dialog/oauth`);
+  url.searchParams.set("client_id", oauth.appId);
+  url.searchParams.set("redirect_uri", `${window.location.origin}${OAUTH_RETURN_PATH}`);
+  url.searchParams.set("state", state);
+  url.searchParams.set("scope", oauth.scopes.join(","));
+  window.location.assign(url.toString());
+}
+
+type OAuthSelection = { ticket: string; pages: PageChoice[] };
+
+function ConnectDialog({ open, onOpenChange, selection }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Autorização «Ligar com o Facebook» com várias Páginas, à espera da escolha. */
+  selection: OAuthSelection | null;
+}) {
   const connect = useMetaLeadAdsAction<ConnectResult>();
   const [token, setToken] = useState("");
-  const [choices, setChoices] = useState<{ id: string; name: string | null }[] | null>(null);
+  const [tokenChoices, setTokenChoices] = useState<PageChoice[] | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
+  const choices = selection?.pages ?? tokenChoices;
 
   const close = () => {
     setToken("");
-    setChoices(null);
+    setTokenChoices(null);
     setSelected([]);
     onOpenChange(false);
   };
 
   const submit = async (pageIds?: string[]) => {
     try {
-      const result = await connect.mutateAsync({ action: "connect", token: token.trim(), pageIds });
+      const result = await connect.mutateAsync(
+        selection ? { action: "connect", ticket: selection.ticket, pageIds } : { action: "connect", token: token.trim(), pageIds },
+      );
       if (result.needsSelection && result.pages) {
-        setChoices(result.pages);
+        setTokenChoices(result.pages);
         setSelected([]);
         return;
       }
-      for (const item of result.results ?? []) {
-        const name = item.name ?? item.pageId;
-        if (item.ok) toast.success(`${name} ligada`, { description: item.message ?? `${item.forms ?? 0} formulário(s) encontrados.` });
-        else toast.error(`${name}: não foi possível ligar`, { description: item.message });
-      }
+      showConnectResults(result);
       if (result.ok) close();
     } catch (error) {
       toast.error((error as Error).message);
@@ -88,8 +120,8 @@ function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Ligar Página do Facebook</DialogTitle>
-          <DialogDescription>
+          <DialogTitle>{selection ? "Escolher Páginas" : "Ligar Página com token"}</DialogTitle>
+          <DialogDescription className={selection ? "sr-only" : undefined}>
             Cole um token de acesso da Meta com as permissões <code>leads_retrieval</code>, <code>pages_manage_metadata</code>,{" "}
             <code>pages_show_list</code> e <code>pages_read_engagement</code>. O token fica guardado no servidor e nunca volta a ser mostrado.
           </DialogDescription>
@@ -97,7 +129,7 @@ function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
 
         {choices ? (
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">Este token gere várias Páginas. Escolha as que quer ligar a esta organização:</p>
+            <p className="text-sm text-muted-foreground">Tem acesso a várias Páginas. Escolha as que quer ligar a esta organização:</p>
             <div className="max-h-64 space-y-2 overflow-y-auto">
               {choices.map((page) => (
                 <label key={page.id} className="flex cursor-pointer items-center gap-3 rounded-md border p-3 text-sm">
@@ -355,7 +387,52 @@ function PageCard({ page, forms, manager }: { page: MetaLeadPage; forms: MetaLea
 export function MetaLeadFormsManager() {
   const { data, isLoading, error } = useMetaLeadAdsStatus();
   const [connectOpen, setConnectOpen] = useState(false);
+  const [selection, setSelection] = useState<OAuthSelection | null>(null);
   const { currentWorkspace } = useWorkspace();
+  const oauthConnect = useMetaLeadAdsAction<ConnectResult>();
+  const handledReturn = useRef(false);
+  const workspaceId = currentWorkspace?.id;
+  const { mutateAsync: finishOAuth } = oauthConnect;
+
+  // Regresso do ecrã de autorização da Meta: valida o `state` deste browser e conclui a ligação.
+  useEffect(() => {
+    if (!workspaceId || handledReturn.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const denied = params.get("error");
+    if (!code && !denied) return;
+    handledReturn.current = true;
+    let saved: { state?: string; workspaceId?: string } = {};
+    try {
+      saved = JSON.parse(sessionStorage.getItem(OAUTH_STATE_KEY) ?? "{}");
+      sessionStorage.removeItem(OAUTH_STATE_KEY);
+    } catch {
+      // sem estado guardado: o pedido é recusado abaixo
+    }
+    window.history.replaceState(null, "", OAUTH_RETURN_PATH);
+    if (denied || !code) {
+      toast.error("A ligação ao Facebook foi cancelada.");
+      return;
+    }
+    if (!saved.state || saved.state !== params.get("state")) {
+      toast.error("Não foi possível validar o regresso do Facebook. Tente ligar de novo.");
+      return;
+    }
+    if (saved.workspaceId !== workspaceId) {
+      toast.error("A organização mudou durante a ligação. Escolha a organização certa e ligue de novo.");
+      return;
+    }
+    finishOAuth({ action: "oauth_connect", code, redirectUri: `${window.location.origin}${OAUTH_RETURN_PATH}` })
+      .then((result) => {
+        if (result.needsSelection && result.pages && result.ticket) {
+          setSelection({ ticket: result.ticket, pages: result.pages });
+          setConnectOpen(true);
+          return;
+        }
+        showConnectResults(result);
+      })
+      .catch((error) => toast.error((error as Error).message));
+  }, [workspaceId, finishOAuth]);
 
   // Sem organização escolhida (ou sem sessão) não há pedido ao servidor: não é um erro de carregamento.
   if (!currentWorkspace) {
@@ -387,9 +464,17 @@ export function MetaLeadFormsManager() {
           </p>
         </div>
         {data.manager && (
-          <Button onClick={() => setConnectOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />Ligar Página
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {data.oauth && (
+              <Button disabled={oauthConnect.isPending} onClick={() => startFacebookLogin(data.oauth!, currentWorkspace.id)}>
+                {oauthConnect.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Facebook className="mr-2 h-4 w-4" />}
+                Ligar com o Facebook
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => { setSelection(null); setConnectOpen(true); }}>
+              <KeyRound className="mr-2 h-4 w-4" />Ligar com token
+            </Button>
+          </div>
         )}
       </div>
 
@@ -419,7 +504,11 @@ export function MetaLeadFormsManager() {
         ))
       )}
 
-      <ConnectDialog open={connectOpen} onOpenChange={setConnectOpen} />
+      <ConnectDialog
+        open={connectOpen}
+        selection={selection}
+        onOpenChange={(next) => { setConnectOpen(next); if (!next) setSelection(null); }}
+      />
     </div>
   );
 }
