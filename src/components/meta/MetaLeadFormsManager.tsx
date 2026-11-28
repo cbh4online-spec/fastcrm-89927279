@@ -217,6 +217,51 @@ function PageCard({ page, forms, manager }: { page: MetaLeadPage; forms: MetaLea
             />
           </div>
         </div>
+        <div className="space-y-3 rounded-md border bg-muted/30 p-3">
+          <p className="text-sm font-medium">Quando chega um lead</p>
+          <label className="flex flex-wrap items-center gap-3 text-sm">
+            <Switch
+              checked={page.create_task ?? true}
+              disabled={!manager || action.isPending}
+              onCheckedChange={(checked) =>
+                run({ action: "update_page", pageId: page.page_id, createTask: checked },
+                  checked ? "Passa a criar uma tarefa por lead" : "Deixa de criar tarefas")}
+            />
+            Criar tarefa «Responder ao lead» para o responsável, com prazo de
+            <select
+              aria-label="Prazo da tarefa"
+              className="h-8 rounded-md border bg-background px-2 text-sm"
+              value={page.task_due_hours ?? 1}
+              disabled={!manager || action.isPending || !(page.create_task ?? true)}
+              onChange={(event) =>
+                run({ action: "update_page", pageId: page.page_id, taskDueHours: Number(event.target.value) }, "Prazo guardado")}
+            >
+              {[1, 2, 4, 24, 48].map((hours) => (
+                <option key={hours} value={hours}>{hours === 1 ? "1 hora" : `${hours} horas`}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-3 text-sm">
+            <Switch
+              checked={page.check_contacts ?? true}
+              disabled={!manager || action.isPending}
+              onCheckedChange={(checked) =>
+                run({ action: "update_page", pageId: page.page_id, checkContacts: checked },
+                  checked ? "Passa a assinalar quem já é contacto" : "Deixa de verificar os contactos")}
+            />
+            Assinalar no lead quando a pessoa já existe nos Contactos
+          </label>
+          <label className="flex items-center gap-3 text-sm">
+            <Switch
+              checked={page.create_opportunity ?? false}
+              disabled={!manager || action.isPending}
+              onCheckedChange={(checked) =>
+                run({ action: "update_page", pageId: page.page_id, createOpportunity: checked },
+                  checked ? "Passa a criar uma oportunidade por lead" : "Deixa de criar oportunidades")}
+            />
+            Criar oportunidade na primeira etapa do funil predefinido
+          </label>
+        </div>
       </CardHeader>
       <CardContent>
         {forms.length === 0 ? (

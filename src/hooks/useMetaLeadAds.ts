@@ -11,6 +11,10 @@ export type MetaLeadPage = {
   subscribed_at: string | null;
   token_expires_at: string | null;
   created_at: string;
+  create_task: boolean;
+  task_due_hours: number;
+  check_contacts: boolean;
+  create_opportunity: boolean;
 };
 
 export type MetaLeadForm = {
@@ -34,7 +38,10 @@ export type MetaLeadAdsStatus = {
 export type MetaLeadAdsAction =
   | { action: "connect"; token: string; pageIds?: string[] }
   | { action: "sync_forms"; pageId: string }
-  | { action: "update_page"; pageId: string; acceptAllForms?: boolean; defaultTags?: string[] }
+  | {
+    action: "update_page"; pageId: string; acceptAllForms?: boolean; defaultTags?: string[];
+    createTask?: boolean; taskDueHours?: number; checkContacts?: boolean; createOpportunity?: boolean;
+  }
   | { action: "update_form"; formId: string; enabled?: boolean; tags?: string[] }
   | { action: "import_leads"; formId: string }
   | { action: "disconnect"; pageId: string };

@@ -25,14 +25,16 @@ const Body = z.discriminatedUnion("action", [
     token: z.string().trim().min(20).max(2000), pageIds: z.array(metaId).max(25).optional() }),
   z.object({ action: z.literal("sync_forms"), workspaceId: z.string().uuid(), pageId: metaId }),
   z.object({ action: z.literal("update_page"), workspaceId: z.string().uuid(), pageId: metaId,
-    acceptAllForms: z.boolean().optional(), defaultTags: tags.optional() }),
+    acceptAllForms: z.boolean().optional(), defaultTags: tags.optional(),
+    createTask: z.boolean().optional(), taskDueHours: z.number().int().min(1).max(168).optional(),
+    checkContacts: z.boolean().optional(), createOpportunity: z.boolean().optional() }),
   z.object({ action: z.literal("update_form"), workspaceId: z.string().uuid(), formId: metaId,
     enabled: z.boolean().optional(), tags: tags.optional() }),
   z.object({ action: z.literal("import_leads"), workspaceId: z.string().uuid(), formId: metaId }),
   z.object({ action: z.literal("disconnect"), workspaceId: z.string().uuid(), pageId: metaId }),
 ]);
 
-const PAGE_PUBLIC = "page_id, page_name, accept_all_forms, default_tags, is_active, subscribed_at, token_expires_at, created_at";
+const PAGE_PUBLIC = "page_id, page_name, accept_all_forms, default_tags, is_active, subscribed_at, token_expires_at, created_at, create_task, task_due_hours, check_contacts, create_opportunity";
 const FORM_PUBLIC = "form_id, page_id, form_name, form_status, enabled, tags, leads_count, last_lead_at";
 
 type Candidate = { id: string; name: string | null; token: string };
@@ -263,6 +265,10 @@ Deno.serve(async (req) => {
       const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
       if (body.acceptAllForms !== undefined) patch.accept_all_forms = body.acceptAllForms;
       if (body.defaultTags !== undefined) patch.default_tags = mergeTags(body.defaultTags);
+      if (body.createTask !== undefined) patch.create_task = body.createTask;
+      if (body.taskDueHours !== undefined) patch.task_due_hours = body.taskDueHours;
+      if (body.checkContacts !== undefined) patch.check_contacts = body.checkContacts;
+      if (body.createOpportunity !== undefined) patch.create_opportunity = body.createOpportunity;
       const { error } = await admin.from("meta_lead_pages").update(patch).eq("page_id", page.page_id);
       if (error) return json({ error: "store_failed", message: "Não foi possível guardar." }, 500);
       return json({ ok: true });

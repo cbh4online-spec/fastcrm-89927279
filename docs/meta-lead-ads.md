@@ -23,6 +23,16 @@ O servidor subscreve a app aos leads da Página, guarda o token (nunca devolvido
 - **Etiquetas**: por Página e por formulário; somam-se a «Meta Lead Ads».
 - **Importar leads anteriores**: traz até 200 leads já existentes de um formulário, sem duplicar.
 
+## Seguimento automático (por Página)
+
+Definido em «Quando chega um lead» (`0161_meta_lead_ads_followup.sql`, na mesma transação da entrada):
+
+- **Tarefa «Responder ao lead»** para o responsável do lead (ou o dono da organização), prioridade alta, prazo de 1 hora por omissão. Uma só tarefa pendente por lead.
+- **Já é contacto**: se o email ou os últimos 9 dígitos do telefone coincidirem com um Contacto, o lead recebe a etiqueta «Já é contacto» e uma nota com o nome. O contacto não é alterado.
+- **Oportunidade** (desligada por omissão): criada na primeira etapa do funil predefinido, se o lead ainda não tiver nenhuma.
+
+Uma falha no seguimento nunca impede o lead de entrar; fica registada em `meta_leads.error_message`.
+
 ## Configuração do servidor
 
 Usa os segredos da app ENSI por omissão (`ENSI_META_APP_SECRET`, `ENSI_META_VERIFY_TOKEN`).
