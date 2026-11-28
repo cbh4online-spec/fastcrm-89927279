@@ -60539,6 +60539,7 @@ export type Database = {
         Row: {
           created_at: string
           disposition: string
+          followup_requested_at: string | null
           form_id: string
           lead_id: string | null
           lead_id_external: string
@@ -60549,6 +60550,7 @@ export type Database = {
         Insert: {
           created_at?: string
           disposition: string
+          followup_requested_at?: string | null
           form_id: string
           lead_id?: string | null
           lead_id_external: string
@@ -60559,6 +60561,7 @@ export type Database = {
         Update: {
           created_at?: string
           disposition?: string
+          followup_requested_at?: string | null
           form_id?: string
           lead_id?: string | null
           lead_id_external?: string
@@ -112818,6 +112821,10 @@ export type Database = {
           p_workspace_id: string
         }
         Returns: Json
+      }
+      meta_lead_ads_request_followup: {
+        Args: { p_form_id: string; p_workspace_id: string }
+        Returns: number
       }
       move_to_dlq: {
         Args: {
