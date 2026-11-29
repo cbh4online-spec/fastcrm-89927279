@@ -79992,6 +79992,139 @@ export type Database = {
           },
         ]
       }
+      r360_action_learned: {
+        Row: {
+          avg_uplift: number
+          entity_type: string
+          kind: string
+          n: number
+          n_up: number
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          avg_uplift: number
+          entity_type: string
+          kind: string
+          n: number
+          n_up: number
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          avg_uplift?: number
+          entity_type?: string
+          kind?: string
+          n?: number
+          n_up?: number
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "r360_action_learned_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "r360_action_learned_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "r360_action_learned_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "r360_action_learned_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      r360_actions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          kind: string
+          label: string | null
+          outcome_at: string | null
+          outcome_score: number | null
+          score_before: number | null
+          state_before: string | null
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          kind: string
+          label?: string | null
+          outcome_at?: string | null
+          outcome_score?: number | null
+          score_before?: number | null
+          state_before?: string | null
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          kind?: string
+          label?: string | null
+          outcome_at?: string | null
+          outcome_score?: number | null
+          score_before?: number | null
+          state_before?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "r360_actions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "r360_actions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "r360_actions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "r360_actions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       r360_alerts: {
         Row: {
           created_at: string
@@ -80089,6 +80222,59 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: []
+      }
+      r360_ecosystem_optouts: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          entity_id: string
+          entity_type: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          entity_id: string
+          entity_type: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          entity_id?: string
+          entity_type?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "r360_ecosystem_optouts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "r360_ecosystem_optouts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "r360_ecosystem_optouts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "r360_ecosystem_optouts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       r360_models: {
         Row: {
@@ -80223,6 +80409,99 @@ export type Database = {
           {
             foreignKeyName: "r360_scores_workspace_id_fkey"
             columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      r360_sharing: {
+        Row: {
+          from_workspace: string
+          indicators: string[]
+          legal_basis: string | null
+          legal_confirmed_at: string | null
+          legal_confirmed_by: string | null
+          level: number
+          to_workspace: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          from_workspace: string
+          indicators?: string[]
+          legal_basis?: string | null
+          legal_confirmed_at?: string | null
+          legal_confirmed_by?: string | null
+          level?: number
+          to_workspace: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          from_workspace?: string
+          indicators?: string[]
+          legal_basis?: string | null
+          legal_confirmed_at?: string | null
+          legal_confirmed_by?: string | null
+          level?: number
+          to_workspace?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "r360_sharing_from_workspace_fkey"
+            columns: ["from_workspace"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "r360_sharing_from_workspace_fkey"
+            columns: ["from_workspace"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "r360_sharing_from_workspace_fkey"
+            columns: ["from_workspace"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "r360_sharing_from_workspace_fkey"
+            columns: ["from_workspace"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "r360_sharing_to_workspace_fkey"
+            columns: ["to_workspace"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "r360_sharing_to_workspace_fkey"
+            columns: ["to_workspace"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "r360_sharing_to_workspace_fkey"
+            columns: ["to_workspace"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "r360_sharing_to_workspace_fkey"
+            columns: ["to_workspace"]
             isOneToOne: false
             referencedRelation: "workspaces_public"
             referencedColumns: ["id"]
@@ -113540,6 +113819,7 @@ export type Database = {
       r360_compute_seller: { Args: { p_id: string }; Returns: undefined }
       r360_default_weights: { Args: { p_type: string }; Returns: Json }
       r360_dimension_label: { Args: { p_key: string }; Returns: string }
+      r360_ecosystem: { Args: { p_id: string; p_type: string }; Returns: Json }
       r360_enabled: { Args: { p_workspace: string }; Returns: boolean }
       r360_enqueue: {
         Args: { p_id: string; p_type: string; p_workspace: string }
@@ -113579,11 +113859,17 @@ export type Database = {
       }
       r360_my_entities: { Args: never; Returns: string[] }
       r360_nightly: { Args: never; Returns: undefined }
+      r360_norm_nif: { Args: { p: string }; Returns: string }
+      r360_norm_phone: { Args: { p: string }; Returns: string }
       r360_plural: {
         Args: { many: string; n: number; one: string }
         Returns: string
       }
       r360_process_dirty: { Args: { p_limit?: number }; Returns: number }
+      r360_record_action: {
+        Args: { p_id: string; p_kind: string; p_label: string; p_type: string }
+        Returns: undefined
+      }
       r360_ref: {
         Args: { p_type: string; p_workspace: string }
         Returns: number
