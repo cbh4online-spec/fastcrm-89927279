@@ -1331,6 +1331,13 @@
       "when": 1795987743207,
       "tag": "0189_apply_r360_team_rules_pending",
       "breakpoints": true
+    },
+    {
+      "idx": 190,
+      "version": "7",
+      "when": 1795988343207,
+      "tag": "0190_r360_ai_signals",
+      "breakpoints": true
     }
   ]
 }
