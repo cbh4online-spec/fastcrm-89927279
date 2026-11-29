@@ -263,7 +263,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-foreground text-sm truncate">
-                {conversation.lead?.name || (conversation as any).contact?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || conversation.external_thread_id || "Desconhecido"}
+                {conversation.lead?.name || (conversation as any).contact?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || (((conversation as any).channel_metadata as any)?.source === "meta_page" ? (conversation.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger") : null) || conversation.external_thread_id || "Desconhecido"}
               </h3>
               <Badge
                 variant="outline"

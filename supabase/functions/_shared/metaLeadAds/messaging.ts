@@ -27,7 +27,7 @@ export async function processMessagingEvent(
   let senderName: string | null = null;
   if (page.page_access_token) {
     const profile = await graphRequest(config, page.page_access_token, event.senderId, {
-      params: { fields: event.channel === "instagram" ? "name,username" : "first_name,last_name" },
+      params: { fields: event.channel === "instagram" ? "name,username" : "name,first_name,last_name" },
       fetchImpl,
     });
     if (profile.ok) {
@@ -40,6 +40,7 @@ export async function processMessagingEvent(
     }
   }
 
+  const threadId = `${event.channel}_${event.senderId}_${event.recipientId}`;
   try {
     const result = await normalize(admin, {
       workspace_id: page.workspace_id,
@@ -48,7 +49,7 @@ export async function processMessagingEvent(
       sender_name: senderName ?? undefined,
       content: event.text || (event.attachments.length ? "[anexo]" : ""),
       attachments: event.attachments,
-      external_thread_id: `${event.channel}_${event.senderId}_${event.recipientId}`,
+      external_thread_id: threadId,
       external_message_id: event.messageId ?? undefined,
       timestamp: event.timestamp,
       channel_metadata: {
@@ -58,10 +59,27 @@ export async function processMessagingEvent(
         sender_id: event.senderId,
         recipient_id: event.recipientId,
         contact_name: senderName,
+        // `from_name` é o campo que a caixa de entrada mostra como nome da conversa.
+        ...(senderName ? { from_name: senderName } : {}),
         [`${event.channel}_sender_id`]: event.senderId,
         [`${event.channel}_recipient_id`]: event.recipientId,
       },
     });
+    // Conversas criadas antes de se saber o nome (ou sem ele) ficam com o nome assim que a Meta o devolve.
+    if (senderName) {
+      try {
+        const { data: conversation } = await admin.from("conversations").select("id, channel_metadata")
+          .eq("workspace_id", page.workspace_id).eq("external_thread_id", threadId).maybeSingle();
+        const metadata = (conversation?.channel_metadata ?? {}) as Record<string, unknown>;
+        if (conversation && metadata.from_name !== senderName) {
+          await admin.from("conversations")
+            .update({ channel_metadata: { ...metadata, from_name: senderName, contact_name: senderName } })
+            .eq("id", conversation.id);
+        }
+      } catch {
+        // o nome é um extra; a mensagem já ficou guardada
+      }
+    }
     return result.is_duplicate ? "duplicate" : "stored";
   } catch {
     logMetaLeadAds("message_store_error");
