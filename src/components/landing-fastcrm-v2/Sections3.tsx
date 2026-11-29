@@ -214,7 +214,7 @@ export function FooterV2() {
             <li><Link to="/funcionalidades" className="hover:text-brand">Funcionalidades</Link></li>
             <li><Link to="/fastcrm-whatsapp-sales" className="hover:text-brand">WhatsApp Sales</Link></li>
             <li><Link to="/#metodo" className="hover:text-brand">Método PARE</Link></li>
-            <li><Link to="/casos" className="hover:text-brand">Casos de Uso</Link></li>
+            <li><a href="/#casos" className="hover:text-brand">Casos de Uso</a></li>
             <li><Link to="/precos" className="hover:text-brand">Preços</Link></li>
           </ul>
         </div>

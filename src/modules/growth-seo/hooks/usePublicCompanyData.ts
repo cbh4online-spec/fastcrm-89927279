@@ -10,14 +10,14 @@ export interface CompanySocialLinks {
 }
 
 const DEFAULTS: CompanyLegalData = {
-  company_name: "Simples & Divertido, Lda",
-  nif: "",
+  company_name: "Simples e Divertido, Unipessoal, Lda",
+  nif: "509625690",
   address_street: "",
   address_postal_code: "",
   address_city: "Portugal",
   email_general: "online@metodopare.ai",
   email_dpo: "dpo@fastcrm.pt",
-  phone: "",
+  phone: "+351 925 990 747",
 };
 
 const DEFAULT_SOCIAL: CompanySocialLinks = {
@@ -43,7 +43,11 @@ export function usePublicCompanyData() {
       }
       const val = data?.value as unknown as CompanyLegalData | null;
       if (!val || !val.company_name) return DEFAULTS;
-      return { ...DEFAULTS, ...val };
+      // Campos vazios no backoffice não apagam os dados legais por defeito.
+      const filled = Object.fromEntries(
+        Object.entries(val).filter(([, v]) => typeof v === "string" && v.trim() !== ""),
+      );
+      return { ...DEFAULTS, ...filled } as CompanyLegalData;
     },
     staleTime: 5 * 60 * 1000,
   });

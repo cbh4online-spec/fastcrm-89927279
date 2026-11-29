@@ -51,7 +51,7 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
             </div>
             {children}
             <div className="flex justify-center gap-5 pt-2 border-t border-border text-sm text-muted-foreground">
-              <Link to="/pricing" className="pt-4 hover:text-foreground">Ver planos</Link>
+              <Link to="/precos" className="pt-4 hover:text-foreground">Ver planos</Link>
               <Link to="/features" className="pt-4 inline-flex items-center gap-1.5 hover:text-foreground">
                 <PlayCircle className="h-4 w-4" /> Ver funcionalidades
               </Link>

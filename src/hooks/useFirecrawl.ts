@@ -151,7 +151,7 @@ export function useAddCompetitor() {
           workspace_id: currentWorkspace?.id,
           name: params.name,
           website_url: params.website_url,
-          tracked_pages: params.tracked_pages ?? ['/', '/pricing', '/features'],
+          tracked_pages: params.tracked_pages ?? ['/', '/precos', '/funcionalidades'],
           notes: params.notes,
         })
         .select()

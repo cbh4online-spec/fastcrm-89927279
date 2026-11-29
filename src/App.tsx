@@ -94,7 +94,6 @@ const MarketingLayout = lazy(() => import("@/marketing/layout/MarketingLayout"))
 const MarketingPricingPage = lazy(() => import("@/marketing/pages/MarketingPricingPage"));
 const MarketingFeaturesIndexPage = lazy(() => import("@/marketing/pages/MarketingFeaturesIndexPage"));
 const MarketingPillarPage = lazy(() => import("@/marketing/pages/MarketingPillarPage"));
-const MarketingCasesPage = lazy(() => import("@/marketing/pages/MarketingCasesPage"));
 const MarketingAboutPage = lazy(() => import("@/marketing/pages/MarketingAboutPage"));
 const MarketingContactPage = lazy(() => import("@/marketing/pages/MarketingContactPage"));
 // /lp/:workspaceSlug/:pageSlug → redirect to canonical /p/:workspaceSlug/:pageSlug
@@ -269,7 +268,7 @@ const App = () => (
                   <Route path="/precos" element={<MarketingPricingPage />} />
                   <Route path="/funcionalidades" element={<MarketingFeaturesIndexPage />} />
                   <Route path="/funcionalidades/:slug" element={<MarketingPillarPage />} />
-                  <Route path="/casos" element={<MarketingCasesPage />} />
+                  <Route path="/casos" element={<Navigate to="/#casos" replace />} />
                   <Route path="/sobre" element={<MarketingAboutPage />} />
                   <Route path="/contacto" element={<MarketingContactPage />} />
                 </Route>

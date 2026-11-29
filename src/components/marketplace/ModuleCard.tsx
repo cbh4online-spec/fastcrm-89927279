@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { MarketplaceModule, CATEGORY_INFO } from "@/types/marketplace";
-import { Star, Sparkles, Users, Check, ArrowRight, Box, Zap, Brain, Loader2, X } from "lucide-react";
+import { Sparkles, Check, ArrowRight, Box, Zap, Brain, Loader2, X } from "lucide-react";
 import { getIconByName } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import type { ExtensionManifest } from "@/types/extensionManifest";
@@ -106,22 +106,6 @@ export function ModuleCard({ module, onViewDetails, isInstalled = false, manifes
           )}
         </div>
 
-        {/* Stats */}
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-          {module.rating && (
-            <div className="flex items-center gap-1">
-              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span className="font-medium text-foreground">{module.rating}</span>
-              <span>({module.reviews_count})</span>
-            </div>
-          )}
-          {module.installs_count > 0 && (
-            <div className="flex items-center gap-1">
-              <Users className="w-3.5 h-3.5" />
-              <span>{module.installs_count.toLocaleString()}</span>
-            </div>
-          )}
-        </div>
       </CardContent>
 
       <CardFooter className="px-6 py-4 bg-muted/30 border-t border-border/50 flex items-center justify-between">

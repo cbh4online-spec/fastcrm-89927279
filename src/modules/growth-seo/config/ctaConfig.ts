@@ -35,7 +35,7 @@ export const ctaConfigByEntityType: Record<EntityType | 'compare' | 'pricing', C
       text: 'Unlock full keyword list',
       type: 'upgrade',
       variant: 'secondary',
-      url: '/pricing',
+      url: '/precos',
       placement: 'inline',
     },
     inline: {
@@ -271,7 +271,7 @@ export const valueGateCTAs = {
     text: 'Export keyword ideas',
     type: 'upgrade' as const,
     variant: 'primary' as const,
-    url: '/pricing',
+    url: '/precos',
   },
 };
 

@@ -4,7 +4,7 @@ import { usePublicCompanyData } from "./usePublicCompanyData";
 import type { LegalPageData, LegalPageKey } from "./useLegalPageContent";
 
 function replaceVariables(text: string, vars: Record<string, string>): string {
-  return text.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] || `{{${key}}}`);
+  return text.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? "");
 }
 
 export function usePublicLegalPage(pageKey: LegalPageKey, defaults: LegalPageData) {

@@ -279,7 +279,7 @@ export default function AffiliatePublicPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
           <p>© {new Date().getFullYear()} FastCRM. Todos os direitos reservados.</p>
           <div className="flex gap-6">
-            <Link to="/pricing" className="hover:text-foreground transition-colors">Preços</Link>
+            <Link to="/precos" className="hover:text-foreground transition-colors">Preços</Link>
             <Link to="/" className="hover:text-foreground transition-colors">Início</Link>
           </div>
         </div>

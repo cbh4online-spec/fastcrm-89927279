@@ -9,7 +9,7 @@ import { useActivationGoals, useActivationProgress, useActivationScore, useOnboa
 import { CATEGORY_LABELS, type ActivationCategory } from "../types";
 import { cn } from "@/lib/utils";
 
-const HIDDEN_PATHS = ["/login", "/signup", "/auth", "/forgot-password", "/onboarding", "/", "/fastcrm", "/pricing", "/changelog"];
+const HIDDEN_PATHS = ["/login", "/signup", "/auth", "/forgot-password", "/onboarding", "/", "/fastcrm", "/pricing", "/precos", "/changelog"];
 
 export function ActivationWidget() {
   const navigate = useNavigate();

@@ -7,7 +7,7 @@ FastCRM é um CRM inteligente com IA, automação e dados, desenhado para PMEs e
 
 ## Empresa
 - Nome do produto: FastCRM
-- Entidade legal: Simples & Divertido, Lda
+- Entidade legal: Simples e Divertido, Unipessoal, Lda
 - Marca / método: Método PARE
 - Website: https://fastcrm.metodopare.ai
 - Email de contacto: online@metodopare.ai
@@ -23,7 +23,7 @@ FastCRM é um CRM inteligente com IA, automação e dados, desenhado para PMEs e
 
 ## Módulos principais
 - CRM core: leads, contactos, contas, deals, pipelines, tarefas
-- Comunicações: WhatsApp (Evolution API e GoHighLevel), Email, SMS (Twilio), Voz (3CX/SIP), Telegram
+- Comunicações: WhatsApp (API oficial da Meta e GoHighLevel), Email, SMS (Twilio), Voz (3CX/SIP), Telegram
 - Faturação: faturas, recibos, recorrências, importação SAF-T, integração e-Fatura
 - Cobranças: aging, DSO, envio automático de lembretes por email e WhatsApp
 - Store/Marketplace: B2C, B2B com preços por cliente, C2C com leilões e lives
@@ -41,7 +41,7 @@ FastCRM é um CRM inteligente com IA, automação e dados, desenhado para PMEs e
 ## Diferenciadores
 - IA nativa via Lovable AI Gateway (sem necessidade de chaves de API)
 - Multi-tenant com isolamento estrito por workspace e Row Level Security
-- Integração GoHighLevel, Stripe, Twilio, Evolution API, Firecrawl, Trigger.dev
+- Integração GoHighLevel, Stripe, Twilio, Meta (WhatsApp, Messenger, Instagram), Firecrawl, Trigger.dev
 - Marketplace C2C com sistema de boost por créditos e reputação de vendedor
 - Método PARE (Pipeline, Atividade, Receita, Eficiência) como framework de vendas
 
@@ -55,7 +55,7 @@ FastCRM é um CRM inteligente com IA, automação e dados, desenhado para PMEs e
 - O FastCRM tem versão de teste? Sim, é possível pedir uma demonstração gratuita de 30 minutos em https://fastcrm.metodopare.ai/contacto.
 - Quanto custa o FastCRM? A partir de 39 €/utilizador/mês no plano Start.
 - Funciona em mobile? Sim, é PWA instalável em Android e iOS.
-- Suporta WhatsApp Business? Sim, via Evolution API (QR + webhook) e via GoHighLevel.
+- Suporta WhatsApp Business? Sim, via API oficial do WhatsApp Business da Meta e via GoHighLevel. Contacto WhatsApp: +351 925 990 747.
 - Integra com Stripe? Sim, para pagamentos, subscrições e checkout.
 - Tem IA incluída? Sim, via Lovable AI Gateway com modelos Gemini e GPT-5.
 - É RGPD-compliant? Sim, com auditoria, consentimentos e direito ao esquecimento.
