@@ -163,7 +163,7 @@ export async function reconcileGenericPages(
     let errorCode: number | null = null;
     for (const form of (forms ?? []) as { form_id: string }[]) {
       const fetched = await fetchRecentLeads(config, page.page_access_token, form.form_id, options.sinceUnix, options.fetchImpl);
-      if (!fetched.ok) {
+      if (fetched.ok === false) {
         if (fetched.permanent) {
           pageOk = false;
           errorCode = fetched.code;
@@ -209,7 +209,7 @@ export async function reconcileEnsi(
   const counts: ReconcileCounts = { recovered: 0, duplicates: 0, ignored: 0, failed: 0 };
   if (!ensi.token || !ensi.config) return { ok: false, counts, configured: false };
   const fetched = await fetchRecentLeads(ensi.config, ensi.token, ensi.formId, options.sinceUnix, options.fetchImpl);
-  if (!fetched.ok) {
+  if (fetched.ok === false) {
     if (fetched.permanent) {
       await recordPageHealth(admin, { pageId: ensi.pageId, workspaceId: ensi.workspaceId, source: "ensi", pageName: ensi.pageName, ok: false, errorCode: fetched.code, recovered: 0 }, options.now);
       return { ok: false, counts, configured: true };

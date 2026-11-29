@@ -7,9 +7,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { corsHeaders } from "../_shared/cors.ts";
 import { requireAuth } from "../_shared/security.ts";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { readWebhookConfig } from "../_shared/metaLeadAds/handler.ts";
 import { reconcileEnsi, reconcileGenericPages } from "../_shared/metaLeadAds/reconcile.ts";
-import { ENSI_CONFIG, graphLeadSchema, normalizeEnsiLead } from "../ensi-meta-leads/core.ts";
+import { ENSI_CONFIG, graphLeadSchema, normalizeEnsiLead } from "../_shared/metaLeadAds/ensiCore.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -35,10 +36,10 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get("Authorization") ?? "";
   const bearer = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : null;
   const cronSecret = req.headers.get("x-cron-secret");
-  let internal = Boolean(bearer) && bearer === serviceKey;
+  let internal = (Boolean(bearer) && bearer === serviceKey) || authenticateCronRequest(req) === null;
   if (!internal && cronSecret) {
     const { data: cfg } = await admin.from("_cron_config").select("value").eq("key", "meta_leads_reconcile_cron_secret").maybeSingle();
-    internal = Boolean(cfg?.value) && cfg!.value === cronSecret;
+    internal = Boolean(cfg?.value) && cfg?.value === cronSecret;
   }
   let workspaceId = parsed.data.workspaceId;
   if (!internal) {

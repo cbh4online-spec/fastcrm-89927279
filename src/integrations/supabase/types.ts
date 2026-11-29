@@ -60763,6 +60763,83 @@ export type Database = {
           },
         ]
       }
+      meta_lead_page_health: {
+        Row: {
+          alerted_at: string | null
+          checked_at: string | null
+          error_code: number | null
+          failing_since: string | null
+          last_ok_at: string | null
+          last_recovered_at: string | null
+          page_id: string
+          page_name: string | null
+          recovered_total: number
+          source: string
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          alerted_at?: string | null
+          checked_at?: string | null
+          error_code?: number | null
+          failing_since?: string | null
+          last_ok_at?: string | null
+          last_recovered_at?: string | null
+          page_id: string
+          page_name?: string | null
+          recovered_total?: number
+          source: string
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          alerted_at?: string | null
+          checked_at?: string | null
+          error_code?: number | null
+          failing_since?: string | null
+          last_ok_at?: string | null
+          last_recovered_at?: string | null
+          page_id?: string
+          page_name?: string | null
+          recovered_total?: number
+          source?: string
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meta_lead_page_health_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_lead_page_health_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "meta_lead_page_health_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_lead_page_health_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meta_lead_pages: {
         Row: {
           accept_all_forms: boolean

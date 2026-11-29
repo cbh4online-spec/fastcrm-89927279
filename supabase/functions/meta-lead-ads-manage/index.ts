@@ -15,7 +15,7 @@ import {
   processLead,
 } from "../_shared/metaLeadAds/pipeline.ts";
 import { fetchRecentLeads, recordPageHealth } from "../_shared/metaLeadAds/reconcile.ts";
-import { ENSI_CONFIG } from "../ensi-meta-leads/core.ts";
+import { ENSI_CONFIG } from "../_shared/metaLeadAds/ensiCore.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
