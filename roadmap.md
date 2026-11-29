@@ -91,3 +91,4 @@
 - [x] Main confirmada; 0159 aplicada pelo migrador (registo idempotente adicional 0160); três funções publicadas; compilação automática OK e 20 testes Meta aprovados, sem alterar ENSI.
 - [x] Validação final concluída e aplicação preparada para o pedido de publicação.
 - [x] Seguimento Meta: main alinhada com origin/main; 0161 aplicada pelo migrador (registo idempotente 0162), quatro opções e trigger confirmados antes do deploy de meta-lead-ads-manage; compilação automática OK e 20 testes Meta aprovados. Preparado para solicitar publicação.
+- [ ] Cliente 360º: o cálculo não produz notas porque o SQL usa um estado de pedido de suporte inexistente («cancelled») — decisão do utilizador: deixar por agora
