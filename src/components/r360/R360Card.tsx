@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import {
-  CONFIDENCE_LABEL, ENTITY_TITLE, STATE_TONE, evidenceHref, stateLabel, subTone, trendLabel,
+  CONFIDENCE_LABEL, ENTITY_TITLE, STATE_TONE, evidenceHref, isPerson, stateLabel, subTone, trendLabel,
   type R360Dimension, type R360EntityType, type R360Indicator, type R360Snapshot,
 } from "@/lib/r360/model";
 import {
@@ -140,10 +140,12 @@ export function R360Card({ entityType, entityId, entityName }: Props) {
                   <p className="text-sm font-medium">{score.next_action.label}</p>
                   {score.next_action.because && <p className="text-xs text-muted-foreground">Porque: {score.next_action.because.charAt(0).toLowerCase() + score.next_action.because.slice(1)}</p>}
                 </div>
-                <Button size="sm" disabled={doAction.isPending}
-                  onClick={() => doAction.mutate({ type: entityType, id: entityId, name: entityName, action: score.next_action! })}>
-                  {doAction.isPending && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}Criar tarefa
-                </Button>
+                {!isPerson(entityType) && (
+                  <Button size="sm" disabled={doAction.isPending}
+                    onClick={() => doAction.mutate({ type: entityType, id: entityId, name: entityName, action: score.next_action! })}>
+                    {doAction.isPending && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}Criar tarefa
+                  </Button>
+                )}
               </div>
             )}
             {openAlert && (

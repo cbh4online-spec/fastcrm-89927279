@@ -7,9 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import {
-  STATE_TONE, compareForBoard, entityHref, stateLabel, trendLabel,
+  STATE_TONE, compareForBoard, entityHref, isPerson, stateLabel, trendLabel,
   type R360EntityType, type R360State,
 } from "@/lib/r360/model";
 import { useR360AlertAction, useR360Alerts, useR360Board, useR360DoAction, useR360Enabled } from "@/hooks/useR360";
@@ -21,6 +24,9 @@ export default function R360BoardPage() {
   const enabled = useR360Enabled();
   const { isLoading: modulesLoading } = useWorkspaceModules();
   const [type, setType] = useState<R360EntityType>("company");
+  const [mineOnly, setMineOnly] = useState(false);
+  const { user } = useAuth();
+  const tab = isPerson(type) ? "team" : type;
   const [state, setState] = useState<R360State | "todos">("todos");
   const [q, setQ] = useState("");
   const { data: rows = [], isLoading } = useR360Board(type);
@@ -38,10 +44,11 @@ export default function R360BoardPage() {
     const term = q.trim().toLowerCase();
     return rows
       .filter((r) => state === "todos" || r.state === state)
+      .filter((r) => !mineOnly || isPerson(type) || r.assigned_to === user?.id)
       .filter((r) => !term || r.name.toLowerCase().includes(term))
       .sort(compareForBoard)
       .slice(0, 200);
-  }, [rows, state, q]);
+  }, [rows, state, q, mineOnly, type, user?.id]);
 
   const nameOf = useMemo(() => new Map(rows.map((r) => [r.entity_id, r.name])), [rows]);
 
@@ -67,14 +74,37 @@ export default function R360BoardPage() {
             <h1 className="flex items-center gap-2 text-xl font-semibold"><Gauge className="h-5 w-5" /> Cliente 360º</h1>
             <p className="text-sm text-muted-foreground">Clientes, contactos e leads: quem precisa de atenção hoje, porquê, e o que fazer.</p>
           </div>
-          <Tabs value={type} onValueChange={(v) => { setType(v as R360EntityType); setState("todos"); }}>
+          <Tabs value={tab} onValueChange={(v) => { setType(v === "team" ? "seller" : (v as R360EntityType)); setState("todos"); }}>
             <TabsList>
               <TabsTrigger value="company">Clientes (empresas)</TabsTrigger>
               <TabsTrigger value="contact">Contactos</TabsTrigger>
               <TabsTrigger value="lead">Leads</TabsTrigger>
+              <TabsTrigger value="team">Equipa</TabsTrigger>
             </TabsList>
           </Tabs>
         </header>
+
+        {isPerson(type) ? (
+          <div className="space-y-2">
+            <Tabs value={type} onValueChange={(v) => { setType(v as R360EntityType); setState("todos"); }}>
+              <TabsList>
+                <TabsTrigger value="seller">Vendedores</TabsTrigger>
+                <TabsTrigger value="manager">Gestores de conta</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <p className="text-xs text-muted-foreground">
+              {type === "seller"
+                ? "Cada vendedor é avaliado pelos clientes que lhe estão atribuídos: faturação, pipeline, clientes ativos, interação e rapidez."
+                : "Cada gestor de conta é avaliado pela carteira de empresas de que é responsável: saúde, retenção, crescimento, acompanhamento e reação aos alertas."}
+              {" "}Cada pessoa vê sempre a sua própria avaliação; a equipa só é visível para quem a gere. Esta avaliação serve para orientar e apoiar; antes de a usar em prémios ou decisões de carreira, comunique-a à equipa e valide-a juridicamente.
+            </p>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            <Switch id="r360-mine" checked={mineOnly} onCheckedChange={setMineOnly} />
+            <Label htmlFor="r360-mine" className="text-sm">Só os meus</Label>
+          </div>
+        )}
 
         {/* Resumo por estado — clicar filtra */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -89,7 +119,7 @@ export default function R360BoardPage() {
         </div>
 
         {/* Alertas com memória */}
-        {alerts.length > 0 && (
+        {alerts.length > 0 && !isPerson(type) && (
           <section aria-labelledby="r360-alerts" className="space-y-2">
             <h2 id="r360-alerts" className="text-sm font-semibold">Alertas por tratar ({alerts.length})</h2>
             <ul className="divide-y rounded-lg border">
@@ -112,7 +142,9 @@ export default function R360BoardPage() {
         <section aria-labelledby="r360-list" className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="r360-list" className="text-sm font-semibold">
-              {state === "todos" ? (type === "company" ? "Todos os clientes" : type === "contact" ? "Todos os contactos" : "Todas as leads") : stateLabel(type, state)}
+              {state === "todos"
+                ? ({ company: "Todos os clientes", contact: "Todos os contactos", lead: "Todas as leads", seller: "Todos os vendedores", manager: "Todos os gestores de conta" } as const)[type]
+                : stateLabel(type, state)}
               <span className="ml-1 font-normal text-muted-foreground">· piores primeiro</span>
             </h2>
             <div className="relative w-full sm:w-64">
@@ -147,7 +179,7 @@ export default function R360BoardPage() {
                       </div>
                       <p className="truncate text-xs text-muted-foreground">{r.verdict}</p>
                     </div>
-                    {r.next_action && r.state !== "saudavel" && (
+                    {r.next_action && r.state !== "saudavel" && !isPerson(type) && (
                       <Button size="sm" variant="outline" className="shrink-0" disabled={doAction.isPending}
                         onClick={() => doAction.mutate({ type: r.entity_type, id: r.entity_id, name: r.name, action: r.next_action! })}>
                         {r.next_action.label}

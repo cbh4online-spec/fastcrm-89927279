@@ -2,14 +2,17 @@
  * Cliente 360º — tipos e regras de apresentação.
  * A nota é calculada só no servidor (drizzle/migrations/0174_r360_core.sql); aqui só se mostra.
  */
-export type R360EntityType = "contact" | "company" | "lead";
+export type R360EntityType = "contact" | "company" | "lead" | "seller" | "manager";
+
+export const PERSON_TYPES: R360EntityType[] = ["seller", "manager"];
+export const isPerson = (t: R360EntityType) => t === "seller" || t === "manager";
 export type R360State = "saudavel" | "atencao" | "risco" | "sem_dados";
 export type R360Confidence = "alta" | "media" | "baixa";
 
 export const R360_MODULE_SLUG = "cliente-360";
 
 export interface R360Evidence {
-  type: "invoice" | "conversation" | "ticket" | "contact" | "opportunity";
+  type: "invoice" | "conversation" | "ticket" | "contact" | "company" | "opportunity";
   id: string;
 }
 
@@ -88,9 +91,18 @@ const LEAD_STATE_LABEL: Record<R360State, string> = {
   sem_dados: "Pouca informação",
 };
 
-/** Nas leads o estado lê-se como temperatura; em clientes e contactos, como saúde. */
+const PERSON_STATE_LABEL: Record<R360State, string> = {
+  saudavel: "Bom desempenho",
+  atencao: "A acompanhar",
+  risco: "Precisa de apoio",
+  sem_dados: "Pouca informação",
+};
+
+/** Leads leem-se como temperatura; pessoas como desempenho; clientes e contactos como saúde. */
 export function stateLabel(type: R360EntityType, state: R360State): string {
-  return type === "lead" ? LEAD_STATE_LABEL[state] : STATE_LABEL[state];
+  if (type === "lead") return LEAD_STATE_LABEL[state];
+  if (isPerson(type)) return PERSON_STATE_LABEL[state];
+  return STATE_LABEL[state];
 }
 
 /** Empresas são os clientes; contactos são as pessoas das empresas. */
@@ -98,6 +110,8 @@ export const ENTITY_TITLE: Record<R360EntityType, string> = {
   company: "Cliente 360º",
   contact: "Contacto 360º",
   lead: "Lead 360º",
+  seller: "Vendedor 360º",
+  manager: "Gestor de conta 360º",
 };
 
 /** Cores semânticas (tokens do tema), nunca a única pista: o estado vai sempre escrito. */
@@ -135,6 +149,7 @@ export function evidenceHref(e: R360Evidence | null | undefined): string | null 
     case "conversation": return `/dashboard/inbox?conversation=${e.id}`;
     case "ticket": return `/dashboard/helpdesk/tickets/${e.id}`;
     case "contact": return `/dashboard/contacts/${e.id}`;
+    case "company": return `/dashboard/companies/${e.id}`;
     case "opportunity": return `/dashboard/opportunities/${e.id}`;
     default: return null;
   }
@@ -143,6 +158,7 @@ export function evidenceHref(e: R360Evidence | null | undefined): string | null 
 export function entityHref(type: R360EntityType, id: string): string {
   if (type === "contact") return `/dashboard/contacts/${id}`;
   if (type === "lead") return `/dashboard/leads/${id}`;
+  if (isPerson(type)) return `/dashboard/360/pessoa/${type}/${id}`;
   return `/dashboard/companies/${id}`;
 }
 

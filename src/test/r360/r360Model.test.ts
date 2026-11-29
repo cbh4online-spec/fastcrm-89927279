@@ -31,6 +31,10 @@ describe("Cliente 360º — apresentação", () => {
     expect(stateLabel("lead", "risco")).toBe("Fria");
     expect(stateLabel("company", "risco")).toBe("Em risco");
     expect(entityHref("lead", "l1")).toBe("/dashboard/leads/l1");
+    expect(stateLabel("seller", "risco")).toBe("Precisa de apoio");
+    expect(stateLabel("manager", "saudavel")).toBe("Bom desempenho");
+    expect(entityHref("manager", "m1")).toBe("/dashboard/360/pessoa/manager/m1");
+    expect(evidenceHref({ type: "company", id: "c9" })).toBe("/dashboard/companies/c9");
   });
 
   it("escreve a tendência em palavras", () => {
