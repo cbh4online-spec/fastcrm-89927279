@@ -44,5 +44,11 @@ describe("Cliente 360º — apresentação", () => {
     const policies = sql.split("CREATE POLICY").slice(1).filter((p) => /r360_(scores|snapshots|alerts)_/.test(p));
     for (const p of policies) expect(p).not.toMatch(/r360_can_see\(/);
     expect(sql).toMatch(/cron\.schedule\('r360-process'/);
+    // support_tickets.status é um enum sem 'cancelled': comparar sempre como texto
+    for (const f of ["drizzle/migrations/0174_r360_core.sql", "drizzle/migrations/0176_r360_fix_ticket_status.sql"]) {
+      const body = readFileSync(f, "utf8");
+      expect(body).not.toMatch(/FILTER \(WHERE status NOT IN \('closed','resolved','cancelled'\)\)/);
+      expect(body).toMatch(/status::text NOT IN \('closed','resolved'\)/);
+    }
   });
 });

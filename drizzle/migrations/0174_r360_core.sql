@@ -504,7 +504,7 @@ BEGIN
     INTO v_has_opps, v_open_opps, v_open_value FROM public.opportunities WHERE contact_id = p_id;
   inds := inds || public.r360_ind('valor', 'oportunidades', CASE WHEN v_has_opps THEN CASE WHEN v_open_opps > 0 THEN 100 ELSE 40 END END,
     CASE WHEN v_open_opps > 0 THEN v_open_opps || ' oportunidade(s) aberta(s), ' || public.r360_eur(v_open_value) ELSE 'Sem oportunidades abertas' END);
-  inds := inds || public.r360_ind('valor', 'icp', c.icp_fit_score, 'Encaixe no cliente ideal: ' || COALESCE(c.icp_fit_score::text, '—'));
+  inds := inds || public.r360_ind('valor', 'icp', NULLIF(c.icp_fit_score, 0), 'Encaixe no cliente ideal: ' || COALESCE(NULLIF(c.icp_fit_score, 0)::text, '—'));
 
   -- Compra: ritmo habitual
   SELECT count(*), max(issue_date), (array_agg(id ORDER BY issue_date DESC))[1],
@@ -528,9 +528,9 @@ BEGIN
 
   -- Satisfação
   IF to_regclass('public.support_tickets') IS NOT NULL THEN
-    SELECT count(*) > 0, count(*) FILTER (WHERE status NOT IN ('closed','resolved','cancelled')),
+    SELECT count(*) > 0, count(*) FILTER (WHERE status::text NOT IN ('closed','resolved')),
            avg(satisfaction_rating) FILTER (WHERE satisfaction_rating IS NOT NULL AND created_at > now() - interval '365 days'),
-           (array_agg(id ORDER BY created_at) FILTER (WHERE status NOT IN ('closed','resolved','cancelled')))[1]
+           (array_agg(id ORDER BY created_at) FILTER (WHERE status::text NOT IN ('closed','resolved')))[1]
       INTO v_has_tickets, v_open_tickets, v_rating, v_ticket FROM public.support_tickets WHERE contact_id = p_id;
   END IF;
   inds := inds || public.r360_ind('satisfacao', 'tickets_abertos', CASE WHEN v_has_tickets THEN 100 - 34 * v_open_tickets END,
