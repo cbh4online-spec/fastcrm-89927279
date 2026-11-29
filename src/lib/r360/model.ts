@@ -187,3 +187,20 @@ export function buildBriefing(type: R360EntityType, name: string, score: R360Sco
   lines.push(`Calculado em ${new Date(score.computed_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}`);
   return lines.join("\n");
 }
+
+/** Pesos de partida (iguais a r360_default_weights no servidor) e nomes das dimensões. */
+export const DEFAULT_WEIGHTS: Record<R360EntityType, Record<string, number>> = {
+  contact: { relacao: 25, valor: 25, compra: 20, satisfacao: 15, risco_financeiro: 15 },
+  company: { saude_contactos: 25, valor_conta: 25, cobertura: 20, expansao: 15, risco: 15 },
+  lead: { encaixe: 25, interesse: 25, rapidez: 20, intencao: 20, frescura: 10 },
+  seller: { resultado: 30, pipeline: 20, conversao: 20, atividade: 15, rapidez: 15 },
+  manager: { saude_carteira: 30, retencao: 25, crescimento: 20, cobertura: 15, reacao_risco: 10 },
+};
+
+export const DIMENSION_LABEL: Record<string, string> = {
+  relacao: "Relação", valor: "Valor", compra: "Compra", satisfacao: "Satisfação", risco_financeiro: "Risco financeiro",
+  saude_contactos: "Saúde dos contactos", valor_conta: "Valor da conta", cobertura: "Cobertura", expansao: "Expansão", risco: "Risco",
+  encaixe: "Encaixe", interesse: "Interesse", rapidez: "Rapidez", intencao: "Intenção", frescura: "Frescura",
+  resultado: "Resultado", pipeline: "Pipeline", conversao: "Conversão", atividade: "Atividade",
+  saude_carteira: "Saúde da carteira", retencao: "Retenção", crescimento: "Crescimento", reacao_risco: "Reação ao risco",
+};

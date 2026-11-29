@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareForBoard, evidenceHref, entityHref, trendLabel, subTone, STATE_TONE, stateLabel, ENTITY_TITLE, buildBriefing, type R360Score } from "@/lib/r360/model";
+import { compareForBoard, evidenceHref, entityHref, trendLabel, subTone, STATE_TONE, stateLabel, ENTITY_TITLE, buildBriefing, DEFAULT_WEIGHTS, DIMENSION_LABEL, type R360Score } from "@/lib/r360/model";
 import { readFileSync } from "node:fs";
 
 describe("Cliente 360º — apresentação", () => {
@@ -91,5 +91,17 @@ describe("Cliente 360º — apresentação", () => {
     expect(sql).toMatch(/999999990/);
     expect(sql).toMatch(/WHERE l\.n >= 50/);
     expect(sql).toMatch(/r360_ecosystem_optouts/);
+  });
+
+  it("os pesos de partida do ecrã são os mesmos do servidor", () => {
+    const sql = readFileSync("drizzle/migrations/0180_r360_people.sql", "utf8");
+    const fn = sql.slice(sql.indexOf("FUNCTION public.r360_default_weights"));
+    const json = (re: RegExp) => JSON.parse((fn.match(re) ?? [])[1] ?? "{}");
+    expect(json(/WHEN 'contact' THEN '([^']+)'/)).toEqual(DEFAULT_WEIGHTS.contact);
+    expect(json(/WHEN 'lead' THEN '([^']+)'/)).toEqual(DEFAULT_WEIGHTS.lead);
+    expect(json(/WHEN 'seller' THEN '([^']+)'/)).toEqual(DEFAULT_WEIGHTS.seller);
+    expect(json(/WHEN 'manager' THEN '([^']+)'/)).toEqual(DEFAULT_WEIGHTS.manager);
+    expect(json(/ELSE '([^']+)'/)).toEqual(DEFAULT_WEIGHTS.company);
+    for (const w of Object.values(DEFAULT_WEIGHTS)) for (const k of Object.keys(w)) expect(DIMENSION_LABEL[k]).toBeTruthy();
   });
 });

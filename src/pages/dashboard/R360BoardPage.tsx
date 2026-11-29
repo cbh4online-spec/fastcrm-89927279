@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
 import { R360SharingDialog } from "@/components/r360/R360SharingDialog";
+import { R360ModelDialog } from "@/components/r360/R360ModelDialog";
 import { cn } from "@/lib/utils";
 import {
   STATE_TONE, compareForBoard, entityHref, isPerson, stateLabel, trendLabel,
@@ -73,6 +74,7 @@ export default function R360BoardPage() {
             <p className="text-sm text-muted-foreground">Clientes, contactos e leads: quem precisa de atenção hoje, porquê, e o que fazer.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+          <R360ModelDialog type={type} />
           <R360SharingDialog />
           <Tabs value={tab} onValueChange={(v) => { setType(v === "team" ? "seller" : (v as R360EntityType)); setState("todos"); }}>
             <TabsList>
