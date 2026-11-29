@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import {
-  STATE_LABEL, STATE_TONE, compareForBoard, entityHref, trendLabel,
+  STATE_TONE, compareForBoard, entityHref, stateLabel, trendLabel,
   type R360EntityType, type R360State,
 } from "@/lib/r360/model";
 import { useR360AlertAction, useR360Alerts, useR360Board, useR360DoAction, useR360Enabled } from "@/hooks/useR360";
@@ -20,7 +20,7 @@ const STATES: R360State[] = ["risco", "atencao", "saudavel", "sem_dados"];
 export default function R360BoardPage() {
   const enabled = useR360Enabled();
   const { isLoading: modulesLoading } = useWorkspaceModules();
-  const [type, setType] = useState<R360EntityType>("contact");
+  const [type, setType] = useState<R360EntityType>("company");
   const [state, setState] = useState<R360State | "todos">("todos");
   const [q, setQ] = useState("");
   const { data: rows = [], isLoading } = useR360Board(type);
@@ -51,7 +51,7 @@ export default function R360BoardPage() {
         <div className="mx-auto max-w-xl p-6">
           <Card><CardContent className="space-y-3 p-6">
             <h1 className="text-lg font-semibold">Cliente 360º</h1>
-            <p className="text-sm text-muted-foreground">Este módulo não está ativo nesta organização. Ative-o no Marketplace para ver a avaliação de cada cliente e empresa.</p>
+            <p className="text-sm text-muted-foreground">Este módulo não está ativo nesta organização. Ative-o no Marketplace para ver a avaliação de cada cliente, contacto e lead.</p>
             <Button asChild><Link to="/dashboard/marketplace">Abrir o Marketplace</Link></Button>
           </CardContent></Card>
         </div>
@@ -65,12 +65,13 @@ export default function R360BoardPage() {
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="flex items-center gap-2 text-xl font-semibold"><Gauge className="h-5 w-5" /> Cliente 360º</h1>
-            <p className="text-sm text-muted-foreground">Quem precisa de atenção hoje, porquê, e o que fazer.</p>
+            <p className="text-sm text-muted-foreground">Clientes, contactos e leads: quem precisa de atenção hoje, porquê, e o que fazer.</p>
           </div>
           <Tabs value={type} onValueChange={(v) => { setType(v as R360EntityType); setState("todos"); }}>
             <TabsList>
-              <TabsTrigger value="contact">Clientes</TabsTrigger>
-              <TabsTrigger value="company">Empresas</TabsTrigger>
+              <TabsTrigger value="company">Clientes (empresas)</TabsTrigger>
+              <TabsTrigger value="contact">Contactos</TabsTrigger>
+              <TabsTrigger value="lead">Leads</TabsTrigger>
             </TabsList>
           </Tabs>
         </header>
@@ -82,7 +83,7 @@ export default function R360BoardPage() {
               className={cn("rounded-lg border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 state === s ? "ring-2 ring-primary" : "hover:bg-muted/50", STATE_TONE[s].bg)}>
               <p className={cn("text-2xl font-semibold tabular-nums", STATE_TONE[s].text)}>{counts[s]}</p>
-              <p className="text-xs text-muted-foreground">{STATE_LABEL[s]}</p>
+              <p className="text-xs text-muted-foreground">{stateLabel(type, s)}</p>
             </button>
           ))}
         </div>
@@ -111,7 +112,7 @@ export default function R360BoardPage() {
         <section aria-labelledby="r360-list" className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="r360-list" className="text-sm font-semibold">
-              {state === "todos" ? (type === "contact" ? "Todos os clientes" : "Todas as empresas") : STATE_LABEL[state]}
+              {state === "todos" ? (type === "company" ? "Todos os clientes" : type === "contact" ? "Todos os contactos" : "Todas as leads") : stateLabel(type, state)}
               <span className="ml-1 font-normal text-muted-foreground">· piores primeiro</span>
             </h2>
             <div className="relative w-full sm:w-64">
@@ -137,7 +138,7 @@ export default function R360BoardPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <Link to={entityHref(r.entity_type, r.entity_id)} className="truncate font-medium hover:underline">{nameOf.get(r.entity_id)}</Link>
-                        <Badge variant="outline" className={cn("border-current text-[11px]", tone.text)}>{STATE_LABEL[r.state]}</Badge>
+                        <Badge variant="outline" className={cn("border-current text-[11px]", tone.text)}>{stateLabel(type, r.state)}</Badge>
                         {trend && (
                           <span className={cn("inline-flex items-center text-xs", (r.trend_30d ?? 0) < 0 ? STATE_TONE.risco.text : "text-muted-foreground")}>
                             {(r.trend_30d ?? 0) < 0 ? <ArrowDownRight className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}{trend}

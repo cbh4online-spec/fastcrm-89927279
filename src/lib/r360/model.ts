@@ -2,7 +2,7 @@
  * Cliente 360º — tipos e regras de apresentação.
  * A nota é calculada só no servidor (drizzle/migrations/0174_r360_core.sql); aqui só se mostra.
  */
-export type R360EntityType = "contact" | "company";
+export type R360EntityType = "contact" | "company" | "lead";
 export type R360State = "saudavel" | "atencao" | "risco" | "sem_dados";
 export type R360Confidence = "alta" | "media" | "baixa";
 
@@ -81,6 +81,25 @@ export const STATE_LABEL: Record<R360State, string> = {
   sem_dados: "Pouca informação",
 };
 
+const LEAD_STATE_LABEL: Record<R360State, string> = {
+  saudavel: "Quente",
+  atencao: "Morna",
+  risco: "Fria",
+  sem_dados: "Pouca informação",
+};
+
+/** Nas leads o estado lê-se como temperatura; em clientes e contactos, como saúde. */
+export function stateLabel(type: R360EntityType, state: R360State): string {
+  return type === "lead" ? LEAD_STATE_LABEL[state] : STATE_LABEL[state];
+}
+
+/** Empresas são os clientes; contactos são as pessoas das empresas. */
+export const ENTITY_TITLE: Record<R360EntityType, string> = {
+  company: "Cliente 360º",
+  contact: "Contacto 360º",
+  lead: "Lead 360º",
+};
+
 /** Cores semânticas (tokens do tema), nunca a única pista: o estado vai sempre escrito. */
 export const STATE_TONE: Record<R360State, { text: string; bg: string; bar: string }> = {
   saudavel: { text: "text-emerald-700 dark:text-emerald-400", bg: "bg-emerald-500/10", bar: "bg-emerald-500" },
@@ -122,7 +141,9 @@ export function evidenceHref(e: R360Evidence | null | undefined): string | null 
 }
 
 export function entityHref(type: R360EntityType, id: string): string {
-  return type === "contact" ? `/dashboard/contacts/${id}` : `/dashboard/companies/${id}`;
+  if (type === "contact") return `/dashboard/contacts/${id}`;
+  if (type === "lead") return `/dashboard/leads/${id}`;
+  return `/dashboard/companies/${id}`;
 }
 
 /** Ordem do painel: risco primeiro, depois atenção, saudável e por fim sem dados; dentro, nota mais baixa primeiro. */

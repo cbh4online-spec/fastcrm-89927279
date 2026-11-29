@@ -143,7 +143,8 @@ export function useR360Board(type: R360EntityType) {
       const names = new Map<string, { name: string; assigned_to: string | null }>();
       for (let i = 0; i < ids.length; i += 200) {
         const chunk = ids.slice(i, i + 200);
-        const { data: ents } = await supabase.from(type === "contact" ? "contacts" : "companies")
+        const table = type === "contact" ? "contacts" : type === "lead" ? "leads" : "companies";
+        const { data: ents } = await supabase.from(table as "contacts")
           .select("id, name, assigned_to").in("id", chunk);
         for (const e of (ents ?? []) as Array<{ id: string; name: string; assigned_to: string | null }>) {
           names.set(e.id, { name: e.name, assigned_to: e.assigned_to });

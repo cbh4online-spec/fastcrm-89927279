@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareForBoard, evidenceHref, entityHref, trendLabel, subTone, STATE_TONE } from "@/lib/r360/model";
+import { compareForBoard, evidenceHref, entityHref, trendLabel, subTone, STATE_TONE, stateLabel, ENTITY_TITLE } from "@/lib/r360/model";
 import { readFileSync } from "node:fs";
 
 describe("Cliente 360º — apresentação", () => {
@@ -22,6 +22,15 @@ describe("Cliente 360º — apresentação", () => {
     expect(evidenceHref({ type: "ticket", id: "t1" })).toBe("/dashboard/helpdesk/tickets/t1");
     expect(evidenceHref(null)).toBeNull();
     expect(entityHref("company", "x")).toBe("/dashboard/companies/x");
+  });
+
+  it("empresas são clientes; leads leem-se como temperatura", () => {
+    expect(ENTITY_TITLE.company).toBe("Cliente 360º");
+    expect(ENTITY_TITLE.contact).toBe("Contacto 360º");
+    expect(stateLabel("lead", "saudavel")).toBe("Quente");
+    expect(stateLabel("lead", "risco")).toBe("Fria");
+    expect(stateLabel("company", "risco")).toBe("Em risco");
+    expect(entityHref("lead", "l1")).toBe("/dashboard/leads/l1");
   });
 
   it("escreve a tendência em palavras", () => {
