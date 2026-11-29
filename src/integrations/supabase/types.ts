@@ -113878,6 +113878,20 @@ export type Database = {
         Args: { p_id: string; p_type: string }
         Returns: undefined
       }
+      r360_requeue: {
+        Args: { p_type: string; p_workspace: string }
+        Returns: undefined
+      }
+      r360_save_model: {
+        Args: {
+          p_attention: number
+          p_healthy: number
+          p_type: string
+          p_weights: Json
+          p_workspace: string
+        }
+        Returns: undefined
+      }
       r360_sees_all: { Args: { p_workspace: string }; Returns: boolean }
       rag_hybrid_search: {
         Args: {

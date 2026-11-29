@@ -1310,6 +1310,13 @@
       "when": 1795984737475,
       "tag": "0186_r360_model_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1795985809631,
+      "tag": "0187_apply_r360_model_settings_pending",
+      "breakpoints": true
     }
   ]
 }
