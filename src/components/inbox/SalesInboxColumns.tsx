@@ -110,7 +110,7 @@ export function SalesInboxColumns({ conversations, selectedId, onSelect, search 
                 </div>
               ) : (
                 col.conversations.map((conv) => {
-                  const displayName = conv.contact?.name || conv.lead?.name || conv.external_thread_id || "Desconhecido";
+                  const displayName = conv.contact?.name || conv.lead?.name || (conv as any).channel_metadata?.from_name || ((conv as any).channel_metadata?.source === "meta_page" ? (conv.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger") : null) || conv.external_thread_id || "Desconhecido";
                   const hasUnread = conv.unread_count > 0;
                   const isSelected = selectedId === conv.id;
                   const hasAttachments = (conv as any).channel_metadata?.has_attachments;
