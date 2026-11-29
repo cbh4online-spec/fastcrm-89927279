@@ -55348,6 +55348,65 @@ export type Database = {
           },
         ]
       }
+      lead_routing_settings: {
+        Row: {
+          enabled: boolean
+          last_assigned_user: string | null
+          member_user_ids: string[]
+          notify_assignee: boolean
+          updated_at: string
+          updated_by: string | null
+          workspace_id: string
+        }
+        Insert: {
+          enabled?: boolean
+          last_assigned_user?: string | null
+          member_user_ids?: string[]
+          notify_assignee?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id: string
+        }
+        Update: {
+          enabled?: boolean
+          last_assigned_user?: string | null
+          member_user_ids?: string[]
+          notify_assignee?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_routing_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_routing_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "lead_routing_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_routing_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
           about: string | null
@@ -55404,6 +55463,7 @@ export type Database = {
           external_whatsapp_id: string | null
           facebook_url: string | null
           fax: string | null
+          first_contacted_at: string | null
           founding_date: string | null
           ghl_contact_id: string | null
           ghl_synced_at: string | null
@@ -55529,6 +55589,7 @@ export type Database = {
           external_whatsapp_id?: string | null
           facebook_url?: string | null
           fax?: string | null
+          first_contacted_at?: string | null
           founding_date?: string | null
           ghl_contact_id?: string | null
           ghl_synced_at?: string | null
@@ -55654,6 +55715,7 @@ export type Database = {
           external_whatsapp_id?: string | null
           facebook_url?: string | null
           fax?: string | null
+          first_contacted_at?: string | null
           founding_date?: string | null
           ghl_contact_id?: string | null
           ghl_synced_at?: string | null
@@ -113535,6 +113597,11 @@ export type Database = {
         Returns: string
       }
       kernel_sanitize_payload: { Args: { p_payload: Json }; Returns: Json }
+      lead_is_inbound_request: { Args: { p_source: string }; Returns: boolean }
+      lead_response_stats: {
+        Args: { p_days?: number; p_workspace: string }
+        Returns: Json
+      }
       list_assignable_agents: {
         Args: { p_workspace_id: string }
         Returns: {
@@ -114163,6 +114230,15 @@ export type Database = {
         Returns: undefined
       }
       saft_imports_watchdog: { Args: never; Returns: undefined }
+      save_lead_routing: {
+        Args: {
+          p_enabled: boolean
+          p_members: string[]
+          p_notify?: boolean
+          p_workspace: string
+        }
+        Returns: Json
+      }
       sdr_apply_email_optout: { Args: { p_email: string }; Returns: number }
       sdr_begin_dispatch: {
         Args: {
