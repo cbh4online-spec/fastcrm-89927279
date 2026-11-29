@@ -356,7 +356,7 @@ BEGIN
              (SELECT min(t.updated_at) FROM public.tasks t
                WHERE t.related_type = 'lead' AND t.related_id = l.id AND t.status = 'completed'),
              (SELECT min(e.created_at) FROM public.outreach_events e
-               WHERE e.entity_type = 'lead' AND e.entity_id = l.id AND e.event_type = 'assisted_send')
+               WHERE e.workspace_id = p_workspace AND e.entity_type = 'lead' AND e.entity_id = l.id AND e.event_type = 'assisted_send')
            ) AS first_contact
       FROM public.leads l
      WHERE l.workspace_id = p_workspace
