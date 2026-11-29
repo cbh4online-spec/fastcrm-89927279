@@ -42,6 +42,7 @@ import { NotesSection } from "@/components/leads/sections/NotesSection";
 import { EntitySocialMediaAnalysisSection } from "@/components/shared/EntitySocialMediaAnalysisSection";
 import { EntityDetailsPanel } from "@/components/entity/EntityDetailsPanel";
 import { EntityHighlightsGrid } from "@/components/entity/EntityHighlightsGrid";
+import { R360Card } from "@/components/r360/R360Card";
 import { EntitySubTabs } from "@/components/entity/EntitySubTabs";
 import { EntityTeamSection } from "@/components/entity/EntityTeamSection";
 import { EntityDocumentsSection } from "@/components/entity/EntityDocumentsSection";
@@ -192,6 +193,7 @@ export function LeadDetailWithSidebar() {
         return (
           <div className="space-y-6">
             <EntityHighlightsGrid entityType="lead" entity={lead as any} />
+            <R360Card entityType="lead" entityId={lead.id} entityName={lead.name} />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <LeadScoresCard lead={lead} />
               <LeadLifecycleSection

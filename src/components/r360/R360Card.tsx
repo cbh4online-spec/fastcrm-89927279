@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import {
-  CONFIDENCE_LABEL, STATE_LABEL, STATE_TONE, evidenceHref, subTone, trendLabel,
+  CONFIDENCE_LABEL, ENTITY_TITLE, STATE_TONE, evidenceHref, stateLabel, subTone, trendLabel,
   type R360Dimension, type R360EntityType, type R360Indicator, type R360Snapshot,
 } from "@/lib/r360/model";
 import {
@@ -39,7 +39,7 @@ export function R360Card({ entityType, entityId, entityName }: Props) {
 
   if (!enabled) return null;
 
-  const label = entityType === "contact" ? "Cliente 360º" : "Empresa 360º";
+  const label = ENTITY_TITLE[entityType];
 
   if (isLoading) {
     return (
@@ -80,7 +80,7 @@ export function R360Card({ entityType, entityId, entityName }: Props) {
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
-            <Badge variant="outline" className={cn("border-current", tone.text)}>{STATE_LABEL[score.state]}</Badge>
+            <Badge variant="outline" className={cn("border-current", tone.text)}>{stateLabel(entityType, score.state)}</Badge>
             {trend && (
               <span className={cn("inline-flex items-center text-xs", (score.trend_30d ?? 0) < 0 ? STATE_TONE.risco.text : "text-muted-foreground")}>
                 {(score.trend_30d ?? 0) < 0 ? <ArrowDownRight className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}{trend}
