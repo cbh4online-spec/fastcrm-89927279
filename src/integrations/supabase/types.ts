@@ -80415,6 +80415,56 @@ export type Database = {
           },
         ]
       }
+      r360_settings: {
+        Row: {
+          team_visible: boolean
+          updated_at: string
+          updated_by: string | null
+          workspace_id: string
+        }
+        Insert: {
+          team_visible?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id: string
+        }
+        Update: {
+          team_visible?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "r360_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "r360_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "r360_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "r360_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       r360_sharing: {
         Row: {
           from_workspace: string
@@ -113804,6 +113854,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      r360_absent_days: {
+        Args: { p_member: string; p_user: string; p_workspace: string }
+        Returns: number
+      }
       r360_action_for: {
         Args: { p_key: string; p_type: string }
         Returns: Json
@@ -113893,6 +113947,7 @@ export type Database = {
         Returns: undefined
       }
       r360_sees_all: { Args: { p_workspace: string }; Returns: boolean }
+      r360_team_workspaces: { Args: never; Returns: string[] }
       rag_hybrid_search: {
         Args: {
           filter_workspace_id: string
