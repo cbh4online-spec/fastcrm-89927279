@@ -60,6 +60,13 @@ Se a Meta aceitar, `messaging_enabled` fica ativo e guarda-se a conta profission
   nos webhooks de Página e de Instagram. Com acesso padrão, só chegam mensagens de pessoas com função na app
   ou na Página; para o público em geral é preciso acesso avançado (App Review).
 
+### Reconhecer quem escreve
+
+`meta_social_identities` associa cada pessoa (identificador da Meta, por canal) ao lead/contacto do CRM.
+`meta_messaging_resolve_identity` devolve a ligação guardada ou, no Instagram, a única ficha com o mesmo nome
+de utilizador; sem certeza não liga. Ligar ou criar a ficha na caixa de entrada grava a ligação (trigger em
+`conversations`), e a caixa de entrada sugere por nome («Será …?») e permite «Ligar a existente».
+
 ## Configuração do servidor
 
 Usa os segredos da app ENSI por omissão (`ENSI_META_APP_SECRET`, `ENSI_META_VERIFY_TOKEN`).
