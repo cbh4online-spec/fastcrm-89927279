@@ -113862,6 +113862,10 @@ export type Database = {
         Args: { p_key: string; p_type: string }
         Returns: Json
       }
+      r360_ai_signal: {
+        Args: { p_contact: string; p_lead: string }
+        Returns: Json
+      }
       r360_can_see: {
         Args: { p_id: string; p_type: string; p_workspace: string }
         Returns: boolean
