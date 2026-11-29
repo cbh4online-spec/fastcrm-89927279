@@ -371,3 +371,45 @@ export function useR360SaveSharing() {
     onError: (e: Error) => toast.error("Não foi possível guardar", { description: e.message }),
   });
 }
+
+// ─── Afinação do modelo (owner/admin) ────────────────────────────────────────
+
+export interface R360ModelRow {
+  weights: Record<string, number>;
+  healthy_min: number;
+  attention_min: number;
+  updated_at: string;
+}
+
+export function useR360Model(type: R360EntityType) {
+  const { currentWorkspace } = useWorkspace();
+  return useQuery<R360ModelRow | null>({
+    queryKey: ["r360", "model", currentWorkspace?.id, type],
+    enabled: !!currentWorkspace?.id,
+    queryFn: async () => {
+      const { data, error } = await db.from("r360_models").select("weights, healthy_min, attention_min, updated_at")
+        .eq("workspace_id", currentWorkspace!.id).eq("entity_type", type).maybeSingle();
+      if (error) throw error;
+      return (data as R360ModelRow) ?? null;
+    },
+  });
+}
+
+/** Guarda pesos e limites (validados no servidor), regista a mudança e recalcula esse tipo. */
+export function useR360SaveModel() {
+  const qc = useQueryClient();
+  const { currentWorkspace } = useWorkspace();
+  return useMutation({
+    mutationFn: async (v: { type: R360EntityType; weights: Record<string, number>; healthy: number; attention: number }) => {
+      const { error } = await db.rpc("r360_save_model", {
+        p_workspace: currentWorkspace!.id, p_type: v.type, p_weights: v.weights, p_healthy: v.healthy, p_attention: v.attention,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["r360"] });
+      toast.success("Modelo guardado. As notas são recalculadas nos próximos minutos.");
+    },
+    onError: (e: Error) => toast.error("Não foi possível guardar o modelo", { description: e.message }),
+  });
+}

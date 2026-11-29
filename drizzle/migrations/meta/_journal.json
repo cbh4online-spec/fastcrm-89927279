@@ -1303,6 +1303,13 @@
       "when": 1795984137475,
       "tag": "0185_apply_r360_fase3",
       "breakpoints": true
+    },
+    {
+      "idx": 186,
+      "version": "7",
+      "when": 1795984737475,
+      "tag": "0186_r360_model_settings",
+      "breakpoints": true
     }
   ]
 }

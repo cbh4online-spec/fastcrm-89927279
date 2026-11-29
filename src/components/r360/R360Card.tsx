@@ -103,12 +103,12 @@ export function R360Card({ entityType, entityId, entityName }: Props) {
         </div>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button size="icon" variant="ghost" aria-label="Copiar briefing para a chamada ou visita"
+            <Button size="sm" variant="outline" aria-label="Copiar briefing para a chamada ou visita"
               onClick={() => {
                 void navigator.clipboard?.writeText(buildBriefing(entityType, entityName, score))
                   .then(() => toast.success("Briefing copiado"), () => toast.error("Não foi possível copiar"));
               }}>
-              <ClipboardCopy className="h-4 w-4" />
+              <ClipboardCopy className="mr-1 h-4 w-4" /> Briefing
             </Button>
           </TooltipTrigger>
           <TooltipContent>Copiar briefing (estado, porquê e próximo passo) para levar para a chamada ou visita</TooltipContent>
