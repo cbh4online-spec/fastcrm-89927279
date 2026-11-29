@@ -295,6 +295,25 @@ export function useConversation(id: string | undefined) {
   });
 }
 
+/** Liga uma conversa a um lead, para a ficha poder ser aberta a partir da caixa de entrada. */
+export function useLinkConversationLead() {
+  const queryClient = useQueryClient();
+  const { currentWorkspace } = useWorkspace();
+  const { workspaceClient } = useWorkspaceInstance();
+
+  return useMutation({
+    mutationFn: async ({ conversationId, leadId }: { conversationId: string; leadId: string }) => {
+      const { error } = await workspaceClient.from("conversations").update({ lead_id: leadId }).eq("id", conversationId);
+      if (error) throw error;
+      return conversationId;
+    },
+    onSuccess: (conversationId) => {
+      queryClient.invalidateQueries({ queryKey: ["conversations", currentWorkspace?.id] });
+      queryClient.invalidateQueries({ queryKey: ["conversation", conversationId] });
+    },
+  });
+}
+
 export function useAssignConversation() {
   const queryClient = useQueryClient();
   const { currentWorkspace } = useWorkspace();
