@@ -61034,6 +61034,74 @@ export type Database = {
           },
         ]
       }
+      meta_social_identities: {
+        Row: {
+          channel: string
+          contact_id: string | null
+          created_at: string
+          display_name: string | null
+          lead_id: string | null
+          matched_by: string | null
+          sender_id: string
+          updated_at: string
+          username: string | null
+          workspace_id: string
+        }
+        Insert: {
+          channel: string
+          contact_id?: string | null
+          created_at?: string
+          display_name?: string | null
+          lead_id?: string | null
+          matched_by?: string | null
+          sender_id: string
+          updated_at?: string
+          username?: string | null
+          workspace_id: string
+        }
+        Update: {
+          channel?: string
+          contact_id?: string | null
+          created_at?: string
+          display_name?: string | null
+          lead_id?: string | null
+          matched_by?: string | null
+          sender_id?: string
+          updated_at?: string
+          username?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meta_social_identities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_social_identities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "meta_social_identities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_social_identities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meta_webhook_events: {
         Row: {
           created_at: string
@@ -112814,6 +112882,7 @@ export type Database = {
               sku: string
             }[]
           }
+      meta_instagram_handle: { Args: { p_value: string }; Returns: string }
       meta_lead_ads_ingest: {
         Args: {
           p_ad_id: string
@@ -112834,6 +112903,16 @@ export type Database = {
       meta_lead_ads_request_followup: {
         Args: { p_form_id: string; p_workspace_id: string }
         Returns: number
+      }
+      meta_messaging_resolve_identity: {
+        Args: {
+          p_channel: string
+          p_display_name: string
+          p_sender_id: string
+          p_username: string
+          p_workspace_id: string
+        }
+        Returns: Json
       }
       move_to_dlq: {
         Args: {
