@@ -13,6 +13,7 @@ const Crm = lazy(() => import("@/pages/Crm"));
 const Imports = lazy(() => import("@/pages/Imports"));
 const GestoresPage = lazy(() => import("@/pages/dashboard/GestoresPage"));
 const R360BoardPage = lazy(() => import("@/pages/dashboard/R360BoardPage"));
+const LeadResponsePage = lazy(() => import("@/pages/dashboard/LeadResponsePage"));
 const R360PersonPage = lazy(() => import("@/pages/dashboard/R360PersonPage"));
 const OutreachActivityCenterPage = lazy(() => import("@/modules/outreach/pages/OutreachActivityCenterPage"));
 
@@ -21,6 +22,7 @@ export function SalesCoreRoutes() {
   return (
     <>
       <Route path="/dashboard/leads" element={<Leads />} />
+      <Route path="/dashboard/leads/resposta" element={<LeadResponsePage />} />
       <Route path="/dashboard/leads/:id" element={<LeadDetail />} />
       <Route path="/dashboard/contacts" element={<Contacts />} />
       <Route path="/dashboard/contacts/new" element={<NewContactPage />} />
