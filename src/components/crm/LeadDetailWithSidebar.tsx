@@ -32,6 +32,9 @@ import {
   PhoneCall,
 } from "lucide-react";
 import { LeadFormAnswersCard } from "@/components/crm/LeadFormAnswersCard";
+import { LeadNextStepBar } from "@/components/crm/LeadNextStepBar";
+import { LeadAssigneePicker } from "@/components/crm/LeadAssigneePicker";
+import { LeadOutreachCompact } from "@/components/crm/LeadOutreachCompact";
 import { useWorkspaceModules } from "@/hooks/useWorkspaceModules";
 import { getSourceLabel } from "@/lib/leadSourceLabels";
 import { toast } from "sonner";
@@ -215,29 +218,22 @@ export function LeadDetailWithSidebar() {
                 Adicionar morada
               </Button>
             )}
-            {id && <LeadNextBestActionCard leadId={id} />}
-            <RecommendationPanel
-              leadId={id}
-              context="lead_view"
-              mode="panel"
-              onAddToProposal={(productId) => {
-                navigate(`/dashboard/proposals/new?lead=${id}&product=${productId}`);
-              }}
-            />
-            <OutreachOneToOneSection
-              entityType="lead"
-              entityId={id || ""}
-              entityName={lead.name}
-              email={(lead as any).email || (lead as any).preferred_contact_email || null}
-              phone={(lead as any).phone || (lead as any).preferred_contact_phone || null}
-              companyId={null}
-              companyName={(lead as any).company_name || null}
-              socialUrls={[
-                (lead as any).linkedin_url ? { label: "LinkedIn", url: socialMessageUrl('linkedin', (lead as any).linkedin_url) ?? (lead as any).linkedin_url } : null,
-                (lead as any).instagram_url ? { label: "Instagram", url: socialMessageUrl('instagram', (lead as any).instagram_url) ?? (lead as any).instagram_url } : null,
-                (lead as any).facebook_url ? { label: "Facebook", url: socialMessageUrl('facebook', (lead as any).facebook_url) ?? (lead as any).facebook_url } : null,
-              ].filter(Boolean) as Array<{ label: string; url: string }>}
-            />
+            <LeadOutreachCompact leadId={lead.id}>
+              <OutreachOneToOneSection
+                entityType="lead"
+                entityId={id || ""}
+                entityName={lead.name}
+                email={(lead as any).email || (lead as any).preferred_contact_email || null}
+                phone={(lead as any).phone || (lead as any).preferred_contact_phone || null}
+                companyId={null}
+                companyName={(lead as any).company_name || null}
+                socialUrls={[
+                  (lead as any).linkedin_url ? { label: "LinkedIn", url: socialMessageUrl('linkedin', (lead as any).linkedin_url) ?? (lead as any).linkedin_url } : null,
+                  (lead as any).instagram_url ? { label: "Instagram", url: socialMessageUrl('instagram', (lead as any).instagram_url) ?? (lead as any).instagram_url } : null,
+                  (lead as any).facebook_url ? { label: "Facebook", url: socialMessageUrl('facebook', (lead as any).facebook_url) ?? (lead as any).facebook_url } : null,
+                ].filter(Boolean) as Array<{ label: string; url: string }>}
+              />
+            </LeadOutreachCompact>
           </div>
         );
 
@@ -378,6 +374,16 @@ export function LeadDetailWithSidebar() {
                       <LeadIcpScoreCard lead={lead as any} />
                       <LeadScoresCard lead={lead} />
                       <AIDealInsightPanel leadId={id} />
+                      {id && <LeadNextBestActionCard leadId={id} />}
+                      <RecommendationPanel
+                        leadId={id}
+                        context="lead_view"
+                        mode="panel"
+                        onAddToProposal={(productId) => {
+                          navigate(`/dashboard/proposals/new?lead=${id}&product=${productId}`);
+                        }}
+                      />
+
                       <LeadAgentInsightsSection
                         leadId={id!}
                         onActionClick={(actionType) => toast.info(`Ação: ${actionType}`)}
@@ -467,6 +473,16 @@ export function LeadDetailWithSidebar() {
         }
         metaItems={[
           { label: "Origem", value: lead.source ? getSourceLabel(lead.source) : undefined },
+          {
+            label: "Gestor",
+            value: (
+              <LeadAssigneePicker
+                leadId={lead.id}
+                assignedTo={(lead as any).assigned_to}
+                onAssign={(uid) => updateLead.mutateAsync({ id: lead.id, assigned_to: uid } as any)}
+              />
+            ),
+          },
           { label: "Empresa", value: lead.company_name || undefined },
           {
             label: "Tags",
@@ -562,7 +578,16 @@ export function LeadDetailWithSidebar() {
 
       <div className="flex-1 lg:flex lg:flex-row lg:min-h-0 lg:overflow-hidden bg-muted/20">
         <main className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
-          <div className="w-full p-4 sm:p-8 space-y-6 max-w-5xl mx-auto xl:max-w-none xl:mx-0">{renderTab()}</div>
+          <div className="w-full p-4 sm:p-8 space-y-6 max-w-5xl mx-auto xl:max-w-none xl:mx-0">
+            <LeadNextStepBar
+              leadId={lead.id}
+              leadName={lead.name}
+              leadStatus={lead.status}
+              assignedTo={(lead as any).assigned_to}
+              onStatusChange={(status) => updateLead.mutateAsync({ id: lead.id, status: status as Lead["status"] })}
+            />
+            {renderTab()}
+          </div>
         </main>
 
         <EntityDetailsPanel
