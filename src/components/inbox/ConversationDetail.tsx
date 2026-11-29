@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { useConversation, useMarkConversationRead, useUpdateConversationStatus, useAssignConversation } from "@/hooks/useConversations";
+import { Link } from "react-router-dom";
+import { useConversation, useMarkConversationRead, useUpdateConversationStatus, useAssignConversation, useLinkConversationLead } from "@/hooks/useConversations";
 import { isToday, isYesterday, format as formatDateFns, isSameDay, differenceInHours, differenceInMinutes } from "date-fns";
 import { pt } from "date-fns/locale";
 import { MessageBubble } from "./MessageBubble";
@@ -32,6 +33,7 @@ import {
   ArrowLeft,
   MousePointerClick,
   CalendarClock,
+  ExternalLink,
 } from "lucide-react";
 import { WhatsAppInteractiveButtonsDialog } from "./WhatsAppInteractiveButtonsDialog";
 import { useCreateLead } from "@/hooks/useLeads";
@@ -84,6 +86,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   const updateStatus = useUpdateConversationStatus();
   const { trackConversationOpened } = useCRMAnalytics();
   const createLead = useCreateLead();
+  const linkLead = useLinkConversationLead();
 
   const [showProposalDialog, setShowProposalDialog] = useState(false);
   const [selectedOpportunityId, setSelectedOpportunityId] = useState<string | null>(null);
@@ -289,14 +292,23 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                   disabled={createLead.isPending}
                   onClick={() => {
                     const meta = (conversation as any).channel_metadata || {};
-                    const email = meta?.email || meta?.from_email ||
-                                  conversation.external_thread_id || '';
+                    // Conversas do Messenger/Instagram não têm email: o lead nasce com o nome da pessoa.
+                    const isMetaPage = meta?.source === "meta_page";
+                    const email = isMetaPage ? '' : (meta?.email || meta?.from_email ||
+                                  conversation.external_thread_id || '');
+                    const name = isMetaPage
+                      ? (meta?.from_name || (conversation.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger"))
+                      : (email.split('@')[0] || 'Novo Lead');
                     createLead.mutate({
-                      name: email.split('@')[0] || 'Novo Lead',
+                      name,
                       email: email || undefined,
                       source: conversation.channel,
                     }, {
-                      onSuccess: () => toast.success("Lead criado com sucesso"),
+                      onSuccess: (lead: any) => {
+                        toast.success("Lead criado com sucesso");
+                        // Liga a conversa ao lead, para a ficha ficar a um clique.
+                        if (lead?.id) linkLead.mutate({ conversationId: conversation.id, leadId: lead.id });
+                      },
                       onError: (err: any) => {
                         if (err?.message === "DUPLICATE_EMAIL") {
                           toast.error("Já existe um lead com este email.");
@@ -311,6 +323,21 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                   Criar Lead
                 </Button>
               )}
+              {(conversation.lead?.id || conversation.lead_id) ? (
+                <Button asChild variant="outline" size="sm" className="h-5 text-[10px] px-2 gap-1">
+                  <Link to={`/dashboard/leads/${conversation.lead?.id || conversation.lead_id}`}>
+                    <ExternalLink className="w-3 h-3" />
+                    Abrir lead
+                  </Link>
+                </Button>
+              ) : (conversation as any).contact_id ? (
+                <Button asChild variant="outline" size="sm" className="h-5 text-[10px] px-2 gap-1">
+                  <Link to={`/dashboard/contacts/${(conversation as any).contact_id}`}>
+                    <ExternalLink className="w-3 h-3" />
+                    Abrir contacto
+                  </Link>
+                </Button>
+              ) : null}
             </div>
             <span className="text-xs text-muted-foreground capitalize">{conversation.channel}</span>
           </div>
