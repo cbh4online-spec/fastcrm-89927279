@@ -28,7 +28,11 @@ import {
   Trash2,
   Pencil,
   Sparkles,
+  MapPin,
+  PhoneCall,
 } from "lucide-react";
+import { LeadFormAnswersCard } from "@/components/crm/LeadFormAnswersCard";
+import { useWorkspaceModules } from "@/hooks/useWorkspaceModules";
 import { getSourceLabel } from "@/lib/leadSourceLabels";
 import { toast } from "sonner";
 import { LeadIcpScoreCard } from "@/components/crm/LeadIcpScoreCard";
@@ -123,6 +127,9 @@ export function LeadDetailWithSidebar() {
   const [emailTo, setEmailTo] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const generateSuggestions = useGenerateFieldSuggestions();
+  const { isModuleInstalled } = useWorkspaceModules();
+  const hasCreditModule = isModuleInstalled("credit-intermediation");
+  const [showAddress, setShowAddress] = useState(false);
 
   const handleFieldChange = useCallback(
     async (field: keyof Lead, value: unknown) => {
@@ -192,17 +199,22 @@ export function LeadDetailWithSidebar() {
       case "overview":
         return (
           <div className="space-y-6">
+            <LeadFormAnswersCard notes={lead.notes} createdAt={lead.created_at} />
             <EntityHighlightsGrid entityType="lead" entity={lead as any} />
             <R360Card entityType="lead" entityId={lead.id} entityName={lead.name} />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <LeadScoresCard lead={lead} />
-              <LeadLifecycleSection
-                lead={lead}
-                onStatusChange={(status) => handleFieldChange("status", status)}
-              />
-            </div>
+            <LeadLifecycleSection
+              lead={lead}
+              onStatusChange={(status) => handleFieldChange("status", status)}
+            />
             <TagsSection lead={lead} onFieldChange={handleFieldChange} />
-            <LeadAddressSection lead={lead} onFieldChange={handleFieldChange} />
+            {hasAddress || showAddress ? (
+              <LeadAddressSection lead={lead} onFieldChange={handleFieldChange} />
+            ) : (
+              <Button variant="outline" size="sm" className="gap-2" onClick={() => setShowAddress(true)}>
+                <MapPin className="h-4 w-4" />
+                Adicionar morada
+              </Button>
+            )}
             {id && <LeadNextBestActionCard leadId={id} />}
             <RecommendationPanel
               leadId={id}
@@ -318,7 +330,7 @@ export function LeadDetailWithSidebar() {
             tabs={[
               { id: "opportunities", label: "Oportunidades" },
               { id: "proposals", label: "Propostas" },
-              { id: "credit", label: "Crédito" },
+              ...(hasCreditModule ? [{ id: "credit", label: "Crédito" }] : []),
               { id: "files", label: "Ficheiros" },
               { id: "team", label: "Equipa" },
             ]}
@@ -363,6 +375,8 @@ export function LeadDetailWithSidebar() {
                 case "insights":
                   return (
                     <div className="space-y-6">
+                      <LeadIcpScoreCard lead={lead as any} />
+                      <LeadScoresCard lead={lead} />
                       <AIDealInsightPanel leadId={id} />
                       <LeadAgentInsightsSection
                         leadId={id!}
@@ -403,6 +417,20 @@ export function LeadDetailWithSidebar() {
     }
   };
 
+  const isNewLead = (lead.status ?? "new") === "new";
+  const convertAction = {
+    label: "Converter",
+    icon: <ArrowRight className="w-4 h-4" />,
+    onClick: () => {
+      // ConvertLeadDialog needs a trigger; we open via hidden trigger below.
+      const el = document.getElementById("ix-convert-lead-trigger");
+      el?.click();
+    },
+  };
+  const addr = lead as unknown as Record<string, unknown>;
+  const hasAddress = ["address", "address_number", "address_floor", "postal_code", "city", "region", "country"]
+    .some((k) => typeof addr[k] === "string" && (addr[k] as string).trim() !== "");
+
   return (
     <div className="flex flex-col -mx-4 -mt-4 -mb-4 md:-mx-6 md:-mt-6 md:-mb-6 min-h-[calc(100vh-64px)] lg:h-[calc(100vh-64px)] bg-background">
       <div className="px-4 sm:px-8 pt-5">
@@ -440,25 +468,21 @@ export function LeadDetailWithSidebar() {
         metaItems={[
           { label: "Origem", value: lead.source ? getSourceLabel(lead.source) : undefined },
           { label: "Empresa", value: lead.company_name || undefined },
-          {
-            label: "Tags",
-            value:
-              lead.tags && lead.tags.length > 0
-                ? lead.tags.slice(0, 3).join(", ") + (lead.tags.length > 3 ? "…" : "")
-                : undefined,
-          },
         ]}
         updatedAgo={getTimeAgo(new Date(lead.updated_at))}
-        primaryAction={{
-          label: "Converter",
-          icon: <ArrowRight className="w-4 h-4" />,
-          onClick: () => {
-            // ConvertLeadDialog needs a trigger; we open via hidden trigger below.
-            const el = document.getElementById("ix-convert-lead-trigger");
-            el?.click();
-          },
-        }}
+        primaryAction={
+          isNewLead
+            ? {
+                label: "Marcar como contactada",
+                icon: <PhoneCall className="w-4 h-4" />,
+                onClick: () => handleFieldChange("status", "in_progress"),
+              }
+            : convertAction
+        }
         secondaryActions={[
+          ...(isNewLead
+            ? [{ id: "convert", label: "Converter", icon: <ArrowRight className="w-4 h-4" />, onClick: convertAction.onClick }]
+            : []),
           {
             id: "edit",
             label: "Editar lead",
@@ -531,7 +555,7 @@ export function LeadDetailWithSidebar() {
 
       <div className="flex-1 lg:flex lg:flex-row lg:min-h-0 lg:overflow-hidden bg-muted/20">
         <main className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
-          <div className="w-full p-4 sm:p-8 space-y-6 max-w-5xl mx-auto xl:max-w-none xl:mx-0"><LeadIcpScoreCard lead={lead as any} />{renderTab()}</div>
+          <div className="w-full p-4 sm:p-8 space-y-6 max-w-5xl mx-auto xl:max-w-none xl:mx-0">{renderTab()}</div>
         </main>
 
         <EntityDetailsPanel

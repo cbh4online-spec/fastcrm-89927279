@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { getSourceLabel } from "@/lib/leadSourceLabels";
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
@@ -434,7 +435,12 @@ function LeadDetails({ entity, onUpdate, onEmailClick }: { entity: LeadEntity; o
         <ProgressiveFields>
           <EditableFieldRow label="Email" value={entity.email} icon={Mail} iconClassName="text-blue-500" isLink linkType="email" fieldKey="email" onUpdate={onUpdate} onEmailClick={onEmailClick} />
           <EditableFieldRow label="Telefone" value={entity.phone} icon={Phone} iconClassName="text-green-500" isLink linkType="phone" fieldKey="phone" onUpdate={onUpdate} />
-          <EditableFieldRow label="Fonte" value={entity.source} icon={TrendingUp} iconClassName="text-emerald-500" fieldKey="source" onUpdate={onUpdate} />
+          {entity.source && /_/.test(entity.source) && getSourceLabel(entity.source) !== entity.source ? (
+                  // Origem de sistema (ex.: Meta Lead Ads): mostra o nome legível e não deixa editar o código
+                  <EditableFieldRow label="Fonte" value={getSourceLabel(entity.source)} icon={TrendingUp} iconClassName="text-emerald-500" />
+                ) : (
+                  <EditableFieldRow label="Fonte" value={entity.source} icon={TrendingUp} iconClassName="text-emerald-500" fieldKey="source" onUpdate={onUpdate} />
+                )}
           <EditableFieldRow label="Empresa" value={entity.company} icon={Building2} iconClassName="text-slate-500" fieldKey="company" onUpdate={onUpdate} />
           <EditableFieldRow label="Website" value={e.website} icon={Globe} iconClassName="text-purple-500" isLink linkType="url" fieldKey="website" onUpdate={onUpdate} />
           {entity.tags && entity.tags.length > 0 && (
