@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownRight, ArrowUpRight, ChevronDown, ChevronRight, ClipboardCopy, Gauge, Loader2, Network, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowDownRight, ArrowUpRight, ChevronDown, ChevronRight, Gauge, Loader2, Network, RefreshCw } from "lucide-react";
+import { R360BriefingDialog } from "./R360BriefingDialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import {
-  CONFIDENCE_LABEL, ENTITY_TITLE, STATE_TONE, buildBriefing, evidenceHref, isPerson, stateLabel, subTone, trendLabel,
+  CONFIDENCE_LABEL, ENTITY_TITLE, STATE_TONE, evidenceHref, isPerson, stateLabel, subTone, trendLabel,
   type R360Dimension, type R360EntityType, type R360Indicator, type R360Snapshot,
 } from "@/lib/r360/model";
 import {
@@ -101,18 +101,7 @@ export function R360Card({ entityType, entityId, entityName }: Props) {
           </div>
           <p className="text-sm font-medium">{score.verdict}</p>
         </div>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button size="sm" variant="outline" aria-label="Copiar briefing para a chamada ou visita"
-              onClick={() => {
-                void navigator.clipboard?.writeText(buildBriefing(entityType, entityName, score))
-                  .then(() => toast.success("Briefing copiado"), () => toast.error("Não foi possível copiar"));
-              }}>
-              <ClipboardCopy className="mr-1 h-4 w-4" /> Briefing
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Copiar briefing (estado, porquê e próximo passo) para levar para a chamada ou visita</TooltipContent>
-        </Tooltip>
+        <R360BriefingDialog type={entityType} name={entityName} score={score} />
         <Tooltip>
           <TooltipTrigger asChild>
             <Button size="icon" variant="ghost" aria-label="Atualizar a nota agora" disabled={refresh.isPending}
