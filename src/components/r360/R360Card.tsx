@@ -99,7 +99,7 @@ export function R360Card({ entityType, entityId, entityName }: Props) {
               </TooltipContent>
             </Tooltip>
           </div>
-          <p className="text-sm font-medium">{score.verdict}</p>
+          <p className="text-sm font-medium">{readableVerdict(score.verdict)}</p>
         </div>
         <R360BriefingDialog type={entityType} name={entityName} score={score} />
         <Tooltip>
@@ -291,4 +291,9 @@ function Sparkline({ points }: { points: R360Snapshot[] }) {
       <circle cx={x(last.day)} cy={y(last.score!)} r={3} className="fill-primary" />
     </svg>
   );
+}
+
+/** «faltam encaixe» (texto gerado em SQL) → «sem dados de encaixe». */
+function readableVerdict(verdict: string | null | undefined): string {
+  return (verdict ?? "").replace(/: faltam ([^.]+)\./, ": sem dados de $1.");
 }
