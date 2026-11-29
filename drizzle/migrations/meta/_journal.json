@@ -1352,6 +1352,13 @@
       "when": 1795989613098,
       "tag": "0192_cliente360_price",
       "breakpoints": true
+    },
+    {
+      "idx": 193,
+      "version": "7",
+      "when": 1795989747967,
+      "tag": "0193_apply_cliente360_price",
+      "breakpoints": true
     }
   ]
 }
