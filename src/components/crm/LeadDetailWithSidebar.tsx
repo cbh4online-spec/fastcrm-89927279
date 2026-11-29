@@ -468,6 +468,13 @@ export function LeadDetailWithSidebar() {
         metaItems={[
           { label: "Origem", value: lead.source ? getSourceLabel(lead.source) : undefined },
           { label: "Empresa", value: lead.company_name || undefined },
+          {
+            label: "Tags",
+            value:
+              lead.tags && lead.tags.length > 0
+                ? lead.tags.slice(0, 3).join(", ") + (lead.tags.length > 3 ? "…" : "")
+                : undefined,
+          },
         ]}
         updatedAgo={getTimeAgo(new Date(lead.updated_at))}
         primaryAction={
