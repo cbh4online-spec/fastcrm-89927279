@@ -21,6 +21,8 @@ const typeIcons: Record<string, React.ComponentType<{ className?: string }>> = {
   team_note: StickyNote,
   team_mention: AtSign,
   rfq_deadline: Timer,
+  trial_expiring: Timer,
+  alert: AlertTriangle,
 };
 
 const typeColors: Record<string, string> = {
@@ -30,6 +32,8 @@ const typeColors: Record<string, string> = {
   team_note: "text-blue-500 bg-blue-500/10",
   team_mention: "text-orange-500 bg-orange-500/10",
   rfq_deadline: "text-red-500 bg-red-500/10",
+  trial_expiring: "text-amber-600 bg-amber-500/10",
+  alert: "text-red-500 bg-red-500/10",
 };
 
 export function NotificationBell() {
@@ -92,10 +96,14 @@ export function NotificationBell() {
                     )}
                     onClick={() => {
                       if (!n.is_read) markAsRead.mutate(n.id);
-                      const leadId = (n.metadata as { lead_id?: string } | null)?.lead_id;
+                      const meta = (n.metadata ?? null) as { lead_id?: string; link?: string } | null;
+                      const leadId = meta?.lead_id;
                       if (n.type === "lead") {
                         setOpen(false);
                         navigate(leadId ? `/dashboard/leads/${leadId}` : "/dashboard/leads");
+                      } else if (typeof meta?.link === "string" && meta.link.startsWith("/")) {
+                        setOpen(false);
+                        navigate(meta.link);
                       }
                     }}
                   >
