@@ -537,6 +537,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                         media_mime_type: (message as { media_mime_type?: string | null }).media_mime_type ?? null,
                         conversation_id: conversationId,
                         metadata: (message as { metadata?: Record<string, unknown> | null }).metadata ?? null,
+                        attachments: (message as { attachments?: unknown }).attachments as never,
                       }}
                       senderName={
                         message.direction === "inbound"

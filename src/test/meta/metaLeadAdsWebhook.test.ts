@@ -118,4 +118,19 @@ describe("webhook genérico de Meta Lead Ads", () => {
     const failing = async () => { throw new Error("db"); };
     expect((await send(newState({ messaging_enabled: true }), failing)).status).toBe(503);
   });
+
+  it("mensagem só com imagem: entra com «[Imagem]» e a cópia do anexo corre em segundo plano", async () => {
+    const state = newState({ messaging_enabled: true });
+    const body = new TextEncoder().encode(JSON.stringify({ object: "page", entry: [{ id: PAGE, time: 1, messaging: [
+      { sender: { id: "777" }, recipient: { id: PAGE }, timestamp: 1795900000000,
+        message: { mid: "m_img", attachments: [{ type: "image", payload: { url: "https://scontent.xx.fbcdn.net/v/t1/a.jpg" } }] } }] }] }));
+    const stored: any[] = [];
+    const normalize = async (_admin: unknown, message: any) => { stored.push(message); return { is_duplicate: false, message_id: "msg-1" }; };
+    const background: Promise<unknown>[] = [];
+    const graph = (async () => new Response(JSON.stringify({ first_name: "Ana" }))) as typeof fetch;
+    const response = await handleLeadAdsPayload(fakeAdmin(state), { appId: "1", appSecret: SECRET }, body, await sign(body), graph, normalize, (task) => background.push(task));
+    expect(response.status).toBe(200);
+    expect(stored[0]).toMatchObject({ content: "[Imagem]", attachments: [{ type: "image", source_type: "image", url: "https://scontent.xx.fbcdn.net/v/t1/a.jpg" }] });
+    expect(background).toHaveLength(1);
+  });
 });
