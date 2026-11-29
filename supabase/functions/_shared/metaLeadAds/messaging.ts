@@ -23,21 +23,45 @@ export async function processMessagingEvent(
   if (error) return "transient";
   if (!page || !page.is_active || !page.messaging_enabled) return "ignored";
 
-  // Nome de quem escreveu (melhor esforço): sem ele a conversa aparece só com um número.
+  // Perfil de quem escreveu (melhor esforço): sem ele a conversa aparece só com um número.
   let senderName: string | null = null;
+  const social: Record<string, unknown> = {};
   if (page.page_access_token) {
-    const profile = await graphRequest(config, page.page_access_token, event.senderId, {
-      params: { fields: event.channel === "instagram" ? "name,username" : "name,first_name,last_name" },
-      fetchImpl,
-    });
-    if (profile.ok) {
-      const data = profile.data as { name?: unknown; username?: unknown; first_name?: unknown; last_name?: unknown };
+    const fieldSets = event.channel === "instagram"
+      ? ["name,username,profile_pic,follower_count,is_verified_user,is_user_follow_business", "name,username"]
+      : ["name,first_name,last_name,profile_pic", "name,first_name,last_name"];
+    for (const fields of fieldSets) {
+      const profile = await graphRequest(config, page.page_access_token, event.senderId, { params: { fields }, fetchImpl });
+      if (!profile.ok) continue;
+      const data = profile.data as Record<string, unknown>;
       const parts = [data.first_name, data.last_name].filter((part): part is string => typeof part === "string" && !!part.trim());
+      const username = typeof data.username === "string" && /^[A-Za-z0-9._]{1,30}$/.test(data.username) ? data.username : null;
       const name = typeof data.name === "string" && data.name.trim() ? data.name
         : parts.length ? parts.join(" ")
-        : typeof data.username === "string" && data.username.trim() ? `@${data.username}` : null;
+        : username ? `@${username}` : null;
       senderName = name ? name.trim().slice(0, 200) : null;
+      if (username) social.instagram_username = username;
+      if (typeof data.profile_pic === "string" && /^https:\/\//.test(data.profile_pic)) social.profile_pic = data.profile_pic.slice(0, 2000);
+      if (typeof data.follower_count === "number") social.instagram_followers = data.follower_count;
+      if (typeof data.is_verified_user === "boolean") social.instagram_verified = data.is_verified_user;
+      if (typeof data.is_user_follow_business === "boolean") social.follows_business = data.is_user_follow_business;
+      break;
     }
+  }
+
+  // Reconhecer a pessoa: ligação já guardada ou, no Instagram, o nome de utilizador de uma única ficha.
+  let leadId: string | null = null;
+  let contactId: string | null = null;
+  try {
+    const { data: identity } = await admin.rpc("meta_messaging_resolve_identity", {
+      p_workspace_id: page.workspace_id, p_channel: event.channel, p_sender_id: event.senderId,
+      p_username: (social.instagram_username as string | undefined) ?? null, p_display_name: senderName,
+    });
+    const resolved = (identity ?? {}) as { lead_id?: unknown; contact_id?: unknown };
+    leadId = typeof resolved.lead_id === "string" ? resolved.lead_id : null;
+    contactId = typeof resolved.contact_id === "string" ? resolved.contact_id : null;
+  } catch {
+    // sem reconhecimento a mensagem entra na mesma; a ficha pode ser ligada à mão
   }
 
   const threadId = `${event.channel}_${event.senderId}_${event.recipientId}`;
@@ -50,6 +74,8 @@ export async function processMessagingEvent(
       content: event.text || (event.attachments.length ? "[anexo]" : ""),
       attachments: event.attachments,
       external_thread_id: threadId,
+      ...(leadId ? { lead_id: leadId } : {}),
+      ...(contactId ? { contact_id: contactId } : {}),
       external_message_id: event.messageId ?? undefined,
       timestamp: event.timestamp,
       channel_metadata: {
@@ -61,23 +87,30 @@ export async function processMessagingEvent(
         contact_name: senderName,
         // `from_name` é o campo que a caixa de entrada mostra como nome da conversa.
         ...(senderName ? { from_name: senderName } : {}),
+        ...social,
         [`${event.channel}_sender_id`]: event.senderId,
         [`${event.channel}_recipient_id`]: event.recipientId,
       },
     });
-    // Conversas criadas antes de se saber o nome (ou sem ele) ficam com o nome assim que a Meta o devolve.
-    if (senderName) {
+    // Conversas já existentes ganham o que entretanto se soube: nome, perfil e a ficha reconhecida.
+    if (senderName || leadId || contactId || Object.keys(social).length) {
       try {
-        const { data: conversation } = await admin.from("conversations").select("id, channel_metadata")
+        const { data: conversation } = await admin.from("conversations").select("id, lead_id, contact_id, channel_metadata")
           .eq("workspace_id", page.workspace_id).eq("external_thread_id", threadId).maybeSingle();
-        const metadata = (conversation?.channel_metadata ?? {}) as Record<string, unknown>;
-        if (conversation && metadata.from_name !== senderName) {
-          await admin.from("conversations")
-            .update({ channel_metadata: { ...metadata, from_name: senderName, contact_name: senderName } })
-            .eq("id", conversation.id);
+        if (conversation) {
+          const metadata = (conversation.channel_metadata ?? {}) as Record<string, unknown>;
+          const next: Record<string, unknown> = { ...metadata, ...social, ...(senderName ? { from_name: senderName, contact_name: senderName } : {}) };
+          const changes: Record<string, unknown> = {};
+          if (JSON.stringify(next) !== JSON.stringify(metadata)) changes.channel_metadata = next;
+          // Nunca troca uma ficha que alguém já ligou à conversa.
+          if (!conversation.lead_id && !conversation.contact_id) {
+            if (leadId) changes.lead_id = leadId;
+            else if (contactId) changes.contact_id = contactId;
+          }
+          if (Object.keys(changes).length) await admin.from("conversations").update(changes).eq("id", conversation.id);
         }
       } catch {
-        // o nome é um extra; a mensagem já ficou guardada
+        // é um extra; a mensagem já ficou guardada
       }
     }
     return result.is_duplicate ? "duplicate" : "stored";

@@ -111,6 +111,9 @@ describe("webhook genérico de Meta Lead Ads", () => {
     expect(stored[0]).toMatchObject({ workspace_id: WORKSPACE, channel: "messenger", sender_id: "777", sender_name: "Ana Silva",
       content: "Quero saber mais", external_message_id: "m_1", external_thread_id: `messenger_777_${PAGE}` });
     expect(stored[0].channel_metadata).toMatchObject({ source: "meta_page", page_id: PAGE, sender_id: "777" });
+    // A pessoa reconhecida (ligação guardada ou Instagram) chega já com a ficha ligada.
+    expect(stored[0].lead_id).toBe("l1");
+    expect(stored[0].channel_metadata.from_name).toBe("Ana Silva");
 
     const failing = async () => { throw new Error("db"); };
     expect((await send(newState({ messaging_enabled: true }), failing)).status).toBe(503);

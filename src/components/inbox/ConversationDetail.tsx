@@ -51,6 +51,7 @@ import { CreateTicketFromConversationDialog } from "@/components/whatsapp-pro/Cr
 import { LifeBuoy } from "lucide-react";
 import { AssignConversationButton } from "@/components/team-inbox/AssignConversationButton";
 import { ConversationPrivacyPopover } from "./ConversationPrivacyPopover";
+import { ConversationRecordLink } from "./ConversationRecordLink";
 import { LeadData, OpportunityData } from "@/hooks/useInboxAI";
 import { PriorityScoreBadge } from "./PriorityScoreBadge";
 import { useAuth } from "@/contexts/AuthContext";
@@ -303,6 +304,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                       name,
                       email: email || undefined,
                       source: conversation.channel,
+                      ...(isMetaPage && meta?.instagram_username ? { instagram_url: `https://instagram.com/${meta.instagram_username}` } : {}),
                     }, {
                       onSuccess: (lead: any) => {
                         toast.success("Lead criado com sucesso");
@@ -323,6 +325,12 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                   Criar Lead
                 </Button>
               )}
+              {!conversation.lead && !conversation.lead_id && !conversation.contact_id && (
+                <ConversationRecordLink
+                  conversationId={conversation.id}
+                  personName={((conversation as any).channel_metadata as any)?.from_name ?? null}
+                />
+              )}
               {(conversation.lead?.id || conversation.lead_id) ? (
                 <Button asChild variant="outline" size="sm" className="h-5 text-[10px] px-2 gap-1">
                   <Link to={`/dashboard/leads/${conversation.lead?.id || conversation.lead_id}`}>
@@ -340,6 +348,18 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
               ) : null}
             </div>
             <span className="text-xs text-muted-foreground capitalize">{conversation.channel}</span>
+            {(() => {
+              const meta = ((conversation as any).channel_metadata ?? {}) as any;
+              if (meta?.source !== "meta_page" || !meta?.instagram_username) return null;
+              return (
+                <span className="text-xs text-muted-foreground">
+                  {" · "}@{meta.instagram_username}
+                  {typeof meta.instagram_followers === "number" ? ` · ${meta.instagram_followers.toLocaleString("pt-PT")} seguidores` : ""}
+                  {meta.instagram_verified ? " · verificada" : ""}
+                  {meta.follows_business ? " · segue a sua conta" : ""}
+                </span>
+              );
+            })()}
           </div>
         </div>
 

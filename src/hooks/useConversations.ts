@@ -295,15 +295,18 @@ export function useConversation(id: string | undefined) {
   });
 }
 
-/** Liga uma conversa a um lead, para a ficha poder ser aberta a partir da caixa de entrada. */
+/** Liga uma conversa a um lead ou contacto, para a ficha poder ser aberta a partir da caixa de entrada. */
 export function useLinkConversationLead() {
   const queryClient = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
 
   return useMutation({
-    mutationFn: async ({ conversationId, leadId }: { conversationId: string; leadId: string }) => {
-      const { error } = await workspaceClient.from("conversations").update({ lead_id: leadId }).eq("id", conversationId);
+    mutationFn: async ({ conversationId, leadId, contactId }: { conversationId: string; leadId?: string; contactId?: string }) => {
+      if (!leadId && !contactId) throw new Error("Falta a ficha a ligar");
+      const { error } = await workspaceClient.from("conversations")
+        .update(leadId ? { lead_id: leadId } : { contact_id: contactId })
+        .eq("id", conversationId);
       if (error) throw error;
       return conversationId;
     },
