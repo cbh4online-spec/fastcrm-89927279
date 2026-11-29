@@ -31,11 +31,28 @@ export type MetaLeadForm = {
   last_lead_at: string | null;
 };
 
+export type MetaLeadPageHealth = {
+  page_id: string;
+  source: "generic" | "ensi";
+  page_name: string | null;
+  status: "ok" | "error" | "unknown";
+  error_code: number | null;
+  checked_at: string | null;
+  last_ok_at: string | null;
+  failing_since: string | null;
+  recovered_total: number;
+  last_recovered_at: string | null;
+};
+
+export type MetaAccessWarning = { pageId: string; name: string | null; workspace: string | null };
+
 export type MetaLeadAdsStatus = {
   manager: boolean;
   configured: boolean;
   pages: MetaLeadPage[];
   forms: MetaLeadForm[];
+  /** Vigilância: estado do acesso de cada Página (verificado a cada 30 minutos). */
+  health?: MetaLeadPageHealth[];
   /** Dados públicos para abrir o ecrã de autorização da Meta («Ligar com o Facebook»). */
   oauth: { appId: string; scopes: string[]; graphVersion: string; configId?: string | null } | null;
 };
@@ -89,6 +106,23 @@ export function useMetaLeadAdsAction<T = { ok: boolean }>() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["meta-lead-ads", workspaceId] });
+      queryClient.invalidateQueries({ queryKey: ["meta-leads"] });
+    },
+  });
+}
+
+/** Verifica já o acesso às Páginas desta organização e recupera leads em falta (últimos 7 dias). */
+export function useMetaLeadsReconcile() {
+  const { currentWorkspace } = useWorkspace();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke("meta-leads-reconcile", { body: { workspaceId: currentWorkspace?.id } });
+      if (error) throw new Error("Não foi possível verificar a ligação à Meta. Tente de novo dentro de momentos.");
+      return data as { ok: boolean; pages?: { pageId: string; ok: boolean; counts: { recovered: number } }[]; ensi?: { ok: boolean; counts: { recovered: number } } };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["meta-lead-ads", currentWorkspace?.id] });
       queryClient.invalidateQueries({ queryKey: ["meta-leads"] });
     },
   });

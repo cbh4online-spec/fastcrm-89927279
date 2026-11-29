@@ -42,6 +42,7 @@ export const EDGE_FUNCTION_CLASSIFICATIONS = {
   "marketing-mcp": "private-authenticated",
 
   // Internal — cron or service_role only
+  "meta-leads-reconcile": "internal-cron",
   "event-reminder-cron": "internal-cron",
   "process-email-queue": "private-authenticated", // already has verify_jwt=true
 } as const;

@@ -10,9 +10,12 @@ import {
   type AdminClient,
   type MetaLeadAdsConfig,
   graphRequest,
+  isPermanentGraphError,
   parseFormMeta,
   processLead,
 } from "../_shared/metaLeadAds/pipeline.ts";
+import { fetchRecentLeads, recordPageHealth } from "../_shared/metaLeadAds/reconcile.ts";
+import { ENSI_CONFIG } from "../ensi-meta-leads/core.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -78,7 +81,8 @@ async function resolveCandidates(config: MetaLeadAdsConfig, token: string): Prom
     const list = (accounts.data as { data?: unknown[] }).data;
     const candidates: Candidate[] = [];
     for (const item of (Array.isArray(list) ? list : []) as { id?: unknown; name?: unknown; access_token?: unknown }[]) {
-      if (isMetaId(item?.id) && typeof item.access_token === "string") {
+      // A Página ENSI tem fluxo próprio (workspace Pharliss) e nunca é ligada pelo fluxo genérico.
+      if (isMetaId(item?.id) && item.id !== ENSI_PAGE_ID && typeof item.access_token === "string") {
         candidates.push({ id: item.id, name: typeof item.name === "string" ? item.name.slice(0, 200) : null, token: item.access_token });
       }
     }
@@ -89,7 +93,7 @@ async function resolveCandidates(config: MetaLeadAdsConfig, token: string): Prom
     const me = await graphRequest(config, attempt, "me", { params: { fields: "id,name" } });
     if (!me.ok) continue;
     const page = me.data as { id?: unknown; name?: unknown };
-    if (isMetaId(page.id)) return [{ id: page.id, name: typeof page.name === "string" ? page.name.slice(0, 200) : null, token: attempt }];
+    if (isMetaId(page.id) && page.id !== ENSI_PAGE_ID) return [{ id: page.id, name: typeof page.name === "string" ? page.name.slice(0, 200) : null, token: attempt }];
   }
   return null;
 }
@@ -227,11 +231,14 @@ Deno.serve(async (req) => {
     const configured = !!webhook.appSecret && !!webhook.verifyToken;
 
     if (body.action === "status") {
-      const [{ data: pages }, { data: forms }] = await Promise.all([
+      const [{ data: pages }, { data: forms }, { data: health }] = await Promise.all([
         admin.from("meta_lead_pages").select(PAGE_PUBLIC).eq("workspace_id", ws).eq("is_active", true).order("created_at"),
         admin.from("meta_lead_forms").select(FORM_PUBLIC).eq("workspace_id", ws).order("last_lead_at", { ascending: false, nullsFirst: false }),
+        admin.from("meta_lead_page_health")
+          .select("page_id, source, page_name, status, error_code, checked_at, last_ok_at, failing_since, recovered_total, last_recovered_at")
+          .eq("workspace_id", ws),
       ]);
-      return json({ manager, configured, pages: pages ?? [], forms: forms ?? [],
+      return json({ manager, configured, pages: pages ?? [], forms: forms ?? [], health: health ?? [],
         oauth: webhook.appId ? { appId: webhook.appId, scopes: OAUTH_SCOPES, graphVersion: "v26.0", configId: loginConfigId(webhook.appId) } : null });
     }
 
@@ -305,6 +312,47 @@ Deno.serve(async (req) => {
       return results;
     };
 
+    /**
+     * No ecrã do Facebook, as Páginas desmarcadas perdem o acesso da app — e com ele os leads.
+     * Depois de cada ligação confirma-se o acesso a todas as Páginas das organizações deste utilizador
+     * (incluindo a ENSI, se for membro da Pharliss) e devolve-se o que ficou sem acesso.
+     */
+    const accessWarnings = async (): Promise<{ pageId: string; name: string | null; workspace: string | null }[]> => {
+      const warnings: { pageId: string; name: string | null; workspaceId: string }[] = [];
+      try {
+        const { data: memberships } = await admin.from("workspace_members").select("workspace_id").eq("user_id", auth.userId);
+        const workspaceIds = ((memberships ?? []) as { workspace_id: string }[]).map((row) => row.workspace_id);
+        if (!workspaceIds.length) return [];
+        const { data: pages } = await admin.from("meta_lead_pages")
+          .select("page_id, workspace_id, page_name, page_access_token")
+          .in("workspace_id", workspaceIds).eq("is_active", true);
+        for (const page of (pages ?? []) as { page_id: string; workspace_id: string; page_name: string | null; page_access_token: string | null }[]) {
+          if (!page.page_access_token) continue;
+          const check = await graphRequest(config, page.page_access_token, page.page_id, { params: { fields: "id" } });
+          if (!check.ok && isPermanentGraphError(check as { ok: false; status: number; code: number | null; subcode: number | null })) {
+            warnings.push({ pageId: page.page_id, name: page.page_name, workspaceId: page.workspace_id });
+            await recordPageHealth(admin, { pageId: page.page_id, workspaceId: page.workspace_id, source: "generic", pageName: page.page_name, ok: false, errorCode: (check as { code: number | null }).code, recovered: 0 });
+          }
+        }
+        const ensiToken = Deno.env.get("ENSI_META_PAGE_ACCESS_TOKEN");
+        const ensiSecret = Deno.env.get("ENSI_META_APP_SECRET");
+        if (workspaceIds.includes(ENSI_CONFIG.workspaceId) && ensiToken && ensiSecret) {
+          const ensi = await fetchRecentLeads({ appId: ENSI_CONFIG.appId, appSecret: ensiSecret }, ensiToken, ENSI_CONFIG.formId, Math.floor(Date.now() / 1000) - 3600);
+          if (!ensi.ok && ensi.permanent) {
+            warnings.push({ pageId: ENSI_CONFIG.pageId, name: "ENSI", workspaceId: ENSI_CONFIG.workspaceId });
+            await recordPageHealth(admin, { pageId: ENSI_CONFIG.pageId, workspaceId: ENSI_CONFIG.workspaceId, source: "ensi", pageName: "ENSI", ok: false, errorCode: ensi.code, recovered: 0 });
+          }
+        }
+        if (!warnings.length) return [];
+        const { data: workspaces } = await admin.from("workspaces").select("id, name").in("id", [...new Set(warnings.map((item) => item.workspaceId))]);
+        const names = new Map(((workspaces ?? []) as { id: string; name: string | null }[]).map((row) => [row.id, row.name]));
+        return warnings.map((item) => ({ pageId: item.pageId, name: item.name, workspace: names.get(item.workspaceId) ?? null }));
+      } catch {
+        // a verificação nunca faz falhar a ligação
+        return [];
+      }
+    };
+
     if (body.action === "oauth_connect") {
       let redirect: URL;
       try { redirect = new URL(body.redirectUri); } catch { return json({ error: "invalid_input", message: "Pedido inválido." }, 400); }
@@ -316,15 +364,16 @@ Deno.serve(async (req) => {
       // A Meta só devolve as Páginas que o utilizador escolheu no ecrã de autorização.
       const candidates = await resolveCandidates(config, userToken);
       if (!candidates?.length) {
-        return json({ error: "no_pages", message: "A autorização não incluiu nenhuma Página. Volte a ligar e escolha a Página no ecrã da Meta." }, 400);
+        return json({ error: "no_pages", message: "A autorização não incluiu nenhuma Página. Volte a ligar e escolha a Página no ecrã da Meta.",
+          accessWarnings: await accessWarnings() }, 400);
       }
       // Várias Páginas autorizadas: o gestor escolhe quais ficam nesta organização.
       if (candidates.length > 1) {
         return json({ needsSelection: true, pages: candidates.map(({ id, name }) => ({ id, name })),
-          ticket: await sealTicket(config, userToken, auth.userId, ws) });
+          ticket: await sealTicket(config, userToken, auth.userId, ws), accessWarnings: await accessWarnings() });
       }
       const results = await connectPages(candidates);
-      return json({ ok: results.some((result) => result.ok), results });
+      return json({ ok: results.some((result) => result.ok), results, accessWarnings: await accessWarnings() });
     }
 
     if (body.action === "connect") {
@@ -342,7 +391,7 @@ Deno.serve(async (req) => {
       if (!chosen.length) return json({ error: "no_pages", message: "O token não dá acesso às Páginas escolhidas." }, 400);
 
       const results = await connectPages(chosen);
-      return json({ ok: results.some((result) => result.ok), results });
+      return json({ ok: results.some((result) => result.ok), results, accessWarnings: await accessWarnings() });
     }
 
     if (body.action === "update_form") {
