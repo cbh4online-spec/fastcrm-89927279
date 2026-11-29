@@ -1,18 +1,19 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownRight, ArrowUpRight, ChevronDown, ChevronRight, Gauge, Loader2, RefreshCw } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronDown, ChevronRight, ClipboardCopy, Gauge, Loader2, Network, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import {
-  CONFIDENCE_LABEL, ENTITY_TITLE, STATE_TONE, evidenceHref, isPerson, stateLabel, subTone, trendLabel,
+  CONFIDENCE_LABEL, ENTITY_TITLE, STATE_TONE, buildBriefing, evidenceHref, isPerson, stateLabel, subTone, trendLabel,
   type R360Dimension, type R360EntityType, type R360Indicator, type R360Snapshot,
 } from "@/lib/r360/model";
 import {
-  useR360AlertAction, useR360Alerts, useR360DoAction, useR360Enabled, useR360History,
-  useR360LogView, useR360Refresh, useR360Score,
+  useR360AlertAction, useR360Alerts, useR360DoAction, useR360Ecosystem, useR360EcosystemOptout, useR360Enabled,
+  useR360History, useR360LogView, useR360Refresh, useR360Score,
 } from "@/hooks/useR360";
 
 interface Props {
@@ -35,6 +36,9 @@ export function R360Card({ entityType, entityId, entityName }: Props) {
   const doAction = useR360DoAction();
   const alertAction = useR360AlertAction();
   const [openDim, setOpenDim] = useState<string | null>(null);
+  const { data: ecosystem = [] } = useR360Ecosystem(entityType, entityId);
+  const optout = useR360EcosystemOptout();
+  const [confirmOptout, setConfirmOptout] = useState(false);
   useR360LogView(entityType, entityId, enabled);
 
   if (!enabled) return null;
@@ -99,6 +103,18 @@ export function R360Card({ entityType, entityId, entityName }: Props) {
         </div>
         <Tooltip>
           <TooltipTrigger asChild>
+            <Button size="icon" variant="ghost" aria-label="Copiar briefing para a chamada ou visita"
+              onClick={() => {
+                void navigator.clipboard?.writeText(buildBriefing(entityType, entityName, score))
+                  .then(() => toast.success("Briefing copiado"), () => toast.error("Não foi possível copiar"));
+              }}>
+              <ClipboardCopy className="h-4 w-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Copiar briefing (estado, porquê e próximo passo) para levar para a chamada ou visita</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
             <Button size="icon" variant="ghost" aria-label="Atualizar a nota agora" disabled={refresh.isPending}
               onClick={() => refresh.mutate({ type: entityType, id: entityId })}>
               {refresh.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
@@ -139,6 +155,12 @@ export function R360Card({ entityType, entityId, entityName }: Props) {
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{score.next_action.label}</p>
                   {score.next_action.because && <p className="text-xs text-muted-foreground">Porque: {score.next_action.because.charAt(0).toLowerCase() + score.next_action.because.slice(1)}</p>}
+                  {score.next_action.learned && (
+                    <p className="text-xs text-muted-foreground">
+                      Nesta organização, subiu a nota em {score.next_action.learned.n_up} de {score.next_action.learned.n} casos
+                      {score.next_action.learned.uplift > 0 ? ` (+${score.next_action.learned.uplift} pontos em média a 30 dias)` : ""}.
+                    </p>
+                  )}
                 </div>
                 {!isPerson(entityType) && (
                   <Button size="sm" disabled={doAction.isPending}
@@ -165,6 +187,43 @@ export function R360Card({ entityType, entityId, entityName }: Props) {
               </div>
             )}
           </section>
+
+          {ecosystem.length > 0 && (
+            <section aria-labelledby="r360-eco" className="space-y-2">
+              <h3 id="r360-eco" className="flex items-center gap-1.5 text-sm font-semibold"><Network className="h-4 w-4" /> No ecossistema</h3>
+              <ul className="space-y-1.5">
+                {ecosystem.map((e) => (
+                  <li key={e.organization} className="rounded-md border p-2 text-sm">
+                    <span className="font-medium">{e.organization}</span>
+                    <span className="text-muted-foreground"> · {e.kind === "company" ? "empresa" : "contacto"} desde {e.since}</span>
+                    {e.state && (
+                      <span className={cn("ml-1", STATE_TONE[e.state].text)}>
+                        · {stateLabel(e.kind, e.state)}{e.trend ? `, ${e.trend}` : ""}
+                      </span>
+                    )}
+                    {e.indicators && e.indicators.length > 0 && (
+                      <p className="text-xs text-muted-foreground">{e.indicators.map((i) => `${i.label} ${i.score ?? "—"}`).join(" · ")}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {(entityType === "contact" || entityType === "company") && (
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <span>Partilhado por acordo entre organizações.</span>
+                  {confirmOptout ? (
+                    <>
+                      <span>Excluir de toda a partilha?</span>
+                      <Button size="sm" variant="outline" disabled={optout.isPending}
+                        onClick={() => optout.mutate({ type: entityType as "contact" | "company", id: entityId }, { onSettled: () => setConfirmOptout(false) })}>Sim, excluir</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setConfirmOptout(false)}>Cancelar</Button>
+                    </>
+                  ) : (
+                    <Button size="sm" variant="link" className="h-auto p-0 text-xs" onClick={() => setConfirmOptout(true)}>O titular pediu para sair</Button>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
         </div>
       </CardContent>
     </Card>

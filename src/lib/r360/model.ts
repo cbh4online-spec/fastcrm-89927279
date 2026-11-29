@@ -39,6 +39,8 @@ export interface R360NextAction {
   label: string;
   task: string;
   because?: string;
+  /** O que esta ação resultou nesta organização (a partir de 10 casos). */
+  learned?: { n: number; n_up: number; uplift: number };
 }
 
 export interface R360Score {
@@ -167,4 +169,21 @@ export function compareForBoard(a: Pick<R360Score, "state" | "score">, b: Pick<R
   const rank: Record<R360State, number> = { risco: 0, atencao: 1, saudavel: 2, sem_dados: 3 };
   if (rank[a.state] !== rank[b.state]) return rank[a.state] - rank[b.state];
   return (a.score ?? 101) - (b.score ?? 101);
+}
+
+/** Briefing para a chamada ou visita: só factos já calculados na ficha. */
+export function buildBriefing(type: R360EntityType, name: string, score: R360Score): string {
+  const lines: string[] = [];
+  lines.push(`${ENTITY_TITLE[type]} — ${name}`);
+  lines.push(score.state === "sem_dados"
+    ? "Estado: pouca informação para avaliar"
+    : `Estado: ${stateLabel(type, score.state)} (${score.score}/100)${score.trend_30d != null ? `, ${trendLabel(score.trend_30d)}` : ""}`);
+  if (score.verdict) lines.push(score.verdict);
+  const dims = score.dimensions.filter((d) => d.score != null).map((d) => `${d.label} ${d.score}`);
+  if (dims.length) lines.push(`Dimensões: ${dims.join(" · ")}`);
+  if (score.factors.up.length) lines.push("A favor:", ...score.factors.up.map((f) => `• ${f.text}`));
+  if (score.factors.down.length) lines.push("A atenção:", ...score.factors.down.map((f) => `• ${f.text}`));
+  if (score.next_action) lines.push(`Próximo passo: ${score.next_action.label}`);
+  lines.push(`Calculado em ${new Date(score.computed_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}`);
+  return lines.join("\n");
 }
