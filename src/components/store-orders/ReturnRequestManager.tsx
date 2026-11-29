@@ -220,7 +220,7 @@ export function ReturnRequestManager({ orderId, orderItems, orderTotal, orderSta
                       <Badge variant="secondary" className="text-xs">{ret.return_type === "full" ? "Total" : "Parcial"}</Badge>
                     </div>
                     <span className="text-xs text-muted-foreground">
-                      {format(new Date(ret.created_at), "dd/MM/yyyy", { locale: pt })}
+                      {format(new Date(ret.created_at), "dd/MM/yyyy HH:mm", { locale: pt })}
                     </span>
                   </div>
 

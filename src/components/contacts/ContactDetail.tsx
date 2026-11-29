@@ -752,7 +752,7 @@ export function ContactDetail() {
                           <div className="divide-y divide-border/50">
                             <DetailRow
                               label="Criado em"
-                              value={new Date(contact.created_at).toLocaleDateString('pt-PT', {
+                              value={new Date(contact.created_at).toLocaleString('pt-PT', {
                                 day: '2-digit',
                                 month: 'long',
                                 year: 'numeric',

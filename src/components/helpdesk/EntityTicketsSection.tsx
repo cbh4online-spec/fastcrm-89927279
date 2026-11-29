@@ -140,7 +140,7 @@ export function EntityTicketsSection({ entityType, entityId, entityName }: Entit
                       </Badge>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {format(new Date(t.created_at), "dd/MM/yyyy", { locale: pt })}
+                      {format(new Date(t.created_at), "dd/MM/yyyy HH:mm", { locale: pt })}
                     </TableCell>
                     <TableCell>
                       <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />

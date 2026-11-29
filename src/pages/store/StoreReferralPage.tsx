@@ -203,7 +203,7 @@ export default function StoreReferralPage() {
                         {referrals.map((r) => (
                           <TableRow key={r.id}>
                             <TableCell className="text-sm">
-                              {format(new Date(r.created_at), "d MMM yyyy", { locale: pt })}
+                              {format(new Date(r.created_at), "d MMM yyyy, HH:mm", { locale: pt })}
                             </TableCell>
                             <TableCell>
                               <Badge

@@ -228,7 +228,7 @@ export default function AffiliateDashboardPage() {
                   <TableBody>
                     {(payouts as any[]).map((p: any) => (
                       <TableRow key={p.id}>
-                        <TableCell className="text-sm">{new Date(p.created_at).toLocaleDateString("pt-PT")}</TableCell>
+                        <TableCell className="text-sm">{new Date(p.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</TableCell>
                         <TableCell className="font-bold">€{p.amount?.toFixed(2)}</TableCell>
                         <TableCell>{p.method}</TableCell>
                         <TableCell><Badge variant={p.status === "completed" ? "default" : p.status === "failed" ? "destructive" : "secondary"}>{p.status}</Badge></TableCell>
@@ -246,7 +246,7 @@ export default function AffiliateDashboardPage() {
                       <CardContent className="py-3 flex items-start gap-3">
                         <Badge variant="outline" className="shrink-0 mt-0.5">{n.type}</Badge>
                         <div><p className="text-sm font-medium text-foreground">{n.title}</p>{n.body && <p className="text-xs text-muted-foreground">{n.body}</p>}</div>
-                        <span className="text-xs text-muted-foreground ml-auto">{new Date(n.created_at).toLocaleDateString("pt-PT")}</span>
+                        <span className="text-xs text-muted-foreground ml-auto">{new Date(n.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
                       </CardContent>
                     </Card>
                   ))}

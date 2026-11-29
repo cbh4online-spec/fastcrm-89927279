@@ -117,7 +117,7 @@ export default function SuppressionsPage() {
       'Email,Motivo,Data',
       ...filtered.map(
         (s) =>
-          `${s.email},${REASON_LABELS[s.reason] || s.reason},${new Date(s.created_at).toLocaleDateString('pt-PT')}`
+          `${s.email},${REASON_LABELS[s.reason] || s.reason},${new Date(s.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", "")}`
       ),
     ].join('\n');
     const blob = new Blob([rows], { type: 'text/csv;charset=utf-8;' });

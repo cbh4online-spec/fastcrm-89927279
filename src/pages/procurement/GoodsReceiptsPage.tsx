@@ -59,7 +59,7 @@ export default function GoodsReceiptsPage() {
                   <TableCell className="font-mono">{r.purchase_order?.po_number || "—"}</TableCell>
                   <TableCell>{r.purchase_order?.supplier?.name || "—"}</TableCell>
                   <TableCell>{r.items?.length || 0}</TableCell>
-                  <TableCell>{format(new Date(r.created_at), "dd/MM/yyyy")}</TableCell>
+                  <TableCell>{format(new Date(r.created_at), "dd/MM/yyyy HH:mm")}</TableCell>
                   <TableCell className="max-w-[200px] truncate">{r.notes || "—"}</TableCell>
                 </TableRow>
               ))}

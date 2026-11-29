@@ -137,7 +137,7 @@ export default function ClientSupportPage() {
               <TableCell><Badge className={statusColors[t.status]}>{statusLabels[t.status]}</Badge></TableCell>
               <TableCell>{getSlaIndicator(t.sla_deadline)}</TableCell>
               <TableCell className="text-muted-foreground text-sm">
-                {format(new Date(t.created_at), "dd/MM/yyyy", { locale: pt })}
+                {format(new Date(t.created_at), "dd/MM/yyyy HH:mm", { locale: pt })}
               </TableCell>
             </TableRow>
           ))

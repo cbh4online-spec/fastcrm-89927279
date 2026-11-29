@@ -105,7 +105,7 @@ export function ContactMobileCard({ contact, isSelected, onSelect, onClick, onDe
           )}
         </div>
         <span className="text-[10px] text-muted-foreground shrink-0">
-          {format(new Date(contact.created_at), "dd MMM", { locale: pt })}
+          {format(new Date(contact.created_at), "dd MMM, HH:mm", { locale: pt })}
         </span>
       </div>
     </div>

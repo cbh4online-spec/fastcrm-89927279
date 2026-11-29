@@ -250,7 +250,7 @@ export function PackagesList({
                       </span>
                       <span className="flex items-center gap-1">
                         <Clock className="h-3 w-3" />
-                        {format(new Date(pkg.created_at), "dd/MM/yyyy", { locale: pt })}
+                        {format(new Date(pkg.created_at), "dd/MM/yyyy HH:mm", { locale: pt })}
                       </span>
                       {pkg.expiry_date && (
                         <span className="flex items-center gap-1">

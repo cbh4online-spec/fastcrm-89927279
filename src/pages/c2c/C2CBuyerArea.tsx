@@ -183,7 +183,7 @@ export default function C2CBuyerArea() {
                         <div className="flex-1 min-w-0">
                           <p className="font-medium text-sm truncate">{order.c2c_listings?.title || "Artigo"}</p>
                           <p className="text-xs text-muted-foreground">
-                            {format(new Date(order.created_at), "dd MMM yyyy", { locale: pt })}
+                            {format(new Date(order.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                           </p>
                         </div>
                         <Badge variant="secondary">{statusMap[order.status] || order.status}</Badge>

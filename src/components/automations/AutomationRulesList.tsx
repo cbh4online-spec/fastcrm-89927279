@@ -277,7 +277,7 @@ export function AutomationRulesList({ onEdit, onViewLogs }: Props) {
                   </div>
                 </TableCell>
                 <TableCell className="text-muted-foreground text-sm">
-                  {format(new Date(rule.created_at), "dd/MM/yyyy")}
+                  {format(new Date(rule.created_at), "dd/MM/yyyy HH:mm")}
                 </TableCell>
                 <TableCell>
                   <DropdownMenu>

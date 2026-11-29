@@ -303,7 +303,7 @@ export default function StrategyCenterPage() {
                       <div>
                         <p className="text-sm font-medium">{h.strategic_focus || "—"}</p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(h.created_at).toLocaleDateString("pt-PT")} · {growthModeLabels[h.growth_mode] ?? h.growth_mode}
+                          {new Date(h.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })} · {growthModeLabels[h.growth_mode] ?? h.growth_mode}
                         </p>
                       </div>
                     </div>

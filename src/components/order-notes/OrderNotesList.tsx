@@ -64,7 +64,7 @@ export function OrderNotesList() {
             const s = statusMap[order.status as string] || { label: order.status, tone: "neutral" as DocumentStatusTone };
             const issueDate = order.submitted_at
               ? format(new Date(order.submitted_at), "dd/MM/yyyy", { locale: pt })
-              : format(new Date(order.created_at), "dd/MM/yyyy", { locale: pt });
+              : format(new Date(order.created_at), "dd/MM/yyyy HH:mm", { locale: pt });
             return (
               <DocumentRow
                 key={order.id}

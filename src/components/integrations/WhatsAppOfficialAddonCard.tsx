@@ -131,7 +131,7 @@ export function WhatsAppOfficialAddonCard() {
               <div>
                 <p className="font-medium text-foreground">{r.phone_number}{r.business_name ? ` · ${r.business_name}` : ""}</p>
                 <p className="text-muted-foreground">
-                  {isSuperAdmin && `${wsName(r.workspace_id)} · `}{new Date(r.created_at).toLocaleDateString("pt-PT", { timeZone: "Europe/Lisbon" })}
+                  {isSuperAdmin && `${wsName(r.workspace_id)} · `}{new Date(r.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Lisbon" })}
                 </p>
               </div>
               <div className="flex items-center gap-2">

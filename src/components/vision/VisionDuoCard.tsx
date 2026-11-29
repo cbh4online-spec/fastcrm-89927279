@@ -120,7 +120,7 @@ export function VisionDuoCard({ visionId }: Props) {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-foreground">{link.invitee_email}</p>
-                  <p className="text-xs text-muted-foreground">Convidado em {new Date(link.created_at).toLocaleDateString("pt-PT")}</p>
+                  <p className="text-xs text-muted-foreground">Convidado em {new Date(link.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">

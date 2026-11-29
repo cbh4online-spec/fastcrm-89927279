@@ -168,7 +168,7 @@ export default function CollectionCaseDetailPage() {
                   ))}
                   <div className="flex justify-between gap-3 text-muted-foreground">
                     <span>Processo criado{caseData.notes ? ` · ${caseData.notes}` : ""}</span>
-                    <span>{new Date(caseData.created_at).toLocaleDateString("pt-PT")}</span>
+                    <span>{new Date(caseData.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
                   </div>
                 </div>
               </CardContent>

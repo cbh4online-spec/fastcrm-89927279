@@ -318,7 +318,7 @@ export default function SponsorsManagement() {
                           )}
                           {app.description && <p className="text-sm mt-2">{app.description}</p>}
                           <p className="text-xs text-muted-foreground mt-1">
-                            Submetida em {new Date(app.created_at).toLocaleDateString("pt-PT")}
+                            Submetida em {new Date(app.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                             {app.amount_paid > 0 && ` · Pago: ${app.amount_paid}€`}
                           </p>
                         </div>

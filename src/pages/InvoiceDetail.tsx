@@ -191,7 +191,7 @@ export default function InvoiceDetail() {
                 <Badge variant={status.variant}>{status.label}</Badge>
               </div>
               <p className="text-sm text-muted-foreground">
-                Criada em {format(new Date(invoice.created_at), "d 'de' MMMM 'de' yyyy", { locale: pt })}
+                Criada em {format(new Date(invoice.created_at), "d 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: pt })}
               </p>
             </div>
           </div>

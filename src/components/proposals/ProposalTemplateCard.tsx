@@ -132,7 +132,7 @@ export function ProposalTemplateCard({
       <CardFooter className="pt-3 border-t flex items-center justify-between">
         <span className="text-xs text-muted-foreground">
           Criado em{" "}
-          {format(new Date(template.created_at), "d 'de' MMM, yyyy", {
+          {format(new Date(template.created_at), "d 'de' MMM, yyyy 'às' HH:mm", {
             locale: pt,
           })}
         </span>

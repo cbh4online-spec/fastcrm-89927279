@@ -188,7 +188,7 @@ export function NurtureDashboard() {
                           )}
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
-                          {format(new Date(item.created_at), "d MMM yyyy", { locale: pt })}
+                          {format(new Date(item.created_at), "d MMM yyyy, HH:mm", { locale: pt })}
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-1">

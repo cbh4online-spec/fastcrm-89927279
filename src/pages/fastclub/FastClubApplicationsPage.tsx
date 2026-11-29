@@ -285,7 +285,7 @@ export default function FastClubApplicationsPage() {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground">
-                          {format(new Date(app.created_at), "dd MMM yyyy", { locale: pt })}
+                          {format(new Date(app.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                         </TableCell>
                         <TableCell>
                           <DropdownMenu>

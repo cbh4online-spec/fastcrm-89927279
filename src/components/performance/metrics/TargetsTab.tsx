@@ -163,7 +163,7 @@ export function TargetsTab({
                     {pipeline ? pipeline.name : ""}{pipeline && stage ? " → " : ""}{stage ? stage.name : ""}{!pipeline && !stage ? "Global" : ""}
                   </TableCell>
                   <TableCell className="text-right font-semibold">{t.target_value}{m?.unit}</TableCell>
-                  <TableCell className="text-muted-foreground text-sm">{new Date(t.created_at).toLocaleDateString("pt-PT")}</TableCell>
+                  <TableCell className="text-muted-foreground text-sm">{new Date(t.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</TableCell>
                   <TableCell>
                     <div className="flex gap-1">
                       <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(t)}><Pencil className="h-3.5 w-3.5" /></Button>

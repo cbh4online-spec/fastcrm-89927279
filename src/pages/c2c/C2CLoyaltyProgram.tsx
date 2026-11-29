@@ -149,7 +149,7 @@ export default function C2CLoyaltyProgram() {
                     <div className="p-1.5 rounded-lg bg-muted"><Icon className="h-3.5 w-3.5 text-muted-foreground" /></div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm truncate">{tx.description}</p>
-                      <p className="text-[10px] text-muted-foreground">{new Date(tx.created_at).toLocaleDateString()}</p>
+                      <p className="text-[10px] text-muted-foreground">{new Date(tx.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
                     </div>
                     <span className={`text-sm font-semibold ${tx.points > 0 ? 'text-green-600' : 'text-destructive'}`}>
                       {tx.points > 0 ? '+' : ''}{tx.points}

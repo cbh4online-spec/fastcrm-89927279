@@ -326,7 +326,7 @@ export function SDRProspectActions({
                       <Badge variant="outline" className="text-xs">{e.message_variant || "—"}</Badge>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {format(new Date(e.created_at), "dd MMM", { locale: pt })}
+                      {format(new Date(e.created_at), "dd MMM, HH:mm", { locale: pt })}
                     </TableCell>
                     <TableCell>
                       <DropdownMenu>

@@ -57,7 +57,7 @@ export default function ProcurementProjectsPage() {
                       <TableCell>
                         <ProcurementStatusBadge status={p.status} />
                       </TableCell>
-                      <TableCell>{format(new Date(p.created_at), "dd/MM/yyyy")}</TableCell>
+                      <TableCell>{format(new Date(p.created_at), "dd/MM/yyyy HH:mm")}</TableCell>
                       <TableCell>
                         <Button size="sm" variant="outline">{t("view")}</Button>
                       </TableCell>

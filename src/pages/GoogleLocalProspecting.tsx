@@ -1380,7 +1380,7 @@ export default function GoogleLocalProspecting() {
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-sm truncate">{lead.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {new Date(lead.created_at).toLocaleDateString('pt-PT')}
+                        {new Date(lead.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                       </p>
                     </div>
                     <Badge variant="secondary" className="text-[10px] shrink-0 rounded-full">

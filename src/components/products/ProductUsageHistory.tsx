@@ -99,7 +99,7 @@ export function ProductUsageHistory({
                 {proposals.map((item: any) => (
                   <TableRow key={item.id}>
                     <TableCell>
-                      {format(new Date(item.created_at), "dd/MM/yyyy", { locale: pt })}
+                      {format(new Date(item.created_at), "dd/MM/yyyy HH:mm", { locale: pt })}
                     </TableCell>
                     <TableCell className="font-medium">
                       {item.proposal?.title || "-"}

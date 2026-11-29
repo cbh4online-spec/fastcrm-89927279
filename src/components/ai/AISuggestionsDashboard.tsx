@@ -359,7 +359,7 @@ export function AISuggestionsDashboard() {
                           {Math.round(suggestion.confidence * 100)}%
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {format(new Date(suggestion.created_at), "dd MMM", { locale: pt })}
+                          {format(new Date(suggestion.created_at), "dd MMM, HH:mm", { locale: pt })}
                         </p>
                       </div>
                       

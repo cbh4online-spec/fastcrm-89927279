@@ -255,7 +255,7 @@ export default function SJStudents() {
                     <TableCell className="text-muted-foreground">{profile.email || "-"}</TableCell>
                     <TableCell><Badge className={cn(stageConfig.bgColor, stageConfig.color, "border-0")}>{stageConfig.label}</Badge></TableCell>
                     <TableCell><Badge variant={profile.dropout_risk === "high" ? "destructive" : "secondary"}>{profile.dropout_risk}</Badge></TableCell>
-                    <TableCell className="text-muted-foreground">{format(new Date(profile.created_at), "dd MMM yyyy", { locale: pt })}</TableCell>
+                    <TableCell className="text-muted-foreground">{format(new Date(profile.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}</TableCell>
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>

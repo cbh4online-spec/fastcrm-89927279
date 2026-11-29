@@ -148,7 +148,7 @@ export function ContextAttachmentsTab({ blockId }: Props) {
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-foreground truncate">{a.file_name}</p>
               <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-                <span>{format(new Date(a.created_at), "d MMM yyyy", { locale: pt })}</span>
+                <span>{format(new Date(a.created_at), "d MMM yyyy, HH:mm", { locale: pt })}</span>
                 {a.file_size && <span>· {formatSize(a.file_size)}</span>}
               </div>
             </div>

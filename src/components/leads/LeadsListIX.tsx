@@ -81,6 +81,16 @@ function formatCurrency(value: number) {
   }).format(value || 0);
 }
 
+/** Data e hora de criação (dd/mm/aaaa, hh:mm). */
+function formatDateTime(value?: string | null) {
+  if (!value) return "—";
+  try {
+    return new Date(value).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  } catch {
+    return "—";
+  }
+}
+
 function formatDate(value?: string | null) {
   if (!value) return "—";
   try {
@@ -168,7 +178,7 @@ function renderCell(col: string, lead: SmartLead) {
     case "created_at":
       return (
         <div className="w-full text-sm text-muted-foreground">
-          {formatDate(lead.created_at)}
+          {formatDateTime(lead.created_at)}
         </div>
       );
     case "last_contact": {

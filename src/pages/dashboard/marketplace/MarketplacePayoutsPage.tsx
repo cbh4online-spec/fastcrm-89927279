@@ -146,7 +146,7 @@ export default function MarketplacePayoutsPage() {
                         <TableCell>{p.payout_method || "—"}</TableCell>
                         <TableCell><Badge variant={s.variant}>{s.label}</Badge></TableCell>
                         <TableCell className="text-sm text-muted-foreground">
-                          {p.created_at ? format(new Date(p.created_at), "dd/MM/yyyy") : "—"}
+                          {p.created_at ? format(new Date(p.created_at), "dd/MM/yyyy HH:mm") : "—"}
                         </TableCell>
                         <TableCell>
                           <div className="flex gap-1">
