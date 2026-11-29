@@ -113535,6 +113535,7 @@ export type Database = {
       }
       r360_compute_company: { Args: { p_id: string }; Returns: undefined }
       r360_compute_contact: { Args: { p_id: string }; Returns: undefined }
+      r360_compute_lead: { Args: { p_id: string }; Returns: undefined }
       r360_default_weights: { Args: { p_type: string }; Returns: Json }
       r360_dimension_label: { Args: { p_key: string }; Returns: string }
       r360_enabled: { Args: { p_workspace: string }; Returns: boolean }
@@ -113565,12 +113566,17 @@ export type Database = {
         }
         Returns: Json
       }
+      r360_lcfirst: { Args: { t: string }; Returns: string }
       r360_lin: {
         Args: { bad: number; good: number; v: number }
         Returns: number
       }
       r360_my_entities: { Args: never; Returns: string[] }
       r360_nightly: { Args: never; Returns: undefined }
+      r360_plural: {
+        Args: { many: string; n: number; one: string }
+        Returns: string
+      }
       r360_process_dirty: { Args: { p_limit?: number }; Returns: number }
       r360_ref: {
         Args: { p_type: string; p_workspace: string }
