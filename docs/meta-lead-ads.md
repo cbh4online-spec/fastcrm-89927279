@@ -60,6 +60,14 @@ Se a Meta aceitar, `messaging_enabled` fica ativo e guarda-se a conta profission
   nos webhooks de Página e de Instagram. Com acesso padrão, só chegam mensagens de pessoas com função na app
   ou na Página; para o público em geral é preciso acesso avançado (App Review).
 
+### Anexos
+
+Imagens, áudio, vídeo e ficheiros chegam com endereços da Meta que expiram. A mensagem é guardada logo com
+esses endereços e com um texto curto («[Imagem]», «[Áudio]», …); depois da resposta à Meta (`EdgeRuntime.waitUntil`)
+`_shared/metaLeadAds/media.ts` descarrega cada ficheiro (só dos CDNs da Meta, até 25 MB) para o bucket privado
+`inbox-media` (`<workspace_id>/<canal>/<ano>/<mês>/...`) e atualiza `messages.attachments` com `storage_path`.
+A caixa de entrada abre a cópia por endereço assinado (1 h); só membros do workspace a conseguem ler.
+
 ### Reconhecer quem escreve
 
 `meta_social_identities` associa cada pessoa (identificador da Meta, por canal) ao lead/contacto do CRM.

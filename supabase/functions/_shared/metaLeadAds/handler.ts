@@ -1,6 +1,6 @@
 // Meta Lead Ads genérico — webhook (verificação GET + eventos leadgen assinados).
 import { isValidMetaSignature, parseMetaJson, selectLeadReferences, selectMessagingEvents } from "./core.ts";
-import { type NormalizeMessage, processMessagingEvent } from "./messaging.ts";
+import { type BackgroundRunner, type NormalizeMessage, processMessagingEvent } from "./messaging.ts";
 import { type AdminClient, type MetaLeadAdsConfig, processLead } from "./pipeline.ts";
 
 function json(status: number, body: Record<string, unknown>) {
@@ -22,6 +22,13 @@ export function readWebhookConfig(env: (name: string) => string | undefined): We
 }
 
 /** Trata um corpo de webhook já lido (bytes originais) com a assinatura recebida. */
+/** No Supabase Edge Runtime, deixa a cópia dos anexos terminar depois de a resposta à Meta sair. */
+function defaultBackgroundRunner(): BackgroundRunner | undefined {
+  // deno-lint-ignore no-explicit-any
+  const runtime = (globalThis as any).EdgeRuntime;
+  return runtime && typeof runtime.waitUntil === "function" ? (task) => runtime.waitUntil(task) : undefined;
+}
+
 export async function handleLeadAdsPayload(
   admin: AdminClient,
   config: WebhookConfig,
@@ -30,6 +37,7 @@ export async function handleLeadAdsPayload(
   fetchImpl?: typeof fetch,
   /** Sem a camada da caixa de entrada, as mensagens são ignoradas e só os leads são tratados. */
   normalizeMessage?: NormalizeMessage,
+  runInBackground: BackgroundRunner | undefined = defaultBackgroundRunner(),
 ): Promise<Response> {
   if (!config.appSecret) return json(503, { error: "configuration_unavailable" });
   if (!await isValidMetaSignature(rawBody, signature, config.appSecret)) return json(401, { error: "invalid_signature" });
@@ -61,7 +69,7 @@ export async function handleLeadAdsPayload(
   let messages = 0;
   if (normalizeMessage) {
     for (const event of selectMessagingEvents(payload)) {
-      const outcome = await processMessagingEvent(admin, pipelineConfig, event, normalizeMessage, fetchImpl);
+      const outcome = await processMessagingEvent(admin, pipelineConfig, event, normalizeMessage, fetchImpl, runInBackground);
       if (outcome === "transient") {
         return json(503, { status: "transient_error", reason: "message_store_failed", retryable: true, completed: accepted + duplicates + messages });
       }

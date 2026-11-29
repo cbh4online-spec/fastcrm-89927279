@@ -10,6 +10,7 @@ import { cleanEmailPreview } from "@/lib/cleanEmailPreview";
 import { WhatsAppProductMessageCard } from "@/components/whatsapp-pro/WhatsAppProductMessageCard";
 import { WhatsAppAudioMessageCard } from "@/components/whatsapp-pro/WhatsAppAudioMessageCard";
 import { InlineMessageTranslator } from "./InlineMessageTranslator";
+import { InboxAttachmentView, isAttachmentPlaceholder, type InboxAttachmentData } from "./InboxAttachmentView";
 interface MessageBubbleProps {
   message: {
     id: string;
@@ -27,6 +28,7 @@ interface MessageBubbleProps {
     media_mime_type?: string | null;
     conversation_id?: string;
     metadata?: Record<string, any> | null;
+    attachments?: InboxAttachmentData[] | null;
   };
   senderName?: string;
   senderAvatar?: string;
@@ -52,53 +54,14 @@ export function MessageBubble({
   const isFailed = deliveryStatus === "failed";
   const isAudio = message.message_type === "audio";
   
-  // Parse attachments from metadata
-  const attachments = message.channel_metadata?.attachments as Array<{
-    name?: string;
-    url: string;
-    type: string;
-    ptt?: boolean;
-    caption?: string;
-  }> | undefined;
+  // Anexos: coluna `attachments` da mensagem (Messenger/Instagram, …) ou, nos canais antigos, channel_metadata.
+  // O áudio do WhatsApp já tem cartão próprio (com transcrição), por isso não se repete aqui.
+  const attachments = ((message.attachments && message.attachments.length ? message.attachments : message.channel_metadata?.attachments) as InboxAttachmentData[] | undefined)
+    ?.filter((att) => att && (att.url || att.storage_path))
+    .filter((att) => !(isAudio && att.type?.includes("audio")) && !(message.media_url && att.url === message.media_url));
+  const hideText = !!attachments?.length && isAttachmentPlaceholder(message.content);
 
-  const renderAttachment = (att: { name?: string; url: string; type: string; ptt?: boolean }, idx: number) => {
-    if (att.type === "audio") {
-      return (
-        <div key={idx} className="flex items-center gap-2 w-full">
-          <audio
-            controls
-            preload="metadata"
-            src={att.url}
-            className="w-full max-w-[260px] h-9"
-          >
-            <track kind="captions" />
-          </audio>
-          {att.ptt && (
-            <span className="text-[10px] uppercase tracking-wide text-muted-foreground">PTT</span>
-          )}
-        </div>
-      );
-    }
-    return (
-      <Button
-        key={idx}
-        variant="outline"
-        size="sm"
-        className="h-8 text-xs gap-1.5"
-        asChild
-      >
-        <a href={att.url} target="_blank" rel="noopener noreferrer">
-          {att.type?.includes("pdf") ? (
-            <FileText className="w-3.5 h-3.5" />
-          ) : (
-            <Paperclip className="w-3.5 h-3.5" />
-          )}
-          <span className="truncate max-w-[120px]">{att.name || "Ficheiro"}</span>
-          <Download className="w-3 h-3" />
-        </a>
-      </Button>
-    );
-  };
+  const renderAttachment = (att: InboxAttachmentData, idx: number) => <InboxAttachmentView key={idx} attachment={att} />;
 
   const formattedTime = format(new Date(message.created_at), "HH:mm", { locale: pt });
   const formattedDate = format(new Date(message.created_at), "d MMM, HH:mm", { locale: pt });
@@ -139,12 +102,12 @@ export function MessageBubble({
                 metadata={message.metadata ?? undefined}
               />
             ) : (
-              <p className="text-sm whitespace-pre-wrap leading-relaxed break-words">{cleanEmailPreview(message.content, 5000)}</p>
+              hideText ? null : <p className="text-sm whitespace-pre-wrap leading-relaxed break-words">{cleanEmailPreview(message.content, 5000)}</p>
             )}
 
             {/* Attachments */}
             {attachments && attachments.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-primary/15">
+              <div className={cn("flex flex-wrap gap-2", !hideText && "mt-3 pt-3 border-t border-primary/15")}>
                 {attachments.map((att, idx) => renderAttachment(att, idx))}
               </div>
             )}
@@ -218,15 +181,17 @@ export function MessageBubble({
               metadata={message.metadata ?? undefined}
             />
           ) : (
-            <>
-              <p className="text-sm whitespace-pre-wrap leading-relaxed break-words text-foreground">{cleanEmailPreview(message.content, 5000)}</p>
-              <InlineMessageTranslator text={message.content} />
-            </>
+            hideText ? null : (
+              <>
+                <p className="text-sm whitespace-pre-wrap leading-relaxed break-words text-foreground">{cleanEmailPreview(message.content, 5000)}</p>
+                <InlineMessageTranslator text={message.content} />
+              </>
+            )
           )}
 
           {/* Attachments */}
           {attachments && attachments.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-border/50">
+            <div className={cn("flex flex-wrap gap-2", !hideText && "mt-3 pt-3 border-t border-border/50")}>
               {attachments.map((att, idx) => renderAttachment(att, idx))}
             </div>
           )}

@@ -12,10 +12,13 @@ import { WhatsAppWebFallbackError, readFunctionError } from "@/lib/whatsapp/send
 export type MessageDirection = "inbound" | "outbound";
 
 export interface MessageAttachment {
-  type: "image" | "file" | "audio" | "video";
-  url: string;
+  type: "image" | "file" | "audio" | "video" | "link";
+  url: string | null;
   name?: string;
   size?: number;
+  mime?: string;
+  /** Cópia guardada no bucket privado `inbox-media` (abre-se por endereço assinado). */
+  storage_path?: string;
 }
 
 export interface Message {

@@ -1,10 +1,14 @@
 // Mensagens recebidas (Messenger e Instagram) das Páginas ligadas → caixa de entrada do CRM.
 import type { MessagingEvent } from "./core.ts";
 import { type AdminClient, type MetaLeadAdsConfig, graphRequest, logMetaLeadAds } from "./pipeline.ts";
+import { attachmentPlaceholder, copyMessageAttachments, initialAttachments } from "./media.ts";
 
 /** Camada partilhada da caixa de entrada (`_shared/normalize-message.ts`), injetada por quem publica a função. */
 // deno-lint-ignore no-explicit-any
-export type NormalizeMessage = (admin: AdminClient, message: any) => Promise<{ is_duplicate: boolean }>;
+export type NormalizeMessage = (admin: AdminClient, message: any) => Promise<{ is_duplicate: boolean; message_id?: string }>;
+
+/** Trabalho que pode continuar depois de a resposta à Meta ter saído (cópia dos anexos). */
+export type BackgroundRunner = (task: Promise<unknown>) => void;
 
 export type MessagingOutcome = "stored" | "duplicate" | "ignored" | "transient";
 
@@ -15,6 +19,7 @@ export async function processMessagingEvent(
   event: MessagingEvent,
   normalize: NormalizeMessage,
   fetchImpl?: typeof fetch,
+  runInBackground?: BackgroundRunner,
 ): Promise<MessagingOutcome> {
   const column = event.channel === "instagram" ? "instagram_account_id" : "page_id";
   const { data: page, error } = await admin.from("meta_lead_pages")
@@ -64,6 +69,7 @@ export async function processMessagingEvent(
     // sem reconhecimento a mensagem entra na mesma; a ficha pode ser ligada à mão
   }
 
+  const attachments = initialAttachments(event.attachments);
   const threadId = `${event.channel}_${event.senderId}_${event.recipientId}`;
   try {
     const result = await normalize(admin, {
@@ -71,8 +77,8 @@ export async function processMessagingEvent(
       channel: event.channel,
       sender_id: event.senderId,
       sender_name: senderName ?? undefined,
-      content: event.text || (event.attachments.length ? "[anexo]" : ""),
-      attachments: event.attachments,
+      content: event.text || (attachments.length ? attachmentPlaceholder(attachments[0].source_type) : ""),
+      attachments,
       external_thread_id: threadId,
       ...(leadId ? { lead_id: leadId } : {}),
       ...(contactId ? { contact_id: contactId } : {}),
@@ -112,6 +118,16 @@ export async function processMessagingEvent(
       } catch {
         // é um extra; a mensagem já ficou guardada
       }
+    }
+    // Cópia dos anexos para o FastCRM (os endereços da Meta expiram). Corre depois da resposta à Meta,
+    // para o webhook não demorar; se falhar, o anexo fica com o endereço original.
+    if (!result.is_duplicate && result.message_id && attachments.length) {
+      const task = copyMessageAttachments(admin, {
+        workspaceId: page.workspace_id, messageId: result.message_id, channel: event.channel,
+        timestamp: event.timestamp, attachments,
+      }, fetchImpl).catch(() => logMetaLeadAds("message_media_copy_error"));
+      if (runInBackground) runInBackground(task);
+      else await task;
     }
     return result.is_duplicate ? "duplicate" : "stored";
   } catch {
