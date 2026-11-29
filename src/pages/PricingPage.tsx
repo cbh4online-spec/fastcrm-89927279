@@ -14,15 +14,15 @@ export default function PricingPage() {
   return (
     <>
       <Helmet>
-        <title>Pricing — FastCRM Plans & Bundles for Growing Teams</title>
+        <title>Preços e planos | FastCRM</title>
         <meta
           name="description"
-          content="Compare FastCRM plans: Starter (free), Growth and Scale. Flexible pricing with smart bundles for SaaS teams of any size."
+          content="Compare os planos do FastCRM, o CRM com WhatsApp, faturação e inteligência artificial para equipas de vendas em Portugal."
         />
-        <meta property="og:title" content="FastCRM Pricing — Plans & Bundles" />
+        <meta property="og:title" content="Preços e planos do FastCRM" />
         <meta
           property="og:description"
-          content="Compare FastCRM plans: Starter (free), Growth and Scale. Flexible pricing with smart bundles for SaaS teams."
+          content="Compare os planos do FastCRM, o CRM com WhatsApp, faturação e IA para equipas de vendas."
         />
         <meta property="og:type" content="website" />
         <link rel="canonical" href="https://fastcrm.metodopare.ai/precos" />
@@ -31,6 +31,7 @@ export default function PricingPage() {
       <div className="min-h-screen bg-[hsl(222,47%,4%)] text-[hsl(210,40%,98%)] overflow-x-hidden">
         <LandingStickyHeader />
         <main className="pt-20">
+          <h1 className="sr-only">Preços e planos do FastCRM</h1>
           <LandingPricingSection />
           <LandingFAQSection />
           <LandingFinalCTA />

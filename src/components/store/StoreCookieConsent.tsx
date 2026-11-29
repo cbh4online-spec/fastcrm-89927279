@@ -24,7 +24,14 @@ function getStoredConsent(): ConsentState | null {
 }
 
 function storeConsent(state: ConsentState) {
-  localStorage.setItem(CONSENT_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(CONSENT_KEY, JSON.stringify(state));
+  } catch {
+    /* armazenamento indisponível */
+  }
+  if (state.analytics) {
+    (window as unknown as { __fcLoadGA?: () => void }).__fcLoadGA?.();
+  }
 }
 
 export function StoreCookieConsent() {

@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import { SEOHead } from '../seo/SEOHead';
 import { SEOPublicLayout } from '../layout/SEOPublicLayout';
 
@@ -10,12 +11,13 @@ interface LegalPageLayoutProps {
 }
 
 export function LegalPageLayout({ title, description, lastUpdated, children }: LegalPageLayoutProps) {
+  const { pathname } = useLocation();
   return (
     <SEOPublicLayout>
       <SEOHead
-        title={`${title} | FastCRM`}
+        title={title}
         description={description}
-        canonicalUrl={`https://fastcrm.metodopare.ai/${title.toLowerCase().replace(/\s+/g, '-')}`}
+        canonicalUrl={`https://fastcrm.metodopare.ai${pathname.replace(/\/$/, '')}`}
       />
       <div className="container max-w-4xl py-12 md:py-16">
         <header className="mb-10">

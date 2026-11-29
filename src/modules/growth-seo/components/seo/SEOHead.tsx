@@ -121,7 +121,7 @@ export function SEOHead({
   // Add additional schemas
   schemas.push(...additionalSchema);
 
-  const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
+  const fullTitle = /\bFastCRM\s*$/.test(title) ? title : `${title} | ${SITE_NAME}`;
 
   return (
     <Helmet>
