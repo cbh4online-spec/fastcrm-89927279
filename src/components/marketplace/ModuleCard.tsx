@@ -1,3 +1,4 @@
+import { formatModulePrice } from "@/lib/marketplace/formatModulePrice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -21,11 +22,7 @@ export function ModuleCard({ module, onViewDetails, isInstalled = false, manifes
   const IconComponent = getIconByName(module.icon);
   const CategoryIcon = getIconByName(category.icon);
 
-  const formatPrice = () => {
-    if (module.pricing.type === "free") return "Grátis";
-    if (module.pricing.base_price === 0) return "Grátis";
-    return `${module.pricing.base_price}€/mês`;
-  };
+  const formatPrice = () => formatModulePrice(module.pricing, "€/mês");
 
   // Manifest-driven "what you get" bullets
   const manifestBullets: string[] = [];

@@ -1,3 +1,4 @@
+import { formatModulePrice } from "@/lib/marketplace/formatModulePrice";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
@@ -123,11 +124,6 @@ export function ModuleDetailSheet({ module, open, onClose, isInstalled = false }
   const IconComponent = getIconByName(module.icon);
   const CategoryIcon = getIconByName(category.icon);
 
-  const formatPrice = () => {
-    if (module.pricing.type === "free") return "Grátis";
-    if (module.pricing.base_price === 0) return "Grátis";
-    return `${module.pricing.base_price}€`;
-  };
 
   const handleOpen = () => {
     const target = resolveModuleHref(module.slug);
@@ -186,8 +182,7 @@ export function ModuleDetailSheet({ module, open, onClose, isInstalled = false }
 
         <div className="mt-6 p-4 rounded-xl bg-muted/50 border">
           <div className="flex items-baseline gap-2 mb-3">
-            <span className="text-2xl font-bold">{formatPrice()}</span>
-            {module.pricing.type !== "free" && <span className="text-muted-foreground">/mês</span>}
+            <span className="text-2xl font-bold">{formatModulePrice(module.pricing)}</span>
           </div>
           {module.pricing.trial_days && !isInstalled && (
             <div className="flex items-center gap-2 text-sm text-emerald-600 mb-3">

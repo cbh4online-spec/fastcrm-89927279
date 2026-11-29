@@ -38,3 +38,8 @@ export function meetsModuleMinimumPlan(currentPlan: string, minimumPlan: string)
   // Unknown catalogue requirements must not silently become free.
   return requiredLevel !== undefined && currentLevel >= requiredLevel;
 }
+
+/** Nível numérico do plano (0 free/starter, 1 basic/growth, 2 pro/agency/scale). */
+export function modulePlanLevel(plan: string): number {
+  return PLAN_LEVEL[plan.toLowerCase()] ?? 0;
+}

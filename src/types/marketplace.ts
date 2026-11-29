@@ -80,6 +80,10 @@ export interface ModulePricing {
   price_per_unit?: number;
   included_units?: number;
   
+  // Preço por plano: [START, GROW, PRO]; 0 = incluído no plano
+  by_plan_level?: number[];
+  plan_note?: string;
+
   // Credits system
   credits_included?: number;
   price_per_credit?: number;
