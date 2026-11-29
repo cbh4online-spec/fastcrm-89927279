@@ -71,6 +71,9 @@ verify_jwt = false
 [functions.meta-messages-send]
 verify_jwt = false
 
+[functions.meta-leads-reconcile]
+verify_jwt = false
+
 [functions.meta-lead-processor]
 verify_jwt = false
 

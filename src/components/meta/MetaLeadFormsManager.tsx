@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Download, Facebook, KeyRound, Link2, Loader2, RefreshCw, Unplug } from "lucide-react";
+import { Download, Facebook, KeyRound, Link2, Loader2, RefreshCw, ShieldCheck, Unplug } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,8 @@ import {
   type MetaLeadPage,
   useMetaLeadAdsAction,
   useMetaLeadAdsStatus,
+  useMetaLeadsReconcile,
+  type MetaAccessWarning,
 } from "@/hooks/useMetaLeadAds";
 
 type PageChoice = { id: string; name: string | null };
@@ -27,6 +29,8 @@ type ConnectResult = {
   pages?: PageChoice[];
   ticket?: string;
   results?: { pageId: string; name: string | null; ok: boolean; message?: string; forms?: number }[];
+  /** Páginas (desta ou de outras organizações do utilizador) que ficaram sem acesso depois desta autorização. */
+  accessWarnings?: MetaAccessWarning[];
 };
 type ImportResult = { imported: number; duplicates: number; ignored: number; failed: number; followups?: number };
 
@@ -58,7 +62,18 @@ function TagsInput({ value, disabled, onSave, label }: { value: string[]; disabl
 const OAUTH_STATE_KEY = "meta-lead-ads-oauth";
 const OAUTH_RETURN_PATH = "/dashboard/meta/lead-forms";
 
+/** Aviso que fica no ecrã até ser fechado: as Páginas desmarcadas no Facebook deixam de enviar leads. */
+function showAccessWarnings(warnings: MetaAccessWarning[] | undefined) {
+  if (!warnings?.length) return;
+  const list = warnings.map((item) => `${item.name ?? item.pageId}${item.workspace ? ` (${item.workspace})` : ""}`).join(", ");
+  toast.error(`Atenção: ${warnings.length === 1 ? "esta Página ficou" : "estas Páginas ficaram"} sem acesso e os leads deixam de entrar: ${list}`, {
+    description: "No ecrã do Facebook ficaram desmarcadas. Volte a «Ligar com o Facebook», carregue em «Editar definições» e selecione também estas Páginas.",
+    duration: Infinity,
+  });
+}
+
 function showConnectResults(result: ConnectResult) {
+  showAccessWarnings(result.accessWarnings);
   for (const item of result.results ?? []) {
     const name = item.name ?? item.pageId;
     if (item.ok) toast.success(`${name} ligada`, { description: item.message ?? `${item.forms ?? 0} formulário(s) encontrados.` });
@@ -404,6 +419,7 @@ export function MetaLeadFormsManager() {
   const [selection, setSelection] = useState<OAuthSelection | null>(null);
   const { currentWorkspace } = useWorkspace();
   const oauthConnect = useMetaLeadAdsAction<ConnectResult>();
+  const reconcile = useMetaLeadsReconcile();
   const handledReturn = useRef(false);
   const workspaceId = currentWorkspace?.id;
   const { mutateAsync: finishOAuth } = oauthConnect;
@@ -439,6 +455,7 @@ export function MetaLeadFormsManager() {
     finishOAuth({ action: "oauth_connect", code, redirectUri: `${window.location.origin}${OAUTH_RETURN_PATH}` })
       .then((result) => {
         if (result.needsSelection && result.pages && result.ticket) {
+          showAccessWarnings(result.accessWarnings);
           setSelection({ ticket: result.ticket, pages: result.pages });
           setConnectOpen(true);
           return;
@@ -488,9 +505,42 @@ export function MetaLeadFormsManager() {
             <Button variant="outline" onClick={() => { setSelection(null); setConnectOpen(true); }}>
               <KeyRound className="mr-2 h-4 w-4" />Ligar com token
             </Button>
+            {data.pages.length > 0 && (
+              <Button variant="outline" disabled={reconcile.isPending}
+                onClick={() => reconcile.mutate(undefined, {
+                  onSuccess: (result) => {
+                    const recovered = (result.pages ?? []).reduce((total, page) => total + (page.counts?.recovered ?? 0), 0) + (result.ensi?.counts?.recovered ?? 0);
+                    const broken = (result.pages ?? []).filter((page) => !page.ok).length + (result.ensi && !result.ensi.ok ? 1 : 0);
+                    if (broken) toast.error(`${broken} Página(s) sem acesso à Meta`, { description: "Veja o aviso no topo desta página." });
+                    else toast.success("Ligação à Meta verificada", { description: recovered ? `${recovered} lead(s) em falta foram recuperados.` : "Não faltava nenhum lead." });
+                  },
+                  onError: (error) => toast.error((error as Error).message),
+                })}>
+                {reconcile.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+                Verificar agora
+              </Button>
+            )}
           </div>
         )}
       </div>
+
+      {data.manager && data.oauth && (
+        <p className="text-xs text-muted-foreground max-w-3xl">
+          No ecrã do Facebook, em «Editar definições», mantenha selecionadas <strong>todas</strong> as Páginas que já usa no FastCRM,
+          incluindo as de outras organizações. As Páginas que ficarem desmarcadas deixam de enviar leads.
+          O FastCRM verifica o acesso a cada 30 minutos e recupera sozinho os leads que tenham ficado para trás.
+        </p>
+      )}
+
+      {(data.health ?? []).filter((item) => item.status === "error").map((item) => (
+        <Alert key={item.page_id} variant="destructive">
+          <AlertTitle>Os leads da Página {item.page_name ?? item.page_id} não estão a entrar</AlertTitle>
+          <AlertDescription>
+            A app FastCRM perdeu o acesso a esta Página no Facebook{item.failing_since ? ` (desde ${formatDate(item.failing_since)})` : ""}.
+            Volte a «Ligar com o Facebook», carregue em «Editar definições» e selecione esta Página. Os leads em falta são recuperados automaticamente.
+          </AlertDescription>
+        </Alert>
+      ))}
 
       {!data.configured && (
         <Alert variant="destructive">

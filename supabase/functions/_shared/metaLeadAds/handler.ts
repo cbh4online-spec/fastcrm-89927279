@@ -21,7 +21,6 @@ export function readWebhookConfig(env: (name: string) => string | undefined): We
   };
 }
 
-/** Trata um corpo de webhook já lido (bytes originais) com a assinatura recebida. */
 /** No Supabase Edge Runtime, deixa a cópia dos anexos terminar depois de a resposta à Meta sair. */
 function defaultBackgroundRunner(): BackgroundRunner | undefined {
   // deno-lint-ignore no-explicit-any
@@ -29,6 +28,7 @@ function defaultBackgroundRunner(): BackgroundRunner | undefined {
   return runtime && typeof runtime.waitUntil === "function" ? (task) => runtime.waitUntil(task) : undefined;
 }
 
+/** Trata um corpo de webhook já lido (bytes originais) com a assinatura recebida. */
 export async function handleLeadAdsPayload(
   admin: AdminClient,
   config: WebhookConfig,

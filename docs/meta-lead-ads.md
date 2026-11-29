@@ -75,6 +75,21 @@ A caixa de entrada abre a cópia por endereço assinado (1 h); só membros do wo
 de utilizador; sem certeza não liga. Ligar ou criar a ficha na caixa de entrada grava a ligação (trigger em
 `conversations`), e a caixa de entrada sugere por nome («Será …?») e permite «Ligar a existente».
 
+## Vigilância e recuperação de leads
+
+No ecrã do Facebook («Editar definições»), as Páginas desmarcadas perdem o acesso da app FastCRM — e com ele
+os leads, incluindo a Página ENSI (workspace Pharliss). Para isto não voltar a passar despercebido:
+
+- `meta-leads-reconcile` corre a cada 30 minutos (pg_cron, `x-cron-secret` em `_cron_config`) e a pedido
+  («Verificar agora», só gestores e só a sua organização). Para cada Página ligada e para o formulário ENSI:
+  confirma o acesso, lê os leads dos últimos 3 dias (7 a pedido) e guarda os que faltam pelo RPC normal
+  (`meta_lead_ads_ingest` ou `ensi_ingest_meta_lead`; ambos idempotentes).
+- `meta_lead_page_health` guarda o estado. Sem acesso: aviso no sininho da organização (repetido no máximo a cada
+  12 h) e alerta no ecrã Meta → Formulários. Acesso reposto e leads recuperados também são avisados.
+- Depois de cada «Ligar com o Facebook»/«Ligar com token», `meta-lead-ads-manage` confirma o acesso a todas as Páginas
+  das organizações do utilizador (e à ENSI, se for membro da Pharliss) e devolve `accessWarnings`, que o ecrã mostra.
+- A Página ENSI nunca é ligada pelo fluxo genérico (fica de fora da lista de Páginas a escolher).
+
 ## Configuração do servidor
 
 Usa os segredos da app ENSI por omissão (`ENSI_META_APP_SECRET`, `ENSI_META_VERIFY_TOKEN`).
