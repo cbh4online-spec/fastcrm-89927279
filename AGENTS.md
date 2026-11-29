@@ -47,3 +47,4 @@
 - CloudTalk: keys only via `cloudtalk-manage`; calls only via token-auth `cloudtalk-webhook`; AI summaries only via `cloudtalk-ai-summary` (atomic claim, daily cap, `_shared/cloudtalkAi.ts`).
 - Entity history uses useEntityMessages for exact phone matches across accessible workspaces; conversation RLS remains authoritative and timeline dedupes by message_id.
 - CRM cross-workspace sync is append-only (fill empty fields, no generic-NIF matching), so buyer data/invoices never change.
+- Cliente 360º scores are computed only in SQL (`r360_process_dirty`/`r360_nightly` via pg_cron, triggers enqueue `r360_dirty` only when the `cliente-360` module is active) and read pre-computed from `r360_scores` with set-based RLS (`r360_full_workspaces`/`r360_my_entities`), so the browser never computes scores and vendedores only see their own accounts (docs/r360.md).

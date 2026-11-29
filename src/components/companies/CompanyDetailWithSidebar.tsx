@@ -103,6 +103,7 @@ import { EntityProposalsSection } from "@/components/proposals/EntityProposalsSe
 import { EntitySchedulingSection } from "@/components/scheduling/EntitySchedulingSection";
 import { RelationshipsPanel } from "@/components/objects/RelationshipsPanel";
 import { CompanyScoresCard } from "./sections/CompanyScoresCard";
+import { R360Card } from "@/components/r360/R360Card";
 import { CompanyLifecycleSection } from "./sections/CompanyLifecycleSection";
 import { CompanyFirmographicsSection } from "./sections/CompanyFirmographicsSection";
 import { CompanyAuditSection } from "./sections/CompanyAuditSection";
@@ -264,6 +265,7 @@ export function CompanyDetailWithSidebar() {
       case 'overview':
         return (
           <div className="space-y-6">
+            <R360Card entityType="company" entityId={company.id} entityName={company.name} />
             <div className="grid gap-4 lg:grid-cols-2">
               <CompanyScoresCard company={company} editable />
               <CompanyLifecycleSection

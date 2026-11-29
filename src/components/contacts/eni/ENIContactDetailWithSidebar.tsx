@@ -82,6 +82,7 @@ import { useContactStudentJourneyProfile } from "@/hooks/useContactStudentJourne
 import { EntitySchedulingSection } from "@/components/scheduling/EntitySchedulingSection";
 import { OutreachOneToOneSection } from "@/modules/outreach/components/OutreachOneToOneSection";
 import { ContactScoresCard } from "./sections/ContactScoresCard";
+import { R360Card } from "@/components/r360/R360Card";
 import { ContactCampaignHistory } from "../sections/ContactCampaignHistory";
 import { ContactLifecycleSection } from "./sections/ContactLifecycleSection";
 import { ContactPreferencesSection } from "./sections/ContactPreferencesSection";
@@ -273,6 +274,7 @@ export function ENIContactDetailWithSidebar() {
               marketingOptIn={!!contact.marketing_opt_in}
               preferences={contact.contact_preferences ?? null}
             />
+            <R360Card entityType="contact" entityId={contact.id} entityName={contact.name} />
             <EnsiContactCard contactId={contact.id} workspaceId={currentWorkspace?.id} />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <IdentificationSection
