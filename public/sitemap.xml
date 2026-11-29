@@ -61,12 +61,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://fastcrm.metodopare.ai/blog</loc>
-    <lastmod>2026-05-08</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://fastcrm.metodopare.ai/guides</loc>
     <lastmod>2026-05-08</lastmod>
     <changefreq>weekly</changefreq>
@@ -79,12 +73,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fastcrm.metodopare.ai/keywords</loc>
-    <lastmod>2026-05-08</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://fastcrm.metodopare.ai/templates</loc>
     <lastmod>2026-05-08</lastmod>
     <changefreq>weekly</changefreq>
@@ -92,12 +80,6 @@
   </url>
   <url>
     <loc>https://fastcrm.metodopare.ai/tools</loc>
-    <lastmod>2026-05-08</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://fastcrm.metodopare.ai/compare</loc>
     <lastmod>2026-05-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

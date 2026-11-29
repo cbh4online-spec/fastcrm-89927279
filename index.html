@@ -90,13 +90,26 @@
     }
     </script>
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-RD0F71RQ18"></script>
+    <!-- Google tag: só carrega depois de aceite a análise no aviso de cookies (RGPD) -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-RD0F71RQ18');
+      gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+      window.__fcLoadGA = function () {
+        if (window.__fcGALoaded) return;
+        window.__fcGALoaded = true;
+        gtag('consent', 'update', { analytics_storage: 'granted' });
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-RD0F71RQ18';
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', 'G-RD0F71RQ18');
+      };
+      try {
+        var c = JSON.parse(localStorage.getItem('store_cookie_consent') || 'null');
+        if (c && c.analytics) window.__fcLoadGA();
+      } catch (e) {}
     </script>
 </head>
 

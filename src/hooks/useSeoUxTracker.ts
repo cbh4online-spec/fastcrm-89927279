@@ -60,25 +60,17 @@ function flushEvents() {
     flushTimeout = null;
   }
 
-  // Fire and forget - use sendBeacon for reliability
-  const blob = new Blob([JSON.stringify(batch)], { type: "application/json" });
-  const sent = navigator.sendBeacon?.(
-    `${TRACK_URL}?apikey=${ANON_KEY}`,
-    blob
-  );
-
-  if (!sent) {
-    // Fallback to fetch
-    fetch(TRACK_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: ANON_KEY,
-      },
-      body: JSON.stringify(batch),
-      keepalive: true,
-    }).catch(() => {});
-  }
+  // fetch sem credenciais: o sendBeacon envia cookies e o CORS com "*" recusa-o.
+  fetch(TRACK_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: ANON_KEY,
+    },
+    body: JSON.stringify(batch),
+    keepalive: true,
+    credentials: "omit",
+  }).catch(() => {});
 }
 
 function queueEvent(event: Record<string, unknown>) {
