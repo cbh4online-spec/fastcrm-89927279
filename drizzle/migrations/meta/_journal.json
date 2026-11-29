@@ -1191,6 +1191,13 @@
       "when": 1795951315894,
       "tag": "0169_inbox_media_bucket",
       "breakpoints": true
+    },
+    {
+      "idx": 170,
+      "version": "7",
+      "when": 1795951706606,
+      "tag": "0170_inbox_media_read_policy",
+      "breakpoints": true
     }
   ]
 }
