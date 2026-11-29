@@ -1,4 +1,6 @@
--- Cliente 360º, leads: não ter oportunidade nem proposta também é informação (intenção baixa),
+-- Cliente 360º:
+-- - Fila por ordem de chegada e até 1000 por minuto (a equipa ficava atrás de milhares de leads).
+-- - Leads: não ter oportunidade nem proposta também é informação (intenção baixa),
 -- e o encaixe usa a melhor medida disponível (cliente ideal, pontuação da lead ou PARE). Recalcula só as leads.
 
 CREATE OR REPLACE FUNCTION public.r360_compute_lead(p_id uuid)
@@ -77,6 +79,47 @@ BEGIN
 
   PERFORM public.r360_finalize(l.workspace_id, 'lead', p_id, l.name, l.assigned_to, inds);
 END $$;
+
+CREATE OR REPLACE FUNCTION public.r360_process_dirty(p_limit int DEFAULT 300)
+RETURNS int LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE r record; n int := 0; v_company uuid; v_owner uuid; v_rep uuid;
+BEGIN
+  -- Por ordem de chegada: quem depende de outra nota (empresa, gestor, vendedor) volta à fila
+  -- quando essa nota muda, por isso nenhum tipo fica à espera de milhares de leads.
+  FOR r IN
+    DELETE FROM public.r360_dirty d
+    WHERE (d.entity_type, d.entity_id) IN (
+      SELECT entity_type, entity_id FROM public.r360_dirty
+      ORDER BY queued_at LIMIT p_limit FOR UPDATE SKIP LOCKED)
+    RETURNING d.entity_type, d.entity_id, d.workspace_id
+  LOOP
+    BEGIN
+      IF r.entity_type = 'contact' THEN
+        PERFORM public.r360_compute_contact(r.entity_id);
+        SELECT company_id, assigned_to, sales_rep_id INTO v_company, v_owner, v_rep FROM public.contacts WHERE id = r.entity_id;
+        IF v_company IS NOT NULL THEN PERFORM public.r360_enqueue('company', v_company, r.workspace_id); END IF;
+        PERFORM public.r360_enqueue_people(r.workspace_id, v_owner, v_rep);
+      ELSIF r.entity_type = 'lead' THEN
+        PERFORM public.r360_compute_lead(r.entity_id);
+      ELSIF r.entity_type = 'seller' THEN
+        PERFORM public.r360_compute_seller(r.entity_id);
+      ELSIF r.entity_type = 'manager' THEN
+        PERFORM public.r360_compute_manager(r.entity_id);
+      ELSE
+        PERFORM public.r360_compute_company(r.entity_id);
+        SELECT assigned_to, sales_rep_id INTO v_owner, v_rep FROM public.companies WHERE id = r.entity_id;
+        PERFORM public.r360_enqueue_people(r.workspace_id, v_owner, v_rep);
+      END IF;
+      n := n + 1;
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'r360 % % falhou: %', r.entity_type, r.entity_id, SQLERRM;
+    END;
+  END LOOP;
+  RETURN n;
+END $$;
+
+SELECT cron.unschedule('r360-process') WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'r360-process');
+SELECT cron.schedule('r360-process', '* * * * *', $$SELECT public.r360_process_dirty(1000)$$);
 
 INSERT INTO public.r360_dirty (entity_type, entity_id, workspace_id)
 SELECT 'lead', l.id, l.workspace_id FROM public.leads l
