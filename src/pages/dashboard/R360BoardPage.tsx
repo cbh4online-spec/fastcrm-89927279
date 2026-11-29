@@ -10,6 +10,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
+import { R360SharingDialog } from "@/components/r360/R360SharingDialog";
 import { cn } from "@/lib/utils";
 import {
   STATE_TONE, compareForBoard, entityHref, isPerson, stateLabel, trendLabel,
@@ -71,6 +72,8 @@ export default function R360BoardPage() {
             <h1 className="flex items-center gap-2 text-xl font-semibold"><Gauge className="h-5 w-5" /> Cliente 360º</h1>
             <p className="text-sm text-muted-foreground">Clientes, contactos e leads: quem precisa de atenção hoje, porquê, e o que fazer.</p>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+          <R360SharingDialog />
           <Tabs value={tab} onValueChange={(v) => { setType(v === "team" ? "seller" : (v as R360EntityType)); setState("todos"); }}>
             <TabsList>
               <TabsTrigger value="company">Clientes (empresas)</TabsTrigger>
@@ -79,6 +82,7 @@ export default function R360BoardPage() {
               <TabsTrigger value="team">Equipa</TabsTrigger>
             </TabsList>
           </Tabs>
+          </div>
         </header>
 
         {isPerson(type) ? (
@@ -154,7 +158,13 @@ export default function R360BoardPage() {
             <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> A carregar…</div>
           ) : visible.length === 0 ? (
             <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-              {rows.length === 0 ? "As avaliações estão a ser calculadas. Volte daqui a alguns minutos." : "Nada com este filtro."}
+              {rows.length > 0
+                ? "Nada com este filtro."
+                : type === "seller"
+                  ? "Não há vendedores com clientes atribuídos. Os vendedores registam-se em Gestores e atribuem-se aos clientes no campo «Vendedor»."
+                  : type === "manager"
+                    ? "Nenhum utilizador é ainda responsável por empresas. Atribua um gestor às empresas para ver a avaliação da carteira."
+                    : "As avaliações estão a ser calculadas. Volte daqui a alguns minutos."}
             </p>
           ) : (
             <ul className="divide-y rounded-lg border">

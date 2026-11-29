@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareForBoard, evidenceHref, entityHref, trendLabel, subTone, STATE_TONE, stateLabel, ENTITY_TITLE } from "@/lib/r360/model";
+import { compareForBoard, evidenceHref, entityHref, trendLabel, subTone, STATE_TONE, stateLabel, ENTITY_TITLE, buildBriefing, type R360Score } from "@/lib/r360/model";
 import { readFileSync } from "node:fs";
 
 describe("Cliente 360º — apresentação", () => {
@@ -63,5 +63,33 @@ describe("Cliente 360º — apresentação", () => {
       expect(body).not.toMatch(/FILTER \(WHERE status NOT IN \('closed','resolved','cancelled'\)\)/);
       expect(body).toMatch(/status::text NOT IN \('closed','resolved'\)/);
     }
+  });
+
+  it("o briefing só usa factos da ficha", () => {
+    const score: R360Score = {
+      entity_type: "company", entity_id: "c1", workspace_id: "w", score: 46, state: "risco", confidence: 0.7,
+      confidence_level: "media", trend_30d: -8,
+      dimensions: [{ key: "valor_conta", label: "Valor da conta", weight: 25, score: 70, coverage: 1, indicators: [] },
+                   { key: "risco", label: "Risco", weight: 15, score: null, coverage: 0, indicators: [] }],
+      factors: { up: [], down: [{ dim: "risco", key: "faturas_vencidas", sub: 0, text: "1 fatura vencida há 170 dias", evidence: null }] },
+      verdict: "Cliente em risco: 1 fatura vencida há 170 dias.",
+      next_action: { kind: "cobrar", label: "Lembrar a fatura vencida", task: "x" },
+      computed_at: "2026-11-29T10:00:00Z",
+    };
+    const b = buildBriefing("company", "Acme", score);
+    expect(b).toContain("Cliente 360º — Acme");
+    expect(b).toContain("Em risco (46/100), −8 em 30 dias");
+    expect(b).toContain("Dimensões: Valor da conta 70");
+    expect(b).not.toContain("Risco null");
+    expect(b).toContain("• 1 fatura vencida há 170 dias");
+    expect(b).toContain("Próximo passo: Lembrar a fatura vencida");
+  });
+
+  it("fase 3: partilha exige base legal, NIF genérico não liga, ações registadas", () => {
+    const sql = readFileSync("drizzle/migrations/0184_r360_fase3.sql", "utf8");
+    expect(sql).toMatch(/CHECK \(level = 0 OR \(legal_confirmed_at IS NOT NULL/);
+    expect(sql).toMatch(/999999990/);
+    expect(sql).toMatch(/WHERE l\.n >= 50/);
+    expect(sql).toMatch(/r360_ecosystem_optouts/);
   });
 });

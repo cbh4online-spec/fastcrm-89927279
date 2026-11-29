@@ -260,6 +260,8 @@ export function useR360DoAction() {
       due.setDate(due.getDate() + 1);
       due.setHours(10, 0, 0, 0);
       await createTask.mutateAsync({ related_type: type, related_id: id, title, due_at: due.toISOString(), assigned_to: user?.id });
+      // Aprender o que funciona: regista a ação e a nota de partida (falhas não interrompem a tarefa)
+      await db.rpc("r360_record_action", { p_type: type, p_id: id, p_kind: action.kind, p_label: action.label }).then(() => undefined, () => undefined);
       return { duplicated: false };
     },
     onSuccess: (r) => {
@@ -267,5 +269,105 @@ export function useR360DoAction() {
       else toast.success("Tarefa criada para amanhã às 10:00");
     },
     onError: (e: Error) => toast.error("Não foi possível criar a tarefa", { description: e.message }),
+  });
+}
+
+// ─── Ecossistema ─────────────────────────────────────────────────────────────
+
+export interface R360EcosystemItem {
+  organization: string;
+  level: 1 | 2 | 3;
+  since: number;
+  kind: "contact" | "company";
+  state?: R360State;
+  trend?: "a subir" | "a descer" | "estável" | null;
+  indicators?: Array<{ label: string; score: number | null }>;
+}
+
+/** O que outras organizações partilham sobre esta pessoa/empresa, já limitado no servidor ao nível acordado. */
+export function useR360Ecosystem(type: R360EntityType, id: string | undefined) {
+  const enabled = useR360Enabled();
+  return useQuery<R360EcosystemItem[]>({
+    queryKey: ["r360", "ecosystem", type, id],
+    enabled: enabled && !!id && (type === "contact" || type === "company"),
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await db.rpc("r360_ecosystem", { p_type: type, p_id: id });
+      if (error) throw error;
+      return (data as R360EcosystemItem[]) ?? [];
+    },
+  });
+}
+
+/** O titular pediu para sair da partilha entre organizações. */
+export function useR360EcosystemOptout() {
+  const qc = useQueryClient();
+  const { currentWorkspace } = useWorkspace();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async ({ type, id }: { type: "contact" | "company"; id: string }) => {
+      const { error } = await db.from("r360_ecosystem_optouts")
+        .insert({ entity_type: type, entity_id: id, workspace_id: currentWorkspace!.id, created_by: user!.id });
+      if (error && error.code !== "23505") throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["r360", "ecosystem"] });
+      toast.success("Excluído da partilha entre organizações");
+    },
+    onError: (e: Error) => toast.error("Não foi possível excluir da partilha", { description: e.message }),
+  });
+}
+
+export interface R360SharingRow {
+  from_workspace: string;
+  to_workspace: string;
+  level: number;
+  indicators: string[];
+  legal_basis: string | null;
+  legal_confirmed_at: string | null;
+}
+
+/** Acordos de partilha que esta organização dá às outras. */
+export function useR360Sharing() {
+  const { currentWorkspace } = useWorkspace();
+  return useQuery<R360SharingRow[]>({
+    queryKey: ["r360", "sharing", currentWorkspace?.id],
+    enabled: !!currentWorkspace?.id,
+    queryFn: async () => {
+      const { data, error } = await db.from("r360_sharing").select("*").eq("from_workspace", currentWorkspace!.id);
+      if (error) throw error;
+      return (data as R360SharingRow[]) ?? [];
+    },
+  });
+}
+
+export function useR360SaveSharing() {
+  const qc = useQueryClient();
+  const { currentWorkspace } = useWorkspace();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async (row: { to_workspace: string; level: number; indicators: string[]; legal_basis: string; legalConfirmed: boolean }) => {
+      if (row.level > 0 && (!row.legalConfirmed || row.legal_basis.trim().length < 3)) {
+        throw new Error("Para partilhar é preciso indicar a base legal e confirmar que foi validada.");
+      }
+      const now = new Date().toISOString();
+      const { error } = await db.from("r360_sharing").upsert({
+        from_workspace: currentWorkspace!.id,
+        to_workspace: row.to_workspace,
+        level: row.level,
+        indicators: row.level === 3 ? row.indicators : [],
+        legal_basis: row.level > 0 ? row.legal_basis.trim() : null,
+        legal_confirmed_by: row.level > 0 ? user!.id : null,
+        legal_confirmed_at: row.level > 0 ? now : null,
+        updated_by: user!.id,
+        updated_at: now,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["r360", "sharing"] });
+      toast.success("Partilha guardada");
+    },
+    onError: (e: Error) => toast.error("Não foi possível guardar", { description: e.message }),
   });
 }
