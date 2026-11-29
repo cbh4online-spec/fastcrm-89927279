@@ -1,0 +1,255 @@
+import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { CalendarClock, Check, ChevronDown, Clock, Loader2, Phone, PhoneMissed, ThumbsDown, ThumbsUp } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { useCreateTask, useTasks, useUpdateTask } from "@/hooks/useTasks";
+import { cn } from "@/lib/utils";
+import {
+  atHour,
+  dueLabel,
+  followUpFor,
+  NOT_INTERESTED_REASONS,
+  OUTCOME_LABEL,
+  outcomeEffects,
+  type ContactOutcome,
+  type FollowUpKind,
+} from "@/lib/leads/nextStep";
+
+interface Props {
+  leadId: string;
+  leadName: string;
+  leadStatus: string | null | undefined;
+  assignedTo: string | null | undefined;
+  onStatusChange: (status: string) => Promise<unknown> | void;
+}
+
+const NEXT_STEP_OPTIONS: { kind: FollowUpKind; label: string }[] = [
+  { kind: "call", label: "Ligar amanhã às 10:00" },
+  { kind: "proposal", label: "Enviar proposta (amanhã)" },
+  { kind: "meeting", label: "Marcar reunião (amanhã)" },
+  { kind: "follow_up", label: "Seguimento daqui a 2 dias" },
+];
+
+/**
+ * Faixa «Próximo passo»: a tarefa pendente mais urgente da lead, com Concluir/Adiar,
+ * e o registo do resultado do contacto num toque (nota + estado + tarefa seguinte).
+ */
+export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onStatusChange }: Props) {
+  const { user } = useAuth();
+  const { currentWorkspace } = useWorkspace();
+  const qc = useQueryClient();
+  const { data: tasks = [], isLoading } = useTasks({ related_type: "lead", related_id: leadId, status: "pending" });
+  const createTask = useCreateTask();
+  const updateTask = useUpdateTask();
+  const [busy, setBusy] = useState(false);
+  const [askNext, setAskNext] = useState(false);
+
+  const task = useMemo(() => {
+    const withDue = tasks.filter((t) => t.due_at).sort((a, b) => a.due_at!.localeCompare(b.due_at!));
+    return withDue[0] ?? tasks[0] ?? null;
+  }, [tasks]);
+  const due = dueLabel(task?.due_at, new Date());
+  const owner = assignedTo || user?.id || undefined;
+  const closed = leadStatus === "completed";
+
+  const addNote = async (content: string) => {
+    if (!currentWorkspace?.id || !user?.id) return;
+    const { error } = await supabase.from("entity_notes").insert([{
+      workspace_id: currentWorkspace.id,
+      entity_type: "lead",
+      entity_id: leadId,
+      content,
+      note_type: "text",
+      attachments: JSON.stringify([]),
+      created_by: user.id,
+    }]);
+    if (error) throw error;
+    qc.invalidateQueries({ queryKey: ["entity-notes", "lead", leadId] });
+  };
+
+  const createFollowUp = async (kind: FollowUpKind) => {
+    const f = followUpFor(kind, leadName, new Date());
+    await createTask.mutateAsync({ related_type: "lead", related_id: leadId, title: f.title, due_at: f.dueAt.toISOString(), assigned_to: owner });
+    return f;
+  };
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    try {
+      await fn();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível registar");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const registerOutcome = (outcome: ContactOutcome, reason?: string) =>
+    run(async () => {
+      const fx = outcomeEffects(outcome, leadStatus);
+      await addNote(`Contacto: ${OUTCOME_LABEL[outcome]}${reason ? ` — ${reason}` : ""}`);
+      if (task) await updateTask.mutateAsync({ id: task.id, status: "done" });
+      if (fx.newStatus) await onStatusChange(fx.newStatus);
+      if (fx.followUp) {
+        const f = await createFollowUp(fx.followUp);
+        toast.success(`Registado. Próximo passo: ${f.title}`);
+      } else if (outcome === "answered") {
+        setAskNext(true);
+        toast.success("Registado. Escolha o próximo passo.");
+      } else {
+        toast.success("Registado.");
+      }
+    });
+
+  const pickNext = (kind: FollowUpKind) =>
+    run(async () => {
+      const f = await createFollowUp(kind);
+      setAskNext(false);
+      toast.success(`Próximo passo marcado: ${f.title}`);
+    });
+
+  const complete = () =>
+    run(async () => {
+      if (!task) return;
+      await updateTask.mutateAsync({ id: task.id, status: "done" });
+      toast.success("Tarefa concluída");
+    });
+
+  const postpone = (date: Date) =>
+    run(async () => {
+      if (!task) return;
+      await updateTask.mutateAsync({ id: task.id, due_at: date.toISOString() });
+      toast.success("Tarefa adiada");
+    });
+
+  if (isLoading) return null;
+
+  const nextStepMenu = (label: string, variant: "default" | "outline" = "outline") => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm" variant={variant} className="gap-1.5" disabled={busy}>
+          <CalendarClock className="h-4 w-4" />
+          {label}
+          <ChevronDown className="h-3.5 w-3.5" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        {NEXT_STEP_OPTIONS.map((o) => (
+          <DropdownMenuItem key={o.kind} onClick={() => pickNext(o.kind)}>{o.label}</DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  return (
+    <div
+      className={cn(
+        "rounded-xl border p-4 space-y-3",
+        due?.overdue ? "border-destructive/40 bg-destructive/5" : "border-primary/30 bg-primary/5",
+      )}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Próximo passo</p>
+          {task ? (
+            <>
+              <p className="truncate text-sm font-semibold">{task.title}</p>
+              {due && (
+                <p className={cn("flex items-center gap-1 text-xs", due.overdue ? "text-destructive font-medium" : "text-muted-foreground")}>
+                  <Clock className="h-3.5 w-3.5" />
+                  {due.text}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="text-sm font-semibold">{closed ? "Lead fechada" : "Sem próximo passo marcado"}</p>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {busy && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+          {task ? (
+            <>
+              <Button size="sm" variant="outline" className="gap-1.5" onClick={complete} disabled={busy}>
+                <Check className="h-4 w-4" />
+                Concluir
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" variant="ghost" className="gap-1" disabled={busy}>
+                    Adiar
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => postpone(new Date(Date.now() + 3_600_000))}>1 hora</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => postpone(atHour(new Date(), 1, 9))}>Amanhã às 9:00</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => postpone(atHour(new Date(), 3, 9))}>Daqui a 3 dias</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          ) : (
+            !closed && nextStepMenu("Marcar próximo passo", "default")
+          )}
+        </div>
+      </div>
+
+      {askNext ? (
+        <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+          <span className="text-xs text-muted-foreground">Qual é o próximo passo?</span>
+          {NEXT_STEP_OPTIONS.slice(0, 3).map((o) => (
+            <Button key={o.kind} size="sm" variant="outline" disabled={busy} onClick={() => pickNext(o.kind)}>
+              {o.label.replace(/ \(amanhã\)| amanhã às 10:00/, "")}
+            </Button>
+          ))}
+          <Button size="sm" variant="ghost" onClick={() => setAskNext(false)}>Agora não</Button>
+        </div>
+      ) : (
+        !closed && (
+          <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+            <span className="text-xs text-muted-foreground">Registar contacto:</span>
+            <Button size="sm" variant="outline" className="gap-1.5" disabled={busy} onClick={() => registerOutcome("answered")}>
+              <ThumbsUp className="h-4 w-4" />
+              {OUTCOME_LABEL.answered}
+            </Button>
+            <Button size="sm" variant="outline" className="gap-1.5" disabled={busy} onClick={() => registerOutcome("no_answer")}>
+              <PhoneMissed className="h-4 w-4" />
+              {OUTCOME_LABEL.no_answer}
+            </Button>
+            <Button size="sm" variant="outline" className="gap-1.5" disabled={busy} onClick={() => registerOutcome("call_back")}>
+              <Phone className="h-4 w-4" />
+              {OUTCOME_LABEL.call_back}
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="sm" variant="ghost" className="gap-1.5" disabled={busy}>
+                  <ThumbsDown className="h-4 w-4" />
+                  {OUTCOME_LABEL.not_interested}
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuLabel>Motivo</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {NOT_INTERESTED_REASONS.map((r) => (
+                  <DropdownMenuItem key={r} onClick={() => registerOutcome("not_interested", r)}>{r}</DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )
+      )}
+    </div>
+  );
+}
