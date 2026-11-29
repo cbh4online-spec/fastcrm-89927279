@@ -113735,6 +113735,12 @@ export type Database = {
         }
         Returns: Json
       }
+      module_plan_level: { Args: { p_workspace: string }; Returns: number }
+      module_requires_payment: {
+        Args: { p_module: string; p_workspace: string }
+        Returns: boolean
+      }
+      module_trials_expire: { Args: never; Returns: number }
       move_to_dlq: {
         Args: {
           dlq_name: string
