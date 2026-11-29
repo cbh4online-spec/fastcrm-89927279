@@ -113536,11 +113536,17 @@ export type Database = {
       r360_compute_company: { Args: { p_id: string }; Returns: undefined }
       r360_compute_contact: { Args: { p_id: string }; Returns: undefined }
       r360_compute_lead: { Args: { p_id: string }; Returns: undefined }
+      r360_compute_manager: { Args: { p_id: string }; Returns: undefined }
+      r360_compute_seller: { Args: { p_id: string }; Returns: undefined }
       r360_default_weights: { Args: { p_type: string }; Returns: Json }
       r360_dimension_label: { Args: { p_key: string }; Returns: string }
       r360_enabled: { Args: { p_workspace: string }; Returns: boolean }
       r360_enqueue: {
         Args: { p_id: string; p_type: string; p_workspace: string }
+        Returns: undefined
+      }
+      r360_enqueue_people: {
+        Args: { p_owner: string; p_rep: string; p_workspace: string }
         Returns: undefined
       }
       r360_eur: { Args: { v: number }; Returns: string }
