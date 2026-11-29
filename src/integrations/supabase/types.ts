@@ -78735,6 +78735,7 @@ export type Database = {
           expires_at: string | null
           id: string
           last_viewed_at: string | null
+          lead_id: string | null
           notes: string | null
           opportunity_id: string
           payment_conditions: string | null
@@ -78778,6 +78779,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           last_viewed_at?: string | null
+          lead_id?: string | null
           notes?: string | null
           opportunity_id: string
           payment_conditions?: string | null
@@ -78821,6 +78823,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           last_viewed_at?: string | null
+          lead_id?: string | null
           notes?: string | null
           opportunity_id?: string
           payment_conditions?: string | null
@@ -78866,6 +78869,13 @@ export type Database = {
             columns: ["contact_id"]
             isOneToOne: false
             referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposals_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
             referencedColumns: ["id"]
           },
           {

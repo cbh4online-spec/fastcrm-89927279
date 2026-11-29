@@ -289,7 +289,7 @@ Deno.serve(async (req) => {
       .update({
         status: "merged",
         notes: `[MERGED] Fundido em lead ${master_lead_id} por ${user.id} em ${new Date().toISOString()}`,
-        deleted_at: new Date().toISOString(),
+        archived_at: new Date().toISOString(),
       } as any)
       .in("id", dupIds);
     if (softDelErr) throw softDelErr;

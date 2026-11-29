@@ -92,7 +92,7 @@ export function useRetainerEntries(retainerId: string | undefined, monthKey: str
           .eq("retainer_id", retainerId).gte("entry_date", from).lte("entry_date", to).limit(5000),
         db.from("support_ticket_time_entries")
           .select("id, ticket_id, user_id, created_at, started_at, duration_minutes, description, client_approval_status, client_note, support_tickets(subject, ticket_number)")
-          .eq("retainer_id", retainerId).gte("created_at", fromTs.toISOString()).lte("created_at", toTs.toISOString()).limit(5000),
+          .eq("retainer_id", retainerId).or(`and(started_at.gte.${fromTs.toISOString()},started_at.lte.${toTs.toISOString()}),and(started_at.is.null,created_at.gte.${fromTs.toISOString()},created_at.lte.${toTs.toISOString()})`).limit(5000),
       ]);
       if (proj.error) throw proj.error;
       if (tick.error) throw tick.error;

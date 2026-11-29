@@ -40,7 +40,8 @@ function formatDueDate(dueAt: string | null): { label: string; isOverdue: boolea
   
   const date = parseISO(dueAt);
   const overdue = isPast(date) && !isToday(date);
-  const hasTime = date.getHours() !== 0 || date.getMinutes() !== 0;
+  // Hora escolhida tem segundos a zero; datas criadas com "agora" não, e não mostram hora.
+  const hasTime = (date.getHours() !== 0 || date.getMinutes() !== 0) && date.getSeconds() === 0 && date.getMilliseconds() === 0;
   const time = hasTime ? ` ${format(date, 'HH:mm')}` : '';
   
   if (isToday(date)) {

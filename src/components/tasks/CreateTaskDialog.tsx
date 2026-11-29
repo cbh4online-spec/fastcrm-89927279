@@ -124,6 +124,7 @@ export function CreateTaskDialog({
         const d = new Date(dueDate);
         const m = /^(\d{2}):(\d{2})$/.exec(dueTime);
         if (m) d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+        else d.setHours(0, 0, 0, 0);
         return d.toISOString();
       })(),
       ...(relatedType !== "none" && relatedId ? { related_type: relatedType === "contact" ? "contact" : relatedType === "lead" ? "lead" : "company", related_id: relatedId } : {}),

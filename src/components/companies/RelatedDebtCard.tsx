@@ -24,7 +24,7 @@ export function RelatedDebtCard({ companyId, name, email }: Props) {
         const { data: cs } = await supabase.from("companies").select("id").ilike("email", em).neq("id", companyId).limit(20);
         (cs ?? []).forEach((c: any) => ids.add(c.id));
       }
-      const cols = "company_id, total, amount_paid, status, document_type, due_date";
+      const cols = "id, company_id, total, amount_paid, status, document_type, due_date";
       const { data: byName, error } = await supabase
         .from("invoices").select(cols).ilike("client_name", name.trim()).neq("company_id", companyId).limit(500);
       if (error) throw error;
@@ -34,7 +34,7 @@ export function RelatedDebtCard({ companyId, name, email }: Props) {
           .in("company_id", [...ids]).ilike("client_name", name.trim()).limit(500);
         rows = rows.concat(byEmail ?? []);
       }
-      const unique = new Map(rows.map((r, i) => [JSON.stringify(r) + i, r]));
+      const unique = new Map(rows.map((r) => [r.id, r]));
       const entries = computeRelatedDebt([...unique.values()], new Date().toISOString().slice(0, 10));
       if (!entries.length) return [];
       const { data: names } = await supabase.from("companies").select("id, name").in("id", entries.map(e => e.companyId));

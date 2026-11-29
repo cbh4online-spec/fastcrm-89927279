@@ -338,7 +338,7 @@ export function ProposalDetailContent({
       
       // Initialize client data
       const hasCompany = !!proposal.company_id;
-      const oppLead = proposal.opportunity?.lead;
+      const oppLead = (proposal as any).lead ?? proposal.opportunity?.lead;
       const useLead = !proposal.company_id && !proposal.contact_id && !!oppLead;
       setClientData({
         clientType: hasCompany ? "company" : useLead ? "lead" : "contact",
@@ -437,6 +437,7 @@ export function ProposalDetailContent({
           cta_color: editCtaColor,
           contact_id: clientData.clientType === "contact" ? clientData.contactId : null,
           company_id: clientData.clientType === "company" ? clientData.companyId : null,
+          lead_id: clientData.clientType === "lead" ? clientData.leadId : null,
           billing_nif: clientData.billingNif || null,
           billing_address: clientData.billingAddress || null,
           payment_conditions: paymentConditionsValue || null,

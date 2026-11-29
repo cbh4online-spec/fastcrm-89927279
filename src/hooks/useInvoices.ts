@@ -152,7 +152,9 @@ export function useInvoices(filters?: {
       const term = (filters?.search || "").replace(/[,()*%\\]/g, " ").trim();
       if (term.length >= 2) {
         const like = `%${term}%`;
-        query = query.or(`invoice_number.ilike.${like},saft_invoice_no.ilike.${like},client_name.ilike.${like},client_tax_id.ilike.${like}`);
+        // Nome sem acentos: vogais/ç viram '_' para encontrar "João" com "joao"; o filtro local refina.
+        const nameLike = `%${term.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[aeiouc]/gi, "_")}%`;
+        query = query.or(`invoice_number.ilike.${like},saft_invoice_no.ilike.${like},client_name.ilike.${nameLike},client_tax_id.ilike.${like}`);
       }
 
       const { data, error } = await query;

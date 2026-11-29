@@ -61,7 +61,7 @@ export function useLeadDuplicateGroupsPersisted() {
         .from("leads")
         .select("*")
         .in("id", leadIds)
-        .is("deleted_at", null);
+        .is("archived_at", null);
 
       const leadMap = new Map((leads || []).map(l => [l.id, l]));
 

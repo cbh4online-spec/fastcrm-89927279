@@ -65,8 +65,8 @@ export function usePublicCommunityEvents(workspaceId: string | undefined) {
         // Sem host_phone/host_email: visitantes sem sessão não têm acesso a esses campos.
         .select("id,workspace_id,title,description,event_type,starts_at,ends_at,link,location,location_url,capacity,event_category,rsvp_required,cover_image_url,host_name,price,currency,status,tags,agenda,speakers,registration_url")
         .eq("workspace_id", workspaceId)
-        .gte("event_date", new Date().toISOString())
-        .order("event_date")
+        .gte("starts_at", new Date().toISOString())
+        .order("starts_at")
         .limit(5);
       if (error) throw error;
       return data || [];

@@ -173,6 +173,7 @@ export function useProposals(opportunityId?: string) {
           ),
           contact:contacts(id, name, email, tax_id, address),
           company:companies(id, name, email, tax_id, address),
+          lead:leads!proposals_lead_id_fkey(id, name, email),
           assigned_to_profile:profiles!proposals_assigned_to_fkey(
             id, full_name, email, avatar_url
           )

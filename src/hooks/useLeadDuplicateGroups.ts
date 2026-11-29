@@ -80,7 +80,7 @@ export function useLeadDuplicateGroups() {
         .from("leads")
         .select("*")
         .eq("workspace_id", currentWorkspace.id)
-        .is("deleted_at", null)
+        .is("archived_at", null)
         .order("created_at", { ascending: true });
 
       if (error) throw error;
