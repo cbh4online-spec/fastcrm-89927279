@@ -230,7 +230,7 @@ function DocumentRow({ doc, remove }: { doc: EntityDocument; remove: (doc: Entit
               <span>{formatFileSize(doc.file_size)}</span>
               <span className="flex items-center gap-1">
                 <Calendar className="h-3 w-3" />
-                {new Date(doc.created_at).toLocaleDateString('pt-PT')}
+                {new Date(doc.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
               </span>
             </div>
           </div>

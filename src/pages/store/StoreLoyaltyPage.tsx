@@ -178,7 +178,7 @@ export default function StoreLoyaltyPage() {
                             return (
                               <TableRow key={tx.id}>
                                 <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                                  {format(new Date(tx.created_at), "dd MMM yyyy", { locale: pt })}
+                                  {format(new Date(tx.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                                 </TableCell>
                                 <TableCell>
                                   <Badge variant="outline" className="gap-1 text-xs">

@@ -150,6 +150,16 @@ const NUMERIC_COLUMNS = [
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(value || 0);
 }
+/** Data e hora de criação (dd/mm/aaaa, hh:mm). */
+function formatDateTime(value?: string | null) {
+  if (!value) return "—";
+  try {
+    return new Date(value).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  } catch {
+    return "—";
+  }
+}
+
 function formatDate(value?: string | null) {
   if (!value) return "—";
   try { return new Date(value).toLocaleDateString("pt-PT"); } catch { return "—"; }
@@ -290,7 +300,7 @@ function renderCell(col: string, c: Company, fin: CompanyFinancials | undefined)
     }
 
     case "created_at":
-      return <div className="w-full text-right text-sm text-muted-foreground">{formatDate(c.created_at)}</div>;
+      return <div className="w-full text-right text-sm text-muted-foreground">{formatDateTime(c.created_at)}</div>;
     case "tags":
       return (
         <div className="flex flex-wrap gap-1">

@@ -295,7 +295,7 @@ export default function JobPostingsPage() {
                     <TableCell className="text-sm">{EMPLOYMENT_TYPES[job.employment_type] || "—"}</TableCell>
                     <TableCell className="text-sm">{REMOTE_OPTIONS[job.remote_option] || "—"}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{job.location || "—"}</TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{format(new Date(job.created_at), "d MMM", { locale: pt })}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{format(new Date(job.created_at), "d MMM, HH:mm", { locale: pt })}</TableCell>
                     <TableCell>{renderActions(job)}</TableCell>
                   </TableRow>
                 );

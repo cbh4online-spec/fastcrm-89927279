@@ -90,7 +90,7 @@ export function ImportDecisionDialog({ open, onOpenChange, workspaceId, cohortId
               <RadioGroup value={legacy} onValueChange={setLegacy}>
                 {preview.legacy_enrollments.map((e) => (
                   <div key={e.id} className="flex items-center gap-2"><RadioGroupItem value={e.id} id={`l-${e.id}`} />
-                    <Label htmlFor={`l-${e.id}`} className="font-normal">Associar esta inscrição à edição (criada {new Date(e.created_at).toLocaleDateString("pt-PT")}, pedagógico: {e.pedagogic_status ?? "—"})</Label></div>
+                    <Label htmlFor={`l-${e.id}`} className="font-normal">Associar esta inscrição à edição (criada {new Date(e.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}, pedagógico: {e.pedagogic_status ?? "—"})</Label></div>
                 ))}
                 <div className="flex items-center gap-2"><RadioGroupItem value="separate" id="l-sep" /><Label htmlFor="l-sep" className="font-normal">É outra edição — criar inscrição separada</Label></div>
               </RadioGroup>

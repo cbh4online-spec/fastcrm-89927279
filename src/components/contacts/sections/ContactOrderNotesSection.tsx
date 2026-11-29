@@ -106,7 +106,7 @@ export function ContactOrderNotesSection({ contactId }: ContactOrderNotesSection
                     {order.order_number}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {order.created_at && format(new Date(order.created_at), "d 'de' MMMM, yyyy", { locale: pt })}
+                    {order.created_at && format(new Date(order.created_at), "d 'de' MMMM, yyyy 'às' HH:mm", { locale: pt })}
                   </span>
                 </div>
               </div>

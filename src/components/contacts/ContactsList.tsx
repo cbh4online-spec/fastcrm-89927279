@@ -222,7 +222,7 @@ export function ContactsList() {
         c.phone || "",
         c.company || "",
         c.tags?.join("; ") || "",
-        format(new Date(c.created_at), "dd/MM/yyyy"),
+        format(new Date(c.created_at), "dd/MM/yyyy HH:mm"),
       ].join(","))
     ].join("\n");
 

@@ -94,7 +94,7 @@ export function ProductsExportDialog({
       case "tax_rate_estimate_pct": return product.tax_rate_estimate_pct || "";
       case "commission_default": return product.commission_default || "";
       case "delivery_mode": return product.delivery_mode || "";
-      case "created_at": return product.created_at ? new Date(product.created_at).toLocaleDateString("pt-PT") : "";
+      case "created_at": return product.created_at ? new Date(product.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
       case "updated_at": return product.updated_at ? new Date(product.updated_at).toLocaleDateString("pt-PT") : "";
       case "short_description": return product.short_description || "";
       case "commercial_description": return product.commercial_description || "";

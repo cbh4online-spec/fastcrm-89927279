@@ -104,6 +104,16 @@ const NUMERIC_COLUMNS = [
   "pare_score", "icp_fit_score", "engagement_score", "created_at", "next_followup_at",
 ];
 
+/** Data e hora de criação (dd/mm/aaaa, hh:mm). */
+function formatDateTime(value?: string | null) {
+  if (!value) return "—";
+  try {
+    return new Date(value).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  } catch {
+    return "—";
+  }
+}
+
 function formatDate(value?: string | null) {
   if (!value) return "—";
   try { return new Date(value).toLocaleDateString("pt-PT"); } catch { return "—"; }
@@ -141,7 +151,7 @@ function renderCell(col: string, c: Contact) {
     case "engagement_score":
       return <div className="w-full text-right"><span className={cn("text-sm font-semibold tabular-nums", scoreToneClass(c.engagement_score))}>{c.engagement_score ?? 0}</span></div>;
     case "created_at":
-      return <div className="w-full shrink-0 text-right text-sm text-muted-foreground max-md:w-auto max-md:min-w-fit max-md:text-left max-md:text-xs">{c.created_at ? formatDate(c.created_at) : "Sem data"}</div>;
+      return <div className="w-full shrink-0 text-right text-sm text-muted-foreground max-md:w-auto max-md:min-w-fit max-md:text-left max-md:text-xs">{c.created_at ? formatDateTime(c.created_at) : "Sem data"}</div>;
     case "next_followup_at": {
       const ts = c.next_followup_at ? new Date(c.next_followup_at).getTime() : 0;
       const late = ts > 0 && ts < Date.now();

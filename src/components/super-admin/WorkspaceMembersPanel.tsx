@@ -412,7 +412,7 @@ export function WorkspaceMembersPanel({
                           </Select>
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground">
-                          {format(new Date(member.created_at), "dd/MM/yy", { locale: pt })}
+                          {format(new Date(member.created_at), "dd/MM/yy HH:mm", { locale: pt })}
                         </TableCell>
                         <TableCell>
                           <Button

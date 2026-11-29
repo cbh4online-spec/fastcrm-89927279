@@ -201,7 +201,7 @@ export default function C2CContentModeration() {
                     <p className="text-xs text-muted-foreground">{listing.price?.toFixed(2)} {listing.currency}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <Badge variant="secondary" className="text-[10px]">{listing.moderation_status}</Badge>
-                      <span className="text-[10px] text-muted-foreground">{format(new Date(listing.created_at), "dd/MM/yyyy")}</span>
+                      <span className="text-[10px] text-muted-foreground">{format(new Date(listing.created_at), "dd/MM/yyyy HH:mm")}</span>
                     </div>
                   </div>
                   <div className="flex flex-col gap-1.5 shrink-0">

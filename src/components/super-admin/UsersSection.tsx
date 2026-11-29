@@ -787,7 +787,7 @@ export function UsersSection() {
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
                       {user.profile?.created_at 
-                        ? format(new Date(user.profile.created_at), "dd/MM/yyyy", { locale: pt })
+                        ? format(new Date(user.profile.created_at), "dd/MM/yyyy HH:mm", { locale: pt })
                         : "-"
                       }
                     </TableCell>

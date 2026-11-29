@@ -45,7 +45,7 @@ export default function BugReportsAdminPage() {
     const headers = ["Ticket", "Data", "Utilizador", "Tipo", "Prioridade", "Estado", "Título", "Rota", "Browser", "OS"];
     const rows = reports.map((r) => [
       r.ticket_number,
-      new Date(r.created_at).toLocaleDateString("pt-PT"),
+      new Date(r.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", ""),
       r.user_email ?? "",
       r.category,
       r.priority,

@@ -111,7 +111,7 @@ export default function C2CReferralCenter() {
                       <TableCell className="font-mono text-sm">{r.referral_code}</TableCell>
                       <TableCell className="text-sm">{r.referred_email || "—"}</TableCell>
                       <TableCell><Badge variant={r.status === "rewarded" ? "default" : "secondary"}>{r.status}</Badge></TableCell>
-                      <TableCell className="text-sm">{new Date(r.created_at).toLocaleDateString("pt-PT")}</TableCell>
+                      <TableCell className="text-sm">{new Date(r.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</TableCell>
                       <TableCell>
                         <Button size="icon" variant="ghost" onClick={() => copyToClipboard(shareUrl)}>
                           <Copy className="h-4 w-4" />
@@ -137,7 +137,7 @@ export default function C2CReferralCenter() {
                 <TableBody>
                   {attributions.map((a: any) => (
                     <TableRow key={a.id}>
-                      <TableCell className="text-sm">{new Date(a.created_at).toLocaleDateString("pt-PT")}</TableCell>
+                      <TableCell className="text-sm">{new Date(a.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</TableCell>
                       <TableCell className="font-bold">{a.reward_amount?.toFixed(2)}€</TableCell>
                       <TableCell><Badge variant={a.status === "paid" ? "default" : "secondary"}>{a.status}</Badge></TableCell>
                     </TableRow>

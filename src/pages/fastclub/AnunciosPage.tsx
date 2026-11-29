@@ -75,7 +75,7 @@ export default function AnunciosPage() {
               const type = (announcement.metadata as any)?.type || "novo";
               const config = TYPE_CONFIG[type] || TYPE_CONFIG.novo;
               const date = announcement.created_at
-                ? new Date(announcement.created_at).toLocaleDateString("pt-PT")
+                ? new Date(announcement.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
                 : "";
               return (
                 <motion.div

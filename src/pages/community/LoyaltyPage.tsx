@@ -118,7 +118,7 @@ export default function LoyaltyPage() {
                 <div key={tx.id} className="flex items-center justify-between py-2 border-b last:border-0">
                   <div>
                     <p className="text-sm">{tx.description || tx.type}</p>
-                    <p className="text-xs text-muted-foreground">{format(new Date(tx.created_at), "d MMM yyyy", { locale: pt })}</p>
+                    <p className="text-xs text-muted-foreground">{format(new Date(tx.created_at), "d MMM yyyy, HH:mm", { locale: pt })}</p>
                   </div>
                   <span className={`font-bold text-sm ${tx.points > 0 ? "text-primary" : "text-destructive"}`}>
                     {tx.points > 0 ? "+" : ""}{tx.points}

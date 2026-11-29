@@ -196,7 +196,7 @@ export default function SecurityEquipmentDetailPage() {
                     </div>
                     <div>
                       <span className="text-muted-foreground text-xs">Criado</span>
-                      <p>{format(new Date(item.created_at), "dd/MM/yyyy")}</p>
+                      <p>{format(new Date(item.created_at), "dd/MM/yyyy HH:mm")}</p>
                     </div>
                   </div>
                   {item.compatibility_notes && (
@@ -338,7 +338,7 @@ export default function SecurityEquipmentDetailPage() {
               <CardContent className="text-xs space-y-2">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Criado</span>
-                  <span>{format(new Date(item.created_at), "dd/MM/yyyy")}</span>
+                  <span>{format(new Date(item.created_at), "dd/MM/yyyy HH:mm")}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Atualizado</span>

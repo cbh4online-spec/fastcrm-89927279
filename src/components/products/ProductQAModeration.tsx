@@ -142,7 +142,7 @@ export function ProductQAModeration({ productId }: Props) {
                     <p className="font-medium text-foreground">{item.question}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {item.asker_name || "Anónimo"} ·{" "}
-                      {new Date(item.created_at).toLocaleDateString("pt-PT")}
+                      {new Date(item.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                       {!productId && item.products?.name ? ` · ${item.products.name}` : ""}
                       {item.source ? ` · ${item.source}` : ""}
                     </p>

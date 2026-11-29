@@ -58,7 +58,7 @@ export default function JobPostingDetailPage() {
           <h1 className="text-2xl font-bold text-foreground">{job.title}</h1>
           <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
             {job.location && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{job.location}</span>}
-            <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{format(new Date(job.created_at), "d MMM yyyy", { locale: pt })}</span>
+            <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{format(new Date(job.created_at), "d MMM yyyy, HH:mm", { locale: pt })}</span>
           </div>
         </div>
         <Badge variant={job.status === "active" ? "default" : "secondary"}>{STATUS_LABELS[job.status]}</Badge>

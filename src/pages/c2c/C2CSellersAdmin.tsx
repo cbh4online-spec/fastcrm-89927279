@@ -288,7 +288,7 @@ function SellerDetailDialog({
                     <div>
                       <p>{c.sale_amount.toFixed(2)}€</p>
                       <p className="text-xs text-muted-foreground">
-                        {format(new Date(c.created_at), "dd MMM yyyy", { locale: pt })}
+                        {format(new Date(c.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                       </p>
                     </div>
                     <div className="text-right">
@@ -316,7 +316,7 @@ function SellerDetailDialog({
                         <Star key={i} className={`h-3 w-3 ${i < r.rating ? "text-yellow-500 fill-yellow-500" : "text-muted-foreground/30"}`} />
                       ))}
                       <span className="text-xs text-muted-foreground ml-2">
-                        {format(new Date(r.created_at), "dd MMM yyyy", { locale: pt })}
+                        {format(new Date(r.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                       </span>
                     </div>
                     {r.comment && <p className="text-sm">{r.comment}</p>}
@@ -818,7 +818,7 @@ export default function C2CSellersAdmin() {
                           )}
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
-                          {format(new Date(seller.created_at), "dd MMM yyyy", { locale: pt })}
+                          {format(new Date(seller.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center gap-1 justify-end">

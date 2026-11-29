@@ -621,7 +621,7 @@ function DecisionHistorySection() {
                       {isConverted ? "Convertida" : "Ignorada"}{" "}
                       {formatDistanceToNow(new Date(d.created_at), { addSuffix: true, locale: pt })}
                       {" · "}
-                      {format(new Date(d.created_at), "d MMM yyyy", { locale: pt })}
+                      {format(new Date(d.created_at), "d MMM yyyy, HH:mm", { locale: pt })}
                     </p>
 
                     {/* Steps preview */}
@@ -935,7 +935,7 @@ export default function StrategyPage() {
                           <AccordionTrigger className="text-sm">
                             <div className="flex items-center gap-3 text-left">
                               <span className="font-medium">
-                                {format(new Date(brief.created_at), "dd MMM yyyy", { locale: pt })}
+                                {format(new Date(brief.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                               </span>
                               {brief.summary && (
                                 <span className="text-muted-foreground text-xs truncate max-w-[300px] hidden sm:block">

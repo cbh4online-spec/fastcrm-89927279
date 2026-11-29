@@ -370,7 +370,7 @@ export default function SecurityDocumentDetailPage() {
                           </Badge>
                         </div>
                         <span className="text-xs text-muted-foreground">
-                          {format(new Date(v.created_at), "dd/MM/yyyy")}
+                          {format(new Date(v.created_at), "dd/MM/yyyy HH:mm")}
                         </span>
                       </div>
                     ))}

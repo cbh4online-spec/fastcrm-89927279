@@ -240,7 +240,7 @@ export function BuilderVariantsPanel({
                     </span>
                   )}
                   <span className="text-[10px] text-muted-foreground ml-auto shrink-0">
-                    {new Date(v.created_at).toLocaleDateString("pt-PT")}
+                    {new Date(v.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                   </span>
                 </div>
                 <iframe

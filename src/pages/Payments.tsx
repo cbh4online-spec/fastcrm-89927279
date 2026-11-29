@@ -249,7 +249,7 @@ export default function Payments() {
                   {filtered.map((payment) => (
                     <TableRow key={payment.id} className="cursor-pointer hover:bg-muted/50" onClick={() => setDetailPayment(payment)}>
                       <TableCell>
-                        {payment.created_at ? format(new Date(payment.created_at), "dd MMM yyyy", { locale: pt }) : "-"}
+                        {payment.created_at ? format(new Date(payment.created_at), "dd MMM yyyy, HH:mm", { locale: pt }) : "-"}
                       </TableCell>
                       <TableCell className="font-mono text-sm">{payment.opportunity_id?.slice(0, 8) || "-"}</TableCell>
                       <TableCell className="font-medium">{fmt(payment.amount || 0)}</TableCell>

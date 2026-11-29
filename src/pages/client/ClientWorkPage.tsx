@@ -157,7 +157,7 @@ export default function ClientWorkPage() {
                 <ul className="divide-y divide-border">{(work.data?.tickets ?? []).map((t) => (
                   <li key={t.id} className="flex items-center justify-between gap-2 p-4">
                     <div><p className="text-sm font-medium text-foreground">{t.number ? `#${t.number} ` : ""}{t.title}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleDateString("pt-PT")}</p></div>
+                      <p className="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p></div>
                     <Badge variant="outline">{TICKET_STATUS[t.status] ?? t.status}</Badge>
                   </li>))}
                 </ul>

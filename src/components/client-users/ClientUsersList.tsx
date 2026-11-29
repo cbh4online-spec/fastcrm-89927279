@@ -425,7 +425,7 @@ function ClientDetailCard({
                       <p className="text-xs text-muted-foreground">
                         {order.submitted_at
                           ? format(new Date(order.submitted_at), "dd/MM/yyyy")
-                          : format(new Date(order.created_at), "dd/MM/yyyy")}
+                          : format(new Date(order.created_at), "dd/MM/yyyy HH:mm")}
                       </p>
                     </div>
                     <div className="text-right">

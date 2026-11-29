@@ -188,7 +188,7 @@ function DuplicateGroupCard({
                     </div>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Calendar className="w-3 h-3" />
-                      Criado: {format(new Date(item.created_at), "d MMM yyyy", { locale: pt })}
+                      Criado: {format(new Date(item.created_at), "d MMM yyyy, HH:mm", { locale: pt })}
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1">

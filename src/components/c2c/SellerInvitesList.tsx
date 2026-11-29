@@ -86,7 +86,7 @@ export default function SellerInvitesList({ workspaceId }: Props) {
                   </Badge>
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">
-                  {format(new Date(invite.created_at), "dd MMM yyyy", { locale: pt })}
+                  {format(new Date(invite.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">
                   {invite.expires_at

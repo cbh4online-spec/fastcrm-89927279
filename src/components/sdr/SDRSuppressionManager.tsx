@@ -216,7 +216,7 @@ export function SDRSuppressionManager() {
                         {s.notes || "—"}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
-                        {format(new Date(s.created_at), "dd MMM yyyy", { locale: pt })}
+                        {format(new Date(s.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                       </TableCell>
                       <TableCell>
                         <Button

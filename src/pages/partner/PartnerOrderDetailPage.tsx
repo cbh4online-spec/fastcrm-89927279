@@ -22,7 +22,7 @@ export default function PartnerOrderDetailPage() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">{order.order_number}</h1>
-              <p className="text-muted-foreground">{new Date(order.created_at).toLocaleDateString('pt-PT')}</p>
+              <p className="text-muted-foreground">{new Date(order.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
             </div>
             <Badge variant="outline" className={partnerOrderStatusConfig[order.status]?.color}>
               {partnerOrderStatusConfig[order.status]?.label || order.status}

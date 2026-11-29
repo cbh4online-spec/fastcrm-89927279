@@ -174,7 +174,7 @@ function OfferRow({ offer, onClick }: { offer: StoreOffer; onClick: () => void }
       </div>
       <Badge variant={st.variant} className="text-[10px] flex-shrink-0">{st.label}</Badge>
       <span className="text-[10px] text-muted-foreground flex-shrink-0">
-        {format(new Date(offer.created_at), "dd MMM", { locale: pt })}
+        {format(new Date(offer.created_at), "dd MMM, HH:mm", { locale: pt })}
       </span>
     </button>
   );

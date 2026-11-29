@@ -342,7 +342,7 @@ function RenderProductCell({
     case "delivery_mode":
       return <span>{product.delivery_mode || "-"}</span>;
     case "created_at":
-      return <span>{format(new Date(product.created_at), "dd/MM/yyyy", { locale: pt })}</span>;
+      return <span>{format(new Date(product.created_at), "dd/MM/yyyy HH:mm", { locale: pt })}</span>;
     case "updated_at":
       return <span>{format(new Date(product.updated_at), "dd/MM/yyyy", { locale: pt })}</span>;
     default:
@@ -387,7 +387,7 @@ function getCellTooltipText(
     case "tax_rate_estimate_pct": return product.tax_rate_estimate_pct ? `${product.tax_rate_estimate_pct}%` : "";
     case "commission_default": return product.commission_default ? `${product.commission_default}%` : "";
     case "delivery_mode": return product.delivery_mode || "";
-    case "created_at": return format(new Date(product.created_at), "dd/MM/yyyy", { locale: pt });
+    case "created_at": return format(new Date(product.created_at), "dd/MM/yyyy HH:mm", { locale: pt });
     case "updated_at": return format(new Date(product.updated_at), "dd/MM/yyyy", { locale: pt });
     default: return "";
   }

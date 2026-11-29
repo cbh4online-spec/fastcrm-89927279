@@ -86,7 +86,7 @@ export function OpportunityProposalsTab({ opportunityId }: Props) {
                   <p className="text-sm font-medium truncate">{p.title}</p>
                 </div>
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                  <span>{format(new Date(p.created_at), "dd MMM yyyy", { locale: pt })}</span>
+                  <span>{format(new Date(p.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}</span>
                   {p.price != null && <span className="font-medium text-foreground">{fmt(p.price)}</span>}
                 </div>
               </div>

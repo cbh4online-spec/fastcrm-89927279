@@ -215,7 +215,7 @@ export default function MemoryCenterPage() {
                       <div className="flex items-center gap-4 text-xs text-muted-foreground">
                         <span>+{c.memories_created || 0} criadas</span>
                         <span>↑{c.memories_updated || 0} reforçadas</span>
-                        <span>{new Date(c.created_at).toLocaleDateString('pt-PT')}</span>
+                        <span>{new Date(c.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
                       </div>
                     </CardContent>
                   </Card>

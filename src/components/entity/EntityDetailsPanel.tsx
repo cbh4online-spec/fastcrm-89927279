@@ -287,7 +287,7 @@ function DatesSection({ entity }: { entity: Entity }) {
     <CollapsibleSection title="Datas" defaultOpen={false}>
       <ReadOnlyFieldRow
         label="Criado"
-        value={entity.created_at ? `${formatDate(entity.created_at)} (${formatRelativeTime(entity.created_at)})` : null}
+        value={entity.created_at ? `${formatDate(entity.created_at, "dd MMM yyyy, HH:mm")} (${formatRelativeTime(entity.created_at)})` : null}
         icon={Calendar}
         iconClassName="text-blue-500"
       />

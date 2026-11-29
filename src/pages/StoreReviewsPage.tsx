@@ -228,7 +228,7 @@ export default function StoreReviewsPage() {
                             )}
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                            {format(new Date(r.created_at), "d MMM yyyy", { locale: pt })}
+                            {format(new Date(r.created_at), "d MMM yyyy, HH:mm", { locale: pt })}
                           </TableCell>
                           <TableCell>{getStatusBadge(r)}</TableCell>
                           <TableCell>

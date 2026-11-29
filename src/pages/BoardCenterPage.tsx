@@ -292,7 +292,7 @@ export default function BoardCenterPage() {
                         <Badge className={NARRATIVE_COLORS[h.narrative_type] || "bg-muted"} variant="secondary">
                           {NARRATIVE_LABELS[h.narrative_type] || h.narrative_type}
                         </Badge>
-                        {new Date(h.created_at).toLocaleDateString("pt-PT")}
+                        {new Date(h.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                       </div>
                     </div>
                   ))}

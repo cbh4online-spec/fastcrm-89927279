@@ -162,7 +162,7 @@ export default function SecurityDocumentsPage() {
                       </div>
                       <p className="text-sm text-muted-foreground">
                         {site?.site_name || "—"}
-                        {doc.created_at && ` · ${format(new Date(doc.created_at), "dd/MM/yyyy")}`}
+                        {doc.created_at && ` · ${format(new Date(doc.created_at), "dd/MM/yyyy HH:mm")}`}
                         {doc.emitted_at && ` · Emitido ${format(new Date(doc.emitted_at), "dd/MM/yyyy")}`}
                       </p>
                     </div>

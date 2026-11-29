@@ -182,7 +182,7 @@ export function SaasPricingDetailSheet({ pricingTable, onClose }: SaasPricingDet
             <div className="flex justify-between">
               <span>Prioridade: {pricingTable.priority}</span>
               <span>
-                Criado: {format(new Date(pricingTable.created_at), "dd/MM/yyyy", { locale: pt })}
+                Criado: {format(new Date(pricingTable.created_at), "dd/MM/yyyy HH:mm", { locale: pt })}
               </span>
             </div>
           </div>

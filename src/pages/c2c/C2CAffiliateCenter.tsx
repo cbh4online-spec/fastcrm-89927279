@@ -169,7 +169,7 @@ export default function C2CAffiliateCenter() {
                   <TableRow key={l.id}>
                     <TableCell><Badge variant="outline">{l.target_type}</Badge></TableCell>
                     <TableCell className="font-mono text-xs max-w-xs truncate">{l.url}</TableCell>
-                    <TableCell className="text-sm">{new Date(l.created_at).toLocaleDateString("pt-PT")}</TableCell>
+                    <TableCell className="text-sm">{new Date(l.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</TableCell>
                     <TableCell>
                       <Button size="icon" variant="ghost" onClick={() => copyToClipboard(l.url)}><Copy className="h-4 w-4" /></Button>
                     </TableCell>
@@ -204,7 +204,7 @@ export default function C2CAffiliateCenter() {
               <TableBody>
                 {attributions.map((a: any) => (
                   <TableRow key={a.id}>
-                    <TableCell className="text-sm">{new Date(a.created_at).toLocaleDateString("pt-PT")}</TableCell>
+                    <TableCell className="text-sm">{new Date(a.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</TableCell>
                     <TableCell>{a.commission_value}{a.commission_type === "percent" ? "%" : "€"}</TableCell>
                     <TableCell className="font-bold">{a.commission_amount?.toFixed(2)}€</TableCell>
                     <TableCell><Badge variant={a.status === "paid" ? "default" : "secondary"}>{a.status}</Badge></TableCell>
@@ -222,7 +222,7 @@ export default function C2CAffiliateCenter() {
               <TableBody>
                 {payouts.map((p: any) => (
                   <TableRow key={p.id}>
-                    <TableCell className="text-sm">{new Date(p.created_at).toLocaleDateString("pt-PT")}</TableCell>
+                    <TableCell className="text-sm">{new Date(p.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</TableCell>
                     <TableCell>{p.payout_type}</TableCell>
                     <TableCell className="font-bold">{p.amount?.toFixed(2)}€</TableCell>
                     <TableCell><Badge variant={p.status === "paid" ? "default" : "secondary"}>{p.status}</Badge></TableCell>
