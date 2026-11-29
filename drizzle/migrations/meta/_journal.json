@@ -1345,6 +1345,13 @@
       "when": 1795989013098,
       "tag": "0191_apply_r360_ai_signals_pending",
       "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1795989613098,
+      "tag": "0192_cliente360_price",
+      "breakpoints": true
     }
   ]
 }

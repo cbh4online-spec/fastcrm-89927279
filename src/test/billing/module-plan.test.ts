@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { activeModulePlan, meetsModuleMinimumPlan } from "../../../supabase/functions/_shared/module-plan";
+import { activeModulePlan, meetsModuleMinimumPlan, modulePlanLevel } from "../../../supabase/functions/_shared/module-plan";
+import { tierModulePrice } from "../../../supabase/functions/_shared/moduleBilling";
+import { formatModulePrice } from "@/lib/marketplace/formatModulePrice";
 
 const now = Date.parse("2026-10-09T12:00:00Z");
 
@@ -44,5 +46,17 @@ describe("marketplace module plan eligibility", () => {
     expect(existingModulePath).toMatch(/UPDATE public\.marketplace_modules\s+SET min_plan = 'growth'/i);
     expect(existingModulePath).not.toMatch(/\bSET\s+(pricing_model|price_eur|stripe_price_id)\b/i);
     expect(existingModulePath).not.toMatch(/\bDELETE\s+FROM\s+public\.workspace_modules\b/i);
+  });
+
+  it("cobra o preço do plano e instala como incluído quando é 0 (Cliente 360º)", () => {
+    const pricing = { by_plan_level: [49, 39, 0] };
+    expect(tierModulePrice(pricing, modulePlanLevel("starter"))).toBe(49);
+    expect(tierModulePrice(pricing, modulePlanLevel("free"))).toBe(49);
+    expect(tierModulePrice(pricing, modulePlanLevel("growth"))).toBe(39);
+    expect(tierModulePrice(pricing, modulePlanLevel("pro"))).toBe(0);
+    expect(tierModulePrice(pricing, modulePlanLevel("scale"))).toBe(0);
+    expect(tierModulePrice({}, 1)).toBeNull();
+    expect(formatModulePrice({ type: "fixed_monthly", base_price: 39, currency: "EUR", by_plan_level: [49, 39, 0] })).toBe("desde 39€/mês · incluído no PRO");
+    expect(formatModulePrice({ type: "free", base_price: 0, currency: "EUR" })).toBe("Grátis");
   });
 });

@@ -1,7 +1,7 @@
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { activeModulePlan, meetsModuleMinimumPlan } from "../_shared/module-plan.ts";
-import { planModuleCheckout } from "../_shared/moduleBilling.ts";
+import { activeModulePlan, meetsModuleMinimumPlan, modulePlanLevel } from "../_shared/module-plan.ts";
+import { planModuleCheckout, tierModulePrice } from "../_shared/moduleBilling.ts";
 import { z } from "npm:zod@3.23.8";
 
 const corsHeaders = {
@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
     // Get module
     const { data: mod, error: modErr } = await supabase
       .from("marketplace_modules")
-      .select("id, name, slug, pricing_model, price_eur, one_time_price_eur, min_plan, stripe_price_id, stripe_one_time_price_id")
+      .select("id, name, slug, pricing_model, pricing, price_eur, one_time_price_eur, min_plan, stripe_price_id, stripe_one_time_price_id")
       .eq("id", moduleId)
       .in("status", ["active", "published"])
       .maybeSingle();
@@ -91,15 +91,19 @@ Deno.serve(async (req) => {
       });
     }
 
-    // FREE / INCLUDED / TEMPLATE → install directly via provisioner
-    if (mod.pricing_model === "free" || mod.pricing_model === "included" || mod.pricing_model === "template") {
+    // Preço por plano (ex.: Cliente 360º: 49 € START, 39 € GROW, incluído no PRO)
+    const tierPrice = billing === "monthly" ? tierModulePrice(mod.pricing, modulePlanLevel(currentPlan)) : null;
+    const includedInPlan = tierPrice === 0;
+
+    // FREE / INCLUDED / TEMPLATE (ou incluído no plano atual) → install directly via provisioner
+    if (includedInPlan || mod.pricing_model === "free" || mod.pricing_model === "included" || mod.pricing_model === "template") {
       // Upsert workspace_modules
       const now = new Date().toISOString();
       await supabase.from("workspace_modules").upsert({
         workspace_id: workspaceId,
         module_id: mod.id,
         status: "active",
-        pricing_model: mod.pricing_model,
+        pricing_model: includedInPlan ? "included" : mod.pricing_model,
         price_eur: 0,
         subscribed_by: user.id,
         subscribed_at: now,
@@ -130,7 +134,10 @@ Deno.serve(async (req) => {
       });
     }
 
-    const plan = planModuleCheckout(mod, billing);
+    // Com preço por plano, cobra esse valor (sem price id fixo do Stripe)
+    const plan = tierPrice !== null
+      ? planModuleCheckout({ ...mod, price_eur: tierPrice, stripe_price_id: null }, billing)
+      : planModuleCheckout(mod, billing);
     if (!plan.ok) {
       return new Response(JSON.stringify({ error: "O preço desta opção ainda não está configurado", code: plan.code }), {
         status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" },
