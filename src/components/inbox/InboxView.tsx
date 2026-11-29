@@ -60,6 +60,12 @@ export function InboxView() {
     if (channelParam) setSelectedChannel(channelParam as ChannelFilter);
   }, [channelParam]);
 
+  // Ligações diretas (?conversation= / ?conversationId=) abrem a conversa
+  const conversationParam = searchParams.get("conversation") ?? searchParams.get("conversationId");
+  useEffect(() => {
+    if (conversationParam) setSelectedConversationId(conversationParam);
+  }, [conversationParam]);
+
   useEffect(() => {
     if (templateParam) {
       toast.info("Template selecionado", {

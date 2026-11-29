@@ -171,6 +171,7 @@ export const ROUTE_MANIFEST: RouteEntry[] = [
   e("contacts",        "Contactos",       "/dashboard/contacts",       UserCheck,     "comercial-crm", { menuKey: "contacts" }),
   e("companies",       "Empresas",        "/dashboard/companies",      Building2,     "comercial-crm", { menuKey: "companies" }),
   e("gestores",        "Gestores",        "/dashboard/gestores",       UsersRound,    "comercial-crm"),
+  e("cliente-360",     "Cliente 360º",    "/dashboard/360",            Gauge,         "comercial-crm", { moduleSlug: "cliente-360" }),
   // Pipeline & Contas
   e("opportunities",   "Pipeline",        "/dashboard/opportunities",  TrendingUp,    "comercial-pipeline", { menuKey: "pipeline" }),
   e("renewals",        "Renovações",      "/dashboard/renewals",       ArrowUpDown,   "comercial-pipeline"),
