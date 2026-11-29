@@ -139,20 +139,83 @@ export function useR360Board(type: R360EntityType) {
         .order("score", { ascending: true, nullsFirst: false }).limit(1000);
       if (error) throw error;
       const rows = (data ?? []) as R360Score[];
-      const ids = rows.map((r) => r.entity_id);
-      const names = new Map<string, { name: string; assigned_to: string | null }>();
-      for (let i = 0; i < ids.length; i += 200) {
-        const chunk = ids.slice(i, i + 200);
-        const table = type === "contact" ? "contacts" : type === "lead" ? "leads" : "companies";
-        const { data: ents } = await supabase.from(table as "contacts")
-          .select("id, name, assigned_to").in("id", chunk);
-        for (const e of (ents ?? []) as Array<{ id: string; name: string; assigned_to: string | null }>) {
-          names.set(e.id, { name: e.name, assigned_to: e.assigned_to });
-        }
-      }
+      const names = await resolveNames(type, rows.map((r) => r.entity_id));
       return rows
         .filter((r) => names.has(r.entity_id))
         .map((r) => ({ ...r, dimensions: [], ...names.get(r.entity_id)! }));
+    },
+  });
+}
+
+type NameInfo = { name: string; assigned_to: string | null };
+
+/** Nomes (e responsável) das entidades avaliadas, em blocos de 200 ids. */
+async function resolveNames(type: R360EntityType, ids: string[]): Promise<Map<string, NameInfo>> {
+  const names = new Map<string, NameInfo>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const chunk = ids.slice(i, i + 200);
+    if (type === "seller") {
+      const { data } = await db.from("sales_reps").select("id, name, user_id").in("id", chunk);
+      for (const e of (data ?? []) as Array<{ id: string; name: string; user_id: string | null }>) names.set(e.id, { name: e.name, assigned_to: e.user_id });
+    } else if (type === "manager") {
+      const { data: members } = await supabase.from("workspace_members").select("id, user_id").in("id", chunk);
+      const userIds = (members ?? []).map((m) => m.user_id);
+      const { data: profiles } = userIds.length
+        ? await supabase.from("profiles").select("user_id, full_name, email").in("user_id", userIds)
+        : { data: [] as Array<{ user_id: string; full_name: string | null; email: string | null }> };
+      const byUser = new Map((profiles ?? []).map((p) => [p.user_id, p.full_name || p.email || "Sem nome"]));
+      for (const m of members ?? []) names.set(m.id, { name: byUser.get(m.user_id) ?? "Sem nome", assigned_to: m.user_id });
+    } else {
+      const table = type === "contact" ? "contacts" : type === "lead" ? "leads" : "companies";
+      const { data } = await supabase.from(table as "contacts").select("id, name, assigned_to").in("id", chunk);
+      for (const e of (data ?? []) as Array<{ id: string; name: string; assigned_to: string | null }>) names.set(e.id, { name: e.name, assigned_to: e.assigned_to });
+    }
+  }
+  return names;
+}
+
+/** Nome de uma entidade (para a página de uma pessoa). */
+export function useR360Name(type: R360EntityType, id: string | undefined) {
+  return useQuery({
+    queryKey: ["r360", "name", type, id],
+    enabled: !!id,
+    staleTime: 10 * 60_000,
+    queryFn: async () => (await resolveNames(type, [id!])).get(id!)?.name ?? "",
+  });
+}
+
+/** Carteira de uma pessoa: contas avaliadas, piores primeiro. */
+export function useR360Portfolio(type: R360EntityType, id: string | undefined) {
+  const { currentWorkspace } = useWorkspace();
+  return useQuery<R360BoardRow[]>({
+    queryKey: ["r360", "portfolio", type, id],
+    enabled: !!id && !!currentWorkspace?.id && (type === "seller" || type === "manager"),
+    staleTime: 60_000,
+    queryFn: async () => {
+      let companyIds: string[] = [];
+      let contactIds: string[] = [];
+      if (type === "manager") {
+        const { data: m } = await supabase.from("workspace_members").select("user_id").eq("id", id!).maybeSingle();
+        if (!m) return [];
+        const { data } = await supabase.from("companies").select("id").eq("workspace_id", currentWorkspace!.id).eq("assigned_to", m.user_id).is("deleted_at", null).limit(1000);
+        companyIds = (data ?? []).map((c) => c.id);
+      } else {
+        const { data: co } = await db.from("companies").select("id").eq("workspace_id", currentWorkspace!.id).eq("sales_rep_id", id).is("deleted_at", null).limit(1000);
+        const { data: ct } = await db.from("contacts").select("id").eq("workspace_id", currentWorkspace!.id).eq("sales_rep_id", id).is("deleted_at", null).is("company_id", null).limit(1000);
+        companyIds = ((co ?? []) as Array<{ id: string }>).map((c) => c.id);
+        contactIds = ((ct ?? []) as Array<{ id: string }>).map((c) => c.id);
+      }
+      const rows: R360Score[] = [];
+      for (const [etype, ids] of [["company", companyIds], ["contact", contactIds]] as const) {
+        for (let i = 0; i < ids.length; i += 200) {
+          const { data } = await db.from("r360_scores")
+            .select("entity_type, entity_id, workspace_id, score, state, confidence, confidence_level, trend_30d, verdict, next_action, factors, computed_at")
+            .eq("entity_type", etype).in("entity_id", ids.slice(i, i + 200));
+          rows.push(...((data ?? []) as R360Score[]));
+        }
+      }
+      const names = new Map([...(await resolveNames("company", companyIds)), ...(await resolveNames("contact", contactIds))]);
+      return rows.filter((r) => names.has(r.entity_id)).map((r) => ({ ...r, dimensions: [], ...names.get(r.entity_id)! }));
     },
   });
 }
