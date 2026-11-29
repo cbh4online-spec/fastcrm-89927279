@@ -13,6 +13,7 @@ import {
   type R360NextAction,
   type R360Score,
   type R360Snapshot,
+  type R360State,
 } from "@/lib/r360/model";
 
 // As tabelas r360_* ainda não estão nos tipos gerados; o acesso fica concentrado aqui.
@@ -124,25 +125,46 @@ export interface R360BoardRow extends R360Score {
   assigned_to: string | null;
 }
 
-/** Painel 360º: notas já calculadas + nomes, numa leitura (sem cálculo no browser). */
+export interface R360BoardData {
+  rows: R360BoardRow[];
+  counts: Record<R360State, number>;
+}
+
+const BOARD_COLUMNS = "entity_type, entity_id, workspace_id, score, state, confidence, confidence_level, trend_30d, verdict, next_action, factors, computed_at";
+
+/**
+ * Painel 360º: contagens exatas por estado (sem limite de linhas) e a lista com as avaliações
+ * com dados primeiro (até 1000); «pouca informação» vem à parte (até 200), para nunca esconder as outras.
+ */
 export function useR360Board(type: R360EntityType) {
   const enabled = useR360Enabled();
   const { currentWorkspace } = useWorkspace();
-  return useQuery<R360BoardRow[]>({
+  return useQuery<R360BoardData>({
     queryKey: ["r360", "board", currentWorkspace?.id, type],
     enabled: enabled && !!currentWorkspace?.id,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data, error } = await db.from("r360_scores")
-        .select("entity_type, entity_id, workspace_id, score, state, confidence, confidence_level, trend_30d, verdict, next_action, factors, computed_at")
-        .eq("workspace_id", currentWorkspace!.id).eq("entity_type", type)
-        .order("score", { ascending: true, nullsFirst: false }).limit(1000);
-      if (error) throw error;
-      const rows = (data ?? []) as R360Score[];
+      const ws = currentWorkspace!.id;
+      const states: R360State[] = ["risco", "atencao", "saudavel", "sem_dados"];
+      const countResults = await Promise.all(states.map((st) =>
+        db.from("r360_scores").select("entity_id", { count: "exact", head: true })
+          .eq("workspace_id", ws).eq("entity_type", type).eq("state", st)));
+      const counts = Object.fromEntries(states.map((st, i) => [st, countResults[i].count ?? 0])) as Record<R360State, number>;
+
+      const [withData, noData] = await Promise.all([
+        db.from("r360_scores").select(BOARD_COLUMNS).eq("workspace_id", ws).eq("entity_type", type)
+          .neq("state", "sem_dados").order("score", { ascending: true }).limit(1000),
+        db.from("r360_scores").select(BOARD_COLUMNS).eq("workspace_id", ws).eq("entity_type", type)
+          .eq("state", "sem_dados").order("computed_at", { ascending: false }).limit(200),
+      ]);
+      if (withData.error) throw withData.error;
+      if (noData.error) throw noData.error;
+      const rows = [...(withData.data ?? []), ...(noData.data ?? [])] as R360Score[];
       const names = await resolveNames(type, rows.map((r) => r.entity_id));
-      return rows
-        .filter((r) => names.has(r.entity_id))
-        .map((r) => ({ ...r, dimensions: [], ...names.get(r.entity_id)! }));
+      return {
+        counts,
+        rows: rows.filter((r) => names.has(r.entity_id)).map((r) => ({ ...r, dimensions: [], ...names.get(r.entity_id)! })),
+      };
     },
   });
 }

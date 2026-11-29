@@ -44,7 +44,7 @@ export default function R360PersonPage() {
                 const tone = STATE_TONE[r.state];
                 return (
                   <li key={r.entity_id} className="flex items-center gap-3 p-3">
-                    <span className={cn("w-10 shrink-0 text-center text-lg font-semibold tabular-nums", tone.text)}>{r.score ?? "—"}</span>
+                    <span className={cn("w-10 shrink-0 text-center text-lg font-semibold tabular-nums", tone.text)}>{r.state === "sem_dados" ? "—" : r.score ?? "—"}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <Link to={entityHref(r.entity_type, r.entity_id)} className="truncate font-medium hover:underline">{r.name}</Link>

@@ -29,16 +29,13 @@ export default function R360BoardPage() {
   const tab = isPerson(type) ? "team" : type;
   const [state, setState] = useState<R360State | "todos">("todos");
   const [q, setQ] = useState("");
-  const { data: rows = [], isLoading } = useR360Board(type);
+  const { data: board, isLoading } = useR360Board(type);
+  const rows = useMemo(() => board?.rows ?? [], [board]);
   const { data: alerts = [] } = useR360Alerts({ type });
   const alertAction = useR360AlertAction();
   const doAction = useR360DoAction();
 
-  const counts = useMemo(() => {
-    const c: Record<R360State, number> = { risco: 0, atencao: 0, saudavel: 0, sem_dados: 0 };
-    for (const r of rows) c[r.state]++;
-    return c;
-  }, [rows]);
+  const counts = board?.counts ?? { risco: 0, atencao: 0, saudavel: 0, sem_dados: 0 };
 
   const visible = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -166,7 +163,7 @@ export default function R360BoardPage() {
                 const trend = trendLabel(r.trend_30d);
                 return (
                   <li key={r.entity_id} className="flex flex-wrap items-center gap-3 p-3 sm:flex-nowrap">
-                    <span className={cn("w-10 shrink-0 text-center text-lg font-semibold tabular-nums", tone.text)}>{r.score ?? "—"}</span>
+                    <span className={cn("w-10 shrink-0 text-center text-lg font-semibold tabular-nums", tone.text)}>{r.state === "sem_dados" ? "—" : r.score ?? "—"}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <Link to={entityHref(r.entity_type, r.entity_id)} className="truncate font-medium hover:underline">{nameOf.get(r.entity_id)}</Link>
@@ -190,8 +187,8 @@ export default function R360BoardPage() {
               })}
             </ul>
           )}
-          {rows.length > 200 && visible.length === 200 && (
-            <p className="text-xs text-muted-foreground">A mostrar os 200 primeiros. Use a pesquisa ou os filtros para encontrar os restantes.</p>
+          {(visible.length === 200 || (state === "sem_dados" && counts.sem_dados > 200)) && (
+            <p className="text-xs text-muted-foreground">A mostrar os primeiros 200. Use a pesquisa ou os filtros para encontrar os restantes.</p>
           )}
         </section>
       </div>

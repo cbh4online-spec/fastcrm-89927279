@@ -73,8 +73,8 @@ export function R360Card({ entityType, entityId, entityName }: Props) {
     <Card className="overflow-hidden" aria-label={label}>
       {/* 1 · Veredicto */}
       <div className={cn("flex flex-wrap items-center gap-4 border-b p-4", tone.bg)}>
-        <div className="flex items-baseline gap-1" aria-label={`Nota ${score.score ?? "sem nota"} em 100`}>
-          <span className={cn("text-4xl font-semibold tabular-nums", tone.text)}>{score.score ?? "—"}</span>
+        <div className="flex items-baseline gap-1" aria-label={score.state === "sem_dados" ? "Sem nota: pouca informação" : `Nota ${score.score ?? "sem nota"} em 100`}>
+          <span className={cn("text-4xl font-semibold tabular-nums", tone.text)}>{score.state === "sem_dados" ? "—" : score.score ?? "—"}</span>
           <span className="text-sm text-muted-foreground">/100</span>
         </div>
         <div className="min-w-0 flex-1 space-y-1">
