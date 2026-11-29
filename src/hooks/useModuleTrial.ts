@@ -88,17 +88,22 @@ export function useModuleTrial(moduleId: string) {
 
       if (error) {
         console.error("Error starting trial:", error);
-        toast.error("Erro ao iniciar trial");
+        toast.error("Erro ao iniciar o teste");
         return false;
       }
 
-      const result = data as { success: boolean; already_active?: boolean; trial_uses_limit?: number };
+      const result = data as { success: boolean; already_active?: boolean; trial_uses_limit?: number; error?: string };
+      if (!result.success && result.error === "trial_used") {
+        toast.info("O teste deste módulo já foi usado. Conclua o pagamento para o continuar a usar.");
+        setShowUpgradeModal(true);
+        return false;
+      }
       
       if (result.success) {
         if (result.already_active) {
           toast.info("Este módulo já está ativo");
         } else {
-          toast.success(`Trial iniciado! Tens ${result.trial_uses_limit} utilizações gratuitas.`);
+          toast.success("Teste grátis de 7 dias iniciado.");
         }
         await fetchTrialStatus();
         return true;

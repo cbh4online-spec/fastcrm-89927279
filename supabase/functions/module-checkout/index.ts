@@ -186,10 +186,12 @@ Deno.serve(async (req) => {
       ...(isOneTime ? {} : { subscription_data: { metadata } }),
     });
 
+    // Durante o teste de 7 dias o módulo continua a funcionar até o pagamento ser confirmado
+    const inTrial = existing?.status === "trial" || existing?.status === "trialing";
     await supabase.from("workspace_modules").upsert({
       workspace_id: workspaceId,
       module_id: mod.id,
-      status: "pending",
+      ...(inTrial ? {} : { status: "pending" }),
       pricing_model: isOneTime ? "one_time" : "monthly",
       billing_type: plan.billingType,
       price_eur: plan.unitAmountCents / 100,
