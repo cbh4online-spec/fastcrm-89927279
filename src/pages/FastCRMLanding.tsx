@@ -3,19 +3,16 @@ import { Helmet } from "react-helmet-async";
 import { HeaderV2 } from "@/components/landing-fastcrm-v2/HeaderV2";
 import { HeroV2 } from "@/components/landing-fastcrm-v2/HeroV2";
 import {
-  SocialProofV2,
   ProblemV2,
   SolutionV2,
   ModulesV2,
 } from "@/components/landing-fastcrm-v2/Sections1";
 import {
-  MetricsV2,
   AIV2,
   MethodPareV2,
   CasesV2,
 } from "@/components/landing-fastcrm-v2/Sections2";
 import {
-  TestimonialsV2,
   FAQV2,
   CTAV2,
   FooterV2,
@@ -85,15 +82,12 @@ export default function FastCRMLanding() {
         <HeaderV2 />
         <main>
           <HeroV2 />
-          <SocialProofV2 />
           <ProblemV2 />
           <SolutionV2 />
           <ModulesV2 />
-          <MetricsV2 />
           <AIV2 />
           <MethodPareV2 />
           <CasesV2 />
-          <TestimonialsV2 />
           <FAQV2 />
           <CTAV2 />
         </main>

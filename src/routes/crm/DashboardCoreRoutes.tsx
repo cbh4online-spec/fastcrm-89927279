@@ -1,5 +1,11 @@
 import { lazy } from "react";
-import { Route, Navigate } from "react-router-dom";
+import { Route, Navigate, useLocation } from "react-router-dom";
+
+/** /pricing foi substituída por /precos; mantém ?ref= dos afiliados e o #. */
+function PricingRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={`/precos${search}${hash}`} replace />;
+}
 
 const FastCRMLanding = lazy(() => import("@/pages/FastCRMLanding"));
 const FastCRMWhatsAppSalesLanding = lazy(() => import("@/pages/FastCRMWhatsAppSalesLanding"));
@@ -40,7 +46,6 @@ const VisionPage = lazy(() => import("@/pages/VisionPage"));
 const KernelMonitorPage = lazy(() => import("@/pages/KernelMonitorPage"));
 const GenerateLandingImages = lazy(() => import("@/pages/GenerateLandingImages"));
 const ProposalView = lazy(() => import("@/pages/ProposalView"));
-const PricingPage = lazy(() => import("@/pages/PricingPage"));
 const ChangelogPage = lazy(() => import("@/pages/ChangelogPage"));
 const GDPRBackofficePage = lazy(() => import("@/modules/growth-seo/pages/GDPRBackofficePage"));
 const BlogDashboard = lazy(() => import("@/pages/dashboard/blog/index"));
@@ -57,7 +62,7 @@ export function DashboardCoreRoutes() {
       <Route path="/fastcrm" element={<FastCRMLanding />} />
       <Route path="/fastcrm-whatsapp-sales" element={<FastCRMWhatsAppSalesLanding />} />
       <Route path="/admin/generate-landing-images" element={<GenerateLandingImages />} />
-      <Route path="/pricing" element={<PricingPage />} />
+      <Route path="/pricing" element={<PricingRedirect />} />
       <Route path="/changelog" element={<ChangelogPage />} />
       <Route path="/proposal/:id" element={<ProposalView />} />
       <Route path="/login" element={<Login />} />

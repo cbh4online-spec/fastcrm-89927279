@@ -7,7 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { MarketplaceModule, CATEGORY_INFO } from "@/types/marketplace";
-import { Star, Users, Check, Shield, Sparkles, Clock, Building2, ExternalLink, Play, Key, Eye, EyeOff, CheckCircle2, Loader2 } from "lucide-react";
+import { Check, Shield, Sparkles, Clock, Building2, ExternalLink, Play, Key, Eye, EyeOff, CheckCircle2, Loader2 } from "lucide-react";
 import { getIconByName } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -168,13 +168,6 @@ export function ModuleDetailSheet({ module, open, onClose, isInstalled = false }
               <SheetDescription className="mt-1">{module.tagline}</SheetDescription>
               <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                 <div className="flex items-center gap-1"><Building2 className="w-4 h-4" /><span>{module.publisher}</span></div>
-                {module.rating && (
-                  <div className="flex items-center gap-1">
-                    <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                    <span className="font-medium text-foreground">{module.rating}</span>
-                  </div>
-                )}
-                <div className="flex items-center gap-1"><Users className="w-4 h-4" /><span>{module.installs_count}</span></div>
               </div>
             </div>
           </div>

@@ -6,7 +6,7 @@ const footerLinks = {
   produto: [
     { label: 'Ferramentas', href: '/tools' },
     { label: 'Templates', href: '/templates' },
-    { label: 'Preços', href: '/pricing' },
+    { label: 'Preços', href: '/precos' },
     { label: 'Changelog', href: '/changelog' },
   ],
   recursos: [

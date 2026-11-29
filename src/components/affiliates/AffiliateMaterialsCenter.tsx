@@ -12,7 +12,7 @@ interface Props {
 }
 
 const QUICK_LINKS = [
-  { label: "Página de Preços", path: "/pricing" },
+  { label: "Página de Preços", path: "/precos" },
   { label: "Landing Page", path: "/" },
   { label: "Funcionalidades", path: "/#features" },
   { label: "Registo", path: "/signup" },
@@ -81,7 +81,7 @@ export function AffiliateMaterialsCenter({ affiliateCode, baseUrl }: Props) {
 
           <TabsContent value="social" className="space-y-3 mt-3">
             {SOCIAL_TEMPLATES.map(t => {
-              const text = t.text.replace("{LINK}", buildLink("/pricing"));
+              const text = t.text.replace("{LINK}", buildLink("/precos"));
               return (
                 <div key={t.platform} className="p-3 rounded-lg bg-muted/30 border border-border/50 space-y-2">
                   <div className="flex items-center justify-between">

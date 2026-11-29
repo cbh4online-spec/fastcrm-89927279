@@ -2,7 +2,7 @@
 
 > CRM com IA para PME e equipas de vendas em Portugal: pipeline comercial, AI SDR, comunicações multicanal (WhatsApp, Email, SMS, Voz), faturação, loja online e analítica numa única plataforma.
 
-O FastCRM é operado por Simples & Divertido, Lda (Método PARE), em Portugal. Está disponível em português, inglês, espanhol e francês, é uma Progressive Web App instalável em Android e iOS, e cumpre RGPD, e-Fatura e o Decreto-Lei Omnibus para apresentação de preços.
+O FastCRM é operado por Simples e Divertido, Unipessoal, Lda (Método PARE), em Portugal. Está disponível em português, inglês, espanhol e francês, é uma Progressive Web App instalável em Android e iOS, e cumpre RGPD, e-Fatura e o Decreto-Lei Omnibus para apresentação de preços.
 
 Planos (por utilizador/mês, faturação mensal): Start €39 (até 3 utilizadores), Grow €79 (até 10 utilizadores), Pro €149 (utilizadores ilimitados), Enterprise sob consulta. Contacto: online@metodopare.ai.
 

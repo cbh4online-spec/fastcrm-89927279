@@ -51,7 +51,7 @@ export function LandingFooter() {
           <div className="space-y-3">
             <h4 className="text-xs font-semibold text-[hsl(210,40%,98%)] uppercase tracking-wider">Produto</h4>
             <nav className="flex flex-col gap-2 text-xs text-[hsl(215,20%,55%)]">
-              <Link to="/pricing" className="hover:text-[hsl(210,40%,98%)] transition-colors">Preços</Link>
+              <Link to="/precos" className="hover:text-[hsl(210,40%,98%)] transition-colors">Preços</Link>
               <Link to="/changelog" className="hover:text-[hsl(210,40%,98%)] transition-colors">Changelog</Link>
               <Link to="/fastclub" className="hover:text-[hsl(210,40%,98%)] transition-colors">FastClub</Link>
             </nav>

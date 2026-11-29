@@ -32,7 +32,7 @@ export const MARKETING_FAQ: MarketingFaqItem[] = [
   {
     question: "O FastCRM liga-se ao WhatsApp?",
     answer:
-      "Sim. Suporta WhatsApp via Evolution API (ligação por QR Code e webhooks bidirecionais) e também através da integração com o GoHighLevel, com registo automático das mensagens e chamadas na ficha do cliente.",
+      "Sim. Liga-se ao WhatsApp Business através da API oficial da Meta e também através da integração com o GoHighLevel, com registo automático das mensagens e chamadas na ficha do cliente. Também pode falar connosco por WhatsApp: +351 925 990 747.",
   },
   {
     question: "O FastCRM emite faturas em Portugal?",
