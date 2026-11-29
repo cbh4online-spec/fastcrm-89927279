@@ -227,6 +227,9 @@ export function useR360DoAction() {
   const { user } = useAuth();
   return useMutation({
     mutationFn: async ({ type, id, name, action }: { type: R360EntityType; id: string; name: string; action: R360NextAction }) => {
+      if (type === "seller" || type === "manager") {
+        throw new Error("As tarefas só podem ser criadas para clientes, empresas ou leads.");
+      }
       const title = `${action.task} — ${name}`;
       const { data: existing } = await supabase.from("tasks").select("id")
         .eq("workspace_id", currentWorkspace!.id).eq("related_id", id).eq("status", "pending").eq("title", title).limit(1);
