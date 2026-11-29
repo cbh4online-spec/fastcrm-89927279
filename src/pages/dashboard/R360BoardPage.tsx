@@ -17,7 +17,8 @@ import {
   STATE_TONE, compareForBoard, entityHref, isPerson, stateLabel, trendLabel,
   type R360EntityType, type R360State,
 } from "@/lib/r360/model";
-import { useR360AlertAction, useR360Alerts, useR360Board, useR360DoAction, useR360Enabled } from "@/hooks/useR360";
+import { useR360AlertAction, useR360Alerts, useR360Board, useR360DoAction, useR360Enabled, useR360TeamVisible } from "@/hooks/useR360";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceModules } from "@/hooks/useWorkspaceModules";
 
 const STATES: R360State[] = ["risco", "atencao", "saudavel", "sem_dados"];
@@ -29,6 +30,9 @@ export default function R360BoardPage() {
   const [mineOnly, setMineOnly] = useState(false);
   const { user } = useAuth();
   const tab = isPerson(type) ? "team" : type;
+  const team = useR360TeamVisible();
+  const { currentWorkspace } = useWorkspace();
+  const isAdmin = currentWorkspace?.role === "owner" || currentWorkspace?.role === "admin";
   const [state, setState] = useState<R360State | "todos">("todos");
   const [q, setQ] = useState("");
   const { data: board, isLoading } = useR360Board(type);
@@ -99,8 +103,14 @@ export default function R360BoardPage() {
               {type === "seller"
                 ? "Cada vendedor é avaliado pelos clientes que lhe estão atribuídos: faturação, pipeline, clientes ativos, interação e rapidez."
                 : "Cada gestor de conta é avaliado pela carteira de empresas de que é responsável: saúde, retenção, crescimento, acompanhamento e reação aos alertas."}
-              {" "}Cada pessoa vê sempre a sua própria avaliação; a equipa só é visível para quem a gere. Esta avaliação serve para orientar e apoiar; antes de a usar em prémios ou decisões de carreira, comunique-a à equipa e valide-a juridicamente.
+              {" "}Cada pessoa vê sempre a sua própria avaliação; a equipa só é visível para quem a gere. Ausências aprovadas no RH (5 ou mais dias no último mês) suspendem os indicadores de atividade. Esta avaliação serve para orientar e apoiar; antes de a usar em prémios ou decisões de carreira, comunique-a à equipa e valide-a juridicamente.
             </p>
+            {isAdmin && (
+              <div className="flex items-center gap-2">
+                <Switch id="r360-team" checked={team.visible} disabled={team.save.isPending} onCheckedChange={(v) => team.save.mutate(v)} />
+                <Label htmlFor="r360-team" className="text-sm">Gestores veem a avaliação dos colegas</Label>
+              </div>
+            )}
           </div>
         ) : (
           <div className="flex items-center gap-2">

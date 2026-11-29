@@ -413,3 +413,35 @@ export function useR360SaveModel() {
     onError: (e: Error) => toast.error("Não foi possível guardar o modelo", { description: e.message }),
   });
 }
+
+// ─── Definições do módulo (owner/admin) ──────────────────────────────────────
+
+/** Avaliação da equipa visível a gestores (ligada por defeito). */
+export function useR360TeamVisible() {
+  const { currentWorkspace } = useWorkspace();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const query = useQuery<boolean>({
+    queryKey: ["r360", "settings", currentWorkspace?.id],
+    enabled: !!currentWorkspace?.id,
+    queryFn: async () => {
+      const { data, error } = await db.from("r360_settings").select("team_visible").eq("workspace_id", currentWorkspace!.id).maybeSingle();
+      if (error) throw error;
+      return (data as { team_visible: boolean } | null)?.team_visible ?? true;
+    },
+  });
+  const save = useMutation({
+    mutationFn: async (visible: boolean) => {
+      const { error } = await db.from("r360_settings").upsert({
+        workspace_id: currentWorkspace!.id, team_visible: visible, updated_by: user!.id, updated_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+    },
+    onSuccess: (_d, visible) => {
+      qc.invalidateQueries({ queryKey: ["r360"] });
+      toast.success(visible ? "Gestores voltam a ver a avaliação da equipa" : "Avaliação da equipa só visível a donos e administradores");
+    },
+    onError: (e: Error) => toast.error("Não foi possível guardar", { description: e.message }),
+  });
+  return { visible: query.data ?? true, save };
+}

@@ -1317,6 +1317,13 @@
       "when": 1795985809631,
       "tag": "0187_apply_r360_model_settings_pending",
       "breakpoints": true
+    },
+    {
+      "idx": 188,
+      "version": "7",
+      "when": 1795986409631,
+      "tag": "0188_r360_team_rules",
+      "breakpoints": true
     }
   ]
 }
