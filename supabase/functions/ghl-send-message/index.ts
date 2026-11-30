@@ -420,10 +420,30 @@ Deno.serve(async (req) => {
         console.log("[GHL-SEND] Created GHL conversation", { targetConversationId });
       } else {
         const errorText = await createConvResponse.text();
-        console.error("[GHL-SEND] Failed to create GHL conversation", { 
-          status: createConvResponse.status, 
-          error: errorText 
-        });
+        let existingId: string | undefined;
+        try {
+          const errJson = JSON.parse(errorText) as { canonicalCode?: string; conversationId?: string };
+          if (errJson?.canonicalCode === "CONVERSATIONS_CONVERSATION_ALREADY_EXISTS" && typeof errJson.conversationId === "string") {
+            existingId = errJson.conversationId;
+          }
+        } catch { /* not JSON */ }
+        if (existingId) {
+          targetConversationId = existingId;
+          console.log("[GHL-SEND] Reusing existing GHL conversation", { targetConversationId });
+        } else {
+          console.error("[GHL-SEND] Failed to create GHL conversation", { 
+            status: createConvResponse.status, 
+            error: errorText 
+          });
+        }
+      }
+
+      // Persist immediately so later sends reuse the thread even if this send fails
+      if (targetConversationId) {
+        await supabase
+          .from("conversations")
+          .update({ channel_metadata: { ...(channelMetadata || {}), ghl_conversation_id: targetConversationId } })
+          .eq("id", conversationId);
       }
     }
 
