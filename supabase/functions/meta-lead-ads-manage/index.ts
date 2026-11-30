@@ -112,7 +112,7 @@ function loginConfigId(appId: string): string | null {
 const OAUTH_RETURN_PATH = "/dashboard/meta/lead-forms";
 export const OAUTH_SCOPES = [
   "leads_retrieval", "pages_manage_metadata", "pages_show_list", "pages_read_engagement", "business_management",
-  "pages_messaging", "instagram_basic", "instagram_manage_messages",
+  "pages_messaging", "instagram_basic", "instagram_manage_messages", "ads_read",
 ];
 
 /** Troca o código devolvido pelo ecrã de autorização da Meta por um token de utilizador. */
@@ -363,17 +363,19 @@ Deno.serve(async (req) => {
       if (!userToken) return json({ error: "oauth_failed", message: "A Meta não confirmou a autorização. Tente ligar de novo." }, 400);
       // A Meta só devolve as Páginas que o utilizador escolheu no ecrã de autorização.
       const candidates = await resolveCandidates(config, userToken);
+      // Bilhete para escolher, a seguir, as contas de anúncios desta organização (meta-ads-sync).
+      const adsTicket = await sealTicket(config, userToken, auth.userId, ws);
       if (!candidates?.length) {
         return json({ error: "no_pages", message: "A autorização não incluiu nenhuma Página. Volte a ligar e escolha a Página no ecrã da Meta.",
-          accessWarnings: await accessWarnings() }, 400);
+          accessWarnings: await accessWarnings(), adsTicket }, 400);
       }
       // Várias Páginas autorizadas: o gestor escolhe quais ficam nesta organização.
       if (candidates.length > 1) {
         return json({ needsSelection: true, pages: candidates.map(({ id, name }) => ({ id, name })),
-          ticket: await sealTicket(config, userToken, auth.userId, ws), accessWarnings: await accessWarnings() });
+          ticket: await sealTicket(config, userToken, auth.userId, ws), accessWarnings: await accessWarnings(), adsTicket });
       }
       const results = await connectPages(candidates);
-      return json({ ok: results.some((result) => result.ok), results, accessWarnings: await accessWarnings() });
+      return json({ ok: results.some((result) => result.ok), results, accessWarnings: await accessWarnings(), adsTicket });
     }
 
     if (body.action === "connect") {

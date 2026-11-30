@@ -43,6 +43,7 @@ export const EDGE_FUNCTION_CLASSIFICATIONS = {
 
   // Internal — cron or service_role only
   "meta-leads-reconcile": "internal-cron",
+  "meta-ads-sync": "internal-cron",
   "event-reminder-cron": "internal-cron",
   "process-email-queue": "private-authenticated", // already has verify_jwt=true
 } as const;
