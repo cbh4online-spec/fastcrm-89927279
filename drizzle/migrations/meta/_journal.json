@@ -1387,6 +1387,13 @@
       "when": 1795996461610,
       "tag": "0197_tasks_done_status_fix",
       "breakpoints": true
+    },
+    {
+      "idx": 198,
+      "version": "7",
+      "when": 1795996984984,
+      "tag": "0198_apply_tasks_done_status_fix_pending",
+      "breakpoints": true
     }
   ]
 }
