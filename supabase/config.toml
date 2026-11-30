@@ -74,6 +74,9 @@ verify_jwt = false
 [functions.meta-leads-reconcile]
 verify_jwt = false
 
+[functions.meta-ads-sync]
+verify_jwt = false
+
 [functions.meta-lead-processor]
 verify_jwt = false
 

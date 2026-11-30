@@ -3,7 +3,12 @@
 
 export type AdsResultRow = {
   label: string;
+  /** Total = automático (Meta) + manual (outros gastos). */
   spend: number;
+  spend_auto: number;
+  spend_manual: number;
+  /** Leads que a própria Meta conta (para comparar com as que entraram no CRM). */
+  meta_leads: number;
   leads: number;
   contacted: number;
   waiting_24h: number;
@@ -74,6 +79,9 @@ export function parseAdsRows(value: unknown): AdsResultRow[] {
     .map((row) => ({
       label: row.label as string,
       spend: toNumber(row.spend),
+      spend_auto: toNumber(row.spend_auto),
+      spend_manual: toNumber(row.spend_manual),
+      meta_leads: toNumber(row.meta_leads),
       leads: toNumber(row.leads),
       contacted: toNumber(row.contacted),
       waiting_24h: toNumber(row.waiting_24h),
