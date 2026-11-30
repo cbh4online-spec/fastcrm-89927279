@@ -3638,6 +3638,71 @@ export type Database = {
           },
         ]
       }
+      ad_spend_entries: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          label: string
+          month: string
+          notes: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label: string
+          month: string
+          notes?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label?: string
+          month?: string
+          notes?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_spend_entries_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_spend_entries_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "ad_spend_entries_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_spend_entries_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_audit_logs: {
         Row: {
           action_type: string
@@ -112262,6 +112327,34 @@ export type Database = {
           success: boolean
         }[]
       }
+      ads_results: {
+        Args: { p_from: string; p_to: string; p_workspace_id: string }
+        Returns: Json
+      }
+      ads_results_leads: {
+        Args: {
+          p_from: string
+          p_label: string
+          p_to: string
+          p_workspace_id: string
+        }
+        Returns: {
+          archived_at: string
+          awaiting_open: boolean
+          created_at: string
+          email: string
+          first_contacted_at: string
+          id: string
+          name: string
+          opportunity: string
+          origin_ad: string
+          origin_platform: string
+          phone: string
+          revenue: number
+          status: string
+          temperature: string
+        }[]
+      }
       advance_journey_stage: {
         Args: {
           p_conversation_id: string
@@ -113649,6 +113742,10 @@ export type Database = {
         Returns: string
       }
       kernel_sanitize_payload: { Args: { p_payload: Json }; Returns: Json }
+      lead_ads_label: {
+        Args: { p_campaign: string; p_course: string; p_form: string }
+        Returns: string
+      }
       lead_course_label: {
         Args: { p_campaign: string; p_form: string }
         Returns: string
