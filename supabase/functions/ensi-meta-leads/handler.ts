@@ -18,7 +18,7 @@ export interface EnsiLeadStore {
 
 interface HandlerDependencies {
   store: EnsiLeadStore;
-  notifyNewLead?: (info: { metaLeadId: string; fullName: string | null }) => Promise<void>;
+  notifyNewLead?: (info: { metaLeadId: string; fullName: string | null; origin: Record<string, unknown> | null }) => Promise<void>;
   fetchImpl?: typeof fetch;
   config: {
     appSecret?: string;
@@ -136,6 +136,37 @@ async function fetchGraphLead(
   }
 }
 
+/** Nomes da campanha/conjunto/anúncio e plataforma; pedido opcional, nunca bloqueia o lead. */
+async function fetchOriginNames(
+  leadId: string,
+  appSecret: string,
+  pageAccessToken: string,
+  fetchImpl: typeof fetch,
+): Promise<Record<string, unknown> | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8_000);
+  try {
+    const proof = await metaAppSecretProof(appSecret, pageAccessToken);
+    const url = new URL(`https://graph.facebook.com/${ENSI_CONFIG.graphVersion}/${leadId}`);
+    url.searchParams.set("fields", "campaign_name,adset_name,ad_name,platform");
+    url.searchParams.set("appsecret_proof", proof);
+    const response = await fetchImpl(url, {
+      headers: { Authorization: `Bearer ${pageAccessToken}`, Accept: "application/json" },
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      logFailure("graph_origin_names", { http_status: response.status });
+      return null;
+    }
+    const body = parseMetaJson(await response.text());
+    return body && typeof body === "object" ? body as Record<string, unknown> : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export function createEnsiMetaLeadsHandler(dependencies: HandlerDependencies) {
   const fetchImpl = dependencies.fetchImpl ?? fetch;
 
@@ -238,9 +269,11 @@ export function createEnsiMetaLeadsHandler(dependencies: HandlerDependencies) {
       };
       if (result.status !== "duplicate" && result.meta_lead_id && dependencies.notifyNewLead) {
         try {
+          const origin = await fetchOriginNames(reference.leadId, appSecret, pageAccessToken, fetchImpl);
           await dependencies.notifyNewLead({
             metaLeadId: result.meta_lead_id,
             fullName: (normalized as { full_name?: string | null }).full_name ?? null,
+            origin,
           });
         } catch {
           // A notification failure must never block lead ingestion.

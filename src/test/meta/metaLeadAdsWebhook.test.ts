@@ -29,12 +29,17 @@ function fakeAdmin(state: { pages: any[]; forms: any[]; rpcCalls: any[]; notific
     rpc: async (name: string, params: any) => {
       state.rpcCalls.push({ name, params });
       if (state.rpcError) return { data: null, error: state.rpcError };
+      if (name === "apply_lead_origin") {
+        const campaign = params.p_campaign as string | null;
+        const course = campaign ? campaign.split("|").map((part: string) => part.trim()).filter(Boolean)[1] ?? campaign : null;
+        return { data: { course, campaign, ad: params.p_ad, form: params.p_form, platform: params.p_platform === "ig" ? "Instagram" : null }, error: null };
+      }
       return { data: { status: "accepted", meta_lead_id: "m1", lead_id: "l1", disposition: "created" }, error: null };
     },
   };
 }
 
-const graph = (overrides: { leadStatus?: number; leadCode?: number } = {}) => (async (input: URL | string) => {
+const graph = (overrides: { leadStatus?: number; leadCode?: number; namesStatus?: number } = {}) => (async (input: URL | string) => {
   const url = new URL(String(input));
   const id = url.pathname.split("/").pop();
   const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -42,6 +47,10 @@ const graph = (overrides: { leadStatus?: number; leadCode?: number } = {}) => (a
     return reply({ id: FORM, name: "myMIA | Free PT", status: "ACTIVE", questions: [{ key: "tem_microscopio", label: "Já tem microscópio capilar?", options: [{ key: "nao", value: "Ainda não" }] }] });
   }
   if (overrides.leadStatus) return reply({ error: { code: overrides.leadCode ?? 2 } }, overrides.leadStatus);
+  if (url.searchParams.get("fields") === "campaign_name,adset_name,ad_name,platform") {
+    if (overrides.namesStatus) return reply({ error: { code: 200 } }, overrides.namesStatus);
+    return reply({ id, campaign_name: "ENSI | Iniciação Jan 2027 | Leads | Portugal | 300 EUR", adset_name: "PT 25-55", ad_name: "Vídeo Relatório", platform: "ig" });
+  }
   return reply({ id, form_id: FORM, created_time: "2026-11-28T19:00:00+0000", campaign_id: "120254989782350184",
     field_data: [{ name: "full_name", values: ["Ana Silva"] }, { name: "email", values: ["ana@exemplo.pt"] }, { name: "tem_microscopio", values: ["nao"] }] });
 }) as typeof fetch;
@@ -67,6 +76,24 @@ describe("webhook genérico de Meta Lead Ads", () => {
     expect(params).toMatchObject({ p_workspace_id: WORKSPACE, p_page_id: PAGE, p_form_id: FORM, p_lead_id_external: "555", p_tags: ["myMIA"] });
     expect(params.p_notes).toContain("Já tem microscópio capilar?\nAinda não");
     expect(state.notifications).toHaveLength(1);
+  });
+
+  it("grava a origem (formação, campanha, anúncio) e mostra-a no aviso", async () => {
+    const state = newState();
+    await deliver(state);
+    const origin = state.rpcCalls.find((call) => call.name === "apply_lead_origin");
+    expect(origin.params).toMatchObject({ p_lead_id: "l1", p_meta_lead_id: "m1", p_ad: "Vídeo Relatório", p_platform: "ig", p_form: "myMIA | Free PT", p_mark_new: true });
+    expect(state.notifications[0]).toMatchObject({ title: "Nova lead · Iniciação Jan 2027" });
+    expect(state.notifications[0].message).toContain("anúncio «Vídeo Relatório», Instagram");
+    expect(state.notifications[0].metadata).toMatchObject({ course: "Iniciação Jan 2027", lead_id: "l1" });
+  });
+
+  it("sem acesso aos nomes da campanha, o lead entra e o aviso usa o formulário", async () => {
+    const state = newState();
+    const result = await deliver(state, graph({ namesStatus: 403 }));
+    expect(result.body).toMatchObject({ status: "accepted", accepted: 1 });
+    expect(state.notifications[0].title).toBe("Nova lead dos anúncios Meta");
+    expect(state.notifications[0].message).toContain("«myMIA | Free PT»");
   });
 
   it("recusa assinaturas inválidas sem tocar em nada", async () => {

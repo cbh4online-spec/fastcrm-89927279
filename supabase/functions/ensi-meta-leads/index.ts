@@ -2,6 +2,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { createEnsiMetaLeadsHandler } from "./handler.ts";
 import { handleLeadAdsPayload, readWebhookConfig } from "../_shared/metaLeadAds/handler.ts";
 import { normalizeIncomingMessage } from "../_shared/normalize-message.ts";
+import { applyLeadOrigin, arrivalNotification, parseOriginNames } from "../_shared/metaLeadAds/origin.ts";
+import { ENSI_CONFIG } from "./core.ts";
 
 Deno.serve((request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -18,19 +20,30 @@ Deno.serve((request) => {
   });
   const ensiHandler = createEnsiMetaLeadsHandler({
     store,
-    notifyNewLead: async ({ metaLeadId, fullName }) => {
+    notifyNewLead: async ({ metaLeadId, fullName, origin: originNames }) => {
       const { data } = await store
         .from("meta_leads")
         .select("workspace_id, lead_id")
         .eq("id", metaLeadId)
         .maybeSingle();
       if (!data?.workspace_id) return;
+      const origin = await applyLeadOrigin(store, {
+        leadId: data.lead_id ?? null,
+        metaLeadId,
+        names: parseOriginNames(originNames),
+        formName: ENSI_CONFIG.formName,
+        markNew: true,
+      });
+      const { title, message } = arrivalNotification(fullName, origin, ENSI_CONFIG.formName);
       await store.from("admin_notifications").insert({
         workspace_id: data.workspace_id,
         type: "lead",
-        title: "Nova lead dos anúncios Meta",
-        message: fullName ? `${fullName} preencheu o formulário ENSI.` : "Chegou um novo pedido do formulário ENSI.",
-        metadata: { lead_id: data.lead_id ?? null, source: "meta_lead_ads", meta_lead_id: metaLeadId },
+        title,
+        message,
+        metadata: {
+          lead_id: data.lead_id ?? null, source: "meta_lead_ads", meta_lead_id: metaLeadId,
+          course: origin?.course ?? null, campaign: origin?.campaign ?? null, ad: origin?.ad ?? null, platform: origin?.platform ?? null,
+        },
       });
     },
     config: {

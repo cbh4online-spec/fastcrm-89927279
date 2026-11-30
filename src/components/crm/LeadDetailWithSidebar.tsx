@@ -1,7 +1,7 @@
 import { UnifiedCallMenu } from "@/components/communications/UnifiedCallMenu";
 import { ZapiCallButton } from "@/components/whatsapp-pro/ZapiCallButton";
 import { CloudtalkCallButton } from "@/components/integrations/CloudtalkCallButton";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { socialMessageUrl } from '@/lib/social/socialProfiles';
 import { useNavigate, useParams } from "react-router-dom";
 import { useLead, useUpdateLead, useDeleteLead, Lead } from "@/hooks/useLeads";
@@ -32,6 +32,10 @@ import {
   PhoneCall,
 } from "lucide-react";
 import { LeadFormAnswersCard } from "@/components/crm/LeadFormAnswersCard";
+import { LeadOriginStrip } from "@/components/crm/LeadOriginStrip";
+import { emitLeadsChanged } from "@/lib/leads/arrival";
+import { useLeadArrival } from "@/hooks/useLeadArrival";
+import { supabase } from "@/integrations/supabase/client";
 import { LeadNextStepBar } from "@/components/crm/LeadNextStepBar";
 import { LeadAssigneePicker } from "@/components/crm/LeadAssigneePicker";
 import { LeadOutreachCompact } from "@/components/crm/LeadOutreachCompact";
@@ -124,6 +128,15 @@ export function LeadDetailWithSidebar() {
   const deleteLead = useDeleteLead();
   const { data: counts } = useEntityCounts("lead", id);
 
+  const { data: arrival } = useLeadArrival(lead?.id);
+
+  // Abrir a lead tira-lhe a etiqueta «Nova» e atualiza o contador do menu.
+  const awaitingOpen = Boolean(arrival?.awaiting_open);
+  useEffect(() => {
+    if (!lead?.id || !awaitingOpen) return;
+    void supabase.rpc("mark_lead_seen" as never, { p_lead_id: lead.id } as never).then(() => emitLeadsChanged());
+  }, [lead?.id, awaitingOpen]);
+
   const [activeTab, setActiveTab] = useState<IXTabId>("overview");
   const [activeActivitySub, setActiveActivitySub] = useState("timeline");
   const [activeCommunicationSub, setActiveCommunicationSub] = useState("emails");
@@ -207,6 +220,7 @@ export function LeadDetailWithSidebar() {
       case "overview":
         return (
           <div className="space-y-6">
+            {arrival && <LeadOriginStrip lead={arrival} />}
             <LeadFormAnswersCard notes={lead.notes} createdAt={lead.created_at} />
             <EntityHighlightsGrid
               entityType="lead"

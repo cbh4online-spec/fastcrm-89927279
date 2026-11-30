@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { LeadCourseLine, LeadNewBadge } from "@/components/leads/LeadArrivalBadges";
+import type { LeadArrivalInfo } from "@/hooks/useLeadArrival";
 import { useTranslation } from "react-i18next";
 import { SmartLead } from "@/hooks/useSmartLeads";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +41,7 @@ interface LeadMobileCardProps {
   onClick: () => void;
   duplicateCount?: number;
   onShowDuplicates?: () => void;
+  arrival?: LeadArrivalInfo | null;
 }
 
 const temperatureConfig = {
@@ -62,6 +65,7 @@ export function LeadMobileCard({
   onClick,
   duplicateCount,
   onShowDuplicates,
+  arrival,
 }: LeadMobileCardProps) {
   const { t } = useTranslation("crm");
 
@@ -112,6 +116,7 @@ export function LeadMobileCard({
             <span className="font-medium text-sm text-foreground truncate">
               {lead.name}
             </span>
+            <LeadNewBadge info={arrival} />
             {duplicateCount && (
               <Badge
                 variant="outline"
@@ -123,6 +128,7 @@ export function LeadMobileCard({
               </Badge>
             )}
           </div>
+          <LeadCourseLine info={arrival} />
           {(lead as any).company_name && (
             <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
               <Building2 className="w-3 h-3 shrink-0" />

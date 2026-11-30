@@ -4,6 +4,12 @@
 import { parseGraphLead } from "./core.ts";
 import { type AdminClient, type MetaLeadAdsConfig, graphRequest, isPermanentGraphError, logMetaLeadAds, processLead } from "./pipeline.ts";
 
+/** Leads recuperadas das últimas 24 h avisam como se tivessem chegado agora; as mais antigas não. */
+function isRecentLead(createdTime: string | null | undefined): boolean {
+  const created = createdTime ? Date.parse(createdTime) : NaN;
+  return Number.isFinite(created) && Date.now() - created < 24 * 60 * 60 * 1000;
+}
+
 export const LEAD_FIELDS = "id,form_id,created_time,field_data,campaign_id,adset_id,ad_id";
 export const ALERT_REPEAT_MS = 12 * 60 * 60 * 1000;
 const MAX_PAGES_PER_FORM = 5;
@@ -176,7 +182,7 @@ export async function reconcileGenericPages(
           counts.ignored += 1;
           continue;
         }
-        const outcome = await processLead(admin, config, { leadId: lead.id, formId: form.form_id, pageId: page.page_id }, { prefetched: lead, notify: false, fetchImpl: options.fetchImpl });
+        const outcome = await processLead(admin, config, { leadId: lead.id, formId: form.form_id, pageId: page.page_id }, { prefetched: lead, notify: isRecentLead(lead.created_time), fetchImpl: options.fetchImpl });
         if (outcome.kind === "accepted") counts.recovered += 1;
         else if (outcome.kind === "duplicate") counts.duplicates += 1;
         else if (outcome.kind === "ignored") counts.ignored += 1;
