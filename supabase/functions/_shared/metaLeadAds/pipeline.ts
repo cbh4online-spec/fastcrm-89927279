@@ -14,6 +14,7 @@ import {
   parseGraphLead,
   parseMetaJson,
 } from "./core.ts";
+import { ORIGIN_FIELDS, applyLeadOrigin, arrivalNotification, parseOriginNames } from "./origin.ts";
 
 // Cliente Supabase com service_role (tipado de forma solta para ser partilhável).
 // deno-lint-ignore no-explicit-any
@@ -232,17 +233,42 @@ export async function processLead(
 
   const result = (data ?? {}) as { status?: string; meta_lead_id?: string; lead_id?: string; disposition?: string };
   const duplicate = result.status === "duplicate";
-  if (!duplicate && options.notify !== false) {
+  if (!duplicate) {
+    // Nomes da campanha/anúncio num pedido à parte: se a Graph recusar, o lead já está gravado.
+    let names = parseOriginNames(null);
     try {
-      await admin.from("admin_notifications").insert({
-        workspace_id: page.workspace_id,
-        type: "lead",
-        title: "Nova lead dos anúncios Meta",
-        message: `${fullName ?? "Um novo contacto"} preencheu o formulário ${form.form_name ?? "da Meta"}.`,
-        metadata: { lead_id: result.lead_id ?? null, source: "meta_lead_ads", meta_lead_id: result.meta_lead_id ?? null, form_id: reference.formId },
+      const namesResult = await graphRequest(config, page.page_access_token, reference.leadId, {
+        params: { fields: ORIGIN_FIELDS },
+        fetchImpl: options.fetchImpl,
       });
+      if (namesResult.ok) names = parseOriginNames(namesResult.data);
+      else logMetaLeadAds("graph_origin_names", { http_status: namesResult.status });
     } catch {
-      // uma falha na notificação nunca bloqueia a entrada do lead
+      // sem nomes: fica a origem pelo formulário
+    }
+    const origin = await applyLeadOrigin(admin, {
+      leadId: result.lead_id ?? null,
+      metaLeadId: result.meta_lead_id ?? null,
+      names,
+      formName: form.form_name,
+      markNew: options.notify !== false,
+    });
+    if (options.notify !== false) {
+      try {
+        const { title, message } = arrivalNotification(fullName, origin, form.form_name);
+        await admin.from("admin_notifications").insert({
+          workspace_id: page.workspace_id,
+          type: "lead",
+          title,
+          message,
+          metadata: {
+            lead_id: result.lead_id ?? null, source: "meta_lead_ads", meta_lead_id: result.meta_lead_id ?? null, form_id: reference.formId,
+            course: origin?.course ?? null, campaign: origin?.campaign ?? null, ad: origin?.ad ?? null, platform: origin?.platform ?? null,
+          },
+        });
+      } catch {
+        // uma falha na notificação nunca bloqueia a entrada do lead
+      }
     }
   }
   return {

@@ -82,6 +82,8 @@ export interface SmartLeadsFilters {
   page?: number;
   pageSize?: number;
   archiveState?: "active" | "archived" | "all";
+  /** Só leads novas por abrir (pedidos de contacto que ninguém abriu). */
+  onlyNew?: boolean;
 }
 
 export interface LeadsKPIs {
@@ -166,6 +168,7 @@ export function useSmartLeads(filters?: SmartLeadsFilters): ReturnType<typeof us
       const archiveState = filters?.archiveState ?? "active";
       if (archiveState === "active") query = query.is("archived_at", null);
       else if (archiveState === "archived") query = query.not("archived_at", "is", null);
+      if (filters?.onlyNew) query = query.eq("awaiting_open" as never, true as never);
 
       // Apply filters at SQL level
       if (filters?.status && filters.status !== "all") {
