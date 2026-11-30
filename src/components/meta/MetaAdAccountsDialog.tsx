@@ -43,7 +43,7 @@ export function MetaAdAccountsDialog({ ticket, onClose }: { ticket: string | nul
         else toast.error(`${name}: não foi possível ligar`, { description: item.message });
       }
       onClose();
-      if (result.ok) navigate("/dashboard/leads/anuncios");
+      if (result.ok) navigate("/dashboard/meta/anuncios");
     } catch (err) {
       toast.error((err as Error).message);
     }

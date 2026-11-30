@@ -400,7 +400,7 @@ export function SmartLeadsTable() {
                 <Link to="/dashboard/leads/resposta"><Timer className="w-4 h-4" /><span className="hidden sm:inline">Resposta às leads</span></Link>
               </Button>
               <Button variant="outline" size="sm" asChild className="gap-1.5 text-xs sm:text-sm">
-                <Link to="/dashboard/leads/anuncios"><Megaphone className="w-4 h-4" /><span className="hidden sm:inline">Anúncios</span></Link>
+                <Link to="/dashboard/meta/anuncios"><Megaphone className="w-4 h-4" /><span className="hidden sm:inline">Anúncios</span></Link>
               </Button>
               <Button variant="outline" size="sm" onClick={() => setActiveTab("duplicates")} className={cn("gap-1.5 text-xs sm:text-sm", duplicateGroups.length > 0 && "border-warning/40")}>
                 <Users className="w-4 h-4" />
