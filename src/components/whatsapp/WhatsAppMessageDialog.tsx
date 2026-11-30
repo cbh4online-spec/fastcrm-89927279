@@ -2,6 +2,7 @@
  * Diálogo "Enviar WhatsApp" — usado nas fichas de Contacto, Lead e Empresa.
  */
 import { useEffect, useMemo, useState } from "react";
+import { applyLeadVars, type LeadMessageVars, type MessageSuggestion } from "@/lib/leads/firstContactMessages";
 import {
   Dialog,
   DialogContent,
@@ -66,6 +67,10 @@ interface Props {
   assistedOnly?: boolean;
   /** Aviso sobre conteúdo partilhado (ex.: vídeo enviado só como ligação). */
   mediaNotice?: string | null;
+  /** Mensagens sugeridas (ex.: primeiro contacto a uma lead), aplicadas com um clique e editáveis. */
+  suggestions?: MessageSuggestion[];
+  /** Variáveis extra para os templates do workspace: {{pedido}}, {{formulario}}. */
+  templateVars?: Partial<LeadMessageVars>;
 }
 
 type DeliveryPhase = "compose" | "opened" | "provider_sent";
@@ -83,6 +88,8 @@ export function WhatsAppMessageDialog({
   mediaNotice,
   requiredLink,
   assistedOnly = false,
+  suggestions = [],
+  templateVars,
 }: Props) {
   const [phase, setPhase] = useState<DeliveryPhase>("compose");
   const [sentText, setSentText] = useState<string>("");
@@ -136,7 +143,7 @@ export function WhatsAppMessageDialog({
     setTemplateId(id);
     const tpl = activeTemplates.find((t) => t.id === id);
     if (tpl) {
-      updateMessage(applyTemplateVariables(tpl.content ?? "", { name: entityName, company: companyName }));
+      updateMessage(applyLeadVars(applyTemplateVariables(tpl.content ?? "", { name: entityName, company: companyName }), templateVars));
     } else if (phase === "opened") {
       setPhase("compose");
       setSentText("");
@@ -253,6 +260,26 @@ export function WhatsAppMessageDialog({
           </Alert>
         ) : (
           <div className="space-y-4">
+            {suggestions.length > 0 && (
+              <div className="space-y-1.5">
+                <Label>Sugestões</Label>
+                <div className="flex flex-wrap gap-1" role="group" aria-label="Mensagens sugeridas">
+                  {suggestions.map((sg) => (
+                    <Button
+                      key={sg.label}
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      className="h-7 text-xs"
+                      disabled={phase === "provider_sent"}
+                      onClick={() => updateMessage(sg.text)}
+                    >
+                      {sg.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
             {activeTemplates.length > 0 && (
               <div className="space-y-1.5">
                 <Label>Template</Label>
