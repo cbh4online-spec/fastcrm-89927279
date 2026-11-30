@@ -3638,6 +3638,77 @@ export type Database = {
           },
         ]
       }
+      ad_spend_daily: {
+        Row: {
+          ad_account_id: string
+          campaign_id: string
+          campaign_name: string | null
+          clicks: number
+          day: string
+          impressions: number
+          label: string | null
+          leads: number
+          spend: number
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          ad_account_id: string
+          campaign_id: string
+          campaign_name?: string | null
+          clicks?: number
+          day: string
+          impressions?: number
+          label?: string | null
+          leads?: number
+          spend?: number
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          ad_account_id?: string
+          campaign_id?: string
+          campaign_name?: string | null
+          clicks?: number
+          day?: string
+          impressions?: number
+          label?: string | null
+          leads?: number
+          spend?: number
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_spend_daily_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_spend_daily_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "ad_spend_daily_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_spend_daily_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ad_spend_entries: {
         Row: {
           amount: number
@@ -60510,6 +60581,80 @@ export type Database = {
           },
         ]
       }
+      meta_ad_accounts: {
+        Row: {
+          access_token: string | null
+          ad_account_id: string
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          is_active: boolean
+          last_error: string | null
+          last_synced_at: string | null
+          name: string | null
+          token_expires_at: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          access_token?: string | null
+          ad_account_id: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          is_active?: boolean
+          last_error?: string | null
+          last_synced_at?: string | null
+          name?: string | null
+          token_expires_at?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          access_token?: string | null
+          ad_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          is_active?: boolean
+          last_error?: string | null
+          last_synced_at?: string | null
+          name?: string | null
+          token_expires_at?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meta_ad_accounts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_ad_accounts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "meta_ad_accounts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_ad_accounts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meta_assets: {
         Row: {
           asset_id_external: string
@@ -113926,6 +114071,17 @@ export type Database = {
               sku: string
             }[]
           }
+      meta_ad_accounts_status: {
+        Args: { p_workspace_id: string }
+        Returns: {
+          ad_account_id: string
+          currency: string
+          last_error: string
+          last_synced_at: string
+          name: string
+          token_expires_at: string
+        }[]
+      }
       meta_instagram_handle: { Args: { p_value: string }; Returns: string }
       meta_lead_ads_ingest: {
         Args: {
