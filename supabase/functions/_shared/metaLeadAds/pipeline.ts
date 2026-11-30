@@ -241,8 +241,8 @@ export async function processLead(
         params: { fields: ORIGIN_FIELDS },
         fetchImpl: options.fetchImpl,
       });
-      if (namesResult.ok) names = parseOriginNames(namesResult.data);
-      else logMetaLeadAds("graph_origin_names", { http_status: namesResult.status });
+      if (namesResult.ok === true) names = parseOriginNames(namesResult.data);
+      else if (namesResult.ok === false) logMetaLeadAds("graph_origin_names", { http_status: namesResult.status });
     } catch {
       // sem nomes: fica a origem pelo formulário
     }
