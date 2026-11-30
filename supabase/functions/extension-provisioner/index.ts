@@ -86,16 +86,15 @@ Deno.serve(async (req) => {
     }
     const isMember = (memberRows?.length ?? 0) > 0;
 
+    // Super admin: user_roles.user_id guarda o id do perfil (não o do login), por isso
+    // usa-se a mesma função das políticas RLS em vez de ler a tabela diretamente.
+    const { data: superAdminFlag } = await serviceClient.rpc("is_super_admin", { _user_id: userId });
+    const isSuperAdmin = superAdminFlag === true;
+
     // Super admin bypass (app-level role + workspace owner fallback)
     let isElevated = false;
     if (!isMember) {
-      const { data: roleRows } = await serviceClient
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId)
-        .in("role", ["super_admin", "admin"])
-        .limit(5);
-      isElevated = (roleRows ?? []).some((r) => r.role === "super_admin");
+      isElevated = isSuperAdmin;
 
       if (!isElevated) {
         const { data: ownedRows } = await serviceClient
@@ -115,6 +114,10 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // Quem não é membro (super admin / dono) já foi autorizado acima; as políticas RLS
+    // não o deixariam escrever com o cliente do utilizador.
+    const writer = isMember ? supabase : serviceClient;
 
     const { action, module_slug: rawModuleSlug } = await req.json();
     const module_slug = typeof rawModuleSlug === "string" ? rawModuleSlug.trim().toLowerCase() : "";
@@ -157,13 +160,6 @@ Deno.serve(async (req) => {
 
     if (action === "enable") {
       // --- Módulos pagos: 7 dias de teste, depois pagamento (super admins ativam diretamente) ---
-      const { data: superRows } = await serviceClient
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId)
-        .eq("role", "super_admin")
-        .limit(1);
-      const isSuperAdmin = (superRows?.length ?? 0) > 0;
 
       const { data: requiresPayment, error: payErr } = await serviceClient.rpc("module_requires_payment", {
         p_module: module.id,
@@ -235,7 +231,7 @@ Deno.serve(async (req) => {
             { headers: { ...corsHeaders, "Content-Type": "application/json" } }
           );
         }
-        await supabase
+        await writer
           .from("workspace_modules")
           .update({
             status: "active",
@@ -244,7 +240,7 @@ Deno.serve(async (req) => {
           })
           .eq("id", existing.id);
       } else {
-        await supabase.from("workspace_modules").insert({
+        await writer.from("workspace_modules").insert({
           workspace_id: workspaceId,
           module_id: module.id,
           status: "active",
@@ -255,7 +251,7 @@ Deno.serve(async (req) => {
 
       // --- Enable feature flags ---
       for (const flag of featureFlags) {
-        const { data: existingFlag } = await supabase
+        const { data: existingFlag } = await writer
           .from("workspace_feature_flags")
           .select("id")
           .eq("workspace_id", workspaceId)
@@ -263,12 +259,12 @@ Deno.serve(async (req) => {
           .maybeSingle();
 
         if (existingFlag) {
-          await supabase
+          await writer
             .from("workspace_feature_flags")
             .update({ enabled: true })
             .eq("id", existingFlag.id);
         } else {
-          await supabase.from("workspace_feature_flags").insert({
+          await writer.from("workspace_feature_flags").insert({
             workspace_id: workspaceId,
             flag_key: flag,
             enabled: true,
@@ -391,7 +387,7 @@ Deno.serve(async (req) => {
       }
 
       // --- Audit log ---
-      await supabase.from("extension_audit_logs").insert({
+      await writer.from("extension_audit_logs").insert({
         workspace_id: workspaceId,
         extension_key: module_slug,
         action: "enable",
@@ -407,7 +403,7 @@ Deno.serve(async (req) => {
       );
     } else if (action === "disable") {
       // --- Set workspace_modules to canceled ---
-      await supabase
+      await writer
         .from("workspace_modules")
         .update({ status: "canceled", cancel_at_period_end: true })
         .eq("workspace_id", workspaceId)
@@ -415,7 +411,7 @@ Deno.serve(async (req) => {
 
       // --- Disable feature flags ---
       for (const flag of featureFlags) {
-        await supabase
+        await writer
           .from("workspace_feature_flags")
           .update({ enabled: false })
           .eq("workspace_id", workspaceId)
@@ -435,7 +431,7 @@ Deno.serve(async (req) => {
       }
 
       // --- Audit log ---
-      await supabase.from("extension_audit_logs").insert({
+      await writer.from("extension_audit_logs").insert({
         workspace_id: workspaceId,
         extension_key: module_slug,
         action: "disable",
