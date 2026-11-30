@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { applyLeadVars, firstContactSuggestions, leadMessageVars } from "@/lib/leads/firstContactMessages";
 
 const notes = [
