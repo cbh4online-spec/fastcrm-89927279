@@ -84,7 +84,9 @@ function showConnectResults(result: ConnectResult) {
 /** Abre o ecrã de autorização da Meta; o `state` fica neste browser para validar o regresso. */
 function startFacebookLogin(oauth: NonNullable<MetaLeadAdsStatus["oauth"]>, workspaceId: string) {
   const state = crypto.randomUUID();
-  sessionStorage.setItem(OAUTH_STATE_KEY, JSON.stringify({ state, workspaceId }));
+  // localStorage (não sessionStorage): o Facebook pode devolver noutro separador (passkey, 2FA, app).
+  // Expira em 15 minutos e é apagado no regresso.
+  localStorage.setItem(OAUTH_STATE_KEY, JSON.stringify({ state, workspaceId, at: Date.now() }));
   const url = new URL(`https://www.facebook.com/${oauth.graphVersion}/dialog/oauth`);
   url.searchParams.set("client_id", oauth.appId);
   url.searchParams.set("redirect_uri", `${window.location.origin}${OAUTH_RETURN_PATH}`);
@@ -432,10 +434,12 @@ export function MetaLeadFormsManager() {
     const denied = params.get("error");
     if (!code && !denied) return;
     handledReturn.current = true;
-    let saved: { state?: string; workspaceId?: string } = {};
+    let saved: { state?: string; workspaceId?: string; at?: number } = {};
     try {
-      saved = JSON.parse(sessionStorage.getItem(OAUTH_STATE_KEY) ?? "{}");
+      saved = JSON.parse(localStorage.getItem(OAUTH_STATE_KEY) ?? sessionStorage.getItem(OAUTH_STATE_KEY) ?? "{}");
+      localStorage.removeItem(OAUTH_STATE_KEY);
       sessionStorage.removeItem(OAUTH_STATE_KEY);
+      if (typeof saved.at === "number" && Date.now() - saved.at > 15 * 60 * 1000) saved = {};
     } catch {
       // sem estado guardado: o pedido é recusado abaixo
     }
