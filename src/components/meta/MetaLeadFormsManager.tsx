@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { MetaAdAccountsDialog } from "@/components/meta/MetaAdAccountsDialog";
+import { MetaAdAccountsCard } from "@/components/meta/MetaAdAccountsCard";
 import { useMetaAdAccountsAction } from "@/hooks/useMetaAdAccounts";
 import {
   type MetaLeadAdsStatus,
@@ -539,6 +540,8 @@ export function MetaLeadFormsManager() {
           </div>
         )}
       </div>
+
+      <MetaAdAccountsCard canEdit={data.manager} />
 
       {data.manager && data.oauth && (
         <p className="text-xs text-muted-foreground max-w-3xl">
