@@ -18,6 +18,8 @@ interface HighlightCard {
 interface EntityHighlightsGridProps {
   entityType: EntityType;
   entity: Entity;
+  /** Cartões a esconder (ex.: na ficha da lead o gestor está no cabeçalho e a nota é o Lead 360º) */
+  hide?: Array<'score' | 'temperature' | 'assignee'>;
 }
 
 const TEMPERATURE_LABELS: Record<string, { label: string; icon: React.ElementType; color: string }> = {
@@ -36,7 +38,7 @@ function getTimeAgo(date: Date): string {
   return date.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' });
 }
 
-export function EntityHighlightsGrid({ entityType, entity }: EntityHighlightsGridProps) {
+export function EntityHighlightsGrid({ entityType, entity, hide = [] }: EntityHighlightsGridProps) {
   const e = entity as any;
   const { workspaceClient } = useWorkspaceInstance();
   const assignedTo = e.assigned_to as string | null | undefined;
@@ -62,7 +64,7 @@ export function EntityHighlightsGrid({ entityType, entity }: EntityHighlightsGri
   const cards: HighlightCard[] = [];
 
   // Score
-  cards.push({
+  if (!hide.includes('score')) cards.push({
     label: 'Score',
     value: `${score}/100`,
     icon: BarChart3,
@@ -70,7 +72,7 @@ export function EntityHighlightsGrid({ entityType, entity }: EntityHighlightsGri
   });
 
   // Gestor (editable inline)
-  cards.push({
+  if (!hide.includes('assignee')) cards.push({
     label: 'Gestor',
     value: assignedProfile?.full_name || 'Sem gestor',
     icon: UserCheck,
@@ -91,7 +93,7 @@ export function EntityHighlightsGrid({ entityType, entity }: EntityHighlightsGri
   });
 
   // Temperature
-  if (tempConfig) {
+  if (tempConfig && !hide.includes('temperature')) {
     cards.push({
       label: 'Temperatura',
       value: tempConfig.label,

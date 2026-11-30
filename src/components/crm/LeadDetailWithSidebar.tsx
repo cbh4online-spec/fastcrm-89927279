@@ -35,6 +35,9 @@ import { LeadFormAnswersCard } from "@/components/crm/LeadFormAnswersCard";
 import { LeadNextStepBar } from "@/components/crm/LeadNextStepBar";
 import { LeadAssigneePicker } from "@/components/crm/LeadAssigneePicker";
 import { LeadOutreachCompact } from "@/components/crm/LeadOutreachCompact";
+import { LeadMobileActionBar } from "@/components/crm/LeadMobileActionBar";
+import { firstContactSuggestions, leadMessageVars } from "@/lib/leads/firstContactMessages";
+import { useR360Enabled } from "@/hooks/useR360";
 import { useWorkspaceModules } from "@/hooks/useWorkspaceModules";
 import { getSourceLabel } from "@/lib/leadSourceLabels";
 import { toast } from "sonner";
@@ -132,6 +135,7 @@ export function LeadDetailWithSidebar() {
   const generateSuggestions = useGenerateFieldSuggestions();
   const { isModuleInstalled } = useWorkspaceModules();
   const hasCreditModule = isModuleInstalled("credit-intermediation");
+  const r360On = useR360Enabled();
   const [showAddress, setShowAddress] = useState(false);
 
   const handleFieldChange = useCallback(
@@ -203,7 +207,11 @@ export function LeadDetailWithSidebar() {
         return (
           <div className="space-y-6">
             <LeadFormAnswersCard notes={lead.notes} createdAt={lead.created_at} />
-            <EntityHighlightsGrid entityType="lead" entity={lead as any} />
+            <EntityHighlightsGrid
+              entityType="lead"
+              entity={lead as any}
+              hide={r360On ? ["assignee", "score", "temperature"] : ["assignee"]}
+            />
             <R360Card entityType="lead" entityId={lead.id} entityName={lead.name} />
             <LeadLifecycleSection
               lead={lead}
@@ -424,6 +432,8 @@ export function LeadDetailWithSidebar() {
   };
 
   const isNewLead = (lead.status ?? "new") === "new";
+  const messageVars = leadMessageVars(lead.notes);
+  const messageSuggestions = firstContactSuggestions(lead.name, messageVars);
   const convertAction = {
     label: "Converter",
     icon: <ArrowRight className="w-4 h-4" />,
@@ -550,6 +560,8 @@ export function LeadDetailWithSidebar() {
                 entityId={lead.id}
                 entityName={lead.name}
                 label="WhatsApp"
+                suggestions={messageSuggestions}
+                templateVars={messageVars}
               />
             )}
             <UnifiedCallMenu phone={lead.phone} entityType="lead" entityId={lead.id} entityName={lead.name} />
@@ -578,7 +590,7 @@ export function LeadDetailWithSidebar() {
 
       <div className="flex-1 lg:flex lg:flex-row lg:min-h-0 lg:overflow-hidden bg-muted/20">
         <main className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
-          <div className="w-full p-4 sm:p-8 space-y-6 max-w-5xl mx-auto xl:max-w-none xl:mx-0">
+          <div className="w-full p-4 pb-24 sm:p-8 sm:pb-24 lg:pb-8 space-y-6 max-w-5xl mx-auto xl:max-w-none xl:mx-0">
             <LeadNextStepBar
               leadId={lead.id}
               leadName={lead.name}
@@ -600,6 +612,14 @@ export function LeadDetailWithSidebar() {
           }}
         />
       </div>
+
+      <LeadMobileActionBar
+        leadId={lead.id}
+        leadName={lead.name}
+        phone={lead.phone}
+        suggestions={messageSuggestions}
+        templateVars={messageVars}
+      />
 
       <ComposeEmailDialog
         open={showEmailDialog}

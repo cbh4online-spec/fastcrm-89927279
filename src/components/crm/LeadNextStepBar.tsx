@@ -155,8 +155,9 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
 
   return (
     <div
+      id="lead-next-step"
       className={cn(
-        "rounded-xl border p-4 space-y-3",
+        "rounded-xl border p-4 space-y-3 scroll-mt-24",
         due?.overdue ? "border-destructive/40 bg-destructive/5" : "border-primary/30 bg-primary/5",
       )}
     >
