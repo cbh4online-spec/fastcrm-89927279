@@ -23,3 +23,16 @@ describe("investimento automático da Meta", () => {
     expect(lisbonRange(7, new Date("2026-11-30T23:30:00Z"))).toEqual({ since: "2026-11-24", until: "2026-11-30" });
   });
 });
+
+import { openMetaTicket, sealMetaTicket } from "../../../supabase/functions/_shared/metaLeadAds/ticket";
+
+describe("bilhete do login dos anúncios", () => {
+  it("abre só para a mesma pessoa e organização", async () => {
+    const config = { appSecret: "segredo" };
+    const ticket = await sealMetaTicket(config, "token-de-utilizador-123456", "u1", "w1");
+    expect(await openMetaTicket(config, ticket, "u1", "w1")).toBe("token-de-utilizador-123456");
+    expect(await openMetaTicket(config, ticket, "u2", "w1")).toBeNull();
+    expect(await openMetaTicket(config, ticket, "u1", "w2")).toBeNull();
+    expect(await openMetaTicket({ appSecret: "outro" }, ticket, "u1", "w1")).toBeNull();
+  });
+});

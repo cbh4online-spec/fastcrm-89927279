@@ -26,7 +26,7 @@ import {
   shiftMonth,
 } from "@/lib/ads/adsResults";
 import { type AdsLeadRow, useAdSpend, useAdsResults, useAdsResultsLeads, useDeleteAdSpend, useSaveAdSpend } from "@/hooks/useAdsResults";
-import { useMetaAdAccounts, useMetaAdAccountsAction } from "@/hooks/useMetaAdAccounts";
+import { startMetaAdsLogin, useMetaAdAccounts, useMetaAdAccountsAction, useMetaAdsOAuth } from "@/hooks/useMetaAdAccounts";
 
 function Kpi({ icon: Icon, label, value, hint }: { icon: React.ElementType; label: string; value: string; hint?: string }) {
   return (
@@ -219,7 +219,9 @@ function SpendCard({ labels, canEdit }: { labels: string[]; canEdit: boolean }) 
 }
 
 function AutoSpendCard({ canEdit }: { canEdit: boolean }) {
+  const { currentWorkspace } = useWorkspace();
   const { data: accounts = [], isLoading } = useMetaAdAccounts();
+  const { data: adsLogin } = useMetaAdsOAuth();
   const actions = useMetaAdAccountsAction();
   const lastSync = accounts.map((account) => account.last_synced_at).filter(Boolean).sort().pop() ?? null;
   return (
@@ -271,16 +273,19 @@ function AutoSpendCard({ canEdit }: { canEdit: boolean }) {
           </div>
         ))}
         {canEdit && (
-          <Button variant={accounts.length ? "ghost" : "default"} size="sm" asChild>
-            <Link to="/dashboard/meta/lead-forms">
-              <Facebook className="mr-2 h-4 w-4" />
-              {accounts.length ? "Ligar outra conta de anúncios" : "Ligar conta de anúncios"}
-            </Link>
+          <Button
+            variant={accounts.length ? "ghost" : "default"}
+            size="sm"
+            disabled={!adsLogin?.oauth || !currentWorkspace}
+            onClick={() => adsLogin?.oauth && currentWorkspace && startMetaAdsLogin(adsLogin.oauth, currentWorkspace.id)}
+          >
+            <Facebook className="mr-2 h-4 w-4" />
+            {accounts.length ? "Ligar outra conta de anúncios" : "Ligar conta de anúncios"}
           </Button>
         )}
         {canEdit && (
           <p className="text-xs text-muted-foreground">
-            Em Meta → Formulários, carregue em «Ligar com o Facebook», aceite a leitura de anúncios e, no fim, escolha as contas desta organização.
+            Abre o Facebook só para autorizar a leitura dos anúncios (não mexe nas Páginas nem nos leads). No fim, escolha as contas desta organização.
           </p>
         )}
       </CardContent>

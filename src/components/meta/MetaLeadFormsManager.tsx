@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { MetaAdAccountsDialog } from "@/components/meta/MetaAdAccountsDialog";
+import { useMetaAdAccountsAction } from "@/hooks/useMetaAdAccounts";
 import {
   type MetaLeadAdsStatus,
   type MetaLeadForm,
@@ -32,8 +33,6 @@ type ConnectResult = {
   results?: { pageId: string; name: string | null; ok: boolean; message?: string; forms?: number }[];
   /** Páginas (desta ou de outras organizações do utilizador) que ficaram sem acesso depois desta autorização. */
   accessWarnings?: MetaAccessWarning[];
-  /** Bilhete para escolher as contas de anúncios desta organização (válido 10 minutos). */
-  adsTicket?: string;
 };
 type ImportResult = { imported: number; duplicates: number; ignored: number; failed: number; followups?: number };
 
@@ -423,7 +422,7 @@ export function MetaLeadFormsManager() {
   const [connectOpen, setConnectOpen] = useState(false);
   const [selection, setSelection] = useState<OAuthSelection | null>(null);
   const [adsTicket, setAdsTicket] = useState<string | null>(null);
-  const [pendingAdsTicket, setPendingAdsTicket] = useState<string | null>(null);
+  const adsActions = useMetaAdAccountsAction();
   const { currentWorkspace } = useWorkspace();
   const oauthConnect = useMetaLeadAdsAction<ConnectResult>();
   const reconcile = useMetaLeadsReconcile();
@@ -439,7 +438,7 @@ export function MetaLeadFormsManager() {
     const denied = params.get("error");
     if (!code && !denied) return;
     handledReturn.current = true;
-    let saved: { state?: string; workspaceId?: string; at?: number } = {};
+    let saved: { state?: string; workspaceId?: string; at?: number; purpose?: string } = {};
     try {
       saved = JSON.parse(localStorage.getItem(OAUTH_STATE_KEY) ?? sessionStorage.getItem(OAUTH_STATE_KEY) ?? "{}");
       localStorage.removeItem(OAUTH_STATE_KEY);
@@ -461,20 +460,25 @@ export function MetaLeadFormsManager() {
       toast.error("A organização mudou durante a ligação. Escolha a organização certa e ligue de novo.");
       return;
     }
+    // Login só dos anúncios: troca o código e abre a escolha das contas de anúncios.
+    if (saved.purpose === "ads") {
+      adsActions.oauthAds(code, `${window.location.origin}${OAUTH_RETURN_PATH}`)
+        .then((result) => setAdsTicket(result.ticket))
+        .catch((error) => toast.error((error as Error).message));
+      return;
+    }
     finishOAuth({ action: "oauth_connect", code, redirectUri: `${window.location.origin}${OAUTH_RETURN_PATH}` })
       .then((result) => {
         if (result.needsSelection && result.pages && result.ticket) {
           showAccessWarnings(result.accessWarnings);
           setSelection({ ticket: result.ticket, pages: result.pages });
           setConnectOpen(true);
-          // Contas de anúncios: a seguir à escolha das Páginas.
-          if (result.adsTicket) setPendingAdsTicket(result.adsTicket);
           return;
         }
         showConnectResults(result);
-        if (result.adsTicket) setAdsTicket(result.adsTicket);
       })
       .catch((error) => toast.error((error as Error).message));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspaceId, finishOAuth]);
 
   // Sem organização escolhida (ou sem sessão) não há pedido ao servidor: não é um erro de carregamento.
@@ -583,16 +587,7 @@ export function MetaLeadFormsManager() {
       <ConnectDialog
         open={connectOpen}
         selection={selection}
-        onOpenChange={(next) => {
-          setConnectOpen(next);
-          if (!next) {
-            setSelection(null);
-            if (pendingAdsTicket) {
-              setAdsTicket(pendingAdsTicket);
-              setPendingAdsTicket(null);
-            }
-          }
-        }}
+        onOpenChange={(next) => { setConnectOpen(next); if (!next) setSelection(null); }}
       />
       <MetaAdAccountsDialog ticket={adsTicket} onClose={() => setAdsTicket(null)} />
     </div>
