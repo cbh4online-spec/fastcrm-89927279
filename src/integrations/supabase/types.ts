@@ -55427,6 +55427,7 @@ export type Database = {
           assigned_to: string | null
           automation_active: boolean | null
           avatar_url: string | null
+          awaiting_open: boolean
           billing_preferences: Json | null
           birth_date: string | null
           block_reason: string | null
@@ -55504,6 +55505,12 @@ export type Database = {
           nif_country: string | null
           notes: string | null
           number_of_employees: string | null
+          origin_ad: string | null
+          origin_adset: string | null
+          origin_campaign: string | null
+          origin_course: string | null
+          origin_form: string | null
+          origin_platform: string | null
           pare_score: number | null
           parish: string | null
           phone: string | null
@@ -55521,8 +55528,10 @@ export type Database = {
           reviews: Json | null
           reviews_count: number | null
           search_norm: string | null
+          seen_at: string | null
           services: string[] | null
           source: string | null
+          stale_alerted_at: string | null
           status: string
           tags: string[] | null
           tax_id: string | null
@@ -55553,6 +55562,7 @@ export type Database = {
           assigned_to?: string | null
           automation_active?: boolean | null
           avatar_url?: string | null
+          awaiting_open?: boolean
           billing_preferences?: Json | null
           birth_date?: string | null
           block_reason?: string | null
@@ -55630,6 +55640,12 @@ export type Database = {
           nif_country?: string | null
           notes?: string | null
           number_of_employees?: string | null
+          origin_ad?: string | null
+          origin_adset?: string | null
+          origin_campaign?: string | null
+          origin_course?: string | null
+          origin_form?: string | null
+          origin_platform?: string | null
           pare_score?: number | null
           parish?: string | null
           phone?: string | null
@@ -55647,8 +55663,10 @@ export type Database = {
           reviews?: Json | null
           reviews_count?: number | null
           search_norm?: string | null
+          seen_at?: string | null
           services?: string[] | null
           source?: string | null
+          stale_alerted_at?: string | null
           status?: string
           tags?: string[] | null
           tax_id?: string | null
@@ -55679,6 +55697,7 @@ export type Database = {
           assigned_to?: string | null
           automation_active?: boolean | null
           avatar_url?: string | null
+          awaiting_open?: boolean
           billing_preferences?: Json | null
           birth_date?: string | null
           block_reason?: string | null
@@ -55756,6 +55775,12 @@ export type Database = {
           nif_country?: string | null
           notes?: string | null
           number_of_employees?: string | null
+          origin_ad?: string | null
+          origin_adset?: string | null
+          origin_campaign?: string | null
+          origin_course?: string | null
+          origin_form?: string | null
+          origin_platform?: string | null
           pare_score?: number | null
           parish?: string | null
           phone?: string | null
@@ -55773,8 +55798,10 @@ export type Database = {
           reviews?: Json | null
           reviews_count?: number | null
           search_norm?: string | null
+          seen_at?: string | null
           services?: string[] | null
           source?: string | null
+          stale_alerted_at?: string | null
           status?: string
           tags?: string[] | null
           tax_id?: string | null
@@ -61000,13 +61027,17 @@ export type Database = {
       meta_leads: {
         Row: {
           ad_id: string | null
+          ad_name: string | null
           adset_id: string | null
+          adset_name: string | null
           campaign_id: string | null
+          campaign_name: string | null
           contact_id: string | null
           created_at: string
           dedupe_key: string | null
           error_message: string | null
           form_id: string | null
+          form_name: string | null
           id: string
           lead_id: string | null
           lead_id_external: string | null
@@ -61023,13 +61054,17 @@ export type Database = {
         }
         Insert: {
           ad_id?: string | null
+          ad_name?: string | null
           adset_id?: string | null
+          adset_name?: string | null
           campaign_id?: string | null
+          campaign_name?: string | null
           contact_id?: string | null
           created_at?: string
           dedupe_key?: string | null
           error_message?: string | null
           form_id?: string | null
+          form_name?: string | null
           id?: string
           lead_id?: string | null
           lead_id_external?: string | null
@@ -61046,13 +61081,17 @@ export type Database = {
         }
         Update: {
           ad_id?: string | null
+          ad_name?: string | null
           adset_id?: string | null
+          adset_name?: string | null
           campaign_id?: string | null
+          campaign_name?: string | null
           contact_id?: string | null
           created_at?: string
           dedupe_key?: string | null
           error_message?: string | null
           form_id?: string | null
+          form_name?: string | null
           id?: string
           lead_id?: string | null
           lead_id_external?: string | null
@@ -112244,6 +112283,19 @@ export type Database = {
         }
         Returns: Json
       }
+      apply_lead_origin: {
+        Args: {
+          p_ad: string
+          p_adset: string
+          p_campaign: string
+          p_form: string
+          p_lead_id: string
+          p_mark_new?: boolean
+          p_meta_lead_id: string
+          p_platform: string
+        }
+        Returns: Json
+      }
       assign_conversation: {
         Args: {
           p_assignee_user_id: string
@@ -113597,6 +113649,11 @@ export type Database = {
         Returns: string
       }
       kernel_sanitize_payload: { Args: { p_payload: Json }; Returns: Json }
+      lead_course_label: {
+        Args: { p_campaign: string; p_form: string }
+        Returns: string
+      }
+      lead_is_arrival_source: { Args: { p_source: string }; Returns: boolean }
       lead_is_inbound_request: { Args: { p_source: string }; Returns: boolean }
       lead_possible_duplicates: { Args: { p_lead: string }; Returns: Json }
       lead_response_stats: {
@@ -113654,6 +113711,7 @@ export type Database = {
         Args: { _goal_key: string; _source?: string; _workspace_id: string }
         Returns: undefined
       }
+      mark_lead_seen: { Args: { p_lead_id: string }; Returns: undefined }
       mark_product_share_converted: {
         Args: {
           p_create_opportunity?: boolean
@@ -113818,6 +113876,7 @@ export type Database = {
         }
         Returns: number
       }
+      notify_stale_inbound_leads: { Args: never; Returns: number }
       portal_client_user: {
         Args: { _workspace: string }
         Returns: {
@@ -114739,6 +114798,10 @@ export type Database = {
       }
       unaccent: { Args: { "": string }; Returns: string }
       unaccent_safe: { Args: { _txt: string }; Returns: string }
+      unseen_inbound_leads_count: {
+        Args: { p_workspace_id: string }
+        Returns: number
+      }
       update_ebook_view: {
         Args: { p_payload: Json; p_view_id: string }
         Returns: undefined
