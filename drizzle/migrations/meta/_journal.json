@@ -1464,6 +1464,13 @@
       "when": 1796052781418,
       "tag": "0208_apply_meta_ads_sync_pending",
       "breakpoints": true
+    },
+    {
+      "idx": 209,
+      "version": "7",
+      "when": 1796052841418,
+      "tag": "0209_lead_first_contact_from_activity",
+      "breakpoints": true
     }
   ]
 }
