@@ -113598,6 +113598,7 @@ export type Database = {
       }
       kernel_sanitize_payload: { Args: { p_payload: Json }; Returns: Json }
       lead_is_inbound_request: { Args: { p_source: string }; Returns: boolean }
+      lead_possible_duplicates: { Args: { p_lead: string }; Returns: Json }
       lead_response_stats: {
         Args: { p_days?: number; p_workspace: string }
         Returns: Json
