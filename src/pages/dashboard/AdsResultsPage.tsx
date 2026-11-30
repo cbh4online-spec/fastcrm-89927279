@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, Euro, Loader2, Megaphone, Plus, Target, Trash2, TrendingUp, Users } from "lucide-react";
-import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { PageBreadcrumbs } from "@/components/layout/PageBreadcrumbs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -219,7 +217,8 @@ function SpendCard({ labels, canEdit }: { labels: string[]; canEdit: boolean }) 
 }
 
 
-export default function AdsResultsPage() {
+/** Conteúdo da página (usado no módulo Meta → Anúncios e na rota antiga). */
+export function AdsResultsContent() {
   const { currentWorkspace, isSuperAdmin } = useWorkspace();
   const canEdit = isSuperAdmin || ["owner", "admin", "manager"].includes(String(currentWorkspace?.role ?? ""));
   const [period, setPeriod] = useState<AdsPeriod>("this_month");
@@ -230,9 +229,8 @@ export default function AdsResultsPage() {
   const labels = useMemo(() => rows.filter((row) => row.leads > 0).map((row) => row.label), [rows]);
 
   return (
-    <DashboardLayout>
-      <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
-        <PageBreadcrumbs items={[{ label: "CRM", href: "/dashboard/crm" }, { label: "Leads", href: "/dashboard/leads" }, { label: "Anúncios" }]} />
+    <>
+      <div className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="flex items-center gap-2 text-2xl font-semibold">
@@ -335,7 +333,12 @@ export default function AdsResultsPage() {
         </div>
       </div>
       <LeadsSheet label={openLabel} from={from} to={to} onClose={() => setOpenLabel(null)} />
-    </DashboardLayout>
+    </>
   );
+}
+
+/** Rota antiga (Leads → Anúncios): passa a viver no módulo Meta. */
+export default function AdsResultsPage() {
+  return <Navigate to="/dashboard/meta/anuncios" replace />;
 }
 
