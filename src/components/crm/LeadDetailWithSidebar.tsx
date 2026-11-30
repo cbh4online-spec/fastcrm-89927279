@@ -36,6 +36,7 @@ import { LeadNextStepBar } from "@/components/crm/LeadNextStepBar";
 import { LeadAssigneePicker } from "@/components/crm/LeadAssigneePicker";
 import { LeadOutreachCompact } from "@/components/crm/LeadOutreachCompact";
 import { LeadMobileActionBar } from "@/components/crm/LeadMobileActionBar";
+import { LeadDuplicateBanner } from "@/components/crm/LeadDuplicateBanner";
 import { firstContactSuggestions, leadMessageVars } from "@/lib/leads/firstContactMessages";
 import { useR360Enabled } from "@/hooks/useR360";
 import { useWorkspaceModules } from "@/hooks/useWorkspaceModules";
@@ -591,6 +592,7 @@ export function LeadDetailWithSidebar() {
       <div className="flex-1 lg:flex lg:flex-row lg:min-h-0 lg:overflow-hidden bg-muted/20">
         <main className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
           <div className="w-full p-4 pb-24 sm:p-8 sm:pb-24 lg:pb-8 space-y-6 max-w-5xl mx-auto xl:max-w-none xl:mx-0">
+            <LeadDuplicateBanner leadId={lead.id} email={lead.email} phone={lead.phone} />
             <LeadNextStepBar
               leadId={lead.id}
               leadName={lead.name}
