@@ -8,6 +8,7 @@ async function ticketKey(config: TicketConfig) {
   return crypto.subtle.importKey("raw", digest, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 
+const toBase64Url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const fromBase64Url = (text: string) => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (char) => char.charCodeAt(0));
 
 export async function openMetaTicket(config: TicketConfig, ticket: string, userId: string, workspaceId: string): Promise<string | null> {
@@ -20,4 +21,14 @@ export async function openMetaTicket(config: TicketConfig, ticket: string, userI
   } catch {
     return null;
   }
+}
+
+export async function sealMetaTicket(config: TicketConfig, token: string, userId: string, workspaceId: string): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plain = new TextEncoder().encode(JSON.stringify({ t: token, u: userId, w: workspaceId, e: Date.now() + 10 * 60_000 }));
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await ticketKey(config), plain));
+  const out = new Uint8Array(iv.length + cipher.length);
+  out.set(iv);
+  out.set(cipher, iv.length);
+  return toBase64Url(out);
 }

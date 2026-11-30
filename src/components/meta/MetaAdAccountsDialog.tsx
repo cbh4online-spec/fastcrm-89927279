@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { type MetaAdAccountChoice, useMetaAdAccountsAction } from "@/hooks/useMe
  */
 export function MetaAdAccountsDialog({ ticket, onClose }: { ticket: string | null; onClose: () => void }) {
   const actions = useMetaAdAccountsAction();
+  const navigate = useNavigate();
   const [accounts, setAccounts] = useState<MetaAdAccountChoice[] | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -41,16 +43,12 @@ export function MetaAdAccountsDialog({ ticket, onClose }: { ticket: string | nul
         else toast.error(`${name}: não foi possível ligar`, { description: item.message });
       }
       onClose();
+      if (result.ok) navigate("/dashboard/leads/anuncios");
     } catch (err) {
       toast.error((err as Error).message);
     }
   };
 
-  // Sem contas (ou sem permissão de anúncios): não incomoda; só avisa se houve erro de permissão.
-  useEffect(() => {
-    if (accounts && accounts.length === 0) onClose();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accounts]);
 
   return (
     <Dialog open={!!ticket} onOpenChange={(open) => !open && onClose()}>
@@ -63,6 +61,8 @@ export function MetaAdAccountsDialog({ ticket, onClose }: { ticket: string | nul
         </DialogHeader>
         {error ? (
           <p className="text-sm text-destructive">{error}</p>
+        ) : accounts && accounts.length === 0 ? (
+          <p className="text-sm text-muted-foreground">A conta do Facebook usada não tem acesso a nenhuma conta de anúncios.</p>
         ) : !accounts ? (
           <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />
         ) : (

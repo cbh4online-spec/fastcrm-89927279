@@ -9,7 +9,7 @@ import { requireAuth } from "../_shared/security.ts";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { readWebhookConfig } from "../_shared/metaLeadAds/handler.ts";
 import { type AdminClient, type MetaLeadAdsConfig, graphRequest, isPermanentGraphError } from "../_shared/metaLeadAds/pipeline.ts";
-import { openMetaTicket } from "../_shared/metaLeadAds/ticket.ts";
+import { openMetaTicket, sealMetaTicket } from "../_shared/metaLeadAds/ticket.ts";
 import { adAccountDigits, lisbonRange, parseInsightRows } from "../_shared/metaLeadAds/adsInsights.ts";
 
 const json = (body: unknown, status = 200) =>
@@ -18,12 +18,40 @@ const json = (body: unknown, status = 200) =>
 const accountId = z.string().regex(/^(act_)?\d{1,64}$/);
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("status"), workspaceId: z.string().uuid() }),
+  z.object({ action: z.literal("oauth_ads"), workspaceId: z.string().uuid(), code: z.string().min(10).max(2000), redirectUri: z.string().url().max(300) }),
   z.object({ action: z.literal("list_accounts"), workspaceId: z.string().uuid(), ticket: z.string().min(20).max(4000) }),
   z.object({ action: z.literal("connect_accounts"), workspaceId: z.string().uuid(), ticket: z.string().min(20).max(4000),
     accountIds: z.array(accountId).min(1).max(20) }),
   z.object({ action: z.literal("disconnect"), workspaceId: z.string().uuid(), accountId }),
   z.object({ action: z.literal("sync"), workspaceId: z.string().uuid().optional(), days: z.number().int().min(1).max(90).optional() }),
 ]);
+
+// Login só para os anúncios (configuração «FastCRM Ads Insights», só ads_read): separado do login das
+// Páginas, para uma permissão por aprovar nunca bloquear a entrada de leads.
+const DEFAULT_ADS_LOGIN_CONFIG_ID = "1469806861344762";
+const OAUTH_RETURN_PATH = "/dashboard/meta/lead-forms";
+function adsLoginConfigId(): string {
+  const fromEnv = Deno.env.get("META_ADS_LOGIN_CONFIG_ID") ?? "";
+  return /^\d{5,32}$/.test(fromEnv) ? fromEnv : DEFAULT_ADS_LOGIN_CONFIG_ID;
+}
+
+async function exchangeCode(config: MetaLeadAdsConfig, code: string, redirectUri: string): Promise<string | null> {
+  if (!config.appId) return null;
+  try {
+    const url = new URL("https://graph.facebook.com/v26.0/oauth/access_token");
+    url.searchParams.set("client_id", config.appId);
+    url.searchParams.set("client_secret", config.appSecret);
+    url.searchParams.set("redirect_uri", redirectUri);
+    url.searchParams.set("code", code);
+    const response = await fetch(url, { headers: { Accept: "application/json" } });
+    const body = await response.json().catch(() => null) as { access_token?: unknown } | null;
+    if (response.ok && typeof body?.access_token === "string" && body.access_token.length >= 20) return body.access_token;
+    log("oauth_code_exchange_failed", { http_status: response.status });
+  } catch {
+    log("oauth_code_exchange_exception");
+  }
+  return null;
+}
 
 const ACCOUNT_PUBLIC = "ad_account_id, name, currency, is_active, last_synced_at, last_error, token_expires_at, created_at";
 
@@ -161,10 +189,25 @@ Deno.serve(async (req) => {
 
     if (body.action === "status") {
       const { data } = await admin.from("meta_ad_accounts").select(ACCOUNT_PUBLIC).eq("workspace_id", ws).eq("is_active", true).order("created_at");
-      return json({ accounts: data ?? [], manager });
+      return json({
+        accounts: data ?? [], manager,
+        oauth: config.appId ? { appId: config.appId, configId: adsLoginConfigId(), graphVersion: "v26.0" } : null,
+      });
     }
 
     if (!manager) return json({ error: "forbidden", message: "Só gestores podem alterar as contas de anúncios." }, 403);
+
+    // Regresso do login dos anúncios: troca o código por um token e devolve um bilhete para a escolha das contas.
+    if (body.action === "oauth_ads") {
+      let redirect: URL;
+      try { redirect = new URL(body.redirectUri); } catch { return json({ error: "invalid_input", message: "Pedido inválido." }, 400); }
+      if (redirect.protocol !== "https:" || redirect.pathname !== OAUTH_RETURN_PATH || redirect.search || redirect.hash) {
+        return json({ error: "invalid_redirect", message: "Endereço de retorno inválido." }, 400);
+      }
+      const userToken = await exchangeCode(config, body.code, body.redirectUri);
+      if (!userToken) return json({ error: "oauth_failed", message: "A Meta não confirmou a autorização. Tente ligar de novo." }, 400);
+      return json({ ticket: await sealMetaTicket(config, userToken, auth.userId, ws) });
+    }
 
     if (body.action === "list_accounts" || body.action === "connect_accounts") {
       const userToken = await openMetaTicket(config, body.ticket, auth.userId, ws);
