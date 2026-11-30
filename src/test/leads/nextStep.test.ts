@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { dueLabel, followUpFor, outcomeEffects } from "@/lib/leads/nextStep";
 
 const now = new Date(2026, 10, 29, 22, 0, 0); // 29/11/2026 22:00 (hora local)
