@@ -36,7 +36,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Sparkles, Trash2, RefreshCw, Download, ChevronLeft, ChevronRight, PanelLeftClose, PanelLeft, Flame, Thermometer, Snowflake, Clock, UserX, MessageSquare, Target, Activity, Linkedin, ExternalLink, MoreHorizontal, Reply, Settings2, Archive, Building2, Users, Copy, Upload, FileSpreadsheet, Zap, TrendingUp, AlertTriangle, Star, Mail, Phone, MapPin, Globe, Database, Timer } from "lucide-react";
+import { Plus, Sparkles, Trash2, RefreshCw, Download, ChevronLeft, ChevronRight, PanelLeftClose, PanelLeft, Flame, Thermometer, Snowflake, Clock, UserX, MessageSquare, Target, Activity, Linkedin, ExternalLink, MoreHorizontal, Reply, Settings2, Archive, Building2, Users, Copy, Upload, FileSpreadsheet, Zap, TrendingUp, AlertTriangle, Star, Mail, Phone, MapPin, Globe, Database, Timer, Megaphone } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { EmptyState, SearchEmptyState, LoadingSpinner, TableSkeleton } from "@/components/design-system";
@@ -398,6 +398,9 @@ export function SmartLeadsTable() {
               <ColumnSelector columns={LEAD_COLUMNS} visibleColumns={visibleColumns} columnOrder={columnOrder} onVisibleColumnsChange={setVisibleColumns} onColumnOrderChange={setColumnOrder} />
               <Button variant="outline" size="sm" asChild className="gap-1.5 text-xs sm:text-sm">
                 <Link to="/dashboard/leads/resposta"><Timer className="w-4 h-4" /><span className="hidden sm:inline">Resposta às leads</span></Link>
+              </Button>
+              <Button variant="outline" size="sm" asChild className="gap-1.5 text-xs sm:text-sm">
+                <Link to="/dashboard/leads/anuncios"><Megaphone className="w-4 h-4" /><span className="hidden sm:inline">Anúncios</span></Link>
               </Button>
               <Button variant="outline" size="sm" onClick={() => setActiveTab("duplicates")} className={cn("gap-1.5 text-xs sm:text-sm", duplicateGroups.length > 0 && "border-warning/40")}>
                 <Users className="w-4 h-4" />
