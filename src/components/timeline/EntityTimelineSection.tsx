@@ -41,6 +41,7 @@ import { format, formatDistanceToNow, isToday, isYesterday, isThisWeek, isThisMo
 import { pt } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { useEntityMessages } from "@/hooks/useEntityMessages";
+import { useContactEmailHistory } from "@/hooks/useContactEmailHistory";
 
 interface EntityActivity {
   id: string;
@@ -184,6 +185,26 @@ export function EntityTimelineSection({
   const { currentWorkspace } = useWorkspace();
   const messageHistory = useEntityMessages(entityType === "opportunity" ? "company" : entityType,
     entityType === "opportunity" ? undefined : entityId);
+
+  // Emails (conversas de email ligadas à entidade) e chamadas CloudTalk
+  const emailEntity = entityType === "lead" || entityType === "contact" || entityType === "company" ? entityType : null;
+  const emailHistory = useContactEmailHistory(emailEntity ?? "lead", emailEntity ? entityId : undefined);
+  const { data: calls = [] } = useQuery({
+    queryKey: ["entity-calls", entityType, entityId, currentWorkspace?.id],
+    enabled: !!currentWorkspace?.id && !!emailEntity && !!entityId,
+    queryFn: async () => {
+      const col = emailEntity === "lead" ? "lead_id" : emailEntity === "contact" ? "contact_id" : "company_id";
+      const { data, error } = await supabase
+        .from("cloudtalk_calls")
+        .select("id, direction, status, duration_seconds, started_at, created_at, summary, agent_name")
+        .eq("workspace_id", currentWorkspace!.id)
+        .eq(col, entityId)
+        .order("started_at", { ascending: false, nullsFirst: false })
+        .limit(100);
+      if (error) return []; // sem módulo CloudTalk ou sem acesso: a cronologia continua
+      return data ?? [];
+    },
+  });
 
   // Fetch activities from entity_activities
   const { data: activities = [], isLoading, refetch, isRefetching } = useQuery({
@@ -421,6 +442,41 @@ export function EntityTimelineSection({
       }
     }
 
+    // Emails
+    for (const conversation of emailHistory.data ?? []) {
+      for (const message of conversation.messages) {
+        if (recordedMessages.has(message.id)) continue;
+        recordedMessages.add(message.id);
+        const outbound = message.direction === "outbound";
+        timeline.push({
+          id: `email-${message.id}`,
+          type: outbound ? "email_sent" : "email_received",
+          title: outbound ? "Email enviado" : "Email recebido",
+          description: message.email_subject || message.content?.slice(0, 100) || null,
+          date: new Date(message.sent_at),
+          metadata: { message_id: message.id, conversation_id: conversation.id },
+        });
+      }
+    }
+
+    // Chamadas CloudTalk
+    for (const call of calls) {
+      const outbound = call.direction !== "inbound";
+      const secs = Number(call.duration_seconds) || 0;
+      const missed = secs === 0 || /missed|no.?answer|busy|failed/i.test(call.status ?? "");
+      const length = secs >= 60 ? `${Math.round(secs / 60)} min` : `${secs} s`;
+      timeline.push({
+        id: `call-${call.id}`,
+        type: outbound ? "call_made" : "call_received",
+        title: missed
+          ? outbound ? "Chamada sem resposta" : "Chamada perdida"
+          : `${outbound ? "Chamada efetuada" : "Chamada recebida"} · ${length}`,
+        description: call.summary || (call.agent_name ? `Por ${call.agent_name}` : null),
+        date: new Date(call.started_at || call.created_at),
+        metadata: { call_id: call.id },
+      });
+    }
+
     // Add tasks
     tasks.forEach((task: any) => {
       const taskCreatedId = `task-created-${task.id}`;
@@ -507,7 +563,7 @@ export function EntityTimelineSection({
     timeline.sort((a, b) => b.date.getTime() - a.date.getTime());
 
     return timeline;
-  }, [activities, crmActivities, tasks, notes, orderNotes, messageHistory.data, currentWorkspace?.id]);
+  }, [activities, crmActivities, tasks, notes, orderNotes, messageHistory.data, emailHistory.data, calls, currentWorkspace?.id]);
 
   // Group by date
   const groupedTimeline = useMemo(() => {
