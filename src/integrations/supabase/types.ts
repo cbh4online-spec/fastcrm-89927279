@@ -113898,9 +113898,17 @@ export type Database = {
       lead_is_arrival_source: { Args: { p_source: string }; Returns: boolean }
       lead_is_inbound_request: { Args: { p_source: string }; Returns: boolean }
       lead_possible_duplicates: { Args: { p_lead: string }; Returns: Json }
+      lead_register_first_contact: {
+        Args: { p_at: string; p_lead: string; p_workspace: string }
+        Returns: undefined
+      }
       lead_response_stats: {
         Args: { p_days?: number; p_workspace: string }
         Returns: Json
+      }
+      leads_pending_by_phone: {
+        Args: { p_phone: string; p_workspace: string }
+        Returns: string[]
       }
       list_assignable_agents: {
         Args: { p_workspace_id: string }
