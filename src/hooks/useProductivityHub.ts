@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { computePurchaseCadence, cadenceAlert } from '@/lib/companies/purchaseCadence';
-import { collapseIntegrationNotices, taskBelongsInAlerts } from '@/lib/alerts/alertRules';
+import { collapseIntegrationNotices } from '@/lib/alerts/alertRules';
 import { isTaskOverdue } from '@/lib/tasks/taskDue';
 
 export interface UnifiedItem {
@@ -87,19 +87,16 @@ export function useProductivityHub() {
       }));
 
       // 3. Pending tasks — with assigned user name.
-      // Só entram nos alertas as tarefas atrasadas ou que vencem hoje (regra em alertRules.ts);
-      // o corte na consulta (até 36 h à frente) evita trazer tarefas futuras, o filtro exato é feito a seguir.
-      const taskHorizon = new Date(Date.now() + 36 * 3600_000).toISOString();
+      // Vêm todas as tarefas pendentes; a página decide quais mostrar conforme o período escolhido
+      // (por omissão só as atrasadas e as de hoje — taskMatchesPeriod em alertRules.ts).
       const { data: pendingTasks } = await supabase
         .from('tasks')
         .select('id, title, description, status, priority, due_at, created_at, assigned_to, related_id, related_type')
         .eq('workspace_id', wsId)
         .in('status', ['pending', 'in_progress', 'open'])
-        .not('due_at', 'is', null)
-        .lte('due_at', taskHorizon)
         .order('due_at', { ascending: true, nullsFirst: false })
-        .limit(100);
-      const tasks = (pendingTasks ?? []).filter(t => taskBelongsInAlerts({ due_at: t.due_at }));
+        .limit(300);
+      const tasks = pendingTasks ?? [];
 
       // Resolve assigned user names
       const assigneeIds = [...new Set(tasks?.map(t => t.assigned_to).filter(Boolean) as string[])];
