@@ -38,6 +38,8 @@ function lisbonHourMinute(date: Date): [number, number] {
 /**
  * Uma hora escolhida pelo utilizador tem segundos a zero e não é meia-noite.
  * Prazos criados com "agora" (segundos diferentes de zero) ou à meia-noite contam como "dia inteiro".
+ * O diálogo de criação guarda as tarefas sem hora à meia-noite de Lisboa (não do browser),
+ * para que a classificação seja igual para quem cria e para quem vê.
  */
 export function taskDueHasTime(dueAt: string | null): boolean {
   if (!dueAt) return false;

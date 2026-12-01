@@ -72,6 +72,11 @@ export default function TasksPage() {
     setAgendaMode(mode);
     updateAgendaParams({ vista: "agenda", periodo: mode });
   };
+  // Dia e período numa só navegação, para o clique num dia da semana abrir esse dia e não o anterior.
+  const handleOpenDay = (ymd: string) => {
+    setAgendaMode("day");
+    updateAgendaParams({ vista: "agenda", dia: ymd, periodo: "day" });
+  };
 
   // Apply filters
   const filteredTasks = useMemo(() => {
@@ -217,6 +222,7 @@ export default function TasksPage() {
                 mode={agendaMode}
                 onSelectYmd={handleSelectDay}
                 onModeChange={handleAgendaMode}
+                onOpenDay={handleOpenDay}
                 onToggleStatus={handleToggle}
                 onEdit={setEditTask}
                 onCreateForDay={openCreateForDay}

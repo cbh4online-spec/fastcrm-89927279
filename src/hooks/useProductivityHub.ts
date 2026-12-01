@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { computePurchaseCadence, cadenceAlert } from '@/lib/companies/purchaseCadence';
+import { collapseIntegrationNotices, taskBelongsInAlerts } from '@/lib/alerts/alertRules';
+import { isTaskOverdue } from '@/lib/tasks/taskDue';
 
 export interface UnifiedItem {
   id: string;
@@ -62,7 +64,17 @@ export function useProductivityHub() {
         .order('created_at', { ascending: false })
         .limit(20);
 
-      adminNotifs?.forEach(n => items.push({
+      // Avisos de ligação às Páginas: só o estado atual (falhas já repostas saem da lista).
+      // O estado decide-se pelos avisos mais recentes, lidos ou não.
+      const { data: healthHistory } = await supabase
+        .from('admin_notifications')
+        .select('created_at, metadata')
+        .eq('workspace_id', wsId)
+        .eq('metadata->>source', 'meta_lead_ads_health')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      collapseIntegrationNotices(adminNotifs ?? [], healthHistory ?? []).forEach(n => items.push({
         id: n.id,
         category: 'notification',
         title: n.title,
@@ -74,14 +86,20 @@ export function useProductivityHub() {
         source_table: 'admin_notifications',
       }));
 
-      // 3. Pending tasks — with assigned user name
-      const { data: tasks } = await supabase
+      // 3. Pending tasks — with assigned user name.
+      // Só entram nos alertas as tarefas atrasadas ou que vencem hoje (regra em alertRules.ts);
+      // o corte na consulta (até 36 h à frente) evita trazer tarefas futuras, o filtro exato é feito a seguir.
+      const taskHorizon = new Date(Date.now() + 36 * 3600_000).toISOString();
+      const { data: pendingTasks } = await supabase
         .from('tasks')
         .select('id, title, description, status, priority, due_at, created_at, assigned_to, related_id, related_type')
         .eq('workspace_id', wsId)
         .in('status', ['pending', 'in_progress', 'open'])
+        .not('due_at', 'is', null)
+        .lte('due_at', taskHorizon)
         .order('due_at', { ascending: true, nullsFirst: false })
-        .limit(30);
+        .limit(100);
+      const tasks = (pendingTasks ?? []).filter(t => taskBelongsInAlerts({ due_at: t.due_at }));
 
       // Resolve assigned user names
       const assigneeIds = [...new Set(tasks?.map(t => t.assigned_to).filter(Boolean) as string[])];
@@ -137,7 +155,7 @@ export function useProductivityHub() {
       };
 
       tasks?.forEach(t => {
-        const isOverdue = t.due_at && new Date(t.due_at) < new Date();
+        const isOverdue = isTaskOverdue({ due_at: t.due_at });
         items.push({
           id: t.id,
           category: 'task',
