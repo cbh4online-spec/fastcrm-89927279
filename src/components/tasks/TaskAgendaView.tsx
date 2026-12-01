@@ -33,6 +33,8 @@ interface TaskAgendaViewProps {
   mode: AgendaMode;
   onSelectYmd: (ymd: string) => void;
   onModeChange: (mode: AgendaMode) => void;
+  /** Abre a vista Dia num dia concreto (dia e período mudam numa só navegação). */
+  onOpenDay: (ymd: string) => void;
   onToggleStatus: (taskId: string, currentStatus: TaskStatus) => void;
   onEdit: (task: Task) => void;
   onCreateForDay: (ymd: string) => void;
@@ -129,6 +131,7 @@ export function TaskAgendaView({
   mode,
   onSelectYmd,
   onModeChange,
+  onOpenDay,
   onToggleStatus,
   onEdit,
   onCreateForDay,
@@ -327,10 +330,7 @@ export function TaskAgendaView({
                   <button
                     type="button"
                     className="mb-2 flex w-full items-baseline justify-between gap-1 rounded text-left hover:underline"
-                    onClick={() => {
-                      onSelectYmd(ymd);
-                      onModeChange("day");
-                    }}
+                    onClick={() => onOpenDay(ymd)}
                     aria-label={`Abrir ${formatYmdLong(ymd)}`}
                   >
                     <span className="text-xs font-semibold capitalize">
