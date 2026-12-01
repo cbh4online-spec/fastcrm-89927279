@@ -89,14 +89,28 @@ export function useProductivityHub() {
       // 3. Pending tasks — with assigned user name.
       // Vêm todas as tarefas pendentes; a página decide quais mostrar conforme o período escolhido
       // (por omissão só as atrasadas e as de hoje — taskMatchesPeriod em alertRules.ts).
-      const { data: pendingTasks } = await supabase
-        .from('tasks')
-        .select('id, title, description, status, priority, due_at, created_at, assigned_to, related_id, related_type')
-        .eq('workspace_id', wsId)
-        .in('status', ['pending', 'in_progress', 'open'])
-        .order('due_at', { ascending: true, nullsFirst: false })
-        .limit(300);
-      const tasks = pendingTasks ?? [];
+      // Lidas por páginas, porque a API devolve no máximo 1000 linhas por pedido e os filtros
+      // por data e as contagens têm de ver todas as tarefas pendentes.
+      const TASK_PAGE = 1000;
+      const TASK_MAX_PAGES = 10;
+      const tasks: {
+        id: string; title: string; description: string | null; status: string; priority: string | null;
+        due_at: string | null; created_at: string; assigned_to: string | null;
+        related_id: string | null; related_type: string | null;
+      }[] = [];
+      for (let pageIndex = 0; pageIndex < TASK_MAX_PAGES; pageIndex++) {
+        const { data: pageRows, error: pageError } = await supabase
+          .from('tasks')
+          .select('id, title, description, status, priority, due_at, created_at, assigned_to, related_id, related_type')
+          .eq('workspace_id', wsId)
+          .in('status', ['pending', 'in_progress', 'open'])
+          .order('due_at', { ascending: true, nullsFirst: false })
+          .order('id', { ascending: true })
+          .range(pageIndex * TASK_PAGE, (pageIndex + 1) * TASK_PAGE - 1);
+        if (pageError || !pageRows) break;
+        tasks.push(...(pageRows as typeof tasks));
+        if (pageRows.length < TASK_PAGE) break;
+      }
 
       // Resolve assigned user names
       const assigneeIds = [...new Set(tasks?.map(t => t.assigned_to).filter(Boolean) as string[])];

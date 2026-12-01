@@ -360,7 +360,9 @@ export default function AlertsPage() {
       />
       {Object.entries(CATEGORY_CONFIG)
         // Categorias sem itens ficam ocultas (exceto a que está selecionada), para a lista aparecer mais cedo.
-        .filter(([key]) => isLoading || category === key || (counts[key] ?? 0) > 0)
+        // "Tarefas" fica sempre acessível quando há tarefas pendentes, mesmo que nenhuma esteja por tratar:
+        // é por esse filtro que se chega às de amanhã, de outro dia ou sem data.
+        .filter(([key]) => isLoading || category === key || (counts[key] ?? 0) > 0 || (key === "task" && taskItems.length > 0))
         .map(([key, cfg]) => (
         <FilterChip
           key={key}
