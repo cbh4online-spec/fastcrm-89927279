@@ -101,10 +101,14 @@ export function ClientUsersList() {
       );
 
       if (error) throw error;
-      return client;
+      return { client, credentialsReset: Boolean(temporaryPassword) };
     },
-    onSuccess: (client) => {
-      toast.success(`Convite reenviado com novas credenciais para ${client.email}`);
+    onSuccess: ({ client, credentialsReset }) => {
+      toast.success(
+        credentialsReset
+          ? `Convite reenviado com novas credenciais para ${client.email}`
+          : `Convite reenviado para ${client.email}. A conta já existia, por isso a palavra-passe não foi alterada.`
+      );
     },
     onError: (error) => {
       toast.error("Erro ao reenviar convite: " + error.message);
