@@ -65,7 +65,16 @@ export function useProductivityHub() {
         .limit(20);
 
       // Avisos de ligação às Páginas: só o estado atual (falhas já repostas saem da lista).
-      collapseIntegrationNotices(adminNotifs ?? []).forEach(n => items.push({
+      // O estado decide-se pelos avisos mais recentes, lidos ou não.
+      const { data: healthHistory } = await supabase
+        .from('admin_notifications')
+        .select('created_at, metadata')
+        .eq('workspace_id', wsId)
+        .eq('metadata->>source', 'meta_lead_ads_health')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      collapseIntegrationNotices(adminNotifs ?? [], healthHistory ?? []).forEach(n => items.push({
         id: n.id,
         category: 'notification',
         title: n.title,

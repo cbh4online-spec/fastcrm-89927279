@@ -378,7 +378,8 @@ export default function AlertsPage() {
           </Button>
         }
         secondaryAction={
-          criticalCount > 0 ? (
+          // Fica visível enquanto o filtro estiver ativo, para poder ser sempre desligado.
+          criticalCount > 0 || onlyCritical ? (
             <Button
               type="button"
               variant={onlyCritical ? "destructive" : "outline"}

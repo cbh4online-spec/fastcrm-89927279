@@ -27,7 +27,9 @@ function healthInfo(notice: IntegrationNotice): { pageId: string; isFailure: boo
   if (!meta || typeof meta !== "object") return null;
   const record = meta as Record<string, unknown>;
   if (record.source !== META_HEALTH_SOURCE || record.page_id == null) return null;
-  return { pageId: String(record.page_id), isFailure: record.error_code != null };
+  // As falhas trazem sempre a chave error_code (que pode ser null, p. ex. Página sem token);
+  // o aviso de ligação reposta não traz a chave.
+  return { pageId: String(record.page_id), isFailure: "error_code" in record };
 }
 
 /**
@@ -35,23 +37,37 @@ function healthInfo(notice: IntegrationNotice): { pageId: string; isFailure: boo
  * Se a ligação já foi reposta, a falha e o aviso de reposição saem da lista;
  * se a falha continua, fica um único aviso (o mais recente), sem repetições.
  * As restantes notificações passam sem alterações e pela mesma ordem.
+ *
+ * `history` são os avisos de ligação mais recentes, lidos ou não: o estado de cada Página
+ * decide-se por eles, para que marcar como lido o aviso de reposição não faça reaparecer a falha antiga.
  */
-export function collapseIntegrationNotices<T extends IntegrationNotice>(notices: T[]): T[] {
-  const latestByPage = new Map<string, { notice: T; isFailure: boolean; time: number }>();
-  for (const notice of notices) {
+export function collapseIntegrationNotices<T extends IntegrationNotice>(
+  notices: T[],
+  history: IntegrationNotice[] = [],
+): T[] {
+  // Estado atual de cada Página: o aviso mais recente entre o histórico e a lista a mostrar.
+  const stateByPage = new Map<string, { isFailure: boolean; time: number }>();
+  for (const notice of [...history, ...notices]) {
     const info = healthInfo(notice);
     if (!info) continue;
     const time = new Date(notice.created_at).getTime();
-    const current = latestByPage.get(info.pageId);
-    if (!current || time > current.time) {
-      latestByPage.set(info.pageId, { notice, isFailure: info.isFailure, time });
-    }
+    const current = stateByPage.get(info.pageId);
+    if (!current || time > current.time) stateByPage.set(info.pageId, { isFailure: info.isFailure, time });
+  }
+  // Falha mais recente de cada Página dentro da lista a mostrar.
+  const newestFailure = new Map<string, { notice: T; time: number }>();
+  for (const notice of notices) {
+    const info = healthInfo(notice);
+    if (!info || !info.isFailure) continue;
+    const time = new Date(notice.created_at).getTime();
+    const current = newestFailure.get(info.pageId);
+    if (!current || time > current.time) newestFailure.set(info.pageId, { notice, time });
   }
   return notices.filter((notice) => {
     const info = healthInfo(notice);
     if (!info) return true;
-    const latest = latestByPage.get(info.pageId);
-    return !!latest && latest.isFailure && latest.notice === notice;
+    if (!stateByPage.get(info.pageId)?.isFailure) return false;
+    return newestFailure.get(info.pageId)?.notice === notice;
   });
 }
 

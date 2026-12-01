@@ -44,6 +44,15 @@ describe("collapseIntegrationNotices", () => {
     ]);
     expect(result.map((n) => n.id)).toEqual(["f2"]);
   });
+  it("trata como falha o aviso com error_code nulo (Página sem token)", () => {
+    const noToken = { id: "n", created_at: "2026-11-30T11:00:00Z", metadata: { source: "meta_lead_ads_health", page_id: "p1", error_code: null } };
+    expect(collapseIntegrationNotices([noToken]).map((n) => n.id)).toEqual(["n"]);
+  });
+  it("decide o estado pelo histórico, mesmo que a reposição já tenha sido lida", () => {
+    const unread = [failure("f1", "p1", "2026-11-30T09:00:00Z")];
+    const history = [restored("r1", "p1", "2026-11-30T10:00:00Z"), failure("f1", "p1", "2026-11-30T09:00:00Z")];
+    expect(collapseIntegrationNotices(unread, history)).toEqual([]);
+  });
   it("trata cada Página em separado e não toca nas outras notificações", () => {
     const result = collapseIntegrationNotices([
       failure("a", "p1", "2026-11-30T11:00:00Z"),
