@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { computePurchaseCadence, cadenceAlert } from '@/lib/companies/purchaseCadence';
-import { collapseIntegrationNotices, taskBelongsInAlerts } from '@/lib/alerts/alertRules';
+import { collapseIntegrationNotices } from '@/lib/alerts/alertRules';
 import { isTaskOverdue } from '@/lib/tasks/taskDue';
 
 export interface UnifiedItem {
@@ -87,19 +87,30 @@ export function useProductivityHub() {
       }));
 
       // 3. Pending tasks — with assigned user name.
-      // Só entram nos alertas as tarefas atrasadas ou que vencem hoje (regra em alertRules.ts);
-      // o corte na consulta (até 36 h à frente) evita trazer tarefas futuras, o filtro exato é feito a seguir.
-      const taskHorizon = new Date(Date.now() + 36 * 3600_000).toISOString();
-      const { data: pendingTasks } = await supabase
-        .from('tasks')
-        .select('id, title, description, status, priority, due_at, created_at, assigned_to, related_id, related_type')
-        .eq('workspace_id', wsId)
-        .in('status', ['pending', 'in_progress', 'open'])
-        .not('due_at', 'is', null)
-        .lte('due_at', taskHorizon)
-        .order('due_at', { ascending: true, nullsFirst: false })
-        .limit(100);
-      const tasks = (pendingTasks ?? []).filter(t => taskBelongsInAlerts({ due_at: t.due_at }));
+      // Vêm todas as tarefas pendentes; a página decide quais mostrar conforme o período escolhido
+      // (por omissão só as atrasadas e as de hoje — taskMatchesPeriod em alertRules.ts).
+      // Lidas por páginas, porque a API devolve no máximo 1000 linhas por pedido e os filtros
+      // por data e as contagens têm de ver todas as tarefas pendentes.
+      const TASK_PAGE = 1000;
+      const TASK_MAX_PAGES = 10;
+      const tasks: {
+        id: string; title: string; description: string | null; status: string; priority: string | null;
+        due_at: string | null; created_at: string; assigned_to: string | null;
+        related_id: string | null; related_type: string | null;
+      }[] = [];
+      for (let pageIndex = 0; pageIndex < TASK_MAX_PAGES; pageIndex++) {
+        const { data: pageRows, error: pageError } = await supabase
+          .from('tasks')
+          .select('id, title, description, status, priority, due_at, created_at, assigned_to, related_id, related_type')
+          .eq('workspace_id', wsId)
+          .in('status', ['pending', 'in_progress', 'open'])
+          .order('due_at', { ascending: true, nullsFirst: false })
+          .order('id', { ascending: true })
+          .range(pageIndex * TASK_PAGE, (pageIndex + 1) * TASK_PAGE - 1);
+        if (pageError || !pageRows) break;
+        tasks.push(...(pageRows as typeof tasks));
+        if (pageRows.length < TASK_PAGE) break;
+      }
 
       // Resolve assigned user names
       const assigneeIds = [...new Set(tasks?.map(t => t.assigned_to).filter(Boolean) as string[])];

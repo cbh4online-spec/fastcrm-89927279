@@ -3,7 +3,7 @@
  * Mantidas fora do hook para poderem ser testadas sem base de dados.
  */
 import { lisbonTodayYmd } from "@/lib/dates/lisbonDays";
-import { isTaskOverdue, taskDueYmd } from "@/lib/tasks/taskDue";
+import { addDaysYmd, isTaskOverdue, taskDueYmd, weekDaysYmd } from "@/lib/tasks/taskDue";
 
 /**
  * Uma tarefa só é alerta quando exige atenção agora: está atrasada ou vence hoje.
@@ -13,6 +13,42 @@ export function taskBelongsInAlerts(task: { due_at: string | null }, now: Date =
   if (!task.due_at) return false;
   if (isTaskOverdue({ due_at: task.due_at }, now)) return true;
   return taskDueYmd(task.due_at) === lisbonTodayYmd(now);
+}
+
+/** Períodos do filtro de tarefas no ecrã de Alertas. "action" é a vista por omissão. */
+export type TaskAlertPeriod = "action" | "overdue" | "today" | "tomorrow" | "week" | "all" | "date";
+
+export const TASK_ALERT_PERIODS: { id: Exclude<TaskAlertPeriod, "date">; label: string }[] = [
+  { id: "action", label: "Por tratar" },
+  { id: "overdue", label: "Atrasadas" },
+  { id: "today", label: "Hoje" },
+  { id: "tomorrow", label: "Amanhã" },
+  { id: "week", label: "Esta semana" },
+  { id: "all", label: "Todas" },
+];
+
+/**
+ * Diz se uma tarefa pendente pertence ao período escolhido (dias de calendário em Lisboa).
+ * "action" = atrasadas ou de hoje; "week" = segunda a domingo da semana corrente;
+ * "date" = o dia indicado em `ymd` ("YYYY-MM-DD").
+ */
+export function taskMatchesPeriod(
+  task: { due_at: string | null },
+  period: TaskAlertPeriod,
+  ymd: string | null = null,
+  now: Date = new Date(),
+): boolean {
+  if (period === "all") return true;
+  if (!task.due_at) return false;
+  if (period === "action") return taskBelongsInAlerts(task, now);
+  if (period === "overdue") return isTaskOverdue({ due_at: task.due_at }, now);
+  const due = taskDueYmd(task.due_at);
+  if (!due) return false;
+  const today = lisbonTodayYmd(now);
+  if (period === "today") return due === today;
+  if (period === "tomorrow") return due === addDaysYmd(today, 1);
+  if (period === "week") return weekDaysYmd(today).includes(due);
+  return !!ymd && due === ymd;
 }
 
 interface IntegrationNotice {

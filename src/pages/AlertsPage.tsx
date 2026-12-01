@@ -3,7 +3,7 @@ import { useState, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { fromZonedTime } from "date-fns-tz";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Phone } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useProductivityHub, UnifiedItem } from "@/hooks/useProductivityHub";
@@ -45,7 +45,8 @@ import { formatDistanceToNow, format } from "date-fns";
 import { pt } from "date-fns/locale";
 import { addDaysYmd, isTaskOverdue } from "@/lib/tasks/taskDue";
 import { lisbonTodayYmd } from "@/lib/dates/lisbonDays";
-import { compareByUrgency } from "@/lib/alerts/alertRules";
+import { compareByUrgency, taskMatchesPeriod, TASK_ALERT_PERIODS, TaskAlertPeriod } from "@/lib/alerts/alertRules";
+import { Input } from "@/components/ui/input";
 
 type CategoryFilter = "all" | "alert" | "notification" | "task" | "followup" | "deal" | "purchase" | "call_lead";
 type SortKey = "created_at" | "severity";
@@ -252,8 +253,24 @@ export default function AlertsPage() {
   const [sortBy, setSortBy] = useState<SortKey>("severity");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [onlyCritical, setOnlyCritical] = useState(false);
+  // Filtro de tarefas por data (só atua com o filtro "Tarefas" selecionado).
+  const [taskPeriod, setTaskPeriod] = useState<TaskAlertPeriod>("action");
+  const [taskDate, setTaskDate] = useState("");
 
-  const all = items ?? [];
+  const everything = items ?? [];
+  const taskItems = useMemo(() => everything.filter((i) => i.category === "task"), [everything]);
+  // Fora do filtro "Tarefas", só contam as tarefas por tratar (atrasadas ou de hoje).
+  const all = useMemo(
+    () => everything.filter((i) => i.category !== "task" || taskMatchesPeriod({ due_at: i.due_at ?? null }, "action")),
+    [everything],
+  );
+  const taskPeriodCounts = useMemo(() => {
+    const c: Record<string, number> = {};
+    TASK_ALERT_PERIODS.forEach((p) => {
+      c[p.id] = taskItems.filter((i) => taskMatchesPeriod({ due_at: i.due_at ?? null }, p.id)).length;
+    });
+    return c;
+  }, [taskItems]);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: all.length };
@@ -264,7 +281,12 @@ export default function AlertsPage() {
   }, [all]);
 
   const filtered = useMemo(() => {
-    let arr = category === "all" ? all : all.filter((i) => i.category === category);
+    let arr =
+      category === "all"
+        ? all
+        : category === "task"
+        ? taskItems.filter((i) => taskMatchesPeriod({ due_at: i.due_at ?? null }, taskPeriod, taskDate || null))
+        : all.filter((i) => i.category === category);
     if (onlyCritical) arr = arr.filter((i) => i.severity === "critical");
     const q = search.trim().toLowerCase();
     if (q) {
@@ -285,7 +307,7 @@ export default function AlertsPage() {
       return sortDir === "asc" ? cmp : -cmp;
     });
     return arr;
-  }, [all, category, search, sortBy, sortDir, onlyCritical]);
+  }, [all, taskItems, taskPeriod, taskDate, category, search, sortBy, sortDir, onlyCritical]);
 
   const totalCount = filtered.length;
   const pageItems = filtered.slice(page * pageSize, page * pageSize + pageSize);
@@ -338,7 +360,9 @@ export default function AlertsPage() {
       />
       {Object.entries(CATEGORY_CONFIG)
         // Categorias sem itens ficam ocultas (exceto a que está selecionada), para a lista aparecer mais cedo.
-        .filter(([key]) => isLoading || category === key || (counts[key] ?? 0) > 0)
+        // "Tarefas" fica sempre acessível quando há tarefas pendentes, mesmo que nenhuma esteja por tratar:
+        // é por esse filtro que se chega às de amanhã, de outro dia ou sem data.
+        .filter(([key]) => isLoading || category === key || (counts[key] ?? 0) > 0 || (key === "task" && taskItems.length > 0))
         .map(([key, cfg]) => (
         <FilterChip
           key={key}
@@ -353,6 +377,53 @@ export default function AlertsPage() {
           tone={cfg.color}
         />
       ))}
+    </div>
+  );
+
+  const agendaDay =
+    taskPeriod === "date" && taskDate
+      ? taskDate
+      : taskPeriod === "tomorrow"
+      ? addDaysYmd(lisbonTodayYmd(), 1)
+      : lisbonTodayYmd();
+
+  // Segunda linha de filtros: período das tarefas (Hoje, Amanhã, um dia concreto...).
+  const taskPeriodChips = category === "task" && (
+    <div role="group" aria-label="Filtrar tarefas por data" className="flex w-full min-w-0 max-w-full items-center gap-2 overflow-x-auto overscroll-x-contain px-1 pb-1">
+      {TASK_ALERT_PERIODS.map((p) => (
+        <Button
+          key={p.id}
+          type="button"
+          size="sm"
+          variant={taskPeriod === p.id ? "secondary" : "ghost"}
+          aria-pressed={taskPeriod === p.id}
+          onClick={() => { setTaskPeriod(p.id); setPage(0); }}
+          className="h-8 shrink-0 gap-1.5 rounded-full px-3 text-xs"
+        >
+          {p.label}
+          <span className="rounded-full bg-muted px-1.5 text-[10px] font-semibold text-muted-foreground">
+            {isLoading ? "…" : taskPeriodCounts[p.id] ?? 0}
+          </span>
+        </Button>
+      ))}
+      <Input
+        type="date"
+        value={taskDate}
+        onChange={(e) => {
+          setTaskDate(e.target.value);
+          setTaskPeriod(e.target.value ? "date" : "action");
+          setPage(0);
+        }}
+        aria-label="Ver tarefas de um dia"
+        title="Ver tarefas de um dia"
+        className={cn("h-8 w-auto shrink-0 rounded-full px-3 text-xs", taskPeriod === "date" && "border-primary")}
+      />
+      <Button asChild size="sm" variant="ghost" className="h-8 shrink-0 gap-1 rounded-full px-3 text-xs">
+        <Link to={`/dashboard/tasks?vista=agenda&dia=${agendaDay}`}>
+          <Calendar className="h-3.5 w-3.5" />
+          Abrir na Agenda
+        </Link>
+      </Button>
     </div>
   );
 
@@ -393,7 +464,7 @@ export default function AlertsPage() {
             </Button>
           ) : undefined
         }
-        chips={categoryChips}
+        chips={<div className="flex w-full min-w-0 flex-col gap-1">{categoryChips}{taskPeriodChips}</div>}
         toolbar={
           <DocumentListToolbar
             sortOptions={[
@@ -435,6 +506,10 @@ export default function AlertsPage() {
                 ? "Sem alertas críticos por tratar."
                 : category === "all"
                 ? "Sem alertas por tratar."
+                : category === "task"
+                ? taskPeriod === "action"
+                  ? "Sem tarefas atrasadas nem para hoje."
+                  : "Sem tarefas neste período."
                 : `Sem ${CATEGORY_CONFIG[category]?.label?.toLowerCase() ?? "itens"} pendentes.`}
             </p>
           </div>
