@@ -27,13 +27,34 @@ Deno.serve(async (req) => {
       .eq("id", body.order_id)
       .maybeSingle();
     if (orderErr || !order) return json({ error: "order_not_found", fallback: true }, 200);
+    // Esta função é chamada por um trigger da base de dados sem credenciais de
+    // utilizador, por isso não confia no corpo do pedido: o workspace é o da
+    // encomenda, e cada código de tracking só é notificado uma vez.
+    if (order.workspace_id !== body.workspace_id) {
+      return json({ error: "order_not_found", fallback: true }, 200);
+    }
+    const workspaceId: string = order.workspace_id;
     if (!order.customer_phone) return json({ error: "no_phone", skipped: true, fallback: true }, 200);
     if (!order.tracking_number) return json({ error: "no_tracking", skipped: true, fallback: true }, 200);
+
+    const { data: alreadySent } = await supa
+      .from("messages")
+      .select("id")
+      .eq("workspace_id", workspaceId)
+      .contains("metadata", {
+        source: "order_tracking",
+        order_id: order.id,
+        tracking_number: order.tracking_number,
+      })
+      .limit(1);
+    if ((alreadySent ?? []).length > 0) {
+      return json({ success: true, skipped: true, reason: "already_notified" });
+    }
 
     const { data: settings } = await supa
       .from("whatsapp_settings")
       .select("order_tracking_enabled, order_tracking_template")
-      .eq("workspace_id", body.workspace_id)
+      .eq("workspace_id", workspaceId)
       .maybeSingle();
 
     if (settings?.order_tracking_enabled === false) {
@@ -59,7 +80,7 @@ Deno.serve(async (req) => {
 
     const sendResp = await supa.functions.invoke("whatsapp-pro-send", {
       body: {
-        workspaceId: body.workspace_id,
+        workspaceId,
         phone: order.customer_phone,
         messageType: "text",
         text: msg,

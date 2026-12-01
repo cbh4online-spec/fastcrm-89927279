@@ -11,6 +11,12 @@ import { aiGate } from '../_shared/ai-gate.ts';
 
 import { createClient } from "@supabase/supabase-js";
 import { corsHeaders } from "../_shared/cors.ts";
+import {
+  authorizeRequest,
+  type AuthzResult,
+  denyResponse,
+  isInternalCall,
+} from "../_shared/authz.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -53,6 +59,10 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
   const path = url.pathname.split("/").pop();
 
+  // Autorização: chamada interna (service role) ou membro do workspace do job.
+  const authz = await authorizeLifecycle(req, supabase, url, path);
+  if (!authz.ok) return denyResponse(authz, corsHeaders);
+
   try {
     // Route based on path
     switch (path) {
@@ -79,6 +89,52 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: errorMessage }, 500);
   }
 });
+
+const READ_ENDPOINTS = new Set(["status", "queue", "rate-limit"]);
+
+/**
+ * Resolve o workspace alvo do pedido (do corpo, da query ou do próprio job) e
+ * valida o chamador contra ele. Os endpoints de leitura pedem `crm.read`; os
+ * restantes pedem `crm.write`.
+ */
+async function authorizeLifecycle(
+  req: Request,
+  supabase: any,
+  url: URL,
+  path: string | undefined,
+): Promise<AuthzResult> {
+  if (isInternalCall(req)) return { ok: true, internal: true };
+
+  let body: Record<string, unknown> = {};
+  if (req.method !== "GET") {
+    body = await req.clone().json().catch(() => ({}));
+  }
+
+  let workspaceId =
+    (typeof body.workspaceId === "string" ? body.workspaceId : null) ??
+    url.searchParams.get("workspaceId");
+
+  const jobId =
+    (typeof body.jobId === "string" ? body.jobId : null) ?? url.searchParams.get("jobId");
+
+  // /cancel e /status identificam o job: o workspace é o do job, não o do pedido.
+  if ((path === "cancel" || path === "status") && jobId) {
+    const { data: job } = await supabase
+      .from("ai_agent_jobs")
+      .select("workspace_id")
+      .eq("id", jobId)
+      .maybeSingle();
+    workspaceId = job?.workspace_id ?? null;
+  }
+
+  const cap = READ_ENDPOINTS.has(path ?? "") ? "crm.read" : "crm.write";
+  const result = await authorizeRequest(supabase, req, workspaceId, cap);
+  if (!result.ok && result.status === 400) {
+    // Sem workspace resolvido: não revelar se o job existe.
+    return { ok: false, status: 403, error: "forbidden" };
+  }
+  return result;
+}
 
 /**
  * POST /dispatch - Create a new agent job
