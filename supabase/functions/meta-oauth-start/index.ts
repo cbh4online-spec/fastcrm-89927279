@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { authorizeRequest, denyResponse } from "../_shared/authz.ts";
+import { signOAuthState } from "../_shared/oauth-state.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,14 +13,27 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { workspace_id, user_id, redirect_url } = await req.json();
+    const { workspace_id, redirect_url } = await req.json();
 
-    if (!workspace_id || !user_id) {
-      return new Response(JSON.stringify({ error: "workspace_id and user_id required" }), {
+    if (!workspace_id) {
+      return new Response(JSON.stringify({ error: "workspace_id required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // Só quem gere integrações do workspace pode iniciar a ligação. O utilizador
+    // vem do JWT, não do corpo do pedido.
+    const supabaseAdmin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const authz = await authorizeRequest(supabaseAdmin, req, workspace_id, "integrations.manage");
+    if (!authz.ok) return denyResponse(authz, corsHeaders);
+    if (authz.internal || !authz.userId) {
+      return denyResponse({ status: 401, error: "user_jwt_required" }, corsHeaders);
+    }
+    const user_id = authz.userId;
 
     const META_APP_ID = Deno.env.get("META_APP_ID");
     if (!META_APP_ID) {
@@ -31,14 +46,12 @@ Deno.serve(async (req) => {
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const callbackUrl = `${SUPABASE_URL}/functions/v1/meta-oauth-callback`;
 
-    // State encodes workspace_id, user_id and optional redirect
-    const state = JSON.stringify({
+    // State assinado: o callback rejeita qualquer state que não tenha sido emitido aqui.
+    const stateEncoded = await signOAuthState({
       workspace_id,
       user_id,
       redirect_url: redirect_url || null,
     });
-
-    const stateEncoded = btoa(state);
 
     // Request comprehensive permissions for Phase 1
     const scopes = [

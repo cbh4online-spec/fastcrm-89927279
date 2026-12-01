@@ -1,5 +1,6 @@
 // Version 4.0 - FORCE CACHE BUST 2026-01-29T14:45
 import { createClient } from "@supabase/supabase-js";
+import { authorizeRequest, denyResponse } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -338,6 +339,10 @@ Deno.serve(async (req) => {
 
     // Use service role client for database operations
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // O utilizador tem de poder editar o CRM do workspace a sincronizar.
+    const authz = await authorizeRequest(supabase, req, workspace_id, "crm.write");
+    if (!authz.ok) return denyResponse(authz, corsHeaders);
 
     // Get GHL config for workspace
     const { data: ghlConfig, error: configError } = await supabase

@@ -2,6 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
+import { authorizeRequest, denyResponse } from "../_shared/authz.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -14,6 +15,10 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "missing_required_fields" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
+
+    // Só chamadas internas (service role) ou membros do workspace com inbox.reply.
+    const authz = await authorizeRequest(supabase, req, workspace_id, "inbox.reply");
+    if (!authz.ok) return denyResponse(authz, corsHeaders);
 
     const { data: option } = await supabase.from("voice_ivr_options")
       .select("*").eq("ivr_menu_id", ivr_menu_id).eq("digit", digit).eq("active", true).maybeSingle();

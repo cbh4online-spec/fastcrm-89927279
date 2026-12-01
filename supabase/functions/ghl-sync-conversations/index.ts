@@ -1,5 +1,6 @@
 // Version 1.2 - GHL Conversation Sync (fixed message parsing + auto-lead creation + autopilot trigger)
 import { createClient } from "@supabase/supabase-js";
+import { authorizeRequest, denyResponse } from "../_shared/authz.ts";
 import {
   toSocialType,
   matchAccountId,
@@ -462,6 +463,10 @@ Deno.serve(async (req) => {
     }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // O utilizador tem de poder editar o CRM do workspace a sincronizar.
+    const authz = await authorizeRequest(supabase, req, workspace_id, "crm.write");
+    if (!authz.ok) return denyResponse(authz, corsHeaders);
 
     // Get GHL config
     const { data: ghlConfig, error: configError } = await supabase

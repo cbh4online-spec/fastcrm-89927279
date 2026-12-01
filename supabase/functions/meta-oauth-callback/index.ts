@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { verifyOAuthState } from "../_shared/oauth-state.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -28,11 +29,11 @@ Deno.serve(async (req) => {
       return Response.redirect(`${APP_URL}/dashboard/meta/connections?error=missing_params`, 302);
     }
 
-    // Decode state
-    let state: { workspace_id: string; user_id: string; redirect_url?: string };
-    try {
-      state = JSON.parse(atob(decodeURIComponent(stateParam)));
-    } catch {
+    // O state tem de ter sido assinado por meta-oauth-start e estar dentro do prazo.
+    const state = await verifyOAuthState<{ workspace_id: string; user_id: string; redirect_url?: string | null }>(
+      stateParam,
+    );
+    if (!state?.workspace_id || !state?.user_id) {
       return Response.redirect(`${APP_URL}/dashboard/meta/connections?error=invalid_state`, 302);
     }
 
@@ -183,7 +184,18 @@ Deno.serve(async (req) => {
     // 6. Subscribe to webhooks for active pages
     // This is done in meta-asset-sync when pages are activated
 
-    const redirectUrl = state.redirect_url || `${APP_URL}/dashboard/meta/connections?connected=true`;
+    // Só se redireciona para a própria aplicação.
+    const defaultRedirect = `${APP_URL}/dashboard/meta/connections?connected=true`;
+    let redirectUrl = defaultRedirect;
+    if (state.redirect_url) {
+      try {
+        if (new URL(state.redirect_url).origin === new URL(APP_URL).origin) {
+          redirectUrl = state.redirect_url;
+        }
+      } catch {
+        // URL inválido: usa o destino por omissão
+      }
+    }
     return Response.redirect(redirectUrl, 302);
   } catch (error) {
     console.error("[meta-oauth-callback] Error:", error);

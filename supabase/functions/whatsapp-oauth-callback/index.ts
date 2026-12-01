@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { verifyOAuthState } from "../_shared/oauth-state.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -27,7 +28,10 @@ Deno.serve(async (req) => {
       });
     }
 
-    const [workspaceId, userId] = state.split(":");
+    // O state tem de ter sido assinado por whatsapp-auth-url e estar dentro do prazo.
+    const verified = await verifyOAuthState<{ workspaceId: string; userId: string }>(state);
+    const workspaceId = verified?.workspaceId;
+    const userId = verified?.userId;
     if (!workspaceId || !userId) {
       return new Response(null, {
         status: 302,
