@@ -33,6 +33,7 @@ import {
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow, format } from "date-fns";
 import { pt } from "date-fns/locale";
+import { isTaskOverdue } from "@/lib/tasks/taskDue";
 
 type CategoryFilter = "all" | "alert" | "notification" | "task" | "followup" | "deal" | "purchase" | "call_lead";
 type SortKey = "created_at" | "severity";
@@ -113,7 +114,8 @@ function AlertRow({
   const catCfg = CATEGORY_CONFIG[item.category];
   const CatIcon = catCfg?.icon ?? Info;
   const sev = SEVERITY_BADGE[item.severity] ?? SEVERITY_BADGE.info;
-  const isOverdueTask = item.category === "task" && item.due_at && new Date(item.due_at) < new Date();
+  // Mesma regra da página de Tarefas (src/lib/tasks/taskDue.ts).
+  const isOverdueTask = item.category === "task" && isTaskOverdue({ due_at: item.due_at ?? null });
 
   return (
     <div

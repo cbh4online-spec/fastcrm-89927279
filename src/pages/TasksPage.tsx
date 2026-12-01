@@ -1,8 +1,10 @@
 import { useState, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { TaskList } from "@/components/tasks/TaskList";
 import { TaskKanbanView } from "@/components/tasks/TaskKanbanView";
+import { TaskAgendaView, AgendaMode } from "@/components/tasks/TaskAgendaView";
 import { TaskOverdueBanner } from "@/components/tasks/TaskOverdueBanner";
 import { TaskTodayFocus } from "@/components/tasks/TaskTodayFocus";
 import { TasksFilterSidebar, TaskFilters } from "@/components/tasks/TasksFilterSidebar";
@@ -12,16 +14,22 @@ import { TaskAISuggestions, AITaskSuggestion } from "@/components/tasks/TaskAISu
 import { CreateTaskDialog } from "@/components/tasks/CreateTaskDialog";
 import { EditTaskDialog } from "@/components/tasks/EditTaskDialog";
 import { useTasks, useCreateTask, useDeleteTask, useToggleTaskStatus, useUpdateTask, Task, TaskRelatedType } from "@/hooks/useTasks";
-import { Plus, ListTodo, LayoutGrid, Sparkles } from "lucide-react";
+import { Plus, ListTodo, LayoutGrid, Sparkles, CalendarDays } from "lucide-react";
 import { toast } from "sonner";
-import { isToday, isPast, parseISO, isThisWeek, isThisMonth } from "date-fns";
+import { isToday, parseISO, isThisWeek, isThisMonth } from "date-fns";
+import { lisbonTodayYmd } from "@/lib/dates/lisbonDays";
+import { diffDaysYmd, isTaskOverdue, isValidYmd, taskDueYmd } from "@/lib/tasks/taskDue";
 
-type ViewMode = "list" | "kanban";
+type ViewMode = "list" | "kanban" | "agenda";
 
 export default function TasksPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editTask, setEditTask] = useState<Task | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>("list");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [viewMode, setViewMode] = useState<ViewMode>(searchParams.get("vista") === "agenda" ? "agenda" : "list");
+  const [agendaMode, setAgendaMode] = useState<AgendaMode>(searchParams.get("periodo") === "semana" ? "week" : "day");
+  const diaParam = searchParams.get("dia");
+  const selectedYmd = isValidYmd(diaParam) ? diaParam : lisbonTodayYmd();
   const [filters, setFilters] = useState<TaskFilters>({ status: "all", dateRange: "all", relatedType: "all" });
   const [initialTitle, setInitialTitle] = useState("");
   const [initialDueDays, setInitialDueDays] = useState(3);
@@ -36,12 +44,34 @@ export default function TasksPage() {
   // Computed stats
   const pendingTasks = useMemo(() => tasks.filter((t) => t.status === "pending"), [tasks]);
   const completedTasks = useMemo(() => tasks.filter((t) => t.status === "done"), [tasks]);
-  const overdueTasks = useMemo(() => pendingTasks.filter((t) => {
-    if (!t.due_at) return false;
-    const d = parseISO(t.due_at);
-    return isPast(d) && !isToday(d);
-  }), [pendingTasks]);
-  const todayTasks = useMemo(() => pendingTasks.filter((t) => t.due_at && isToday(parseISO(t.due_at))), [pendingTasks]);
+  const overdueTasks = useMemo(() => pendingTasks.filter((t) => isTaskOverdue(t)), [pendingTasks]);
+  const todayTasks = useMemo(() => {
+    const today = lisbonTodayYmd();
+    return pendingTasks.filter((t) => taskDueYmd(t.due_at) === today);
+  }, [pendingTasks]);
+
+  // A vista Agenda guarda o dia e o período no URL, para poder ser partilhada e recarregada.
+  const updateAgendaParams = (next: { vista?: ViewMode; dia?: string; periodo?: AgendaMode }) => {
+    const params = new URLSearchParams(searchParams);
+    const vista = next.vista ?? viewMode;
+    if (vista === "agenda") {
+      params.set("vista", "agenda");
+      params.set("dia", next.dia ?? selectedYmd);
+      if ((next.periodo ?? agendaMode) === "week") params.set("periodo", "semana");
+      else params.delete("periodo");
+    } else {
+      params.delete("vista");
+      params.delete("dia");
+      params.delete("periodo");
+    }
+    setSearchParams(params, { replace: true });
+  };
+
+  const handleSelectDay = (ymd: string) => updateAgendaParams({ vista: "agenda", dia: ymd });
+  const handleAgendaMode = (mode: AgendaMode) => {
+    setAgendaMode(mode);
+    updateAgendaParams({ vista: "agenda", periodo: mode });
+  };
 
   // Apply filters
   const filteredTasks = useMemo(() => {
@@ -50,7 +80,7 @@ export default function TasksPage() {
       if (filters.relatedType !== "all" && t.related_type !== filters.relatedType) return false;
       if (filters.dateRange !== "all" && t.due_at) {
         const d = parseISO(t.due_at);
-        if (filters.dateRange === "overdue" && !(isPast(d) && !isToday(d))) return false;
+        if (filters.dateRange === "overdue" && !isTaskOverdue(t)) return false;
         if (filters.dateRange === "today" && !isToday(d)) return false;
         if (filters.dateRange === "week" && !isThisWeek(d, { weekStartsOn: 1 })) return false;
         if (filters.dateRange === "month" && !isThisMonth(d)) return false;
@@ -102,7 +132,14 @@ export default function TasksPage() {
 
   const openCreate = () => {
     setInitialTitle("");
-    setInitialDueDays(3);
+    // Na Agenda, a nova tarefa assume o dia selecionado (nunca um dia já passado).
+    setInitialDueDays(viewMode === "agenda" ? Math.max(0, diffDaysYmd(selectedYmd, lisbonTodayYmd())) : 3);
+    setCreateOpen(true);
+  };
+
+  const openCreateForDay = (ymd: string) => {
+    setInitialTitle("");
+    setInitialDueDays(Math.max(0, diffDaysYmd(ymd, lisbonTodayYmd())));
     setCreateOpen(true);
   };
 
@@ -122,6 +159,7 @@ export default function TasksPage() {
           description="Hub de produtividade — gere, prioriza e executa"
           tabs={[
             { id: "list", label: "Lista", icon: <ListTodo className="w-4 h-4" /> },
+            { id: "agenda", label: "Agenda", icon: <CalendarDays className="w-4 h-4" /> },
             { id: "kanban", label: "Kanban", icon: <LayoutGrid className="w-4 h-4" /> },
             { id: "ai", label: "Sugestões IA", icon: <Sparkles className="w-4 h-4" /> },
           ]}
@@ -130,6 +168,7 @@ export default function TasksPage() {
             if (id === "ai") { setShowAI(true); } else {
               setShowAI(false);
               setViewMode(id as ViewMode);
+              updateAgendaParams({ vista: id as ViewMode });
             }
           }}
           actions={[
@@ -169,6 +208,18 @@ export default function TasksPage() {
                 entityId=""
                 entityName="Geral"
                 onAddTask={handleAISuggestion}
+              />
+            ) : viewMode === "agenda" ? (
+              <TaskAgendaView
+                tasks={filteredTasks}
+                isLoading={isLoading}
+                selectedYmd={selectedYmd}
+                mode={agendaMode}
+                onSelectYmd={handleSelectDay}
+                onModeChange={handleAgendaMode}
+                onToggleStatus={handleToggle}
+                onEdit={setEditTask}
+                onCreateForDay={openCreateForDay}
               />
             ) : viewMode === "kanban" ? (
               <TaskKanbanView

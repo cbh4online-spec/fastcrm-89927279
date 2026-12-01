@@ -17,9 +17,10 @@ import {
   Edit
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { format, isToday, isTomorrow, isPast, parseISO } from "date-fns";
+import { format, isToday, isTomorrow, parseISO } from "date-fns";
 import { pt } from "date-fns/locale";
 import { Task, TaskStatus } from "@/hooks/useTasks";
+import { groupTasksByDue, isTaskOverdue } from "@/lib/tasks/taskDue";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,17 +36,18 @@ interface TaskListProps {
   onEdit: (task: Task) => void;
 }
 
-function formatDueDate(dueAt: string | null): { label: string; isOverdue: boolean; isToday: boolean } {
+function formatDueDate(dueAt: string | null, status: TaskStatus): { label: string; isOverdue: boolean; isToday: boolean } {
   if (!dueAt) return { label: 'Sem prazo', isOverdue: false, isToday: false };
   
   const date = parseISO(dueAt);
-  const overdue = isPast(date) && !isToday(date);
+  // Regra única partilhada com os Alertas: com hora definida, atrasa assim que a hora passa.
+  const overdue = isTaskOverdue({ due_at: dueAt, status });
   // Hora escolhida tem segundos a zero; datas criadas com "agora" não, e não mostram hora.
   const hasTime = (date.getHours() !== 0 || date.getMinutes() !== 0) && date.getSeconds() === 0 && date.getMilliseconds() === 0;
   const time = hasTime ? ` ${format(date, 'HH:mm')}` : '';
   
   if (isToday(date)) {
-    return { label: `Hoje${time}`, isOverdue: false, isToday: true };
+    return { label: `Hoje${time}`, isOverdue: overdue, isToday: !overdue };
   }
   if (isTomorrow(date)) {
     return { label: `Amanhã${time}`, isOverdue: false, isToday: false };
@@ -69,13 +71,13 @@ export function TaskList({
 
   const pendingTasks = tasks.filter(t => t.status === 'pending');
   const doneTasks = tasks.filter(t => t.status === 'done');
-  const overdueTasks = pendingTasks.filter(t => {
-    if (!t.due_at) return false;
-    const date = parseISO(t.due_at);
-    return isPast(date) && !isToday(date);
-  });
+  const overdueTasks = pendingTasks.filter(t => isTaskOverdue(t));
 
   const displayTasks = activeTab === 'pending' ? pendingTasks : doneTasks;
+  // Pendentes agrupados por prazo (Atrasadas, Hoje, Amanhã, Esta semana, Mais tarde, Sem data).
+  const displayGroups = activeTab === 'pending'
+    ? groupTasksByDue(pendingTasks)
+    : [{ bucket: 'done', label: '', tasks: doneTasks }];
 
   if (isLoading) {
     return (
@@ -150,9 +152,22 @@ export function TaskList({
                 )}
               </div>
             ) : (
-              <div className="space-y-2 pr-2">
-                {displayTasks.map((task) => {
-                  const { label: dueLabel, isOverdue, isToday: isDueToday } = formatDueDate(task.due_at);
+              <div className="space-y-4 pr-2">
+                {displayGroups.map((group) => (
+                <div key={group.bucket} className="space-y-2">
+                {group.label && (
+                  <div className="flex items-center gap-2 pt-1">
+                    <h4 className={cn(
+                      "text-xs font-semibold uppercase tracking-wide text-muted-foreground",
+                      group.bucket === 'overdue' && "text-red-600"
+                    )}>
+                      {group.label}
+                    </h4>
+                    <span className="text-xs text-muted-foreground">{group.tasks.length}</span>
+                  </div>
+                )}
+                {group.tasks.map((task) => {
+                  const { label: dueLabel, isOverdue, isToday: isDueToday } = formatDueDate(task.due_at, task.status);
                   
                   return (
                     <div
@@ -222,6 +237,8 @@ export function TaskList({
                     </div>
                   );
                 })}
+                </div>
+                ))}
               </div>
             )}
           </ScrollArea>
