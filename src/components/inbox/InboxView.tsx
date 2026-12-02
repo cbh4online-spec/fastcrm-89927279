@@ -56,9 +56,20 @@ export function InboxView() {
   const channelParam = searchParams.get("channel") as ConversationChannel | null;
   const templateParam = searchParams.get("template");
 
+  // O endereço (?channel=) é a fonte do filtro de canal; sem parâmetro, volta a «Todos».
   useEffect(() => {
-    if (channelParam) setSelectedChannel(channelParam as ChannelFilter);
+    setSelectedChannel((channelParam as ChannelFilter) || "all");
   }, [channelParam]);
+
+  const changeChannel = (ch: ChannelFilter) => {
+    setSelectedChannel(ch);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (ch === "all") next.delete("channel");
+      else next.set("channel", ch);
+      return next;
+    });
+  };
 
   // Ligações diretas (?conversation= / ?conversationId=) abrem a conversa
   const conversationParam = searchParams.get("conversation") ?? searchParams.get("conversationId");
@@ -332,22 +343,7 @@ export function InboxView() {
                 selectedCategory={selectedCategory}
                 onCategoryChange={setSelectedCategory}
                 selectedChannel={selectedChannel}
-                onChannelChange={(ch) => {
-                  setSelectedChannel(ch);
-                  if (ch === "all") {
-                    setSearchParams((prev) => {
-                      const next = new URLSearchParams(prev);
-                      next.delete("channel");
-                      return next;
-                    });
-                  } else {
-                    setSearchParams((prev) => {
-                      const next = new URLSearchParams(prev);
-                      next.set("channel", ch);
-                      return next;
-                    });
-                  }
-                }}
+                onChannelChange={changeChannel}
                 activeView={activeView}
                 onViewChange={setActiveView}
               />
@@ -397,6 +393,7 @@ export function InboxView() {
                   defaultChannel={channelParam || undefined}
                   categoryFilter={selectedCategory}
                   channelFilter={selectedChannel !== "all" ? selectedChannel as ConversationChannel : undefined}
+                  onChannelChange={(ch) => changeChannel(ch as ChannelFilter)}
                   activeView={activeView}
                   density={density}
                   onToggleDensity={toggleDensity}

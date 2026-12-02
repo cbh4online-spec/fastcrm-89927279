@@ -67,6 +67,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 import { InboxCategory, ChannelFilter } from "./InboxSidebar";
 import { useUpdateConversationStatus } from "@/hooks/useConversations";
+import { useConversationCounts, INBOX_CHANNELS } from "@/hooks/useConversationCounts";
 
 /** Relative time: "há 2h", "há 5min", "ontem", "08/04" */
 function formatSmartTime(dateStr: string): string {
@@ -144,8 +145,12 @@ const channelLabels: Partial<Record<ConversationChannel | "all", string>> = {
   whatsapp: "WhatsApp",
   instagram: "Instagram",
   facebook: "Facebook",
+  messenger: "Messenger",
   sms: "SMS",
   phone: "Telefone",
+  live_chat: "Chat",
+  web_widget: "Widget",
+  other: "Outros",
   ghl: "GHL",
   webchat: "Webchat",
 };
@@ -158,6 +163,11 @@ interface ConversationListProps {
   defaultChannel?: ConversationChannel | null;
   categoryFilter?: InboxCategory;
   channelFilter?: ConversationChannel;
+  /**
+   * Quando existe, o filtro de canal é controlado por quem usa a lista (a Caixa de Entrada guarda-o
+   * no endereço): os botões chamam esta função em vez de mudarem um estado interno.
+   */
+  onChannelChange?: (channel: ConversationChannel | "all") => void;
   activeView?: string | null;
   density?: "normal" | "compact";
   onToggleDensity?: () => void;
@@ -171,6 +181,7 @@ export function ConversationList({
   defaultChannel,
   categoryFilter,
   channelFilter: externalChannelFilter,
+  onChannelChange,
   activeView,
   density: densityProp,
   onToggleDensity,
@@ -316,26 +327,24 @@ export function ConversationList({
 
   const { data: conversations, isLoading } = useConversations({
     status: getStatusFromCategory(),
-    channel: effectiveChannelFilter || defaultChannel || undefined,
+    // Com filtro controlado, o canal vem só de channelFilter (o endereço já foi passado para lá).
+    channel: effectiveChannelFilter || (onChannelChange ? undefined : defaultChannel) || undefined,
     lastMessageDirection: categoryFilter === "sent" ? "outbound" : undefined,
   });
   const deleteConversations = useDeleteConversations();
 
-  // Compute channel counts for pills (before channel filtering)
-  const { data: allConversationsForCounts } = useConversations({
+  // Contagens dos botões: exatas, no servidor, com os mesmos filtros de estado da lista
+  // (antes eram contadas no browser sobre no máximo 1000 conversas).
+  const { data: serverCounts } = useConversationCounts({
     status: getStatusFromCategory(),
     lastMessageDirection: categoryFilter === "sent" ? "outbound" : undefined,
   });
 
   const channelCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: 0 };
-    if (!allConversationsForCounts) return counts;
-    counts.all = allConversationsForCounts.length;
-    for (const conv of allConversationsForCounts) {
-      counts[conv.channel] = (counts[conv.channel] || 0) + 1;
-    }
+    const counts: Record<string, number> = { all: serverCounts?.total ?? 0 };
+    for (const [ch, n] of Object.entries(serverCounts?.byChannel ?? {})) counts[ch] = n ?? 0;
     return counts;
-  }, [allConversationsForCounts]);
+  }, [serverCounts]);
 
   // Filter by tab + search
   const tabFilteredConversations = useMemo(() => {
@@ -451,21 +460,22 @@ export function ConversationList({
     const pills: { id: ConversationChannel | "all"; label: string; icon: React.ElementType; count: number }[] = [
       { id: "all", label: "Todos", icon: Layers, count: channelCounts.all || 0 },
     ];
-    const channelsToShow: (ConversationChannel)[] = ["email", "whatsapp", "instagram", "facebook", "sms"];
-    for (const ch of channelsToShow) {
-      if ((channelCounts[ch] || 0) > 0) {
+    const activeId = effectiveChannelFilter ?? "all";
+    for (const ch of INBOX_CHANNELS) {
+      // O botão do canal ativo nunca desaparece, mesmo com 0 conversas
+      if ((channelCounts[ch] || 0) > 0 || ch === activeId) {
         pills.push({
           id: ch,
           label: channelLabels[ch] || ch,
-          icon: channelIcons[ch],
+          icon: channelIcons[ch] || Layers,
           count: channelCounts[ch] || 0,
         });
       }
     }
     return pills;
-  }, [channelCounts]);
+  }, [channelCounts, effectiveChannelFilter]);
 
-  const activeChannelPill = externalChannelFilter || internalChannelFilter;
+  const activeChannelPill = onChannelChange ? (externalChannelFilter ?? "all") : (externalChannelFilter || internalChannelFilter);
 
   return (
     <TooltipProvider>
@@ -491,10 +501,10 @@ export function ConversationList({
                 <button
                   key={pill.id}
                   onClick={() => {
-                    if (!externalChannelFilter) {
-                      setInternalChannelFilter(pill.id as ConversationChannel | "all");
-                    }
+                    if (onChannelChange) onChannelChange(pill.id as ConversationChannel | "all");
+                    else if (!externalChannelFilter) setInternalChannelFilter(pill.id as ConversationChannel | "all");
                   }}
+                  aria-pressed={isActive}
                   className={cn(
                     "flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-medium whitespace-nowrap transition-all border",
                     isActive

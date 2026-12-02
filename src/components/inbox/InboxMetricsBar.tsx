@@ -1,4 +1,4 @@
-import { useConversations } from "@/hooks/useConversations";
+import { useConversationCounts } from "@/hooks/useConversationCounts";
 import { useSyncEmail, useActiveEmailConnection, useForceResyncEmail } from "@/hooks/useEmailConnection";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -19,7 +19,8 @@ interface InboxMetricsBarProps {
 }
 
 export function InboxMetricsBar({ onFilterUnread, isUnreadActive }: InboxMetricsBarProps) {
-  const { data: conversations } = useConversations();
+  // Contagens exatas no servidor (antes: contadas no browser sobre no máximo 1000 conversas)
+  const { data: openCounts } = useConversationCounts({ status: "open" });
   const { data: emailConnection } = useActiveEmailConnection();
   const syncEmail = useSyncEmail();
   const forceResyncEmail = useForceResyncEmail();
@@ -39,8 +40,8 @@ export function InboxMetricsBar({ onFilterUnread, isUnreadActive }: InboxMetrics
   };
   
   // Calculate metrics
-  const openConversations = conversations?.filter(c => c.status === "open") || [];
-  const unreadCount = conversations?.reduce((acc, c) => acc + c.unread_count, 0) || 0;
+  const openTotal = openCounts?.total ?? 0;
+  const unreadCount = openCounts?.unread ?? 0;
   
   return (
     <TooltipProvider>
@@ -50,7 +51,7 @@ export function InboxMetricsBar({ onFilterUnread, isUnreadActive }: InboxMetrics
           <Tooltip>
             <TooltipTrigger asChild>
               <span className="font-medium">
-                {openConversations.length} <span className="text-muted-foreground font-normal">abertas</span>
+                {openTotal} <span className="text-muted-foreground font-normal">abertas</span>
               </span>
             </TooltipTrigger>
             <TooltipContent>
@@ -71,7 +72,7 @@ export function InboxMetricsBar({ onFilterUnread, isUnreadActive }: InboxMetrics
                     : unreadCount > 0 ? "text-primary font-medium hover:bg-primary/5" : "text-muted-foreground hover:bg-muted"
                 )}
               >
-                {unreadCount} <span className="font-normal">não lidas</span>
+                {unreadCount} <span className="font-normal">por ler</span>
               </button>
             </TooltipTrigger>
             <TooltipContent>
