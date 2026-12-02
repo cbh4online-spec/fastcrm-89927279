@@ -7,6 +7,7 @@ import { corsHeaders } from '../_shared/cors.ts';
 import { validateWebhook, logSecurityEvent, getRemoteIp } from '../_shared/hmac.ts';
 import { extractGroupIdFromPayload, normalizeParticipantId } from '../_shared/whatsappGroups.ts';
 import { phoneOptOutVariants } from '../_shared/phoneVariants.ts';
+import { resolveZapiTargetWorkspace } from '../_shared/zapiSharedInstanceRouting.ts';
 
 
 function jsonRes(body: Record<string, unknown>, status = 200) {
@@ -193,10 +194,21 @@ Deno.serve(async (req) => {
           msgUpdate.delivered_at = now; // read implies delivered
         }
         if (Object.keys(msgUpdate).length > 0) {
+          // Instância Z-API partilhada: a mensagem pode ter sido enviada de outro workspace
+          // com a mesma instância, por isso o estado aplica-se a todos os que a partilham.
+          let statusWorkspaceIds: string[] = [workspaceId];
+          if (conn.instance_id) {
+            const { data: sharing } = await admin
+              .from('whatsapp_zapi_connections')
+              .select('workspace_id')
+              .eq('instance_id', conn.instance_id);
+            const ids2 = (sharing ?? []).map((r: { workspace_id: string }) => r.workspace_id).filter(Boolean);
+            if (ids2.length > 0) statusWorkspaceIds = Array.from(new Set([workspaceId, ...ids2]));
+          }
           const { error: upErr } = await admin
             .from('messages')
             .update(msgUpdate)
-            .eq('workspace_id', workspaceId)
+            .in('workspace_id', statusWorkspaceIds)
             .in('external_message_id', ids);
           if (upErr) {
             console.warn(`[zapi-webhook] status update failed: ${upErr.message}`);
@@ -250,14 +262,30 @@ Deno.serve(async (req) => {
       return jsonRes({ ok: true, ignored: 'no_channel_key' });
     }
 
-    // Idempotency
+    // Instância partilhada por vários workspaces: conversas 1:1 vão para o
+    // workspace que escreveu (outbound) por último a este número. Grupos e
+    // instâncias de um só workspace ficam no workspace do URL.
+    const routing = await resolveZapiTargetWorkspace(admin, {
+      defaultConnection: { id: conn.id, workspace_id: workspaceId, instance_id: conn.instance_id ?? null },
+      isGroup,
+      phoneDigits: isGroup ? '' : senderPhone,
+    });
+    const targetWorkspaceId = routing.workspaceId;
+    const targetConn = routing.connection;
+    if (routing.rerouted) {
+      console.log(`[zapi-webhook] ROUTED shared_instance url_ws=${workspaceId} target_ws=${targetWorkspaceId}`);
+    }
+
+    // Idempotency (em todos os workspaces que partilham a instância, para que
+    // o eco fromMe de uma mensagem enviada pelo CRM noutro workspace não duplique)
     if (externalMessageId) {
-      const { data: existing } = await admin
+      const { data: existingRows } = await admin
         .from('messages')
         .select('id')
-        .eq('workspace_id', workspaceId)
+        .in('workspace_id', routing.sharingWorkspaceIds)
         .eq('external_message_id', externalMessageId)
-        .maybeSingle();
+        .limit(1);
+      const existing = Array.isArray(existingRows) ? existingRows[0] : null;
       if (existing) {
         console.log(`[zapi-webhook] DUPLICATE message=${externalMessageId}`);
         return jsonRes({ ok: true, duplicate: true });
@@ -279,7 +307,7 @@ Deno.serve(async (req) => {
       const { data: existingLead } = await admin
         .from('leads')
         .select('id')
-        .eq('workspace_id', workspaceId)
+        .eq('workspace_id', targetWorkspaceId)
         .or(`phone.eq.${senderPhone},phone.eq.+${senderPhone}`)
         .limit(1)
         .maybeSingle();
@@ -290,7 +318,7 @@ Deno.serve(async (req) => {
         const { data: newLead, error: leadErr } = await admin
           .from('leads')
           .insert({
-            workspace_id: workspaceId,
+            workspace_id: targetWorkspaceId,
             name: senderName || senderPhone,
             phone: senderPhone,
             source: 'whatsapp',
@@ -318,7 +346,7 @@ Deno.serve(async (req) => {
           const { data: profs } = await admin
             .from('professional_prospecting_profiles')
             .select('id')
-            .eq('workspace_id', workspaceId)
+            .eq('workspace_id', targetWorkspaceId)
             .or(orParts.join(','))
             .limit(20);
           const ids = (profs ?? []).map((p: { id: string }) => p.id);
@@ -326,12 +354,12 @@ Deno.serve(async (req) => {
             const { data: stopped } = await admin
               .from('prospecting_outreach_queue')
               .update({ status: 'cancelled' })
-              .eq('workspace_id', workspaceId)
+              .eq('workspace_id', targetWorkspaceId)
               .in('profile_id', ids)
               .in('status', ['scheduled', 'ready'])
               .select('id');
             if (stopped?.length) {
-              console.log(`[zapi-webhook] CADENCE_STOPPED ws=${workspaceId} cancelled=${stopped.length}`);
+              console.log(`[zapi-webhook] CADENCE_STOPPED ws=${targetWorkspaceId} cancelled=${stopped.length}`);
             }
           }
         }
@@ -340,14 +368,18 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Find or create conversation
-    const { data: existingConv } = await admin
+    // Find or create conversation (DM: aceita 'dígitos' e '+dígitos'; com
+    // duplicados usa a conversa com atividade mais recente em vez de falhar)
+    const threadKeys = isGroup ? [channelKey] : [channelKey, `+${channelKey}`];
+    const { data: convRows } = await admin
       .from('conversations')
       .select('id, unread_count')
-      .eq('workspace_id', workspaceId)
+      .eq('workspace_id', targetWorkspaceId)
       .eq('channel', 'whatsapp')
-      .eq('external_thread_id', channelKey)
-      .maybeSingle();
+      .in('external_thread_id', threadKeys)
+      .order('last_message_at', { ascending: false, nullsFirst: false })
+      .limit(1);
+    const existingConv = Array.isArray(convRows) ? convRows[0] : null;
 
     let conversationId: string;
 
@@ -377,7 +409,7 @@ Deno.serve(async (req) => {
       const { data: newConv, error: convErr } = await admin
         .from('conversations')
         .insert({
-          workspace_id: workspaceId,
+          workspace_id: targetWorkspaceId,
           channel: 'whatsapp',
           external_thread_id: channelKey,
           lead_id: leadId,
@@ -418,7 +450,7 @@ Deno.serve(async (req) => {
     };
 
     const { error: msgErr } = await admin.from('messages').insert({
-      workspace_id: workspaceId,
+      workspace_id: targetWorkspaceId,
       conversation_id: conversationId,
       direction,
       content: extracted.content,
@@ -433,7 +465,7 @@ Deno.serve(async (req) => {
       // Try without metadata column if schema differs
       console.warn('[zapi-webhook] MSG_INSERT failed, retrying without metadata:', msgErr.message);
       await admin.from('messages').insert({
-        workspace_id: workspaceId,
+        workspace_id: targetWorkspaceId,
         conversation_id: conversationId,
         direction,
         content: extracted.content,
@@ -510,16 +542,20 @@ Deno.serve(async (req) => {
     } else {
       syncUpdate.last_outbound_message_at = messageTimestamp;
     }
-    await admin.from('whatsapp_zapi_connections').update(syncUpdate).eq('workspace_id', workspaceId);
+    await admin.from('whatsapp_zapi_connections').update(syncUpdate).eq('id', targetConn.id);
+    if (routing.rerouted) {
+      // O webhook chegou pela ligação do URL: manter o last_seen_at dela.
+      await admin.from('whatsapp_zapi_connections').update({ last_seen_at: now }).eq('id', conn.id);
+    }
 
     console.log(`[zapi-webhook] MSG_INSERTED conv=${conversationId} dir=${direction} type=${extracted.messageType} group=${isGroup}`);
 
     // Log estruturado do webhook
     try {
       await admin.rpc('log_whatsapp_webhook', {
-        p_workspace_id: workspaceId,
-        p_connection_id: conn.id,
-        p_instance_id: conn.instance_id,
+        p_workspace_id: targetWorkspaceId,
+        p_connection_id: targetConn.id,
+        p_instance_id: targetConn.instance_id ?? conn.instance_id,
         p_event_type: eventType || 'ReceivedCallback',
         p_payload: { direction, message_type: extracted.messageType, conversation_id: conversationId, is_group: isGroup },
         p_processed: true,
@@ -536,7 +572,7 @@ Deno.serve(async (req) => {
         const { data: connFlags } = await admin
           .from('whatsapp_zapi_connections')
           .select('ai_auto_analyze')
-          .eq('id', conn.id)
+          .eq('id', targetConn.id)
           .maybeSingle();
         if (connFlags?.ai_auto_analyze !== false) {
           const baseFnUrl = Deno.env.get('SUPABASE_URL')!.replace('.supabase.co', '.functions.supabase.co');
