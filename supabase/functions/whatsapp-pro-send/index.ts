@@ -94,9 +94,13 @@ Deno.serve(async (req) => {
       });
       if (!consumed.ok) return json({ error: "worker_dispatch_rejected", reason: (consumed as { reason: string }).reason }, 409);
     } else {
-      const { data: userData, error: userErr } = await userClient.auth.getUser();
-      if (userErr || !userData?.user) return json({ error: "Unauthorized" }, 401);
-      const userId = userData.user.id;
+      const token = authHeader.slice("Bearer ".length).trim();
+      const { data: claimsData, error: claimsErr } = await userClient.auth.getClaims(token);
+      const userId = claimsData?.claims?.sub as string | undefined;
+      if (claimsErr || !userId) {
+        console.warn("whatsapp-pro-send auth rejected:", claimsErr?.message ?? "no sub claim");
+        return json({ error: "Unauthorized", reason: "session_invalid" }, 401);
+      }
       senderUserId = userId;
 
       // Verificar membership (com bypass de super_admin)
