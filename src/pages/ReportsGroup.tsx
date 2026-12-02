@@ -15,6 +15,9 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { useGroupInvoices, useGroupWorkspaceTaxIds } from "@/hooks/useGroupFinancials";
 import { formatCurrency, formatNumber } from "@/lib/formatters";
 import { lisbonTodayYmd } from "@/lib/dates/lisbonDays";
@@ -28,21 +31,32 @@ const MONTH_LABELS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "s
 const monthLabel = (ym: string) => `${MONTH_LABELS[Number(ym.slice(5, 7)) - 1] ?? ""} ${ym.slice(0, 4)}`;
 const dateLabel = (ymd: string | null) => (ymd ? `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}/${ymd.slice(0, 4)}` : "—");
 
-/** A escolha de workspaces fica guardada neste browser, por workspace onde a vista é aberta. */
-function readSelection(key: string): string[] | null {
+/**
+ * A composição de cada grupo fica guardada na conta do utilizador (metadados do login),
+ * por workspace onde a vista é aberta, para ser a mesma em qualquer computador.
+ * Só guarda ids de workspaces; o acesso às faturas continua a ser decidido pelas regras da base de dados.
+ */
+const GROUP_META_KEY = "fastcrm_group_views";
+type GroupViews = Record<string, string[]>;
+
+function groupViewsFrom(meta: unknown): GroupViews {
+  const raw = meta && typeof meta === "object" ? (meta as Record<string, unknown>)[GROUP_META_KEY] : null;
+  if (!raw || typeof raw !== "object") return {};
+  const out: GroupViews = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (Array.isArray(v)) out[k] = v.filter((x): x is string => typeof x === "string");
+  }
+  return out;
+}
+
+/** Escolha antiga guardada só no browser (versão anterior desta página). */
+function readLegacySelection(key: string): string[] | null {
   try {
     const raw = window.localStorage.getItem(key);
     const parsed = raw ? JSON.parse(raw) : null;
     return Array.isArray(parsed) ? parsed.filter((v) => typeof v === "string") : null;
   } catch {
     return null;
-  }
-}
-function writeSelection(key: string, ids: string[]) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(ids));
-  } catch {
-    /* armazenamento indisponível: a escolha vale só para esta sessão */
   }
 }
 
@@ -63,7 +77,8 @@ function Kpi({ icon: Icon, label, value, hint }: { icon: typeof Wallet; label: s
 
 export default function ReportsGroup() {
   const { workspaces, currentWorkspace } = useWorkspace();
-  const storageKey = `fastcrm:visao-de-grupo:${currentWorkspace?.id ?? "geral"}`;
+  const { user } = useAuth();
+  const legacyKey = `fastcrm:visao-de-grupo:${currentWorkspace?.id ?? "geral"}`;
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectionLoaded, setSelectionLoaded] = useState(false);
@@ -74,24 +89,41 @@ export default function ReportsGroup() {
   const [clientSearch, setClientSearch] = useState("");
   const [clientLimit, setClientLimit] = useState(CLIENTS_PAGE);
 
-  // Carrega a escolha guardada; sem escolha, começa só com o workspace atual e abre o seletor.
+  const saveSelection = async (ids: string[]) => {
+    if (!currentWorkspace?.id) return;
+    const { data, error: readError } = await supabase.auth.getUser();
+    if (readError) { toast.error("Não foi possível guardar o grupo."); return; }
+    const views = groupViewsFrom(data.user?.user_metadata);
+    views[currentWorkspace.id] = ids;
+    const { error: saveError } = await supabase.auth.updateUser({ data: { [GROUP_META_KEY]: views } });
+    if (saveError) toast.error("Não foi possível guardar o grupo.");
+  };
+
+  // Carrega o grupo guardado na conta; se não houver, aproveita a escolha antiga do browser;
+  // sem nenhuma, começa só com o workspace atual e abre o seletor.
   useEffect(() => {
-    if (!currentWorkspace?.id || workspaces.length === 0) return;
+    if (!currentWorkspace?.id || workspaces.length === 0 || !user) return;
     const valid = new Set(workspaces.map((w) => w.id));
-    const saved = readSelection(storageKey)?.filter((id) => valid.has(id));
-    if (saved && saved.length > 0) {
-      setSelectedIds(saved);
+    const fromAccount = groupViewsFrom(user.user_metadata)[currentWorkspace.id]?.filter((id) => valid.has(id));
+    const fromBrowser = readLegacySelection(legacyKey)?.filter((id) => valid.has(id));
+    if (fromAccount && fromAccount.length > 0) {
+      setSelectedIds(fromAccount);
+    } else if (fromBrowser && fromBrowser.length > 0) {
+      setSelectedIds(fromBrowser);
+      void saveSelection(fromBrowser);
     } else {
       setSelectedIds([currentWorkspace.id]);
       setPickerOpen(true);
     }
     setSelectionLoaded(true);
-  }, [currentWorkspace?.id, workspaces, storageKey]);
+    // user só é lido na entrada; as gravações seguintes não precisam de recarregar a escolha
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentWorkspace?.id, workspaces, user?.id, legacyKey]);
 
   const toggleWorkspace = (id: string, checked: boolean) => {
     setSelectedIds((prev) => {
       const next = checked ? Array.from(new Set([...prev, id])) : prev.filter((v) => v !== id);
-      writeSelection(storageKey, next);
+      void saveSelection(next);
       return next;
     });
   };
@@ -183,7 +215,7 @@ export default function ReportsGroup() {
                 {pickerList.length === 0 && <p className="px-2 py-3 text-sm text-muted-foreground">Sem resultados.</p>}
               </div>
               <p className="mt-2 text-[11px] text-muted-foreground">
-                A escolha fica guardada neste browser. Só aparecem os workspaces a que tem acesso.
+                O grupo fica guardado na sua conta e vale em qualquer computador. Só aparecem os workspaces a que tem acesso.
               </p>
             </PopoverContent>
           </Popover>
