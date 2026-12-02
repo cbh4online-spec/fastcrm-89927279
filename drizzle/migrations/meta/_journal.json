@@ -1478,6 +1478,13 @@
       "when": 1796062369026,
       "tag": "0210_apply_lead_first_contact_pending",
       "breakpoints": true
+    },
+    {
+      "idx": 211,
+      "version": "7",
+      "when": 1796237874114,
+      "tag": "0211_disable_gohighlevel",
+      "breakpoints": true
     }
   ]
 }
