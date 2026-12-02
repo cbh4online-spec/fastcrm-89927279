@@ -69,10 +69,6 @@ export const EDGE_FUNCTION_CATEGORIES: Record<string, string[]> = {
     "analyze-linkedin", "analyze-entity-linkedin", "analyze-social-complete",
     "analyze-social-hybrid", "analyze-social-manual", "social-media-analysis"
   ],
-  "GoHighLevel (GHL)": [
-    "ghl-send-message", "ghl-sync-contacts", "ghl-sync-conversations",
-    "ghl-webhook-contact", "ghl-webhook-message"
-  ],
   "Pagamentos & Billing": [
     "billing-assistant", "bundle-checkout", "create-checkout", "customer-portal",
     "check-renewals", "check-subscription", "proposal-checkout", "proposal-webhook",

@@ -90,7 +90,6 @@ import { IXEntityHeader } from "@/components/entity/ix/IXEntityHeader";
 import { IXEntityTabs } from "@/components/entity/ix/IXEntityTabs";
 import { WhatsAppCallButton } from "@/components/voice/WhatsAppCallButton";
 import { WhatsAppMessageButton } from "@/components/whatsapp/WhatsAppMessageButton";
-import { GHLCallButton } from "@/components/voice/GHLCallButton";
 
 type IXTabId = "overview" | "activity" | "communication" | "business" | "ai_data";
 

@@ -8,7 +8,6 @@ import {
   Variable,
   ExternalLink,
   Key,
-  Zap,
   Video,
   Phone,
   Blocks,
@@ -18,7 +17,6 @@ import {
 } from "lucide-react";
 import { GoogleWorkspaceIntegrations } from "./GoogleWorkspaceIntegrations";
 import { WorkspaceStripeSettings } from "./WorkspaceStripeSettings";
-import { WorkspaceGHLSettings } from "./WorkspaceGHLSettings";
 import { WorkspaceVideoSettings } from "./WorkspaceVideoSettings";
 import { WhatsAppZapiConnectionCard } from "@/components/integrations/WhatsAppZapiConnectionCard";
 import { CloudtalkConnectionCard } from "@/components/integrations/CloudtalkConnectionCard";
@@ -48,7 +46,6 @@ export function IntegrationsSettings({ searchQuery = "", matchedSections }: Inte
     "integrations-google",
     "integrations-whatsapp",
     "integrations-video",
-    "integrations-ghl",
     "integrations-api",
     "integrations-mcp",
     "integrations-variables",
@@ -151,21 +148,11 @@ export function IntegrationsSettings({ searchQuery = "", matchedSections }: Inte
       )}
 
       {/* ──────────────── CRM externo ──────────────── */}
-      {isSuperAdmin && (shouldShow("integrations-ghl") || shouldShow("integrations-autopilot-monitor")) && (
+      {isSuperAdmin && shouldShow("integrations-autopilot-monitor") && (
         <div className="space-y-4">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">
             Sincronização externa
           </h3>
-
-          {shouldShow("integrations-ghl") && (
-            <SettingsSection
-              title="GoHighLevel"
-              description="Sincroniza contactos, conversas e pipelines do GoHighLevel."
-              icon={<Zap className="h-5 w-5 text-orange-500" />}
-            >
-              <WorkspaceGHLSettings />
-            </SettingsSection>
-          )}
 
           {shouldShow("integrations-autopilot-monitor") && (
             <SettingsSection

@@ -7,7 +7,6 @@ let proActive = false;
 vi.mock("@/hooks/useWhatsAppMessage", () => ({
   applyTemplateVariables: (s: string) => s,
   useEntityWhatsAppConversation: () => ({ data: null }),
-  useGHLWhatsAppAvailable: () => ({ data: false }),
   useSendWhatsAppMessage: () => ({ mutateAsync, isPending: false }),
   WHATSAPP_MESSAGE_MAX_LENGTH: 4000,
 }));
@@ -125,7 +124,6 @@ describe("WhatsAppMessageDialog: aberto vs enviado", () => {
     expect(await screen.findByRole("button", { name: "Abrir no WhatsApp" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Enviar" })).toBeNull();
     expect(screen.queryByText("FastCRM WhatsApp")).toBeNull();
-    expect(screen.queryByText("WhatsApp (GHL)")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Abrir no WhatsApp" }));
     expect(mutateAsync).not.toHaveBeenCalled();
     expect(onSent).not.toHaveBeenCalled();
