@@ -238,6 +238,7 @@ export const IX_NAV_SECTIONS: IXNavSection[] = [
         primaryKey: "reports",
         children: [
           { key: "reports-financial" },
+          { key: "reports-group" },
           { key: "kpis" },
           { key: "perf-dashboard" },
           { key: "perf-metrics" },
