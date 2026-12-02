@@ -6,7 +6,6 @@ import { WhatsAppZapiConnectionCard } from "@/components/integrations/WhatsAppZa
 import { WhatsAppOfficialAddonCard } from "@/components/integrations/WhatsAppOfficialAddonCard";
 import { TwilioConnectionCard } from "@/components/integrations/TwilioConnectionCard";
 import { EmailChannelSettings } from "./EmailChannelSettings";
-import { useWorkspaceGHLConfig } from "@/hooks/useWorkspaceGHLConfig";
 import {
   Mail,
   MessageSquare,
@@ -17,7 +16,6 @@ import {
   Instagram,
   Phone,
   Globe,
-  Zap,
 } from "lucide-react";
 
 interface ChannelsSettingsProps {
@@ -26,7 +24,6 @@ interface ChannelsSettingsProps {
 }
 
 export function ChannelsSettings({ searchQuery = "", matchedSections }: ChannelsSettingsProps) {
-  const { isConfigured: isGHLConfigured } = useWorkspaceGHLConfig();
   const hasSearch = searchQuery.trim().length > 0;
 
   const shouldShow = (sectionId: string) => {
@@ -70,15 +67,6 @@ export function ChannelsSettings({ searchQuery = "", matchedSections }: Channels
           icon={<Instagram className="h-5 w-5" />}
         >
           <div className="space-y-4">
-            {isGHLConfigured && (
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-900/30">
-                <Zap className="h-4 w-4 text-orange-500" />
-                <p className="text-sm text-muted-foreground">
-                  Estes canais estão conectados via <span className="font-medium text-foreground">GoHighLevel</span>. As mensagens são sincronizadas automaticamente.
-                </p>
-              </div>
-            )}
-            
             <InstagramConnectionCard />
             
             <WhatsAppZapiConnectionCard />
@@ -97,15 +85,6 @@ export function ChannelsSettings({ searchQuery = "", matchedSections }: Channels
         >
           <div className="space-y-4">
             <TwilioConnectionCard />
-            
-            {isGHLConfigured && (
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-900/30">
-                <Zap className="h-4 w-4 text-orange-500" />
-                <p className="text-sm text-muted-foreground">
-                  SMS também disponível via <span className="font-medium text-foreground">GoHighLevel</span>.
-                </p>
-              </div>
-            )}
             <SettingsItem
               title="Templates SMS"
               description="Gerir templates de mensagens de texto"
@@ -163,24 +142,10 @@ export function ChannelsSettings({ searchQuery = "", matchedSections }: Channels
           description="Conectar páginas e perfis sociais"
           icon={<Share2 className="h-5 w-5" />}
         >
-          {isGHLConfigured && (
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-900/30 mb-4">
-              <Zap className="h-4 w-4 text-orange-500" />
-              <p className="text-sm text-muted-foreground">
-                Facebook Messenger está conectado via <span className="font-medium text-foreground">GoHighLevel</span>.
-              </p>
-            </div>
-          )}
           <SettingsItem
             title="Facebook Pages"
-            description={isGHLConfigured ? "Conectado via GoHighLevel" : "Capturar leads de formulários do Facebook"}
-            action={
-              isGHLConfigured ? (
-                <Badge className="bg-orange-500 text-white">Via GHL</Badge>
-              ) : (
-                <Button variant="outline">Conectar</Button>
-              )
-            }
+            description="Capturar leads de formulários do Facebook"
+            action={<Button variant="outline">Conectar</Button>}
           />
           <SettingsItem
             title="LinkedIn"

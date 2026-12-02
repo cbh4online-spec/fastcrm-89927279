@@ -1,14 +1,13 @@
 /**
  * Botão único «Ligar» nas fichas (Lead/Contacto/Empresa).
  * Cada opção só aparece quando o canal está ativo (os botões filhos devolvem null caso contrário).
- * Ordem: Z-API (prioritária), CloudTalk, GHL, WhatsApp manual, telefone direto.
+ * Ordem: Z-API (prioritária), CloudTalk, WhatsApp manual, telefone direto.
  */
 import { Phone, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ZapiCallButton } from "@/components/whatsapp-pro/ZapiCallButton";
 import { CloudtalkCallButton } from "@/components/integrations/CloudtalkCallButton";
-import { GHLCallButton } from "@/components/voice/GHLCallButton";
 import { WhatsAppCallButton } from "@/components/voice/WhatsAppCallButton";
 import type { WhatsAppCallEntityType } from "@/hooks/useWhatsAppCall";
 
@@ -39,9 +38,6 @@ export function UnifiedCallMenu({ phone, entityType, entityId, entityName, conta
         <p className="px-2 pb-1 text-[11px] uppercase tracking-wider text-muted-foreground">Ligar a {phone}</p>
         <ZapiCallButton phone={phone} contactId={contactId} />
         <CloudtalkCallButton phone={phone} />
-        {(entityType === "lead" || entityType === "contact") && (
-          <GHLCallButton entityType={entityType} entityId={entityId} entityName={entityName} phone={phone} className="w-full justify-start" />
-        )}
         <WhatsAppCallButton
           phone={phone}
           entityType={entityType}

@@ -28,15 +28,11 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEmailConnections } from "@/hooks/useEmailConnection";
 import { useEmailSignature } from "@/hooks/useEmailSignature";
-import { useWorkspaceGHLConfig } from "@/hooks/useWorkspaceGHLConfig";
-import { useInstagramConnection } from "@/hooks/useInstagramConnection";
 import { useTwilioConnection } from "@/hooks/useTwilioConnection";
 import { useContacts } from "@/hooks/useContacts";
 import { useLeads } from "@/hooks/useLeads";
 import { toast } from "sonner";
-import { QuickGHLChannelDialog, GHLChannel } from "./QuickGHLChannelDialog";
 import { QuickWhatsAppZapiDialog } from "./QuickWhatsAppZapiDialog";
-import { QuickInstagramDialog } from "./QuickInstagramDialog";
 import { QuickTwilioSMSDialog } from "./QuickTwilioSMSDialog";
 import { useWhatsAppZapiConnection } from "@/hooks/useWhatsAppZapiConnection";
 
@@ -462,21 +458,15 @@ interface ComposeButtonProps {
 
 export function ComposeButton({ className, variant = "default" }: ComposeButtonProps) {
   const [showEmailCompose, setShowEmailCompose] = useState(false);
-  const [showGHLDialog, setShowGHLDialog] = useState(false);
   const [showEvolutionWhatsApp, setShowEvolutionWhatsApp] = useState(false);
-  const [showInstagramDialog, setShowInstagramDialog] = useState(false);
   const [showTwilioSMS, setShowTwilioSMS] = useState(false);
-  const [selectedGHLChannel, setSelectedGHLChannel] = useState<GHLChannel>("sms");
 
   // Check connection status
   const { data: emailConnections } = useEmailConnections();
-  const { isConfigured: isGHLConfigured } = useWorkspaceGHLConfig();
-  const { data: instagramConnection } = useInstagramConnection();
   const { data: whatsappZapiConnection } = useWhatsAppZapiConnection();
   const { data: twilioConnection } = useTwilioConnection();
 
   const hasEmailConnection = emailConnections?.some(c => c.is_active);
-  const hasInstagramConnection = instagramConnection?.is_active;
   const hasTwilioSMS = twilioConnection?.is_active;
   const hasWhatsAppZapi = whatsappZapiConnection?.status === "connected";
 
@@ -503,7 +493,8 @@ export function ComposeButton({ className, variant = "default" }: ComposeButtonP
       icon: Instagram, 
       color: "text-pink-500 bg-pink-500/10", 
       available: true,
-      configured: hasInstagramConnection,
+      // O envio de novas DMs de Instagram dependia do GoHighLevel (removido).
+      configured: false,
     },
     { 
       id: "facebook", 
@@ -511,7 +502,7 @@ export function ComposeButton({ className, variant = "default" }: ComposeButtonP
       icon: Facebook, 
       color: "text-indigo-500 bg-indigo-500/10", 
       available: true,
-      configured: isGHLConfigured,
+      configured: false,
     },
     { 
       id: "sms", 
@@ -519,7 +510,7 @@ export function ComposeButton({ className, variant = "default" }: ComposeButtonP
       icon: MessageSquare, 
       color: "text-purple-500 bg-purple-500/10", 
       available: true,
-      configured: hasTwilioSMS || isGHLConfigured,
+      configured: hasTwilioSMS,
     },
     { 
       id: "webchat", 
@@ -543,16 +534,12 @@ export function ComposeButton({ className, variant = "default" }: ComposeButtonP
         if (hasTwilioSMS) {
           setShowTwilioSMS(true);
         } else {
-          setSelectedGHLChannel("sms");
-          setShowGHLDialog(true);
+          toast.info("Configure o Twilio em Definições → Canais → SMS para enviar SMS.");
         }
         break;
       case "facebook":
-        setSelectedGHLChannel("facebook");
-        setShowGHLDialog(true);
-        break;
       case "instagram":
-        setShowInstagramDialog(true);
+        toast.info("Ainda não é possível iniciar novas conversas por este canal.");
         break;
     }
   };
@@ -608,18 +595,9 @@ export function ComposeButton({ className, variant = "default" }: ComposeButtonP
           open={showEmailCompose}
           onOpenChange={setShowEmailCompose}
         />
-        <QuickGHLChannelDialog
-          open={showGHLDialog}
-          onOpenChange={setShowGHLDialog}
-          channel={selectedGHLChannel}
-        />
         <QuickWhatsAppZapiDialog
           open={showEvolutionWhatsApp}
           onOpenChange={setShowEvolutionWhatsApp}
-        />
-        <QuickInstagramDialog
-          open={showInstagramDialog}
-          onOpenChange={setShowInstagramDialog}
         />
         <QuickTwilioSMSDialog
           open={showTwilioSMS}
@@ -656,18 +634,9 @@ export function ComposeButton({ className, variant = "default" }: ComposeButtonP
         open={showEmailCompose}
         onOpenChange={setShowEmailCompose}
       />
-      <QuickGHLChannelDialog
-        open={showGHLDialog}
-        onOpenChange={setShowGHLDialog}
-        channel={selectedGHLChannel}
-      />
       <QuickWhatsAppZapiDialog
         open={showEvolutionWhatsApp}
         onOpenChange={setShowEvolutionWhatsApp}
-      />
-      <QuickInstagramDialog
-        open={showInstagramDialog}
-        onOpenChange={setShowInstagramDialog}
       />
       <QuickTwilioSMSDialog
         open={showTwilioSMS}

@@ -454,21 +454,13 @@ export function useWhatsAppChannelAvailable() {
     queryKey: ["outreach-whatsapp-available", currentWorkspace?.id],
     enabled: !!currentWorkspace?.id,
     queryFn: async () => {
-      const [{ count: channelCount }, { count: ghlCount }] = await Promise.all([
-        db()
-          .from("communication_channels")
-          .select("id", { count: "exact", head: true })
-          .eq("workspace_id", currentWorkspace!.id)
-          .eq("channel_type", "whatsapp")
-          .eq("status", "active"),
-        db()
-          .from("workspace_ghl_social_channels")
-          .select("id", { count: "exact", head: true })
-          .eq("workspace_id", currentWorkspace!.id)
-          .eq("channel_type", "whatsapp")
-          .eq("is_active", true),
-      ]);
-      return (channelCount ?? 0) > 0 || (ghlCount ?? 0) > 0;
+      const { count: channelCount } = await db()
+        .from("communication_channels")
+        .select("id", { count: "exact", head: true })
+        .eq("workspace_id", currentWorkspace!.id)
+        .eq("channel_type", "whatsapp")
+        .eq("status", "active");
+      return (channelCount ?? 0) > 0;
     },
   });
 }

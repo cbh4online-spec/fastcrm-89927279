@@ -3,7 +3,6 @@
  *
  * Canais suportados:
  *  - "pro"   → motor FastCRM WhatsApp Pro (edge function `whatsapp-pro-send`)
- *  - "ghl"   → GoHighLevel (edge function `ghl-send-message`, requer conversa existente)
  *  - "link"  → deep link wa.me (envio assistido, sem confirmação de entrega)
  *
  * Todos os envios ficam registados na timeline (`entity_activities`) da entidade.
@@ -15,7 +14,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { normalizeWhatsAppNumber, type WhatsAppCallEntityType } from "@/hooks/useWhatsAppCall";
 
-export type WhatsAppSendChannel = "pro" | "ghl" | "link";
+export type WhatsAppSendChannel = "pro" | "link";
 
 export const WHATSAPP_MESSAGE_MAX_LENGTH = 4000;
 
@@ -40,7 +39,7 @@ export function applyTemplateVariables(
 }
 
 /**
- * Conversa WhatsApp existente para a entidade (necessária para enviar via GHL).
+ * Conversa WhatsApp existente para a entidade.
  */
 export function useEntityWhatsAppConversation(
   entityType: WhatsAppCallEntityType,
@@ -82,25 +81,6 @@ export function useEntityWhatsAppConversation(
   });
 }
 
-/** Canal WhatsApp GHL activo no workspace actual. */
-export function useGHLWhatsAppAvailable() {
-  const { currentWorkspace } = useWorkspace();
-  return useQuery({
-    queryKey: ["ghl-whatsapp-active", currentWorkspace?.id],
-    enabled: !!currentWorkspace?.id,
-    queryFn: async () => {
-      const { count, error } = await supabase
-        .from("workspace_ghl_social_channels")
-        .select("id", { count: "exact", head: true })
-        .eq("workspace_id", currentWorkspace!.id)
-        .eq("channel_type", "whatsapp")
-        .eq("is_active", true);
-      if (error) throw error;
-      return (count ?? 0) > 0;
-    },
-  });
-}
-
 interface SendInput {
   channel: WhatsAppSendChannel;
   message: string;
@@ -114,7 +94,6 @@ interface SendInput {
 
 const channelLabel: Record<WhatsAppSendChannel, string> = {
   pro: "FastCRM WhatsApp",
-  ghl: "WhatsApp (GHL)",
   link: "WhatsApp (envio assistido)",
 };
 
@@ -155,17 +134,6 @@ export function useSendWhatsAppMessage() {
         if (error) throw new Error(await readEdgeError(error, "Falha ao enviar pelo canal FastCRM"));
         if (data?.error) throw new Error(data.error);
         providerMessageId = data?.providerMessageId ?? null;
-      }
-
-      if (input.channel === "ghl") {
-        if (!input.conversationId)
-          throw new Error("Sem conversa WhatsApp no GHL para este contacto. Use 'Abrir no WhatsApp' ou inicie no Inbox.");
-        const { data, error } = await supabase.functions.invoke("ghl-send-message", {
-          body: { conversationId: input.conversationId, message: text, channel: "whatsapp" },
-        });
-        if (error) throw new Error(await readEdgeError(error, "Falha ao enviar via GHL"));
-        if (data?.error) throw new Error(data.error);
-        providerMessageId = data?.messageId ?? null;
       }
 
       const { error: actError } = await supabase.from("entity_activities").insert({

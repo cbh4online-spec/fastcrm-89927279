@@ -432,15 +432,6 @@ export const settingsSearchData: SearchableItem[] = [
     keywords: ["zoom", "google meet", "video", "reunião", "meeting"],
   },
   {
-    id: "integrations-ghl",
-    category: "integrations",
-    sectionTitle: "GoHighLevel",
-    sectionDescription: "Sincronizar contactos e mensagens",
-    itemTitle: "Configurar GHL",
-    itemDescription: "Sincronização CRM",
-    keywords: ["gohighlevel", "ghl", "crm", "sincronização", "contactos"],
-  },
-  {
     id: "integrations-api",
     category: "integrations",
     sectionTitle: "API & Webhooks",

@@ -14,8 +14,6 @@ import { PanelRightClose, PanelRight, PanelLeftClose, PanelLeft, Keyboard, Layou
 import { cn } from "@/lib/utils";
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";
-import { useGHLConversationSync } from "@/hooks/useGHLConversationSync";
-import { useWorkspaceGHLConfig } from "@/hooks/useWorkspaceGHLConfig";
 import { useWhatsAppZapiConnection } from "@/hooks/useWhatsAppZapiConnection";
 import { useSyncEmail, useActiveEmailConnection } from "@/hooks/useEmailConnection";
 import { useStaleConversationDetector } from "@/hooks/useStaleConversationDetector";
@@ -95,8 +93,6 @@ export function InboxView() {
   );
 
   // Sync hooks
-  const { syncConversations, isSyncing: isGHLSyncing } = useGHLConversationSync();
-  const { isConfigured: isGHLConfigured } = useWorkspaceGHLConfig();
   const { data: emailConnection } = useActiveEmailConnection();
   const syncEmail = useSyncEmail();
 
@@ -106,9 +102,8 @@ export function InboxView() {
   useEffect(() => {
     if (hasSyncedRef.current) return;
     hasSyncedRef.current = true;
-    if (isGHLConfigured) syncConversations(true, 2);
     if (emailConnection?.id) syncEmail.mutate(emailConnection.id);
-  }, [isGHLConfigured, emailConnection?.id]);
+  }, [emailConnection?.id]);
 
   const { trackInboxOpened } = useCRMAnalytics();
   const inboxTracked = useRef(false);

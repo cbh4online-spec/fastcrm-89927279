@@ -32,7 +32,6 @@ import {
 import {
   applyTemplateVariables,
   useEntityWhatsAppConversation,
-  useGHLWhatsAppAvailable,
   useSendWhatsAppMessage,
   WHATSAPP_MESSAGE_MAX_LENGTH,
   type WhatsAppSendChannel,
@@ -100,19 +99,17 @@ export function WhatsAppMessageDialog({
   const [channel, setChannel] = useState<WhatsAppSendChannel>("link");
 
   const { data: instance, isLoading: loadingInstance } = useWhatsAppProviderInstance();
-  const { data: ghlActive } = useGHLWhatsAppAvailable();
   const { data: conversation } = useEntityWhatsAppConversation(entityType, entityId, phone);
   const { data: templates = [] } = useWhatsAppProTemplates();
   const send = useSendWhatsAppMessage();
 
   const proAvailable = !assistedOnly && !!instance?.active;
-  const ghlAvailable = !assistedOnly && !!ghlActive && !!conversation?.id;
 
   useEffect(() => {
     if (!open || phase !== "compose") return;
-    setChannel(proAvailable ? "pro" : ghlAvailable ? "ghl" : "link");
+    setChannel(proAvailable ? "pro" : "link");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, proAvailable, ghlAvailable]);
+  }, [open, proAvailable]);
 
   useEffect(() => {
     if (!open) {
@@ -347,7 +344,7 @@ export function WhatsAppMessageDialog({
                 disabled={phase !== "compose"}
                 className="space-y-2"
               >
-                {!assistedOnly && <>
+                {!assistedOnly && (
                 <ChannelOption
                   value="pro"
                   disabled={!proAvailable || loadingInstance}
@@ -358,19 +355,7 @@ export function WhatsAppMessageDialog({
                       : "Sem canal WhatsApp ativo neste workspace."
                   }
                 />
-                <ChannelOption
-                  value="ghl"
-                  disabled={!ghlAvailable}
-                  title="WhatsApp (GHL)"
-                  hint={
-                    !ghlActive
-                      ? "Canal WhatsApp GHL não ativo neste workspace."
-                      : !conversation?.id
-                        ? "Sem conversa GHL existente para este número."
-                        : "Envia pela conversa GHL existente."
-                  }
-                />
-                </>}
+                )}
                 <ChannelOption
                   value="link"
                   title="Abrir no WhatsApp"
@@ -382,7 +367,7 @@ export function WhatsAppMessageDialog({
                   Na prospeção só está disponível o envio assistido: abre o WhatsApp e confirme com «Já enviei». O envio direto fica bloqueado até existir verificação de consentimento no servidor.
                 </p>
               )}
-              {!assistedOnly && !proAvailable && !ghlAvailable && (
+              {!assistedOnly && !proAvailable && (
                 <Alert>
                   <AlertCircle className="h-4 w-4" />
                   <AlertDescription className="flex flex-wrap items-center gap-1">
