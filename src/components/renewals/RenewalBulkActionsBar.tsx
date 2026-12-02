@@ -28,6 +28,21 @@ const STATUS_OPTIONS = [
   { value: "cancelled", label: "Cancelado" },
 ] as const;
 
+export interface SyncStripeResult {
+  synced: number;
+  failed: number;
+  auto_linked: number;
+  not_linked?: { reason: string }[];
+  /** Novos subscritores do Stripe que passaram a ter contrato no FastCRM. */
+  imported?: number;
+  import_skipped?: { reason: string }[];
+  import_pending?: number;
+  import_state?: string;
+  contacts_created?: number;
+  companies_created?: number;
+  results: any[];
+}
+
 export async function syncStripeRenewals(workspaceId: string, contractIds?: string[]) {
   const { data, error } = await supabase.functions.invoke("sync-stripe-renewals", {
     body: { workspace_id: workspaceId, ...(contractIds?.length ? { contract_ids: contractIds } : {}) },
@@ -38,7 +53,7 @@ export async function syncStripeRenewals(workspaceId: string, contractIds?: stri
     throw new Error(msg);
   }
   if (!data?.success) throw new Error(data?.error || "Falha na sincronização");
-  return data as { synced: number; failed: number; auto_linked: number; not_linked?: { reason: string }[]; results: any[] };
+  return data as SyncStripeResult;
 }
 
 const NOT_LINKED_LABEL: Record<string, string> = {
@@ -48,10 +63,37 @@ const NOT_LINKED_LABEL: Record<string, string> = {
   sem_subscricao_ativa: "sem subscrição ativa",
 };
 
-export function summarizeSync(d: { synced: number; failed: number; auto_linked: number; not_linked?: { reason: string }[]; results: any[] }) {
+const IMPORT_SKIPPED_LABEL: Record<string, string> = {
+  sem_email: "sem email no Stripe",
+  contrato_por_ligar: "já com contrato por ligar",
+  cliente_removido: "cliente removido no Stripe",
+  erro: "com erro",
+};
+
+export function importText(d: SyncStripeResult) {
+  const parts: string[] = [];
+  if (d.imported) {
+    const created = [
+      d.contacts_created ? `${d.contacts_created} ${d.contacts_created === 1 ? "contacto novo" : "contactos novos"}` : "",
+      d.companies_created ? `${d.companies_created} ${d.companies_created === 1 ? "empresa nova" : "empresas novas"}` : "",
+    ].filter(Boolean).join(", ");
+    parts.push(`${d.imported} ${d.imported === 1 ? "novo subscritor importado" : "novos subscritores importados"}${created ? ` (${created})` : ""}`);
+  }
+  if (d.import_pending) parts.push(`${d.import_pending} por importar: sincronize de novo`);
+  if (d.import_skipped?.length) {
+    const counts: Record<string, number> = {};
+    for (const n of d.import_skipped) counts[n.reason] = (counts[n.reason] || 0) + 1;
+    parts.push(`${d.import_skipped.length} não importados (${Object.entries(counts).map(([r, c]) => `${c} ${IMPORT_SKIPPED_LABEL[r] ?? r}`).join(", ")})`);
+  }
+  if (d.import_state === "sem_chave_propria") parts.push("novos subscritores não procurados: falta a chave Stripe deste workspace");
+  if (d.import_state === "erro") parts.push("não foi possível procurar novos subscritores no Stripe");
+  return parts.length ? ` · ${parts.join(" · ")}` : "";
+}
+
+export function summarizeSync(d: SyncStripeResult) {
   const payments = d.results.reduce((s, r) => s + (r.payments_added || 0), 0);
   const invoices = d.results.reduce((s, r) => s + (r.invoices_added || 0), 0);
-  return `${d.synced} sincronizados · ${d.auto_linked} ligados ao Stripe · ${payments} movimentos e ${invoices} faturas novas${d.failed ? ` · ${d.failed} com erro` : ""}${notLinkedText(d.not_linked)}`;
+  return `${d.synced} sincronizados · ${d.auto_linked} ligados ao Stripe · ${payments} movimentos e ${invoices} faturas novas${d.failed ? ` · ${d.failed} com erro` : ""}${importText(d)}${notLinkedText(d.not_linked)}`;
 }
 
 function notLinkedText(list?: { reason: string }[]) {

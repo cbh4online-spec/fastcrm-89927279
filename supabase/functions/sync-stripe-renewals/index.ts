@@ -4,6 +4,11 @@ import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { z } from "npm:zod@3.23.8";
 import { resolveStripeCustomer } from "../_shared/stripeCustomerResolver.ts";
+import { buildContractFromSubscription, IMPORTABLE_SUBSCRIPTION_STATUSES } from "../_shared/stripeSubscriptionImport.ts";
+
+// Limites por execução, para a função não exceder o tempo disponível; o resto fica para a sincronização seguinte.
+const IMPORT_LIMIT = 40;
+const IMPORT_SCAN_LIMIT = 2000;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -67,6 +72,7 @@ Deno.serve(async (req) => {
     // Auto-descoberta: contratos sem subscrição → procurar no Stripe por email dos contactos / nome
     const linked: string[] = [];
     const notLinked: { contract_id: string; reason: string }[] = [];
+    const usedSubs = new Set<string>();
     {
       let uq = db.from("renewal_contracts")
         .select("id, company_id, contact_id, company:companies(name)")
@@ -76,7 +82,7 @@ Deno.serve(async (req) => {
       const { data: unlinked } = await uq.limit(200);
       const { data: used } = await db.from("renewal_contracts").select("stripe_subscription_id")
         .eq("workspace_id", workspace_id).not("stripe_subscription_id", "is", null);
-      const usedSubs = new Set((used || []).map((r: any) => r.stripe_subscription_id));
+      (used || []).forEach((r: any) => usedSubs.add(r.stripe_subscription_id));
       for (const c of (unlinked || []) as any[]) {
         try {
           const emails = new Set<string>();
@@ -119,6 +125,98 @@ Deno.serve(async (req) => {
           }
         } catch (e: any) {
           console.error("[SYNC-STRIPE-RENEWALS] auto-link", c.id, e?.message);
+        }
+      }
+    }
+
+    // Novos subscritores: subscrições que existem no Stripe e ainda não têm contrato no FastCRM.
+    // Só na sincronização geral (sem contratos selecionados), só com utilizador autenticado (autor das fichas)
+    // e só quando o workspace tem a sua própria chave Stripe — nunca com a chave da plataforma.
+    const imported: string[] = [];
+    const importSkipped: { stripe_subscription_id: string; reason: string }[] = [];
+    let importPending = 0;
+    let contactsCreated = 0;
+    let companiesCreated = 0;
+    let importState: "done" | "sem_chave_propria" | "sem_utilizador" | "nao_aplicavel" | "erro" = "nao_aplicavel";
+    if (!contract_id && !contract_ids?.length) {
+      if (!cfg?.stripe_secret_key_encrypted) importState = "sem_chave_propria";
+      else if (!actorId) importState = "sem_utilizador";
+      else {
+        importState = "done";
+        try {
+          const productNames: Record<string, string> = {};
+          let scanned = 0;
+          for await (const sub of stripe.subscriptions.list({ status: "all", limit: 100, expand: ["data.customer", "data.customer.tax_ids"] }) as any) {
+            if (++scanned > IMPORT_SCAN_LIMIT) break;
+            if (!IMPORTABLE_SUBSCRIPTION_STATUSES.includes(sub.status) || usedSubs.has(sub.id)) continue;
+            if (imported.length >= IMPORT_LIMIT) { importPending++; continue; }
+            try {
+              const cu: any = typeof sub.customer === "string" ? await stripe.customers.retrieve(sub.customer, { expand: ["tax_ids"] }) : sub.customer;
+              if (!cu || cu.deleted) { importSkipped.push({ stripe_subscription_id: sub.id, reason: "cliente_removido" }); continue; }
+
+              // Proteção contra execuções em simultâneo: confirmar que continua sem contrato
+              const { data: already } = await db.from("renewal_contracts").select("id")
+                .eq("workspace_id", workspace_id).eq("stripe_subscription_id", sub.id).limit(1);
+              if (already?.length) { usedSubs.add(sub.id); continue; }
+
+              // Procura a pessoa/empresa no CRM (email → telefone → NIF) e só cria o que não existir
+              const party = await resolveStripeCustomer(db, {
+                workspaceId: workspace_id,
+                createdBy: actorId,
+                newSubscriber: true,
+                customer: { name: cu.name, email: cu.email, phone: cu.phone, tax_id: cu.tax_ids?.data?.[0]?.value },
+              });
+              if (!party.contactId && !party.companyId) {
+                importSkipped.push({ stripe_subscription_id: sub.id, reason: "sem_email" });
+                continue;
+              }
+              if (party.created) contactsCreated++;
+              if (party.companyCreated) companiesCreated++;
+
+              // Se a ficha já tem um contrato por ligar ao Stripe, não cria outro: fica para ligação manual
+              const ors = [party.contactId && `contact_id.eq.${party.contactId}`, party.companyId && `company_id.eq.${party.companyId}`].filter(Boolean).join(",");
+              const { data: pendingContracts } = await db.from("renewal_contracts").select("id")
+                .eq("workspace_id", workspace_id).is("stripe_subscription_id", null).neq("status", "cancelled").or(ors).limit(1);
+              if (pendingContracts?.length) {
+                importSkipped.push({ stripe_subscription_id: sub.id, reason: "contrato_por_ligar" });
+                continue;
+              }
+
+              for (const line of sub.items?.data ?? []) {
+                const pid = typeof line.price?.product === "string" ? line.price.product : null;
+                if (pid && !(pid in productNames)) {
+                  const p: any = await stripe.products.retrieve(pid).catch(() => null);
+                  productNames[pid] = p?.name || "";
+                }
+              }
+              const built = buildContractFromSubscription(sub, productNames);
+              const { data: newContract, error: insErr } = await db.from("renewal_contracts").insert({
+                ...built.contract,
+                workspace_id,
+                contact_id: party.contactId,
+                company_id: party.companyId,
+                owner_user_id: actorId,
+              }).select("id").maybeSingle();
+              if (insErr || !newContract) throw new Error(insErr?.message || "contrato não criado");
+              usedSubs.add(sub.id);
+              if (built.items.length) {
+                const { error: itErr } = await db.from("renewal_items")
+                  .insert(built.items.map((it) => ({ ...it, contract_id: newContract.id, workspace_id })));
+                if (itErr) console.error("[SYNC-STRIPE-RENEWALS] import items", sub.id, itErr.message);
+              }
+              await db.from("renewal_events").insert({
+                contract_id: newContract.id, workspace_id, event_type: "created",
+                payload_json: { source: "stripe_import", stripe_subscription_id: sub.id, stripe_customer_id: cu.id },
+              });
+              imported.push(newContract.id);
+            } catch (e: any) {
+              console.error("[SYNC-STRIPE-RENEWALS] import", sub.id, e?.message);
+              importSkipped.push({ stripe_subscription_id: sub.id, reason: "erro" });
+            }
+          }
+        } catch (e: any) {
+          console.error("[SYNC-STRIPE-RENEWALS] import list", e?.message);
+          importState = "erro";
         }
       }
     }
@@ -275,7 +373,14 @@ Deno.serve(async (req) => {
     }
 
     for (const r of results) r.auto_linked = linked.includes(r.contract_id);
-    return json({ success: true, synced: results.filter(r => r.ok).length, failed: results.filter(r => !r.ok).length, auto_linked: linked.length, not_linked: notLinked, results });
+    for (const r of results) r.imported = imported.includes(r.contract_id);
+    return json({
+      success: true, synced: results.filter(r => r.ok).length, failed: results.filter(r => !r.ok).length,
+      auto_linked: linked.length, not_linked: notLinked,
+      imported: imported.length, import_skipped: importSkipped, import_pending: importPending, import_state: importState,
+      contacts_created: contactsCreated, companies_created: companiesCreated,
+      results,
+    });
   } catch (e: any) {
     console.error("[SYNC-STRIPE-RENEWALS] fatal", e?.message);
     return json({ success: false, error: "internal_error" });
