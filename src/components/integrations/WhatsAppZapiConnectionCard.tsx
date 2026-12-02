@@ -9,6 +9,7 @@ import {
   useWhatsAppZapiConnection,
   useDisconnectWhatsAppZapi,
   useStatusWhatsAppZapi,
+  useZapiInstanceSharedElsewhere,
   type ZapiStatus,
 } from "@/hooks/useWhatsAppZapiConnection";
 import { useWhatsAppConfigureWebhook } from "@/hooks/useWhatsAppOps";
@@ -42,6 +43,7 @@ export function WhatsAppZapiConnectionCard() {
   const { data: conn, isLoading } = useWhatsAppZapiConnection();
   const disconnect = useDisconnectWhatsAppZapi();
   const refreshStatus = useStatusWhatsAppZapi();
+  const { data: sharedElsewhere } = useZapiInstanceSharedElsewhere(conn?.instance_id);
   const configureWebhook = useWhatsAppConfigureWebhook();
   const { isSuperAdmin } = useWorkspace();
   const [showQR, setShowQR] = useState(false);
@@ -153,6 +155,11 @@ export function WhatsAppZapiConnectionCard() {
               {webhookLastError && (
                 <div className="text-xs text-destructive bg-destructive/5 p-2 rounded">
                   Último erro: {webhookLastError}
+                </div>
+              )}
+              {sharedElsewhere && (
+                <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 p-2 rounded">
+                  Este número está ligado também noutro workspace. As respostas vão para o workspace que escreveu por último ao contacto.
                 </div>
               )}
               {conn?.last_error && status === "error" && (

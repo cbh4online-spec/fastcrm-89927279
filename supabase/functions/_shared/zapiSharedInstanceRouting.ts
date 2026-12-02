@@ -1,0 +1,164 @@
+// Encaminhamento de mensagens Z-API quando a mesma instância (instance_id)
+// está ligada em vários workspaces (linhas em whatsapp_zapi_connections).
+//
+// A Z-API só tem um URL de webhook (?ws=<workspace>), por isso todas as
+// mensagens chegam a esse workspace. Regra:
+//   - grupos: ficam sempre no workspace do URL (comportamento atual);
+//   - instância usada por um só workspace: workspace do URL (sem alterações);
+//   - instância partilhada, conversa 1:1: vai para o workspace que escreveu
+//     por último (mensagem outbound mais recente) a esse número, entre os
+//     workspaces que partilham o instance_id; sem nenhuma mensagem outbound
+//     (ou sem conversa em nenhum workspace) fica no workspace do URL.
+//   - empate: o workspace do URL ganha.
+
+// deno-lint-ignore no-explicit-any
+type AdminClient = any;
+
+export interface RoutingCandidate {
+  workspaceId: string;
+  /** sent_at da mensagem outbound mais recente desse workspace para o número. */
+  lastOutboundAt: string | null;
+}
+
+export interface RoutingDecisionInput {
+  defaultWorkspaceId: string;
+  isGroup: boolean;
+  /** Workspaces com uma linha em whatsapp_zapi_connections com o mesmo instance_id. */
+  sharingWorkspaceIds: string[];
+  candidates: RoutingCandidate[];
+}
+
+/** Chaves de conversa equivalentes para um telefone: só dígitos e '+' + dígitos. */
+export function threadKeysForPhone(phone: string | null | undefined): string[] {
+  const d = String(phone ?? "").replace(/\D/g, "");
+  if (!d) return [];
+  return [d, `+${d}`];
+}
+
+/** Decisão pura: devolve o workspace de destino. */
+export function chooseZapiTargetWorkspace(input: RoutingDecisionInput): string {
+  const { defaultWorkspaceId, isGroup, sharingWorkspaceIds, candidates } = input;
+  if (isGroup) return defaultWorkspaceId;
+  const allowed = new Set(sharingWorkspaceIds);
+  allowed.add(defaultWorkspaceId);
+  if (allowed.size < 2) return defaultWorkspaceId;
+
+  let best: string | null = null;
+  let bestTs = -Infinity;
+  for (const c of candidates) {
+    if (!c || !allowed.has(c.workspaceId) || !c.lastOutboundAt) continue;
+    const ts = Date.parse(c.lastOutboundAt);
+    if (!Number.isFinite(ts)) continue;
+    if (
+      ts > bestTs ||
+      (ts === bestTs && c.workspaceId === defaultWorkspaceId)
+    ) {
+      best = c.workspaceId;
+      bestTs = ts;
+    }
+  }
+  return best ?? defaultWorkspaceId;
+}
+
+export interface ZapiConnRef {
+  id: string;
+  workspace_id: string;
+  instance_id: string | null;
+}
+
+export interface ZapiRoutingResult {
+  workspaceId: string;
+  /** Linha de whatsapp_zapi_connections do workspace de destino. */
+  connection: ZapiConnRef;
+  /** Workspaces que partilham a instância (inclui sempre o do URL). */
+  sharingWorkspaceIds: string[];
+  rerouted: boolean;
+}
+
+/**
+ * Lookups na BD + decisão. Qualquer erro devolve o workspace do URL
+ * (comportamento anterior). Para instâncias de um só workspace faz apenas
+ * uma leitura a whatsapp_zapi_connections e devolve o workspace do URL.
+ */
+export async function resolveZapiTargetWorkspace(
+  admin: AdminClient,
+  params: {
+    defaultConnection: ZapiConnRef;
+    isGroup: boolean;
+    phoneDigits: string;
+  },
+): Promise<ZapiRoutingResult> {
+  const { defaultConnection, isGroup, phoneDigits } = params;
+  const defaultWs = defaultConnection.workspace_id;
+  const fallback: ZapiRoutingResult = {
+    workspaceId: defaultWs,
+    connection: defaultConnection,
+    sharingWorkspaceIds: [defaultWs],
+    rerouted: false,
+  };
+
+  const instanceId = defaultConnection.instance_id;
+  if (!instanceId) return fallback;
+
+  try {
+    const { data: conns, error: connErr } = await admin
+      .from("whatsapp_zapi_connections")
+      .select("id, workspace_id, instance_id")
+      .eq("instance_id", instanceId);
+    if (connErr || !Array.isArray(conns)) return fallback;
+
+    const sharing = (conns as ZapiConnRef[]).filter((c) => c.workspace_id !== defaultWs);
+    if (sharing.length === 0) return fallback;
+
+    const sharingWorkspaceIds = [defaultWs, ...sharing.map((c) => c.workspace_id)];
+    const sharedFallback: ZapiRoutingResult = { ...fallback, sharingWorkspaceIds };
+
+    const keys = threadKeysForPhone(phoneDigits);
+    if (isGroup || keys.length === 0) return sharedFallback;
+
+    const { data: convs, error: convErr } = await admin
+      .from("conversations")
+      .select("id, workspace_id")
+      .in("workspace_id", sharingWorkspaceIds)
+      .eq("channel", "whatsapp")
+      .in("external_thread_id", keys);
+    if (convErr || !Array.isArray(convs) || convs.length === 0) return sharedFallback;
+
+    const convsByWs = new Map<string, string[]>();
+    for (const c of convs as { id: string; workspace_id: string }[]) {
+      const list = convsByWs.get(c.workspace_id) ?? [];
+      list.push(c.id);
+      convsByWs.set(c.workspace_id, list);
+    }
+
+    const candidates: RoutingCandidate[] = await Promise.all(
+      [...convsByWs.entries()].map(async ([ws, convIds]) => {
+        const { data: last } = await admin
+          .from("messages")
+          .select("sent_at")
+          .eq("workspace_id", ws)
+          .in("conversation_id", convIds)
+          .eq("direction", "outbound")
+          .order("sent_at", { ascending: false })
+          .limit(1);
+        const row = Array.isArray(last) ? last[0] : null;
+        return { workspaceId: ws, lastOutboundAt: (row?.sent_at as string) ?? null };
+      }),
+    );
+
+    const target = chooseZapiTargetWorkspace({
+      defaultWorkspaceId: defaultWs,
+      isGroup,
+      sharingWorkspaceIds,
+      candidates,
+    });
+    if (target === defaultWs) return sharedFallback;
+
+    const targetConn = sharing.find((c) => c.workspace_id === target);
+    if (!targetConn) return sharedFallback;
+    return { workspaceId: target, connection: targetConn, sharingWorkspaceIds, rerouted: true };
+  } catch (e) {
+    console.warn(`[zapi-routing] fallback to url workspace: ${(e as Error).message}`);
+    return fallback;
+  }
+}
