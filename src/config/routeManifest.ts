@@ -298,6 +298,7 @@ export const ROUTE_MANIFEST: RouteEntry[] = [
   e("kpis",         "KPIs",             "/dashboard/kpis",              Gauge,       "vendas"),
   e("reports",      "Relatórios",       "/dashboard/reports",           BarChart3,   "vendas", { menuKey: "reports" }),
   e("reports-financial", "Financeiro",  "/dashboard/reports/financial", Euro,        "vendas", { menuKey: "reports" }),
+  e("reports-group", "Visão de grupo", "/dashboard/reports/group", Building2,    "vendas", { menuKey: "reports" }),
   e("strategy",     "Estratégia",       "/dashboard/strategy",          Brain,       "vendas"),
   e("checkout-admin","Funis de Checkout","/dashboard/checkout",         ShoppingCart, "vendas"),
 
@@ -646,7 +647,7 @@ const PRODUTOS_KEYS = [
 ];
 // Route keys de relatórios, actualmente em "vendas"/"ai-strategy", que passam para "Relatórios".
 const RELATORIOS_KEYS = [
-  "reports", "reports-financial", "kpis",
+  "reports", "reports-financial", "reports-group", "kpis",
   "daily-brief", "revenue-flight-control", "exec-command",
 ];
 // Route keys de verticais dentro de "operacoes", que passam para "Aplicações".

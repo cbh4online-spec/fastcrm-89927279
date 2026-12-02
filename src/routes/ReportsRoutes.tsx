@@ -12,6 +12,7 @@ const ReportsDashboards = lazy(() => import("@/pages/ReportsDashboards"));
 const ReportDashboardView = lazy(() => import("@/pages/ReportDashboardView"));
 const ReportsGoals = lazy(() => import("@/pages/ReportsGoals"));
 const ReportsFinancial = lazy(() => import("@/pages/ReportsFinancial"));
+const ReportsGroup = lazy(() => import("@/pages/ReportsGroup"));
 
 export function ReportsRoutes() {
   return (
@@ -24,6 +25,7 @@ export function ReportsRoutes() {
       <Route path="/dashboard/reports/growth" element={<ReportsGrowth />} />
       <Route path="/dashboard/reports/sales" element={<ReportsSales />} />
       <Route path="/dashboard/reports/financial" element={<ReportsFinancial />} />
+      <Route path="/dashboard/reports/group" element={<ReportsGroup />} />
       <Route path="/dashboard/reports/goals" element={<ReportsGoals />} />
       <Route path="/dashboard/reports/dashboards" element={<ReportsDashboards />} />
       <Route path="/dashboard/reports/dashboards/:id" element={<ReportDashboardView />} />
