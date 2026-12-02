@@ -3,6 +3,8 @@
  * Regras iguais às dos restantes relatórios: só documentos emitidos (enviado, pago, parcialmente pago,
  * em atraso), sem proformas nem orçamentos, e as notas de crédito abatem ao total.
  * "Faturado" é o valor sem IVA; "recebido" e "por receber" são valores com IVA, por serem o que entra em caixa.
+ * A mesma fatura importada em mais de um workspace (ex.: o mesmo SAF-T em dois workspaces da mesma empresa)
+ * conta uma só vez: identifica-se pelo ATCUD, depois pelo hash SAF-T, depois por NIF do emitente + número + data + valor.
  */
 import { isCountableInvoice } from "@/lib/finance/rentalAttribution";
 
@@ -19,6 +21,10 @@ export interface GroupInvoice {
   amount_paid: number | string | null;
   issue_date: string;
   currency: string | null;
+  invoice_number?: string | null;
+  atcud?: string | null;
+  saft_atcud?: string | null;
+  saft_hash?: string | null;
 }
 
 export interface GroupWorkspaceRow {
@@ -60,6 +66,8 @@ export interface GroupFinancials {
   internal: { net: number; invoices: number; excluded: boolean };
   /** Faturas noutra moeda que não EUR: ficam fora das somas. */
   otherCurrencyInvoices: number;
+  /** Cópias da mesma fatura noutros workspaces, contadas uma só vez. */
+  duplicates: { copies: number; net: number; pairs: string[] };
 }
 
 /** NIF genérico de "consumidor final" em Portugal: não identifica ninguém. */
@@ -95,16 +103,82 @@ const num = (value: number | string | null | undefined) => {
 
 const round2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
+const normCode = (value: string | null | undefined) => (value || "").toString().trim().toUpperCase().replace(/\s+/g, "");
+
+/**
+ * Identificador fiscal da fatura, igual em todas as cópias: ATCUD; sem ATCUD, o hash SAF-T;
+ * sem ambos, NIF do emitente (o do workspace) + número + data + valor. Sem NIF do workspace,
+ * a chave fica presa ao próprio workspace e nunca junta faturas de workspaces diferentes.
+ */
+export function invoiceFiscalKey(
+  inv: Pick<GroupInvoice, "atcud" | "saft_atcud" | "saft_hash" | "invoice_number" | "issue_date" | "subtotal" | "workspace_id" | "id">,
+  issuerTaxIds: Record<string, string | null | undefined> = {},
+): string {
+  const atcud = normCode(inv.atcud || inv.saft_atcud);
+  if (atcud) return `atcud:${atcud}`;
+  const hash = normCode(inv.saft_hash);
+  if (hash) return `hash:${hash}`;
+  const number = normCode(inv.invoice_number);
+  if (!number) return `id:${inv.id}`;
+  const issuer = normalizeTaxId(issuerTaxIds[inv.workspace_id]) ?? `ws:${inv.workspace_id}`;
+  return `num:${issuer}|${number}|${inv.issue_date}|${num(inv.subtotal).toFixed(2)}`;
+}
+
+/**
+ * Remove cópias da mesma fatura em workspaces diferentes. Fica a cópia de um workspace que não seja
+ * `deprioritizeWorkspaceId` (o workspace que consolida), escolhida por ordem do nome do workspace.
+ */
+export function dedupeGroupInvoices(
+  invoices: GroupInvoice[],
+  options: { workspaceNames: Record<string, string>; issuerTaxIds?: Record<string, string | null | undefined>; deprioritizeWorkspaceId?: string | null },
+): { invoices: GroupInvoice[]; copies: number; net: number; pairs: string[] } {
+  const byKey = new Map<string, GroupInvoice[]>();
+  for (const inv of invoices) {
+    const key = invoiceFiscalKey(inv, options.issuerTaxIds);
+    const list = byKey.get(key);
+    if (list) list.push(inv);
+    else byKey.set(key, [inv]);
+  }
+  const rank = (inv: GroupInvoice) =>
+    `${inv.workspace_id === options.deprioritizeWorkspaceId ? 1 : 0}|${options.workspaceNames[inv.workspace_id] ?? inv.workspace_id}|${inv.id}`;
+  const kept: GroupInvoice[] = [];
+  let copies = 0;
+  let net = 0;
+  const pairs = new Set<string>();
+  for (const list of byKey.values()) {
+    if (list.length === 1) { kept.push(list[0]); continue; }
+    const sorted = [...list].sort((a, b) => (rank(a) < rank(b) ? -1 : 1));
+    kept.push(sorted[0]);
+    for (const extra of sorted.slice(1)) {
+      copies += 1;
+      if (isCountableInvoice({ id: extra.id, status: extra.status, document_type: extra.document_type, client_name: extra.client_name, total: extra.total })) {
+        net += (extra.document_type === "credit_note" ? -1 : 1) * num(extra.subtotal);
+      }
+    }
+    const names = Array.from(new Set(list.map((i) => options.workspaceNames[i.workspace_id] ?? "Workspace"))).sort();
+    if (names.length > 1) pairs.add(names.join(" e "));
+  }
+  return { invoices: kept, copies, net: round2(net), pairs: Array.from(pairs) };
+}
+
 export interface GroupFinancialsOptions {
   workspaceNames: Record<string, string>;
   /** NIF dos workspaces incluídos, para reconhecer faturação entre empresas do grupo. */
   groupTaxIds?: (string | null | undefined)[];
   /** Quando verdadeiro, a faturação entre empresas do grupo não entra nas somas. */
   excludeInternal?: boolean;
+  /** NIF de cada workspace (emitente), para reconhecer a mesma fatura em workspaces da mesma empresa. */
+  issuerTaxIds?: Record<string, string | null | undefined>;
+  /** Workspace que consolida: numa fatura repetida, fica a cópia do outro workspace. */
+  deprioritizeWorkspaceId?: string | null;
 }
 
-export function computeGroupFinancials(invoices: GroupInvoice[], options: GroupFinancialsOptions): GroupFinancials {
+export function computeGroupFinancials(allInvoices: GroupInvoice[], options: GroupFinancialsOptions): GroupFinancials {
   const { workspaceNames, excludeInternal = false } = options;
+  const deduped = dedupeGroupInvoices(allInvoices, {
+    workspaceNames, issuerTaxIds: options.issuerTaxIds, deprioritizeWorkspaceId: options.deprioritizeWorkspaceId,
+  });
+  const invoices = deduped.invoices;
   const groupTaxIds = new Set((options.groupTaxIds ?? []).map(normalizeTaxId).filter((v): v is string => !!v));
 
   const wsMap = new Map<string, { net: number; received: number; outstanding: number; invoices: number; clients: Set<string> }>();
@@ -207,6 +281,7 @@ export function computeGroupFinancials(invoices: GroupInvoice[], options: GroupF
     clients,
     internal: { ...internal, net: round2(internal.net) },
     otherCurrencyInvoices,
+    duplicates: { copies: deduped.copies, net: deduped.net, pairs: deduped.pairs },
   };
 }
 
