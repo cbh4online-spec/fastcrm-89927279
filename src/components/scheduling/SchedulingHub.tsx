@@ -1,18 +1,17 @@
 import { useState, useMemo } from 'react';
-import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, addMonths, subMonths } from 'date-fns';
+import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, addMonths, subMonths, isSameDay, isWithinInterval, isSameMonth, min as minDate, max as maxDate } from 'date-fns';
+import { toast } from 'sonner';
+import { Input } from '@/components/ui/input';
 import {
   CalendarDays,
   Clock,
   Briefcase,
   CalendarClock,
   Plus,
-  PanelLeft,
-  PanelLeftClose,
   RefreshCw,
   Settings,
   MoreHorizontal,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -48,8 +47,6 @@ import { EmbedWidgetGenerator } from '@/components/scheduling/EmbedWidgetGenerat
 import { OccupancyMapView } from '@/components/scheduling/OccupancyMapView';
 
 // Common components
-import { Toolbar } from '@/components/common/Toolbar';
-import { FilterSidebar, FilterGroup } from '@/components/common/FilterSidebar';
 import { IXEntityTabs, type IXTabDef } from '@/components/entity/ix/IXEntityTabs';
 
 import { Loader2 } from 'lucide-react';
@@ -58,7 +55,7 @@ import { Loader2 } from 'lucide-react';
 type TabValue = 'calendar' | 'meetings' | 'services' | 'availability' | 'booking-links' | 'analytics' | 'embed' | 'occupancy';
 
 const pageTabs: IXTabDef[] = [
-  { id: 'calendar', label: 'Agenda' },
+  { id: 'calendar', label: 'Calendário' },
   { id: 'meetings', label: 'Reuniões' },
   { id: 'services', label: 'Serviços' },
   { id: 'availability', label: 'Disponibilidade' },
@@ -69,49 +66,6 @@ const pageTabs: IXTabDef[] = [
 ];
 
 
-const sortOptions = [
-  { value: 'date_asc', label: 'Data (próximos)' },
-  { value: 'date_desc', label: 'Data (recentes)' },
-  { value: 'name_asc', label: 'Nome (A-Z)' },
-];
-
-const filterGroups: FilterGroup[] = [
-  {
-    id: 'type',
-    label: 'Tipo de Evento',
-    icon: <CalendarDays className="h-4 w-4" />,
-    defaultOpen: true,
-    items: [
-      { id: 'type_meeting', label: 'Reuniões', icon: <Clock className="h-4 w-4" /> },
-      { id: 'type_task', label: 'Tarefas' },
-      { id: 'type_reminder', label: 'Lembretes' },
-      { id: 'type_block', label: 'Bloqueios' },
-    ],
-  },
-  {
-    id: 'status',
-    label: 'Estado',
-    icon: <Clock className="h-4 w-4" />,
-    defaultOpen: false,
-    items: [
-      { id: 'status_confirmed', label: 'Confirmado' },
-      { id: 'status_pending', label: 'Pendente' },
-      { id: 'status_cancelled', label: 'Cancelado' },
-    ],
-  },
-  {
-    id: 'timing',
-    label: 'Período',
-    icon: <CalendarClock className="h-4 w-4" />,
-    defaultOpen: false,
-    items: [
-      { id: 'timing_today', label: 'Hoje' },
-      { id: 'timing_week', label: 'Esta semana' },
-      { id: 'timing_month', label: 'Este mês' },
-    ],
-  },
-];
-
 export function SchedulingHub() {
   const [activeTab, setActiveTab] = useState<TabValue>('calendar');
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -121,11 +75,7 @@ export function SchedulingHub() {
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [defaultEventDate, setDefaultEventDate] = useState<Date>(new Date());
 
-  // New state for reorganized UI
-  const [showFilterSidebar, setShowFilterSidebar] = useState(false);
-  const [activeFilterId, setActiveFilterId] = useState<string | undefined>();
   const [searchValue, setSearchValue] = useState('');
-  const [sortValue, setSortValue] = useState('date_asc');
 
   const {
     calendars,
@@ -138,15 +88,17 @@ export function SchedulingHub() {
     toggleCalendarSelection,
     selectAllCalendars,
     deselectAllCalendars,
+    refresh: refreshCalendars,
   } = useCalendars();
 
-  // Calculate date range for events (current month + buffer)
+  // Período carregado: o mês visível ±1 mês, alargado sempre à semana atual (para «Hoje» e «Esta semana»).
   const dateRange = useMemo(() => {
+    const today = new Date();
     const monthStart = startOfMonth(subMonths(currentDate, 1));
     const monthEnd = endOfMonth(addMonths(currentDate, 1));
     return {
-      start: startOfWeek(monthStart, { weekStartsOn: 1 }),
-      end: endOfWeek(monthEnd, { weekStartsOn: 1 }),
+      start: minDate([startOfWeek(monthStart, { weekStartsOn: 1 }), startOfWeek(today, { weekStartsOn: 1 })]),
+      end: maxDate([endOfWeek(monthEnd, { weekStartsOn: 1 }), endOfWeek(today, { weekStartsOn: 1 })]),
     };
   }, [currentDate]);
 
@@ -156,7 +108,24 @@ export function SchedulingHub() {
     createEvent,
     updateEvent,
     deleteEvent,
+    refresh: refreshEvents,
   } = useCalendarEvents(selectedCalendarIds, dateRange);
+
+  // Pesquisa por título, descrição, local ou contacto associado
+  const visibleEvents = useMemo(() => {
+    const q = searchValue.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (!q) return events;
+    return events.filter((e) =>
+      [e.title, e.description, e.location, e.lead?.name, e.contact?.name, e.company?.name]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q)),
+    );
+  }, [events, searchValue]);
+
+  const handleRefresh = async () => {
+    await Promise.all([refreshCalendars(), refreshEvents()]);
+    toast.success('Calendário atualizado');
+  };
 
   const handleCreateCalendar = () => {
     setEditingCalendar(null);
@@ -177,6 +146,12 @@ export function SchedulingHub() {
   };
 
   const handleCreateEvent = (date: Date) => {
+    // Sem calendários não é possível criar eventos: abre logo a criação do primeiro calendário.
+    if (calendars.length === 0) {
+      toast.info('Crie primeiro um calendário para poder marcar eventos.');
+      handleCreateCalendar();
+      return;
+    }
     setEditingEvent(null);
     setDefaultEventDate(date);
     setShowEventModal(true);
@@ -199,17 +174,17 @@ export function SchedulingHub() {
     await deleteEvent(id);
   };
 
-  const handleFilterSelect = (filterId: string) => {
-    setActiveFilterId(filterId);
-  };
-
-  // Stats for badges
-  const stats = useMemo(() => ({
-    events: events.length,
-    calendars: calendars.length,
-  }), [events, calendars]);
-
-  const filtersActive = !!activeFilterId;
+  // Indicadores: mês visível, hoje e semana atual (segunda a domingo)
+  const stats = useMemo(() => {
+    const now = new Date();
+    const week = { start: startOfWeek(now, { weekStartsOn: 1 }), end: endOfWeek(now, { weekStartsOn: 1 }) };
+    return {
+      month: events.filter((e) => isSameMonth(new Date(e.start_time), currentDate)).length,
+      calendars: calendars.length,
+      today: events.filter((e) => isSameDay(new Date(e.start_time), now)).length,
+      week: events.filter((e) => isWithinInterval(new Date(e.start_time), week)).length,
+    };
+  }, [events, calendars, currentDate]);
 
   if (calendarsLoading) {
     return (
@@ -219,51 +194,13 @@ export function SchedulingHub() {
     );
   }
 
-  const getActionForTab = () => {
-    switch (activeTab) {
-      case 'calendar':
-        return {
-          label: 'Novo Evento',
-          icon: <Plus className="h-4 w-4" />,
-          onClick: () => handleCreateEvent(new Date()),
-        };
-      case 'meetings':
-        return {
-          label: 'Nova Reunião',
-          icon: <Plus className="h-4 w-4" />,
-          onClick: () => {},
-        };
-      case 'services':
-        return {
-          label: 'Novo Serviço',
-          icon: <Plus className="h-4 w-4" />,
-          onClick: () => {},
-        };
-      case 'availability':
-        return {
-          label: 'Nova Disponibilidade',
-          icon: <Plus className="h-4 w-4" />,
-          onClick: () => {},
-        };
-      default:
-        return undefined;
-    }
-  };
+  const getActionForTab = () =>
+    activeTab === 'calendar'
+      ? { label: 'Novo evento', onClick: () => handleCreateEvent(currentDate) }
+      : undefined;
 
   return (
     <div className="flex h-full -m-6">
-      {/* Filter Sidebar - Only shown for calendar tab */}
-      {activeTab === 'calendar' && (
-        <FilterSidebar
-          filterGroups={filterGroups}
-          activeFilterId={activeFilterId}
-          onFilterSelect={handleFilterSelect}
-          onClearFilter={() => setActiveFilterId(undefined)}
-          isOpen={showFilterSidebar}
-          onClose={() => setShowFilterSidebar(false)}
-        />
-      )}
-
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* IX Header */}
@@ -272,7 +209,7 @@ export function SchedulingHub() {
             <div className="min-w-0">
               <h1 className="text-3xl font-bold tracking-tight text-foreground">Centro de Agendamento</h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                {stats.calendars} calendários ativos · {stats.events} eventos
+                {stats.calendars} {stats.calendars === 1 ? 'calendário' : 'calendários'} · {stats.month} {stats.month === 1 ? 'evento' : 'eventos'} no mês visível
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -290,14 +227,10 @@ export function SchedulingHub() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuItem onClick={handleCreateCalendar}>
-                    <Settings className="h-4 w-4 mr-2" /> Gerir calendários
+                    <Settings className="h-4 w-4 mr-2" /> Novo calendário
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setShowFilterSidebar(!showFilterSidebar)}>
-                    {showFilterSidebar ? <PanelLeftClose className="h-4 w-4 mr-2" /> : <PanelLeft className="h-4 w-4 mr-2" />}
-                    {showFilterSidebar ? 'Ocultar filtros' : 'Mostrar filtros'}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleRefresh}>
                     <RefreshCw className="h-4 w-4 mr-2" /> Atualizar
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -317,27 +250,10 @@ export function SchedulingHub() {
         {/* KPI Tiles - neutral */}
         <div className="px-6 pt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Eventos', value: stats.events, Icon: CalendarDays },
+            { label: 'Hoje', value: stats.today, Icon: Clock },
+            { label: 'Esta semana', value: stats.week, Icon: Briefcase },
+            { label: 'No mês visível', value: stats.month, Icon: CalendarDays },
             { label: 'Calendários', value: stats.calendars, Icon: CalendarClock },
-            {
-              label: 'Hoje',
-              value: events.filter(e => {
-                const d = new Date(e.start_time);
-                return d.toDateString() === new Date().toDateString();
-              }).length,
-              Icon: Clock,
-            },
-            {
-              label: 'Esta Semana',
-              value: events.filter(e => {
-                const d = new Date(e.start_time);
-                const now = new Date();
-                const end = new Date(now);
-                end.setDate(end.getDate() + 7);
-                return d >= now && d <= end;
-              }).length,
-              Icon: Briefcase,
-            },
           ].map(({ label, value, Icon }) => (
             <div key={label} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
               <div className="flex items-start justify-between gap-3">
@@ -356,50 +272,48 @@ export function SchedulingHub() {
         <div className="px-6 pt-4 flex-1 flex flex-col min-h-0">
 
 
-        {/* Toolbar - Only shown for calendar tab */}
-        {activeTab === 'calendar' && (
-          <Toolbar
-            searchValue={searchValue}
-            searchPlaceholder="Pesquisar eventos..."
-            onSearchChange={setSearchValue}
-            showFilters={true}
-            filtersActive={filtersActive}
-            onToggleFilters={() => setShowFilterSidebar(!showFilterSidebar)}
-            onClearFilters={() => setActiveFilterId(undefined)}
-            sortOptions={sortOptions}
-            sortValue={sortValue}
-            onSortChange={setSortValue}
-            leftActions={
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowFilterSidebar(!showFilterSidebar)}
-                className="gap-2"
-              >
-                {showFilterSidebar ? (
-                  <PanelLeftClose className="h-4 w-4" />
-                ) : (
-                  <PanelLeft className="h-4 w-4" />
-                )}
+        {/* Barra do calendário: pesquisa, novo calendário e atualizar */}
+        {activeTab === 'calendar' && calendars.length > 0 && (
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <Input
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              placeholder="Pesquisar eventos por título, local ou contacto"
+              className="h-9 w-full max-w-sm"
+              aria-label="Pesquisar eventos"
+            />
+            <div className="ml-auto flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={handleCreateCalendar} className="gap-2">
+                <Plus className="h-4 w-4" />
+                Novo calendário
               </Button>
-            }
-            rightActions={
-              <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" onClick={handleCreateCalendar} className="gap-2">
-                  <Settings className="h-4 w-4" />
-                  Calendários
-                </Button>
-                <Button variant="ghost" size="sm" className="gap-2">
-                  <RefreshCw className="h-4 w-4" />
-                </Button>
-              </div>
-            }
-          />
+              <Button variant="ghost" size="sm" onClick={handleRefresh} className="gap-2" aria-label="Atualizar calendário" title="Atualizar">
+                <RefreshCw className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
         )}
 
         {/* Tab Content */}
         <div className="flex-1 overflow-hidden">
-          {activeTab === 'calendar' && (
+          {activeTab === 'calendar' && calendars.length === 0 && (
+            <div className="flex h-full items-start justify-center pt-10">
+              <div className="max-w-md rounded-2xl border border-dashed border-border bg-card p-8 text-center">
+                <CalendarDays className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
+                <h2 className="text-lg font-semibold">Ainda não tem calendários</h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Os eventos ficam sempre dentro de um calendário (por exemplo «Reuniões», «Formações» ou o nome de quem atende).
+                  Crie o primeiro para começar a marcar.
+                </p>
+                <Button className="mt-5 gap-2" onClick={handleCreateCalendar}>
+                  <Plus className="h-4 w-4" />
+                  Criar o primeiro calendário
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'calendar' && calendars.length > 0 && (
             <div className="flex h-full gap-4">
               <CalendarSidebar
                 calendars={calendars}
@@ -413,7 +327,10 @@ export function SchedulingHub() {
               />
               <div className="flex-1">
                 <CalendarGlobalView
-                  events={events}
+                  events={visibleEvents}
+                  currentDate={currentDate}
+                  onDateChange={setCurrentDate}
+                  hideCreateButton
                   calendars={calendars}
                   groups={groups}
                   selectedCalendarIds={selectedCalendarIds}

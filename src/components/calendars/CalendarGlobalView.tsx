@@ -29,6 +29,11 @@ interface CalendarGlobalViewProps {
   selectedCalendarIds: string[];
   onCreateEvent: (date: Date) => void;
   onEventClick: (event: CalendarEvent) => void;
+  /** Data visível, controlada por quem usa o componente (para carregar os eventos do período certo). */
+  currentDate?: Date;
+  onDateChange?: (date: Date) => void;
+  /** Esconde o botão «Evento» quando a página já tem um botão de criar. */
+  hideCreateButton?: boolean;
 }
 
 export function CalendarGlobalView({
@@ -38,10 +43,18 @@ export function CalendarGlobalView({
   selectedCalendarIds,
   onCreateEvent,
   onEventClick,
+  currentDate: controlledDate,
+  onDateChange,
+  hideCreateButton,
 }: CalendarGlobalViewProps) {
   const [globalViewMode, setGlobalViewMode] = useState<GlobalViewMode>('agenda');
   const [calendarViewMode, setCalendarViewMode] = useState<CalendarViewMode>('month');
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [internalDate, setInternalDate] = useState(new Date());
+  const currentDate = controlledDate ?? internalDate;
+  const setCurrentDate = (date: Date) => {
+    if (onDateChange) onDateChange(date);
+    else setInternalDate(date);
+  };
   const [filters, setFilters] = useState<CalendarFilters>({
     search: '',
     calendarType: '',
@@ -104,7 +117,7 @@ export function CalendarGlobalView({
   };
 
   const globalModeConfig = [
-    { key: 'agenda' as GlobalViewMode, icon: CalendarDays, label: 'Agenda' },
+    { key: 'agenda' as GlobalViewMode, icon: CalendarDays, label: 'Grelha' },
     { key: 'list' as GlobalViewMode, icon: List, label: 'Lista' },
     { key: 'heatmap' as GlobalViewMode, icon: Flame, label: 'Carga' },
   ];
@@ -207,6 +220,7 @@ export function CalendarGlobalView({
             </div>
 
             {/* Create event button */}
+            {!hideCreateButton && (
             <Button 
               onClick={() => onCreateEvent(currentDate)}
               className="rounded-xl bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg shadow-primary/20 transition-all duration-200 hover:shadow-xl hover:shadow-primary/30 hover:scale-105"
@@ -214,6 +228,7 @@ export function CalendarGlobalView({
               <Plus className="h-4 w-4 mr-2" />
               Evento
             </Button>
+            )}
           </div>
         </div>
       </div>

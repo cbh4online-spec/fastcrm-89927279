@@ -80,6 +80,16 @@ export function FullCalendarAgenda({
       });
   }, [events, selectedCalendarIds, calendarColorMap]);
 
+  // O FullCalendar só lê initialView/initialDate ao montar: sem isto, as setas, «Hoje» e Dia/Semana/Mês
+  // mudavam o título mas a grelha ficava sempre no mesmo mês.
+  useEffect(() => {
+    const api = calRef.current?.getApi?.();
+    if (!api) return;
+    const target = viewModeMap[viewMode];
+    if (api.view?.type !== target) api.changeView(target, currentDate);
+    else api.gotoDate(currentDate);
+  }, [loaded, viewMode, currentDate]);
+
   const handleDateClick = useCallback(
     (info: any) => {
       onCreateEvent(info.date);
