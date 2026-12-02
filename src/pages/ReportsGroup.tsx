@@ -136,11 +136,14 @@ export default function ReportsGroup() {
 
   const range = useMemo(() => groupPeriodRange(period, lisbonTodayYmd()), [period]);
   const { data, isLoading, isError, error } = useGroupInvoices(selectedIds, range.from, range.to);
-  const { data: groupTaxIds = [] } = useGroupWorkspaceTaxIds(selectedIds);
+  const { data: issuerTaxIds = {} } = useGroupWorkspaceTaxIds(selectedIds);
+  const groupTaxIds = useMemo(() => Object.values(issuerTaxIds).filter((t): t is string => !!t), [issuerTaxIds]);
 
   const result = useMemo(
-    () => computeGroupFinancials(data?.invoices ?? [], { workspaceNames, groupTaxIds, excludeInternal }),
-    [data, workspaceNames, groupTaxIds, excludeInternal],
+    () => computeGroupFinancials(data?.invoices ?? [], {
+      workspaceNames, groupTaxIds, excludeInternal, issuerTaxIds, deprioritizeWorkspaceId: currentWorkspace?.id ?? null,
+    }),
+    [data, workspaceNames, groupTaxIds, excludeInternal, issuerTaxIds, currentWorkspace?.id],
   );
 
   const filteredClients = useMemo(() => {
@@ -266,6 +269,14 @@ export default function ReportsGroup() {
                 </>
               )}
             </div>
+
+            {result.duplicates.copies > 0 && !loading && (
+              <p className="rounded-md border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-xs text-blue-700 dark:text-blue-300">
+                {formatNumber(result.duplicates.copies)} {result.duplicates.copies === 1 ? "fatura existe" : "faturas existem"} em mais de um workspace
+                ({result.duplicates.pairs.join("; ")}) e {result.duplicates.copies === 1 ? "foi contada" : "foram contadas"} uma só vez.
+                Valor que estaria duplicado: {formatCurrency(result.duplicates.net)} sem IVA.
+              </p>
+            )}
 
             {(data?.truncated || result.otherCurrencyInvoices > 0) && !loading && (
               <p className="rounded-md border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-xs text-yellow-700 dark:text-yellow-400">

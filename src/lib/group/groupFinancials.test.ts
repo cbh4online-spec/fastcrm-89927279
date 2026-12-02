@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  computeGroupFinancials, groupClientKey, groupClientsCsv, groupPeriodRange, normalizeTaxId, type GroupInvoice,
+  computeGroupFinancials, groupClientKey, groupClientsCsv, groupPeriodRange, invoiceFiscalKey, normalizeTaxId, type GroupInvoice,
 } from "./groupFinancials";
 
 const inv = (over: Partial<GroupInvoice>): GroupInvoice => ({
@@ -101,6 +101,41 @@ describe("computeGroupFinancials", () => {
     ]);
     expect(r.otherCurrencyInvoices).toBe(1);
     expect(r.totals.net).toBe(220);
+  });
+});
+
+describe("faturas repetidas entre workspaces", () => {
+  it("conta uma só vez a mesma fatura (mesmo ATCUD) em dois workspaces e fica a cópia fora do consolidador", () => {
+    const r = computeGroupFinancials([
+      inv({ id: "a", workspace_id: "ws-a", saft_atcud: "JF8K-166", invoice_number: "FT FAC4/166", subtotal: 615 }),
+      inv({ id: "b", workspace_id: "ws-b", saft_atcud: "JF8K-166", invoice_number: "FT FAC4/166", subtotal: 615 }),
+      inv({ id: "c", workspace_id: "ws-a", saft_atcud: "JF8K-167", subtotal: 100 }),
+    ], { workspaceNames: names, deprioritizeWorkspaceId: "ws-a" });
+    expect(r.totals.net).toBe(715);
+    expect(r.totals.invoices).toBe(2);
+    expect(r.duplicates).toEqual({ copies: 1, net: 615, pairs: ["Metodopare e Mymia Hub"] });
+    expect(r.byWorkspace.find((w) => w.workspaceId === "ws-b")?.net).toBe(615);
+    expect(r.byWorkspace.find((w) => w.workspaceId === "ws-a")?.net).toBe(100);
+  });
+  it("sem ATCUD usa o hash SAF-T, e depois NIF do emitente + número + data + valor", () => {
+    const taxIds = { "ws-a": "509625690", "ws-b": "PT509625690", "ws-c": null };
+    const base = { invoice_number: "FT 1/10", issue_date: "2026-03-10", subtotal: 50 };
+    expect(invoiceFiscalKey(inv({ ...base, saft_hash: "abc" }), taxIds)).toBe("hash:ABC");
+    expect(invoiceFiscalKey(inv({ ...base, workspace_id: "ws-a" }), taxIds))
+      .toBe(invoiceFiscalKey(inv({ ...base, workspace_id: "ws-b" }), taxIds));
+    // Workspace sem NIF nunca se junta a outro só pelo número
+    expect(invoiceFiscalKey(inv({ ...base, workspace_id: "ws-c" }), taxIds))
+      .not.toBe(invoiceFiscalKey(inv({ ...base, workspace_id: "ws-a" }), taxIds));
+  });
+  it("não junta faturas diferentes nem cópias no mesmo workspace sem chave fiscal", () => {
+    const r = computeGroupFinancials([
+      inv({ id: "x", workspace_id: "ws-a", saft_atcud: "A-1", subtotal: 10 }),
+      inv({ id: "y", workspace_id: "ws-b", saft_atcud: "A-2", subtotal: 10 }),
+      inv({ id: "z1", workspace_id: "ws-c", invoice_number: null, subtotal: 5 }),
+      inv({ id: "z2", workspace_id: "ws-c", invoice_number: null, subtotal: 5 }),
+    ], { workspaceNames: names });
+    expect(r.totals.net).toBe(30);
+    expect(r.duplicates.copies).toBe(0);
   });
 });
 
