@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { chooseZapiTargetWorkspace, threadKeysForPhone } from "./zapiSharedInstanceRouting.ts";
+import { chooseZapiTargetWorkspace, resolveZapiTargetWorkspace, threadKeysForPhone } from "./zapiSharedInstanceRouting.ts";
 
 const URL_WS = "ws-metodopare";
 const OTHER = "ws-mymya-hub";
@@ -113,4 +113,55 @@ Deno.test("ignora workspaces que não partilham a instância e datas inválidas"
 Deno.test("chaves de conversa: dígitos e +dígitos", () => {
   assertEquals(threadKeysForPhone("+351 912 573 978"), ["351912573978", "+351912573978"]);
   assertEquals(threadKeysForPhone(""), []);
+});
+
+// Cliente falso mínimo: cada tabela devolve linhas conforme os filtros pedidos.
+// deno-lint-ignore no-explicit-any
+function fakeAdmin(tables: Record<string, (filters: unknown[][]) => unknown[]>): any {
+  return {
+    from(table: string) {
+      const filters: unknown[][] = [];
+      // deno-lint-ignore no-explicit-any
+      const q: any = {
+        select: () => q,
+        order: () => q,
+        limit: () => q,
+        eq: (k: string, v: unknown) => (filters.push(["eq", k, v]), q),
+        neq: (k: string, v: unknown) => (filters.push(["neq", k, v]), q),
+        in: (k: string, v: unknown) => (filters.push(["in", k, v]), q),
+        then: (resolve: (r: unknown) => void) => resolve({ data: tables[table]?.(filters) ?? [], error: null }),
+      };
+      return q;
+    },
+  };
+}
+
+const sharedConns = () => [
+  { id: "c1", workspace_id: URL_WS, instance_id: "I" },
+  { id: "c2", workspace_id: OTHER, instance_id: "I" },
+];
+
+Deno.test("mensagem só com LID vai para o workspace da conversa com esse LID", async () => {
+  const admin = fakeAdmin({
+    whatsapp_zapi_connections: sharedConns,
+    conversations: (f) => f.some((x) => x[1] === "channel_metadata->>chat_lid" && x[2] === "4642943565855") ? [{ workspace_id: OTHER }] : [],
+  });
+  const r = await resolveZapiTargetWorkspace(admin, {
+    defaultConnection: { id: "c1", workspace_id: URL_WS, instance_id: "I" },
+    isGroup: false,
+    phoneDigits: "",
+    chatLid: "4642943565855",
+  });
+  assertEquals([r.workspaceId, r.rerouted], [OTHER, true]);
+});
+
+Deno.test("LID desconhecido fica no workspace do URL", async () => {
+  const admin = fakeAdmin({ whatsapp_zapi_connections: sharedConns, conversations: () => [] });
+  const r = await resolveZapiTargetWorkspace(admin, {
+    defaultConnection: { id: "c1", workspace_id: URL_WS, instance_id: "I" },
+    isGroup: false,
+    phoneDigits: "",
+    chatLid: "999",
+  });
+  assertEquals([r.workspaceId, r.rerouted], [URL_WS, false]);
 });

@@ -268,6 +268,7 @@ Deno.serve(async (req) => {
       defaultConnection: { id: conn.id, workspace_id: workspaceId, instance_id: conn.instance_id ?? null },
       isGroup,
       phoneDigits: isGroup ? '' : senderPhone,
+      chatLid: isGroup ? null : chatLid,
     });
     const targetWorkspaceId = routing.workspaceId;
     const targetConn = routing.connection;
@@ -394,47 +395,23 @@ Deno.serve(async (req) => {
       if (senderPhone) {
         existingConv = await findConv((q) => q.in('external_thread_id', [senderPhone, `+${senderPhone}`]));
       }
-      if (chatLid) {
-        const lidConv =
-          (await findConv((q) => q.eq('channel_metadata->>chat_lid', chatLid))) ??
-          (await findConv((q) => q.eq('external_thread_id', chatLid)));
-        if (!existingConv) {
-          existingConv = lidConv;
-          if (lidConv && senderPhone && lidConv.external_thread_id === chatLid) {
-            // Conversa criada só com o LID: passa a ter o número real.
-            await admin
-              .from('conversations')
-              .update({
-                external_thread_id: senderPhone,
-                channel_metadata: { ...(lidConv.channel_metadata ?? {}), phone: senderPhone, chat_lid: chatLid, ...(senderName && direction === 'inbound' ? { push_name: senderName } : {}) },
-              })
-              .eq('id', lidConv.id);
-            console.log(`[zapi-webhook] LID_CONV_PROMOTED ws=${targetWorkspaceId}`);
-          }
-        } else if (lidConv && lidConv.id !== existingConv.id && lidConv.external_thread_id === chatLid) {
-          // Duas conversas do mesmo contacto: as mensagens da conversa do LID
-          // passam para a conversa do número.
-          const { error: mvErr } = await admin
-            .from('messages')
-            .update({ conversation_id: existingConv.id })
-            .eq('conversation_id', lidConv.id);
-          if (!mvErr) {
-            await admin
-              .from('conversations')
-              .update({ status: 'archived', unread_count: 0, channel_metadata: { ...(lidConv.channel_metadata ?? {}), merged_into: existingConv.id } })
-              .eq('id', lidConv.id);
-            console.log(`[zapi-webhook] LID_CONV_MERGED ws=${targetWorkspaceId}`);
-          } else {
-            console.warn(`[zapi-webhook] LID merge failed: ${mvErr.message}`);
-          }
+      if (chatLid && !existingConv) {
+        existingConv =
+          (await findConv((q) => q.eq('channel_metadata->>chat_lid', chatLid).neq('status', 'archived'))) ??
+          (await findConv((q) => q.eq('external_thread_id', chatLid).neq('status', 'archived')));
+        if (existingConv && senderPhone && existingConv.external_thread_id === chatLid) {
+          // Conversa criada só com o LID: passa a ter o número real.
+          const meta = { ...(existingConv.channel_metadata ?? {}), phone: senderPhone, chat_lid: chatLid, ...(senderName && direction === 'inbound' ? { push_name: senderName } : {}) };
+          await admin.from('conversations').update({ external_thread_id: senderPhone, channel_metadata: meta }).eq('id', existingConv.id);
+          existingConv.external_thread_id = senderPhone;
+          existingConv.channel_metadata = meta;
+          console.log(`[zapi-webhook] LID_CONV_PROMOTED ws=${targetWorkspaceId}`);
         }
-        if (existingConv && existingConv.channel_metadata?.chat_lid !== chatLid && existingConv.external_thread_id !== chatLid) {
-          await admin
-            .from('conversations')
-            .update({ channel_metadata: { ...(existingConv.channel_metadata ?? {}), chat_lid: chatLid } })
-            .eq('id', existingConv.id);
-          existingConv.channel_metadata = { ...(existingConv.channel_metadata ?? {}), chat_lid: chatLid };
-        }
+      }
+      if (chatLid && existingConv && existingConv.channel_metadata?.chat_lid !== chatLid) {
+        const meta = { ...(existingConv.channel_metadata ?? {}), chat_lid: chatLid };
+        await admin.from('conversations').update({ channel_metadata: meta }).eq('id', existingConv.id);
+        existingConv.channel_metadata = meta;
       }
     }
 
@@ -484,6 +461,39 @@ Deno.serve(async (req) => {
         return jsonRes({ ok: true, error: 'conv_create_failed' });
       }
       conversationId = newConv.id;
+    }
+
+    // Conversas antigas só com o LID (por exemplo respostas enviadas do
+    // telemóvel antes de se conhecer o número), em qualquer workspace que
+    // partilhe a instância: as mensagens passam para esta conversa.
+    if (!isGroup && chatLid && senderPhone) {
+      try {
+        const { data: ghosts } = await admin
+          .from('conversations')
+          .select('id, channel_metadata')
+          .in('workspace_id', routing.sharingWorkspaceIds)
+          .eq('channel', 'whatsapp')
+          .eq('external_thread_id', chatLid)
+          .neq('id', conversationId)
+          .neq('status', 'archived');
+        for (const g of (ghosts ?? []) as { id: string; channel_metadata: Record<string, unknown> | null }[]) {
+          const { error: mvErr } = await admin
+            .from('messages')
+            .update({ conversation_id: conversationId, workspace_id: targetWorkspaceId })
+            .eq('conversation_id', g.id);
+          if (mvErr) {
+            console.warn(`[zapi-webhook] LID merge failed: ${mvErr.message}`);
+            continue;
+          }
+          await admin
+            .from('conversations')
+            .update({ status: 'archived', unread_count: 0, channel_metadata: { ...(g.channel_metadata ?? {}), merged_into: conversationId } })
+            .eq('id', g.id);
+          console.log(`[zapi-webhook] LID_CONV_MERGED ws=${targetWorkspaceId}`);
+        }
+      } catch (e) {
+        console.warn(`[zapi-webhook] LID merge error: ${(e as Error).message}`);
+      }
     }
 
     // Insert message
