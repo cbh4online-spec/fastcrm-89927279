@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { Resend } from "../_shared/resendGateway.ts";
 import {
   STORE_WEBHOOK_EVENTS,
@@ -11,7 +12,7 @@ import {
 
 // Process digital deliverables after payment
 async function processDeliverables(
-  supabaseClient: ReturnType<typeof createClient>,
+  supabaseClient: SupabaseClient<any, any, any, any, any>,
   order: Record<string, unknown>,
   workspaceId: string
 ) {
@@ -154,7 +155,7 @@ async function processDeliverables(
 // Efeitos de pagamento confirmado (stock, entregáveis, emails, automações).
 // Só corre depois da transição atómica pending → paid ter afetado exatamente 1 linha.
 async function runPaidSideEffects(
-  supabaseClient: ReturnType<typeof createClient>,
+  supabaseClient: SupabaseClient<any, any, any, any, any>,
   supabaseUrl: string,
   supabaseKey: string,
   workspaceId: string,

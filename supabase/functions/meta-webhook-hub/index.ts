@@ -1,4 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
  * Meta Webhook Hub — unified endpoint for all Meta webhook events:
@@ -142,7 +143,7 @@ Deno.serve(async (req) => {
 });
 
 async function handleLeadgen(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient<any, any, any, any, any>,
   workspaceId: string,
   asset: { page_access_token?: string },
   value: any
@@ -175,7 +176,7 @@ async function handleLeadgen(
 }
 
 async function handleMessaging(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient<any, any, any, any, any>,
   workspaceId: string,
   asset: { page_access_token?: string; asset_type?: string },
   messagingEvent: any,

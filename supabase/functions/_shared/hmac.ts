@@ -4,7 +4,7 @@
 // - Comparação timing-safe.
 // - Falha fechada se secret obrigatório estiver ausente (configurable).
 // - Regista sempre o resultado em webhook_security_events (via supabase admin client passado pelo caller).
-import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 export type ValidationMode = "hmac" | "shared_secret" | "token" | "none";
 export type ValidationOutcome =

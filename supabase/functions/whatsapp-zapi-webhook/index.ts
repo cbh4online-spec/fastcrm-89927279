@@ -2,7 +2,7 @@
 // Receives all events from Z-API instance (messages, status changes, etc.)
 // Public endpoint (no JWT) — secured via workspace_id query param + instance_id match.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { createClient } from '@supabase/supabase-js';
 import { corsHeaders } from '../_shared/cors.ts';
 import { validateWebhook, logSecurityEvent, getRemoteIp } from '../_shared/hmac.ts';
 import { extractGroupIdFromPayload, normalizeParticipantId } from '../_shared/whatsappGroups.ts';

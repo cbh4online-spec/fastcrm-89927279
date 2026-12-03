@@ -23,6 +23,9 @@ export interface NormalizeResult {
   message_id: string;
   is_new_conversation: boolean;
   is_duplicate: boolean;
+  // Present when the channel resolves the message to a CRM party.
+  contact_id?: string | null;
+  lead_id?: string | null;
 }
 
 /**
@@ -30,7 +33,7 @@ export interface NormalizeResult {
  * Handles deduplication, find-or-create conversation, message insert, and conversation update.
  */
 export async function normalizeIncomingMessage(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<any, any, any, any, any>,
   msg: NormalizedMessage
 ): Promise<NormalizeResult> {
   // 1. Deduplication: check if message already exists by external_message_id
