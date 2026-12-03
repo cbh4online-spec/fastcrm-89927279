@@ -112,19 +112,18 @@ import { z as z3 } from "npm:zod@^3.25.76";
 var list_leads_default = defineTool4({
   name: "list_leads",
   title: "Listar leads",
-  description:
-    "Lista as leads de um workspace, das mais recentes para as mais antigas, com paginação (offset) e o total de leads que cumprem os filtros. Para ler todas, repetir com offset = next_offset até next_offset ser null. Exclui leads arquivadas, salvo pedido em contrário.",
+  description: "Lista as leads de um workspace, das mais recentes para as mais antigas, com pagina\xE7\xE3o (offset) e o total de leads que cumprem os filtros. Para ler todas, repetir com offset = next_offset at\xE9 next_offset ser null. Exclui leads arquivadas, salvo pedido em contr\xE1rio.",
   inputSchema: {
     workspace_id: z3.string().uuid().describe("ID do workspace (ver list_workspaces)."),
     status: z3.string().trim().max(40).optional().describe("Estado da lead (ex.: new, in_progress, qualified)."),
     source: z3.string().trim().max(80).optional().describe("Origem exata (ex.: Pharliss, whatsapp, meta_lead_ads, registo)."),
-    created_from: z3.string().trim().max(40).optional().describe("Só leads criadas a partir desta data/hora (ISO 8601)."),
-    created_to: z3.string().trim().max(40).optional().describe("Só leads criadas até esta data/hora (ISO 8601)."),
-    sem_contacto: z3.boolean().optional().describe("true = só leads ainda sem primeiro contacto (first_contacted_at vazio)."),
+    created_from: z3.string().trim().max(40).optional().describe("S\xF3 leads criadas a partir desta data/hora (ISO 8601)."),
+    created_to: z3.string().trim().max(40).optional().describe("S\xF3 leads criadas at\xE9 esta data/hora (ISO 8601)."),
+    sem_contacto: z3.boolean().optional().describe("true = s\xF3 leads ainda sem primeiro contacto (first_contacted_at vazio)."),
     query: z3.string().trim().min(2).max(80).optional().describe("Procura no nome, email ou telefone."),
     incluir_arquivadas: z3.boolean().default(false).describe("Incluir leads arquivadas."),
-    limit: z3.number().int().min(1).max(200).default(50).describe("Resultados por página (máx. 200)."),
-    offset: z3.number().int().min(0).max(100000).default(0).describe("Quantas leads saltar (paginação)."),
+    limit: z3.number().int().min(1).max(200).default(50).describe("Resultados por p\xE1gina (m\xE1x. 200)."),
+    offset: z3.number().int().min(0).max(1e5).default(0).describe("Quantas leads saltar (pagina\xE7\xE3o).")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (input, ctx) => {
@@ -132,15 +131,10 @@ var list_leads_default = defineTool4({
     const supabase = supabaseForUser(ctx);
     const limit = input.limit ?? 50;
     const offset = input.offset ?? 0;
-    let q = supabase
-      .from("leads")
-      .select(
-        "id, name, email, phone, company_name, city, source, status, lead_score, icp_fit_score, ai_temperature, estimated_value, origin_campaign, origin_course, tags, first_contacted_at, last_contact_at, awaiting_open, assigned_to, created_at",
-        { count: "exact" },
-      )
-      .eq("workspace_id", input.workspace_id)
-      .order("created_at", { ascending: false })
-      .range(offset, offset + limit - 1);
+    let q = supabase.from("leads").select(
+      "id, name, email, phone, company_name, city, source, status, lead_score, icp_fit_score, ai_temperature, estimated_value, origin_campaign, origin_course, tags, first_contacted_at, last_contact_at, awaiting_open, assigned_to, created_at",
+      { count: "exact" }
+    ).eq("workspace_id", input.workspace_id).order("created_at", { ascending: false }).range(offset, offset + limit - 1);
     if (!input.incluir_arquivadas) q = q.is("archived_at", null);
     if (input.status) q = q.eq("status", input.status);
     if (input.source) q = q.eq("source", input.source);
@@ -157,7 +151,7 @@ var list_leads_default = defineTool4({
     const total = count ?? rows.length;
     const next = offset + rows.length < total ? offset + rows.length : null;
     return jsonResult({ total, offset, count: rows.length, next_offset: next, leads: rows });
-  },
+  }
 });
 
 // src/lib/mcp/tools/create-lead.ts
@@ -291,9 +285,82 @@ var create_task_default = defineTool8({
   }
 });
 
-// src/lib/mcp/tools/get-whatsapp-conversation.ts
+// src/lib/mcp/tools/add-lead-tag.ts
 import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@0.25.0";
-import { z as z9 } from "npm:zod@^3.25.76";
+import { z as z8 } from "npm:zod@^3.25.76";
+
+// src/lib/mcp/safeRead.ts
+async function isWorkspaceMember(supabase, workspaceId, userId) {
+  const { data, error } = await supabase.from("workspace_members").select("user_id").eq("workspace_id", workspaceId).eq("user_id", userId).limit(1);
+  return !error && (data?.length ?? 0) > 0;
+}
+async function auditCall(supabase, ctx, tool, workspaceId, startedAt, ok) {
+  try {
+    await supabase.from("mcp_tool_audit").insert({
+      user_id: ctx.getUserId(),
+      workspace_id: workspaceId,
+      client_id: ctx.getClientId() ?? null,
+      tool_name: tool,
+      duration_ms: Date.now() - startedAt,
+      ok
+    });
+  } catch {
+  }
+}
+
+// src/lib/mcp/tools/add-lead-tag.ts
+function normalizeTag(raw) {
+  return raw.trim().replace(/\s+/g, " ");
+}
+var add_lead_tag_default = defineTool9({
+  name: "add_lead_tag",
+  title: "Adicionar etiqueta a uma lead",
+  description: "Acrescenta uma etiqueta a uma lead existente, sem remover as etiquetas j\xE1 l\xE1 est\xE3o. Se a lead j\xE1 tiver essa etiqueta (ignorando mai\xFAsculas), nada \xE9 alterado.",
+  inputSchema: {
+    workspace_id: z8.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    lead_id: z8.string().uuid().describe("ID da lead (ver list_leads)."),
+    tag: z8.string().trim().min(1).max(60).describe("Etiqueta a acrescentar (ex.: quente, follow-up).")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async (input, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    const tag = normalizeTag(input.tag);
+    if (!tag) return errorResult("A etiqueta n\xE3o pode ser vazia.");
+    let ok = false;
+    try {
+      if (!await isWorkspaceMember(supabase, input.workspace_id, ctx.getUserId())) {
+        return errorResult("Sem acesso a este workspace.");
+      }
+      const { data: lead, error: leadError } = await supabase.from("leads").select("id, name, tags").eq("id", input.lead_id).eq("workspace_id", input.workspace_id).maybeSingle();
+      if (leadError) return errorResult(leadError.message);
+      if (!lead) return errorResult("Lead n\xE3o encontrada neste workspace.");
+      const existing = Array.isArray(lead.tags) ? lead.tags.filter((t) => typeof t === "string") : [];
+      const already = existing.some((t) => t.toLowerCase() === tag.toLowerCase());
+      if (already) {
+        ok = true;
+        return jsonResult({ lead_id: lead.id, tags: existing, added: false });
+      }
+      const merged = [...existing, tag];
+      const { data: updated, error: updateError } = await supabase.from("leads").update({ tags: merged }).eq("id", input.lead_id).eq("workspace_id", input.workspace_id).select("id, name, tags").maybeSingle();
+      if (updateError) return errorResult(updateError.message);
+      if (!updated) return errorResult("A lead n\xE3o p\xF4de ser atualizada.");
+      ok = true;
+      return jsonResult({
+        lead_id: updated.id,
+        tags: updated.tags ?? merged,
+        added: true
+      });
+    } finally {
+      await auditCall(supabase, ctx, "add_lead_tag", input.workspace_id, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/get-whatsapp-conversation.ts
+import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z10 } from "npm:zod@^3.25.76";
 
 // src/lib/mcp/whatsapp/gateway.ts
 var digits = (v) => v.replace(/\D/g, "");
@@ -629,14 +696,14 @@ async function getWhatsAppConversation(gateway, params) {
 }
 
 // src/lib/mcp/whatsapp/toolShared.ts
-import { z as z8 } from "npm:zod@^3.25.76";
+import { z as z9 } from "npm:zod@^3.25.76";
 var whatsappTargetSchema = {
-  workspace_id: z8.string().uuid().describe("ID do workspace (ver list_workspaces)."),
-  phone: z8.string().trim().max(32).optional().describe("Telefone do destinat\xE1rio (formato internacional)."),
-  contact_id: z8.string().uuid().optional().describe("ID do contacto CRM (alternativa a phone)."),
-  lead_id: z8.string().uuid().optional().describe("ID da lead (alternativa a phone)."),
-  purpose: z8.enum(["transactional", "marketing"]).optional().describe("Finalidade do envio. 'marketing' exige consentimento expl\xEDcito. Predefini\xE7\xE3o: marketing."),
-  idempotency_key: z8.string().trim().max(120).optional().describe("Chave de idempot\xEAncia opcional.")
+  workspace_id: z9.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+  phone: z9.string().trim().max(32).optional().describe("Telefone do destinat\xE1rio (formato internacional)."),
+  contact_id: z9.string().uuid().optional().describe("ID do contacto CRM (alternativa a phone)."),
+  lead_id: z9.string().uuid().optional().describe("ID da lead (alternativa a phone)."),
+  purpose: z9.enum(["transactional", "marketing"]).optional().describe("Finalidade do envio. 'marketing' exige consentimento expl\xEDcito. Predefini\xE7\xE3o: marketing."),
+  idempotency_key: z9.string().trim().max(120).optional().describe("Chave de idempot\xEAncia opcional.")
 };
 function toolError(e) {
   if (e instanceof McpWhatsAppError) return errorResult(`${e.code}: ${e.message}`);
@@ -646,13 +713,13 @@ function toolError(e) {
 
 // src/lib/mcp/tools/get-whatsapp-conversation.ts
 var { purpose: _purpose, idempotency_key: _key, ...targetSchema } = whatsappTargetSchema;
-var get_whatsapp_conversation_default = defineTool9({
+var get_whatsapp_conversation_default = defineTool10({
   name: "get_whatsapp_conversation",
   title: "Ler conversa WhatsApp",
   description: "Devolve o hist\xF3rico recente de uma conversa WhatsApp do workspace, identificada por telefone, contacto ou lead. Apenas leitura.",
   inputSchema: {
     ...targetSchema,
-    limit: z9.number().int().min(1).max(100).default(25).describe("N\xFAmero m\xE1ximo de mensagens (mais recentes).")
+    limit: z10.number().int().min(1).max(100).default(25).describe("N\xFAmero m\xE1ximo de mensagens (mais recentes).")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (input, ctx) => {
@@ -667,35 +734,14 @@ var get_whatsapp_conversation_default = defineTool9({
 });
 
 // src/lib/mcp/tools/get-pipeline-summary.ts
-import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@0.25.0";
-import { z as z10 } from "npm:zod@^3.25.76";
-
-// src/lib/mcp/safeRead.ts
-async function isWorkspaceMember(supabase, workspaceId, userId) {
-  const { data, error } = await supabase.from("workspace_members").select("user_id").eq("workspace_id", workspaceId).eq("user_id", userId).limit(1);
-  return !error && (data?.length ?? 0) > 0;
-}
-async function auditCall(supabase, ctx, tool, workspaceId, startedAt, ok) {
-  try {
-    await supabase.from("mcp_tool_audit").insert({
-      user_id: ctx.getUserId(),
-      workspace_id: workspaceId,
-      client_id: ctx.getClientId() ?? null,
-      tool_name: tool,
-      duration_ms: Date.now() - startedAt,
-      ok
-    });
-  } catch {
-  }
-}
-
-// src/lib/mcp/tools/get-pipeline-summary.ts
-var get_pipeline_summary_default = defineTool10({
+import { defineTool as defineTool11 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z11 } from "npm:zod@^3.25.76";
+var get_pipeline_summary_default = defineTool11({
   name: "get_pipeline_summary",
   title: "Resumo do pipeline",
   description: "Contagens e valor total das oportunidades por estado num workspace, sem nomes nem contactos.",
   inputSchema: {
-    workspace_id: z10.string().uuid().describe("ID do workspace (ver list_workspaces).")
+    workspace_id: z11.string().uuid().describe("ID do workspace (ver list_workspaces).")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ workspace_id }, ctx) => {
@@ -729,21 +775,21 @@ var get_pipeline_summary_default = defineTool10({
 });
 
 // src/lib/mcp/tools/list-my-open-tasks.ts
-import { defineTool as defineTool11 } from "npm:@lovable.dev/mcp-js@0.25.0";
-import { z as z11 } from "npm:zod@^3.25.76";
+import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z12 } from "npm:zod@^3.25.76";
 var lisbonDay = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon" }).format(d);
 function daysUntilLisbon(dueAt, now = /* @__PURE__ */ new Date()) {
   const a = Date.parse(lisbonDay(new Date(dueAt)));
   const b = Date.parse(lisbonDay(now));
   return Math.round((a - b) / 864e5);
 }
-var list_my_open_tasks_default = defineTool11({
+var list_my_open_tasks_default = defineTool12({
   name: "list_my_open_tasks",
   title: "As minhas tarefas abertas",
   description: "Lista as tarefas abertas atribu\xEDdas ao utilizador autenticado, sem dados de contacto.",
   inputSchema: {
-    workspace_id: z11.string().uuid().describe("ID do workspace (ver list_workspaces)."),
-    limit: z11.number().int().min(1).max(50).default(20).describe("M\xE1ximo de tarefas.")
+    workspace_id: z12.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    limit: z12.number().int().min(1).max(50).default(20).describe("M\xE1ximo de tarefas.")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ workspace_id, limit }, ctx) => {
@@ -775,16 +821,16 @@ var list_my_open_tasks_default = defineTool11({
 });
 
 // src/lib/mcp/tools/search-public-catalog.ts
-import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@0.25.0";
-import { z as z12 } from "npm:zod@^3.25.76";
-var search_public_catalog_default = defineTool12({
+import { defineTool as defineTool13 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z13 } from "npm:zod@^3.25.76";
+var search_public_catalog_default = defineTool13({
   name: "search_public_catalog",
   title: "Pesquisar cat\xE1logo p\xFAblico",
   description: "Procura produtos publicados na loja do workspace (nome, SKU, pre\xE7o p\xFAblico, disponibilidade), sem custos nem margens.",
   inputSchema: {
-    workspace_id: z12.string().uuid().describe("ID do workspace (ver list_workspaces)."),
-    query: z12.string().trim().min(2).max(80).describe("Nome ou SKU a procurar."),
-    limit: z12.number().int().min(1).max(50).default(20).describe("M\xE1ximo de produtos.")
+    workspace_id: z13.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    query: z13.string().trim().min(2).max(80).describe("Nome ou SKU a procurar."),
+    limit: z13.number().int().min(1).max(50).default(20).describe("M\xE1ximo de produtos.")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ workspace_id, query, limit }, ctx) => {
@@ -815,55 +861,12 @@ var search_public_catalog_default = defineTool12({
   }
 });
 
-// src/lib/mcp/tools/add-lead-tag.ts
-import { defineTool as defineToolTag } from "npm:@lovable.dev/mcp-js@0.25.0";
-import { z as zTag } from "npm:zod@^3.25.76";
-var add_lead_tag_default = defineToolTag({
-  name: "add_lead_tag",
-  title: "Etiquetar leads",
-  description:
-    "Acrescenta uma etiqueta (tag) a uma lista de leads de um workspace, sem apagar as etiquetas que já têm. Serve para criar segmentos de email marketing e marcar lotes de contacto. Não altera mais nenhum campo. Aplica RLS.",
-  inputSchema: {
-    workspace_id: zTag.string().uuid().describe("ID do workspace (ver list_workspaces)."),
-    lead_ids: zTag.array(zTag.string().uuid()).min(1).max(200).describe("IDs das leads (máx. 200)."),
-    tag: zTag.string().trim().min(2).max(60).describe("Etiqueta a acrescentar."),
-  },
-  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  handler: async ({ workspace_id, lead_ids, tag }, ctx) => {
-    if (!ctx.isAuthenticated()) return unauthenticated();
-    const supabase = supabaseForUser(ctx);
-    const { data, error } = await supabase
-      .from("leads")
-      .select("id, tags")
-      .eq("workspace_id", workspace_id)
-      .in("id", lead_ids);
-    if (error) return errorResult(error.message);
-    let updated = 0;
-    let unchanged = 0;
-    const failed = [];
-    for (const row of data ?? []) {
-      const tags = Array.isArray(row.tags) ? row.tags : [];
-      if (tags.includes(tag)) { unchanged++; continue; }
-      const { error: upErr } = await supabase
-        .from("leads")
-        .update({ tags: [...tags, tag] })
-        .eq("id", row.id)
-        .eq("workspace_id", workspace_id);
-      if (upErr) failed.push(row.id); else updated++;
-    }
-    const found = new Set((data ?? []).map((r) => r.id));
-    const not_found = lead_ids.filter((id) => !found.has(id));
-    return jsonResult({ tag, updated, unchanged, failed, not_found });
-  },
-});
-
-
 // src/lib/mcp/index.ts
 var projectRef = "eumnfkccyvlyoyjchiwe";
 var mcp_default = defineMcp({
   name: "fastcrm-mcp",
   title: "FastCRM",
-  version: "0.5.0",
+  version: "0.3.0",
   instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp n\xE3o est\xE3o dispon\xEDveis por esta via. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,

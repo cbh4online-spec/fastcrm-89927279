@@ -111,7 +111,7 @@
       {
         "name": "list_leads",
         "title": "Listar leads",
-        "description": "Lista as leads mais recentes de um workspace, com filtro opcional por estado.",
+        "description": "Lista as leads de um workspace, das mais recentes para as mais antigas, com paginação (offset) e o total de leads que cumprem os filtros. Para ler todas, repetir com offset = next_offset até next_offset ser null. Exclui leads arquivadas, salvo pedido em contrário.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -128,14 +128,51 @@
             "status": {
               "type": "string",
               "maxLength": 40,
-              "description": "Estado da lead (ex.: new, qualified)."
+              "description": "Estado da lead (ex.: new, in_progress, qualified)."
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "Origem exata (ex.: Pharliss, whatsapp, meta_lead_ads, registo)."
+            },
+            "created_from": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "Só leads criadas a partir desta data/hora (ISO 8601)."
+            },
+            "created_to": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "Só leads criadas até esta data/hora (ISO 8601)."
+            },
+            "sem_contacto": {
+              "type": "boolean",
+              "description": "true = só leads ainda sem primeiro contacto (first_contacted_at vazio)."
+            },
+            "query": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80,
+              "description": "Procura no nome, email ou telefone."
+            },
+            "incluir_arquivadas": {
+              "type": "boolean",
+              "default": false,
+              "description": "Incluir leads arquivadas."
             },
             "limit": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 50,
-              "default": 20,
-              "description": "Número máximo de resultados."
+              "maximum": 200,
+              "default": 50,
+              "description": "Resultados por página (máx. 200)."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "description": "Quantas leads saltar (paginação)."
             }
           },
           "required": [
@@ -359,6 +396,46 @@
           "required": [
             "workspace_id",
             "title"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "add_lead_tag",
+        "title": "Adicionar etiqueta a uma lead",
+        "description": "Acrescenta uma etiqueta a uma lead existente, sem remover as etiquetas já lá estão. Se a lead já tiver essa etiqueta (ignorando maiúsculas), nada é alterado.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "lead_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID da lead (ver list_leads)."
+            },
+            "tag": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60,
+              "description": "Etiqueta a acrescentar (ex.: quente, follow-up)."
+            }
+          },
+          "required": [
+            "workspace_id",
+            "lead_id",
+            "tag"
           ],
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"
