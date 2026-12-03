@@ -61582,6 +61582,40 @@ export type Database = {
           },
         ]
       }
+      meta_data_deletion_requests: {
+        Row: {
+          completed_at: string | null
+          confirmation_code: string
+          created_at: string
+          facebook_user_id: string
+          id: string
+          kind: string
+          pages_affected: number
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          confirmation_code: string
+          created_at?: string
+          facebook_user_id: string
+          id?: string
+          kind: string
+          pages_affected?: number
+          status?: string
+        }
+        Update: {
+          completed_at?: string | null
+          confirmation_code?: string
+          created_at?: string
+          facebook_user_id?: string
+          id?: string
+          kind?: string
+          pages_affected?: number
+          status?: string
+        }
+        Relationships: []
+      }
       meta_lead_ads_receipts: {
         Row: {
           created_at: string
@@ -61894,6 +61928,7 @@ export type Database = {
       meta_lead_pages: {
         Row: {
           accept_all_forms: boolean
+          authorized_by_fb_user_id: string | null
           check_contacts: boolean
           create_opportunity: boolean
           create_task: boolean
@@ -61916,6 +61951,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           accept_all_forms?: boolean
+          authorized_by_fb_user_id?: string | null
           check_contacts?: boolean
           create_opportunity?: boolean
           create_task?: boolean
@@ -61937,6 +61973,7 @@ export type Database = {
         }
         Update: {
           accept_all_forms?: boolean
+          authorized_by_fb_user_id?: string | null
           check_contacts?: boolean
           create_opportunity?: boolean
           create_task?: boolean
@@ -115500,6 +115537,14 @@ export type Database = {
           last_synced_at: string
           name: string
           token_expires_at: string
+        }[]
+      }
+      meta_data_deletion_status: {
+        Args: { p_code: string }
+        Returns: {
+          completed_at: string
+          created_at: string
+          status: string
         }[]
       }
       meta_instagram_handle: { Args: { p_value: string }; Returns: string }
