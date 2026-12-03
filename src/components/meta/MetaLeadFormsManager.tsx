@@ -33,6 +33,8 @@ type ConnectResult = {
   results?: { pageId: string; name: string | null; ok: boolean; message?: string; forms?: number }[];
   /** Páginas (desta ou de outras organizações do utilizador) que ficaram sem acesso depois desta autorização. */
   accessWarnings?: MetaAccessWarning[];
+  /** Avisos do servidor (ex.: Página reservada a outro workspace), mostrados tal como chegam. */
+  notices?: string[];
 };
 type ImportResult = { imported: number; duplicates: number; ignored: number; failed: number; followups?: number };
 
@@ -74,8 +76,14 @@ function showAccessWarnings(warnings: MetaAccessWarning[] | undefined) {
   });
 }
 
+/** Avisos do servidor que não impedem a ligação (ex.: a Página ENSI só pode ser ligada no PHARLISS). */
+function showNotices(notices: string[] | undefined) {
+  for (const notice of notices ?? []) toast.warning(notice, { duration: 15000 });
+}
+
 function showConnectResults(result: ConnectResult) {
   showAccessWarnings(result.accessWarnings);
+  showNotices(result.notices);
   for (const item of result.results ?? []) {
     const name = item.name ?? item.pageId;
     if (item.ok) toast.success(`${name} ligada`, { description: item.message ?? `${item.forms ?? 0} formulário(s) encontrados.` });
@@ -126,6 +134,7 @@ function ConnectDialog({ open, onOpenChange, selection }: {
         selection ? { action: "connect", ticket: selection.ticket, pageIds } : { action: "connect", token: token.trim(), pageIds },
       );
       if (result.needsSelection && result.pages) {
+        showNotices(result.notices);
         setTokenChoices(result.pages);
         setSelected([]);
         return;
@@ -471,6 +480,7 @@ export function MetaLeadFormsManager() {
       .then((result) => {
         if (result.needsSelection && result.pages && result.ticket) {
           showAccessWarnings(result.accessWarnings);
+          showNotices(result.notices);
           setSelection({ ticket: result.ticket, pages: result.pages });
           setConnectOpen(true);
           return;

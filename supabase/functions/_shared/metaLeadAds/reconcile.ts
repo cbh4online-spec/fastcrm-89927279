@@ -1,7 +1,8 @@
 // Vigilância dos leads da Meta: confirma que cada Página continua acessível e recupera leads que não
 // chegaram pelo webhook (por exemplo, quando a app perdeu o acesso à Página e depois o recuperou).
 // Tudo é idempotente: um lead já guardado conta como duplicado e não se repete.
-import { parseGraphLead } from "./core.ts";
+import { EXCLUDED_FORM_IDS, parseGraphLead } from "./core.ts";
+import { genericOwnsPageHealth } from "./pageCandidates.ts";
 import { type AdminClient, type MetaLeadAdsConfig, graphRequest, isPermanentGraphError, logMetaLeadAds, processLead } from "./pipeline.ts";
 
 /** Leads recuperadas das últimas 24 h avisam como se tivessem chegado agora; as mais antigas não. */
@@ -147,16 +148,21 @@ export async function reconcileGenericPages(
   if (options.workspaceId) query = query.eq("workspace_id", options.workspaceId);
   const { data: pages } = await query;
   const results: { pageId: string; ok: boolean; counts: ReconcileCounts }[] = [];
+  // A linha de saúde da Página ENSI é do fluxo ENSI (ver `genericOwnsPageHealth`): aqui só se regista no log.
+  const recordHealth = async (input: PageHealthInput) => {
+    if (genericOwnsPageHealth(input.pageId)) await recordPageHealth(admin, input, options.now);
+    else if (!input.ok) logMetaLeadAds("generic_reserved_page_error", input.errorCode !== null ? { meta_error_code: input.errorCode } : {});
+  };
   for (const page of (pages ?? []) as { page_id: string; workspace_id: string; page_name: string | null; page_access_token: string | null }[]) {
     const counts: ReconcileCounts = { recovered: 0, duplicates: 0, ignored: 0, failed: 0 };
     if (!page.page_access_token) {
-      await recordPageHealth(admin, { pageId: page.page_id, workspaceId: page.workspace_id, source: "generic", pageName: page.page_name, ok: false, errorCode: null, recovered: 0 }, options.now);
+      await recordHealth({ pageId: page.page_id, workspaceId: page.workspace_id, source: "generic", pageName: page.page_name, ok: false, errorCode: null, recovered: 0 });
       results.push({ pageId: page.page_id, ok: false, counts });
       continue;
     }
     const access = await graphRequest(config, page.page_access_token, page.page_id, { params: { fields: "id" }, fetchImpl: options.fetchImpl });
     if (!access.ok && isPermanentGraphError(access as GraphFailure)) {
-      await recordPageHealth(admin, { pageId: page.page_id, workspaceId: page.workspace_id, source: "generic", pageName: page.page_name, ok: false, errorCode: (access as GraphFailure).code, recovered: 0 }, options.now);
+      await recordHealth({ pageId: page.page_id, workspaceId: page.workspace_id, source: "generic", pageName: page.page_name, ok: false, errorCode: (access as GraphFailure).code, recovered: 0 });
       results.push({ pageId: page.page_id, ok: false, counts });
       continue;
     }
@@ -168,6 +174,8 @@ export async function reconcileGenericPages(
     let pageOk = true;
     let errorCode: number | null = null;
     for (const form of (forms ?? []) as { form_id: string }[]) {
+      // O formulário ENSI é recuperado só por `reconcileEnsi` (fluxo próprio); nunca pelo genérico.
+      if (EXCLUDED_FORM_IDS.has(form.form_id)) continue;
       const fetched = await fetchRecentLeads(config, page.page_access_token, form.form_id, options.sinceUnix, options.fetchImpl);
       if (fetched.ok === false) {
         if (fetched.permanent) {
@@ -189,7 +197,7 @@ export async function reconcileGenericPages(
         else counts.failed += 1;
       }
     }
-    await recordPageHealth(admin, { pageId: page.page_id, workspaceId: page.workspace_id, source: "generic", pageName: page.page_name, ok: pageOk, errorCode, recovered: counts.recovered }, options.now);
+    await recordHealth({ pageId: page.page_id, workspaceId: page.workspace_id, source: "generic", pageName: page.page_name, ok: pageOk, errorCode, recovered: counts.recovered });
     results.push({ pageId: page.page_id, ok: pageOk, counts });
   }
   return results;
