@@ -257,12 +257,15 @@ export function UnifiedDuplicateDialog({ open, onOpenChange, entityType }: Unifi
   const config = entityConfig[entityType];
   const Icon = config.icon;
 
-  // Hooks — all called unconditionally
-  const contactGroups = useContactDuplicateGroups();
+  // Hooks — all called unconditionally, but each duplicate scan only runs
+  // with the dialog open and for its own entity type: the dialog is mounted
+  // (closed) on the leads, contacts and companies lists and each scan reads
+  // the whole table.
+  const contactGroups = useContactDuplicateGroups({ enabled: open && entityType === "contacts" });
   const contactMerge = useContactMerge();
-  const leadGroups = useLeadDuplicateGroups();
+  const leadGroups = useLeadDuplicateGroups({ enabled: open && entityType === "leads" });
   const leadMerge = useLeadMerge();
-  const companyGroups = useCompanyDuplicateGroups();
+  const companyGroups = useCompanyDuplicateGroups({ enabled: open && entityType === "companies" });
   const companyMerge = useCompanyMerge();
 
   const isLoading = entityType === "contacts" ? contactGroups.isLoading : entityType === "leads" ? leadGroups.isLoading : companyGroups.isLoading;

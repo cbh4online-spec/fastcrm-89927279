@@ -79,7 +79,7 @@ async function fetchCompanyRelations(ids: string[]): Promise<Map<string, Company
   return counts;
 }
 
-export function useCompanyDuplicateGroups() {
+export function useCompanyDuplicateGroups(options?: { enabled?: boolean }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({
@@ -213,7 +213,7 @@ export function useCompanyDuplicateGroups() {
 
       return result.sort((a, b) => b.similarity - a.similarity);
     },
-    enabled: !!currentWorkspace,
+    enabled: !!currentWorkspace && (options?.enabled ?? true),
     staleTime: 1000 * 60 * 5,
   });
 }

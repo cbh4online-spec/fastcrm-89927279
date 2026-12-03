@@ -125,7 +125,7 @@ async function fetchContactRelations(contactIds: string[]): Promise<Map<string, 
   return counts;
 }
 
-export function useContactDuplicateGroups() {
+export function useContactDuplicateGroups(options?: { enabled?: boolean }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({
@@ -302,7 +302,7 @@ export function useContactDuplicateGroups() {
 
       return result.sort((a, b) => b.similarity - a.similarity);
     },
-    enabled: !!currentWorkspace,
+    enabled: !!currentWorkspace && (options?.enabled ?? true),
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 }
