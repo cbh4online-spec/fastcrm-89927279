@@ -139,6 +139,8 @@ const OAUTH_RETURN_PATH = "/dashboard/meta/lead-forms";
 export const OAUTH_SCOPES = [
   "leads_retrieval", "pages_manage_metadata", "pages_show_list", "pages_read_engagement", "business_management",
   "pages_messaging", "instagram_basic", "instagram_manage_messages",
+  // GET /{page}/leadgen_forms devolve (#200) sem pages_manage_ads.
+  "pages_manage_ads",
 ];
 
 /** Troca o código devolvido pelo ecrã de autorização da Meta por um token de utilizador. */
