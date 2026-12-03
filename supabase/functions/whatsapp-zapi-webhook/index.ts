@@ -397,8 +397,8 @@ Deno.serve(async (req) => {
       }
       if (chatLid && !existingConv) {
         existingConv =
-          (await findConv((q) => q.eq('channel_metadata->>chat_lid', chatLid).neq('status', 'archived'))) ??
-          (await findConv((q) => q.eq('external_thread_id', chatLid).neq('status', 'archived')));
+          (await findConv((q) => q.eq('channel_metadata->>chat_lid', chatLid).is('channel_metadata->>merged_into', null))) ??
+          (await findConv((q) => q.eq('external_thread_id', chatLid).is('channel_metadata->>merged_into', null)));
         if (existingConv && senderPhone && existingConv.external_thread_id === chatLid) {
           // Conversa criada só com o LID: passa a ter o número real.
           const meta = { ...(existingConv.channel_metadata ?? {}), phone: senderPhone, chat_lid: chatLid, ...(senderName && direction === 'inbound' ? { push_name: senderName } : {}) };
@@ -470,13 +470,13 @@ Deno.serve(async (req) => {
       try {
         const { data: ghosts } = await admin
           .from('conversations')
-          .select('id, channel_metadata')
+          .select('id, channel_metadata, unread_count')
           .in('workspace_id', routing.sharingWorkspaceIds)
           .eq('channel', 'whatsapp')
           .eq('external_thread_id', chatLid)
           .neq('id', conversationId)
-          .neq('status', 'archived');
-        for (const g of (ghosts ?? []) as { id: string; channel_metadata: Record<string, unknown> | null }[]) {
+          .is('channel_metadata->>merged_into', null);
+        for (const g of (ghosts ?? []) as { id: string; channel_metadata: Record<string, unknown> | null; unread_count: number | null }[]) {
           const { error: mvErr } = await admin
             .from('messages')
             .update({ conversation_id: conversationId, workspace_id: targetWorkspaceId })
@@ -485,10 +485,25 @@ Deno.serve(async (req) => {
             console.warn(`[zapi-webhook] LID merge failed: ${mvErr.message}`);
             continue;
           }
+          // A conversa antiga liberta a chave (índice único por workspace +
+          // external_thread_id) e as mensagens por ler passam para o destino.
           await admin
             .from('conversations')
-            .update({ status: 'archived', unread_count: 0, channel_metadata: { ...(g.channel_metadata ?? {}), merged_into: conversationId } })
+            .update({
+              status: 'archived',
+              unread_count: 0,
+              external_thread_id: `merged:${chatLid}:${g.id}`,
+              channel_metadata: { ...(g.channel_metadata ?? {}), merged_into: conversationId },
+            })
             .eq('id', g.id);
+          const carried = g.unread_count ?? 0;
+          if (carried > 0) {
+            const { data: dest } = await admin.from('conversations').select('unread_count').eq('id', conversationId).maybeSingle();
+            await admin
+              .from('conversations')
+              .update({ unread_count: ((dest?.unread_count as number | null) ?? 0) + carried, status: 'open' })
+              .eq('id', conversationId);
+          }
           console.log(`[zapi-webhook] LID_CONV_MERGED ws=${targetWorkspaceId}`);
         }
       } catch (e) {

@@ -129,7 +129,7 @@ export async function resolveZapiTargetWorkspace(
         .in("workspace_id", sharingWorkspaceIds)
         .eq("channel", "whatsapp")
         .eq("channel_metadata->>chat_lid", chatLid)
-        .neq("status", "archived")
+        .is("channel_metadata->>merged_into", null)
         .order("last_message_at", { ascending: false, nullsFirst: false })
         .limit(1);
       const lidWs = !lidErr && Array.isArray(lidConvs) && lidConvs[0] ? (lidConvs[0].workspace_id as string) : null;
