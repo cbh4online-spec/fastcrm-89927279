@@ -16,6 +16,7 @@ import {
 } from "../_shared/metaLeadAds/pipeline.ts";
 import { fetchRecentLeads, recordPageHealth } from "../_shared/metaLeadAds/reconcile.ts";
 import { ENSI_CONFIG } from "../_shared/metaLeadAds/ensiCore.ts";
+import { excludedPagesMessage, filterPageCandidates, genericOwnsPageHealth, noPagesMessage, withMetaCode } from "../_shared/metaLeadAds/pageCandidates.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -46,9 +47,9 @@ const FORM_PUBLIC = "form_id, page_id, form_name, form_status, enabled, tags, le
 
 type Candidate = { id: string; name: string | null; token: string };
 
-/** Troca um token curto por um de longa duração; devolve null (com o código de erro registado) se a Meta recusar. */
-async function exchangeLongLived(config: MetaLeadAdsConfig, token: string): Promise<string | null> {
-  if (!config.appId) return null;
+/** Troca um token curto por um de longa duração; devolve null (e o código de erro da Meta) se a Meta recusar. */
+async function exchangeLongLived(config: MetaLeadAdsConfig, token: string): Promise<{ token: string | null; rejected: boolean; code: number | null }> {
+  if (!config.appId) return { token: null, rejected: false, code: null };
   try {
     const url = new URL("https://graph.facebook.com/v26.0/oauth/access_token");
     url.searchParams.set("grant_type", "fb_exchange_token");
@@ -57,45 +58,70 @@ async function exchangeLongLived(config: MetaLeadAdsConfig, token: string): Prom
     url.searchParams.set("fb_exchange_token", token);
     const response = await fetch(url, { headers: { Accept: "application/json" } });
     const body = await response.json().catch(() => null);
-    if (response.ok && typeof body?.access_token === "string" && body.access_token.length >= 20) return body.access_token;
+    if (response.ok && typeof body?.access_token === "string" && body.access_token.length >= 20) return { token: body.access_token, rejected: false, code: null };
     const code = body?.error?.code;
     console.warn(JSON.stringify({ event: "meta_lead_ads_manage", category: "token_exchange_failed",
       http_status: response.status, ...(Number.isSafeInteger(code) ? { meta_error_code: code } : {}) }));
+    // Só conta como recusa do token quando a Meta respondeu com um erro (não numa falha de rede).
+    return { token: null, rejected: !!body?.error, code: Number.isSafeInteger(code) ? code : null };
   } catch {
     console.warn(JSON.stringify({ event: "meta_lead_ads_manage", category: "token_exchange_exception" }));
   }
-  return null;
+  return { token: null, rejected: false, code: null };
 }
+
+type Resolution =
+  /** Token válido: Páginas que se podem ligar aqui e as que estão reservadas a outro workspace. */
+  | { kind: "pages"; pages: Candidate[]; excluded: Candidate[] }
+  /** A Meta recusou o token (código 190, ou a troca por longa duração foi recusada e nada mais respondeu). */
+  | { kind: "invalid_token"; code: number | null }
+  /** A Meta não respondeu como esperado (outro erro): não se diz ao gestor que o token é inválido. */
+  | { kind: "graph_error"; code: number | null };
 
 /**
  * Aceita um token de utilizador (lista as Páginas que gere) ou um token de Página (só essa).
  * Usa primeiro o token de longa duração: os tokens de Página que dele derivam não expiram.
+ * A escolha das Páginas que podem ser ligadas neste workspace é feita por `filterPageCandidates`
+ * (a Página ENSI só no PHARLISS); as restantes são devolvidas em `excluded` para o gestor ser avisado.
  */
-async function resolveCandidates(config: MetaLeadAdsConfig, token: string): Promise<Candidate[] | null> {
-  const longLived = await exchangeLongLived(config, token);
-  const attempts = longLived && longLived !== token ? [longLived, token] : [token];
+async function resolveCandidates(config: MetaLeadAdsConfig, token: string, workspaceId: string): Promise<Resolution> {
+  const exchange = await exchangeLongLived(config, token);
+  const attempts = exchange.token && exchange.token !== token ? [exchange.token, token] : [token];
+  const codes: (number | null)[] = [];
+  const finish = (all: Candidate[]): Resolution => {
+    const { allowed, excluded } = filterPageCandidates(all, workspaceId);
+    return { kind: "pages", pages: allowed, excluded };
+  };
 
+  let userTokenWithoutPages = false;
   for (const attempt of attempts) {
     const accounts = await graphRequest(config, attempt, "me/accounts", { params: { fields: "id,name,access_token", limit: "100" } });
-    if (!accounts.ok) continue;
+    if (!accounts.ok) { codes.push(accounts.code); continue; }
     const list = (accounts.data as { data?: unknown[] }).data;
     const candidates: Candidate[] = [];
     for (const item of (Array.isArray(list) ? list : []) as { id?: unknown; name?: unknown; access_token?: unknown }[]) {
-      // A Página ENSI tem fluxo próprio (workspace Pharliss) e nunca é ligada pelo fluxo genérico.
-      if (isMetaId(item?.id) && item.id !== ENSI_PAGE_ID && typeof item.access_token === "string") {
+      if (isMetaId(item?.id) && typeof item.access_token === "string") {
         candidates.push({ id: item.id, name: typeof item.name === "string" ? item.name.slice(0, 200) : null, token: item.access_token });
       }
     }
-    if (candidates.length) return candidates;
+    if (candidates.length) return finish(candidates);
+    userTokenWithoutPages = true;
   }
-  // Token de Página: /me é a própria Página.
+  // Token de Página: /me é a própria Página. `category` só existe em Páginas, por isso um token de
+  // utilizador sem Páginas nunca é confundido com uma Página (o pedido falha e cai em «sem Páginas»).
   for (const attempt of attempts) {
-    const me = await graphRequest(config, attempt, "me", { params: { fields: "id,name" } });
-    if (!me.ok) continue;
-    const page = me.data as { id?: unknown; name?: unknown };
-    if (isMetaId(page.id) && page.id !== ENSI_PAGE_ID) return [{ id: page.id, name: typeof page.name === "string" ? page.name.slice(0, 200) : null, token: attempt }];
+    const me = await graphRequest(config, attempt, "me", { params: { fields: "id,name,category" } });
+    if (!me.ok) { codes.push(me.code); continue; }
+    const page = me.data as { id?: unknown; name?: unknown; category?: unknown };
+    if (isMetaId(page.id) && typeof page.category === "string") {
+      return finish([{ id: page.id, name: typeof page.name === "string" ? page.name.slice(0, 200) : null, token: attempt }]);
+    }
   }
-  return null;
+  // O token é válido (a Meta listou as Páginas do utilizador), mas não deu nenhuma.
+  if (userTokenWithoutPages) return { kind: "pages", pages: [], excluded: [] };
+  if (codes.includes(190)) return { kind: "invalid_token", code: 190 };
+  if (exchange.rejected) return { kind: "invalid_token", code: exchange.code };
+  return { kind: "graph_error", code: codes.find((code) => code !== null) ?? null };
 }
 
 // A app usa «Facebook Login for Business»: o pedido de autorização leva o ID de uma configuração de login
@@ -201,10 +227,19 @@ async function syncForms(admin: AdminClient, config: MetaLeadAdsConfig, page: { 
   return { ok: true as const, synced };
 }
 
-const graphMessage = (code: number | null) =>
+/** Texto para o gestor a partir do erro da Meta, sempre com o código («(código Meta 200)») para o suporte. */
+const graphMessage = (code: number | null) => withMetaCode(
   code === 190 ? "A Meta recusou o token (inválido ou expirado). Gere um novo e volte a ligar."
     : code === 10 || code === 200 ? "O token não tem as permissões necessárias (leads_retrieval, pages_manage_metadata, pages_show_list, pages_read_engagement)."
-    : "A Meta não respondeu como esperado. Tente de novo dentro de momentos.";
+    : "A Meta não respondeu como esperado. Tente de novo dentro de momentos.",
+  code,
+);
+
+/** Avisos (não erros) a mostrar ao gestor: Páginas autorizadas na Meta que não podem ser ligadas aqui. */
+const noticesFor = (excluded: Candidate[]): string[] => {
+  const message = excludedPagesMessage(excluded);
+  return message ? [message] : [];
+};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -331,7 +366,8 @@ Deno.serve(async (req) => {
           const check = await graphRequest(config, page.page_access_token, page.page_id, { params: { fields: "id" } });
           if (!check.ok && isPermanentGraphError(check as { ok: false; status: number; code: number | null; subcode: number | null })) {
             warnings.push({ pageId: page.page_id, name: page.page_name, workspaceId: page.workspace_id });
-            await recordPageHealth(admin, { pageId: page.page_id, workspaceId: page.workspace_id, source: "generic", pageName: page.page_name, ok: false, errorCode: (check as { code: number | null }).code, recovered: 0 });
+            // A linha de saúde da Página ENSI pertence ao fluxo ENSI (verificado logo abaixo).
+            if (genericOwnsPageHealth(page.page_id)) await recordPageHealth(admin, { pageId: page.page_id, workspaceId: page.workspace_id, source: "generic", pageName: page.page_name, ok: false, errorCode: (check as { code: number | null }).code, recovered: 0 });
           }
         }
         const ensiToken = Deno.env.get("ENSI_META_PAGE_ACCESS_TOKEN");
@@ -339,7 +375,7 @@ Deno.serve(async (req) => {
         if (workspaceIds.includes(ENSI_CONFIG.workspaceId) && ensiToken && ensiSecret) {
           const ensi = await fetchRecentLeads({ appId: ENSI_CONFIG.appId, appSecret: ensiSecret }, ensiToken, ENSI_CONFIG.formId, Math.floor(Date.now() / 1000) - 3600);
           if (!ensi.ok && ensi.permanent) {
-            warnings.push({ pageId: ENSI_CONFIG.pageId, name: "ENSI", workspaceId: ENSI_CONFIG.workspaceId });
+            if (!warnings.some((item) => item.pageId === ENSI_CONFIG.pageId)) warnings.push({ pageId: ENSI_CONFIG.pageId, name: "ENSI", workspaceId: ENSI_CONFIG.workspaceId });
             await recordPageHealth(admin, { pageId: ENSI_CONFIG.pageId, workspaceId: ENSI_CONFIG.workspaceId, source: "ensi", pageName: "ENSI", ok: false, errorCode: ensi.code, recovered: 0 });
           }
         }
@@ -362,18 +398,22 @@ Deno.serve(async (req) => {
       const userToken = await exchangeOAuthCode(config, body.code, body.redirectUri);
       if (!userToken) return json({ error: "oauth_failed", message: "A Meta não confirmou a autorização. Tente ligar de novo." }, 400);
       // A Meta só devolve as Páginas que o utilizador escolheu no ecrã de autorização.
-      const candidates = await resolveCandidates(config, userToken);
-      if (!candidates?.length) {
-        return json({ error: "no_pages", message: "A autorização não incluiu nenhuma Página. Volte a ligar e escolha a Página no ecrã da Meta.",
-          accessWarnings: await accessWarnings() }, 400);
+      const resolved = await resolveCandidates(config, userToken, ws);
+      if (resolved.kind === "invalid_token") {
+        return json({ error: "oauth_failed", message: withMetaCode("A Meta não confirmou a autorização. Tente ligar de novo.", resolved.code) }, 400);
+      }
+      if (resolved.kind === "graph_error") return json({ error: "graph_failed", message: graphMessage(resolved.code) }, 502);
+      const notices = noticesFor(resolved.excluded);
+      if (!resolved.pages.length) {
+        return json({ error: "no_pages", message: noPagesMessage(resolved.excluded), accessWarnings: await accessWarnings() }, 400);
       }
       // Várias Páginas autorizadas: o gestor escolhe quais ficam nesta organização.
-      if (candidates.length > 1) {
-        return json({ needsSelection: true, pages: candidates.map(({ id, name }) => ({ id, name })),
+      if (resolved.pages.length > 1) {
+        return json({ needsSelection: true, pages: resolved.pages.map(({ id, name }) => ({ id, name })), notices,
           ticket: await sealTicket(config, userToken, auth.userId, ws), accessWarnings: await accessWarnings() });
       }
-      const results = await connectPages(candidates);
-      return json({ ok: results.some((result) => result.ok), results, accessWarnings: await accessWarnings() });
+      const results = await connectPages(resolved.pages);
+      return json({ ok: results.some((result) => result.ok), results, notices, accessWarnings: await accessWarnings() });
     }
 
     if (body.action === "connect") {
@@ -381,17 +421,32 @@ Deno.serve(async (req) => {
       if (!token) {
         return json({ error: "invalid_token", message: body.ticket ? "A autorização expirou. Volte a ligar com o Facebook." : "Cole um token de acesso." }, 400);
       }
-      const candidates = await resolveCandidates(config, token);
-      if (!candidates) return json({ error: "invalid_token", message: graphMessage(190) }, 400);
+      const resolved = await resolveCandidates(config, token, ws);
+      // Só se diz que o token é inválido quando a Meta o recusou (código 190 ou troca recusada).
+      if (resolved.kind === "invalid_token") {
+        return json({ error: "invalid_token", message: body.ticket
+          ? withMetaCode("A autorização do Facebook deixou de ser válida. Volte a ligar com o Facebook.", resolved.code)
+          : graphMessage(resolved.code ?? 190) }, 400);
+      }
+      if (resolved.kind === "graph_error") return json({ error: "graph_failed", message: graphMessage(resolved.code) }, 502);
+      const candidates = resolved.pages;
+      // Com `pageIds` o gestor já viu o aviso no passo da escolha: não se repete.
+      const notices = body.pageIds ? [] : noticesFor(resolved.excluded);
+      // Token válido, mas sem Páginas que se possam ligar aqui.
+      if (!candidates.length) return json({ error: "no_pages", message: noPagesMessage(resolved.excluded) }, 400);
       // Sem escolha e com várias Páginas: devolve a lista para o gestor escolher (sem guardar nada).
       if (!body.pageIds && candidates.length > 1) {
-        return json({ needsSelection: true, pages: candidates.map(({ id, name }) => ({ id, name })) });
+        return json({ needsSelection: true, pages: candidates.map(({ id, name }) => ({ id, name })), notices });
       }
       const chosen = body.pageIds ? candidates.filter((candidate) => body.pageIds!.includes(candidate.id)) : candidates;
-      if (!chosen.length) return json({ error: "no_pages", message: "O token não dá acesso às Páginas escolhidas." }, 400);
+      if (!chosen.length) {
+        // Uma Página escolhida que está reservada a outro workspace recebe a explicação certa.
+        const reserved = body.pageIds ? resolved.excluded.filter((page) => body.pageIds!.includes(page.id)) : [];
+        return json({ error: "no_pages", message: excludedPagesMessage(reserved) ?? "O token não dá acesso às Páginas escolhidas." }, 400);
+      }
 
       const results = await connectPages(chosen);
-      return json({ ok: results.some((result) => result.ok), results, accessWarnings: await accessWarnings() });
+      return json({ ok: results.some((result) => result.ok), results, notices, accessWarnings: await accessWarnings() });
     }
 
     if (body.action === "update_form") {
@@ -404,6 +459,8 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "import_leads") {
+      // O formulário ENSI entra só pelo fluxo próprio (webhook ENSI + reconciliação ENSI).
+      if (EXCLUDED_FORM_IDS.has(body.formId)) return json({ error: "excluded_form", message: "Este formulário tem fluxo próprio e os leads já entram automaticamente." }, 400);
       const { data: form } = await admin.from("meta_lead_forms").select("form_id, page_id, enabled").eq("form_id", body.formId).eq("workspace_id", ws).maybeSingle();
       if (!form) return json({ error: "not_found", message: "Formulário não encontrado." }, 404);
       if (!form.enabled) return json({ error: "form_disabled", message: "Ative o formulário antes de importar." }, 400);
