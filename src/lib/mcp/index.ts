@@ -7,6 +7,7 @@ import createLead from "./tools/create-lead";
 import listOpportunities from "./tools/list-opportunities";
 import listInvoices from "./tools/list-invoices";
 import createTask from "./tools/create-task";
+import addLeadTag from "./tools/add-lead-tag";
 // oculto: import {n} from "./tools/send-whatsapp-text";
 // oculto: import {n} from "./tools/send-whatsapp-image";
 // oculto: import {n} from "./tools/send-whatsapp-video";
@@ -37,6 +38,7 @@ export default defineMcp({
     listInvoices,
     createLead,
     createTask,
+    addLeadTag,
     getWhatsAppConversation,
     getPipelineSummary,
     listMyOpenTasks,
