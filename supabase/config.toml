@@ -201,3 +201,6 @@ verify_jwt = false
 
 [functions.score-leads-icp]
 verify_jwt = false
+
+[functions.marketing-webhook]
+verify_jwt = false
