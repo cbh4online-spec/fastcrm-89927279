@@ -815,12 +815,55 @@ var search_public_catalog_default = defineTool12({
   }
 });
 
+// src/lib/mcp/tools/add-lead-tag.ts
+import { defineTool as defineToolTag } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as zTag } from "npm:zod@^3.25.76";
+var add_lead_tag_default = defineToolTag({
+  name: "add_lead_tag",
+  title: "Etiquetar leads",
+  description:
+    "Acrescenta uma etiqueta (tag) a uma lista de leads de um workspace, sem apagar as etiquetas que já têm. Serve para criar segmentos de email marketing e marcar lotes de contacto. Não altera mais nenhum campo. Aplica RLS.",
+  inputSchema: {
+    workspace_id: zTag.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    lead_ids: zTag.array(zTag.string().uuid()).min(1).max(200).describe("IDs das leads (máx. 200)."),
+    tag: zTag.string().trim().min(2).max(60).describe("Etiqueta a acrescentar."),
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ workspace_id, lead_ids, tag }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const supabase = supabaseForUser(ctx);
+    const { data, error } = await supabase
+      .from("leads")
+      .select("id, tags")
+      .eq("workspace_id", workspace_id)
+      .in("id", lead_ids);
+    if (error) return errorResult(error.message);
+    let updated = 0;
+    let unchanged = 0;
+    const failed = [];
+    for (const row of data ?? []) {
+      const tags = Array.isArray(row.tags) ? row.tags : [];
+      if (tags.includes(tag)) { unchanged++; continue; }
+      const { error: upErr } = await supabase
+        .from("leads")
+        .update({ tags: [...tags, tag] })
+        .eq("id", row.id)
+        .eq("workspace_id", workspace_id);
+      if (upErr) failed.push(row.id); else updated++;
+    }
+    const found = new Set((data ?? []).map((r) => r.id));
+    const not_found = lead_ids.filter((id) => !found.has(id));
+    return jsonResult({ tag, updated, unchanged, failed, not_found });
+  },
+});
+
+
 // src/lib/mcp/index.ts
 var projectRef = "eumnfkccyvlyoyjchiwe";
 var mcp_default = defineMcp({
   name: "fastcrm-mcp",
   title: "FastCRM",
-  version: "0.4.0",
+  version: "0.5.0",
   instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp n\xE3o est\xE3o dispon\xEDveis por esta via. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
@@ -835,6 +878,7 @@ var mcp_default = defineMcp({
     list_invoices_default,
     create_lead_default,
     create_task_default,
+    add_lead_tag_default,
     get_whatsapp_conversation_default,
     get_pipeline_summary_default,
     list_my_open_tasks_default,
