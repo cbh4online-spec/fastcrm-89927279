@@ -129,6 +129,7 @@ function fakeAdmin(tables: Record<string, (filters: unknown[][]) => unknown[]>):
         eq: (k: string, v: unknown) => (filters.push(["eq", k, v]), q),
         neq: (k: string, v: unknown) => (filters.push(["neq", k, v]), q),
         in: (k: string, v: unknown) => (filters.push(["in", k, v]), q),
+        is: (k: string, v: unknown) => (filters.push(["is", k, v]), q),
         then: (resolve: (r: unknown) => void) => resolve({ data: tables[table]?.(filters) ?? [], error: null }),
       };
       return q;
