@@ -10,6 +10,9 @@
 //     workspaces que partilham o instance_id; sem nenhuma mensagem outbound
 //     (ou sem conversa em nenhum workspace) fica no workspace do URL.
 //   - empate: o workspace do URL ganha.
+//   - mensagem só com LID (`@lid`, sem número): vai para o workspace cuja
+//     conversa ativa tem esse LID em channel_metadata.chat_lid (a mais
+//     recente); sem nenhuma, fica no workspace do URL.
 
 // deno-lint-ignore no-explicit-any
 type AdminClient = any;
@@ -86,9 +89,12 @@ export async function resolveZapiTargetWorkspace(
     defaultConnection: ZapiConnRef;
     isGroup: boolean;
     phoneDigits: string;
+    /** LID sem sufixo, usado só quando não há número. */
+    chatLid?: string | null;
   },
 ): Promise<ZapiRoutingResult> {
   const { defaultConnection, isGroup, phoneDigits } = params;
+  const chatLid = params.chatLid ?? null;
   const defaultWs = defaultConnection.workspace_id;
   const fallback: ZapiRoutingResult = {
     workspaceId: defaultWs,
@@ -114,7 +120,24 @@ export async function resolveZapiTargetWorkspace(
     const sharedFallback: ZapiRoutingResult = { ...fallback, sharingWorkspaceIds };
 
     const keys = threadKeysForPhone(phoneDigits);
-    if (isGroup || keys.length === 0) return sharedFallback;
+    if (isGroup) return sharedFallback;
+    if (keys.length === 0) {
+      if (!chatLid) return sharedFallback;
+      const { data: lidConvs, error: lidErr } = await admin
+        .from("conversations")
+        .select("workspace_id")
+        .in("workspace_id", sharingWorkspaceIds)
+        .eq("channel", "whatsapp")
+        .eq("channel_metadata->>chat_lid", chatLid)
+        .neq("status", "archived")
+        .order("last_message_at", { ascending: false, nullsFirst: false })
+        .limit(1);
+      const lidWs = !lidErr && Array.isArray(lidConvs) && lidConvs[0] ? (lidConvs[0].workspace_id as string) : null;
+      if (!lidWs || lidWs === defaultWs) return sharedFallback;
+      const lidConn = sharing.find((c) => c.workspace_id === lidWs);
+      if (!lidConn) return sharedFallback;
+      return { workspaceId: lidWs, connection: lidConn, sharingWorkspaceIds, rerouted: true };
+    }
 
     const { data: convs, error: convErr } = await admin
       .from("conversations")
