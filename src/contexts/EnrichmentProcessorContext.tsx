@@ -1,5 +1,8 @@
 import React, { createContext, useContext, useState, useCallback, useRef } from "react";
-import { useLeads, type Lead } from "@/hooks/useLeads";
+import { useQueryClient } from "@tanstack/react-query";
+import { fetchWorkspaceLeads, type Lead } from "@/hooks/useLeads";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { useEnrichLead, useEnrichLeadsBatch, getEnrichmentStatus } from "@/hooks/useLeadEnrichment";
 import { useLeadEnricherSettings } from "@/hooks/useLeadEnricherSettings";
 
@@ -28,7 +31,12 @@ const EnrichmentProcessorContext = createContext<EnrichmentProcessorContextValue
 export const useEnrichmentProcessor = () => useContext(EnrichmentProcessorContext);
 
 export function EnrichmentProcessorProvider({ children }: { children: React.ReactNode }) {
-  const { data: leads = [] } = useLeads();
+  // As leads só são lidas quando se inicia um lote (este provider envolve
+  // todas as páginas do CRM; ler a lista aqui custava um pedido pesado em
+  // cada página).
+  const queryClient = useQueryClient();
+  const { currentWorkspace } = useWorkspace();
+  const { workspaceClient } = useWorkspaceInstance();
   const { settings } = useLeadEnricherSettings();
   const enrichLead = useEnrichLead(settings);
   const [batchProgress, setBatchProgress] = useState<BatchProgress | null>(null);
@@ -46,7 +54,16 @@ export function EnrichmentProcessorProvider({ children }: { children: React.Reac
   const startBatchEnrichment = useCallback(async (customLeads?: Lead[]) => {
     if (runningRef.current) return;
     
-    const targetLeads = customLeads ?? leads.filter(l => getEnrichmentStatus(l) === "pending");
+    let targetLeads: Lead[] = customLeads ?? [];
+    if (!customLeads) {
+      const wsId = currentWorkspace?.id;
+      if (!wsId) return;
+      const leads = await queryClient.fetchQuery({
+        queryKey: ["leads", wsId, undefined],
+        queryFn: () => fetchWorkspaceLeads(workspaceClient, wsId),
+      });
+      targetLeads = leads.filter(l => getEnrichmentStatus(l) === "pending");
+    }
     if (targetLeads.length === 0) return;
 
     runningRef.current = true;
@@ -84,7 +101,7 @@ export function EnrichmentProcessorProvider({ children }: { children: React.Reac
       stopRef.current = false;
       setStopRequested(false);
     }, 2000);
-  }, [leads, enrichLead]);
+  }, [queryClient, currentWorkspace?.id, workspaceClient, enrichLead]);
 
   return (
     <EnrichmentProcessorContext.Provider value={{

@@ -161,6 +161,36 @@ export interface UpdateLeadInput extends Partial<CreateLeadInput> {
   id: string;
 }
 
+/** Lista de leads ativas do workspace (a API devolve no máximo 1000 linhas). */
+export async function fetchWorkspaceLeads(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  client: any,
+  workspaceId: string,
+  filters?: { status?: LeadStatus; search?: string },
+): Promise<Lead[]> {
+  let query = client
+    .from("leads")
+    .select(LEADS_SELECT_COLUMNS)
+    .eq("workspace_id", workspaceId)
+    .is("archived_at", null)
+    .order("created_at", { ascending: false });
+
+  if (filters?.status) {
+    query = query.eq("status", filters.status);
+  }
+
+  if (filters?.search) {
+    query = query.or(
+      `name.ilike.%${filters.search}%,email.ilike.%${filters.search}%,phone.ilike.%${filters.search}%`
+    );
+  }
+
+  const { data, error } = await query;
+
+  if (error) throw error;
+  return data as Lead[];
+}
+
 export function useLeads(filters?: { status?: LeadStatus; search?: string }) {
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
@@ -169,28 +199,7 @@ export function useLeads(filters?: { status?: LeadStatus; search?: string }) {
     queryKey: ["leads", currentWorkspace?.id, filters],
     queryFn: async () => {
       if (!currentWorkspace) return [];
-
-      let query = workspaceClient
-        .from("leads")
-        .select(LEADS_SELECT_COLUMNS)
-        .eq("workspace_id", currentWorkspace.id)
-        .is("archived_at", null)
-        .order("created_at", { ascending: false });
-
-      if (filters?.status) {
-        query = query.eq("status", filters.status);
-      }
-
-      if (filters?.search) {
-        query = query.or(
-          `name.ilike.%${filters.search}%,email.ilike.%${filters.search}%,phone.ilike.%${filters.search}%`
-        );
-      }
-
-      const { data, error } = await query;
-
-      if (error) throw error;
-      return data as Lead[];
+      return fetchWorkspaceLeads(workspaceClient, currentWorkspace.id, filters);
     },
     enabled: !!currentWorkspace,
   });
