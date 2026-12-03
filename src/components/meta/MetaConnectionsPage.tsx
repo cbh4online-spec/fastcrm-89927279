@@ -10,14 +10,10 @@ import {
   useMetaConnections,
   useMetaAssets,
   useToggleAsset,
-  useMetaOAuthStart,
-  useInstagramOAuthStart,
   useSyncAssets,
   useDeleteConnection,
 } from "@/hooks/useMetaConnections";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
-import { useAuth } from "@/contexts/AuthContext";
-import { toast } from "sonner";
 import {
   Link2, RefreshCw, Trash2, ExternalLink, Facebook, Instagram, FileText,
   CheckCircle2, AlertTriangle, XCircle, Loader2, ChevronDown, ShieldAlert,
@@ -73,12 +69,9 @@ const statusBadge: Record<string, { variant: "default" | "destructive" | "outlin
 export function MetaConnectionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { currentWorkspace } = useWorkspace();
-  const { user } = useAuth();
   const { data: connections = [], isLoading } = useMetaConnections();
   const { data: assets = [] } = useMetaAssets();
-  const oauthStart = useMetaOAuthStart();
   const navigate = useNavigate();
-  const igOauthStart = useInstagramOAuthStart();
   const syncAssets = useSyncAssets();
   const deleteConnection = useDeleteConnection();
   const toggleAsset = useToggleAsset();
@@ -94,12 +87,10 @@ export function MetaConnectionsPage() {
     setSearchParams(searchParams, { replace: true });
   };
 
-  // A ligação antiga usava uma app Meta que já não está ativa («App not active»).
-  // Páginas, leads e mensagens ligam-se agora em Meta → Formulários.
+  // O login Meta antigo (meta-oauth-start/callback) foi desativado: pedia permissões que não usamos.
+  // Páginas, leads e mensagens — e o Instagram associado à Página — ligam-se só em Meta → Formulários,
+  // com «Ligar com o Facebook». As ligações antigas continuam visíveis abaixo.
   const handleConnect = () => navigate("/dashboard/meta/lead-forms");
-
-  // O Instagram liga-se pela Página do Facebook a que está associado, também em Meta → Formulários.
-  const handleConnectInstagram = () => navigate("/dashboard/meta/lead-forms");
 
   const handleSync = (connectionId: string) => {
     if (!currentWorkspace?.id) return;
@@ -125,9 +116,9 @@ export function MetaConnectionsPage() {
           <AlertDescription className="mt-2 space-y-3">
             <p className="text-sm">{errorInfo.description}</p>
             <div className="flex items-center gap-2">
-              <Button size="sm" onClick={handleConnect} disabled={oauthStart.isPending}>
-                {oauthStart.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Link2 className="w-4 h-4 mr-2" />}
-                Tentar novamente
+              <Button size="sm" onClick={handleConnect}>
+                <Link2 className="w-4 h-4 mr-2" />
+                Ligar em Meta → Formulários
               </Button>
               <Button size="sm" variant="outline" onClick={dismissError}>
                 Dispensar
@@ -142,12 +133,10 @@ export function MetaConnectionsPage() {
               </CollapsibleTrigger>
               <CollapsibleContent className="mt-2 p-3 rounded-md bg-muted/50 text-xs text-muted-foreground space-y-1">
                 <p><strong>Código:</strong> {errorCode}</p>
-                <p>Verifique no portal Meta Developers:</p>
-                <ul className="list-disc ml-4 space-y-0.5">
-                  <li>Facebook Login → Settings → Valid OAuth Redirect URIs</li>
-                  <li>Permissões da app (pages_show_list, instagram_basic, leads_retrieval, ads_read)</li>
-                  <li>Client OAuth Login e Web OAuth Login estão ativados</li>
-                </ul>
+                <p>
+                  Esta forma de ligação foi descontinuada. Use «Ligar com o Facebook» em Meta → Formulários:
+                  liga as Páginas, os formulários de leads, as mensagens do Messenger e o Instagram associado à Página.
+                </p>
               </CollapsibleContent>
             </Collapsible>
           </AlertDescription>
@@ -160,13 +149,9 @@ export function MetaConnectionsPage() {
           <p className="text-sm text-muted-foreground">Gerir contas Facebook e Instagram ligadas</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={handleConnect} disabled={oauthStart.isPending}>
-            {oauthStart.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Facebook className="w-4 h-4 mr-2" />}
-            Ligar Conta Meta
-          </Button>
-          <Button variant="outline" onClick={handleConnectInstagram} disabled={igOauthStart.isPending}>
-            {igOauthStart.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Instagram className="w-4 h-4 mr-2" />}
-            Ligar Conta Instagram
+          <Button onClick={handleConnect}>
+            <Facebook className="w-4 h-4 mr-2" />
+            Ligar com o Facebook
           </Button>
         </div>
       </div>
@@ -183,7 +168,7 @@ export function MetaConnectionsPage() {
             <Facebook className="h-12 w-12 text-muted-foreground/40 mb-4" />
             <h3 className="text-lg font-semibold">Sem contas ligadas</h3>
             <p className="text-sm text-muted-foreground mt-1 max-w-md">
-              Clique em "Ligar Conta Meta" para autenticar com Facebook e descobrir as suas Pages, contas Instagram e formulários de Lead Ads.
+              Clique em «Ligar com o Facebook» para ligar as suas Páginas em Meta → Formulários. O Instagram associado à Página fica ligado no mesmo passo.
             </p>
           </CardContent>
         </Card>

@@ -65,17 +65,7 @@ export function useToggleAsset() {
   });
 }
 
-export function useMetaOAuthStart() {
-  return useMutation({
-    mutationFn: async ({ workspaceId, userId }: { workspaceId: string; userId: string }) => {
-      const { data, error } = await supabase.functions.invoke("meta-oauth-start", {
-        body: { workspace_id: workspaceId, user_id: userId },
-      });
-      if (error) throw error;
-      return data;
-    },
-  });
-}
+// O login Meta antigo (`meta-oauth-start`) foi desativado (410): a ligação faz-se só em Meta → Formulários.
 
 export function useSyncAssets() {
   const queryClient = useQueryClient();

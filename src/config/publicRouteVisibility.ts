@@ -312,6 +312,17 @@ export const PUBLIC_ROUTE_VISIBILITY_MATRIX: PublicRouteVisibilityRule[] = [
     status: "active",
     purpose: "Cookie policy",
   },
+  {
+    pattern: "/data-deletion",
+    family: "seo_content",
+    visibility: "seo_indexable",
+    owner: "legal",
+    menu: "footer",
+    seo: "index",
+    auth: "none",
+    status: "active",
+    purpose: "Meta data deletion instructions and request status (?code=)",
+  },
 
   // Store, marketplace and checkout
   {

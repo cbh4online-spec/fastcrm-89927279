@@ -34,6 +34,7 @@ const footerLinks = {
     { label: 'Política de Privacidade', href: '/privacy' },
     { label: 'Política de Cookies', href: '/cookies' },
     { label: 'RGPD', href: '/gdpr' },
+    { label: 'Eliminação de dados', href: '/data-deletion' },
   ],
 };
 

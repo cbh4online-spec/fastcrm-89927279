@@ -15,6 +15,8 @@ export const EDGE_FUNCTION_CLASSIFICATIONS = {
   "stripe-renewal-webhook": "public-webhook",
   "meta-webhook-hub": "public-webhook",
   "meta-lead-ads-webhook": "public-webhook",
+  // Meta data deletion / deauthorize callback — validated by signed_request (HMAC with the app secret)
+  "meta-data-deletion": "public-webhook",
 
   // Public tokenized — no JWT, access via signed/expirable token
   "public-booking": "public-tokenized",
@@ -70,7 +72,7 @@ describe("Edge Function Security Classification", () => {
     expect(webhooks.length).toBeGreaterThan(0);
     // All webhook functions should have clear external source names
     for (const wh of webhooks) {
-      expect(wh).toMatch(/webhook|suppression/);
+      expect(wh).toMatch(/webhook|suppression|data-deletion/);
     }
   });
 
