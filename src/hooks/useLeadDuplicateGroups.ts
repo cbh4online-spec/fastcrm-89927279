@@ -68,7 +68,7 @@ async function fetchLeadRelations(leadIds: string[]): Promise<Map<string, LeadWi
   return counts;
 }
 
-export function useLeadDuplicateGroups() {
+export function useLeadDuplicateGroups(options?: { enabled?: boolean }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({
@@ -172,7 +172,7 @@ export function useLeadDuplicateGroups() {
 
       return result.sort((a, b) => b.similarity - a.similarity);
     },
-    enabled: !!currentWorkspace,
+    enabled: !!currentWorkspace && (options?.enabled ?? true),
     staleTime: 1000 * 60 * 5,
   });
 }
