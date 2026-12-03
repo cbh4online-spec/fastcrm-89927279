@@ -57,8 +57,12 @@ function isTypingContext() {
   return false;
 }
 
-export function GlobalSearch({ trigger }: GlobalSearchProps) {
-  const [open, setOpen] = useState(false);
+/**
+ * Corpo do diálogo de pesquisa. Só é montado com o diálogo aberto, para que
+ * leads, contactos, empresas e oportunidades não sejam carregados em todas as
+ * páginas (o GlobalSearch está no cabeçalho da aplicação).
+ */
+function GlobalSearchDialog({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
 
@@ -91,19 +95,6 @@ export function GlobalSearch({ trigger }: GlobalSearchProps) {
     return m;
   }, []);
 
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      const isCmdSlash = (e.metaKey || e.ctrlKey) && e.key === "/";
-      const isCmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
-      if (!isCmdSlash && !isCmdK) return;
-      // Se não estiver aberto e o utilizador estiver a escrever noutro sítio, ignorar.
-      if (!open && isTypingContext()) return;
-      e.preventDefault();
-      setOpen((o) => !o);
-    };
-    document.addEventListener("keydown", down);
-    return () => document.removeEventListener("keydown", down);
-  }, [open]);
 
   const filteredLeads = useMemo(() => {
     if (!search) return leads.slice(0, 5);
@@ -240,23 +231,6 @@ export function GlobalSearch({ trigger }: GlobalSearchProps) {
 
   return (
     <>
-      {trigger ? (
-        <div onClick={() => setOpen(true)}>{trigger}</div>
-      ) : (
-        <Button
-          variant="outline"
-          className="relative h-9 w-full justify-start text-sm text-muted-foreground sm:pr-12 md:w-64"
-          onClick={() => setOpen(true)}
-        >
-          <Search className="mr-2 h-4 w-4" />
-          <span className="hidden lg:inline-flex">Pesquisar...</span>
-          <span className="inline-flex lg:hidden">Pesquisar...</span>
-          <kbd className="pointer-events-none absolute right-1.5 top-1.5 hidden h-6 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
-            <span className="text-xs">⌘</span>K
-          </kbd>
-        </Button>
-      )}
-
       <CommandDialog open={open} onOpenChange={setOpen} shouldFilter={false}>
         <CommandInput
           placeholder="Pesquisar páginas, leads, contactos, empresas..."
@@ -426,6 +400,47 @@ export function GlobalSearch({ trigger }: GlobalSearchProps) {
           )}
         </CommandList>
       </CommandDialog>
+    </>
+  );
+}
+
+export function GlobalSearch({ trigger }: GlobalSearchProps) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      const isCmdSlash = (e.metaKey || e.ctrlKey) && e.key === "/";
+      const isCmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
+      if (!isCmdSlash && !isCmdK) return;
+      // Se não estiver aberto e o utilizador estiver a escrever noutro sítio, ignorar.
+      if (!open && isTypingContext()) return;
+      e.preventDefault();
+      setOpen((o) => !o);
+    };
+    document.addEventListener("keydown", down);
+    return () => document.removeEventListener("keydown", down);
+  }, [open]);
+
+  return (
+    <>
+      {trigger ? (
+        <div onClick={() => setOpen(true)}>{trigger}</div>
+      ) : (
+        <Button
+          variant="outline"
+          className="relative h-9 w-full justify-start text-sm text-muted-foreground sm:pr-12 md:w-64"
+          onClick={() => setOpen(true)}
+        >
+          <Search className="mr-2 h-4 w-4" />
+          <span className="hidden lg:inline-flex">Pesquisar...</span>
+          <span className="inline-flex lg:hidden">Pesquisar...</span>
+          <kbd className="pointer-events-none absolute right-1.5 top-1.5 hidden h-6 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
+            <span className="text-xs">⌘</span>K
+          </kbd>
+        </Button>
+      )}
+
+      {open && <GlobalSearchDialog open={open} setOpen={setOpen} />}
     </>
   );
 }
