@@ -112,22 +112,52 @@ import { z as z3 } from "npm:zod@^3.25.76";
 var list_leads_default = defineTool4({
   name: "list_leads",
   title: "Listar leads",
-  description: "Lista as leads mais recentes de um workspace, com filtro opcional por estado.",
+  description:
+    "Lista as leads de um workspace, das mais recentes para as mais antigas, com paginação (offset) e o total de leads que cumprem os filtros. Para ler todas, repetir com offset = next_offset até next_offset ser null. Exclui leads arquivadas, salvo pedido em contrário.",
   inputSchema: {
     workspace_id: z3.string().uuid().describe("ID do workspace (ver list_workspaces)."),
-    status: z3.string().trim().max(40).optional().describe("Estado da lead (ex.: new, qualified)."),
-    limit: z3.number().int().min(1).max(50).default(20).describe("N\xFAmero m\xE1ximo de resultados.")
+    status: z3.string().trim().max(40).optional().describe("Estado da lead (ex.: new, in_progress, qualified)."),
+    source: z3.string().trim().max(80).optional().describe("Origem exata (ex.: Pharliss, whatsapp, meta_lead_ads, registo)."),
+    created_from: z3.string().trim().max(40).optional().describe("Só leads criadas a partir desta data/hora (ISO 8601)."),
+    created_to: z3.string().trim().max(40).optional().describe("Só leads criadas até esta data/hora (ISO 8601)."),
+    sem_contacto: z3.boolean().optional().describe("true = só leads ainda sem primeiro contacto (first_contacted_at vazio)."),
+    query: z3.string().trim().min(2).max(80).optional().describe("Procura no nome, email ou telefone."),
+    incluir_arquivadas: z3.boolean().default(false).describe("Incluir leads arquivadas."),
+    limit: z3.number().int().min(1).max(200).default(50).describe("Resultados por página (máx. 200)."),
+    offset: z3.number().int().min(0).max(100000).default(0).describe("Quantas leads saltar (paginação)."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ workspace_id, status, limit }, ctx) => {
+  handler: async (input, ctx) => {
     if (!ctx.isAuthenticated()) return unauthenticated();
     const supabase = supabaseForUser(ctx);
-    let q = supabase.from("leads").select("id, name, email, phone, company_name, source, status, lead_score, estimated_value, created_at").eq("workspace_id", workspace_id).order("created_at", { ascending: false }).limit(limit ?? 20);
-    if (status) q = q.eq("status", status);
-    const { data, error } = await q;
+    const limit = input.limit ?? 50;
+    const offset = input.offset ?? 0;
+    let q = supabase
+      .from("leads")
+      .select(
+        "id, name, email, phone, company_name, city, source, status, lead_score, icp_fit_score, ai_temperature, estimated_value, origin_campaign, origin_course, tags, first_contacted_at, last_contact_at, awaiting_open, assigned_to, created_at",
+        { count: "exact" },
+      )
+      .eq("workspace_id", input.workspace_id)
+      .order("created_at", { ascending: false })
+      .range(offset, offset + limit - 1);
+    if (!input.incluir_arquivadas) q = q.is("archived_at", null);
+    if (input.status) q = q.eq("status", input.status);
+    if (input.source) q = q.eq("source", input.source);
+    if (input.created_from) q = q.gte("created_at", input.created_from);
+    if (input.created_to) q = q.lte("created_at", input.created_to);
+    if (input.sem_contacto) q = q.is("first_contacted_at", null);
+    if (input.query) {
+      const safe = input.query.replace(/[,%()]/g, " ");
+      q = q.or(`name.ilike.%${safe}%,email.ilike.%${safe}%,phone.ilike.%${safe}%`);
+    }
+    const { data, error, count } = await q;
     if (error) return errorResult(error.message);
-    return jsonResult({ count: data?.length ?? 0, leads: data ?? [] });
-  }
+    const rows = data ?? [];
+    const total = count ?? rows.length;
+    const next = offset + rows.length < total ? offset + rows.length : null;
+    return jsonResult({ total, offset, count: rows.length, next_offset: next, leads: rows });
+  },
 });
 
 // src/lib/mcp/tools/create-lead.ts
@@ -790,7 +820,7 @@ var projectRef = "eumnfkccyvlyoyjchiwe";
 var mcp_default = defineMcp({
   name: "fastcrm-mcp",
   title: "FastCRM",
-  version: "0.3.0",
+  version: "0.4.0",
   instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp n\xE3o est\xE3o dispon\xEDveis por esta via. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
