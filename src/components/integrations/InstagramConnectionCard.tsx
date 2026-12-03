@@ -1,13 +1,19 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Instagram, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
-import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+
+/**
+ * O login antigo do Instagram (`instagram-auth-url`, com âmbitos) deixou de ser oferecido: o Instagram
+ * liga-se pela Página do Facebook em Meta → Formulários («Ligar com o Facebook» liga também o Instagram
+ * da Página). Este cartão continua a mostrar (e a permitir desligar) ligações antigas.
+ */
+const META_FORMS_PATH = "/dashboard/meta/lead-forms";
 
 interface InstagramConnection {
   id: string;
@@ -20,10 +26,9 @@ interface InstagramConnection {
 export function InstagramConnectionCard() {
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
-  const { user } = useAuth();
+  const navigate = useNavigate();
   const [connection, setConnection] = useState<InstagramConnection | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isConnecting, setIsConnecting] = useState(false);
   const [isDisconnecting, setIsDisconnecting] = useState(false);
 
   // Check URL params for connection result
@@ -64,29 +69,7 @@ export function InstagramConnectionCard() {
     fetchConnection();
   }, [currentWorkspace, workspaceClient]);
 
-  const handleConnect = async () => {
-    if (!currentWorkspace || !user) return;
-    setIsConnecting(true);
-
-    try {
-      // Call edge function to get the OAuth URL
-      const { data, error } = await supabase.functions.invoke("instagram-auth-url", {
-        body: {
-          workspaceId: currentWorkspace.id,
-          userId: user.id,
-        },
-      });
-
-      if (error) throw error;
-      if (data?.authUrl) {
-        window.location.href = data.authUrl;
-      }
-    } catch (error) {
-      console.error("Error getting auth URL:", error);
-      toast.error("Erro ao iniciar conexão com Instagram");
-      setIsConnecting(false);
-    }
-  };
+  const goToMetaForms = () => navigate(META_FORMS_PATH);
 
   const handleDisconnect = async () => {
     if (!connection || !currentWorkspace) return;
@@ -108,10 +91,6 @@ export function InstagramConnectionCard() {
     } finally {
       setIsDisconnecting(false);
     }
-  };
-
-  const handleReconnect = () => {
-    handleConnect();
   };
 
   const isTokenExpired = connection?.token_expires_at
@@ -178,13 +157,8 @@ export function InstagramConnectionCard() {
               </div>
             </div>
             <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={handleReconnect}
-                disabled={isConnecting}
-              >
-                {isConnecting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                Reconectar
+              <Button variant="outline" onClick={goToMetaForms}>
+                Gerir em Meta → Formulários
               </Button>
               <Button
                 variant="destructive"
@@ -199,11 +173,11 @@ export function InstagramConnectionCard() {
         ) : isTokenExpired ? (
           <div className="space-y-4">
             <p className="text-sm text-destructive">
-              O token de acesso expirou. Reconecte para continuar a receber mensagens.
+              O token de acesso desta ligação antiga expirou. Para continuar a receber mensagens do Instagram,
+              ligue a Página do Facebook associada em Meta → Formulários («Ligar com o Facebook» liga também o Instagram da Página).
             </p>
-            <Button onClick={handleReconnect} disabled={isConnecting}>
-              {isConnecting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Reconectar Instagram
+            <Button onClick={goToMetaForms}>
+              Ir para Meta → Formulários
             </Button>
           </div>
         ) : (
@@ -216,13 +190,16 @@ export function InstagramConnectionCard() {
                 <li>Ver histórico de conversas</li>
               </ul>
             </div>
-            <Button onClick={handleConnect} disabled={isConnecting}>
-              {isConnecting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            <p className="text-sm">
+              O Instagram liga-se em <strong>Meta → Formulários</strong>: «Ligar com o Facebook» liga também o
+              Instagram da Página.
+            </p>
+            <Button onClick={goToMetaForms}>
               <Instagram className="h-4 w-4 mr-2" />
-              Conectar Instagram
+              Ir para Meta → Formulários
             </Button>
             <p className="text-xs text-muted-foreground">
-              Requer uma conta Instagram Business ou Creator conectada a uma Página Facebook.
+              Requer uma conta Instagram profissional (Business ou Creator) associada a uma Página do Facebook.
             </p>
           </div>
         )}

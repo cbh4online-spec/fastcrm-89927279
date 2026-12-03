@@ -227,6 +227,21 @@ async function syncForms(admin: AdminClient, config: MetaLeadAdsConfig, page: { 
   return { ok: true as const, synced };
 }
 
+/**
+ * ID (à escala da app) do utilizador do Facebook dono de um token de utilizador do fluxo «Ligar com o Facebook».
+ * Fica em `meta_lead_pages.authorized_by_fb_user_id` para o callback `meta-data-deletion` encontrar os tokens
+ * que esse utilizador autorizou. Nunca é devolvido ao browser. Melhor esforço: null se a Meta não responder.
+ */
+async function facebookUserId(config: MetaLeadAdsConfig, userToken: string): Promise<string | null> {
+  try {
+    const me = await graphRequest(config, userToken, "me", { params: { fields: "id" } });
+    const id = me.ok ? (me.data as { id?: unknown }).id : null;
+    return isMetaId(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Texto para o gestor a partir do erro da Meta, sempre com o código («(código Meta 200)») para o suporte. */
 const graphMessage = (code: number | null) => withMetaCode(
   code === 190 ? "A Meta recusou o token (inválido ou expirado). Gere um novo e volte a ligar."
@@ -288,7 +303,8 @@ Deno.serve(async (req) => {
       return data as { page_id: string; workspace_id: string; page_name: string | null; page_access_token: string | null; accept_all_forms: boolean; default_tags: string[]; is_active: boolean } | null;
     };
 
-    const connectPages = async (chosen: Candidate[]) => {
+    // `authorizedBy`: utilizador do Facebook que autorizou (fluxo OAuth); null para tokens colados à mão.
+    const connectPages = async (chosen: Candidate[], authorizedBy: string | null) => {
       const results: { pageId: string; name: string | null; ok: boolean; message?: string; forms?: number }[] = [];
       for (const candidate of chosen) {
         const { data: existing } = await admin.from("meta_lead_pages").select("workspace_id").eq("page_id", candidate.id).maybeSingle();
@@ -327,6 +343,7 @@ Deno.serve(async (req) => {
           page_name: candidate.name, page_access_token: candidate.token, token_expires_at: expiresAt,
           is_active: true, subscribed_at: now, updated_at: now,
           messaging_enabled: messagingEnabled, instagram_account_id: instagram?.id ?? null, instagram_username: instagram?.username ?? null,
+          authorized_by_fb_user_id: authorizedBy,
         };
         const { error } = existing
           ? await admin.from("meta_lead_pages").update(row).eq("page_id", candidate.id)
@@ -412,7 +429,7 @@ Deno.serve(async (req) => {
         return json({ needsSelection: true, pages: resolved.pages.map(({ id, name }) => ({ id, name })), notices,
           ticket: await sealTicket(config, userToken, auth.userId, ws), accessWarnings: await accessWarnings() });
       }
-      const results = await connectPages(resolved.pages);
+      const results = await connectPages(resolved.pages, await facebookUserId(config, userToken));
       return json({ ok: results.some((result) => result.ok), results, notices, accessWarnings: await accessWarnings() });
     }
 
@@ -445,7 +462,8 @@ Deno.serve(async (req) => {
         return json({ error: "no_pages", message: excludedPagesMessage(reserved) ?? "O token não dá acesso às Páginas escolhidas." }, 400);
       }
 
-      const results = await connectPages(chosen);
+      // O bilhete só existe no fluxo «Ligar com o Facebook» (token de utilizador); um token colado fica sem autor.
+      const results = await connectPages(chosen, body.ticket ? await facebookUserId(config, token) : null);
       return json({ ok: results.some((result) => result.ok), results, notices, accessWarnings: await accessWarnings() });
     }
 
@@ -524,7 +542,7 @@ Deno.serve(async (req) => {
         await graphRequest(config, page.page_access_token, `${page.page_id}/subscribed_apps`, { method: "DELETE" });
       }
       const { error } = await admin.from("meta_lead_pages")
-        .update({ is_active: false, page_access_token: null, subscribed_at: null, messaging_enabled: false, instagram_account_id: null, updated_at: new Date().toISOString() })
+        .update({ is_active: false, page_access_token: null, subscribed_at: null, messaging_enabled: false, instagram_account_id: null, authorized_by_fb_user_id: null, updated_at: new Date().toISOString() })
         .eq("page_id", page.page_id);
       if (error) return json({ error: "store_failed", message: "Não foi possível desligar." }, 500);
       return json({ ok: true });

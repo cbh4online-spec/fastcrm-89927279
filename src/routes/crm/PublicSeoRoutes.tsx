@@ -21,6 +21,7 @@ import {
   TermsOfUsePage,
   GDPRPage,
   CookiePolicyPage,
+  DataDeletionPage,
 } from "@/modules/growth-seo";
 
 export function PublicSeoRoutes() {
@@ -50,6 +51,7 @@ export function PublicSeoRoutes() {
       <Route path="/terms" element={<TermsOfUsePage />} />
       <Route path="/gdpr" element={<GDPRPage />} />
       <Route path="/cookies" element={<CookiePolicyPage />} />
+      <Route path="/data-deletion" element={<DataDeletionPage />} />
     </>
   );
 }
