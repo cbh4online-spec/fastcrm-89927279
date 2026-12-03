@@ -8,6 +8,7 @@ import { validateWebhook, logSecurityEvent, getRemoteIp } from '../_shared/hmac.
 import { extractGroupIdFromPayload, normalizeParticipantId } from '../_shared/whatsappGroups.ts';
 import { phoneOptOutVariants } from '../_shared/phoneVariants.ts';
 import { resolveZapiTargetWorkspace } from '../_shared/zapiSharedInstanceRouting.ts';
+import { parseZapiChatIdentity, zapiContactName } from '../_shared/zapiChatIdentity.ts';
 
 
 function jsonRes(body: Record<string, unknown>, status = 200) {
@@ -237,12 +238,6 @@ Deno.serve(async (req) => {
         ? payload.id
         : null;
 
-    const phoneRaw: string =
-      typeof payload?.phone === 'string' && payload.phone
-        ? payload.phone
-        : typeof payload?.from === 'string'
-        ? payload.from
-        : '';
     // Identificação canónica: só é grupo quando há um JID de grupo (`@g.us`
     // ou `<criador>-<timestamp>`). Nunca inferir grupo a partir de um telefone.
     const groupId: string | null = extractGroupIdFromPayload(payload);
@@ -252,11 +247,15 @@ Deno.serve(async (req) => {
           payload?.participantPhone || payload?.participantLid || payload?.senderPhone || payload?.participant || '',
         )
       : null;
-    const senderPhoneRaw: string = isGroup ? (participantIdent?.normalizedPhone ?? '') : phoneRaw;
+    // 1:1: o contacto pode vir pelo número real ou só pelo LID (`...@lid`),
+    // por exemplo numa resposta enviada a partir do telemóvel. Um LID nunca é
+    // usado como número de telefone.
+    const chatIdent = isGroup ? null : parseZapiChatIdentity(payload);
+    const senderPhoneRaw: string = isGroup ? (participantIdent?.normalizedPhone ?? '') : (chatIdent?.phone ?? '');
     const senderPhone = normalizePhone(senderPhoneRaw.replace('@c.us', ''));
+    const chatLid: string | null = chatIdent?.lid ?? null;
 
-
-    const channelKey = isGroup ? groupId! : senderPhone;
+    const channelKey = isGroup ? groupId! : (senderPhone || chatLid || '');
     if (!channelKey) {
       console.warn(`[zapi-webhook] no channelKey ws=${workspaceId} payload=${JSON.stringify(payload).slice(0, 200)}`);
       return jsonRes({ ok: true, ignored: 'no_channel_key' });
@@ -293,8 +292,9 @@ Deno.serve(async (req) => {
     }
 
     const extracted = extractContent(payload);
-    const senderName: string =
-      str(payload?.senderName) || str(payload?.chatName) || str(payload?.notifyName) || senderPhone || channelKey;
+    const senderName: string = isGroup
+      ? (str(payload?.senderName) || str(payload?.chatName) || str(payload?.notifyName) || senderPhone || channelKey)
+      : (zapiContactName(payload, fromMe) || senderPhone || channelKey);
     const messageTimestamp = payload?.momment
       ? new Date(Number(payload.momment)).toISOString()
       : payload?.messageTimestamp
@@ -369,17 +369,74 @@ Deno.serve(async (req) => {
     }
 
     // Find or create conversation (DM: aceita 'dígitos' e '+dígitos'; com
-    // duplicados usa a conversa com atividade mais recente em vez de falhar)
-    const threadKeys = isGroup ? [channelKey] : [channelKey, `+${channelKey}`];
-    const { data: convRows } = await admin
-      .from('conversations')
-      .select('id, unread_count')
-      .eq('workspace_id', targetWorkspaceId)
-      .eq('channel', 'whatsapp')
-      .in('external_thread_id', threadKeys)
-      .order('last_message_at', { ascending: false, nullsFirst: false })
-      .limit(1);
-    const existingConv = Array.isArray(convRows) ? convRows[0] : null;
+    // duplicados usa a conversa com atividade mais recente em vez de falhar).
+    // Mensagens só com LID vão para a conversa que já tem esse LID; quando
+    // chega o número e o LID juntos, uma conversa antiga só com o LID é
+    // juntada à conversa do número.
+    type ConvRow = { id: string; unread_count: number | null; channel_metadata: Record<string, unknown> | null; external_thread_id: string | null };
+    const findConv = async (apply: (q: any) => any): Promise<ConvRow | null> => {
+      const { data } = await apply(
+        admin
+          .from('conversations')
+          .select('id, unread_count, channel_metadata, external_thread_id')
+          .eq('workspace_id', targetWorkspaceId)
+          .eq('channel', 'whatsapp'),
+      )
+        .order('last_message_at', { ascending: false, nullsFirst: false })
+        .limit(1);
+      return Array.isArray(data) && data[0] ? (data[0] as ConvRow) : null;
+    };
+
+    let existingConv: ConvRow | null = null;
+    if (isGroup) {
+      existingConv = await findConv((q) => q.in('external_thread_id', [channelKey]));
+    } else {
+      if (senderPhone) {
+        existingConv = await findConv((q) => q.in('external_thread_id', [senderPhone, `+${senderPhone}`]));
+      }
+      if (chatLid) {
+        const lidConv =
+          (await findConv((q) => q.eq('channel_metadata->>chat_lid', chatLid))) ??
+          (await findConv((q) => q.eq('external_thread_id', chatLid)));
+        if (!existingConv) {
+          existingConv = lidConv;
+          if (lidConv && senderPhone && lidConv.external_thread_id === chatLid) {
+            // Conversa criada só com o LID: passa a ter o número real.
+            await admin
+              .from('conversations')
+              .update({
+                external_thread_id: senderPhone,
+                channel_metadata: { ...(lidConv.channel_metadata ?? {}), phone: senderPhone, chat_lid: chatLid, ...(senderName && direction === 'inbound' ? { push_name: senderName } : {}) },
+              })
+              .eq('id', lidConv.id);
+            console.log(`[zapi-webhook] LID_CONV_PROMOTED ws=${targetWorkspaceId}`);
+          }
+        } else if (lidConv && lidConv.id !== existingConv.id && lidConv.external_thread_id === chatLid) {
+          // Duas conversas do mesmo contacto: as mensagens da conversa do LID
+          // passam para a conversa do número.
+          const { error: mvErr } = await admin
+            .from('messages')
+            .update({ conversation_id: existingConv.id })
+            .eq('conversation_id', lidConv.id);
+          if (!mvErr) {
+            await admin
+              .from('conversations')
+              .update({ status: 'archived', unread_count: 0, channel_metadata: { ...(lidConv.channel_metadata ?? {}), merged_into: existingConv.id } })
+              .eq('id', lidConv.id);
+            console.log(`[zapi-webhook] LID_CONV_MERGED ws=${targetWorkspaceId}`);
+          } else {
+            console.warn(`[zapi-webhook] LID merge failed: ${mvErr.message}`);
+          }
+        }
+        if (existingConv && existingConv.channel_metadata?.chat_lid !== chatLid && existingConv.external_thread_id !== chatLid) {
+          await admin
+            .from('conversations')
+            .update({ channel_metadata: { ...(existingConv.channel_metadata ?? {}), chat_lid: chatLid } })
+            .eq('id', existingConv.id);
+          existingConv.channel_metadata = { ...(existingConv.channel_metadata ?? {}), chat_lid: chatLid };
+        }
+      }
+    }
 
     let conversationId: string;
 
@@ -403,7 +460,7 @@ Deno.serve(async (req) => {
         source: 'zapi',
         ...(isGroup
           ? { is_group: true, group_id: groupId, group_name: payload?.chatName || senderName }
-          : { phone: senderPhone, push_name: senderName }),
+          : { phone: senderPhone || null, push_name: senderName, ...(chatLid ? { chat_lid: chatLid } : {}) }),
       };
 
       const { data: newConv, error: convErr } = await admin
