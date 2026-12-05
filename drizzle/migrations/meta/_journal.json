@@ -1513,6 +1513,13 @@
       "when": 1796477635792,
       "tag": "0215_task_sequence_creator_user_reference",
       "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
+      "when": 1796514925126,
+      "tag": "0216_product_enrichment_engine",
+      "breakpoints": true
     }
   ]
 }
