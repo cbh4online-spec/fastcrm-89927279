@@ -4,7 +4,7 @@
  * O cliente nunca cria a tarefa seguinte: isso é feito pelo trigger `tasks_chain_next_step`.
  */
 import type { QueryClient } from "@tanstack/react-query";
-import { addDaysYmd, formatYmdShort, taskDueTimeLabel, taskDueYmd } from "@/lib/tasks/taskDue";
+import { addDaysYmd, formatYmdShort, taskDueTimeLabel, taskDueYmd } from "./taskDue";
 
 export interface SequenceTaskLike {
   id: string;

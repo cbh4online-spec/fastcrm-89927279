@@ -782,8 +782,19 @@ import { z as z13 } from "npm:zod@^3.25.76";
 import { z as z12 } from "npm:zod@^3.25.76";
 import { fromZonedTime } from "npm:date-fns-tz@^3.2.0";
 
+// src/lib/dates/lisbonDays.ts
+var TZ = "Europe/Lisbon";
+function lisbonYmd(d) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
+  const get = (t) => Number(parts.find((p) => p.type === t)?.value);
+  return [get("year"), get("month"), get("day")];
+}
+function lisbonTodayYmd(now = /* @__PURE__ */ new Date()) {
+  const [y, m, d] = lisbonYmd(now);
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
 // src/lib/tasks/taskDue.ts
-import { calendarDaysFromToday, lisbonTodayYmd } from "npm:@/lib/dates/lisbonDays";
 function ymdToUtc(ymd) {
   const [y, m, d] = ymd.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d));
@@ -795,18 +806,6 @@ function addDaysYmd(ymd, days) {
   const date = ymdToUtc(ymd);
   date.setUTCDate(date.getUTCDate() + days);
   return utcToYmd(date);
-}
-
-// src/lib/dates/lisbonDays.ts
-var TZ = "Europe/Lisbon";
-function lisbonYmd(d) {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
-  const get = (t) => Number(parts.find((p) => p.type === t)?.value);
-  return [get("year"), get("month"), get("day")];
-}
-function lisbonTodayYmd2(now = /* @__PURE__ */ new Date()) {
-  const [y, m, d] = lisbonYmd(now);
-  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
 // src/lib/mcp/taskSequenceHelpers.ts
@@ -825,7 +824,7 @@ function nextTaskOffset(total, offset, count) {
   return count > 0 && offset + count < total ? offset + count : null;
 }
 function lisbonDayBounds(now) {
-  const today = lisbonTodayYmd2(now);
+  const today = lisbonTodayYmd(now);
   return { start: fromZonedTime(`${today}T00:00:00`, "Europe/Lisbon").toISOString(), end: fromZonedTime(`${addDaysYmd(today, 1)}T00:00:00`, "Europe/Lisbon").toISOString(), now: now.toISOString() };
 }
 function taskDueFilter(due, now) {

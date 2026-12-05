@@ -2,7 +2,7 @@
  * Regras únicas de prazo das tarefas (Europe/Lisbon).
  * Usadas pela página de Tarefas e pelos Alertas, para que "atrasada" signifique o mesmo em todo o lado.
  */
-import { calendarDaysFromToday, lisbonTodayYmd } from "@/lib/dates/lisbonDays";
+import { calendarDaysFromToday, lisbonTodayYmd } from "../dates/lisbonDays";
 
 const TZ = "Europe/Lisbon";
 
