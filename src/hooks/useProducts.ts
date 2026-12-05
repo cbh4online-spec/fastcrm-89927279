@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { buildExistingProductPatch } from "@/lib/products/existingProductPatch";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -585,11 +586,13 @@ export function useCreateProductsBatch() {
       if (skus.length > 0) {
         for (let i = 0; i < skus.length; i += 200) {
           const batch = skus.slice(i, i + 200);
+          // O índice único de SKU ignora maiúsculas; procurar também as variantes de caixa.
+          const variants = [...new Set(batch.flatMap(s => [s, s.toUpperCase(), s.toLowerCase()]))];
           const { data } = await supabase
             .from("products")
             .select("id, sku")
             .eq("workspace_id", workspaceId)
-            .in("sku", batch);
+            .in("sku", variants);
           if (data) {
             for (const d of data) {
               if (d.sku) existingSkuMap.set(d.sku.toLowerCase(), d.id);
@@ -640,8 +643,8 @@ export function useCreateProductsBatch() {
         if (sku && existingSkuMap.has(sku.toLowerCase())) {
           // Existing product → update
           const existingId = existingSkuMap.get(sku.toLowerCase())!;
-          const { sku: _sku, ...updateData } = itemWithoutImage;
-          toUpdate.push({ id: existingId, data: updateData });
+          const { sku: _sku, ...rawUpdate } = itemWithoutImage;
+          toUpdate.push({ id: existingId, data: buildExistingProductPatch(rawUpdate, sku) });
         } else {
           // New product → insert
           toInsert.push({
@@ -657,6 +660,7 @@ export function useCreateProductsBatch() {
       let updated = 0;
       const updatedProductIds: string[] = [];
       for (const item of toUpdate) {
+        if (Object.keys(item.data).length === 0) continue;
         const { error } = await supabase
           .from("products")
           .update(item.data as any)

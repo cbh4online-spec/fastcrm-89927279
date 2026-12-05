@@ -259,7 +259,11 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
             const longDescription = stripHtml(getMappedValue(row, mapping, 'long_description')) || null
             const barcode = getMappedValue(row, mapping, 'barcode') || getMappedValue(row, mapping, 'ean') || null
             const imageUrl = getMappedValue(row, mapping, 'image_url')?.trim() || null
-            const stock = parseInt(getMappedValue(row, mapping, 'stock') || '0') || 0
+            const stockRaw = (getMappedValue(row, mapping, 'stock') ?? '').toString().trim()
+            const stockParsed = parseInt(stockRaw, 10)
+            // Só há valor de stock quando o feed o traz; 0 é um valor válido (esgotado).
+            const hasStock = stockRaw !== '' && Number.isFinite(stockParsed)
+            const stock = hasStock ? stockParsed : 0
             const weight = getMappedValue(row, mapping, 'weight') || null
             const warranty = getMappedValue(row, mapping, 'warranty') || null
             const datasheetUrl = getMappedValue(row, mapping, 'datasheet_url')?.trim() || null
@@ -269,7 +273,8 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
               .from('products')
               .select('id')
               .eq('workspace_id', feed.workspace_id)
-              .eq('sku', sku)
+              .ilike('sku', sku.replace(/[\\%_]/g, (c: string) => `\\${c}`))
+              .limit(1)
               .maybeSingle()
 
             if (existingProduct) {
@@ -279,7 +284,7 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
               }
               if (finalSalePrice) updatePayload.base_price = finalSalePrice
               if (finalCost) updatePayload.direct_cost = finalCost
-              if (stock) updatePayload.stock_quantity = stock
+              if (hasStock) updatePayload.stock_quantity = stock
               if (brand) updatePayload.brand = brand
               
               await supabase
