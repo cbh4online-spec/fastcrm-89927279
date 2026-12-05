@@ -52,7 +52,7 @@ const TARGET_FIELDS = [
   { value: "product_type", label: "Tipo de Produto" },
   { value: "billing_type", label: "Tipo de Cobrança" },
   { value: "short_description", label: "Descrição Curta" },
-  { value: "unit", label: "Unidade" },
+  { value: "unit_of_sale", label: "Unidade" },
   { value: "tax_rate_estimate_pct", label: "Taxa IVA (%)" },
 ];
 
@@ -65,7 +65,7 @@ const AUTO_MAP: Record<string, string> = {
   tipo: "product_type", type: "product_type",
   cobrança: "billing_type", billing: "billing_type",
   descrição: "short_description", descricao: "short_description", description: "short_description",
-  unidade: "unit", unit: "unit",
+  unidade: "unit_of_sale", unit: "unit_of_sale",
   iva: "tax_rate_estimate_pct", "taxa iva": "tax_rate_estimate_pct", tax: "tax_rate_estimate_pct",
 };
 

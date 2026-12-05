@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { authorizeRequest, denyResponse } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -160,6 +161,10 @@ Deno.serve(async (req) => {
       .eq("id", import_id)
       .single();
     if (impErr || !importRecord) throw new Error("Import not found");
+
+    // Só membros do workspace da importação com permissão de catálogo (ou chamadas internas).
+    const authz = await authorizeRequest(supabase, req, importRecord.workspace_id, "catalog.write");
+    if (!authz.ok) return denyResponse(authz, corsHeaders);
 
     await supabase.from("supplier_price_imports").update({
       status: "validating",
