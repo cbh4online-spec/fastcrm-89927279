@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, Check, ChevronDown, Clock, Loader2, Phone, PhoneMissed, ThumbsDown, ThumbsUp } from "lucide-react";
+import { CalendarClock, Check, ChevronDown, CircleStop, Clock, Loader2, Phone, PhoneMissed, ThumbsDown, ThumbsUp, Workflow } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +26,11 @@ import {
   type ContactOutcome,
   type FollowUpKind,
 } from "@/lib/leads/nextStep";
+import { TaskSequenceBadge } from "@/components/tasks/TaskSequenceBadge";
+import { StartTaskSequenceDialog } from "@/components/tasks/StartTaskSequenceDialog";
+import { StopTaskSequenceDialog, type StopSequenceTarget } from "@/components/tasks/StopTaskSequenceDialog";
+import { useStopTaskSequence, useTaskSequencesData } from "@/hooks/useTaskSequences";
+import { isRunningSequenceTask, runningSequencesFromTasks, taskSequenceBadge } from "@/lib/tasks/taskSequence";
 
 interface Props {
   leadId: string;
@@ -55,6 +60,12 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
   const updateTask = useUpdateTask();
   const [busy, setBusy] = useState(false);
   const [askNext, setAskNext] = useState(false);
+  const [startOpen, setStartOpen] = useState(false);
+  const [stopTarget, setStopTarget] = useState<StopSequenceTarget | null>(null);
+  const { data: sequencesData } = useTaskSequencesData();
+  const stopSequence = useStopTaskSequence();
+  const running = useMemo(() => runningSequencesFromTasks(tasks), [tasks]);
+  const sequenceName = (id: string | null | undefined) => sequencesData?.sequences.find((s) => s.id === id)?.name ?? "";
 
   const task = useMemo(() => {
     const withDue = tasks.filter((t) => t.due_at).sort((a, b) => a.due_at!.localeCompare(b.due_at!));
@@ -99,9 +110,22 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
   const registerOutcome = (outcome: ContactOutcome, reason?: string) =>
     run(async () => {
       const fx = outcomeEffects(outcome, leadStatus);
+      const inSequence = Boolean(task && isRunningSequenceTask(task));
+      // «Sem interesse» numa sequência em curso: parar primeiro, para não nascer um novo passo.
+      if (inSequence && outcome === "not_interested" && task?.sequence_id) {
+        await stopSequence.mutateAsync({ relatedType: "lead", relatedId: leadId, sequenceId: task.sequence_id, sequenceName: sequenceName(task.sequence_id), silent: true });
+      }
       await addNote(`Contacto: ${OUTCOME_LABEL[outcome]}${reason ? ` — ${reason}` : ""}`);
-      if (task) await updateTask.mutateAsync({ id: task.id, status: "done" });
+      const completed = task
+        ? await updateTask.mutateAsync({ id: task.id, status: "done", suppressSequenceNotice: inSequence && outcome === "not_interested" })
+        : null;
       if (fx.newStatus) await onStatusChange(fx.newStatus);
+      if (inSequence && outcome === "not_interested") {
+        toast.success(`Registado. A sequência «${sequenceName(task?.sequence_id)}» foi parada.`);
+        return;
+      }
+      // A sequência já marcou o passo seguinte; o aviso comum informa o utilizador.
+      if (inSequence && completed?.sequenceResult?.successor) return;
       if (fx.followUp) {
         const f = await createFollowUp(fx.followUp);
         toast.success(`Registado. Próximo passo: ${f.title}`);
@@ -123,8 +147,8 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
   const complete = () =>
     run(async () => {
       if (!task) return;
-      await updateTask.mutateAsync({ id: task.id, status: "done" });
-      toast.success("Tarefa concluída");
+      const completed = await updateTask.mutateAsync({ id: task.id, status: "done" });
+      if (!completed.sequence_id) toast.success("Tarefa concluída");
     });
 
   const postpone = (date: Date) =>
@@ -167,6 +191,11 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
           {task ? (
             <>
               <p className="truncate text-sm font-semibold">{task.title}</p>
+              {task.sequence_id && (
+                <div className="mt-0.5 flex min-w-0">
+                  <TaskSequenceBadge task={task} />
+                </div>
+              )}
               {due && (
                 <p className={cn("flex items-center gap-1 text-xs", due.overdue ? "text-destructive font-medium" : "text-muted-foreground")}>
                   <Clock className="h-3.5 w-3.5" />
@@ -203,8 +232,40 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
           ) : (
             !closed && nextStepMenu("Marcar próximo passo", "default")
           )}
+          {!closed && (
+            <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => setStartOpen(true)} disabled={busy}>
+              <Workflow className="h-4 w-4" />
+              Iniciar sequência
+            </Button>
+          )}
         </div>
       </div>
+
+      {running.length > 0 && sequencesData && (
+        <div className="space-y-1.5 border-t pt-3">
+          {running.map((t) => {
+            const info = taskSequenceBadge(t, sequencesData);
+            if (!info) return null;
+            return (
+              <div key={t.sequence_id} className="flex flex-wrap items-center justify-between gap-2">
+                <span className="min-w-0 truncate text-xs text-muted-foreground" title={info.text}>
+                  Em sequência: {info.sequenceName}{info.stepNumber ? ` · Passo ${info.stepNumber} de ${info.total}` : ""}
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 gap-1"
+                  disabled={busy}
+                  onClick={() => setStopTarget({ relatedType: "lead", relatedId: leadId, sequenceId: t.sequence_id as string, sequenceName: info.sequenceName, recordName: leadName })}
+                >
+                  <CircleStop className="h-4 w-4" />
+                  Parar sequência
+                </Button>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {askNext ? (
         <div className="flex flex-wrap items-center gap-2 border-t pt-3">
@@ -251,6 +312,8 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
           </div>
         )
       )}
+      <StartTaskSequenceDialog open={startOpen} onOpenChange={setStartOpen} leads={[{ id: leadId, name: leadName }]} />
+      <StopTaskSequenceDialog target={stopTarget} onOpenChange={(open) => { if (!open) setStopTarget(null); }} />
     </div>
   );
 }

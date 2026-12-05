@@ -3,6 +3,11 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { announceSequenceCompletion, invalidateTaskQueries, OPEN_TASK_EVENT, type CompletionNotice, type SuccessorTask } from "@/lib/tasks/taskSequence";
+import { taskDueYmd } from "@/lib/tasks/taskDue";
+import { fetchTaskSequences, taskSequencesQueryKey } from "@/hooks/useTaskSequences";
 
 export type TaskStatus = "pending" | "done";
 export type TaskRelatedType = "lead" | "contact" | "company" | "opportunity";
@@ -18,7 +23,14 @@ export interface Task {
   status: TaskStatus;
   created_at: string;
   updated_at: string;
+  sequence_id?: string | null;
+  sequence_step_id?: string | null;
+  chained_from_task_id?: string | null;
+  sequence_stopped_at?: string | null;
 }
+
+/** Tarefa devolvida ao concluir: inclui o resultado da sequência quando a tarefa pertence a uma. */
+export type CompletedTask = Task & { sequenceResult?: { notice: CompletionNotice; successor: SuccessorTask | null } };
 
 export interface CreateTaskInput {
   related_type?: TaskRelatedType;
@@ -31,6 +43,61 @@ export interface CreateTaskInput {
 
 export interface UpdateTaskInput extends Partial<Omit<CreateTaskInput, "related_type" | "related_id">> {
   id: string;
+  /** Não mostrar o aviso de sequência (quem chama mostra uma mensagem própria). */
+  suppressSequenceNotice?: boolean;
+}
+
+/**
+ * Mensagem comum ao concluir uma tarefa de sequência (Lista, Agenda, Kanban, Foco de hoje,
+ * tarefas da lead, «Próximo passo» e Alertas passam todos por aqui).
+ */
+function useSequenceCompletion() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { currentWorkspace } = useWorkspace();
+  const { workspaceClient } = useWorkspaceInstance();
+  const workspaceId = currentWorkspace?.id;
+
+  return async (task: Task, silent = false) => {
+    if (!task.sequence_id || !workspaceId) return undefined;
+    return announceSequenceCompletion({
+      task,
+      readSuccessor: async (completedId) => {
+        const { data, error } = await workspaceClient
+          .from("tasks")
+          .select("id,title,due_at")
+          .eq("workspace_id", workspaceId)
+          .eq("chained_from_task_id", completedId)
+          .limit(1)
+          .maybeSingle();
+        if (error) throw error;
+        return (data as SuccessorTask | null) ?? null;
+      },
+      loadSequences: () => queryClient.ensureQueryData({
+        queryKey: taskSequencesQueryKey(workspaceId),
+        queryFn: () => fetchTaskSequences(workspaceClient, workspaceId),
+      }),
+      notify: (notice, successor) => {
+        if (silent) return;
+        if (notice.kind === "read_failed") { toast.warning(notice.text); return; }
+        if (!successor) { toast.success(notice.text); return; }
+        toast.success(notice.text, {
+          action: {
+            label: "Ver",
+            onClick: () => {
+              if (window.location.pathname.startsWith("/dashboard/tasks")) {
+                window.dispatchEvent(new CustomEvent(OPEN_TASK_EVENT, { detail: { taskId: successor.id } }));
+              } else {
+                const ymd = taskDueYmd(successor.due_at);
+                navigate(ymd ? `/dashboard/tasks?vista=agenda&dia=${ymd}` : "/dashboard/tasks?vista=agenda");
+              }
+            },
+          },
+        });
+      },
+      invalidate: () => invalidateTaskQueries(queryClient, workspaceId),
+    });
+  };
 }
 
 export function useTasks(filters?: { 
@@ -151,10 +218,11 @@ export function useUpdateTask() {
   const queryClient = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
+  const announce = useSequenceCompletion();
 
   return useMutation({
-    mutationFn: async (input: UpdateTaskInput) => {
-      const { id, ...updates } = input;
+    mutationFn: async (input: UpdateTaskInput): Promise<CompletedTask> => {
+      const { id, suppressSequenceNotice: _silent, ...updates } = input;
 
       const { data, error } = await workspaceClient
         .from("tasks")
@@ -166,10 +234,13 @@ export function useUpdateTask() {
       if (error) throw error;
       return data as Task;
     },
-    onSuccess: (data, variables) => {
+    onSuccess: async (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["tasks", currentWorkspace?.id] });
       queryClient.invalidateQueries({ queryKey: ["task", data.id] });
-      const { id, ...updates } = variables;
+      const { id, suppressSequenceNotice, ...updates } = variables;
+      if (updates.status === "done" && data.sequence_id) {
+        data.sequenceResult = await announce(data, suppressSequenceNotice);
+      }
       const changedFields = Object.keys(updates);
       console.log('[TASK] UPDATED', { id: data.id, changed_fields: changedFields });
       if (currentWorkspace?.id) {
@@ -220,9 +291,10 @@ export function useToggleTaskStatus() {
   const queryClient = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
+  const announce = useSequenceCompletion();
 
   return useMutation({
-    mutationFn: async ({ id, currentStatus }: { id: string; currentStatus: TaskStatus }) => {
+    mutationFn: async ({ id, currentStatus }: { id: string; currentStatus: TaskStatus }): Promise<CompletedTask> => {
       const newStatus: TaskStatus = currentStatus === "pending" ? "done" : "pending";
       
       const { data, error } = await workspaceClient
@@ -235,9 +307,12 @@ export function useToggleTaskStatus() {
       if (error) throw error;
       return data as Task;
     },
-    onSuccess: (data, variables) => {
+    onSuccess: async (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["tasks", currentWorkspace?.id] });
       const newStatus = data.status;
+      if (newStatus === "done" && data.sequence_id) {
+        data.sequenceResult = await announce(data);
+      }
       const eventType = newStatus === 'done' ? 'TASK.COMPLETED' : 'TASK.REOPENED';
       console.log(`[TASK] ${newStatus === 'done' ? 'COMPLETED' : 'REOPENED'}`, { id: data.id });
       if (currentWorkspace?.id) {

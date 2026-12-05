@@ -14,8 +14,13 @@ import {
   User,
   MoreVertical,
   Trash2,
-  Edit
+  Edit,
+  CircleStop
 } from "lucide-react";
+import { TaskSequenceBadge } from "./TaskSequenceBadge";
+import { StopTaskSequenceDialog, type StopSequenceTarget } from "./StopTaskSequenceDialog";
+import { useTaskSequencesData } from "@/hooks/useTaskSequences";
+import { isRunningSequenceTask } from "@/lib/tasks/taskSequence";
 import { cn } from "@/lib/utils";
 import { format, isToday, isTomorrow, parseISO } from "date-fns";
 import { pt } from "date-fns/locale";
@@ -34,6 +39,8 @@ interface TaskListProps {
   onToggleStatus: (taskId: string, currentStatus: TaskStatus) => void;
   onDelete: (taskId: string) => void;
   onEdit: (task: Task) => void;
+  /** Nome do registo (lead) mostrado na confirmação de «Parar sequência». */
+  recordName?: string;
 }
 
 function formatDueDate(dueAt: string | null, status: TaskStatus): { label: string; isOverdue: boolean; isToday: boolean } {
@@ -65,9 +72,17 @@ export function TaskList({
   isLoading,
   onToggleStatus,
   onDelete,
-  onEdit
+  onEdit,
+  recordName
 }: TaskListProps) {
   const [activeTab, setActiveTab] = useState<'pending' | 'done'>('pending');
+  const [stopTarget, setStopTarget] = useState<StopSequenceTarget | null>(null);
+  const { data: sequencesData } = useTaskSequencesData();
+  const askStop = (task: Task) => {
+    const name = sequencesData?.sequences.find((s) => s.id === task.sequence_id)?.name;
+    if (!task.sequence_id || !name) return;
+    setStopTarget({ relatedType: task.related_type, relatedId: task.related_id, sequenceId: task.sequence_id, sequenceName: name, recordName });
+  };
 
   const pendingTasks = tasks.filter(t => t.status === 'pending');
   const doneTasks = tasks.filter(t => t.status === 'done');
@@ -191,6 +206,11 @@ export function TaskList({
                           )}>
                             {task.title}
                           </p>
+                          {task.sequence_id && (
+                            <div className="mt-1 flex min-w-0">
+                              <TaskSequenceBadge task={task} />
+                            </div>
+                          )}
                           <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                             <Badge 
                               variant="outline" 
@@ -215,7 +235,7 @@ export function TaskList({
                         </div>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label={`Ações: ${task.title}`}>
                               <MoreVertical className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -224,6 +244,12 @@ export function TaskList({
                               <Edit className="w-4 h-4 mr-2" />
                               Editar
                             </DropdownMenuItem>
+                            {isRunningSequenceTask(task) && sequencesData && (
+                              <DropdownMenuItem onClick={() => askStop(task)}>
+                                <CircleStop className="w-4 h-4 mr-2" />
+                                Parar sequência
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem 
                               onClick={() => onDelete(task.id)}
                               className="text-red-600"
@@ -244,6 +270,7 @@ export function TaskList({
           </ScrollArea>
         </Tabs>
       </CardContent>
+      <StopTaskSequenceDialog target={stopTarget} onOpenChange={(open) => { if (!open) setStopTarget(null); }} />
     </Card>
   );
 }

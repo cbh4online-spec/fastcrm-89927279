@@ -6,6 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { AlertCircle, Calendar, Clock, ArrowRight, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Task, TaskStatus } from "@/hooks/useTasks";
+import { TaskSequenceBadge } from "./TaskSequenceBadge";
 import { isToday, isPast, parseISO, isThisWeek, addWeeks, isWithinInterval, startOfWeek, endOfWeek } from "date-fns";
 
 interface TaskKanbanViewProps {
@@ -83,7 +84,14 @@ export function TaskKanbanView({ tasks, onToggleStatus, onEdit }: TaskKanbanView
                       onClick={(e) => e.stopPropagation()}
                       className="mt-0.5"
                     />
-                    <span className="text-xs font-medium leading-tight">{task.title}</span>
+                    <div className="min-w-0 flex-1">
+                      <span className="text-xs font-medium leading-tight">{task.title}</span>
+                      {task.sequence_id && (
+                        <div className="mt-1 flex min-w-0">
+                          <TaskSequenceBadge task={task} className="text-[10px] px-1.5 py-0" />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}

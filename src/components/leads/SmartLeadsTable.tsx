@@ -15,6 +15,7 @@ import { useDeleteLeads, useUpdateLead, useBulkUpdateLeads } from "@/hooks/useLe
 import { useLeadDuplicateGroupsPersisted } from "@/hooks/useLeadDuplicateEngine";
 import { useWorkspaceTags, useSyncLeadTagsToWorkspace } from "@/hooks/useWorkspaceTags";
 import { BulkActionsBar } from "@/components/crm/unified/BulkActionsBar";
+import { StartTaskSequenceDialog } from "@/components/tasks/StartTaskSequenceDialog";
 import { BulkEditField } from "@/components/crm/unified/BulkEditDialog";
 import { CreateLeadDialog } from "@/components/crm/CreateLeadDialog";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -195,6 +196,7 @@ export function SmartLeadsTable() {
 
   const [filters, setFilters] = usePersistedState<SmartLeadsFilters>("leads-table-filters", { page: 0, pageSize: 25 });
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [startSequenceOpen, setStartSequenceOpen] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isDuplicatesOpen, setIsDuplicatesOpen] = useState(false);
@@ -518,6 +520,7 @@ export function SmartLeadsTable() {
                     }}
                     editableFields={leadBulkEditFields}
                     availableTags={allTags}
+                    onStartSequence={() => setStartSequenceOpen(true)}
                   />
                   <div className="flex items-center gap-2">
                     <Button variant="outline" size="sm" onClick={handleBulkAnalyze} disabled={bulkAnalyze.isPending}><Sparkles className="w-4 h-4 mr-2" />{t("analyzeAI")}</Button>
@@ -690,6 +693,13 @@ export function SmartLeadsTable() {
         )}
 
         <CreateLeadDialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen} />
+
+        <StartTaskSequenceDialog
+          open={startSequenceOpen}
+          onOpenChange={setStartSequenceOpen}
+          leads={(leads || []).filter((l) => selectedIds.has(l.id)).map((l) => ({ id: l.id, name: l.name || "Lead" }))}
+          onFinished={() => setSelectedIds(new Set())}
+        />
 
         <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
           <AlertDialogContent>

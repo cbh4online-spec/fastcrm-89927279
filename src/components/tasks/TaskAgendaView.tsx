@@ -23,6 +23,7 @@ import {
   ymdToLocalDate,
 } from "@/lib/tasks/taskDue";
 import type { Task, TaskStatus } from "@/hooks/useTasks";
+import { TaskSequenceBadge } from "./TaskSequenceBadge";
 
 export type AgendaMode = "day" | "week";
 
@@ -87,6 +88,11 @@ function AgendaTaskRow({
           <p className={cn("text-sm font-medium break-words", done && "line-through text-muted-foreground")}>
             {task.title}
           </p>
+        )}
+        {task.sequence_id && (
+          <div className="mt-1 flex min-w-0">
+            <TaskSequenceBadge task={task} />
+          </div>
         )}
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <Badge

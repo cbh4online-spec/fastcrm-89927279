@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Flame, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Task, TaskStatus } from "@/hooks/useTasks";
+import { TaskSequenceBadge } from "./TaskSequenceBadge";
 
 interface TaskTodayFocusProps {
   tasks: Task[];
@@ -33,10 +34,17 @@ export function TaskTodayFocus({ tasks, onToggleStatus }: TaskTodayFocusProps) {
               checked={task.status === "done"}
               onCheckedChange={() => onToggleStatus(task.id, task.status)}
             />
-            <span className={cn("text-sm font-medium flex-1", task.status === "done" && "line-through text-muted-foreground")}>
-              {task.title}
-            </span>
-            <Flame className="w-4 h-4 text-amber-500" />
+            <div className="min-w-0 flex-1">
+              <span className={cn("text-sm font-medium", task.status === "done" && "line-through text-muted-foreground")}>
+                {task.title}
+              </span>
+              {task.sequence_id && (
+                <div className="mt-1 flex min-w-0">
+                  <TaskSequenceBadge task={task} />
+                </div>
+              )}
+            </div>
+            <Flame className="w-4 h-4 shrink-0 text-amber-500" />
           </div>
         ))}
       </div>

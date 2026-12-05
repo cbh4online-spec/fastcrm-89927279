@@ -13,6 +13,7 @@ import { TaskQuickActions } from "@/components/tasks/TaskQuickActions";
 import { TaskAISuggestions, AITaskSuggestion } from "@/components/tasks/TaskAISuggestions";
 import { CreateTaskDialog } from "@/components/tasks/CreateTaskDialog";
 import { EditTaskDialog } from "@/components/tasks/EditTaskDialog";
+import { OPEN_TASK_EVENT } from "@/lib/tasks/taskSequence";
 import { useTasks, useCreateTask, useDeleteTask, useToggleTaskStatus, useUpdateTask, Task, TaskRelatedType } from "@/hooks/useTasks";
 import { Plus, ListTodo, LayoutGrid, Sparkles, CalendarDays, ListOrdered } from "lucide-react";
 import { useCapability } from "@/hooks/useCapability";
@@ -49,6 +50,23 @@ export default function TasksPage() {
   }, [searchParams]);
 
   const { data: tasks = [], isLoading } = useTasks();
+  // Ação «Ver» do aviso de próxima tarefa: abre a tarefa no diálogo de edição.
+  const pendingOpenId = useRef<string | null>(null);
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      const id = (event as CustomEvent<{ taskId: string }>).detail?.taskId;
+      if (!id) return;
+      const found = tasks.find((t) => t.id === id);
+      if (found) setEditTask(found); else pendingOpenId.current = id;
+    };
+    window.addEventListener(OPEN_TASK_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_TASK_EVENT, onOpen);
+  }, [tasks]);
+  useEffect(() => {
+    if (!pendingOpenId.current) return;
+    const found = tasks.find((t) => t.id === pendingOpenId.current);
+    if (found) { setEditTask(found); pendingOpenId.current = null; }
+  }, [tasks]);
   const createTask = useCreateTask();
   const deleteTask = useDeleteTask();
   const toggleStatus = useToggleTaskStatus();

@@ -75,8 +75,11 @@ export function EntityTasksSection({
 
   const handleToggleStatus = async (taskId: string, currentStatus: 'pending' | 'done') => {
     try {
-      await toggleStatus.mutateAsync({ id: taskId, currentStatus });
-      toast.success(currentStatus === 'pending' ? "Tarefa concluída!" : "Tarefa reaberta");
+      const task = await toggleStatus.mutateAsync({ id: taskId, currentStatus });
+      // Tarefas de sequência já mostram a mensagem comum de próxima tarefa.
+      if (!(currentStatus === 'pending' && task.sequence_id)) {
+        toast.success(currentStatus === 'pending' ? "Tarefa concluída!" : "Tarefa reaberta");
+      }
     } catch (error) {
       toast.error("Erro ao atualizar tarefa");
     }
@@ -172,6 +175,7 @@ export function EntityTasksSection({
 
         <TabsContent value="lista" className="mt-6">
           <TaskList
+            recordName={entityName}
             tasks={tasks}
             isLoading={isLoading}
             onToggleStatus={handleToggleStatus}

@@ -5,6 +5,22 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { Database } from "@/integrations/supabase/types";
 import { sequenceDraftSchema, sequenceErrorMessage, type SequenceDraft } from "@/lib/tasks/taskSequenceEditor";
 import { toast } from "sonner";
+import { invalidateTaskQueries, isPermissionError } from "@/lib/tasks/taskSequence";
+
+type WorkspaceClient = ReturnType<typeof useWorkspaceInstance>["workspaceClient"];
+
+/** Leitura única das sequências e passos de um workspace (inclui inativas e arquivadas). */
+export async function fetchTaskSequences(client: WorkspaceClient, workspaceId: string): Promise<TaskSequencesData> {
+  const [sequences, steps] = await Promise.all([
+    client.from("task_sequences").select(sequenceColumns).eq("workspace_id", workspaceId).order("name"),
+    client.from("task_sequence_steps").select(stepColumns).eq("workspace_id", workspaceId).order("position"),
+  ]);
+  if (sequences.error) throw sequences.error;
+  if (steps.error) throw steps.error;
+  return { sequences: sequences.data ?? [], steps: steps.data ?? [] };
+}
+
+export const taskSequencesQueryKey = (workspaceId: string | null | undefined) => ["task-sequences", workspaceId];
 
 export type TaskSequence = Pick<Database["public"]["Tables"]["task_sequences"]["Row"], "id" | "workspace_id" | "name" | "description" | "is_active" | "archived_at">;
 export type TaskSequenceStep = Pick<Database["public"]["Tables"]["task_sequence_steps"]["Row"], "id" | "workspace_id" | "sequence_id" | "position" | "channel" | "title_template" | "description_template" | "delay_days" | "due_time" | "priority">;
@@ -29,13 +45,7 @@ export function useTaskSequences() {
     queryFn: async (): Promise<TaskSequencesData> => {
       if (!workspaceId) throw new Error("Workspace indisponível");
       if (instanceError) throw new Error(instanceError);
-      const [sequences, steps] = await Promise.all([
-        workspaceClient.from("task_sequences").select(sequenceColumns).eq("workspace_id", workspaceId).order("name"),
-        workspaceClient.from("task_sequence_steps").select(stepColumns).eq("workspace_id", workspaceId).order("position"),
-      ]);
-      if (sequences.error) throw sequences.error;
-      if (steps.error) throw steps.error;
-      return { sequences: sequences.data ?? [], steps: steps.data ?? [] };
+      return fetchTaskSequences(workspaceClient, workspaceId);
     },
   });
 
@@ -118,4 +128,46 @@ export function useTaskSequences() {
   });
 
   return { ...query, isLoading: instanceLoading || query.isPending, workspaceId, changeState, save };
+}
+/** Só leitura: usada pelas etiquetas e pelas mensagens (mesma chave, uma leitura por workspace). */
+export function useTaskSequencesData() {
+  const { currentWorkspace } = useWorkspace();
+  const { workspaceClient, isLoading: instanceLoading } = useWorkspaceInstance();
+  const workspaceId = currentWorkspace?.id;
+  return useQuery({
+    queryKey: taskSequencesQueryKey(workspaceId),
+    enabled: Boolean(workspaceId) && !instanceLoading,
+    staleTime: 60_000,
+    queryFn: () => fetchTaskSequences(workspaceClient, workspaceId as string),
+  });
+}
+
+export interface StopTaskSequenceInput { relatedType: string; relatedId: string; sequenceId: string; sequenceName: string; silent?: boolean }
+
+/** Única mutação para parar uma sequência num registo (RPC `task_sequence_stop`, nunca com sequência NULL). */
+export function useStopTaskSequence() {
+  const { currentWorkspace } = useWorkspace();
+  const { workspaceClient } = useWorkspaceInstance();
+  const queryClient = useQueryClient();
+  const workspaceId = currentWorkspace?.id;
+  return useMutation({
+    mutationFn: async (input: StopTaskSequenceInput) => {
+      if (!workspaceId) throw new Error("Workspace indisponível");
+      const { data, error } = await workspaceClient.rpc("task_sequence_stop", {
+        p_workspace_id: workspaceId,
+        p_related_type: input.relatedType,
+        p_related_id: input.relatedId,
+        p_sequence_id: input.sequenceId,
+      });
+      if (error) throw error;
+      return data as number;
+    },
+    onSuccess: (_count, input) => {
+      if (!input.silent) toast.success(`Sequência «${input.sequenceName}» parada.`);
+      invalidateTaskQueries(queryClient, workspaceId);
+    },
+    onError: (error) => {
+      toast.error(isPermissionError(error) ? "Não tem permissão para esta ação." : "Não foi possível parar a sequência. Tente novamente.");
+    },
+  });
 }

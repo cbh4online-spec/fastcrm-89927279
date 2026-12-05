@@ -8,7 +8,11 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { CalendarIcon, Trash2, UserCircle } from "lucide-react";
+import { CalendarIcon, CircleStop, Trash2, UserCircle } from "lucide-react";
+import { TaskSequenceBadge } from "./TaskSequenceBadge";
+import { StopTaskSequenceDialog, type StopSequenceTarget } from "./StopTaskSequenceDialog";
+import { useTaskSequencesData } from "@/hooks/useTaskSequences";
+import { isRunningSequenceTask } from "@/lib/tasks/taskSequence";
 import { format, addDays } from "date-fns";
 import { pt } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -30,6 +34,8 @@ export function EditTaskDialog({ task, open, onOpenChange, onSave, onDelete }: E
   const [priority, setPriority] = useState<TaskPriority>("medium");
   const [assignedTo, setAssignedTo] = useState<string | null>(null);
   const { data: members } = useWorkspaceMembers();
+  const { data: sequencesData } = useTaskSequencesData();
+  const [stopTarget, setStopTarget] = useState<StopSequenceTarget | null>(null);
 
   useEffect(() => {
     if (task) {
@@ -62,6 +68,11 @@ export function EditTaskDialog({ task, open, onOpenChange, onSave, onDelete }: E
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>Editar Tarefa</DialogTitle>
+          {task.sequence_id && (
+            <div className="flex min-w-0 pt-1">
+              <TaskSequenceBadge task={task} />
+            </div>
+          )}
         </DialogHeader>
 
         <div className="space-y-4 py-3">
@@ -155,12 +166,25 @@ export function EditTaskDialog({ task, open, onOpenChange, onSave, onDelete }: E
           <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-500/10 gap-1" onClick={() => { onDelete(task.id); onOpenChange(false); }}>
             <Trash2 className="w-4 h-4" /> Eliminar
           </Button>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {isRunningSequenceTask(task) && sequencesData?.sequences.some((s) => s.id === task.sequence_id) && (
+              <Button
+                variant="secondary"
+                className="gap-1"
+                onClick={() => {
+                  const name = sequencesData.sequences.find((s) => s.id === task.sequence_id)?.name ?? "";
+                  setStopTarget({ relatedType: task.related_type, relatedId: task.related_id, sequenceId: task.sequence_id as string, sequenceName: name });
+                }}
+              >
+                <CircleStop className="h-4 w-4" /> Parar sequência
+              </Button>
+            )}
             <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
             <Button onClick={handleSave} disabled={!title.trim()}>Guardar</Button>
           </div>
         </DialogFooter>
       </DialogContent>
+      <StopTaskSequenceDialog target={stopTarget} onOpenChange={(open) => { if (!open) setStopTarget(null); }} onStopped={() => onOpenChange(false)} />
     </Dialog>
   );
 }

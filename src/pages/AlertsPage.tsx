@@ -328,7 +328,7 @@ export default function AlertsPage() {
       if (action === "complete") {
         toggleTask.mutate(
           { id: item.id, currentStatus: "pending" },
-          { onSuccess: () => { refreshAlerts(); toast.success("Tarefa concluída"); }, onError: failed },
+          { onSuccess: (task) => { refreshAlerts(); if (!task.sequence_id) toast.success("Tarefa concluída"); }, onError: failed },
         );
       }
       const tomorrow = addDaysYmd(lisbonTodayYmd(), 1);
