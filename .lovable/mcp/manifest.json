@@ -12,7 +12,7 @@
   "mcp": {
     "server": {
       "name": "fastcrm-mcp",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "title": "FastCRM"
     },
     "tools": [
@@ -519,9 +519,10 @@
       {
         "name": "list_my_open_tasks",
         "title": "As minhas tarefas abertas",
-        "description": "Lista as tarefas abertas atribuídas ao utilizador autenticado, sem dados de contacto.",
+        "description": "Lista as tarefas abertas atribuídas ao utilizador autenticado, sem dados de contacto. Para ler todas, repetir com offset = next_offset até next_offset ser null. Permite filtrar por sequência e prazo (overdue: atrasadas; today: hoje, ainda não atrasadas).",
         "annotations": {
           "readOnlyHint": true,
+          "destructiveHint": false,
           "idempotentHint": true,
           "openWorldHint": false
         },
@@ -536,9 +537,29 @@
             "limit": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 50,
+              "maximum": 200,
               "default": 20,
-              "description": "Máximo de tarefas."
+              "description": "Resultados por página (máximo 200)."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "description": "Quantas tarefas saltar (paginação)."
+            },
+            "sequence_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Filtrar por esta sequência de tarefas."
+            },
+            "due": {
+              "type": "string",
+              "enum": [
+                "overdue",
+                "today"
+              ],
+              "description": "Prazo: atrasadas ou hoje ainda não atrasadas, em Lisboa."
             }
           },
           "required": [
@@ -583,6 +604,175 @@
           "required": [
             "workspace_id",
             "query"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_task_sequences",
+        "title": "Listar sequências de tarefas",
+        "description": "Lista as sequências de tarefas ativas do workspace com os passos pela ordem definida, sem enviar mensagens.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            }
+          },
+          "required": [
+            "workspace_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "enroll_in_task_sequence",
+        "title": "Inscrever registos numa sequência de tarefas",
+        "description": "Inscreve leads, contactos, empresas ou oportunidades numa sequência; cria apenas tarefas, não envia mensagens. Quem já tem uma tarefa pendente da sequência é ignorado.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "sequence_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID da sequência ativa (ver list_task_sequences)."
+            },
+            "related_type": {
+              "type": "string",
+              "enum": [
+                "lead",
+                "contact",
+                "company",
+                "opportunity"
+              ],
+              "description": "Tipo de registo a inscrever."
+            },
+            "related_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "minItems": 1,
+              "maxItems": 200,
+              "description": "IDs dos registos (entre 1 e 200)."
+            },
+            "first_due_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Prazo da primeira tarefa em ISO 8601 com fuso; sem valor, usa a hora do primeiro passo."
+            }
+          },
+          "required": [
+            "workspace_id",
+            "sequence_id",
+            "related_type",
+            "related_ids"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "complete_task",
+        "title": "Concluir tarefa",
+        "description": "Conclui uma tarefa e devolve a tarefa seguinte criada pela sequência, quando existe. Não envia mensagens nem cria sucessoras no conector.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "task_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID da tarefa a concluir."
+            }
+          },
+          "required": [
+            "workspace_id",
+            "task_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "stop_task_sequence",
+        "title": "Parar sequência de tarefas",
+        "description": "Para uma sequência de tarefas de um registo sem apagar ou concluir tarefas. Sem sequence_id, para todas as sequências desse registo. Não envia mensagens.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "related_type": {
+              "type": "string",
+              "enum": [
+                "lead",
+                "contact",
+                "company",
+                "opportunity"
+              ],
+              "description": "Tipo do registo associado."
+            },
+            "related_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do registo associado."
+            },
+            "sequence_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID da sequência; omitir para parar todas as sequências do registo."
+            }
+          },
+          "required": [
+            "workspace_id",
+            "related_type",
+            "related_id"
           ],
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"

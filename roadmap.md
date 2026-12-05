@@ -102,3 +102,10 @@
 - [x] Centralizar leituras e gravações, reordenação por RPC e pré-visualização em dias de Lisboa.
 - [x] Validar 20 testes e fluxo real no workspace QA isolado, incluindo 375 px e conta sem gestão; 314 tarefas e sequência PHARLISS intactas, sem alterações ao esquema ou publicação.
 - [ ] Repetir os critérios no myMYA Hub com gestor autorizado — a conta de teste só tem acesso ao workspace QA; dados PHARLISS confirmados apenas por leitura.
+
+## Sequências de tarefas — Prompt 3 (2026-12-05)
+- [x] Confirmar assinaturas nas migrações e acrescentar quatro ferramentas MCP; inscrição/paragem por RPC e sucessora exclusivamente pelo trigger.
+- [x] Paginar tarefas com filtros no servidor e consulta em lote dos passos, sem alterar interface, esquema ou create_task.
+- [x] Seguir a regra literal do documento para prazos com segundos — confirmado pelo utilizador; regra histórica da interface não alterada.
+- [x] Validar testes do conector, regeneração automática e âmbito; compilação OK. Suite geral apresenta oito falhas em quatro ficheiros alheios ao conector, mantidos intactos.
+- [ ] Validar ferramentas novas numa sessão OAuth após republicação — a revisão nova ainda não está publicada.

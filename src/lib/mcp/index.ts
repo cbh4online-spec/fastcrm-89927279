@@ -16,15 +16,19 @@ import getWhatsAppConversation from "./tools/get-whatsapp-conversation";
 import getPipelineSummary from "./tools/get-pipeline-summary";
 import listMyOpenTasks from "./tools/list-my-open-tasks";
 import searchPublicCatalog from "./tools/search-public-catalog";
+import listTaskSequences from "./tools/list-task-sequences";
+import enrollInTaskSequence from "./tools/enroll-in-task-sequence";
+import completeTask from "./tools/complete-task";
+import stopTaskSequence from "./tools/stop-task-sequence";
 
 const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unset";
 
 export default defineMcp({
   name: "fastcrm-mcp",
   title: "FastCRM",
-  version: "0.3.0",
+  version: "0.4.0",
   instructions:
-    "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o catálogo público, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp não estão disponíveis por esta via. Os dados devolvidos respeitam as permissões do utilizador autenticado.",
+    "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o catálogo público, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp não estão disponíveis por esta via. Os dados devolvidos respeitam as permissões do utilizador autenticado. Pode consultar sequências de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequências; nenhuma destas ações envia mensagens.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
@@ -43,5 +47,9 @@ export default defineMcp({
     getPipelineSummary,
     listMyOpenTasks,
     searchPublicCatalog,
+    listTaskSequences,
+    enrollInTaskSequence,
+    completeTask,
+    stopTaskSequence,
   ],
 });

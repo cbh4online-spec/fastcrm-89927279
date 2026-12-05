@@ -776,7 +776,74 @@ var get_pipeline_summary_default = defineTool11({
 
 // src/lib/mcp/tools/list-my-open-tasks.ts
 import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z13 } from "npm:zod@^3.25.76";
+
+// src/lib/mcp/taskSequenceHelpers.ts
 import { z as z12 } from "npm:zod@^3.25.76";
+import { fromZonedTime } from "npm:date-fns-tz@^3.2.0";
+
+// src/lib/tasks/taskDue.ts
+import { calendarDaysFromToday, lisbonTodayYmd } from "npm:@/lib/dates/lisbonDays";
+function ymdToUtc(ymd) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+function utcToYmd(date) {
+  return date.toISOString().slice(0, 10);
+}
+function addDaysYmd(ymd, days) {
+  const date = ymdToUtc(ymd);
+  date.setUTCDate(date.getUTCDate() + days);
+  return utcToYmd(date);
+}
+
+// src/lib/dates/lisbonDays.ts
+var TZ = "Europe/Lisbon";
+function lisbonYmd(d) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
+  const get = (t) => Number(parts.find((p) => p.type === t)?.value);
+  return [get("year"), get("month"), get("day")];
+}
+function lisbonTodayYmd2(now = /* @__PURE__ */ new Date()) {
+  const [y, m, d] = lisbonYmd(now);
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+// src/lib/mcp/taskSequenceHelpers.ts
+var relatedTypeSchema = z12.enum(["lead", "contact", "company", "opportunity"]);
+var firstDueAtSchema = z12.string().datetime({ offset: true }).refine((value) => Number.isFinite(Date.parse(value)), "Indique uma data/hora v\xE1lida com fuso.");
+function distinctRelatedIds(ids) {
+  return [...new Set(ids)];
+}
+function mapEnrollmentResult(value) {
+  const row = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  const count = (v) => typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : 0;
+  const ids = (v) => Array.isArray(v) ? v.filter((id) => typeof id === "string") : [];
+  return { created: count(row.created), skipped: count(row.skipped), created_task_ids: ids(row.created_task_ids), skipped_related_ids: ids(row.skipped_related_ids) };
+}
+function nextTaskOffset(total, offset, count) {
+  return count > 0 && offset + count < total ? offset + count : null;
+}
+function lisbonDayBounds(now) {
+  const today = lisbonTodayYmd2(now);
+  return { start: fromZonedTime(`${today}T00:00:00`, "Europe/Lisbon").toISOString(), end: fromZonedTime(`${addDaysYmd(today, 1)}T00:00:00`, "Europe/Lisbon").toISOString(), now: now.toISOString() };
+}
+function taskDueFilter(due, now) {
+  const { start, end, now: instant } = lisbonDayBounds(now);
+  return due === "overdue" ? `due_at.lt.${start},and(due_at.gt.${start},due_at.lt.${instant})` : `due_at.eq.${start},and(due_at.gte.${instant},due_at.lt.${end},due_at.gte.${start})`;
+}
+function taskDueState(dueAt, now) {
+  if (!dueAt || !Number.isFinite(Date.parse(dueAt))) return null;
+  const { start, end } = lisbonDayBounds(now);
+  const value = Date.parse(dueAt), beginning = Date.parse(start);
+  if (value < beginning || value > beginning && value < now.getTime()) return "overdue";
+  return value >= beginning && value < Date.parse(end) ? "today" : null;
+}
+function completionDecision(status) {
+  return { writeStatus: status === "pending" ? "done" : null, already_done: status === "done" || status === "completed" };
+}
+
+// src/lib/mcp/tools/list-my-open-tasks.ts
 var lisbonDay = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon" }).format(d);
 function daysUntilLisbon(dueAt, now = /* @__PURE__ */ new Date()) {
   const a = Date.parse(lisbonDay(new Date(dueAt)));
@@ -786,51 +853,70 @@ function daysUntilLisbon(dueAt, now = /* @__PURE__ */ new Date()) {
 var list_my_open_tasks_default = defineTool12({
   name: "list_my_open_tasks",
   title: "As minhas tarefas abertas",
-  description: "Lista as tarefas abertas atribu\xEDdas ao utilizador autenticado, sem dados de contacto.",
+  description: "Lista as tarefas abertas atribu\xEDdas ao utilizador autenticado, sem dados de contacto. Para ler todas, repetir com offset = next_offset at\xE9 next_offset ser null. Permite filtrar por sequ\xEAncia e prazo (overdue: atrasadas; today: hoje, ainda n\xE3o atrasadas).",
   inputSchema: {
-    workspace_id: z12.string().uuid().describe("ID do workspace (ver list_workspaces)."),
-    limit: z12.number().int().min(1).max(50).default(20).describe("M\xE1ximo de tarefas.")
+    workspace_id: z13.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    limit: z13.number().int().min(1).max(200).default(20).describe("Resultados por p\xE1gina (m\xE1ximo 200)."),
+    offset: z13.number().int().min(0).max(1e5).default(0).describe("Quantas tarefas saltar (pagina\xE7\xE3o)."),
+    sequence_id: z13.string().uuid().optional().describe("Filtrar por esta sequ\xEAncia de tarefas."),
+    due: z13.enum(["overdue", "today"]).optional().describe("Prazo: atrasadas ou hoje ainda n\xE3o atrasadas, em Lisboa.")
   },
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ workspace_id, limit }, ctx) => {
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ workspace_id, limit = 20, offset = 0, sequence_id, due }, ctx) => {
     if (!ctx.isAuthenticated()) return unauthenticated();
     const t0 = Date.now();
     const userId = ctx.getUserId();
     const supabase = supabaseForUser(ctx);
-    if (!await isWorkspaceMember(supabase, workspace_id, userId)) {
-      await auditCall(supabase, ctx, "list_my_open_tasks", null, t0, false);
-      return errorResult("Sem acesso a este workspace.");
-    }
-    const { data, error } = await supabase.from("tasks").select("id, title, due_at, priority, status, related_type").eq("workspace_id", workspace_id).eq("assigned_to", userId).not("status", "in", "(done,completed,cancelled)").order("due_at", { ascending: true, nullsFirst: false }).limit(limit ?? 20);
-    if (error) {
-      await auditCall(supabase, ctx, "list_my_open_tasks", workspace_id, t0, false);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, userId)) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = workspace_id;
+      const now = /* @__PURE__ */ new Date();
+      let query = supabase.from("tasks").select("id, title, due_at, priority, status, related_type, related_id, sequence_id, sequence_step_id", { count: "exact" }).eq("workspace_id", workspace_id).eq("assigned_to", userId).not("status", "in", "(done,completed,cancelled)").order("due_at", { ascending: true, nullsFirst: false }).order("id", { ascending: true }).range(offset, offset + limit - 1);
+      if (sequence_id) query = query.eq("sequence_id", sequence_id);
+      if (due) query = query.or(taskDueFilter(due, now));
+      const { data, error, count } = await query;
+      if (error) return errorResult("N\xE3o foi poss\xEDvel ler as tarefas.");
+      const stepIds = [...new Set((data ?? []).map((task) => task.sequence_step_id).filter((id) => typeof id === "string"))];
+      const steps = stepIds.length ? await supabase.from("task_sequence_steps").select("id,position").eq("workspace_id", workspace_id).in("id", stepIds) : { data: [], error: null };
+      if (steps.error) return errorResult("N\xE3o foi poss\xEDvel ler os passos das tarefas.");
+      const positions = new Map((steps.data ?? []).map((step) => [step.id, step.position]));
+      const tasks = (data ?? []).map((t) => ({
+        id: t.id,
+        title: t.title,
+        status: t.status,
+        priority: t.priority ?? null,
+        entity_type: t.related_type ?? null,
+        due_at: t.due_at ?? null,
+        days_until_due: t.due_at ? daysUntilLisbon(t.due_at, now) : null,
+        related_id: t.related_id ?? null,
+        sequence_id: t.sequence_id ?? null,
+        sequence_step_position: positions.get(t.sequence_step_id) ?? null,
+        due_state: taskDueState(t.due_at ?? null, now)
+      }));
+      ok = true;
+      const total = count ?? tasks.length;
+      return jsonResult({ total, offset, count: tasks.length, next_offset: nextTaskOffset(total, offset, tasks.length), tasks });
+    } catch {
       return errorResult("N\xE3o foi poss\xEDvel ler as tarefas.");
+    } finally {
+      await auditCall(supabase, ctx, "list_my_open_tasks", auditWorkspace, t0, ok);
     }
-    const tasks = (data ?? []).map((t) => ({
-      id: t.id,
-      title: t.title,
-      status: t.status,
-      priority: t.priority ?? null,
-      entity_type: t.related_type ?? null,
-      due_at: t.due_at ?? null,
-      days_until_due: t.due_at ? daysUntilLisbon(t.due_at) : null
-    }));
-    await auditCall(supabase, ctx, "list_my_open_tasks", workspace_id, t0, true);
-    return jsonResult({ count: tasks.length, tasks });
   }
 });
 
 // src/lib/mcp/tools/search-public-catalog.ts
 import { defineTool as defineTool13 } from "npm:@lovable.dev/mcp-js@0.25.0";
-import { z as z13 } from "npm:zod@^3.25.76";
+import { z as z14 } from "npm:zod@^3.25.76";
 var search_public_catalog_default = defineTool13({
   name: "search_public_catalog",
   title: "Pesquisar cat\xE1logo p\xFAblico",
   description: "Procura produtos publicados na loja do workspace (nome, SKU, pre\xE7o p\xFAblico, disponibilidade), sem custos nem margens.",
   inputSchema: {
-    workspace_id: z13.string().uuid().describe("ID do workspace (ver list_workspaces)."),
-    query: z13.string().trim().min(2).max(80).describe("Nome ou SKU a procurar."),
-    limit: z13.number().int().min(1).max(50).default(20).describe("M\xE1ximo de produtos.")
+    workspace_id: z14.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    query: z14.string().trim().min(2).max(80).describe("Nome ou SKU a procurar."),
+    limit: z14.number().int().min(1).max(50).default(20).describe("M\xE1ximo de produtos.")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ workspace_id, query, limit }, ctx) => {
@@ -861,13 +947,167 @@ var search_public_catalog_default = defineTool13({
   }
 });
 
+// src/lib/mcp/tools/list-task-sequences.ts
+import { defineTool as defineTool14 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z15 } from "npm:zod@^3.25.76";
+var list_task_sequences_default = defineTool14({
+  name: "list_task_sequences",
+  title: "Listar sequ\xEAncias de tarefas",
+  description: "Lista as sequ\xEAncias de tarefas ativas do workspace com os passos pela ordem definida, sem enviar mensagens.",
+  inputSchema: { workspace_id: z15.string().uuid().describe("ID do workspace (ver list_workspaces).") },
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ workspace_id }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = workspace_id;
+      const result = await supabase.from("task_sequences").select("id,name,description").eq("workspace_id", workspace_id).eq("is_active", true).is("archived_at", null).order("name").limit(100);
+      if (result.error) return errorResult("N\xE3o foi poss\xEDvel ler as sequ\xEAncias.");
+      const rows = result.data ?? [];
+      const steps = rows.length ? await supabase.from("task_sequence_steps").select("id,sequence_id,position,title_template,channel,delay_days,due_time,priority").eq("workspace_id", workspace_id).in("sequence_id", rows.map((row) => row.id)).order("position") : { data: [], error: null };
+      if (steps.error) return errorResult("N\xE3o foi poss\xEDvel ler os passos das sequ\xEAncias.");
+      const sequences = rows.map((row) => ({ id: row.id, name: row.name, description: row.description, steps: (steps.data ?? []).filter((step) => step.sequence_id === row.id).map(({ id, position, title_template, channel, delay_days, due_time, priority }) => ({ id, position, title_template, channel, delay_days, due_time, priority })) }));
+      ok = true;
+      return jsonResult({ count: sequences.length, sequences });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel ler as sequ\xEAncias.");
+    } finally {
+      await auditCall(supabase, ctx, "list_task_sequences", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/enroll-in-task-sequence.ts
+import { defineTool as defineTool15 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z16 } from "npm:zod@^3.25.76";
+var enroll_in_task_sequence_default = defineTool15({
+  name: "enroll_in_task_sequence",
+  title: "Inscrever registos numa sequ\xEAncia de tarefas",
+  description: "Inscreve leads, contactos, empresas ou oportunidades numa sequ\xEAncia; cria apenas tarefas, n\xE3o envia mensagens. Quem j\xE1 tem uma tarefa pendente da sequ\xEAncia \xE9 ignorado.",
+  inputSchema: {
+    workspace_id: z16.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    sequence_id: z16.string().uuid().describe("ID da sequ\xEAncia ativa (ver list_task_sequences)."),
+    related_type: relatedTypeSchema.describe("Tipo de registo a inscrever."),
+    related_ids: z16.array(z16.string().uuid()).min(1).max(200).describe("IDs dos registos (entre 1 e 200)."),
+    first_due_at: firstDueAtSchema.optional().describe("Prazo da primeira tarefa em ISO 8601 com fuso; sem valor, usa a hora do primeiro passo.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async (input, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, input.workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = input.workspace_id;
+      const ids = distinctRelatedIds(input.related_ids);
+      const { data, error } = await supabase.rpc("task_sequence_enroll", { p_workspace_id: input.workspace_id, p_sequence_id: input.sequence_id, p_related_type: input.related_type, p_related_ids: ids, p_first_due_at: input.first_due_at ?? null });
+      if (error) return errorResult("N\xE3o foi poss\xEDvel inscrever os registos na sequ\xEAncia.");
+      ok = true;
+      return jsonResult({ sequence_id: input.sequence_id, requested: ids.length, ...mapEnrollmentResult(data) });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel inscrever os registos na sequ\xEAncia.");
+    } finally {
+      await auditCall(supabase, ctx, "enroll_in_task_sequence", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/complete-task.ts
+import { defineTool as defineTool16 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z17 } from "npm:zod@^3.25.76";
+var complete_task_default = defineTool16({
+  name: "complete_task",
+  title: "Concluir tarefa",
+  description: "Conclui uma tarefa e devolve a tarefa seguinte criada pela sequ\xEAncia, quando existe. N\xE3o envia mensagens nem cria sucessoras no conector.",
+  inputSchema: { workspace_id: z17.string().uuid().describe("ID do workspace (ver list_workspaces)."), task_id: z17.string().uuid().describe("ID da tarefa a concluir.") },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ workspace_id, task_id }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = workspace_id;
+      const read = () => supabase.from("tasks").select("id,title,status").eq("workspace_id", workspace_id).eq("id", task_id).maybeSingle();
+      const first = await read();
+      if (first.error) return errorResult("N\xE3o foi poss\xEDvel ler a tarefa.");
+      if (!first.data) return errorResult("Tarefa n\xE3o encontrada neste workspace.");
+      let task = first.data;
+      let decision = completionDecision(task.status);
+      if (decision.writeStatus) {
+        const result = await supabase.from("tasks").update({ status: decision.writeStatus }).eq("id", task_id).eq("workspace_id", workspace_id).eq("status", "pending").select("id,title,status").maybeSingle();
+        if (result.error) return errorResult("N\xE3o foi poss\xEDvel concluir a tarefa.");
+        if (result.data) task = result.data;
+        else {
+          const reread = await read();
+          if (reread.error || !reread.data) return errorResult("N\xE3o foi poss\xEDvel confirmar a conclus\xE3o da tarefa.");
+          task = reread.data;
+          decision = completionDecision(task.status);
+          if (!decision.already_done) return errorResult("N\xE3o foi poss\xEDvel concluir a tarefa.");
+        }
+      } else if (!decision.already_done) return errorResult("A tarefa n\xE3o est\xE1 pendente nem conclu\xEDda.");
+      const next = await supabase.from("tasks").select("id,title,due_at,priority,status,related_type,related_id,sequence_id").eq("workspace_id", workspace_id).eq("chained_from_task_id", task_id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (next.error) return errorResult("A tarefa foi conclu\xEDda, mas n\xE3o foi poss\xEDvel ler a tarefa seguinte. Volte a consultar a tarefa.");
+      ok = true;
+      return jsonResult({ task, already_done: decision.already_done, next_task: next.data ?? null });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel concluir a tarefa.");
+    } finally {
+      await auditCall(supabase, ctx, "complete_task", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/stop-task-sequence.ts
+import { defineTool as defineTool17 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z18 } from "npm:zod@^3.25.76";
+var stop_task_sequence_default = defineTool17({
+  name: "stop_task_sequence",
+  title: "Parar sequ\xEAncia de tarefas",
+  description: "Para uma sequ\xEAncia de tarefas de um registo sem apagar ou concluir tarefas. Sem sequence_id, para todas as sequ\xEAncias desse registo. N\xE3o envia mensagens.",
+  inputSchema: {
+    workspace_id: z18.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    related_type: relatedTypeSchema.describe("Tipo do registo associado."),
+    related_id: z18.string().uuid().describe("ID do registo associado."),
+    sequence_id: z18.string().uuid().optional().describe("ID da sequ\xEAncia; omitir para parar todas as sequ\xEAncias do registo.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async (input, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, input.workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = input.workspace_id;
+      const { data, error } = await supabase.rpc("task_sequence_stop", { p_workspace_id: input.workspace_id, p_related_type: input.related_type, p_related_id: input.related_id, p_sequence_id: input.sequence_id ?? null });
+      if (error || typeof data !== "number") return errorResult("N\xE3o foi poss\xEDvel parar as sequ\xEAncias do registo.");
+      ok = true;
+      return jsonResult({ stopped: true, related_type: input.related_type, related_id: input.related_id, sequence_id: input.sequence_id ?? null, stopped_tasks: data });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel parar as sequ\xEAncias do registo.");
+    } finally {
+      await auditCall(supabase, ctx, "stop_task_sequence", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "eumnfkccyvlyoyjchiwe";
 var mcp_default = defineMcp({
   name: "fastcrm-mcp",
   title: "FastCRM",
-  version: "0.3.0",
-  instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp n\xE3o est\xE3o dispon\xEDveis por esta via. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado.",
+  version: "0.4.0",
+  instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp n\xE3o est\xE3o dispon\xEDveis por esta via. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado. Pode consultar sequ\xEAncias de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequ\xEAncias; nenhuma destas a\xE7\xF5es envia mensagens.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -885,7 +1125,11 @@ var mcp_default = defineMcp({
     get_whatsapp_conversation_default,
     get_pipeline_summary_default,
     list_my_open_tasks_default,
-    search_public_catalog_default
+    search_public_catalog_default,
+    list_task_sequences_default,
+    enroll_in_task_sequence_default,
+    complete_task_default,
+    stop_task_sequence_default
   ]
 });
 
