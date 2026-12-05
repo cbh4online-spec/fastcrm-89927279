@@ -1,0 +1,121 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
+import { useAuth } from "@/contexts/AuthContext";
+import type { Database } from "@/integrations/supabase/types";
+import { sequenceDraftSchema, sequenceErrorMessage, type SequenceDraft } from "@/lib/tasks/taskSequenceEditor";
+import { toast } from "sonner";
+
+export type TaskSequence = Pick<Database["public"]["Tables"]["task_sequences"]["Row"], "id" | "workspace_id" | "name" | "description" | "is_active" | "archived_at">;
+export type TaskSequenceStep = Pick<Database["public"]["Tables"]["task_sequence_steps"]["Row"], "id" | "workspace_id" | "sequence_id" | "position" | "channel" | "title_template" | "description_template" | "delay_days" | "due_time" | "priority">;
+export interface TaskSequencesData { sequences: TaskSequence[]; steps: TaskSequenceStep[] }
+const sequenceColumns = "id,workspace_id,name,description,is_active,archived_at";
+const stepColumns = "id,workspace_id,sequence_id,position,channel,title_template,description_template,delay_days,due_time,priority";
+
+export class SequenceSaveError extends Error {
+  constructor(public cause: unknown, public draft: SequenceDraft) { super(sequenceErrorMessage(cause, true)); }
+}
+
+export function useTaskSequences() {
+  const { currentWorkspace } = useWorkspace();
+  const { workspaceClient, isLoading: instanceLoading, error: instanceError } = useWorkspaceInstance();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const workspaceId = currentWorkspace?.id;
+  const queryKey = ["task-sequences", workspaceId];
+  const query = useQuery({
+    queryKey,
+    enabled: Boolean(workspaceId) && !instanceLoading,
+    queryFn: async (): Promise<TaskSequencesData> => {
+      if (!workspaceId) throw new Error("Workspace indisponível");
+      if (instanceError) throw new Error(instanceError);
+      const [sequences, steps] = await Promise.all([
+        workspaceClient.from("task_sequences").select(sequenceColumns).eq("workspace_id", workspaceId).order("name"),
+        workspaceClient.from("task_sequence_steps").select(stepColumns).eq("workspace_id", workspaceId).order("position"),
+      ]);
+      if (sequences.error) throw sequences.error;
+      if (steps.error) throw steps.error;
+      return { sequences: sequences.data ?? [], steps: steps.data ?? [] };
+    },
+  });
+
+  const changeState = useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: Pick<Partial<TaskSequence>, "is_active" | "archived_at"> }) => {
+      if (!workspaceId || instanceLoading || instanceError) throw new Error("Workspace indisponível");
+      const result = await workspaceClient.from("task_sequences").update(updates).eq("workspace_id", workspaceId).eq("id", id).select(sequenceColumns).single();
+      if (result.error) throw result.error;
+      return result.data;
+    },
+    onMutate: async ({ id, updates }) => {
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<TaskSequencesData>(queryKey);
+      if (previous) queryClient.setQueryData<TaskSequencesData>(queryKey, { ...previous, sequences: previous.sequences.map((row) => row.id === id ? { ...row, ...updates } : row) });
+      return { previous };
+    },
+    onError: (error, _input, context) => {
+      if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
+      toast.error(sequenceErrorMessage(error));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey }),
+  });
+
+  const save = useMutation({
+    mutationFn: async (draft: SequenceDraft) => {
+      const recovered: SequenceDraft = { ...draft, steps: draft.steps.map((step) => ({ ...step })) };
+      try {
+        if (!workspaceId || !user || instanceLoading || instanceError) throw new Error("Workspace indisponível");
+        const parsed = sequenceDraftSchema.parse({ ...draft, steps: draft.steps.map((s, index) => ({ ...s, delay_days: index === 0 ? 0 : s.delay_days })) });
+        const fields = { name: parsed.name, description: parsed.description.trim() || null };
+        if (recovered.id) {
+          const result = await workspaceClient.from("task_sequences").update(fields).eq("workspace_id", workspaceId).eq("id", recovered.id).select("id").single();
+          if (result.error) throw result.error;
+        } else {
+          const result = await workspaceClient.from("task_sequences").insert({ ...fields, workspace_id: workspaceId, created_by: user.id, is_active: true }).select("id").single();
+          if (result.error) throw result.error;
+          recovered.id = result.data.id;
+        }
+        const sequenceId = recovered.id;
+        if (!sequenceId) throw new Error("Sequência indisponível");
+        const existing = await workspaceClient.from("task_sequence_steps").select(stepColumns).eq("workspace_id", workspaceId).eq("sequence_id", sequenceId);
+        if (existing.error) throw existing.error;
+        const previous = existing.data ?? [];
+        const wanted = new Set(recovered.steps.flatMap((s) => s.id ? [s.id] : []));
+        const removed = previous.filter((step) => !wanted.has(step.id));
+        if (removed.length) {
+          const result = await workspaceClient.from("task_sequence_steps").delete().eq("workspace_id", workspaceId).eq("sequence_id", sequenceId).in("id", removed.map((s) => s.id)).select("id");
+          if (result.error) throw result.error;
+          if (result.data?.length !== removed.length) throw { code: "42501" };
+        }
+        let position = Math.max(0, ...previous.map((s) => s.position));
+        for (const [index, step] of recovered.steps.entries()) {
+          const validated = parsed.steps[index];
+          if (!validated) throw new Error("Passo inválido");
+          const values = { channel: validated.channel, title_template: validated.title_template, delay_days: validated.delay_days, due_time: validated.due_time, priority: validated.priority, description_template: validated.description_template.trim() || null };
+          if (step.id) {
+            const before = previous.find((row) => row.id === step.id);
+            const changed = !before || Object.entries(values).some(([key, value]) => {
+              const old = before[key as keyof TaskSequenceStep];
+              return key === "due_time" ? String(old).slice(0, 5) !== value : old !== value;
+            });
+            if (changed) {
+              const result = await workspaceClient.from("task_sequence_steps").update(values).eq("workspace_id", workspaceId).eq("sequence_id", sequenceId).eq("id", step.id).select("id").single();
+              if (result.error) throw result.error;
+            }
+          } else {
+            position += 1;
+            const result = await workspaceClient.from("task_sequence_steps").insert({ ...values, workspace_id: workspaceId, sequence_id: sequenceId, position }).select("id").single();
+            if (result.error) throw result.error;
+            step.id = result.data.id;
+          }
+        }
+        const ids = recovered.steps.flatMap((s) => s.id ? [s.id] : []);
+        const result = await workspaceClient.rpc("task_sequence_reorder_steps", { p_workspace_id: workspaceId, p_sequence_id: sequenceId, p_step_ids: ids });
+        if (result.error) throw result.error;
+        return sequenceId;
+      } catch (error) { throw new SequenceSaveError(error, recovered); }
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey }),
+  });
+
+  return { ...query, isLoading: instanceLoading || query.isPending, workspaceId, changeState, save };
+}

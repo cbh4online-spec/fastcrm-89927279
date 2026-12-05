@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useState, useMemo, useRef, useCallback, useEffect } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { TaskList } from "@/components/tasks/TaskList";
@@ -14,7 +14,11 @@ import { TaskAISuggestions, AITaskSuggestion } from "@/components/tasks/TaskAISu
 import { CreateTaskDialog } from "@/components/tasks/CreateTaskDialog";
 import { EditTaskDialog } from "@/components/tasks/EditTaskDialog";
 import { useTasks, useCreateTask, useDeleteTask, useToggleTaskStatus, useUpdateTask, Task, TaskRelatedType } from "@/hooks/useTasks";
-import { Plus, ListTodo, LayoutGrid, Sparkles, CalendarDays } from "lucide-react";
+import { Plus, ListTodo, LayoutGrid, Sparkles, CalendarDays, ListOrdered } from "lucide-react";
+import { useCapability } from "@/hooks/useCapability";
+import { Button } from "@/components/ui/button";
+import { TaskSequencesPanel } from "@/components/tasks/sequences/TaskSequencesPanel";
+import type { SequenceLeaveGuard } from "@/components/tasks/sequences/TaskSequenceEditor";
 import { toast } from "sonner";
 import { isToday, parseISO, isThisWeek, isThisMonth } from "date-fns";
 import { lisbonTodayYmd } from "@/lib/dates/lisbonDays";
@@ -26,6 +30,11 @@ export default function TasksPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editTask, setEditTask] = useState<Task | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const canManageSequences = useCapability("workspace.manage");
+  const showingSequences = searchParams.get("vista") === "sequencias";
+  const sequenceLeaveGuard = useRef<SequenceLeaveGuard | null>(null);
+  const registerLeaveGuard = useCallback((guard: SequenceLeaveGuard | null) => { sequenceLeaveGuard.current = guard; }, []);
   const [viewMode, setViewMode] = useState<ViewMode>(searchParams.get("vista") === "agenda" ? "agenda" : "list");
   const [agendaMode, setAgendaMode] = useState<AgendaMode>(searchParams.get("periodo") === "semana" ? "week" : "day");
   const diaParam = searchParams.get("dia");
@@ -34,6 +43,10 @@ export default function TasksPage() {
   const [initialTitle, setInitialTitle] = useState("");
   const [initialDueDays, setInitialDueDays] = useState(3);
   const [showAI, setShowAI] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("vista") === "agenda") { setViewMode("agenda"); setShowAI(false); }
+  }, [searchParams]);
 
   const { data: tasks = [], isLoading } = useTasks();
   const createTask = useCreateTask();
@@ -53,6 +66,8 @@ export default function TasksPage() {
   // A vista Agenda guarda o dia e o período no URL, para poder ser partilhada e recarregada.
   const updateAgendaParams = (next: { vista?: ViewMode; dia?: string; periodo?: AgendaMode }) => {
     const params = new URLSearchParams(searchParams);
+    params.delete("estado");
+    params.delete("sequencia");
     const vista = next.vista ?? viewMode;
     if (vista === "agenda") {
       params.set("vista", "agenda");
@@ -148,14 +163,33 @@ export default function TasksPage() {
     setCreateOpen(true);
   };
 
+  const handleTabChange = (id: string) => {
+    const change = () => {
+      if (id === "sequencias") {
+        setShowAI(false);
+        const params = new URLSearchParams(searchParams);
+        params.set("vista", "sequencias");
+        setSearchParams(params);
+      } else if (id === "ai") {
+        setShowAI(true);
+        if (showingSequences) updateAgendaParams({ vista: "list" });
+      } else {
+        setShowAI(false);
+        setViewMode(id as ViewMode);
+        updateAgendaParams({ vista: id as ViewMode });
+      }
+    };
+    if (showingSequences && sequenceLeaveGuard.current) sequenceLeaveGuard.current(change); else change();
+  };
+
   return (
     <DashboardLayout>
-      <div className="p-6 space-y-4">
+      <div className="p-4 sm:p-6 space-y-4">
         {/* Overdue Banner */}
-        <TaskOverdueBanner
+        {!showingSequences && <TaskOverdueBanner
           count={overdueTasks.length}
           onFocusOverdue={() => setFilters({ ...filters, dateRange: "overdue", status: "pending" })}
-        />
+        />}
 
         {/* Header */}
         <PageHeader
@@ -167,19 +201,23 @@ export default function TasksPage() {
             { id: "agenda", label: "Agenda", icon: <CalendarDays className="w-4 h-4" /> },
             { id: "kanban", label: "Kanban", icon: <LayoutGrid className="w-4 h-4" /> },
             { id: "ai", label: "Sugestões IA", icon: <Sparkles className="w-4 h-4" /> },
+            ...(canManageSequences ? [{ id: "sequencias", label: "Sequências", icon: <ListOrdered className="w-4 h-4" /> }] : []),
           ]}
-          activeTab={showAI ? "ai" : viewMode}
-          onTabChange={(id) => {
-            if (id === "ai") { setShowAI(true); } else {
-              setShowAI(false);
-              setViewMode(id as ViewMode);
-              updateAgendaParams({ vista: id as ViewMode });
-            }
-          }}
-          actions={[
+          activeTab={showingSequences ? "sequencias" : showAI ? "ai" : viewMode}
+          onTabChange={handleTabChange}
+          actions={showingSequences ? canManageSequences ? [
+            { label: "Nova sequência", icon: <Plus className="h-4 w-4" />, className: "min-h-11 [&>span]:inline", onClick: () => {
+              const open = () => { const params = new URLSearchParams(searchParams); params.set("sequencia", "nova"); setSearchParams(params); };
+              if (sequenceLeaveGuard.current) sequenceLeaveGuard.current(open); else open();
+            } },
+          ] : [] : [
             { label: "Nova Tarefa", icon: <Plus className="h-4 w-4" />, onClick: openCreate },
           ]}
         />
+
+        {showingSequences ? canManageSequences ? <TaskSequencesPanel registerLeaveGuard={registerLeaveGuard} /> : (
+          <section className="py-8 space-y-4"><p>Não tem permissão para gerir sequências de tarefas.</p><Button onClick={() => navigate("/dashboard/tasks")}>Voltar às tarefas</Button></section>
+        ) : <>
 
         {/* Main layout */}
         <div className="flex gap-6">
@@ -244,6 +282,7 @@ export default function TasksPage() {
             )}
           </div>
         </div>
+        </>}
 
         {/* Dialogs */}
         <CreateTaskDialog

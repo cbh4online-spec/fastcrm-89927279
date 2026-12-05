@@ -98,6 +98,7 @@
 - [x] Validar encadeamento, paragens, reordenação e permissões em transações revertidas; reaplicação dos ficheiros passou numa base temporária, 314 tarefas existentes intactas, compilação OK.
 
 ## Sequências de tarefas — Prompt 2 (2026-12-05)
-- [ ] Montar separador e editor com URL, filtros e permissões, mantendo as vistas existentes.
-- [ ] Centralizar leituras e gravações, reordenação por RPC e pré-visualização em dias de Lisboa.
-- [ ] Validar regras com testes e fluxo real no navegador, incluindo telemóvel; não alterar a sequência PHARLISS, tarefas ou esquema.
+- [x] Montar separador e editor com URL, filtros e permissões, mantendo as vistas existentes.
+- [x] Centralizar leituras e gravações, reordenação por RPC e pré-visualização em dias de Lisboa.
+- [x] Validar 20 testes e fluxo real no workspace QA isolado, incluindo 375 px e conta sem gestão; 314 tarefas e sequência PHARLISS intactas, sem alterações ao esquema ou publicação.
+- [ ] Repetir os critérios no myMYA Hub com gestor autorizado — a conta de teste só tem acesso ao workspace QA; dados PHARLISS confirmados apenas por leitura.

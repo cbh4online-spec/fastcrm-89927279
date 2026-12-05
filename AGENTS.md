@@ -72,3 +72,7 @@
 <!-- LOVABLE:BEGIN -->
 - CRM task sequences live in `task_sequences`/`task_sequence_steps`; the next step's task is created only by the `tasks_chain_next_step` DB trigger when a task with `sequence_step_id` turns `done` (idempotent via the unique `chained_from_task_id`, never blocks the update; stops on last step, inactive/archived sequence, `sequence_stopped_at`, archived/blocked/final lead, or WhatsApp opt-out), records enter or leave only via `task_sequence_enroll` (max 200, set-based) / `task_sequence_stop`, and steps are reordered only via `task_sequence_reorder_steps` (managers, exact step set, one statement over the deferrable unique `(sequence_id, position)`), because tasks are completed from several paths (UI, next-step bar, first-contact trigger, MCP) and client-side chaining would miss some; WhatsApp/SDR/email sequences are separate and untouched.
 <!-- LOVABLE:END -->
+
+<!-- LOVABLE:BEGIN -->
+- Task-sequence UI is URL-driven inside TasksPage and all workspace-client writes live in useTaskSequences; save step fields without position, append new steps, then call task_sequence_reorder_steps once, because per-row reordering violates the deferred ordering contract. Preview uses Lisbon calendar-day utilities; no task mutations or enrollment calls belong to this editor.
+<!-- LOVABLE:END -->
