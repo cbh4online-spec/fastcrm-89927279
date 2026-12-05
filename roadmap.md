@@ -92,3 +92,7 @@
 - [x] Validação final concluída e aplicação preparada para o pedido de publicação.
 - [x] Seguimento Meta: main alinhada com origin/main; 0161 aplicada pelo migrador (registo idempotente 0162), quatro opções e trigger confirmados antes do deploy de meta-lead-ads-manage; compilação automática OK e 20 testes Meta aprovados. Preparado para solicitar publicação.
 - [ ] Cliente 360º: o cálculo não produz notas porque o SQL usa um estado de pedido de suporte inexistente («cancelled») — decisão do utilizador: deixar por agora
+
+## Sequências de tarefas — Prompt 1 (2026-12-05)
+- [x] Criar dados, encadeamento e RPC com as adaptações autorizadas, sem alterar interface ou funções existentes.
+- [x] Validar encadeamento, paragens, reordenação e permissões em transações revertidas; reaplicação dos ficheiros passou numa base temporária, 314 tarefas existentes intactas, compilação OK.

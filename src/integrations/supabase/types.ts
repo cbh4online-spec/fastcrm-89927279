@@ -97571,9 +97571,165 @@ export type Database = {
           },
         ]
       }
+      task_sequence_steps: {
+        Row: {
+          channel: string
+          created_at: string
+          delay_days: number
+          description_template: string | null
+          due_time: string
+          id: string
+          position: number
+          priority: string
+          sequence_id: string
+          title_template: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          created_at?: string
+          delay_days?: number
+          description_template?: string | null
+          due_time?: string
+          id?: string
+          position: number
+          priority?: string
+          sequence_id: string
+          title_template: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          delay_days?: number
+          description_template?: string | null
+          due_time?: string
+          id?: string
+          position?: number
+          priority?: string
+          sequence_id?: string
+          title_template?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_sequence_steps_sequence_id_fkey"
+            columns: ["sequence_id"]
+            isOneToOne: false
+            referencedRelation: "task_sequences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_sequence_steps_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_sequence_steps_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "task_sequence_steps_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_sequence_steps_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_sequences: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_sequences_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "task_sequences_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_sequences_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "task_sequences_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_sequences_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tasks: {
         Row: {
           assigned_to: string | null
+          chained_from_task_id: string | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -97582,6 +97738,9 @@ export type Database = {
           priority: string | null
           related_id: string
           related_type: string
+          sequence_id: string | null
+          sequence_step_id: string | null
+          sequence_stopped_at: string | null
           status: string
           title: string
           updated_at: string
@@ -97590,6 +97749,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           assigned_to?: string | null
+          chained_from_task_id?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -97598,6 +97758,9 @@ export type Database = {
           priority?: string | null
           related_id: string
           related_type: string
+          sequence_id?: string | null
+          sequence_step_id?: string | null
+          sequence_stopped_at?: string | null
           status?: string
           title: string
           updated_at?: string
@@ -97605,6 +97768,7 @@ export type Database = {
         }
         Update: {
           assigned_to?: string | null
+          chained_from_task_id?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -97613,12 +97777,37 @@ export type Database = {
           priority?: string | null
           related_id?: string
           related_type?: string
+          sequence_id?: string | null
+          sequence_step_id?: string | null
+          sequence_stopped_at?: string | null
           status?: string
           title?: string
           updated_at?: string
           workspace_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "tasks_chained_from_task_id_fkey"
+            columns: ["chained_from_task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_sequence_id_fkey"
+            columns: ["sequence_id"]
+            isOneToOne: false
+            referencedRelation: "task_sequences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_sequence_step_id_fkey"
+            columns: ["sequence_step_id"]
+            isOneToOne: false
+            referencedRelation: "task_sequence_steps"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       team_feed_comments: {
         Row: {
@@ -116522,6 +116711,33 @@ export type Database = {
           p_session_id: string
         }
         Returns: undefined
+      }
+      task_sequence_enroll: {
+        Args: {
+          p_first_due_at: string
+          p_related_ids: string[]
+          p_related_type: string
+          p_sequence_id: string
+          p_workspace_id: string
+        }
+        Returns: Json
+      }
+      task_sequence_reorder_steps: {
+        Args: {
+          p_sequence_id: string
+          p_step_ids: string[]
+          p_workspace_id: string
+        }
+        Returns: number
+      }
+      task_sequence_stop: {
+        Args: {
+          p_related_id: string
+          p_related_type: string
+          p_sequence_id: string
+          p_workspace_id: string
+        }
+        Returns: number
       }
       track_builder_event: {
         Args: {
