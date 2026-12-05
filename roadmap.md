@@ -96,3 +96,8 @@
 ## Sequências de tarefas — Prompt 1 (2026-12-05)
 - [x] Criar dados, encadeamento e RPC com as adaptações autorizadas, sem alterar interface ou funções existentes.
 - [x] Validar encadeamento, paragens, reordenação e permissões em transações revertidas; reaplicação dos ficheiros passou numa base temporária, 314 tarefas existentes intactas, compilação OK.
+
+## Sequências de tarefas — Prompt 2 (2026-12-05)
+- [ ] Montar separador e editor com URL, filtros e permissões, mantendo as vistas existentes.
+- [ ] Centralizar leituras e gravações, reordenação por RPC e pré-visualização em dias de Lisboa.
+- [ ] Validar regras com testes e fluxo real no navegador, incluindo telemóvel; não alterar a sequência PHARLISS, tarefas ou esquema.
