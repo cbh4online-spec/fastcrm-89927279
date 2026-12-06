@@ -64,18 +64,29 @@ export async function graphRequest(
   config: MetaLeadAdsConfig,
   accessToken: string,
   path: string,
-  options: { method?: "GET" | "POST" | "DELETE"; params?: Record<string, string>; fetchImpl?: typeof fetch } = {},
+  options: {
+    method?: "GET" | "POST" | "DELETE";
+    params?: Record<string, string>;
+    /** Campos enviados no corpo (form-urlencoded) em vez da query string: textos longos, como legendas. */
+    body?: Record<string, string>;
+    /** Limite de tempo em milissegundos (por omissão 10 s). */
+    timeoutMs?: number;
+    fetchImpl?: typeof fetch;
+  } = {},
 ): Promise<GraphResult> {
   const url = new URL(`https://graph.facebook.com/${META_GRAPH_VERSION}/${path}`);
   for (const [key, value] of Object.entries(options.params ?? {})) url.searchParams.set(key, value);
   url.searchParams.set("appsecret_proof", await metaAppSecretProof(config.appSecret, accessToken));
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10_000);
+  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 10_000);
   try {
+    const headers: Record<string, string> = { Authorization: `Bearer ${accessToken}`, Accept: "application/json" };
+    if (options.body) headers["Content-Type"] = "application/x-www-form-urlencoded";
     const response = await (options.fetchImpl ?? fetch)(url, {
       method: options.method ?? "GET",
-      headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
+      headers,
+      ...(options.body ? { body: new URLSearchParams(options.body).toString() } : {}),
       signal: controller.signal,
     });
     const text = await response.text();

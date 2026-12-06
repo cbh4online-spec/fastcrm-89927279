@@ -1,7 +1,7 @@
 import { Outlet, NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import {
-  LayoutDashboard, Link2, Users, MessageSquare, Activity, Settings2, ClipboardList, Megaphone,
+  LayoutDashboard, Link2, Users, MessageSquare, Activity, Settings2, ClipboardList, Megaphone, Send,
 } from "lucide-react";
 
 const navItems = [
@@ -10,6 +10,7 @@ const navItems = [
   { label: "Leads", href: "/dashboard/meta/leads", icon: Users },
   { label: "Formulários", href: "/dashboard/meta/lead-forms", icon: ClipboardList },
   { label: "Anúncios", href: "/dashboard/meta/anuncios", icon: Megaphone },
+  { label: "Publicações", href: "/dashboard/meta/publicacoes", icon: Send },
   { label: "Inbox", href: "/dashboard/meta/inbox", icon: MessageSquare },
   { label: "Health & Logs", href: "/dashboard/meta/health", icon: Activity },
   { label: "Mapeamento", href: "/dashboard/meta/field-mapping", icon: Settings2 },

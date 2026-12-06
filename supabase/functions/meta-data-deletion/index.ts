@@ -97,6 +97,24 @@ Deno.serve(async (req) => {
     failed = true;
   }
 
+  // 2b) Páginas ligadas para publicar (Meta → Publicações) com a autorização deste utilizador: apagar o token.
+  // Se a tabela ainda não existir o pedido segue normalmente; outro erro deixa o pedido como «failed»,
+  // porque um token por apagar nunca pode ficar registado como eliminado.
+  try {
+    const { error: publishingError } = await admin.from("meta_publishing_pages")
+      .update({ page_access_token: null, is_active: false, authorized_by_fb_user_id: null, updated_at: new Date().toISOString() })
+      .eq("authorized_by_fb_user_id", facebookUserId);
+    if (publishingError) {
+      // Tabela ainda não criada (migração por aplicar): não há tokens de publicação para apagar.
+      const missingTable = publishingError.code === "42P01" || publishingError.code === "PGRST205";
+      if (!missingTable) failed = true;
+      log(missingTable ? "publishing_pages_unavailable" : "publishing_pages_failed", { kind });
+    }
+  } catch {
+    failed = true;
+    log("publishing_pages_exception", { kind });
+  }
+
   // 3) Fechar o pedido.
   await admin.from("meta_data_deletion_requests").update({
     status: failed ? "failed" : "completed",
