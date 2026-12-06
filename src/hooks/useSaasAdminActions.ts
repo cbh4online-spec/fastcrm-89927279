@@ -129,19 +129,28 @@ export function useSaasAdminActions() {
   const assignCredits = useMutation({
     mutationFn: async ({ workspaceId, amount, description }: AssignCreditsInput) => {
       if (!user) throw new Error("Não autenticado");
-      // eslint-disable-next-line no-restricted-syntax -- baseline: docs/security/credits-frontend-hardening.md (legítimo: super-admin protegido por is_super_admin + RLS)
-      const { data, error } = await supabase.rpc("admin_assign_credits", {
-        p_workspace_id: workspaceId,
-        p_admin_user_id: user.id,
-        p_credits_amount: amount,
-        p_description: description || "Créditos atribuídos manualmente pelo admin",
+      // Só pela edge function: o super admin é validado no servidor a partir da sessão
+      // (docs/security/credits-frontend-hardening.md).
+      const { data, error } = await supabase.functions.invoke("admin-assign-credits", {
+        body: {
+          workspace_id: workspaceId,
+          amount,
+          description: description || "Créditos atribuídos manualmente pelo admin",
+        },
       });
-      if (error) throw error;
-      const result = (data as unknown as Array<{
-        success: boolean;
-        new_balance: number;
-        message: string;
-      }>)?.[0];
+      if (error) {
+        let message = error.message;
+        try {
+          const ctx = await (error as { context?: Response }).context?.json?.();
+          if (ctx?.message) message = ctx.message;
+          else if (ctx?.error === "forbidden") message = "Permissão negada: apenas super admins podem atribuir créditos";
+          else if (ctx?.error === "invalid_amount") message = "Quantidade de créditos inválida";
+        } catch {
+          /* mantém a mensagem original */
+        }
+        throw new Error(message || "Erro ao atribuir créditos");
+      }
+      const result = data as { success: boolean; new_balance: number; message: string } | null;
       if (!result?.success) throw new Error(result?.message || "Erro ao atribuir créditos");
       return result;
     },

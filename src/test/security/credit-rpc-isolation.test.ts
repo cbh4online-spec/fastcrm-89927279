@@ -42,11 +42,8 @@ const BASELINE: Record<string, string[]> = {
     "src/hooks/useLeadEnrichment.ts", // lead_enrich_* — migrar para edge `enrich-lead`
   ],
   refund_funnel_credits: [],
-  admin_assign_credits: [
-    // legítimo: protegido por is_super_admin no frontend + RLS server-side.
-    // Idealmente migrar para edge `admin-assign-credits` numa sprint futura.
-    "src/components/super-admin/WorkspacesSection.tsx",
-  ],
+  // Migrado para a edge `admin-assign-credits` (dez. 2026); a RPC só aceita service_role.
+  admin_assign_credits: [],
   credit_pricing_rules: [
     "src/hooks/useCreditWallet.ts", // substituir por edge `pricing-actions` (Fase 2)
   ],
