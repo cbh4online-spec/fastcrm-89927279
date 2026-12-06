@@ -1,0 +1,54 @@
+# Verificação automática de cada pull request e de cada integração no main.
+# Build: o que o Lovable publica. Testes: a suite completa (Vitest).
+# Informativo (não bloqueia ainda): verificação de tipos e lint, até o código existente ficar limpo.
+name: Verificação
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: verificacao-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Instalar dependências
+        run: bun install
+      - name: Build
+        run: bun run build
+
+  testes:
+    name: Testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Instalar dependências
+        run: bun install
+      - name: Testes
+        run: bunx vitest run
+
+  tipos-e-lint:
+    name: Tipos e lint (informativo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Instalar dependências
+        run: bun install
+      - name: Verificação de tipos
+        run: bunx tsc -p tsconfig.app.json --noEmit
+      - name: Lint
+        if: always()
+        run: bun run lint

@@ -204,3 +204,6 @@ verify_jwt = false
 
 [functions.marketing-webhook]
 verify_jwt = false
+
+[functions.task-reminders-digest]
+verify_jwt = false
