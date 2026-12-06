@@ -5,6 +5,11 @@
  * de cadência da IA), guarda o conteúdo estruturado em `products` e na camada
  * `product_ai_commerce`, e recalcula o estado de prontidão.
  *
+ * Faz em massa o mesmo que a edição de um produto: primeiro a pesquisa pelo
+ * código (nome real quando o nome é só o SKU, descrição, categoria e
+ * especificações), depois o «Preencher com IA», incluindo marca, modelo e
+ * garantia. Só preenche campos vazios, salvo reescrita pedida.
+ *
  * Nunca escreve preços, stock, GTIN ou MPN — apenas conteúdo descritivo/semântico.
  */
 import { useCallback, useRef, useState } from "react";
@@ -13,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import type { AICommerceSuggestion } from "@/components/products/AICommerceAssistantPanel";
+import { buildEditParityPatch, needsCodeSearch, type CodeSearchResult, type ProductSnapshot } from "@/lib/products/editParityPatch";
 
 export interface BulkEnrichTarget {
   id: string;
@@ -128,6 +134,33 @@ export function useBulkAICommerceEnrich() {
         patchItem(target.id, { status: "running" });
 
         try {
+          // 1.º passo, igual ao da edição: «Pesquisar ficha e fotos na internet pelo código».
+          // Fica gravado antes do «Preencher com IA», que assim parte de dados reais do artigo.
+          let codeFields = 0;
+          const { data: before } = await supabase
+            .from("products")
+            .select("name, sku, short_description, category, specifications")
+            .eq("id", target.id)
+            .maybeSingle();
+          const snapshot = (before ?? null) as unknown as ProductSnapshot | null;
+          if (snapshot && needsCodeSearch(snapshot)) {
+            try {
+              const { data: found } = await supabase.functions.invoke("ai-product-assistant", {
+                body: { mode: "sku-search", sku: String(snapshot.sku).trim(), workspaceId: currentWorkspace.id },
+              });
+              const result = (found as { success?: boolean; data?: CodeSearchResult } | null);
+              if (result?.success && result.data) {
+                const codePatch = buildEditParityPatch(snapshot, result.data, null);
+                if (Object.keys(codePatch).length > 0) {
+                  const { error: codeError } = await supabase.from("products").update(codePatch as never).eq("id", target.id);
+                  if (!codeError) codeFields = Object.keys(codePatch).length;
+                }
+              }
+            } catch (_e) {
+              // A pesquisa pelo código é opcional: sem resultado, segue para o preenchimento.
+            }
+          }
+
           const { data, error: fnError } = await supabase.functions.invoke("ai-commerce-autofill", {
             body: { productId: target.id, baseUrl },
           });
@@ -148,7 +181,7 @@ export function useBulkAICommerceEnrich() {
           const { data: current, error: readError } = await supabase
             .from("products")
             .select(
-              "id, workspace_id, category, short_description, commercial_description, target_audience, problem_solved, seo_title, seo_description, main_benefits, features, use_cases, schema_type",
+              "id, workspace_id, name, sku, category, short_description, commercial_description, target_audience, problem_solved, seo_title, seo_description, main_benefits, features, use_cases, schema_type, brand, manufacturer, model, warranty_months, warranty_type, specifications",
             )
             .eq("id", target.id)
             .maybeSingle();
@@ -184,6 +217,10 @@ export function useBulkAICommerceEnrich() {
           if (suggestion.schema_type && (options.overwrite || isEmpty(row.schema_type))) {
             update.schema_type = suggestion.schema_type;
           }
+
+          // Dados técnicos do «Preencher com IA» (marca, fabricante, modelo, garantia e
+          // especificações), como na edição: só entram em campos vazios.
+          Object.assign(update, buildEditParityPatch(row as ProductSnapshot, null, suggestion));
 
           if (Object.keys(update).length > 0) {
             const { error: updateError } = await supabase
@@ -225,7 +262,7 @@ export function useBulkAICommerceEnrich() {
             continue;
           }
 
-          patchItem(target.id, { status: "done", fieldsFilled: Object.keys(update).length });
+          patchItem(target.id, { status: "done", fieldsFilled: Object.keys(update).length + codeFields });
         } catch (e) {
           patchItem(target.id, {
             status: "error",
