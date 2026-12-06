@@ -40,13 +40,13 @@ BEGIN
  result := public.task_sequence_enroll(w,sequence_id,'lead',ARRAY[lead_id,lead_id],NULL);
  IF (result->>'created')::integer<>0 OR (result->>'skipped')::integer<>1 OR result->'skipped_related_ids'<>jsonb_build_array(lead_id) THEN RAISE EXCEPTION 'Repeated enrolment not idempotent'; END IF;
 
- -- Completion creates step 2 on Lisbon day +3 at 18:00.
+ -- Tracked completion creates step 2 on enrollment-start Lisbon day +3 at 18:00.
  UPDATE public.tasks SET status='done' WHERE id=first_task;
  SELECT id INTO next_task FROM public.tasks WHERE chained_from_task_id=first_task;
  IF (SELECT count(*) FROM public.tasks WHERE chained_from_task_id=first_task)<>1 OR NOT EXISTS (
  SELECT 1 FROM public.tasks WHERE id=next_task AND status='pending' AND sequence_step_id=step_ids[2]
  AND related_id=lead_id AND assigned_to=expected_assignee AND title NOT LIKE '%{{nome}}%'
- AND (due_at AT TIME ZONE 'Europe/Lisbon')::date=(now() AT TIME ZONE 'Europe/Lisbon')::date+3
+ AND (due_at AT TIME ZONE 'Europe/Lisbon')::date=(SELECT (started_at AT TIME ZONE 'Europe/Lisbon')::date+3 FROM public.task_sequence_enrollments WHERE id=tasks.sequence_enrollment_id)
  AND (due_at AT TIME ZONE 'Europe/Lisbon')::time='18:00'::time
  ) THEN RAISE EXCEPTION 'Successor values or Lisbon due date incorrect'; END IF;
  UPDATE public.tasks SET status='pending' WHERE id=first_task;

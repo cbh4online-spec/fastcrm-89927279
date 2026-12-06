@@ -112,3 +112,9 @@
 
 ## Etiquetas públicas da loja (2026-12-06)
 - [x] Confirmar etiquetas na ficha e pesquisa por etiqueta com produto real Ajax (computador e telemóvel), mantendo filtros e pesquisa existentes e tolerando falhas de leitura; sem alterações à base de dados ou publicação.
+
+## Sequências — extensão de dados (2026-12-06)
+- [x] Aplicar sete blocos aditivos: passos, inscrições, tarefas, janela, fila, funções e permissões (0219–0225).
+- [x] Preservar a hora explícita na inscrição; usar a hora do passo sem escolha explícita — teste real 09:10/18:00 aprovado.
+- [x] Validar idempotência/reversões na base isolada, integridade/datas/fluxo na base real; entregar relatório e diagnóstico, 357 tarefas intactas. RLS de papéis distintos passou isoladamente.
+- [ ] Repetir isolamento com membro METODOPARE-only na produção — bloqueado: não existe membro sem acesso/bypass ao myMYA Hub; não alterar contas neste pedido.

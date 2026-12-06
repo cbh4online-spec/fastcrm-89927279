@@ -1,0 +1,20 @@
+-- Manual reversal only; never applied automatically. Archive new data first.
+DROP POLICY IF EXISTS "Members read task sequence enrollments" ON public.task_sequence_enrollments;
+DROP POLICY IF EXISTS "Responsible or managers create task sequence enrollments" ON public.task_sequence_enrollments;
+DROP POLICY IF EXISTS "Responsible or managers update task sequence enrollments" ON public.task_sequence_enrollments;
+DROP POLICY IF EXISTS "Members read workspace send windows" ON public.workspace_send_windows;
+DROP POLICY IF EXISTS "Admins create workspace send windows" ON public.workspace_send_windows;
+DROP POLICY IF EXISTS "Admins update workspace send windows" ON public.workspace_send_windows;
+DROP POLICY IF EXISTS "Responsible or managers read sequence message log" ON public.sequence_message_log;
+DROP TRIGGER IF EXISTS sequence_enrollment_validate ON public.task_sequence_enrollments;
+DROP TRIGGER IF EXISTS sequence_enrollment_state_effects ON public.task_sequence_enrollments;
+DROP TRIGGER IF EXISTS sequence_task_link_validate ON public.tasks;
+DROP TRIGGER IF EXISTS sequence_message_log_validate ON public.sequence_message_log;
+DROP TRIGGER IF EXISTS audit_task_sequence_enrollments ON public.task_sequence_enrollments;
+DROP TRIGGER IF EXISTS audit_sequence_message_log ON public.sequence_message_log;
+DROP TRIGGER IF EXISTS audit_workspace_send_windows ON public.workspace_send_windows;
+DROP FUNCTION IF EXISTS public.sequence_enrollment_validate();
+DROP FUNCTION IF EXISTS public.sequence_enrollment_state_effects();
+DROP FUNCTION IF EXISTS public.sequence_task_link_validate();
+DROP FUNCTION IF EXISTS public.sequence_message_log_validate();
+DROP FUNCTION IF EXISTS public.mark_manual_message_sent(uuid);

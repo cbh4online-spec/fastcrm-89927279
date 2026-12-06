@@ -88132,6 +88132,168 @@ export type Database = {
           },
         ]
       }
+      sequence_message_log: {
+        Row: {
+          attempt_count: number
+          channel: Database["public"]["Enums"]["sequence_channel"]
+          clicked_at: string | null
+          contact_id: string | null
+          created_at: string
+          delivered_at: string | null
+          enrollment_id: string
+          error_message: string | null
+          failed_at: string | null
+          id: string
+          lead_id: string | null
+          opened_at: string | null
+          provider: Database["public"]["Enums"]["message_provider"] | null
+          provider_message_id: string | null
+          rendered_body: string | null
+          rendered_subject: string | null
+          replied_at: string | null
+          scheduled_at: string
+          send_mode: Database["public"]["Enums"]["sequence_send_mode"]
+          sent_at: string | null
+          sequence_id: string
+          status: Database["public"]["Enums"]["sequence_message_status"]
+          step_id: string
+          step_position: number
+          task_id: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_count?: number
+          channel: Database["public"]["Enums"]["sequence_channel"]
+          clicked_at?: string | null
+          contact_id?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          enrollment_id: string
+          error_message?: string | null
+          failed_at?: string | null
+          id?: string
+          lead_id?: string | null
+          opened_at?: string | null
+          provider?: Database["public"]["Enums"]["message_provider"] | null
+          provider_message_id?: string | null
+          rendered_body?: string | null
+          rendered_subject?: string | null
+          replied_at?: string | null
+          scheduled_at: string
+          send_mode: Database["public"]["Enums"]["sequence_send_mode"]
+          sent_at?: string | null
+          sequence_id: string
+          status?: Database["public"]["Enums"]["sequence_message_status"]
+          step_id: string
+          step_position: number
+          task_id?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          attempt_count?: number
+          channel?: Database["public"]["Enums"]["sequence_channel"]
+          clicked_at?: string | null
+          contact_id?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          enrollment_id?: string
+          error_message?: string | null
+          failed_at?: string | null
+          id?: string
+          lead_id?: string | null
+          opened_at?: string | null
+          provider?: Database["public"]["Enums"]["message_provider"] | null
+          provider_message_id?: string | null
+          rendered_body?: string | null
+          rendered_subject?: string | null
+          replied_at?: string | null
+          scheduled_at?: string
+          send_mode?: Database["public"]["Enums"]["sequence_send_mode"]
+          sent_at?: string | null
+          sequence_id?: string
+          status?: Database["public"]["Enums"]["sequence_message_status"]
+          step_id?: string
+          step_position?: number
+          task_id?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sequence_message_log_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sequence_message_log_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "task_sequence_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sequence_message_log_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sequence_message_log_sequence_id_fkey"
+            columns: ["sequence_id"]
+            isOneToOne: false
+            referencedRelation: "task_sequences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sequence_message_log_step_id_fkey"
+            columns: ["step_id"]
+            isOneToOne: false
+            referencedRelation: "task_sequence_steps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sequence_message_log_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sequence_message_log_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sequence_message_log_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "sequence_message_log_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sequence_message_log_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_availability: {
         Row: {
           created_at: string
@@ -98288,6 +98450,147 @@ export type Database = {
           },
         ]
       }
+      task_sequence_enrollments: {
+        Row: {
+          company_id: string | null
+          completed_at: string | null
+          contact_id: string | null
+          created_at: string
+          created_by: string | null
+          current_step_position: number
+          id: string
+          lead_id: string | null
+          next_run_at: string | null
+          opportunity_id: string | null
+          paused_at: string | null
+          sequence_id: string
+          started_at: string
+          status: Database["public"]["Enums"]["sequence_enrollment_status"]
+          stop_reason:
+            | Database["public"]["Enums"]["sequence_stop_reason"]
+            | null
+          stopped_at: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id?: string | null
+          completed_at?: string | null
+          contact_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_step_position?: number
+          id?: string
+          lead_id?: string | null
+          next_run_at?: string | null
+          opportunity_id?: string | null
+          paused_at?: string | null
+          sequence_id: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["sequence_enrollment_status"]
+          stop_reason?:
+            | Database["public"]["Enums"]["sequence_stop_reason"]
+            | null
+          stopped_at?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          company_id?: string | null
+          completed_at?: string | null
+          contact_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_step_position?: number
+          id?: string
+          lead_id?: string | null
+          next_run_at?: string | null
+          opportunity_id?: string | null
+          paused_at?: string | null
+          sequence_id?: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["sequence_enrollment_status"]
+          stop_reason?:
+            | Database["public"]["Enums"]["sequence_stop_reason"]
+            | null
+          stopped_at?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_sequence_enrollments_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_sequence_enrollments_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_sequence_enrollments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "task_sequence_enrollments_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_sequence_enrollments_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_sequence_enrollments_sequence_id_fkey"
+            columns: ["sequence_id"]
+            isOneToOne: false
+            referencedRelation: "task_sequences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_sequence_enrollments_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_sequence_enrollments_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "task_sequence_enrollments_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_sequence_enrollments_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       task_sequence_steps: {
         Row: {
           channel: string
@@ -98296,11 +98599,16 @@ export type Database = {
           description_template: string | null
           due_time: string
           id: string
+          message_body: string | null
+          message_subject: string | null
           position: number
           priority: string
+          send_mode: Database["public"]["Enums"]["sequence_send_mode"]
           sequence_id: string
           title_template: string
           updated_at: string
+          whatsapp_template_language: string | null
+          whatsapp_template_name: string | null
           workspace_id: string
         }
         ComputedFields: never
@@ -98311,11 +98619,16 @@ export type Database = {
           description_template?: string | null
           due_time?: string
           id?: string
+          message_body?: string | null
+          message_subject?: string | null
           position: number
           priority?: string
+          send_mode?: Database["public"]["Enums"]["sequence_send_mode"]
           sequence_id: string
           title_template: string
           updated_at?: string
+          whatsapp_template_language?: string | null
+          whatsapp_template_name?: string | null
           workspace_id: string
         }
         Update: {
@@ -98325,11 +98638,16 @@ export type Database = {
           description_template?: string | null
           due_time?: string
           id?: string
+          message_body?: string | null
+          message_subject?: string | null
           position?: number
           priority?: string
+          send_mode?: Database["public"]["Enums"]["sequence_send_mode"]
           sequence_id?: string
           title_template?: string
           updated_at?: string
+          whatsapp_template_language?: string | null
+          whatsapp_template_name?: string | null
           workspace_id?: string
         }
         Relationships: [
@@ -98455,6 +98773,7 @@ export type Database = {
           priority: string | null
           related_id: string
           related_type: string
+          sequence_enrollment_id: string | null
           sequence_id: string | null
           sequence_step_id: string | null
           sequence_stopped_at: string | null
@@ -98475,6 +98794,7 @@ export type Database = {
           priority?: string | null
           related_id: string
           related_type: string
+          sequence_enrollment_id?: string | null
           sequence_id?: string | null
           sequence_step_id?: string | null
           sequence_stopped_at?: string | null
@@ -98494,6 +98814,7 @@ export type Database = {
           priority?: string | null
           related_id?: string
           related_type?: string
+          sequence_enrollment_id?: string | null
           sequence_id?: string | null
           sequence_step_id?: string | null
           sequence_stopped_at?: string | null
@@ -98508,6 +98829,13 @@ export type Database = {
             columns: ["chained_from_task_id"]
             isOneToOne: false
             referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_sequence_enrollment_id_fkey"
+            columns: ["sequence_enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "task_sequence_enrollments"
             referencedColumns: ["id"]
           },
           {
@@ -111618,6 +111946,69 @@ export type Database = {
           },
         ]
       }
+      workspace_send_windows: {
+        Row: {
+          active_weekdays: number[]
+          created_at: string
+          id: string
+          timezone: string
+          updated_at: string
+          window_end: string
+          window_start: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active_weekdays?: number[]
+          created_at?: string
+          id?: string
+          timezone?: string
+          updated_at?: string
+          window_end?: string
+          window_start?: string
+          workspace_id: string
+        }
+        Update: {
+          active_weekdays?: number[]
+          created_at?: string
+          id?: string
+          timezone?: string
+          updated_at?: string
+          window_end?: string
+          window_start?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_send_windows_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workspace_send_windows_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "workspace_send_windows_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workspace_send_windows_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspace_settings: {
         Row: {
           ai_calls_alert_threshold: number | null
@@ -114878,6 +115269,10 @@ export type Database = {
         }
         Returns: Json
       }
+      apply_send_window: {
+        Args: { p_ts: string; p_workspace_id: string }
+        Returns: string
+      }
       assign_conversation: {
         Args: {
           p_assignee_user_id: string
@@ -115187,6 +115582,15 @@ export type Database = {
           pvp_recommended: number
           tier_applied: string
         }[]
+      }
+      compute_sequence_due_at: {
+        Args: {
+          p_base_date: string
+          p_delay_days: number
+          p_due_time: string
+          p_timezone?: string
+        }
+        Returns: string
       }
       compute_workspace_activation_score: {
         Args: { _workspace_id: string }
@@ -116352,6 +116756,10 @@ export type Database = {
         Returns: undefined
       }
       mark_lead_seen: { Args: { p_lead_id: string }; Returns: undefined }
+      mark_manual_message_sent: {
+        Args: { p_log_id: string }
+        Returns: undefined
+      }
       mark_product_share_converted: {
         Args: {
           p_create_opportunity?: boolean
@@ -117281,6 +117689,10 @@ export type Database = {
         Args: { p_campaign_id?: string; p_workspace_id: string }
         Returns: undefined
       }
+      sequence_render_message: {
+        Args: { p_due: string; p_name: string; p_text: string }
+        Returns: string
+      }
       set_default_vibe_profile: {
         Args: { p_profile_id: string; p_workspace_id: string }
         Returns: undefined
@@ -118149,6 +118561,7 @@ export type Database = {
       leave_type: "vacation" | "sick" | "personal" | "remote" | "other"
       manager_category_dimension: "segment" | "territory" | "client_type"
       menu_visibility: "visible" | "locked" | "hidden"
+      message_provider: "resend" | "whatsapp_cloud" | "whatsapp_pro" | "manual"
       opportunity_subscription_status:
         | "draft"
         | "active"
@@ -118278,6 +118691,36 @@ export type Database = {
         | "skipped"
         | "warning"
       saft_type: "billing" | "accounting" | "self_billing"
+      sequence_channel: "email" | "whatsapp" | "call" | "task" | "other"
+      sequence_enrollment_status:
+        | "active"
+        | "paused"
+        | "completed"
+        | "stopped"
+        | "failed"
+      sequence_message_status:
+        | "scheduled"
+        | "task_created"
+        | "sent"
+        | "delivered"
+        | "opened"
+        | "clicked"
+        | "replied"
+        | "error"
+        | "failed"
+        | "bounced"
+        | "skipped"
+        | "blocked_test"
+      sequence_send_mode: "manual" | "automatic"
+      sequence_stop_reason:
+        | "reply"
+        | "demo_scheduled"
+        | "won"
+        | "lost"
+        | "manual"
+        | "bounced"
+        | "spam_complaint"
+        | "send_error"
       session_status: "active" | "completed" | "abandoned" | "handed_off"
       sso_token_status: "pending" | "active" | "used" | "expired" | "revoked"
       stock_status: "available" | "limited" | "backorder" | "out_of_stock"
@@ -118822,6 +119265,7 @@ export const Constants = {
       leave_type: ["vacation", "sick", "personal", "remote", "other"],
       manager_category_dimension: ["segment", "territory", "client_type"],
       menu_visibility: ["visible", "locked", "hidden"],
+      message_provider: ["resend", "whatsapp_cloud", "whatsapp_pro", "manual"],
       opportunity_subscription_status: [
         "draft",
         "active",
@@ -118968,6 +119412,39 @@ export const Constants = {
         "warning",
       ],
       saft_type: ["billing", "accounting", "self_billing"],
+      sequence_channel: ["email", "whatsapp", "call", "task", "other"],
+      sequence_enrollment_status: [
+        "active",
+        "paused",
+        "completed",
+        "stopped",
+        "failed",
+      ],
+      sequence_message_status: [
+        "scheduled",
+        "task_created",
+        "sent",
+        "delivered",
+        "opened",
+        "clicked",
+        "replied",
+        "error",
+        "failed",
+        "bounced",
+        "skipped",
+        "blocked_test",
+      ],
+      sequence_send_mode: ["manual", "automatic"],
+      sequence_stop_reason: [
+        "reply",
+        "demo_scheduled",
+        "won",
+        "lost",
+        "manual",
+        "bounced",
+        "spam_complaint",
+        "send_error",
+      ],
       session_status: ["active", "completed", "abandoned", "handed_off"],
       sso_token_status: ["pending", "active", "used", "expired", "revoked"],
       stock_status: ["available", "limited", "backorder", "out_of_stock"],

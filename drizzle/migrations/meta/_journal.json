@@ -1534,6 +1534,55 @@
       "when": 1796521032158,
       "tag": "0218_store_public_product_tags",
       "breakpoints": true
+    },
+    {
+      "idx": 219,
+      "version": "7",
+      "when": 1796549671648,
+      "tag": "0219_task_sequence_message_steps",
+      "breakpoints": true
+    },
+    {
+      "idx": 220,
+      "version": "7",
+      "when": 1796549748577,
+      "tag": "0220_task_sequence_enrollment_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 221,
+      "version": "7",
+      "when": 1796549814269,
+      "tag": "0221_task_sequence_task_enrollment_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 222,
+      "version": "7",
+      "when": 1796549875007,
+      "tag": "0222_task_sequence_workspace_send_windows",
+      "breakpoints": true
+    },
+    {
+      "idx": 223,
+      "version": "7",
+      "when": 1796549928008,
+      "tag": "0223_task_sequence_message_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 224,
+      "version": "7",
+      "when": 1796550070209,
+      "tag": "0224_task_sequence_execution_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 225,
+      "version": "7",
+      "when": 1796550378944,
+      "tag": "0225_task_sequence_state_permissions",
+      "breakpoints": true
     }
   ]
 }
