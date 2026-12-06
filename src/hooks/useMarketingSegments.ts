@@ -188,8 +188,21 @@ const SEGMENT_FIELDS_BY_ENTITY: Record<SegmentEntityType, Set<string>> = {
 function applySegmentConditions(
   query: any,
   conditions: SegmentFilterRules['conditions'] | undefined,
-  entityType: SegmentEntityType
+  entityType: SegmentEntityType,
+  logic?: SegmentFilterRules['logic']
 ) {
+  // «OU (qualquer)» só com condições «Tags contém»: basta ter uma das etiquetas.
+  // É a mesma leitura que o envio faz (marketing-send-campaign junta os registos de cada etiqueta);
+  // sem isto a contagem aplicava «E» e mostrava menos registos do que os que recebem a campanha.
+  const list = conditions || [];
+  const tagValues = list
+    .filter((c) => c.field === 'tags' && c.operator === 'contains')
+    .map((c) => (typeof c.value === 'string' ? c.value.trim() : ''))
+    .filter(Boolean);
+  if (String(logic ?? '').toUpperCase() === 'OR' && list.length > 1 && tagValues.length === list.length) {
+    return query.overlaps('tags', tagValues);
+  }
+
   for (const condition of conditions || []) {
     const field = condition.field;
     const isSupportedField = SEGMENT_FIELDS_BY_ENTITY[entityType].has(field);
@@ -252,7 +265,7 @@ export async function countSegmentEntities(
     .from('contacts')
     .select('id', { count: 'exact', head: true })
     .eq('workspace_id', workspaceId);
-  contactsQuery = applySegmentConditions(contactsQuery, conditions, 'contact');
+  contactsQuery = applySegmentConditions(contactsQuery, conditions, 'contact', filterRules?.logic);
   const { count: contactsCount, error: contactsError } = await contactsQuery;
   if (contactsError) throw contactsError;
   totalCount += contactsCount || 0;
@@ -261,7 +274,7 @@ export async function countSegmentEntities(
     .from('leads')
     .select('id', { count: 'exact', head: true })
     .eq('workspace_id', workspaceId);
-  leadsQuery = applySegmentConditions(leadsQuery, conditions, 'lead');
+  leadsQuery = applySegmentConditions(leadsQuery, conditions, 'lead', filterRules?.logic);
   const { count: leadsCount, error: leadsError } = await leadsQuery;
   if (leadsError) throw leadsError;
   totalCount += leadsCount || 0;
@@ -270,7 +283,7 @@ export async function countSegmentEntities(
     .from('companies')
     .select('id', { count: 'exact', head: true })
     .eq('workspace_id', workspaceId);
-  companiesQuery = applySegmentConditions(companiesQuery, conditions, 'company');
+  companiesQuery = applySegmentConditions(companiesQuery, conditions, 'company', filterRules?.logic);
   const { count: companiesCount, error: companiesError } = await companiesQuery;
   if (companiesError) throw companiesError;
   totalCount += companiesCount || 0;
@@ -332,7 +345,7 @@ export function useSegmentContacts(segmentId: string | undefined) {
         .from('contacts')
         .select('id, name, email')
         .eq('workspace_id', currentWorkspace.id);
-      contactsQuery = applySegmentConditions(contactsQuery, rules?.conditions, 'contact');
+      contactsQuery = applySegmentConditions(contactsQuery, rules?.conditions, 'contact', rules?.logic);
       const { data: contacts, error: contactsError } = await contactsQuery.limit(1000);
       if (contactsError) throw contactsError;
       if (contacts) {
@@ -343,7 +356,7 @@ export function useSegmentContacts(segmentId: string | undefined) {
         .from('leads')
         .select('id, name, email')
         .eq('workspace_id', currentWorkspace.id);
-      leadsQuery = applySegmentConditions(leadsQuery, rules?.conditions, 'lead');
+      leadsQuery = applySegmentConditions(leadsQuery, rules?.conditions, 'lead', rules?.logic);
       const { data: leads, error: leadsError } = await leadsQuery.limit(1000);
       if (leadsError) throw leadsError;
       if (leads) {
@@ -354,7 +367,7 @@ export function useSegmentContacts(segmentId: string | undefined) {
         .from('companies')
         .select('id, name, email')
         .eq('workspace_id', currentWorkspace.id);
-      companiesQuery = applySegmentConditions(companiesQuery, rules?.conditions, 'company');
+      companiesQuery = applySegmentConditions(companiesQuery, rules?.conditions, 'company', rules?.logic);
       const { data: companies, error: companiesError } = await companiesQuery.limit(1000);
       if (companiesError) throw companiesError;
       if (companies) {
