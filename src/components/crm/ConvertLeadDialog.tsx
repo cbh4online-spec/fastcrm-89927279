@@ -30,7 +30,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
-import { leadHistoryMigrations, type ConversionTarget } from "@/lib/leads/conversionHistory";
+import { isMissingRpc, leadHistoryMigrations, type ConversionTarget } from "@/lib/leads/conversionHistory";
 
 type EntityType = "consumidor_final" | "eni" | "empresa";
 
@@ -90,6 +90,19 @@ export function ConvertLeadDialog({ lead, trigger }: ConvertLeadDialogProps) {
   };
 
   const migrateLeadHistory = async (leadId: string, targetId: string, targetType: ConversionTarget) => {
+    // 1) No servidor, numa só transação (tudo ou nada): convert_lead_move_history.
+    const { error: rpcError } = await (supabase.rpc as any)("convert_lead_move_history", {
+      p_lead_id: leadId,
+      p_target_type: targetType,
+      p_target_id: targetId,
+    });
+    if (!rpcError) return { total: 1, failed: 0 };
+    if (!isMissingRpc(rpcError)) {
+      console.warn("[LEADS] convert_lead_move_history failed:", rpcError.message);
+      return { total: 1, failed: 1 };
+    }
+
+    // 2) Enquanto a função não existir na base de dados: o mesmo pelo navegador.
     // Regras em src/lib/leads/conversionHistory.ts (notas, resultados de chamada, tarefas,
     // atividades, chamadas e restantes registos ligados à lead).
     const ops = leadHistoryMigrations(leadId, targetId, targetType);
@@ -183,7 +196,9 @@ export function ConvertLeadDialog({ lead, trigger }: ConvertLeadDialogProps) {
         .eq("id", lead.id);
       if (archiveError) throw archiveError;
 
-      if (deleteAfterConversion) {
+      // Só se apaga a lead se TODO o histórico passou; senão fica arquivada, com o histórico.
+      const historyComplete = migrationResult.failed === 0;
+      if (deleteAfterConversion && historyComplete) {
         try {
           await deleteLead.mutateAsync(lead.id);
         } catch (e) {
@@ -194,14 +209,14 @@ export function ConvertLeadDialog({ lead, trigger }: ConvertLeadDialogProps) {
       queryClient.invalidateQueries({ queryKey: ["smart-leads"] });
       queryClient.invalidateQueries({ queryKey: ["leads-kpis"] });
 
-      const migrationNote = migrationResult.failed > 0
-        ? ` (${migrationResult.failed} tabela(s) com aviso)`
-        : "";
+      const migrationNote = historyComplete
+        ? ""
+        : " (parte do histórico não foi transferida; a lead original foi arquivada e não apagada)";
 
       toast.success(
         `Lead convertido em ${target === "contact" ? "contacto" : "empresa"} com sucesso!`,
         {
-          description: `Histórico migrado${migrationNote}. ${deleteAfterConversion ? "Lead original removido." : "Lead original mantido."}`,
+          description: `Histórico migrado${migrationNote}. ${deleteAfterConversion && historyComplete ? "Lead original removido." : "Lead original mantido (arquivado)."}`,
         }
       );
 

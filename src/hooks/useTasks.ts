@@ -177,7 +177,8 @@ export function useTask(id: string | undefined) {
 export function useCreateTask() {
   const queryClient = useQueryClient();
   const { currentWorkspace } = useWorkspace();
-  const { workspaceClient } = useWorkspaceInstance();
+  const { workspaceClient, mainClient } = useWorkspaceInstance();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async (input: CreateTaskInput) => {
@@ -191,7 +192,10 @@ export function useCreateTask() {
           related_id: input.related_id || null,
           title: input.title,
           due_at: input.due_at || null,
-          assigned_to: input.assigned_to || null,
+          // Sem responsável escolhido, a tarefa fica de quem a cria (avisos e relatórios por vendedor).
+          // Só na base principal: os IDs de utilizador de uma instância própria podem ser outros.
+          assigned_to: input.assigned_to || (workspaceClient === mainClient ? user?.id ?? null : null),
+          ...(workspaceClient === mainClient && user?.id ? { created_by: user.id } : {}),
           status: input.status || "pending",
           ...(input.priority ? { priority: input.priority } : {}),
         })

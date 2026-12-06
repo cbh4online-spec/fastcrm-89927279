@@ -26,6 +26,7 @@ const typeIcons: Record<string, React.ComponentType<{ className?: string }>> = {
   rfq_deadline: Timer,
   trial_expiring: Timer,
   alert: AlertTriangle,
+  task_due: ListTodo,
 };
 
 const typeColors: Record<string, string> = {
@@ -37,6 +38,7 @@ const typeColors: Record<string, string> = {
   rfq_deadline: "text-red-500 bg-red-500/10",
   trial_expiring: "text-amber-600 bg-amber-500/10",
   alert: "text-red-500 bg-red-500/10",
+  task_due: "text-emerald-600 bg-emerald-500/10",
 };
 
 export function NotificationBell() {

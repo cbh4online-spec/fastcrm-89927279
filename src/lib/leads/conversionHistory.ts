@@ -17,7 +17,7 @@ export interface HistoryMigration {
 }
 
 /** Tabelas com lead_id que também têm contact_id e company_id. */
-const TABLES_WITH_BOTH_IDS = [
+export const TABLES_WITH_BOTH_IDS = [
   "conversations",
   "crm_activities",
   "calendar_events",
@@ -32,7 +32,7 @@ const TABLES_WITH_BOTH_IDS = [
 ];
 
 /** Tabelas com lead_id que só têm contact_id (só migram para contacto). */
-const TABLES_CONTACT_ONLY = [
+export const TABLES_CONTACT_ONLY = [
   "conversation_followups",
   "conversation_journey",
   "conversation_sessions",
@@ -83,4 +83,11 @@ export function leadHistoryMigrations(leadId: string, targetId: string, target: 
   });
 
   return ops;
+}
+
+/** A função do servidor ainda não existe nesta base de dados (migração por aplicar). */
+export function isMissingRpc(error: { code?: string | null; message?: string | null } | null | undefined): boolean {
+  if (!error) return false;
+  if (error.code === "PGRST202" || error.code === "42883") return true;
+  return /could not find the function|function .* does not exist/i.test(error.message ?? "");
 }
