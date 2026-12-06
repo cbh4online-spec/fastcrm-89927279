@@ -16,7 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Download, DollarSign, Archive, Trash2, Store, Copy, ChevronDown, ArrowUpDown, Search, Sparkles, ImageIcon, Tags } from "lucide-react";
+import { Download, DollarSign, Archive, Trash2, Store, Copy, ChevronDown, ArrowUpDown, Search, Sparkles, ImageIcon, Tags, ShieldCheck } from "lucide-react";
 import { BulkCostDialog } from "../BulkCostDialog";
 
 interface ProductBulkActionsProps {
@@ -34,6 +34,8 @@ interface ProductBulkActionsProps {
   onBulkPublishReady?: () => void;
   /** Completa fichas em massa com o AI Commerce (texto, SEO, benefícios) */
   onBulkEnrich?: () => void;
+  /** Preenche fichas em massa só com dados das fontes de confiança (motor de produtos) */
+  onBulkSourcedFill?: () => void;
   onBulkImages?: () => void;
   /** Gera etiquetas inteligentes em massa a partir dos dados reais das fichas */
   onBulkTags?: () => void;
@@ -59,6 +61,7 @@ export function ProductBulkActions({
   onBulkPublish,
   onBulkPublishReady,
   onBulkEnrich,
+  onBulkSourcedFill,
   onBulkImages,
   onBulkTags,
   onBulkDuplicate,
@@ -104,6 +107,12 @@ export function ProductBulkActions({
       {onBulkMarketResearch && (
         <Button variant="outline" size="sm" onClick={onBulkMarketResearch} className="gap-2">
           <Search className="h-4 w-4" /> Analisar mercado
+        </Button>
+      )}
+
+      {onBulkSourcedFill && (
+        <Button variant="outline" size="sm" onClick={onBulkSourcedFill} className="gap-2">
+          <ShieldCheck className="h-4 w-4" /> Preencher com fonte
         </Button>
       )}
 
