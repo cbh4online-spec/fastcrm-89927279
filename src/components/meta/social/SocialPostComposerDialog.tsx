@@ -173,7 +173,17 @@ export function SocialPostComposerDialog({ open, onOpenChange, pages, post, defa
     });
   };
 
+  // Uma gravação que falhou pode ter chegado ao servidor (resposta perdida): nesse caso os ficheiros
+  // desta sessão ficam no bucket, porque a publicação guardada pode estar a usá-los.
+  const saveUncertain = useRef(false);
+
   const close = () => {
+    if (saveUncertain.current) {
+      saveUncertain.current = false;
+      sessionUploads.current = new Set();
+      onOpenChange(false);
+      return;
+    }
     const orphans = Array.from(sessionUploads.current).filter((path) => !savedPaths.current.has(path));
     sessionUploads.current = new Set();
     void discardSocialMedia(orphans);
@@ -211,8 +221,10 @@ export function SocialPostComposerDialog({ open, onOpenChange, pages, post, defa
         toast.info("A Meta não respondeu. A publicação é tentada de novo automaticamente dentro de um minuto.");
       } else toast.success("Publicação enviada.");
       sessionUploads.current = new Set();
+      saveUncertain.current = false;
       onOpenChange(false);
     } catch (err) {
+      saveUncertain.current = true;
       toast.error((err as Error).message);
     } finally {
       setPendingMode(null);
