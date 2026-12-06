@@ -130,6 +130,11 @@ export function useCreateCampaign() {
       designJson?: Record<string, unknown> | null;
       templateId?: string;
       segmentId?: string;
+      sendMode?: string;
+      batchSize?: number;
+      batchIntervalMinutes?: number;
+      /** ISO em UTC. Com valor, a campanha fica agendada e o servidor envia à hora marcada. */
+      scheduledAt?: string;
     }) => {
       const { data: user } = await supabase.auth.getUser();
       if (!user.user || !currentWorkspace?.id) {
@@ -151,7 +156,11 @@ export function useCreateCampaign() {
           template_id: data.templateId,
           segment_id: data.segmentId,
           created_by: user.user.id,
-          status: 'draft',
+          status: data.scheduledAt ? 'scheduled' : 'draft',
+          scheduled_at: data.scheduledAt ?? null,
+          ...(data.sendMode ? { send_mode: data.sendMode } : {}),
+          ...(data.batchSize ? { batch_size: data.batchSize } : {}),
+          ...(data.batchIntervalMinutes ? { batch_interval_minutes: data.batchIntervalMinutes } : {}),
         })
         .select()
         .single();
@@ -161,7 +170,7 @@ export function useCreateCampaign() {
     },
     onSuccess: (campaign) => {
       queryClient.invalidateQueries({ queryKey: ['marketing-campaigns'] });
-      toast.success('Campanha criada com sucesso');
+      toast.success(campaign.status === 'scheduled' ? 'Campanha agendada com sucesso' : 'Campanha criada com sucesso');
       console.log('[EMAIL-MKT] CREATED', { campaign_id: campaign.id, name: campaign.name });
       if (currentWorkspace?.id) {
         emitKernelEvent({
@@ -202,7 +211,7 @@ export function useUpdateCampaign() {
       templateId?: string;
       segmentId?: string;
       status?: CampaignStatus;
-      scheduledAt?: string;
+      scheduledAt?: string | null;
       sendMode?: string;
       batchSize?: number;
       batchIntervalMinutes?: number;
