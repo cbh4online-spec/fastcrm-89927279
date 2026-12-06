@@ -340,11 +340,11 @@ Responda no formato JSON:
       };
 
       // Try multiple search queries for better results
+      // Rapidez e fiabilidade: só duas pesquisas — a fonte oficial primeiro e uma
+      // pesquisa exata pelo código. As pesquisas genéricas traziam páginas lentas e pouco fiáveis.
       const searchQueries = [
-        `${sku} produto preço ficha técnica imagens`,
-        `"${sku}" specifications price images`,
-        sku.replace(/-/g, ' ') + ' produto foto',
-        `site:visiotechsecurity.com ${sku}`,
+        `site:visiotechsecurity.com "${sku}"`,
+        `"${sku}" ficha técnica specifications`,
       ];
 
       let allResults: any[] = [];
@@ -363,8 +363,8 @@ Responda no formato JSON:
             },
             body: JSON.stringify({
               query: searchQuery,
-              limit: 5,
-              scrapeOptions: { formats: ['markdown', 'html'] }
+              limit: 3,
+              scrapeOptions: { formats: ['markdown'], onlyMainContent: true }
             }),
           });
 
