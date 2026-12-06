@@ -35,7 +35,7 @@ import {
   CalendarClock,
   CalendarX
 } from 'lucide-react';
-import { useMarketingCampaigns, useDeleteCampaign, useSendCampaign, useCreateCampaign, useUpdateCampaign } from '@/hooks/useMarketingCampaigns';
+import { useMarketingCampaigns, useDeleteCampaign, useSendCampaign, useCreateCampaign, useScheduleCampaign } from '@/hooks/useMarketingCampaigns';
 import { toast } from 'sonner';
 import { CAMPAIGN_STATUS_LABELS, CAMPAIGN_STATUS_COLORS, calculateCampaignStats } from '@/types/marketing';
 import { format } from 'date-fns';
@@ -63,7 +63,7 @@ export function MarketingCampaignsList({ onCreateNew }: MarketingCampaignsListPr
   const deleteCampaign = useDeleteCampaign();
   const sendCampaign = useSendCampaign();
   const createCampaign = useCreateCampaign();
-  const updateCampaign = useUpdateCampaign();
+  const scheduleCampaign = useScheduleCampaign();
 
   const handleDuplicate = async (campaign: MarketingCampaign) => {
     try {
@@ -122,7 +122,7 @@ export function MarketingCampaignsList({ onCreateNew }: MarketingCampaignsListPr
   // Cancelar o agendamento devolve a campanha a rascunho; nada é enviado.
   const handleCancelSchedule = async (campaign: MarketingCampaign) => {
     if (campaign.status !== 'scheduled') return;
-    await updateCampaign.mutateAsync({ id: campaign.id, status: 'draft', scheduledAt: null });
+    await scheduleCampaign.mutateAsync({ id: campaign.id, scheduledAt: null }).catch(() => undefined);
   };
 
   const handleSend = async (campaign: MarketingCampaign) => {

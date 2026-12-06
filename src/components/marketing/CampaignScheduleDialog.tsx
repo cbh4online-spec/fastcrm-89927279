@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -11,7 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useUpdateCampaign } from '@/hooks/useMarketingCampaigns';
+import { useScheduleCampaign } from '@/hooks/useMarketingCampaigns';
 import {
   checkSchedule,
   SCHEDULE_ERROR_MESSAGES,
@@ -28,7 +27,7 @@ interface Props {
 
 /** Agenda ou reagenda o envio de uma campanha. O envio é feito pelo servidor à hora marcada. */
 export function CampaignScheduleDialog({ open, onOpenChange, campaign }: Props) {
-  const updateCampaign = useUpdateCampaign();
+  const scheduleCampaign = useScheduleCampaign();
   const [value, setValue] = useState('');
 
   useEffect(() => {
@@ -47,12 +46,11 @@ export function CampaignScheduleDialog({ open, onOpenChange, campaign }: Props) 
   const handleConfirm = async () => {
     if (!check.ok) return;
     try {
-      await updateCampaign.mutateAsync({ id: campaign.id, status: 'scheduled', scheduledAt: check.iso });
-      onOpenChange(false);
-    } catch (err) {
-      console.error('Error scheduling campaign:', err);
-      toast.error('Não foi possível agendar a campanha');
+      await scheduleCampaign.mutateAsync({ id: campaign.id, scheduledAt: check.iso });
+    } catch {
+      // O aviso é dado pelo hook; em conflito (envio já iniciado) fecha-se para mostrar o estado real.
     }
+    onOpenChange(false);
   };
 
   return (
@@ -85,8 +83,8 @@ export function CampaignScheduleDialog({ open, onOpenChange, campaign }: Props) 
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Fechar
           </Button>
-          <Button onClick={handleConfirm} disabled={!check.ok || updateCampaign.isPending}>
-            {updateCampaign.isPending ? 'A agendar...' : isReschedule ? 'Reagendar' : 'Agendar'}
+          <Button onClick={handleConfirm} disabled={!check.ok || scheduleCampaign.isPending}>
+            {scheduleCampaign.isPending ? 'A agendar...' : isReschedule ? 'Reagendar' : 'Agendar'}
           </Button>
         </DialogFooter>
       </DialogContent>
