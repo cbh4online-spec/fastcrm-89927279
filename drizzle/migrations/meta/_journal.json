@@ -1618,6 +1618,13 @@
       "when": 1796591404292,
       "tag": "0230_renewal_manual_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 231,
+      "version": "7",
+      "when": 1796591641446,
+      "tag": "0231_renewal_manual_payments_v2",
+      "breakpoints": true
     }
   ]
 }
