@@ -17,7 +17,7 @@ export const MARKETING_FAQ: MarketingFaqItem[] = [
   {
     question: "Quanto custa o FastCRM?",
     answer:
-      "A partir de 39 €/utilizador/mês no plano Start (até 3 utilizadores). O Grow custa 79 €/utilizador/mês (até 10 utilizadores) e o Pro 149 €/utilizador/mês com utilizadores ilimitados. Existe ainda um plano Enterprise sob consulta.",
+      "Paga uma base por utilizador e um pack por empresa. Start: 19 €/utilizador/mês + 39 €/mês. Grow: 19 €/utilizador/mês + 99 €/mês. Pro: 29 €/utilizador/mês + 199 €/mês. Uma equipa de 3 pessoas no Grow paga 156 €/mês. Também pode escolher só a base e os módulos de que precisa. Valores com faturação anual, sem IVA. Existe ainda um plano Enterprise sob consulta.",
   },
   {
     question: "É possível experimentar antes de comprar?",
