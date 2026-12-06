@@ -55,6 +55,7 @@ import { ProductsCatalogSummary } from "./ProductsCatalogSummary";
 import { PricingHealthDashboard } from "./pricing/PricingHealthDashboard";
 import { BulkMarketPricingDialog } from "./pricing/BulkMarketPricingDialog";
 import { BulkAICommerceDialog } from "@/components/ai-commerce/BulkAICommerceDialog";
+import { BulkSourcedFillDialog } from "@/components/products/engine/BulkSourcedFillDialog";
 import { BulkImageFillDialog } from "@/components/products/BulkImageFillDialog";
 import { BulkTagsDialog } from "@/components/products/BulkTagsDialog";
 import { useProductsListState, PRODUCT_COLUMNS, pageTabs, sortOptions } from "./hooks/useProductsListState";
@@ -76,6 +77,7 @@ export function ProductsList() {
   const [importWizardOpen, setImportWizardOpen] = useState(false);
   const [bulkMarketOpen, setBulkMarketOpen] = useState(false);
   const [bulkEnrichOpen, setBulkEnrichOpen] = useState(false);
+  const [bulkSourcedFillOpen, setBulkSourcedFillOpen] = useState(false);
   const [bulkImagesOpen, setBulkImagesOpen] = useState(false);
   const [bulkTagsOpen, setBulkTagsOpen] = useState(false);
 
@@ -513,6 +515,7 @@ export function ProductsList() {
               onBulkPublish={state.handleBulkPublish}
               onBulkPublishReady={state.handleBulkPublishReady}
               onBulkEnrich={() => setBulkEnrichOpen(true)}
+              onBulkSourcedFill={() => setBulkSourcedFillOpen(true)}
               onBulkImages={() => setBulkImagesOpen(true)}
               onBulkTags={() => setBulkTagsOpen(true)}
               onBulkDuplicate={state.handleBulkDuplicate}
@@ -632,6 +635,12 @@ export function ProductsList() {
                 (Array.isArray(anyP.product_images) && anyP.product_images.length > 0),
             };
           })}
+      />
+
+      <BulkSourcedFillDialog
+        open={bulkSourcedFillOpen}
+        onOpenChange={setBulkSourcedFillOpen}
+        productIds={state.selectedIds}
       />
 
       <BulkAICommerceDialog
