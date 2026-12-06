@@ -1,3 +1,4 @@
+import type { TaskPriority } from "@/types/taskTemplate";
 import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -58,14 +59,15 @@ export function EntityTasksSection({
     return isToday(parseISO(t.due_at));
   });
 
-  const handleCreateTask = async (task: { title: string; due_at?: string }) => {
+  const handleCreateTask = async (task: { title: string; due_at?: string; priority?: TaskPriority }) => {
     try {
       await createTask.mutateAsync({
         related_type: entityType,
         related_id: entityId,
         title: task.title,
         due_at: task.due_at,
-        status: 'pending'
+        status: 'pending',
+        priority: task.priority,
       });
       toast.success("Tarefa criada com sucesso");
     } catch (error) {

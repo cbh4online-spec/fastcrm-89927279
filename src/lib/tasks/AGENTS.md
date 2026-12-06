@@ -1,3 +1,5 @@
 # src/lib/tasks
 
 - Task-sequence UI: labels, completion notices and the Lisbon first-step instant live only in `src/lib/tasks/taskSequence.ts`; the «next task» notice runs only in `useToggleTaskStatus`/`useUpdateTask` onSuccess (reads the trigger-created successor by `chained_from_task_id`, then `invalidateTaskQueries`), stopping is only `useStopTaskSequence` and starting only the `task_sequence_enroll` call in `StartTaskSequenceDialog` (batches of 200), because the client must never create the successor and every completion path must show one identical message.
+- Task order everywhere (list groups, Agenda, Today focus, dashboard widget) comes only from `taskPriority.ts`: Lisbon day, then priority (Alta → Média → Baixa, empty = Média), then time; the create/edit dialogs must send `priority`, because it was silently dropped before.
+- Task reminders (bell row, daily digest toast, 15-min-before toast/desktop alert) come only from `useTaskReminders` + `taskReminders.ts` (assigned to me or unassigned, light query under `["tasks", ws]`), mounted once in the TopBar via `TaskReminderListener`; they only fire while FastCRM is open in a tab.

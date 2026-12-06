@@ -23,6 +23,8 @@ import type { SequenceLeaveGuard } from "@/components/tasks/sequences/TaskSequen
 import { toast } from "sonner";
 import { isToday, parseISO, isThisWeek, isThisMonth } from "date-fns";
 import { lisbonTodayYmd } from "@/lib/dates/lisbonDays";
+import type { TaskPriority } from "@/types/taskTemplate";
+import { sortTasksByDayAndPriority } from "@/lib/tasks/taskPriority";
 import { diffDaysYmd, isTaskOverdue, isValidYmd, taskDueYmd } from "@/lib/tasks/taskDue";
 
 type ViewMode = "list" | "kanban" | "agenda";
@@ -78,7 +80,7 @@ export default function TasksPage() {
   const overdueTasks = useMemo(() => pendingTasks.filter((t) => isTaskOverdue(t)), [pendingTasks]);
   const todayTasks = useMemo(() => {
     const today = lisbonTodayYmd();
-    return pendingTasks.filter((t) => taskDueYmd(t.due_at) === today);
+    return sortTasksByDayAndPriority(pendingTasks.filter((t) => taskDueYmd(t.due_at) === today));
   }, [pendingTasks]);
 
   // A vista Agenda guarda o dia e o período no URL, para poder ser partilhada e recarregada.
@@ -129,7 +131,7 @@ export default function TasksPage() {
     });
   }, [tasks, filters]);
 
-  const handleCreate = async (task: { title: string; due_at?: string; related_type?: TaskRelatedType; related_id?: string }) => {
+  const handleCreate = async (task: { title: string; due_at?: string; related_type?: TaskRelatedType; related_id?: string; priority?: TaskPriority }) => {
     try {
       await createTask.mutateAsync({ ...task });
       toast.success("Tarefa criada com sucesso");
@@ -149,7 +151,7 @@ export default function TasksPage() {
     } catch { toast.error("Erro ao atualizar tarefa"); }
   };
 
-  const handleEditSave = async (id: string, updates: { title?: string; due_at?: string | null; assigned_to?: string | null }) => {
+  const handleEditSave = async (id: string, updates: { title?: string; due_at?: string | null; assigned_to?: string | null; priority?: TaskPriority }) => {
     try {
       await updateTask.mutateAsync({ id, ...updates });
       toast.success("Tarefa atualizada");

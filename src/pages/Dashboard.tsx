@@ -202,7 +202,7 @@ export default function Dashboard() {
         onOpenChange={setCreateTaskOpen}
         entityName="Dashboard"
         onCreateTask={(task) => {
-          createTask.mutate({ title: task.title, due_at: task.due_at, assigned_to: task.assigned_to });
+          createTask.mutate({ title: task.title, due_at: task.due_at, assigned_to: task.assigned_to, priority: task.priority });
           setCreateTaskOpen(false);
         }}
       />

@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { MoreHorizontal, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
+import { compareTasksByDayAndPriority } from "@/lib/tasks/taskPriority";
 import { ListSkeleton, EmptyState } from "@/components/design-system";
 
 interface MyTasksWidgetProps {
@@ -28,15 +29,11 @@ export function MyTasksWidget({ maxItems = 5, isLoading = false }: MyTasksWidget
 
   const loading = isLoading || tasksLoading;
 
-  // Filter pending/in-progress tasks sorted by due date
+  // Pendentes ordenadas por dia e, no mesmo dia, por importância (lib/tasks/taskPriority.ts)
   const myTasks = tasks
     ?.filter((t: any) => t.status === "pending" || t.status === "in_progress")
     .slice()
-    .sort((a: any, b: any) => {
-      const dateA = a.due_at ? new Date(a.due_at).getTime() : Infinity;
-      const dateB = b.due_at ? new Date(b.due_at).getTime() : Infinity;
-      return dateA - dateB;
-    })
+    .sort((a: any, b: any) => compareTasksByDayAndPriority(a, b))
     .slice(0, maxItems) || [];
 
   const getCategoryFromTitle = (title: string): string => {

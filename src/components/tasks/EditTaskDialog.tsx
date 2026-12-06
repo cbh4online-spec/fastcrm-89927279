@@ -18,13 +18,14 @@ import { pt } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { Task } from "@/hooks/useTasks";
 import { TaskPriority, TASK_PRIORITY_LABELS, TASK_PRIORITY_COLORS } from "@/types/taskTemplate";
+import { normalizeTaskPriority } from "@/lib/tasks/taskPriority";
 import { useWorkspaceMembers } from "@/hooks/useWorkspaceMembers";
 
 interface EditTaskDialogProps {
   task: Task | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (id: string, updates: { title?: string; due_at?: string | null; assigned_to?: string | null }) => void;
+  onSave: (id: string, updates: { title?: string; due_at?: string | null; assigned_to?: string | null; priority?: TaskPriority }) => void;
   onDelete: (id: string) => void;
 }
 
@@ -42,6 +43,7 @@ export function EditTaskDialog({ task, open, onOpenChange, onSave, onDelete }: E
       setTitle(task.title);
       setDueDate(task.due_at ? new Date(task.due_at) : undefined);
       setAssignedTo((task as any).assigned_to ?? null);
+      setPriority(normalizeTaskPriority(task.priority));
     }
   }, [task]);
 
@@ -52,6 +54,7 @@ export function EditTaskDialog({ task, open, onOpenChange, onSave, onDelete }: E
       title: title.trim() || task.title,
       due_at: dueDate?.toISOString() ?? null,
       assigned_to: assignedTo,
+      priority,
     });
     onOpenChange(false);
   };

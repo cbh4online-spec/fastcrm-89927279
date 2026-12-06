@@ -1,3 +1,4 @@
+import type { TaskPriority } from "@/types/taskTemplate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
@@ -21,6 +22,8 @@ export interface Task {
   due_at: string | null;
   assigned_to: string | null;
   status: TaskStatus;
+  /** Importância: "high" | "medium" | "low" (vazio conta como Média, ver lib/tasks/taskPriority.ts). */
+  priority?: TaskPriority | null;
   created_at: string;
   updated_at: string;
   sequence_id?: string | null;
@@ -39,6 +42,7 @@ export interface CreateTaskInput {
   due_at?: string;
   assigned_to?: string;
   status?: TaskStatus;
+  priority?: TaskPriority;
 }
 
 export interface UpdateTaskInput extends Partial<Omit<CreateTaskInput, "related_type" | "related_id">> {
@@ -187,6 +191,7 @@ export function useCreateTask() {
           due_at: input.due_at || null,
           assigned_to: input.assigned_to || null,
           status: input.status || "pending",
+          ...(input.priority ? { priority: input.priority } : {}),
         })
         .select()
         .single();
