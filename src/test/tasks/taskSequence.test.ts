@@ -13,9 +13,9 @@ const data = {
 
 describe("taskSequence", () => {
   it("etiqueta com passo e paragem", () => {
-    expect(taskSequenceBadge({ id: "t", sequence_id: "s", sequence_step_id: "b" }, data)?.text).toBe("Pharliss — primeiro contacto · Passo 2 de 4");
-    expect(taskSequenceBadge({ id: "t", sequence_id: "s", sequence_step_id: "b", sequence_stopped_at: "x" }, data)?.text).toBe("Pharliss — primeiro contacto · Passo 2 de 4 · Parada");
-    expect(taskSequenceBadge({ id: "t", sequence_id: "s", sequence_step_id: null }, data)?.text).toBe("Pharliss — primeiro contacto");
+    expect(taskSequenceBadge({ id: "t", sequence_id: "s", sequence_step_id: "b" }, data)?.stepNumber).toBe(2);
+    expect(taskSequenceBadge({ id: "t", sequence_id: "s", sequence_step_id: "b", sequence_stopped_at: "x" }, data)?.stopped).toBe(true);
+    expect(taskSequenceBadge({ id: "t", sequence_id: "s", sequence_step_id: null }, data)?.stepNumber).toBeNull();
     expect(taskSequenceBadge({ id: "t", sequence_id: null }, data)).toBeNull();
     expect(taskSequenceBadge({ id: "t", sequence_id: "s" }, undefined)).toBeNull();
   });

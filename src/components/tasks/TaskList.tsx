@@ -18,6 +18,7 @@ import {
   CircleStop
 } from "lucide-react";
 import { TaskSequenceBadge } from "./TaskSequenceBadge";
+import { SequenceTaskMessage } from "./SequenceTaskMessage";
 import { StopTaskSequenceDialog, type StopSequenceTarget } from "./StopTaskSequenceDialog";
 import { useTaskSequencesData } from "@/hooks/useTaskSequences";
 import { isRunningSequenceTask } from "@/lib/tasks/taskSequence";
@@ -239,6 +240,7 @@ export function TaskList({
                               </Badge>
                             )}
                           </div>
+                          <SequenceTaskMessage key={task.id} task={task} />
                         </div>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>

@@ -123,3 +123,10 @@
 - [x] Mostrar Todas por omissão, filtros URL, estado calculado e ativação otimista com confirmação.
 - [x] Ligar mensagens/modo/modelos, variáveis no cursor, pré-visualização de leads e gravação automática validada.
 - [x] Validar fluxo real no workspace QA, persistência, recuperação de erro e 375 px; 36 testes aprovados, build OK. Pré-visualização com duas leads validada com resposta simulada (QA sem leads), sem alterações de esquema, funções externas ou envios.
+
+## Sequências — execução diária (2026-12-06)
+- [x] Mostrar mensagem e confirmação manual nas tarefas, sem escrita direta no histórico; envio oculto porque send-sequence-whatsapp devolve 404.
+- [x] Ligar bloco da lead a inscrições/histórico, pausa/paragem e inscrição pelo fluxo existente; retoma só de tarefa manual pendente por gestor, conforme permissões existentes.
+- [x] Atualizar inscrição em lote, hora futura de Lisboa, janela e seleção sem perder filtros.
+- [x] 56 testes aprovados; QA autenticado real do estado vazio e simulado dos controlos/inscrições; 375 px sem scroll horizontal. Lead descartável e acesso de teste removidos.
+- [ ] Validar envio real, resposta 409 e persistência/encadeamento de uma inscrição com log real — bloqueado: endpoint de envio ausente; nenhuma inscrição/log existente na base e nenhuma lead de teste de envio indicada. Não alterar o motor neste pedido de interface.

@@ -1,8 +1,10 @@
 import { Workflow } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useTaskSequencesData } from "@/hooks/useTaskSequences";
-import { taskSequenceBadge, type SequenceTaskLike } from "@/lib/tasks/taskSequence";
+import { sequenceLeadPath, taskSequenceBadge, type SequenceTaskLike } from "@/lib/tasks/taskSequence";
 
 interface Props {
   task: SequenceTaskLike;
@@ -14,6 +16,8 @@ export function TaskSequenceBadge({ task, className }: Props) {
   const { data } = useTaskSequencesData();
   const info = taskSequenceBadge(task, data);
   if (!info) return null;
+  const path = sequenceLeadPath(task);
+  if (path) return <Button variant="ghost" asChild className={cn("h-auto min-h-11 max-w-full justify-start whitespace-normal px-0 py-1 text-left text-xs font-normal", className)}><Link to={path} onClick={e => e.stopPropagation()}><Workflow className="mr-1 h-3 w-3 shrink-0" aria-hidden /><span className="break-words">{info.text}</span></Link></Button>;
   return (
     <Badge
       variant="outline"

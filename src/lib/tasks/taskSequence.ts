@@ -5,12 +5,15 @@
  */
 import type { QueryClient } from "@tanstack/react-query";
 import { addDaysYmd, formatYmdShort, taskDueTimeLabel, taskDueYmd } from "./taskDue";
+import { isValidYmd } from "./taskDue";
 
 export interface SequenceTaskLike {
   id: string;
   sequence_id?: string | null;
   sequence_step_id?: string | null;
   sequence_stopped_at?: string | null;
+  related_type?: string;
+  related_id?: string;
 }
 export interface SequenceInfo { id: string; name: string; is_active?: boolean | null; archived_at?: string | null }
 export interface SequenceStepInfo { id: string; sequence_id: string; position: number; delay_days: number; due_time: string | null; title_template?: string }
@@ -21,6 +24,9 @@ export interface SuccessorTask { id: string; title: string; due_at: string | nul
 export function invalidateTaskQueries(queryClient: QueryClient, workspaceId: string | null | undefined) {
   queryClient.invalidateQueries({ queryKey: ["tasks", workspaceId] });
   queryClient.invalidateQueries({ queryKey: ["productivity-hub"] });
+  queryClient.invalidateQueries({ queryKey: ["task-sequence-execution", workspaceId] });
+  queryClient.invalidateQueries({ queryKey: ["sequence-task-message", workspaceId] });
+  queryClient.invalidateQueries({ queryKey: ["entity-counts"] });
 }
 
 export function sequenceStepsOf(data: SequencesSnapshot, sequenceId: string): SequenceStepInfo[] {
@@ -40,7 +46,7 @@ export function taskSequenceBadge(task: SequenceTaskLike, data: SequencesSnapsho
   const steps = sequenceStepsOf(data, sequence.id);
   const index = task.sequence_step_id ? steps.findIndex((s) => s.id === task.sequence_step_id) : -1;
   const stopped = Boolean(task.sequence_stopped_at);
-  let text = sequence.name;
+  let text = `Sequência «${sequence.name}»`;
   if (index >= 0) text += ` · Passo ${index + 1} de ${steps.length}`;
   if (stopped) text += " · Parada";
   return { text, stopped, sequenceName: sequence.name, stepNumber: index >= 0 ? index + 1 : null, total: steps.length };
@@ -136,6 +142,60 @@ export function chunk<T>(items: T[], size: number): T[][] {
 export function isPermissionError(error: unknown): boolean {
   const e = error as { code?: string; message?: string } | null;
   return e?.code === "42501" || /permission|permiss|not allowed|forbidden/i.test(e?.message ?? "");
+}
+
+export const enrollmentStatusLabels: Record<string, string> = { active: "Ativa", paused: "Pausada", completed: "Concluída", stopped: "Parada", failed: "Falhou" };
+export const sequenceStopReasonLabels: Record<string, string> = { reply: "Respondeu", demo_scheduled: "Demonstração agendada", won: "Ganho", lost: "Perdido", manual: "Manual", bounced: "Email devolvido", spam_complaint: "Queixa de spam", send_error: "Erro de envio" };
+export const sequenceLogStatusLabels: Record<string, string> = { scheduled: "Agendado", task_created: "Tarefa criada", sent: "Enviado", delivered: "Entregue", opened: "Aberto", clicked: "Clicado", replied: "Respondido", error: "Nova tentativa", failed: "Falhou", bounced: "Devolvido", skipped: "Ignorado", blocked_test: "Bloqueado (teste)" };
+export const sequenceChannelLabels: Record<string, string> = { whatsapp: "WhatsApp", email: "Email", call: "Chamada", task: "Tarefa", other: "Tarefa" };
+
+export function enrollmentLabel(status: string, reason: string | null) {
+  const label = enrollmentStatusLabels[status] ?? status;
+  return (status === "stopped" || status === "failed") && reason ? `${label} · ${sequenceStopReasonLabels[reason] ?? reason}` : label;
+}
+
+export function sequenceLeadPath(task: SequenceTaskLike): string | null {
+  return task.related_type === "lead" && task.related_id ? `/dashboard/leads/${encodeURIComponent(task.related_id)}?bloco=sequencia` : null;
+}
+
+/** Next strictly future half-hour slot, in Lisbon and inside the configured half-open window. */
+export function nextSequenceStart(now = new Date(), start = "08:00", end = "22:00") {
+  let ymd = taskDueYmd(now.toISOString()) ?? "";
+  const wall = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+  const toMinutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const opening = toMinutes(start), closing = toMinutes(end);
+  let minutes = toMinutes(wall);
+  // Outside the window: tomorrow at opening, as specified by the enrollment dialog.
+  if (minutes < opening || minutes >= closing) { ymd = addDaysYmd(ymd, 1); minutes = opening; }
+  else {
+    minutes = Math.ceil((minutes + 1) / 30) * 30;
+    if (minutes >= closing) { ymd = addDaysYmd(ymd, 1); minutes = opening; }
+  }
+  return { ymd, time: `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}` };
+}
+
+export function isFutureSequenceStart(ymd: string, time: string, now = new Date()) {
+  return isValidYmd(ymd) && /^([01]\d|2[0-3]):[0-5]\d$/.test(time) && new Date(lisbonWallTimeToIso(ymd, time)).getTime() > now.getTime();
+}
+
+/** Render real data only; never invent a proposed appointment from a task deadline. */
+export function renderTaskSequenceMessage(template: string, lead: { name?: string | null; email?: string | null; company_name?: string | null }, proposedTime?: string | null) {
+  const name = lead.name?.trim() ?? "";
+  const values: Record<string, string> = { nome: name || "[nome em falta]", primeiro_nome: name.split(/\s+/)[0] || "[primeiro nome em falta]", horario_proposto: proposedTime?.trim() || "[horário proposto em falta]", email: lead.email?.trim() || "[email em falta]", empresa: lead.company_name?.trim() || "[empresa em falta]" };
+  return template.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (token, variable: string) => values[variable] ?? token);
+}
+
+export function sequenceMessageHasMissingData(text: string) { return /\[[^\]]+ em falta\]|\{\{[^{}]+\}\}/.test(text); }
+
+export function parseSequenceDateInput(text: string): string {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text.trim());
+  if (!match) return "";
+  const ymd = `${match[3]}-${match[2]}-${match[1]}`;
+  return isValidYmd(ymd) ? ymd : "";
+}
+
+export function canConfirmSequenceMessage(input: { taskStatus: string; enrollmentStatus: string; sendMode: string; logStatus: string; stopped?: boolean }) {
+  return input.taskStatus === "pending" && input.enrollmentStatus === "active" && !input.stopped && input.sendMode === "manual" && ["scheduled", "task_created", "sent"].includes(input.logStatus);
 }
 
 export const OPEN_TASK_EVENT = "fastcrm:open-task";

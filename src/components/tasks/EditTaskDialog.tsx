@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CalendarIcon, CircleStop, Trash2, UserCircle } from "lucide-react";
 import { TaskSequenceBadge } from "./TaskSequenceBadge";
+import { SequenceTaskMessage } from "./SequenceTaskMessage";
 import { StopTaskSequenceDialog, type StopSequenceTarget } from "./StopTaskSequenceDialog";
 import { useTaskSequencesData } from "@/hooks/useTaskSequences";
 import { isRunningSequenceTask } from "@/lib/tasks/taskSequence";
@@ -68,7 +69,7 @@ export function EditTaskDialog({ task, open, onOpenChange, onSave, onDelete }: E
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>Editar Tarefa</DialogTitle>
           {task.sequence_id && (
@@ -79,6 +80,7 @@ export function EditTaskDialog({ task, open, onOpenChange, onSave, onDelete }: E
         </DialogHeader>
 
         <div className="space-y-4 py-3">
+          <SequenceTaskMessage key={task.id} task={task} onCompleted={() => onOpenChange(false)} />
           <div className="space-y-2">
             <Label>Título</Label>
             <Input value={title} onChange={(e) => setTitle(e.target.value)} />

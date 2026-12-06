@@ -41,6 +41,8 @@ import { Copy } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useEntityListSelection } from "@/hooks/useEntityListSelection";
 import { EntitySelectionBar } from "@/components/entity/EntitySelectionBar";
+import { StartTaskSequenceDialog } from "@/components/tasks/StartTaskSequenceDialog";
+import { Workflow } from "lucide-react";
 import { EntityMergeDialog } from "@/components/entity/EntityMergeDialog";
 import { UnifiedDuplicateDialog } from "@/components/crm/UnifiedDuplicateDialog";
 import {
@@ -357,6 +359,7 @@ export function LeadsListIX() {
   );
 
   const [mergeOpen, setMergeOpen] = useState(false);
+  const [startSequenceOpen, setStartSequenceOpen] = useState(false);
   const [duplicatesOpen, setDuplicatesOpen] = useState(false);
   const pageIds = useMemo(() => sortedLeads.map((l) => l.id), [sortedLeads]);
   const selection = useEntityListSelection(pageIds);
@@ -468,7 +471,11 @@ export function LeadsListIX() {
         entityLabel="lead"
         onMerge={() => setMergeOpen(true)}
         onClear={selection.clear}
-      />
+        fixedOnMobile
+      >
+        <Button variant="outline" className="min-h-11" onClick={() => setStartSequenceOpen(true)}><Workflow className="mr-2 h-4 w-4" />Inscrever em sequência</Button>
+      </EntitySelectionBar>
+      {selection.count > 0 && <div className="h-32 md:hidden" aria-hidden />}
 
       {isLoading ? (
         <div className="flex justify-center py-12">
@@ -595,6 +602,7 @@ export function LeadsListIX() {
       )}
 
       <CreateLeadDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <StartTaskSequenceDialog open={startSequenceOpen} onOpenChange={setStartSequenceOpen} leads={selectedRecords.map(lead => ({ id: lead.id, name: lead.name }))} onFinished={selection.clear} />
       <EntityMergeDialog
         open={mergeOpen}
         onOpenChange={setMergeOpen}

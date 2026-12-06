@@ -187,7 +187,8 @@ export function useStopTaskSequence() {
       if (!input.silent) toast.success(`Sequência «${input.sequenceName}» parada.`);
       invalidateTaskQueries(queryClient, workspaceId);
     },
-    onError: (error) => {
+    onError: (error, input) => {
+      if (input.silent) return;
       toast.error(isPermissionError(error) ? "Não tem permissão para esta ação." : "Não foi possível parar a sequência. Tente novamente.");
     },
   });

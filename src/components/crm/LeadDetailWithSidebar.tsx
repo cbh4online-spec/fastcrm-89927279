@@ -63,6 +63,7 @@ import { EntityTeamSection } from "@/components/entity/EntityTeamSection";
 import { EntityDocumentsSection } from "@/components/entity/EntityDocumentsSection";
 import { useEntityCounts } from "@/hooks/useEntityCounts";
 import { EntityTasksSection } from "@/components/tasks";
+import { LeadSequenceSection } from "@/components/tasks/LeadSequenceSection";
 import { EntityAutomationSection } from "@/components/automations/EntityAutomationSection";
 import { EntityAvatarUpload } from "@/components/shared/EntityAvatarUpload";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -617,6 +618,8 @@ export function LeadDetailWithSidebar() {
           </div>
         </main>
 
+        <aside className="w-full lg:w-80 shrink-0 lg:overflow-y-auto bg-card">
+        <LeadSequenceSection key={lead.id} lead={lead} />
         <EntityDetailsPanel
           entityType="lead"
           entity={lead as any}
@@ -626,6 +629,7 @@ export function LeadDetailWithSidebar() {
             setShowEmailDialog(true);
           }}
         />
+        </aside>
       </div>
 
       <LeadMobileActionBar

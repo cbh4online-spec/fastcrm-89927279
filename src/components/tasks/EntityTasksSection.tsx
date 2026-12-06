@@ -9,6 +9,7 @@ import {
   useCreateTask, 
   useToggleTaskStatus, 
   useDeleteTask,
+  useUpdateTask,
   Task,
   TaskRelatedType
 } from "@/hooks/useTasks";
@@ -18,6 +19,7 @@ import { TaskQuickActions } from "./TaskQuickActions";
 import { TaskProductivityStats } from "./TaskProductivityStats";
 import { TaskList } from "./TaskList";
 import { CreateTaskDialog } from "./CreateTaskDialog";
+import { EditTaskDialog } from "./EditTaskDialog";
 import { TaskTemplate } from "@/types/taskTemplate";
 import { isToday, isPast, parseISO } from "date-fns";
 
@@ -34,6 +36,7 @@ export function EntityTasksSection({
 }: EntityTasksSectionProps) {
   const [activeTab, setActiveTab] = useState<string>('lista');
   const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [editTask, setEditTask] = useState<Task | null>(null);
   const [initialTitle, setInitialTitle] = useState("");
   const [initialDueDays, setInitialDueDays] = useState(3);
   const [isAILoading, setIsAILoading] = useState(false);
@@ -45,6 +48,7 @@ export function EntityTasksSection({
   const createTask = useCreateTask();
   const toggleStatus = useToggleTaskStatus();
   const deleteTask = useDeleteTask();
+  const updateTask = useUpdateTask();
 
   // Calculate stats
   const pendingTasks = tasks.filter(t => t.status === 'pending');
@@ -120,8 +124,7 @@ export function EntityTasksSection({
   };
 
   const handleEditTask = (task: Task) => {
-    setInitialTitle(task.title);
-    setShowCreateDialog(true);
+    setEditTask(task);
   };
 
   return (
@@ -224,6 +227,7 @@ export function EntityTasksSection({
       </Tabs>
 
       {/* Create Task Dialog */}
+      <EditTaskDialog task={editTask} open={Boolean(editTask)} onOpenChange={open => { if (!open) setEditTask(null); }} onSave={async (id, updates) => { try { await updateTask.mutateAsync({ id, ...updates }); toast.success("Tarefa atualizada."); } catch { toast.error("Não foi possível atualizar a tarefa."); } }} onDelete={handleDeleteTask} />
       <CreateTaskDialog
         open={showCreateDialog}
         onOpenChange={setShowCreateDialog}

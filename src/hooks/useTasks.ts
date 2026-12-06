@@ -30,6 +30,8 @@ export interface Task {
   sequence_step_id?: string | null;
   chained_from_task_id?: string | null;
   sequence_stopped_at?: string | null;
+  sequence_enrollment_id?: string | null;
+  description?: string | null;
 }
 
 /** Tarefa devolvida ao concluir: inclui o resultado da sequência quando a tarefa pertence a uma. */
