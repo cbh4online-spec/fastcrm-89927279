@@ -88,8 +88,15 @@ async function loadUnsubscribeTokens(admin: Db, emails: string[]): Promise<Map<s
         const bytes = crypto.getRandomValues(new Uint8Array(32));
         return { email, token: Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("") };
       });
-      // Outra execução pode ter criado o token entretanto: ignorar duplicados e voltar a ler.
-      await admin.from("email_unsubscribe_tokens").upsert(fresh, { onConflict: "email", ignoreDuplicates: true });
+      // Inserção simples (não upsert): funciona com ou sem unicidade por email na tabela.
+      // Se o lote falhar (por exemplo, outra execução criou um dos tokens entretanto), insere um a um
+      // e ignora os que já existem; a leitura seguinte fica com o token válido mais recente.
+      const { error: batchError } = await admin.from("email_unsubscribe_tokens").insert(fresh);
+      if (batchError) {
+        for (const row of fresh) {
+          await admin.from("email_unsubscribe_tokens").insert(row);
+        }
+      }
       await read(missing);
     }
   }
