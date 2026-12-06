@@ -73811,8 +73811,9 @@ export type Database = {
           product_id: string
           updated_at: string
           workspace_id: string
+          product_enrichment_ai_values: Json | null
         }
-        ComputedFields: never
+        ComputedFields: "product_enrichment_ai_values"
         Insert: {
           ai_category?: string | null
           ai_commerce_enabled?: boolean
@@ -75540,6 +75541,494 @@ export type Database = {
           },
         ]
       }
+      product_enrichment_proposals: {
+        Row: {
+          confidence: number | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          derived_from: string[]
+          fetched_at: string | null
+          field_key: string
+          field_label: string | null
+          field_scope: string
+          id: string
+          is_verified: boolean
+          method: string
+          previous_value: Json | null
+          product_id: string
+          proposed_value: NonNullable<Json>
+          run_id: string
+          source_domain: string | null
+          source_quote: string | null
+          source_type: string
+          source_url: string | null
+          spec_group: string | null
+          status: string
+          status_reason: string | null
+          trusted_source_id: string | null
+          unit: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          confidence?: number | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          derived_from?: string[]
+          fetched_at?: string | null
+          field_key: string
+          field_label?: string | null
+          field_scope: string
+          id?: string
+          is_verified?: boolean
+          method: string
+          previous_value?: Json | null
+          product_id: string
+          proposed_value: NonNullable<Json>
+          run_id: string
+          source_domain?: string | null
+          source_quote?: string | null
+          source_type: string
+          source_url?: string | null
+          spec_group?: string | null
+          status?: string
+          status_reason?: string | null
+          trusted_source_id?: string | null
+          unit?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          derived_from?: string[]
+          fetched_at?: string | null
+          field_key?: string
+          field_label?: string | null
+          field_scope?: string
+          id?: string
+          is_verified?: boolean
+          method?: string
+          previous_value?: Json | null
+          product_id?: string
+          proposed_value?: NonNullable<Json>
+          run_id?: string
+          source_domain?: string | null
+          source_quote?: string | null
+          source_type?: string
+          source_url?: string | null
+          spec_group?: string | null
+          status?: string
+          status_reason?: string | null
+          trusted_source_id?: string | null
+          unit?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_enrichment_proposals_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "partner_b2b_catalog_grouped"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_proposals_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_b2b_content"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_proposals_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_proposals_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_usage_stats"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_proposals_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_proposals_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "product_enrichment_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_proposals_trusted_source_id_fkey"
+            columns: ["trusted_source_id"]
+            isOneToOne: false
+            referencedRelation: "product_trusted_sources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_proposals_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_proposals_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_proposals_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_proposals_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_enrichment_queue: {
+        Row: {
+          attempts: number
+          completed_at: string | null
+          cost_usd: number
+          created_at: string
+          last_error: string | null
+          last_run_id: string | null
+          locked_until: string | null
+          next_attempt_at: string
+          priority: number
+          product_id: string
+          requested_by: string | null
+          requested_fields: string[] | null
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          completed_at?: string | null
+          cost_usd?: number
+          created_at?: string
+          last_error?: string | null
+          last_run_id?: string | null
+          locked_until?: string | null
+          next_attempt_at?: string
+          priority?: number
+          product_id: string
+          requested_by?: string | null
+          requested_fields?: string[] | null
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          attempts?: number
+          completed_at?: string | null
+          cost_usd?: number
+          created_at?: string
+          last_error?: string | null
+          last_run_id?: string | null
+          locked_until?: string | null
+          next_attempt_at?: string
+          priority?: number
+          product_id?: string
+          requested_by?: string | null
+          requested_fields?: string[] | null
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_enrichment_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "partner_b2b_catalog_grouped"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "product_b2b_content"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "product_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "product_usage_stats"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_queue_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_queue_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_queue_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_queue_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_enrichment_runs: {
+        Row: {
+          applied_count: number
+          attempt: number
+          cost_usd: number
+          discarded_count: number
+          error: string | null
+          finished_at: string | null
+          id: string
+          input_tokens: number
+          model: string | null
+          output_tokens: number
+          pages_consulted: NonNullable<Json>
+          product_id: string
+          proposals_count: number
+          requested_by: string | null
+          started_at: string
+          status: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied_count?: number
+          attempt?: number
+          cost_usd?: number
+          discarded_count?: number
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          input_tokens?: number
+          model?: string | null
+          output_tokens?: number
+          pages_consulted?: NonNullable<Json>
+          product_id: string
+          proposals_count?: number
+          requested_by?: string | null
+          started_at?: string
+          status?: string
+          workspace_id: string
+        }
+        Update: {
+          applied_count?: number
+          attempt?: number
+          cost_usd?: number
+          discarded_count?: number
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          input_tokens?: number
+          model?: string | null
+          output_tokens?: number
+          pages_consulted?: NonNullable<Json>
+          product_id?: string
+          proposals_count?: number
+          requested_by?: string | null
+          started_at?: string
+          status?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_enrichment_runs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "partner_b2b_catalog_grouped"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_runs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_b2b_content"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_runs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_runs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_usage_stats"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_runs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_runs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_runs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_runs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_runs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_enrichment_settings: {
+        Row: {
+          allow_ai_rewrite: boolean
+          auto_apply_verified: boolean
+          created_at: string
+          daily_product_limit: number
+          monthly_budget_usd: number | null
+          pause_reason: string | null
+          paused: boolean
+          trusted_mode: boolean
+          updated_at: string
+          updated_by: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          allow_ai_rewrite?: boolean
+          auto_apply_verified?: boolean
+          created_at?: string
+          daily_product_limit?: number
+          monthly_budget_usd?: number | null
+          pause_reason?: string | null
+          paused?: boolean
+          trusted_mode?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id: string
+        }
+        Update: {
+          allow_ai_rewrite?: boolean
+          auto_apply_verified?: boolean
+          created_at?: string
+          daily_product_limit?: number
+          monthly_budget_usd?: number | null
+          pause_reason?: string | null
+          paused?: boolean
+          trusted_mode?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_enrichment_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_external_prices: {
         Row: {
           currency: string | null
@@ -75634,6 +76123,158 @@ export type Database = {
           },
           {
             foreignKeyName: "product_external_prices_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_field_sources: {
+        Row: {
+          created_at: string
+          fetched_at: string | null
+          field_key: string
+          field_scope: string
+          id: string
+          is_verified: boolean
+          method: string
+          product_id: string
+          proposal_id: string | null
+          run_id: string | null
+          set_by: string | null
+          source_quote: string | null
+          source_ref: string | null
+          source_type: string
+          source_url: string | null
+          trusted_source_id: string | null
+          updated_at: string
+          value: NonNullable<Json>
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          fetched_at?: string | null
+          field_key: string
+          field_scope: string
+          id?: string
+          is_verified?: boolean
+          method: string
+          product_id: string
+          proposal_id?: string | null
+          run_id?: string | null
+          set_by?: string | null
+          source_quote?: string | null
+          source_ref?: string | null
+          source_type: string
+          source_url?: string | null
+          trusted_source_id?: string | null
+          updated_at?: string
+          value: NonNullable<Json>
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          fetched_at?: string | null
+          field_key?: string
+          field_scope?: string
+          id?: string
+          is_verified?: boolean
+          method?: string
+          product_id?: string
+          proposal_id?: string | null
+          run_id?: string | null
+          set_by?: string | null
+          source_quote?: string | null
+          source_ref?: string | null
+          source_type?: string
+          source_url?: string | null
+          trusted_source_id?: string | null
+          updated_at?: string
+          value?: NonNullable<Json>
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_field_sources_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "partner_b2b_catalog_grouped"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_field_sources_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_b2b_content"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_field_sources_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_field_sources_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_usage_stats"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_field_sources_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_field_sources_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "product_enrichment_proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_field_sources_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "product_enrichment_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_field_sources_trusted_source_id_fkey"
+            columns: ["trusted_source_id"]
+            isOneToOne: false
+            referencedRelation: "product_trusted_sources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_field_sources_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_field_sources_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "product_field_sources_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_field_sources_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces_public"
@@ -77963,6 +78604,81 @@ export type Database = {
           },
         ]
       }
+      product_trusted_sources: {
+        Row: {
+          brand: string | null
+          brand_key: string | null
+          created_at: string
+          created_by: string | null
+          domain: string
+          id: string
+          is_active: boolean
+          notes: string | null
+          priority: number
+          source_type: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand?: string | null
+          brand_key?: never
+          created_at?: string
+          created_by?: string | null
+          domain: string
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          priority?: number
+          source_type: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          brand?: string | null
+          brand_key?: never
+          created_at?: string
+          created_by?: string | null
+          domain?: string
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          priority?: number
+          source_type?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_trusted_sources_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_trusted_sources_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "product_trusted_sources_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_trusted_sources_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_types: {
         Row: {
           code: string
@@ -78609,8 +79325,9 @@ export type Database = {
           weight_net: number | null
           width_cm: number | null
           workspace_id: string
+          product_enrichment_product_values: Json | null
         }
-        ComputedFields: never
+        ComputedFields: "product_enrichment_product_values"
         Insert: {
           activation_fee?: number | null
           ai_commerce_gate_blocked?: boolean
@@ -114007,6 +114724,37 @@ export type Database = {
       }
     }
     Functions: {
+      _product_enrichment_apply: {
+        Args: {
+          _actor: string
+          _manual: boolean
+          _overwrite: boolean
+          _proposal_ids: string[]
+        }
+        Returns: {
+          outcome: string
+          proposal_id: string
+        }[]
+      }
+      _product_enrichment_parse: {
+        Args: { _proposals: Json }
+        Returns: {
+          confidence: number
+          derived_from: string[]
+          fetched_at: string
+          key: string
+          label: string
+          ord: number
+          quote: string
+          quote_found: boolean
+          scope: string
+          source_kind: string
+          source_url: string
+          spec_group: string
+          unit: string
+          value: Json
+        }[]
+      }
       accept_workspace_invite: { Args: { p_token: string }; Returns: Json }
       acquire_agent_lock:
         | {
@@ -115815,6 +116563,147 @@ export type Database = {
           _workspace: string
         }
         Returns: number
+      }
+      product_enrichment_accept: {
+        Args: { _overwrite?: boolean; _proposal_ids: string[] }
+        Returns: Json
+      }
+      product_enrichment_ai_values: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["product_ai_commerce"]["Row"],
+            Database["public"]["Tables"]["product_ai_commerce"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      product_enrichment_apply_verified: {
+        Args: {
+          _limit?: number
+          _product_ids?: string[]
+          _workspace_id: string
+        }
+        Returns: Json
+      }
+      product_enrichment_claim: {
+        Args: { _lease_seconds?: number; _limit?: number }
+        Returns: {
+          allow_ai_rewrite: boolean
+          attempt: number
+          product_id: string
+          requested_fields: string[]
+          run_id: string
+          trusted_mode: boolean
+          workspace_id: string
+        }[]
+      }
+      product_enrichment_current_value: {
+        Args: { _key: string; _product_id: string; _scope: string }
+        Returns: Json
+      }
+      product_enrichment_enqueue: {
+        Args: {
+          _fields?: string[]
+          _filter?: Json
+          _force?: boolean
+          _limit?: number
+          _priority?: number
+          _product_ids?: string[]
+          _workspace_id: string
+        }
+        Returns: Json
+      }
+      product_enrichment_is_empty: { Args: { _v: Json }; Returns: boolean }
+      product_enrichment_product_values: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["products"]["Row"],
+            Database["public"]["Tables"]["products"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      product_enrichment_record_result: {
+        Args: {
+          _error?: string
+          _pause_reason?: string
+          _proposals?: Json
+          _run_id: string
+          _status: string
+          _usage?: Json
+        }
+        Returns: Json
+      }
+      product_enrichment_reject: {
+        Args: { _note?: string; _proposal_ids: string[] }
+        Returns: number
+      }
+      product_enrichment_resume: {
+        Args: { _workspace_id: string }
+        Returns: undefined
+      }
+      product_enrichment_summary: {
+        Args: { _workspace_id: string }
+        Returns: Json
+      }
+      product_enrichment_url_host: { Args: { _url: string }; Returns: string }
+      product_enrichment_value_kind: {
+        Args: { _key: string; _scope: string }
+        Returns: string
+      }
+      product_enrichment_value_ok: {
+        Args: { _key: string; _scope: string; _value: Json }
+        Returns: boolean
+      }
+      product_field_provenance: {
+        Args: { _product_id: string }
+        Returns: {
+          current_value: Json
+          fetched_at: string
+          field_key: string
+          field_scope: string
+          is_current: boolean
+          is_verified: boolean
+          method: string
+          run_id: string
+          set_by: string
+          source_quote: string
+          source_type: string
+          source_url: string
+          source_value: Json
+          updated_at: string
+        }[]
+      }
+      product_sheet_completeness: {
+        Args: { _product_ids?: string[]; _workspace_id: string }
+        Returns: {
+          missing: string[]
+          product_id: string
+          score: number
+        }[]
+      }
+      product_trusted_source_match: {
+        Args: { _brand: string; _url: string; _workspace_id: string }
+        Returns: {
+          brand: string | null
+          brand_key: string | null
+          created_at: string
+          created_by: string | null
+          domain: string
+          id: string
+          is_active: boolean
+          notes: string | null
+          priority: number
+          source_type: string
+          updated_at: string
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "product_trusted_sources"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       prospecting_confirm_outreach: {
         Args: {
