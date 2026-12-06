@@ -183,9 +183,17 @@ BEGIN
     )
     RETURNING id INTO v_invoice_id;
 
-    INSERT INTO public.invoice_items (invoice_id, description, quantity, unit_price, total, product_id, position)
+    -- Taxa de imposto explícita a 0: o valor por omissão (23 %) faria o recálculo automático da fatura
+    -- somar imposto ao valor recebido. O valor registado é o total efetivamente recebido.
+    INSERT INTO public.invoice_items (invoice_id, description, quantity, unit_price, total, tax_rate, product_id, position)
     VALUES (v_invoice_id, 'Renovação — pagamento recebido por ' || lower(v_method_label), 1,
-            round(p_amount, 2), round(p_amount, 2), NULL, 1);
+            round(p_amount, 2), round(p_amount, 2), 0, NULL, 1);
+
+    -- O recebimento entra no registo de pagamentos da fatura (`invoice_payments`), que é a fonte de
+    -- verdade do valor pago: recibos, indicadores e a reconciliação leem daqui.
+    INSERT INTO public.invoice_payments (invoice_id, workspace_id, amount, payment_date, payment_method, reference, notes, created_by)
+    VALUES (v_invoice_id, v_contract.workspace_id, round(p_amount, 2), p_paid_on, v_method_label, v_reference,
+            COALESCE(v_notes, 'Pagamento manual registado na renovação'), v_user);
 
     UPDATE public.renewal_payment_events
        SET metadata = metadata || jsonb_build_object('invoice_id', v_invoice_id, 'invoice_number', v_invoice_number)

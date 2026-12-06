@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { lisbonTodayYmd } from "@/lib/dates/lisbonDays";
 import { safeRandomId } from "@/lib/browser/safeBrowser";
 import {
@@ -38,6 +38,8 @@ export function RegisterManualPaymentDialog({
   open, onOpenChange, contractId, currency, defaultAmount, renewalInterval, startDate, nextRenewalDate,
 }: RegisterManualPaymentDialogProps) {
   const queryClient = useQueryClient();
+  // A mesma base de dados de onde a renovação é lida (organizações com instância própria).
+  const { workspaceClient } = useWorkspaceInstance();
   const today = lisbonTodayYmd();
   const [amount, setAmount] = useState("");
   const [paidOn, setPaidOn] = useState(today);
@@ -84,12 +86,12 @@ export function RegisterManualPaymentDialog({
     : null;
 
   const submit = async () => {
-    if (problem || saving) return;
+    if (problem || saving || !workspaceClient) return;
     setSaving(true);
     try {
       // A função ainda não está nos tipos gerados.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase.rpc as any)("renewal_register_manual_payment", {
+      const { data, error } = await (workspaceClient.rpc as any)("renewal_register_manual_payment", {
         p_contract_id: contractId,
         p_amount: Math.round(parsedAmount * 100) / 100,
         p_paid_on: paidOn,
@@ -195,7 +197,7 @@ export function RegisterManualPaymentDialog({
             <span>
               <span className="font-medium">Criar fatura paga no FastCRM</span>
               <span className="block text-xs text-muted-foreground">
-                Deixe desligado se a fatura já foi emitida noutro sistema, para não ficar em duplicado.
+                Deixe desligado se a fatura já foi emitida noutro sistema, para não ficar em duplicado. A fatura é criada pelo valor recebido, sem discriminar IVA.
               </span>
             </span>
           </label>
@@ -205,7 +207,7 @@ export function RegisterManualPaymentDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>Cancelar</Button>
-          <Button onClick={submit} disabled={!!problem || saving}>
+          <Button onClick={submit} disabled={!!problem || saving || !workspaceClient}>
             {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Banknote className="mr-2 h-4 w-4" />}
             {amountLabel ? `Registar ${amountLabel}` : "Registar pagamento"}
           </Button>
