@@ -31,15 +31,18 @@ import {
   Play,
   Pause,
   Copy,
-  Mail
+  Mail,
+  CalendarClock,
+  CalendarX
 } from 'lucide-react';
-import { useMarketingCampaigns, useDeleteCampaign, useSendCampaign, useCreateCampaign } from '@/hooks/useMarketingCampaigns';
+import { useMarketingCampaigns, useDeleteCampaign, useSendCampaign, useCreateCampaign, useScheduleCampaign } from '@/hooks/useMarketingCampaigns';
 import { toast } from 'sonner';
 import { CAMPAIGN_STATUS_LABELS, CAMPAIGN_STATUS_COLORS, calculateCampaignStats } from '@/types/marketing';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { CampaignFormDialog } from './CampaignFormDialog';
 import { CampaignDetailDialog } from './CampaignDetailDialog';
+import { CampaignScheduleDialog } from './CampaignScheduleDialog';
 import { CampaignCardBadges } from './CampaignCardBadges';
 import type { MarketingCampaign } from '@/types/marketing';
 
@@ -52,6 +55,7 @@ export function MarketingCampaignsList({ onCreateNew }: MarketingCampaignsListPr
   const [selectedCampaign, setSelectedCampaign] = useState<MarketingCampaign | null>(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDetailDialog, setShowDetailDialog] = useState(false);
+  const [showScheduleDialog, setShowScheduleDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [campaignToDelete, setCampaignToDelete] = useState<string | null>(null);
 
@@ -59,6 +63,7 @@ export function MarketingCampaignsList({ onCreateNew }: MarketingCampaignsListPr
   const deleteCampaign = useDeleteCampaign();
   const sendCampaign = useSendCampaign();
   const createCampaign = useCreateCampaign();
+  const scheduleCampaign = useScheduleCampaign();
 
   const handleDuplicate = async (campaign: MarketingCampaign) => {
     try {
@@ -107,6 +112,17 @@ export function MarketingCampaignsList({ onCreateNew }: MarketingCampaignsListPr
       setShowDeleteDialog(false);
       setCampaignToDelete(null);
     }
+  };
+
+  const handleSchedule = (campaign: MarketingCampaign) => {
+    setSelectedCampaign(campaign);
+    setShowScheduleDialog(true);
+  };
+
+  // Cancelar o agendamento devolve a campanha a rascunho; nada é enviado.
+  const handleCancelSchedule = async (campaign: MarketingCampaign) => {
+    if (campaign.status !== 'scheduled') return;
+    await scheduleCampaign.mutateAsync({ id: campaign.id, scheduledAt: null }).catch(() => undefined);
   };
 
   const handleSend = async (campaign: MarketingCampaign) => {
@@ -186,7 +202,7 @@ export function MarketingCampaignsList({ onCreateNew }: MarketingCampaignsListPr
                       </p>
                       <p className="text-xs text-muted-foreground">
                         Criada em {format(new Date(campaign.createdAt), "d MMM yyyy", { locale: pt })}
-                        {campaign.scheduledAt && (
+                        {campaign.status === 'scheduled' && campaign.scheduledAt && (
                           <> · Agendada para {format(new Date(campaign.scheduledAt), "d MMM yyyy 'às' HH:mm", { locale: pt })}</>
                         )}
                       </p>
@@ -250,6 +266,22 @@ export function MarketingCampaignsList({ onCreateNew }: MarketingCampaignsListPr
                               <Play className="h-4 w-4 mr-2" />
                               Enviar Agora
                             </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleSchedule(campaign)}>
+                              <CalendarClock className="h-4 w-4 mr-2" />
+                              Agendar envio
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                        {campaign.status === 'scheduled' && (
+                          <>
+                            <DropdownMenuItem onClick={() => handleSchedule(campaign)}>
+                              <CalendarClock className="h-4 w-4 mr-2" />
+                              Reagendar
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleCancelSchedule(campaign)}>
+                              <CalendarX className="h-4 w-4 mr-2" />
+                              Cancelar agendamento
+                            </DropdownMenuItem>
                           </>
                         )}
                         <DropdownMenuItem onClick={() => handleDuplicate(campaign)}>
@@ -283,6 +315,16 @@ export function MarketingCampaignsList({ onCreateNew }: MarketingCampaignsListPr
           setShowEditDialog(false);
           setSelectedCampaign(null);
         }}
+      />
+
+      {/* Schedule Dialog */}
+      <CampaignScheduleDialog
+        open={showScheduleDialog}
+        onOpenChange={(open) => {
+          setShowScheduleDialog(open);
+          if (!open) setSelectedCampaign(null);
+        }}
+        campaign={selectedCampaign}
       />
 
       {/* Detail Dialog */}

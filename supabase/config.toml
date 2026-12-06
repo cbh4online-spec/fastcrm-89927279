@@ -208,5 +208,9 @@ verify_jwt = false
 [functions.marketing-webhook]
 verify_jwt = false
 
+# Chamada também pelo agendador interno (pg_cron, x-cron-secret); a função valida o JWT do utilizador ou o segredo.
+[functions.marketing-send-campaign]
+verify_jwt = false
+
 [functions.task-reminders-digest]
 verify_jwt = false

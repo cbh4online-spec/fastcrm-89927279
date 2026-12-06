@@ -130,6 +130,8 @@ export function useCreateCampaign() {
       designJson?: Record<string, unknown> | null;
       templateId?: string;
       segmentId?: string;
+      /** ISO em UTC. Com valor, a campanha fica agendada e o servidor envia à hora marcada. */
+      scheduledAt?: string;
     }) => {
       const { data: user } = await supabase.auth.getUser();
       if (!user.user || !currentWorkspace?.id) {
@@ -151,7 +153,8 @@ export function useCreateCampaign() {
           template_id: data.templateId,
           segment_id: data.segmentId,
           created_by: user.user.id,
-          status: 'draft',
+          status: data.scheduledAt ? 'scheduled' : 'draft',
+          scheduled_at: data.scheduledAt ?? null,
         })
         .select()
         .single();
@@ -161,7 +164,7 @@ export function useCreateCampaign() {
     },
     onSuccess: (campaign) => {
       queryClient.invalidateQueries({ queryKey: ['marketing-campaigns'] });
-      toast.success('Campanha criada com sucesso');
+      toast.success(campaign.status === 'scheduled' ? 'Campanha agendada com sucesso' : 'Campanha criada com sucesso');
       console.log('[EMAIL-MKT] CREATED', { campaign_id: campaign.id, name: campaign.name });
       if (currentWorkspace?.id) {
         emitKernelEvent({
@@ -202,7 +205,7 @@ export function useUpdateCampaign() {
       templateId?: string;
       segmentId?: string;
       status?: CampaignStatus;
-      scheduledAt?: string;
+      scheduledAt?: string | null;
       sendMode?: string;
       batchSize?: number;
       batchIntervalMinutes?: number;
@@ -269,6 +272,53 @@ export function useUpdateCampaign() {
     onError: (error) => {
       console.warn('[EMAIL-MKT] UPDATE_FAILED', { error: (error as Error).message });
       toast.error('Erro ao atualizar campanha');
+    },
+  });
+}
+
+/**
+ * Agenda, reagenda ou cancela o agendamento de uma campanha.
+ *
+ * A alteração só é gravada se a campanha ainda estiver no estado esperado: se o agendador
+ * já a tiver reclamado (status "sending"), nada muda e o utilizador é avisado. Sem esta
+ * condição, reagendar a meio do envio devolveria a campanha a "scheduled" e ela sairia duas vezes.
+ */
+export function useScheduleCampaign() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, scheduledAt }: { id: string; scheduledAt: string | null }) => {
+      const allowedFrom = scheduledAt ? ['draft', 'scheduled'] : ['scheduled'];
+      const { data, error } = await supabase
+        .from('marketing_campaigns')
+        .update(
+          scheduledAt
+            ? { status: 'scheduled', scheduled_at: scheduledAt }
+            : { status: 'draft', scheduled_at: null },
+        )
+        .eq('id', id)
+        .in('status', allowedFrom)
+        .select();
+
+      if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error('SCHEDULE_CONFLICT');
+      }
+      return mapCampaign(data[0]);
+    },
+    onSuccess: (campaign, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['marketing-campaigns'] });
+      queryClient.invalidateQueries({ queryKey: ['marketing-campaign', variables.id] });
+      toast.success(variables.scheduledAt ? 'Envio agendado' : 'Agendamento cancelado');
+      console.log('[EMAIL-MKT] SCHEDULE_CHANGED', { campaign_id: campaign.id, scheduled: Boolean(variables.scheduledAt) });
+    },
+    onError: (error, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['marketing-campaigns'] });
+      if ((error as Error).message === 'SCHEDULE_CONFLICT') {
+        toast.error('O envio desta campanha já começou ou o estado mudou. Atualize a lista.');
+      } else {
+        toast.error(variables.scheduledAt ? 'Não foi possível agendar a campanha' : 'Não foi possível cancelar o agendamento');
+      }
     },
   });
 }

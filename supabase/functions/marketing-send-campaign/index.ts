@@ -1,5 +1,6 @@
 import { resolveSenderDefaults } from "../_shared/senderAddress.ts";
 import { resendFetch } from "../_shared/resendGateway.ts";
+import { applyUnsubscribeLink, listUnsubscribeHeaders, splitSuppressed } from "../_shared/campaignCompliance.ts";
 
 import { createClient } from "@supabase/supabase-js";
 
@@ -16,6 +17,85 @@ interface Recipient {
   type: "contact" | "lead" | "company";
 }
 
+const SCHEDULER_SECRET_KEY = "marketing_schedule_cron_secret";
+const PAGE = 1000;
+
+// deno-lint-ignore no-explicit-any
+type Db = any;
+
+/** Lê todos os registos com a etiqueta, página a página (a API devolve no máximo 1000 por pedido). */
+async function fetchTagged(
+  db: Db,
+  table: "contacts" | "leads" | "companies",
+  workspaceId: string,
+  tag: string,
+): Promise<Array<{ id: string; name: string; email: string | null }>> {
+  const rows: Array<{ id: string; name: string; email: string | null }> = [];
+  for (let from = 0; from < 50 * PAGE; from += PAGE) {
+    const { data, error } = await db
+      .from(table)
+      .select("id, name, email")
+      .eq("workspace_id", workspaceId)
+      .contains("tags", [tag])
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(`Falha a ler ${table} do segmento: ${error.message}`);
+    rows.push(...(data ?? []));
+    if (!data || data.length < PAGE) break;
+  }
+  return rows;
+}
+
+/** Endereços que não podem receber: supressões do workspace, supressões globais e tokens já usados. */
+async function loadSuppressed(admin: Db, workspaceId: string, emails: string[]): Promise<Set<string>> {
+  const suppressed = new Set<string>();
+  const variants = Array.from(new Set(emails.flatMap((e) => [e, e.trim().toLowerCase()])));
+  for (let i = 0; i < variants.length; i += 200) {
+    const chunk = variants.slice(i, i + 200);
+    const [ws, global, used] = await Promise.all([
+      admin.from("campaign_suppressions").select("email").eq("workspace_id", workspaceId).in("email", chunk),
+      admin.from("suppressed_emails").select("email").in("email", chunk),
+      admin.from("email_unsubscribe_tokens").select("email").in("email", chunk).not("used_at", "is", null),
+    ]);
+    for (const res of [ws, global, used]) {
+      if (res.error) throw new Error(`Falha a ler a lista de supressão: ${res.error.message}`);
+      for (const row of res.data ?? []) suppressed.add(String(row.email).trim().toLowerCase());
+    }
+  }
+  return suppressed;
+}
+
+/** Token de cancelamento por endereço (reutiliza o mais recente ainda válido; cria o que faltar). */
+async function loadUnsubscribeTokens(admin: Db, emails: string[]): Promise<Map<string, string>> {
+  const tokens = new Map<string, string>();
+  const lower = Array.from(new Set(emails.map((e) => e.trim().toLowerCase())));
+  const read = async (chunk: string[]) => {
+    const { data, error } = await admin
+      .from("email_unsubscribe_tokens")
+      .select("email, token, created_at")
+      .in("email", chunk)
+      .is("used_at", null)
+      .order("created_at", { ascending: true });
+    if (error) throw new Error(`Falha a ler os tokens de cancelamento: ${error.message}`);
+    for (const row of data ?? []) tokens.set(String(row.email).trim().toLowerCase(), row.token);
+  };
+  for (let i = 0; i < lower.length; i += 200) {
+    const chunk = lower.slice(i, i + 200);
+    await read(chunk);
+    const missing = chunk.filter((e) => !tokens.has(e));
+    if (missing.length > 0) {
+      const fresh = missing.map((email) => {
+        const bytes = crypto.getRandomValues(new Uint8Array(32));
+        return { email, token: Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("") };
+      });
+      // Outra execução pode ter criado o token entretanto: ignorar duplicados e voltar a ler.
+      await admin.from("email_unsubscribe_tokens").upsert(fresh, { onConflict: "email", ignoreDuplicates: true });
+      await read(missing);
+    }
+  }
+  return tokens;
+}
+
 Deno.serve(async (req) => {
   // Handle CORS preflight
   if (req.method === "OPTIONS") {
@@ -23,16 +103,37 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    // Cliente de serviço: só para o agendador, a lista de supressão e os tokens de cancelamento.
+    const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+
+    // Agendador interno (pg_cron): identifica-se com o segredo guardado em _cron_config.
+    const cronSecret = req.headers.get("x-cron-secret");
+    let isScheduler = false;
+    if (cronSecret) {
+      const { data: cfg } = await admin
+        .from("_cron_config")
+        .select("value")
+        .eq("key", SCHEDULER_SECRET_KEY)
+        .maybeSingle();
+      isScheduler = Boolean(cfg?.value) && cfg!.value === cronSecret;
+      if (!isScheduler) {
+        return new Response(
+          JSON.stringify({ error: "forbidden" }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
+
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
+    if (!isScheduler && !authHeader?.startsWith("Bearer ")) {
       return new Response(
         JSON.stringify({ error: "Unauthorized" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
 
     if (!resendApiKey) {
@@ -42,22 +143,54 @@ Deno.serve(async (req) => {
       );
     }
 
-    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
+    const supabase = isScheduler
+      ? admin
+      : createClient(supabaseUrl, supabaseAnonKey, {
+          global: { headers: { Authorization: authHeader! } },
+        });
 
-    // Verify user
-    const token = authHeader.replace("Bearer ", "");
-    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
-    
-    if (claimsError || !claimsData?.claims) {
-      return new Response(
-        JSON.stringify({ error: "Invalid token" }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+    if (!isScheduler) {
+      // Verify user
+      const token = authHeader!.replace("Bearer ", "");
+      const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
+
+      if (claimsError || !claimsData?.claims) {
+        return new Response(
+          JSON.stringify({ error: "Invalid token" }),
+          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
     }
 
-    const { campaignId, test_only, test_recipients } = await req.json();
+    const { campaignId, test_only, test_recipients, action } = await req.json().catch(() => ({}));
+
+    // AGENDADOR: reclama as campanhas agendadas cuja hora chegou e envia cada uma numa chamada própria.
+    // marketing_campaigns_claim_due passa-as a "sending" na mesma transação (FOR UPDATE SKIP LOCKED),
+    // por isso duas execuções em simultâneo nunca enviam a mesma campanha.
+    if (isScheduler && action === "run_scheduled") {
+      const { data: due, error: claimError } = await admin.rpc("marketing_campaigns_claim_due", { p_limit: 5 });
+      if (claimError) {
+        console.error("marketing_campaigns_claim_due failed:", claimError.message);
+        return new Response(
+          JSON.stringify({ error: "claim_failed" }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      const claimed = (due ?? []) as Array<{ id: string }>;
+      const results = await Promise.allSettled(
+        claimed.map((c) =>
+          fetch(`${supabaseUrl}/functions/v1/marketing-send-campaign`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-cron-secret": cronSecret! },
+            body: JSON.stringify({ campaignId: c.id }),
+          }).then((r) => r.status)
+        ),
+      );
+      return new Response(
+        JSON.stringify({ success: true, claimed: claimed.length, results: results.map((r) => (r.status === "fulfilled" ? r.value : "error")) }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     if (!campaignId) {
       return new Response(
@@ -126,13 +259,28 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Normal send — check status
-    if (campaign.status !== "draft" && campaign.status !== "ready_to_send") {
+    // Normal send — check status.
+    // Pelo agendador, a campanha já foi reclamada (status "sending"); manualmente, tem de ser rascunho.
+    const statusOk = isScheduler
+      ? campaign.status === "sending"
+      : campaign.status === "draft" || campaign.status === "ready_to_send";
+    if (!statusOk) {
       return new Response(
-        JSON.stringify({ error: "Campaign must be in draft or ready_to_send status" }),
+        JSON.stringify({
+          error: isScheduler
+            ? "Scheduled campaign was not claimed"
+            : "Campaign must be in draft or ready_to_send status",
+        }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    // Um envio agendado que não pode seguir fica "Em pausa" (visível na lista), nunca preso em "A enviar".
+    const pauseIfScheduled = async (reason: string) => {
+      if (!isScheduler) return;
+      console.error("[EMAIL-MKT] SCHEDULED_SEND_PAUSED", { campaign_id: campaignId, reason });
+      await admin.from("marketing_campaigns").update({ status: "paused" }).eq("id", campaignId);
+    };
 
     const workspaceId = campaign.workspace_id;
     const sendMode = campaign.send_mode || "immediate";
@@ -157,11 +305,7 @@ Deno.serve(async (req) => {
         for (const condition of rules.conditions || []) {
           if (condition.field === "tags" && condition.operator === "contains" && condition.value) {
             // Query contacts with matching tags
-            const { data: contacts } = await supabase
-              .from("contacts")
-              .select("id, name, email")
-              .eq("workspace_id", workspaceId)
-              .contains("tags", [condition.value]);
+            const contacts = await fetchTagged(supabase, "contacts", workspaceId, condition.value);
             
             if (contacts) {
               recipients.push(...contacts.filter(c => c.email).map(c => ({
@@ -173,11 +317,7 @@ Deno.serve(async (req) => {
             }
 
             // Query leads with matching tags
-            const { data: leads } = await supabase
-              .from("leads")
-              .select("id, name, email")
-              .eq("workspace_id", workspaceId)
-              .contains("tags", [condition.value]);
+            const leads = await fetchTagged(supabase, "leads", workspaceId, condition.value);
             
             if (leads) {
               recipients.push(...leads.filter(l => l.email).map(l => ({
@@ -189,11 +329,7 @@ Deno.serve(async (req) => {
             }
 
             // Query companies with matching tags
-            const { data: companies } = await supabase
-              .from("companies")
-              .select("id, name, email")
-              .eq("workspace_id", workspaceId)
-              .contains("tags", [condition.value]);
+            const companies = await fetchTagged(supabase, "companies", workspaceId, condition.value);
             
             if (companies) {
               recipients.push(...companies.filter(c => c.email).map(c => ({
@@ -226,11 +362,20 @@ Deno.serve(async (req) => {
     }
 
     // Remove duplicates by email
-    const uniqueRecipients = recipients.filter((r, index, self) => 
-      index === self.findIndex(t => t.email.toLowerCase() === r.email.toLowerCase())
-    );
+    const seenEmails = new Set<string>();
+    const dedupedRecipients = recipients.filter((r) => {
+      const key = r.email.trim().toLowerCase();
+      if (seenEmails.has(key)) return false;
+      seenEmails.add(key);
+      return true;
+    });
+
+    // Quem pediu para deixar de receber, deu bounce ou reclamou nunca recebe (fail-closed se a leitura falhar).
+    const suppressed = await loadSuppressed(admin, workspaceId, dedupedRecipients.map((r) => r.email));
+    const { sendable: uniqueRecipients, skipped: suppressedRecipients } = splitSuppressed(dedupedRecipients, suppressed);
 
     if (uniqueRecipients.length === 0) {
+      await pauseIfScheduled("no_recipients");
       return new Response(
         JSON.stringify({ error: "No recipients found for this campaign" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -247,6 +392,7 @@ Deno.serve(async (req) => {
       .limit(1)
       .maybeSingle();
     if (!emailModule) {
+      await pauseIfScheduled("email_module_inactive");
       return new Response(
         JSON.stringify({
           error: "email_module_inactive",
@@ -263,6 +409,7 @@ Deno.serve(async (req) => {
       p_quantity: uniqueRecipients.length,
     });
     if (guardError || !guard || (guard as { allowed?: boolean }).allowed === false) {
+      await pauseIfScheduled("email_limit_exceeded");
       return new Response(
         JSON.stringify({
           error: "email_limit_exceeded",
@@ -346,6 +493,10 @@ Deno.serve(async (req) => {
     let failedCount = 0;
     const errors: string[] = [];
 
+    // Link para deixar de receber: obrigatório em todos os emails de campanha.
+    const unsubscribeTokens = await loadUnsubscribeTokens(admin, uniqueRecipients.map((r) => r.email));
+    const publicAppUrl = (Deno.env.get("SDR_PUBLIC_APP_URL") || "https://fastcrm.metodopare.ai").replace(/\/$/, "");
+
     // Send emails via Resend
     for (const recipient of uniqueRecipients) {
       try {
@@ -359,6 +510,16 @@ Deno.serve(async (req) => {
           .replace(/\{\{email\}\}/g, recipient.email)
           .replace(/\{\{subject\}\}/g, campaign.subject || "");
 
+        // Sem token de cancelamento não se envia a este destinatário.
+        const unsubscribeToken = unsubscribeTokens.get(recipient.email.trim().toLowerCase());
+        if (!unsubscribeToken) {
+          failedCount++;
+          errors.push(`${recipient.email}: sem link de cancelamento`);
+          continue;
+        }
+        const tokenParam = encodeURIComponent(unsubscribeToken);
+        htmlContent = applyUnsubscribeLink(htmlContent, `${publicAppUrl}/unsubscribe?token=${tokenParam}`);
+
         const response = await resendFetch("/emails", {
           method: "POST",
           headers: {
@@ -371,6 +532,9 @@ Deno.serve(async (req) => {
             subject: campaign.subject,
             html: htmlContent,
             reply_to: campaign.reply_to || sender.replyTo || undefined,
+            headers: listUnsubscribeHeaders(
+              `${supabaseUrl}/functions/v1/handle-email-unsubscribe?token=${tokenParam}`,
+            ),
           }),
         });
 
@@ -449,6 +613,7 @@ Deno.serve(async (req) => {
         sent: sentCount,
         failed: failedCount,
         total: uniqueRecipients.length,
+        skipped_suppressed: suppressedRecipients.length,
         errors: errors.length > 0 ? errors : undefined,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
