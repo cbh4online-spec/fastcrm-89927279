@@ -74,7 +74,7 @@
 <!-- LOVABLE:END -->
 
 <!-- LOVABLE:BEGIN -->
-- Task-sequence UI is URL-driven inside TasksPage and all workspace-client writes live in useTaskSequences; save step fields without position, append new steps, then call task_sequence_reorder_steps once, because per-row reordering violates the deferred ordering contract. Preview uses Lisbon calendar-day utilities; no task mutations or enrollment calls belong to this editor.
+- Task-sequence editing stays URL-driven (state/sequence/step) inside TasksPage: useTaskSequences owns optimistic activation and serialized 800-ms autosaves; reorder only on structural edits via the existing RPC. Message/state/window rules stay in taskSequenceEditor; editor-only resource reads use the workspace client and approved Meta templates. Never enroll, send or claim automatic delivery from this editor, because configuration must preserve existing task engines.
 - MCP task-sequence tools delegate enrollment/stop to the existing RPCs and only transition pending tasks to done; read successors by workspace and chained_from_task_id, because the database trigger alone owns chaining. Page open tasks with server filters and batched step lookups; retain OAuth identity and audit every authenticated call.
 <!-- LOVABLE:END -->
 

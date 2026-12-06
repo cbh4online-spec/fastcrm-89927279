@@ -26,7 +26,7 @@ describe("Validação do editor de sequências", () => {
     expect(sequenceDraftSchema.safeParse({ ...draft, name: "a".repeat(81) }).success).toBe(false);
   });
   it("rejeita nomes vazios", () => { expect(sequenceDraftSchema.safeParse({ ...draft, name: " " }).success).toBe(false); });
-  it("exige pelo menos um passo", () => { expect(sequenceDraftSchema.safeParse({ ...draft, steps: [] }).success).toBe(false); });
+  it("permite guardar um rascunho sem passos", () => { expect(sequenceDraftSchema.safeParse({ ...draft, steps: [] }).success).toBe(true); });
   it("rejeita títulos vazios", () => { expect(sequenceDraftSchema.safeParse({ ...draft, steps: [{ ...steps[0], title_template: " " }] }).success).toBe(false); });
   it("permite horas de 08:00 a 22:00 em intervalos de 15 minutos", () => {
     expect(SEQUENCE_TIME_OPTIONS).toHaveLength(57);

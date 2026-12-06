@@ -118,3 +118,8 @@
 - [x] Preservar a hora explícita na inscrição; usar a hora do passo sem escolha explícita — teste real 09:10/18:00 aprovado.
 - [x] Validar idempotência/reversões na base isolada, integridade/datas/fluxo na base real; entregar relatório e diagnóstico, 357 tarefas intactas. RLS de papéis distintos passou isoladamente.
 - [ ] Repetir isolamento com membro METODOPARE-only na produção — bloqueado: não existe membro sem acesso/bypass ao myMYA Hub; não alterar contas neste pedido.
+
+## Sequências — editor de mensagens (2026-12-06)
+- [x] Mostrar Todas por omissão, filtros URL, estado calculado e ativação otimista com confirmação.
+- [x] Ligar mensagens/modo/modelos, variáveis no cursor, pré-visualização de leads e gravação automática validada.
+- [x] Validar fluxo real no workspace QA, persistência, recuperação de erro e 375 px; 36 testes aprovados, build OK. Pré-visualização com duas leads validada com resposta simulada (QA sem leads), sem alterações de esquema, funções externas ou envios.

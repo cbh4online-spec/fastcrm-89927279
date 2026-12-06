@@ -1,0 +1,41 @@
+import { useRef } from "react";
+import { AlertTriangle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { insertSequenceVariable, sequenceStepHasNoMessage, unknownSequenceVariables, type SequenceStepDraft, type SEQUENCE_VARIABLES } from "@/lib/tasks/taskSequenceEditor";
+import type { SequenceMetaTemplate } from "@/hooks/useTaskSequenceEditorResources";
+
+interface Props { step: SequenceStepDraft; index: number; errors: Record<string, string>; templates: SequenceMetaTemplate[]; templatesError: boolean; onChange: (patch: Partial<SequenceStepDraft>) => void }
+export function TaskSequenceMessageFields({ step, index, errors, templates, templatesError, onChange }: Props) {
+  const subjectRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const focused = useRef<"message_subject" | "message_body" | null>(null);
+  const prefix = `message-${step.key}`;
+  const automatic = step.send_mode === "automatic";
+  const isEmail = step.channel === "email";
+  const error = (field: string) => errors[`steps.${index}.${field}`];
+  if (!isEmail && step.channel !== "whatsapp") return null;
+  const insert = (variable: typeof SEQUENCE_VARIABLES[number]) => {
+    const field = focused.current ?? "message_body";
+    const input = field === "message_subject" ? subjectRef.current : bodyRef.current;
+    const text = step[field] ?? "";
+    const result = insertSequenceVariable(text, variable, focused.current ? input?.selectionStart ?? text.length : text.length, focused.current ? input?.selectionEnd ?? text.length : text.length);
+    onChange({ [field]: result.text });
+    requestAnimationFrame(() => { input?.focus(); input?.setSelectionRange(result.cursor, result.cursor); });
+  };
+  const variableWarnings = (text: string) => unknownSequenceVariables(text).map((variable) => <p key={variable} className="text-sm text-destructive" role="alert">{`Variável não reconhecida: {{${variable}}}.`}</p>);
+  const selected = templates.find((template) => template.meta_name === step.whatsapp_template_name && template.language === step.whatsapp_template_language);
+  return <>
+    {sequenceStepHasNoMessage(step) && <div role="status" className="flex items-start gap-3 border border-warning/50 bg-warning/15 p-3 rounded-md"><AlertTriangle className="w-5 h-5 shrink-0" /><p className="text-sm">Este passo não tem mensagem: só cria uma tarefa.{automatic && " Complete a mensagem para poder ativar a sequência."}</p></div>}
+    <section className="space-y-3 border-t border-border pt-5" aria-label="Envio"><h3 className="font-semibold">Envio</h3><Tabs value={automatic ? "automatic" : "manual"} onValueChange={(send_mode) => onChange({ send_mode: send_mode === "automatic" ? "automatic" : "manual", ...(send_mode === "automatic" && !isEmail && !step.whatsapp_template_language ? { whatsapp_template_language: "pt_PT" } : {}) })}><TabsList className="grid grid-cols-2 w-full h-auto"><TabsTrigger value="manual" className="min-h-11">Manual</TabsTrigger><TabsTrigger value="automatic" className="min-h-11">Automático</TabsTrigger></TabsList></Tabs><p className="text-sm text-muted-foreground">{automatic ? "O FastCRM envia a mensagem sozinho, dentro da janela de envio." : "Cria uma tarefa com a mensagem pronta a enviar com um clique."}</p></section>
+    <section className="space-y-4 border-t border-border pt-5" aria-label="Mensagem"><h3 className="font-semibold">Mensagem</h3>
+      {automatic && !isEmail && <div className="space-y-3"><h4 className="text-sm font-semibold">Modelo aprovado pela Meta</h4><div className="space-y-2"><label htmlFor={`${prefix}-template`} className="text-sm font-medium">Nome do modelo</label>{templates.length > 0 ? <Select value={selected?.id ?? (step.whatsapp_template_name ? "existing" : "")} onValueChange={(id) => { const template = templates.find((row) => row.id === id); if (template) onChange({ whatsapp_template_name: template.meta_name, whatsapp_template_language: template.language, ...(template.body ? { message_body: template.body } : {}) }); }}><SelectTrigger id={`${prefix}-template`} className="min-h-11" aria-invalid={Boolean(error("whatsapp_template_name"))}><SelectValue placeholder="Escolher modelo aprovado" /></SelectTrigger><SelectContent>{step.whatsapp_template_name && !selected && <SelectItem value="existing">{step.whatsapp_template_name} · não sincronizado</SelectItem>}{templates.map((template) => <SelectItem key={template.id} value={template.id}>{template.meta_name} · {template.language}</SelectItem>)}</SelectContent></Select> : <Input id={`${prefix}-template`} value={step.whatsapp_template_name ?? ""} maxLength={512} className="min-h-11" aria-invalid={Boolean(error("whatsapp_template_name"))} onChange={(event) => onChange({ whatsapp_template_name: event.target.value })} />}{error("whatsapp_template_name") && <p role="alert" className="text-sm text-destructive">{error("whatsapp_template_name")}</p>}</div><div className="space-y-2"><label htmlFor={`${prefix}-language`} className="text-sm font-medium">Idioma</label><Select value={step.whatsapp_template_language ?? "pt_PT"} onValueChange={(whatsapp_template_language) => onChange({ whatsapp_template_language })}><SelectTrigger id={`${prefix}-language`} className="min-h-11"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="pt_PT">Português (Portugal)</SelectItem><SelectItem value="pt_BR">Português (Brasil)</SelectItem><SelectItem value="en">Inglês</SelectItem>{step.whatsapp_template_language && !["pt_PT", "pt_BR", "en"].includes(step.whatsapp_template_language) && <SelectItem value={step.whatsapp_template_language}>{step.whatsapp_template_language}</SelectItem>}</SelectContent></Select></div><p className="text-xs text-muted-foreground">Fora de uma conversa aberta nas últimas 24 horas, o WhatsApp só permite enviar modelos aprovados pela Meta. Escreva o nome exatamente como aparece no WhatsApp Manager.</p>{templatesError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os modelos sincronizados.</p>}</div>}
+      <div className="flex gap-2 overflow-x-auto pb-1" aria-label="Variáveis da mensagem">{([["primeiro_nome", "Primeiro nome"], ["nome", "Nome completo"], ["horario_proposto", "Horário proposto"]] as const).map(([variable, label]) => <Button key={variable} type="button" variant="outline" size="sm" className="min-h-11 shrink-0" onPointerDown={(event) => event.preventDefault()} onClick={() => insert(variable)}>{label}</Button>)}</div>
+      {isEmail && <div className="space-y-2"><label htmlFor={`${prefix}-subject`} className="text-sm font-medium">Assunto</label><Input id={`${prefix}-subject`} ref={subjectRef} value={step.message_subject ?? ""} className="min-h-11" maxLength={500} onFocus={() => { focused.current = "message_subject"; }} onChange={(event) => onChange({ message_subject: event.target.value })} aria-invalid={Boolean(error("message_subject"))} />{error("message_subject") && <p role="alert" className="text-sm text-destructive">{error("message_subject")}</p>}{variableWarnings(step.message_subject ?? "")}</div>}
+      <div className="space-y-2"><label htmlFor={`${prefix}-body`} className="text-sm font-medium">{automatic && !isEmail ? "Texto do modelo (referência)" : "Mensagem"}</label><Textarea id={`${prefix}-body`} ref={bodyRef} rows={8} maxLength={10000} value={step.message_body ?? ""} className="resize-y min-h-40" onFocus={() => { focused.current = "message_body"; }} onChange={(event) => onChange({ message_body: event.target.value })} aria-invalid={Boolean(error("message_body"))} />{error("message_body") && <p role="alert" className="text-sm text-destructive">{error("message_body")}</p>}{variableWarnings(step.message_body ?? "")}</div>
+    </section>
+  </>;
+}

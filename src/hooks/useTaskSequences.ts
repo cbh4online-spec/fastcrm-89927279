@@ -11,22 +11,37 @@ type WorkspaceClient = ReturnType<typeof useWorkspaceInstance>["workspaceClient"
 
 /** Leitura única das sequências e passos de um workspace (inclui inativas e arquivadas). */
 export async function fetchTaskSequences(client: WorkspaceClient, workspaceId: string): Promise<TaskSequencesData> {
+  async function sequencesPage() {
+    const rows: TaskSequence[] = [];
+    for (let offset = 0; ; offset += 500) {
+      const result = await client.from("task_sequences").select(sequenceColumns).eq("workspace_id", workspaceId).order("name").order("id").range(offset, offset + 499);
+      if (result.error) throw result.error;
+      rows.push(...(result.data ?? []));
+      if ((result.data?.length ?? 0) < 500) return rows;
+    }
+  }
+  async function stepsPage() {
+    const rows: TaskSequenceStep[] = [];
+    for (let offset = 0; ; offset += 500) {
+      const result = await client.from("task_sequence_steps").select(stepColumns).eq("workspace_id", workspaceId).order("position").order("id").range(offset, offset + 499);
+      if (result.error) throw result.error;
+      rows.push(...(result.data ?? []));
+      if ((result.data?.length ?? 0) < 500) return rows;
+    }
+  }
   const [sequences, steps] = await Promise.all([
-    client.from("task_sequences").select(sequenceColumns).eq("workspace_id", workspaceId).order("name"),
-    client.from("task_sequence_steps").select(stepColumns).eq("workspace_id", workspaceId).order("position"),
+    sequencesPage(), stepsPage(),
   ]);
-  if (sequences.error) throw sequences.error;
-  if (steps.error) throw steps.error;
-  return { sequences: sequences.data ?? [], steps: steps.data ?? [] };
+  return { sequences, steps };
 }
 
 export const taskSequencesQueryKey = (workspaceId: string | null | undefined) => ["task-sequences", workspaceId];
 
 export type TaskSequence = Pick<Database["public"]["Tables"]["task_sequences"]["Row"], "id" | "workspace_id" | "name" | "description" | "is_active" | "archived_at">;
-export type TaskSequenceStep = Pick<Database["public"]["Tables"]["task_sequence_steps"]["Row"], "id" | "workspace_id" | "sequence_id" | "position" | "channel" | "title_template" | "description_template" | "delay_days" | "due_time" | "priority">;
+export type TaskSequenceStep = Pick<Database["public"]["Tables"]["task_sequence_steps"]["Row"], "id" | "workspace_id" | "sequence_id" | "position" | "channel" | "title_template" | "description_template" | "delay_days" | "due_time" | "priority" | "message_subject" | "message_body" | "send_mode" | "whatsapp_template_name" | "whatsapp_template_language">;
 export interface TaskSequencesData { sequences: TaskSequence[]; steps: TaskSequenceStep[] }
 const sequenceColumns = "id,workspace_id,name,description,is_active,archived_at";
-const stepColumns = "id,workspace_id,sequence_id,position,channel,title_template,description_template,delay_days,due_time,priority";
+const stepColumns = "id,workspace_id,sequence_id,position,channel,title_template,description_template,delay_days,due_time,priority,message_subject,message_body,send_mode,whatsapp_template_name,whatsapp_template_language";
 
 export class SequenceSaveError extends Error {
   constructor(public cause: unknown, public draft: SequenceDraft) { super(sequenceErrorMessage(cause, true)); }
@@ -64,7 +79,10 @@ export function useTaskSequences() {
     },
     onError: (error, _input, context) => {
       if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
-      toast.error(sequenceErrorMessage(error));
+      toast.error("Não foi possível alterar o estado. Tente novamente.");
+    },
+    onSuccess: (_result, { updates }) => {
+      if (updates.is_active !== undefined && updates.archived_at === undefined) toast.success(updates.is_active ? "Sequência ativada." : "Sequência desativada.");
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
@@ -80,7 +98,7 @@ export function useTaskSequences() {
           const result = await workspaceClient.from("task_sequences").update(fields).eq("workspace_id", workspaceId).eq("id", recovered.id).select("id").single();
           if (result.error) throw result.error;
         } else {
-          const result = await workspaceClient.from("task_sequences").insert({ ...fields, workspace_id: workspaceId, created_by: user.id, is_active: true }).select("id").single();
+          const result = await workspaceClient.from("task_sequences").insert({ ...fields, workspace_id: workspaceId, created_by: user.id, is_active: false }).select("id").single();
           if (result.error) throw result.error;
           recovered.id = result.data.id;
         }
@@ -100,7 +118,7 @@ export function useTaskSequences() {
         for (const [index, step] of recovered.steps.entries()) {
           const validated = parsed.steps[index];
           if (!validated) throw new Error("Passo inválido");
-          const values = { channel: validated.channel, title_template: validated.title_template, delay_days: validated.delay_days, due_time: validated.due_time, priority: validated.priority, description_template: validated.description_template.trim() || null };
+          const values = { channel: validated.channel, title_template: validated.title_template, delay_days: validated.delay_days, due_time: validated.due_time, priority: validated.priority, description_template: validated.description_template.trim() || null, message_subject: validated.message_subject || null, message_body: validated.message_body || null, send_mode: validated.send_mode, whatsapp_template_name: validated.whatsapp_template_name.trim() || null, whatsapp_template_language: validated.whatsapp_template_language.trim() || null };
           if (step.id) {
             const before = previous.find((row) => row.id === step.id);
             const changed = !before || Object.entries(values).some(([key, value]) => {
@@ -119,9 +137,12 @@ export function useTaskSequences() {
           }
         }
         const ids = recovered.steps.flatMap((s) => s.id ? [s.id] : []);
-        const result = await workspaceClient.rpc("task_sequence_reorder_steps", { p_workspace_id: workspaceId, p_sequence_id: sequenceId, p_step_ids: ids });
-        if (result.error) throw result.error;
-        return sequenceId;
+        const previousIds = previous.slice().sort((a, b) => a.position - b.position).map((step) => step.id);
+        if (JSON.stringify(ids) !== JSON.stringify(previousIds)) {
+          const result = await workspaceClient.rpc("task_sequence_reorder_steps", { p_workspace_id: workspaceId, p_sequence_id: sequenceId, p_step_ids: ids });
+          if (result.error) throw result.error;
+        }
+        return recovered;
       } catch (error) { throw new SequenceSaveError(error, recovered); }
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
