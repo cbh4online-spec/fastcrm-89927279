@@ -115954,6 +115954,10 @@ export type Database = {
           name: string
         }[]
       }
+      get_public_product_tags: {
+        Args: { p_product_id: string }
+        Returns: string[]
+      }
       get_public_store_category_tree: {
         Args: { p_workspace_id: string }
         Returns: {
@@ -117260,6 +117264,10 @@ export type Database = {
           sku: string
           snippet: string
         }[]
+      }
+      search_public_store_product_ids_by_tag: {
+        Args: { p_term: string; p_workspace_id: string }
+        Returns: string[]
       }
       seed_communication_templates_for_workspace: {
         Args: { p_created_by: string; p_workspace_id: string }

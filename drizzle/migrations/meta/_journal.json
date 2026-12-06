@@ -1527,6 +1527,13 @@
       "when": 1796515599368,
       "tag": "0217_product_enrichment_real_name",
       "breakpoints": true
+    },
+    {
+      "idx": 218,
+      "version": "7",
+      "when": 1796521032158,
+      "tag": "0218_store_public_product_tags",
+      "breakpoints": true
     }
   ]
 }
