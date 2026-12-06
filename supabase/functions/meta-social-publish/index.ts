@@ -225,8 +225,11 @@ const unavailable = (message: string, retryable: boolean): NetworkOutcome => ({
  */
 async function publishPost(admin: AdminClient, config: MetaLeadAdsConfig, post: PostRow, deadline: number): Promise<Record<string, unknown> | null> {
   const targets = Array.isArray(post.targets) ? post.targets : [];
-  const wantFacebook = targets.includes("facebook") && post.fb_status !== "published";
-  const wantInstagram = targets.includes("instagram") && post.ig_status !== "published";
+  // Só as redes pendentes: uma rede que já falhou de forma definitiva nesta publicação (por exemplo sem
+  // resposta da Meta, enquanto o vídeo do Instagram ainda é processado) nunca é repetida pela retoma
+  // automática; só «Tentar de novo» a volta a pôr como pendente.
+  const wantFacebook = targets.includes("facebook") && post.fb_status !== "published" && post.fb_status !== "failed";
+  const wantInstagram = targets.includes("instagram") && post.ig_status !== "published" && post.ig_status !== "failed";
   const media = Array.isArray(post.media) ? post.media : [];
   const remaining = () => deadline - Date.now();
 
@@ -303,7 +306,7 @@ async function publishPost(admin: AdminClient, config: MetaLeadAdsConfig, post: 
   for (const target of targets) {
     const already = target === "facebook" ? post.fb_status === "published" : post.ig_status === "published";
     const result = target === "facebook" ? facebook : instagram;
-    states.push(already ? "published" : result?.attempt ?? "failed");
+    states.push(already ? "published" : result?.attempt ?? "failed"); // sem resultado = já tinha falhado
   }
   for (const [network, result] of [["facebook", facebook], ["instagram", instagram]] as const) {
     if (!result) continue;
