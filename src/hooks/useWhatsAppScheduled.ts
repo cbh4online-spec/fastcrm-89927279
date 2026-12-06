@@ -29,11 +29,11 @@ export interface ScheduledWhatsAppMessage {
 
 export type ScheduleStatusFilter = "all" | "pending" | "sent" | "failed" | "cancelled";
 
-export function useScheduledWhatsAppMessages(status: ScheduleStatusFilter = "all") {
+export function useScheduledWhatsAppMessages(status: ScheduleStatusFilter = "all", enabled = true) {
   const { currentWorkspace } = useWorkspace();
   return useQuery({
     queryKey: ["whatsapp-scheduled", currentWorkspace?.id, status],
-    enabled: !!currentWorkspace?.id,
+    enabled: enabled && !!currentWorkspace?.id,
     staleTime: 15_000,
     queryFn: async () => {
       let q = (supabase as any)
@@ -60,6 +60,8 @@ export interface ScheduleMessageInput {
   media_url?: string | null;
   media_mime_type?: string | null;
   timezone?: string;
+  /** Dados extra (por exemplo a ficha de origem e quem despacha o envio). */
+  metadata?: Record<string, unknown>;
 }
 
 export function useScheduleWhatsAppMessage() {
@@ -89,6 +91,7 @@ export function useScheduleWhatsAppMessage() {
           media_url: input.media_url ?? null,
           media_mime_type: input.media_mime_type ?? null,
           timezone: input.timezone ?? "Europe/Lisbon",
+          ...(input.metadata ? { metadata: input.metadata } : {}),
         })
         .select()
         .single();

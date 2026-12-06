@@ -22,6 +22,9 @@ Deno.serve(async (req) => {
       .from("whatsapp_scheduled_messages")
       .select("*")
       .eq("status", "pending")
+      // As mensagens agendadas no diálogo «Enviar WhatsApp» saem pela sessão do próprio utilizador
+      // (metadata.dispatch = "browser"); este despacho nunca lhes toca, para não saírem duas vezes.
+      .or("metadata->>dispatch.is.null,metadata->>dispatch.neq.browser")
       .lte("scheduled_at", nowIso)
       .order("scheduled_at", { ascending: true })
       .limit(50);

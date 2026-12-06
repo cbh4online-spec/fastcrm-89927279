@@ -18,7 +18,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AlertCircle, ExternalLink, Loader2, Send } from "lucide-react";
+import { AlertCircle, CalendarClock, ExternalLink, Loader2, Send } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { useCancelScheduledMessage, useScheduleWhatsAppMessage, useScheduledWhatsAppMessages } from "@/hooks/useWhatsAppScheduled";
+import { BROWSER_DISPATCH, defaultScheduleSlot, describeScheduleSlot, lisbonDateTimeToIso, validateScheduleSlot } from "@/lib/whatsapp/scheduledSend";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { OBJECTION_REPLIES, fillObjectionReply } from "@/lib/prospecting/objectionReplies";
@@ -102,6 +105,13 @@ export function WhatsAppMessageDialog({
   const { data: conversation } = useEntityWhatsAppConversation(entityType, entityId, phone);
   const { data: templates = [] } = useWhatsAppProTemplates();
   const send = useSendWhatsAppMessage();
+  // Envio agendado: só no canal FastCRM e fora dos fluxos com confirmação própria (prospeção).
+  const [when, setWhen] = useState<"now" | "later">("now");
+  const [scheduleDate, setScheduleDate] = useState("");
+  const [scheduleTime, setScheduleTime] = useState("09:00");
+  const schedule = useScheduleWhatsAppMessage();
+  const cancelScheduled = useCancelScheduledMessage();
+  const { data: pendingScheduled = [] } = useScheduledWhatsAppMessages("pending", open);
 
   const proAvailable = !assistedOnly && !!instance?.active;
 
@@ -117,6 +127,7 @@ export function WhatsAppMessageDialog({
       setTemplateId("none");
       setPhase("compose");
       setSentText("");
+      setWhen("now");
     } else if (initialMessage) {
       setMessage(initialMessage);
     }
@@ -152,6 +163,51 @@ export function WhatsAppMessageDialog({
 
   const tooLong = finalText.length > WHATSAPP_MESSAGE_MAX_LENGTH;
   const canSend = !!normalized && finalText.trim().length > 0 && !tooLong && !send.isPending && phase === "compose" && !recording;
+
+  const canSchedule = !assistedOnly && !requiredLink && channel === "pro" && proAvailable;
+  const scheduling = canSchedule && when === "later";
+  const scheduleProblem = scheduling ? validateScheduleSlot(scheduleDate, scheduleTime) : null;
+  /** Mensagens já agendadas para este número, para não agendar a mesma duas vezes sem dar por isso. */
+  const scheduledForThisNumber = useMemo(
+    () => (normalized ? pendingScheduled.filter((m) => normalizeWhatsAppNumber(m.to_phone) === normalized) : []),
+    [pendingScheduled, normalized],
+  );
+
+  const chooseWhen = (value: "now" | "later") => {
+    setWhen(value);
+    if (value === "later" && !scheduleDate) {
+      const slot = defaultScheduleSlot();
+      setScheduleDate(slot.date);
+      setScheduleTime(slot.time);
+    }
+  };
+
+  /** Guarda a mensagem para sair mais tarde. Nada é enviado nem registado como envio agora. */
+  const handleSchedule = async () => {
+    if (!normalized || !canSend || scheduleProblem) return;
+    const scheduledAt = lisbonDateTimeToIso(scheduleDate, scheduleTime);
+    if (!scheduledAt) return;
+    try {
+      await schedule.mutateAsync({
+        to_phone: `+${normalized}`,
+        body: finalText.trim(),
+        scheduled_at: scheduledAt,
+        conversation_id: conversation?.id ?? null,
+        contact_id: entityType === "contact" ? entityId ?? null : null,
+        lead_id: entityType === "lead" ? entityId ?? null : null,
+        metadata: {
+          dispatch: BROWSER_DISPATCH,
+          entity_type: entityType,
+          entity_id: entityId ?? null,
+          entity_name: entityName ?? null,
+          template_name: selectedTemplate?.name ?? null,
+        },
+      });
+    } catch {
+      return; /* erro já mostrado pelo hook; nada foi agendado */
+    }
+    onOpenChange(false);
+  };
 
   /** Regista o envio local (queue, etc.). Nunca repete o envio real. */
   const recordSent = async (text: string, via: WhatsAppSendChannel) => {
@@ -367,6 +423,61 @@ export function WhatsAppMessageDialog({
                   Na prospeção só está disponível o envio assistido: abre o WhatsApp e confirme com «Já enviei». O envio direto fica bloqueado até existir verificação de consentimento no servidor.
                 </p>
               )}
+              {canSchedule && (
+                <div className="space-y-2 rounded-lg border p-3">
+                  <Label>Quando enviar</Label>
+                  <RadioGroup value={when} onValueChange={(v) => chooseWhen(v as "now" | "later")} className="flex flex-wrap gap-4">
+                    <label className="flex cursor-pointer items-center gap-2 text-sm">
+                      <RadioGroupItem id="wa-when-now" value="now" /> Agora
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-2 text-sm">
+                      <RadioGroupItem id="wa-when-later" value="later" /> Agendar
+                    </label>
+                  </RadioGroup>
+                  {scheduling && (
+                    <>
+                      <div className="flex flex-wrap items-end gap-2">
+                        <div className="space-y-1">
+                          <Label htmlFor="wa-schedule-date" className="text-xs">Dia</Label>
+                          <Input id="wa-schedule-date" type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} className="w-40" />
+                        </div>
+                        <div className="space-y-1">
+                          <Label htmlFor="wa-schedule-time" className="text-xs">Hora (Lisboa)</Label>
+                          <Input id="wa-schedule-time" type="time" min="08:00" max="22:00" value={scheduleTime} onChange={(e) => setScheduleTime(e.target.value)} className="w-28" />
+                        </div>
+                      </div>
+                      {scheduleProblem ? (
+                        <p className="text-xs text-destructive" role="alert">{scheduleProblem}</p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          A mensagem sai à hora marcada desde que tenha o FastCRM aberto. Se o abrir mais tarde, sai nesse momento (entre as 8h00 e as 22h00, até um dia depois).
+                        </p>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+              {scheduledForThisNumber.length > 0 && (
+                <div className="space-y-1 rounded-lg border border-dashed p-3">
+                  <p className="text-xs font-medium">Já agendado para este número</p>
+                  {scheduledForThisNumber.slice(0, 3).map((m) => (
+                    <div key={m.id} className="flex items-start justify-between gap-2 text-xs text-muted-foreground">
+                      <span className="min-w-0">
+                        <span className="font-medium text-foreground">{describeScheduleSlot(m.scheduled_at)}</span>
+                        {" · "}
+                        <span className="break-words">{m.body.length > 90 ? `${m.body.slice(0, 90)}…` : m.body}</span>
+                      </span>
+                      <Button type="button" variant="ghost" size="sm" className="h-6 shrink-0 px-2 text-xs"
+                        disabled={cancelScheduled.isPending} onClick={() => cancelScheduled.mutate(m.id)}>
+                        Cancelar
+                      </Button>
+                    </div>
+                  ))}
+                  {scheduledForThisNumber.length > 3 && (
+                    <Link to="/dashboard/whatsapp-pro/scheduled" className="text-xs underline">Ver todas as agendadas</Link>
+                  )}
+                </div>
+              )}
               {!assistedOnly && !proAvailable && (
                 <Alert>
                   <AlertCircle className="h-4 w-4" />
@@ -401,7 +512,13 @@ export function WhatsAppMessageDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
-          {phase === "compose" && (
+          {phase === "compose" && scheduling && (
+            <Button onClick={handleSchedule} disabled={!canSend || !!scheduleProblem || schedule.isPending} className="gap-2">
+              {schedule.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarClock className="h-4 w-4" />}
+              Agendar
+            </Button>
+          )}
+          {phase === "compose" && !scheduling && (
             <Button onClick={handleSend} disabled={!canSend} className="gap-2">
               {send.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               {channel === "link" ? "Abrir no WhatsApp" : "Enviar"}

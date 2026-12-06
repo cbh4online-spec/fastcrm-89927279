@@ -81,7 +81,7 @@ export function useEntityWhatsAppConversation(
   });
 }
 
-interface SendInput {
+export interface SendInput {
   channel: WhatsAppSendChannel;
   message: string;
   phone: string;
@@ -97,7 +97,81 @@ const channelLabel: Record<WhatsAppSendChannel, string> = {
   link: "WhatsApp (envio assistido)",
 };
 
-/** Envia (ou regista) a mensagem e escreve na atividade da ficha. */
+/**
+ * Envia (ou regista) a mensagem e escreve na atividade da ficha. Função única usada pelo envio feito
+ * à mão e pelo envio agendado, para as duas vias passarem pelas mesmas regras e pelo mesmo registo.
+ */
+export async function sendWhatsAppMessageNow(
+  input: SendInput,
+  ctx: { workspaceId: string; userId: string | null; source?: string },
+): Promise<{ providerMessageId: string | null; activityLogged: boolean }> {
+  const normalized = normalizeWhatsAppNumber(input.phone);
+  if (!normalized) throw new Error("Número de telefone inválido");
+  const text = input.message.trim();
+  if (!text) throw new Error("Escreva uma mensagem");
+  if (text.length > WHATSAPP_MESSAGE_MAX_LENGTH)
+    throw new Error(`A mensagem excede ${WHATSAPP_MESSAGE_MAX_LENGTH} caracteres`);
+
+  let providerMessageId: string | null = null;
+
+  if (input.channel === "pro") {
+    const { data, error } = await supabase.functions.invoke("whatsapp-pro-send", {
+      body: {
+        workspaceId: ctx.workspaceId,
+        phone: `+${normalized}`,
+        messageType: "text",
+        text,
+        contactId: input.entityType === "contact" ? input.entityId : null,
+        conversationId: input.conversationId ?? null,
+        metadata: {
+          source: ctx.source ?? "entity_detail",
+          entity_type: input.entityType,
+          entity_id: input.entityId,
+        },
+      },
+    });
+    if (error) throw new Error(await readEdgeError(error, "Falha ao enviar pelo canal FastCRM"));
+    if (data?.error) throw new Error(data.error);
+    providerMessageId = data?.providerMessageId ?? null;
+  }
+
+  const { error: actError } = await supabase.from("entity_activities").insert({
+    workspace_id: ctx.workspaceId,
+    entity_type: input.entityType,
+    entity_id: input.entityId,
+    activity_type: "message_sent",
+    title:
+      input.channel === "link"
+        ? "Mensagem WhatsApp (envio assistido)"
+        : `Mensagem WhatsApp enviada — ${channelLabel[input.channel]}`,
+    description: [
+      `Para +${normalized}`,
+      input.templateName ? `template ${input.templateName}` : null,
+      text.length > 280 ? `${text.slice(0, 280)}…` : text,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    metadata: {
+      channel: "whatsapp",
+      send_channel: input.channel,
+      to_number: `+${normalized}`,
+      provider_message_id: providerMessageId,
+      template_name: input.templateName ?? null,
+      assisted: input.channel === "link",
+      scheduled: ctx.source === "scheduled_send",
+      message: text,
+    },
+    related_type: input.conversationId ? "conversation" : null,
+    related_id: input.conversationId ?? null,
+    created_by: ctx.userId,
+  } as never);
+  // A provider send already happened: never surface this as a send failure
+  // (the user would retry and send twice). Only the assisted log is fatal.
+  if (actError && input.channel === "link") throw actError;
+
+  return { providerMessageId, activityLogged: !actError };
+}
+
 export function useSendWhatsAppMessage() {
   const { currentWorkspace } = useWorkspace();
   const { user } = useAuth();
@@ -106,70 +180,7 @@ export function useSendWhatsAppMessage() {
   return useMutation({
     mutationFn: async (input: SendInput) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
-      const normalized = normalizeWhatsAppNumber(input.phone);
-      if (!normalized) throw new Error("Número de telefone inválido");
-      const text = input.message.trim();
-      if (!text) throw new Error("Escreva uma mensagem");
-      if (text.length > WHATSAPP_MESSAGE_MAX_LENGTH)
-        throw new Error(`A mensagem excede ${WHATSAPP_MESSAGE_MAX_LENGTH} caracteres`);
-
-      let providerMessageId: string | null = null;
-
-      if (input.channel === "pro") {
-        const { data, error } = await supabase.functions.invoke("whatsapp-pro-send", {
-          body: {
-            workspaceId: currentWorkspace.id,
-            phone: `+${normalized}`,
-            messageType: "text",
-            text,
-            contactId: input.entityType === "contact" ? input.entityId : null,
-            conversationId: input.conversationId ?? null,
-            metadata: {
-              source: "entity_detail",
-              entity_type: input.entityType,
-              entity_id: input.entityId,
-            },
-          },
-        });
-        if (error) throw new Error(await readEdgeError(error, "Falha ao enviar pelo canal FastCRM"));
-        if (data?.error) throw new Error(data.error);
-        providerMessageId = data?.providerMessageId ?? null;
-      }
-
-      const { error: actError } = await supabase.from("entity_activities").insert({
-        workspace_id: currentWorkspace.id,
-        entity_type: input.entityType,
-        entity_id: input.entityId,
-        activity_type: "message_sent",
-        title:
-          input.channel === "link"
-            ? "Mensagem WhatsApp (envio assistido)"
-            : `Mensagem WhatsApp enviada — ${channelLabel[input.channel]}`,
-        description: [
-          `Para +${normalized}`,
-          input.templateName ? `template ${input.templateName}` : null,
-          text.length > 280 ? `${text.slice(0, 280)}…` : text,
-        ]
-          .filter(Boolean)
-          .join(" · "),
-        metadata: {
-          channel: "whatsapp",
-          send_channel: input.channel,
-          to_number: `+${normalized}`,
-          provider_message_id: providerMessageId,
-          template_name: input.templateName ?? null,
-          assisted: input.channel === "link",
-          message: text,
-        },
-        related_type: input.conversationId ? "conversation" : null,
-        related_id: input.conversationId ?? null,
-        created_by: user?.id ?? null,
-      } as never);
-      // A provider send already happened: never surface this as a send failure
-      // (the user would retry and send twice). Only the assisted log is fatal.
-      if (actError && input.channel === "link") throw actError;
-
-      return { providerMessageId, activityLogged: !actError };
+      return sendWhatsAppMessageNow(input, { workspaceId: currentWorkspace.id, userId: user?.id ?? null });
     },
     onSuccess: (data, vars) => {
       if (!data.activityLogged) toast.warning("Mensagem enviada, mas não foi possível registá-la na atividade.");
