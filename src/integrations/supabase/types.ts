@@ -117669,6 +117669,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      renewal_register_manual_payment: {
+        Args: {
+          p_amount: number
+          p_contract_id: string
+          p_create_invoice?: boolean
+          p_method: string
+          p_next_renewal_date?: string
+          p_notes?: string
+          p_paid_on: string
+          p_reference?: string
+          p_request_id: string
+        }
+        Returns: Json
+      }
       reopen_partner_order: { Args: { p_order_id: string }; Returns: Json }
       replace_manual_payments_with_saft: {
         Args: { _invoice_ids?: string[]; _workspace_id: string }

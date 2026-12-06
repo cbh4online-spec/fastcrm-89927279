@@ -1611,6 +1611,13 @@
       "when": 1796583705895,
       "tag": "0229_meta_social_publishing",
       "breakpoints": true
+    },
+    {
+      "idx": 230,
+      "version": "7",
+      "when": 1796591404292,
+      "tag": "0230_renewal_manual_payments",
+      "breakpoints": true
     }
   ]
 }
