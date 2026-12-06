@@ -62214,6 +62214,81 @@ export type Database = {
           },
         ]
       }
+      meta_publishing_pages: {
+        Row: {
+          authorized_by_fb_user_id: string | null
+          created_at: string
+          created_by: string | null
+          ig_user_id: string | null
+          ig_username: string | null
+          is_active: boolean
+          last_error: string | null
+          page_access_token: string | null
+          page_id: string
+          page_name: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          authorized_by_fb_user_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ig_user_id?: string | null
+          ig_username?: string | null
+          is_active?: boolean
+          last_error?: string | null
+          page_access_token?: string | null
+          page_id: string
+          page_name?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          authorized_by_fb_user_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ig_user_id?: string | null
+          ig_username?: string | null
+          is_active?: boolean
+          last_error?: string | null
+          page_access_token?: string | null
+          page_id?: string
+          page_name?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meta_publishing_pages_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_publishing_pages_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "meta_publishing_pages_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_publishing_pages_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meta_social_identities: {
         Row: {
           channel: string
@@ -91277,6 +91352,117 @@ export type Database = {
           },
         ]
       }
+      social_posts: {
+        Row: {
+          attempts: number
+          caption: string
+          created_at: string
+          created_by: string | null
+          fb_attempt_at: string | null
+          fb_error: string | null
+          fb_post_id: string | null
+          fb_status: string | null
+          id: string
+          ig_container_id: string | null
+          ig_error: string | null
+          ig_media_id: string | null
+          ig_permalink: string | null
+          ig_status: string | null
+          link_url: string | null
+          locked_at: string | null
+          media: NonNullable<Json>
+          page_id: string
+          published_at: string | null
+          scheduled_at: string | null
+          status: string
+          targets: string[]
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          caption?: string
+          created_at?: string
+          created_by?: string | null
+          fb_attempt_at?: string | null
+          fb_error?: string | null
+          fb_post_id?: string | null
+          fb_status?: string | null
+          id?: string
+          ig_container_id?: string | null
+          ig_error?: string | null
+          ig_media_id?: string | null
+          ig_permalink?: string | null
+          ig_status?: string | null
+          link_url?: string | null
+          locked_at?: string | null
+          media?: NonNullable<Json>
+          page_id: string
+          published_at?: string | null
+          scheduled_at?: string | null
+          status: string
+          targets: string[]
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          attempts?: number
+          caption?: string
+          created_at?: string
+          created_by?: string | null
+          fb_attempt_at?: string | null
+          fb_error?: string | null
+          fb_post_id?: string | null
+          fb_status?: string | null
+          id?: string
+          ig_container_id?: string | null
+          ig_error?: string | null
+          ig_media_id?: string | null
+          ig_permalink?: string | null
+          ig_status?: string | null
+          link_url?: string | null
+          locked_at?: string | null
+          media?: NonNullable<Json>
+          page_id?: string
+          published_at?: string | null
+          scheduled_at?: string | null
+          status?: string
+          targets?: string[]
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_posts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_posts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "social_posts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_posts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spec_attribute_templates: {
         Row: {
           category: string | null
@@ -117956,6 +118142,41 @@ export type Database = {
           snapshots_created: number
           workspaces_processed: number
         }[]
+      }
+      social_posts_claim_due: {
+        Args: { p_limit?: number }
+        Returns: {
+          attempts: number
+          caption: string
+          created_at: string
+          created_by: string | null
+          fb_attempt_at: string | null
+          fb_error: string | null
+          fb_post_id: string | null
+          fb_status: string | null
+          id: string
+          ig_container_id: string | null
+          ig_error: string | null
+          ig_media_id: string | null
+          ig_permalink: string | null
+          ig_status: string | null
+          link_url: string | null
+          locked_at: string | null
+          media: NonNullable<Json>
+          page_id: string
+          published_at: string | null
+          scheduled_at: string | null
+          status: string
+          targets: string[]
+          updated_at: string
+          workspace_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "social_posts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       spend_boost_credits: {
         Args: {
