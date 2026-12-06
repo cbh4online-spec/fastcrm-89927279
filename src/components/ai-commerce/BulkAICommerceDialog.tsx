@@ -138,6 +138,9 @@ export function BulkAICommerceDialog({ open, onOpenChange, targets }: Props) {
           <DialogDescription>
             Gera título comercial, descrições, benefícios, funcionalidades, público-alvo, casos de uso, FAQ,
             palavras-chave e SEO para {targets.length} produto{targets.length === 1 ? "" : "s"}.
+            Faz o mesmo que a edição de um produto: primeiro pesquisa a ficha pelo código (nome real quando o nome
+            é apenas o SKU, descrição, categoria e especificações) e depois preenche com IA, incluindo marca,
+            modelo e garantia. Só preenche campos vazios.
           </DialogDescription>
         </DialogHeader>
 
