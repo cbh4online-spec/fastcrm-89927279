@@ -45,7 +45,9 @@ export interface BulkEnrichOptions {
   forceReenrich?: boolean;
 }
 
-const DELAY_MS = 1200;
+const DELAY_MS = 300;
+/** Produtos tratados em simultâneo. */
+const CONCURRENCY = 5;
 
 const ERROR_MESSAGES: Record<string, string> = {
   rate_limited: "Limite de pedidos atingido",
@@ -109,17 +111,9 @@ export function useBulkAICommerceEnrich() {
 
       const baseUrl = getPublicBaseUrl();
 
-      for (let index = 0; index < targets.length; index += 1) {
-        if (cancelRef.current) {
-          setItems((prev) =>
-            prev.map((it) =>
-              it.status === "pending" ? { ...it, status: "skipped", message: "Cancelado" } : it,
-            ),
-          );
-          break;
-        }
-
-        const target = targets[index];
+      // Vários produtos em paralelo: cada um demora dezenas de segundos (pesquisa + IA),
+      // por isso tratar um de cada vez tornava os lotes grandes impraticáveis.
+      const processTarget = async (target: BulkEnrichTarget) => {
 
         // Proteção: não voltar a gastar IA em produtos já enriquecidos, salvo reescrita forçada.
         const doneAt = options.alreadyEnriched?.[target.id];
@@ -128,7 +122,7 @@ export function useBulkAICommerceEnrich() {
             status: "skipped",
             message: `Já efetuado em ${new Date(doneAt).toLocaleDateString("pt-PT")}`,
           });
-          continue;
+          return;
         }
 
         patchItem(target.id, { status: "running" });
@@ -173,8 +167,7 @@ export function useBulkAICommerceEnrich() {
               status: "error",
               message: (code && ERROR_MESSAGES[code]) || fnError?.message || "Falha ao gerar conteúdo",
             });
-            await sleep(DELAY_MS);
-            continue;
+            return;
           }
 
           // Estado atual do produto — necessário para respeitar campos manuais.
@@ -188,8 +181,7 @@ export function useBulkAICommerceEnrich() {
 
           if (readError || !current) {
             patchItem(target.id, { status: "error", message: "Produto indisponível" });
-            await sleep(DELAY_MS);
-            continue;
+            return;
           }
 
           const row = current as unknown as Record<string, unknown>;
@@ -229,8 +221,7 @@ export function useBulkAICommerceEnrich() {
               .eq("id", target.id);
             if (updateError) {
               patchItem(target.id, { status: "error", message: updateError.message });
-              await sleep(DELAY_MS);
-              continue;
+              return;
             }
           }
 
@@ -258,8 +249,7 @@ export function useBulkAICommerceEnrich() {
 
           if (aiError) {
             patchItem(target.id, { status: "error", message: aiError.message });
-            await sleep(DELAY_MS);
-            continue;
+            return;
           }
 
           patchItem(target.id, { status: "done", fieldsFilled: Object.keys(update).length + codeFields });
@@ -270,7 +260,24 @@ export function useBulkAICommerceEnrich() {
           });
         }
 
-        await sleep(DELAY_MS);
+      };
+
+      let cursor = 0;
+      const worker = async () => {
+        while (!cancelRef.current) {
+          const index = cursor;
+          cursor += 1;
+          if (index >= targets.length) return;
+          await processTarget(targets[index]);
+          await sleep(DELAY_MS);
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(CONCURRENCY, targets.length) }, () => worker()));
+
+      if (cancelRef.current) {
+        setItems((prev) =>
+          prev.map((it) => (it.status === "pending" ? { ...it, status: "skipped", message: "Cancelado" } : it)),
+        );
       }
 
       setRunning(false);
