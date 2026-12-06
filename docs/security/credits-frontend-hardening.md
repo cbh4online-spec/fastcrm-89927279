@@ -174,3 +174,17 @@ bun run lint
 ```
 
 Ambos têm de passar a verde **antes de qualquer PR ser merged**.
+
+---
+
+## Atualização dez. 2026 — `admin_assign_credits`
+
+- **Vulnerabilidade corrigida:** a RPC validava o super admin a partir de `p_admin_user_id`, um valor
+  enviado pelo cliente. Qualquer utilizador autenticado podia passar o id de um super admin e
+  atribuir créditos a qualquer workspace.
+- **Correção:** migração `20261206170000_admin_assign_credits_server_only.sql` — a RPC só pode ser
+  executada por `service_role` (REVOKE a `PUBLIC`, `anon`, `authenticated`) e volta a exigir super
+  admin (do JWT, ou o id já validado pela edge function).
+- **Cliente:** `useSaasAdminActions.assignCredits` chama a edge `admin-assign-credits`, que valida a
+  sessão e o super admin a partir do JWT, limita o valor (inteiro, ≠ 0, |valor| ≤ 1 000 000) e
+  regista em `admin_audit_logs`. O baseline do teste para `admin_assign_credits` passa a estar vazio.
