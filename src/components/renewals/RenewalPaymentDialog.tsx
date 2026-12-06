@@ -201,7 +201,7 @@ export function RenewalPaymentDialog({
                 <Textarea readOnly rows={8} value={msg} placeholder="Preencha os dados acima para gerar a mensagem." />
               </div>
               {sendActions(msg, ready)}
-              <p className="text-xs text-muted-foreground">Estes pagamentos não são confirmados automaticamente. Quando o cliente pagar, registe o pagamento manualmente.</p>
+              <p className="text-xs text-muted-foreground">Estes pagamentos não são confirmados automaticamente. Quando o cliente pagar, use «Registar pagamento manual» no separador de faturação da renovação.</p>
             </div>
           );
         })() : !paymentUrl ? (

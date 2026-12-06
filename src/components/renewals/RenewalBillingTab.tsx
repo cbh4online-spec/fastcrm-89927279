@@ -8,7 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CreditCard, Copy, ExternalLink, CheckCircle, XCircle, AlertTriangle, Clock, FileText, Ban, RefreshCw } from "lucide-react";
+import { CreditCard, Copy, ExternalLink, CheckCircle, XCircle, AlertTriangle, Clock, FileText, Ban, RefreshCw, Banknote } from "lucide-react";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { RegisterManualPaymentDialog } from "@/components/renewals/RegisterManualPaymentDialog";
+import { manualPaymentMethodLabel } from "@/lib/renewals/manualPaymentRegistration";
+import type { RenewalIntervalType } from "@/types/renewal";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -20,9 +24,22 @@ interface RenewalBillingTabProps {
   stripeSubscriptionId?: string | null;
   dunningAttempts?: number;
   contractStatus?: string;
+  /** Dados da renovação para o registo de pagamentos manuais. */
+  currency?: string;
+  periodAmount?: number;
+  renewalInterval?: RenewalIntervalType;
+  startDate?: string | null;
+  nextRenewalDate?: string | null;
 }
 
-export function RenewalBillingTab({ contractId, workspaceId, onGeneratePaymentLink, stripeSubscriptionId, dunningAttempts = 0, contractStatus }: RenewalBillingTabProps) {
+export function RenewalBillingTab({
+  contractId, workspaceId, onGeneratePaymentLink, stripeSubscriptionId, dunningAttempts = 0, contractStatus,
+  currency = "EUR", periodAmount = 0, renewalInterval = "monthly", startDate = null, nextRenewalDate = null,
+}: RenewalBillingTabProps) {
+  const { currentWorkspace, isSuperAdmin } = useWorkspace();
+  // Só gestores registam pagamentos manuais (o servidor volta a verificar).
+  const canRegisterManual = isSuperAdmin || ["owner", "admin", "agency"].includes(String(currentWorkspace?.role ?? ""));
+  const [manualOpen, setManualOpen] = useState(false);
   const { workspaceClient } = useWorkspaceInstance();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -86,7 +103,9 @@ export function RenewalBillingTab({ contractId, workspaceId, onGeneratePaymentLi
   });
 
   const linkedInvoice = (evt: any): any =>
-    evt.stripe_invoice_id ? (invoices as any[]).find((i) => i.external_id === evt.stripe_invoice_id) : null;
+    evt.metadata?.manual
+      ? (evt.metadata?.invoice_id ? (invoices as any[]).find((i) => i.id === evt.metadata.invoice_id) : null)
+      : evt.stripe_invoice_id ? (invoices as any[]).find((i) => i.external_id === evt.stripe_invoice_id) : null;
 
   const { data: invoices = [] } = useQuery({
     queryKey: ["renewal-invoices", contractId],
@@ -102,7 +121,7 @@ export function RenewalBillingTab({ contractId, workspaceId, onGeneratePaymentLi
       return data || [];
     },
     enabled: !!workspaceClient && !!contractId,
-  });  const missingCount = (paymentEvents as any[]).filter((e) => e.event_type === "payment_succeeded" && !linkedInvoice(e)).length;
+  });  const missingCount = (paymentEvents as any[]).filter((e) => e.event_type === "payment_succeeded" && !e.metadata?.manual && !linkedInvoice(e)).length;
 
 
   const formatCurrency = (val: number, currency = "EUR") =>
@@ -230,6 +249,30 @@ export function RenewalBillingTab({ contractId, workspaceId, onGeneratePaymentLi
         </CardContent>
       </Card>
 
+      {/* Pagamentos manuais */}
+      {canRegisterManual && (
+        <Card>
+          <CardContent className="py-4 flex flex-col sm:flex-row gap-2 sm:items-center">
+            <Button size="sm" variant="outline" onClick={() => setManualOpen(true)}>
+              <Banknote className="mr-1 h-3.5 w-3.5" /> Registar pagamento manual
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              Para clientes que pagam diretamente (transferência, MB WAY, Revolut ou numerário). Fica no histórico abaixo.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+      <RegisterManualPaymentDialog
+        open={manualOpen}
+        onOpenChange={setManualOpen}
+        contractId={contractId}
+        currency={currency}
+        defaultAmount={periodAmount}
+        renewalInterval={renewalInterval}
+        startDate={startDate}
+        nextRenewalDate={nextRenewalDate}
+      />
+
       {/* Payment Links */}
       <div className="flex justify-between items-center">
         <h3 className="text-sm font-semibold">Links de Pagamento</h3>
@@ -352,12 +395,17 @@ export function RenewalBillingTab({ contractId, workspaceId, onGeneratePaymentLi
                   {paymentEvents.map((evt: any) => (
                     <TableRow key={evt.id} className={evt.event_type === "payment_failed" ? "bg-destructive/5" : ""}>
                       <TableCell className="text-sm">
-                        {format(new Date(evt.metadata?.paid_at || evt.created_at), "dd/MM/yyyy HH:mm")}
+                        {format(new Date(evt.metadata?.paid_at || evt.created_at), evt.metadata?.manual ? "dd/MM/yyyy" : "dd/MM/yyyy HH:mm")}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {eventIcon(evt.event_type)}
                           <span className="text-sm">{eventLabel(evt.event_type)}</span>
+                          {evt.metadata?.manual && (
+                            <Badge variant="outline" className="text-[10px] ml-1" title={evt.metadata?.notes || undefined}>
+                              Manual · {evt.metadata?.method_label || manualPaymentMethodLabel(evt.metadata?.method)}
+                            </Badge>
+                          )}
                           {evt.event_type === "payment_failed" && evt.metadata?.dunning_step && (
                             <Badge variant="destructive" className="text-[10px] ml-1">
                               Tentativa {evt.metadata.dunning_step}
@@ -374,7 +422,7 @@ export function RenewalBillingTab({ contractId, workspaceId, onGeneratePaymentLi
                             {evt.metadata?.invoice_number || "Recibo"} <ExternalLink className="h-3 w-3" />
                           </a>
                         ) : (
-                          <span className="font-mono">{evt.metadata?.invoice_number || evt.stripe_invoice_id || "—"}</span>
+                          <span className="font-mono">{evt.metadata?.invoice_number || evt.stripe_invoice_id || evt.metadata?.reference || "—"}</span>
                         )}
                       </TableCell>
                       <TableCell>
@@ -382,6 +430,8 @@ export function RenewalBillingTab({ contractId, workspaceId, onGeneratePaymentLi
                           <button type="button" onClick={() => navigate(`/dashboard/invoices/${linkedInvoice(evt).id}`)} className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary hover:underline">
                             <CheckCircle className="h-3 w-3" /> {linkedInvoice(evt).invoice_number}
                           </button>
+                        ) : evt.metadata?.manual ? (
+                          <span className="text-xs text-muted-foreground">Sem fatura no FastCRM</span>
                         ) : (
                           <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setConfirmOpen(true)} disabled={syncing}>
                             Confirmar fatura

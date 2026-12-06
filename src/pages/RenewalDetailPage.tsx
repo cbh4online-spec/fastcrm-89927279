@@ -620,6 +620,11 @@ export default function RenewalDetailPage() {
               stripeSubscriptionId={contract.stripe_subscription_id}
               dunningAttempts={(contract as any).dunning_attempts || 0}
               contractStatus={contract.status}
+              currency={contract.currency}
+              periodAmount={kpis?.contractValue ?? 0}
+              renewalInterval={contract.renewal_interval}
+              startDate={contract.start_date}
+              nextRenewalDate={contract.next_renewal_date}
             />
           </TabsContent>
 
