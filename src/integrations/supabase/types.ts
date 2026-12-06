@@ -98450,6 +98450,34 @@ export type Database = {
           },
         ]
       }
+      task_reminder_log: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          ref: string
+          user_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          ref: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          ref?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
       task_sequence_enrollments: {
         Row: {
           company_id: string | null
@@ -115661,6 +115689,10 @@ export type Database = {
         }
         Returns: Json
       }
+      convert_lead_move_history: {
+        Args: { p_lead_id: string; p_target_id: string; p_target_type: string }
+        Returns: Json
+      }
       convert_product_to_c2c_listing: {
         Args: {
           p_category_id?: string
@@ -118020,6 +118052,24 @@ export type Database = {
           p_session_id: string
         }
         Returns: undefined
+      }
+      task_due_has_time: { Args: { p_due_at: string }; Returns: boolean }
+      task_reminder_digest_rows: {
+        Args: { p_now?: string }
+        Returns: {
+          email: string
+          overdue_count: number
+          today_count: number
+          top_tasks: Json
+          user_id: string
+          workspace_id: string
+          workspace_name: string
+          ymd: string
+        }[]
+      }
+      task_reminders_due_soon: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       task_sequence_enroll: {
         Args: {

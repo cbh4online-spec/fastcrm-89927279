@@ -130,3 +130,9 @@
 - [x] Atualizar inscrição em lote, hora futura de Lisboa, janela e seleção sem perder filtros.
 - [x] 56 testes aprovados; QA autenticado real do estado vazio e simulado dos controlos/inscrições; 375 px sem scroll horizontal. Lead descartável e acesso de teste removidos.
 - [ ] Validar envio real, resposta 409 e persistência/encadeamento de uma inscrição com log real — bloqueado: endpoint de envio ausente; nenhuma inscrição/log existente na base e nenhuma lead de teste de envio indicada. Não alterar o motor neste pedido de interface.
+
+## PR #36/#37 — build e avisos de tarefas (2026-12-06)
+- [x] Verificar o build Lovable: main integrada passou seis builds consecutivos; os registos dos dois estados falhados anteriores não estão disponíveis e não foi necessária correção de código da aplicação.
+- [x] Aplicar 0226 (conversão) e 0227 (avisos); os agendamentos foram criados pelas ferramentas próprias porque o migrador recusou inspeção/HTTP em SQL, preservando funções e cadências.
+- [x] Implantar task-reminders-digest com autenticação do agendador gerido e send-transactional-email com task-digest registado; 16 testes aprovados.
+- [x] Confirmar task-reminders-due-soon (ID 329, */5) e task-reminders-digest (ID 330, 3 * * * *) ativos; site não publicado.

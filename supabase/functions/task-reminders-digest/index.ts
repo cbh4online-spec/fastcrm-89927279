@@ -3,6 +3,7 @@
 // As linhas vêm de task_reminder_digest_rows (SQL: regras de prazo iguais a src/lib/tasks/taskDue.ts,
 // respeita «Email» nas preferências, não repete no mesmo dia); o envio usa send-transactional-email.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 
 const DIGEST_HOUR_LISBON = 8;
 const APP_URL = "https://fastcrm.metodopare.ai";
@@ -16,6 +17,8 @@ function lisbonHour(now: Date): number {
 }
 
 Deno.serve(async (req) => {
+  const cronAuthFailure = authenticateCronRequest(req);
+  const viaManagedCron = cronAuthFailure === null;
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
@@ -24,8 +27,8 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get("Authorization") ?? "";
   const bearer = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : null;
   const cronSecret = req.headers.get("x-cron-secret");
-  let internal = Boolean(bearer) && bearer === serviceKey;
-  const viaServiceRole = internal;
+  const viaServiceRole = Boolean(bearer) && bearer === serviceKey;
+  let internal = viaManagedCron || viaServiceRole;
   if (!internal && cronSecret) {
     const { data: cfg } = await admin
       .from("_cron_config")
