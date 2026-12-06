@@ -3,7 +3,13 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 const mutateAsync = vi.fn();
+const scheduleAsync = vi.fn();
 let proActive = false;
+vi.mock("@/hooks/useWhatsAppScheduled", () => ({
+  useScheduleWhatsAppMessage: () => ({ mutateAsync: scheduleAsync, isPending: false }),
+  useCancelScheduledMessage: () => ({ mutate: vi.fn(), isPending: false }),
+  useScheduledWhatsAppMessages: () => ({ data: [] }),
+}));
 vi.mock("@/hooks/useWhatsAppMessage", () => ({
   applyTemplateVariables: (s: string) => s,
   useEntityWhatsAppConversation: () => ({ data: null }),
@@ -53,6 +59,34 @@ describe("WhatsAppMessageDialog: aberto vs enviado", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Registar novamente/ }));
     await waitFor(() => expect(onSent).toHaveBeenCalledTimes(2));
     expect(mutateAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it("agendar guarda a mensagem para mais tarde e não envia nem regista envio", async () => {
+    proActive = true;
+    scheduleAsync.mockReset();
+    scheduleAsync.mockResolvedValue({});
+    const onSent = vi.fn();
+    renderDialog(onSent);
+    fireEvent.click(await screen.findByLabelText("Agendar"));
+    fireEvent.click(await screen.findByRole("button", { name: "Agendar" }));
+    await waitFor(() => expect(scheduleAsync).toHaveBeenCalledTimes(1));
+    const input = scheduleAsync.mock.calls[0][0];
+    expect(input.to_phone).toBe("+351912345678");
+    expect(input.lead_id).toBe("l1");
+    expect(input.metadata).toMatchObject({ dispatch: "browser", entity_type: "lead", entity_id: "l1" });
+    expect(new Date(input.scheduled_at).getTime()).toBeGreaterThan(Date.now());
+    expect(mutateAsync).not.toHaveBeenCalled();
+    expect(onSent).not.toHaveBeenCalled();
+  });
+
+  it("não há agendamento no envio assistido nem com ligação obrigatória", async () => {
+    renderDialog(vi.fn());
+    await screen.findByRole("button", { name: "Abrir no WhatsApp" });
+    expect(screen.queryByText("Quando enviar")).toBeNull();
+    proActive = true;
+    renderDialog(vi.fn(), VIDEO);
+    await waitFor(() => expect(screen.getAllByRole("dialog").length).toBeGreaterThan(0));
+    expect(screen.queryByText("Quando enviar")).toBeNull();
   });
 
   it("falha do fornecedor não chama onSent", async () => {
