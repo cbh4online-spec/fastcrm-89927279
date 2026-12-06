@@ -25,7 +25,7 @@ interface Props {
 /** Escolha entre guardar como rascunho e agendar o envio para uma data e hora. */
 export function CampaignScheduleField({ choice, value, onChoiceChange, onValueChange, idPrefix = 'schedule' }: Props) {
   const check = choice === 'scheduled' ? checkSchedule(value) : null;
-  const error = check && !check.ok && check.reason !== 'empty' ? SCHEDULE_ERROR_MESSAGES[check.reason] : null;
+  const error = check && 'reason' in check && check.reason !== 'empty' ? SCHEDULE_ERROR_MESSAGES[check.reason] : null;
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const handleChoice = (next: string) => {

@@ -39,7 +39,7 @@ export function CampaignScheduleDialog({ open, onOpenChange, campaign }: Props) 
   if (!campaign) return null;
 
   const check = checkSchedule(value);
-  const error = !check.ok && check.reason !== 'empty' ? SCHEDULE_ERROR_MESSAGES[check.reason] : null;
+  const error = 'reason' in check && check.reason !== 'empty' ? SCHEDULE_ERROR_MESSAGES[check.reason] : null;
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const isReschedule = campaign.status === 'scheduled';
 
