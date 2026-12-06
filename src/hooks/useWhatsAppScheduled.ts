@@ -110,12 +110,15 @@ export function useCancelScheduledMessage() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await (supabase as any)
+      const { data, error } = await (supabase as any)
         .from("whatsapp_scheduled_messages")
         .update({ status: "cancelled" })
         .eq("id", id)
-        .eq("status", "pending");
+        .eq("status", "pending")
+        .select("id");
       if (error) throw error;
+      // Sem linha alterada, a mensagem já não estava pendente (enviada ou a sair neste momento).
+      if (!data?.length) throw new Error("Esta mensagem já não pode ser cancelada: já foi enviada ou está a ser enviada.");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["whatsapp-scheduled"] });

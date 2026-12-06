@@ -39,10 +39,20 @@ export function isWithinSendingHours(at: Date): boolean {
   return minutes >= SCHEDULE_FIRST_HOUR * 60 && minutes <= SCHEDULE_LAST_HOUR * 60;
 }
 
+/** Dia de calendário de Lisboa (aaaa-mm-dd) deste instante. */
+export function lisbonYmd(at: Date): string {
+  return formatInTimeZone(at, SCHEDULE_TZ, "yyyy-MM-dd");
+}
+
+/** Dia seguinte no calendário, sem somar 24 horas (que falha nas mudanças de hora). */
+function nextYmd(ymd: string): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+}
+
 /** Sugestão ao abrir «Agendar»: amanhã às 9h00 de Lisboa. */
 export function defaultScheduleSlot(now: Date = new Date()): { date: string; time: string } {
-  const tomorrow = new Date(now.getTime() + 24 * 60 * 60_000);
-  return { date: formatInTimeZone(tomorrow, SCHEDULE_TZ, "yyyy-MM-dd"), time: "09:00" };
+  return { date: nextYmd(lisbonYmd(now)), time: "09:00" };
 }
 
 /** Valida a data e hora escolhidas. Devolve a mensagem de erro, ou `null` se estiver tudo certo. */
@@ -77,9 +87,9 @@ export function decideDue(scheduledAtIso: string, now: Date = new Date()): DueDe
 export function describeScheduleSlot(scheduledAtIso: string, now: Date = new Date()): string {
   const at = new Date(scheduledAtIso);
   if (Number.isNaN(at.getTime())) return "";
-  const day = formatInTimeZone(at, SCHEDULE_TZ, "yyyy-MM-dd");
-  const today = formatInTimeZone(now, SCHEDULE_TZ, "yyyy-MM-dd");
-  const tomorrow = formatInTimeZone(new Date(now.getTime() + 24 * 60 * 60_000), SCHEDULE_TZ, "yyyy-MM-dd");
+  const day = lisbonYmd(at);
+  const today = lisbonYmd(now);
+  const tomorrow = nextYmd(today);
   const hour = formatInTimeZone(at, SCHEDULE_TZ, "HH:mm");
   if (day === today) return `hoje às ${hour}`;
   if (day === tomorrow) return `amanhã às ${hour}`;

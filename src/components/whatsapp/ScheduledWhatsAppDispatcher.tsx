@@ -112,6 +112,10 @@ export function ScheduledWhatsAppDispatcher() {
               toast.warning(`Mensagem agendada para ${name} não enviada`, { description: "O contacto pediu para não ser contactado por WhatsApp." });
               continue;
             }
+            // Última verificação: se foi cancelada entretanto (no diálogo ou na lista), não sai.
+            const { data: current, error: currentError } = await scheduledTable().select("status").eq("id", row.id).maybeSingle();
+            if (currentError) throw new Error("Não foi possível confirmar o estado do agendamento.");
+            if (current?.status !== "pending") continue;
             const result = await sendWhatsAppMessageNow(
               {
                 channel: "pro",

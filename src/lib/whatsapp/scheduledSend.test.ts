@@ -19,6 +19,12 @@ describe("validateScheduleSlot", () => {
     expect(slot).toEqual({ date: "2026-12-07", time: "09:00" });
     expect(validateScheduleSlot(slot.date, slot.time, now)).toBeNull();
   });
+  it("amanhã é o dia seguinte de Lisboa, também nas mudanças de hora", () => {
+    // 25 de outubro, 00h30 em Lisboa (noite em que a hora atrasa) e 28 de março, 23h30 (hora adianta).
+    expect(defaultScheduleSlot(new Date("2026-10-24T23:30:00Z")).date).toBe("2026-10-26");
+    expect(defaultScheduleSlot(new Date("2027-03-27T23:30:00Z")).date).toBe("2027-03-28");
+    expect(defaultScheduleSlot(new Date("2026-12-31T12:00:00Z")).date).toBe("2027-01-01");
+  });
   it("recusa o passado, a noite e datas muito distantes", () => {
     expect(validateScheduleSlot("2026-12-06", "22:00", now)).toMatch(/futuro/);
     expect(validateScheduleSlot("2026-12-07", "07:59", now)).toMatch(/8h00/);
