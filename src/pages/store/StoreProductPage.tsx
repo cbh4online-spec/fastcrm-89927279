@@ -4,6 +4,7 @@ import { ProductSeoHead } from "@/components/store/storefront/ProductSeoHead";
 import { AICommerceProductExtras } from "@/components/ai-commerce/AICommerceProductExtras";
 import { trackCommerceEvent } from "@/lib/ai-commerce/tracking";
 import { StoreProductDescription } from "@/components/store/StoreProductDescription";
+import { StoreProductTags } from "@/components/store/StoreProductTags";
 import { StoreProductHighlights } from "@/components/store/StoreProductHighlights";
 import { StoreProductAIContext, StoreProductAIFaq } from "@/components/store/sections/StoreProductAIContent";
 import { useStoreProductAICommerce } from "@/hooks/useStoreProductAICommerce";
@@ -980,6 +981,9 @@ export default function StoreProductPage() {
 
             {/* 4b. Perguntas frequentes (AI Commerce) */}
             <StoreProductAIFaq content={storeContent} />
+
+            {/* 4c. Etiquetas do produto: cada uma abre a pesquisa da loja */}
+            <StoreProductTags productId={product.id} storeSlug={wsSlug} />
 
             {/* 5. Faixa de confiança */}
             {pageConfig.trust_enabled && (

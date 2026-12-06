@@ -1,4 +1,5 @@
 import { formatStoreTitle } from "@/lib/store/displayTitle";
+import { findStoreProductIdsByTag } from "@/hooks/store/useStoreProductTags";
 import { sortRecommended, type RankableProduct } from "@/lib/store/recommendedRank";
 import { useMemo } from "react";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
@@ -142,6 +143,7 @@ export function useStoreProducts({ workspaceId, categoryId, category, search, fe
     queryFn: async () => {
       const normalizedSearch = normalizeStorefrontSearchTerm(search);
       const variantMatches = await findVariantReferences(workspaceId, normalizedSearch);
+      const tagMatchIds = await findStoreProductIdsByTag(workspaceId, normalizedSearch);
       let query = supabase
         .from("products")
         .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, barcode, saft_product_code, stock_status, stock_quantity, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, created_at, workspace_id, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d")
@@ -157,7 +159,7 @@ export function useStoreProducts({ workspaceId, categoryId, category, search, fe
       }
 
       if (normalizedSearch) {
-        query = query.or(buildStorefrontProductSearchFilter(normalizedSearch, variantMatches.map((match) => match.product_id)));
+        query = query.or(buildStorefrontProductSearchFilter(normalizedSearch, [...new Set([...variantMatches.map((match) => match.product_id), ...tagMatchIds])]));
       }
 
       if (featured) {
@@ -213,6 +215,8 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
     queryFn: async ({ pageParam = 0 }) => {
       const normalizedSearch = normalizeStorefrontSearchTerm(search);
       const variantMatches = await findVariantReferences(workspaceId, normalizedSearch);
+      // Etiquetas: a pesquisa da loja também encontra produtos pela etiqueta.
+      const tagMatchIds = await findStoreProductIdsByTag(workspaceId, normalizedSearch);
       const categoryIds = categoryId ? await resolveCategoryFilterIds(workspaceId!, categoryId) : null;
       const base = (select: string) => {
         let q = supabase
@@ -224,7 +228,7 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
           .eq("status", "active");
         if (categoryIds) q = q.in("store_category_id", categoryIds);
         else if (category) q = q.eq("category", category);
-        if (normalizedSearch) q = q.or(buildStorefrontProductSearchFilter(normalizedSearch, variantMatches.map((m) => m.product_id)));
+        if (normalizedSearch) q = q.or(buildStorefrontProductSearchFilter(normalizedSearch, [...new Set([...variantMatches.map((m) => m.product_id), ...tagMatchIds])]));
         if (featured) q = q.eq("store_featured", true);
         if (minPrice !== undefined) q = q.gte("base_price", minPrice);
         if (maxPrice !== undefined) q = q.lte("base_price", maxPrice);
