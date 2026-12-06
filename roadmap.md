@@ -109,3 +109,6 @@
 - [x] Seguir a regra literal do documento para prazos com segundos — confirmado pelo utilizador; regra histórica da interface não alterada.
 - [x] Validar testes do conector, regeneração automática e âmbito; compilação OK. Suite geral apresenta oito falhas em quatro ficheiros alheios ao conector, mantidos intactos.
 - [ ] Validar ferramentas novas numa sessão OAuth após republicação — a revisão nova ainda não está publicada.
+
+## Etiquetas públicas da loja (2026-12-06)
+- [x] Confirmar etiquetas na ficha e pesquisa por etiqueta com produto real Ajax (computador e telemóvel), mantendo filtros e pesquisa existentes e tolerando falhas de leitura; sem alterações à base de dados ou publicação.
