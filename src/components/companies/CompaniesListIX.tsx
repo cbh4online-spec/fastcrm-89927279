@@ -1,6 +1,7 @@
 import { presenceOptions, normalizePresenceSelection, matchesPresence } from "@/lib/filters/presenceConditions";
 import { TableViewsMenu } from "@/components/common/TableViewsMenu";
 import { usePersistedState } from "@/hooks/usePersistedState";
+import { useClampListPage, useListPaging, useSessionState } from "@/hooks/useListPaging";
 import { normalizeSearchTerm, matchesAllWords } from "@/lib/search/normalize";
 import { mobileCellClass, mobileCellLabel } from "@/components/documents/listing/mobileCardCell";
 import { ListColumnsHeader } from "@/components/documents/listing/ListColumnsHeader";
@@ -64,6 +65,8 @@ import {
   type FacetDef,
 } from "@/components/entity/EntityFacetFilters";
 import { getSourceLabel } from "@/lib/leadSourceLabels";
+
+const isArchiveState = (v: unknown): v is EntityArchiveState => v === "active" || v === "archived" || v === "all";
 
 
 type SortKey =
@@ -316,7 +319,8 @@ function renderCell(col: string, c: Company, fin: CompanyFinancials | undefined)
 
 export function CompaniesListIX() {
   const navigate = useNavigate();
-  const [archiveState, setArchiveState] = useState<EntityArchiveState>("active");
+  // Página, linhas por página e «Ativos/Arquivados» ficam guardados ao abrir um registo e voltar.
+  const [archiveState, setArchiveState] = useSessionState<EntityArchiveState>("companies-ix-archiveState", "active", isArchiveState);
   const { companies, isLoading } = useCompanies({ archiveState });
   const { financialsById } = useCompaniesFinancials();
   const [kpiYear, setKpiYear] = useState<number | null>(null);
@@ -327,8 +331,7 @@ export function CompaniesListIX() {
   }, []);
 
   const [search, setSearch] = usePersistedState<string>("companies-ix-search", "");
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(0);
+  const { page, setPage, pageSize, setPageSize } = useListPaging("companies-ix");
   const [sortBy, setSortBy] = usePersistedState<SortKey>("companies-ix-sortBy-v2", "created_at");
   const [sortDir, setSortDir] = usePersistedState<"asc" | "desc">("companies-ix-sortDir-v2", "desc");
   const [createOpen, setCreateOpen] = useState(false);
@@ -462,6 +465,7 @@ export function CompaniesListIX() {
 
 
   const totalCount = filtered.length;
+  useClampListPage(page, setPage, pageSize, isLoading ? null : totalCount);
   const pageItems = filtered.slice(page * pageSize, page * pageSize + pageSize);
   const orderedColumns = useMemo(
     () => availableColumns.filter((c) => columns.includes(c.key)).map((c) => c.key),

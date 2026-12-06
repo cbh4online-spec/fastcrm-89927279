@@ -1,6 +1,7 @@
 import { presenceOptions, normalizePresenceSelection, matchesPresence } from "@/lib/filters/presenceConditions";
 import { TableViewsMenu } from "@/components/common/TableViewsMenu";
 import { usePersistedState } from "@/hooks/usePersistedState";
+import { useClampListPage, useListPaging, useSessionState } from "@/hooks/useListPaging";
 import { normalizeSearchTerm, matchesAllWords } from "@/lib/search/normalize";
 import { displayLabel } from "@/lib/crm/displayLabels";
 import { mobileCellClass, mobileCellLabel } from "@/components/documents/listing/mobileCardCell";
@@ -48,6 +49,8 @@ import {
   type FacetDef,
 } from "@/components/entity/EntityFacetFilters";
 import { getSourceLabel } from "@/lib/leadSourceLabels";
+
+const isArchiveState = (v: unknown): v is EntityArchiveState => v === "active" || v === "archived" || v === "all";
 
 type SortKey =
   | "name"
@@ -192,11 +195,11 @@ function renderCell(col: string, c: Contact) {
 
 export function ContactsListIX() {
   const navigate = useNavigate();
-  const [archiveState, setArchiveState] = useState<EntityArchiveState>("active");
+  // Página, linhas por página e «Ativos/Arquivados» ficam guardados ao abrir um registo e voltar.
+  const [archiveState, setArchiveState] = useSessionState<EntityArchiveState>("contacts-ix-archiveState", "active", isArchiveState);
   const { contacts, isLoading } = useContacts({ archiveState });
   const [search, setSearch] = usePersistedState<string>("contacts-ix-search", "");
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(0);
+  const { page, setPage, pageSize, setPageSize } = useListPaging("contacts-ix");
   const [sortBy, setSortBy] = usePersistedState<SortKey>("contacts-ix-sortBy-v2", "created_at");
   const [sortDir, setSortDir] = usePersistedState<"asc" | "desc">("contacts-ix-sortDir-v2", "desc");
   const [createOpen, setCreateOpen] = useState(false);
@@ -305,6 +308,7 @@ export function ContactsListIX() {
   }, [baseFiltered, quick]);
 
   const totalCount = filtered.length;
+  useClampListPage(page, setPage, pageSize, isLoading ? null : totalCount);
   const pageItems = filtered.slice(page * pageSize, page * pageSize + pageSize);
   const orderedColumns = useMemo(
     () => availableColumns.filter((c) => columns.includes(c.key)).map((c) => c.key),

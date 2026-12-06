@@ -1,6 +1,7 @@
 import { presenceOptions, normalizePresenceSelection, matchesPresence } from "@/lib/filters/presenceConditions";
 import { TableViewsMenu } from "@/components/common/TableViewsMenu";
 import { usePersistedState } from "@/hooks/usePersistedState";
+import { useClampListPage, useListPaging, useSessionState } from "@/hooks/useListPaging";
 import { IcpScoreBadge } from "@/components/crm/LeadIcpScoreCard";
 import { computeLeadPageKpis } from "@/lib/crm/leadKpis";
 import { mobileCellClass, mobileCellLabel } from "@/components/documents/listing/mobileCardCell";
@@ -53,6 +54,8 @@ import {
 } from "@/components/entity/EntityFacetFilters";
 import { getSourceLabel, getLeadStatusLabel, getLeadTemperatureLabel } from "@/lib/leadSourceLabels";
 import { useLeadFilterOptions } from "@/hooks/useSmartLeads";
+
+const isArchiveState = (v: unknown): v is EntityArchiveState => v === "active" || v === "archived" || v === "all";
 
 type SortKey =
   | "name"
@@ -264,8 +267,7 @@ const NUMERIC_COLUMNS = ["score", "icp", "value", "last_contact"];
 export function LeadsListIX() {
   const navigate = useNavigate();
   const [search, setSearch] = usePersistedState<string>("leads-ix-search", "");
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(0);
+  const { page, setPage, pageSize, setPageSize } = useListPaging("leads-ix");
   const [sortBy, setSortBy] = usePersistedState<SortKey>("leads-ix-sortBy-v2", "created_at");
   const [sortDir, setSortDir] = usePersistedState<"asc" | "desc">("leads-ix-sortDir-v2", "desc");
   const [createOpen, setCreateOpen] = useState(false);
@@ -274,7 +276,8 @@ export function LeadsListIX() {
   const [editTarget, setEditTarget] = useState<EditableLead | null>(null);
   const { columns, setColumns } = useLeadColumns();
 
-  const [archiveState, setArchiveState] = useState<EntityArchiveState>("active");
+  // Página, linhas por página e «Ativos/Arquivados» ficam guardados ao abrir um registo e voltar.
+  const [archiveState, setArchiveState] = useSessionState<EntityArchiveState>("leads-ix-archiveState", "active", isArchiveState);
   const [sourceFilter, setSourceFilter] = usePersistedState<string[]>("leads-ix-sourceFilter", []);
   const [tagFilter, setTagFilter] = usePersistedState<string[]>("leads-ix-tagFilter", []);
   const [statusFilter, setStatusFilter] = usePersistedState<string[]>("leads-ix-statusFilter", []);
@@ -349,6 +352,7 @@ export function LeadsListIX() {
 
   const leads: SmartLead[] = data?.data ?? [];
   const totalCount = data?.totalCount ?? 0;
+  useClampListPage(page, setPage, pageSize, isLoading ? null : totalCount);
 
   // A ordenação é feita no servidor (sortBy: "coluna:direção").
   const sortedLeads = leads;
