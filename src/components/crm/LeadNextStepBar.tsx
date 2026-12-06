@@ -19,13 +19,17 @@ import { cn } from "@/lib/utils";
 import {
   atHour,
   dueLabel,
+  followUpAt,
   followUpFor,
   NOT_INTERESTED_REASONS,
   OUTCOME_LABEL,
   outcomeEffects,
   type ContactOutcome,
   type FollowUpKind,
+  toDateTimeLocalValue,
+  whenOptions,
 } from "@/lib/leads/nextStep";
+import { Input } from "@/components/ui/input";
 import { TaskSequenceBadge } from "@/components/tasks/TaskSequenceBadge";
 import { StartTaskSequenceDialog } from "@/components/tasks/StartTaskSequenceDialog";
 import { StopTaskSequenceDialog, type StopSequenceTarget } from "@/components/tasks/StopTaskSequenceDialog";
@@ -60,6 +64,9 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
   const updateTask = useUpdateTask();
   const [busy, setBusy] = useState(false);
   const [askNext, setAskNext] = useState(false);
+  // «Não atendeu» / «Voltar a ligar»: o vendedor escolhe quando (nunca marcado sozinho).
+  const [askWhen, setAskWhen] = useState<FollowUpKind | null>(null);
+  const [customWhen, setCustomWhen] = useState("");
   const [startOpen, setStartOpen] = useState(false);
   const [stopTarget, setStopTarget] = useState<StopSequenceTarget | null>(null);
   const { data: sequencesData } = useTaskSequencesData();
@@ -126,7 +133,12 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
       }
       // A sequência já marcou o passo seguinte; o aviso comum informa o utilizador.
       if (inSequence && completed?.sequenceResult?.successor) return;
-      if (fx.followUp) {
+      if (fx.askWhen) {
+        setAskNext(false);
+        setAskWhen(fx.askWhen);
+        setCustomWhen(toDateTimeLocalValue(whenOptions(new Date())[0].at));
+        toast.success(outcome === "no_answer" ? "Registado. Quando quer voltar a tentar?" : "Registado. Quando quer voltar a ligar?");
+      } else if (fx.followUp) {
         const f = await createFollowUp(fx.followUp);
         toast.success(`Registado. Próximo passo: ${f.title}`);
       } else if (outcome === "answered") {
@@ -142,6 +154,17 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
       const f = await createFollowUp(kind);
       setAskNext(false);
       toast.success(`Próximo passo marcado: ${f.title}`);
+    });
+
+  const scheduleAt = (when: Date) =>
+    run(async () => {
+      if (!askWhen) return;
+      if (Number.isNaN(when.getTime())) throw new Error("Escolha um dia e uma hora válidos");
+      const f = followUpAt(askWhen, leadName, when);
+      await createTask.mutateAsync({ related_type: "lead", related_id: leadId, title: f.title, due_at: f.dueAt.toISOString(), assigned_to: owner });
+      setAskWhen(null);
+      const d = dueLabel(f.dueAt.toISOString(), new Date());
+      toast.success(`Próximo passo marcado: ${f.title}${d ? ` (${d.text.replace(/ · .*/, "")})` : ""}`);
     });
 
   const complete = () =>
@@ -267,7 +290,34 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
         </div>
       )}
 
-      {askNext ? (
+      {askWhen ? (
+        <div className="space-y-2 border-t pt-3">
+          <span className="text-xs text-muted-foreground">
+            {askWhen === "retry" ? "Quando quer voltar a tentar o contacto?" : "Quando quer voltar a ligar?"}
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {whenOptions(new Date()).map((o) => (
+              <Button key={o.id} size="sm" variant="outline" disabled={busy} onClick={() => scheduleAt(o.at)}>
+                {o.label}
+              </Button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              type="datetime-local"
+              className="h-8 w-auto"
+              value={customWhen}
+              onChange={(e) => setCustomWhen(e.target.value)}
+              aria-label="Dia e hora da próxima tentativa"
+            />
+            <Button size="sm" disabled={busy || !customWhen} onClick={() => scheduleAt(new Date(customWhen))}>
+              <CalendarClock className="h-4 w-4 mr-1.5" />
+              Marcar
+            </Button>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => setAskWhen(null)}>Sem nova tarefa</Button>
+          </div>
+        </div>
+      ) : askNext ? (
         <div className="flex flex-wrap items-center gap-2 border-t pt-3">
           <span className="text-xs text-muted-foreground">Qual é o próximo passo?</span>
           {NEXT_STEP_OPTIONS.slice(0, 3).map((o) => (

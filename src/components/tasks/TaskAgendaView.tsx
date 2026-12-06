@@ -16,13 +16,13 @@ import {
   formatYmdWeekday,
   isTaskOverdue,
   localDateToYmd,
-  sortTasksWithinDay,
   taskDueTimeLabel,
   taskDueYmd,
   weekDaysYmd,
   ymdToLocalDate,
 } from "@/lib/tasks/taskDue";
 import type { Task, TaskStatus } from "@/hooks/useTasks";
+import { sortTasksByDayAndPriority } from "@/lib/tasks/taskPriority";
 import { TaskSequenceBadge } from "./TaskSequenceBadge";
 
 export type AgendaMode = "day" | "week";
@@ -168,7 +168,7 @@ export function TaskAgendaView({
   }, [tasksByDay]);
 
   const dayTasks = useMemo(
-    () => sortTasksWithinDay(tasksByDay.get(selectedYmd) ?? []),
+    () => sortTasksByDayAndPriority<Task>(tasksByDay.get(selectedYmd) ?? []),
     [tasksByDay, selectedYmd],
   );
   const dayPending = dayTasks.filter((task) => task.status === "pending");
@@ -326,7 +326,7 @@ export function TaskAgendaView({
         ) : (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-7 md:gap-2">
             {weekDays.map((ymd) => {
-              const list = sortTasksWithinDay(tasksByDay.get(ymd) ?? []);
+              const list = sortTasksByDayAndPriority<Task>(tasksByDay.get(ymd) ?? []);
               const isToday = ymd === todayYmd;
               return (
                 <div

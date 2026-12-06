@@ -26,6 +26,8 @@ import { format, isToday, isTomorrow, parseISO } from "date-fns";
 import { pt } from "date-fns/locale";
 import { Task, TaskStatus } from "@/hooks/useTasks";
 import { groupTasksByDue, isTaskOverdue } from "@/lib/tasks/taskDue";
+import { normalizeTaskPriority, sortTasksByDayAndPriority } from "@/lib/tasks/taskPriority";
+import { TASK_PRIORITY_COLORS, TASK_PRIORITY_LABELS } from "@/types/taskTemplate";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -91,7 +93,7 @@ export function TaskList({
   const displayTasks = activeTab === 'pending' ? pendingTasks : doneTasks;
   // Pendentes agrupados por prazo (Atrasadas, Hoje, Amanhã, Esta semana, Mais tarde, Sem data).
   const displayGroups = activeTab === 'pending'
-    ? groupTasksByDue(pendingTasks)
+    ? groupTasksByDue(pendingTasks).map((g) => ({ ...g, tasks: sortTasksByDayAndPriority(g.tasks) }))
     : [{ bucket: 'done', label: '', tasks: doneTasks }];
 
   if (isLoading) {
@@ -225,6 +227,11 @@ export function TaskList({
                               <Calendar className="w-3 h-3" />
                               {dueLabel}
                             </Badge>
+                            {normalizeTaskPriority(task.priority) !== "medium" && (
+                              <Badge variant="outline" className={cn("text-xs", TASK_PRIORITY_COLORS[normalizeTaskPriority(task.priority)])}>
+                                {TASK_PRIORITY_LABELS[normalizeTaskPriority(task.priority)]}
+                              </Badge>
+                            )}
                             {task.assigned_to && (
                               <Badge variant="outline" className="text-xs gap-1">
                                 <User className="w-3 h-3" />

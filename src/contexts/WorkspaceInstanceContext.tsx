@@ -322,6 +322,11 @@ export function WorkspaceInstanceProvider({ children }: { children: ReactNode })
   );
 }
 
+/** Igual a useWorkspaceInstance, mas devolve undefined fora do provider (componentes da barra de topo). */
+export function useOptionalWorkspaceInstance() {
+  return useContext(WorkspaceInstanceContext);
+}
+
 export function useWorkspaceInstance() {
   const context = useContext(WorkspaceInstanceContext);
   if (context === undefined) {

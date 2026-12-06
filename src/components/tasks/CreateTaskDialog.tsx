@@ -37,6 +37,7 @@ interface CreateTaskDialogProps {
     assigned_to?: string;
     related_type?: TaskRelatedType;
     related_id?: string;
+    priority?: TaskPriority;
   }) => void;
   initialTitle?: string;
   initialDueDays?: number;
@@ -121,6 +122,7 @@ export function CreateTaskDialog({
     
     onCreateTask({
       title: title.trim(),
+      priority,
       due_at: (() => {
         if (!dueDate) return undefined;
         const d = new Date(dueDate);

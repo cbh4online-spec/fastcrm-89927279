@@ -42,22 +42,59 @@ export function followUpFor(kind: FollowUpKind, leadName: string, now: Date): { 
   }
 }
 
-/** O que acontece à lead quando se regista um resultado. */
+/**
+ * O que acontece à lead quando se regista um resultado.
+ * «Não atendeu» e «Voltar a ligar» nunca marcam sozinhos uma hora: `askWhen` diz que tarefa
+ * propor e o vendedor escolhe o dia e a hora (ou nenhuma) — ver `whenOptions`.
+ */
 export function outcomeEffects(outcome: ContactOutcome, currentStatus: string | null | undefined): {
   newStatus: string | null;
   followUp: FollowUpKind | null;
+  askWhen: FollowUpKind | null;
 } {
   const isNew = (currentStatus ?? "new") === "new";
   switch (outcome) {
     case "answered":
-      return { newStatus: isNew ? "in_progress" : null, followUp: null }; // o vendedor escolhe o passo seguinte
+      return { newStatus: isNew ? "in_progress" : null, followUp: null, askWhen: null }; // o vendedor escolhe o passo seguinte
     case "no_answer":
-      return { newStatus: isNew ? "in_progress" : null, followUp: "retry" };
+      return { newStatus: isNew ? "in_progress" : null, followUp: null, askWhen: "retry" };
     case "call_back":
-      return { newStatus: isNew ? "in_progress" : null, followUp: "call" };
+      return { newStatus: isNew ? "in_progress" : null, followUp: null, askWhen: "call" };
     case "not_interested":
-      return { newStatus: "completed", followUp: null };
+      return { newStatus: "completed", followUp: null, askWhen: null };
   }
+}
+
+/** Arredonda para cima ao múltiplo de `step` minutos, com segundos a zero. */
+export function roundUpToMinutes(d: Date, step: number): Date {
+  const r = new Date(d);
+  const hasRest = r.getSeconds() > 0 || r.getMilliseconds() > 0 || r.getMinutes() % step !== 0;
+  r.setSeconds(0, 0);
+  if (hasRest) r.setMinutes(Math.floor(r.getMinutes() / step) * step + step);
+  return r;
+}
+
+/** Sugestões de dia/hora para a nova tentativa; o vendedor pode também escolher outra data. */
+export function whenOptions(now: Date): { id: string; label: string; at: Date }[] {
+  const options: { id: string; label: string; at: Date }[] = [
+    // Minuto certo (segundos a zero): com segundos a tarefa contaria como «dia inteiro» (taskDue.ts).
+    { id: "2h", label: "Daqui a 2 horas", at: roundUpToMinutes(new Date(now.getTime() + 2 * 3_600_000), 5) },
+  ];
+  if (now.getHours() < 17) options.push({ id: "today18", label: "Hoje às 18:00", at: atHour(now, 0, 18) });
+  options.push({ id: "tomorrow10", label: "Amanhã às 10:00", at: atHour(now, 1, 10) });
+  options.push({ id: "in2days10", label: "Daqui a 2 dias às 10:00", at: atHour(now, 2, 10) });
+  return options;
+}
+
+/** Título da tarefa seguinte, com a data escolhida pelo vendedor. */
+export function followUpAt(kind: FollowUpKind, leadName: string, dueAt: Date): { title: string; dueAt: Date } {
+  return { title: followUpFor(kind, leadName, dueAt).title, dueAt };
+}
+
+/** Valor «AAAA-MM-DDTHH:MM» (hora local) para um campo datetime-local. */
+export function toDateTimeLocalValue(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
 /** «até às 23:56 · faltam 40 min» / «atrasada há 2 h» */

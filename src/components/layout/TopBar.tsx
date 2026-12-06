@@ -20,6 +20,7 @@ import { HelpSupportDropdown } from "./HelpSupportDropdown";
 import { ContextScoreIndicator } from "./ContextScoreIndicator";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { NewLeadToastListener } from "@/components/notifications/NewLeadToastListener";
+import { TaskReminderListener } from "@/components/notifications/TaskReminderListener";
 import { MessagesTopBarButton } from "./MessagesTopBarButton";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
 import { TopBarCreditsBadge } from "./TopBarCreditsBadge";
@@ -124,6 +125,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
         <MessagesTopBarButton />
         <NotificationBell />
         <NewLeadToastListener />
+        <TaskReminderListener />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
