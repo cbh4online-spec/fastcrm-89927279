@@ -1,4 +1,4 @@
-import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { escapeIlikeTerm, sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
@@ -43,7 +43,9 @@ export function useEntitySearch(): UseEntitySearchResult {
     setIsLoading(true);
     try {
       const cleanQuery = sanitizeIlikeTerm(query ?? "");
-    const searchTerm = cleanQuery ? `%${cleanQuery}%` : '%';
+      const searchTerm = cleanQuery ? `%${cleanQuery}%` : '%';
+      const cleanCompany = escapeIlikeTerm(query ?? "");
+      const companyTerm = cleanCompany ? `%${cleanCompany}%` : '%';
       
       const [contactsResult, companiesResult, leadsResult] = await Promise.all([
         supabase
@@ -57,7 +59,7 @@ export function useEntitySearch(): UseEntitySearchResult {
           .from('companies')
           .select('id, name, website, avatar_url, phone')
           .eq('workspace_id', currentWorkspace.id)
-          .ilike('name', searchTerm)
+          .ilike('name', companyTerm)
           .order('name')
           .limit(20),
         supabase
@@ -134,7 +136,7 @@ export function useEntitySearch(): UseEntitySearchResult {
   const searchCompanies = useCallback(async (query: string): Promise<SearchableEntity[]> => {
     if (!currentWorkspace?.id) return [];
     
-    const cleanQuery = sanitizeIlikeTerm(query ?? "");
+    const cleanQuery = escapeIlikeTerm(query ?? "");
     const searchTerm = cleanQuery ? `%${cleanQuery}%` : '%';
     
     const { data } = await supabase

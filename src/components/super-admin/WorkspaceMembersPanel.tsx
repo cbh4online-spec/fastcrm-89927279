@@ -1,4 +1,4 @@
-import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -130,7 +130,7 @@ export function WorkspaceMembersPanel({
       const { data, error } = await supabase
         .from("profiles")
         .select("id:user_id, email")
-        .ilike("email", `%${sanitizeIlikeTerm(searchEmail)}%`)
+        .ilike("email", `%${escapeIlikeTerm(searchEmail)}%`)
         .limit(5);
       
       if (error) throw error;

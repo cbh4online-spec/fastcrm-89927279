@@ -1,4 +1,4 @@
-import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,7 +52,7 @@ export function InsertPaymentLinkDialog({ open, onOpenChange, onInsert, recipien
         .order("name");
 
       if (search.trim()) {
-        query = query.ilike("name", `%${sanitizeIlikeTerm(search.trim())}%`);
+        query = query.ilike("name", `%${escapeIlikeTerm(search.trim())}%`);
       }
 
       const { data, error } = await query.limit(50);

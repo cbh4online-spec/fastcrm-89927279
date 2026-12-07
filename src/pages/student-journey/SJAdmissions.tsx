@@ -1,4 +1,4 @@
-import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -217,7 +217,7 @@ function OppDialog({ initial, stages, courses, cohorts, saving, converting, onCl
     queryKey: ["sj-adm-contacts", currentWorkspace?.id, contactSearch],
     enabled: !!currentWorkspace && contactSearch.trim().length >= 2,
     queryFn: async () => {
-      const { data, error } = await db.from("contacts").select("id,name,email").eq("workspace_id", currentWorkspace!.id).ilike("name", `%${sanitizeIlikeTerm(contactSearch.trim())}%`).limit(8);
+      const { data, error } = await db.from("contacts").select("id,name,email").eq("workspace_id", currentWorkspace!.id).ilike("name", `%${escapeIlikeTerm(contactSearch.trim())}%`).limit(8);
       if (error) throw error;
       return data as { id: string; name: string; email: string | null }[];
     },
