@@ -106374,6 +106374,66 @@ export type Database = {
           },
         ]
       }
+      whatsapp_group_workspace_routes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          group_id: string
+          id: string
+          instance_id: string
+          target_workspace_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          group_id: string
+          id?: string
+          instance_id: string
+          target_workspace_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          group_id?: string
+          id?: string
+          instance_id?: string
+          target_workspace_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_group_workspace_routes_target_workspace_id_fkey"
+            columns: ["target_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_group_workspace_routes_target_workspace_id_fkey"
+            columns: ["target_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "whatsapp_group_workspace_routes_target_workspace_id_fkey"
+            columns: ["target_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_group_workspace_routes_target_workspace_id_fkey"
+            columns: ["target_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       whatsapp_health_events: {
         Row: {
           connection_id: string | null
@@ -115996,6 +116056,14 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
+      delete_whatsapp_group_workspace_route: {
+        Args: {
+          p_actor_workspace_id: string
+          p_group_id: string
+          p_instance_id: string
+        }
+        Returns: boolean
+      }
       dm_add_member: {
         Args: { _conv_id: string; _user_id: string }
         Returns: undefined
@@ -117932,6 +118000,15 @@ export type Database = {
       set_store_visitor_score: {
         Args: { p_score: number; p_session_id: string; p_workspace_id: string }
         Returns: undefined
+      }
+      set_whatsapp_group_workspace_route: {
+        Args: {
+          p_actor_workspace_id: string
+          p_group_id: string
+          p_instance_id: string
+          p_target_workspace_id: string
+        }
+        Returns: string
       }
       settle_prospecting_search: {
         Args: { p_operation_id: string; p_response?: Json; p_success: boolean }

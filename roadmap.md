@@ -136,3 +136,11 @@
 - [x] Aplicar 0226 (conversão) e 0227 (avisos); os agendamentos foram criados pelas ferramentas próprias porque o migrador recusou inspeção/HTTP em SQL, preservando funções e cadências.
 - [x] Implantar task-reminders-digest com autenticação do agendador gerido e send-transactional-email com task-digest registado; 16 testes aprovados.
 - [x] Confirmar task-reminders-due-soon (ID 329, */5) e task-reminders-digest (ID 330, 3 * * * *) ativos; site não publicado.
+
+## Encaminhamento de grupos Z-API partilhados (2026-12-07)
+- [x] Criar regras por instância+grupo com leitura por membros e escrita validada para gestores dos dois workspaces.
+- [x] Criar as duas exceções para myMYA Hub e mover as respetivas conversas/mensagens sem apagar dados, com auditoria.
+- [x] Ligar o webhook às regras e manter o destino predefinido nos restantes grupos; testes das decisões criados.
+- [x] Acrescentar a escolha do workspace nas definições de WhatsApp; destinos e gravação idempotente validados com a sessão do Jorge.
+- [x] Confirmar os manipuladores list_whatsapp_groups (2 grupos) e get_whatsapp_group_messages (6 mensagens) no myMYA Hub com permissões reais; endpoint externo não republicado isoladamente porque a plataforma o inclui apenas na próxima publicação da app.
+- [x] Webhook publicado, 13 testes aprovados e compilação verificada; não alterar envio nem outros grupos. Uma mensagem de grupo nova não foi simulada.

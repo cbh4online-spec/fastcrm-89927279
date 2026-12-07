@@ -3,7 +3,8 @@
 //
 // A Z-API só tem um URL de webhook (?ws=<workspace>), por isso todas as
 // mensagens chegam a esse workspace. Regra:
-//   - grupos: ficam sempre no workspace do URL (comportamento atual);
+//   - grupos: usam a regra explícita de whatsapp_group_workspace_routes, se
+//     existir para esta instância + grupo; sem regra ficam no workspace do URL;
 //   - instância usada por um só workspace: workspace do URL (sem alterações);
 //   - instância partilhada, conversa 1:1: vai para o workspace que escreveu
 //     por último (mensagem outbound mais recente) a esse número, entre os
@@ -26,6 +27,8 @@ export interface RoutingCandidate {
 export interface RoutingDecisionInput {
   defaultWorkspaceId: string;
   isGroup: boolean;
+  /** Destino explícito do grupo; tem de partilhar a mesma instância. */
+  groupTargetWorkspaceId?: string | null;
   /** Workspaces com uma linha em whatsapp_zapi_connections com o mesmo instance_id. */
   sharingWorkspaceIds: string[];
   candidates: RoutingCandidate[];
@@ -40,10 +43,14 @@ export function threadKeysForPhone(phone: string | null | undefined): string[] {
 
 /** Decisão pura: devolve o workspace de destino. */
 export function chooseZapiTargetWorkspace(input: RoutingDecisionInput): string {
-  const { defaultWorkspaceId, isGroup, sharingWorkspaceIds, candidates } = input;
-  if (isGroup) return defaultWorkspaceId;
+  const { defaultWorkspaceId, isGroup, groupTargetWorkspaceId, sharingWorkspaceIds, candidates } = input;
   const allowed = new Set(sharingWorkspaceIds);
   allowed.add(defaultWorkspaceId);
+  if (isGroup) {
+    return groupTargetWorkspaceId && allowed.has(groupTargetWorkspaceId)
+      ? groupTargetWorkspaceId
+      : defaultWorkspaceId;
+  }
   if (allowed.size < 2) return defaultWorkspaceId;
 
   let best: string | null = null;
@@ -88,12 +95,14 @@ export async function resolveZapiTargetWorkspace(
   params: {
     defaultConnection: ZapiConnRef;
     isGroup: boolean;
+    groupId?: string | null;
     phoneDigits: string;
     /** LID sem sufixo, usado só quando não há número. */
     chatLid?: string | null;
   },
 ): Promise<ZapiRoutingResult> {
   const { defaultConnection, isGroup, phoneDigits } = params;
+  const groupId = params.groupId ?? null;
   const chatLid = params.chatLid ?? null;
   const defaultWs = defaultConnection.workspace_id;
   const fallback: ZapiRoutingResult = {
@@ -119,8 +128,33 @@ export async function resolveZapiTargetWorkspace(
     const sharingWorkspaceIds = [defaultWs, ...sharing.map((c) => c.workspace_id)];
     const sharedFallback: ZapiRoutingResult = { ...fallback, sharingWorkspaceIds };
 
+    if (isGroup) {
+      let groupTargetWorkspaceId: string | null = null;
+      if (groupId) {
+        const { data: routes, error: routeErr } = await admin
+          .from("whatsapp_group_workspace_routes")
+          .select("target_workspace_id")
+          .eq("instance_id", instanceId)
+          .eq("group_id", groupId)
+          .limit(1);
+        if (!routeErr && Array.isArray(routes) && routes[0]) {
+          groupTargetWorkspaceId = routes[0].target_workspace_id as string;
+        }
+      }
+      const target = chooseZapiTargetWorkspace({
+        defaultWorkspaceId: defaultWs,
+        isGroup,
+        groupTargetWorkspaceId,
+        sharingWorkspaceIds,
+        candidates: [],
+      });
+      if (target === defaultWs) return sharedFallback;
+      const targetConn = sharing.find((c) => c.workspace_id === target);
+      if (!targetConn) return sharedFallback;
+      return { workspaceId: target, connection: targetConn, sharingWorkspaceIds, rerouted: true };
+    }
+
     const keys = threadKeysForPhone(phoneDigits);
-    if (isGroup) return sharedFallback;
     if (keys.length === 0) {
       if (!chatLid) return sharedFallback;
       const { data: lidConvs, error: lidErr } = await admin

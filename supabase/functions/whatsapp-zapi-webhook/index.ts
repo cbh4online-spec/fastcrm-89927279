@@ -262,11 +262,12 @@ Deno.serve(async (req) => {
     }
 
     // Instância partilhada por vários workspaces: conversas 1:1 vão para o
-    // workspace que escreveu (outbound) por último a este número. Grupos e
-    // instâncias de um só workspace ficam no workspace do URL.
+    // workspace que escreveu (outbound) por último a este número. Grupos com
+    // regra explícita vão para o workspace escolhido; sem regra, ficam no URL.
     const routing = await resolveZapiTargetWorkspace(admin, {
       defaultConnection: { id: conn.id, workspace_id: workspaceId, instance_id: conn.instance_id ?? null },
       isGroup,
+      groupId: isGroup ? groupId : null,
       phoneDigits: isGroup ? '' : senderPhone,
       chatLid: isGroup ? null : chatLid,
     });
@@ -564,7 +565,7 @@ Deno.serve(async (req) => {
         const { data: groupRow } = await admin
           .from('whatsapp_zapi_groups')
           .select('id')
-          .eq('workspace_id', workspaceId)
+          .eq('workspace_id', targetWorkspaceId)
           .eq('group_id', groupId)
           .maybeSingle();
 
@@ -595,7 +596,7 @@ Deno.serve(async (req) => {
                 .eq('id', partRow.id);
             } else {
               await admin.from('whatsapp_zapi_group_participants').insert({
-                workspace_id: workspaceId,
+                workspace_id: targetWorkspaceId,
                 whatsapp_group_id: groupRow.id,
                 group_id: groupId,
                 participant_id_raw: participantIdent.participantIdRaw,
