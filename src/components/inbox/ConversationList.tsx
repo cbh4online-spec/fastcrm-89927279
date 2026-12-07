@@ -70,7 +70,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { EntityTagEditor } from "@/components/entity/EntityTagEditor";
 import { useUpdateConversationTags } from "@/hooks/useAutoTags";
 import { collectTagOptions, conversationTags, matchesTagFilter, mergeTags } from "@/lib/inbox/conversationTags";
-import { Tag as TagIcon, Clock as ClockIcon, Reply as ReplyIcon } from "lucide-react";
+import { Tag as TagIcon, Clock as ClockIcon, Reply as ReplyIcon, Users as UsersIcon } from "lucide-react";
+import { CONVERSATION_KIND_OPTIONS, isConversationKindFilter, matchesConversationKind, groupDisplayName, type ConversationKindFilter } from "@/lib/inbox/conversationKind";
+import { useSessionState } from "@/hooks/useListPaging";
 import { isSnoozed, isUnreplied, snoozeOptions } from "@/lib/inbox/snooze";
 import { useSnoozeConversation, useSnoozeSupport } from "@/hooks/useConversationSnooze";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -227,6 +229,7 @@ export function ConversationList({
     return () => window.clearInterval(timer);
   }, []);
   const [tagFilter, setTagFilter] = useState<string[]>([]);
+  const [kindFilter, setKindFilter] = useSessionState<ConversationKindFilter>("inbox:conversation-kind", "all", isConversationKindFilter);
   const [bulkTags, setBulkTags] = useState<string[]>([]);
   const [bulkTagOpen, setBulkTagOpen] = useState(false);
   const assignConversation = useAssignConversation();
@@ -428,6 +431,11 @@ export function ConversationList({
       filtered = filtered.filter((conv) => isUnreplied(conv));
     }
 
+    // Tipo de conversa (grupos / privadas)
+    if (kindFilter !== "all") {
+      filtered = filtered.filter((conv) => matchesConversationKind(conv as any, kindFilter));
+    }
+
     // Etiquetas da conversa
     if (tagFilter.length > 0) {
       filtered = filtered.filter((conv) => matchesTagFilter(conversationTags(conv), tagFilter));
@@ -439,7 +447,7 @@ export function ConversationList({
     }
 
     return filtered;
-  }, [conversations, search, activeTab, activeView, categoryFilter, user?.id, tagFilter, quickView, now]);
+  }, [conversations, search, activeTab, activeView, categoryFilter, user?.id, tagFilter, quickView, now, kindFilter]);
 
   const snoozedCount = useMemo(
     () => (conversations ?? []).filter((conv) => isSnoozed(conv, now)).length,
@@ -654,6 +662,23 @@ export function ConversationList({
             </div>
           </div>
 
+          {/* Tipo de conversa */}
+          <div className="flex items-center gap-1" role="group" aria-label="Tipo de conversa">
+            {CONVERSATION_KIND_OPTIONS.map((opt) => (
+              <Button
+                key={opt.id}
+                variant={kindFilter === opt.id ? "secondary" : "ghost"}
+                size="sm"
+                className="h-6 gap-1 px-1.5 text-[11px]"
+                aria-pressed={kindFilter === opt.id}
+                onClick={() => setKindFilter(opt.id)}
+              >
+                {opt.id === "groups" && <UsersIcon className="w-3 h-3" />}
+                {opt.label}
+              </Button>
+            ))}
+          </div>
+
           {/* Vistas rápidas */}
           <div className="flex items-center gap-1">
             <Button
@@ -857,7 +882,8 @@ export function ConversationList({
             <div className="divide-y divide-border/50">
               {processedConversations.map((conv, idx) => {
                 const ChannelIcon = channelIcons[conv.channel];
-                const displayName = conv.contact?.name || conv.lead?.name || conv.resolved_contact?.name || (conv as any).channel_metadata?.from_name || ((conv as any).channel_metadata?.source === "meta_page" ? (conv.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger") : null) || conv.external_thread_id || "Desconhecido";
+                const groupName = groupDisplayName(conv as any);
+                const displayName = groupName || conv.contact?.name || conv.lead?.name || conv.resolved_contact?.name || (conv as any).channel_metadata?.from_name || ((conv as any).channel_metadata?.source === "meta_page" ? (conv.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger") : null) || conv.external_thread_id || "Desconhecido";
                 const avatarUrl = (conv.lead as any)?.avatar_url || (conv.contact as any)?.avatar_url;
                 const isSelected = selectedIds.has(conv.id);
                 const hasUnread = conv.unread_count > 0;
@@ -942,7 +968,7 @@ export function ConversationList({
                                     "text-sm truncate cursor-help",
                                     hasUnread ? "font-bold text-foreground" : "font-normal text-foreground"
                                   )}>
-                                    {displayName}
+                                    {groupName && <UsersIcon className="inline w-3 h-3 mr-1 text-muted-foreground" aria-label="Grupo" />}{displayName}
                                   </span>
                                 </TooltipTrigger>
                                 <TooltipContent>
@@ -961,7 +987,7 @@ export function ConversationList({
                                 "text-sm truncate",
                                 hasUnread ? "font-bold text-foreground" : "font-normal text-foreground"
                               )}>
-                                {displayName}
+                                {groupName && <UsersIcon className="inline w-3 h-3 mr-1 text-muted-foreground" aria-label="Grupo" />}{displayName}
                               </span>
                             )}
                             {density !== "compact" && conv.resolved_contact && !conv.contact?.name && !conv.lead?.name && (

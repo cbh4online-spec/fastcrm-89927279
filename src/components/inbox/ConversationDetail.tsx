@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { groupDisplayName, groupMessageSender, isGroupConversation } from "@/lib/inbox/conversationKind";
 import { Link } from "react-router-dom";
 import { useConversation, useMarkConversationRead, useUpdateConversationStatus, useAssignConversation, useLinkConversationLead } from "@/hooks/useConversations";
 import { isToday, isYesterday, format as formatDateFns, isSameDay, differenceInHours, differenceInMinutes } from "date-fns";
@@ -271,7 +272,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-foreground text-sm truncate">
-                {conversation.lead?.name || (conversation as any).contact?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || (((conversation as any).channel_metadata as any)?.source === "meta_page" ? (conversation.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger") : null) || conversation.external_thread_id || "Desconhecido"}
+                {groupDisplayName(conversation as any) || conversation.lead?.name || (conversation as any).contact?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || (((conversation as any).channel_metadata as any)?.source === "meta_page" ? (conversation.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger") : null) || conversation.external_thread_id || "Desconhecido"}
               </h3>
               <Badge
                 variant="outline"
@@ -552,7 +553,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                       }}
                       senderName={
                         message.direction === "inbound"
-                          ? conversation.lead?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || "Desconhecido"
+                          ? groupMessageSender((message as { metadata?: unknown }).metadata) || (isGroupConversation(conversation as any) ? "Participante" : null) || conversation.lead?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || "Desconhecido"
                           : undefined
                       }
                       companyName="Você"
