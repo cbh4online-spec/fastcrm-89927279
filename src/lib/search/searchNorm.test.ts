@@ -19,6 +19,8 @@ describe("pesquisa sem acentos no servidor", () => {
     expect(searchNormWords("  João  Conceição ")).toEqual(["joao", "conceicao"]);
     expect(searchNormWords("Silva, Lda (Porto)")).toEqual(["silva", "lda", "porto"]);
     expect(searchNormWords("   ")).toEqual([]);
+    // A migração search_norm_nfd_parity aplica a mesma regra no servidor (NFD sem diacríticos).
+    expect(searchNormWords("Peña Muñoz")).toEqual(["pena", "munoz"]);
   });
 
   it("verifica o servidor uma só vez por tabela", async () => {
