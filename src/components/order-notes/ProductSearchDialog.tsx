@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -41,7 +42,7 @@ export function ProductSearchDialog({ open, onClose, onSelect }: ProductSearchDi
         .limit(20);
 
       if (search.trim()) {
-        query = query.or(`name.ilike.%${search}%,sku.ilike.%${search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(search)}%,sku.ilike.%${sanitizeIlikeTerm(search)}%`);
       }
 
       const { data, error } = await query;

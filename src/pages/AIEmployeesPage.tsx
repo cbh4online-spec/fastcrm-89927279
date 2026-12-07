@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useBots, type Bot as BotType } from "@/hooks/useBots";
@@ -53,8 +54,8 @@ export default function AIEmployeesPage() {
   };
 
   const filtered = bots.filter(b =>
-    b.name.toLowerCase().includes(search.toLowerCase()) ||
-    (b.description || "").toLowerCase().includes(search.toLowerCase())
+    b.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+    (b.description || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   return (

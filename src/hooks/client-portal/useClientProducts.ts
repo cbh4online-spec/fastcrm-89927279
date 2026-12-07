@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -144,7 +145,7 @@ export function useClientProducts(
         .order("name");
 
       if (filters.search) {
-        query = query.or(`name.ilike.%${filters.search}%,sku.ilike.%${filters.search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(filters.search)}%,sku.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
 
       if (filters.category) {

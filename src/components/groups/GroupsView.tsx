@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useGroups, useCreateGroup, useUpdateGroup, useDeleteGroup, Group } from "@/hooks/useGroups";
@@ -67,7 +68,7 @@ export function GroupsView() {
   const [formTelegramChatId, setFormTelegramChatId] = useState("");
 
   const filtered = (groups || []).filter((g) => {
-    const matchesSearch = g.name.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = g.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     const matchesPurpose = filterPurpose === "all" || g.purpose === filterPurpose;
     return matchesSearch && matchesPurpose;
   });

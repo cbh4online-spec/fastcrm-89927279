@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -120,7 +121,7 @@ export function useDocumentJobs(filters?: DocumentFilters) {
 
       if (filters?.search) {
         query = query.or(
-          `file_name.ilike.%${filters.search}%,ocr_text.ilike.%${filters.search}%`
+          `file_name.ilike.%${sanitizeIlikeTerm(filters.search)}%,ocr_text.ilike.%${sanitizeIlikeTerm(filters.search)}%`
         );
       }
 

@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
@@ -222,7 +223,7 @@ export function useBugReportsAdmin(filters: {
       }
       if (filters.search?.trim()) {
         query = query.or(
-          `title.ilike.%${filters.search}%,ticket_number.ilike.%${filters.search}%,user_email.ilike.%${filters.search}%`
+          `title.ilike.%${sanitizeIlikeTerm(filters.search)}%,ticket_number.ilike.%${sanitizeIlikeTerm(filters.search)}%,user_email.ilike.%${sanitizeIlikeTerm(filters.search)}%`
         );
       }
 

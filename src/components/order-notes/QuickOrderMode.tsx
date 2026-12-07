@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -98,7 +99,7 @@ export function QuickOrderMode() {
         .eq("status", "active")
         .order("name")
         .limit(60);
-      if (debounced) q = q.or(`name.ilike.%${debounced}%,sku.ilike.%${debounced}%`);
+      if (debounced) q = q.or(`name.ilike.%${sanitizeIlikeTerm(debounced)}%,sku.ilike.%${sanitizeIlikeTerm(debounced)}%`);
       if (activeCategory !== "all") q = q.eq("category", activeCategory);
       const { data, error } = await q;
       if (error) throw error;

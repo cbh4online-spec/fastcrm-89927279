@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -38,7 +39,7 @@ export default function HRDepartmentsPage() {
   });
 
   const filtered = departments?.filter((d) =>
-    d.name.toLowerCase().includes(search.toLowerCase())
+    d.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   const activeDepts = departments?.filter((d) => d.is_active).length ?? 0;

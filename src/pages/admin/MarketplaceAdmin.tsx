@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -47,8 +48,8 @@ export default function MarketplaceAdmin() {
 
   // Filter modules
   const filteredModules = allModules.filter(module =>
-    module.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    module.tagline.toLowerCase().includes(searchQuery.toLowerCase())
+    module.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) ||
+    module.tagline.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery))
   );
 
   const getStatusBadge = (status: string) => {

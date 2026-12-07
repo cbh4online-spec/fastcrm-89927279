@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,7 +32,7 @@ function RFCDealsPage() {
     let list = (dealScores || []).filter((d: any) => {
       const opp = d.opportunities;
       if (!opp || ["won", "lost"].includes(opp.status)) return false;
-      if (search && !(opp.title?.toLowerCase().includes(search.toLowerCase()) || opp.companies?.name?.toLowerCase().includes(search.toLowerCase()))) return false;
+      if (search && !(opp.title?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) || opp.companies?.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)))) return false;
       if (probFilter === "high" && d.probability_score < 70) return false;
       if (probFilter === "medium" && (d.probability_score < 40 || d.probability_score >= 70)) return false;
       if (probFilter === "low" && d.probability_score >= 40) return false;

@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -250,8 +251,8 @@ export function ProductRelationsTab({ product }: ProductRelationsTabProps) {
         .limit(10);
 
       const [byName, bySku] = await Promise.all([
-        baseQuery().ilike("name", `%${debouncedSearch}%`),
-        baseQuery().ilike("sku", `%${debouncedSearch}%`),
+        baseQuery().ilike("name", `%${sanitizeIlikeTerm(debouncedSearch)}%`),
+        baseQuery().ilike("sku", `%${sanitizeIlikeTerm(debouncedSearch)}%`),
       ]);
 
       // Merge and deduplicate

@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -76,9 +77,9 @@ export function KnowledgeEntryList({
 
   const filtered = entries.filter(entry => {
     const matchesSearch = 
-      entry.title.toLowerCase().includes(search.toLowerCase()) ||
-      entry.content?.toLowerCase().includes(search.toLowerCase()) ||
-      entry.question?.toLowerCase().includes(search.toLowerCase());
+      entry.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      entry.content?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      entry.question?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     
     const matchesStatus = statusFilter === 'all' || entry.status === statusFilter;
     const matchesType = typeFilter === 'all' || entry.entryType === typeFilter;

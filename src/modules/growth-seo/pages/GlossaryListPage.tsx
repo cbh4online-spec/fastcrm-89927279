@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SEOPublicLayout } from '../components/layout/SEOPublicLayout';
@@ -57,9 +58,9 @@ export default function GlossaryListPage() {
 
   // Filter and group entities
   const filteredEntities = data?.entities?.filter(entity =>
-    entity.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    entity.tldr?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    entity.meta_description?.toLowerCase().includes(searchQuery.toLowerCase())
+    entity.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) ||
+    entity.tldr?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) ||
+    entity.meta_description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery))
   ) || [];
   const groupedEntities = groupByLetter(filteredEntities);
   const letters = Object.keys(groupedEntities).sort();

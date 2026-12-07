@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useParams, Link } from "react-router-dom";
 import { usePublicWorkspace, usePublicJobs, usePublicExternalJobs } from "@/hooks/hr/usePublicJobs";
 import { usePublicPortalJobs } from "@/hooks/hr/usePortalCompany";
@@ -117,8 +118,8 @@ export default function CareersPage() {
 
   const filtered = useMemo(() => {
     return allJobs.filter(j => {
-      if (search && !j.title.toLowerCase().includes(search.toLowerCase()) &&
-          !(j.company_name?.toLowerCase().includes(search.toLowerCase()))) return false;
+      if (search && !j.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) &&
+          !(j.company_name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)))) return false;
       if (typeFilter !== "all" && j.employment_type !== typeFilter) return false;
       if (remoteFilter !== "all" && j.remote_option !== remoteFilter) return false;
       if (sourceFilter === "internal" && j.source !== "internal") return false;

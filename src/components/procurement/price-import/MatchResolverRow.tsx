@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import React, { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ export function MatchResolverRow({ rowId, productName, workspaceId, onMatch }: M
       .from("products")
       .select("id, name, sku, barcode")
       .eq("workspace_id", workspaceId)
-      .ilike("name", `%${q}%`)
+      .ilike("name", `%${sanitizeIlikeTerm(q)}%`)
       .limit(10);
     setResults(data || []);
     setLoading(false);

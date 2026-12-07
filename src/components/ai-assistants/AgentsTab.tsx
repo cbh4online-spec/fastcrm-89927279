@@ -2,6 +2,7 @@
  * Agents Tab - List and manage AI agents with inline autopilot config
  */
 
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useAIChannelAgents } from "@/hooks/useAIChannelAgents";
 import { useKnowledgeBase } from "@/hooks/useKnowledgeBase";
@@ -42,9 +43,9 @@ export function AgentsTab({ searchValue }: AgentsTabProps) {
 
   // Filter agents by search
   const filteredAgents = agents.filter(agent =>
-    agent.name.toLowerCase().includes(searchValue.toLowerCase()) ||
-    agent.description?.toLowerCase().includes(searchValue.toLowerCase()) ||
-    AGENT_CHANNELS[agent.channel]?.label.toLowerCase().includes(searchValue.toLowerCase())
+    agent.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue)) ||
+    agent.description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue)) ||
+    AGENT_CHANNELS[agent.channel]?.label.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue))
   );
 
   // Group by channel

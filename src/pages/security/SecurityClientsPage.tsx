@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecurityClients } from "@/hooks/security/useSecurityClients";
@@ -37,7 +38,7 @@ export default function SecurityClientsPage() {
 
   const filtered = clients.filter((c: any) =>
     [c.name, c.nif, c.trade_name, c.primary_email, c.primary_phone, c.fiscal_locality]
-      .filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase())
+      .filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   return (

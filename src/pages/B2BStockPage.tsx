@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useCallback } from "react";
 import { useProductInventory } from "@/hooks/useProductInventory";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -38,7 +39,7 @@ export default function B2BStockPage() {
   }, [lookup]);
 
   const filtered = inventory.filter((i) =>
-    !search || i.product?.name?.toLowerCase().includes(search.toLowerCase()) || i.product?.sku?.toLowerCase().includes(search.toLowerCase())
+    !search || i.product?.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) || i.product?.sku?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   const handleAdjust = async () => {

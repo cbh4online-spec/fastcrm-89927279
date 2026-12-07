@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecurityDocuments } from "@/hooks/security/useSecurityDocuments";
@@ -35,7 +36,7 @@ export default function SecurityDocumentsPage() {
   const filtered = documents.filter((d: any) => {
     const site = (d.security_systems as any)?.security_installation_sites as any;
     return [d.document_type, site?.site_name, d.template_key]
-      .filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase());
+      .filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
   });
 
   const docTypes = [

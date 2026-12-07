@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecuritySystems } from "@/hooks/security/useSecuritySystems";
@@ -40,7 +41,7 @@ export default function SecuritySystemsPage() {
 
   const filtered = systems.filter((s: any) => {
     const matchSearch = [s.main_brand, s.main_model, (s.security_installation_sites as any)?.site_name]
-      .filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase());
+      .filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     const matchType = typeFilter === "all" || s.system_type === typeFilter;
     const matchStatus = statusFilter === "all" || s.status === statusFilter;
     return matchSearch && matchType && matchStatus;

@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -170,8 +171,8 @@ export default function SJProfiles() {
     const now = new Date();
     return enrichedProfiles.filter((p) => {
       const matchesSearch =
-        p.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.full_name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) ||
+        p.email?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) ||
         p.phone?.includes(searchQuery);
       const matchesStage = stageFilter === "all" || p.lifecycle_stage === stageFilter;
       const matchesRisk = riskFilter === "all" || p.dropout_risk === riskFilter;

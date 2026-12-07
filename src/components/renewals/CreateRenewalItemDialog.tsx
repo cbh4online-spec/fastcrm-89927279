@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useRef, useEffect } from "react";
 import { useCreateRenewalItem } from "@/hooks/useRenewals";
 import { useQuery } from "@tanstack/react-query";
@@ -50,7 +51,7 @@ export function CreateRenewalItemDialog({ contractId, open, onOpenChange }: Prop
         .limit(10);
 
       if (debouncedSearch.trim()) {
-        query = query.or(`name.ilike.%${debouncedSearch}%,sku.ilike.%${debouncedSearch}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(debouncedSearch)}%,sku.ilike.%${sanitizeIlikeTerm(debouncedSearch)}%`);
       }
 
       const { data, error } = await query;

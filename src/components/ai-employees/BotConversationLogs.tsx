@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -83,9 +84,9 @@ export function BotConversationLogs({ bot }: BotConversationLogsProps) {
 
   const filteredRuns = search
     ? runs.filter((r: any) =>
-        JSON.stringify(r.input_payload || "").toLowerCase().includes(search.toLowerCase()) ||
-        JSON.stringify(r.output_payload || "").toLowerCase().includes(search.toLowerCase()) ||
-        (r.error_message || "").toLowerCase().includes(search.toLowerCase())
+        JSON.stringify(r.input_payload || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+        JSON.stringify(r.output_payload || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+        (r.error_message || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
       )
     : runs;
 

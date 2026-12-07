@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
@@ -213,7 +214,7 @@ function InvoiceDialog({ enrollmentId, contactId, onClose }: Props & { onClose: 
       let query = db.from("invoices").select("id, invoice_number, client_name, total, status, issue_date, document_type")
         .eq("workspace_id", ws).order("issue_date", { ascending: false }).limit(20);
       const term = q.trim().replace(/[%,()]/g, "");
-      if (term) query = query.or(`invoice_number.ilike.%${term}%,client_name.ilike.%${term}%`);
+      if (term) query = query.or(`invoice_number.ilike.%${sanitizeIlikeTerm(term)}%,client_name.ilike.%${sanitizeIlikeTerm(term)}%`);
       else if (contactId) query = query.eq("contact_id", contactId);
       const { data, error } = await query;
       if (error) throw error;

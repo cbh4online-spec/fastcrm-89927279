@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -43,7 +44,7 @@ function SkuLookup({
       .from("products")
       .select("name, short_description, base_price, images, sku")
       .eq("workspace_id", workspaceId!)
-      .or(`sku.ilike.%${trimmed}%,name.ilike.%${trimmed}%`)
+      .or(`sku.ilike.%${sanitizeIlikeTerm(trimmed)}%,name.ilike.%${sanitizeIlikeTerm(trimmed)}%`)
       .limit(5) as any);
     if (error) throw error;
     return (data || []).map((p: any) => ({ ...p, _source: "catalog" as const }));

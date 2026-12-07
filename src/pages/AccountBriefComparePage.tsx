@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { ModuleGuard } from "@/components/guards/ModuleGuard";
@@ -27,7 +28,7 @@ export default function AccountBriefComparePage() {
 
   const filteredAccounts = accounts.filter(a =>
     !selectedIds.includes(a.id) &&
-    (a.name.toLowerCase().includes(search.toLowerCase()) || a.domain.toLowerCase().includes(search.toLowerCase()))
+    (a.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) || a.domain.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)))
   );
 
   const selectedAccounts = accounts.filter(a => selectedIds.includes(a.id));

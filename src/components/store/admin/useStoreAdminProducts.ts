@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -81,7 +82,7 @@ export function useStoreAdminProducts(search: string) {
         .order("name", { ascending: true });
 
       if (search) {
-        query = query.or(`name.ilike.%${search}%,sku.ilike.%${search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(search)}%,sku.ilike.%${sanitizeIlikeTerm(search)}%`);
       }
 
       const { data, error } = await query;

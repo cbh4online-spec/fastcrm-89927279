@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useObjectRelationships, useCreateRelationship, useDeleteRelationship, ObjectRelationship } from "@/hooks/useObjectRelationships";
 import { useCustomObjects, useObjectRecords } from "@/hooks/useCustomObjects";
@@ -191,7 +192,7 @@ function AddRelationshipForm({ recordId, objectId, onDone }: { recordId: string;
 
   const filteredRecords = allRecords.filter((r) => {
     if (!search) return true;
-    return r.displayName.toLowerCase().includes(search.toLowerCase());
+    return r.displayName.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
   });
 
   // All available target objects: core + custom

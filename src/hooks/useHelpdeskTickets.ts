@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -83,7 +84,7 @@ export function useHelpdeskTickets(filters?: TicketFilters) {
         query = query.eq("assigned_to", filters.assigned_to);
       }
       if (filters?.search) {
-        query = query.or(`subject.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
+        query = query.or(`subject.ilike.%${sanitizeIlikeTerm(filters.search)}%,description.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
 
       const { data, error } = await query;

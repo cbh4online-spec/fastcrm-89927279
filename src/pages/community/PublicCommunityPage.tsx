@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useParams, useNavigate, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -116,7 +117,7 @@ export default function PublicCommunityPage() {
 
   const filteredTopics = topics.filter((t: any) => {
     const matchesCategory = !selectedCategory || t.category_id === selectedCategory;
-    const matchesSearch = !searchQuery || t.title.toLowerCase().includes(searchQuery.toLowerCase()) || t.content.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = !searchQuery || t.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) || t.content.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery));
     return matchesCategory && matchesSearch;
   });
 

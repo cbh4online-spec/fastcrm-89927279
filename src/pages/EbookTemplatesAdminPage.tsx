@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useEbookTemplates, useUpdateEbookTemplate, useDuplicateEbookTemplate } from "@/hooks/useEbookTemplates";
@@ -23,7 +24,7 @@ export default function EbookTemplatesAdminPage() {
   const [previewTemplate, setPreviewTemplate] = useState<EbookTemplate | null>(null);
 
   const filtered = templates.filter(t =>
-    t.name.toLowerCase().includes(search.toLowerCase())
+    t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   return (

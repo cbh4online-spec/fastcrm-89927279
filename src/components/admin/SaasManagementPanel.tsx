@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +31,7 @@ export function SaasManagementPanel() {
   const [syncingWorkspace, setSyncingWorkspace] = useState<string | null>(null);
 
   const filteredWorkspaces = (workspaces || []).filter((ws: AllWorkspace) =>
-    ws.name.toLowerCase().includes(searchQuery.toLowerCase())
+    ws.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery))
   );
 
   const handleSyncStripe = async (workspaceId: string) => {

@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -123,7 +124,7 @@ function SetupPhase({
   const { data: listings = [] } = useMyC2CListings(workspaceId);
   const activeListings = listings.filter((l) => l.status === "active");
   const filteredListings = activeListings.filter((l) =>
-    l.title.toLowerCase().includes(productSearch.toLowerCase())
+    l.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(productSearch))
   );
 
   const createLive = useCreateLivestream();

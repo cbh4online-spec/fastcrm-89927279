@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,7 +29,7 @@ export default function OnboardingProjectsPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const filtered = projects.filter((p: any) => {
-    const matchesSearch = !search || p.title?.toLowerCase().includes(search.toLowerCase()) || p.customer_company_name?.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = !search || p.title?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) || p.customer_company_name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     const matchesStatus = statusFilter === "all" || p.status === statusFilter;
     return matchesSearch && matchesStatus;
   });

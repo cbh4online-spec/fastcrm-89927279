@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
@@ -83,7 +84,7 @@ export function useTemplates(filters: TemplateFilters = {}) {
         .order('updated_at', { ascending: false });
 
       if (filters.search) {
-        query = query.or(`name.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(filters.search)}%,description.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
       if (filters.type && filters.type !== 'all') {
         query = query.eq('type', filters.type);

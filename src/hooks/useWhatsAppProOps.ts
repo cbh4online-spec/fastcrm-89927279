@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -56,7 +57,7 @@ export function useWhatsAppWebhookLogs(filters: WebhookLogFilters = {}, limit = 
         .limit(limit);
       if (filters.eventType) q = q.eq("event_type", filters.eventType);
       if (filters.provider) q = q.eq("provider_name", filters.provider);
-      if (filters.phone) q = q.ilike("phone", `%${filters.phone}%`);
+      if (filters.phone) q = q.ilike("phone", `%${sanitizeIlikeTerm(filters.phone)}%`);
       if (filters.processed === "processed") q = q.eq("processed", true);
       if (filters.processed === "errors") q = q.not("error_message", "is", null);
       const { data, error } = await q;

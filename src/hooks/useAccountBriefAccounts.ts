@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -56,7 +57,7 @@ export function useAccountBriefAccounts(filters?: AccountFilters) {
       if (filters?.favorite) query = query.eq("favorite", true);
       if (filters?.minScore) query = query.gte("total_score", filters.minScore);
       if (filters?.search) {
-        query = query.or(`name.ilike.%${filters.search}%,domain.ilike.%${filters.search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(filters.search)}%,domain.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
 
       const { data, error } = await query;

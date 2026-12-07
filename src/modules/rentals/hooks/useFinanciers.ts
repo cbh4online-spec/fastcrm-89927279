@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -49,7 +50,7 @@ export function useFinanciers(search?: string) {
         .eq("is_financier", true)
         .order("name", { ascending: true })
         .limit(500);
-      if (search) q = q.or(`name.ilike.%${search}%,tax_id.ilike.%${search}%`);
+      if (search) q = q.or(`name.ilike.%${sanitizeIlikeTerm(search)}%,tax_id.ilike.%${sanitizeIlikeTerm(search)}%`);
       const { data, error } = await q;
       if (error) throw error;
       return (data ?? []) as Financier[];

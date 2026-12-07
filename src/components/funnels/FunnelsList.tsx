@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
@@ -842,8 +843,8 @@ export function FunnelsList() {
 
           {(() => {
             const filtered = captureTypes.filter((ct) =>
-              ct.label.toLowerCase().includes(captureSearch.toLowerCase()) ||
-              ct.key.toLowerCase().includes(captureSearch.toLowerCase())
+              ct.label.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(captureSearch)) ||
+              ct.key.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(captureSearch))
             );
             return filtered.length === 0 ? (
               <Card className="border-dashed">

@@ -139,7 +139,7 @@ export function useSmartContacts(filters?: SmartContactsFilters): ReturnType<typ
         query = query.eq("source", filters.source);
       }
       if (filters?.company) {
-        { const t = sanitizeIlikeTerm(filters.company); if (t) query = query.ilike("company", `%${t}%`); }
+        { const t = sanitizeIlikeTerm(filters.company); if (t) query = query.ilike("company", `%${sanitizeIlikeTerm(t)}%`); }
       }
       if (filters?.contactType && filters.contactType !== "all") {
         query = query.eq("ai_contact_type", filters.contactType);

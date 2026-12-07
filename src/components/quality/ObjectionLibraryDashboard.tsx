@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +15,7 @@ export function ObjectionLibraryDashboard() {
   const types = Array.from(new Set(items.map((i) => i.objection_type)));
   const filtered = items.filter((i) => {
     if (type !== "all" && i.objection_type !== type) return false;
-    if (search && !`${i.title} ${i.description ?? ""}`.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search && !`${i.title} ${i.description ?? ""}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))) return false;
     return true;
   });
 

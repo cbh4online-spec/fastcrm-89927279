@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -72,7 +73,7 @@ export function buildContactsQuery(workspaceId: string, filters: SegmentFilters)
   if (filters.has_email === true) q = q.not("email", "is", null);
   if (filters.has_email === false) q = q.is("email", null);
   if (filters.country) q = q.ilike("country", filters.country);
-  if (filters.city) q = q.ilike("city", `%${filters.city}%`);
+  if (filters.city) q = q.ilike("city", `%${sanitizeIlikeTerm(filters.city)}%`);
   if (filters.source) q = q.eq("source", filters.source);
 
   if (typeof filters.last_contact_days === "number") {
@@ -89,7 +90,7 @@ export function buildContactsQuery(workspaceId: string, filters: SegmentFilters)
   }
   if (filters.search) {
     const s = filters.search.replace(/[%,]/g, "");
-    q = q.or(`name.ilike.%${s}%,email.ilike.%${s}%,company.ilike.%${s}%`);
+    q = q.or(`name.ilike.%${sanitizeIlikeTerm(s)}%,email.ilike.%${sanitizeIlikeTerm(s)}%,company.ilike.%${sanitizeIlikeTerm(s)}%`);
   }
   return q;
 }

@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -23,7 +24,7 @@ export function MentionTextarea({ value, onChange, onKeyDown, placeholder, class
 
   const filtered = members.filter(m => {
     const name = m.profile?.full_name || m.profile?.email || '';
-    return name.toLowerCase().includes(search.toLowerCase());
+    return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {

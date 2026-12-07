@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -103,7 +104,7 @@ export default function FastClubPage() {
   const tier = tierConfig[tierInfo.tier] || tierConfig.bronze;
 
   const filteredTopics = searchQuery
-    ? topics.filter(t => t.title.toLowerCase().includes(searchQuery.toLowerCase()) || t.content.toLowerCase().includes(searchQuery.toLowerCase()))
+    ? topics.filter(t => t.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) || t.content.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)))
     : topics;
 
   const categoryMap = new Map(categories.map(c => [c.id, c]));

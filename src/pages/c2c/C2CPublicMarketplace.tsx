@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useRef, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -48,7 +49,7 @@ function usePublicListings(workspaceId: string | undefined, filters?: C2CListing
       if (filters?.minPrice) query = query.gte("price", filters.minPrice);
       if (filters?.maxPrice) query = query.lte("price", filters.maxPrice);
       if (filters?.condition) query = query.eq("condition", filters.condition);
-      if (filters?.search) query = query.or(`title.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
+      if (filters?.search) query = query.or(`title.ilike.%${sanitizeIlikeTerm(filters.search)}%,description.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
 
       query = query.order("is_featured", { ascending: false }).order("created_at", { ascending: false });
 

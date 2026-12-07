@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -17,8 +18,8 @@ export function CannedResponsePicker({ onSelect }: CannedResponsePickerProps) {
 
   const filtered = responses.filter(
     (r) =>
-      r.title.toLowerCase().includes(search.toLowerCase()) ||
-      (r.shortcut && r.shortcut.toLowerCase().includes(search.toLowerCase()))
+      r.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      (r.shortcut && r.shortcut.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)))
   );
 
   return (

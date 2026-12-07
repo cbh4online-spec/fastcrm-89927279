@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -34,7 +35,7 @@ export function useWhatsAppConsents(filters: ConsentFilters = {}) {
 
       if (filters.status && filters.status !== "all") query = query.eq("status", filters.status);
       if (filters.source && filters.source !== "all") query = query.eq("source", filters.source);
-      if (filters.search?.trim()) query = query.ilike("phone", `%${filters.search.trim()}%`);
+      if (filters.search?.trim()) query = query.ilike("phone", `%${sanitizeIlikeTerm(filters.search.trim())}%`);
 
       const { data, error } = await query;
       if (error) throw error;

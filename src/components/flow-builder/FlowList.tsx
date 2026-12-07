@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from 'react';
 import { Plus, Workflow, MoreVertical, Play, Pause, Trash2, Edit, ChevronRight } from 'lucide-react';
 import { ConversationalFlow, FlowStatus, GOAL_TYPE_CONFIG, GoalType } from '@/types/conversational-flows';
@@ -39,8 +40,8 @@ export function FlowList({
   const [search, setSearch] = useState('');
 
   const filteredFlows = flows.filter(f => 
-    f.name.toLowerCase().includes(search.toLowerCase()) ||
-    f.description?.toLowerCase().includes(search.toLowerCase())
+    f.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+    f.description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   return (

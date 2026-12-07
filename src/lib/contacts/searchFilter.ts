@@ -1,7 +1,7 @@
 import { phoneIlikePattern, phoneQueryDigits, stripInvisible } from "@/lib/search/phoneSearch";
 
 /** Torna o texto seguro para filtros ilike dentro de .or(...) (vírgulas/parênteses partem o filtro). */
-export function sanitizeIlikeTerm(raw: string): string {
+export function sanitizeIlikeTerm(raw: unknown): string {
   return stripInvisible(raw)
     .replace(/[,()]/g, " ")
     .replace(/[\\%_]/g, (m) => `\\${m}`)

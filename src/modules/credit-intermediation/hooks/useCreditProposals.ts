@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -68,7 +69,7 @@ export function useCreditProposals(filters?: {
 
       if (filters?.search) {
         query = query.or(
-          `reference_number.ilike.%${filters.search}%,entity_name.ilike.%${filters.search}%`
+          `reference_number.ilike.%${sanitizeIlikeTerm(filters.search)}%,entity_name.ilike.%${sanitizeIlikeTerm(filters.search)}%`
         );
       }
 

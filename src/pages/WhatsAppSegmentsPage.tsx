@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
@@ -470,7 +471,7 @@ function TagPicker({ label, available, selected, onToggle }: {
 }) {
   const [query, setQuery] = useState("");
   const filtered = useMemo(
-    () => available.filter((t) => t.toLowerCase().includes(query.toLowerCase())),
+    () => available.filter((t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(query))),
     [available, query],
   );
   return (

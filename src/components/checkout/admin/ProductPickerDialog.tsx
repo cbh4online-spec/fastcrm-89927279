@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -64,7 +65,7 @@ export function ProductPickerDialog({ open, onOpenChange, onSelect, title = "Esc
         .eq("workspace_id", currentWorkspace!.id)
         .order("name")
         .limit(30);
-      if (debounced) q = q.or(`name.ilike.%${debounced}%,sku.ilike.%${debounced}%`);
+      if (debounced) q = q.or(`name.ilike.%${sanitizeIlikeTerm(debounced)}%,sku.ilike.%${sanitizeIlikeTerm(debounced)}%`);
       const { data, error } = await q;
       if (error) throw error;
       return (data ?? []).map((p: any) => ({
