@@ -37,7 +37,7 @@ DO $$ BEGIN
 END $$;
 
 -- Reserva a próxima mensagem automática de WhatsApp que pode sair agora neste workspace.
--- Devolve {state}: claimed | idle | outside_window | daily_limit | wait | skipped.
+-- Devolve {state}: claimed | idle | unsupported_provider | outside_window | daily_limit | wait | skipped.
 CREATE OR REPLACE FUNCTION public.sequence_auto_claim_next(p_workspace_id uuid)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
@@ -61,11 +61,21 @@ DECLARE
   v_phone text;
   v_eligible boolean := false;
   v_reason text;
+  v_provider text;
 BEGIN
   IF uid IS NULL OR NOT (public.is_workspace_member(uid, p_workspace_id) OR public.is_super_admin(uid)) THEN
     RAISE EXCEPTION 'Workspace access denied' USING ERRCODE = '42501';
   END IF;
   v_manager := public.is_workspace_manager_or_admin(p_workspace_id, uid);
+
+  -- Só ligações sem modelos (Z-API). Mesma escolha de instância que ensure_whatsapp_provider_instance,
+  -- sem a criar: com a API oficial da Meta um texto livre a frio seria recusado e a mensagem ficaria
+  -- em erro, por isso essas filas ficam intactas.
+  SELECT provider_name INTO v_provider FROM public.whatsapp_provider_instances
+   WHERE workspace_id = p_workspace_id AND active = true ORDER BY created_at ASC LIMIT 1;
+  IF v_provider IS NOT NULL AND v_provider NOT IN ('zapi', 'zapy') THEN
+    RETURN jsonb_build_object('state', 'unsupported_provider');
+  END IF;
 
   -- Uma reserva de cada vez por workspace: duas abas ou dois utilizadores nunca reservam em paralelo.
   PERFORM pg_advisory_xact_lock(hashtextextended('sequence_auto:' || p_workspace_id::text, 0));

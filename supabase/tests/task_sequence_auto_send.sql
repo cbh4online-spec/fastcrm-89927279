@@ -7,6 +7,7 @@ ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS email text, ADD COLUMN IF NOT 
 ALTER TABLE public.contacts ADD COLUMN IF NOT EXISTS email text;
 CREATE TABLE IF NOT EXISTS public.conversations(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),workspace_id uuid,channel text,lead_id uuid,contact_id uuid,external_thread_id text);
 CREATE TABLE IF NOT EXISTS public.messages(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),conversation_id uuid,direction text,sent_at timestamptz DEFAULT now());
+CREATE TABLE IF NOT EXISTS public.whatsapp_provider_instances(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),workspace_id uuid,provider_name text,active boolean DEFAULT true,created_at timestamptz DEFAULT now());
 DO $$
 DECLARE w uuid:='430c7917-8398-4c71-9c2d-d39389ad04e5'; admin_id uuid:='00000000-0000-0000-0000-000000000001'; owner_id uuid:='00000000-0000-0000-0000-000000000002'; other_id uuid:='00000000-0000-0000-0000-000000000004';
  l1 uuid:='00000000-0000-0000-0000-000000000010'; l2 uuid:='00000000-0000-0000-0000-000000000011'; l3 uuid:='00000000-0000-0000-0000-000000000012'; l4 uuid:='00000000-0000-0000-0000-000000000013';
@@ -30,6 +31,16 @@ BEGIN
  t:=(r->'created_task_ids'->>0)::uuid;
  SELECT id INTO logid FROM public.sequence_message_log WHERE task_id=t;
  IF NOT EXISTS(SELECT 1 FROM public.sequence_message_log WHERE id=logid AND status='scheduled' AND send_mode='automatic') THEN RAISE EXCEPTION 'Automatic log must be scheduled'; END IF;
+
+ -- 1b. Com a API oficial da Meta ativa, nada é reservado; com Z-API (ou sem instância) segue.
+ EXECUTE 'RESET ROLE';
+ INSERT INTO public.whatsapp_provider_instances(workspace_id,provider_name) VALUES(w,'meta_cloud_api');
+ EXECUTE 'SET LOCAL ROLE authenticated';
+ r:=public.sequence_auto_claim_next(w);
+ IF r->>'state'<>'unsupported_provider' OR EXISTS(SELECT 1 FROM public.sequence_message_log WHERE id=logid AND (claimed_at IS NOT NULL OR status<>'scheduled')) THEN RAISE EXCEPTION 'Meta workspaces must stay untouched: %',r; END IF;
+ EXECUTE 'RESET ROLE';
+ UPDATE public.whatsapp_provider_instances SET provider_name='zapi' WHERE workspace_id=w;
+ EXECUTE 'SET LOCAL ROLE authenticated';
 
  -- 2. Quem não é gestor nem responsável não reserva nada.
  PERFORM set_config('request.jwt.claim.sub',other_id::text,true);

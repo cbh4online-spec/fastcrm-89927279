@@ -54,7 +54,10 @@ export function SequenceAutoDispatcher() {
         }
         const claim = parseSequenceAutoClaim(claimed.data);
         if (!claim) {
-          if ((claimed.data as { state?: string } | null)?.state === "skipped") refresh();
+          const state = (claimed.data as { state?: string } | null)?.state;
+          if (state === "skipped") refresh();
+          // Ligação com modelos (API oficial): este emissor não envia; volta a ver daqui a uma hora.
+          if (state === "unsupported_provider") pausedUntil.current = Date.now() + PAUSE_WITHOUT_RPC_MS;
           return;
         }
         const name = claim.name?.trim() || claim.phone;
