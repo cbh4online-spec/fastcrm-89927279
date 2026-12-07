@@ -144,3 +144,11 @@
 - [x] Acrescentar a escolha do workspace nas definições de WhatsApp; destinos e gravação idempotente validados com a sessão do Jorge.
 - [x] Confirmar os manipuladores list_whatsapp_groups (2 grupos) e get_whatsapp_group_messages (6 mensagens) no myMYA Hub com permissões reais; endpoint externo não republicado isoladamente porque a plataforma o inclui apenas na próxima publicação da app.
 - [x] Webhook publicado, 13 testes aprovados e compilação verificada; não alterar envio nem outros grupos. Uma mensagem de grupo nova não foi simulada.
+
+## Conteúdos Z-API legíveis (2026-12-07)
+- [x] Diagnosticar histórico: 11 352 mensagens; 2 611 sem original e tipo indeterminável, quatro na conversa indicada.
+- [x] Interpretar os tipos documentados no webhook, Inbox e leitores MCP; webhook implantado, envio intacto e 60 testes aprovados.
+- [x] Reprocessar 11 352 mensagens com 11 352 registos de auditoria, preservando dados/datas; compilação automática OK.
+- [ ] Recuperar detalhes dos 2 611 desconhecidos — bloqueado: o webhook antigo não guardava payloads originais.
+- [ ] Validar Inbox/MCP real com acesso ao myMYA Hub — bloqueado: sessão disponível sem organização; MCP externo depende da publicação da app.
+- [x] Mostrar pergunta/opções e os votos recebidos; totais só quando fornecidos pela Z-API, sem inventar contagens históricas.

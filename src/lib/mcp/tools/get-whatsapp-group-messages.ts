@@ -2,6 +2,7 @@ import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser, unauthenticated, errorResult, jsonResult } from "../supabaseClient";
 import { isWorkspaceMember, auditCall } from "../safeRead";
+import { readableZapiMessage } from "../../../../supabase/functions/_shared/zapiMessageContent";
 
 export default defineTool({
   name: "get_whatsapp_group_messages",
@@ -38,7 +39,7 @@ export default defineTool({
       if (!conv) return errorResult("Grupo não encontrado neste workspace.");
       let q = supabase
         .from("messages")
-        .select("id, sent_at, direction, content, attachments, metadata", { count: "exact" })
+        .select("id, sent_at, direction, content, message_type, media_url, attachments, metadata", { count: "exact" })
         .eq("workspace_id", workspace_id)
         .eq("conversation_id", conv.id);
       if (from) q = q.gte("sent_at", from);
@@ -50,15 +51,18 @@ export default defineTool({
       if (error) return errorResult("Não foi possível ler as mensagens.");
       const messages = (data ?? []).map((m) => {
         const meta = (m.metadata ?? {}) as Record<string, unknown>;
-        const att = Array.isArray(m.attachments) ? (m.attachments[0] as Record<string, unknown> | undefined) : undefined;
+        const readable = readableZapiMessage(m);
         return {
           id: m.id as string,
           sent_at: m.sent_at as string,
           direction: m.direction as string,
           sender_name: typeof meta.participant_name === "string" ? meta.participant_name : null,
           sender_phone: typeof meta.participant_phone === "string" ? meta.participant_phone : null,
-          type: typeof att?.type === "string" ? att.type : "text",
-          text: (m.content as string | null) ?? "",
+          type: readable.messageType,
+          text: readable.content,
+          media_url: readable.mediaUrl,
+          attachments: readable.attachments,
+          details: readable.details,
         };
       });
       const total = count ?? messages.length;

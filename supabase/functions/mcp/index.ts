@@ -362,6 +362,178 @@ var add_lead_tag_default = defineTool9({
 import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@0.25.0";
 import { z as z10 } from "npm:zod@^3.25.76";
 
+// supabase/functions/_shared/zapiMessageContent.ts
+var obj = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+var text = (v) => typeof v === "string" ? v : typeof v === "number" ? String(v) : "";
+var list = (v) => Array.isArray(v) ? v : [];
+var join = (v) => v.map(text).filter(Boolean).join("\n");
+function safeZapiUrl(v) {
+  try {
+    const u = new URL(text(v));
+    return ["https:", "http:"].includes(u.protocol) && !u.username && !u.password ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+function extractZapiContent(p, referencedText) {
+  const r = { content: "", messageType: "text", mediaUrl: null, mimeType: null, fileName: null, attachments: [], details: {} };
+  const finish = (content, type) => {
+    r.content = content;
+    r.messageType = type;
+    return r;
+  };
+  const media = (kind2, m, label) => {
+    r.mediaUrl = safeZapiUrl(m[`${kind2}Url`] ?? m.url ?? m.thumbnailUrl);
+    r.mimeType = text(m.mimeType) || { image: "image/jpeg", sticker: "image/webp", audio: "audio/ogg", video: "video/mp4" }[kind2] || "application/octet-stream";
+    r.fileName = text(m.fileName) || null;
+    if (r.mediaUrl) r.attachments.push({ type: kind2, url: r.mediaUrl, mime: r.mimeType, name: r.fileName ?? label, ptt: m.ptt === true, thumbnail_url: safeZapiUrl(m.thumbnailUrl) });
+    r.details = { ...r.details, view_once: m.viewOnce === true || p.viewOnce === true, ptt: m.ptt === true, download_error: text(m.downloadError) || null };
+    return finish(text(m.caption) || text(m.title) || r.fileName || `[${label}]`, kind2);
+  };
+  if (p.isEdit === true) r.details.edited = true;
+  if (p.messageExpirationSeconds) r.details.expiration_seconds = p.messageExpirationSeconds;
+  if (p.notification === "REVOKE" || p.deleted === true || p.revoke) return finish("Mensagem apagada", "revoked");
+  if (p.reaction) {
+    const a = obj(p.reaction), ref = obj(a.referencedMessage);
+    r.details.reference_message_id = text(ref.messageId);
+    r.details.reaction_by = text(a.reactionBy);
+    const quote = referencedText || text(ref.text) || text(ref.message);
+    return finish(`${text(a.value) ? `Reagiu ${text(a.value)}` : "Removeu a rea\xE7\xE3o"} a ${quote ? `\xAB${quote}\xBB` : `uma mensagem${text(ref.messageId) ? ` (${text(ref.messageId)})` : ""}`}`, "reaction");
+  }
+  if (p.poll) {
+    const poll = obj(p.poll);
+    r.details.poll = poll;
+    return finish(join([text(poll.question) || "Sondagem", ...list(poll.options).map((x) => {
+      const o = obj(x), votes = o.votes ?? o.votesCount ?? o.voteCount;
+      return `\u2022 ${text(o.name) || text(o.text) || text(x)}${typeof votes === "number" ? ` \u2014 ${votes} votos` : Array.isArray(votes) ? ` \u2014 ${votes.length} votos` : ""}`;
+    })]), "poll");
+  }
+  if (p.pollVote) {
+    const vote = obj(p.pollVote);
+    r.details.reference_message_id = text(vote.pollMessageId);
+    r.details.poll_vote = vote;
+    return finish(join([`Votou na sondagem${referencedText ? ` \xAB${referencedText.split("\n")[0]}\xBB` : ""}:`, ...list(vote.options).map((x) => `\u2022 ${text(obj(x).name) || text(x)}`)]), "poll_vote");
+  }
+  if (p.notification) {
+    const code = text(p.notification), params = list(p.notificationParameters).map(text).filter(Boolean);
+    const who = params.join(", ") || text(p.senderName) || text(p.participantPhone) || "Participante";
+    const labels = {
+      GROUP_PARTICIPANT_ADD: `${who} entrou no grupo`,
+      GROUP_PARTICIPANT_LEAVE: `${who} saiu do grupo`,
+      GROUP_PARTICIPANT_REMOVE: `${who} foi removido do grupo`,
+      GROUP_CHANGE_SUBJECT: `Nome do grupo alterado: ${params.join(", ")}`,
+      GROUP_CHANGE_DESCRIPTION: `Descri\xE7\xE3o do grupo alterada: ${params.join(", ")}`,
+      GROUP_CHANGE_ICON: "Imagem do grupo alterada",
+      GROUP_PARTICIPANT_PROMOTE: `${who} passou a administrador`,
+      GROUP_PARTICIPANT_DEMOTE: `${who} deixou de ser administrador`,
+      GROUP_CHANGE_INVITE_LINK: "Liga\xE7\xE3o de convite do grupo alterada",
+      MEMBERSHIP_APPROVAL_REQUEST: `${who} pediu para entrar no grupo`,
+      REVOKED_MEMBERSHIP_REQUESTS: `${who} cancelou o pedido de entrada`,
+      GROUP_GROWTH_LOCKED: "Entrada de participantes temporariamente bloqueada",
+      GROUP_GROWTH_UNLOCKED: "Entrada de participantes desbloqueada",
+      CALL_RECEIVED: "Chamada recebida",
+      CALL_MISSED: "Chamada n\xE3o atendida",
+      CALL_MISSED_VOICE: "Chamada de voz n\xE3o atendida",
+      CALL_MISSED_VIDEO: "Videochamada n\xE3o atendida",
+      CALL_ACCEPTED: "Chamada aceite",
+      CALL_STARTED: "Chamada iniciada",
+      PROFILE_NAME_UPDATED: `Nome atualizado: ${text(p.profileName)}`,
+      PROFILE_PICTURE_UPDATED: "Fotografia atualizada"
+    };
+    r.details.notification = code;
+    return finish(labels[code] || `Notifica\xE7\xE3o ${code}${params.length ? `: ${params.join(", ")}` : ""}`, "system");
+  }
+  if (p.waitingMessage === true) return finish("A aguardar o conte\xFAdo da mensagem no WhatsApp", "waiting");
+  for (const [kind2, label] of [["image", "Imagem"], ["audio", "\xC1udio"], ["video", "V\xEDdeo"], ["document", "Documento"], ["sticker", "Sticker"]]) {
+    if (p[kind2]) return media(kind2, obj(p[kind2]), label);
+  }
+  if (p.ptt) return media("audio", { ...obj(p.ptt), ptt: true }, "\xC1udio");
+  if (p.text) {
+    const t = obj(p.text);
+    const url = safeZapiUrl(t.url);
+    if (url) {
+      r.attachments.push({ type: "link", url, name: text(t.title) || url, thumbnail_url: safeZapiUrl(t.thumbnailUrl) });
+      const thumb = safeZapiUrl(t.thumbnailUrl);
+      if (thumb) r.attachments.push({ type: "image", url: thumb, name: text(t.title) || "Pr\xE9-visualiza\xE7\xE3o" });
+    }
+    return finish(join([typeof p.text === "string" ? p.text : t.message, t.title, t.description, url && !text(t.message).includes(url) ? url : ""]), "text");
+  }
+  if (p.contact || p.contacts) {
+    const contacts = p.contact ? [p.contact] : list(p.contacts);
+    return finish(contacts.map((x) => {
+      const c = obj(x);
+      const phones = list(c.phones).map(text);
+      if (!phones.length) phones.push(...(text(c.vCard).match(/TEL[^:]*:([^\n]+)/g) || []).map((v) => v.slice(v.indexOf(":") + 1)));
+      return join([`Contacto: ${text(c.displayName) || text(c.name) || "Sem nome"}`, ...phones]);
+    }).join("\n\n"), "contact");
+  }
+  if (p.location) {
+    const l = obj(p.location), lat = l.latitude, lon = l.longitude;
+    const url = safeZapiUrl(l.url) || (typeof lat === "number" && typeof lon === "number" && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? `https://www.google.com/maps?q=${encodeURIComponent(`${lat},${lon}`)}` : null);
+    if (url) r.attachments.push({ type: "link", url, name: "Abrir localiza\xE7\xE3o" });
+    return finish(join(["Localiza\xE7\xE3o", l.name, l.address, typeof lat === "number" && typeof lon === "number" ? `${lat}, ${lon}` : "", url]), "location");
+  }
+  if (p.buttonsResponseMessage || p.listResponseMessage) {
+    const b = obj(p.buttonsResponseMessage ?? p.listResponseMessage);
+    return finish(join([b.message, b.title]) || text(b.selectedRowId ?? b.buttonId ?? b.selectedButtonId), p.buttonsResponseMessage ? "button_reply" : "list_reply");
+  }
+  if (p.buttonsMessage || p.listMessage || p.hydratedTemplate || p.carouselMessage) {
+    const b = obj(p.buttonsMessage ?? p.listMessage ?? p.hydratedTemplate ?? p.carouselMessage);
+    const choices = [...list(b.buttons), ...list(b.hydratedButtons), ...list(b.sections).flatMap((x) => list(obj(x).rows))];
+    const choiceText = choices.map((x) => {
+      const o = obj(x), btn = obj(o.urlButton ?? o.quickReplyButton ?? o.buttonText);
+      return join([btn.displayText, o.title, o.description, safeZapiUrl(btn.url)]);
+    });
+    const header = obj(b.header);
+    for (const kind2 of ["image", "video", "document"]) if (header[kind2]) media(kind2, obj(header[kind2]), kind2);
+    if (b.imageUrl || b.videoUrl) media(b.imageUrl ? "image" : "video", b, "Multim\xE9dia");
+    return finish(join([b.title, b.message, b.text, b.footer, ...choiceText, ...list(b.cards).map((x) => join([obj(x).title, obj(x).message]))]), "interactive");
+  }
+  if (p.event) {
+    const e = obj(p.event);
+    const timestamp = typeof e.scheduleTime === "number" ? new Date(e.scheduleTime * 1e3) : null;
+    const date = timestamp && Number.isFinite(timestamp.getTime()) ? timestamp.toISOString() : "";
+    return finish(join([`${e.canceled === true ? "Evento cancelado" : "Evento"}: ${text(e.name)}`, e.description, date, safeZapiUrl(e.joinLink)]), "event");
+  }
+  if (p.eventResponse) {
+    const e = obj(p.eventResponse);
+    return finish(`Resposta ao evento: ${{ GOING: "Vai participar", NOT_GOING: "N\xE3o vai participar", MAYBE: "Talvez" }[text(e.response)] || text(e.response)}`, "event_response");
+  }
+  if (p.pinMessage) return finish(obj(p.pinMessage).action === "unpin" ? "Mensagem desafixada" : "Mensagem fixada", "system");
+  if (p.product) {
+    const x = obj(p.product);
+    media("image", { imageUrl: x.productImage }, "Produto");
+    return finish(join([x.title, x.description, x.price, x.currencyCode, safeZapiUrl(x.url)]), "catalog_product");
+  }
+  if (p.order) {
+    const x = obj(p.order);
+    return finish(join(["Pedido", x.orderTitle, x.message, ...list(x.products).map((v) => `${text(obj(v).quantity)} \xD7 ${text(obj(v).name)}`)]), "order");
+  }
+  if (p.viewOnce === true) return finish("Mensagem de visualiza\xE7\xE3o \xFAnica \u2014 conte\xFAdo n\xE3o disponibilizado pela Z-API", "view_once");
+  const common = /* @__PURE__ */ new Set(["messageId", "referenceMessageId", "senderName", "participantPhone", "participantLid", "momment", "messageTimestamp", "isEdit", "messageExpirationSeconds", "type", "phone", "fromMe", "instanceId", "chatName", "status", "isGroup", "connectedPhone", "senderLid", "senderPhoto", "photo", "broadcast", "isStatusReply", "isNewsletter", "chatLid", "fromApi", "expiresAt", "externalAdReply", "forwarded"]);
+  const kind = text(p.messageType) || Object.keys(p).filter((k) => !common.has(k) && p[k] != null && p[k] !== false).join(", ") || "tipo n\xE3o identificado";
+  return finish(`Mensagem n\xE3o suportada (${kind})`, "unknown");
+}
+function readableZapiMessage(m) {
+  const meta = obj(m.metadata), raw = obj(meta.zapi_content_payload);
+  if (Object.keys(raw).length) return extractZapiContent(raw, text(meta.zapi_reference_text) || void 0);
+  const attachments = list(m.attachments).map(obj);
+  if (!attachments.length && safeZapiUrl(m.media_url) && ["image", "audio", "video", "document"].includes(m.message_type || "")) {
+    attachments.push({ type: m.message_type, url: safeZapiUrl(m.media_url) });
+  }
+  const type = text(meta.zapi_content_type) || (m.message_type && m.message_type !== "text" ? m.message_type : text(attachments[0]?.type)) || "text";
+  const unsupported = /mensagem não suportada/i.test(m.content || "");
+  return {
+    content: unsupported ? "Mensagem n\xE3o suportada (tipo desconhecido \u2014 conte\xFAdo original n\xE3o guardado)" : m.content || "",
+    messageType: unsupported ? "unknown" : type,
+    mediaUrl: safeZapiUrl(m.media_url ?? attachments[0]?.url),
+    mimeType: text(attachments[0]?.mime ?? attachments[0]?.mimeType) || null,
+    fileName: text(attachments[0]?.name) || null,
+    attachments,
+    details: {}
+  };
+}
+
 // src/lib/mcp/whatsapp/gateway.ts
 var digits = (v) => v.replace(/\D/g, "");
 function createSupabaseWhatsAppGateway(supabase, userId) {
@@ -452,9 +624,13 @@ function createSupabaseWhatsAppGateway(supabase, userId) {
     },
     async listMessages(workspaceId, conversationId, limit) {
       const { data } = await anyClient.from("messages").select(
-        "id, direction, message_type, content, media_url, provider_status, external_message_id, sent_at, delivered_at, read_at"
+        "id, direction, message_type, content, media_url, provider_status, external_message_id, sent_at, delivered_at, read_at, metadata, attachments"
       ).eq("workspace_id", workspaceId).eq("conversation_id", conversationId).order("sent_at", { ascending: false }).limit(limit);
-      return (data ?? []).reverse();
+      return (data ?? []).reverse().map((m) => {
+        const readable = readableZapiMessage(m);
+        const { metadata: _metadata, attachments: _attachments, ...publicMessage } = m;
+        return { ...publicMessage, content: readable.content, message_type: readable.messageType, media_url: readable.mediaUrl, attachments: readable.attachments, details: readable.details };
+      });
     },
     async schedule(payload) {
       const { data, error } = await anyClient.from("whatsapp_scheduled_messages").insert({
@@ -1179,22 +1355,25 @@ var get_whatsapp_group_messages_default = defineTool19({
       if (convErr) return errorResult("N\xE3o foi poss\xEDvel ler o grupo.");
       const conv = convs?.[0];
       if (!conv) return errorResult("Grupo n\xE3o encontrado neste workspace.");
-      let q = supabase.from("messages").select("id, sent_at, direction, content, attachments, metadata", { count: "exact" }).eq("workspace_id", workspace_id).eq("conversation_id", conv.id);
+      let q = supabase.from("messages").select("id, sent_at, direction, content, message_type, media_url, attachments, metadata", { count: "exact" }).eq("workspace_id", workspace_id).eq("conversation_id", conv.id);
       if (from) q = q.gte("sent_at", from);
       if (to) q = q.lte("sent_at", to);
       const { data, error, count } = await q.order("sent_at", { ascending: true }).order("id", { ascending: true }).range(offset, offset + limit - 1);
       if (error) return errorResult("N\xE3o foi poss\xEDvel ler as mensagens.");
       const messages = (data ?? []).map((m) => {
         const meta2 = m.metadata ?? {};
-        const att = Array.isArray(m.attachments) ? m.attachments[0] : void 0;
+        const readable = readableZapiMessage(m);
         return {
           id: m.id,
           sent_at: m.sent_at,
           direction: m.direction,
           sender_name: typeof meta2.participant_name === "string" ? meta2.participant_name : null,
           sender_phone: typeof meta2.participant_phone === "string" ? meta2.participant_phone : null,
-          type: typeof att?.type === "string" ? att.type : "text",
-          text: m.content ?? ""
+          type: readable.messageType,
+          text: readable.content,
+          media_url: readable.mediaUrl,
+          attachments: readable.attachments,
+          details: readable.details
         };
       });
       const total = count ?? messages.length;

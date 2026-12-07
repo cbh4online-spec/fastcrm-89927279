@@ -9,6 +9,7 @@ import { extractGroupIdFromPayload, normalizeParticipantId } from '../_shared/wh
 import { phoneOptOutVariants } from '../_shared/phoneVariants.ts';
 import { resolveZapiTargetWorkspace } from '../_shared/zapiSharedInstanceRouting.ts';
 import { parseZapiChatIdentity, zapiContactName } from '../_shared/zapiChatIdentity.ts';
+import { extractZapiContent, zapiContentPayload, zapiDatabaseType, ZAPI_CONTENT_VERSION } from '../_shared/zapiMessageContent.ts';
 
 
 function jsonRes(body: Record<string, unknown>, status = 200) {
@@ -25,79 +26,6 @@ function normalizePhone(raw: string): string {
 /** Devolve a string apenas quando o campo é uma string não vazia. */
 function str(v: unknown): string {
   return typeof v === 'string' && v.length > 0 ? v : '';
-}
-
-interface ExtractedMessage {
-  content: string;
-  messageType: string;
-  mediaUrl: string | null;
-  mimeType: string | null;
-  fileName: string | null;
-}
-
-function extractContent(payload: Record<string, unknown>): ExtractedMessage {
-  // Z-API sends specific fields per message type at root
-  if (payload.text && typeof payload.text === 'object') {
-    const t = payload.text as Record<string, unknown>;
-    return { content: (t.message as string) || '', messageType: 'text', mediaUrl: null, mimeType: null, fileName: null };
-  }
-  if (typeof payload.text === 'string') {
-    return { content: payload.text as string, messageType: 'text', mediaUrl: null, mimeType: null, fileName: null };
-  }
-  if (payload.image) {
-    const img = payload.image as Record<string, unknown>;
-    return {
-      content: (img.caption as string) || '[Imagem]',
-      messageType: 'image',
-      mediaUrl: (img.imageUrl as string) || (img.url as string) || null,
-      mimeType: (img.mimeType as string) || 'image/jpeg',
-      fileName: null,
-    };
-  }
-  if (payload.audio) {
-    const au = payload.audio as Record<string, unknown>;
-    return {
-      content: '[Áudio]',
-      messageType: 'audio',
-      mediaUrl: (au.audioUrl as string) || (au.url as string) || null,
-      mimeType: (au.mimeType as string) || 'audio/ogg',
-      fileName: null,
-    };
-  }
-  if (payload.video) {
-    const vd = payload.video as Record<string, unknown>;
-    return {
-      content: (vd.caption as string) || '[Vídeo]',
-      messageType: 'video',
-      mediaUrl: (vd.videoUrl as string) || (vd.url as string) || null,
-      mimeType: (vd.mimeType as string) || 'video/mp4',
-      fileName: null,
-    };
-  }
-  if (payload.document) {
-    const dc = payload.document as Record<string, unknown>;
-    return {
-      content: (dc.fileName as string) || '[Documento]',
-      messageType: 'document',
-      mediaUrl: (dc.documentUrl as string) || (dc.url as string) || null,
-      mimeType: (dc.mimeType as string) || 'application/octet-stream',
-      fileName: (dc.fileName as string) || null,
-    };
-  }
-  if (payload.sticker) {
-    return { content: '[Sticker]', messageType: 'sticker', mediaUrl: null, mimeType: null, fileName: null };
-  }
-  if (payload.contact) {
-    return { content: '[Contato]', messageType: 'contact', mediaUrl: null, mimeType: null, fileName: null };
-  }
-  if (payload.location) {
-    return { content: '[Localização]', messageType: 'location', mediaUrl: null, mimeType: null, fileName: null };
-  }
-  if (payload.buttonsResponseMessage) {
-    const br = payload.buttonsResponseMessage as Record<string, unknown>;
-    return { content: `[Botão: ${br.message || br.selectedButtonId}]`, messageType: 'button_reply', mediaUrl: null, mimeType: null, fileName: null };
-  }
-  return { content: '[Mensagem não suportada]', messageType: 'unknown', mediaUrl: null, mimeType: null, fileName: null };
 }
 
 Deno.serve(async (req) => {
@@ -231,12 +159,20 @@ Deno.serve(async (req) => {
 
     const fromMe = payload?.fromMe === true;
     const direction: 'inbound' | 'outbound' = fromMe ? 'outbound' : 'inbound';
-    const externalMessageId: string | null =
+    let externalMessageId: string | null =
       typeof payload?.messageId === 'string' && payload.messageId
         ? payload.messageId
         : typeof payload?.id === 'string' && payload.id
         ? payload.id
         : null;
+
+    // Reactions/votes can reuse the referenced ID; keep each event, dedupe retries.
+    if (externalMessageId && (payload.reaction || payload.pollVote)) {
+      const eventKind = payload.reaction ? 'reaction' : 'pollVote';
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(zapiContentPayload(payload))));
+      const hash = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      externalMessageId = `${externalMessageId}:${eventKind}:${hash}`;
+    }
 
     // Identificação canónica: só é grupo quando há um JID de grupo (`@g.us`
     // ou `<criador>-<timestamp>`). Nunca inferir grupo a partir de um telefone.
@@ -255,9 +191,9 @@ Deno.serve(async (req) => {
     const senderPhone = normalizePhone(senderPhoneRaw.replace('@c.us', ''));
     const chatLid: string | null = chatIdent?.lid ?? null;
 
-    const channelKey = isGroup ? groupId! : (senderPhone || chatLid || '');
+    const channelKey = isGroup ? (groupId ?? '') : (senderPhone || chatLid || '');
     if (!channelKey) {
-      console.warn(`[zapi-webhook] no channelKey ws=${workspaceId} payload=${JSON.stringify(payload).slice(0, 200)}`);
+      console.warn(`[zapi-webhook] no channelKey ws=${workspaceId} missing_chat_identity=true`);
       return jsonRes({ ok: true, ignored: 'no_channel_key' });
     }
 
@@ -282,20 +218,48 @@ Deno.serve(async (req) => {
     if (externalMessageId) {
       const { data: existingRows } = await admin
         .from('messages')
-        .select('id')
+        .select('id, conversation_id, workspace_id, content, metadata, attachments, message_type, media_url, media_mime_type')
         .in('workspace_id', routing.sharingWorkspaceIds)
         .eq('external_message_id', externalMessageId)
         .limit(1);
       const existing = Array.isArray(existingRows) ? existingRows[0] : null;
+      if (existing && (payload.isEdit === true || payload.notification === 'REVOKE')) {
+        const { data: owner } = await admin.from('conversations').select('external_thread_id').eq('id', existing.conversation_id).eq('workspace_id', existing.workspace_id).limit(1);
+        if (owner?.[0]?.external_thread_id !== channelKey) return jsonRes({ ok: true, ignored: 'event_chat_mismatch' });
+        const decoded = extractZapiContent(payload);
+        const next = {
+          content: decoded.content, attachments: decoded.attachments, message_type: zapiDatabaseType(decoded.messageType),
+          media_url: decoded.mediaUrl, media_mime_type: decoded.mimeType,
+          metadata: { ...(existing.metadata ?? {}), zapi_content_payload: zapiContentPayload(payload), zapi_content_type: decoded.messageType,
+            zapi_content_version: ZAPI_CONTENT_VERSION, zapi_details: decoded.details, zapi_previous_content: existing.content },
+        };
+        if (existing.content === next.content && JSON.stringify(existing.metadata?.zapi_content_payload) === JSON.stringify(next.metadata.zapi_content_payload)) return jsonRes({ok:true, duplicate:true});
+        const { error } = await admin.from('messages').update(next).eq('id', existing.id).eq('workspace_id', existing.workspace_id);
+        if (error) return jsonRes({ok:false, internal_error:'message_event_update_failed'});
+        const { error: auditError } = await admin.from('activity_logs').insert({workspace_id:existing.workspace_id, table_name:'messages',record_id:existing.id,action:'UPDATE',old_data:existing,new_data:{...next,event:payload.isEdit ? 'edit' : 'revoke'},changed_fields:['content','metadata','attachments'],module:'whatsapp'});
+        if (auditError) return jsonRes({ok:false, internal_error:'message_event_audit_failed'});
+        return jsonRes({ok:true, processed:payload.isEdit ? 'edit' : 'revoke'});
+      }
       if (existing) {
         console.log(`[zapi-webhook] DUPLICATE message=${externalMessageId}`);
         return jsonRes({ ok: true, duplicate: true });
       }
     }
 
-    const extracted = extractContent(payload);
+    let extracted = extractZapiContent(payload);
+    const referenceId = extracted.details.reference_message_id;
+    let referenceText: string | null = null;
+    if (typeof referenceId === 'string' && referenceId) {
+      const { data: references } = await admin.from('messages').select('content, conversation:conversations(external_thread_id)')
+        .eq('workspace_id', targetWorkspaceId).eq('external_message_id', referenceId).limit(1);
+      const reference = references?.[0];
+      if (reference && (reference.conversation as unknown as { external_thread_id?: string })?.external_thread_id === channelKey) {
+        referenceText = reference.content;
+        extracted = extractZapiContent(payload, referenceText ?? undefined);
+      }
+    }
     const senderName: string = isGroup
-      ? (str(payload?.senderName) || str(payload?.chatName) || str(payload?.notifyName) || senderPhone || channelKey)
+      ? (str(payload?.senderName) || str(payload?.notifyName) || senderPhone || channelKey)
       : (zapiContactName(payload, fromMe) || senderPhone || channelKey);
     const messageTimestamp = payload?.momment
       ? new Date(Number(payload.momment)).toISOString()
@@ -513,12 +477,15 @@ Deno.serve(async (req) => {
     }
 
     // Insert message
-    const attachments = extracted.mediaUrl
-      ? [{ type: extracted.messageType, url: extracted.mediaUrl, name: extracted.fileName, mimeType: extracted.mimeType }]
-      : [];
+    const attachments = extracted.attachments;
 
     const messageMetadata: Record<string, unknown> = {
       source: 'zapi',
+      zapi_content_payload: zapiContentPayload(payload),
+      zapi_content_version: ZAPI_CONTENT_VERSION,
+      zapi_content_type: extracted.messageType,
+      zapi_details: extracted.details,
+      zapi_reference_text: referenceText,
       ...(isGroup
         ? {
             is_group: true,
@@ -537,6 +504,9 @@ Deno.serve(async (req) => {
       conversation_id: conversationId,
       direction,
       content: extracted.content,
+      message_type: zapiDatabaseType(extracted.messageType),
+      media_url: extracted.mediaUrl,
+      media_mime_type: extracted.mimeType,
       attachments,
       sender_id: null, // external sender
       sent_at: messageTimestamp,
@@ -545,18 +515,8 @@ Deno.serve(async (req) => {
     });
 
     if (msgErr) {
-      // Try without metadata column if schema differs
-      console.warn('[zapi-webhook] MSG_INSERT failed, retrying without metadata:', msgErr.message);
-      await admin.from('messages').insert({
-        workspace_id: targetWorkspaceId,
-        conversation_id: conversationId,
-        direction,
-        content: extracted.content,
-        attachments,
-        sender_id: null,
-        sent_at: messageTimestamp,
-        external_message_id: externalMessageId,
-      });
+      console.warn('[zapi-webhook] MSG_INSERT failed:', msgErr.message);
+      return jsonRes({ ok: false, internal_error: 'message_insert_failed' });
     }
 
     // ---- Actividade de grupo (nunca cria leads/contactos) ----
