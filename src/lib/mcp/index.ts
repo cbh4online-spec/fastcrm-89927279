@@ -21,6 +21,7 @@ import enrollInTaskSequence from "./tools/enroll-in-task-sequence";
 import completeTask from "./tools/complete-task";
 import stopTaskSequence from "./tools/stop-task-sequence";
 import listWhatsAppGroups from "./tools/list-whatsapp-groups";
+import listWhatsAppCommunities from "./tools/list-whatsapp-communities";
 import getWhatsAppGroupMessages from "./tools/get-whatsapp-group-messages";
 
 const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unset";
@@ -28,7 +29,7 @@ const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unse
 export default defineMcp({
   name: "fastcrm-mcp",
   title: "FastCRM",
-  version: "0.5.0",
+  version: "0.6.0",
   instructions:
     "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o catálogo público, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp não estão disponíveis por esta via. Os dados devolvidos respeitam as permissões do utilizador autenticado. Pode consultar sequências de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequências; nenhuma destas ações envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens, só em leitura.",
   auth: auth.oauth.issuer({
@@ -54,6 +55,7 @@ export default defineMcp({
     completeTask,
     stopTaskSequence,
     listWhatsAppGroups,
+    listWhatsAppCommunities,
     getWhatsAppGroupMessages,
   ],
 });

@@ -105734,6 +105734,151 @@ export type Database = {
           },
         ]
       }
+      whatsapp_communities: {
+        Row: {
+          community_id: string
+          created_at: string
+          description: string | null
+          id: string
+          instance_id: string | null
+          name: string | null
+          synced_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          instance_id?: string | null
+          name?: string | null
+          synced_at?: string
+          workspace_id: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          instance_id?: string | null
+          name?: string | null
+          synced_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_communities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_communities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "whatsapp_communities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_communities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_community_groups: {
+        Row: {
+          checked_at: string
+          community_id: string | null
+          group_key: string
+          group_name: string | null
+          id: string
+          instance_id: string | null
+          is_announcement: boolean
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          community_id?: string | null
+          group_key: string
+          group_name?: string | null
+          id?: string
+          instance_id?: string | null
+          is_announcement?: boolean
+          workspace_id: string
+        }
+        Update: {
+          checked_at?: string
+          community_id?: string | null
+          group_key?: string
+          group_name?: string | null
+          id?: string
+          instance_id?: string | null
+          is_announcement?: boolean
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_community_groups_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_community_groups_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "whatsapp_community_groups_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_community_groups_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_community_sync_state: {
+        Row: {
+          instance_id: string
+          last_error: string | null
+          synced_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          instance_id: string
+          last_error?: string | null
+          synced_at?: string
+        }
+        Update: {
+          instance_id?: string
+          last_error?: string | null
+          synced_at?: string
+        }
+        Relationships: []
+      }
       whatsapp_connections: {
         Row: {
           access_token: string | null

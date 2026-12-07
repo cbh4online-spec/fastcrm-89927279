@@ -1286,10 +1286,11 @@ var list_whatsapp_groups_default = defineTool18({
   inputSchema: {
     workspace_id: z19.string().uuid().describe("ID do workspace (ver list_workspaces)."),
     query: z19.string().trim().max(120).optional().describe("Filtra pelo nome do grupo."),
+    community_id: z19.string().trim().min(1).max(120).optional().describe("S\xF3 os grupos desta comunidade (ver list_whatsapp_communities)."),
     limit: z19.number().int().min(1).max(100).default(25).describe("N\xFAmero m\xE1ximo de grupos.")
   },
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  handler: async ({ workspace_id, query, limit }, ctx) => {
+  handler: async ({ workspace_id, query, community_id, limit }, ctx) => {
     if (!ctx.isAuthenticated()) return unauthenticated();
     const startedAt = Date.now();
     const supabase = supabaseForUser(ctx);
@@ -1298,7 +1299,17 @@ var list_whatsapp_groups_default = defineTool18({
     try {
       if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
       auditWs = workspace_id;
+      const { data: map } = await supabase.from("whatsapp_community_groups").select("group_key, community_id, is_announcement").eq("workspace_id", workspace_id).not("community_id", "is", null);
+      const byKey = new Map((map ?? []).map((r) => [r.group_key, r]));
+      const keyOf = (id) => typeof id === "string" ? id.replace(/@g\.us$/i, "").replace(/-group$/i, "") : "";
+      let onlyIds = null;
+      if (community_id) {
+        const keys = (map ?? []).filter((r) => r.community_id === community_id).map((r) => r.group_key);
+        if (keys.length === 0) return jsonResult({ groups: [] });
+        onlyIds = keys.flatMap((k) => [k, `${k}-group`, `${k}@g.us`]);
+      }
       let q = supabase.from("conversations").select("id, external_thread_id, channel_metadata, last_message_at").eq("workspace_id", workspace_id).eq("channel", "whatsapp").eq("channel_metadata->>is_group", "true").order("last_message_at", { ascending: false, nullsFirst: false }).limit(limit);
+      if (onlyIds) q = q.in("external_thread_id", onlyIds);
       if (query) q = q.ilike("channel_metadata->>group_name", `%${query.replace(/[%_,]/g, " ")}%`);
       const { data, error } = await q;
       if (error) return errorResult("N\xE3o foi poss\xEDvel ler os grupos.");
@@ -1313,6 +1324,8 @@ var list_whatsapp_groups_default = defineTool18({
         groups.push({
           group_id: String(meta.group_id ?? c.external_thread_id),
           name: typeof meta.group_name === "string" ? meta.group_name : null,
+          community_id: byKey.get(keyOf(meta.group_id ?? c.external_thread_id))?.community_id ?? null,
+          is_announcement_group: byKey.get(keyOf(meta.group_id ?? c.external_thread_id))?.is_announcement ?? false,
           message_count: first.count ?? 0,
           first_message_at: first.data?.[0]?.sent_at ?? null,
           last_message_at: last.data?.[0]?.sent_at ?? c.last_message_at ?? null
@@ -1326,20 +1339,81 @@ var list_whatsapp_groups_default = defineTool18({
   }
 });
 
-// src/lib/mcp/tools/get-whatsapp-group-messages.ts
+// src/lib/mcp/tools/list-whatsapp-communities.ts
 import { defineTool as defineTool19 } from "npm:@lovable.dev/mcp-js@0.25.0";
 import { z as z20 } from "npm:zod@^3.25.76";
-var get_whatsapp_group_messages_default = defineTool19({
+var list_whatsapp_communities_default = defineTool19({
+  name: "list_whatsapp_communities",
+  title: "Listar comunidades WhatsApp",
+  description: "Lista as Comunidades do WhatsApp do workspace com n\xFAmero de grupos, n\xFAmero de mensagens e per\xEDodo. Apenas leitura.",
+  inputSchema: {
+    workspace_id: z20.string().uuid().describe("ID do workspace (ver list_workspaces).")
+  },
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ workspace_id }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWs = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWs = workspace_id;
+      const [cRes, gRes] = await Promise.all([
+        supabase.from("whatsapp_communities").select("community_id, name, description").eq("workspace_id", workspace_id).order("name").limit(200),
+        supabase.from("whatsapp_community_groups").select("group_key, community_id").eq("workspace_id", workspace_id).not("community_id", "is", null).limit(2e3)
+      ]);
+      if (cRes.error || gRes.error) return errorResult("N\xE3o foi poss\xEDvel ler as comunidades.");
+      const communities = [];
+      for (const c of cRes.data ?? []) {
+        const keys = (gRes.data ?? []).filter((g) => g.community_id === c.community_id).map((g) => g.group_key);
+        let messageCount = 0;
+        let first = null;
+        let last = null;
+        if (keys.length) {
+          const ids = keys.flatMap((k) => [k, `${k}-group`, `${k}@g.us`]);
+          const { data: convs } = await supabase.from("conversations").select("id").eq("workspace_id", workspace_id).eq("channel", "whatsapp").in("external_thread_id", ids);
+          const convIds = (convs ?? []).map((x) => x.id);
+          if (convIds.length) {
+            const base = () => supabase.from("messages").select("sent_at", { count: "exact" }).eq("workspace_id", workspace_id).in("conversation_id", convIds);
+            const [a, b] = await Promise.all([base().order("sent_at", { ascending: true }).limit(1), base().order("sent_at", { ascending: false }).limit(1)]);
+            messageCount = a.count ?? 0;
+            first = a.data?.[0]?.sent_at ?? null;
+            last = b.data?.[0]?.sent_at ?? null;
+          }
+        }
+        communities.push({
+          community_id: c.community_id,
+          name: c.name ?? null,
+          description: c.description ?? null,
+          group_count: keys.length,
+          message_count: messageCount,
+          first_message_at: first,
+          last_message_at: last
+        });
+      }
+      ok = true;
+      return jsonResult({ communities });
+    } finally {
+      await auditCall(supabase, ctx, "list_whatsapp_communities", auditWs, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/get-whatsapp-group-messages.ts
+import { defineTool as defineTool20 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z21 } from "npm:zod@^3.25.76";
+var get_whatsapp_group_messages_default = defineTool20({
   name: "get_whatsapp_group_messages",
   title: "Ler mensagens de grupo WhatsApp",
   description: "Devolve as mensagens guardadas de um grupo WhatsApp por ordem cronol\xF3gica, com remetente, tipo e texto, e pagina\xE7\xE3o. Apenas leitura.",
   inputSchema: {
-    workspace_id: z20.string().uuid().describe("ID do workspace (ver list_workspaces)."),
-    group_id: z20.string().trim().min(3).max(120).describe("ID do grupo (ver list_whatsapp_groups)."),
-    from: z20.string().datetime({ offset: true }).optional().describe("Data/hora inicial (ISO 8601)."),
-    to: z20.string().datetime({ offset: true }).optional().describe("Data/hora final (ISO 8601)."),
-    limit: z20.number().int().min(1).max(500).default(100).describe("Mensagens por p\xE1gina (at\xE9 500)."),
-    offset: z20.number().int().min(0).default(0).describe("Posi\xE7\xE3o inicial para pagina\xE7\xE3o.")
+    workspace_id: z21.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    group_id: z21.string().trim().min(3).max(120).describe("ID do grupo (ver list_whatsapp_groups)."),
+    from: z21.string().datetime({ offset: true }).optional().describe("Data/hora inicial (ISO 8601)."),
+    to: z21.string().datetime({ offset: true }).optional().describe("Data/hora final (ISO 8601)."),
+    limit: z21.number().int().min(1).max(500).default(100).describe("Mensagens por p\xE1gina (at\xE9 500)."),
+    offset: z21.number().int().min(0).default(0).describe("Posi\xE7\xE3o inicial para pagina\xE7\xE3o.")
   },
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   handler: async ({ workspace_id, group_id, from, to, limit, offset }, ctx) => {
@@ -1398,7 +1472,7 @@ var projectRef = "eumnfkccyvlyoyjchiwe";
 var mcp_default = defineMcp({
   name: "fastcrm-mcp",
   title: "FastCRM",
-  version: "0.5.0",
+  version: "0.6.0",
   instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp n\xE3o est\xE3o dispon\xEDveis por esta via. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado. Pode consultar sequ\xEAncias de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequ\xEAncias; nenhuma destas a\xE7\xF5es envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens, s\xF3 em leitura.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
@@ -1423,6 +1497,7 @@ var mcp_default = defineMcp({
     complete_task_default,
     stop_task_sequence_default,
     list_whatsapp_groups_default,
+    list_whatsapp_communities_default,
     get_whatsapp_group_messages_default
   ]
 });

@@ -73,6 +73,8 @@ import { collectTagOptions, conversationTags, matchesTagFilter, mergeTags } from
 import { Tag as TagIcon, Clock as ClockIcon, Reply as ReplyIcon, Users as UsersIcon } from "lucide-react";
 import { CONVERSATION_KIND_OPTIONS, isConversationKindFilter, matchesConversationKind, groupDisplayName, type ConversationKindFilter } from "@/lib/inbox/conversationKind";
 import { useSessionState } from "@/hooks/useListPaging";
+import { useWhatsAppCommunities } from "@/hooks/useWhatsAppCommunities";
+import { conversationGroupKey, matchesCommunity } from "@/lib/inbox/communities";
 import { isSnoozed, isUnreplied, snoozeOptions } from "@/lib/inbox/snooze";
 import { useSnoozeConversation, useSnoozeSupport } from "@/hooks/useConversationSnooze";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -230,12 +232,16 @@ export function ConversationList({
   }, []);
   const [tagFilter, setTagFilter] = useState<string[]>([]);
   const [kindFilter, setKindFilter] = useSessionState<ConversationKindFilter>("inbox:conversation-kind", "all", isConversationKindFilter);
+  const [communityFilter, setCommunityFilter] = useSessionState<string>("inbox:community", "all", (v): v is string => typeof v === "string");
   const [bulkTags, setBulkTags] = useState<string[]>([]);
   const [bulkTagOpen, setBulkTagOpen] = useState(false);
   const assignConversation = useAssignConversation();
   const { data: agents } = useAgentMembers();
   const { user } = useAuth();
   const { currentWorkspace } = useWorkspace();
+  const { data: communityData } = useWhatsAppCommunities(currentWorkspace?.id);
+  const communityByGroup = communityData?.byGroup ?? new Map();
+  const communityOptions = communityData?.communities ?? [];
   const queryClient = useQueryClient();
 
   const density = densityProp ?? internalDensity;
@@ -436,6 +442,11 @@ export function ConversationList({
       filtered = filtered.filter((conv) => matchesConversationKind(conv as any, kindFilter));
     }
 
+    // Comunidade do WhatsApp
+    if (communityFilter !== "all") {
+      filtered = filtered.filter((conv) => matchesCommunity(conv as any, communityFilter, communityByGroup));
+    }
+
     // Etiquetas da conversa
     if (tagFilter.length > 0) {
       filtered = filtered.filter((conv) => matchesTagFilter(conversationTags(conv), tagFilter));
@@ -447,7 +458,7 @@ export function ConversationList({
     }
 
     return filtered;
-  }, [conversations, search, activeTab, activeView, categoryFilter, user?.id, tagFilter, quickView, now, kindFilter]);
+  }, [conversations, search, activeTab, activeView, categoryFilter, user?.id, tagFilter, quickView, now, kindFilter, communityFilter, communityByGroup]);
 
   const snoozedCount = useMemo(
     () => (conversations ?? []).filter((conv) => isSnoozed(conv, now)).length,
@@ -677,6 +688,19 @@ export function ConversationList({
                 {opt.label}
               </Button>
             ))}
+            {(communityOptions.length > 0 || communityFilter !== "all") && (
+              <select
+                aria-label="Filtrar por comunidade"
+                className="h-6 max-w-[11rem] rounded-md border border-input bg-background px-1 text-[11px]"
+                value={communityFilter}
+                onChange={(e) => setCommunityFilter(e.target.value)}
+              >
+                <option value="all">Todas as comunidades</option>
+                {communityOptions.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            )}
           </div>
 
           {/* Vistas rápidas */}
@@ -883,6 +907,9 @@ export function ConversationList({
               {processedConversations.map((conv, idx) => {
                 const ChannelIcon = channelIcons[conv.channel];
                 const groupName = groupDisplayName(conv as any);
+                const groupKey = groupName ? conversationGroupKey(conv as any) : null;
+                const community = groupKey ? communityByGroup.get(groupKey) : undefined;
+                const communityLabel = community ? `${community.communityName ?? "Comunidade"}${community.isAnnouncement ? " (avisos)" : ""}` : null;
                 const displayName = groupName || conv.contact?.name || conv.lead?.name || conv.resolved_contact?.name || (conv as any).channel_metadata?.from_name || ((conv as any).channel_metadata?.source === "meta_page" ? (conv.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger") : null) || conv.external_thread_id || "Desconhecido";
                 const avatarUrl = (conv.lead as any)?.avatar_url || (conv.contact as any)?.avatar_url;
                 const isSelected = selectedIds.has(conv.id);
@@ -968,7 +995,7 @@ export function ConversationList({
                                     "text-sm truncate cursor-help",
                                     hasUnread ? "font-bold text-foreground" : "font-normal text-foreground"
                                   )}>
-                                    {groupName && <UsersIcon className="inline w-3 h-3 mr-1 text-muted-foreground" aria-label="Grupo" />}{displayName}
+                                    {groupName && <UsersIcon className="inline w-3 h-3 mr-1 text-muted-foreground" aria-label="Grupo" />}{displayName}{communityLabel && <span className="ml-1 text-[11px] font-normal text-muted-foreground">· {communityLabel}</span>}
                                   </span>
                                 </TooltipTrigger>
                                 <TooltipContent>
@@ -987,7 +1014,7 @@ export function ConversationList({
                                 "text-sm truncate",
                                 hasUnread ? "font-bold text-foreground" : "font-normal text-foreground"
                               )}>
-                                {groupName && <UsersIcon className="inline w-3 h-3 mr-1 text-muted-foreground" aria-label="Grupo" />}{displayName}
+                                {groupName && <UsersIcon className="inline w-3 h-3 mr-1 text-muted-foreground" aria-label="Grupo" />}{displayName}{communityLabel && <span className="ml-1 text-[11px] font-normal text-muted-foreground">· {communityLabel}</span>}
                               </span>
                             )}
                             {density !== "compact" && conv.resolved_contact && !conv.contact?.name && !conv.lead?.name && (

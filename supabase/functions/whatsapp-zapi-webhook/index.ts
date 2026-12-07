@@ -3,6 +3,7 @@
 // Public endpoint (no JWT) — secured via workspace_id query param + instance_id match.
 
 import { createClient } from '@supabase/supabase-js';
+import { communityGroupKey, syncConnectionCommunities } from '../_shared/zapiCommunities.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { validateWebhook, logSecurityEvent, getRemoteIp } from '../_shared/hmac.ts';
 import { extractGroupIdFromPayload, normalizeParticipantId } from '../_shared/whatsappGroups.ts';
@@ -517,6 +518,22 @@ Deno.serve(async (req) => {
     if (msgErr) {
       console.warn('[zapi-webhook] MSG_INSERT failed:', msgErr.message);
       return jsonRes({ ok: false, internal_error: 'message_insert_failed' });
+    }
+
+    // ---- Comunidade do grupo (só leitura na Z-API, em segundo plano) ----
+    if (isGroup && groupId) {
+      const gKey = communityGroupKey(groupId);
+      if (gKey) {
+        const { data: known } = await admin.from('whatsapp_community_groups').select('id')
+          .eq('workspace_id', targetWorkspaceId).eq('group_key', gKey).limit(1);
+        if (!known?.length) {
+          const job = syncConnectionCommunities(admin, conn.id, { checkGroupKey: gKey })
+            .catch((e) => console.warn(`[zapi-webhook] community lookup: ${(e as Error).message}`));
+          // deno-lint-ignore no-explicit-any
+          const er = (globalThis as any).EdgeRuntime;
+          if (er?.waitUntil) er.waitUntil(job);
+        }
+      }
     }
 
     // ---- Actividade de grupo (nunca cria leads/contactos) ----
