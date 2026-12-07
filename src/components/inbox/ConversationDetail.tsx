@@ -44,6 +44,10 @@ import { openWhatsAppChat } from "@/lib/whatsapp/openWhatsAppChat";
 import { VariableContext } from "@/lib/templateVariables";
 import { EmailMessageBubble } from "./EmailMessageBubble";
 import { AIMessageComposer, AIMessageComposerRef } from "./AIMessageComposer";
+import { InlineHeaderTags } from "@/components/entity/InlineHeaderTags";
+import { useUpdateConversationTags } from "@/hooks/useAutoTags";
+import { conversationTags, mergeTags } from "@/lib/inbox/conversationTags";
+import { Tag as TagIcon } from "lucide-react";
 import { InstagramWindowAlert } from "./InstagramWindowAlert";
 import { CreateProposalDialog } from "@/components/proposals/CreateProposalDialog";
 import { ScheduleAppointmentDialog } from "@/components/whatsapp-pro/ScheduleAppointmentDialog";
@@ -83,6 +87,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   const { data: messages, isLoading: messagesLoading } = useMessages(conversationId || undefined);
   const { data: opportunities } = useOpportunities();
   const sendMessage = useSendMessage();
+  const updateTags = useUpdateConversationTags();
   const markRead = useMarkConversationRead();
   const updateStatus = useUpdateConversationStatus();
   const { trackConversationOpened } = useCRMAnalytics();
@@ -436,6 +441,20 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+      </div>
+
+      {/* Etiquetas da conversa */}
+      <div className="flex items-center gap-2 border-b border-border bg-card px-3 py-1.5">
+        <TagIcon className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+        <InlineHeaderTags
+          tags={conversationTags(conversation)}
+          onTagsChange={(tags) =>
+            updateTags.mutate(
+              { conversationId: conversation.id, tags: mergeTags([], tags), isUserOverride: true },
+              { onError: () => toast.error("Não foi possível guardar as etiquetas") },
+            )
+          }
+        />
       </div>
 
       {/* Messages Area */}

@@ -49,6 +49,8 @@ export interface Conversation {
   unread_count: number;
   last_message_at: string | null;
   last_message_preview: string | null;
+  /** Etiquetas da conversa escolhidas pela equipa. */
+  user_tags?: string[] | null;
   created_at: string;
   updated_at: string;
   lead?: ConversationLead | null;
