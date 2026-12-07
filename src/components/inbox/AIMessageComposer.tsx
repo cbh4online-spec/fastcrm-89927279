@@ -1,4 +1,4 @@
-import { useState, useRef, useImperativeHandle, forwardRef, useCallback } from "react";
+import { useState, useRef, useEffect, useImperativeHandle, forwardRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -39,6 +39,8 @@ import { Link } from "react-router-dom";
 import { Settings2 } from "lucide-react";
 import { VoiceNoteRecorder } from "./VoiceNoteRecorder";
 import { ConversationSendProductButton } from "./ConversationSendProductButton";
+import { InsertBookingLinkButton } from "./InsertBookingLinkButton";
+import { appendToDraft, getDraft, onComposerInsert, setDraft } from "@/lib/inbox/composerBridge";
 
 interface AIMessageComposerProps {
   conversationId: string;
@@ -47,8 +49,9 @@ interface AIMessageComposerProps {
   opportunityData?: OpportunityData;
   channel: string;
   templateContext: VariableContext;
-  onSend: (message: string) => Promise<void>;
-  onSendAndResolve?: (message: string) => Promise<void>;
+  /** Devolve false (ou lança erro) quando a mensagem não foi enviada, para o rascunho ser mantido. */
+  onSend: (message: string) => Promise<boolean | void>;
+  onSendAndResolve?: (message: string) => Promise<boolean | void>;
   isSending?: boolean;
   disabled?: boolean;
 }
@@ -60,7 +63,15 @@ export interface AIMessageComposerRef {
 
 export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageComposerProps>(
   ({ conversationId, messages, leadData, opportunityData, channel, templateContext, onSend, onSendAndResolve, isSending, disabled }, ref) => {
-    const [message, setMessage] = useState("");
+    // O rascunho pertence à conversa: guarda-se por conversa e repõe-se ao voltar a ela.
+    const [message, setMessageState] = useState(() => getDraft(conversationId));
+    const setMessage = useCallback(
+      (text: string) => {
+        setMessageState(text);
+        setDraft(conversationId, text);
+      },
+      [conversationId],
+    );
     const [showAIPanel, setShowAIPanel] = useState(false);
     const [showAIBar, setShowAIBar] = useState(() => {
       if (typeof window === "undefined") return false;
@@ -130,6 +141,14 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
       setTemplateToCreate(prefilledTemplate as CommunicationTemplate);
       setShowTemplateDialog(true);
     };
+
+    // Texto pedido pelo painel lateral («inserir resposta») para esta conversa.
+    useEffect(() => {
+      return onComposerInsert(conversationId, (text) => {
+        setMessage(text);
+        textareaRef.current?.focus();
+      });
+    }, [conversationId, setMessage]);
 
     useImperativeHandle(ref, () => ({
       focus: () => textareaRef.current?.focus(),
@@ -209,10 +228,29 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
         template_used: templateUsedInReply.current,
         follow_up_scheduled: false,
       });
-      await onSend(message.trim());
-      setMessage("");
+      const sent = await runSend(() => onSend(message.trim()));
+      if (!sent) return;
       aiUsedInReply.current = false;
       templateUsedInReply.current = false;
+    };
+
+    // Só limpa a caixa quando o envio corre bem; em caso de falha o texto fica para tentar de novo.
+    // O cursor volta sempre à caixa, para as teclas seguintes não serem lidas como atalhos.
+    const runSend = async (send: () => Promise<unknown>): Promise<boolean> => {
+      let ok = true;
+      try {
+        ok = (await send()) !== false;
+      } catch {
+        ok = false;
+      }
+      if (ok) setMessage("");
+      requestAnimationFrame(() => textareaRef.current?.focus());
+      return ok;
+    };
+
+    const handleSendAndResolve = () => {
+      if (!onSendAndResolve || !message.trim() || isSending || disabled) return;
+      void runSend(() => onSendAndResolve(message.trim()));
     };
 
     const handleCopy = (text: string) => {
@@ -255,7 +293,8 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
     return (
       <div className="p-3 border-t border-border bg-card space-y-2 max-h-[50vh] flex flex-col">
         {/* AI toggle header */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5">
           <Button
             variant={showAIBar ? "secondary" : "ghost"}
             size="sm"
@@ -274,6 +313,44 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
             <Sparkles className="w-3 h-3" />
             IA
           </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleSuggestReply}
+                  disabled={isLoading || isLastMessageOutbound || messages.length === 0}
+                  className="h-7 text-xs gap-1"
+                >
+                  {isLoading && !isModifying ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <Sparkles className="w-3 h-3" />
+                  )}
+                  Sugerir resposta
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>
+                {messages.length === 0
+                  ? "Ainda não há mensagens para analisar"
+                  : isLastMessageOutbound
+                    ? "O cliente ainda não respondeu — aguarde uma resposta"
+                    : "A IA analisa a conversa e os dados do CRM e sugere respostas"}
+              </p>
+            </TooltipContent>
+          </Tooltip>
+          </div>
+          <div className="flex items-center gap-1.5">
+          <InsertBookingLinkButton
+            disabled={disabled}
+            onInsert={(url) => {
+              setMessage(appendToDraft(message, url));
+              textareaRef.current?.focus();
+            }}
+          />
           <InboxTemplatePanel
             channel={channel}
             messages={messages}
@@ -288,6 +365,7 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
               </Button>
             }
           />
+          </div>
         </div>
 
         {/* AI Actions Bar (collapsible) */}
@@ -297,29 +375,6 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
           
           
           <TooltipProvider delayDuration={300}>
-            {/* Suggest Reply */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleSuggestReply}
-                  disabled={isLoading || isLastMessageOutbound}
-                  className="h-7 text-xs gap-1"
-                >
-                  {isLoading && !isModifying ? (
-                    <Loader2 className="w-3 h-3 animate-spin" />
-                  ) : (
-                    <Sparkles className="w-3 h-3" />
-                  )}
-                  Sugerir resposta
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{isLastMessageOutbound ? "O cliente ainda não respondeu — aguarde uma resposta" : "AI sugere respostas com base no contexto da conversa e dados do CRM"}</p>
-              </TooltipContent>
-            </Tooltip>
-
             {/* Shorten Reply */}
             <Tooltip>
               <TooltipTrigger asChild>
@@ -366,7 +421,7 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
               </TooltipContent>
             </Tooltip>
 
-            {/* Translate */}
+            {/* Formal tone */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -381,11 +436,11 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
                   ) : (
                     <Languages className="w-3 h-3" />
                   )}
-                  Traduzir
+                  Mais formal
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Traduz a mensagem para o idioma do contacto</p>
+                <p>Reescreve a mensagem num tom mais formal</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -484,7 +539,7 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
               </>
             ) : (
               <p className="text-sm text-muted-foreground text-center py-2">
-                Clique em "Sugerir resposta" para gerar sugestões
+                Não foi possível gerar sugestões. Tente novamente.
               </p>
             )}
           </div>
@@ -504,8 +559,7 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
                 e.preventDefault();
                 if (onSendAndResolve && message.trim()) {
-                  onSendAndResolve(message.trim());
-                  setMessage("");
+                  handleSendAndResolve();
                 } else {
                   handleSend();
                 }
@@ -599,12 +653,7 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => {
-                      if (message.trim()) {
-                        onSendAndResolve(message.trim());
-                        setMessage("");
-                      }
-                    }}
+                    onClick={handleSendAndResolve}
                     disabled={!message.trim() || isSending || disabled}
                     className="h-7 text-[10px] gap-1 px-2"
                   >

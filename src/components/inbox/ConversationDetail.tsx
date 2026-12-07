@@ -162,10 +162,12 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   };
 
   // Handle sending message
-  const handleSendMessage = async (content: string) => {
-    if (!conversationId) return;
+  // Devolve false quando a mensagem não saiu, para a caixa de texto manter o rascunho.
+  const handleSendMessage = async (content: string): Promise<boolean> => {
+    if (!conversationId) return false;
     try {
       await sendMessage.mutateAsync({ conversationId, content });
+      return true;
     } catch (error) {
       if (error instanceof WhatsAppWebFallbackError) {
         // A mensagem não é gravada aqui: a extensão guarda-a quando aparecer no WhatsApp Web.
@@ -179,10 +181,11 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
             },
           },
         });
-        return;
+        return false;
       }
       const msg = error instanceof Error ? error.message : "Falha ao enviar mensagem";
       toast.error(msg);
+      return false;
     }
   };
 
@@ -567,6 +570,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
 
         {/* AI Message Composer */}
         <AIMessageComposer
+          key={conversationId}
           ref={composerRef}
           conversationId={conversationId}
           messages={messages || []}

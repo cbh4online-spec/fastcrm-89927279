@@ -22,6 +22,8 @@ import { InboxMetricsBar } from "./InboxMetricsBar";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { toast } from "sonner";
+import { nextConversationId } from "@/lib/inbox/hotkeyGuard";
+import { requestComposerInsert } from "@/lib/inbox/composerBridge";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 type ViewMode = "list" | "columns";
@@ -30,7 +32,6 @@ export function InboxView() {
   const isMobile = useIsMobile();
   const { data: whatsappConnection } = useWhatsAppZapiConnection();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
   const [showContextPanel, setShowContextPanel] = useState(false);
   const [showSidebar, setShowSidebar] = useState(() => {
     const stored = localStorage.getItem("inbox-folders-sidebar");
@@ -69,11 +70,24 @@ export function InboxView() {
     });
   };
 
-  // Ligações diretas (?conversation= / ?conversationId=) abrem a conversa
-  const conversationParam = searchParams.get("conversation") ?? searchParams.get("conversationId");
-  useEffect(() => {
-    if (conversationParam) setSelectedConversationId(conversationParam);
-  }, [conversationParam]);
+  // O endereço (?conversation=) é a fonte da conversa aberta: sobrevive a recarregar a
+  // página, a voltar atrás e às atualizações da lista. ?conversationId= é aceite em ligações antigas.
+  const selectedConversationId = searchParams.get("conversation") ?? searchParams.get("conversationId");
+  const setSelectedConversationId = useCallback(
+    (id: string | null) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete("conversationId");
+          if (id) next.set("conversation", id);
+          else next.delete("conversation");
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
 
   useEffect(() => {
     if (templateParam) {
@@ -122,14 +136,10 @@ export function InboxView() {
 
   const navigateConversation = useCallback(
     (dir: 1 | -1) => {
-      if (conversationIds.length === 0) return;
-      const idx = selectedConversationId ? conversationIds.indexOf(selectedConversationId) : -1;
-      const next = idx + dir;
-      if (next >= 0 && next < conversationIds.length) {
-        setSelectedConversationId(conversationIds[next]);
-      }
+      const next = nextConversationId(conversationIds, selectedConversationId, dir);
+      if (next) setSelectedConversationId(next);
     },
-    [conversationIds, selectedConversationId]
+    [conversationIds, selectedConversationId, setSelectedConversationId]
   );
 
   const handleResolve = useCallback(() => {
@@ -189,7 +199,7 @@ export function InboxView() {
 
   const handleMobileBack = useCallback(() => {
     setSelectedConversationId(null);
-  }, []);
+  }, [setSelectedConversationId]);
 
   return (
     <TooltipProvider>
@@ -216,7 +226,7 @@ export function InboxView() {
               </TooltipTrigger>
               <TooltipContent><p>Barra lateral</p></TooltipContent>
             </Tooltip>
-            <ComposeButton />
+            <ComposeButton onConversationStarted={setSelectedConversationId} />
             {/* WhatsApp connection indicator */}
             {whatsappConnection && (
               <Tooltip>
@@ -411,6 +421,11 @@ export function InboxView() {
               <InboxContextPanel
                 conversationId={selectedConversationId}
                 onClose={() => setShowContextPanel(false)}
+                onInsertReply={(text) => {
+                  if (!requestComposerInsert(selectedConversationId, text)) {
+                    toast.info("Abra a conversa para inserir a resposta.");
+                  }
+                }}
               />
             </div>
           )}

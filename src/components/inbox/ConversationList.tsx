@@ -1,4 +1,3 @@
-import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useConversations, useDeleteConversations, ConversationChannel, ConversationStatus, Conversation } from "@/hooks/useConversations";
@@ -38,7 +37,6 @@ import {
   CheckSquare,
   Zap,
   CheckCircle,
-  Clock,
   Archive,
   AlignJustify,
   List,
@@ -49,8 +47,6 @@ import {
   Check,
   CheckCheck,
   Eye,
-  EyeOff,
-  Tag,
   UserPlus,
   AlertTriangle,
   Layers,
@@ -66,7 +62,11 @@ import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
 
 import { InboxCategory, ChannelFilter } from "./InboxSidebar";
-import { useUpdateConversationStatus } from "@/hooks/useConversations";
+import { useUpdateConversationStatus, useMarkConversationRead, useAssignConversation } from "@/hooks/useConversations";
+import { useAgentMembers } from "@/hooks/useWorkspaceMembers";
+import { useAuth } from "@/contexts/AuthContext";
+import { matchesAllWords } from "@/lib/search/normalize";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useConversationCounts, INBOX_CHANNELS } from "@/hooks/useConversationCounts";
 
 /** Relative time: "há 2h", "há 5min", "ontem", "08/04" */
@@ -207,6 +207,10 @@ export function ConversationList({
     return (localStorage.getItem("inbox-wrap-mode") as "truncate" | "wrap") || "truncate";
   });
   const updateStatus = useUpdateConversationStatus();
+  const markRead = useMarkConversationRead();
+  const assignConversation = useAssignConversation();
+  const { data: agents } = useAgentMembers();
+  const { user } = useAuth();
   const { currentWorkspace } = useWorkspace();
   const queryClient = useQueryClient();
 
@@ -368,13 +372,30 @@ export function ConversationList({
       return true;
     });
 
-    if (search) {
-      const searchLower = search.toLowerCase();
-      filtered = filtered.filter(conv =>
-        conv.contact?.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchLower)) ||
-        conv.lead?.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchLower)) ||
-        conv.lead?.email?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchLower)) ||
-        conv.last_message_preview?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchLower))
+    // «Meu»: só as conversas atribuídas a quem está a ver.
+    if (categoryFilter === "assigned") {
+      filtered = filtered.filter((conv) => !!user?.id && conv.assigned_to === user.id);
+    }
+
+    // Pesquisa por nome, email, telefone, empresa ou texto da última mensagem
+    // (sem acentos, por qualquer ordem de palavras e com o telefone em qualquer formato).
+    if (search.trim()) {
+      filtered = filtered.filter((conv) =>
+        matchesAllWords(
+          [
+            conv.contact?.name,
+            conv.contact?.email,
+            conv.contact?.phone,
+            conv.contact?.company,
+            conv.lead?.name,
+            conv.lead?.email,
+            conv.lead?.phone,
+            conv.resolved_contact?.name,
+            conv.external_thread_id,
+            conv.last_message_preview,
+          ],
+          search,
+        ),
       );
     }
 
@@ -384,7 +405,7 @@ export function ConversationList({
     }
 
     return filtered;
-  }, [conversations, search, activeTab, activeView]);
+  }, [conversations, search, activeTab, activeView, categoryFilter, user?.id]);
 
   // Sort conversations
   const processedConversations = useMemo(() => {
@@ -416,8 +437,26 @@ export function ConversationList({
     }
   };
 
-  const handleBulkMarkRead = () => {
-    toast.success(`${selectedIds.size} conversa(s) marcada(s) como lida(s)`);
+  const handleBulkMarkRead = async () => {
+    const unreadIds = (conversations ?? [])
+      .filter((c) => selectedIds.has(c.id) && c.unread_count > 0)
+      .map((c) => c.id);
+    const results = await Promise.allSettled(unreadIds.map((id) => markRead.mutateAsync(id)));
+    const failed = results.filter((r) => r.status === "rejected").length;
+    if (failed > 0) toast.error(`Não foi possível marcar ${failed} conversa(s) como lida(s)`);
+    else toast.success(`${unreadIds.length} conversa(s) marcada(s) como lida(s)`);
+    setSelectedIds(new Set());
+    setSelectionMode(false);
+  };
+
+  const handleBulkAssign = async (assignTo: string | null) => {
+    const ids = Array.from(selectedIds);
+    const results = await Promise.allSettled(
+      ids.map((id) => assignConversation.mutateAsync({ conversationId: id, assignTo })),
+    );
+    const failed = results.filter((r) => r.status === "rejected").length;
+    if (failed > 0) toast.error(`Não foi possível atribuir ${failed} conversa(s)`);
+    else toast.success(assignTo ? `${ids.length} conversa(s) atribuída(s)` : `Atribuição removida de ${ids.length} conversa(s)`);
     setSelectedIds(new Set());
     setSelectionMode(false);
   };
@@ -603,22 +642,28 @@ export function ConversationList({
                 </TooltipTrigger>
                 <TooltipContent><p>Marcar como lido</p></TooltipContent>
               </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toast.info("Funcionalidade de atribuição em breve")}>
-                    <UserPlus className="w-3.5 h-3.5" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent><p>Atribuir</p></TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toast.info("Funcionalidade de etiquetas em breve")}>
-                    <Tag className="w-3.5 h-3.5" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent><p>Etiquetar</p></TooltipContent>
-              </Tooltip>
+              <DropdownMenu>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Atribuir">
+                        <UserPlus className="w-3.5 h-3.5" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent><p>Atribuir</p></TooltipContent>
+                </Tooltip>
+                <DropdownMenuContent align="start" className="w-56">
+                  <DropdownMenuItem onClick={() => handleBulkAssign(null)}>
+                    <span className="text-muted-foreground">Sem atribuição</span>
+                  </DropdownMenuItem>
+                  {agents?.map((agent) => (
+                    <DropdownMenuItem key={agent.user_id} onClick={() => handleBulkAssign(agent.user_id)}>
+                      {agent.profile?.full_name || agent.profile?.email || agent.user_id.slice(0, 8)}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => setShowDeleteDialog(true)}>
@@ -820,20 +865,24 @@ export function ConversationList({
                                   </TooltipTrigger>
                                   <TooltipContent><p>Expandir no painel</p></TooltipContent>
                                 </Tooltip>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <button
-                                      className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-primary transition-colors"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        toast.success(hasUnread ? "Marcado como lido" : "Marcado como não lido");
-                                      }}
-                                    >
-                                      {hasUnread ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                                    </button>
-                                  </TooltipTrigger>
-                                  <TooltipContent><p>{hasUnread ? "Marcar como lido" : "Marcar como não lido"}</p></TooltipContent>
-                                </Tooltip>
+                                {hasUnread && (
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <button
+                                        className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-primary transition-colors"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          markRead.mutate(conv.id, {
+                                            onError: () => toast.error("Não foi possível marcar como lida"),
+                                          });
+                                        }}
+                                      >
+                                        <Eye className="w-3.5 h-3.5" />
+                                      </button>
+                                    </TooltipTrigger>
+                                    <TooltipContent><p>Marcar como lido</p></TooltipContent>
+                                  </Tooltip>
+                                )}
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <button
@@ -848,20 +897,6 @@ export function ConversationList({
                                     </button>
                                   </TooltipTrigger>
                                   <TooltipContent><p>Arquivar</p></TooltipContent>
-                                </Tooltip>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <button
-                                      className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-amber-500 transition-colors"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        toast.success("Conversa adiada");
-                                      }}
-                                    >
-                                      <Clock className="w-3.5 h-3.5" />
-                                    </button>
-                                  </TooltipTrigger>
-                                  <TooltipContent><p>Snooze</p></TooltipContent>
                                 </Tooltip>
                                 <Tooltip>
                                   <TooltipTrigger asChild>

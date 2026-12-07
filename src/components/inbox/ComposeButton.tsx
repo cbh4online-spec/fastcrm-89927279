@@ -204,9 +204,11 @@ function RecipientAutocomplete({
 function QuickComposeDialog({
   open,
   onOpenChange,
+  onConversationStarted,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onConversationStarted?: (conversationId: string) => void;
 }) {
   const { currentWorkspace } = useWorkspace();
   const { user } = useAuth();
@@ -295,6 +297,8 @@ function QuickComposeDialog({
           channel: "email",
           status: "open",
           last_message_at: new Date().toISOString(),
+          // Destinatário e assunto ficam na conversa, para as respostas seguintes saberem para onde ir.
+          channel_metadata: { to_email: recipient.email, subject: subject.trim() },
           ...(entityType === "lead" && entityId ? { lead_id: entityId } : {}),
           ...(entityType === "contact" && entityId ? { contact_id: entityId } : {}),
         })
@@ -325,6 +329,7 @@ function QuickComposeDialog({
 
       toast.success("Email enviado com sucesso!");
       onOpenChange(false);
+      onConversationStarted?.(conversation.id);
       setRecipient(null);
       setSubject("");
       setBody("");
@@ -454,9 +459,11 @@ function QuickComposeDialog({
 interface ComposeButtonProps {
   className?: string;
   variant?: "default" | "floating";
+  /** Chamado com a conversa acabada de criar ou reaberta, para o ecrã a abrir. */
+  onConversationStarted?: (conversationId: string) => void;
 }
 
-export function ComposeButton({ className, variant = "default" }: ComposeButtonProps) {
+export function ComposeButton({ className, variant = "default", onConversationStarted }: ComposeButtonProps) {
   const [showEmailCompose, setShowEmailCompose] = useState(false);
   const [showEvolutionWhatsApp, setShowEvolutionWhatsApp] = useState(false);
   const [showTwilioSMS, setShowTwilioSMS] = useState(false);
@@ -594,10 +601,12 @@ export function ComposeButton({ className, variant = "default" }: ComposeButtonP
         <QuickComposeDialog
           open={showEmailCompose}
           onOpenChange={setShowEmailCompose}
+          onConversationStarted={onConversationStarted}
         />
         <QuickWhatsAppZapiDialog
           open={showEvolutionWhatsApp}
           onOpenChange={setShowEvolutionWhatsApp}
+          onConversationStarted={onConversationStarted}
         />
         <QuickTwilioSMSDialog
           open={showTwilioSMS}
@@ -633,10 +642,12 @@ export function ComposeButton({ className, variant = "default" }: ComposeButtonP
       <QuickComposeDialog
         open={showEmailCompose}
         onOpenChange={setShowEmailCompose}
+          onConversationStarted={onConversationStarted}
       />
       <QuickWhatsAppZapiDialog
         open={showEvolutionWhatsApp}
         onOpenChange={setShowEvolutionWhatsApp}
+          onConversationStarted={onConversationStarted}
       />
       <QuickTwilioSMSDialog
         open={showTwilioSMS}

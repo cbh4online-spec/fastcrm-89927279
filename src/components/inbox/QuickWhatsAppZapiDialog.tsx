@@ -27,10 +27,14 @@ import {
 } from "@/hooks/useWhatsAppZapi";
 import { useWhatsAppZapiConnection } from "@/hooks/useWhatsAppZapiConnection";
 import { useWhatsAppProviderInstance } from "@/hooks/useWhatsAppPro";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { supabase } from "@/integrations/supabase/client";
 
 interface QuickWhatsAppZapiDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Chamado com a conversa da mensagem enviada, para o ecrã a abrir. */
+  onConversationStarted?: (conversationId: string) => void;
 }
 
 function normalizePhone(input: string): string {
@@ -45,7 +49,8 @@ export function describeZapiError(lastError: string | null, hasInstance: boolean
   return "WhatsApp não está ligado.";
 }
 
-export function QuickWhatsAppZapiDialog({ open, onOpenChange }: QuickWhatsAppZapiDialogProps) {
+export function QuickWhatsAppZapiDialog({ open, onOpenChange, onConversationStarted }: QuickWhatsAppZapiDialogProps) {
+  const { currentWorkspace } = useWorkspace();
   const { data: connection } = useWhatsAppZapiConnection();
   const { data: groups, isLoading: groupsLoading } = useWhatsAppZapiGroups();
   const sendMutation = useSendWhatsAppZapi();
@@ -107,6 +112,18 @@ export function QuickWhatsAppZapiDialog({ open, onOpenChange }: QuickWhatsAppZap
       await sendMutation.mutateAsync({ phone: normalized, message: message.trim() });
       toast.success("Mensagem enviada");
       handleClose(false);
+      // O envio não devolve a conversa: procura-se a deste número para a abrir.
+      if (onConversationStarted && currentWorkspace?.id) {
+        const { data: found } = await supabase
+          .from("conversations")
+          .select("id")
+          .eq("workspace_id", currentWorkspace.id)
+          .eq("channel", "whatsapp")
+          .in("external_thread_id", [`+${normalized}`, normalized])
+          .order("last_message_at", { ascending: false })
+          .limit(1);
+        if (found?.[0]?.id) onConversationStarted(found[0].id);
+      }
     } else {
       if (!selectedGroup) {
         toast.error("Escolha um grupo");

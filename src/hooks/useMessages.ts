@@ -338,7 +338,13 @@ export function useSendMessage() {
 
         // Get recipient email from lead or channel_metadata
         const channelMeta = conversation.channel_metadata as Record<string, unknown> | null;
-        const recipientEmail = (conversation.lead as any)?.email || (channelMeta?.from_email as string);
+        // Lead, depois contacto, depois o destinatário guardado ao iniciar a conversa, depois o remetente.
+        const contactParty = pickOne<Party>((conversation as { contact?: unknown }).contact);
+        const recipientEmail =
+          lead?.email ||
+          contactParty?.email ||
+          (channelMeta?.to_email as string | undefined) ||
+          (channelMeta?.from_email as string | undefined);
         
         if (!recipientEmail) {
           throw new Error("Não foi possível determinar o email de destino");
