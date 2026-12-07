@@ -1,3 +1,4 @@
+import { applySearchNormWords, resolveSearchNormWords } from "@/lib/search/searchNorm";
 import { fetchAllPaged } from "@/lib/contacts/fetchAllPaged";
 import { buildContactSearchOr, escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
@@ -118,6 +119,7 @@ export function useSmartContacts(filters?: SmartContactsFilters): ReturnType<typ
         default: sortColumn = "contact_score"; sortAscending = false;
       }
 
+      const normWords = filters?.search ? await resolveSearchNormWords(workspaceClient, "contacts", filters.search) : null;
       const buildQuery = () => {
       let query = workspaceClient
         .from("contacts")
@@ -145,7 +147,8 @@ export function useSmartContacts(filters?: SmartContactsFilters): ReturnType<typ
         query = query.eq("ai_contact_type", filters.contactType);
       }
       if (filters?.search) {
-        { const or = buildContactSearchOr(filters.search); if (or) query = query.or(or); }
+        if (normWords) query = applySearchNormWords(query, normWords);
+        else { const or = buildContactSearchOr(filters.search); if (or) query = query.or(or); }
       }
 
       // Smart filters at SQL level

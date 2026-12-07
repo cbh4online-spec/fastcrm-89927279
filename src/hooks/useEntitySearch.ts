@@ -1,3 +1,4 @@
+import { applySearchNormWords, resolveSearchNormWords } from "@/lib/search/searchNorm";
 import { escapeIlikeTerm, sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -46,20 +47,42 @@ export function useEntitySearch(): UseEntitySearchResult {
       const searchTerm = cleanQuery ? `%${cleanQuery}%` : '%';
       const cleanCompany = escapeIlikeTerm(query ?? "");
       const companyTerm = cleanCompany ? `%${cleanCompany}%` : '%';
+      const [contactWords, companyWords] = await Promise.all([
+        resolveSearchNormWords(supabase, 'contacts', query),
+        resolveSearchNormWords(supabase, 'companies', query),
+      ]);
       
       const [contactsResult, companiesResult, leadsResult] = await Promise.all([
-        supabase
-          .from('contacts')
-          .select('id, name, email, phone, avatar_url, company')
-          .eq('workspace_id', currentWorkspace.id)
-          .or(`name.ilike.${searchTerm},email.ilike.${searchTerm}`)
+        (contactWords
+          ? applySearchNormWords(
+              supabase
+                .from('contacts')
+                .select('id, name, email, phone, avatar_url, company')
+                .eq('workspace_id', currentWorkspace.id),
+              contactWords,
+            )
+          : supabase
+              .from('contacts')
+              .select('id, name, email, phone, avatar_url, company')
+              .eq('workspace_id', currentWorkspace.id)
+              .or(`name.ilike.${searchTerm},email.ilike.${searchTerm}`)
+        )
           .order('name')
           .limit(20),
-        supabase
-          .from('companies')
-          .select('id, name, website, avatar_url, phone')
-          .eq('workspace_id', currentWorkspace.id)
-          .ilike('name', companyTerm)
+        (companyWords
+          ? applySearchNormWords(
+              supabase
+                .from('companies')
+                .select('id, name, website, avatar_url, phone')
+                .eq('workspace_id', currentWorkspace.id),
+              companyWords,
+            )
+          : supabase
+              .from('companies')
+              .select('id, name, website, avatar_url, phone')
+              .eq('workspace_id', currentWorkspace.id)
+              .ilike('name', companyTerm)
+        )
           .order('name')
           .limit(20),
         supabase
@@ -114,11 +137,15 @@ export function useEntitySearch(): UseEntitySearchResult {
     const cleanQuery = sanitizeIlikeTerm(query ?? "");
     const searchTerm = cleanQuery ? `%${cleanQuery}%` : '%';
     
-    const { data } = await supabase
+    const words = await resolveSearchNormWords(supabase, 'contacts', query);
+    const base = supabase
       .from('contacts')
       .select('id, name, email, phone, avatar_url, company')
-      .eq('workspace_id', currentWorkspace.id)
-      .or(`name.ilike.${searchTerm},email.ilike.${searchTerm}`)
+      .eq('workspace_id', currentWorkspace.id);
+    const { data } = await (words
+      ? applySearchNormWords(base, words)
+      : base.or(`name.ilike.${searchTerm},email.ilike.${searchTerm}`)
+    )
       .order('name')
       .limit(20);
 
@@ -139,11 +166,12 @@ export function useEntitySearch(): UseEntitySearchResult {
     const cleanQuery = escapeIlikeTerm(query ?? "");
     const searchTerm = cleanQuery ? `%${cleanQuery}%` : '%';
     
-    const { data } = await supabase
+    const words = await resolveSearchNormWords(supabase, 'companies', query);
+    const base = supabase
       .from('companies')
       .select('id, name, website, avatar_url, phone')
-      .eq('workspace_id', currentWorkspace.id)
-      .ilike('name', searchTerm)
+      .eq('workspace_id', currentWorkspace.id);
+    const { data } = await (words ? applySearchNormWords(base, words) : base.ilike('name', searchTerm))
       .order('name')
       .limit(20);
 

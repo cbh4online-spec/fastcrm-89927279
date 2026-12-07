@@ -1,3 +1,4 @@
+import { applySearchNormWords, resolveSearchNormWords } from "@/lib/search/searchNorm";
 import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { buildExistingProductPatch } from "@/lib/products/existingProductPatch";
@@ -94,7 +95,9 @@ export function useProducts(filters?: {
       }
 
       if (filters?.search) {
-        query = query.or(`name.ilike.%${sanitizeIlikeTerm(filters.search)}%,category.ilike.%${sanitizeIlikeTerm(filters.search)}%,sku.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
+        const normWords = await resolveSearchNormWords(supabase, "products", filters.search);
+        if (normWords) query = applySearchNormWords(query, normWords);
+        else query = query.or(`name.ilike.%${sanitizeIlikeTerm(filters.search)}%,category.ilike.%${sanitizeIlikeTerm(filters.search)}%,sku.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
 
       const { data, error } = await query.limit(5000);
