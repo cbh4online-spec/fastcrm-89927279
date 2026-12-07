@@ -1653,6 +1653,13 @@
       "when": 1796650762113,
       "tag": "0235_whatsapp_communities",
       "breakpoints": true
+    },
+    {
+      "idx": 236,
+      "version": "7",
+      "when": 1796655023427,
+      "tag": "0236_whatsapp_community_workspace_routes",
+      "breakpoints": true
     }
   ]
 }

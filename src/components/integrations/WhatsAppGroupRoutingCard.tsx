@@ -11,7 +11,7 @@ interface WhatsAppGroupRoutingCardProps {
 }
 
 export function WhatsAppGroupRoutingCard({ instanceId }: WhatsAppGroupRoutingCardProps) {
-  const { data, isLoading, error, saveRoute } = useWhatsAppGroupRouting(instanceId);
+  const { data, isLoading, error, saveRoute, saveCommunityRoute } = useWhatsAppGroupRouting(instanceId);
   const canManage = useCapability("integrations.manage");
   const [search, setSearch] = useState("");
   const [pendingGroupId, setPendingGroupId] = useState<string | null>(null);
@@ -20,6 +20,18 @@ export function WhatsAppGroupRoutingCard({ instanceId }: WhatsAppGroupRoutingCar
     () => new Map((data?.routes ?? []).map((route) => [route.group_id, route.target_workspace_id])),
     [data?.routes],
   );
+  const communityRoutes = useMemo(
+    () => new Map((data?.communityRoutes ?? []).map((route) => [route.community_id, route.target_workspace_id])),
+    [data?.communityRoutes],
+  );
+  const [pendingCommunityId, setPendingCommunityId] = useState<string | null>(null);
+  const changeCommunityDestination = (communityId: string, value: string) => {
+    setPendingCommunityId(communityId);
+    saveCommunityRoute.mutate(
+      { communityId, targetWorkspaceId: value === "default" ? null : value },
+      { onSettled: () => setPendingCommunityId(null) },
+    );
+  };
   const groups = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("pt");
     if (!term) return data?.groups ?? [];
@@ -51,7 +63,7 @@ export function WhatsAppGroupRoutingCard({ instanceId }: WhatsAppGroupRoutingCar
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Sem uma escolha explícita, o grupo segue o workspace predefinido do webhook. A regra aplica-se às próximas mensagens e não move o histórico automaticamente.
+          A regra de um grupo prevalece sobre a da comunidade. Sem nenhuma, o grupo segue o workspace predefinido do webhook. A regra aplica-se às próximas mensagens e não move o histórico automaticamente.
         </p>
         {isLoading ? (
           <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
@@ -61,6 +73,43 @@ export function WhatsAppGroupRoutingCard({ instanceId }: WhatsAppGroupRoutingCar
           <p className="text-sm text-destructive">Não foi possível carregar os grupos desta instância.</p>
         ) : (
           <>
+            {(data?.communities.length ?? 0) > 0 && (
+              <section className="space-y-3" aria-labelledby="community-routes-title">
+                <div>
+                  <h3 id="community-routes-title" className="text-sm font-semibold">Comunidades</h3>
+                  <p className="text-xs text-muted-foreground">Todos os grupos da comunidade, incluindo o grupo de avisos e grupos que entrem depois, vão para o workspace escolhido.</p>
+                </div>
+                <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                  {(data?.communities ?? []).map((community) => (
+                    <div key={community.id} className="grid gap-2 rounded-lg border p-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-center">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{community.name}</p>
+                        <p className="break-all text-xs text-muted-foreground">{community.id}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Select
+                          value={communityRoutes.get(community.id) ?? "default"}
+                          onValueChange={(value) => changeCommunityDestination(community.id, value)}
+                          disabled={!canManage || saveCommunityRoute.isPending}
+                        >
+                          <SelectTrigger aria-label={`Workspace da comunidade ${community.name}`}>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="default">Predefinido do webhook</SelectItem>
+                            {(data?.workspaces ?? []).map((workspace) => (
+                              <SelectItem key={workspace.id} value={workspace.id}>{workspace.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {pendingCommunityId === community.id && saveCommunityRoute.isPending && <Loader2 className="h-4 w-4 shrink-0 animate-spin" />}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <h3 className="pt-2 text-sm font-semibold">Grupos</h3>
+              </section>
+            )}
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input

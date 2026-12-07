@@ -19,6 +19,16 @@ export interface WhatsAppGroupRoute {
   target_workspace_id: string;
 }
 
+export interface WhatsAppRoutableCommunity {
+  id: string;
+  name: string;
+}
+
+export interface WhatsAppCommunityRoute {
+  community_id: string;
+  target_workspace_id: string;
+}
+
 export function useWhatsAppGroupRouting(instanceId: string | null | undefined) {
   const { currentWorkspace } = useWorkspace();
   const queryClient = useQueryClient();
@@ -35,7 +45,7 @@ export function useWhatsAppGroupRouting(instanceId: string | null | undefined) {
       if (connectionsError) throw connectionsError;
 
       const workspaceIds = (connections ?? []).map((row: any) => row.workspace_id as string);
-      if (workspaceIds.length === 0) return { workspaces: [] as WhatsAppRoutingWorkspace[], groups: [] as WhatsAppRoutableGroup[], routes: [] as WhatsAppGroupRoute[] };
+      if (workspaceIds.length === 0) return { workspaces: [] as WhatsAppRoutingWorkspace[], groups: [] as WhatsAppRoutableGroup[], routes: [] as WhatsAppGroupRoute[], communities: [] as WhatsAppRoutableCommunity[], communityRoutes: [] as WhatsAppCommunityRoute[] };
       const { data: workspaceRows, error: workspacesError } = await supabase
         .from("workspaces")
         .select("id, name")
@@ -45,7 +55,7 @@ export function useWhatsAppGroupRouting(instanceId: string | null | undefined) {
         .filter((workspace) => workspaceIds.includes(workspace.id))
         .sort((a, b) => a.name.localeCompare(b.name, "pt"));
 
-      const [conversationsResult, routesResult] = await Promise.all([
+      const [conversationsResult, routesResult, communitiesResult, communityRoutesResult] = await Promise.all([
         supabase
           .from("conversations")
           .select("external_thread_id, channel_metadata")
@@ -57,7 +67,25 @@ export function useWhatsAppGroupRouting(instanceId: string | null | undefined) {
           .from("whatsapp_group_workspace_routes")
           .select("instance_id, group_id, target_workspace_id")
           .eq("instance_id", instanceId!),
+        supabase
+          .from("whatsapp_communities")
+          .select("community_id, name")
+          .eq("instance_id", instanceId!)
+          .in("workspace_id", workspaceIds),
+        supabase
+          .from("whatsapp_community_workspace_routes")
+          .select("community_id, target_workspace_id")
+          .eq("instance_id", instanceId!),
       ]);
+      if (communitiesResult.error) throw communitiesResult.error;
+      if (communityRoutesResult.error) throw communityRoutesResult.error;
+      const communitiesById = new Map<string, WhatsAppRoutableCommunity>();
+      for (const row of communitiesResult.data ?? []) {
+        if (!communitiesById.has(row.community_id)) {
+          communitiesById.set(row.community_id, { id: row.community_id, name: row.name?.trim() || row.community_id });
+        }
+      }
+      const communities = [...communitiesById.values()].sort((a, b) => a.name.localeCompare(b.name, "pt"));
       if (conversationsResult.error) throw conversationsResult.error;
       if (routesResult.error) throw routesResult.error;
 
@@ -72,7 +100,7 @@ export function useWhatsAppGroupRouting(instanceId: string | null | undefined) {
         });
       }
       const groups = [...groupsById.values()].sort((a, b) => a.name.localeCompare(b.name, "pt"));
-      return { workspaces, groups, routes: (routesResult.data ?? []) as WhatsAppGroupRoute[] };
+      return { workspaces, groups, routes: (routesResult.data ?? []) as WhatsAppGroupRoute[], communities, communityRoutes: (communityRoutesResult.data ?? []) as WhatsAppCommunityRoute[] };
     },
   });
 
@@ -105,5 +133,31 @@ export function useWhatsAppGroupRouting(instanceId: string | null | undefined) {
     },
   });
 
-  return { ...query, saveRoute };
+  const saveCommunityRoute = useMutation({
+    mutationFn: async ({ communityId, targetWorkspaceId }: { communityId: string; targetWorkspaceId: string | null }) => {
+      if (!workspaceId || !instanceId) throw new Error("Workspace ou instância em falta.");
+      const { error } = targetWorkspaceId
+        ? await supabase.rpc("set_whatsapp_community_workspace_route", {
+            p_actor_workspace_id: workspaceId,
+            p_instance_id: instanceId,
+            p_community_id: communityId,
+            p_target_workspace_id: targetWorkspaceId,
+          })
+        : await supabase.rpc("delete_whatsapp_community_workspace_route", {
+            p_actor_workspace_id: workspaceId,
+            p_instance_id: instanceId,
+            p_community_id: communityId,
+          });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["whatsapp-group-routing", workspaceId, instanceId] });
+      toast.success("Destino da comunidade atualizado.");
+    },
+    onError: (error: Error) => {
+      toast.error(`Não foi possível atualizar a comunidade: ${error.message}`);
+    },
+  });
+
+  return { ...query, saveRoute, saveCommunityRoute };
 }

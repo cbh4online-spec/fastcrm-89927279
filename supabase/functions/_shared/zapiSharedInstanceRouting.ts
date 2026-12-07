@@ -4,7 +4,8 @@
 // A Z-API só tem um URL de webhook (?ws=<workspace>), por isso todas as
 // mensagens chegam a esse workspace. Regra:
 //   - grupos: usam a regra explícita de whatsapp_group_workspace_routes, se
-//     existir para esta instância + grupo; sem regra ficam no workspace do URL;
+//     existir; senão a regra da comunidade (whatsapp_community_workspace_routes);
+//     sem nenhuma ficam no workspace do URL;
 //   - instância usada por um só workspace: workspace do URL (sem alterações);
 //   - instância partilhada, conversa 1:1: vai para o workspace que escreveu
 //     por último (mensagem outbound mais recente) a esse número, entre os
@@ -68,6 +69,32 @@ export function chooseZapiTargetWorkspace(input: RoutingDecisionInput): string {
     }
   }
   return best ?? defaultWorkspaceId;
+}
+
+/** Destino da regra por comunidade para um grupo (null sem comunidade/regra ou em erro). */
+export async function communityRouteTarget(admin: AdminClient, instanceId: string, groupId: string): Promise<string | null> {
+  try {
+    const key = String(groupId).trim().replace(/@g\.us$/i, "").replace(/-group$/i, "");
+    if (!key) return null;
+    const { data: memb } = await admin
+      .from("whatsapp_community_groups")
+      .select("community_id")
+      .eq("instance_id", instanceId)
+      .eq("group_key", key)
+      .not("community_id", "is", null)
+      .limit(1);
+    const communityId = Array.isArray(memb) && memb[0] ? (memb[0].community_id as string) : null;
+    if (!communityId) return null;
+    const { data: cr } = await admin
+      .from("whatsapp_community_workspace_routes")
+      .select("target_workspace_id")
+      .eq("instance_id", instanceId)
+      .eq("community_id", communityId)
+      .limit(1);
+    return Array.isArray(cr) && cr[0] ? (cr[0].target_workspace_id as string) : null;
+  } catch {
+    return null;
+  }
 }
 
 export interface ZapiConnRef {
@@ -139,6 +166,10 @@ export async function resolveZapiTargetWorkspace(
           .limit(1);
         if (!routeErr && Array.isArray(routes) && routes[0]) {
           groupTargetWorkspaceId = routes[0].target_workspace_id as string;
+        }
+        // Sem regra do grupo: regra da comunidade a que o grupo pertence.
+        if (!groupTargetWorkspaceId) {
+          groupTargetWorkspaceId = await communityRouteTarget(admin, instanceId, groupId);
         }
       }
       const target = chooseZapiTargetWorkspace({

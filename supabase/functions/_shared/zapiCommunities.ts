@@ -85,6 +85,13 @@ export async function syncConnectionCommunities(admin: any, connectionId: string
     .select('group_id, target_workspace_id').eq('instance_id', conn.instance_id);
   const routeByKey = new Map<string, string>();
   for (const r of routes ?? []) { const k = communityGroupKey(r.group_id); if (k) routeByKey.set(k, r.target_workspace_id); }
+  const { data: commRoutes } = await admin.from('whatsapp_community_workspace_routes')
+    .select('community_id, target_workspace_id').eq('instance_id', conn.instance_id);
+  const commRoute = new Map<string, string>();
+  for (const r of commRoutes ?? []) commRoute.set(String(r.community_id), r.target_workspace_id);
+  const { data: sharingConns } = await admin.from('whatsapp_zapi_connections')
+    .select('workspace_id').eq('instance_id', conn.instance_id);
+  const sharingWs = [...new Set<string>([conn.workspace_id, ...(sharingConns ?? []).map((c: { workspace_id: string }) => c.workspace_id)])];
 
   const now = new Date().toISOString();
   let groupsSaved = 0;
@@ -94,8 +101,15 @@ export async function syncConnectionCommunities(admin: any, connectionId: string
     if (!res.ok) continue;
     const meta = parseCommunityMetadata(c.id, await safeJson(res));
     const name = meta.name ?? c.name;
-    const targets = new Set<string>([conn.workspace_id]);
-    for (const g of meta.groups) targets.add(routeByKey.get(g.key) ?? conn.workspace_id);
+    const commTarget = commRoute.get(meta.communityId) ?? null;
+    const groupWs = (key: string) => routeByKey.get(key) ?? commTarget ?? conn.workspace_id;
+    const targets = new Set<string>([commTarget ?? conn.workspace_id]);
+    for (const g of meta.groups) targets.add(groupWs(g.key));
+    const staleWs = sharingWs.filter((w) => !targets.has(w));
+    if (commTarget && staleWs.length) {
+      // A comunidade pertence ao workspace da regra: retira cópias noutros workspaces da instância.
+      await admin.from('whatsapp_communities').delete().eq('community_id', meta.communityId).in('workspace_id', staleWs);
+    }
     for (const ws of targets) {
       await admin.from('whatsapp_communities').upsert({
         workspace_id: ws, instance_id: conn.instance_id, community_id: meta.communityId,
@@ -104,15 +118,22 @@ export async function syncConnectionCommunities(admin: any, connectionId: string
     }
     for (const g of meta.groups) {
       seen.add(g.key);
-      const ws = routeByKey.get(g.key) ?? conn.workspace_id;
+      const ws = groupWs(g.key);
       const { error } = await admin.from('whatsapp_community_groups').upsert({
         workspace_id: ws, instance_id: conn.instance_id, group_key: g.key, community_id: meta.communityId,
         group_name: g.name, is_announcement: g.isAnnouncement, checked_at: now,
       }, { onConflict: 'workspace_id,group_key' });
       if (!error) groupsSaved++;
       // Se o grupo foi encaminhado, retira a associação antiga no workspace da ligação.
-      if (ws !== conn.workspace_id) {
-        await admin.from('whatsapp_community_groups').delete().eq('workspace_id', conn.workspace_id).eq('group_key', g.key);
+      const others = sharingWs.filter((w) => w !== ws);
+      if (others.length) {
+        await admin.from('whatsapp_community_groups').delete().in('workspace_id', others).eq('group_key', g.key);
+      }
+      // Grupo encaminhado (ex.: grupo novo numa comunidade com regra): move conversas já recebidas, com registo.
+      if (ws !== conn.workspace_id || commTarget) {
+        await admin.rpc('whatsapp_move_group_conversations', {
+          p_instance_id: conn.instance_id, p_group_key: g.key, p_target_workspace_id: ws, p_reason: 'community_sync',
+        });
       }
     }
   }
