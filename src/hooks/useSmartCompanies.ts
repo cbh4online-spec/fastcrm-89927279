@@ -1,3 +1,4 @@
+import { applySearchNormWords, resolveSearchNormWords } from "@/lib/search/searchNorm";
 import { fetchAllPaged } from "@/lib/contacts/fetchAllPaged";
 import { buildCompanySearchOr } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
@@ -135,6 +136,7 @@ export function useSmartCompanies(filters?: SmartCompaniesFilters): ReturnType<t
       }
 
       const buildQuery = () => {
+      const normWords = filters?.search ? await resolveSearchNormWords(workspaceClient, "companies", filters.search) : null;
       let query = workspaceClient
         .from("companies")
         .select(COMPANIES_SELECT_COLUMNS, { count: 'exact' })
@@ -155,7 +157,8 @@ export function useSmartCompanies(filters?: SmartCompaniesFilters): ReturnType<t
         query = query.eq("ai_company_type", filters.companyType);
       }
       if (filters?.search) {
-        { const or = buildCompanySearchOr(filters.search); if (or) query = query.or(or); }
+        if (normWords) query = applySearchNormWords(query, normWords);
+        else { const or = buildCompanySearchOr(filters.search); if (or) query = query.or(or); }
       }
 
       // Smart filters at SQL level
