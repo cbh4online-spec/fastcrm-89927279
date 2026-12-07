@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2 } from "lucide-react";
-import { MARKETING_PLANS, ENTERPRISE_PLAN } from "@/marketing/data/pricingPlans";
+import { MARKETING_PLANS, ENTERPRISE_PLAN, MARKETING_MODULE_PRICES, BASE_PRICE_PER_USER } from "@/marketing/data/pricingPlans";
 import { MarketingFaqSection } from "@/marketing/components/MarketingFaqSection";
 
 export default function MarketingPricingPage() {
@@ -28,7 +28,10 @@ export default function MarketingPricingPage() {
             Planos transparentes. Sem surpresas.
           </h1>
           <p className="text-lg text-muted-foreground">
-            14 dias de trial. Sem cartão de crédito. Cancele quando quiser.
+            Paga pelas pessoas que usam e pelos módulos de que precisa. 14 dias de trial, sem cartão de crédito. Cancele quando quiser.
+          </p>
+          <p className="text-sm text-muted-foreground mt-3">
+            Preço mensal = utilizadores × preço base + pack da empresa. Valores com faturação anual, sem IVA.
           </p>
         </div>
 
@@ -48,6 +51,7 @@ export default function MarketingPricingPage() {
               <div className="mb-6">
                 <span className="text-4xl font-bold">{p.price}</span>
                 <p className="text-xs text-muted-foreground mt-1">{p.sub}</p>
+                <p className="text-xs font-medium mt-2">Exemplo: {p.exampleTeamOf3}</p>
               </div>
               <ul className="space-y-3 mb-8 flex-1">
                 {p.features.map((f) => (
@@ -82,6 +86,27 @@ export default function MarketingPricingPage() {
             <Button size="lg" asChild>
               <Link to={ENTERPRISE_PLAN.ctaHref}>{ENTERPRISE_PLAN.ctaLabel}</Link>
             </Button>
+          </div>
+        </div>
+
+        {/* Módulos avulsos */}
+        <div className="max-w-6xl mx-auto mt-16">
+          <div className="text-center mb-8">
+            <Badge variant="outline" className="mb-3">Monte o seu plano</Badge>
+            <h2 className="text-3xl font-bold tracking-tight mb-3">Base + só os módulos de que precisa</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Base a {BASE_PRICE_PER_USER.annual} €/utilizador/mês (faturação anual) ou {BASE_PRICE_PER_USER.monthly} € (faturação mensal),
+              com CRM, pipeline, tarefas, calendário, email, relatórios e app móvel. Os módulos são cobrados por empresa, não por utilizador.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card divide-y divide-border">
+            {MARKETING_MODULE_PRICES.map((m) => (
+              <div key={m.name} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6 px-6 py-4">
+                <span className="font-medium sm:w-64">{m.name}</span>
+                <span className="text-sm text-muted-foreground flex-1">{m.includes}</span>
+                <span className="font-semibold whitespace-nowrap">{m.price}/mês</span>
+              </div>
+            ))}
           </div>
         </div>
 

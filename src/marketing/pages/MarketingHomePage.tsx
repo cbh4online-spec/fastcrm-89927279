@@ -219,7 +219,8 @@ export default function MarketingHomePage() {
               <div className="mb-1">
                 <span className="text-3xl font-bold">{p.price}</span>
               </div>
-              <p className="text-xs text-muted-foreground mb-4">{p.sub}</p>
+              <p className="text-xs text-muted-foreground mb-1">{p.sub}</p>
+              <p className="text-xs font-medium mb-4">Exemplo: {p.exampleTeamOf3}</p>
               <p className="text-sm text-muted-foreground mb-4">{p.description}</p>
               <ul className="space-y-2 mb-6">
                 {p.features.slice(0, 5).map((f) => (
