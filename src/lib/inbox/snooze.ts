@@ -2,6 +2,8 @@
  * Adiar conversas. Uma conversa está adiada enquanto `snoozed_until` não passar
  * e o cliente não escrever de novo: uma mensagem recebida depois de `snoozed_at`
  * traz a conversa de volta à lista, sem ninguém ter de a «acordar».
+ * Na base de dados, o gatilho `messages_clear_conversation_snooze` limpa o adiamento
+ * nesse momento; a regra aqui cobre o intervalo até a lista refrescar.
  */
 export interface SnoozableConversation {
   snoozed_until?: string | null;
