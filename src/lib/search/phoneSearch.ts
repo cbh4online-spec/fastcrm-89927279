@@ -6,8 +6,8 @@
  */
 
 // Marcas de direção e outros caracteres invisíveis que vêm agarrados a números copiados.
-const INVISIBLE = /[­​-‏‪-‮⁠-⁩﻿]/g;
-const ODD_SPACES = /[  -   　]/g;
+const INVISIBLE = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
+const ODD_SPACES = /[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g;
 
 /** Remove caracteres invisíveis e converte espaços especiais em espaços normais. */
 export function stripInvisible(value: unknown): string {
@@ -34,7 +34,7 @@ export function corePhoneDigits(value: unknown): string {
 export function phoneQueryDigits(rawQuery: unknown): string | null {
   const q = stripInvisible(rawQuery).trim();
   if (!q) return null;
-  if (q.replace(/[\s+().\-\/]/g, "").replace(/^pt/i, "") !== onlyDigits(q)) return null;
+  if (q.replace(/[\s+()./-]/g, "").replace(/^pt/i, "") !== onlyDigits(q)) return null;
   const d = corePhoneDigits(q);
   return d.length >= 3 ? d : null;
 }
