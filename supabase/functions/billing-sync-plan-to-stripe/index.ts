@@ -2,6 +2,7 @@
  * Fase 1M — Sincronização billing_plans -> Stripe
  *
  * Cria/atualiza Product e Prices (mensal + anual) no Stripe para um billing_plan
+ * (pack por empresa e, quando definido, preço por utilizador: seat_price_monthly/annual)
  * e guarda os IDs resultantes na tabela billing_plans.
  *
  * Input: { plan_id: uuid, mode?: 'test'|'live' }
@@ -114,6 +115,7 @@ Deno.serve(async (req) => {
       currentId: string | null,
       amount: number | null,
       interval: "month" | "year",
+      role: "plan" | "seat" = "plan",
     ): Promise<string | null> => {
       if (amount === null || amount === undefined) return null;
       const unitAmount = Math.round(Number(amount) * 100);
@@ -145,7 +147,8 @@ Deno.serve(async (req) => {
         currency,
         unit_amount: unitAmount,
         recurring: { interval },
-        metadata: { billing_plan_id: plan.id, plan_code: plan.code, interval_label: interval },
+        nickname: role === "seat" ? `${plan.name} · por utilizador (${interval})` : `${plan.name} · pack (${interval})`,
+        metadata: { billing_plan_id: plan.id, plan_code: plan.code, interval_label: interval, price_role: role },
       });
       log("price created", { interval, priceId: created.id, unitAmount });
       return created.id;
@@ -153,12 +156,16 @@ Deno.serve(async (req) => {
 
     const newMonthly = await ensurePrice(priceIds.monthly, plan.monthly_price, "month");
     const newAnnual = await ensurePrice(priceIds.annual, plan.annual_price, "year");
+    const newSeatMonthly = await ensurePrice(plan.stripe_seat_price_id_monthly ?? null, plan.seat_price_monthly ?? null, "month", "seat");
+    const newSeatAnnual = await ensurePrice(plan.stripe_seat_price_id_annual ?? null, plan.seat_price_annual ?? null, "year", "seat");
 
     // 3. Persistir
     const { error: updErr } = await admin.from("billing_plans").update({
       stripe_product_id: productId,
       stripe_price_id_monthly: newMonthly,
       stripe_price_id_annual: newAnnual,
+      stripe_seat_price_id_monthly: newSeatMonthly,
+      stripe_seat_price_id_annual: newSeatAnnual,
       stripe_synced_at: new Date().toISOString(),
       stripe_sync_error: null,
     }).eq("id", plan_id);
@@ -169,6 +176,8 @@ Deno.serve(async (req) => {
       stripe_product_id: productId,
       stripe_price_id_monthly: newMonthly,
       stripe_price_id_annual: newAnnual,
+      stripe_seat_price_id_monthly: newSeatMonthly,
+      stripe_seat_price_id_annual: newSeatAnnual,
     }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
   } catch (error) {

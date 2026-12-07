@@ -11067,6 +11067,8 @@ export type Database = {
           public_description: string | null
           recommended: boolean
           seat_limit: number | null
+          seat_price_annual: number | null
+          seat_price_monthly: number | null
           slug: string | null
           sort_order: number
           status: string
@@ -11074,6 +11076,8 @@ export type Database = {
           stripe_price_id_annual: string | null
           stripe_price_id_monthly: string | null
           stripe_product_id: string | null
+          stripe_seat_price_id_annual: string | null
+          stripe_seat_price_id_monthly: string | null
           stripe_sync_error: string | null
           stripe_synced_at: string | null
           trial_days: number | null
@@ -11107,6 +11111,8 @@ export type Database = {
           public_description?: string | null
           recommended?: boolean
           seat_limit?: number | null
+          seat_price_annual?: number | null
+          seat_price_monthly?: number | null
           slug?: string | null
           sort_order?: number
           status?: string
@@ -11114,6 +11120,8 @@ export type Database = {
           stripe_price_id_annual?: string | null
           stripe_price_id_monthly?: string | null
           stripe_product_id?: string | null
+          stripe_seat_price_id_annual?: string | null
+          stripe_seat_price_id_monthly?: string | null
           stripe_sync_error?: string | null
           stripe_synced_at?: string | null
           trial_days?: number | null
@@ -11146,6 +11154,8 @@ export type Database = {
           public_description?: string | null
           recommended?: boolean
           seat_limit?: number | null
+          seat_price_annual?: number | null
+          seat_price_monthly?: number | null
           slug?: string | null
           sort_order?: number
           status?: string
@@ -11153,6 +11163,8 @@ export type Database = {
           stripe_price_id_annual?: string | null
           stripe_price_id_monthly?: string | null
           stripe_product_id?: string | null
+          stripe_seat_price_id_annual?: string | null
+          stripe_seat_price_id_monthly?: string | null
           stripe_sync_error?: string | null
           stripe_synced_at?: string | null
           trial_days?: number | null

@@ -6,10 +6,14 @@
  *  B) Legacy: { workspaceId, plan: 'growth'|'scale'|'basic'|'pro'|'agency', successUrl?, cancelUrl? }
  *
  * No modo A, lê stripe_price_id_monthly/annual diretamente da tabela billing_plans.
+ * Quando o plano tem preço por utilizador sincronizado (stripe_seat_price_id_*), o checkout
+ * leva duas linhas: o pack por empresa (primeiro) e os utilizadores (quantidade = `seats`
+ * do pedido, senão o número de membros do workspace).
  * No modo B, mantém o mapa hardcoded para retrocompatibilidade com chamadas antigas.
  */
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
+import { buildPlanLineItems, resolveSeatCount, type CheckoutLineItem } from "../_shared/planCheckoutItems.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -51,6 +55,7 @@ Deno.serve(async (req) => {
       cancelUrl,
       allowPromotionCodes = true,
       trialDays,
+      seats: requestedSeats,
     } = body;
 
     if (!workspaceId) throw new Error("workspaceId é obrigatório");
@@ -80,6 +85,8 @@ Deno.serve(async (req) => {
 
     // Resolver priceId + planCode + trial
     let priceId: string | null = null;
+    let lineItems: CheckoutLineItem[] = [];
+    let seatCount: number | null = null;
     let planCode: string | null = null;
     let resolvedBillingPlanId: string | null = null;
     let resolvedTrialDays: number = trialDays ?? 0;
@@ -88,17 +95,26 @@ Deno.serve(async (req) => {
       // Modo A — Fase 1L/1M
       const { data: planRow, error: pErr } = await admin
         .from("billing_plans")
-        .select("id, code, stripe_price_id_monthly, stripe_price_id_annual, monthly_price, annual_price, enterprise, is_active, trial_period_days")
+        .select("id, code, stripe_price_id_monthly, stripe_price_id_annual, stripe_seat_price_id_monthly, stripe_seat_price_id_annual, monthly_price, annual_price, enterprise, is_active, trial_period_days")
         .eq("id", billing_plan_id)
         .maybeSingle();
       if (pErr || !planRow) throw new Error("Plano não encontrado");
       if (!planRow.is_active) throw new Error("Plano inativo");
       if (planRow.enterprise) throw new Error("Planos enterprise requerem contacto comercial");
 
-      priceId = interval === "year" ? planRow.stripe_price_id_annual : planRow.stripe_price_id_monthly;
+      const checkoutInterval = interval === "year" ? "year" : "month";
+      const { count: memberCount } = await admin
+        .from("workspace_members")
+        .select("user_id", { count: "exact", head: true })
+        .eq("workspace_id", workspaceId);
+      const seats = resolveSeatCount(requestedSeats, memberCount);
+      const built = buildPlanLineItems(planRow, checkoutInterval, seats);
+      priceId = built.packPriceId;
       if (!priceId) {
         throw new Error(`Plano ${planRow.code} ainda não está sincronizado com Stripe (${interval}). Peça ao admin para sincronizar.`);
       }
+      lineItems = built.items;
+      if (built.seatPriceId) seatCount = seats;
       planCode = planRow.code;
       resolvedBillingPlanId = planRow.id;
       if (!trialDays && planRow.trial_period_days) resolvedTrialDays = planRow.trial_period_days;
@@ -107,6 +123,7 @@ Deno.serve(async (req) => {
       priceId = LEGACY_PLAN_PRICE_MAP[plan];
       if (!priceId) throw new Error(`Plano legacy inválido: ${plan}`);
       planCode = plan;
+      lineItems = [{ price: priceId, quantity: 1 }];
       // Tentar resolver billing_plan_id por code
       const { data: planRow } = await admin
         .from("billing_plans")
@@ -118,7 +135,7 @@ Deno.serve(async (req) => {
       throw new Error("billing_plan_id ou plan (legacy) é obrigatório");
     }
 
-    log("resolved price", { priceId, planCode, billing_plan_id: resolvedBillingPlanId, interval });
+    log("resolved price", { priceId, planCode, billing_plan_id: resolvedBillingPlanId, interval, seats: seatCount });
 
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeKey) throw new Error("STRIPE_SECRET_KEY não configurada");
@@ -145,7 +162,7 @@ Deno.serve(async (req) => {
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       customer: customerId,
       customer_email: customerId ? undefined : user.email,
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: lineItems,
       mode: "subscription",
       allow_promotion_codes: !!allowPromotionCodes,
       success_url: successUrl || `${origin}/dashboard/settings/plan?checkout=success`,
@@ -157,6 +174,7 @@ Deno.serve(async (req) => {
         interval,
         user_id: user.id,
         subscription_id: subscriptionId ?? "",
+        seats: seatCount !== null ? String(seatCount) : "",
       },
       subscription_data: {
         metadata: {
@@ -164,9 +182,18 @@ Deno.serve(async (req) => {
           billing_plan_id: resolvedBillingPlanId ?? "",
           plan_code: planCode ?? "",
           interval,
+          seats: seatCount !== null ? String(seatCount) : "",
         },
-        ...(resolvedTrialDays > 0 ? { trial_period_days: resolvedTrialDays } : {}),
+        ...(resolvedTrialDays > 0
+          ? {
+              trial_period_days: resolvedTrialDays,
+              // Teste sem cartão: no fim do teste sem método de pagamento, a subscrição é cancelada.
+              trial_settings: { end_behavior: { missing_payment_method: "cancel" } },
+            }
+          : {}),
       },
+      // Com teste, o cartão só é pedido se for necessário (teste grátis sem cartão).
+      ...(resolvedTrialDays > 0 ? { payment_method_collection: "if_required" as const } : {}),
     };
 
     const session = await stripe.checkout.sessions.create(sessionParams);
