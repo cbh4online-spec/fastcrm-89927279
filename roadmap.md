@@ -126,6 +126,7 @@
 
 ## Sequências — execução diária (2026-12-06)
 - [x] Mostrar mensagem e confirmação manual nas tarefas, sem escrita direta no histórico; envio oculto porque send-sequence-whatsapp devolve 404.
+- [x] Envio automático de passos WhatsApp só com texto (Z-API), pela sessão do utilizador com o FastCRM aberto: limite diário, intervalo entre envios e pausa quando a pessoa responde. Passos com modelo Meta continuam sem emissor.
 - [x] Ligar bloco da lead a inscrições/histórico, pausa/paragem e inscrição pelo fluxo existente; retoma só de tarefa manual pendente por gestor, conforme permissões existentes.
 - [x] Atualizar inscrição em lote, hora futura de Lisboa, janela e seleção sem perder filtros.
 - [x] 56 testes aprovados; QA autenticado real do estado vazio e simulado dos controlos/inscrições; 375 px sem scroll horizontal. Lead descartável e acesso de teste removidos.

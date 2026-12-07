@@ -11,12 +11,19 @@ import { useTaskSequencesData } from "@/hooks/useTaskSequences";
 import { useSequenceTaskMessage } from "@/hooks/useTaskSequenceExecution";
 import { useUpdateTask, type Task } from "@/hooks/useTasks";
 import { canConfirmSequenceMessage, renderTaskSequenceMessage, sequenceMessageHasMissingData } from "@/lib/tasks/taskSequence";
+import { sequenceAutoStatus } from "@/lib/tasks/sequenceAutoSend";
 
-/** No send button: send-sequence-whatsapp is not deployed (404). Never substitute another sender. */
+/**
+ * Manual steps: message ready to copy and confirm; no send button (send-sequence-whatsapp is not
+ * deployed, never substitute another sender here). Automatic steps: only the state of the send,
+ * which SequenceAutoDispatcher owns.
+ */
 export function SequenceTaskMessage({ task, onCompleted }: { task: Task; onCompleted?: () => void }) {
   const { data: sequences } = useTaskSequencesData();
   const step = sequences?.steps.find(s => s.id === task.sequence_step_id);
-  const supported = Boolean(task.sequence_enrollment_id && task.related_type === "lead" && step?.channel === "whatsapp" && step.send_mode === "manual");
+  // O modo vem do registo da mensagem (fixado na inscrição), não do passo: um passo mudado para
+  // automático não altera as tarefas que já estavam criadas em modo manual.
+  const supported = Boolean(task.sequence_enrollment_id && task.related_type === "lead" && step?.channel === "whatsapp");
   const query = useSequenceTaskMessage(task.id, supported);
   const { workspaceClient } = useWorkspaceInstance();
   const { user } = useAuth();
@@ -31,6 +38,11 @@ export function SequenceTaskMessage({ task, onCompleted }: { task: Task; onCompl
   if (query.isError) return <div className="mt-3 space-y-2"><p className="text-sm text-destructive">Não foi possível carregar a mensagem.</p><Button variant="outline" className="min-h-11" onClick={() => query.refetch()}>Tentar novamente</Button></div>;
   const context = query.data;
   if (!context || !step) return null;
+  if (context.log.send_mode === "automatic") {
+    if (task.status !== "pending") return null;
+    const auto = sequenceAutoStatus({ status: context.log.status, scheduledAt: context.log.scheduled_at, claimedAt: (context.log as { claimed_at?: string | null }).claimed_at ?? null, errorMessage: context.log.error_message, enrollmentStatus: context.enrollment.status, stopped: Boolean(task.sequence_stopped_at) });
+    return auto ? <p className={`mt-3 text-sm ${auto.problem ? "text-destructive" : "text-muted-foreground"}`}>{auto.text}</p> : null;
+  }
   if (!step.message_body?.trim()) return <p className="mt-3 text-sm text-muted-foreground">Este passo não tem mensagem: só cria uma tarefa.</p>;
   // The stored renderer previously filled horario_proposto using the task due date. Do not
   // present that as an agreed appointment: leave this marker for the seller to supply.
