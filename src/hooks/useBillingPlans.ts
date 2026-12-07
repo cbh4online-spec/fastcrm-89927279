@@ -13,6 +13,9 @@ export interface BillingPlan {
   promise: string | null;
   monthly_price: number | null;
   annual_price: number | null;
+  /** Preço por utilizador (EUR): por mês na faturação mensal, total do ano na anual */
+  seat_price_monthly?: number | null;
+  seat_price_annual?: number | null;
   currency: string;
   billing_interval: string;
   is_public: boolean;
