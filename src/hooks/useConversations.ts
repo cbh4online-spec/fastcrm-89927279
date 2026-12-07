@@ -51,6 +51,10 @@ export interface Conversation {
   last_message_preview: string | null;
   /** Etiquetas da conversa escolhidas pela equipa. */
   user_tags?: string[] | null;
+  /** Adiamento (ver src/lib/inbox/snooze.ts); só existem depois da migração 20261207130000. */
+  snoozed_until?: string | null;
+  snoozed_at?: string | null;
+  last_message_direction?: string | null;
   created_at: string;
   updated_at: string;
   lead?: ConversationLead | null;
