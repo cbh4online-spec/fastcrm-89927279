@@ -70,7 +70,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { EntityTagEditor } from "@/components/entity/EntityTagEditor";
 import { useUpdateConversationTags } from "@/hooks/useAutoTags";
 import { collectTagOptions, conversationTags, matchesTagFilter, mergeTags } from "@/lib/inbox/conversationTags";
-import { Tag as TagIcon } from "lucide-react";
+import { Tag as TagIcon, Clock as ClockIcon, Reply as ReplyIcon } from "lucide-react";
+import { isSnoozed, isUnreplied, snoozeOptions } from "@/lib/inbox/snooze";
+import { useSnoozeConversation, useSnoozeSupport } from "@/hooks/useConversationSnooze";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useConversationCounts, INBOX_CHANNELS } from "@/hooks/useConversationCounts";
 
@@ -214,6 +216,16 @@ export function ConversationList({
   const updateStatus = useUpdateConversationStatus();
   const markRead = useMarkConversationRead();
   const updateTags = useUpdateConversationTags();
+  // Vistas rápidas: tudo, só as que esperam resposta, ou as adiadas.
+  const [quickView, setQuickView] = useState<"all" | "unreplied" | "snoozed">("all");
+  const snoozeSupported = useSnoozeSupport();
+  const snoozeConversation = useSnoozeConversation();
+  // Relógio da lista: faz as conversas adiadas voltarem quando chega a hora.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [tagFilter, setTagFilter] = useState<string[]>([]);
   const [bulkTags, setBulkTags] = useState<string[]>([]);
   const [bulkTagOpen, setBulkTagOpen] = useState(false);
@@ -408,6 +420,14 @@ export function ConversationList({
       );
     }
 
+    // Adiadas: saem da lista até à hora marcada ou até o cliente responder; têm a sua própria vista.
+    filtered = filtered.filter((conv) => isSnoozed(conv, now) === (quickView === "snoozed"));
+
+    // Por responder: a última mensagem é do cliente.
+    if (quickView === "unreplied") {
+      filtered = filtered.filter((conv) => isUnreplied(conv));
+    }
+
     // Etiquetas da conversa
     if (tagFilter.length > 0) {
       filtered = filtered.filter((conv) => matchesTagFilter(conversationTags(conv), tagFilter));
@@ -419,7 +439,26 @@ export function ConversationList({
     }
 
     return filtered;
-  }, [conversations, search, activeTab, activeView, categoryFilter, user?.id, tagFilter]);
+  }, [conversations, search, activeTab, activeView, categoryFilter, user?.id, tagFilter, quickView, now]);
+
+  const snoozedCount = useMemo(
+    () => (conversations ?? []).filter((conv) => isSnoozed(conv, now)).length,
+    [conversations, now],
+  );
+  const unrepliedCount = useMemo(
+    () => (conversations ?? []).filter((conv) => !isSnoozed(conv, now) && isUnreplied(conv)).length,
+    [conversations, now],
+  );
+
+  const handleSnooze = (conversationId: string, until: Date | null) => {
+    snoozeConversation.mutate(
+      { conversationId, until },
+      {
+        onSuccess: () => toast.success(until ? "Conversa adiada" : "Adiamento retirado"),
+        onError: () => toast.error("Não foi possível adiar a conversa"),
+      },
+    );
+  };
 
   // Etiquetas em uso nas conversas carregadas, para o filtro.
   const tagOptions = useMemo(() => collectTagOptions(conversations), [conversations]);
@@ -613,6 +652,32 @@ export function ConversationList({
                 className="pl-9 h-8 text-sm"
               />
             </div>
+          </div>
+
+          {/* Vistas rápidas */}
+          <div className="flex items-center gap-1">
+            <Button
+              variant={quickView === "unreplied" ? "secondary" : "ghost"}
+              size="sm"
+              className="h-6 gap-1 px-1.5 text-[11px]"
+              onClick={() => setQuickView(quickView === "unreplied" ? "all" : "unreplied")}
+            >
+              <ReplyIcon className="w-3 h-3" />
+              Por responder
+              {unrepliedCount > 0 && <span className="text-muted-foreground">{unrepliedCount}</span>}
+            </Button>
+            {(snoozeSupported || snoozedCount > 0) && (
+              <Button
+                variant={quickView === "snoozed" ? "secondary" : "ghost"}
+                size="sm"
+                className="h-6 gap-1 px-1.5 text-[11px]"
+                onClick={() => setQuickView(quickView === "snoozed" ? "all" : "snoozed")}
+              >
+                <ClockIcon className="w-3 h-3" />
+                Adiadas
+                {snoozedCount > 0 && <span className="text-muted-foreground">{snoozedCount}</span>}
+              </Button>
+            )}
           </div>
 
           {/* Conversation count + controls */}
@@ -999,6 +1064,32 @@ export function ConversationList({
                                   </TooltipTrigger>
                                   <TooltipContent><p>Arquivar</p></TooltipContent>
                                 </Tooltip>
+                                {snoozeSupported && (
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <button
+                                        className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-amber-500 transition-colors"
+                                        onClick={(e) => e.stopPropagation()}
+                                        aria-label="Adiar conversa"
+                                        title="Adiar"
+                                      >
+                                        <ClockIcon className="w-3.5 h-3.5" />
+                                      </button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end" className="w-52" onClick={(e) => e.stopPropagation()}>
+                                      {isSnoozed(conv, now) && (
+                                        <DropdownMenuItem onClick={() => handleSnooze(conv.id, null)}>
+                                          Retirar adiamento
+                                        </DropdownMenuItem>
+                                      )}
+                                      {snoozeOptions(now).map((option) => (
+                                        <DropdownMenuItem key={option.id} onClick={() => handleSnooze(conv.id, option.until)}>
+                                          {option.label}
+                                        </DropdownMenuItem>
+                                      ))}
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
+                                )}
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <button
