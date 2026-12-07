@@ -135,8 +135,8 @@ export function useSmartCompanies(filters?: SmartCompaniesFilters): ReturnType<t
         default: sortColumn = "company_score"; sortAscending = false;
       }
 
-      const buildQuery = () => {
       const normWords = filters?.search ? await resolveSearchNormWords(workspaceClient, "companies", filters.search) : null;
+      const buildQuery = () => {
       let query = workspaceClient
         .from("companies")
         .select(COMPANIES_SELECT_COLUMNS, { count: 'exact' })
