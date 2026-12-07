@@ -1,3 +1,5 @@
+import { useConversationCounts } from "@/hooks/useConversationCounts";
+import { useAuth } from "@/contexts/AuthContext";
 import { useState, useMemo } from "react";
 import {
   Inbox,
@@ -16,7 +18,6 @@ import {
   ThumbsDown,
   List,
   Tag,
-  Plus,
   Briefcase,
   Users,
   Search,
@@ -94,12 +95,15 @@ export function InboxSidebar({
   const [foldersOpen, setFoldersOpen] = useState(true);
   const [channelsOpen, setChannelsOpen] = useState(false);
   const [viewsOpen, setViewsOpen] = useState(true);
-  const [labelsOpen, setLabelsOpen] = useState(false);
   const [sidebarSearch, setSidebarSearch] = useState("");
 
   const { data: allConversations } = useConversations({});
 
-  const unreadCount = allConversations?.filter(c => c.unread_count > 0 && c.status === "open").length || 0;
+  // Contagens exatas feitas no servidor (a lista em memória traz no máximo 1000 conversas).
+  const { data: openCounts } = useConversationCounts({ status: "open" });
+  const { data: allCounts } = useConversationCounts();
+  const { user } = useAuth();
+  const unreadCount = openCounts?.unread ?? 0;
 
   // Count urgent conversations (inbound, no response >48h)
   const urgentCount = useMemo(() => {
@@ -122,7 +126,7 @@ export function InboxSidebar({
   }, [allConversations]);
 
   const folders: FolderItem[] = [
-    { id: "my", label: "Meu", icon: Users, category: "assigned", count: allConversations?.filter(c => c.assigned_to && c.status === "open").length || 0 },
+    { id: "my", label: "Meu", icon: Users, category: "assigned", count: allConversations?.filter(c => !!user?.id && c.assigned_to === user.id && c.status === "open").length || 0 },
     { id: "inbox", label: "Caixa de entrada", icon: Inbox, category: "all", count: unreadCount },
     { id: "drafts", label: "Rascunhos", icon: FileEdit, category: "drafts" },
     { id: "scheduled", label: "Agendado", icon: CalendarClock, category: "scheduled" },
@@ -228,7 +232,7 @@ export function InboxSidebar({
                 const isActive = selectedChannel === ch.id;
                 const count = ch.id === "all"
                   ? undefined
-                  : allConversations?.filter(c => c.channel === ch.id).length || 0;
+                  : allCounts?.byChannel?.[ch.id as ConversationChannel] ?? 0;
                 return (
                   <button
                     key={ch.id}
@@ -300,22 +304,6 @@ export function InboxSidebar({
                   </button>
                 );
               })}
-            </CollapsibleContent>
-          </Collapsible>
-
-          {/* ETIQUETAS */}
-          <Collapsible open={labelsOpen} onOpenChange={setLabelsOpen}>
-            <CollapsibleTrigger asChild>
-              <button className="w-full flex items-center justify-between px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mt-2">
-                <span>Etiquetas</span>
-                {labelsOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-              </button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="space-y-0.5">
-              <button className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50 transition-colors">
-                <Plus className="w-3.5 h-3.5" />
-                <span>Adicionar etiqueta</span>
-              </button>
             </CollapsibleContent>
           </Collapsible>
         </div>

@@ -94,7 +94,11 @@ export function useInboxAI() {
       }
 
       if (data?.error) {
-        if (data.error.includes("Rate limit")) {
+        if (data.error === "quota_exceeded") {
+          toast.error("Limite de pedidos de IA do plano atingido", {
+            description: "Este workspace já usou os pedidos de IA incluídos no plano. Pode continuar a responder manualmente.",
+          });
+        } else if (data.error.includes("Rate limit")) {
           toast.error("Limite de pedidos AI atingido. Tente novamente mais tarde.");
         } else if (data.error.includes("credits")) {
           toast.error("Créditos AI esgotados. Adicione créditos para continuar.");

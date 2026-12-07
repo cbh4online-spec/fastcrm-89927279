@@ -1,4 +1,5 @@
 import { useEffect, useCallback } from "react";
+import { canRunLetterHotkey, isTypingTarget, type HotkeyFocusState } from "@/lib/inbox/hotkeyGuard";
 
 export interface InboxHotkeyActions {
   onCompose?: () => void;
@@ -13,13 +14,15 @@ export interface InboxHotkeyActions {
   onShowShortcuts?: () => void;
 }
 
-function isInputFocused() {
-  const el = document.activeElement;
-  if (!el) return false;
-  const tag = el.tagName.toLowerCase();
-  if (tag === "input" || tag === "textarea" || tag === "select") return true;
-  if ((el as HTMLElement).isContentEditable) return true;
-  return false;
+function readFocusState(): HotkeyFocusState {
+  const el = document.activeElement as HTMLElement | null;
+  return {
+    activeTag: el ? el.tagName.toLowerCase() : null,
+    activeIsEditable: !!el?.isContentEditable,
+    overlayOpen: !!document.querySelector(
+      '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]',
+    ),
+  };
 }
 
 export function useInboxHotkeys(actions: InboxHotkeyActions) {
@@ -28,11 +31,13 @@ export function useInboxHotkeys(actions: InboxHotkeyActions) {
       // Allow Cmd+Enter everywhere (send)
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") return;
 
-      // Don't intercept when typing in inputs (except ?)
-      if (isInputFocused() && e.key !== "?") return;
-
-      // Don't intercept with modifier keys (except shortcuts modal)
+      // Don't intercept with modifier keys
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      // Atalhos de uma letra só com o foco fora de qualquer controlo e sem diálogos abertos.
+      const focus = readFocusState();
+      if (isTypingTarget(focus)) return;
+      if (!canRunLetterHotkey(focus)) return;
 
       switch (e.key.toLowerCase()) {
         case "c":

@@ -11,16 +11,14 @@ interface KeyboardShortcutsModalProps {
 }
 
 const shortcuts = [
-  { key: "C", description: "Nova mensagem" },
   { key: "J", description: "Próxima conversa" },
   { key: "K", description: "Conversa anterior" },
-  { key: "R", description: "Responder" },
   { key: "E", description: "Resolver conversa" },
-  { key: "F", description: "Marcar follow-up" },
   { key: "#", description: "Arquivar" },
   { key: "P", description: "Painel CRM" },
   { key: "[", description: "Barra lateral" },
-  { key: "⌘+Enter", description: "Enviar mensagem" },
+  { key: "Enter", description: "Enviar mensagem" },
+  { key: "Shift+Enter", description: "Nova linha" },
   { key: "?", description: "Atalhos" },
 ];
 

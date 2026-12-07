@@ -1,3 +1,4 @@
+import { bookingPageUrl } from "@/lib/scheduling/bookingUrl";
 import { useState } from 'react';
 import { Copy, ExternalLink, Pencil, Plus, QrCode, Trash2, ToggleLeft, ToggleRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -25,9 +26,7 @@ export function BookingPagesTab({ calendars }: BookingPagesTabProps) {
   const [qrPage, setQrPage] = useState<BookingPage | null>(null);
 
   const getPublicUrl = (slug: string) => {
-    const base = getPublicBaseUrl();
-    const wsSlug = currentWorkspace?.slug || 'workspace';
-    return `${base}/${wsSlug}/book/${slug}`;
+    return bookingPageUrl(getPublicBaseUrl(), currentWorkspace?.slug, slug);
   };
 
   const copyLink = (slug: string) => {
