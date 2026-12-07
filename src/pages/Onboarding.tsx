@@ -104,6 +104,11 @@ export default function Onboarding() {
         primary_objective: details.primary_objective || undefined,
         my_title: details.my_title.trim() || undefined,
       });
+      // Quem veio do botão de teste grátis do site segue para o checkout do teste
+      if (readOnboardingIntent()?.trialPlan) {
+        navigate("/dashboard/comecar-teste", { replace: true });
+        return;
+      }
       clearOnboardingIntent();
       navigate("/dashboard?onboarding=complete", { replace: true });
     } catch {/* toast já tratado */}

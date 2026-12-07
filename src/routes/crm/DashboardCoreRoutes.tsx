@@ -17,6 +17,7 @@ const OAuthConsentPage = lazy(() => import("@/pages/OAuthConsentPage"));
 const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
 const Onboarding = lazy(() => import("@/pages/Onboarding"));
+const StartTrialPage = lazy(() => import("@/pages/StartTrialPage"));
 const OnboardingHubPage = lazy(() => import("@/pages/OnboardingHubPage"));
 
 const ActivationAdminPage = lazy(() => import("@/pages/ActivationAdminPage"));
@@ -72,6 +73,7 @@ export function DashboardCoreRoutes() {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/onboarding" element={<Onboarding />} />
+      <Route path="/dashboard/comecar-teste" element={<StartTrialPage />} />
       
       <Route path="/dashboard/onboarding" element={<OnboardingHubPage />} />
       <Route path="/dashboard/admin/activation" element={<ActivationAdminPage />} />
