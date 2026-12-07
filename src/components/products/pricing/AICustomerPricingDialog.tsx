@@ -1,4 +1,4 @@
-import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -108,13 +108,13 @@ export function AICustomerPricingDialog({
           .from("contacts")
           .select("id, name")
           .eq("workspace_id", currentWorkspace.id)
-          .ilike("name", `%${sanitizeIlikeTerm(searchQuery)}%`)
+          .ilike("name", `%${escapeIlikeTerm(searchQuery)}%`)
           .limit(5),
         supabase
           .from("companies")
           .select("id, name")
           .eq("workspace_id", currentWorkspace.id)
-          .ilike("name", `%${sanitizeIlikeTerm(searchQuery)}%`)
+          .ilike("name", `%${escapeIlikeTerm(searchQuery)}%`)
           .limit(5),
       ]);
 

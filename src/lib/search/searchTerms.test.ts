@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { escapeIlikeTerm, sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { matchesSearch, normalizeSearchTerm } from "@/lib/search/normalize";
 
 describe("termos de pesquisa colados ou mal formatados", () => {
@@ -10,7 +10,10 @@ describe("termos de pesquisa colados ou mal formatados", () => {
 
   it("nome com espaços a mais, vírgulas e parênteses não parte o filtro", () => {
     expect(sanitizeIlikeTerm("  João   Silva ")).toBe("João Silva");
-    expect(sanitizeIlikeTerm("Silva, Lda (Porto)")).toBe("Silva Lda Porto");
+    expect(sanitizeIlikeTerm("Silva, Lda (Porto)")).toBe("Silva_ Lda _Porto_");
+    expect(sanitizeIlikeTerm(" , ")).toBe("");
+    expect(escapeIlikeTerm(" Pack (10), azul ")).toBe("Pack (10), azul");
+    expect(escapeIlikeTerm("ACME_Inc")).toBe("ACME\\_Inc");
     expect(sanitizeIlikeTerm(undefined)).toBe("");
   });
 

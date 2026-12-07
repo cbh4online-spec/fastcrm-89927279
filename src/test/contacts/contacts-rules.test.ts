@@ -27,7 +27,7 @@ describe("contactos", () => {
   });
 
   it("pesquisa com vírgula e parênteses gera filtro válido", () => {
-    expect(sanitizeIlikeTerm("Silva, Lda (Porto)")).toBe("Silva Lda Porto");
+    expect(sanitizeIlikeTerm("Silva, Lda (Porto)")).toBe("Silva_ Lda _Porto_");
     const or = buildContactSearchOr("Silva, Lda")!;
     expect(or.split(",")).toHaveLength(3);
     expect(buildContactSearchOr(" , ")).toBeNull();

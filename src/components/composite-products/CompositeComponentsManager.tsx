@@ -1,4 +1,4 @@
-import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,7 +38,7 @@ export function CompositeComponentsManager({ kitId }: Props) {
         .select("id, name, sku, base_price, direct_cost, avg_cost")
         .eq("workspace_id", currentWorkspace.id)
         .limit(20);
-      if (search.trim()) q = q.ilike("name", `%${sanitizeIlikeTerm(search.trim())}%`);
+      if (search.trim()) q = q.ilike("name", `%${escapeIlikeTerm(search.trim())}%`);
       const { data, error } = await q;
       if (error) throw error;
       return data || [];

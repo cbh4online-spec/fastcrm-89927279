@@ -1,5 +1,5 @@
 import { fetchAllPaged } from "@/lib/contacts/fetchAllPaged";
-import { buildContactSearchOr, sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { buildContactSearchOr, escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
@@ -139,7 +139,7 @@ export function useSmartContacts(filters?: SmartContactsFilters): ReturnType<typ
         query = query.eq("source", filters.source);
       }
       if (filters?.company) {
-        { const t = sanitizeIlikeTerm(filters.company); if (t) query = query.ilike("company", `%${sanitizeIlikeTerm(t)}%`); }
+        { const t = escapeIlikeTerm(filters.company); if (t) query = query.ilike("company", `%${t}%`); }
       }
       if (filters?.contactType && filters.contactType !== "all") {
         query = query.eq("ai_contact_type", filters.contactType);

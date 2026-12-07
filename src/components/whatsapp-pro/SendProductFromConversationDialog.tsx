@@ -1,4 +1,4 @@
-import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -53,7 +53,7 @@ export function SendProductFromConversationDialog({
         .order("updated_at", { ascending: false })
         .limit(30);
       if (search.trim().length > 1) {
-        q = q.ilike("name", `%${sanitizeIlikeTerm(search)}%`);
+        q = q.ilike("name", `%${escapeIlikeTerm(search)}%`);
       }
       const { data, error } = await q;
       if (error) throw error;

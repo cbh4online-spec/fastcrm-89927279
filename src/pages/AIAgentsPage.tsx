@@ -1,4 +1,4 @@
-import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import React, { useState, useMemo } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -317,7 +317,7 @@ function CreateJobDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: 
         .from(table as any)
         .select(`id, ${nameField}`)
         .eq('workspace_id', currentWorkspace.id)
-        .ilike(nameField, `%${sanitizeIlikeTerm(query)}%`)
+        .ilike(nameField, `%${escapeIlikeTerm(query)}%`)
         .limit(10) as any;
 
       setEntityResults((data || []).map((r: any) => ({

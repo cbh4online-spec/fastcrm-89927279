@@ -1,9 +1,22 @@
 import { phoneIlikePattern, phoneQueryDigits, stripInvisible } from "@/lib/search/phoneSearch";
 
-/** Torna o texto seguro para filtros ilike dentro de .or(...) (vírgulas/parênteses partem o filtro). */
+/**
+ * Torna o texto seguro para filtros ilike dentro de .or(...): vírgulas e parênteses
+ * partem o filtro, por isso passam a "_" (qualquer carácter), e "Silva, Lda" continua
+ * a encontrar "Silva, Lda".
+ */
 export function sanitizeIlikeTerm(raw: unknown): string {
+  const clean = stripInvisible(raw).replace(/\s+/g, " ").trim();
+  if (!clean.replace(/[,()\s]/g, "")) return "";
+  return clean.replace(/[\\%_]/g, (m) => `\\${m}`).replace(/[,()]/g, "_");
+}
+
+/**
+ * Para .ilike(coluna, ...) direto: limpa espaços e caracteres invisíveis e escapa % e _,
+ * mas mantém vírgulas e parênteses, que aí são texto normal ("Pack (10)").
+ */
+export function escapeIlikeTerm(raw: unknown): string {
   return stripInvisible(raw)
-    .replace(/[,()]/g, " ")
     .replace(/[\\%_]/g, (m) => `\\${m}`)
     .replace(/\s+/g, " ")
     .trim();

@@ -1,4 +1,4 @@
-import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { escapeIlikeTerm, sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useMemo, useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -217,7 +217,7 @@ export function SendProductByWhatsAppDialog({
         .order("updated_at", { ascending: false })
         .limit(20);
       if (recSearch.trim().length > 1) {
-        q = q.ilike("name", `%${sanitizeIlikeTerm(recSearch)}%`);
+        q = q.ilike("name", `%${escapeIlikeTerm(recSearch)}%`);
       } else if (productExtra?.category) {
         q = q.eq("category", productExtra.category);
       }

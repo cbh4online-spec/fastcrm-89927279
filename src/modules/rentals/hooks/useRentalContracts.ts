@@ -1,4 +1,4 @@
-import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -23,7 +23,7 @@ export function useRentalContracts(filters?: { status?: RentalStatus; search?: s
         .order("created_at", { ascending: false })
         .limit(200);
       if (filters?.status) q = q.eq("status", filters.status);
-      if (filters?.search) q = q.ilike("contract_number", `%${sanitizeIlikeTerm(filters.search)}%`);
+      if (filters?.search) q = q.ilike("contract_number", `%${escapeIlikeTerm(filters.search)}%`);
       const { data, error } = await q;
       if (error) throw error;
       return (data ?? []) as unknown as RentalContract[];
