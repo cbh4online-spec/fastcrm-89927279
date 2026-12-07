@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -34,8 +35,8 @@ export function KnowledgeBaseList({
   const [search, setSearch] = useState('');
 
   const filtered = knowledgeBases.filter(kb => 
-    kb.name.toLowerCase().includes(search.toLowerCase()) ||
-    kb.description?.toLowerCase().includes(search.toLowerCase())
+    kb.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+    kb.description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   if (isLoading) {

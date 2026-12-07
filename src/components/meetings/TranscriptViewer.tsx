@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, Search, Sparkles, Loader2, Clock, Users, ThumbsUp, X } from "lucide-react";
@@ -75,7 +76,7 @@ export function TranscriptViewer({ meetingId, meetingTitle, workspaceId, onBack 
     return segments.filter((seg) => {
       if (speakerFilter !== "all" && seg.speaker_label !== speakerFilter) return false;
       if (keyMomentsOnly && !seg.is_key_moment) return false;
-      if (search && !seg.content.toLowerCase().includes(search.toLowerCase()) && !seg.speaker_label.toLowerCase().includes(search.toLowerCase())) return false;
+      if (search && !seg.content.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) && !seg.speaker_label.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))) return false;
       return true;
     });
   }, [segments, speakerFilter, keyMomentsOnly, search]);

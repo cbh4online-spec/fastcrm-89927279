@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -30,7 +31,7 @@ export function useEquipmentUnits(filters?: {
       if (filters?.status) q = q.eq("status", filters.status);
       if (filters?.clientId) q = q.eq("current_client_company_id", filters.clientId);
       if (filters?.productId) q = q.eq("product_id", filters.productId);
-      if (filters?.search) q = q.ilike("serial_number", `%${filters.search}%`);
+      if (filters?.search) q = q.ilike("serial_number", `%${sanitizeIlikeTerm(filters.search)}%`);
       const { data, error } = await q;
       if (error) throw error;
       return (data ?? []) as unknown as EquipmentUnit[];

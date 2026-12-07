@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useClientTickets, TicketType, TicketPriority } from "@/hooks/client-portal/useClientTickets";
@@ -70,8 +71,8 @@ export default function ClientSupportPage() {
 
   const filtered = tickets.filter(
     (t) =>
-      t.subject.toLowerCase().includes(search.toLowerCase()) ||
-      t.description?.toLowerCase().includes(search.toLowerCase())
+      t.subject.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      t.description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   const openTickets = filtered.filter((t) => !["resolved", "closed"].includes(t.status));

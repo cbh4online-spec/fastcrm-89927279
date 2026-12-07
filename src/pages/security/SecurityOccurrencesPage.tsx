@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecurityOccurrences } from "@/hooks/security/useSecurityOccurrences";
@@ -56,7 +57,7 @@ export default function SecurityOccurrencesPage() {
   const filtered = occurrences.filter((o: any) => {
     const site = (o.security_systems as any)?.security_installation_sites as any;
     return [o.title, o.description, site?.site_name]
-      .filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase());
+      .filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
   });
 
   // KPIs

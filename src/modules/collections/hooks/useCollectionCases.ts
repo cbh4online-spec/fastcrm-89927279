@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -30,7 +31,7 @@ export function useCollectionCases(
         q = q.gte("days_overdue", filters.minOverdueDays);
       if (typeof filters.minAmount === "number" && filters.minAmount > 0)
         q = q.gte("total_due", filters.minAmount);
-      if (filters.search?.trim()) q = q.ilike("debtor_name", `%${filters.search.trim()}%`);
+      if (filters.search?.trim()) q = q.ilike("debtor_name", `%${sanitizeIlikeTerm(filters.search.trim())}%`);
 
       const orderField = filters.orderBy ?? "total_due";
       const asc = orderField === "oldest_due_date";

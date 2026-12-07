@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useEffect } from "react";
 import { safeProfileLink, INVALID_PROFILE_LINK_MESSAGE } from "@/lib/prospecting/profileLink";
 import { instagramEnrichmentUsername } from "@/lib/prospecting/enrichTarget";
@@ -660,10 +661,10 @@ export function ProspectingResults({ searchId, onGoToSearch, defaultTone, onStar
     const result = profiles.filter((p) => {
       const matchesSearch =
         !searchFilter ||
-        p.profile_name?.toLowerCase().includes(searchFilter.toLowerCase()) ||
-        p.inferred_profession?.toLowerCase().includes(searchFilter.toLowerCase()) ||
-        p.inferred_specialty?.toLowerCase().includes(searchFilter.toLowerCase()) ||
-        p.inferred_location?.toLowerCase().includes(searchFilter.toLowerCase());
+        p.profile_name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchFilter)) ||
+        p.inferred_profession?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchFilter)) ||
+        p.inferred_specialty?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchFilter)) ||
+        p.inferred_location?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchFilter));
 
       const matchesType = !typeFilter || p.inferred_type === typeFilter;
       const matchesPlatform = !platformFilter || p.platform === platformFilter;

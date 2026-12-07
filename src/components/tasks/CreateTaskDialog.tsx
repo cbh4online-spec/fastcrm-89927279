@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useEffect, useMemo } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -104,7 +105,7 @@ export function CreateTaskDialog({
         const { data } = await (supabase
           .from(table)
           .select("id, name, email")
-          .ilike("name", `%${debouncedSearch}%`)
+          .ilike("name", `%${sanitizeIlikeTerm(debouncedSearch)}%`)
           .limit(10) as any);
         setEntityResults((data as EntityResult[]) || []);
       } catch {

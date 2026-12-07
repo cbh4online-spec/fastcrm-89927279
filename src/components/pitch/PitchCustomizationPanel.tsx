@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -89,7 +90,7 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
           .eq('workspace_id', wsId)
           .order('updated_at', { ascending: false })
           .range(from, to);
-        if (s) q = q.or(`first_name.ilike.%${s}%,last_name.ilike.%${s}%,email.ilike.%${s}%`);
+        if (s) q = q.or(`first_name.ilike.%${sanitizeIlikeTerm(s)}%,last_name.ilike.%${sanitizeIlikeTerm(s)}%,email.ilike.%${sanitizeIlikeTerm(s)}%`);
         const { data, error, count } = await q;
         if (error) throw error;
         total = count ?? 0;
@@ -115,7 +116,7 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
           .eq('workspace_id', wsId)
           .order('updated_at', { ascending: false })
           .range(from, to);
-        if (s) q = q.or(`name.ilike.%${s}%,email.ilike.%${s}%,company_name.ilike.%${s}%`);
+        if (s) q = q.or(`name.ilike.%${sanitizeIlikeTerm(s)}%,email.ilike.%${sanitizeIlikeTerm(s)}%,company_name.ilike.%${sanitizeIlikeTerm(s)}%`);
         const { data, error, count } = await q;
         if (error) throw error;
         total = count ?? 0;
@@ -133,7 +134,7 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
           .eq('workspace_id', wsId)
           .order('updated_at', { ascending: false })
           .range(from, to);
-        if (s) q = q.or(`name.ilike.%${s}%,email.ilike.%${s}%`);
+        if (s) q = q.or(`name.ilike.%${sanitizeIlikeTerm(s)}%,email.ilike.%${sanitizeIlikeTerm(s)}%`);
         const { data, error, count } = await q;
         if (error) throw error;
         total = count ?? 0;

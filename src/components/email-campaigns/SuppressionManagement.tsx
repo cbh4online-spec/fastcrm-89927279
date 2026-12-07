@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -54,7 +55,7 @@ export function SuppressionManagement() {
   const [showImport, setShowImport] = useState(false);
 
   const filtered = suppressions.filter((s) => {
-    const matchSearch = !search || s.email.toLowerCase().includes(search.toLowerCase());
+    const matchSearch = !search || s.email.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     const matchReason = filterReason === 'all' || s.reason === filterReason;
     return matchSearch && matchReason;
   });

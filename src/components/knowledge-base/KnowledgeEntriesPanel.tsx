@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -101,9 +102,9 @@ export function KnowledgeEntriesPanel({
   const filteredEntries = displayEntries.filter(entry => {
     // Text search filter (only apply if in text mode)
     const matchesSearch = searchMode === 'semantic' || !searchValue.trim() ||
-      entry.title.toLowerCase().includes(searchValue.toLowerCase()) ||
-      entry.content.toLowerCase().includes(searchValue.toLowerCase()) ||
-      (entry.question?.toLowerCase().includes(searchValue.toLowerCase()));
+      entry.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue)) ||
+      entry.content.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue)) ||
+      (entry.question?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue)));
     
     const matchesStatus = statusFilter === 'all' || entry.status === statusFilter;
     

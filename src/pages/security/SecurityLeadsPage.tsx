@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecurityLeads } from "@/hooks/security/useSecurityLeads";
@@ -41,7 +42,7 @@ export default function SecurityLeadsPage() {
 
   const filtered = leads.filter((l: any) =>
     [l.client_name, l.installation_address, l.system_type, (l.security_partners as any)?.name]
-      .filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase())
+      .filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   // KPIs

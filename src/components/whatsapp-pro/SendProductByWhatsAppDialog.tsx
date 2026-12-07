@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useMemo, useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -193,7 +194,7 @@ export function SendProductByWhatsAppDialog({
         .order("updated_at", { ascending: false })
         .limit(20);
       if (search.trim().length > 1) {
-        q = q.or(`name.ilike.%${search}%,phone.ilike.%${search}%,email.ilike.%${search}%`);
+        q = q.or(`name.ilike.%${sanitizeIlikeTerm(search)}%,phone.ilike.%${sanitizeIlikeTerm(search)}%,email.ilike.%${sanitizeIlikeTerm(search)}%`);
       }
       const { data, error } = await q;
       if (error) throw error;
@@ -216,7 +217,7 @@ export function SendProductByWhatsAppDialog({
         .order("updated_at", { ascending: false })
         .limit(20);
       if (recSearch.trim().length > 1) {
-        q = q.ilike("name", `%${recSearch}%`);
+        q = q.ilike("name", `%${sanitizeIlikeTerm(recSearch)}%`);
       } else if (productExtra?.category) {
         q = q.eq("category", productExtra.category);
       }

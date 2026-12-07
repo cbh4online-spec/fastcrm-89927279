@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useMemo, useState } from "react";
 import { Search, Copy, Plus, Trash2, Globe, Building2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -60,7 +61,7 @@ export function BuilderBlocksPanel({ onInsert, onDragStartBlock, onDragEndBlock 
   const filteredBuiltins = useMemo(() => {
     return BUILTIN_BLOCKS.filter((b) => {
       if (category !== "all" && b.category !== category) return false;
-      if (query && !`${b.name} ${b.description}`.toLowerCase().includes(query.toLowerCase())) return false;
+      if (query && !`${b.name} ${b.description}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(query))) return false;
       return true;
     });
   }, [query, category]);
@@ -69,7 +70,7 @@ export function BuilderBlocksPanel({ onInsert, onDragStartBlock, onDragEndBlock 
     const list = library.data ?? [];
     return list.filter((b) => {
       if (category !== "all" && b.category !== category) return false;
-      if (query && !`${b.name} ${b.description ?? ""}`.toLowerCase().includes(query.toLowerCase())) return false;
+      if (query && !`${b.name} ${b.description ?? ""}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(query))) return false;
       return true;
     });
   }, [library.data, query, category]);

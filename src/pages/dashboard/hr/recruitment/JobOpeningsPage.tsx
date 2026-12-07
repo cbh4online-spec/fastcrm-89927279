@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -70,7 +71,7 @@ export default function JobPostingsPage() {
   const filtered = useMemo(() => {
     if (!jobs) return [];
     return jobs.filter(j => {
-      if (search && !j.title.toLowerCase().includes(search.toLowerCase())) return false;
+      if (search && !j.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))) return false;
       if (statusFilter !== "all" && j.status !== statusFilter) return false;
       if (typeFilter !== "all" && j.employment_type !== typeFilter) return false;
       if (remoteFilter !== "all" && j.remote_option !== remoteFilter) return false;

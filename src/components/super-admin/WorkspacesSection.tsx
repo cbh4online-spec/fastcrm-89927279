@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase as _supabase } from "@/integrations/supabase/client";
@@ -527,8 +528,8 @@ export function WorkspacesSection() {
   };
 
   const filteredWorkspaces = workspaces?.filter((ws) => {
-    const matchesSearch = ws.name.toLowerCase().includes(search.toLowerCase()) ||
-      ws.slug.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = ws.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      ws.slug.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     const matchesStatus = statusFilter === "all" || 
       ws.subscription?.status === statusFilter || 
       ws.status === statusFilter;

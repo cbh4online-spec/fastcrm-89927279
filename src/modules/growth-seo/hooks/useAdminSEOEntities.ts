@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -53,7 +54,7 @@ export function useAdminSEOEntities(
         query = query.eq("intent", filters.intent);
       }
       if (filters.search) {
-        query = query.or(`title.ilike.%${filters.search}%,slug.ilike.%${filters.search}%`);
+        query = query.or(`title.ilike.%${sanitizeIlikeTerm(filters.search)}%,slug.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
 
       // Apply pagination and sorting

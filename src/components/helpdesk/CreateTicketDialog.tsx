@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -65,7 +66,7 @@ export function CreateTicketDialog({ onSubmit }: CreateTicketDialogProps) {
         .from("contacts")
         .select("id, name, email, phone, company, company_id, job_title")
         .eq("workspace_id", currentWorkspace!.id)
-        .or(`name.ilike.%${debouncedContactSearch}%,email.ilike.%${debouncedContactSearch}%,phone.ilike.%${debouncedContactSearch}%`)
+        .or(`name.ilike.%${sanitizeIlikeTerm(debouncedContactSearch)}%,email.ilike.%${sanitizeIlikeTerm(debouncedContactSearch)}%,phone.ilike.%${sanitizeIlikeTerm(debouncedContactSearch)}%`)
         .limit(8);
       return data || [];
     },
@@ -80,7 +81,7 @@ export function CreateTicketDialog({ onSubmit }: CreateTicketDialogProps) {
         .from("companies")
         .select("id, name, email")
         .eq("workspace_id", currentWorkspace!.id)
-        .ilike("name", `%${debouncedCompanySearch}%`)
+        .ilike("name", `%${sanitizeIlikeTerm(debouncedCompanySearch)}%`)
         .limit(8);
       return data || [];
     },

@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useCallback } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -62,7 +63,7 @@ export default function SuppressionsPage() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const filtered = suppressions.filter((s) => {
-    if (search && !s.email.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search && !s.email.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))) return false;
     if (filterReason !== 'all' && s.reason !== filterReason) return false;
     return true;
   });

@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -49,7 +50,7 @@ export function useOrderNotes(filters?: OrderNoteFilters): UseOrderNotesReturn {
       }
 
       if (filters?.search) {
-        query = query.or(`order_number.ilike.%${filters.search}%`);
+        query = query.or(`order_number.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
 
       if (filters?.dateFrom) {

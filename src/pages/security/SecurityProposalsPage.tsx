@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -35,7 +36,7 @@ export default function SecurityProposalsPage() {
 
   const filtered = proposals.filter((p: any) =>
     [p.title, p.proposal_number, (p.security_clients as any)?.name, (p.security_installation_sites as any)?.site_name]
-      .filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase())
+      .filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   // KPIs

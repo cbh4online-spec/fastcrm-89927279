@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,7 +53,7 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: CreateWorkspaceDia
       const { data, error } = await supabase
         .from("profiles")
         .select("id, email")
-        .ilike("email", `%${ownerSearch}%`)
+        .ilike("email", `%${sanitizeIlikeTerm(ownerSearch)}%`)
         .limit(5);
       
       if (error) throw error;

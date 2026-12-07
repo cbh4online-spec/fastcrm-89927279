@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -50,7 +51,7 @@ export function useProductQAModeration({ status, search, productId, page = 1, pa
       if (status === "answered") q = q.eq("is_approved", false).not("answer", "is", null);
       if (status === "published") q = q.eq("is_approved", true);
       if (search && search.trim()) {
-        const term = `%${search.trim()}%`;
+        const term = `%${sanitizeIlikeTerm(search)}%`;
         q = q.or(`question.ilike.${term},answer.ilike.${term}`);
       }
 

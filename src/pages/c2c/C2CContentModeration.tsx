@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -105,7 +106,7 @@ export default function C2CContentModeration() {
   const resolvedReports = reports.filter((r: any) => r.status !== 'pending');
 
   const filteredFlagged = flagged.filter((l: any) =>
-    !search || l.title?.toLowerCase().includes(search.toLowerCase())
+    !search || l.title?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   return (

@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -175,7 +176,7 @@ export function useLedgerSearch(query?: string) {
         .from("operating_ledger_chains")
         .select("*")
         .eq("workspace_id", wid)
-        .or(`correlation_id.ilike.%${query}%,title.ilike.%${query}%,outcome_type.ilike.%${query}%`)
+        .or(`correlation_id.ilike.%${sanitizeIlikeTerm(query)}%,title.ilike.%${sanitizeIlikeTerm(query)}%,outcome_type.ilike.%${sanitizeIlikeTerm(query)}%`)
         .order("created_at", { ascending: false })
         .limit(50);
 

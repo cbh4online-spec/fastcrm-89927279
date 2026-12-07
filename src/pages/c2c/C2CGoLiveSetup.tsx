@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -130,7 +131,7 @@ export default function C2CGoLiveSetup() {
   };
 
   const filteredListings = activeListings.filter((l) =>
-    l.title.toLowerCase().includes(productSearch.toLowerCase())
+    l.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(productSearch))
   );
 
   const handleGoLive = async () => {

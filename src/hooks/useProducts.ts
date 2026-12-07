@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { buildExistingProductPatch } from "@/lib/products/existingProductPatch";
 import { supabase } from "@/integrations/supabase/client";
@@ -93,7 +94,7 @@ export function useProducts(filters?: {
       }
 
       if (filters?.search) {
-        query = query.or(`name.ilike.%${filters.search}%,category.ilike.%${filters.search}%,sku.ilike.%${filters.search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(filters.search)}%,category.ilike.%${sanitizeIlikeTerm(filters.search)}%,sku.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
 
       const { data, error } = await query.limit(5000);

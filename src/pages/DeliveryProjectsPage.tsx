@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useImplementationProjects, useImplementationTemplates, useCreateImplementationProject } from "@/hooks/useImplementationProjects";
@@ -40,7 +41,7 @@ export default function DeliveryProjectsPage() {
 
   const filtered = useMemo(() => projects.filter((p: any) => {
     if (statusFilter !== "all" && p.status !== statusFilter) return false;
-    if (search && !p.title?.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search && !p.title?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))) return false;
     return true;
   }), [projects, statusFilter, search]);
 

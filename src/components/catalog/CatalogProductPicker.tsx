@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,7 +26,7 @@ export function CatalogProductPicker({ workspaceId, excludeProductIds, onAdd }: 
         .eq("status", "active")
         .order("name")
         .limit(50);
-      if (search) q = q.ilike("name", `%${search}%`);
+      if (search) q = q.ilike("name", `%${sanitizeIlikeTerm(search)}%`);
       const { data, error } = await q;
       if (error) throw error;
       return (data || []) as unknown as { id: string; name: string; base_price: number; images: string[] | null; currency: string }[];

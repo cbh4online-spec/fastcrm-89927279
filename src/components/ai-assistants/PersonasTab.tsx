@@ -3,6 +3,7 @@
  * test chat, AI generation, and status management.
  */
 
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useAIPersonas, useCreatePersona, useUpdatePersona, useDeletePersona, useSetDefaultPersona } from "@/hooks/useAIPersonas";
 import { useVibeProfiles } from "@/hooks/useVibeProfiles";
@@ -77,8 +78,8 @@ export function PersonasTab({ searchValue }: PersonasTabProps) {
   const [activeInB2bPortal, setActiveInB2bPortal] = useState(false);
 
   const filteredPersonas = personas.filter(p =>
-    p.name.toLowerCase().includes(searchValue.toLowerCase()) ||
-    p.description?.toLowerCase().includes(searchValue.toLowerCase())
+    p.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue)) ||
+    p.description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue))
   );
 
   const resetForm = () => {

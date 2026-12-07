@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { ComputedPartnerPrice } from "@/types/partner";
@@ -86,7 +87,7 @@ export function usePartnerCatalog({
         .order("name");
 
       if (search) {
-        query = query.or(`name.ilike.%${search}%,sku.ilike.%${search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(search)}%,sku.ilike.%${sanitizeIlikeTerm(search)}%`);
       }
       if (category) {
         query = query.eq("category", category);

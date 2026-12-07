@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,7 +33,7 @@ export default function SJStudents() {
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
   const filteredProfiles = profiles.filter((p) => {
-    const matchesSearch = p.full_name.toLowerCase().includes(searchQuery.toLowerCase()) || p.email?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = p.full_name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) || p.email?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery));
     const matchesStage = stageFilter === "all" || p.lifecycle_stage === stageFilter;
     return matchesSearch && matchesStage;
   });

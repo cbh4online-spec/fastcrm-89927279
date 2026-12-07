@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecurityEquipmentCatalog } from "@/hooks/security/useSecurityEquipment";
@@ -44,7 +45,7 @@ export default function SecurityEquipmentPage() {
 
   const filtered = items.filter((i: any) => {
     const matchSearch = [i.brand, i.model, i.reference, i.category, i.subtype]
-      .filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase());
+      .filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     const matchCategory = categoryFilter === "all" || i.category === categoryFilter;
     return matchSearch && matchCategory;
   });

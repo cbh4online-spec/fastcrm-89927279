@@ -3,6 +3,7 @@
  * Replaces the quick access tab with full CRUD functionality
  */
 
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useEffect, useCallback } from "react";
 import { useKnowledgeBase } from "@/hooks/useKnowledgeBase";
 import { KnowledgeBaseList } from "@/components/knowledge-base/KnowledgeBaseList";
@@ -115,8 +116,8 @@ export function KnowledgeBasesFullTab({ searchValue }: KnowledgeBasesFullTabProp
   }, [selectedKB, sources, loadKBDetails]);
 
   const filteredBases = knowledgeBases.filter(kb =>
-    kb.name.toLowerCase().includes(searchValue.toLowerCase()) ||
-    kb.description?.toLowerCase().includes(searchValue.toLowerCase())
+    kb.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue)) ||
+    kb.description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue))
   );
 
   const handleCreateKB = async () => {

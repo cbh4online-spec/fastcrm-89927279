@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { BookOpen, Plus, Trash2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -47,7 +48,7 @@ export function FunnelEbooksTab({ funnelId }: FunnelEbooksTabProps) {
   const existingEbookIds = new Set(ebooks.map((fe: any) => fe.ebook_id));
   const availableEbooks = allEbooks.filter(
     (e) => !existingEbookIds.has(e.id) &&
-    (searchTerm === "" || e.title?.toLowerCase().includes(searchTerm.toLowerCase()))
+    (searchTerm === "" || e.title?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchTerm)))
   );
 
   const handleAdd = async () => {

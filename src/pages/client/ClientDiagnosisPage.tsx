@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
@@ -20,7 +21,7 @@ export default function ClientDiagnosisPage() {
 
   // Filter
   const filtered = pathologies.filter((p) => {
-    if (search && !p.name.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search && !p.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))) return false;
     if (selectedTag && !(p.tags || []).includes(selectedTag)) return false;
     return true;
   });

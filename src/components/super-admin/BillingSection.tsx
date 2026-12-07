@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -57,9 +58,9 @@ function PaymentsTab({ search }: { search: string }) {
   });
 
   const filtered = payments?.filter((p: any) =>
-    p.workspaces?.name?.toLowerCase().includes(search.toLowerCase()) ||
-    p.stripe_payment_id?.toLowerCase().includes(search.toLowerCase()) ||
-    p.status?.toLowerCase().includes(search.toLowerCase())
+    p.workspaces?.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+    p.stripe_payment_id?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+    p.status?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   const getPaymentStatusBadge = (status: string) => {
@@ -234,14 +235,14 @@ export function BillingSection({ initialTab = "subscriptions" }: BillingSectionP
   const unlinkedCount = activeSubscriptions.filter((d) => !d.hasStripeBound).length;
 
   const filteredData = billingData?.filter((d) =>
-    d.workspaceName?.toLowerCase().includes(search.toLowerCase()) ||
-    d.workspaceSlug?.toLowerCase().includes(search.toLowerCase()) ||
-    d.plan?.toLowerCase().includes(search.toLowerCase())
+    d.workspaceName?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+    d.workspaceSlug?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+    d.plan?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   const filteredEvents = billingEvents?.filter((event: any) =>
-    event.workspaces?.name?.toLowerCase().includes(search.toLowerCase()) ||
-    event.event_type?.toLowerCase().includes(search.toLowerCase())
+    event.workspaces?.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+    event.event_type?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   const getStatusBadge = (status: string, plan: string) => {

@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -60,7 +61,7 @@ export function useStoreOrders(filters?: { status?: string; search?: string }) {
 
       if (filters?.search) {
         query = query.or(
-          `customer_name.ilike.%${filters.search}%,customer_email.ilike.%${filters.search}%,order_number.ilike.%${filters.search}%`
+          `customer_name.ilike.%${sanitizeIlikeTerm(filters.search)}%,customer_email.ilike.%${sanitizeIlikeTerm(filters.search)}%,order_number.ilike.%${sanitizeIlikeTerm(filters.search)}%`
         );
       }
 

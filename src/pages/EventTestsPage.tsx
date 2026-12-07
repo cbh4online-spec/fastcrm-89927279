@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -82,7 +83,7 @@ export default function EventTestsPage() {
 
   const filtered = useMemo(() => {
     return tests.filter((t) => {
-      if (search && !t.event_name.toLowerCase().includes(search.toLowerCase()) && !t.test_name.toLowerCase().includes(search.toLowerCase())) return false;
+      if (search && !t.event_name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) && !t.test_name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))) return false;
       if (typeFilter !== "all" && t.test_type !== typeFilter) return false;
       if (domainFilter !== "all" && !t.event_name.startsWith(domainFilter + ".")) return false;
       if (statusFilter === "never_run" && t.last_run_status !== null) return false;

@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Loader2 } from "lucide-react";
@@ -56,7 +57,7 @@ export function ProfileMergeDialog({ open, onOpenChange, workspaceId, source }: 
       const t = term.trim().replace(/[%,()]/g, " ");
       const { data, error } = await db.from("sj_profiles").select("id, full_name, email, phone, contact_id")
         .eq("workspace_id", workspaceId).is("archived_at", null).neq("id", source.id)
-        .or(`full_name.ilike.%${t}%,email.ilike.%${t}%,phone.ilike.%${t}%`).limit(20);
+        .or(`full_name.ilike.%${sanitizeIlikeTerm(t)}%,email.ilike.%${sanitizeIlikeTerm(t)}%,phone.ilike.%${sanitizeIlikeTerm(t)}%`).limit(20);
       if (error) throw error;
       return data as any[];
     },

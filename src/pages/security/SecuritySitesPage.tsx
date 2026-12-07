@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecuritySites } from "@/hooks/security/useSecuritySites";
@@ -22,7 +23,7 @@ export default function SecuritySitesPage() {
 
   const filtered = sites.filter((s: any) =>
     [s.site_name, s.locality, s.district, s.address_line_1]
-      .filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase())
+      .filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   // KPIs

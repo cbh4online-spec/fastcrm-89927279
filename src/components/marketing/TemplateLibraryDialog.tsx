@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -44,8 +45,8 @@ export function TemplateLibraryDialog({ open, onOpenChange, onSelectTemplate }: 
   });
 
   const filtered = templates.filter(t => {
-    const matchesSearch = !search || t.name.toLowerCase().includes(search.toLowerCase()) ||
-      t.description?.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = !search || t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      t.description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     const matchesCategory = category === 'all' || t.category === category;
     return matchesSearch && matchesCategory;
   });

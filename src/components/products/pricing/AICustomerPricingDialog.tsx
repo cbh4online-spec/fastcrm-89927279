@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -107,13 +108,13 @@ export function AICustomerPricingDialog({
           .from("contacts")
           .select("id, name")
           .eq("workspace_id", currentWorkspace.id)
-          .ilike("name", `%${searchQuery}%`)
+          .ilike("name", `%${sanitizeIlikeTerm(searchQuery)}%`)
           .limit(5),
         supabase
           .from("companies")
           .select("id, name")
           .eq("workspace_id", currentWorkspace.id)
-          .ilike("name", `%${searchQuery}%`)
+          .ilike("name", `%${sanitizeIlikeTerm(searchQuery)}%`)
           .limit(5),
       ]);
 

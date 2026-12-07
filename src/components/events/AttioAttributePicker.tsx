@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
@@ -54,7 +55,7 @@ export function AttioAttributePicker({
   const [newFieldName, setNewFieldName] = useState("");
 
   const filtered = existingFields.filter((f) =>
-    f.name.toLowerCase().includes(search.toLowerCase())
+    f.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   const fieldTypeIcon = (type: string) => {

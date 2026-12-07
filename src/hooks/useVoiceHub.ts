@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 /**
  * FastCRM VoiceHub — React Query hooks (Fase 1P.3)
  * UI nunca menciona o fornecedor: tudo é "FastCRM VoiceHub".
@@ -333,7 +334,7 @@ export function useVoiceCallLogs(filters: CallLogFilters = {}) {
       if (filters.status) q = q.eq("status", filters.status);
       if (filters.outcome) q = q.eq("outcome", filters.outcome);
       if (filters.contactId) q = q.eq("contact_id", filters.contactId);
-      if (filters.q) q = q.or(`subject.ilike.%${filters.q}%,notes.ilike.%${filters.q}%,to_number.ilike.%${filters.q}%,from_number.ilike.%${filters.q}%`);
+      if (filters.q) q = q.or(`subject.ilike.%${sanitizeIlikeTerm(filters.q)}%,notes.ilike.%${sanitizeIlikeTerm(filters.q)}%,to_number.ilike.%${sanitizeIlikeTerm(filters.q)}%,from_number.ilike.%${sanitizeIlikeTerm(filters.q)}%`);
       const { data, error } = await q;
       if (error) throw error;
       return (data ?? []) as unknown as VoiceCallLog[];

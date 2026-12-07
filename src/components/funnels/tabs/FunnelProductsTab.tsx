@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { Package, Plus, Trash2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,7 @@ export function FunnelProductsTab({ funnelId }: FunnelProductsTabProps) {
   const existingProductIds = new Set(products.map((fp: any) => fp.product_id));
   const availableProducts = allProducts.filter(
     (p: any) => !existingProductIds.has(p.id) && 
-    (searchTerm === "" || p.name?.toLowerCase().includes(searchTerm.toLowerCase()) || p.sku?.toLowerCase().includes(searchTerm.toLowerCase()))
+    (searchTerm === "" || p.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchTerm)) || p.sku?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchTerm)))
   );
 
   const handleAdd = async () => {

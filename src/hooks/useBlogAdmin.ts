@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -46,7 +47,7 @@ export function useBlogArticles(
       }
       if (filters.search) {
         query = query.or(
-          `title.ilike.%${filters.search}%,slug.ilike.%${filters.search}%`
+          `title.ilike.%${sanitizeIlikeTerm(filters.search)}%,slug.ilike.%${sanitizeIlikeTerm(filters.search)}%`
         );
       }
 

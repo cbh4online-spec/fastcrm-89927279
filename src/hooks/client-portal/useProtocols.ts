@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { ProductProtocol } from "@/types/protocol";
@@ -49,7 +50,7 @@ export function useProtocols(options: UseProtocolsOptions = {}) {
       }
 
       if (search) {
-        query = query.or(`name.ilike.%${search}%,description.ilike.%${search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(search)}%,description.ilike.%${sanitizeIlikeTerm(search)}%`);
       }
 
       const { data, error } = await query;

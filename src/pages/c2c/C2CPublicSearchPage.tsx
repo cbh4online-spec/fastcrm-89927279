@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
@@ -32,7 +33,7 @@ export default function C2CPublicSearchPage() {
         .eq("workspace_id", workspace.id)
         .eq("status", "active")
         .eq("moderation_status", "approved")
-        .or(`title.ilike.%${q}%,description.ilike.%${q}%`)
+        .or(`title.ilike.%${sanitizeIlikeTerm(q)}%,description.ilike.%${sanitizeIlikeTerm(q)}%`)
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) throw error;

@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -178,7 +179,7 @@ function Row({ label, value }: { label: string; value: any }) {
 function RegistryPanel() {
   const { data = [], isLoading } = useEventRegistryFull();
   const [q, setQ] = useState('');
-  const filtered = data.filter((r: any) => !q || r.event_type?.toLowerCase().includes(q.toLowerCase()));
+  const filtered = data.filter((r: any) => !q || r.event_type?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(q)));
 
   return (
     <Card>
