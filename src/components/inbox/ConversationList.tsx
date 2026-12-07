@@ -66,6 +66,11 @@ import { useUpdateConversationStatus, useMarkConversationRead, useAssignConversa
 import { useAgentMembers } from "@/hooks/useWorkspaceMembers";
 import { useAuth } from "@/contexts/AuthContext";
 import { matchesAllWords } from "@/lib/search/normalize";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { EntityTagEditor } from "@/components/entity/EntityTagEditor";
+import { useUpdateConversationTags } from "@/hooks/useAutoTags";
+import { collectTagOptions, conversationTags, matchesTagFilter, mergeTags } from "@/lib/inbox/conversationTags";
+import { Tag as TagIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useConversationCounts, INBOX_CHANNELS } from "@/hooks/useConversationCounts";
 
@@ -208,6 +213,10 @@ export function ConversationList({
   });
   const updateStatus = useUpdateConversationStatus();
   const markRead = useMarkConversationRead();
+  const updateTags = useUpdateConversationTags();
+  const [tagFilter, setTagFilter] = useState<string[]>([]);
+  const [bulkTags, setBulkTags] = useState<string[]>([]);
+  const [bulkTagOpen, setBulkTagOpen] = useState(false);
   const assignConversation = useAssignConversation();
   const { data: agents } = useAgentMembers();
   const { user } = useAuth();
@@ -399,13 +408,21 @@ export function ConversationList({
       );
     }
 
+    // Etiquetas da conversa
+    if (tagFilter.length > 0) {
+      filtered = filtered.filter((conv) => matchesTagFilter(conversationTags(conv), tagFilter));
+    }
+
     // Filter by active view
     if (activeView === "unread") {
       filtered = filtered.filter(conv => conv.unread_count > 0);
     }
 
     return filtered;
-  }, [conversations, search, activeTab, activeView, categoryFilter, user?.id]);
+  }, [conversations, search, activeTab, activeView, categoryFilter, user?.id, tagFilter]);
+
+  // Etiquetas em uso nas conversas carregadas, para o filtro.
+  const tagOptions = useMemo(() => collectTagOptions(conversations), [conversations]);
 
   // Sort conversations
   const processedConversations = useMemo(() => {
@@ -445,6 +462,27 @@ export function ConversationList({
     const failed = results.filter((r) => r.status === "rejected").length;
     if (failed > 0) toast.error(`Não foi possível marcar ${failed} conversa(s) como lida(s)`);
     else toast.success(`${unreadIds.length} conversa(s) marcada(s) como lida(s)`);
+    setSelectedIds(new Set());
+    setSelectionMode(false);
+  };
+
+  const handleBulkTag = async () => {
+    if (bulkTags.length === 0) return;
+    const targets = (conversations ?? []).filter((c) => selectedIds.has(c.id));
+    const results = await Promise.allSettled(
+      targets.map((c) =>
+        updateTags.mutateAsync({
+          conversationId: c.id,
+          tags: mergeTags(conversationTags(c), bulkTags),
+          isUserOverride: true,
+        }),
+      ),
+    );
+    const failed = results.filter((r) => r.status === "rejected").length;
+    if (failed > 0) toast.error(`Não foi possível etiquetar ${failed} conversa(s)`);
+    else toast.success(`${targets.length} conversa(s) etiquetada(s)`);
+    setBulkTags([]);
+    setBulkTagOpen(false);
     setSelectedIds(new Set());
     setSelectionMode(false);
   };
@@ -583,6 +621,43 @@ export function ConversationList({
               {processedConversations.length} conversa(s)
             </span>
             <div className="flex items-center gap-1">
+              {(tagOptions.length > 0 || tagFilter.length > 0) && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant={tagFilter.length > 0 ? "secondary" : "ghost"}
+                      size="sm"
+                      className="h-6 gap-1 px-1.5 text-[11px]"
+                    >
+                      <TagIcon className="w-3 h-3" />
+                      {tagFilter.length > 0 ? `Etiquetas (${tagFilter.length})` : "Etiquetas"}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56 max-h-72 overflow-y-auto">
+                    {tagFilter.length > 0 && (
+                      <DropdownMenuItem onClick={() => setTagFilter([])}>
+                        <span className="text-muted-foreground">Limpar filtro</span>
+                      </DropdownMenuItem>
+                    )}
+                    {tagOptions.map(({ tag, count }) => {
+                      const active = tagFilter.includes(tag);
+                      return (
+                        <DropdownMenuItem
+                          key={tag}
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            setTagFilter((prev) => (active ? prev.filter((t) => t !== tag) : [...prev, tag]));
+                          }}
+                        >
+                          <Check className={cn("mr-2 h-3.5 w-3.5", active ? "opacity-100" : "opacity-0")} />
+                          <span className="flex-1 truncate">{tag}</span>
+                          <span className="text-[10px] text-muted-foreground">{count}</span>
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="icon" className="h-6 w-6" onClick={toggleWrapMode}>
@@ -664,6 +739,32 @@ export function ConversationList({
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
+              <Popover open={bulkTagOpen} onOpenChange={setBulkTagOpen}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <PopoverTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Etiquetar">
+                        <TagIcon className="w-3.5 h-3.5" />
+                      </Button>
+                    </PopoverTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent><p>Etiquetar</p></TooltipContent>
+                </Tooltip>
+                <PopoverContent align="start" className="w-72 p-2 space-y-2">
+                  <p className="px-1 text-xs text-muted-foreground">
+                    Etiquetas a acrescentar a {selectedIds.size} conversa(s)
+                  </p>
+                  <EntityTagEditor value={bulkTags} onChange={setBulkTags} placeholder="Adicionar etiqueta..." />
+                  <Button
+                    size="sm"
+                    className="w-full h-8 text-xs"
+                    onClick={handleBulkTag}
+                    disabled={bulkTags.length === 0 || updateTags.isPending}
+                  >
+                    Aplicar etiquetas
+                  </Button>
+                </PopoverContent>
+              </Popover>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => setShowDeleteDialog(true)}>
@@ -979,6 +1080,25 @@ export function ConversationList({
                               </Badge>
                             )}
                           </div>
+                          {conversationTags(conv).length > 0 && (
+                            <div className="mt-1 flex items-center gap-1 overflow-hidden">
+                              {conversationTags(conv).slice(0, 2).map((tag) => (
+                                <Badge
+                                  key={tag}
+                                  variant="outline"
+                                  className="h-4 max-w-[110px] flex-shrink-0 truncate px-1.5 text-[9px] font-normal"
+                                  title={tag}
+                                >
+                                  {tag}
+                                </Badge>
+                              ))}
+                              {conversationTags(conv).length > 2 && (
+                                <span className="text-[9px] text-muted-foreground">
+                                  +{conversationTags(conv).length - 2}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>

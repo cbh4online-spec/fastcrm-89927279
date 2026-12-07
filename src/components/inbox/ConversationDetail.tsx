@@ -44,6 +44,7 @@ import { openWhatsAppChat } from "@/lib/whatsapp/openWhatsAppChat";
 import { VariableContext } from "@/lib/templateVariables";
 import { EmailMessageBubble } from "./EmailMessageBubble";
 import { AIMessageComposer, AIMessageComposerRef } from "./AIMessageComposer";
+import { ConversationTagBar } from "./ConversationTagBar";
 import { InstagramWindowAlert } from "./InstagramWindowAlert";
 import { CreateProposalDialog } from "@/components/proposals/CreateProposalDialog";
 import { ScheduleAppointmentDialog } from "@/components/whatsapp-pro/ScheduleAppointmentDialog";
@@ -437,6 +438,13 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
           </DropdownMenu>
         </div>
       </div>
+
+      {/* Etiquetas da conversa */}
+      <ConversationTagBar
+        key={conversation.id}
+        conversationId={conversation.id}
+        serverTags={conversation.user_tags}
+      />
 
       {/* Messages Area */}
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
