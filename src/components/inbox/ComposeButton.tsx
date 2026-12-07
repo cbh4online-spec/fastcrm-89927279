@@ -298,7 +298,8 @@ function QuickComposeDialog({
           status: "open",
           last_message_at: new Date().toISOString(),
           // Destinatário e assunto ficam na conversa, para as respostas seguintes saberem para onde ir.
-          channel_metadata: { to_email: recipient.email, subject: subject.trim() },
+          // (to_email fica reservado às conversas recebidas, onde é a caixa do próprio workspace.)
+          channel_metadata: { recipient_email: recipient.email, subject: subject.trim() },
           ...(entityType === "lead" && entityId ? { lead_id: entityId } : {}),
           ...(entityType === "contact" && entityId ? { contact_id: entityId } : {}),
         })

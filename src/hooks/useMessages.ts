@@ -338,12 +338,13 @@ export function useSendMessage() {
 
         // Get recipient email from lead or channel_metadata
         const channelMeta = conversation.channel_metadata as Record<string, unknown> | null;
-        // Lead, depois contacto, depois o destinatário guardado ao iniciar a conversa, depois o remetente.
+        // Lead, depois contacto, depois o destinatário guardado ao iniciar a conversa (recipient_email),
+        // depois o remetente. Nunca to_email: nas conversas recebidas é a caixa do próprio workspace.
         const contactParty = pickOne<Party>((conversation as { contact?: unknown }).contact);
         const recipientEmail =
           lead?.email ||
           contactParty?.email ||
-          (channelMeta?.to_email as string | undefined) ||
+          (channelMeta?.recipient_email as string | undefined) ||
           (channelMeta?.from_email as string | undefined);
         
         if (!recipientEmail) {
