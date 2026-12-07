@@ -1,4 +1,4 @@
-import { normalizeSearchTerm } from "@/lib/search/normalize";
+import { normalizeSearchTerm, matchesAllWords } from "@/lib/search/normalize";
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { SmartListsPanel } from "@/components/objects/SmartListsPanel";
@@ -233,7 +233,7 @@ export function SmartCompaniesTable() {
     if (!companies) return [];
     if (!searchValue) return companies;
     const lower = searchValue.toLowerCase();
-    return companies.filter(c => c.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(lower)) || c.email?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(lower)) || c.phone?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(lower)) || c.industry?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(lower)));
+    return companies.filter(c => c.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(lower)) || c.email?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(lower)) || matchesAllWords([c.phone], searchValue) || c.industry?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(lower)));
   }, [companies, searchValue]);
 
   const totalCompanies = filteredCompanies.length;

@@ -1,4 +1,4 @@
-import { normalizeSearchTerm } from "@/lib/search/normalize";
+import { normalizeSearchTerm, matchesAllWords } from "@/lib/search/normalize";
 import { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePageElementVisibility } from "@/hooks/usePageElementVisibility";
@@ -116,7 +116,7 @@ export function UnifiedCrmView() {
         contact.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(query)) ||
         contact.email?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(query)) ||
         companyName.includes(query) ||
-        contact.phone?.includes(query);
+        matchesAllWords([contact.phone], searchQuery);
       
       if (!matchesSearch) return false;
 

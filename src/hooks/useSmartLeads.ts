@@ -1,4 +1,5 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
+import { phoneIlikePattern, phoneQueryDigits } from "@/lib/search/phoneSearch";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
@@ -203,9 +204,16 @@ export function useSmartLeads(filters?: SmartLeadsFilters): ReturnType<typeof us
           .split(/\s+/)
           .filter(Boolean)
           .slice(0, 8);
-        for (const w of words) {
-          const escaped = w.replace(/[%_]/g, (m) => `\\${m}`);
-          query = query.ilike("search_norm" as any, `%${escaped}%`);
+        const escapedWords = words.map((w) => w.replace(/[%_]/g, (m) => `\\${m}`));
+        const phoneDigits = phoneQueryDigits(filters.search);
+        if (phoneDigits && escapedWords.length) {
+          // Número: encontra o telefone em qualquer formato (com ou sem espaços e indicativo).
+          const byWords = escapedWords.map((w) => `search_norm.ilike.%${w}%`).join(",");
+          query = query.or(`phone.ilike.${phoneIlikePattern(phoneDigits)},and(${byWords})`);
+        } else {
+          for (const escaped of escapedWords) {
+            query = query.ilike("search_norm" as any, `%${escaped}%`);
+          }
         }
       }
 
