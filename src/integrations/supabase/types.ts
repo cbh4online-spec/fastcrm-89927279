@@ -118365,6 +118365,12 @@ export type Database = {
         }
         Returns: undefined
       }
+      tag_key: { Args: { t: string }; Returns: string }
+      tags_apply_diff: {
+        Args: { added: string[]; base: string[]; removed: string[] }
+        Returns: string[]
+      }
+      tags_minus: { Args: { a: string[]; b: string[] }; Returns: string[] }
       task_due_has_time: { Args: { p_due_at: string }; Returns: boolean }
       task_reminder_digest_rows: {
         Args: { p_now?: string }

@@ -7,6 +7,11 @@ export function normalizeTag(tag: unknown): string {
   return typeof tag === "string" ? tag.trim().toLowerCase() : "";
 }
 
+/** Chave de comparação: ignora maiúsculas e acentos (igual a `tag_key` na base de dados). */
+export function tagKey(tag: unknown): string {
+  return normalizeTag(tag).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
 /** Etiquetas limpas, sem repetidas, pela ordem em que foram postas. */
 export function conversationTags(conversation: { user_tags?: unknown } | null | undefined): string[] {
   const raw = conversation?.user_tags;
@@ -15,8 +20,9 @@ export function conversationTags(conversation: { user_tags?: unknown } | null | 
   const out: string[] = [];
   for (const item of raw) {
     const tag = normalizeTag(item);
-    if (tag && !seen.has(tag)) {
-      seen.add(tag);
+    const key = tagKey(item);
+    if (tag && !seen.has(key)) {
+      seen.add(key);
       out.push(tag);
     }
   }
@@ -44,5 +50,5 @@ export function collectTagOptions(
 /** Sem filtro mostra tudo; com filtro, basta a conversa ter uma das etiquetas escolhidas. */
 export function matchesTagFilter(tags: string[], filter: string[]): boolean {
   if (filter.length === 0) return true;
-  return filter.some((f) => tags.includes(normalizeTag(f)));
+  return filter.some((f) => tags.some((t) => tagKey(t) === tagKey(f)));
 }

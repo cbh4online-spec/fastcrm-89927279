@@ -129,6 +129,8 @@ export function useUpdateConversationTags() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["conversations", currentWorkspace?.id] });
+      queryClient.invalidateQueries({ queryKey: ["leads"] });
+      queryClient.invalidateQueries({ queryKey: ["contacts"] });
       queryClient.invalidateQueries({ queryKey: ["conversation", data.id] });
     },
   });

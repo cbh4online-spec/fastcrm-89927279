@@ -1,0 +1,1 @@
+- Conversation tags (`conversations.user_tags`) and lead/contact `tags` are one set kept in sync only by DB triggers (`tags_sync_from_conversation`/`tags_sync_from_crm`, key `tag_key`: case/accent-insensitive); group conversations keep their own tags, so never sync tags from the client.
