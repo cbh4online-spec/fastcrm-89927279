@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { buildLeadSearchOr } from "@/lib/contacts/searchFilter";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -180,9 +181,8 @@ export async function fetchWorkspaceLeads(
   }
 
   if (filters?.search) {
-    query = query.or(
-      `name.ilike.%${filters.search}%,email.ilike.%${filters.search}%,phone.ilike.%${filters.search}%`
-    );
+    const or = buildLeadSearchOr(filters.search);
+    if (or) query = query.or(or);
   }
 
   const { data, error } = await query;

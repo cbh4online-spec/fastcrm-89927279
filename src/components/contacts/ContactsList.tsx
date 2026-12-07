@@ -1,4 +1,4 @@
-import { normalizeSearchTerm } from "@/lib/search/normalize";
+import { normalizeSearchTerm, matchesAllWords } from "@/lib/search/normalize";
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useContacts, Contact } from "@/hooks/useContacts";
@@ -135,7 +135,7 @@ export function ContactsList() {
         c.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(query)) ||
         c.email?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(query)) ||
         c.company?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(query)) ||
-        c.phone?.includes(query)
+        matchesAllWords([c.phone], searchValue)
       );
     }
 

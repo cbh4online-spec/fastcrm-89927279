@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo } from "react";
 import { matchesGlobalSearch } from "@/lib/search/globalSearchMatch";
 import { useNavigate } from "react-router-dom";
 import { useLeads } from "@/hooks/useLeads";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useContacts } from "@/hooks/useContacts";
 import { useCompanies } from "@/hooks/useCompanies";
 import { useOpportunities } from "@/hooks/useOpportunities";
@@ -67,6 +68,10 @@ function GlobalSearchDialog({ open, setOpen }: { open: boolean; setOpen: (open: 
   const navigate = useNavigate();
 
   const { data: leads = [] } = useLeads();
+  // A lista acima traz no máximo 1000 leads; com texto escrito, procura também no servidor.
+  const serverTerm = useDebounce(search.trim(), 300);
+  const searchServer = serverTerm.length >= 3;
+  const { data: serverLeads = [] } = useLeads(searchServer ? { search: serverTerm } : undefined);
   const { contacts = [] } = useContacts();
   const { companies = [] } = useCompanies();
   const { data: opportunities = [] } = useOpportunities();
@@ -98,16 +103,19 @@ function GlobalSearchDialog({ open, setOpen }: { open: boolean; setOpen: (open: 
 
   const filteredLeads = useMemo(() => {
     if (!search) return leads.slice(0, 5);
-    return leads
-      .filter((lead: any) =>
-        matchesGlobalSearch(search, {
-          text: [lead.name, lead.email, lead.company_name, lead.external_email],
-          phones: [lead.phone],
-          taxIds: [lead.tax_id],
-        })
-      )
-      .slice(0, 5);
-  }, [leads, search]);
+    const local = leads.filter((lead: any) =>
+      matchesGlobalSearch(search, {
+        text: [lead.name, lead.email, lead.company_name, lead.external_email],
+        phones: [lead.phone],
+        taxIds: [lead.tax_id],
+      })
+    );
+    const seen = new Set(local.map((lead: any) => lead.id));
+    const extra = searchServer && serverTerm === search.trim()
+      ? serverLeads.filter((lead: any) => !seen.has(lead.id))
+      : [];
+    return [...local, ...extra].slice(0, 5);
+  }, [leads, search, serverLeads, serverTerm, searchServer]);
 
   const filteredContacts = useMemo(() => {
     if (!search) return contacts.slice(0, 5);
