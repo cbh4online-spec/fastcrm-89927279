@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 import {
@@ -29,6 +31,39 @@ import {
   type AppointmentType,
   type ReminderOffset,
 } from "@/hooks/useWhatsAppAppointments";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { pickDefaultCalendarId } from "@/lib/whatsapp/appointmentReminders";
+import { sendAppointmentWhatsApp } from "@/lib/whatsapp/appointmentSend";
+
+interface CalendarChoice {
+  id: string;
+  name: string;
+  color: string | null;
+  default_duration: number | null;
+  created_by: string | null;
+}
+
+const lastCalendarKey = (workspaceId: string) => `fastcrm:schedule-calendar:${workspaceId}`;
+
+function readLastCalendar(workspaceId: string | null): string | null {
+  if (!workspaceId) return null;
+  try {
+    return window.localStorage.getItem(lastCalendarKey(workspaceId));
+  } catch {
+    return null;
+  }
+}
+
+function rememberCalendar(workspaceId: string | null, calendarId: string | null) {
+  if (!workspaceId || !calendarId) return;
+  try {
+    window.localStorage.setItem(lastCalendarKey(workspaceId), calendarId);
+  } catch {
+    /* sem armazenamento: propõe o calendário por omissão da próxima vez */
+  }
+}
 
 interface Props {
   open: boolean;
@@ -114,6 +149,30 @@ export function ScheduleAppointmentDialog({
   onCreated,
 }: Props) {
   const create = useCreateAppointment();
+  const { user } = useAuth();
+  const { currentWorkspace } = useWorkspace();
+  const workspaceId = currentWorkspace?.id ?? null;
+  const userId = user?.id ?? null;
+
+  // Calendários ativos que o utilizador pode ver (a leitura respeita as permissões dos calendários).
+  const { data: calendars = [], isLoading: calendarsLoading } = useQuery({
+    queryKey: ["schedule-dialog-calendars", workspaceId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("calendars")
+        .select("id, name, color, default_duration, created_by")
+        .eq("workspace_id", workspaceId!)
+        .eq("status", "active")
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as CalendarChoice[];
+    },
+    enabled: open && !!workspaceId,
+    staleTime: 60_000,
+  });
+  const [calendarId, setCalendarId] = useState<string | null>(null);
+  const durationTouched = useRef(false);
+  const [sendingConfirmation, setSendingConfirmation] = useState(false);
 
   const [type, setType] = useState<AppointmentType>(prefill?.type ?? "demo");
   const [title, setTitle] = useState<string>(
@@ -140,12 +199,29 @@ export function ScheduleAppointmentDialog({
     setDescription(prefill?.description ?? "");
     setStart(getDefaultStart());
     setDuration(30);
+    durationTouched.current = false;
+    setCalendarId(null);
     setLocation("");
     setNotes(prefill?.notes ?? "");
     setReminders(["reminder_24h", "reminder_1h"]);
     setSendConfirmation(false);
     setPhone(contactPhone ?? "");
   }, [open, prefill, contactName, contactPhone]);
+
+  // Calendário proposto: último usado, depois o do utilizador, depois o mais antigo.
+  useEffect(() => {
+    if (!open || calendars.length === 0) return;
+    if (calendarId && calendars.some((c) => c.id === calendarId)) return;
+    setCalendarId(pickDefaultCalendarId(calendars, userId, readLastCalendar(workspaceId)));
+  }, [open, calendars, calendarId, userId, workspaceId]);
+
+  // A duração segue a do calendário escolhido, até o utilizador a alterar à mão.
+  useEffect(() => {
+    if (!open || durationTouched.current) return;
+    const chosen = calendars.find((c) => c.id === calendarId);
+    const minutes = chosen?.default_duration;
+    if (typeof minutes === "number" && minutes >= 5 && minutes <= 480) setDuration(minutes);
+  }, [open, calendarId, calendars]);
 
   // Mensagem sugerida atualiza-se com inputs
   const suggestedMessage = useMemo(() => {
@@ -173,7 +249,8 @@ export function ScheduleAppointmentDialog({
     const startDate = new Date(start);
     if (Number.isNaN(startDate.getTime())) return;
 
-    await create.mutateAsync({
+    const result = await create.mutateAsync({
+      calendar_id: calendarId,
       conversation_id: conversationId ?? null,
       contact_id: contactId ?? null,
       lead_id: leadId ?? null,
@@ -191,6 +268,39 @@ export function ScheduleAppointmentDialog({
       confirmation_message: sendConfirmation ? confirmationMessage : null,
       to_phone: phone || null,
     });
+    rememberCalendar(workspaceId, calendarId);
+
+    // A confirmação sai pela sessão do utilizador, pelo mesmo caminho de um envio feito à mão.
+    if (sendConfirmation && confirmationMessage.trim() && phone && workspaceId) {
+      setSendingConfirmation(true);
+      try {
+        await sendAppointmentWhatsApp({
+          workspaceId,
+          userId,
+          phone,
+          message: confirmationMessage,
+          contactId: contactId ?? null,
+          leadId: leadId ?? null,
+          contactName: contactName ?? null,
+          conversationId: conversationId ?? null,
+          source: "appointment_confirmation",
+        });
+        const appointmentId = (result as { appointment?: { id?: string } } | null)?.appointment?.id;
+        if (appointmentId) {
+          await supabase
+            .from("calendar_events" as never)
+            .update({ confirmation_sent_at: new Date().toISOString() } as never)
+            .eq("id", appointmentId);
+        }
+        toast.success("Confirmação enviada por WhatsApp");
+      } catch (err) {
+        toast.error("O agendamento ficou criado, mas a confirmação não foi enviada", {
+          description: err instanceof Error ? err.message : undefined,
+        });
+      } finally {
+        setSendingConfirmation(false);
+      }
+    }
 
     onCreated?.();
     onOpenChange(false);
@@ -200,20 +310,49 @@ export function ScheduleAppointmentDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-md bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+          <div className="flex items-start gap-2 pr-8 text-left">
+            <div className="h-8 w-8 shrink-0 rounded-md bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
               <CalendarClock className="h-4 w-4" />
             </div>
-            <div>
+            <div className="min-w-0">
               <DialogTitle>Agendar interação</DialogTitle>
               <DialogDescription>
-                Cria um agendamento associado a esta conversa e programa lembretes WhatsApp.
+                Cria o agendamento no calendário escolhido, associado a esta conversa, e programa lembretes WhatsApp.
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
+          <div className="space-y-2">
+            <Label>Calendário</Label>
+            {calendars.length > 0 ? (
+              <Select value={calendarId ?? undefined} onValueChange={setCalendarId}>
+                <SelectTrigger aria-label="Calendário"><SelectValue placeholder="Escolha o calendário" /></SelectTrigger>
+                <SelectContent>
+                  {calendars.map((calendar) => (
+                    <SelectItem key={calendar.id} value={calendar.id}>
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: calendar.color ?? "#10b981" }}
+                          aria-hidden
+                        />
+                        {calendar.name}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {calendarsLoading
+                  ? "A carregar calendários..."
+                  : "Este workspace ainda não tem calendários ativos; o agendamento fica no calendário «Agendamentos»."}
+              </p>
+            )}
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Tipo de interação</Label>
@@ -233,7 +372,10 @@ export function ScheduleAppointmentDialog({
                 min={5}
                 max={480}
                 value={duration}
-                onChange={(e) => setDuration(Number(e.target.value) || 30)}
+                onChange={(e) => {
+                  durationTouched.current = true;
+                  setDuration(Number(e.target.value) || 30);
+                }}
               />
             </div>
           </div>
@@ -344,16 +486,16 @@ export function ScheduleAppointmentDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={create.isPending}>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={create.isPending || sendingConfirmation}>
             Cancelar
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={create.isPending || !title || !start}
+            disabled={create.isPending || sendingConfirmation || calendarsLoading || !title || !start}
             className="bg-emerald-600 hover:bg-emerald-700"
           >
-            {create.isPending ? (
-              <><Loader2 className="h-4 w-4 mr-1 animate-spin" /> A criar...</>
+            {create.isPending || sendingConfirmation ? (
+              <><Loader2 className="h-4 w-4 mr-1 animate-spin" /> {sendingConfirmation ? "A enviar confirmação..." : "A criar..."}</>
             ) : (
               <>Agendar</>
             )}

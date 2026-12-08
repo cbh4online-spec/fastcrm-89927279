@@ -346,8 +346,9 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
           <div className="flex items-center gap-1.5">
           <InsertBookingLinkButton
             disabled={disabled}
-            onInsert={(url) => {
-              setMessage(appendToDraft(message, url));
+            onInsert={(url, invite) => {
+              // Caixa vazia: o link vai com uma mensagem. Com texto já escrito, junta só o link.
+              setMessage(appendToDraft(message, message.trim() ? url : invite));
               textareaRef.current?.focus();
             }}
           />

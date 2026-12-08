@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { fetchGoogleBusy, overlapsBusy, type BusyInterval } from "../_shared/googleBusy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -191,7 +192,9 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    if (action === "save_lead") {
+    if (action === "busy") {
+      return await handleBusy(supabase, body, corsHeaders);
+    } else if (action === "save_lead") {
       return await handleSaveLead(supabase, body, corsHeaders);
     } else if (action === "confirm_booking") {
       return await handleConfirmBooking(supabase, body, corsHeaders);
@@ -206,6 +209,104 @@ Deno.serve(async (req) => {
     });
   }
 });
+
+/**
+ * Períodos ocupados no Google Calendar do anfitrião, lidos em direto (sem depender de a
+ * sincronização ter corrido). Calendários Google consultados: os ligados aos calendários da página
+ * (`google_calendar_sync`); se nenhum estiver ligado, o calendário da conta Google do workspace
+ * (a mesma onde as marcações com Google Meet são criadas). `checked: false` quando o workspace não
+ * tem Google ligado ou o Google não respondeu: a página continua a funcionar com os eventos do FastCRM.
+ */
+async function googleBusyForPage(
+  supabase: any,
+  page: any,
+  timeMinIso: string,
+  timeMaxIso: string,
+): Promise<{ busy: BusyInterval[]; checked: boolean }> {
+  try {
+    const { data: videoConfig } = await supabase
+      .from("workspace_video_config")
+      .select("*")
+      .eq("workspace_id", page.workspace_id)
+      .maybeSingle();
+    if (!videoConfig?.google_refresh_token) return { busy: [], checked: false };
+
+    const calendarIds: string[] = [page.calendar_id];
+    const hostIds: string[] = Array.isArray(page.host_user_ids) ? page.host_user_ids : [];
+    if (hostIds.length > 0) {
+      const { data: hostCalendars } = await supabase
+        .from("calendars")
+        .select("id")
+        .eq("workspace_id", page.workspace_id)
+        .in("created_by", hostIds);
+      for (const c of hostCalendars ?? []) if (!calendarIds.includes(c.id)) calendarIds.push(c.id);
+    }
+
+    const { data: links } = await supabase
+      .from("google_calendar_sync")
+      .select("google_calendar_id")
+      .eq("workspace_id", page.workspace_id)
+      .eq("is_active", true)
+      .in("calendar_id", calendarIds);
+    let googleIds: string[] = [...new Set<string>((links ?? []).map((l: any) => l.google_calendar_id as string).filter(Boolean))];
+    if (googleIds.length === 0) googleIds = [videoConfig.google_calendar_email || "primary"];
+
+    const accessToken = await getValidGoogleToken(videoConfig, supabase);
+    const results = await Promise.all(
+      googleIds.slice(0, 10).map((id) => fetchGoogleBusy(accessToken, id, timeMinIso, timeMaxIso)),
+    );
+    return { busy: results.flat(), checked: true };
+  } catch (err) {
+    console.error("[public-booking] google busy check failed:", err instanceof Error ? err.message : err);
+    return { busy: [], checked: false };
+  }
+}
+
+/** Períodos ocupados no Google para o dia pedido (com um dia de margem para qualquer fuso). Só horas, sem títulos. */
+async function handleBusy(supabase: any, body: any, headers: Record<string, string>) {
+  const { booking_page_id, date } = body;
+  if (!booking_page_id || typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return new Response(JSON.stringify({ error: "Campos obrigatórios em falta" }), {
+      status: 400, headers: { ...headers, "Content-Type": "application/json" },
+    });
+  }
+  const { data: page } = await supabase
+    .from("booking_pages")
+    .select("id, workspace_id, calendar_id, host_user_ids")
+    .eq("id", booking_page_id)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (!page) {
+    return new Response(JSON.stringify({ error: "Link de agendamento inativo ou não encontrado" }), {
+      status: 404, headers: { ...headers, "Content-Type": "application/json" },
+    });
+  }
+  const day = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(day.getTime())) {
+    return new Response(JSON.stringify({ error: "Data inválida" }), {
+      status: 400, headers: { ...headers, "Content-Type": "application/json" },
+    });
+  }
+  const timeMin = new Date(day.getTime() - 24 * 60 * 60 * 1000).toISOString();
+  const timeMax = new Date(day.getTime() + 48 * 60 * 60 * 1000).toISOString();
+  const { busy, checked } = await googleBusyForPage(supabase, page, timeMin, timeMax);
+  return new Response(JSON.stringify({ busy, google_checked: checked }), {
+    status: 200, headers: { ...headers, "Content-Type": "application/json" },
+  });
+}
+
+/** Fuso horário válido para formatar datas; Lisboa quando o da página falta ou não existe. */
+function safeTimeZone(tz: unknown): string {
+  if (typeof tz === "string" && tz) {
+    try {
+      new Intl.DateTimeFormat("pt-PT", { timeZone: tz });
+      return tz;
+    } catch (_e) {
+      // fuso desconhecido
+    }
+  }
+  return "Europe/Lisbon";
+}
 
 async function handleSaveLead(supabase: any, body: any, headers: Record<string, string>) {
   const { booking_page_id, guest_name, guest_email, guest_phone, guest_message, custom_field_values } = body;
@@ -356,7 +457,7 @@ async function handleSaveLead(supabase: any, body: any, headers: Record<string, 
 }
 
 async function handleConfirmBooking(supabase: any, body: any, headers: Record<string, string>) {
-  const { booking_page_id, lead_id, date, start_time, guest_name, guest_email, guest_phone } = body;
+  const { booking_page_id, lead_id, date, start_time, start_iso, guest_name, guest_email, guest_phone } = body;
 
   if (!booking_page_id || !date || !start_time || !guest_name || !guest_email) {
     return new Response(JSON.stringify({ error: "Campos obrigatórios em falta" }), {
@@ -389,7 +490,18 @@ async function handleConfirmBooking(supabase: any, body: any, headers: Record<st
     });
   }
 
-  const startDate = new Date(`${date}T${start_time}:00`);
+  // O instante exato escolhido no ecrã do cliente (`start_iso`) evita ler a hora como UTC, que
+  // desviava a marcação uma hora no horário de verão. Clientes antigos em cache enviam só data e hora.
+  const fallbackStart = new Date(`${date}T${start_time}:00`);
+  const isoStart = typeof start_iso === "string" ? new Date(start_iso) : null;
+  const isoUsable = !!isoStart && !Number.isNaN(isoStart.getTime()) &&
+    Math.abs(isoStart.getTime() - fallbackStart.getTime()) <= 15 * 60 * 60 * 1000;
+  const startDate = isoUsable ? isoStart! : fallbackStart;
+  if (Number.isNaN(startDate.getTime())) {
+    return new Response(JSON.stringify({ error: "Data ou hora inválida" }), {
+      status: 400, headers: { ...headers, "Content-Type": "application/json" },
+    });
+  }
   const endDate = new Date(startDate.getTime() + page.duration_minutes * 60 * 1000);
 
   const { data: conflicts } = await supabase
@@ -400,6 +512,14 @@ async function handleConfirmBooking(supabase: any, body: any, headers: Record<st
     .gt("end_time", startDate.toISOString());
 
   if (conflicts && conflicts.length > 0) {
+    return new Response(JSON.stringify({ error: "Este horário já não está disponível" }), {
+      status: 409, headers: { ...headers, "Content-Type": "application/json" },
+    });
+  }
+
+  // O Google Calendar do anfitrião também tem de estar livre (lido em direto).
+  const googleBusy = await googleBusyForPage(supabase, page, startDate.toISOString(), endDate.toISOString());
+  if (overlapsBusy(googleBusy.busy, startDate.toISOString(), endDate.toISOString())) {
     return new Response(JSON.stringify({ error: "Este horário já não está disponível" }), {
       status: 409, headers: { ...headers, "Content-Type": "application/json" },
     });
@@ -528,27 +648,54 @@ async function handleConfirmBooking(supabase: any, body: any, headers: Record<st
     toPhone = (c?.phone as string) || (c?.mobile_phone as string) || null;
   }
 
-  // Agendar lembretes WhatsApp (24h, 2h, 15m)
+  // Lembretes e confirmação WhatsApp: ficam em fila e saem pela sessão do anfitrião (dono do
+  // calendário da página) quando tem o FastCRM aberto — `AppointmentReminderDispatcher`. Daqui não
+  // se envia nada: `whatsapp-pro-send` exige a sessão de um membro e as guardas do envio manual.
   if (toPhone) {
+    const { data: ownerCal } = await supabase
+      .from("calendars")
+      .select("created_by")
+      .eq("id", page.calendar_id)
+      .maybeSingle();
+    const reminderOwner: string | null = (ownerCal?.created_by as string) || member?.user_id || null;
+    const tz = safeTimeZone(page.timezone);
+
     const offsets: Array<{ type: string; min: number }> = [
       { type: "reminder_24h", min: 24 * 60 },
       { type: "reminder_2h", min: 2 * 60 },
       { type: "reminder_15m", min: 15 },
     ];
+    const base = {
+      workspace_id: page.workspace_id,
+      appointment_id: event.id,
+      contact_id: crmContactId,
+      channel: "whatsapp",
+      to_phone: toPhone,
+      status: "scheduled",
+      created_by: reminderOwner,
+    };
     const reminders: Record<string, unknown>[] = [];
+    if (startDate.getTime() > Date.now()) {
+      const confirmText =
+        `Olá ${guest_name}. O seu agendamento «${page.title}» está confirmado para ` +
+        `${startDate.toLocaleDateString("pt-PT", { day: "2-digit", month: "long", year: "numeric", timeZone: tz })} às ` +
+        `${startDate.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit", timeZone: tz })}.` +
+        (meetingUrl ? `\nLink da reunião: ${meetingUrl}` : "");
+      reminders.push({
+        ...base,
+        reminder_type: "confirmation",
+        message_content: confirmText,
+        due_at: new Date().toISOString(),
+      });
+    }
     for (const o of offsets) {
       const due = new Date(startDate.getTime() - o.min * 60 * 1000);
       if (due.getTime() <= Date.now()) continue;
       reminders.push({
-        workspace_id: page.workspace_id,
-        appointment_id: event.id,
-        contact_id: crmContactId,
-        channel: "whatsapp",
+        ...base,
         reminder_type: o.type,
-        message_content: buildBookingReminderMessage(o.type, eventTitle, startDate, meetingUrl),
-        to_phone: toPhone,
+        message_content: buildBookingReminderMessage(o.type, eventTitle, startDate, meetingUrl, tz),
         due_at: due.toISOString(),
-        status: "scheduled",
       });
     }
     if (reminders.length > 0) {
@@ -556,30 +703,6 @@ async function handleConfirmBooking(supabase: any, body: any, headers: Record<st
         .from("whatsapp_scheduled_reminders")
         .insert(reminders);
       if (remErr) console.error("[public-booking] reminders insert failed", remErr);
-    }
-
-    // Confirmação imediata via WhatsApp
-    try {
-      const confirmText =
-        `Olá ${guest_name}! O teu agendamento "${page.title}" foi confirmado para ` +
-        `${startDate.toLocaleDateString("pt-PT", { day: "2-digit", month: "long", year: "numeric" })} às ` +
-        `${startDate.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" })}.` +
-        (meetingUrl ? `\nLink da reunião: ${meetingUrl}` : "");
-      await supabase.functions.invoke("whatsapp-pro-send", {
-        body: {
-          workspace_id: page.workspace_id,
-          to: toPhone,
-          type: "text",
-          text: { body: confirmText },
-          context: { appointment_id: event.id, kind: "appointment_confirmation" },
-        },
-      });
-      await supabase
-        .from("calendar_events")
-        .update({ confirmation_sent_at: new Date().toISOString() })
-        .eq("id", event.id);
-    } catch (e) {
-      console.error("[public-booking] whatsapp confirmation failed", e);
     }
   }
 
@@ -602,13 +725,15 @@ function buildBookingReminderMessage(
   title: string,
   start: Date,
   meetingUrl: string | null,
+  timeZone: string,
 ) {
-  const date = start.toLocaleDateString("pt-PT", { day: "2-digit", month: "long" });
-  const time = start.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
+  // A hora é a da página de marcação (Lisboa por omissão), não a do servidor (UTC).
+  const date = start.toLocaleDateString("pt-PT", { day: "2-digit", month: "long", timeZone });
+  const time = start.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit", timeZone });
   const link = meetingUrl ? `\nLink: ${meetingUrl}` : "";
   switch (type) {
     case "reminder_24h":
-      return `Olá! Lembramos que tem o agendamento "${title}" amanhã, ${date} às ${time}.${link}\nResponde aqui se precisares de reagendar.`;
+      return `Olá! Lembramos que tem o agendamento "${title}" amanhã, ${date} às ${time}.${link}\nSe precisar de reagendar, responda a esta mensagem.`;
     case "reminder_2h":
       return `Faltam cerca de 2 horas para "${title}" às ${time}.${link}`;
     case "reminder_15m":
