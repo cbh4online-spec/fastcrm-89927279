@@ -260,6 +260,7 @@ export const IX_NAV_SECTIONS: IXNavSection[] = [
         href: "/settings",
         children: [
           { key: "workspace-plan" },
+          { key: "plan-mgmt" },
         ],
       },
     ],

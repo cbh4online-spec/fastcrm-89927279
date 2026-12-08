@@ -230,6 +230,7 @@ export const ROUTE_MANIFEST: RouteEntry[] = [
 
   // Itens administrativos / executivos (movidos para grupos próprios)
  e("exec-command","Dashboard Executivo","/dashboard/communication/executive", BarChart3, "ai-strategy"),
+ e("plan-mgmt",   "Plan Management","/admin/plan-management",                Crown,     "administracao"),
  e("workspace-plan","Plano Atual",  "/dashboard/settings/workspace-plan",   CreditCard,"administracao"),
  e("onboarding-projects","Onboarding","/dashboard/onboarding",               Briefcase, "operacoes"),
  e("delivery-projects","Implementação","/dashboard/delivery/projects",       Rocket,    "operacoes"),

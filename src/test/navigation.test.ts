@@ -156,18 +156,27 @@ describe("Search routes", () => {
   });
 });
 
+// Ferramentas da plataforma que ainda vivem em /admin (fora de /super-admin).
+// Lista fechada: uma rota /admin nova faz o teste falhar até ser revista.
+const PLATFORM_ADMIN_HREFS = new Set([
+  "/admin/plan-management",
+  "/admin/kernel",
+  "/admin/product-audit",
+]);
+
 describe("Portal segregation", () => {
   it("no /client-portal routes in the manifest (separate navigation)", () => {
     const clientPortalRoutes = ROUTE_MANIFEST.filter((r) => r.href.startsWith("/client-portal"));
     expect(clientPortalRoutes).toHaveLength(0);
   });
 
-  it("all manifest routes are /dashboard, /settings, or /super-admin prefixed", () => {
+  it("all manifest routes are /dashboard, /settings, /super-admin or a listed platform /admin route", () => {
     for (const r of ROUTE_MANIFEST) {
       const valid =
         r.href.startsWith("/dashboard") ||
         r.href.startsWith("/settings") ||
-        r.href.startsWith("/super-admin");
+        r.href.startsWith("/super-admin") ||
+        PLATFORM_ADMIN_HREFS.has(r.href);
       expect(valid).toBe(true);
     }
   });
