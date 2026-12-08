@@ -148,7 +148,26 @@ export default function PublicBookingPage() {
   useEffect(() => {
     if (!selectedDate || !page) return;
     setLoadingSlots(true);
+    // Períodos ocupados no Google Calendar do anfitrião, lidos em direto pelo servidor. Se o
+    // Google não responder, a página continua só com os eventos do FastCRM.
+    async function fetchGoogleBusy(): Promise<{ start_time: string; end_time: string }[]> {
+      try {
+        const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+        const res = await fetch(`https://${projectId}.supabase.co/functions/v1/public-booking`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'busy', booking_page_id: page!.id, date: format(selectedDate!, 'yyyy-MM-dd') }),
+        });
+        if (!res.ok) return [];
+        const result = await res.json();
+        return Array.isArray(result?.busy) ? result.busy : [];
+      } catch {
+        return [];
+      }
+    }
+    let cancelled = false;
     async function fetchEvents() {
+      const googleBusyPromise = fetchGoogleBusy();
       const dayStart = startOfDay(selectedDate!);
       const dayEnd = addDays(dayStart, 1);
 
@@ -173,7 +192,9 @@ export default function PublicBookingPage() {
           .in('calendar_id', calendarIds)
           .gte('start_time', dayStart.toISOString())
           .lt('start_time', dayEnd.toISOString());
-        setExistingEvents(data || []);
+        const googleBusy = await googleBusyPromise;
+        if (cancelled) return;
+        setExistingEvents([...(data || []), ...googleBusy]);
       } else {
         // Single calendar mode
         const { data } = await supabase
@@ -182,11 +203,14 @@ export default function PublicBookingPage() {
           .eq('calendar_id', page!.calendar_id)
           .gte('start_time', dayStart.toISOString())
           .lt('start_time', dayEnd.toISOString());
-        setExistingEvents(data || []);
+        const googleBusy = await googleBusyPromise;
+        if (cancelled) return;
+        setExistingEvents([...(data || []), ...googleBusy]);
       }
       setLoadingSlots(false);
     }
     fetchEvents();
+    return () => { cancelled = true; };
   }, [selectedDate, page]);
 
   // Save lead

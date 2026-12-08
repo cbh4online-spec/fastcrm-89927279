@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { fetchGoogleBusy, overlapsBusy, type BusyInterval } from "../_shared/googleBusy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -191,7 +192,9 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    if (action === "save_lead") {
+    if (action === "busy") {
+      return await handleBusy(supabase, body, corsHeaders);
+    } else if (action === "save_lead") {
       return await handleSaveLead(supabase, body, corsHeaders);
     } else if (action === "confirm_booking") {
       return await handleConfirmBooking(supabase, body, corsHeaders);
@@ -206,6 +209,91 @@ Deno.serve(async (req) => {
     });
   }
 });
+
+/**
+ * Períodos ocupados no Google Calendar do anfitrião, lidos em direto (sem depender de a
+ * sincronização ter corrido). Calendários Google consultados: os ligados aos calendários da página
+ * (`google_calendar_sync`); se nenhum estiver ligado, o calendário da conta Google do workspace
+ * (a mesma onde as marcações com Google Meet são criadas). `checked: false` quando o workspace não
+ * tem Google ligado ou o Google não respondeu: a página continua a funcionar com os eventos do FastCRM.
+ */
+async function googleBusyForPage(
+  supabase: any,
+  page: any,
+  timeMinIso: string,
+  timeMaxIso: string,
+): Promise<{ busy: BusyInterval[]; checked: boolean }> {
+  try {
+    const { data: videoConfig } = await supabase
+      .from("workspace_video_config")
+      .select("*")
+      .eq("workspace_id", page.workspace_id)
+      .maybeSingle();
+    if (!videoConfig?.google_refresh_token) return { busy: [], checked: false };
+
+    const calendarIds: string[] = [page.calendar_id];
+    const hostIds: string[] = Array.isArray(page.host_user_ids) ? page.host_user_ids : [];
+    if (hostIds.length > 0) {
+      const { data: hostCalendars } = await supabase
+        .from("calendars")
+        .select("id")
+        .eq("workspace_id", page.workspace_id)
+        .in("created_by", hostIds);
+      for (const c of hostCalendars ?? []) if (!calendarIds.includes(c.id)) calendarIds.push(c.id);
+    }
+
+    const { data: links } = await supabase
+      .from("google_calendar_sync")
+      .select("google_calendar_id")
+      .eq("workspace_id", page.workspace_id)
+      .eq("is_active", true)
+      .in("calendar_id", calendarIds);
+    let googleIds: string[] = [...new Set<string>((links ?? []).map((l: any) => l.google_calendar_id as string).filter(Boolean))];
+    if (googleIds.length === 0) googleIds = [videoConfig.google_calendar_email || "primary"];
+
+    const accessToken = await getValidGoogleToken(videoConfig, supabase);
+    const results = await Promise.all(
+      googleIds.slice(0, 10).map((id) => fetchGoogleBusy(accessToken, id, timeMinIso, timeMaxIso)),
+    );
+    return { busy: results.flat(), checked: true };
+  } catch (err) {
+    console.error("[public-booking] google busy check failed:", err instanceof Error ? err.message : err);
+    return { busy: [], checked: false };
+  }
+}
+
+/** Períodos ocupados no Google para o dia pedido (com um dia de margem para qualquer fuso). Só horas, sem títulos. */
+async function handleBusy(supabase: any, body: any, headers: Record<string, string>) {
+  const { booking_page_id, date } = body;
+  if (!booking_page_id || typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return new Response(JSON.stringify({ error: "Campos obrigatórios em falta" }), {
+      status: 400, headers: { ...headers, "Content-Type": "application/json" },
+    });
+  }
+  const { data: page } = await supabase
+    .from("booking_pages")
+    .select("id, workspace_id, calendar_id, host_user_ids")
+    .eq("id", booking_page_id)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (!page) {
+    return new Response(JSON.stringify({ error: "Link de agendamento inativo ou não encontrado" }), {
+      status: 404, headers: { ...headers, "Content-Type": "application/json" },
+    });
+  }
+  const day = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(day.getTime())) {
+    return new Response(JSON.stringify({ error: "Data inválida" }), {
+      status: 400, headers: { ...headers, "Content-Type": "application/json" },
+    });
+  }
+  const timeMin = new Date(day.getTime() - 24 * 60 * 60 * 1000).toISOString();
+  const timeMax = new Date(day.getTime() + 48 * 60 * 60 * 1000).toISOString();
+  const { busy, checked } = await googleBusyForPage(supabase, page, timeMin, timeMax);
+  return new Response(JSON.stringify({ busy, google_checked: checked }), {
+    status: 200, headers: { ...headers, "Content-Type": "application/json" },
+  });
+}
 
 async function handleSaveLead(supabase: any, body: any, headers: Record<string, string>) {
   const { booking_page_id, guest_name, guest_email, guest_phone, guest_message, custom_field_values } = body;
@@ -400,6 +488,14 @@ async function handleConfirmBooking(supabase: any, body: any, headers: Record<st
     .gt("end_time", startDate.toISOString());
 
   if (conflicts && conflicts.length > 0) {
+    return new Response(JSON.stringify({ error: "Este horário já não está disponível" }), {
+      status: 409, headers: { ...headers, "Content-Type": "application/json" },
+    });
+  }
+
+  // O Google Calendar do anfitrião também tem de estar livre (lido em direto).
+  const googleBusy = await googleBusyForPage(supabase, page, startDate.toISOString(), endDate.toISOString());
+  if (overlapsBusy(googleBusy.busy, startDate.toISOString(), endDate.toISOString())) {
     return new Response(JSON.stringify({ error: "Este horário já não está disponível" }), {
       status: 409, headers: { ...headers, "Content-Type": "application/json" },
     });
