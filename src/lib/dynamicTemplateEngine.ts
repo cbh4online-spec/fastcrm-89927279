@@ -27,6 +27,25 @@ export function renderDynamicTemplate(
   return result;
 }
 
+/**
+ * Variáveis que ficariam vazias ao preencher o modelo com estes dados (depois de resolvidas as
+ * condições, para não acusar variáveis de um ramo que não é usado). Serve para avisar o
+ * utilizador antes de usar o modelo: o preenchimento substitui-as por nada.
+ */
+export function listEmptyVariables(
+  template: string,
+  variables: Record<string, string | number | undefined>
+): string[] {
+  const resolved = resolveConditionals(template, variables);
+  const empty = new Set<string>();
+  for (const match of resolved.matchAll(/\{\{([\w.]+)\}\}/g)) {
+    const key = match[1];
+    if (key === 'else') continue;
+    if (resolveVariable(key, variables) === '') empty.add(key);
+  }
+  return [...empty];
+}
+
 function resolveConditionals(
   template: string,
   variables: Record<string, string | number | undefined>
@@ -105,6 +124,11 @@ const VARIABLE_ALIASES: Record<string, string[]> = {
   first_name: ['primeiro_nome', 'nome_cliente'],
   company_name: ['empresa_nome'],
   assigned_user: ['sender_name', 'responsavel_nome'],
+  // Mesmo significado que no diálogo «Enviar WhatsApp» (`applyTemplateVariables`): nome completo.
+  name: ['nome_cliente'],
+  nome: ['nome_cliente'],
+  contact_name: ['nome_cliente'],
+  cliente: ['nome_cliente'],
 };
 
 function resolveVariable(
