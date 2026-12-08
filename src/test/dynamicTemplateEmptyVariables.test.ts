@@ -19,3 +19,29 @@ describe("variáveis dos modelos de comunicação", () => {
     expect(listEmptyVariables(body, { lead_score: 80, primeiro_nome: "Ana" })).toEqual(["potential_value"]);
   });
 });
+
+describe("variáveis de empresa", () => {
+  const workspace = { empresa_nome: "Testes Meta", workspace_name: "Testes Meta" };
+
+  it("{{company_name}} é só a empresa do cliente: sem ela fica em branco e é acusada", () => {
+    expect(renderDynamicTemplate("Olá, da {{company_name}}.", workspace)).toBe("Olá, da .");
+    expect(listEmptyVariables("Olá, da {{company_name}}.", workspace)).toEqual(["company_name"]);
+  });
+
+  it("{{company_name}} usa a empresa do cliente quando existe", () => {
+    const vars = { ...workspace, company_name: "TechCorp" };
+    expect(renderDynamicTemplate("Olá, da {{company_name}}.", vars)).toBe("Olá, da TechCorp.");
+    expect(listEmptyVariables("Olá, da {{company_name}}.", vars)).toEqual([]);
+  });
+
+  it("{{empresa_nome}} e {{workspace_name}} são a empresa do workspace e equivalem entre si", () => {
+    expect(renderDynamicTemplate("{{empresa_nome}} | {{workspace_name}}", { empresa_nome: "Testes Meta" })).toBe("Testes Meta | Testes Meta");
+    expect(renderDynamicTemplate("{{empresa_nome}} | {{workspace_name}}", { workspace_name: "Testes Meta" })).toBe("Testes Meta | Testes Meta");
+  });
+
+  it("a empresa do cliente nunca preenche a empresa do workspace", () => {
+    const onlyClient = { company_name: "TechCorp" };
+    expect(renderDynamicTemplate("{{empresa_nome}}|{{workspace_name}}", onlyClient)).toBe("|");
+    expect(listEmptyVariables("{{empresa_nome}} {{workspace_name}}", onlyClient)).toEqual(["empresa_nome", "workspace_name"]);
+  });
+});
