@@ -88211,6 +88211,8 @@ export type Database = {
         Row: {
           attempt_count: number
           channel: Database["public"]["Enums"]["sequence_channel"]
+          claimed_at: string | null
+          claimed_by: string | null
           clicked_at: string | null
           contact_id: string | null
           created_at: string
@@ -88241,6 +88243,8 @@ export type Database = {
         Insert: {
           attempt_count?: number
           channel: Database["public"]["Enums"]["sequence_channel"]
+          claimed_at?: string | null
+          claimed_by?: string | null
           clicked_at?: string | null
           contact_id?: string | null
           created_at?: string
@@ -88270,6 +88274,8 @@ export type Database = {
         Update: {
           attempt_count?: number
           channel?: Database["public"]["Enums"]["sequence_channel"]
+          claimed_at?: string | null
+          claimed_by?: string | null
           clicked_at?: string | null
           contact_id?: string | null
           created_at?: string
@@ -112428,6 +112434,8 @@ export type Database = {
       workspace_send_windows: {
         Row: {
           active_weekdays: number[]
+          auto_daily_limit: number
+          auto_min_gap_seconds: number
           created_at: string
           id: string
           timezone: string
@@ -112439,6 +112447,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active_weekdays?: number[]
+          auto_daily_limit?: number
+          auto_min_gap_seconds?: number
           created_at?: string
           id?: string
           timezone?: string
@@ -112449,6 +112459,8 @@ export type Database = {
         }
         Update: {
           active_weekdays?: number[]
+          auto_daily_limit?: number
+          auto_min_gap_seconds?: number
           created_at?: string
           id?: string
           timezone?: string
@@ -118201,6 +118213,20 @@ export type Database = {
       seed_sdr_default_stages: {
         Args: { p_campaign_id?: string; p_workspace_id: string }
         Returns: undefined
+      }
+      sequence_auto_claim_next: {
+        Args: { p_workspace_id: string }
+        Returns: Json
+      }
+      sequence_auto_finish: {
+        Args: {
+          p_body?: string
+          p_error?: string
+          p_log_id: string
+          p_provider_message_id?: string
+          p_sent: boolean
+        }
+        Returns: Json
       }
       sequence_render_message: {
         Args: { p_due: string; p_name: string; p_text: string }

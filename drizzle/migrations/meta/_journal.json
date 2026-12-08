@@ -1660,6 +1660,13 @@
       "when": 1796655023427,
       "tag": "0236_whatsapp_community_workspace_routes",
       "breakpoints": true
+    },
+    {
+      "idx": 237,
+      "version": "7",
+      "when": 1796721466804,
+      "tag": "0237_task_sequence_auto_whatsapp_browser",
+      "breakpoints": true
     }
   ]
 }
