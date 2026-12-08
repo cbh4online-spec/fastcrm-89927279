@@ -38,6 +38,16 @@ export function isAppointmentReminderType(value: unknown): value is AppointmentR
   return typeof value === "string" && value in REMINDER_OFFSET_MS;
 }
 
+/**
+ * Confirmação de uma marcação feita pelo cliente na página pública: fica em fila com a hora da
+ * marcação e sai assim que o anfitrião tiver o FastCRM aberto, desde que o agendamento ainda não
+ * tenha começado.
+ */
+export const CONFIRMATION_TYPE = "confirmation";
+
+/** Tipos que este envio trata; os restantes (seguimentos) pertencem a outros fluxos e não são tocados. */
+export const DISPATCHED_REMINDER_TYPES: string[] = [...Object.keys(REMINDER_OFFSET_MS), CONFIRMATION_TYPE];
+
 export type ReminderDecision =
   | "wait" // ainda não chegou a hora
   | "send"
@@ -55,17 +65,24 @@ export interface ReminderFacts {
 }
 
 export function decideReminder(facts: ReminderFacts, now: Date = new Date()): ReminderDecision {
-  if (!isAppointmentReminderType(facts.reminderType)) return "unsupported";
+  const isConfirmation = facts.reminderType === CONFIRMATION_TYPE;
+  if (!isConfirmation && !isAppointmentReminderType(facts.reminderType)) return "unsupported";
   const due = new Date(facts.dueAt).getTime();
   const start = facts.appointmentStart ? new Date(facts.appointmentStart).getTime() : Number.NaN;
   if (Number.isNaN(due)) return "unsupported";
   // Sem agendamento (apagado) não há o que lembrar.
   if (Number.isNaN(start)) return "appointment_closed";
   if (facts.appointmentStatus && CLOSED_APPOINTMENT_STATUSES.has(facts.appointmentStatus)) return "appointment_closed";
-  if (Math.abs(start - REMINDER_OFFSET_MS[facts.reminderType] - due) > MOVED_TOLERANCE_MS) return "appointment_moved";
+  if (isConfirmation) {
+    if (due > now.getTime()) return "wait";
+    if (now.getTime() >= start) return "expired";
+    return isWithinSendingHours(now) ? "send" : "outside_hours";
+  }
+  const type = facts.reminderType as AppointmentReminderType;
+  if (Math.abs(start - REMINDER_OFFSET_MS[type] - due) > MOVED_TOLERANCE_MS) return "appointment_moved";
   if (due > now.getTime()) return "wait";
   if (now.getTime() >= start) return "expired";
-  if (now.getTime() - due > REMINDER_LATE_LIMIT_MS[facts.reminderType]) return "expired";
+  if (now.getTime() - due > REMINDER_LATE_LIMIT_MS[type]) return "expired";
   return isWithinSendingHours(now) ? "send" : "outside_hours";
 }
 

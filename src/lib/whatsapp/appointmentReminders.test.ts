@@ -43,6 +43,14 @@ describe("decideReminder", () => {
     expect(decideReminder(moved, new Date("2026-12-08T15:01:00Z"))).toBe("appointment_moved");
   });
 
+  it("a confirmação de uma marcação sai quando o FastCRM abre, até o agendamento começar", () => {
+    const confirmation = facts("confirmation", "2026-12-08T23:30:00Z");
+    expect(decideReminder(confirmation, new Date("2026-12-08T23:31:00Z"))).toBe("outside_hours");
+    expect(decideReminder(confirmation, new Date("2026-12-09T09:00:00Z"))).toBe("send");
+    expect(decideReminder(confirmation, new Date("2026-12-09T15:00:00Z"))).toBe("expired");
+    expect(decideReminder({ ...confirmation, appointmentStatus: "cancelled" }, new Date("2026-12-09T09:00:00Z"))).toBe("appointment_closed");
+  });
+
   it("ignora tipos que não são lembretes de agendamento", () => {
     expect(decideReminder(facts("followup_after", "2026-12-08T15:00:00Z"), new Date("2026-12-08T15:01:00Z"))).toBe("unsupported");
   });

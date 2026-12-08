@@ -54,6 +54,15 @@ const stepAnim = {
   transition: { duration: 0.3, ease: 'easeInOut' as const },
 };
 
+/** Instante exato (UTC) da hora escolhida, tal como o cliente a vê no ecrã. */
+function slotInstantIso(day: Date, slot: string): string | null {
+  const [h, m] = slot.split(':').map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+  const at = new Date(day);
+  at.setHours(h, m, 0, 0);
+  return Number.isNaN(at.getTime()) ? null : at.toISOString();
+}
+
 export default function PublicBookingPage() {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
@@ -268,6 +277,7 @@ export default function PublicBookingPage() {
           lead_id: resolvedLeadId,
           date: format(selectedDate, 'yyyy-MM-dd'),
           start_time: selectedSlot,
+          start_iso: slotInstantIso(selectedDate, selectedSlot),
           guest_name: guestName,
           guest_email: guestEmail,
           guest_phone: guestPhone || null,

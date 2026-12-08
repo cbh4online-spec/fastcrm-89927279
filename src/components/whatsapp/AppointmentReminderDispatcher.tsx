@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
-import { REMINDER_BROWSER_STATE, REMINDER_SKIP_REASON, decideReminder } from "@/lib/whatsapp/appointmentReminders";
+import { CONFIRMATION_TYPE, DISPATCHED_REMINDER_TYPES, REMINDER_BROWSER_STATE, REMINDER_SKIP_REASON, decideReminder } from "@/lib/whatsapp/appointmentReminders";
 import { WhatsAppStoppedError, sendAppointmentWhatsApp } from "@/lib/whatsapp/appointmentSend";
 
 const CHECK_EVERY_MS = 60_000;
@@ -45,8 +45,9 @@ async function finish(row: ReminderRow, patch: Record<string, unknown>, state: s
 }
 
 /**
- * Envia os lembretes WhatsApp dos agendamentos criados em «Agendar interação», enquanto quem os
- * criou tem o FastCRM aberto: usa a sessão dele e o mesmo caminho de um envio feito à mão. Cada
+ * Envia os lembretes WhatsApp dos agendamentos (criados em «Agendar interação» ou marcados pelo
+ * cliente na página pública, incluindo a confirmação dessa marcação), enquanto o dono dos lembretes
+ * tem o FastCRM aberto: usa a sessão dele e o mesmo caminho de um envio feito à mão. Cada
  * lembrete é reservado antes de sair (uma só aba envia) e nunca é repetido sozinho depois de uma
  * tentativa. Lembretes fora de tempo não são enviados (regras em `appointmentReminders.ts`).
  */
@@ -72,6 +73,7 @@ export function AppointmentReminderDispatcher() {
           .eq("created_by", userId)
           .eq("channel", "whatsapp")
           .eq("status", "scheduled")
+          .in("reminder_type", DISPATCHED_REMINDER_TYPES)
           .filter(`metadata->>${REMINDER_BROWSER_STATE}`, "is", null)
           .lte("due_at", new Date().toISOString())
           .order("due_at", { ascending: true })
@@ -140,7 +142,14 @@ export function AppointmentReminderDispatcher() {
               source: "appointment_reminder",
             });
             await finish(reserved, { status: "sent", sent_at: new Date().toISOString(), provider_message_id: result.providerMessageId, last_error: null }, "sent");
-            toast.success(`Lembrete enviado: ${label}`);
+            if (row.reminder_type === CONFIRMATION_TYPE && appointment) {
+              // Só depois de a mensagem sair é que o agendamento fica marcado como confirmado ao cliente.
+              await supabase
+                .from("calendar_events" as never)
+                .update({ confirmation_sent_at: new Date().toISOString() } as never)
+                .eq("id", appointment.id);
+            }
+            toast.success(`${row.reminder_type === CONFIRMATION_TYPE ? "Confirmação enviada" : "Lembrete enviado"}: ${label}`);
           } catch (err) {
             if (err instanceof WhatsAppStoppedError) {
               await finish(reserved, { status: "cancelled", last_error: `Não enviado: ${err.message}` }, "stopped");
