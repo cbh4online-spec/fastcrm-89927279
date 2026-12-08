@@ -359,6 +359,7 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
             leadData={leadData}
             opportunityData={opportunityData}
             onApply={handleTemplateApply}
+            openFromUrl
             trigger={
               <Button variant="outline" size="sm" className="h-7 text-xs gap-1">
                 <FileText className="w-3 h-3" />

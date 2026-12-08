@@ -1,5 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -83,6 +84,8 @@ interface InboxTemplatePanelProps {
   trigger?: React.ReactNode;
   externalOpen?: boolean;
   onExternalOpenChange?: (open: boolean) => void;
+  /** Abre o painel com o modelo indicado em `?template=` (botão «Usar agora» da página de modelos). */
+  openFromUrl?: boolean;
 }
 
 const channelConfig: Record<string, { icon: React.ElementType; label: string; templateType: TemplateType }> = {
@@ -101,6 +104,24 @@ const goalConfig: Record<TemplateGoal, { icon: React.ElementType; label: string;
   other: { icon: FileText, label: "Outro", color: "bg-gray-500/10 text-gray-700 border-gray-500/30" },
 };
 
+/** Modelo de comunicação no formato que o painel usa. */
+function mapCommTemplate(ct: CommunicationTemplate, workspaceId: string | undefined): Template {
+  return {
+    id: `comm_${ct.id}`,
+    name: ct.name,
+    content: ct.body,
+    subject: ct.subject || '',
+    type: (ct.channel === 'whatsapp' ? 'whatsapp' : 'email') as TemplateType,
+    goal: 'follow_up' as TemplateGoal,
+    is_active: true,
+    usage_count: ct.usageCount || 0,
+    workspace_id: workspaceId || '',
+    created_at: ct.createdAt || '',
+    updated_at: ct.updatedAt || '',
+    _commTemplate: ct,
+  } as Template & { _commTemplate: CommunicationTemplate };
+}
+
 export function InboxTemplatePanel({
   channel,
   messages,
@@ -112,6 +133,7 @@ export function InboxTemplatePanel({
   trigger,
   externalOpen,
   onExternalOpenChange,
+  openFromUrl,
 }: InboxTemplatePanelProps) {
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = externalOpen !== undefined;
@@ -213,20 +235,7 @@ export function InboxTemplatePanel({
         }
         return true;
       })
-      .map(ct => ({
-        id: `comm_${ct.id}`,
-        name: ct.name,
-        content: ct.body,
-        subject: ct.subject || '',
-        type: (ct.channel === 'whatsapp' ? 'whatsapp' : ct.channel === 'email' ? 'email' : 'email') as TemplateType,
-        goal: 'follow_up' as TemplateGoal,
-        is_active: true,
-        usage_count: ct.usageCount || 0,
-        workspace_id: currentWorkspace?.id || '',
-        created_at: ct.createdAt || '',
-        updated_at: ct.updatedAt || '',
-        _commTemplate: ct,
-      } as Template & { _commTemplate: CommunicationTemplate }));
+      .map(ct => mapCommTemplate(ct, currentWorkspace?.id));
 
     const all = [...fromTemplates, ...fromComm];
 
@@ -341,6 +350,30 @@ export function InboxTemplatePanel({
       setEditedSubject(renderedSubject);
     }
   };
+
+  // «Usar agora» na página de modelos abre a Caixa de Entrada com ?template=<id>: quando há uma
+  // conversa aberta, o painel abre já com esse modelo preenchido para rever e inserir.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const pendingTemplateId = openFromUrl ? searchParams.get("template") : null;
+  useEffect(() => {
+    if (!pendingTemplateId || !commTemplates) return;
+    const found = commTemplates.find((t) => t.id === pendingTemplateId);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("template");
+        return next;
+      },
+      { replace: true },
+    );
+    if (!found) {
+      toast.error("Modelo não encontrado ou inativo");
+      return;
+    }
+    handleSelectTemplate(mapCommTemplate(found, currentWorkspace?.id));
+    setOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingTemplateId, commTemplates]);
 
   // AI adapt template to conversation
   const handleAIAdapt = async () => {

@@ -90,12 +90,15 @@ export function InboxView() {
   );
 
   useEffect(() => {
-    if (templateParam) {
-      toast.info("Template selecionado", {
-        description: "Use o botão de composição para criar uma nova mensagem com este template.",
-        duration: 5000,
+    // Com uma conversa aberta, o painel de modelos abre sozinho com o modelo escolhido.
+    // Sem conversa, o modelo fica à espera no endereço até o utilizador abrir uma.
+    if (templateParam && !selectedConversationId) {
+      toast.info("Modelo pronto a usar", {
+        description: "Abra a conversa onde o quer enviar: o modelo aparece preenchido para rever.",
+        duration: 8000,
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templateParam]);
 
   const { data: conversations } = useConversations();

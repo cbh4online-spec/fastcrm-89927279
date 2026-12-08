@@ -74,6 +74,25 @@ import { useTemplateRecommendations, TemplateRecommendation } from '@/hooks/useT
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { RevenueAttributionDashboard } from './RevenueAttributionDashboard';
 import { useOptimizationRecommendations } from '@/hooks/useOptimizationEngine';
+import { toast } from 'sonner';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+
+/** Rótulo do botão principal do cartão, conforme o canal do modelo. */
+const USE_NOW_LABEL: Record<TemplateChannel, string> = {
+  email: 'Enviar email',
+  whatsapp: 'Usar numa conversa',
+  inbox: 'Usar numa conversa',
+  note: 'Copiar texto',
+};
 
 const CHANNEL_ICONS: Record<TemplateChannel, React.ElementType> = {
   email: Mail,
@@ -101,6 +120,7 @@ export function TemplatesListPage() {
   const [editingTemplate, setEditingTemplate] = useState<CommunicationTemplate | null>(null);
   const [previewTemplate, setPreviewTemplate] = useState<CommunicationTemplate | null>(null);
   const [sendEmailTemplate, setSendEmailTemplate] = useState<CommunicationTemplate | null>(null);
+  const [deletingTemplate, setDeletingTemplate] = useState<CommunicationTemplate | null>(null);
   const [showAIDialog, setShowAIDialog] = useState(false);
   const [showLibraryDialog, setShowLibraryDialog] = useState(false);
   const [showImportDialog, setShowImportDialog] = useState(false);
@@ -295,6 +315,30 @@ export function TemplatesListPage() {
 
   const handleToggleActive = (template: CommunicationTemplate) => {
     updateTemplate.mutate({ id: template.id, isActive: !template.isActive });
+  };
+
+  // Botão principal do cartão: leva o modelo para onde ele é usado.
+  const handleUseNow = async (template: CommunicationTemplate) => {
+    if (!template.isActive) {
+      toast.info('Este modelo está inativo', { description: 'Ative-o no interruptor do cartão para o poder usar.' });
+      return;
+    }
+    if (template.channel === 'email') {
+      setSendEmailTemplate(template);
+      return;
+    }
+    if (template.channel === 'note') {
+      try {
+        await navigator.clipboard.writeText(template.body);
+        toast.success('Texto copiado');
+      } catch {
+        toast.error('Não foi possível copiar o texto');
+      }
+      return;
+    }
+    // WhatsApp e Inbox: a Caixa de Entrada abre o painel de modelos já com este preenchido.
+    const channel = template.channel === 'whatsapp' ? '&channel=whatsapp' : '';
+    navigate(`/dashboard/inbox?template=${template.id}${channel}`);
   };
 
   const handleDuplicate = (template: CommunicationTemplate) => {
@@ -569,32 +613,37 @@ export function TemplatesListPage() {
                     const isFav = favoriteIds?.includes(template.id) || false;
                     
                     return (
-                      <Card key={template.id} className={`${!template.isActive ? 'opacity-60' : ''} hover:shadow-md transition-all relative`}>
+                      <Card key={template.id} className={`${!template.isActive ? 'opacity-60' : ''} hover:shadow-md transition-all relative flex flex-col`}>
                         <CardHeader className="pb-3">
-                          <div className="flex items-start justify-between">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-start gap-2 min-w-0">
                               <button
-                                className="shrink-0"
+                                type="button"
+                                className="shrink-0 mt-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                aria-label={isFav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                                aria-pressed={isFav}
+                                title={isFav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                                disabled={toggleFavorite.isPending}
                                 onClick={() => toggleFavorite.mutate({ templateId: template.id, isFavorite: isFav })}
                               >
                                 <Star className={`h-4 w-4 ${isFav ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground hover:text-amber-400'}`} />
                               </button>
-                              <div className="p-2 rounded-lg bg-primary/10">
+                              <div className="shrink-0 p-2 rounded-lg bg-primary/10">
                                 <ChannelIcon className="h-4 w-4 text-primary" />
                               </div>
-                              <div>
-                                <CardTitle className="text-base flex items-center gap-1.5">
-                                  {template.name}
+                              <div className="min-w-0">
+                                <CardTitle className="text-base leading-snug flex items-start gap-1.5">
+                                  <span className="min-w-0 break-words line-clamp-2" title={template.name}>{template.name}</span>
                                   {template.personalizationLevel === 'predictive' && (
-                                    <Brain className="h-3.5 w-3.5 text-purple-500" />
+                                    <Brain className="h-3.5 w-3.5 mt-1 shrink-0 text-purple-500" />
                                   )}
                                   {template.isDynamic && (
-                                    <Zap className="h-3.5 w-3.5 text-amber-500" />
+                                    <Zap className="h-3.5 w-3.5 mt-1 shrink-0 text-amber-500" />
                                   )}
                                   {templatesWithOptRecs.has(template.id) && (
                                     <TooltipProvider>
                                       <Tooltip>
-                                        <TooltipTrigger>
+                                        <TooltipTrigger className="mt-1 shrink-0">
                                           <Sparkles className="h-3.5 w-3.5 text-primary" />
                                         </TooltipTrigger>
                                         <TooltipContent>Otimização disponível</TooltipContent>
@@ -602,7 +651,7 @@ export function TemplatesListPage() {
                                     </TooltipProvider>
                                   )}
                                 </CardTitle>
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-xs text-muted-foreground truncate">
                                   {CHANNEL_LABELS[template.channel]} • {TONE_LABELS[template.tone]}
                                   {template.structureType && template.structureType !== 'custom' && ` • ${STRUCTURE_LABELS[template.structureType]}`}
                                 </p>
@@ -610,7 +659,7 @@ export function TemplatesListPage() {
                             </div>
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label={`Mais ações para ${template.name}`}>
                                   <MoreVertical className="h-4 w-4" />
                                 </Button>
                               </DropdownMenuTrigger>
@@ -644,7 +693,7 @@ export function TemplatesListPage() {
                                   Ver Performance
                                 </DropdownMenuItem>
                                 <DropdownMenuItem 
-                                  onClick={() => deleteTemplate.mutate(template.id)}
+                                  onClick={() => setDeletingTemplate(template)}
                                   className="text-destructive"
                                 >
                                   <Trash2 className="h-4 w-4 mr-2" />
@@ -654,7 +703,7 @@ export function TemplatesListPage() {
                             </DropdownMenu>
                           </div>
                         </CardHeader>
-                        <CardContent className="space-y-3">
+                        <CardContent className="flex flex-1 flex-col gap-3">
                           <div className="flex flex-wrap gap-1">
                             {template.tags?.slice(0, 2).map(tag => (
                               <Badge key={tag} variant="outline" className="text-[10px] bg-primary/5 text-primary border-primary/20">
@@ -670,10 +719,10 @@ export function TemplatesListPage() {
                               <Badge variant="outline" className="text-xs">+{template.journeyContexts.length + (template.tags?.length || 0) - 4}</Badge>
                             )}
                           </div>
-                          <p className="text-sm text-muted-foreground line-clamp-2">
-                            {template.body.substring(0, 100)}...
+                          <p className="text-sm text-muted-foreground line-clamp-2 break-words">
+                            {template.body}
                           </p>
-                          <div className="flex items-center justify-between pt-2 border-t">
+                          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
                             <div className="flex items-center gap-2 text-xs text-muted-foreground">
                               <TrendingUp className="h-3 w-3" />
                               <span>{template.usageCount} usos</span>
@@ -707,13 +756,16 @@ export function TemplatesListPage() {
                                 variant="outline"
                                 size="sm"
                                 className="h-7 text-xs"
-                                onClick={() => navigate(`/dashboard/inbox?template=${template.id}`)}
+                                onClick={() => handleUseNow(template)}
                               >
-                                Usar agora
+                                {USE_NOW_LABEL[template.channel]}
                               </Button>
                               <Switch
                                 checked={template.isActive}
                                 onCheckedChange={() => handleToggleActive(template)}
+                                disabled={updateTemplate.isPending}
+                                aria-label={template.isActive ? `Desativar ${template.name}` : `Ativar ${template.name}`}
+                                title={template.isActive ? 'Ativo: clique para desativar' : 'Inativo: clique para ativar'}
                               />
                             </div>
                           </div>
@@ -1010,6 +1062,30 @@ export function TemplatesListPage() {
         onOpenChange={(open) => !open && setSendEmailTemplate(null)}
         template={sendEmailTemplate}
       />
+
+      <AlertDialog open={!!deletingTemplate} onOpenChange={(open) => !open && setDeletingTemplate(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Eliminar este modelo?</AlertDialogTitle>
+            <AlertDialogDescription>
+              «{deletingTemplate?.name}» é eliminado de vez, com o seu histórico de utilização. Esta ação não pode ser anulada.
+              Se só o quer tirar de uso, desative-o no interruptor do cartão.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (deletingTemplate) deleteTemplate.mutate(deletingTemplate.id);
+                setDeletingTemplate(null);
+              }}
+            >
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AITemplateGeneratorDialog
         open={showAIDialog}
