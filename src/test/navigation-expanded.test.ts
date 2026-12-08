@@ -67,7 +67,10 @@ describe("Route Manifest cross-references", () => {
     const sidebarRoutes = ROUTE_MANIFEST.filter(
       (r) => r.visibleInSidebar && r.status === "active",
     );
+    // Ferramentas da plataforma ainda em /admin (lista fechada, ver navigation.test.ts).
+    const platformAdminHrefs = new Set(["/admin/plan-management", "/admin/kernel", "/admin/product-audit"]);
     for (const r of sidebarRoutes) {
+      if (platformAdminHrefs.has(r.href)) continue;
       expect(r.href).toMatch(/^\/(dashboard|settings|super-admin)/);
     }
   });
