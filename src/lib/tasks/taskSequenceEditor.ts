@@ -50,7 +50,10 @@ export const sequenceDraftSchema = z.object({
     if (step.channel !== "email" && step.channel !== "whatsapp") {
       context.addIssue({ code: "custom", path: ["send_mode"], message: "Este canal só permite envio manual." });
     }
-    const required = step.channel === "email" ? ["message_subject", "message_body"] as const : step.channel === "whatsapp" ? ["whatsapp_template_name", "whatsapp_template_language"] as const : [];
+    // WhatsApp automático: basta o texto (ligações sem modelos, como o Z-API); com um modelo Meta
+    // indicado, o idioma do modelo é obrigatório.
+    const hasTemplate = Boolean(step.whatsapp_template_name.trim());
+    const required = step.channel === "email" ? ["message_subject", "message_body"] as const : step.channel === "whatsapp" ? (hasTemplate ? ["whatsapp_template_language"] as const : ["message_body"] as const) : [];
     for (const field of required) if (!step[field].trim()) context.addIssue({ code: "custom", path: [field], message: "Preencha este campo para o envio automático." });
   })),
 });
@@ -64,7 +67,7 @@ export interface SequenceMessageStep {
 export function isSequenceStepInvalid(step: SequenceMessageStep): boolean {
   if (step.send_mode !== "automatic") return false;
   if (step.channel === "email") return !step.message_subject?.trim() || !step.message_body?.trim();
-  if (step.channel === "whatsapp") return !step.whatsapp_template_name?.trim() || !step.whatsapp_template_language?.trim();
+  if (step.channel === "whatsapp") return step.whatsapp_template_name?.trim() ? !step.whatsapp_template_language?.trim() : !step.message_body?.trim();
   return true;
 }
 export function sequenceDisplayState(sequence: { is_active?: boolean | null; archived_at?: string | null }, steps: SequenceMessageStep[]): SequenceDisplayState {
@@ -73,7 +76,7 @@ export function sequenceDisplayState(sequence: { is_active?: boolean | null; arc
 }
 export function sequenceStepHasNoMessage(step: SequenceMessageStep): boolean {
   if (step.channel !== "email" && step.channel !== "whatsapp") return false;
-  return step.channel === "whatsapp" && step.send_mode === "automatic" ? !step.whatsapp_template_name?.trim() : !step.message_body?.trim();
+  return step.channel === "whatsapp" && step.send_mode === "automatic" ? !step.whatsapp_template_name?.trim() && !step.message_body?.trim() : !step.message_body?.trim();
 }
 export const SEQUENCE_VARIABLES = ["primeiro_nome", "nome", "horario_proposto"] as const;
 export function unknownSequenceVariables(text: string): string[] {

@@ -7,7 +7,7 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { sendWhatsAppMessageNow } from "@/hooks/useWhatsAppMessage";
 import type { WhatsAppCallEntityType } from "@/hooks/useWhatsAppCall";
 import type { ScheduledWhatsAppMessage } from "@/hooks/useWhatsAppScheduled";
-import { phoneOptOutVariants } from "@/lib/whatsapp/phoneVariants";
+import { isWhatsAppStopped } from "@/lib/whatsapp/stopCheck";
 import { BROWSER_DISPATCH, decideDue } from "@/lib/whatsapp/scheduledSend";
 
 const CHECK_EVERY_MS = 60_000;
@@ -24,20 +24,6 @@ async function finish(row: ScheduledWhatsAppMessage, patch: Record<string, unkno
   await scheduledTable()
     .update({ ...patch, metadata: { ...(row.metadata as Meta), browser_state: state, browser_finished_at: new Date().toISOString() } })
     .eq("id", row.id);
-}
-
-/** Oposição ou consentimento retirado para este número. Em caso de erro, não envia (fail-closed). */
-async function isStopped(workspaceId: string, phone: string): Promise<boolean> {
-  const variants = phoneOptOutVariants(phone);
-  if (variants.length === 0) return true;
-  const [opt, cons] = await Promise.all([
-    supabase.from("whatsapp_optouts").select("id").eq("workspace_id", workspaceId).in("phone", variants).limit(1),
-    supabase.from("whatsapp_consents").select("status,updated_at").eq("workspace_id", workspaceId).in("phone", variants)
-      .order("updated_at", { ascending: false }).limit(1),
-  ]);
-  if (opt.error || cons.error) throw new Error("Não foi possível confirmar a oposição do contacto.");
-  const last = (cons.data ?? [])[0] as { status?: string } | undefined;
-  return (opt.data ?? []).length > 0 || last?.status === "revoked";
 }
 
 /**
@@ -107,7 +93,7 @@ export function ScheduledWhatsAppDispatcher() {
 
           try {
             if (!entityType || !entityId) throw new Error("Falta a ficha de origem da mensagem.");
-            if (await isStopped(workspaceId, row.to_phone)) {
+            if (await isWhatsAppStopped(workspaceId, row.to_phone)) {
               await finish(reserved, { status: "cancelled", last_error: "Não enviada: o contacto pediu para não ser contactado por WhatsApp." }, "stopped");
               toast.warning(`Mensagem agendada para ${name} não enviada`, { description: "O contacto pediu para não ser contactado por WhatsApp." });
               continue;
