@@ -23,15 +23,17 @@ import stopTaskSequence from "./tools/stop-task-sequence";
 import listWhatsAppGroups from "./tools/list-whatsapp-groups";
 import listWhatsAppCommunities from "./tools/list-whatsapp-communities";
 import getWhatsAppGroupMessages from "./tools/get-whatsapp-group-messages";
+import listEmailCampaigns from "./tools/list-email-campaigns";
+import getEmailCampaignTracking from "./tools/get-email-campaign-tracking";
 
 const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unset";
 
 export default defineMcp({
   name: "fastcrm-mcp",
   title: "FastCRM",
-  version: "0.6.0",
+  version: "0.7.0",
   instructions:
-    "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o catálogo público, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp não estão disponíveis por esta via. Os dados devolvidos respeitam as permissões do utilizador autenticado. Pode consultar sequências de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequências; nenhuma destas ações envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens, só em leitura.",
+    "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o catálogo público, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp não estão disponíveis por esta via. Os dados devolvidos respeitam as permissões do utilizador autenticado. Pode consultar sequências de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequências; nenhuma destas ações envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens, só em leitura. Pode listar as campanhas de email do Marketing e ler o tracking por destinatário (aberturas, cliques, bounces, cancelamentos e respostas), só em leitura.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
@@ -57,5 +59,7 @@ export default defineMcp({
     listWhatsAppGroups,
     listWhatsAppCommunities,
     getWhatsAppGroupMessages,
+    listEmailCampaigns,
+    getEmailCampaignTracking,
   ],
 });
