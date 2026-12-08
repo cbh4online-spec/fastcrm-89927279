@@ -1667,6 +1667,13 @@
       "when": 1796721466804,
       "tag": "0237_task_sequence_auto_whatsapp_browser",
       "breakpoints": true
+    },
+    {
+      "idx": 238,
+      "version": "7",
+      "when": 1796761102791,
+      "tag": "0238_service_role_policies_match_database",
+      "breakpoints": true
     }
   ]
 }
