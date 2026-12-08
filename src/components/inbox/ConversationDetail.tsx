@@ -43,6 +43,7 @@ import { toast } from "sonner";
 import { WhatsAppWebFallbackError } from "@/lib/whatsapp/sendFallback";
 import { openWhatsAppChat } from "@/lib/whatsapp/openWhatsAppChat";
 import { VariableContext } from "@/lib/templateVariables";
+import { buildInboxTemplateContext } from "@/lib/inbox/templateContext";
 import { EmailMessageBubble } from "./EmailMessageBubble";
 import { AIMessageComposer, AIMessageComposerRef } from "./AIMessageComposer";
 import { ConversationTagBar } from "./ConversationTagBar";
@@ -145,23 +146,8 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
     };
   }, [conversation?.lead_id, opportunities]);
 
-  // Build template context from conversation
-  const templateContext: VariableContext = {
-    lead: conversation?.lead ? {
-      id: conversation.lead.id,
-      name: conversation.lead.name,
-      email: conversation.lead.email || undefined,
-      phone: conversation.lead.phone || undefined,
-    } : null,
-    user: user ? {
-      id: user.id,
-      full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Utilizador',
-      email: user.email,
-    } : null,
-    workspace: currentWorkspace ? {
-      name: currentWorkspace.name || undefined,
-    } : null,
-  };
+  // Contexto dos modelos: contacto, lead e empresa do cliente desta conversa.
+  const templateContext: VariableContext = buildInboxTemplateContext(conversation, user, currentWorkspace);
 
   // Handle sending message
   // Devolve false quando a mensagem não saiu, para a caixa de texto manter o rascunho.
