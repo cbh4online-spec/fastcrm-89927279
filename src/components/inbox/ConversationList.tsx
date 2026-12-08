@@ -242,6 +242,12 @@ export function ConversationList({
   const { data: communityData } = useWhatsAppCommunities(currentWorkspace?.id);
   const communityByGroup = communityData?.byGroup ?? new Map();
   const communityOptions = communityData?.communities ?? [];
+  // The stored filter is shared across workspaces: drop it once the loaded
+  // communities show it does not belong to the current workspace.
+  useEffect(() => {
+    if (!communityData || communityFilter === "all") return;
+    if (!communityData.communities.some((c) => c.id === communityFilter)) setCommunityFilter("all");
+  }, [communityData, communityFilter, setCommunityFilter]);
   const queryClient = useQueryClient();
 
   const density = densityProp ?? internalDensity;
