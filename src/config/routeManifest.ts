@@ -230,7 +230,6 @@ export const ROUTE_MANIFEST: RouteEntry[] = [
 
   // Itens administrativos / executivos (movidos para grupos próprios)
  e("exec-command","Dashboard Executivo","/dashboard/communication/executive", BarChart3, "ai-strategy"),
- e("plan-mgmt",   "Plan Management","/admin/plan-management",                Crown,     "administracao"),
  e("workspace-plan","Plano Atual",  "/dashboard/settings/workspace-plan",   CreditCard,"administracao"),
  e("onboarding-projects","Onboarding","/dashboard/onboarding",               Briefcase, "operacoes"),
  e("delivery-projects","Implementação","/dashboard/delivery/projects",       Rocket,    "operacoes"),
@@ -460,8 +459,8 @@ export const ROUTE_MANIFEST: RouteEntry[] = [
   e("credits-history",       "Histórico de Créditos", "/dashboard/credits",     Coins,        "administracao"),
   e("settings-integrations", "Integrações & API",     "/settings/integrations",      Plug,         "administracao", { menuKey: "integrations" }),
   e("settings-billing-integrations", "Programas de Faturação", "/settings/billing-integrations", Receipt, "administracao", { menuKey: "integrations" }),
-  e("settings-receipt-permissions", "Permissões de recibos", "/settings/receipt-permissions", ShieldCheck, "administracao", { menuKey: "billing" }),
-  e("settings-payment-gateways", "Gateways de Pagamento", "/settings/payment-gateways", CreditCard, "administracao", { menuKey: "billing" }),
+  e("settings-receipt-permissions", "Permissões de recibos", "/settings/receipt-permissions", ShieldCheck, "administracao", { menuKey: "settings" }),
+  e("settings-payment-gateways", "Gateways de Pagamento", "/settings/payment-gateways", CreditCard, "administracao", { menuKey: "integrations" }),
   e("settings-workspace",    "Workspace",       "/settings/workspace",         FolderCog,    "administracao"),
   e("settings-roles",        "Papéis",          "/settings/roles",             ShieldCheck,  "administracao"),
   e("marketplace",           "Marketplace",     "/dashboard/marketplace",      Puzzle,       "administracao"),

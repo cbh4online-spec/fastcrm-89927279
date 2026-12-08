@@ -52,16 +52,16 @@ describe("Route Manifest integrity", () => {
     expect(dupes).toEqual([]);
   });
 
-  it("all 15 nav groups are defined", () => {
-    expect(NAV_GROUPS).toHaveLength(15);
-    expect(NAV_GROUP_ORDER).toHaveLength(15);
-    expect(NAV_GROUP_ORDER).toContain("ai-strategy");
-    expect(NAV_GROUP_ORDER).toContain("suporte");
-    expect(NAV_GROUP_ORDER).toContain("inicio");
-    expect(NAV_GROUP_ORDER).toContain("administracao");
-    expect(NAV_GROUP_ORDER).toContain("loja-online");
-    expect(NAV_GROUP_ORDER).toContain("marketplace-c2c");
-    expect(NAV_GROUP_ORDER).toContain("portal-b2b");
+  it("all 20 nav groups are defined, in a fixed set", () => {
+    const expected: NavGroup[] = [
+      "inicio", "ai-strategy", "comercial-crm", "comercial-pipeline", "comercial-prospecting",
+      "agenda", "comunicacao", "performance", "marketing", "vendas", "compras", "suporte",
+      "rh", "loja-online", "marketplace-c2c", "portal-b2b", "seguranca", "operacoes",
+      "inteligencia", "administracao",
+    ];
+    expect(NAV_GROUPS).toHaveLength(expected.length);
+    expect(NAV_GROUP_ORDER).toHaveLength(expected.length);
+    expect([...NAV_GROUP_ORDER].sort()).toEqual([...expected].sort());
     expect(NAV_GROUP_ORDER).not.toContain("comercio");
   });
 });
