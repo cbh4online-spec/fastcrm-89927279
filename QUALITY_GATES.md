@@ -5,7 +5,7 @@ Before any merge, the following commands **MUST** pass without errors:
 
 ```bash
 # Lint
-bunx eslint src/ --ext .ts,.tsx
+bun run lint
 
 # Tests
 bunx vitest run
