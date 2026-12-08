@@ -717,7 +717,8 @@ export function InboxTemplatePanel({
                             A AI pode completar.
                           </AlertDescription>
                         </Alert>
-                      ) : (
+                      ) : emptyVariables.length > 0 ? null : (
+                        // Só diz que está tudo preenchido quando nenhuma variável ficou em branco.
                         <div className="flex items-center gap-1.5 text-green-600 text-xs">
                           <CheckCircle2 className="w-3 h-3" />
                           <span>Todas variáveis preenchidas</span>
