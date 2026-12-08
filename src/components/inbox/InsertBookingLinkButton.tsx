@@ -6,11 +6,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useBookingPages } from "@/hooks/useBookingPages";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
-import { bookingPageUrl } from "@/lib/scheduling/bookingUrl";
+import { bookingInviteMessage, bookingPageUrl } from "@/lib/scheduling/bookingUrl";
 
 interface InsertBookingLinkButtonProps {
-  /** Recebe o endereço público da página escolhida. */
-  onInsert: (url: string) => void;
+  /** Recebe o endereço público da página escolhida e a mensagem pronta que o acompanha. */
+  onInsert: (url: string, invite: string) => void;
   disabled?: boolean;
 }
 
@@ -53,7 +53,8 @@ export function InsertBookingLinkButton({ onInsert, disabled }: InsertBookingLin
                 type="button"
                 className="w-full rounded-md px-2 py-2 text-left hover:bg-muted/60 transition-colors"
                 onClick={() => {
-                  onInsert(bookingPageUrl(getPublicBaseUrl(), currentWorkspace?.slug, page.slug));
+                  const url = bookingPageUrl(getPublicBaseUrl(), currentWorkspace?.slug, page.slug);
+                  onInsert(url, bookingInviteMessage(page.title, page.duration_minutes, url));
                   setOpen(false);
                 }}
               >
