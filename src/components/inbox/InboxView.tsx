@@ -20,6 +20,7 @@ import { useStaleConversationDetector } from "@/hooks/useStaleConversationDetect
 import { useInboxHotkeys } from "@/hooks/useInboxHotkeys";
 import { InboxMetricsBar } from "./InboxMetricsBar";
 import { Input } from "@/components/ui/input";
+import { clearPendingTemplate, setPendingTemplate } from "@/lib/inbox/pendingTemplate";
 import { Search } from "lucide-react";
 import { toast } from "sonner";
 import { nextConversationId } from "@/lib/inbox/hotkeyGuard";
@@ -89,17 +90,28 @@ export function InboxView() {
     [setSearchParams],
   );
 
+  // «Usar agora» (página de modelos) chega com ?template=<id>. O modelo passa para memória e sai
+  // do endereço; não é aplicado a nenhuma conversa até o utilizador o escolher numa delas.
   useEffect(() => {
-    // Com uma conversa aberta, o painel de modelos abre sozinho com o modelo escolhido.
-    // Sem conversa, o modelo fica à espera no endereço até o utilizador abrir uma.
-    if (templateParam && !selectedConversationId) {
-      toast.info("Modelo pronto a usar", {
-        description: "Abra a conversa onde o quer enviar: o modelo aparece preenchido para rever.",
-        duration: 8000,
-      });
-    }
+    if (!templateParam) return;
+    setPendingTemplate(templateParam);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("template");
+        return next;
+      },
+      { replace: true },
+    );
+    toast.info("Modelo pronto a usar", {
+      description: "Abra a conversa onde o quer usar e escolha «Usar nesta conversa». Nada é inserido nem enviado sozinho.",
+      duration: 8000,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templateParam]);
+
+  // Ao sair da Caixa de Entrada, o modelo em espera é esquecido.
+  useEffect(() => () => clearPendingTemplate(), []);
 
   const { data: conversations } = useConversations();
   const updateStatus = useUpdateConversationStatus();

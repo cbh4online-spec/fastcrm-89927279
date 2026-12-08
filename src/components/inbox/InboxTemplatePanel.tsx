@@ -1,6 +1,5 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -84,8 +83,10 @@ interface InboxTemplatePanelProps {
   trigger?: React.ReactNode;
   externalOpen?: boolean;
   onExternalOpenChange?: (open: boolean) => void;
-  /** Abre o painel com o modelo indicado em `?template=` (botão «Usar agora» da página de modelos). */
-  openFromUrl?: boolean;
+  /** Modelo de comunicação que o utilizador escolheu usar nesta conversa: o painel abre com ele preenchido. */
+  templateToOpenId?: string | null;
+  /** Chamado depois de o pedido acima ser tratado (aberto ou não encontrado). */
+  onTemplateOpened?: () => void;
 }
 
 const channelConfig: Record<string, { icon: React.ElementType; label: string; templateType: TemplateType }> = {
@@ -133,7 +134,8 @@ export function InboxTemplatePanel({
   trigger,
   externalOpen,
   onExternalOpenChange,
-  openFromUrl,
+  templateToOpenId,
+  onTemplateOpened,
 }: InboxTemplatePanelProps) {
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = externalOpen !== undefined;
@@ -355,21 +357,12 @@ export function InboxTemplatePanel({
     }
   };
 
-  // «Usar agora» na página de modelos abre a Caixa de Entrada com ?template=<id>: quando há uma
-  // conversa aberta, o painel abre já com esse modelo preenchido para rever e inserir.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const pendingTemplateId = openFromUrl ? searchParams.get("template") : null;
+  // «Usar nesta conversa»: o utilizador escolheu esta conversa para o modelo que trouxe da página
+  // de modelos. O painel abre com ele preenchido para rever; nada é inserido nem enviado sozinho.
   useEffect(() => {
-    if (!pendingTemplateId || !commTemplates) return;
-    const found = commTemplates.find((t) => t.id === pendingTemplateId);
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        next.delete("template");
-        return next;
-      },
-      { replace: true },
-    );
+    if (!templateToOpenId || !commTemplates) return;
+    const found = commTemplates.find((t) => t.id === templateToOpenId);
+    onTemplateOpened?.();
     if (!found) {
       toast.error("Modelo não encontrado ou inativo");
       return;
@@ -386,7 +379,7 @@ export function InboxTemplatePanel({
       duration: 8000,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingTemplateId, commTemplates]);
+  }, [templateToOpenId, commTemplates]);
 
   // AI adapt template to conversation
   const handleAIAdapt = async () => {
