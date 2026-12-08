@@ -65,7 +65,7 @@ import {
   renderTemplate, 
   extractVariables 
 } from "@/lib/templateVariables";
-import { renderDynamicTemplate } from "@/lib/dynamicTemplateEngine";
+import { listEmptyVariables, renderDynamicTemplate } from "@/lib/dynamicTemplateEngine";
 import { stripStructureLabels } from "@/lib/templateUtils";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -155,6 +155,8 @@ export function InboxTemplatePanel({
   const [composedLength, setComposedLength] = useState<string | null>(null);
   const [composedCharCount, setComposedCharCount] = useState<number | null>(null);
   const [composedTargetLimit, setComposedTargetLimit] = useState<number | null>(null);
+  // Variáveis do modelo escolhido que não têm valor para esta conversa (ficam em branco no texto).
+  const [emptyVariables, setEmptyVariables] = useState<string[]>([]);
 
   const { currentWorkspace } = useWorkspace();
   const { trackTemplateUsed } = useCRMAnalytics();
@@ -333,6 +335,7 @@ export function InboxTemplatePanel({
       }
 
       // Always process dynamic syntax (conditionals + variables)
+      setEmptyVariables(listEmptyVariables(`${commTpl.subject ?? ''}\n${commTpl.body}`, vars));
       const rawContent = renderDynamicTemplate(commTpl.body, vars);
       const content = stripStructureLabels(rawContent);
       const subject = commTpl.subject
@@ -341,6 +344,7 @@ export function InboxTemplatePanel({
       setEditedContent(content);
       setEditedSubject(subject);
     } else {
+      setEmptyVariables([]);
       // Standard template rendering
       const rendered = stripStructureLabels(renderTemplate(template.content, templateContext));
       const renderedSubject = template.subject 
@@ -372,6 +376,15 @@ export function InboxTemplatePanel({
     }
     handleSelectTemplate(mapCommTemplate(found, currentWorkspace?.id));
     setOpen(true);
+    // O modelo é preenchido com os dados da conversa aberta: diz ao utilizador qual é.
+    const recipient = templateContext.contact?.name || templateContext.lead?.name || "esta conversa";
+    const wrongChannel = found.channel === "whatsapp" && channel !== "whatsapp";
+    toast.info(`Modelo «${found.name}» preenchido para ${recipient}`, {
+      description: wrongChannel
+        ? "Atenção: é um modelo de WhatsApp e esta conversa é de outro canal. Reveja antes de inserir; nada é enviado sozinho."
+        : "Reveja o texto e insira-o na mensagem. Nada é enviado sozinho.",
+      duration: 8000,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingTemplateId, commTemplates]);
 
@@ -416,6 +429,12 @@ export function InboxTemplatePanel({
     if (unresolvedVars.length > 0) {
       toast.warning(`Atenção: ${unresolvedVars.length} variável(is) não resolvida(s)`);
     }
+    if (emptyVariables.length > 0) {
+      toast.warning("O modelo foi inserido com dados em falta", {
+        description: `Sem valor: ${emptyVariables.map((v) => `{{${v}}}`).join(", ")}. Confirme o texto antes de enviar.`,
+        duration: 8000,
+      });
+    }
     
     // Track template usage
     const commTpl = (selectedTemplate as any)?._commTemplate;
@@ -431,6 +450,7 @@ export function InboxTemplatePanel({
     setSelectedTemplate(null);
     setEditedContent("");
     setEditedSubject("");
+    setEmptyVariables([]);
     toast.success("Template inserido");
   };
 
@@ -685,6 +705,15 @@ export function InboxTemplatePanel({
                   </div>
 
                   {/* Validation Status */}
+                  {emptyVariables.length > 0 && (
+                    <Alert variant="destructive" className="py-2 mb-2">
+                      <AlertCircle className="h-4 w-4" />
+                      <AlertDescription className="text-xs">
+                        Sem dados para {emptyVariables.map((v) => `{{${v}}}`).join(", ")} nesta conversa. Essas partes ficaram
+                        em branco no texto: complete-as à mão antes de inserir.
+                      </AlertDescription>
+                    </Alert>
+                  )}
                   {validation && (
                     <div className="space-y-1">
                       {validation.unresolvedVariables.length > 0 ? (

@@ -75,6 +75,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { RevenueAttributionDashboard } from './RevenueAttributionDashboard';
 import { useOptimizationRecommendations } from '@/hooks/useOptimizationEngine';
 import { toast } from 'sonner';
+import { TEMPLATE_FAMILY_LABELS } from '@/lib/whatsapp/engine/families';
+import { ExternalLink } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -85,6 +87,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+
+/**
+ * Etiquetas gravadas com códigos internos (modelos copiados do Playbook WhatsApp ficam com
+ * «playbook» e a família em inglês): mostra-as em português, sem alterar o que está gravado.
+ */
+function tagLabel(tag: string): string {
+  if (tag === 'playbook') return 'Playbook';
+  return (TEMPLATE_FAMILY_LABELS as Record<string, string>)[tag] ?? tag;
+}
 
 /** Rótulo do botão principal do cartão, conforme o canal do modelo. */
 const USE_NOW_LABEL: Record<TemplateChannel, string> = {
@@ -108,7 +119,7 @@ const sortOptions = [
   { value: 'updated_asc', label: 'Mais antigos' },
   { value: 'usage_desc', label: 'Mais usados' },
   { value: 'conversion_desc', label: 'Maior Conversão' },
-  { value: 'score_desc', label: 'Melhor Score' },
+  { value: 'score_desc', label: 'Melhor pontuação' },
   { value: 'name_asc', label: 'Nome (A-Z)' },
 ];
 
@@ -320,7 +331,9 @@ export function TemplatesListPage() {
   // Botão principal do cartão: leva o modelo para onde ele é usado.
   const handleUseNow = async (template: CommunicationTemplate) => {
     if (!template.isActive) {
-      toast.info('Este modelo está inativo', { description: 'Ative-o no interruptor do cartão para o poder usar.' });
+      toast.info('Este modelo está inativo', {
+        description: 'Um modelo inativo não aparece para escolher em lado nenhum. Ative-o no interruptor do cartão para o usar.',
+      });
       return;
     }
     if (template.channel === 'email') {
@@ -384,7 +397,7 @@ export function TemplatesListPage() {
       <div className="flex-1 flex flex-col min-w-0 p-6">
         {/* Page Header */}
         <PageHeader
-          title="Templates de Comunicação"
+          title="Modelos de comunicação"
           count={stats.total}
           description="Crie e gira mensagens reutilizáveis com IA preditiva"
           actions={[
@@ -407,7 +420,7 @@ export function TemplatesListPage() {
               variant: 'outline',
             },
             {
-              label: 'Novo Template',
+              label: 'Novo modelo',
               icon: <Plus className="h-4 w-4" />,
               onClick: () => setShowCreateDialog(true),
             },
@@ -423,7 +436,7 @@ export function TemplatesListPage() {
             </TabsTrigger>
             <TabsTrigger value="performance" className="gap-1.5">
               <BarChart3 className="h-4 w-4" />
-              Performance
+              Desempenho
             </TabsTrigger>
             <TabsTrigger value="learning" className="gap-1.5">
               <Brain className="h-4 w-4" />
@@ -436,6 +449,7 @@ export function TemplatesListPage() {
             <TabsTrigger value="sequences" className="gap-1.5" onClick={() => navigate('/dashboard/sequences')}>
               <ListOrdered className="h-4 w-4" />
               Sequências
+              <ExternalLink className="h-3 w-3 text-muted-foreground" aria-label="abre outra página" />
             </TabsTrigger>
           </TabsList>
 
@@ -485,7 +499,7 @@ export function TemplatesListPage() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs text-muted-foreground">Score Médio</p>
+                      <p className="text-xs text-muted-foreground">Pontuação média</p>
                       {isLoading ? <Skeleton className="h-7 w-12 mt-1" /> : <p className="text-2xl font-bold">{(stats.avgScore * 100).toFixed(0)}%</p>}
                     </div>
                     <div className="h-10 w-10 rounded-full bg-purple-500/10 flex items-center justify-center">
@@ -565,7 +579,7 @@ export function TemplatesListPage() {
             {/* Toolbar */}
             <Toolbar
               searchValue={searchValue}
-              searchPlaceholder="Pesquisar templates..."
+              searchPlaceholder="Pesquisar modelos..."
               onSearchChange={(v) => { setSearchValue(v); setCurrentPage(1); }}
               showFilters={true}
               filtersActive={filtersActive}
@@ -592,15 +606,15 @@ export function TemplatesListPage() {
                   <CardContent className="flex flex-col items-center justify-center text-center">
                     <Mail className="h-12 w-12 text-muted-foreground mb-4" />
                     <h3 className="text-lg font-medium mb-2">
-                      {searchValue ? 'Nenhum template encontrado' : 'Sem templates'}
+                      {searchValue ? 'Nenhum modelo encontrado' : 'Sem modelos'}
                     </h3>
                     <p className="text-muted-foreground mb-4">
-                      {searchValue ? 'Tente uma pesquisa diferente' : 'Crie o seu primeiro template para começar'}
+                      {searchValue ? 'Tente uma pesquisa diferente' : 'Crie o seu primeiro modelo para começar'}
                     </p>
                     {!searchValue && (
                       <Button onClick={() => setShowCreateDialog(true)}>
                         <Plus className="h-4 w-4 mr-2" />
-                        Criar Template
+                        Criar modelo
                       </Button>
                     )}
                   </CardContent>
@@ -635,15 +649,19 @@ export function TemplatesListPage() {
                                 <CardTitle className="text-base leading-snug flex items-start gap-1.5">
                                   <span className="min-w-0 break-words line-clamp-2" title={template.name}>{template.name}</span>
                                   {template.personalizationLevel === 'predictive' && (
-                                    <Brain className="h-3.5 w-3.5 mt-1 shrink-0 text-purple-500" />
+                                    <span className="mt-1 shrink-0" title="Modelo preditivo: a IA escolhe a variante" role="img" aria-label="Modelo preditivo">
+                                      <Brain className="h-3.5 w-3.5 text-purple-500" />
+                                    </span>
                                   )}
                                   {template.isDynamic && (
-                                    <Zap className="h-3.5 w-3.5 mt-1 shrink-0 text-amber-500" />
+                                    <span className="mt-1 shrink-0" title="Modelo dinâmico: o texto muda com os dados do cliente" role="img" aria-label="Modelo dinâmico">
+                                      <Zap className="h-3.5 w-3.5 text-amber-500" />
+                                    </span>
                                   )}
                                   {templatesWithOptRecs.has(template.id) && (
                                     <TooltipProvider>
                                       <Tooltip>
-                                        <TooltipTrigger className="mt-1 shrink-0">
+                                        <TooltipTrigger className="mt-1 shrink-0" aria-label="Otimização disponível">
                                           <Sparkles className="h-3.5 w-3.5 text-primary" />
                                         </TooltipTrigger>
                                         <TooltipContent>Otimização disponível</TooltipContent>
@@ -690,7 +708,7 @@ export function TemplatesListPage() {
                                   setActivePageTab('performance');
                                 }}>
                                   <BarChart3 className="h-4 w-4 mr-2" />
-                                  Ver Performance
+                                  Ver desempenho
                                 </DropdownMenuItem>
                                 <DropdownMenuItem 
                                   onClick={() => setDeletingTemplate(template)}
@@ -707,7 +725,7 @@ export function TemplatesListPage() {
                           <div className="flex flex-wrap gap-1">
                             {template.tags?.slice(0, 2).map(tag => (
                               <Badge key={tag} variant="outline" className="text-[10px] bg-primary/5 text-primary border-primary/20">
-                                {tag}
+                                {tagLabel(tag)}
                               </Badge>
                             ))}
                             {template.journeyContexts.slice(0, 2).map(ctx => (
@@ -740,10 +758,10 @@ export function TemplatesListPage() {
                                     </TooltipTrigger>
                                     <TooltipContent side="top" className="text-xs">
                                       <div className="space-y-0.5">
-                                        <div>Win Rate: {(tStats.winRate * 100).toFixed(1)}%</div>
-                                        <div>Opp Rate: {(tStats.oppRate * 100).toFixed(1)}%</div>
-                                        <div>Stage Prog: {(tStats.stageProgression * 100).toFixed(1)}%</div>
-                                        <div>Reply Rate: {(tStats.replyRate * 100).toFixed(1)}%</div>
+                                        <div>Negócios ganhos: {(tStats.winRate * 100).toFixed(1)}%</div>
+                                        <div>Oportunidades criadas: {(tStats.oppRate * 100).toFixed(1)}%</div>
+                                        <div>Avanço de etapa: {(tStats.stageProgression * 100).toFixed(1)}%</div>
+                                        <div>Respostas: {(tStats.replyRate * 100).toFixed(1)}%</div>
                                         <div className="text-muted-foreground">{tStats.samples} amostras</div>
                                       </div>
                                     </TooltipContent>
@@ -760,13 +778,20 @@ export function TemplatesListPage() {
                               >
                                 {USE_NOW_LABEL[template.channel]}
                               </Button>
-                              <Switch
-                                checked={template.isActive}
-                                onCheckedChange={() => handleToggleActive(template)}
-                                disabled={updateTemplate.isPending}
-                                aria-label={template.isActive ? `Desativar ${template.name}` : `Ativar ${template.name}`}
-                                title={template.isActive ? 'Ativo: clique para desativar' : 'Inativo: clique para ativar'}
-                              />
+                              <label
+                                className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer"
+                                title={template.isActive
+                                  ? 'Ativo: pode ser escolhido na Caixa de Entrada, no WhatsApp e nas campanhas e sequências.'
+                                  : 'Inativo: fica guardado, mas deixa de aparecer para escolher na Caixa de Entrada, no WhatsApp e nas campanhas e sequências.'}
+                              >
+                                <Switch
+                                  checked={template.isActive}
+                                  onCheckedChange={() => handleToggleActive(template)}
+                                  disabled={updateTemplate.isPending}
+                                  aria-label={template.isActive ? `Desativar ${template.name}` : `Ativar ${template.name}`}
+                                />
+                                <span className="w-12">{template.isActive ? 'Ativo' : 'Inativo'}</span>
+                              </label>
                             </div>
                           </div>
                         </CardContent>
@@ -810,7 +835,7 @@ export function TemplatesListPage() {
           {/* Performance Tab */}
           <TabsContent value="performance" className="mt-4 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold">Performance por Template</h3>
+              <h3 className="text-lg font-semibold">Desempenho por modelo</h3>
               {selectedStatsTemplate && (
                 <Button variant="ghost" size="sm" onClick={() => setSelectedStatsTemplate(undefined)}>
                   Ver Todos
@@ -841,7 +866,7 @@ export function TemplatesListPage() {
                         <div className="flex items-center justify-between">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              <span className="font-medium text-sm truncate">{tpl?.name || 'Template'}</span>
+                              <span className="font-medium text-sm truncate">{tpl?.name || 'Modelo'}</span>
                               {stat.variant_id && (
                                 <Badge variant="outline" className="text-[10px] py-0 gap-0.5">
                                   <GitBranch className="h-2.5 w-2.5" />
@@ -1008,7 +1033,7 @@ export function TemplatesListPage() {
                         ? (allStats.reduce((sum, s) => sum + (s.reply_rate || 0), 0) / allStats.length * 100).toFixed(1)
                         : '0'}%
                     </div>
-                    <div className="text-xs text-muted-foreground mt-1">Reply Rate Médio</div>
+                    <div className="text-xs text-muted-foreground mt-1">Taxa média de respostas</div>
                   </div>
                   <div className="p-4 rounded-lg border bg-muted/30 text-center">
                     <div className="text-2xl font-bold text-primary">
