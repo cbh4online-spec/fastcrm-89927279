@@ -8,6 +8,7 @@ import { ActivityProfileProvider } from "@/contexts/ActivityProfileContext";
 import { EnrichmentProcessorProvider } from "@/contexts/EnrichmentProcessorContext";
 import { ScheduledWhatsAppDispatcher } from "@/components/whatsapp/ScheduledWhatsAppDispatcher";
 import { SequenceAutoDispatcher } from "@/components/tasks/SequenceAutoDispatcher";
+import { AppointmentReminderDispatcher } from "@/components/whatsapp/AppointmentReminderDispatcher";
 import { GDPRBanner } from "@/modules/growth-seo";
 import { EnrichmentFloatingIndicator } from "@/components/enrichment/EnrichmentFloatingIndicator";
 import { ActivationProvider } from "@/features/activation/components/ActivationProvider";
@@ -95,6 +96,7 @@ export default function CRMRoutesV2() {
                 <EnrichmentFloatingIndicator />
                 <ScheduledWhatsAppDispatcher />
                 <SequenceAutoDispatcher />
+                <AppointmentReminderDispatcher />
                 <ActivationProvider />
                 <OnboardingShortcutProvider />
                 <GDPRBanner />
