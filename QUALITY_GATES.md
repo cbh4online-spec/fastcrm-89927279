@@ -5,13 +5,13 @@ Before any merge, the following commands **MUST** pass without errors:
 
 ```bash
 # Lint
-npx eslint src/ --ext .ts,.tsx
+bunx eslint src/ --ext .ts,.tsx
 
 # Tests
-npx vitest run
+bunx vitest run
 
 # Build
-npm run build
+bun run build
 ```
 
 ### Test Coverage Summary
