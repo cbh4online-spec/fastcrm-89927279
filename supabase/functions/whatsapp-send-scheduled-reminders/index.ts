@@ -4,6 +4,7 @@
 // lembretes já reservados por ele (`metadata.browser_state`) nunca são tocados aqui, porque uma
 // mensagem tentada duas vezes pode chegar duas vezes ao cliente.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { phoneOptOutVariants } from "../_shared/phoneVariants.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -95,6 +96,30 @@ Deno.serve(async (req) => {
             last_error: "Sem telefone do contacto",
           })
           .eq("id", reminderId);
+        skipped += 1;
+        continue;
+      }
+
+      // Oposição ou consentimento retirado: não envia. Em caso de erro na leitura também não
+      // envia (o lembrete fica como está), porque o ramo Z-API do envio não faz esta verificação.
+      const variants = phoneOptOutVariants(phone);
+      const [opt, cons] = await Promise.all([
+        admin.from("whatsapp_optouts").select("id").eq("workspace_id", wsId).in("phone", variants).limit(1),
+        admin.from("whatsapp_consents").select("status, updated_at").eq("workspace_id", wsId).in("phone", variants)
+          .order("updated_at", { ascending: false }).limit(1),
+      ]);
+      if (variants.length === 0 || opt.error || cons.error) {
+        console.error("[reminders] opt-out check failed", reminderId, opt.error?.message ?? cons.error?.message ?? "sem variantes");
+        skipped += 1;
+        continue;
+      }
+      const lastConsent = (cons.data ?? [])[0] as { status?: string } | undefined;
+      if ((opt.data ?? []).length > 0 || lastConsent?.status === "revoked") {
+        await admin
+          .from("whatsapp_scheduled_reminders")
+          .update({ status: "cancelled", last_error: "Não enviado: o contacto pediu para não ser contactado por WhatsApp." })
+          .eq("id", reminderId)
+          .filter("metadata->>browser_state", "is", null);
         skipped += 1;
         continue;
       }
