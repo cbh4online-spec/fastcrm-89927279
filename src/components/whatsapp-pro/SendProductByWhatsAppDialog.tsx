@@ -20,6 +20,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { z } from "zod";
 import { toE164, isValidPhone } from "@/utils/phone";
+import { openWhatsAppChat } from "@/lib/whatsapp/openWhatsAppChat";
+import {
+  buildAssistedText,
+  buildProductShareLink,
+  buildProductShareMessage,
+  formatProductPrice,
+  resolvePrimaryImage,
+  type ProductShareRecommendation,
+} from "@/lib/whatsapp/productShareMessage";
 
 const messageSchema = z
   .string()
@@ -47,61 +56,9 @@ interface ContactOption {
   email: string | null;
 }
 
-interface RecommendationItem {
-  id: string;
-  name: string;
-  base_price: number | null;
-  link: string | null;
-}
+type RecommendationItem = ProductShareRecommendation & { id: string };
 
-function buildDefaultMessage(opts: {
-  contactName?: string | null;
-  productName?: string;
-  productPrice?: number | null;
-  productLink?: string | null;
-  shortDescription?: string | null;
-  taxIncluded?: boolean | null;
-  recommendations?: RecommendationItem[];
-  embedLink?: boolean;
-}): string {
-  const firstName = opts.contactName ? opts.contactName.split(" ")[0] : null;
-  const greet = firstName ? `Olá ${firstName} 👋` : "Olá 👋";
-  const shortDescription = opts.shortDescription?.trim();
-  const clippedDescription = shortDescription && shortDescription.length > 220
-    ? `${shortDescription.slice(0, 217).trim()}...`
-    : shortDescription;
-
-  // Convenção do projeto: base_price é sempre líquido (s/ IVA)
-  const priceLine =
-    typeof opts.productPrice === "number"
-      ? `💶 *${opts.productPrice.toFixed(2)} €* (s/ IVA)`
-      : null;
-
-  const lines: string[] = [];
-  lines.push(greet);
-  lines.push("");
-  if (opts.productName) lines.push(`📦 *${opts.productName}*`);
-  if (priceLine) lines.push(priceLine);
-  if (opts.productLink && opts.embedLink !== false) {
-    lines.push(`🛒 Comprar agora: ${opts.productLink}`);
-  }
-  if (clippedDescription) {
-    lines.push("");
-    lines.push(clippedDescription);
-  }
-  if (opts.recommendations && opts.recommendations.length > 0) {
-    lines.push("");
-    lines.push("✨ *Pode também gostar:*");
-    for (const r of opts.recommendations) {
-      const price = typeof r.base_price === "number" ? ` — ${r.base_price.toFixed(2)} €` : "";
-      lines.push(`• ${r.name}${price}`);
-      if (r.link) lines.push(`  ${r.link}`);
-    }
-  }
-  lines.push("");
-  lines.push("Se quiser, posso ajudar com a compra ou esclarecer qualquer dúvida.");
-  return lines.join("\n");
-}
+const SUPABASE_PROJECT_ID = import.meta.env.VITE_SUPABASE_PROJECT_ID as string | undefined;
 
 async function imageUrlToDataUrl(url: string): Promise<string> {
   const response = await fetch(url);
@@ -133,9 +90,9 @@ export function SendProductByWhatsAppDialog({
   open,
   onOpenChange,
   productId,
-  productName,
-  productPrice,
-  productImageUrl,
+  productName: productNameProp,
+  productPrice: productPriceProp,
+  productImageUrl: productImageUrlProp,
   productLink,
   prefillContactId,
   prefillConversationId,
@@ -167,20 +124,28 @@ export function SendProductByWhatsAppDialog({
   const [ctaPrompt, setCtaPrompt] = useState<string>(DEFAULT_CTA_PROMPT);
   const [showCtaEditor, setShowCtaEditor] = useState(false);
 
-  // Buscar dados extra do produto (short_description, tax) — opcional
+  // Ficha atual do produto: nome, preço, IVA e imagem principal vêm sempre daqui
+  // (as props são só um valor inicial enquanto a ficha carrega).
   const { data: productExtra } = useQuery({
-    queryKey: ["product-short-desc", productId],
+    queryKey: ["product-whatsapp-share", productId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("short_description, sheet_slug, images, category, stock_status, tax_included")
+        .select("name, base_price, tax_included, images, primary_image_index, short_description, sheet_slug, category, stock_status")
         .eq("id", productId)
         .maybeSingle();
       if (error) throw error;
       return data;
     },
     enabled: open && !!productId,
+    staleTime: 0,
   });
+
+  const productName = productExtra?.name ?? productNameProp;
+  const productPrice = productExtra ? productExtra.base_price : productPriceProp;
+  const taxIncluded = productExtra?.tax_included ?? null;
+  const productImageUrl =
+    resolvePrimaryImage(productExtra?.images, productExtra?.primary_image_index) ?? productImageUrlProp ?? null;
 
   const { data: contacts, isLoading: contactsLoading } = useQuery({
     queryKey: ["contacts-search-whatsapp", currentWorkspace?.id, search],
@@ -235,14 +200,15 @@ export function SendProductByWhatsAppDialog({
       if (recommendedIds.length === 0) return [] as RecommendationItem[];
       const { data, error } = await supabase
         .from("products")
-        .select("id, name, base_price, sheet_slug")
+        .select("id, name, base_price, tax_included, sheet_slug")
         .in("id", recommendedIds);
       if (error) throw error;
       const baseUrl = getPublicBaseUrl();
       return (data ?? []).map((p: any) => ({
         id: p.id,
         name: p.name,
-        base_price: p.base_price,
+        price: p.base_price,
+        taxIncluded: p.tax_included,
         link: currentWorkspace?.slug ? `${baseUrl}/store/${currentWorkspace.slug}/product/${p.id}` : null,
       })) as RecommendationItem[];
     },
@@ -267,23 +233,34 @@ export function SendProductByWhatsAppDialog({
     return raw;
   }, [productLink, currentWorkspace?.slug, productId]);
 
+  // Link para o texto da mensagem: passa pelo og-proxy para que a pré-visualização do
+  // WhatsApp mostre a imagem e o nome do produto (a página da loja é uma SPA e só tem
+  // as meta tags genéricas do FastCRM). O botão CTA continua a abrir a loja diretamente.
+  const messageProductLink = useMemo(() => {
+    if (currentWorkspace?.slug && SUPABASE_PROJECT_ID) {
+      return buildProductShareLink(SUPABASE_PROJECT_ID, currentWorkspace.slug, productId);
+    }
+    return absoluteProductLink;
+  }, [currentWorkspace?.slug, productId, absoluteProductLink]);
+
   // Quando vamos enviar imagem + CTA via Z-API, o link vai como botão numa 2ª mensagem.
   // Nesse caso não duplicamos o URL na caption.
-  const willSendCtaButton = !!absoluteProductLink && includeImage;
+  // Sem integração (envio assistido) não há imagem nem botão: o link segue no texto.
+  const willSendCtaButton = hasApiProvider && !!absoluteProductLink && includeImage;
 
   const defaultMessage = useMemo(
     () =>
-      buildDefaultMessage({
+      buildProductShareMessage({
         contactName: selectedContact?.name,
         productName,
-        productPrice,
-        productLink: absoluteProductLink,
+        price: productPrice,
+        taxIncluded,
+        productLink: messageProductLink,
         shortDescription: productExtra?.short_description,
-        taxIncluded: (productExtra as any)?.tax_included,
         recommendations: selectedRecs ?? [],
         embedLink: !willSendCtaButton,
       }),
-    [selectedContact?.name, productName, productPrice, absoluteProductLink, productExtra, selectedRecs, willSendCtaButton],
+    [selectedContact?.name, productName, productPrice, taxIncluded, messageProductLink, productExtra, selectedRecs, willSendCtaButton],
   );
 
   const [message, setMessage] = useState<string>(defaultMessage);
@@ -341,8 +318,8 @@ export function SendProductByWhatsAppDialog({
     const ctx: Record<string, string> = {
       contact_name: selectedContact?.name ?? "",
       product_name: productName ?? "",
-      product_price: typeof productPrice === "number" ? `${productPrice.toFixed(2)} €` : "",
-      product_link: absoluteProductLink ?? "",
+      product_price: formatProductPrice(productPrice, taxIncluded) ?? "",
+      product_link: messageProductLink ?? "",
       product_short_description: productExtra?.short_description ?? "",
     };
     let text = t.content;
@@ -409,18 +386,21 @@ export function SendProductByWhatsAppDialog({
   };
 
   // Envio assistido (sem API): abre o WhatsApp com a mensagem completa (inclui link).
-  const assistedText = useMemo(() => {
-    if (!absoluteProductLink || message.includes(absoluteProductLink)) return message;
-    return `${message}\n\n🛒 Comprar agora: ${absoluteProductLink}`;
-  }, [message, absoluteProductLink]);
+  const assistedText = useMemo(
+    () => buildAssistedText(message, messageProductLink),
+    [message, messageProductLink],
+  );
 
   const handleOpenAssisted = () => {
     const parsed = messageSchema.safeParse(assistedText);
     if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
     if (!normalizedPhone) { toast.error("Telefone inválido. Use formato português ou internacional (+351...)."); return; }
-    const digits = normalizedPhone.replace(/\D/g, "");
-    const url = `https://wa.me/${digits}?text=${encodeURIComponent(parsed.data)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    // web.whatsapp.com/send recebe o texto tal como está; o redirecionamento do wa.me
+    // corrompia emojis (aparecia «�» antes do nome, do preço e de «Comprar agora»).
+    if (!openWhatsAppChat(normalizedPhone, parsed.data)) {
+      toast.error("Telefone inválido. Use formato português ou internacional (+351...).");
+      return;
+    }
     setAssistedOpened(true);
   };
 
@@ -464,7 +444,7 @@ export function SendProductByWhatsAppDialog({
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold truncate">{productName ?? "Produto"}</div>
             <div className="text-xs text-muted-foreground flex items-center gap-2 mt-0.5">
-              {typeof productPrice === "number" && <span className="text-emerald-600 font-semibold">{productPrice.toFixed(2)} €</span>}
+              {typeof productPrice === "number" && <span className="text-emerald-600 font-semibold">{formatProductPrice(productPrice, taxIncluded)}</span>}
               {productExtra?.category && <Badge variant="outline" className="text-[10px]">{productExtra.category}</Badge>}
               {productExtra?.stock_status && <Badge variant="secondary" className="text-[10px]">{productExtra.stock_status}</Badge>}
             </div>
@@ -601,7 +581,7 @@ export function SendProductByWhatsAppDialog({
               )}
             </div>
 
-            {productImageUrl && (
+            {productImageUrl && hasApiProvider && (
               <label className="flex items-center justify-between gap-2 text-xs px-2 py-1.5 rounded-md border bg-muted/30">
                 <span className="flex items-center gap-1.5 text-muted-foreground">
                   <ImageIcon className="h-3.5 w-3.5" />
@@ -749,15 +729,15 @@ export function SendProductByWhatsAppDialog({
               <TabsContent value="preview" className="flex-1 mt-2 min-h-0">
                 <div className="h-full min-h-[200px] rounded-md p-4 bg-[#e5ddd5] dark:bg-zinc-800 overflow-auto space-y-2">
                   <div className="ml-auto max-w-[85%] bg-[#dcf8c6] dark:bg-emerald-900/40 rounded-lg p-2.5 shadow-sm">
-                    {includeImage && productImageUrl ? (
+                    {hasApiProvider && includeImage && productImageUrl ? (
                       <img src={productImageUrl} alt="" className="rounded mb-2 max-h-24 w-28 object-cover" />
-                    ) : absoluteProductLink && !willSendCtaButton ? (
+                    ) : messageProductLink && !willSendCtaButton ? (
                       <div className="mb-2 rounded border border-border bg-background/80 overflow-hidden">
                         <div className="flex gap-2 p-2">
                           {productImageUrl && <img src={productImageUrl} alt="" className="h-12 w-12 rounded object-cover shrink-0" />}
                           <div className="min-w-0 text-left">
                             <p className="text-[11px] font-medium text-foreground line-clamp-2">{productName ?? "Produto"}</p>
-                            <p className="text-[10px] text-muted-foreground truncate">{absoluteProductLink}</p>
+                            <p className="text-[10px] text-muted-foreground truncate">{messageProductLink}</p>
                           </div>
                         </div>
                       </div>
