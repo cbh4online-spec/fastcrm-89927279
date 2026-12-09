@@ -3,11 +3,15 @@ import { readFileSync } from "fs";
 import { resolve } from "path";
 import { PGlite } from "@electric-sql/pglite";
 
-// Testa a migração 0239 (saída de stock na emissão da fatura) em Postgres isolado (PGlite),
+// Testa as migrações 0239 e 0240 (saída de stock na emissão da fatura) em Postgres isolado (PGlite),
 // sem tocar em nenhuma base real. As tabelas têm só as colunas que a migração usa.
 
 const migration = readFileSync(
   resolve(__dirname, "../../../drizzle/migrations/0239_invoice_stock_out.sql"),
+  "utf8",
+);
+const migration0240 = readFileSync(
+  resolve(__dirname, "../../../drizzle/migrations/0240_invoice_stock_physical_products.sql"),
   "utf8",
 );
 
@@ -16,13 +20,15 @@ const WS_OTHER = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const P_TRACKED = "10000000-0000-4000-8000-000000000001";
 const P_UNTRACKED = "10000000-0000-4000-8000-000000000002";
 const P_OTHER_WS = "10000000-0000-4000-8000-000000000003";
+const P_PHYSICAL = "10000000-0000-4000-8000-000000000004"; // físico, sem controlo nem stock (caso AJ-KEYPAD-W)
+const P_SERVICE = "10000000-0000-4000-8000-000000000005"; // serviço sem controlo
 const INV = "20000000-0000-4000-8000-000000000001";
 const NC = "20000000-0000-4000-8000-000000000002";
 
 let db: PGlite;
 
-async function stock(productId: string): Promise<number> {
-  const r = await db.query<{ q: number }>(`SELECT stock_quantity::float AS q FROM public.products WHERE id = $1`, [productId]);
+async function stock(productId: string): Promise<number | null> {
+  const r = await db.query<{ q: number | null }>(`SELECT stock_quantity::float AS q FROM public.products WHERE id = $1`, [productId]);
   return r.rows[0].q;
 }
 
@@ -52,7 +58,8 @@ beforeEach(async () => {
   await db.exec(`
     CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN;
     CREATE TABLE public.products (
-      id uuid PRIMARY KEY, workspace_id uuid NOT NULL, track_stock boolean, stock_quantity numeric,
+      id uuid PRIMARY KEY, workspace_id uuid NOT NULL, product_type text NOT NULL DEFAULT 'simple',
+      track_stock boolean, stock_quantity numeric,
       avg_cost numeric, last_cost numeric, direct_cost numeric, updated_at timestamptz);
     CREATE TABLE public.invoices (
       id uuid PRIMARY KEY, workspace_id uuid NOT NULL, status text NOT NULL,
@@ -68,8 +75,12 @@ beforeEach(async () => {
       ('${P_TRACKED}', '${WS}', true, 10, 40),
       ('${P_UNTRACKED}', '${WS}', false, 10, 40),
       ('${P_OTHER_WS}', '${WS_OTHER}', true, 10, 40);
+    INSERT INTO public.products(id, workspace_id, product_type, track_stock, stock_quantity, direct_cost) VALUES
+      ('${P_PHYSICAL}', '${WS}', 'physical', false, NULL, 58.05),
+      ('${P_SERVICE}', '${WS}', 'simple', false, NULL, 10);
   `);
   await db.exec(migration);
+  await db.exec(migration0240);
 }, 60_000);
 
 describe("Saída de stock na emissão da fatura", () => {
@@ -90,7 +101,7 @@ describe("Saída de stock na emissão da fatura", () => {
     expect(await movements(INV)).toHaveLength(1);
   });
 
-  it("ignora produtos sem controlo de stock e de outro workspace", async () => {
+  it("ignora produtos não físicos sem controlo de stock e de outro workspace", async () => {
     await createInvoice(INV, "draft", "invoice", [[P_TRACKED, 1], [P_UNTRACKED, 3], [P_OTHER_WS, 4]]);
     await setStatus(INV, "sent");
     expect(await stock(P_TRACKED)).toBe(9);
@@ -187,5 +198,44 @@ describe("Documentos importados e alterações", () => {
     await setStatus(INV, "cancelled");
     await setStatus(INV, "sent");
     expect(await stock(P_TRACKED)).toBe(8);
+  });
+});
+
+describe("Produtos físicos sem controlo de stock (0240)", () => {
+  it("um produto físico sem controlo nem stock dá saída e fica em -1", async () => {
+    await createInvoice(INV, "draft", "invoice", [[P_PHYSICAL, 1]]);
+    await setStatus(INV, "sent");
+    expect(await stock(P_PHYSICAL)).toBe(-1);
+    expect(await movements(INV)).toEqual([{ movement_type: "out", quantity: 1, reason: "sale", balance_after: -1 }]);
+  });
+
+  it("anular a fatura repõe o produto físico a 0", async () => {
+    await createInvoice(INV, "draft", "invoice", [[P_PHYSICAL, 1]]);
+    await setStatus(INV, "sent");
+    await setStatus(INV, "cancelled");
+    expect(await stock(P_PHYSICAL)).toBe(0);
+  });
+
+  it("nota de crédito de um produto físico dá entrada com o custo do produto", async () => {
+    await createInvoice(NC, "draft", "credit_note", [[P_PHYSICAL, 2]]);
+    await setStatus(NC, "sent");
+    expect(await stock(P_PHYSICAL)).toBe(2);
+    const r = await db.query<{ c: number }>(
+      `SELECT unit_cost::float AS c FROM public.product_stock_movements WHERE reference_id = $1`, [NC]);
+    expect(r.rows[0].c).toBe(58.05);
+  });
+
+  it("produtos não físicos sem controlo continuam sem mexer no stock", async () => {
+    await createInvoice(INV, "draft", "invoice", [[P_SERVICE, 1]]);
+    await setStatus(INV, "sent");
+    expect(await stock(P_SERVICE)).toBeNull();
+    expect(await movements(INV)).toHaveLength(0);
+  });
+
+  it("rascunho e fatura importada já emitida de um produto físico não descontam", async () => {
+    await createInvoice(INV, "draft", "invoice", [[P_PHYSICAL, 1]]);
+    expect(await stock(P_PHYSICAL)).toBeNull();
+    await createInvoice(NC, "sent", "invoice", [[P_PHYSICAL, 1]]);
+    expect(await stock(P_PHYSICAL)).toBeNull();
   });
 });

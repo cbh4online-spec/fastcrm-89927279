@@ -1681,6 +1681,13 @@
       "when": 1796810889370,
       "tag": "0239_invoice_stock_out",
       "breakpoints": true
+    },
+    {
+      "idx": 240,
+      "version": "7",
+      "when": 1796812566842,
+      "tag": "0240_invoice_stock_physical_products",
+      "breakpoints": true
     }
   ]
 }
