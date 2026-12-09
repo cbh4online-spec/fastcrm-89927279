@@ -61,8 +61,11 @@ export default function StoreCheckoutPage() {
       toast.info("A calcular os portes…");
       return;
     }
-    if (pricing.shippingError || !pricing.selectedCttOption) {
-      toast.error("Não foi possível calcular os portes. Escolha um método de envio ou tente novamente.");
+    if (pricing.requiresShipping && (pricing.shippingError || !pricing.selectedShippingOption)) {
+      toast.error(
+        pricing.shippingMessages[0] ||
+          "Não foi possível calcular os portes. Escolha um método de envio ou tente novamente.",
+      );
       return;
     }
 
@@ -100,9 +103,10 @@ export default function StoreCheckoutPage() {
           contactId: form.contactId || undefined,
           couponCode: pricing.appliedCoupon?.code || undefined,
           giftCardCode: pricing.appliedGiftCard?.code || undefined,
-          shippingMethodId: pricing.selectedShippingId || undefined,
+          shippingMethodId: pricing.requiresShipping ? pricing.selectedShippingId || undefined : undefined,
           shippingCost: pricing.effectiveShippingCost,
-          shippingMethodName: pricing.selectedCttOption?.name || undefined,
+          shippingMethodName: pricing.selectedShippingOption?.name || undefined,
+          shippingCountry: pricing.requiresShipping ? pricing.shippingCountry || undefined : undefined,
           abandonedCartId: abandonedCartId || undefined,
           paymentMethod: selectedPaymentMethod,
           successUrl: `${getPublicBaseUrl()}/store/${wsSlug}/success`,
@@ -276,12 +280,17 @@ export default function StoreCheckoutPage() {
                   onEmailBlur={form.handleEmailBlur}
                   onStepBack={() => form.setStep(1)}
                   onSubmit={handleSubmit}
+                  requiresShipping={pricing.requiresShipping}
                   totalWeight={pricing.totalWeight}
                   shippingLoading={pricing.shippingLoading}
-                  overWeight={pricing.overWeight}
-                  cttOptions={pricing.cttOptions}
+                  shippingError={pricing.shippingError}
+                  shippingMessages={pricing.shippingMessages}
+                  shippingOptions={pricing.shippingOptions}
                   selectedShippingId={pricing.selectedShippingId}
                   onSelectShipping={pricing.setSelectedShippingId}
+                  shippingCountry={pricing.shippingCountry}
+                  servedCountries={pricing.servedCountries}
+                  onCountryChange={pricing.setShippingCountry}
                   enabledPaymentMethods={paymentMethods}
                   selectedPaymentMethod={selectedPaymentMethod}
                   onSelectPaymentMethod={setSelectedPaymentMethod}
@@ -322,7 +331,7 @@ export default function StoreCheckoutPage() {
                 onRemoveGiftCard={() => pricing.setAppliedGiftCard(null)}
                 giftCardAmount={pricing.giftCardAmount}
                 effectiveShippingCost={pricing.effectiveShippingCost}
-                selectedCttOptionName={pricing.selectedCttOption?.name}
+                selectedCttOptionName={pricing.selectedShippingOption?.name}
                 finalTotal={pricing.finalTotal}
               />
               {offers.complements.length > 0 && (

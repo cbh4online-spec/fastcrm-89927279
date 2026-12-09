@@ -29,11 +29,12 @@ vi.mock("@/contexts/StoreCartContext", () => ({
 vi.mock("@/hooks/useStoreCartOffers", () => ({
   useStoreCartOffers: () => ({ complements: [], unavailable: [], isChecking: false, isError: false, data: { unavailable: [], complements: [] }, refetch: async () => ({ isError: false, data: { unavailable: [] } }) }),
 }));
-const ctt = { id: "ctt", name: "CTT", price: 3.9, estimate: "2-3 dias" };
+const ctt = { id: "ctt", name: "CTT", price: 3.9, estimate: "2-3 dias", zoneName: "Portugal", freeShippingApplied: false };
 vi.mock("@/components/store/checkout/useCheckoutPricing", () => ({
   useCheckoutPricing: () => ({
-    totalWeight: 1, shippingLoading: false, shippingError: null, overWeight: false,
-    cttOptions: [ctt], selectedShippingId: "ctt", setSelectedShippingId: vi.fn(), selectedCttOption: ctt,
+    totalWeight: 1, shippingLoading: false, shippingError: false, shippingMessages: [], requiresShipping: true,
+    shippingOptions: [ctt], selectedShippingId: "ctt", setSelectedShippingId: vi.fn(), selectedShippingOption: ctt,
+    shippingCountry: "PT", servedCountries: ["PT"], setShippingCountry: vi.fn(),
     effectiveShippingCost: 3.9, finalTotal: 103.9, appliedCoupon: null, appliedGiftCard: null,
   }),
 }));

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Lock, Loader2, Info } from "lucide-react";
 import { CheckoutShippingSection } from "./CheckoutShippingSection";
 import { CheckoutPaymentMethodPicker, type PaymentMethodType } from "./CheckoutPaymentMethodPicker";
-import type { CTTShippingOption } from "./useCheckoutPricing";
+import type { StoreShippingOption } from "./useCheckoutPricing";
 
 const BUTTON_LABELS: Record<PaymentMethodType, string> = {
   stripe_card: "Pagar com Cartão",
@@ -21,12 +21,17 @@ interface CheckoutPaymentStepProps {
   onStepBack: () => void;
   onSubmit: (e: React.FormEvent) => void;
   // Shipping
-  totalWeight: number;
+  requiresShipping: boolean;
+  totalWeight: number | null;
   shippingLoading: boolean;
-  overWeight: boolean;
-  cttOptions: CTTShippingOption[];
+  shippingError: boolean;
+  shippingMessages: string[];
+  shippingOptions: StoreShippingOption[];
   selectedShippingId: string;
   onSelectShipping: (id: string) => void;
+  shippingCountry: string;
+  servedCountries: string[];
+  onCountryChange: (country: string) => void;
   // Payment methods
   enabledPaymentMethods: Record<string, boolean>;
   selectedPaymentMethod: PaymentMethodType;
@@ -46,12 +51,17 @@ export function CheckoutPaymentStep({
   onEmailBlur,
   onStepBack,
   onSubmit,
+  requiresShipping,
   totalWeight,
   shippingLoading,
-  overWeight,
-  cttOptions,
+  shippingError,
+  shippingMessages,
+  shippingOptions,
   selectedShippingId,
   onSelectShipping,
+  shippingCountry,
+  servedCountries,
+  onCountryChange,
   enabledPaymentMethods,
   selectedPaymentMethod,
   onSelectPaymentMethod,
@@ -76,14 +86,20 @@ export function CheckoutPaymentStep({
         <p className="text-sm text-muted-foreground">{formData.phone}</p>
       </div>
 
-      <CheckoutShippingSection
-        totalWeight={totalWeight}
-        shippingLoading={shippingLoading}
-        overWeight={overWeight}
-        cttOptions={cttOptions}
-        selectedShippingId={selectedShippingId}
-        onSelectShipping={onSelectShipping}
-      />
+      {requiresShipping && (
+        <CheckoutShippingSection
+          totalWeight={totalWeight}
+          shippingLoading={shippingLoading}
+          shippingError={shippingError}
+          shippingMessages={shippingMessages}
+          shippingOptions={shippingOptions}
+          selectedShippingId={selectedShippingId}
+          onSelectShipping={onSelectShipping}
+          shippingCountry={shippingCountry}
+          servedCountries={servedCountries}
+          onCountryChange={onCountryChange}
+        />
+      )}
 
       <CheckoutPaymentMethodPicker
         enabledMethods={enabledPaymentMethods}

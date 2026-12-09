@@ -1,4 +1,5 @@
-import { cttPriceFor, FALLBACK_ITEM_WEIGHT_KG } from "../_shared/cttRates.ts";
+import { describeShippingIssue, quoteStoreShipping } from "../_shared/storeShipping.ts";
+import { loadShippingMethods, productRequiresShipping, toShippingLines } from "../_shared/storeShippingData.ts";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -98,6 +99,7 @@ Deno.serve(async (req) => {
       shippingMethodId,
       shippingCost,
       shippingMethodName,
+      shippingCountry,
       giftCardCode,
       couponCode,
       mode: checkoutMode,
@@ -137,34 +139,13 @@ Deno.serve(async (req) => {
     );
 
     const currency = normalizeCurrency(products);
-    // Portes recalculados no servidor pela mesma tabela do checkout.
     // Bens físicos exigem método de envio válido antes de pagamento/encomenda.
-    const hasPhysicalGoods = products.some(
-      (p: any) => !["recurring", "subscription"].includes(String(p.billing_type || "").toLowerCase()),
-    );
+    // O custo é recalculado mais abaixo (depois do cupão, por causa dos portes grátis).
+    const hasPhysicalGoods = products.some((p: any) => productRequiresShipping(p));
     if (hasPhysicalGoods && !shippingMethodId) {
       return new Response(JSON.stringify({ error: "Escolha um método de envio para continuar" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
-    }
-    let parsedShippingCost = 0;
-    if (shippingMethodId) {
-      const totalWeight = normalized.reduce((sum, item) => {
-        const p = products.find((pr: any) => pr.id === item.product_id) as any;
-        const w = p?.weight ? Number(p.weight) : FALLBACK_ITEM_WEIGHT_KG;
-        return sum + w * item.quantity;
-      }, 0);
-      const serverCost = cttPriceFor(String(shippingMethodId), Math.round(totalWeight * 1000) / 1000);
-      if (serverCost === null) {
-        return new Response(JSON.stringify({ error: "Método de envio indisponível para este carrinho" }), {
-          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      const clientCost = parseFloat(shippingCost);
-      if (Number.isFinite(clientCost) && Math.abs(clientCost - serverCost) > 0.009) {
-        logStep("Shipping cost mismatch — using server value", { clientCost, serverCost });
-      }
-      parsedShippingCost = serverCost;
     }
 
     // ── Get workspace Stripe config ──
@@ -213,6 +194,42 @@ Deno.serve(async (req) => {
           status: 400,
         });
       }
+    }
+
+    // ── Portes: peso da ficha × quantidade + regras de envio do workspace ──
+    // Mesma função da cotação (store-shipping-quote); nunca confia no valor do cliente.
+    let parsedShippingCost = 0;
+    let shippingWeightKg: number | null = null;
+    let resolvedShippingMethodName: string | null = null;
+    let resolvedShippingCountry: string | null = null;
+    if (hasPhysicalGoods) {
+      const discountPreview = calculateOrderTotals(normalized, validatedCoupon, 0, 0, currency);
+      const quote = quoteStoreShipping({
+        methods: await loadShippingMethods(supabaseClient, workspaceId),
+        lines: toShippingLines(
+          normalized.map((n) => ({ productId: n.product_id, quantity: n.quantity })),
+          products as any[],
+        ),
+        country: typeof shippingCountry === "string" ? shippingCountry : null,
+        subtotalForFreeShipping: discountPreview.subtotal - discountPreview.discount_amount,
+      });
+      const chosen = quote.options.find((o) => o.id === String(shippingMethodId));
+      if (!chosen) {
+        const msg = quote.issues.length > 0
+          ? describeShippingIssue(quote.issues[0])
+          : "Método de envio indisponível para este carrinho e destino";
+        return new Response(JSON.stringify({ error: msg }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const clientCost = parseFloat(shippingCost);
+      if (Number.isFinite(clientCost) && Math.abs(clientCost - chosen.price) > 0.009) {
+        logStep("Shipping cost mismatch — using server value", { clientCost, serverCost: chosen.price });
+      }
+      parsedShippingCost = chosen.price;
+      shippingWeightKg = quote.totalWeightKg;
+      resolvedShippingMethodName = chosen.name;
+      resolvedShippingCountry = quote.country;
     }
 
     // ── FASE C: Gift card validation (no immediate debit) ──
@@ -345,8 +362,9 @@ Deno.serve(async (req) => {
           subtotal: breakdown.subtotal,
           discount_amount: breakdown.discount_amount,
           shipping_cost: breakdown.shipping_amount,
-          shipping_method_id: shippingMethodId || null,
-          shipping_method_name: shippingMethodName || null,
+          shipping_method_id: hasPhysicalGoods ? shippingMethodId : null,
+          shipping_method_name: resolvedShippingMethodName,
+          shipping_weight: shippingWeightKg,
           total: breakdown.subtotal - breakdown.discount_amount + breakdown.shipping_amount,
           currency: breakdown.currency,
           status: "paid",
@@ -503,7 +521,7 @@ Deno.serve(async (req) => {
         lineItems.push({
           price_data: {
             currency: currency.toLowerCase(),
-            product_data: { name: `Envio — ${shippingMethodName || "Standard"}` },
+            product_data: { name: `Envio — ${resolvedShippingMethodName || "Standard"}` },
             unit_amount: Math.round(parsedShippingCost * 100),
           },
           quantity: 1,
@@ -527,8 +545,9 @@ Deno.serve(async (req) => {
         subtotal: breakdown.subtotal,
         discount_amount: breakdown.discount_amount,
         shipping_cost: breakdown.shipping_amount,
-        shipping_method_id: shippingMethodId || null,
-        shipping_method_name: shippingMethodName || null,
+        shipping_method_id: hasPhysicalGoods ? shippingMethodId : null,
+        shipping_method_name: resolvedShippingMethodName,
+        shipping_weight: shippingWeightKg,
         total: breakdown.total_payable,
         currency: breakdown.currency,
         status: paymentMethod === "bank_transfer" ? "awaiting_payment" : "pending",
@@ -705,8 +724,12 @@ Deno.serve(async (req) => {
 
     // Configure payment method types based on selected payment method
     if (sessionMode === "payment") {
+      // O preço dos portes depende do país escolhido no checkout: a morada
+      // pedida pelo Stripe fica limitada a esse país.
       sessionConfig.shipping_address_collection = {
-        allowed_countries: ["PT", "ES", "FR", "DE", "IT", "GB", "US", "BR"],
+        allowed_countries: resolvedShippingCountry
+          ? [resolvedShippingCountry]
+          : ["PT", "ES", "FR", "DE", "IT", "GB", "US", "BR"],
       };
 
       if (paymentMethod === "mbway") {

@@ -1,48 +1,89 @@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import { Loader2, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { CTTShippingOption } from "./useCheckoutPricing";
+import type { StoreShippingOption } from "./useCheckoutPricing";
 
 interface CheckoutShippingSectionProps {
-  totalWeight: number;
+  totalWeight: number | null;
   shippingLoading: boolean;
-  overWeight: boolean;
-  cttOptions: CTTShippingOption[];
+  shippingError: boolean;
+  /** O que falta para calcular os portes (peso, destino, tarifa…). */
+  shippingMessages: string[];
+  shippingOptions: StoreShippingOption[];
   selectedShippingId: string;
   onSelectShipping: (id: string) => void;
+  shippingCountry: string;
+  servedCountries: string[];
+  onCountryChange: (country: string) => void;
+}
+
+function countryName(code: string): string {
+  try {
+    return new Intl.DisplayNames(["pt-PT"], { type: "region" }).of(code) || code;
+  } catch {
+    return code;
+  }
 }
 
 export function CheckoutShippingSection({
   totalWeight,
   shippingLoading,
-  overWeight,
-  cttOptions,
+  shippingError,
+  shippingMessages,
+  shippingOptions,
   selectedShippingId,
   onSelectShipping,
+  shippingCountry,
+  servedCountries,
+  onCountryChange,
 }: CheckoutShippingSectionProps) {
   return (
     <div className="space-y-3">
       <h2 className="text-lg font-semibold flex items-center gap-2">
         <span>🚛</span> Método de Envio
       </h2>
-      {totalWeight > 0 && (
+
+      {servedCountries.length > 0 && (
+        <div className="space-y-1">
+          <Label htmlFor="shipping-country" className="text-xs text-muted-foreground">
+            País de entrega
+          </Label>
+          <select
+            id="shipping-country"
+            className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+            value={shippingCountry}
+            onChange={(e) => onCountryChange(e.target.value)}
+          >
+            <option value="">Escolha o país…</option>
+            {servedCountries.map((c) => (
+              <option key={c} value={c}>
+                {countryName(c)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {totalWeight !== null && totalWeight > 0 && (
         <p className="text-xs text-muted-foreground">
           Peso total: {totalWeight >= 1 ? `${totalWeight.toFixed(2)} kg` : `${Math.round(totalWeight * 1000)} g`}
         </p>
       )}
+
       {shippingLoading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground py-3">
           <Loader2 className="h-4 w-4 animate-spin" />
           A calcular portes...
         </div>
-      ) : overWeight ? (
+      ) : shippingError ? (
         <div className="flex items-center gap-2 text-sm text-amber-600 border border-amber-200 rounded-lg p-3 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800">
           <AlertTriangle className="h-4 w-4 flex-shrink-0" />
-          <span>Peso excede 10kg. Contacte-nos para orçamento de envio personalizado.</span>
+          <span>Não foi possível calcular os portes. Tente novamente.</span>
         </div>
-      ) : cttOptions.length > 0 ? (
+      ) : shippingOptions.length > 0 ? (
         <RadioGroup value={selectedShippingId} onValueChange={onSelectShipping}>
-          {cttOptions.map((option) => (
+          {shippingOptions.map((option) => (
             <div
               key={option.id}
               className={cn(
@@ -55,13 +96,32 @@ export function CheckoutShippingSection({
                 <RadioGroupItem value={option.id} />
                 <div>
                   <p className="text-sm font-medium">{option.name}</p>
-                  <p className="text-xs text-muted-foreground">Estimativa da transportadora: {option.estimate}</p>
+                  {option.estimate && (
+                    <p className="text-xs text-muted-foreground">Prazo indicado pela loja: {option.estimate}</p>
+                  )}
+                  {option.freeShippingApplied && (
+                    <p className="text-xs text-green-600">Portes grátis nesta encomenda</p>
+                  )}
                 </div>
               </div>
-              <span className="text-sm font-medium">€{option.price.toFixed(2)}</span>
+              <span className="text-sm font-medium">
+                {option.price === 0 ? "Grátis" : `€${option.price.toFixed(2)}`}
+              </span>
             </div>
           ))}
         </RadioGroup>
+      ) : shippingMessages.length > 0 ? (
+        <div className="space-y-2">
+          {shippingMessages.map((m) => (
+            <div
+              key={m}
+              className="flex items-center gap-2 text-sm text-amber-600 border border-amber-200 rounded-lg p-3 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800"
+            >
+              <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+              <span>{m}</span>
+            </div>
+          ))}
+        </div>
       ) : (
         <p className="text-sm text-muted-foreground">Nenhuma opção de envio disponível.</p>
       )}
