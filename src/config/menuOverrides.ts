@@ -20,6 +20,19 @@ import { buildElementKey, type PageElementKind } from "@/config/pageElements";
 export type MenuVisibility = "visible" | "locked" | "hidden";
 export type MenuItemType = "top_group" | "nav_group" | "route" | "element";
 
+/** Definições indispensáveis para quem administra o workspace ativo. */
+export const WORKSPACE_SETTINGS_ROUTE_KEYS = new Set([
+  "settings-main",
+  "settings-workspace",
+]);
+
+export function canAccessHiddenWorkspaceSettings(
+  routeKey: string,
+  canManageWorkspace: boolean,
+): boolean {
+  return canManageWorkspace && WORKSPACE_SETTINGS_ROUTE_KEYS.has(routeKey);
+}
+
 export interface MenuOverride {
   item_type: MenuItemType;
   item_key: string;

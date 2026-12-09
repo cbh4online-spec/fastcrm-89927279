@@ -16,9 +16,10 @@ import {
 } from "@/config/routeManifest";
 import { useWorkspaceModules } from "@/hooks/useWorkspaceModules";
 import { useMenuPermissions } from "@/hooks/useMenuPermissions";
+import { useCapability } from "@/hooks/useCapability";
 import { useAppMode } from "@/hooks/useAppMode";
 import { useMenuOverrideMap } from "@/hooks/useWorkspaceMenuOverrides";
-import { resolveRouteVisibility, isGlobalAdminRoute } from "@/config/menuOverrides";
+import { resolveRouteVisibility, isGlobalAdminRoute, canAccessHiddenWorkspaceSettings } from "@/config/menuOverrides";
 import { useUserRole } from "@/hooks/useUserRole";
 import {
   CommandDialog,
@@ -78,6 +79,7 @@ function GlobalSearchDialog({ open, setOpen }: { open: boolean; setOpen: (open: 
 
   const { installedModuleIds } = useWorkspaceModules();
   const { canAccessMenu } = useMenuPermissions();
+  const canManageWorkspace = useCapability("workspace.manage");
   const { mode } = useAppMode();
   const { map: menuOverrideMap, isReady: menuOverridesReady } = useMenuOverrideMap();
   const { isSuperAdmin } = useUserRole();
@@ -85,14 +87,19 @@ function GlobalSearchDialog({ open, setOpen }: { open: boolean; setOpen: (open: 
   // Rotas pesquisáveis, respeitando permissões, módulos e modo. Sem rotas parametrizadas.
   const searchableRoutes = useMemo<RouteEntry[]>(() => {
     if (!menuOverridesReady) return [];
-    return getSearchableRoutes(installedModuleIds, canAccessMenu, mode).filter(
+    return getSearchableRoutes(
+      installedModuleIds,
+      (key) => canAccessMenu(key) || canAccessHiddenWorkspaceSettings(key, canManageWorkspace),
+      mode,
+    ).filter(
       (r) =>
         !!r.href &&
         !r.href.includes(":") &&
         ((isSuperAdmin && isGlobalAdminRoute(r)) ||
+          canAccessHiddenWorkspaceSettings(r.key, canManageWorkspace) ||
           resolveRouteVisibility(menuOverrideMap, r) === "visible"),
     );
-  }, [installedModuleIds, canAccessMenu, mode, menuOverrideMap, menuOverridesReady, isSuperAdmin]);
+  }, [installedModuleIds, canAccessMenu, canManageWorkspace, mode, menuOverrideMap, menuOverridesReady, isSuperAdmin]);
 
   const groupLabelByKey = useMemo(() => {
     const m = new Map<TopLevelGroup, string>();
