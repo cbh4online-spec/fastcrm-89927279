@@ -57,6 +57,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  ExternalLink,
+  EyeOff,
 } from "lucide-react";
 import { LocationMapEmbed } from "./LocationMapEmbed";
 import { format } from "date-fns";
@@ -102,6 +104,8 @@ import { ProductAICommerceTab } from "@/components/ai-commerce/ProductAICommerce
 import type { CommerceProduct } from "@/lib/ai-commerce/types";
 import { useProductImages } from "@/hooks/useProductImages";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
+import { resolveProductStoreLink } from "@/lib/store/productStoreLink";
+import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import { WorkspaceLogo } from "@/components/workspace/WorkspaceLogo";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { MarginProtectionCard } from "./pricing/MarginProtectionCard";
@@ -260,6 +264,13 @@ export function ProductDetailDialog({
   const isBundle = product.product_type === "composite";
   const isSessions = product.product_type === "sessions";
   const alerts = generateProductAlerts(product, stats);
+  // Só mostra o link quando a página pública abre mesmo o produto (mesmas condições de useStoreProduct).
+  const storeLink = resolveProductStoreLink(product as typeof product & { store_slug?: string | null; ai_commerce_gate_blocked?: boolean | null }, {
+    baseUrl: getPublicBaseUrl(),
+    storeSlug: storeSettings?.store_slug,
+    workspaceSlug: currentWorkspace?.slug,
+    workspaceId: currentWorkspace?.id,
+  });
 
   return (
     <>
@@ -363,7 +374,7 @@ export function ProductDetailDialog({
                     <DialogHeader className="text-left">
                       <DialogTitle className="text-lg leading-tight">{product.name}</DialogTitle>
                     </DialogHeader>
-                    <div className="mt-2">
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
                       <SendProductByWhatsAppButton
                         productId={product.id}
                         productName={product.name}
@@ -371,6 +382,19 @@ export function ProductDetailDialog({
                         productImageUrl={mainImage?.url ?? null}
                         productLink={currentWorkspace?.slug ? `/store/${currentWorkspace.slug}/product/${product.id}` : null}
                       />
+                      {storeLink.available && storeLink.url ? (
+                        <Button asChild variant="outline" size="sm" className="gap-1.5">
+                          <a href={storeLink.url} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            Ver na loja online
+                          </a>
+                        </Button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                          <EyeOff className="h-3.5 w-3.5" />
+                          {storeLink.message}
+                        </span>
+                      )}
                     </div>
 
                     {/* Badges + Price + SKU — tudo numa zona compacta */}
