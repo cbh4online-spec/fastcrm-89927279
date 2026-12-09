@@ -5,12 +5,14 @@ import { trackEvent } from "@/lib/analytics";
 import { toast } from "sonner";
 import type { CartItem } from "@/contexts/StoreCartContext";
 
-export interface CTTShippingOption {
+/** Opção de envio calculada pela função store-shipping-quote. */
+export interface StoreShippingOption {
   id: string;
   name: string;
   price: number;
-  estimate: string;
-  maxWeight: number;
+  estimate: string | null;
+  zoneName: string | null;
+  freeShippingApplied: boolean;
 }
 
 interface UseCheckoutPricingOptions {
@@ -33,72 +35,20 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
   const [couponLoading, setCouponLoading] = useState(false);
 
   const [selectedShippingId, setSelectedShippingId] = useState("");
-  const [cttOptions, setCttOptions] = useState<CTTShippingOption[]>([]);
+  const [shippingCountry, setShippingCountry] = useState("");
+  const [shippingOptions, setShippingOptions] = useState<StoreShippingOption[]>([]);
   const [shippingLoading, setShippingLoading] = useState(false);
   const [shippingError, setShippingError] = useState(false);
-  const [totalWeight, setTotalWeight] = useState(0);
-  const [overWeight, setOverWeight] = useState(false);
+  const [totalWeight, setTotalWeight] = useState<number | null>(null);
+  const [shippingMessages, setShippingMessages] = useState<string[]>([]);
+  const [servedCountries, setServedCountries] = useState<string[]>([]);
+  const [requiresShipping, setRequiresShipping] = useState(true);
 
   const [appliedGiftCard, setAppliedGiftCard] = useState<{
     id: string;
     code: string;
     current_balance: number;
   } | null>(null);
-
-  // Fetch product weights
-  useEffect(() => {
-    if (items.length === 0) return;
-    const fetchWeights = async () => {
-      const productIds = items.map((i) => i.productId);
-      const { data } = await supabase
-        .from("products")
-        .select("id, weight")
-        .in("id", productIds);
-
-      const weightMap = new Map<string, number>();
-      (data || []).forEach((p: any) => {
-        if (!p.weight) {
-          console.warn(`[Shipping] Produto ${p.id} sem peso definido — usando fallback 0.5 kg`);
-        }
-        weightMap.set(p.id, p.weight ? Number(p.weight) : 0.5);
-      });
-
-      const total = items.reduce((sum, item) => {
-        const w = weightMap.get(item.productId) || 0.5;
-        return sum + w * item.quantity;
-      }, 0);
-      setTotalWeight(Math.round(total * 1000) / 1000);
-    };
-    fetchWeights();
-  }, [items]);
-
-  // Fetch CTT shipping options
-  useEffect(() => {
-    if (totalWeight <= 0) return;
-    const fetchShipping = async () => {
-      setShippingLoading(true);
-      setShippingError(false);
-      try {
-        const { data, error } = await supabase.functions.invoke("calculate-shipping", {
-          body: { totalWeightKg: totalWeight },
-        });
-        if (!error && data?.success) {
-          setCttOptions(data.options || []);
-          setOverWeight(data.overWeight || false);
-          if (data.options?.length > 0 && !selectedShippingId) {
-            setSelectedShippingId(data.options[0].id);
-          }
-        } else {
-          setShippingError(true);
-        }
-      } catch {
-        setShippingError(true);
-      } finally {
-        setShippingLoading(false);
-      }
-    };
-    fetchShipping();
-  }, [totalWeight]);
 
   const handleApplyCoupon = async () => {
     if (!couponCode.trim()) return;
@@ -169,8 +119,61 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
       })()
     : 0;
 
-  const selectedCttOption = cttOptions.find((o) => o.id === selectedShippingId);
-  const effectiveShippingCost = selectedCttOption?.price ?? 0;
+  // Portes: peso da ficha de cada produto × quantidade + regras de envio da loja.
+  // A cotação vem do servidor; a create-store-checkout volta a calcular.
+  const cartKey = items.map((i) => `${i.productId}:${i.quantity}`).join("|");
+  const subtotalAfterDiscount = Math.max(0, subtotal - discountAmount);
+  useEffect(() => {
+    if (items.length === 0 || !wsId) return;
+    let cancelled = false;
+    const fetchShipping = async () => {
+      setShippingLoading(true);
+      setShippingError(false);
+      try {
+        const { data, error } = await supabase.functions.invoke("store-shipping-quote", {
+          body: {
+            workspaceId: wsId,
+            items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+            country: shippingCountry || null,
+            subtotalAfterDiscount,
+          },
+        });
+        if (cancelled) return;
+        if (error || !data?.success) {
+          setShippingError(true);
+          setShippingOptions([]);
+          return;
+        }
+        const options: StoreShippingOption[] = data.options || [];
+        setShippingOptions(options);
+        setTotalWeight(typeof data.totalWeightKg === "number" ? data.totalWeightKg : null);
+        setShippingMessages(Array.isArray(data.messages) ? data.messages : []);
+        setRequiresShipping(data.requiresShipping !== false);
+        const served: string[] = Array.isArray(data.servedCountries) ? data.servedCountries : [];
+        setServedCountries(served);
+        // Destino por omissão só quando é inequívoco: Portugal servido, ou um único país.
+        if (!shippingCountry && served.length > 0) {
+          const fallback = served.includes("PT") ? "PT" : served.length === 1 ? served[0] : "";
+          if (fallback) setShippingCountry(fallback);
+        }
+        setSelectedShippingId((current) =>
+          options.some((o) => o.id === current) ? current : options[0]?.id ?? "",
+        );
+      } catch {
+        if (!cancelled) setShippingError(true);
+      } finally {
+        if (!cancelled) setShippingLoading(false);
+      }
+    };
+    fetchShipping();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartKey, wsId, shippingCountry, subtotalAfterDiscount]);
+
+  const selectedShippingOption = shippingOptions.find((o) => o.id === selectedShippingId);
+  const effectiveShippingCost = selectedShippingOption?.price ?? 0;
 
   const giftCardAmount = appliedGiftCard
     ? moneyToNumber(
@@ -197,12 +200,16 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
     // Shipping
     selectedShippingId,
     setSelectedShippingId,
-    cttOptions,
+    shippingOptions,
     shippingLoading,
     shippingError,
     totalWeight,
-    overWeight,
-    selectedCttOption,
+    shippingMessages,
+    shippingCountry,
+    setShippingCountry,
+    servedCountries,
+    requiresShipping,
+    selectedShippingOption,
     effectiveShippingCost,
     // Gift Card
     appliedGiftCard,
