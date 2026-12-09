@@ -1674,6 +1674,13 @@
       "when": 1796761102791,
       "tag": "0238_service_role_policies_match_database",
       "breakpoints": true
+    },
+    {
+      "idx": 239,
+      "version": "7",
+      "when": 1796810889370,
+      "tag": "0239_invoice_stock_out",
+      "breakpoints": true
     }
   ]
 }
