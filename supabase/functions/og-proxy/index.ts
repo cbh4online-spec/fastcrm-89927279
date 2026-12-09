@@ -355,7 +355,7 @@ Deno.serve(async (req) => {
           const [wsSlug, productId] = parts;
           const { data: product } = await supabase
             .from("products")
-            .select("name, short_description, images, base_price, currency, category")
+            .select("name, short_description, images, primary_image_index, base_price, currency, category")
             .eq("id", productId)
             .single();
           if (product) {
@@ -364,7 +364,9 @@ Deno.serve(async (req) => {
             // Resolve image: try images array first, then product_images table
             const imgArr = product.images as string[] | null;
             if (imgArr && imgArr.length > 0) {
-              pageImage = imgArr[0];
+              // Imagem principal da ficha (primary_image_index), como na loja.
+              const idx = typeof product.primary_image_index === "number" ? product.primary_image_index : 0;
+              pageImage = (typeof imgArr[idx] === "string" && imgArr[idx]) || imgArr[0];
             } else {
               // Fallback to product_images table
               const { data: piRows } = await supabase
