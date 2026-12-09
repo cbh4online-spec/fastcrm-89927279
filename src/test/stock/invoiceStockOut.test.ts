@@ -10,6 +10,10 @@ const migration = readFileSync(
   resolve(__dirname, "../../../drizzle/migrations/0239_invoice_stock_out.sql"),
   "utf8",
 );
+const migration0241 = readFileSync(
+  resolve(__dirname, "../../../drizzle/migrations/0241_invoice_stock_reference_text.sql"),
+  "utf8",
+);
 const migration0240 = readFileSync(
   resolve(__dirname, "../../../drizzle/migrations/0240_invoice_stock_physical_products.sql"),
   "utf8",
@@ -35,7 +39,7 @@ async function stock(productId: string): Promise<number | null> {
 async function movements(ref: string) {
   const r = await db.query<{ movement_type: string; quantity: number; reason: string; balance_after: number }>(
     `SELECT movement_type, quantity::float AS quantity, reason, balance_after::float AS balance_after
-       FROM public.product_stock_movements WHERE reference_id = $1 ORDER BY created_at, id`,
+       FROM public.product_stock_movements WHERE reference_id = $1::text ORDER BY created_at, id`,
     [ref],
   );
   return r.rows;
@@ -69,8 +73,11 @@ beforeEach(async () => {
       product_id uuid, quantity numeric NOT NULL DEFAULT 1);
     CREATE TABLE public.product_stock_movements (
       id bigserial PRIMARY KEY, workspace_id uuid NOT NULL, product_id uuid NOT NULL, variant_id uuid, location_id uuid,
-      movement_type text NOT NULL, quantity numeric NOT NULL, reason text, reference_type text, reference_id uuid,
-      notes text, unit_cost numeric, balance_after numeric, created_by uuid, created_at timestamptz DEFAULT clock_timestamp());
+      movement_type text NOT NULL CHECK (movement_type IN ('in', 'out', 'adjustment', 'reserve', 'release', 'transfer', 'return')),
+      quantity integer NOT NULL,
+      reason text CHECK (reason IN ('purchase', 'sale', 'manual_adjustment', 'damage', 'theft', 'return', 'correction', 'proposal_reserve', 'order_reserve', 'production', 'transfer', 'other')),
+      reference_type text, reference_id text,
+      notes text, unit_cost numeric(12,2), balance_after integer, created_by uuid, created_at timestamptz DEFAULT clock_timestamp());
     INSERT INTO public.products(id, workspace_id, track_stock, stock_quantity, avg_cost) VALUES
       ('${P_TRACKED}', '${WS}', true, 10, 40),
       ('${P_UNTRACKED}', '${WS}', false, 10, 40),
@@ -81,6 +88,7 @@ beforeEach(async () => {
   `);
   await db.exec(migration);
   await db.exec(migration0240);
+  await db.exec(migration0241);
 }, 60_000);
 
 describe("Saída de stock na emissão da fatura", () => {
@@ -221,7 +229,7 @@ describe("Produtos físicos sem controlo de stock (0240)", () => {
     await setStatus(NC, "sent");
     expect(await stock(P_PHYSICAL)).toBe(2);
     const r = await db.query<{ c: number }>(
-      `SELECT unit_cost::float AS c FROM public.product_stock_movements WHERE reference_id = $1`, [NC]);
+      `SELECT unit_cost::float AS c FROM public.product_stock_movements WHERE reference_id = $1::text`, [NC]);
     expect(r.rows[0].c).toBe(58.05);
   });
 
@@ -237,5 +245,17 @@ describe("Produtos físicos sem controlo de stock (0240)", () => {
     expect(await stock(P_PHYSICAL)).toBeNull();
     await createInvoice(NC, "sent", "invoice", [[P_PHYSICAL, 1]]);
     expect(await stock(P_PHYSICAL)).toBeNull();
+  });
+});
+
+describe("Segurança da fatura (0241)", () => {
+  it("um erro no stock nunca impede a mudança de estado da fatura", async () => {
+    await createInvoice(INV, "draft", "invoice", [[P_PHYSICAL, 1]]);
+    // Força um erro dentro do cálculo do stock (tabela de movimentos indisponível).
+    await db.exec(`ALTER TABLE public.product_stock_movements RENAME TO psm_off`);
+    await setStatus(INV, "sent");
+    const r = await db.query<{ status: string }>(`SELECT status FROM public.invoices WHERE id = $1`, [INV]);
+    expect(r.rows[0].status).toBe("sent");
+    await db.exec(`ALTER TABLE public.psm_off RENAME TO product_stock_movements`);
   });
 });
