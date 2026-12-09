@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Search, Package, Check } from "lucide-react";
+import { Search, Package, Check, ChevronRight, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useProducts } from "@/hooks/useProducts";
 import { useProductCategoriesList } from "@/hooks/useProductCategories";
 import { useDebounce } from "@/hooks/useDebounce";
-import { filterInvoiceProducts } from "@/lib/invoices/productPicker";
+import { categoryLevel, categoryScope, filterInvoiceProducts } from "@/lib/invoices/productPicker";
 import type { Product } from "@/types/product";
 
 interface InvoiceProductSelectorProps {
@@ -24,7 +24,8 @@ export function InvoiceProductSelector({
   onRemoveProduct,
 }: InvoiceProductSelectorProps) {
   const [search, setSearch] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  /** Categoria aberta (id em product_categories); null = todas. */
+  const [categoryId, setCategoryId] = useState<string | null>(null);
 
   const debouncedSearch = useDebounce(search.trim(), 250);
   const isSearching = search.trim().length > 0;
@@ -37,10 +38,19 @@ export function InvoiceProductSelector({
 
   // Filtra também no browser: enquanto a nova pesquisa carrega, a lista anterior
   // (placeholderData) não pode aparecer como se fosse o resultado; e o código exato vem primeiro.
+  const { path, children } = useMemo(() => categoryLevel(categories, categoryId), [categories, categoryId]);
+  const scope = useMemo(() => categoryScope(categories, categoryId), [categories, categoryId]);
+  const currentCategory = path[path.length - 1] ?? null;
+
   const filteredProducts = useMemo(
-    () => filterInvoiceProducts(products, { search, category: categoryFilter }),
-    [products, search, categoryFilter],
+    () => filterInvoiceProducts(products, { search, category: scope }),
+    [products, search, scope],
   );
+  const hasFilters = isSearching || !!categoryId;
+  const clearFilters = () => {
+    setSearch("");
+    setCategoryId(null);
+  };
   const waitingForSearch = isSearching && (search.trim() !== debouncedSearch || isFetching);
 
   const handleProductClick = (product: Product) => {
@@ -71,32 +81,41 @@ export function InvoiceProductSelector({
         />
       </div>
 
-      {/* Category Filter: escondido durante a pesquisa e com altura limitada, para não empurrar os resultados */}
-      {isSearching && categoryFilter && (
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span>Na categoria «{categoryFilter}»</span>
-          <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => setCategoryFilter(null)}>
-            Pesquisar em todas
+      {/* Categoria escolhida (caminho) e limpar filtros */}
+      {hasFilters && (
+        <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" data-testid="invoice-category-path">
+          <button type="button" className="hover:text-foreground hover:underline" onClick={() => setCategoryId(null)}>
+            Todas as categorias
+          </button>
+          {path.map((c, i) => (
+            <span key={c.id} className="flex items-center gap-1">
+              <ChevronRight className="h-3 w-3" />
+              {i === path.length - 1 ? (
+                <span className="font-medium text-foreground">{c.name}</span>
+              ) : (
+                <button type="button" className="hover:text-foreground hover:underline" onClick={() => setCategoryId(c.id)}>
+                  {c.name}
+                </button>
+              )}
+            </span>
+          ))}
+          <Button variant="ghost" size="sm" className="ml-auto h-6 px-2 text-xs" onClick={clearFilters}>
+            <X className="mr-1 h-3 w-3" />
+            Limpar filtros
           </Button>
         </div>
       )}
-      {!isSearching && categories && categories.length > 0 && (
+
+      {/* Só o nível atual: categorias de topo ou subcategorias da aberta; escondido durante a pesquisa */}
+      {!isSearching && children.length > 0 && (
         <div className="flex max-h-[4.25rem] flex-wrap gap-1.5 overflow-y-auto" data-testid="invoice-category-chips">
-          <Button
-            variant={categoryFilter === null ? "default" : "outline"}
-            size="sm"
-            className="h-7 text-xs"
-            onClick={() => setCategoryFilter(null)}
-          >
-            Todos
-          </Button>
-          {categories.map((cat) => (
+          {children.map((cat) => (
             <Button
               key={cat.id}
-              variant={categoryFilter === cat.name ? "default" : "outline"}
+              variant="outline"
               size="sm"
               className="h-7 text-xs"
-              onClick={() => setCategoryFilter(cat.name)}
+              onClick={() => setCategoryId(cat.id)}
             >
               {cat.name}
             </Button>
@@ -116,6 +135,11 @@ export function InvoiceProductSelector({
           <div className="flex flex-col items-center justify-center h-[150px] text-center">
             <Package className="h-8 w-8 text-muted-foreground/30 mb-2" />
             <p className="text-sm text-muted-foreground">Sem produtos encontrados</p>
+            {currentCategory && isSearching && (
+              <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => setCategoryId(null)}>
+                Pesquisar em todas as categorias
+              </Button>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2">

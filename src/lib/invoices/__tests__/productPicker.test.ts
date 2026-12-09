@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Product } from "@/types/product";
-import { compactCode, filterInvoiceProducts } from "../productPicker";
+import { categoryLevel, categoryScope, compactCode, filterInvoiceProducts, isFlatCategoryList } from "../productPicker";
 
 const p = (id: string, name: string, sku: string | null, category: string | null = null): Product =>
   ({ id, name, sku, category, barcode: null } as unknown as Product);
@@ -49,5 +49,65 @@ describe("pedido ao servidor", () => {
     const { searchNormWords } = await import("@/lib/search/searchNorm");
     expect(searchNormWords("AJ-KEYPAD-W")).toEqual(["aj-keypad-w"]);
     expect(searchNormWords(" aj keypad w ")).toEqual(["aj", "keypad", "w"]);
+  });
+});
+
+
+const W = "ws";
+const cats = [
+  { id: "seg", workspace_id: W, name: "Segurança", parent_id: null },
+  { id: "tec", workspace_id: W, name: "Teclados", parent_id: "seg" },
+  { id: "det", workspace_id: W, name: "Detetores", parent_id: "seg" },
+  { id: "pir", workspace_id: W, name: "PIR com câmara", parent_id: "det" },
+  { id: "abr", workspace_id: W, name: "Abreportas", parent_id: null },
+  { id: "orf", workspace_id: W, name: "Órfã", parent_id: "apagada" },
+];
+
+describe("navegação por categorias (parent_id)", () => {
+  it("sem categoria aberta mostra só as de topo (e as órfãs)", () => {
+    const { path, children } = categoryLevel(cats, null);
+    expect(path).toEqual([]);
+    expect(children.map((c) => c.id)).toEqual(["seg", "abr", "orf"]);
+  });
+
+  it("ao abrir uma categoria mostra só as subcategorias dela e o caminho", () => {
+    expect(categoryLevel(cats, "seg").children.map((c) => c.id)).toEqual(["tec", "det"]);
+    const lvl = categoryLevel(cats, "pir");
+    expect(lvl.path.map((c) => c.name)).toEqual(["Segurança", "Detetores", "PIR com câmara"]);
+    expect(lvl.children).toEqual([]);
+  });
+
+  it("dados planos são detetados e não se inventa hierarquia pelos nomes", () => {
+    const flat = [
+      { id: "a", workspace_id: W, name: "Acessórios de Segurança", parent_id: null },
+      { id: "b", workspace_id: W, name: "Acessórios de Segurança / Ajax Fibra", parent_id: null },
+    ];
+    expect(isFlatCategoryList(flat)).toBe(true);
+    expect(categoryLevel(flat, null).children).toHaveLength(2);
+    expect(categoryLevel(flat, "a").children).toEqual([]);
+    expect(isFlatCategoryList(cats)).toBe(false);
+  });
+
+  it("filtrar por uma categoria inclui as subcategorias; por subcategoria aceita categoria=pai + subcategoria", () => {
+    const prods = [
+      { id: "k", name: "KeyPad", sku: "AJ-KEYPAD-W", category: "Teclados" },
+      { id: "m", name: "MotionCam", sku: "AJ-MOTIONCAM-W", category: "PIR com câmara" },
+      { id: "m2", name: "MotionCam PhOD", sku: "AJ-MOTIONCAM-PHOD-B", category: "Segurança", subcategory: "PIR com câmara" },
+      { id: "x", name: "Abreporta", sku: "AB-1", category: "Abreportas" },
+      { id: "y", name: "Outro", sku: "Z-1", category: "Abreportas", subcategory: "PIR com câmara" },
+    ] as unknown as Product[];
+    expect(filterInvoiceProducts(prods, { category: categoryScope(cats, "seg") }).map((p) => p.id)).toEqual(["k", "m", "m2"]);
+    expect(filterInvoiceProducts(prods, { category: categoryScope(cats, "pir") }).map((p) => p.id)).toEqual(["m", "m2"]);
+    expect(categoryScope(cats, null)).toBeNull();
+  });
+
+  it("pesquisa por código sem categoria: AJ-MOTIONCAM (parcial) e AJ-MOTIONCAM-PHOD-B (exato)", () => {
+    const prods = [
+      p("m", "MotionCam", "AJ-MOTIONCAM-W"),
+      p("m2", "MotionCam PhOD", "AJ-MOTIONCAM-PHOD-B"),
+      p("k", "KeyPad", "AJ-KEYPAD-W"),
+    ];
+    expect(filterInvoiceProducts(prods, { search: "AJ-MOTIONCAM" }).map((x) => x.id)).toEqual(["m", "m2"]);
+    expect(filterInvoiceProducts(prods, { search: "AJ-MOTIONCAM-PHOD-B" }).map((x) => x.id)).toEqual(["m2"]);
   });
 });
