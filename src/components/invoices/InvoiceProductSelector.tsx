@@ -8,6 +8,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProducts } from "@/hooks/useProducts";
 import { useProductCategoriesList } from "@/hooks/useProductCategories";
+import { useDebounce } from "@/hooks/useDebounce";
+import { filterInvoiceProducts } from "@/lib/invoices/productPicker";
 import type { Product } from "@/types/product";
 
 interface InvoiceProductSelectorProps {
@@ -24,17 +26,22 @@ export function InvoiceProductSelector({
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
 
-  const { data: products, isLoading } = useProducts({
+  const debouncedSearch = useDebounce(search.trim(), 250);
+  const isSearching = search.trim().length > 0;
+
+  const { data: products, isLoading, isFetching } = useProducts({
     status: "active",
-    search: search || undefined,
+    search: debouncedSearch || undefined,
   });
   const { data: categories } = useProductCategoriesList();
 
-  const filteredProducts = useMemo(() => {
-    if (!products) return [];
-    if (!categoryFilter) return products;
-    return products.filter((p) => p.category === categoryFilter);
-  }, [products, categoryFilter]);
+  // Filtra também no browser: enquanto a nova pesquisa carrega, a lista anterior
+  // (placeholderData) não pode aparecer como se fosse o resultado; e o código exato vem primeiro.
+  const filteredProducts = useMemo(
+    () => filterInvoiceProducts(products, { search, category: categoryFilter }),
+    [products, search, categoryFilter],
+  );
+  const waitingForSearch = isSearching && (search.trim() !== debouncedSearch || isFetching);
 
   const handleProductClick = (product: Product) => {
     if (selectedProductIds.includes(product.id)) {
@@ -64,9 +71,17 @@ export function InvoiceProductSelector({
         />
       </div>
 
-      {/* Category Filter */}
-      {categories && categories.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+      {/* Category Filter: escondido durante a pesquisa e com altura limitada, para não empurrar os resultados */}
+      {isSearching && categoryFilter && (
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span>Na categoria «{categoryFilter}»</span>
+          <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => setCategoryFilter(null)}>
+            Pesquisar em todas
+          </Button>
+        </div>
+      )}
+      {!isSearching && categories && categories.length > 0 && (
+        <div className="flex max-h-[4.25rem] flex-wrap gap-1.5 overflow-y-auto" data-testid="invoice-category-chips">
           <Button
             variant={categoryFilter === null ? "default" : "outline"}
             size="sm"
@@ -91,7 +106,7 @@ export function InvoiceProductSelector({
 
       {/* Products Grid */}
       <ScrollArea className="h-[200px]">
-        {isLoading ? (
+        {isLoading || (waitingForSearch && filteredProducts.length === 0) ? (
           <div className="grid grid-cols-2 gap-2">
             {[...Array(4)].map((_, i) => (
               <Skeleton key={i} className="h-16 rounded-lg" />
@@ -119,6 +134,9 @@ export function InvoiceProductSelector({
                   <div className="flex items-start justify-between gap-1">
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-medium truncate">{product.name}</p>
+                      {product.sku && product.sku !== product.name && (
+                        <p className="text-[11px] text-muted-foreground truncate">{product.sku}</p>
+                      )}
                       <p className="text-xs text-primary font-semibold">
                         {formatPrice(product.base_price || 0)}
                         <span className="ml-1 font-normal text-muted-foreground">
