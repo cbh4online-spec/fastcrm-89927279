@@ -12,7 +12,7 @@ import {
   CheckCircle2,
   Loader2,
 } from "lucide-react";
-import { useProductStats } from "@/hooks/useProductStats";
+import { useProductStats, useProductInvoiceSales } from "@/hooks/useProductStats";
 
 interface ProductKPICardsProps {
   productId: string;
@@ -23,7 +23,10 @@ type Period = "30d" | "90d" | "1y";
 
 export function ProductKPICards({ productId, currency = "EUR" }: ProductKPICardsProps) {
   const [period, setPeriod] = useState<Period>("30d");
-  const { data: stats, isLoading } = useProductStats(productId);
+  const { data: stats, isLoading: statsLoading } = useProductStats(productId);
+  // Receita, Vendas e Ticket médio vêm das faturas emitidas (a vista só conta propostas aceites).
+  const { data: sales, isLoading: salesLoading } = useProductInvoiceSales(productId);
+  const isLoading = statsLoading || salesLoading;
   // Tem de ser chamado antes de qualquer return (regras dos hooks) — senão a ficha crasha e fecha.
   const canViewCostMargin = useCanViewCostMargin();
 
@@ -42,34 +45,7 @@ export function ProductKPICards({ productId, currency = "EUR" }: ProductKPICards
     );
   }
 
-  const getRevenueByPeriod = () => {
-    if (!stats) return 0;
-    switch (period) {
-      case "30d":
-        return stats.revenue_30d;
-      case "90d":
-        return stats.revenue_90d;
-      case "1y":
-        return stats.revenue_1y;
-      default:
-        return stats.total_revenue;
-    }
-  };
-
-  const getSalesByPeriod = () => {
-    if (!stats) return 0;
-    // We only have sales_30d from the view, so approximate for other periods
-    switch (period) {
-      case "30d":
-        return stats.sales_30d;
-      case "90d":
-        return Math.round(stats.total_sales * 0.25); // Approximate
-      case "1y":
-        return stats.total_sales;
-      default:
-        return stats.total_sales;
-    }
-  };
+  const periodSales = sales?.periods[period];
 
   const periodLabels: Record<Period, string> = {
     "30d": "30 dias",
@@ -78,9 +54,14 @@ export function ProductKPICards({ productId, currency = "EUR" }: ProductKPICards
   };
 
   const allTiles = [
-    { label: "Receita", icon: DollarSign, value: formatCurrency(getRevenueByPeriod()), hint: periodLabels[period] },
-    { label: "Vendas", icon: ShoppingCart, value: String(getSalesByPeriod()), hint: periodLabels[period] },
-    { label: "Ticket Médio", icon: Target, value: stats?.avg_ticket ? formatCurrency(stats.avg_ticket) : "—" },
+    { label: "Receita", icon: DollarSign, value: formatCurrency(periodSales?.revenue ?? 0), hint: `${periodLabels[period]} · s/IVA` },
+    { label: "Vendas", icon: ShoppingCart, value: String(periodSales?.sales ?? 0), hint: `${periodLabels[period]} · faturas emitidas` },
+    {
+      label: "Ticket Médio",
+      icon: Target,
+      value: periodSales?.sales ? formatCurrency(periodSales.avgTicket) : "—",
+      hint: periodLabels[period],
+    },
     { label: "Margem Média", icon: Percent, value: stats?.avg_margin_pct != null ? `${stats.avg_margin_pct.toFixed(1)}%` : "—" },
     { label: "Comissão Total", icon: TrendingUp, value: stats?.total_commission ? formatCurrency(stats.total_commission) : "—" },
     {
@@ -131,7 +112,7 @@ export function ProductKPICards({ productId, currency = "EUR" }: ProductKPICards
         })}
       </div>
 
-      {!stats?.total_sales && (
+      {!sales?.total.sales && (
         <p className="text-sm text-muted-foreground text-center py-2">
           Este produto ainda não tem vendas registadas.
         </p>
