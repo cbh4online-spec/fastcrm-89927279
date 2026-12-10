@@ -43,6 +43,9 @@ export default defineTool({
       const already = isUniqueViolation(inserted.error);
       if (inserted.error && !already) return errorResult("Não foi possível registar a oposição.");
 
+      // A oposição fica gravada mesmo que a paragem das sequências falhe (por exemplo, sem permissão
+      // de gestor nem responsabilidade pela lead); nesse caso o resultado di-lo explicitamente.
+      let sequenceStop: "stopped" | "no_record" | "failed" = "no_record";
       let stoppedTasks = 0;
       const entity = target.lead ?? target.contact;
       if (entity) {
@@ -52,17 +55,26 @@ export default defineTool({
           p_related_id: entity.id,
           p_sequence_id: null,
         });
-        if (!stop.error && typeof stop.data === "number") stoppedTasks = stop.data;
+        if (!stop.error && typeof stop.data === "number") {
+          sequenceStop = "stopped";
+          stoppedTasks = stop.data;
+        } else {
+          sequenceStop = "failed";
+        }
       }
 
-      ok = true;
+      ok = sequenceStop !== "failed";
       return jsonResult({
         registered: true,
         already_registered: already,
         phone,
         lead_id: target.lead?.id ?? null,
         contact_id: target.contact?.id ?? null,
+        sequence_stop: sequenceStop,
         stopped_sequence_tasks: stoppedTasks,
+        ...(sequenceStop === "failed"
+          ? { warning: "Oposição registada, mas não foi possível parar as sequências do registo (exige gestor ou responsável pela lead). Pare-as no FastCRM." }
+          : {}),
       });
     } catch (e) {
       if (e instanceof McpWhatsAppError) return errorResult(`${e.code}: ${e.message}`);
