@@ -1,5 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
+import { useStripPlatformSeo } from "./useStripPlatformSeo";
 
 interface ProductSeoImage {
   url: string;
@@ -44,6 +45,7 @@ interface ProductSeoHeadProps {
 const ALLOWED_SCHEMA_TYPES = ["Product", "SoftwareApplication", "Service", "Course"];
 
 export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg, reviewCount, images, primaryIndex, isOutOfStock, productImages, faq, aiSeo }: ProductSeoHeadProps) {
+  useStripPlatformSeo();
   const defaultCanonical = `${getPublicBaseUrl()}/store/${wsSlug}/product/${(product as any).store_slug || product.id}`;
   // Só aceita canonical do AI Commerce se apontar para esta própria loja.
   const canonical = aiSeo?.canonicalUrl?.startsWith(`${getPublicBaseUrl()}/store/${wsSlug}/`)

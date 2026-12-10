@@ -5,6 +5,7 @@ import { pt } from "date-fns/locale";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 import { Badge } from "@/components/ui/badge";
 import { TrendingDown, TrendingUp, Minus } from "lucide-react";
+import { formatEuro, validPriceHistory } from "@/lib/store/priceHistory";
 
 interface PriceHistoryChartProps {
   productId: string;
@@ -13,7 +14,8 @@ interface PriceHistoryChartProps {
 }
 
 export function PriceHistoryChart({ productId, currentPrice, currency = "EUR" }: PriceHistoryChartProps) {
-  const { data: history = [], isLoading } = usePriceHistory(productId);
+  const { data: rawHistory = [], isLoading } = usePriceHistory(productId);
+  const history = useMemo(() => validPriceHistory(rawHistory), [rawHistory]);
 
   const chartData = useMemo(() => {
     return history.map((h) => ({
@@ -50,7 +52,6 @@ export function PriceHistoryChart({ productId, currentPrice, currency = "EUR" }:
           )}
           {trend === "down" && <TrendingDown className="h-4 w-4 text-primary" />}
           {trend === "up" && <TrendingUp className="h-4 w-4 text-destructive" />}
-          {trend === "up" && <TrendingUp className="h-4 w-4 text-destructive" />}
           {trend === "stable" && <Minus className="h-4 w-4 text-muted-foreground" />}
         </div>
       </div>
@@ -73,7 +74,7 @@ export function PriceHistoryChart({ productId, currentPrice, currency = "EUR" }:
                 return (
                   <div className="bg-popover border rounded-lg px-3 py-2 shadow-md text-xs">
                     <p className="text-muted-foreground">{d.fullDate}</p>
-                    <p className="font-bold text-foreground">€{d.price.toFixed(2)}</p>
+                    <p className="font-bold text-foreground">{formatEuro(d.price, currency)}</p>
                   </div>
                 );
               }}
@@ -90,8 +91,8 @@ export function PriceHistoryChart({ productId, currentPrice, currency = "EUR" }:
       </div>
 
       <div className="flex justify-between text-[11px] text-muted-foreground">
-        <span>Mín: €{lowestPrice.toFixed(2)}</span>
-        <span>Máx: €{highestPrice.toFixed(2)}</span>
+        <span>Mín: {formatEuro(lowestPrice, currency)}</span>
+        <span>Máx: {formatEuro(highestPrice, currency)}</span>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
+import { useStripPlatformSeo } from "./useStripPlatformSeo";
 import type { StoreSettings } from "@/hooks/useStoreSettings";
 
 interface StoreSeoHeadProps {
@@ -11,6 +12,7 @@ interface StoreSeoHeadProps {
 }
 
 export function StoreSeoHead({ storeName, wsSlug, storeSettings, products }: StoreSeoHeadProps) {
+  useStripPlatformSeo();
   const canonical = `${getPublicBaseUrl()}/store/${wsSlug}`;
   const description = storeSettings?.store_description || "Explore os nossos produtos e serviços";
   const ogImage = storeSettings?.banner_url || storeSettings?.logo_url;
@@ -46,23 +48,23 @@ export function StoreSeoHead({ storeName, wsSlug, storeSettings, products }: Sto
 
   return (
     <Helmet>
-      <title>{storeName} | FastCRM</title>
+      <title>{storeName}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={canonical} />
       {/* Preconnect for Supabase storage images */}
       <link rel="preconnect" href="https://eumnfkccyvlyoyjchiwe.supabase.co" />
       <link rel="dns-prefetch" href="https://eumnfkccyvlyoyjchiwe.supabase.co" />
-      <meta property="og:title" content={`${storeName} | FastCRM`} />
+      <meta property="og:title" content={storeName} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content="website" />
       <meta property="og:url" content={canonical} />
-      <meta property="og:site_name" content="FastCRM" />
+      <meta property="og:site_name" content={storeName} />
       {ogImage && <meta property="og:image" content={ogImage} />}
       {ogImage && <meta property="og:image:width" content={ogWidth} />}
       {ogImage && <meta property="og:image:height" content={ogHeight} />}
       {ogImage && <meta property="og:image:type" content={ogImage.endsWith(".png") ? "image/png" : "image/jpeg"} />}
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={`${storeName} | FastCRM`} />
+      <meta name="twitter:title" content={storeName} />
       <meta name="twitter:description" content={description} />
       {ogImage && <meta name="twitter:image" content={ogImage} />}
       <script type="application/ld+json">{JSON.stringify(organizationJsonLd)}</script>
