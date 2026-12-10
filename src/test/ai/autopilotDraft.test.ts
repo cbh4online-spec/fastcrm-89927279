@@ -14,6 +14,7 @@ import {
   classifyIntent,
   notifyDraftReady,
   requestAutopilotDraft,
+  saveFixedDraft,
   validateIntent,
 } from "../../../supabase/functions/_shared/autopilot-drafts";
 import type { LLMDeps } from "../../../supabase/functions/_shared/llm-gateway";
@@ -295,6 +296,22 @@ describe("Auto-Pilot: pedido a ai-inbox-reply e aviso", () => {
   });
 });
 
+describe("Auto-Pilot: mensagens fixas do workspace", () => {
+  it("ficam em rascunho, sem IA nem quota", async () => {
+    const db = fakeDb();
+    const id = await saveFixedDraft(db.db as never, { workspaceId: WS, channel: "whatsapp", kind: "out_of_hours", text: "  Respondemos amanhã a partir das 9h. ", conversationId: CONV, leadId: LEAD });
+    expect(id).toBe("draft-1");
+    expect(db.drafts[0]).toMatchObject({ source: "fixed", body: "Respondemos amanhã a partir das 9h.", prompt_version: "fixed:out_of_hours", conversation_id: CONV, model: null });
+    expect(db.rpcCalls).toHaveLength(0);
+  });
+
+  it("texto vazio, sem destino ou falha ao gravar: null, nada enviado", async () => {
+    expect(await saveFixedDraft(fakeDb().db as never, { workspaceId: WS, channel: "telegram", kind: "out_of_hours", text: " ", groupId: GROUP })).toBeNull();
+    expect(await saveFixedDraft(fakeDb().db as never, { workspaceId: WS, channel: "whatsapp", kind: "handoff_notice", text: "Olá" })).toBeNull();
+    expect(await saveFixedDraft(fakeDb({ draftError: "x" }).db as never, { workspaceId: WS, channel: "whatsapp", kind: "handoff_notice", text: "Olá", conversationId: CONV })).toBeNull();
+  });
+});
+
 describe("Auto-Pilot: nenhum texto de IA é enviado sem revisão (código)", () => {
   const read = (p: string) => readFileSync(resolve(__dirname, "../../../supabase/functions", p), "utf8");
 
@@ -305,21 +322,21 @@ describe("Auto-Pilot: nenhum texto de IA é enviado sem revisão (código)", () 
     expect(src).toContain('action !== "autopilot_draft"');
   });
 
-  it("WhatsApp: só mensagens fixas do workspace são enviadas; a resposta da IA vira rascunho", () => {
+  it("WhatsApp: nada é enviado ao cliente; IA e mensagens fixas viram rascunho", () => {
     const src = read("_shared/whatsapp-autopilot.ts");
     expect(src).not.toContain("ai.gateway.lovable.dev");
-    const sends = [...src.matchAll(/sendWhatsAppAutopilotMessage\(\s*[\s\S]*?conversationId,\s*([\w.]+)\s*\)/g)].map((m) => m[1]);
-    expect(sends.sort()).toEqual(["autopilotConfig.handoff_notification_message", "autopilotConfig.out_of_hours_message"]);
+    expect(src).not.toMatch(/whatsapp-send-message|whatsapp-pro-send|sendWhatsAppAutopilotMessage/);
     expect(src).toContain("requestAutopilotDraft(");
+    expect(src).toMatch(/kind: "out_of_hours",\s*text: autopilotConfig\.out_of_hours_message/);
+    expect(src).toMatch(/kind: "handoff_notice",\s*text: autopilotConfig\.handoff_notification_message/);
     expect(src).not.toContain("response_sent");
   });
 
-  it("Telegram: só a mensagem fixa de fora de horas é enviada", () => {
+  it("Telegram: nada é enviado ao cliente; fora de horas também vira rascunho", () => {
     const src = read("telegram-poll/index.ts");
-    const sends = [...src.matchAll(/await sendTelegramMessage\([^)]*?,\s*([\w.]+)\)/g)].map((m) => m[1]);
-    expect(sends).toEqual(["autopilotConfig.out_of_hours_message"]);
+    expect(src).not.toMatch(/sendMessage|sendChatAction|sendTelegramMessage/);
     expect(src).toContain("requestAutopilotDraft(");
-    expect(src).not.toContain("'Bot AIDA',\n    content: suggestion");
+    expect(src).toMatch(/kind: 'out_of_hours',\s*text: autopilotConfig\.out_of_hours_message/);
   });
 
   it("Seguimento automático pede rascunho com action e mensagens", () => {

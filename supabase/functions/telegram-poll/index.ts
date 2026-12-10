@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { notifyDraftReady, requestAutopilotDraft } from '../_shared/autopilot-drafts.ts'
+import { notifyDraftReady, requestAutopilotDraft, saveFixedDraft } from '../_shared/autopilot-drafts.ts'
 
 const GATEWAY_URL = 'https://connector-gateway.lovable.dev/telegram'
 const MAX_RUNTIME_MS = 55_000
@@ -276,9 +276,13 @@ async function handleAutopilotReply(
     const end = autopilotConfig.working_hours_end || '18:00'
     if (timeStr < start || timeStr > end) {
       console.log('[AUTOPILOT-TG] Outside working hours')
-      // Send out-of-hours message if configured
+      // Mensagem de fora de horas: mesma regra, fica em rascunho para uma pessoa enviar.
       if (autopilotConfig.out_of_hours_message) {
-        await sendTelegramMessage(lovableApiKey, telegramApiKey, chatId, autopilotConfig.out_of_hours_message)
+        const draftId = await saveFixedDraft(supabase, {
+          workspaceId, channel: 'telegram', kind: 'out_of_hours',
+          text: autopilotConfig.out_of_hours_message, groupId,
+        })
+        if (draftId) await notifyDraftReady(supabase, { workspaceId, draftId, channel: 'telegram', source: 'fixed', groupId })
       }
       return
     }
@@ -363,32 +367,4 @@ async function handleAutopilotReply(
   }).then(() => {}, () => {})
 
   console.log('[AUTOPILOT-TG] Draft created for human review')
-}
-
-async function sendTelegramMessage(
-  lovableApiKey: string,
-  telegramApiKey: string,
-  chatId: number,
-  text: string,
-): Promise<any | null> {
-  try {
-    const resp = await fetch(`${GATEWAY_URL}/sendMessage`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${lovableApiKey}`,
-        'X-Connection-Api-Key': telegramApiKey,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }),
-    })
-    const data = await resp.json()
-    if (!resp.ok) {
-      console.error('[AUTOPILOT-TG] Send failed', { status: resp.status, data })
-      return null
-    }
-    return data.result
-  } catch (err) {
-    console.error('[AUTOPILOT-TG] Send error:', err)
-    return null
-  }
 }

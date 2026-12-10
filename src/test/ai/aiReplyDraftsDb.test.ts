@@ -77,6 +77,11 @@ describe("0245 ai_reply_drafts", () => {
     await expect(insertDraft(null)).rejects.toThrow(/ai_reply_drafts_target/);
   });
 
+  it("aceita mensagens fixas (source fixed) e recusa origens desconhecidas", async () => {
+    await expect(db.query(`INSERT INTO public.ai_reply_drafts(workspace_id, channel, source, conversation_id, body) VALUES ($1, 'whatsapp', 'fixed', $2, 'Fora de horas')`, [WS, CONV])).resolves.toBeDefined();
+    await expect(db.query(`INSERT INTO public.ai_reply_drafts(workspace_id, channel, source, conversation_id, body) VALUES ($1, 'whatsapp', 'bot', $2, 'x')`, [WS, CONV])).rejects.toThrow();
+  });
+
   it("estado inicial é sempre pending", async () => {
     const r = await db.query<{ status: string }>(
       `INSERT INTO public.ai_reply_drafts(workspace_id, channel, source, conversation_id, body, status)

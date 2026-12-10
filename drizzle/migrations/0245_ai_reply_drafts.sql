@@ -1,5 +1,6 @@
 -- Auto-Pilot em modo rascunho: as respostas geradas por IA para WhatsApp, Telegram e seguimento
--- automático deixam de ser enviadas e ficam aqui até uma pessoa as rever.
+-- automático, e as mensagens fixas do workspace (fora de horas, aviso de passagem a humano),
+-- deixam de ser enviadas e ficam aqui até uma pessoa as rever.
 -- A pessoa põe o rascunho no compositor (status «used»), edita e envia pelo caminho normal, ou
 -- descarta-o («discarded»). Um rascunho novo na mesma conversa/grupo substitui o pendente
 -- anterior («superseded»).
@@ -12,7 +13,7 @@ CREATE TABLE IF NOT EXISTS public.ai_reply_drafts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
   channel text NOT NULL CHECK (channel IN ('whatsapp', 'telegram')),
-  source text NOT NULL CHECK (source IN ('autopilot', 'followup', 'flow')),
+  source text NOT NULL CHECK (source IN ('autopilot', 'followup', 'flow', 'fixed')),
   conversation_id uuid REFERENCES public.conversations(id) ON DELETE CASCADE,
   group_id uuid REFERENCES public.groups(id) ON DELETE CASCADE,
   lead_id uuid,

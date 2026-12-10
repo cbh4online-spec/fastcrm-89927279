@@ -1,12 +1,11 @@
 /**
  * WhatsApp Autopilot - prepara RASCUNHOS de resposta por IA para mensagens WhatsApp.
- * Nunca envia texto gerado por IA: o rascunho fica em ai_reply_drafts e uma pessoa revê e envia.
- * Só as mensagens fixas escritas pelo próprio workspace (fora de horas, aviso de passagem a
- * humano) continuam a ser enviadas automaticamente, como antes.
+ * Nunca envia nada ao cliente: as respostas da IA e as mensagens fixas do workspace (fora de
+ * horas, aviso de passagem a humano) ficam em ai_reply_drafts e uma pessoa revê e envia.
  */
 
 import { SupabaseClient } from "@supabase/supabase-js";
-import { classifyIntent, notifyDraftReady, requestAutopilotDraft, type DetectedIntent } from "./autopilot-drafts.ts";
+import { classifyIntent, notifyDraftReady, requestAutopilotDraft, saveFixedDraft, type DetectedIntent } from "./autopilot-drafts.ts";
 
 interface WhatsAppAutopilotParams {
   workspaceId: string;
@@ -158,10 +157,18 @@ export async function triggerWhatsAppAutopilot(
     if (autopilotConfig.respect_working_hours && !isWithinHours) {
       console.log("[WA-AUTOPILOT] Outside working hours");
       if (autopilotConfig.out_of_hours_message) {
-        await sendWhatsAppAutopilotMessage(
-          supabaseUrl, supabaseServiceKey, workspaceId,
-          conversationId, autopilotConfig.out_of_hours_message
-        );
+        // Mesma regra das respostas da IA: fica em rascunho, uma pessoa revê e envia.
+        const draftId = await saveFixedDraft(supabase as any, {
+          workspaceId, channel: "whatsapp", kind: "out_of_hours",
+          text: autopilotConfig.out_of_hours_message, conversationId, leadId,
+        });
+        if (draftId) {
+          await notifyDraftReady(supabase as any, { workspaceId, draftId, channel: "whatsapp", source: "fixed", conversationId });
+          await supabase.from("autopilot_events").insert({
+            workspace_id: workspaceId, conversation_id: conversationId, event_type: "draft_created",
+            event_data: { draft_id: draftId, kind: "out_of_hours", channel: "whatsapp" }
+          });
+        }
       }
       return;
     }
@@ -328,16 +335,13 @@ export async function triggerWhatsAppAutopilot(
 
     await supabase.from("conversations").update(conversationUpdate).eq("id", conversationId);
 
-    // Enviar mensagem de transição ao cliente, se configurada
+    // Mensagem de transição ao cliente, se configurada: fica em rascunho para a pessoa que
+    // assume a conversa rever e enviar (a notificação abaixo já a avisa).
     if (autopilotConfig.handoff_notification_message) {
-      try {
-        await sendWhatsAppAutopilotMessage(
-          supabaseUrl, supabaseServiceKey, workspaceId,
-          conversationId, autopilotConfig.handoff_notification_message
-        );
-      } catch (err) {
-        console.warn("[WA-AUTOPILOT] Handoff message failed", err);
-      }
+      await saveFixedDraft(supabase as any, {
+        workspaceId, channel: "whatsapp", kind: "handoff_notice",
+        text: autopilotConfig.handoff_notification_message, conversationId, leadId,
+      });
     }
 
     // Notificar agentes do workspace (best-effort)
@@ -451,34 +455,6 @@ export async function triggerWhatsAppAutopilot(
   } catch { /* silent */ }
 
   console.log("[WA-AUTOPILOT] Draft created for human review");
-}
-
-async function sendWhatsAppAutopilotMessage(
-  supabaseUrl: string,
-  supabaseServiceKey: string,
-  workspaceId: string,
-  conversationId: string,
-  message: string
-): Promise<void> {
-  const sendResponse = await fetch(`${supabaseUrl}/functions/v1/whatsapp-send-message`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${supabaseServiceKey}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      workspace_id: workspaceId,
-      conversation_id: conversationId,
-      message,
-      is_autopilot: true
-    })
-  });
-
-  if (!sendResponse.ok) {
-    const errorText = await sendResponse.text();
-    console.error("[WA-AUTOPILOT] Send failed", { error: errorText });
-    throw new Error(`WhatsApp send failed: ${errorText}`);
-  }
 }
 
 function checkWorkingHours(

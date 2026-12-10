@@ -4,6 +4,8 @@
 //   ao fornecedor, sem quota nem registo de uso).
 // - requestAutopilotDraft: pede a ai-inbox-reply um rascunho (action=autopilot_draft). A resposta
 //   fica em ai_reply_drafts; nada é enviado ao cliente.
+// - saveFixedDraft: as mensagens fixas do workspace (fora de horas, aviso de passagem a humano)
+//   seguem a mesma regra: ficam em rascunho, nunca são enviadas sozinhas.
 // - notifyDraftReady: avisa a equipa de que há um rascunho para rever (melhor esforço).
 //
 // Sem dependências de Deno: testável no vitest.
@@ -131,6 +133,47 @@ export async function requestAutopilotDraft(
   }
 }
 
+// ── Mensagens fixas do workspace ──────────────────────────────────────────────
+
+export type FixedMessageKind = "out_of_hours" | "handoff_notice";
+
+export interface FixedDraftDb {
+  from(table: string): {
+    insert(row: Record<string, unknown>): {
+      select(cols: string): { single(): PromiseLike<{ data: { id: string } | null; error: { message: string } | null }> };
+    };
+  };
+}
+
+/**
+ * Grava uma mensagem fixa configurada pelo workspace como rascunho (source = 'fixed'). Sem IA e
+ * sem quota. Devolve o id ou null (texto vazio ou falha ao gravar: nada é enviado).
+ */
+export async function saveFixedDraft(
+  db: FixedDraftDb,
+  d: { workspaceId: string; channel: "whatsapp" | "telegram"; kind: FixedMessageKind; text: string; conversationId?: string | null; groupId?: string | null; leadId?: string | null },
+): Promise<string | null> {
+  const body = (d.text ?? "").trim().slice(0, 4000);
+  if (!body || (!d.conversationId && !d.groupId)) return null;
+  const { data, error } = await db.from("ai_reply_drafts").insert({
+    workspace_id: d.workspaceId,
+    channel: d.channel,
+    source: "fixed",
+    conversation_id: d.conversationId ?? null,
+    group_id: d.groupId ?? null,
+    lead_id: d.leadId ?? null,
+    body,
+    alternatives: [],
+    model: null,
+    prompt_version: `fixed:${d.kind}`,
+  }).select("id").single();
+  if (error || !data) {
+    console.warn("[AUTOPILOT] fixed draft not saved", { kind: d.kind });
+    return null;
+  }
+  return data.id;
+}
+
 // ── Aviso à equipa ──────────────────────────────────────────────────────────
 
 export interface NotifyDb {
@@ -153,12 +196,13 @@ export async function notifyDraftReady(
     }
     if (!recipients.length) return;
     const where = n.channel === "telegram" ? "grupo do Telegram" : "conversa do WhatsApp";
+    const what = n.source === "fixed" ? "deixou uma mensagem automática por enviar" : "preparou uma resposta";
     await db.from("notifications").insert(recipients.map((user_id) => ({
       workspace_id: n.workspaceId,
       user_id,
       type: "autopilot_draft",
       title: "Rascunho do Auto-Pilot para rever",
-      message: `O Auto-Pilot preparou uma resposta numa ${where}. Reveja e envie, ou descarte.`,
+      message: `O Auto-Pilot ${what} numa ${where}. Reveja e envie, ou descarte.`,
       metadata: { draft_id: n.draftId, conversation_id: n.conversationId ?? null, group_id: n.groupId ?? null, source: n.source },
     })));
   } catch (_e) {

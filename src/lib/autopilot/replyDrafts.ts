@@ -10,7 +10,7 @@ export interface ReplyDraft {
   id: string;
   workspace_id: string;
   channel: "whatsapp" | "telegram";
-  source: "autopilot" | "followup" | "flow";
+  source: "autopilot" | "followup" | "flow" | "fixed";
   conversation_id: string | null;
   group_id: string | null;
   body: string;
@@ -28,6 +28,7 @@ export const DRAFT_SOURCE_LABEL: Record<ReplyDraft["source"], string> = {
   autopilot: "Resposta proposta pelo Auto-Pilot",
   followup: "Seguimento proposto pelo Auto-Pilot",
   flow: "Resposta do fluxo conversacional",
+  fixed: "Mensagem automática do Auto-Pilot (texto configurado)",
 };
 
 /** Normaliza a linha lida da base (alternatives é jsonb). */

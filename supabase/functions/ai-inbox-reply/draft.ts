@@ -27,7 +27,7 @@ import { buildInboxInput, type InboxContext } from "./suggestion.ts";
 
 export type DraftKind = "reply" | "followup";
 export type DraftChannel = "whatsapp" | "telegram";
-export type DraftSource = "autopilot" | "followup" | "flow";
+export type DraftSource = "autopilot" | "followup" | "flow" | "fixed";
 
 export const AUTOPILOT_DRAFT_VERSION = "2026-12-10.1";
 
