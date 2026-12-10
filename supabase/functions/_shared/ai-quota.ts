@@ -80,7 +80,9 @@ export async function commitAIQuota(
     p_tokens_output: tokens?.output ?? null,
   });
   if (error) console.error("[AI-QUOTA] commit error:", error.message);
-  return !error && (data as { ok?: boolean } | null)?.ok === true;
+  const r = data as { ok?: boolean; reason?: string; status?: string } | null;
+  // Já confirmada (p.ex. segunda tentativa depois de uma resposta perdida) conta como sucesso.
+  return !error && (r?.ok === true || (r?.reason === "already_settled" && r?.status === "committed"));
 }
 
 export async function releaseAIQuota(supabase: RpcClient, reservationId: string): Promise<boolean> {
@@ -106,6 +108,13 @@ export async function withAIQuota<T>(
     await releaseAIQuota(supabase, reservation.reservationId);
     throw e;
   }
-  await commitAIQuota(supabase, reservation.reservationId, { input: out.tokensInput, output: out.tokensOutput });
+  const tokens = { input: out.tokensInput, output: out.tokensOutput };
+  // A chamada já foi feita e a resposta é válida: não se transforma em erro para o utilizador.
+  // Tenta confirmar duas vezes; se falhar, a reserva expira e um commit posterior (mesmo id)
+  // ainda a conta (expired -> committed), por isso o id fica no registo de erro.
+  if (!(await commitAIQuota(supabase, reservation.reservationId, tokens))
+    && !(await commitAIQuota(supabase, reservation.reservationId, tokens))) {
+    console.error("[AI-QUOTA] commit falhou duas vezes; reserva por confirmar:", reservation.reservationId);
+  }
   return out.result;
 }
