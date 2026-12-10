@@ -2,6 +2,7 @@ import { logAIUsage } from '../_shared/ai-instrumentation.ts';
 import { aiGate } from '../_shared/ai-gate.ts';
 
 import { createClient } from "@supabase/supabase-js";
+import { runHumanInboxReply, type InboxContext } from "./suggestion.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -171,7 +172,8 @@ async function fetchKnowledgeContext(
       .from('ai_personas')
       .select('*')
       .eq('id', personaId)
-      .single();
+      .eq('workspace_id', workspaceId)
+      .maybeSingle();
     
     if (personaData) {
       persona = personaData;
@@ -609,8 +611,61 @@ Deno.serve(async (req) => {
       detectedIntent: passedDetectedIntent
     }: InboxReplyRequest = await req.json();
 
+    // ── Pedido de uma pessoa (JWT): sugestão pela porta única de LLMs ─────────────────
+    // Só devolve texto para o compositor; a pessoa edita e envia. Nunca envia, nunca corre o
+    // motor de fluxos. Pertença ao workspace verificada antes de ler qualquer contexto.
+    if (!isServerCall) {
+      const reply = (status: number, body: Record<string, unknown>) =>
+        new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      if (!workspaceId || !/^[0-9a-f-]{36}$/i.test(workspaceId)) {
+        return reply(400, { error: "invalid_input", message: "Workspace em falta" });
+      }
+      const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceRoleKey);
+      const [{ data: isMember }, { data: isSuper }] = await Promise.all([
+        admin.rpc("is_workspace_member", { _user_id: userId, _workspace_id: workspaceId }),
+        admin.rpc("is_super_admin", { _user_id: userId }),
+      ]);
+      if (!isMember && !isSuper) {
+        console.warn("[AI-INBOX-REPLY] denied: not a member");
+        return reply(403, { error: "forbidden", message: "Sem acesso a este workspace" });
+      }
+
+      const ctx: InboxContext = { businessName: "", knowledge: [], persona: null, memories: [] };
+      const { data: ws } = await admin.from("workspaces").select("name").eq("id", workspaceId).maybeSingle();
+      ctx.businessName = (ws?.name as string | undefined) ?? "";
+      const lastInbound = (messages ?? []).filter((m) => m.direction === "inbound").pop()?.content ?? "";
+      if (useKnowledgeBase && lastInbound) {
+        const kb = await fetchKnowledgeContext(lastInbound, workspaceId, personaId);
+        ctx.knowledge = kb.entries;
+        ctx.persona = kb.persona;
+      } else if (personaId) {
+        const { data: p } = await admin.from("ai_personas").select("*").eq("id", personaId).eq("workspace_id", workspaceId).maybeSingle();
+        ctx.persona = p ?? null;
+      }
+      if (leadData?.id) {
+        try {
+          const { data: mems } = await admin.rpc("retrieve_entity_memories", {
+            p_workspace_id: workspaceId, p_entity_id: leadData.id, p_entity_type: "lead", p_limit: 5,
+          });
+          ctx.memories = ((mems ?? []) as Array<{ content?: string }>).map((m) => m.content ?? "").filter(Boolean);
+        } catch (_e) { /* memória é opcional */ }
+      }
+
+      const out = await runHumanInboxReply(
+        { action, messages, leadData, opportunityData, channel, template, currentReply, modifyAction },
+        ctx,
+        { workspaceId, userId: userId!, conversationId },
+        { db: admin, fetch: (u, init) => fetch(u, init), env: (k) => Deno.env.get(k) },
+      );
+      return reply(out.status, out.body);
+    }
+
+    // ── Chamadas servidor-a-servidor (autopiloto WhatsApp, Telegram, follow-up) ─────────
+    // Caminho antigo (só a persona passou a ser procurada dentro do workspace): passa para a porta LLM no passo do
+    // autopiloto (rascunho), porque hoje o resultado é enviado sem revisão humana.
+
     // AI Gate check
-    const _gateWsId = typeof workspaceId !== 'undefined' ? workspaceId : (typeof workspace_id !== 'undefined' ? workspace_id : null);
+    const _gateWsId = workspaceId ?? null;
     if (_gateWsId) {
       const gate = await aiGate(_gateWsId, 'light', 'ai-inbox-reply');
       if (!gate.allowed) {
@@ -871,10 +926,12 @@ Deno.serve(async (req) => {
     const data = await response.json()
 
     // AI Usage Instrumentation
-    try {
+    // Antes referia `workspace_id`, que não existe aqui: o ReferenceError era engolido e o uso
+    // nunca ficava registado.
+    if (workspaceId) try {
       const _usage = data?.usage;
       logAIUsage({
-        workspace_id: workspace_id,
+        workspace_id: workspaceId,
         feature: 'ai-inbox-reply',
         model: data?.model || 'google/gemini-3-flash-preview',
         tokens_input: _usage?.prompt_tokens ?? 0,
