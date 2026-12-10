@@ -6,7 +6,7 @@
 --   0242 (quota atómica): OBRIGATÓRIA para este fluxo funcionar; tem de estar aplicada ANTES
 --        de publicar a função. Já está em produção (10 dez 2026, 01:35). Sem ela todos os
 --        pedidos falham sem chamar o modelo (503 quota_unavailable, mensagem clara na UI).
---   0243 (esta): OPCIONAL para o fluxo funcionar, RECOMENDADA antes de publicar: acrescenta a
+--   0244 (esta): OPCIONAL para o fluxo funcionar, RECOMENDADA antes de publicar: acrescenta a
 --        versão do prompt e a marca cost_counted=false (custo não somado ao orçamento) ao
 --        registo. Sem ela a falha de custo só fica no log da função. Publicar no Lovable não a
 --        aplica (editor SQL).

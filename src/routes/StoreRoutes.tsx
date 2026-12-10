@@ -19,6 +19,7 @@ const StoreSellerPage = lazy(() => import("@/pages/store/StoreSellerPage"));
 const StoreOrderTrackingPage = lazy(() => import("@/pages/store/StoreOrderTrackingPage"));
 const StoreTermsPage = lazy(() => import("@/pages/store/StoreTermsPage"));
 const StoreCatalogViewPage = lazy(() => import("@/pages/store/StoreCatalogViewPage"));
+const StoreBusinessPage = lazy(() => import("@/pages/store/StoreBusinessPage"));
 
 export function StoreRoutes() {
   return (
@@ -42,6 +43,7 @@ export function StoreRoutes() {
         <Route path=":workspaceSlug/seller/:sellerSlug" element={<StoreSellerPage />} />
         <Route path=":workspaceSlug/order/:orderId" element={<StoreOrderTrackingPage />} />
         <Route path=":workspaceSlug/terms" element={<StoreTermsPage />} />
+        <Route path=":workspaceSlug/empresas" element={<StoreBusinessPage />} />
         <Route path=":workspaceSlug/catalog/:catalogSlug" element={<StoreCatalogViewPage />} />
       </Routes>
     </StoreCartProvider>

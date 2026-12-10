@@ -345,7 +345,7 @@ describe("peças da porta", () => {
     expect(hits).toBe(2);
   });
 
-  it("logLLMUsage grava sem prompt_id/prompt_version enquanto a migração 0243 não estiver aplicada", async () => {
+  it("logLLMUsage grava sem prompt_id/prompt_version enquanto a migração 0244 não estiver aplicada", async () => {
     const f = fakeDb({ logError: { message: "Could not find the 'prompt_id' column", code: "PGRST204" } });
     await logLLMUsage(f.db, {
       workspace_id: "ws", user_id: null, feature: "x", prompt_id: "x", prompt_version: "1", model: "m", provider: "lovable",
@@ -382,12 +382,12 @@ describe("prompt bgi-insights", () => {
   });
 });
 
-describe("migração 0243", () => {
+describe("migração 0244", () => {
   it("acrescenta prompt_id/prompt_version a ai_usage_logs e pode correr duas vezes", async () => {
     const { PGlite } = await import("@electric-sql/pglite");
     const { readFileSync } = await import("fs");
     const { resolve } = await import("path");
-    const sql = readFileSync(resolve(__dirname, "../../../drizzle/migrations/0243_ai_usage_logs_prompt_version.sql"), "utf8");
+    const sql = readFileSync(resolve(__dirname, "../../../drizzle/migrations/0244_ai_usage_logs_prompt_version.sql"), "utf8");
     const db = new PGlite();
     await db.exec(`CREATE TABLE public.ai_usage_logs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, feature text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());`);
     await db.exec(sql);

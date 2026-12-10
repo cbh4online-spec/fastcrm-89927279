@@ -353,11 +353,31 @@ Deno.serve(async (req) => {
         const parts = slug.split("/");
         if (parts.length === 2) {
           const [wsSlug, productId] = parts;
-          const { data: product } = await supabase
-            .from("products")
-            .select("name, short_description, images, primary_image_index, base_price, currency, category")
-            .eq("id", productId)
-            .single();
+          // A loja usa o slug da ficha (products.store_slug) no URL; o id só
+          // aparece em links antigos. Procurar pelo slug dentro da loja certa.
+          const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(productId);
+          const productSelect = "name, short_description, images, primary_image_index, base_price, currency, category, brand";
+          let product: any = null;
+          if (isUuid) {
+            ({ data: product } = await supabase.from("products").select(productSelect).eq("id", productId).maybeSingle());
+          } else {
+            let storeWorkspaceId: string | null = null;
+            const { data: ssBySlug } = await supabase.from("store_settings").select("workspace_id").eq("store_slug", wsSlug).maybeSingle();
+            storeWorkspaceId = ssBySlug?.workspace_id ?? null;
+            if (!storeWorkspaceId) {
+              const { data: wsBySlug } = await supabase.from("workspaces").select("id").eq("slug", wsSlug).maybeSingle();
+              storeWorkspaceId = wsBySlug?.id ?? null;
+            }
+            if (storeWorkspaceId) {
+              ({ data: product } = await supabase
+                .from("products")
+                .select(productSelect)
+                .eq("workspace_id", storeWorkspaceId)
+                .eq("store_slug", productId)
+                .eq("store_published", true)
+                .maybeSingle());
+            }
+          }
           if (product) {
             pageTitle = product.name || pageTitle;
             pageDescription = product.short_description || pageDescription;

@@ -312,10 +312,10 @@ export interface InsertClient {
  * Se increment_ai_usage falhar, o custo NÃO entra no orçamento mensal. Não se repete (a soma
  * não é idempotente: repetir uma chamada que afinal passou contaria duas vezes) nem se
  * transforma a análise em erro (a resposta é válida e já foi paga). Fica sinalizado para
- * acompanhamento: `cost_counted = false` na linha de ai_usage_logs (coluna da 0243), erro
+ * acompanhamento: `cost_counted = false` na linha de ai_usage_logs (coluna da 0244), erro
  * "[LLM] COST_NOT_COUNTED" no log da função e `costCounted: false` no resultado.
  *
- * Se as colunas da 0243 ainda não existirem grava de novo sem elas, para nunca perder o
+ * Se as colunas da 0244 ainda não existirem grava de novo sem elas, para nunca perder o
  * registo; nesse caso a sinalização fica só no log da função.
  *
  * Devolve true quando o custo ficou somado (ou não havia tokens a somar).

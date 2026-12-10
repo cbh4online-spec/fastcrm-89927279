@@ -8116,6 +8116,93 @@ export type Database = {
           },
         ]
       }
+      ai_quota_reservations: {
+        Row: {
+          counts_call: boolean
+          created_at: string
+          edge_function: string
+          expires_at: string
+          id: string
+          is_overage: boolean
+          overage_price: number | null
+          plan_id: string | null
+          settled_at: string | null
+          status: string
+          tier: string
+          tokens_input: number | null
+          tokens_output: number | null
+          tokens_reserved: number
+          user_id: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          counts_call?: boolean
+          created_at?: string
+          edge_function: string
+          expires_at: string
+          id?: string
+          is_overage?: boolean
+          overage_price?: number | null
+          plan_id?: string | null
+          settled_at?: string | null
+          status?: string
+          tier: string
+          tokens_input?: number | null
+          tokens_output?: number | null
+          tokens_reserved?: number
+          user_id?: string | null
+          workspace_id: string
+        }
+        Update: {
+          counts_call?: boolean
+          created_at?: string
+          edge_function?: string
+          expires_at?: string
+          id?: string
+          is_overage?: boolean
+          overage_price?: number | null
+          plan_id?: string | null
+          settled_at?: string | null
+          status?: string
+          tier?: string
+          tokens_input?: number | null
+          tokens_output?: number | null
+          tokens_reserved?: number
+          user_id?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_quota_reservations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_quota_reservations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "ai_quota_reservations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_quota_reservations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_response_audits: {
         Row: {
           ai_response: string
@@ -8259,6 +8346,7 @@ export type Database = {
           max_tokens_default: number
           max_tokens_generation: number
           monthly_token_budget: number
+          reserved_tokens: number
           response_language: string
           temperature_analytical: number
           temperature_balanced: number
@@ -8287,6 +8375,7 @@ export type Database = {
           max_tokens_default?: number
           max_tokens_generation?: number
           monthly_token_budget?: number
+          reserved_tokens?: number
           response_language?: string
           temperature_analytical?: number
           temperature_balanced?: number
@@ -8314,6 +8403,7 @@ export type Database = {
           max_tokens_default?: number
           max_tokens_generation?: number
           monthly_token_budget?: number
+          reserved_tokens?: number
           response_language?: string
           temperature_analytical?: number
           temperature_balanced?: number
@@ -94716,6 +94806,7 @@ export type Database = {
           accent_color: string | null
           bank_transfer_details: Json | null
           banner_url: string | null
+          business_page: Json | null
           c2c_allow_mixed_cart: boolean | null
           c2c_default_commission_rate: number | null
           c2c_enabled: boolean | null
@@ -94756,6 +94847,7 @@ export type Database = {
           accent_color?: string | null
           bank_transfer_details?: Json | null
           banner_url?: string | null
+          business_page?: Json | null
           c2c_allow_mixed_cart?: boolean | null
           c2c_default_commission_rate?: number | null
           c2c_enabled?: boolean | null
@@ -94795,6 +94887,7 @@ export type Database = {
           accent_color?: string | null
           bank_transfer_details?: Json | null
           banner_url?: string | null
+          business_page?: Json | null
           c2c_allow_mixed_cart?: boolean | null
           c2c_default_commission_rate?: number | null
           c2c_enabled?: boolean | null
@@ -115606,6 +115699,16 @@ export type Database = {
       }
     }
     Functions: {
+      _ai_quota_lock: { Args: { p_workspace_id: string }; Returns: undefined }
+      _ai_quota_settle: {
+        Args: {
+          p_reservation_id: string
+          p_status: string
+          p_tokens_input?: number
+          p_tokens_output?: number
+        }
+        Returns: Json
+      }
       _product_enrichment_apply: {
         Args: {
           _actor: string
@@ -115738,6 +115841,27 @@ export type Database = {
       aggregate_bio_analytics_daily: {
         Args: { target_date?: string }
         Returns: undefined
+      }
+      ai_quota_commit: {
+        Args: {
+          p_reservation_id: string
+          p_tokens_input?: number
+          p_tokens_output?: number
+        }
+        Returns: Json
+      }
+      ai_quota_expire: { Args: { p_workspace_id?: string }; Returns: number }
+      ai_quota_release: { Args: { p_reservation_id: string }; Returns: Json }
+      ai_quota_reserve: {
+        Args: {
+          p_edge_function: string
+          p_estimated_tokens?: number
+          p_tier: string
+          p_ttl_seconds?: number
+          p_user_id?: string
+          p_workspace_id: string
+        }
+        Returns: Json
       }
       apply_category_costs_to_products: {
         Args: {
@@ -117119,6 +117243,10 @@ export type Database = {
       }
       initialize_workspace_activity_profiles: {
         Args: { p_created_by?: string; p_workspace_id: string }
+        Returns: undefined
+      }
+      invoice_stock_sync: {
+        Args: { p_allow_activate: boolean; p_invoice_id: string }
         Returns: undefined
       }
       is_calendar_owner: { Args: { cal_id: string }; Returns: boolean }

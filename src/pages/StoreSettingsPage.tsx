@@ -19,6 +19,7 @@ import { StorePaymentSettings } from "@/components/store-settings/sections/Store
 import { StoreSellerSettings } from "@/components/store-settings/sections/StoreSellerSettings";
 import { validateSeller, sellerPayload, type SellerForm } from "@/lib/store/sellerInfo";
 import { StoreProductPageSettings } from "@/components/store/settings/StoreProductPageSettings";
+import { StoreBusinessPageSettings } from "@/components/store/settings/StoreBusinessPageSettings";
 
 export default function StoreSettingsPage() {
   const { currentWorkspace } = useWorkspace();
@@ -225,6 +226,7 @@ export default function StoreSettingsPage() {
             <TabsContent value="general" className="space-y-4 mt-4">
               <StoreIdentitySettings form={form} setForm={setForm} slugError={slugError} />
               <StoreSellerSettings form={seller} onChange={(k, v) => setSeller((prev) => ({ ...prev, [k]: v }))} />
+              <StoreBusinessPageSettings storeUrl={storeUrl} />
             </TabsContent>
 
             <TabsContent value="branding" className="space-y-4 mt-4">

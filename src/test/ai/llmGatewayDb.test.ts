@@ -4,9 +4,9 @@ import { resolve } from "path";
 import { PGlite } from "@electric-sql/pglite";
 import { AIQuotaDeniedError, LLMRefusalError, runLLMTask, type LLMTaskSpec } from "../../../supabase/functions/_shared/llm-gateway";
 
-// Porta LLM contra Postgres isolado (PGlite) com a migração 0242 aplicada e a 0243 por
+// Porta LLM contra Postgres isolado (PGlite) com a migração 0242 aplicada e a 0244 por
 // aplicar: a recusa não gasta quota, o sucesso confirma-a e o registo funciona sem as
-// colunas da 0243. Sem a 0242 a porta falha fechada. Nenhuma base real é tocada.
+// colunas da 0244. Sem a 0242 a porta falha fechada. Nenhuma base real é tocada.
 
 const migration0242 = readFileSync(resolve(__dirname, "../../../drizzle/migrations/0242_ai_quota_reservations.sql"), "utf8");
 const WS = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -40,7 +40,7 @@ const BASE_SCHEMA = `
   RETURNS void AS $$ BEGIN NULL; END; $$ LANGUAGE plpgsql;
 `;
 
-// ai_usage_logs como está em produção hoje (sem prompt_id/prompt_version da 0243).
+// ai_usage_logs como está em produção hoje (sem prompt_id/prompt_version da 0244).
 const USAGE_TABLE = `
   CREATE TABLE public.ai_usage_logs (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid NOT NULL, user_id uuid, feature text NOT NULL,
@@ -111,7 +111,7 @@ async function one<T>(sql: string): Promise<T> {
 const callsUsed = async () => (await one<{ n: number }>(`SELECT calls_used AS n FROM public.workspace_plans`)).n;
 const ctx = { workspaceId: WS, userId: null };
 
-describe("runLLMTask contra a base (0242 aplicada, 0243 por aplicar)", () => {
+describe("runLLMTask contra a base (0242 aplicada, 0244 por aplicar)", () => {
   beforeEach(async () => {
     db = new PGlite();
     await db.exec(BASE_SCHEMA);
@@ -132,7 +132,7 @@ describe("runLLMTask contra a base (0242 aplicada, 0243 por aplicar)", () => {
     expect(await one(`SELECT current_month_tokens::int AS t, (current_month_cost_usd > 0) AS c FROM public.ai_settings`)).toEqual({ t: 8, c: true });
   });
 
-  it("sucesso: confirma a reserva e grava o registo mesmo sem as colunas da 0243", async () => {
+  it("sucesso: confirma a reserva e grava o registo mesmo sem as colunas da 0244", async () => {
     const { d } = deps([{ choices: [{ message: { tool_calls: [{ function: { arguments: JSON.stringify({ ok: true }) } }] } }], usage: { prompt_tokens: 7, completion_tokens: 3 } }]);
     const r = await runLLMTask(spec, { a: 1 }, (x) => x as { ok: boolean }, ctx, d);
     expect(r.output).toEqual({ ok: true });
@@ -142,15 +142,15 @@ describe("runLLMTask contra a base (0242 aplicada, 0243 por aplicar)", () => {
     expect(await one(`SELECT current_month_tokens::int AS t FROM public.ai_settings`)).toEqual({ t: 10 });
   });
 
-  it("com a 0243 aplicada: grava prompt_id e prompt_version", async () => {
-    await db.exec(readFileSync(resolve(__dirname, "../../../drizzle/migrations/0243_ai_usage_logs_prompt_version.sql"), "utf8"));
+  it("com a 0244 aplicada: grava prompt_id e prompt_version", async () => {
+    await db.exec(readFileSync(resolve(__dirname, "../../../drizzle/migrations/0244_ai_usage_logs_prompt_version.sql"), "utf8"));
     const { d } = deps([{ choices: [{ message: { tool_calls: [{ function: { arguments: JSON.stringify({ ok: true }) } }] } }], usage: { prompt_tokens: 1, completion_tokens: 1 } }]);
     await runLLMTask(spec, { a: 1 }, (x) => x as { ok: boolean }, ctx, d);
     expect(await one(`SELECT prompt_id, prompt_version, cost_counted FROM public.ai_usage_logs`)).toEqual({ prompt_id: "bgi-insights", prompt_version: "t1", cost_counted: true });
   });
 
-  it("com a 0243 e increment_ai_usage em falha: análise entregue e linha marcada cost_counted=false para reconciliar", async () => {
-    await db.exec(readFileSync(resolve(__dirname, "../../../drizzle/migrations/0243_ai_usage_logs_prompt_version.sql"), "utf8"));
+  it("com a 0244 e increment_ai_usage em falha: análise entregue e linha marcada cost_counted=false para reconciliar", async () => {
+    await db.exec(readFileSync(resolve(__dirname, "../../../drizzle/migrations/0244_ai_usage_logs_prompt_version.sql"), "utf8"));
     await db.exec(`DROP FUNCTION public.increment_ai_usage(uuid, bigint, numeric)`);
     const { d } = deps([{ choices: [{ message: { tool_calls: [{ function: { arguments: JSON.stringify({ ok: true }) } }] } }], usage: { prompt_tokens: 4, completion_tokens: 2 } }]);
     const r = await runLLMTask(spec, { a: 1 }, (x) => x as { ok: boolean }, ctx, d);

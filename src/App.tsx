@@ -30,6 +30,7 @@ const PartnerRoutes = lazy(() =>
 );
 const CRMRoutesV2 = lazy(() => import("@/routes/CRMRoutes"));
 const FastCRMLanding = lazy(() => import("@/pages/FastCRMLanding"));
+const HostAwareHome = lazy(() => import("@/pages/HostAwareHome"));
 const ReactQueryDevtools = import.meta.env.DEV
   ? lazy(() =>
       import("@tanstack/react-query-devtools").then((module) => ({
@@ -145,7 +146,7 @@ const App = () => (
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 {/* Public home stays independent from the authenticated CRM bundle. */}
-                <Route path="/" element={<FastCRMLanding />} />
+                <Route path="/" element={<HostAwareHome />} />
                 <Route path="/fastcrm" element={<FastCRMLanding />} />
 
                 {/* PWA install helper */}
