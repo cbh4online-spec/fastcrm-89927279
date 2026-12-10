@@ -9,8 +9,11 @@ import type { WhatsAppCallEntityType } from "@/hooks/useWhatsAppCall";
 import type { ScheduledWhatsAppMessage } from "@/hooks/useWhatsAppScheduled";
 import { isWhatsAppStopped } from "@/lib/whatsapp/stopCheck";
 import { BROWSER_DISPATCH, decideDue } from "@/lib/whatsapp/scheduledSend";
+import { invalidateTaskQueries } from "@/lib/tasks/taskSequence";
 
 const CHECK_EVERY_MS = 60_000;
+/** `metadata.source` das mensagens postas em fila pelo conector (ver src/lib/mcp/whatsapp/browserQueue.ts). */
+const CONNECTOR_SOURCE = "mcp";
 const ENTITY_TYPES: WhatsAppCallEntityType[] = ["lead", "contact", "company"];
 
 // A tabela ainda não está nos tipos gerados.
@@ -60,10 +63,18 @@ export function ScheduledWhatsAppDispatcher() {
         if (error || !data?.length) return;
 
         let touched = false;
+        let connectorTried = false;
         for (const row of data as ScheduledWhatsAppMessage[]) {
           if (stopped) break;
           const decision = decideDue(row.scheduled_at);
           if (decision === "wait" || decision === "outside_hours") continue;
+          // Fila do conector (MCP): no máximo uma mensagem por verificação, para que uma fila
+          // acumulada com o FastCRM fechado não saia toda de seguida.
+          const fromConnector = (row.metadata as Meta)?.source === CONNECTOR_SOURCE;
+          if (fromConnector && decision === "send") {
+            if (connectorTried) continue;
+            connectorTried = true;
+          }
           touched = true;
 
           if (decision === "too_late") {
@@ -116,6 +127,12 @@ export function ScheduledWhatsAppDispatcher() {
               { workspaceId, userId, source: "scheduled_send" },
             );
             await finish(reserved, { status: "sent", sent_at: new Date().toISOString(), external_message_id: result.providerMessageId, last_error: null }, "sent");
+            // Tarefa associada pelo conector: fica concluída com o envio (o trigger da base de dados
+            // encadeia o passo seguinte). Uma falha aqui não repete nem anula a mensagem.
+            if (fromConnector && typeof meta.task_id === "string") {
+              await supabase.from("tasks").update({ status: "done" }).eq("id", meta.task_id).eq("workspace_id", workspaceId).eq("status", "pending");
+              invalidateTaskQueries(queryClient, workspaceId);
+            }
             toast.success(`Mensagem agendada enviada a ${name}`);
           } catch (err) {
             // Não repete sozinha: uma falha depois de o pedido sair podia enviar a mensagem duas vezes.
