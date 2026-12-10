@@ -6,7 +6,7 @@
 
 export type AIQuotaTier = "micro" | "light" | "medium" | "heavy" | "agent";
 
-export type AIQuotaDenyReason = "no_plan" | "plan_free" | "quota_exhausted" | "token_budget" | "error";
+export type AIQuotaDenyReason = "no_plan" | "plan_free" | "tier_not_in_plan" | "quota_exhausted" | "token_budget" | "error";
 
 export interface AIQuotaReservation {
   allowed: true;

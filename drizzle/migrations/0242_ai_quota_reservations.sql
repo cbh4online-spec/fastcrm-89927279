@@ -12,9 +12,8 @@
 -- devolver (release) depois. Cada workspace é serializado com um advisory lock de transação, por
 -- isso a verificação e o incremento acontecem como um só passo.
 --
--- Comportamento preservado do ai-gate.ts: mesmas tabelas de planos/tiers e preços de excedente;
--- tiers fora do plano continuam a ser permitidos e contados (ver nota no PR).
--- Diferenças: a chamada só é registada em ai_call_log e o excedente só é cobrado no commit;
+-- Comportamento preservado do ai-gate.ts: mesmas tabelas de planos/tiers e preços de excedente.
+-- Diferenças: um tier fora do plano (que não seja excedente) é recusado; a chamada só é registada em ai_call_log e o excedente só é cobrado no commit;
 -- um release devolve a chamada à quota. Reservas esquecidas expiram (TTL) e são devolvidas.
 --
 -- Não substitui increment_ai_usage: os tokens reais continuam a ser somados pelo logAIUsage.
@@ -216,8 +215,13 @@ BEGIN
   v_price := CASE p_tier WHEN 'heavy' THEN 0.05 WHEN 'agent' THEN 0.25 ELSE NULL END;
   v_is_overage := p_tier = 'agent' OR (p_tier = 'heavy' AND v_plan.plan = 'growth');
 
-  IF NOT v_is_overage AND p_tier = ANY (v_included)
-     AND v_plan.calls_used >= v_plan.calls_included THEN
+  -- Decisão (10 dez 2026): um tier que o plano não inclui e que não é excedente é recusado
+  -- (o aiGate atual deixava-o passar e contava-o sem limite).
+  IF NOT v_is_overage AND NOT (p_tier = ANY (v_included)) THEN
+    RETURN jsonb_build_object('allowed', false, 'reason', 'tier_not_in_plan', 'plan', v_plan.plan);
+  END IF;
+
+  IF NOT v_is_overage AND v_plan.calls_used >= v_plan.calls_included THEN
     RETURN jsonb_build_object('allowed', false, 'reason', 'quota_exhausted',
                               'calls_used', v_plan.calls_used, 'calls_included', v_plan.calls_included);
   END IF;

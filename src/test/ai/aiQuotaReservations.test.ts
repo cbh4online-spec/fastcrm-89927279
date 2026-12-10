@@ -185,6 +185,18 @@ describe("0242 ai_quota_reserve / commit / release", () => {
     ]);
   });
 
+  it("recusa um tier que o plano não inclui (heavy no basic) sem consumir chamada; heavy no pro passa", async () => {
+    await setup("basic", 10);
+    expect(await reserve("heavy")).toMatchObject({ allowed: false, reason: "tier_not_in_plan", plan: "basic" });
+    expect(await reserve("medium")).toMatchObject({ allowed: true });
+    expect(await callsUsed()).toBe(1);
+    await db.query(`UPDATE public.workspace_plans SET plan = 'pro'`);
+    expect(await reserve("heavy")).toMatchObject({ allowed: true, is_overage: false });
+    await db.query(`UPDATE public.workspace_plans SET plan = 'growth'`);
+    expect(await reserve("heavy")).toMatchObject({ allowed: true, is_overage: true, overage_price: 0.05 });
+    expect(await callsUsed()).toBe(2);
+  });
+
   it("rejeita tier desconhecido", async () => {
     await setup();
     await expect(reserve("ultra")).rejects.toThrow(/tier inválido/);
