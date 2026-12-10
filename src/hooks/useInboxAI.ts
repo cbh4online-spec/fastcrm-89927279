@@ -90,7 +90,10 @@ export function useInboxAI() {
       });
 
       if (fnError) {
-        throw new Error(fnError.message);
+        // Em 4xx/5xx o corpo traz `message` em português; usa-o em vez do texto genérico.
+        const ctx = (fnError as { context?: { json?: () => Promise<unknown> } }).context;
+        const body = ctx?.json ? await ctx.json().catch(() => null) as { message?: string } | null : null;
+        throw new Error(body?.message || fnError.message);
       }
 
       if (data?.error) {
@@ -98,6 +101,9 @@ export function useInboxAI() {
           toast.error("Limite de pedidos de IA do plano atingido", {
             description: "Este workspace já usou os pedidos de IA incluídos no plano. Pode continuar a responder manualmente.",
           });
+        } else if (typeof data.message === "string" && data.message) {
+          // Respostas da porta LLM (recusa, resposta inválida, orçamento, acesso): texto em PT.
+          toast.error(data.message);
         } else if (data.error.includes("Rate limit")) {
           toast.error("Limite de pedidos AI atingido. Tente novamente mais tarde.");
         } else if (data.error.includes("credits")) {
