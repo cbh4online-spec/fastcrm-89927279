@@ -53,7 +53,8 @@ export default defineTool({
         .from("calendar_events")
         .select("id, title, start_time, end_time, status")
         .eq("workspace_id", input.workspace_id)
-        .eq("assigned_to", userId)
+        // Eventos do utilizador e eventos sem responsável (cópias do Google Calendar, bloqueios).
+        .or(`assigned_to.eq.${userId},assigned_to.is.null`)
         .lt("start_time", endIso)
         .gt("end_time", startIso)
         .limit(20);

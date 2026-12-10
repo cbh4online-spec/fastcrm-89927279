@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { classifyReply, waitingLabel } from "@/lib/whatsapp/replyTriage";
+import { classifyReply, demoConfirmationText, demoSlotLabel, waitingLabel } from "@/lib/whatsapp/replyTriage";
 
 describe("triagem das respostas WhatsApp", () => {
   it.each([
@@ -28,5 +28,19 @@ describe("triagem das respostas WhatsApp", () => {
     expect(waitingLabel("2026-12-10T09:00:00Z", now)).toBe("há 3 h");
     expect(waitingLabel("2026-12-07T12:00:00Z", now)).toBe("há 3 dias");
     expect(waitingLabel(null, now)).toBe("");
+  });
+
+  it("escreve a hora da demonstração em hora de Lisboa", () => {
+    expect(demoSlotLabel("2026-12-14T10:45:00Z")).toBe("segunda-feira, 14 de dezembro, às 10h45");
+    // No verão, Lisboa está uma hora à frente de UTC.
+    expect(demoSlotLabel("2026-07-14T20:15:00Z")).toBe("terça-feira, 14 de julho, às 21h15");
+    expect(demoSlotLabel("sem data")).toBe("");
+  });
+
+  it("redige a confirmação com o primeiro nome, quando é um nome", () => {
+    expect(demoConfirmationText("Rosário Dias", "2026-12-14T21:15:00Z")).toBe(
+      "Olá Rosário, fica confirmada a nossa demonstração: segunda-feira, 14 de dezembro, às 21h15, 30 minutos por videochamada. Se precisar de mudar a hora, responda a esta mensagem.",
+    );
+    expect(demoConfirmationText("+351912345678", "2026-12-14T21:15:00Z").startsWith("Fica confirmada")).toBe(true);
   });
 });

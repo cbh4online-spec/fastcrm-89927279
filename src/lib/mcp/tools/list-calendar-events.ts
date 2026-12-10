@@ -14,7 +14,7 @@ export default defineTool({
     workspace_id: z.string().uuid().describe("ID do workspace (ver list_workspaces)."),
     from: z.string().trim().max(40).describe("Início do intervalo (ISO 8601 com fuso)."),
     to: z.string().trim().max(40).describe("Fim do intervalo (ISO 8601 com fuso), até 31 dias depois do início."),
-    only_mine: z.boolean().default(true).describe("true = só os eventos atribuídos ao utilizador."),
+    only_mine: z.boolean().default(true).describe("true = só os eventos do utilizador e os eventos sem responsável (cópias do Google Calendar)."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ workspace_id, from, to, only_mine }, ctx) => {
@@ -39,7 +39,8 @@ export default defineTool({
         .not("status", "in", `(${FREE_EVENT_STATUSES.join(",")})`)
         .order("start_time", { ascending: true })
         .limit(200);
-      if (only_mine) q = q.eq("assigned_to", ctx.getUserId());
+      // «Só meus» inclui os eventos sem responsável: cópias do Google Calendar e bloqueios de agenda.
+      if (only_mine) q = q.or(`assigned_to.eq.${ctx.getUserId()},assigned_to.is.null`);
       const { data, error } = await q;
       if (error) return errorResult("Não foi possível ler a agenda.");
       ok = true;
