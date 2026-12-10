@@ -1695,6 +1695,13 @@
       "when": 1796813153507,
       "tag": "0241_invoice_stock_reference_text",
       "breakpoints": true
+    },
+    {
+      "idx": 242,
+      "version": "7",
+      "when": 1796865665916,
+      "tag": "0242_ai_quota_reservations",
+      "breakpoints": true
     }
   ]
 }
