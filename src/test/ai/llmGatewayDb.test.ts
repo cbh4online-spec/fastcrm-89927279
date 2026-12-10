@@ -150,6 +150,21 @@ describe("runLLMTask contra a base (0242 aplicada, 0243 por aplicar)", () => {
   });
 });
 
+describe("registo nunca bloqueia a chamada", () => {
+  it("sem tabela ai_usage_logs (insert falha sempre): o modelo é chamado, a resposta é entregue e a quota confirmada", async () => {
+    db = new PGlite();
+    await db.exec(BASE_SCHEMA);
+    await db.exec(migration0242);
+    await db.query(`INSERT INTO public.workspace_plans(workspace_id, plan, calls_included) VALUES ($1, 'growth', 2)`, [WS]);
+    const { d, sent } = deps([{ choices: [{ message: { tool_calls: [{ function: { arguments: JSON.stringify({ ok: true }) } }] } }], usage: { prompt_tokens: 2, completion_tokens: 2 } }]);
+    const r = await runLLMTask(spec, { a: 1 }, (x) => x as { ok: boolean }, ctx, d);
+    expect(sent).toHaveLength(1);
+    expect(r.output).toEqual({ ok: true });
+    expect(await callsUsed()).toBe(1);
+    expect(await one(`SELECT status FROM public.ai_quota_reservations`)).toEqual({ status: "committed" });
+  });
+});
+
 describe("runLLMTask sem a 0242", () => {
   it("falha fechada: quota recusada com reason=error e o modelo nunca é chamado", async () => {
     db = new PGlite();
