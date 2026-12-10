@@ -94806,6 +94806,7 @@ export type Database = {
           accent_color: string | null
           bank_transfer_details: Json | null
           banner_url: string | null
+          business_page: Json | null
           c2c_allow_mixed_cart: boolean | null
           c2c_default_commission_rate: number | null
           c2c_enabled: boolean | null
@@ -94846,6 +94847,7 @@ export type Database = {
           accent_color?: string | null
           bank_transfer_details?: Json | null
           banner_url?: string | null
+          business_page?: Json | null
           c2c_allow_mixed_cart?: boolean | null
           c2c_default_commission_rate?: number | null
           c2c_enabled?: boolean | null
@@ -94885,6 +94887,7 @@ export type Database = {
           accent_color?: string | null
           bank_transfer_details?: Json | null
           banner_url?: string | null
+          business_page?: Json | null
           c2c_allow_mixed_cart?: boolean | null
           c2c_default_commission_rate?: number | null
           c2c_enabled?: boolean | null
