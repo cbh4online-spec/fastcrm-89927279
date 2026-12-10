@@ -1,23 +1,17 @@
 // FastCRM WhatsApp Pro — Opt-out auto-detector
-// Scans recent inbound messages for opt-out keywords (STOP, SAIR, CANCELAR,
-// PARAR, UNSUBSCRIBE, REMOVER, BAIXA, DESCADASTRAR) and registers the phone
+// Scans recent inbound messages for opt-out requests (keywords such as STOP, SAIR,
+// CANCELAR, PARAR, REMOVER, or explicit sentences such as «retirem o meu número»;
+// rules in _shared/whatsappOptoutIntent.ts) and registers the phone
 // in whatsapp_optouts. Sends an auto-confirmation back via whatsapp-pro-send.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { detectOptoutIntent } from "../_shared/whatsappOptoutIntent.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-
-const OPTOUT_KEYWORDS = [
-  "stop", "sair", "cancelar", "parar", "unsubscribe",
-  "remover", "baixa", "descadastrar", "cancel",
-];
-const OPTIN_KEYWORDS = [
-  "subscrever", "voltar", "reactivar", "reativar", "start", "subscribe",
-];
 
 const CONFIRM_TEXT =
   "Recebemos o seu pedido. A partir de agora não receberá mais comunicações promocionais. " +
@@ -32,22 +26,6 @@ function ok(body: unknown) {
     status: 200,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-}
-
-function detectKind(text: string): "optout" | "optin" | null {
-  const t = (text || "").trim().toLowerCase();
-  if (!t) return null;
-  // Exact word at start (avoid false positives in long messages)
-  const firstWord = t.split(/\s+/)[0]?.replace(/[^\p{L}]/gu, "");
-  if (!firstWord) return null;
-  if (OPTOUT_KEYWORDS.includes(firstWord)) return "optout";
-  if (OPTIN_KEYWORDS.includes(firstWord)) return "optin";
-  // Also: short message that is exactly a keyword
-  if (t.length <= 24) {
-    if (OPTOUT_KEYWORDS.some((k) => t === k)) return "optout";
-    if (OPTIN_KEYWORDS.some((k) => t === k)) return "optin";
-  }
-  return null;
 }
 
 Deno.serve(async (req) => {
@@ -83,7 +61,7 @@ Deno.serve(async (req) => {
       const conv = (msg as any).conversations;
       if (!conv || conv.channel !== "whatsapp") { skipped++; continue; }
 
-      const kind = detectKind(String(msg.content ?? ""));
+      const kind = detectOptoutIntent(String(msg.content ?? ""));
       if (!kind) { skipped++; continue; }
 
       // Determine phone (prefer conversation.contact_phone, fall back to metadata.phone)
