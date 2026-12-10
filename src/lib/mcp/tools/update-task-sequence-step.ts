@@ -41,7 +41,7 @@ export default defineTool({
       if (!current.data) return errorResult("Passo não encontrado nesta sequência.");
 
       const decision = validateStepPatch(current.data as StepForUpdate, { send_mode: input.send_mode, message_body: input.message_body });
-      if (!decision.ok) return errorResult(decision.reason);
+      if (decision.ok === false) return errorResult(decision.reason);
 
       const updated = await supabase
         .from("task_sequence_steps")

@@ -768,6 +768,7 @@ var McpWhatsAppError = class extends Error {
   code;
 };
 var MCP_WHATSAPP_READ_CAPABILITY = "inbox.read";
+var MCP_WHATSAPP_WRITE_CAPABILITY = "inbox.reply";
 function assertCapability(role, capability, isSuperAdmin = false) {
   if (isSuperAdmin) return;
   if (!role) {
@@ -1557,7 +1558,7 @@ var update_task_sequence_step_default = defineTool21({
       if (current.error) return errorResult("N\xE3o foi poss\xEDvel ler o passo.");
       if (!current.data) return errorResult("Passo n\xE3o encontrado nesta sequ\xEAncia.");
       const decision = validateStepPatch(current.data, { send_mode: input.send_mode, message_body: input.message_body });
-      if (!decision.ok) return errorResult(decision.reason);
+      if (decision.ok === false) return errorResult(decision.reason);
       const updated = await supabase.from("task_sequence_steps").update(decision.values).eq("workspace_id", input.workspace_id).eq("sequence_id", input.sequence_id).eq("id", input.step_id).select("id,position,title_template,channel,send_mode,message_body").maybeSingle();
       if (updated.error) return errorResult("N\xE3o foi poss\xEDvel guardar o passo.");
       if (!updated.data) return errorResult("S\xF3 gestores ou administradores do workspace podem alterar sequ\xEAncias.");
@@ -1681,13 +1682,780 @@ var register_whatsapp_optout_default = defineTool23({
   }
 });
 
+// src/lib/mcp/tools/queue-whatsapp-message.ts
+import { defineTool as defineTool24 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z26 } from "npm:zod@^3.25.76";
+
+// src/lib/whatsapp/phoneVariants.ts
+function phoneOptOutVariants(raw) {
+  let d = String(raw ?? "").replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.length < 6) return [];
+  const set = /* @__PURE__ */ new Set([d]);
+  if (d.length === 9 && /^[239]/.test(d)) set.add(`351${d}`);
+  if (d.startsWith("351") && d.length === 12) set.add(d.slice(3));
+  const out = /* @__PURE__ */ new Set();
+  for (const v of set) {
+    out.add(v);
+    out.add(`+${v}`);
+  }
+  return [...out];
+}
+
+// src/lib/mcp/whatsapp/browserQueue.ts
+var QUEUE_TZ = "Europe/Lisbon";
+var QUEUE_FIRST_HOUR = 8;
+var QUEUE_LAST_HOUR = 22;
+var QUEUE_DEFAULT_GAP_SECONDS = 120;
+var QUEUE_DEFAULT_DAILY_LIMIT = 30;
+var QUEUE_MAX_AHEAD_DAYS = 60;
+var QUEUE_MESSAGE_MAX_LENGTH = 1e3;
+var QUEUE_SOURCE = "mcp";
+var QUEUE_DISPATCH = "browser";
+var DAY_MS = 24 * 60 * 6e4;
+var lisbonFormat = new Intl.DateTimeFormat("en-CA", {
+  timeZone: QUEUE_TZ,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23"
+});
+function lisbonParts(at) {
+  const p = {};
+  for (const part of lisbonFormat.formatToParts(at)) {
+    if (part.type !== "literal") p[part.type] = Number(part.value);
+  }
+  const pad = (n) => String(n).padStart(2, "0");
+  return {
+    ymd: `${p.year}-${pad(p.month)}-${pad(p.day)}`,
+    minutes: p.hour * 60 + p.minute,
+    wallMs: Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second)
+  };
+}
+function queueLisbonDay(at) {
+  return lisbonParts(at).ymd;
+}
+function lisbonHourToUtc(ymd, hour) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const guess = Date.UTC(y, m - 1, d, hour, 0, 0);
+  const offset = lisbonParts(new Date(guess)).wallMs - guess;
+  return new Date(guess - offset);
+}
+function nextDay(ymd) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+}
+function clampToSendingHours(at) {
+  const { ymd, minutes } = lisbonParts(at);
+  if (minutes < QUEUE_FIRST_HOUR * 60) return lisbonHourToUtc(ymd, QUEUE_FIRST_HOUR);
+  if (minutes >= QUEUE_LAST_HOUR * 60) return lisbonHourToUtc(nextDay(ymd), QUEUE_FIRST_HOUR);
+  return at;
+}
+function nextQueueSlot(input) {
+  const gapMs = Math.max(60, input.gapSeconds ?? QUEUE_DEFAULT_GAP_SECONDS) * 1e3;
+  const dailyLimit = Math.max(1, input.dailyLimit ?? QUEUE_DEFAULT_DAILY_LIMIT);
+  const nowMs = input.now.getTime();
+  let startMs = nowMs;
+  if (input.requestedAt) {
+    const requested = new Date(input.requestedAt).getTime();
+    if (Number.isNaN(requested)) return { ok: false, error: "send_at inv\xE1lido (use ISO 8601 com fuso hor\xE1rio)." };
+    startMs = Math.max(nowMs, requested);
+  }
+  const taken = input.taken.map((iso) => new Date(iso).getTime()).filter((ms) => !Number.isNaN(ms)).sort((a, b) => a - b);
+  const perDay = /* @__PURE__ */ new Map();
+  for (const ms of taken) {
+    const day = queueLisbonDay(new Date(ms));
+    perDay.set(day, (perDay.get(day) ?? 0) + 1);
+  }
+  let candidate = clampToSendingHours(new Date(startMs)).getTime();
+  for (let i = 0; i < taken.length + QUEUE_MAX_AHEAD_DAYS + 5; i++) {
+    const day = queueLisbonDay(new Date(candidate));
+    if ((perDay.get(day) ?? 0) >= dailyLimit) {
+      candidate = lisbonHourToUtc(nextDay(day), QUEUE_FIRST_HOUR).getTime();
+      continue;
+    }
+    const clash = taken.find((ms) => Math.abs(ms - candidate) < gapMs);
+    if (clash !== void 0) {
+      candidate = clampToSendingHours(new Date(clash + gapMs)).getTime();
+      continue;
+    }
+    if (candidate - nowMs > QUEUE_MAX_AHEAD_DAYS * DAY_MS) {
+      return { ok: false, error: `S\xF3 \xE9 poss\xEDvel p\xF4r em fila at\xE9 ${QUEUE_MAX_AHEAD_DAYS} dias \xE0 frente.` };
+    }
+    return { ok: true, scheduledAt: new Date(candidate).toISOString(), delayed: candidate - startMs > 6e4 };
+  }
+  return { ok: false, error: "A fila de envio est\xE1 cheia. Tente mais tarde." };
+}
+function validateQueueMessage(raw) {
+  const text2 = (raw ?? "").trim();
+  if (!text2) return { ok: false, error: "A mensagem est\xE1 vazia." };
+  if (text2.length > QUEUE_MESSAGE_MAX_LENGTH) {
+    return { ok: false, error: `A mensagem excede ${QUEUE_MESSAGE_MAX_LENGTH} caracteres.` };
+  }
+  if (/\{\{[^}]*\}\}/.test(text2) || /\[(nome|primeiro[ _]nome|name)\]/i.test(text2)) {
+    return { ok: false, error: "A mensagem ainda tem campos por preencher (por exemplo {{nome}} ou [nome]). Escreva o texto final." };
+  }
+  return { ok: true, text: text2 };
+}
+function samePhoneTail(a, b) {
+  const tail = (v) => v.replace(/\D/g, "").slice(-9);
+  return tail(a).length >= 6 && tail(a) === tail(b);
+}
+function waitingMinutes(lastMessageAt, now) {
+  if (!lastMessageAt) return null;
+  const at = new Date(lastMessageAt).getTime();
+  if (Number.isNaN(at)) return null;
+  return Math.max(0, Math.floor((now.getTime() - at) / 6e4));
+}
+
+// src/lib/mcp/whatsapp/queueService.ts
+var isPendingInQueue = (row) => row.status === "pending" && !(row.metadata && typeof row.metadata.browser_state === "string");
+async function queueWhatsAppMessage(gateway, store, params, now = /* @__PURE__ */ new Date()) {
+  const workspaceId = params.workspace_id;
+  const { role, isSuperAdmin } = await gateway.getMembership(workspaceId);
+  assertCapability(role, MCP_WHATSAPP_WRITE_CAPABILITY, isSuperAdmin);
+  const message = validateQueueMessage(params.message);
+  if (message.ok === false) throw new McpWhatsAppError("send_failed", message.error);
+  const target = await resolveTarget(gateway, workspaceId, params);
+  const entity = target.lead ?? target.contact;
+  if (!entity) {
+    throw new McpWhatsAppError(
+      "target_not_found",
+      "Este n\xFAmero n\xE3o pertence a nenhuma lead ou contacto do workspace. Indique lead_id ou contact_id."
+    );
+  }
+  if (await store.isStopped(workspaceId, target.phone)) {
+    throw new McpWhatsAppError("opted_out", "A pessoa pediu para n\xE3o ser contactada por WhatsApp. Nada foi posto em fila.");
+  }
+  let taskId = null;
+  if (params.task_id) {
+    const task = await store.getTask(workspaceId, params.task_id);
+    if (!task) throw new McpWhatsAppError("target_not_found", "Tarefa n\xE3o encontrada neste workspace.");
+    if (task.status !== "pending") throw new McpWhatsAppError("send_failed", "A tarefa indicada j\xE1 n\xE3o est\xE1 pendente.");
+    if (task.related_id !== entity.id) {
+      throw new McpWhatsAppError("target_ambiguous", "A tarefa indicada pertence a outro registo.");
+    }
+    taskId = task.id;
+  }
+  const mine = await store.listMine(workspaceId, new Date(now.getTime() - 3 * 24 * 60 * 6e4).toISOString());
+  const waiting = mine.find((row) => isPendingInQueue(row) && samePhoneTail(row.to_phone, target.phone));
+  if (waiting) {
+    return {
+      status: "already_queued",
+      queued_message_id: waiting.id,
+      scheduled_at: waiting.scheduled_at,
+      phone: target.phone,
+      note: "J\xE1 existe uma mensagem em fila para este n\xFAmero. Cancele-a primeiro se quiser trocar o texto."
+    };
+  }
+  const limits = await store.getLimits(workspaceId);
+  const slot = nextQueueSlot({
+    now,
+    requestedAt: params.send_at ?? null,
+    taken: mine.filter((row) => row.status === "pending" || row.status === "sent").map((row) => row.sent_at ?? row.scheduled_at),
+    gapSeconds: limits.gapSeconds,
+    dailyLimit: limits.dailyLimit
+  });
+  if (slot.ok === false) throw new McpWhatsAppError("schedule_invalid", slot.error);
+  const conversationId = await gateway.findConversationId(workspaceId, target.phone);
+  const { id } = await store.insert({
+    workspace_id: workspaceId,
+    created_by: gateway.getUserId(),
+    to_phone: target.phone,
+    body: message.text,
+    scheduled_at: slot.scheduledAt,
+    timezone: QUEUE_TZ,
+    status: "pending",
+    conversation_id: conversationId,
+    contact_id: entity.kind === "contact" ? entity.id : null,
+    lead_id: entity.kind === "lead" ? entity.id : null,
+    metadata: {
+      dispatch: QUEUE_DISPATCH,
+      source: QUEUE_SOURCE,
+      entity_type: entity.kind,
+      entity_id: entity.id,
+      entity_name: entity.name,
+      template_name: null,
+      ...taskId ? { task_id: taskId } : {}
+    }
+  });
+  return {
+    status: "queued",
+    queued_message_id: id,
+    scheduled_at: slot.scheduledAt,
+    delayed: slot.delayed,
+    phone: target.phone,
+    lead_id: target.lead?.id ?? null,
+    contact_id: target.contact?.id ?? null,
+    completes_task_id: taskId,
+    note: "A mensagem sai pelo FastCRM aberto na sess\xE3o do utilizador, \xE0 hora indicada ou logo que o abrir (at\xE9 um dia depois)."
+  };
+}
+function publicQueuedRow(row) {
+  const meta = row.metadata ?? {};
+  const state = typeof meta.browser_state === "string" ? meta.browser_state : null;
+  return {
+    id: row.id,
+    phone: row.to_phone,
+    name: typeof meta.entity_name === "string" ? meta.entity_name : null,
+    lead_id: row.lead_id,
+    contact_id: row.contact_id,
+    message: row.body,
+    scheduled_at: row.scheduled_at,
+    status: state === "sending" ? "sending" : row.status,
+    sent_at: row.sent_at,
+    error: row.last_error,
+    task_id: typeof meta.task_id === "string" ? meta.task_id : null
+  };
+}
+var QUEUE_COLUMNS = "id,to_phone,body,scheduled_at,status,sent_at,last_error,lead_id,contact_id,metadata";
+function createSupabaseQueueStore(supabase, userId) {
+  const db = supabase;
+  return {
+    async listMine(workspaceId, sinceIso) {
+      const { data, error } = await db.from("whatsapp_scheduled_messages").select(QUEUE_COLUMNS).eq("workspace_id", workspaceId).eq("created_by", userId).eq("metadata->>dispatch", QUEUE_DISPATCH).eq("metadata->>source", QUEUE_SOURCE).gte("scheduled_at", sinceIso).order("scheduled_at", { ascending: true }).limit(1e3);
+      if (error) throw new Error("N\xE3o foi poss\xEDvel ler a fila de envio.");
+      return data ?? [];
+    },
+    async getLimits(workspaceId) {
+      const { data } = await db.from("workspace_send_windows").select("auto_daily_limit,auto_min_gap_seconds").eq("workspace_id", workspaceId).limit(1).maybeSingle();
+      return {
+        gapSeconds: typeof data?.auto_min_gap_seconds === "number" ? data.auto_min_gap_seconds : null,
+        dailyLimit: typeof data?.auto_daily_limit === "number" ? data.auto_daily_limit : null
+      };
+    },
+    async isStopped(workspaceId, phone) {
+      const variants = phoneOptOutVariants(phone);
+      if (variants.length === 0) return true;
+      const [opt, cons] = await Promise.all([
+        db.from("whatsapp_optouts").select("id").eq("workspace_id", workspaceId).in("phone", variants).limit(1),
+        db.from("whatsapp_consents").select("status,updated_at").eq("workspace_id", workspaceId).in("phone", variants).order("updated_at", { ascending: false }).limit(1)
+      ]);
+      if (opt.error || cons.error) throw new Error("N\xE3o foi poss\xEDvel confirmar a oposi\xE7\xE3o do contacto.");
+      return (opt.data ?? []).length > 0 || cons.data?.[0]?.status === "revoked";
+    },
+    async getTask(workspaceId, taskId) {
+      const { data } = await db.from("tasks").select("id,status,related_type,related_id").eq("workspace_id", workspaceId).eq("id", taskId).maybeSingle();
+      return data ?? null;
+    },
+    async insert(row) {
+      const { data, error } = await db.from("whatsapp_scheduled_messages").insert(row).select("id").single();
+      if (error) throw new Error("N\xE3o foi poss\xEDvel guardar a mensagem na fila.");
+      return { id: data.id };
+    }
+  };
+}
+
+// src/lib/mcp/tools/queue-whatsapp-message.ts
+var queue_whatsapp_message_default = defineTool24({
+  name: "queue_whatsapp_message",
+  title: "P\xF4r mensagem WhatsApp em fila de envio",
+  description: "P\xF5e uma mensagem de texto WhatsApp em fila para uma lead ou contacto. O conector n\xE3o envia: a mensagem sai pelo FastCRM aberto na sess\xE3o do utilizador, entre as 8h00 e as 22h00 de Lisboa, com intervalo entre mensagens e m\xE1ximo di\xE1rio (os mesmos limites dos envios autom\xE1ticos). Use s\xF3 depois de o utilizador aprovar o texto final e o destinat\xE1rio. N\xE3o \xE9 enviada a quem pediu para n\xE3o ser contactado. Com task_id, essa tarefa \xE9 conclu\xEDda quando a mensagem sair.",
+  inputSchema: {
+    workspace_id: z26.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    lead_id: z26.string().uuid().optional().describe("ID da lead (ver list_leads)."),
+    contact_id: z26.string().uuid().optional().describe("ID do contacto (alternativa a lead_id)."),
+    phone: z26.string().trim().max(32).optional().describe("Telefone de uma lead ou contacto existente (alternativa a lead_id)."),
+    message: z26.string().trim().min(1).max(1e3).describe("Texto final da mensagem, sem campos por preencher."),
+    send_at: z26.string().trim().max(40).optional().describe("Hora pretendida em ISO 8601 com fuso. Sem valor, o mais cedo poss\xEDvel."),
+    task_id: z26.string().uuid().optional().describe("Tarefa pendente deste registo a concluir quando a mensagem sair.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+  handler: async (input, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    try {
+      const gateway = createSupabaseWhatsAppGateway(supabase, ctx.getUserId());
+      const store = createSupabaseQueueStore(supabase, ctx.getUserId());
+      const result = await queueWhatsAppMessage(gateway, store, input);
+      ok = true;
+      return jsonResult(result);
+    } catch (e) {
+      return toolError(e);
+    } finally {
+      await auditCall(supabase, ctx, "queue_whatsapp_message", input.workspace_id, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/list-queued-whatsapp-messages.ts
+import { defineTool as defineTool25 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z27 } from "npm:zod@^3.25.76";
+var list_queued_whatsapp_messages_default = defineTool25({
+  name: "list_queued_whatsapp_messages",
+  title: "Ver fila de envio WhatsApp",
+  description: "Lista as mensagens WhatsApp que o utilizador p\xF4s em fila pelo conector nos \xFAltimos dias: pendentes, enviadas, falhadas e canceladas, com a hora marcada e o motivo de falha. Apenas leitura.",
+  inputSchema: {
+    workspace_id: z27.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    status: z27.enum(["pending", "sent", "failed", "cancelled"]).optional().describe("Filtrar por estado."),
+    days: z27.number().int().min(1).max(30).default(3).describe("Quantos dias para tr\xE1s.")
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ workspace_id, status, days }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = workspace_id;
+      const since = new Date(Date.now() - days * 24 * 60 * 6e4).toISOString();
+      const rows = await createSupabaseQueueStore(supabase, ctx.getUserId()).listMine(workspace_id, since);
+      const messages = rows.map(publicQueuedRow).filter((m) => !status || m.status === status);
+      const count = (s) => messages.filter((m) => m.status === s).length;
+      ok = true;
+      return jsonResult({
+        total: messages.length,
+        pending: count("pending"),
+        sent: count("sent"),
+        failed: count("failed"),
+        cancelled: count("cancelled"),
+        messages
+      });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel ler a fila de envio.");
+    } finally {
+      await auditCall(supabase, ctx, "list_queued_whatsapp_messages", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/cancel-queued-whatsapp-message.ts
+import { defineTool as defineTool26 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z28 } from "npm:zod@^3.25.76";
+var cancel_queued_whatsapp_message_default = defineTool26({
+  name: "cancel_queued_whatsapp_message",
+  title: "Cancelar mensagem WhatsApp em fila",
+  description: "Cancela uma mensagem WhatsApp que o utilizador p\xF4s em fila pelo conector e que ainda n\xE3o saiu. Uma mensagem j\xE1 enviada ou a ser enviada n\xE3o pode ser cancelada.",
+  inputSchema: {
+    workspace_id: z28.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    queued_message_id: z28.string().uuid().describe("ID da mensagem em fila (ver list_queued_whatsapp_messages).")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ workspace_id, queued_message_id }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = workspace_id;
+      const table = () => supabase.from("whatsapp_scheduled_messages");
+      const { data, error } = await table().update({ status: "cancelled", last_error: "Cancelada pelo utilizador atrav\xE9s do conector." }).eq("id", queued_message_id).eq("workspace_id", workspace_id).eq("created_by", ctx.getUserId()).eq("status", "pending").eq("metadata->>dispatch", QUEUE_DISPATCH).eq("metadata->>source", QUEUE_SOURCE).filter("metadata->>browser_state", "is", null).select("id");
+      if (error) return errorResult("N\xE3o foi poss\xEDvel cancelar a mensagem.");
+      if (!data?.length) {
+        const current = await table().select("status").eq("id", queued_message_id).eq("workspace_id", workspace_id).maybeSingle();
+        if (current.data?.status === "cancelled") {
+          ok = true;
+          return jsonResult({ cancelled: true, already_cancelled: true });
+        }
+        return errorResult("Esta mensagem j\xE1 n\xE3o pode ser cancelada: j\xE1 foi enviada, est\xE1 a ser enviada ou n\xE3o \xE9 da sua fila.");
+      }
+      ok = true;
+      return jsonResult({ cancelled: true, already_cancelled: false });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel cancelar a mensagem.");
+    } finally {
+      await auditCall(supabase, ctx, "cancel_queued_whatsapp_message", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/list-whatsapp-awaiting-reply.ts
+import { defineTool as defineTool27 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z29 } from "npm:zod@^3.25.76";
+var list_whatsapp_awaiting_reply_default = defineTool27({
+  name: "list_whatsapp_awaiting_reply",
+  title: "Conversas WhatsApp \xE0 espera de resposta",
+  description: "Lista as conversas WhatsApp individuais (sem grupos) em que a \xFAltima mensagem \xE9 da pessoa e ainda n\xE3o teve resposta, da espera mais longa para a mais curta, com o nome, a lead ou contacto, os minutos de espera e o in\xEDcio da \xFAltima mensagem. Serve para responder primeiro a quem escreveu. Apenas leitura.",
+  inputSchema: {
+    workspace_id: z29.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    since_days: z29.number().int().min(1).max(30).default(7).describe("S\xF3 conversas com mensagens nos \xFAltimos N dias."),
+    limit: z29.number().int().min(1).max(100).default(30).describe("N\xFAmero m\xE1ximo de conversas.")
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ workspace_id, since_days, limit }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = workspace_id;
+      const now = /* @__PURE__ */ new Date();
+      const since = new Date(now.getTime() - since_days * 24 * 60 * 6e4).toISOString();
+      const { data, error } = await supabase.from("conversations").select("id, external_thread_id, lead_id, contact_id, last_message_at, last_message_preview, unread_count, status").eq("workspace_id", workspace_id).eq("channel", "whatsapp").eq("last_message_direction", "inbound").in("status", ["open", "pending"]).or("channel_metadata->>is_group.is.null,channel_metadata->>is_group.neq.true").gte("last_message_at", since).order("last_message_at", { ascending: true }).limit(limit);
+      if (error) return errorResult("N\xE3o foi poss\xEDvel ler as conversas.");
+      const rows = data ?? [];
+      const ids = (key) => [...new Set(rows.map((r) => r[key]).filter((v) => !!v))];
+      const names = /* @__PURE__ */ new Map();
+      const leadIds = ids("lead_id");
+      const contactIds = ids("contact_id");
+      const [leads, contacts] = await Promise.all([
+        leadIds.length ? supabase.from("leads").select("id, name").eq("workspace_id", workspace_id).in("id", leadIds) : Promise.resolve({ data: [] }),
+        contactIds.length ? supabase.from("contacts").select("id, name").eq("workspace_id", workspace_id).in("id", contactIds) : Promise.resolve({ data: [] })
+      ]);
+      for (const r of [...leads.data ?? [], ...contacts.data ?? []]) names.set(r.id, r.name ?? null);
+      ok = true;
+      return jsonResult({
+        count: rows.length,
+        conversations: rows.map((r) => ({
+          conversation_id: r.id,
+          name: names.get(r.lead_id ?? "") ?? names.get(r.contact_id ?? "") ?? null,
+          lead_id: r.lead_id,
+          contact_id: r.contact_id,
+          thread: r.external_thread_id,
+          waiting_minutes: waitingMinutes(r.last_message_at, now),
+          last_message_at: r.last_message_at,
+          last_message_preview: (r.last_message_preview ?? "").slice(0, 200),
+          unread_count: r.unread_count
+        }))
+      });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel ler as conversas.");
+    } finally {
+      await auditCall(supabase, ctx, "list_whatsapp_awaiting_reply", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/list-calendar-events.ts
+import { defineTool as defineTool28 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z30 } from "npm:zod@^3.25.76";
+
+// src/lib/mcp/appointments.ts
+var APPOINTMENT_TYPES = [
+  "demo",
+  "online_meeting",
+  "phone_call",
+  "whatsapp_call",
+  "whatsapp_video_call",
+  "in_person_meeting",
+  "consultation",
+  "support",
+  "sales_followup",
+  "proposal_review",
+  "other"
+];
+var APPOINTMENT_REMINDERS = ["reminder_24h", "reminder_2h", "reminder_1h", "reminder_15m"];
+var APPOINTMENT_MAX_AHEAD_DAYS = 180;
+var FREE_EVENT_STATUSES = ["cancelled", "rescheduled", "no_show"];
+function validateAppointmentStart(startIso, now = /* @__PURE__ */ new Date()) {
+  const start = new Date(startIso).getTime();
+  if (Number.isNaN(start)) return "Data de in\xEDcio inv\xE1lida (use ISO 8601 com fuso hor\xE1rio).";
+  if (start <= now.getTime()) return "A data de in\xEDcio tem de ser no futuro.";
+  if (start - now.getTime() > APPOINTMENT_MAX_AHEAD_DAYS * 24 * 60 * 6e4) {
+    return `S\xF3 \xE9 poss\xEDvel agendar at\xE9 ${APPOINTMENT_MAX_AHEAD_DAYS} dias \xE0 frente.`;
+  }
+  return null;
+}
+function overlappingEvents(events, startIso, endIso) {
+  const start = new Date(startIso).getTime();
+  const end = new Date(endIso).getTime();
+  return events.filter((e) => {
+    if (e.status && FREE_EVENT_STATUSES.includes(e.status)) return false;
+    const s = new Date(e.start_time).getTime();
+    const f = new Date(e.end_time).getTime();
+    return !Number.isNaN(s) && !Number.isNaN(f) && s < end && f > start;
+  });
+}
+function appointmentEnd(startIso, durationMinutes) {
+  return new Date(new Date(startIso).getTime() + durationMinutes * 6e4).toISOString();
+}
+
+// src/lib/mcp/tools/list-calendar-events.ts
+var list_calendar_events_default = defineTool28({
+  name: "list_calendar_events",
+  title: "Ver agenda",
+  description: "Lista os agendamentos e eventos do calend\xE1rio do workspace num intervalo de datas (t\xEDtulo, in\xEDcio, fim, estado e registo associado), para ver horas livres antes de propor ou marcar uma reuni\xE3o. Mostra s\xF3 o que est\xE1 guardado no FastCRM; compromissos que existam apenas no Google Calendar podem n\xE3o aparecer. Apenas leitura.",
+  inputSchema: {
+    workspace_id: z30.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    from: z30.string().trim().max(40).describe("In\xEDcio do intervalo (ISO 8601 com fuso)."),
+    to: z30.string().trim().max(40).describe("Fim do intervalo (ISO 8601 com fuso), at\xE9 31 dias depois do in\xEDcio."),
+    only_mine: z30.boolean().default(true).describe("true = s\xF3 os eventos atribu\xEDdos ao utilizador.")
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ workspace_id, from, to, only_mine }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = workspace_id;
+      const start = new Date(from).getTime();
+      const end = new Date(to).getTime();
+      if (Number.isNaN(start) || Number.isNaN(end) || end <= start) return errorResult("Intervalo inv\xE1lido: indique from e to em ISO 8601, com to depois de from.");
+      if (end - start > 31 * 24 * 60 * 6e4) return errorResult("O intervalo n\xE3o pode passar de 31 dias.");
+      let q = supabase.from("calendar_events").select("id, title, start_time, end_time, status, appointment_type, lead_id, contact_id, assigned_to").eq("workspace_id", workspace_id).lt("start_time", new Date(end).toISOString()).gt("end_time", new Date(start).toISOString()).not("status", "in", `(${FREE_EVENT_STATUSES.join(",")})`).order("start_time", { ascending: true }).limit(200);
+      if (only_mine) q = q.eq("assigned_to", ctx.getUserId());
+      const { data, error } = await q;
+      if (error) return errorResult("N\xE3o foi poss\xEDvel ler a agenda.");
+      ok = true;
+      return jsonResult({ count: data?.length ?? 0, events: data ?? [] });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel ler a agenda.");
+    } finally {
+      await auditCall(supabase, ctx, "list_calendar_events", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/create-appointment.ts
+import { defineTool as defineTool29 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z31 } from "npm:zod@^3.25.76";
+var create_appointment_default = defineTool29({
+  name: "create_appointment",
+  title: "Marcar reuni\xE3o ou demonstra\xE7\xE3o",
+  description: "Marca um agendamento (por exemplo uma demonstra\xE7\xE3o) no calend\xE1rio do workspace para uma lead ou contacto, atribu\xEDdo ao utilizador, com lembretes WhatsApp opcionais. Recusa quando o utilizador j\xE1 tem outro evento a essa hora, salvo allow_overlap. Use s\xF3 depois de a pessoa aceitar a hora e de o utilizador aprovar. Com confirmation_message, a confirma\xE7\xE3o fica em fila e sai pelo FastCRM aberto na sess\xE3o do utilizador; o conector n\xE3o envia mensagens.",
+  inputSchema: {
+    workspace_id: z31.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    lead_id: z31.string().uuid().optional().describe("ID da lead."),
+    contact_id: z31.string().uuid().optional().describe("ID do contacto (alternativa a lead_id)."),
+    title: z31.string().trim().min(1).max(160).describe("T\xEDtulo, por exemplo \xABDemonstra\xE7\xE3o myMIA\xBB."),
+    start: z31.string().trim().max(40).describe("In\xEDcio em ISO 8601 com fuso."),
+    duration_minutes: z31.number().int().min(10).max(240).default(30).describe("Dura\xE7\xE3o em minutos."),
+    appointment_type: z31.enum(APPOINTMENT_TYPES).default("demo").describe("Tipo de agendamento."),
+    meeting_link: z31.string().trim().url().max(500).optional().describe("Link da videochamada, se existir."),
+    reminders: z31.array(z31.enum(APPOINTMENT_REMINDERS)).max(4).default(["reminder_24h", "reminder_1h"]).describe("Lembretes WhatsApp \xE0 pessoa."),
+    confirmation_message: z31.string().trim().min(1).max(1e3).optional().describe("Texto final da confirma\xE7\xE3o WhatsApp, a p\xF4r em fila."),
+    allow_overlap: z31.boolean().default(false).describe("true = marcar mesmo com outro evento a essa hora.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  handler: async (input, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    const userId = ctx.getUserId();
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, input.workspace_id, userId)) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = input.workspace_id;
+      if (!!input.lead_id === !!input.contact_id) return errorResult("Indique lead_id ou contact_id (s\xF3 um).");
+      const invalid = validateAppointmentStart(input.start);
+      if (invalid) return errorResult(invalid);
+      const gateway = createSupabaseWhatsAppGateway(supabase, userId);
+      const entity = input.lead_id ? await gateway.getLead(input.workspace_id, input.lead_id) : await gateway.getContact(input.workspace_id, input.contact_id);
+      if (!entity) return errorResult("Lead ou contacto n\xE3o encontrado neste workspace.");
+      const startIso = new Date(input.start).toISOString();
+      const endIso = appointmentEnd(startIso, input.duration_minutes);
+      const busy = await supabase.from("calendar_events").select("id, title, start_time, end_time, status").eq("workspace_id", input.workspace_id).eq("assigned_to", userId).lt("start_time", endIso).gt("end_time", startIso).limit(20);
+      if (busy.error) return errorResult("N\xE3o foi poss\xEDvel confirmar se a hora est\xE1 livre. Nada foi marcado.");
+      const conflicts = overlappingEvents(busy.data ?? [], startIso, endIso);
+      const sameRecord = conflicts.length > 0 && (await supabase.from("calendar_events").select("id").in("id", conflicts.map((c) => c.id)).eq(input.lead_id ? "lead_id" : "contact_id", entity.id).limit(1)).data?.length;
+      if (sameRecord) return errorResult("J\xE1 existe um agendamento para este registo a essa hora. Nada foi marcado.");
+      if (conflicts.length > 0 && !input.allow_overlap) {
+        return jsonResult({
+          created: false,
+          reason: "A hora n\xE3o est\xE1 livre na agenda do utilizador.",
+          conflicts: conflicts.map((c) => ({ title: c.title, start_time: c.start_time, end_time: c.end_time }))
+        });
+      }
+      const { data, error } = await supabase.functions.invoke("communication-create-appointment", {
+        body: {
+          workspace_id: input.workspace_id,
+          lead_id: input.lead_id ?? null,
+          contact_id: input.contact_id ?? null,
+          appointment_type: input.appointment_type,
+          title: input.title,
+          scheduled_start: startIso,
+          duration_minutes: input.duration_minutes,
+          timezone: "Europe/Lisbon",
+          location: input.meeting_link ?? null,
+          meeting_link: input.meeting_link ?? null,
+          internal_notes: "Marcado atrav\xE9s do conector.",
+          reminders: entity.phone ? input.reminders : [],
+          send_confirmation: !!input.confirmation_message,
+          confirmation_message: input.confirmation_message ?? null,
+          to_phone: entity.phone ?? null
+        }
+      });
+      if (error || data?.error || !data?.appointment?.id) return errorResult("N\xE3o foi poss\xEDvel criar o agendamento.");
+      let confirmation = { queued: false, reason: "Sem mensagem de confirma\xE7\xE3o." };
+      if (input.confirmation_message) {
+        try {
+          const queued = await queueWhatsAppMessage(gateway, createSupabaseQueueStore(supabase, userId), {
+            workspace_id: input.workspace_id,
+            ...input.lead_id ? { lead_id: input.lead_id } : { contact_id: input.contact_id },
+            message: input.confirmation_message
+          });
+          confirmation = { queued: queued.status === "queued", status: queued.status, scheduled_at: queued.scheduled_at, queued_message_id: queued.queued_message_id };
+        } catch (e) {
+          confirmation = { queued: false, reason: e instanceof Error ? e.message : "N\xE3o foi poss\xEDvel p\xF4r a confirma\xE7\xE3o em fila." };
+        }
+      }
+      ok = true;
+      return jsonResult({
+        created: true,
+        appointment_id: data.appointment.id,
+        title: input.title,
+        start_time: startIso,
+        end_time: endIso,
+        reminders_scheduled: data.reminders_scheduled ?? 0,
+        overlapped: conflicts.length > 0,
+        confirmation
+      });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel criar o agendamento.");
+    } finally {
+      await auditCall(supabase, ctx, "create_appointment", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/record-lead-outcome.ts
+import { defineTool as defineTool30 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z32 } from "npm:zod@^3.25.76";
+
+// src/lib/leads/nextStep.ts
+var OUTCOME_LABEL = {
+  answered: "Atendeu e quer avan\xE7ar",
+  no_answer: "N\xE3o atendeu",
+  call_back: "Voltar a ligar",
+  not_interested: "Sem interesse"
+};
+function outcomeEffects(outcome, currentStatus) {
+  const isNew = (currentStatus ?? "new") === "new";
+  switch (outcome) {
+    case "answered":
+      return { newStatus: isNew ? "in_progress" : null, followUp: null, askWhen: null };
+    // o vendedor escolhe o passo seguinte
+    case "no_answer":
+      return { newStatus: isNew ? "in_progress" : null, followUp: null, askWhen: "retry" };
+    case "call_back":
+      return { newStatus: isNew ? "in_progress" : null, followUp: null, askWhen: "call" };
+    case "not_interested":
+      return { newStatus: "completed", followUp: null, askWhen: null };
+  }
+}
+
+// src/lib/mcp/tools/record-lead-outcome.ts
+var record_lead_outcome_default = defineTool30({
+  name: "record_lead_outcome",
+  title: "Registar resultado do contacto com a lead",
+  description: "Regista o resultado de um contacto com uma lead, como na faixa \xABPr\xF3ximo passo\xBB do FastCRM: guarda uma nota na ficha e ajusta o estado. \xABnot_interested\xBB para primeiro as sequ\xEAncias de tarefas da lead e passa-a a conclu\xEDda; os outros resultados passam uma lead nova a \xABem progresso\xBB. N\xE3o envia mensagens nem arquiva.",
+  inputSchema: {
+    workspace_id: z32.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    lead_id: z32.string().uuid().describe("ID da lead."),
+    outcome: z32.enum(["answered", "no_answer", "call_back", "not_interested"]).describe("Resultado do contacto."),
+    reason: z32.string().trim().max(200).optional().describe("Motivo ou detalhe, por exemplo \xABN\xE3o \xE9 o momento\xBB.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  handler: async ({ workspace_id, lead_id, outcome, reason }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = workspace_id;
+      const lead = await supabase.from("leads").select("id, name, status").eq("workspace_id", workspace_id).eq("id", lead_id).maybeSingle();
+      if (lead.error) return errorResult("N\xE3o foi poss\xEDvel ler a lead.");
+      if (!lead.data) return errorResult("Lead n\xE3o encontrada neste workspace.");
+      let stoppedTasks = null;
+      if (outcome === "not_interested") {
+        const stop = await supabase.rpc("task_sequence_stop", { p_workspace_id: workspace_id, p_related_type: "lead", p_related_id: lead_id, p_sequence_id: null });
+        if (stop.error || typeof stop.data !== "number") {
+          return errorResult("N\xE3o foi poss\xEDvel parar as sequ\xEAncias desta lead (exige gestor ou respons\xE1vel pela lead). Nada foi registado.");
+        }
+        stoppedTasks = stop.data;
+      }
+      const note = await supabase.from("entity_notes").insert([{
+        workspace_id,
+        entity_type: "lead",
+        entity_id: lead_id,
+        content: `Contacto: ${OUTCOME_LABEL[outcome]}${reason ? ` \u2014 ${reason}` : ""}`,
+        note_type: "text",
+        attachments: JSON.stringify([]),
+        created_by: ctx.getUserId()
+      }]);
+      if (note.error) return errorResult("N\xE3o foi poss\xEDvel guardar a nota na ficha da lead.");
+      const { newStatus } = outcomeEffects(outcome, lead.data.status);
+      let status = lead.data.status;
+      if (newStatus && newStatus !== status) {
+        const updated = await supabase.from("leads").update({ status: newStatus }).eq("workspace_id", workspace_id).eq("id", lead_id).select("status").maybeSingle();
+        if (updated.error || !updated.data) return errorResult("A nota ficou guardada, mas n\xE3o foi poss\xEDvel mudar o estado da lead.");
+        status = updated.data.status;
+      }
+      ok = true;
+      return jsonResult({ recorded: true, lead_id, outcome, status, stopped_sequence_tasks: stoppedTasks });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel registar o resultado.");
+    } finally {
+      await auditCall(supabase, ctx, "record_lead_outcome", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/archive-leads.ts
+import { defineTool as defineTool31 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z33 } from "npm:zod@^3.25.76";
+var archive_leads_default = defineTool31({
+  name: "archive_leads",
+  title: "Arquivar leads",
+  description: "Arquiva leads do workspace (nunca apaga): deixam de aparecer nas listas e nas sequ\xEAncias, e podem ser repostas no FastCRM. Use s\xF3 depois de o utilizador aprovar a lista. Leads j\xE1 arquivadas s\xE3o ignoradas.",
+  inputSchema: {
+    workspace_id: z33.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    lead_ids: z33.array(z33.string().uuid()).min(1).max(100).describe("IDs das leads a arquivar (at\xE9 100)."),
+    reason: z33.string().trim().min(1).max(200).describe("Motivo, por exemplo \xABDuplicado\xBB ou \xABGrupo de WhatsApp guardado como lead\xBB.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ workspace_id, lead_ids, reason }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = workspace_id;
+      const ids = [...new Set(lead_ids)];
+      const { data, error } = await supabase.from("leads").update({ archived_at: (/* @__PURE__ */ new Date()).toISOString(), archived_by: ctx.getUserId(), archive_reason: reason }).eq("workspace_id", workspace_id).in("id", ids).is("archived_at", null).select("id");
+      if (error) return errorResult("N\xE3o foi poss\xEDvel arquivar as leads.");
+      const archived = (data ?? []).map((r) => r.id);
+      if (archived.length > 0) {
+        await supabase.from("activity_logs").insert(archived.map((id) => ({
+          workspace_id,
+          user_id: ctx.getUserId(),
+          entity_type: "lead",
+          entity_id: id,
+          action: "archived",
+          metadata: { reason, source: "mcp" }
+        })));
+      }
+      ok = true;
+      return jsonResult({
+        archived: archived.length,
+        archived_ids: archived,
+        skipped_ids: ids.filter((id) => !archived.includes(id)),
+        note: "As leads ignoradas j\xE1 estavam arquivadas, n\xE3o existem neste workspace ou n\xE3o tem permiss\xE3o para as alterar."
+      });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel arquivar as leads.");
+    } finally {
+      await auditCall(supabase, ctx, "archive_leads", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "eumnfkccyvlyoyjchiwe";
 var mcp_default = defineMcp({
   name: "fastcrm-mcp",
   title: "FastCRM",
-  version: "0.7.0",
-  instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp n\xE3o est\xE3o dispon\xEDveis por esta via. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado. Pode consultar sequ\xEAncias de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequ\xEAncias; nenhuma destas a\xE7\xF5es envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens, s\xF3 em leitura. Pode configurar o envio autom\xE1tico de WhatsApp das sequ\xEAncias de tarefas (texto e modo de cada passo, limite di\xE1rio e intervalo entre mensagens) e registar oposi\xE7\xF5es a WhatsApp; os envios autom\xE1ticos saem s\xF3 pelo FastCRM aberto na sess\xE3o de um membro, nunca por esta via, e param sozinhos quando a pessoa responde ou se op\xF5e.",
+  version: "0.8.0",
+  instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. O conector nunca envia WhatsApp diretamente: pode p\xF4r mensagens de texto em fila (`queue_whatsapp_message`), s\xF3 depois de o utilizador aprovar o texto e o destinat\xE1rio, e \xE9 o FastCRM aberto na sess\xE3o do utilizador que as envia, entre as 8h00 e as 22h00 de Lisboa, com intervalo entre mensagens e m\xE1ximo di\xE1rio; pode ver e cancelar a fila e listar as conversas \xE0 espera de resposta (`list_whatsapp_awaiting_reply`). Pode ver a agenda e marcar reuni\xF5es ou demonstra\xE7\xF5es (`create_appointment`), registar o resultado de um contacto com uma lead e arquivar leads (nunca apagar), sempre depois de o utilizador aprovar. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado. Pode consultar sequ\xEAncias de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequ\xEAncias; nenhuma destas a\xE7\xF5es envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens, s\xF3 em leitura. Pode configurar o envio autom\xE1tico de WhatsApp das sequ\xEAncias de tarefas (texto e modo de cada passo, limite di\xE1rio e intervalo entre mensagens) e registar oposi\xE7\xF5es a WhatsApp; os envios autom\xE1ticos saem s\xF3 pelo FastCRM aberto na sess\xE3o de um membro, nunca por esta via, e param sozinhos quando a pessoa responde ou se op\xF5e.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -1715,7 +2483,15 @@ var mcp_default = defineMcp({
     get_whatsapp_group_messages_default,
     update_task_sequence_step_default,
     set_whatsapp_auto_limits_default,
-    register_whatsapp_optout_default
+    register_whatsapp_optout_default,
+    queue_whatsapp_message_default,
+    list_queued_whatsapp_messages_default,
+    cancel_queued_whatsapp_message_default,
+    list_whatsapp_awaiting_reply_default,
+    list_calendar_events_default,
+    create_appointment_default,
+    record_lead_outcome_default,
+    archive_leads_default
   ]
 });
 

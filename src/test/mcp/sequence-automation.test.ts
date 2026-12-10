@@ -24,7 +24,7 @@ describe("validateStepPatch", () => {
   it("recusa {{horario_proposto}}, que o envio automático nunca preenche", () => {
     const r = validateStepPatch(whatsappStep, { send_mode: "automatic", message_body: "Olá {{nome}}, fica {{horario_proposto}}?" });
     expect(r).toMatchObject({ ok: false });
-    if (!r.ok) expect(r.reason).toContain("{{horario_proposto}}");
+    if (r.ok === false) expect(r.reason).toContain("{{horario_proposto}}");
   });
 
   it("recusa envio automático noutros canais", () => {

@@ -68,7 +68,7 @@ export async function queueWhatsAppMessage(
   assertCapability(role, MCP_WHATSAPP_WRITE_CAPABILITY, isSuperAdmin);
 
   const message = validateQueueMessage(params.message);
-  if (!message.ok) throw new McpWhatsAppError("send_failed", message.error);
+  if (message.ok === false) throw new McpWhatsAppError("send_failed", message.error);
 
   const target = await resolveTarget(gateway, workspaceId, params);
   const entity = target.lead ?? target.contact;
@@ -115,7 +115,7 @@ export async function queueWhatsAppMessage(
     gapSeconds: limits.gapSeconds,
     dailyLimit: limits.dailyLimit,
   });
-  if (!slot.ok) throw new McpWhatsAppError("schedule_invalid", slot.error);
+  if (slot.ok === false) throw new McpWhatsAppError("schedule_invalid", slot.error);
 
   const conversationId = await gateway.findConversationId(workspaceId, target.phone);
   const { id } = await store.insert({

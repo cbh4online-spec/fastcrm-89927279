@@ -12,7 +12,7 @@
   "mcp": {
     "server": {
       "name": "fastcrm-mcp",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "title": "FastCRM"
     },
     "tools": [
@@ -1041,6 +1041,428 @@
           },
           "required": [
             "workspace_id",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "queue_whatsapp_message",
+        "title": "Pôr mensagem WhatsApp em fila de envio",
+        "description": "Põe uma mensagem de texto WhatsApp em fila para uma lead ou contacto. O conector não envia: a mensagem sai pelo FastCRM aberto na sessão do utilizador, entre as 8h00 e as 22h00 de Lisboa, com intervalo entre mensagens e máximo diário (os mesmos limites dos envios automáticos). Use só depois de o utilizador aprovar o texto final e o destinatário. Não é enviada a quem pediu para não ser contactado. Com task_id, essa tarefa é concluída quando a mensagem sair.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "lead_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID da lead (ver list_leads)."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do contacto (alternativa a lead_id)."
+            },
+            "phone": {
+              "type": "string",
+              "maxLength": 32,
+              "description": "Telefone de uma lead ou contacto existente (alternativa a lead_id)."
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Texto final da mensagem, sem campos por preencher."
+            },
+            "send_at": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "Hora pretendida em ISO 8601 com fuso. Sem valor, o mais cedo possível."
+            },
+            "task_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Tarefa pendente deste registo a concluir quando a mensagem sair."
+            }
+          },
+          "required": [
+            "workspace_id",
+            "message"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_queued_whatsapp_messages",
+        "title": "Ver fila de envio WhatsApp",
+        "description": "Lista as mensagens WhatsApp que o utilizador pôs em fila pelo conector nos últimos dias: pendentes, enviadas, falhadas e canceladas, com a hora marcada e o motivo de falha. Apenas leitura.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "sent",
+                "failed",
+                "cancelled"
+              ],
+              "description": "Filtrar por estado."
+            },
+            "days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "default": 3,
+              "description": "Quantos dias para trás."
+            }
+          },
+          "required": [
+            "workspace_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "cancel_queued_whatsapp_message",
+        "title": "Cancelar mensagem WhatsApp em fila",
+        "description": "Cancela uma mensagem WhatsApp que o utilizador pôs em fila pelo conector e que ainda não saiu. Uma mensagem já enviada ou a ser enviada não pode ser cancelada.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "queued_message_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID da mensagem em fila (ver list_queued_whatsapp_messages)."
+            }
+          },
+          "required": [
+            "workspace_id",
+            "queued_message_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_whatsapp_awaiting_reply",
+        "title": "Conversas WhatsApp à espera de resposta",
+        "description": "Lista as conversas WhatsApp individuais (sem grupos) em que a última mensagem é da pessoa e ainda não teve resposta, da espera mais longa para a mais curta, com o nome, a lead ou contacto, os minutos de espera e o início da última mensagem. Serve para responder primeiro a quem escreveu. Apenas leitura.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "since_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "default": 7,
+              "description": "Só conversas com mensagens nos últimos N dias."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 30,
+              "description": "Número máximo de conversas."
+            }
+          },
+          "required": [
+            "workspace_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_calendar_events",
+        "title": "Ver agenda",
+        "description": "Lista os agendamentos e eventos do calendário do workspace num intervalo de datas (título, início, fim, estado e registo associado), para ver horas livres antes de propor ou marcar uma reunião. Mostra só o que está guardado no FastCRM; compromissos que existam apenas no Google Calendar podem não aparecer. Apenas leitura.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "from": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "Início do intervalo (ISO 8601 com fuso)."
+            },
+            "to": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "Fim do intervalo (ISO 8601 com fuso), até 31 dias depois do início."
+            },
+            "only_mine": {
+              "type": "boolean",
+              "default": true,
+              "description": "true = só os eventos atribuídos ao utilizador."
+            }
+          },
+          "required": [
+            "workspace_id",
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_appointment",
+        "title": "Marcar reunião ou demonstração",
+        "description": "Marca um agendamento (por exemplo uma demonstração) no calendário do workspace para uma lead ou contacto, atribuído ao utilizador, com lembretes WhatsApp opcionais. Recusa quando o utilizador já tem outro evento a essa hora, salvo allow_overlap. Use só depois de a pessoa aceitar a hora e de o utilizador aprovar. Com confirmation_message, a confirmação fica em fila e sai pelo FastCRM aberto na sessão do utilizador; o conector não envia mensagens.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "lead_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID da lead."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do contacto (alternativa a lead_id)."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "description": "Título, por exemplo «Demonstração myMIA»."
+            },
+            "start": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "Início em ISO 8601 com fuso."
+            },
+            "duration_minutes": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 240,
+              "default": 30,
+              "description": "Duração em minutos."
+            },
+            "appointment_type": {
+              "type": "string",
+              "enum": [
+                "demo",
+                "online_meeting",
+                "phone_call",
+                "whatsapp_call",
+                "whatsapp_video_call",
+                "in_person_meeting",
+                "consultation",
+                "support",
+                "sales_followup",
+                "proposal_review",
+                "other"
+              ],
+              "default": "demo",
+              "description": "Tipo de agendamento."
+            },
+            "meeting_link": {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 500,
+              "description": "Link da videochamada, se existir."
+            },
+            "reminders": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "reminder_24h",
+                  "reminder_2h",
+                  "reminder_1h",
+                  "reminder_15m"
+                ]
+              },
+              "maxItems": 4,
+              "default": [
+                "reminder_24h",
+                "reminder_1h"
+              ],
+              "description": "Lembretes WhatsApp à pessoa."
+            },
+            "confirmation_message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Texto final da confirmação WhatsApp, a pôr em fila."
+            },
+            "allow_overlap": {
+              "type": "boolean",
+              "default": false,
+              "description": "true = marcar mesmo com outro evento a essa hora."
+            }
+          },
+          "required": [
+            "workspace_id",
+            "title",
+            "start"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "record_lead_outcome",
+        "title": "Registar resultado do contacto com a lead",
+        "description": "Regista o resultado de um contacto com uma lead, como na faixa «Próximo passo» do FastCRM: guarda uma nota na ficha e ajusta o estado. «not_interested» para primeiro as sequências de tarefas da lead e passa-a a concluída; os outros resultados passam uma lead nova a «em progresso». Não envia mensagens nem arquiva.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "lead_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID da lead."
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "answered",
+                "no_answer",
+                "call_back",
+                "not_interested"
+              ],
+              "description": "Resultado do contacto."
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Motivo ou detalhe, por exemplo «Não é o momento»."
+            }
+          },
+          "required": [
+            "workspace_id",
+            "lead_id",
+            "outcome"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "archive_leads",
+        "title": "Arquivar leads",
+        "description": "Arquiva leads do workspace (nunca apaga): deixam de aparecer nas listas e nas sequências, e podem ser repostas no FastCRM. Use só depois de o utilizador aprovar a lista. Leads já arquivadas são ignoradas.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "lead_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "minItems": 1,
+              "maxItems": 100,
+              "description": "IDs das leads a arquivar (até 100)."
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Motivo, por exemplo «Duplicado» ou «Grupo de WhatsApp guardado como lead»."
+            }
+          },
+          "required": [
+            "workspace_id",
+            "lead_ids",
             "reason"
           ],
           "additionalProperties": false,
