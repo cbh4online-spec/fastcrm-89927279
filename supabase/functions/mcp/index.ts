@@ -1128,7 +1128,7 @@ import { z as z15 } from "npm:zod@^3.25.76";
 var list_task_sequences_default = defineTool14({
   name: "list_task_sequences",
   title: "Listar sequ\xEAncias de tarefas",
-  description: "Lista as sequ\xEAncias de tarefas ativas do workspace com os passos pela ordem definida, sem enviar mensagens.",
+  description: "Lista as sequ\xEAncias de tarefas ativas do workspace com os passos pela ordem definida (incluindo o modo de envio e o texto de cada passo), sem enviar mensagens.",
   inputSchema: { workspace_id: z15.string().uuid().describe("ID do workspace (ver list_workspaces).") },
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   handler: async ({ workspace_id }, ctx) => {
@@ -1143,9 +1143,9 @@ var list_task_sequences_default = defineTool14({
       const result = await supabase.from("task_sequences").select("id,name,description").eq("workspace_id", workspace_id).eq("is_active", true).is("archived_at", null).order("name").limit(100);
       if (result.error) return errorResult("N\xE3o foi poss\xEDvel ler as sequ\xEAncias.");
       const rows = result.data ?? [];
-      const steps = rows.length ? await supabase.from("task_sequence_steps").select("id,sequence_id,position,title_template,channel,delay_days,due_time,priority").eq("workspace_id", workspace_id).in("sequence_id", rows.map((row) => row.id)).order("position") : { data: [], error: null };
+      const steps = rows.length ? await supabase.from("task_sequence_steps").select("id,sequence_id,position,title_template,channel,delay_days,due_time,priority,send_mode,message_body").eq("workspace_id", workspace_id).in("sequence_id", rows.map((row) => row.id)).order("position") : { data: [], error: null };
       if (steps.error) return errorResult("N\xE3o foi poss\xEDvel ler os passos das sequ\xEAncias.");
-      const sequences = rows.map((row) => ({ id: row.id, name: row.name, description: row.description, steps: (steps.data ?? []).filter((step) => step.sequence_id === row.id).map(({ id, position, title_template, channel, delay_days, due_time, priority }) => ({ id, position, title_template, channel, delay_days, due_time, priority })) }));
+      const sequences = rows.map((row) => ({ id: row.id, name: row.name, description: row.description, steps: (steps.data ?? []).filter((step) => step.sequence_id === row.id).map(({ id, position, title_template, channel, delay_days, due_time, priority, send_mode, message_body }) => ({ id, position, title_template, channel, delay_days, due_time, priority, send_mode, message_body })) }));
       ok = true;
       return jsonResult({ count: sequences.length, sequences });
     } catch {
@@ -1467,13 +1467,227 @@ var get_whatsapp_group_messages_default = defineTool20({
   }
 });
 
+// src/lib/mcp/tools/update-task-sequence-step.ts
+import { defineTool as defineTool21 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z23 } from "npm:zod@^3.25.76";
+
+// src/lib/mcp/sequenceAutomation.ts
+import { z as z22 } from "npm:zod@^3.25.76";
+var AUTO_MESSAGE_VARIABLES = ["nome", "primeiro_nome", "email", "empresa"];
+var AUTO_MESSAGE_MAX_LENGTH = 1e3;
+var AUTO_DAILY_LIMIT_RANGE = { min: 1, max: 200 };
+var AUTO_MIN_GAP_RANGE = { min: 60, max: 3600 };
+function messageVariables(body) {
+  const found = /* @__PURE__ */ new Set();
+  for (const match of body.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)) found.add(match[1]);
+  return [...found];
+}
+function validateStepPatch(step, patch) {
+  if (patch.send_mode === void 0 && patch.message_body === void 0) {
+    return { ok: false, reason: "Indique send_mode, message_body ou os dois." };
+  }
+  const sendMode = patch.send_mode ?? step.send_mode;
+  const rawBody = patch.message_body ?? step.message_body ?? "";
+  const body = rawBody.trim();
+  if (body.length > AUTO_MESSAGE_MAX_LENGTH) {
+    return { ok: false, reason: `O texto pode ter at\xE9 ${AUTO_MESSAGE_MAX_LENGTH} caracteres.` };
+  }
+  if (sendMode === "automatic") {
+    if (step.channel !== "whatsapp") {
+      return { ok: false, reason: "Por aqui s\xF3 se ativa o envio autom\xE1tico em passos de WhatsApp." };
+    }
+    if (step.whatsapp_template_name?.trim()) {
+      return { ok: false, reason: "Este passo usa um modelo Meta; o envio autom\xE1tico por texto n\xE3o se aplica." };
+    }
+    if (!body) {
+      return { ok: false, reason: "Um passo autom\xE1tico precisa do texto da mensagem." };
+    }
+    const unknown = messageVariables(body).filter((v) => !AUTO_MESSAGE_VARIABLES.includes(v));
+    if (unknown.length) {
+      return {
+        ok: false,
+        reason: `Vari\xE1veis que o envio autom\xE1tico n\xE3o preenche: ${unknown.map((v) => `{{${v}}}`).join(", ")}. Use s\xF3 ${AUTO_MESSAGE_VARIABLES.map((v) => `{{${v}}}`).join(", ")}.`
+      };
+    }
+  }
+  return { ok: true, values: { send_mode: sendMode, message_body: body || null } };
+}
+var autoLimitsSchema = {
+  auto_daily_limit: z22.number().int().min(AUTO_DAILY_LIMIT_RANGE.min).max(AUTO_DAILY_LIMIT_RANGE.max).optional().describe("M\xE1ximo de mensagens autom\xE1ticas por dia (1-200)."),
+  auto_min_gap_seconds: z22.number().int().min(AUTO_MIN_GAP_RANGE.min).max(AUTO_MIN_GAP_RANGE.max).optional().describe("Intervalo m\xEDnimo entre mensagens autom\xE1ticas, em segundos (60-3600).")
+};
+function buildLimitsPatch(input) {
+  const values = {};
+  if (input.auto_daily_limit !== void 0) values.auto_daily_limit = input.auto_daily_limit;
+  if (input.auto_min_gap_seconds !== void 0) values.auto_min_gap_seconds = input.auto_min_gap_seconds;
+  if (!Object.keys(values).length) return { ok: false, reason: "Indique auto_daily_limit, auto_min_gap_seconds ou os dois." };
+  return { ok: true, values };
+}
+function isUniqueViolation(error) {
+  if (!error) return false;
+  return error.code === "23505" || /duplicate key|unique constraint/i.test(error.message ?? "");
+}
+function optoutPhoneDigits(e164) {
+  return e164.replace(/\D/g, "");
+}
+
+// src/lib/mcp/tools/update-task-sequence-step.ts
+var update_task_sequence_step_default = defineTool21({
+  name: "update_task_sequence_step",
+  title: "Configurar passo de sequ\xEAncia",
+  description: "Altera o texto da mensagem e o modo de envio (manual ou autom\xE1tico) de um passo de uma sequ\xEAncia de tarefas. Um passo WhatsApp autom\xE1tico \xE9 enviado sozinho pelo FastCRM aberto na sess\xE3o de um membro, dentro da janela de envio e do limite di\xE1rio, e nunca sai para quem pediu oposi\xE7\xE3o ou j\xE1 respondeu (a inscri\xE7\xE3o fica em pausa). Vari\xE1veis: {{nome}}, {{primeiro_nome}}, {{email}}, {{empresa}}. S\xF3 gestores ou administradores do workspace. N\xE3o envia mensagens por si.",
+  inputSchema: {
+    workspace_id: z23.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    sequence_id: z23.string().uuid().describe("ID da sequ\xEAncia (ver list_task_sequences)."),
+    step_id: z23.string().uuid().describe("ID do passo (ver list_task_sequences)."),
+    send_mode: z23.enum(["manual", "automatic"]).optional().describe("Modo de envio do passo."),
+    message_body: z23.string().max(AUTO_MESSAGE_MAX_LENGTH).optional().describe("Texto da mensagem do passo.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async (input, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, input.workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = input.workspace_id;
+      const current = await supabase.from("task_sequence_steps").select("id,channel,send_mode,message_body,whatsapp_template_name").eq("workspace_id", input.workspace_id).eq("sequence_id", input.sequence_id).eq("id", input.step_id).maybeSingle();
+      if (current.error) return errorResult("N\xE3o foi poss\xEDvel ler o passo.");
+      if (!current.data) return errorResult("Passo n\xE3o encontrado nesta sequ\xEAncia.");
+      const decision = validateStepPatch(current.data, { send_mode: input.send_mode, message_body: input.message_body });
+      if (!decision.ok) return errorResult(decision.reason);
+      const updated = await supabase.from("task_sequence_steps").update(decision.values).eq("workspace_id", input.workspace_id).eq("sequence_id", input.sequence_id).eq("id", input.step_id).select("id,position,title_template,channel,send_mode,message_body").maybeSingle();
+      if (updated.error) return errorResult("N\xE3o foi poss\xEDvel guardar o passo.");
+      if (!updated.data) return errorResult("S\xF3 gestores ou administradores do workspace podem alterar sequ\xEAncias.");
+      ok = true;
+      return jsonResult({ updated: true, sequence_id: input.sequence_id, step: updated.data });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel guardar o passo.");
+    } finally {
+      await auditCall(supabase, ctx, "update_task_sequence_step", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/set-whatsapp-auto-limits.ts
+import { defineTool as defineTool22 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z24 } from "npm:zod@^3.25.76";
+var set_whatsapp_auto_limits_default = defineTool22({
+  name: "set_whatsapp_auto_limits",
+  title: "Limites do envio autom\xE1tico de WhatsApp",
+  description: "Mostra e altera o limite di\xE1rio e o intervalo m\xEDnimo entre mensagens WhatsApp autom\xE1ticas das sequ\xEAncias de tarefas. Sem valores, s\xF3 devolve a configura\xE7\xE3o atual (janela de envio, dias e limites). Alterar exige ser administrador do workspace. N\xE3o envia mensagens.",
+  inputSchema: {
+    workspace_id: z24.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    ...autoLimitsSchema
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async (input, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    const columns = "window_start,window_end,timezone,active_weekdays,auto_daily_limit,auto_min_gap_seconds";
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, input.workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = input.workspace_id;
+      const current = await supabase.from("workspace_send_windows").select(columns).eq("workspace_id", input.workspace_id).limit(1).maybeSingle();
+      if (current.error) return errorResult("N\xE3o foi poss\xEDvel ler a janela de envio.");
+      if (!current.data) return errorResult("Este workspace ainda n\xE3o tem janela de envio configurada. Configure-a primeiro no FastCRM.");
+      const patch = buildLimitsPatch(input);
+      if (!patch.ok) {
+        ok = true;
+        return jsonResult({ updated: false, settings: current.data });
+      }
+      const updated = await supabase.from("workspace_send_windows").update(patch.values).eq("workspace_id", input.workspace_id).select(columns).maybeSingle();
+      if (updated.error) return errorResult("N\xE3o foi poss\xEDvel guardar os limites.");
+      if (!updated.data) return errorResult("S\xF3 administradores do workspace podem alterar os limites de envio.");
+      ok = true;
+      return jsonResult({ updated: true, settings: updated.data });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel guardar os limites.");
+    } finally {
+      await auditCall(supabase, ctx, "set_whatsapp_auto_limits", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/register-whatsapp-optout.ts
+import { defineTool as defineTool23 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { z as z25 } from "npm:zod@^3.25.76";
+var register_whatsapp_optout_default = defineTool23({
+  name: "register_whatsapp_optout",
+  title: "Registar oposi\xE7\xE3o a WhatsApp",
+  description: "Regista que um telefone, contacto ou lead n\xE3o quer receber mais mensagens WhatsApp do workspace (por exemplo, quando o pede por extenso numa conversa). A partir da\xED, nenhum envio autom\xE1tico, sequ\xEAncia ou campanha sai para esse n\xFAmero, e as sequ\xEAncias de tarefas da lead s\xE3o paradas. N\xE3o envia mensagens.",
+  inputSchema: {
+    workspace_id: z25.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    phone: z25.string().trim().max(32).optional().describe("Telefone (formato internacional)."),
+    contact_id: z25.string().uuid().optional().describe("ID do contacto (alternativa a phone)."),
+    lead_id: z25.string().uuid().optional().describe("ID da lead (alternativa a phone)."),
+    reason: z25.string().trim().min(1).max(300).describe("Motivo, por exemplo a frase em que a pessoa o pediu.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async (input, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, input.workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = input.workspace_id;
+      const gateway = createSupabaseWhatsAppGateway(supabase, ctx.getUserId());
+      const target = await resolveTarget(gateway, input.workspace_id, input);
+      const phone = optoutPhoneDigits(target.phone);
+      const inserted = await supabase.from("whatsapp_optouts").insert({ workspace_id: input.workspace_id, phone, source: "mcp", reason: input.reason.slice(0, 300) });
+      const already = isUniqueViolation(inserted.error);
+      if (inserted.error && !already) return errorResult("N\xE3o foi poss\xEDvel registar a oposi\xE7\xE3o.");
+      let sequenceStop = "no_record";
+      let stoppedTasks = 0;
+      const entity = target.lead ?? target.contact;
+      if (entity) {
+        const stop = await supabase.rpc("task_sequence_stop", {
+          p_workspace_id: input.workspace_id,
+          p_related_type: entity.kind,
+          p_related_id: entity.id,
+          p_sequence_id: null
+        });
+        if (!stop.error && typeof stop.data === "number") {
+          sequenceStop = "stopped";
+          stoppedTasks = stop.data;
+        } else {
+          sequenceStop = "failed";
+        }
+      }
+      ok = sequenceStop !== "failed";
+      return jsonResult({
+        registered: true,
+        already_registered: already,
+        phone,
+        lead_id: target.lead?.id ?? null,
+        contact_id: target.contact?.id ?? null,
+        sequence_stop: sequenceStop,
+        stopped_sequence_tasks: stoppedTasks,
+        ...sequenceStop === "failed" ? { warning: "Oposi\xE7\xE3o registada, mas n\xE3o foi poss\xEDvel parar as sequ\xEAncias do registo (exige gestor ou respons\xE1vel pela lead). Pare-as no FastCRM." } : {}
+      });
+    } catch (e) {
+      if (e instanceof McpWhatsAppError) return errorResult(`${e.code}: ${e.message}`);
+      return errorResult("N\xE3o foi poss\xEDvel registar a oposi\xE7\xE3o.");
+    } finally {
+      await auditCall(supabase, ctx, "register_whatsapp_optout", auditWorkspace, startedAt, ok);
+    }
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "eumnfkccyvlyoyjchiwe";
 var mcp_default = defineMcp({
   name: "fastcrm-mcp",
   title: "FastCRM",
-  version: "0.6.0",
-  instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp n\xE3o est\xE3o dispon\xEDveis por esta via. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado. Pode consultar sequ\xEAncias de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequ\xEAncias; nenhuma destas a\xE7\xF5es envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens, s\xF3 em leitura.",
+  version: "0.7.0",
+  instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. Os envios de WhatsApp n\xE3o est\xE3o dispon\xEDveis por esta via. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado. Pode consultar sequ\xEAncias de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequ\xEAncias; nenhuma destas a\xE7\xF5es envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens, s\xF3 em leitura. Pode configurar o envio autom\xE1tico de WhatsApp das sequ\xEAncias de tarefas (texto e modo de cada passo, limite di\xE1rio e intervalo entre mensagens) e registar oposi\xE7\xF5es a WhatsApp; os envios autom\xE1ticos saem s\xF3 pelo FastCRM aberto na sess\xE3o de um membro, nunca por esta via, e param sozinhos quando a pessoa responde ou se op\xF5e.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -1498,7 +1712,10 @@ var mcp_default = defineMcp({
     stop_task_sequence_default,
     list_whatsapp_groups_default,
     list_whatsapp_communities_default,
-    get_whatsapp_group_messages_default
+    get_whatsapp_group_messages_default,
+    update_task_sequence_step_default,
+    set_whatsapp_auto_limits_default,
+    register_whatsapp_optout_default
   ]
 });
 

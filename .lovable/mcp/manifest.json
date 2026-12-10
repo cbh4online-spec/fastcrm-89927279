@@ -12,7 +12,7 @@
   "mcp": {
     "server": {
       "name": "fastcrm-mcp",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "title": "FastCRM"
     },
     "tools": [
@@ -613,7 +613,7 @@
       {
         "name": "list_task_sequences",
         "title": "Listar sequências de tarefas",
-        "description": "Lista as sequências de tarefas ativas do workspace com os passos pela ordem definida, sem enviar mensagens.",
+        "description": "Lista as sequências de tarefas ativas do workspace com os passos pela ordem definida (incluindo o modo de envio e o texto de cada passo), sem enviar mensagens.",
         "annotations": {
           "readOnlyHint": true,
           "destructiveHint": false,
@@ -902,6 +902,146 @@
           "required": [
             "workspace_id",
             "group_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_task_sequence_step",
+        "title": "Configurar passo de sequência",
+        "description": "Altera o texto da mensagem e o modo de envio (manual ou automático) de um passo de uma sequência de tarefas. Um passo WhatsApp automático é enviado sozinho pelo FastCRM aberto na sessão de um membro, dentro da janela de envio e do limite diário, e nunca sai para quem pediu oposição ou já respondeu (a inscrição fica em pausa). Variáveis: {{nome}}, {{primeiro_nome}}, {{email}}, {{empresa}}. Só gestores ou administradores do workspace. Não envia mensagens por si.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "sequence_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID da sequência (ver list_task_sequences)."
+            },
+            "step_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do passo (ver list_task_sequences)."
+            },
+            "send_mode": {
+              "type": "string",
+              "enum": [
+                "manual",
+                "automatic"
+              ],
+              "description": "Modo de envio do passo."
+            },
+            "message_body": {
+              "type": "string",
+              "maxLength": 1000,
+              "description": "Texto da mensagem do passo."
+            }
+          },
+          "required": [
+            "workspace_id",
+            "sequence_id",
+            "step_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "set_whatsapp_auto_limits",
+        "title": "Limites do envio automático de WhatsApp",
+        "description": "Mostra e altera o limite diário e o intervalo mínimo entre mensagens WhatsApp automáticas das sequências de tarefas. Sem valores, só devolve a configuração atual (janela de envio, dias e limites). Alterar exige ser administrador do workspace. Não envia mensagens.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "auto_daily_limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "Máximo de mensagens automáticas por dia (1-200)."
+            },
+            "auto_min_gap_seconds": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 3600,
+              "description": "Intervalo mínimo entre mensagens automáticas, em segundos (60-3600)."
+            }
+          },
+          "required": [
+            "workspace_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "register_whatsapp_optout",
+        "title": "Registar oposição a WhatsApp",
+        "description": "Regista que um telefone, contacto ou lead não quer receber mais mensagens WhatsApp do workspace (por exemplo, quando o pede por extenso numa conversa). A partir daí, nenhum envio automático, sequência ou campanha sai para esse número, e as sequências de tarefas da lead são paradas. Não envia mensagens.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do workspace (ver list_workspaces)."
+            },
+            "phone": {
+              "type": "string",
+              "maxLength": 32,
+              "description": "Telefone (formato internacional)."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do contacto (alternativa a phone)."
+            },
+            "lead_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID da lead (alternativa a phone)."
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "Motivo, por exemplo a frase em que a pessoa o pediu."
+            }
+          },
+          "required": [
+            "workspace_id",
+            "reason"
           ],
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"
