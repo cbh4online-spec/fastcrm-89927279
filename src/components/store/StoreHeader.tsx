@@ -51,15 +51,16 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
   }, [hoveredCategoryId, products]);
 
   // Count products per category
-  const productCountByCategory = useMemo(() => {
-    const counts = new Map<string, number>();
-    products.forEach(p => {
-      if (p.store_category_id) {
-        counts.set(p.store_category_id, (counts.get(p.store_category_id) || 0) + 1);
-      }
-    });
-    return counts;
-  }, [products]);
+  // Contagem de todo o catálogo publicado (incluindo subcategorias), vinda de useStoreCategories.
+  // Antes contava só os produtos já carregados na página e mostrava categorias com 0.
+  const visibleCategories = useMemo(
+    () => categories.filter((c) => (c.product_count ?? 0) > 0),
+    [categories],
+  );
+  const totalProducts = useMemo(
+    () => visibleCategories.reduce((sum, c) => sum + (c.product_count ?? 0), 0),
+    [visibleCategories],
+  );
 
   const formatPrice = (price: number, currency: string) => {
     return new Intl.NumberFormat("pt-PT", { style: "currency", currency }).format(price);
@@ -82,7 +83,7 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
           </Link>
 
           {/* Mega Menu - Categories */}
-          {categories.length > 0 && onSelectCategory && (
+          {visibleCategories.length > 0 && onSelectCategory && (
             <NavigationMenu className="hidden md:flex">
               <NavigationMenuList>
                 <NavigationMenuItem>
@@ -101,9 +102,9 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
                         >
                           <Grid3X3 className="h-4 w-4 text-primary flex-shrink-0" />
                           <span className="font-medium">Todos os Produtos</span>
-                          <span className="ml-auto text-xs text-muted-foreground">{products.length}</span>
+                          <span className="ml-auto text-xs text-muted-foreground">{Math.max(totalProducts, products.length)}</span>
                         </button>
-                        {categories.map((cat) => (
+                        {visibleCategories.map((cat) => (
                           <button
                             key={cat.id}
                             onClick={() => onSelectCategory(cat.id)}
@@ -121,7 +122,7 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
                             )}
                             <span className="font-medium">{cat.name}</span>
                             <span className="ml-auto text-xs text-muted-foreground">
-                              {productCountByCategory.get(cat.id) || 0}
+                              {cat.product_count}
                             </span>
                           </button>
                         ))}
