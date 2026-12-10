@@ -78,8 +78,12 @@ const TASK: Record<InboxReplyAction, string> = {
 
 const block = (title: string, body: string) => `## ${title}\n<dados>\n${body}\n</dados>\n`;
 
-export function buildInboxUserMessage(i: InboxReplyInput): string {
-  const parts: string[] = [TASK[i.action], `Empresa: ${i.businessName}`, `Canal: ${channelGuide(i.channel)}`];
+/**
+ * `task` substitui a tarefa da ação (usado pelo rascunho do Auto-Pilot, que partilha o sistema,
+ * os dados e a ferramenta suggest_replies, mas pede um rascunho ou um seguimento).
+ */
+export function buildInboxUserMessage(i: InboxReplyInput, task?: string): string {
+  const parts: string[] = [task ?? TASK[i.action], `Empresa: ${i.businessName}`, `Canal: ${channelGuide(i.channel)}`];
 
   if (i.conversation.length) {
     parts.push(block("Conversa (mais antiga primeiro)", i.conversation.map((m) => `[${m.from === "cliente" ? "Cliente" : "Equipa"}] ${m.text}`).join("\n")));

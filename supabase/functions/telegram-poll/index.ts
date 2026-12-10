@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { notifyDraftReady, requestAutopilotDraft, saveFixedDraft } from '../_shared/autopilot-drafts.ts'
 
 const GATEWAY_URL = 'https://connector-gateway.lovable.dev/telegram'
 const MAX_RUNTIME_MS = 55_000
@@ -275,9 +276,13 @@ async function handleAutopilotReply(
     const end = autopilotConfig.working_hours_end || '18:00'
     if (timeStr < start || timeStr > end) {
       console.log('[AUTOPILOT-TG] Outside working hours')
-      // Send out-of-hours message if configured
+      // Mensagem de fora de horas: mesma regra, fica em rascunho para uma pessoa enviar.
       if (autopilotConfig.out_of_hours_message) {
-        await sendTelegramMessage(lovableApiKey, telegramApiKey, chatId, autopilotConfig.out_of_hours_message)
+        const draftId = await saveFixedDraft(supabase, {
+          workspaceId, channel: 'telegram', kind: 'out_of_hours',
+          text: autopilotConfig.out_of_hours_message, groupId,
+        })
+        if (draftId) await notifyDraftReady(supabase, { workspaceId, draftId, channel: 'telegram', source: 'fixed', groupId })
       }
       return
     }
@@ -327,119 +332,39 @@ async function handleAutopilotReply(
     direction: m.sender_name === 'Bot AIDA' ? 'outbound' : 'inbound',
   }))
 
-  // 6. Response delay
-  const delayMin = autopilotConfig.response_delay_min ?? 0
-  const delayMax = autopilotConfig.response_delay_max ?? 0
-  const delaySec = Math.floor(Math.random() * (delayMax - delayMin + 1)) + delayMin
-  if (delaySec > 0) {
-    await new Promise(resolve => setTimeout(resolve, delaySec * 1000))
-  }
+  // 6. Rascunho pela porta LLM (ai-inbox-reply, action=autopilot_draft). NUNCA envia: o texto
+  //    fica em ai_reply_drafts e uma pessoa revê e envia no grupo. Sem atraso nem «a escrever».
+  const draft = await requestAutopilotDraft({
+    workspaceId,
+    channel: 'telegram',
+    source: 'autopilot',
+    kind: 'reply',
+    groupId,
+    messages: contextMessages
+      .filter((m: any) => m.content.trim())
+      .map((m: any) => ({ direction: m.direction === 'inbound' ? 'inbound' : 'outbound', content: m.content })),
+    personaId: aiAgent?.persona_id || autopilotConfig.persona_id || null,
+    useConversationalFlows: false,
+  }, { supabaseUrl, serviceRoleKey: supabaseServiceKey }, (u, init) => fetch(u, init))
 
-  // 7. Generate AI response via ai-inbox-reply
-  console.log('[AUTOPILOT-TG] Generating AI response')
-  const aiResponse = await fetch(`${supabaseUrl}/functions/v1/ai-inbox-reply`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${supabaseServiceKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      action: 'suggest_reply',
-      messages: contextMessages,
-      channel: 'telegram',
-      workspaceId,
-      personaId: aiAgent?.persona_id || autopilotConfig.persona_id || null,
-      useKnowledgeBase: true,
-      knowledgeBaseIds: aiAgent?.knowledge_base_ids || undefined,
-      goalConfig: aiAgent?.goal_config || undefined,
-    }),
-  })
-
-  if (!aiResponse.ok) {
-    const errorText = await aiResponse.text()
-    console.error('[AUTOPILOT-TG] AI response failed', { status: aiResponse.status, error: errorText })
+  if (draft.status !== 'drafted' || !draft.draftId) {
+    console.log('[AUTOPILOT-TG] No draft', { status: draft.status, error: draft.error })
     return
   }
 
-  const aiResult = await aiResponse.json()
-  const suggestion = aiResult.result?.suggestions?.[0]?.text || aiResult.suggestions?.[0]?.text || aiResult.flowResponse
+  await notifyDraftReady(supabase, { workspaceId, draftId: draft.draftId, channel: 'telegram', source: 'autopilot', groupId })
 
-  if (!suggestion) {
-    console.log('[AUTOPILOT-TG] No response generated')
-    return
-  }
-
-  console.log('[AUTOPILOT-TG] AI response ready', { preview: suggestion.substring(0, 80) })
-
-  // 8. Typing simulation
-  if (autopilotConfig.typing_indicator !== false) {
-    await fetch(`${GATEWAY_URL}/sendChatAction`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${lovableApiKey}`,
-        'X-Connection-Api-Key': telegramApiKey,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ chat_id: chatId, action: 'typing' }),
-    }).catch(() => {})
-
-    const typingDelay = Math.min(5, 1 + suggestion.length / 50)
-    await new Promise(resolve => setTimeout(resolve, typingDelay * 1000))
-  }
-
-  // 9. Send reply via Telegram
-  const sendResult = await sendTelegramMessage(lovableApiKey, telegramApiKey, chatId, suggestion)
-  if (!sendResult) return
-
-  // 10. Save bot reply as group_message
-  await supabase.from('group_messages').insert({
-    group_id: groupId,
-    workspace_id: workspaceId,
-    sender_name: 'Bot AIDA',
-    content: suggestion,
-    content_type: 'text',
-    telegram_message_id: sendResult.message_id,
-  })
-
-  // 11. Log autopilot event
+  // 7. Log autopilot event
   await supabase.from('autopilot_events').insert({
     workspace_id: workspaceId,
-    event_type: 'response_sent',
+    event_type: 'draft_created',
     event_data: {
       channel: 'telegram',
       group_id: groupId,
-      message_preview: suggestion.substring(0, 100),
+      draft_id: draft.draftId,
       persona_id: aiAgent?.persona_id || autopilotConfig.persona_id,
     },
-  }).catch(() => {})
+  }).then(() => {}, () => {})
 
-  console.log('[AUTOPILOT-TG] Response sent successfully')
-}
-
-async function sendTelegramMessage(
-  lovableApiKey: string,
-  telegramApiKey: string,
-  chatId: number,
-  text: string,
-): Promise<any | null> {
-  try {
-    const resp = await fetch(`${GATEWAY_URL}/sendMessage`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${lovableApiKey}`,
-        'X-Connection-Api-Key': telegramApiKey,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }),
-    })
-    const data = await resp.json()
-    if (!resp.ok) {
-      console.error('[AUTOPILOT-TG] Send failed', { status: resp.status, data })
-      return null
-    }
-    return data.result
-  } catch (err) {
-    console.error('[AUTOPILOT-TG] Send error:', err)
-    return null
-  }
+  console.log('[AUTOPILOT-TG] Draft created for human review')
 }

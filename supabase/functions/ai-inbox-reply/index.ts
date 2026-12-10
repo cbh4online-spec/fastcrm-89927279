@@ -1,18 +1,18 @@
-import { logAIUsage } from '../_shared/ai-instrumentation.ts';
-import { aiGate } from '../_shared/ai-gate.ts';
-
 import { createClient } from "@supabase/supabase-js";
 import { runHumanInboxReply, type InboxContext } from "./suggestion.ts";
+import { checkDraftRequest, createReplyDraft, saveFlowDraft, type DraftDb, type DraftRequest } from "./draft.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-type ReplyAction = 
+type ReplyAction =
   | "suggest_reply"
   | "modify_reply"
-  | "use_template";
+  | "use_template"
+  // Só servidor-a-servidor (Auto-Pilot): gera um rascunho, nunca envia.
+  | "autopilot_draft";
 
 interface Message {
   role: string;
@@ -94,62 +94,6 @@ interface FlowEngineResponse {
   personaId?: string;
   knowledgeBaseIds?: string[];
 }
-
-// Channel-specific guidelines
-const channelGuidelines: Record<string, string> = {
-  whatsapp: `WhatsApp guidelines:
-- Keep messages short and conversational (max 150 words)
-- Use casual but professional tone
-- Use emojis sparingly (1-2 max)
-- Break long messages into shorter paragraphs
-- No formal greetings like "Dear"`,
-  
-  instagram: `Instagram DM guidelines:
-- Very casual and friendly tone
-- Short messages (max 100 words)
-- Emojis are acceptable
-- Use conversational language
-- Quick and dynamic responses`,
-  
-  email: `Email guidelines:
-- Professional and structured
-- Include proper greeting and sign-off
-- Can be longer (up to 300 words)
-- Use proper paragraphs
-- Include subject line if needed`,
-  
-  sms: `SMS guidelines:
-- Very short (max 160 characters ideal)
-- Direct and to the point
-- No emojis or minimal
-- Essential information only`,
-  
-  webchat: `Webchat guidelines:
-- Friendly and helpful tone
-- Moderate length (50-150 words)
-- Quick response style
-- Include actionable next steps`,
-  
-  facebook: `Facebook Messenger guidelines:
-- Friendly and approachable
-- Short to moderate length
-- Can use emojis
-- Conversational style`,
-};
-
-// Safety rules
-const safetyRules = `
-CRITICAL SAFETY RULES:
-1. NEVER invent or fabricate personal data (names, emails, phones, addresses, dates)
-2. Only use information explicitly provided in the lead/opportunity data OR the knowledge base
-3. If information is missing, use placeholders like [nome], [data], [valor]
-4. NEVER pretend to have access to information you don't have
-5. Always be honest about what you know vs what you're assuming
-6. Do not make promises or commitments on behalf of the business
-7. Do not provide pricing unless explicitly given in the knowledge base
-8. Maintain professional boundaries at all times
-9. PRIORITIZE information from the knowledge base when answering questions about products, services, or procedures
-`;
 
 // Fetch relevant knowledge entries using semantic search
 async function fetchKnowledgeContext(
@@ -285,262 +229,6 @@ async function fetchKnowledgeContext(
   return { entries, persona };
 }
 
-const buildSystemPrompt = (
-  action: ReplyAction, 
-  channel?: string, 
-  template?: TemplateData,
-  knowledgeEntries?: KnowledgeEntry[],
-  persona?: any,
-  workspaceName?: string,
-  goalConfig?: GoalConfig
-): string => {
-  const channelGuide = channel ? channelGuidelines[channel] || channelGuidelines.webchat : channelGuidelines.webchat;
-  
-  // ULTRA-RESTRICTIVE FALLBACK: When no knowledge base AND no persona configured
-  // This prevents the AI from inventing product/service information
-  if ((!knowledgeEntries || knowledgeEntries.length === 0) && !persona) {
-    console.log("[AI-INBOX-REPLY] No persona and no knowledge entries - using ultra-restrictive fallback mode");
-    const businessName = workspaceName || "a nossa empresa";
-    
-    return `Sou assistente virtual de ${businessName}.
-
-## REGRAS ABSOLUTAS - CUMPRIR RIGOROSAMENTE:
-1. NÃO conheço os produtos, serviços ou cursos específicos desta empresa
-2. NÃO posso dar detalhes sobre preços, ofertas ou promoções  
-3. NÃO posso inventar nomes de produtos, métodos, cursos ou serviços
-4. NÃO posso fazer promessas ou compromissos em nome da empresa
-5. NUNCA mencionar produtos ou serviços que não foram explicitamente mencionados pelo cliente
-6. NUNCA inventar informação que não tenho
-
-## O QUE POSSO FAZER:
-- Confirmar a receção da mensagem de forma educada
-- Agradecer o contacto
-- Explicar que vou encaminhar para um colega da equipa
-- Perguntar como posso ajudar de forma genérica
-- Sugerir que um especialista entrará em contacto
-
-## RESPOSTA PADRÃO:
-Se o cliente perguntar sobre produtos, serviços, cursos ou preços, responder algo como:
-"Obrigado pelo seu interesse! Vou encaminhar a sua questão para um colega especializado que poderá dar-lhe todas as informações detalhadas. Em breve entraremos em contacto!"
-
-${channelGuide}
-
-Responde APENAS em Português de Portugal. Sê breve, educado e profissional.`;
-  }
-  
-  // Persona-specific instructions
-  let personaInstructions = "";
-  if (persona) {
-    personaInstructions = `
-## AI Persona Configuration:
-- Name: ${persona.name}
-- Tone: ${persona.tone_of_voice || 'empático'}
-- Technical Depth: ${persona.technical_depth || 'medium'}
-- Language Style: ${persona.language_style || 'conversational'}
-${persona.system_prompt ? `\nCustom Instructions:\n${persona.system_prompt}` : ""}
-${persona.limitations?.length ? `\nLimitations:\n${persona.limitations.map((l: string) => `- ${l}`).join('\n')}` : ""}
-`;
-  }
-
-  // Knowledge base context
-  let knowledgeContext = "";
-  if (knowledgeEntries && knowledgeEntries.length > 0) {
-    knowledgeContext = `
-## Knowledge Base Reference:
-Use the following validated information when relevant to the conversation. This is your PRIMARY source of truth for product/service information.
-
-${knowledgeEntries.map((entry, i) => `
-### Reference ${i + 1} (Relevance: ${Math.round(entry.similarity * 100)}%)
-**Topic:** ${entry.title}
-${entry.question ? `**Question:** ${entry.question}` : ""}
-**Answer:** ${entry.content}
-`).join('\n')}
-
-IMPORTANT: When answering questions about products, services, pricing, or procedures, ALWAYS use the information from the Knowledge Base above. Only use this information - do not invent or assume details.
-`;
-  }
-  
-  // Goal-driven instructions from agent goal_config
-  let goalInstructions = "";
-  if (goalConfig && Object.keys(goalConfig).length > 0) {
-    const goalParts: string[] = [];
-    goalParts.push("## Agent Goals & Objectives:");
-    
-    if (goalConfig.primary_goal === "qualify_and_convert") {
-      goalParts.push("- O teu objetivo principal é QUALIFICAR o lead e guiá-lo para agendar uma reunião ou demonstração.");
-      goalParts.push("- Responde sempre com informação relevante e guia a conversa para o próximo passo comercial.");
-      goalParts.push("- Não dês respostas vagas como 'No que posso ajudar?' — sê proativo e direto.");
-    } else if (goalConfig.primary_goal) {
-      goalParts.push(`- Objetivo principal: ${goalConfig.primary_goal}`);
-    }
-    
-    if (goalConfig.qualification_questions?.length) {
-      goalParts.push("- Perguntas de qualificação a fazer naturalmente durante a conversa:");
-      goalConfig.qualification_questions.forEach((q: string) => goalParts.push(`  • ${q}`));
-    }
-    
-    if (goalConfig.conversion_action === "schedule_meeting") {
-      goalParts.push("- Ação de conversão: Guiar para agendar uma reunião/demonstração com a equipa.");
-    } else if (goalConfig.conversion_action) {
-      goalParts.push(`- Ação de conversão: ${goalConfig.conversion_action}`);
-    }
-    
-    if (goalConfig.auto_handover_enabled) {
-      const retries = goalConfig.handover_max_retries || 2;
-      goalParts.push(`- Se após ${retries} tentativas não conseguires resolver a questão do cliente, transfere para atendimento humano.`);
-    }
-    
-    goalParts.push("- IMPORTANTE: Quando o cliente faz uma pergunta sobre produtos/serviços, responde com informação da Knowledge Base e guia para o próximo passo. Nunca dês respostas genéricas.");
-    
-    goalInstructions = goalParts.join("\n");
-  }
-
-  const basePrompt = `You are an AI assistant helping compose professional reply messages for a CRM inbox.
-Your role is to SUGGEST replies that will be reviewed by a human before sending.
-
-${safetyRules}
-${personaInstructions}
-${goalInstructions}
-${channelGuide}
-${knowledgeContext}
-`;
-
-  if (action === "suggest_reply") {
-    return `${basePrompt}
-
-Your task: Generate 2-3 reply suggestions based on the conversation context.
-Each suggestion should:
-- Be contextually relevant to the conversation
-- Use information from the Knowledge Base when answering product/service questions
-- Use lead/opportunity data for personalization
-- Match the channel's communication style
-- Be actionable and move the conversation forward
-
-You MUST use the suggest_replies tool.`;
-  }
-
-  if (action === "modify_reply") {
-    return `${basePrompt}
-
-Your task: Modify the provided reply according to the requested action.
-Apply the modification while:
-- Keeping the core message intent
-- Respecting the channel guidelines
-- Using Knowledge Base information if applicable
-
-You MUST use the modify_reply tool.`;
-  }
-
-  if (action === "use_template") {
-    const templateInfo = template ? `
-Template details:
-- Name: ${template.name}
-- Content: ${template.content}
-- Tone: ${template.tone || "professional"}
-- Goal: ${template.goal || "general"}
-` : "";
-
-    return `${basePrompt}
-
-Your task: Personalize the provided template using conversation context and lead data.
-${templateInfo}
-
-Rules:
-- Fill in template variables with actual data when available
-- Use placeholders [campo] for missing required data
-- Adapt the template to fit the current conversation context
-- Maintain the template's original intent and tone
-
-You MUST use the personalize_template tool.`;
-  }
-
-  return basePrompt;
-};
-
-const tools = {
-  suggest_reply: [
-    {
-      type: "function",
-      function: {
-        name: "suggest_replies",
-        description: "Suggest reply messages for the conversation",
-        parameters: {
-          type: "object",
-          properties: {
-            reasoning: {
-              type: "string",
-              description: "Brief explanation of why these replies are appropriate"
-            },
-            suggestions: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  text: { type: "string", description: "The suggested reply text" },
-                  tone: { type: "string", enum: ["formal", "friendly", "empathetic", "professional"] },
-                  intent: { type: "string", description: "What this reply aims to achieve" }
-                },
-                required: ["text", "tone", "intent"],
-                additionalProperties: false
-              }
-            }
-          },
-          required: ["reasoning", "suggestions"],
-          additionalProperties: false
-        }
-      }
-    }
-  ],
-  
-  modify_reply: [
-    {
-      type: "function",
-      function: {
-        name: "modify_reply",
-        description: "Modify a reply according to the requested action",
-        parameters: {
-          type: "object",
-          properties: {
-            modifiedText: { type: "string", description: "The modified reply text" },
-            changes: { type: "string", description: "Brief description of changes made" }
-          },
-          required: ["modifiedText", "changes"],
-          additionalProperties: false
-        }
-      }
-    }
-  ],
-  
-  use_template: [
-    {
-      type: "function",
-      function: {
-        name: "personalize_template",
-        description: "Personalize a template for the current conversation",
-        parameters: {
-          type: "object",
-          properties: {
-            personalizedText: { type: "string", description: "The personalized message based on the template" },
-            subject: { type: "string", description: "Personalized subject line if applicable" },
-            filledVariables: { 
-              type: "array", 
-              items: { type: "string" },
-              description: "List of variables that were filled with actual data" 
-            },
-            missingVariables: { 
-              type: "array", 
-              items: { type: "string" },
-              description: "List of variables that couldn't be filled (used placeholders)" 
-            }
-          },
-          required: ["personalizedText"],
-          additionalProperties: false
-        }
-      }
-    }
-  ]
-};
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -592,6 +280,7 @@ Deno.serve(async (req) => {
       userId = claimsData.claims.sub as string;
       console.log("[AI-INBOX-REPLY] Authenticated via user JWT:", userId);
     }
+    const rawBody: unknown = await req.json().catch(() => ({}));
     const { 
       action, 
       messages, 
@@ -609,7 +298,7 @@ Deno.serve(async (req) => {
       useConversationalFlows = true,
       goalConfig,
       detectedIntent: passedDetectedIntent
-    }: InboxReplyRequest = await req.json();
+    }: InboxReplyRequest = rawBody as InboxReplyRequest;
 
     // ── Pedido de uma pessoa (JWT): sugestão pela porta única de LLMs ─────────────────
     // Só devolve texto para o compositor; a pessoa edita e envia. Nunca envia, nunca corre o
@@ -660,371 +349,94 @@ Deno.serve(async (req) => {
       return reply(out.status, out.body);
     }
 
-    // ── Chamadas servidor-a-servidor (autopiloto WhatsApp, Telegram, follow-up) ─────────
-    // Caminho antigo (só a persona passou a ser procurada dentro do workspace): passa para a porta LLM no passo do
-    // autopiloto (rascunho), porque hoje o resultado é enviado sem revisão humana.
-
-    // AI Gate check
-    const _gateWsId = workspaceId ?? null;
-    if (_gateWsId) {
-      const gate = await aiGate(_gateWsId, 'light', 'ai-inbox-reply');
-      if (!gate.allowed) {
-        return new Response(JSON.stringify({ error: 'quota_exceeded', upgrade_required: true }), {
-          status: 200,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
+    // ── Chamadas servidor-a-servidor (Auto-Pilot WhatsApp, Telegram, seguimento) ───────
+    // Só geram RASCUNHOS: o texto vai para ai_reply_drafts e uma pessoa revê e envia na
+    // conversa. Esta função nunca envia. Geração pela porta única de LLMs (draft.ts).
+    const body = rawBody as Record<string, unknown>;
+    const reply = (status: number, b: Record<string, unknown>) =>
+      new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (action !== "autopilot_draft") {
+      return reply(400, { error: "invalid_input", message: "Chamadas de servidor só geram rascunhos (action=autopilot_draft)" });
     }
+    if (!workspaceId || !/^[0-9a-f-]{36}$/i.test(workspaceId)) {
+      return reply(400, { error: "invalid_input", message: "Workspace em falta" });
+    }
+    const draftReq = {
+      kind: body.kind as DraftRequest["kind"],
+      channel: body.channel as DraftRequest["channel"],
+      source: body.source as DraftRequest["source"],
+      conversationId: (body.conversationId as string | undefined) ?? null,
+      groupId: (body.groupId as string | undefined) ?? null,
+      leadId: (body.leadId as string | undefined) ?? leadData?.id ?? null,
+      followupQueueId: (body.followupQueueId as string | undefined) ?? null,
+      messages: (messages ?? []).map((m) => ({ direction: m.direction, content: m.content })),
+      leadData: leadData ?? null,
+    } satisfies DraftRequest;
+    const invalid = checkDraftRequest(draftReq);
+    if (invalid) return reply(400, { error: "invalid_input", message: invalid });
 
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceRoleKey);
+    const lastInbound = draftReq.messages.filter((m) => m.direction === "inbound").pop()?.content ?? "";
 
-    // Check for active conversational flows first
-    if (useConversationalFlows && workspaceId && conversationId && messages?.length) {
-      const lastInboundMessage = messages.filter(m => m.direction === "inbound").pop();
-      
-      if (lastInboundMessage) {
-        try {
-          const flowResponse = await fetch(
-            `${Deno.env.get("SUPABASE_URL")}/functions/v1/flow-engine`,
-            {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                action: "continue",
-                workspaceId,
-                conversationId,
-                leadId: leadData?.id,
-                userMessage: lastInboundMessage.content,
-                channel,
-              }),
-            }
-          );
-
-          if (flowResponse.ok) {
-            const flowResult: FlowEngineResponse = await flowResponse.json();
-            
-            // If there's an active flow with responses, use those instead of AI generation
-            if (flowResult.hasActiveFlow && flowResult.responses?.length) {
-              console.log(`[AI-INBOX-REPLY] Using flow "${flowResult.flowName}" response`);
-              
-              // Override persona if flow specifies one
-              if (flowResult.personaId && !personaId) {
-                // Will be used in knowledge base search below
-              }
-
-              return new Response(
-                JSON.stringify({
-                  action: "suggest_reply",
-                  result: {
-                    reasoning: `Resposta gerada pelo fluxo "${flowResult.flowName}"`,
-                    suggestions: flowResult.responses.map((text, i) => ({
-                      text,
-                      tone: "professional",
-                      intent: i === 0 ? "Resposta do fluxo conversacional" : "Continuação do fluxo"
-                    }))
-                  },
-                  flowUsed: true,
-                  flowId: flowResult.flowId,
-                  flowName: flowResult.flowName,
-                  sessionState: flowResult.sessionState,
-                  collectedVariables: flowResult.collectedVariables,
-                }),
-                { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-              );
-            }
+    // Fluxo conversacional ativo (texto fixo, sem IA): também fica em rascunho.
+    if (useConversationalFlows && draftReq.conversationId && lastInbound && draftReq.source === "autopilot") {
+      try {
+        const flowResponse = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/flow-engine`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${serviceRoleKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "continue", workspaceId, conversationId: draftReq.conversationId,
+            leadId: draftReq.leadId, userMessage: lastInbound, channel: draftReq.channel,
+          }),
+        });
+        if (flowResponse.ok) {
+          const flow: FlowEngineResponse = await flowResponse.json();
+          if (flow.hasActiveFlow && flow.responses?.length) {
+            const out = await saveFlowDraft(admin as unknown as DraftDb, workspaceId, draftReq, flow.responses, flow.flowName);
+            return reply(200, { ...out, reviewRequired: true, flowUsed: true });
           }
-        } catch (flowError) {
-          console.error("[AI-INBOX-REPLY] Flow engine error:", flowError);
-          // Continue with normal AI generation if flow fails
         }
+      } catch (_flowError) {
+        console.warn("[AI-INBOX-REPLY] flow-engine indisponível; segue para a IA");
       }
     }
 
-    if (!action) {
-      return new Response(
-        JSON.stringify({ error: "Action is required" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+    const ctx: InboxContext = { businessName: "", knowledge: [], persona: null, memories: [] };
+    const { data: ws } = await admin.from("workspaces").select("name").eq("id", workspaceId).maybeSingle();
+    ctx.businessName = (ws?.name as string | undefined) ?? "";
+    if (useKnowledgeBase && lastInbound) {
+      const kb = await fetchKnowledgeContext(lastInbound, workspaceId, personaId);
+      ctx.knowledge = kb.entries;
+      ctx.persona = kb.persona;
+    } else if (personaId) {
+      const { data: p } = await admin.from("ai_personas").select("*").eq("id", personaId).eq("workspace_id", workspaceId).maybeSingle();
+      ctx.persona = p ?? null;
     }
-
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY is not configured");
-    }
-
-    // Fetch knowledge base context if enabled and workspaceId provided
-    let knowledgeEntries: KnowledgeEntry[] = [];
-    let persona: any = null;
-    
-    if (useKnowledgeBase && workspaceId && messages?.length) {
-      // Extract the last customer message as the query
-      const customerMessages = messages.filter(m => m.direction === "inbound");
-      const lastCustomerMessage = customerMessages[customerMessages.length - 1]?.content || "";
-      
-      if (lastCustomerMessage) {
-        console.log(`[AI-INBOX-REPLY] Searching knowledge base for: "${lastCustomerMessage.slice(0, 100)}..."`);
-        const kbResult = await fetchKnowledgeContext(lastCustomerMessage, workspaceId, personaId);
-        knowledgeEntries = kbResult.entries;
-        persona = kbResult.persona;
-        console.log(`[AI-INBOX-REPLY] Found ${knowledgeEntries.length} relevant entries`);
-      }
-    }
-
-    // Fetch agent memory for this conversation/lead
-    let memoryContext: Array<{ id: string; content: string; memory_type: string; category: string | null }> = [];
-    if (workspaceId && (conversationId || leadData?.id)) {
+    if (draftReq.leadId) {
       try {
-        const supabaseAdmin = createClient(
-          Deno.env.get("SUPABASE_URL")!,
-          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-        );
-        const entityId = leadData?.id || conversationId!;
-        const entityType = leadData?.id ? "lead" : "conversation";
-        const { data: memories } = await supabaseAdmin.rpc("retrieve_entity_memories", {
-          p_workspace_id: workspaceId,
-          p_entity_id: entityId,
-          p_entity_type: entityType,
-          p_limit: 5
+        const { data: mems } = await admin.rpc("retrieve_entity_memories", {
+          p_workspace_id: workspaceId, p_entity_id: draftReq.leadId, p_entity_type: "lead", p_limit: 5,
         });
-        if (memories && memories.length > 0) {
-          memoryContext = memories.map((m: any) => ({
-            id: m.id,
-            content: m.content,
-            memory_type: m.memory_type,
-            category: m.memory_category
-          }));
-          console.log(`[AI-INBOX-REPLY] Loaded ${memoryContext.length} agent memories`);
-        }
-      } catch (memErr) {
-        console.warn("[AI-INBOX-REPLY] Memory fetch failed:", memErr);
-      }
+        ctx.memories = ((mems ?? []) as Array<{ content?: string }>).map((m) => m.content ?? "").filter(Boolean);
+      } catch (_e) { /* memória é opcional */ }
     }
 
-    // Use detectedIntent passed from autopilot
-    const detectedIntent = passedDetectedIntent || null;
-
-    // Build user content with all context
-    let userContent = "";
-    
-    // Add conversation context
-    if (messages && messages.length > 0) {
-      userContent += "## Conversation History:\n";
-      userContent += messages.map(m => 
-        `[${m.direction === "inbound" ? "Customer" : "Agent"}]: ${m.content}`
-      ).join("\n");
-      userContent += "\n\n";
-    }
-    
-    // Add lead data (only what's available)
-    if (leadData) {
-      userContent += "## Lead Information:\n";
-      if (leadData.name) userContent += `- Name: ${leadData.name}\n`;
-      if (leadData.email) userContent += `- Email: ${leadData.email}\n`;
-      if (leadData.phone) userContent += `- Phone: ${leadData.phone}\n`;
-      if (leadData.status) userContent += `- Status: ${leadData.status}\n`;
-      if (leadData.source) userContent += `- Source: ${leadData.source}\n`;
-      if (leadData.tags?.length) userContent += `- Tags: ${leadData.tags.join(", ")}\n`;
-      userContent += "\n";
-    }
-    
-    // Add opportunity data if available
-    if (opportunityData) {
-      userContent += "## Opportunity Information:\n";
-      if (opportunityData.title) userContent += `- Title: ${opportunityData.title}\n`;
-      if (opportunityData.value) userContent += `- Value: €${opportunityData.value}\n`;
-      if (opportunityData.stage) userContent += `- Stage: ${opportunityData.stage}\n`;
-      if (opportunityData.status) userContent += `- Status: ${opportunityData.status}\n`;
-      userContent += "\n";
-    }
-    
-    // Add channel info
-    if (channel) {
-      userContent += `## Channel: ${channel}\n\n`;
-    }
-
-    // Add agent memory context
-    if (memoryContext.length > 0) {
-      userContent += "## Agent Memory (historical context about this contact):\n";
-      memoryContext.forEach((mem, i) => {
-        userContent += `${i + 1}. [${mem.memory_type}${mem.category ? '/' + mem.category : ''}] ${mem.content}\n`;
+    try {
+      const out = await createReplyDraft(draftReq, ctx, { workspaceId }, {
+        db: admin as unknown as Parameters<typeof createReplyDraft>[3]["db"],
+        fetch: (u, init) => fetch(u, init),
+        env: (k) => Deno.env.get(k),
       });
-      userContent += "\n";
+      console.log("[AI-INBOX-REPLY] autopilot_draft", { status: out.status, channel: draftReq.channel, source: draftReq.source });
+      return reply(200, { ...out, reviewRequired: true });
+    } catch (e) {
+      console.error("[AI-INBOX-REPLY] draft save failed", e instanceof Error ? e.message : "erro");
+      return reply(500, { status: "failed", error: "draft_save_failed" });
     }
-
-    // Add detected intent context
-    if (detectedIntent) {
-      userContent += `## Detected Intent: ${detectedIntent.intent} (confidence: ${detectedIntent.confidence})\n\n`;
-    }
-    
-    // Action-specific content
-    if (action === "modify_reply" && currentReply && modifyAction) {
-      userContent += `## Current Reply to Modify:\n${currentReply}\n\n`;
-      userContent += `## Requested Modification: ${modifyAction}\n`;
-      
-      const modifyInstructions: Record<string, string> = {
-        shorten: "Make the reply shorter and more concise while keeping the main message",
-        direct: "Make the reply more direct and to the point, remove unnecessary pleasantries",
-        rewrite: "Rewrite the reply with a fresh approach while maintaining the intent",
-        formal: "Make the reply more formal and professional",
-        friendly: "Make the reply warmer and more friendly",
-        commercial: "Make the reply more commercial and sales-focused. Add persuasive language, highlight value propositions, include a clear call-to-action, and focus on converting the lead. Use urgency where appropriate but keep it natural and not pushy."
-      };
-      
-      userContent += `Instructions: ${modifyInstructions[modifyAction] || modifyAction}\n`;
-    }
-    
-    if (action === "use_template" && template) {
-      userContent += `## Template to Personalize:\n${template.content}\n\n`;
-      userContent += "Personalize this template using the conversation context and lead data provided above.\n";
-    }
-
-    // Pass workspaceName for fallback context when no persona/knowledge
-    const systemPrompt = buildSystemPrompt(action, channel, template, knowledgeEntries, persona, workspaceName, goalConfig);
-    const actionTools = tools[action];
-
-    const _startTime = Date.now();
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userContent }
-        ],
-        tools: actionTools,
-        tool_choice: { type: "function", function: { name: actionTools[0].function.name } },
-      }),
-    });
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        return new Response(
-          JSON.stringify({ error: "Rate limit exceeded. Please try again later." }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      if (response.status === 402) {
-        return new Response(
-          JSON.stringify({ error: "AI credits exhausted. Please add credits to continue." }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      const errorText = await response.text();
-      console.error("AI gateway error:", response.status, errorText);
-      return new Response(
-        JSON.stringify({ error: "AI service temporarily unavailable" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const data = await response.json()
-
-    // AI Usage Instrumentation
-    // Antes referia `workspace_id`, que não existe aqui: o ReferenceError era engolido e o uso
-    // nunca ficava registado.
-    if (workspaceId) try {
-      const _usage = data?.usage;
-      logAIUsage({
-        workspace_id: workspaceId,
-        feature: 'ai-inbox-reply',
-        model: data?.model || 'google/gemini-3-flash-preview',
-        tokens_input: _usage?.prompt_tokens ?? 0,
-        tokens_output: _usage?.completion_tokens ?? 0,
-        request_type: 'completion',
-        latency_ms: Date.now() - (_startTime ?? Date.now()),
-      });
-    } catch (_e) { /* instrumentation error - non-blocking */ };
-    
-    const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
-    if (!toolCall?.function?.arguments) {
-      return new Response(
-        JSON.stringify({ error: "AI did not provide structured response" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const result = JSON.parse(toolCall.function.arguments);
-
-    // Persist AI message audit if workspaceId available
-    let auditId: string | null = null;
-    if (workspaceId && conversationId) {
-      try {
-        const supabaseAdmin = createClient(
-          Deno.env.get("SUPABASE_URL")!,
-          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-        );
-        
-        const auditData = {
-          workspace_id: workspaceId,
-          conversation_id: conversationId,
-          prompt_used: systemPrompt.slice(0, 5000),
-          rag_chunks: knowledgeEntries.map(e => ({
-            chunk_id: e.id,
-            source: e.title,
-            score: e.similarity,
-            excerpt: (e.content || "").slice(0, 200)
-          })),
-          intent: action === "suggest_reply" && result?.suggestions?.[0]
-            ? { label: result.suggestions[0].intent, confidence: 0.8 }
-            : {},
-          model_meta: {
-            model: "google/gemini-3-flash-preview",
-            tokens: data.usage?.total_tokens || null,
-            latency_ms: null
-          },
-          memory_context: memoryContext,
-          detected_intent: detectedIntent || {}
-        };
-        
-        const { data: auditRow, error: auditErr } = await supabaseAdmin
-          .from("ai_message_audit")
-          .insert(auditData)
-          .select("id")
-          .single();
-        
-        if (!auditErr && auditRow) {
-          auditId = auditRow.id;
-          console.log(`[AI-INBOX-REPLY] Audit saved: ${auditId}`);
-        } else if (auditErr) {
-          console.warn("[AI-INBOX-REPLY] Audit save failed:", auditErr.message);
-        }
-
-        // Update conversation_ai_state
-        await supabaseAdmin
-          .from("conversation_ai_state")
-          .upsert({
-            workspace_id: workspaceId,
-            conversation_id: conversationId,
-            last_ai_message_at: new Date().toISOString(),
-            updated_at: new Date().toISOString()
-          }, { onConflict: "conversation_id" });
-      } catch (auditError) {
-        console.warn("[AI-INBOX-REPLY] Audit/state error:", auditError);
-      }
-    }
-
-    return new Response(
-      JSON.stringify({ 
-        action, 
-        result,
-        knowledgeUsed: knowledgeEntries.length > 0,
-        knowledgeEntriesCount: knowledgeEntries.length,
-        personaUsed: persona?.name || null,
-        auditId
-      }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
-
   } catch (error) {
-    console.error("Inbox reply error:", error);
+    console.error("[AI-INBOX-REPLY] erro", error instanceof Error ? error.message : "erro");
     return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
+      JSON.stringify({ error: "ai_failed", message: "Não foi possível processar o pedido." }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

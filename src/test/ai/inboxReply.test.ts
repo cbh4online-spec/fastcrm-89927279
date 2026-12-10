@@ -259,13 +259,14 @@ describe("ai-inbox-reply: nunca envia", () => {
     }
   });
 
-  it("o caminho da pessoa termina antes da quota antiga, do motor de fluxos e da chamada direta", () => {
+  it("o caminho da pessoa termina antes do motor de fluxos; a quota antiga e a chamada direta já não existem", () => {
     const src = readFileSync("supabase/functions/ai-inbox-reply/index.ts", "utf8");
     const human = src.indexOf("if (!isServerCall) {");
     expect(human).toBeGreaterThan(0);
     expect(src.indexOf("runHumanInboxReply(", human)).toBeGreaterThan(human);
     expect(src.indexOf("is_workspace_member", human)).toBeLessThan(src.indexOf("runHumanInboxReply(", human));
-    expect(src.indexOf("aiGate(")).toBeGreaterThan(src.indexOf("runHumanInboxReply(", human));
+    // Desde o passo do Auto-Pilot (rascunho) o caminho de servidor também usa a porta LLM.
+    expect(src).not.toMatch(/aiGate\(|ai\.gateway\.lovable\.dev/);
     expect(src.indexOf("functions/v1/flow-engine")).toBeGreaterThan(src.indexOf("runHumanInboxReply(", human));
   });
 });
