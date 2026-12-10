@@ -70,6 +70,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     accent: "bg-emerald-500",
     items: [
       { label: "Inbox WhatsApp", to: "/dashboard/whatsapp-pro/inbox", icon: Inbox },
+      { label: "Respostas para validar", to: "/dashboard/whatsapp-pro/validar", icon: Inbox },
       { label: "Pesquisar contacto", to: "/dashboard/whatsapp-pro/lookup", icon: Users },
       { label: "Mensagens agendadas", to: "/dashboard/whatsapp-pro/scheduled", icon: Clock },
       { label: "Grupos", to: "/dashboard/whatsapp-pro/groups", icon: Users },

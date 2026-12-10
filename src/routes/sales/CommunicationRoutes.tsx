@@ -14,6 +14,7 @@ const WhatsAppSequencesPage = lazy(() => import("@/pages/WhatsAppSequencesPage")
 const WhatsAppSequenceEditorPage = lazy(() => import("@/pages/WhatsAppSequenceEditorPage"));
 const WhatsAppInboxPage = lazy(() => import("@/pages/WhatsAppInboxPage"));
 const WhatsAppScheduledPage = lazy(() => import("@/pages/WhatsAppScheduledPage"));
+const WhatsAppRepliesToValidatePage = lazy(() => import("@/pages/WhatsAppRepliesToValidatePage"));
 const WhatsAppQuickRepliesPage = lazy(() => import("@/pages/WhatsAppQuickRepliesPage"));
 const WhatsAppCatalogPage = lazy(() => import("@/pages/WhatsAppCatalogPage"));
 const WhatsAppBotRulesPage = lazy(() => import("@/pages/WhatsAppBotRulesPage"));
@@ -67,6 +68,7 @@ export function CommunicationRoutes() {
       <Route path="/dashboard/whatsapp-pro/sequences/:id" element={<WhatsAppSequenceEditorPage />} />
       <Route path="/dashboard/whatsapp-pro/inbox" element={<WhatsAppInboxPage />} />
       <Route path="/dashboard/whatsapp-pro/scheduled" element={<WhatsAppScheduledPage />} />
+      <Route path="/dashboard/whatsapp-pro/validar" element={<WhatsAppRepliesToValidatePage />} />
       <Route path="/dashboard/whatsapp-pro/quick-replies" element={<WhatsAppQuickRepliesPage />} />
       <Route path="/dashboard/whatsapp-pro/catalog" element={<WhatsAppCatalogPage />} />
       <Route path="/dashboard/whatsapp-pro/bot-rules" element={<WhatsAppBotRulesPage />} />
