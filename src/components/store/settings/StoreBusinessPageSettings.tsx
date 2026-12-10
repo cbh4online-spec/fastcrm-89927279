@@ -17,6 +17,8 @@ import {
   type BusinessPageConfig,
 } from "../../../../supabase/functions/_shared/businessQuote";
 
+// store_settings.business_page ainda não está nos tipos gerados do Supabase.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const sb = supabase as any;
 
 const lines = (v: string[]) => v.join("\n");
@@ -78,7 +80,8 @@ export function StoreBusinessPageSettings({ storeUrl }: { storeUrl?: string }) {
       qc.invalidateQueries({ queryKey: ["store-business-page"] });
       toast.success("Página «Para empresas» guardada");
     },
-    onError: (error: any) => toast.error("Erro ao guardar: " + (error?.message || "tente novamente")),
+    onError: (error: unknown) =>
+      toast.error("Erro ao guardar: " + ((error as { message?: string } | null)?.message || "tente novamente")),
   });
 
   const set = <K extends keyof BusinessPageConfig>(key: K, value: BusinessPageConfig[K]) =>

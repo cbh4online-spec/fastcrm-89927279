@@ -74,9 +74,11 @@ export default function StoreBusinessPage() {
       setStatus("sent");
       return;
     }
-    let body: any = res;
+    type ErrorBody = { fields?: Record<string, string>; error?: string } | null | undefined;
+    let body = res as ErrorBody;
     try {
-      body = (await (error as any)?.context?.json?.()) ?? res;
+      const ctx = (error as { context?: { json?: () => Promise<unknown> } } | null)?.context;
+      body = ((await ctx?.json?.()) as ErrorBody) ?? body;
     } catch {
       /* resposta sem JSON */
     }
