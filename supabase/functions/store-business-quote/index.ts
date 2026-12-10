@@ -7,6 +7,8 @@ import { createClient } from "@supabase/supabase-js";
 import { getClientIP, isRateLimitedDistributed } from "../_shared/security.ts";
 import { buildBusinessQuoteNotes, parseBusinessPage, validateBusinessQuote } from "../_shared/businessQuote.ts";
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -23,9 +25,18 @@ Deno.serve(async (req) => {
     const store = typeof body?.store === "string" ? body.store.trim().toLowerCase().slice(0, 100) : "";
     if (!store) return json({ error: "store is required" }, 400);
 
-    // Loja: primeiro pelo slug da loja, depois pelo slug do workspace.
+    // Loja: id do workspace (URL sem slug próprio), slug da loja ou slug do workspace,
+    // como em useResolveStoreWorkspace.
     let settings: { workspace_id: string; store_name: string | null; business_page: unknown } | null = null;
-    {
+    if (UUID_REGEX.test(store)) {
+      const { data } = await supabase
+        .from("store_settings")
+        .select("workspace_id, store_name, business_page")
+        .eq("workspace_id", store)
+        .maybeSingle();
+      settings = data;
+    }
+    if (!settings) {
       const { data } = await supabase
         .from("store_settings")
         .select("workspace_id, store_name, business_page")

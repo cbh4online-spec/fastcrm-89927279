@@ -28,6 +28,15 @@ const toList = (v: string) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+type ListKey = "reasons" | "steps" | "space_types" | "needs";
+const emptyListText: Record<ListKey, string> = { reasons: "", steps: "", space_types: "", needs: "" };
+const listsToText = (c: BusinessPageConfig): Record<ListKey, string> => ({
+  reasons: lines(c.reasons),
+  steps: lines(c.steps),
+  space_types: lines(c.space_types),
+  needs: lines(c.needs),
+});
+
 // Público-alvo: uma linha por bloco, "Título | texto".
 const audiencesToText = (a: BusinessPageConfig["audiences"]) =>
   a.map((x) => (x.text ? `${x.title} | ${x.text}` : x.title)).join("\n");
@@ -44,6 +53,8 @@ export function StoreBusinessPageSettings({ storeUrl }: { storeUrl?: string }) {
   const qc = useQueryClient();
   const [form, setForm] = useState<BusinessPageConfig>(DEFAULT_BUSINESS_PAGE);
   const [audiencesText, setAudiencesText] = useState("");
+  // Texto tal como escrito (uma opção por linha); só é limpo ao guardar.
+  const [listText, setListText] = useState<Record<ListKey, string>>(emptyListText);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["store-business-page-admin", wsId],
@@ -63,12 +74,20 @@ export function StoreBusinessPageSettings({ storeUrl }: { storeUrl?: string }) {
     if (data) {
       setForm(data.config);
       setAudiencesText(audiencesToText(data.config.audiences));
+      setListText(listsToText(data.config));
     }
   }, [data]);
 
   const save = useMutation({
     mutationFn: async () => {
-      const config = parseBusinessPage({ ...form, audiences: textToAudiences(audiencesText) });
+      const config = parseBusinessPage({
+        ...form,
+        audiences: textToAudiences(audiencesText),
+        reasons: toList(listText.reasons),
+        steps: toList(listText.steps),
+        space_types: toList(listText.space_types),
+        needs: toList(listText.needs),
+      });
       const { error } = await sb.from("store_settings").update({ business_page: config }).eq("workspace_id", wsId);
       if (error) throw error;
       return config;
@@ -76,6 +95,7 @@ export function StoreBusinessPageSettings({ storeUrl }: { storeUrl?: string }) {
     onSuccess: (config) => {
       setForm(config);
       setAudiencesText(audiencesToText(config.audiences));
+      setListText(listsToText(config));
       qc.invalidateQueries({ queryKey: ["store-business-page-admin", wsId] });
       qc.invalidateQueries({ queryKey: ["store-business-page"] });
       toast.success("Página «Para empresas» guardada");
@@ -149,16 +169,16 @@ export function StoreBusinessPageSettings({ storeUrl }: { storeUrl?: string }) {
           <Textarea id="bp-audiences" rows={4} value={audiencesText} onChange={(e) => setAudiencesText(e.target.value)} />
         </Field>
         <Field id="bp-reasons" label="Porque escolher-nos" hint="Uma razão por linha.">
-          <Textarea id="bp-reasons" rows={4} value={lines(form.reasons)} onChange={(e) => set("reasons", toList(e.target.value))} />
+          <Textarea id="bp-reasons" rows={4} value={listText.reasons} onChange={(e) => setListText((t) => ({ ...t, reasons: e.target.value }))} />
         </Field>
         <Field id="bp-steps" label="Como funciona" hint="Um passo por linha.">
-          <Textarea id="bp-steps" rows={4} value={lines(form.steps)} onChange={(e) => set("steps", toList(e.target.value))} />
+          <Textarea id="bp-steps" rows={4} value={listText.steps} onChange={(e) => setListText((t) => ({ ...t, steps: e.target.value }))} />
         </Field>
         <Field id="bp-space" label="Tipos de espaço" hint="Uma opção por linha (lista no formulário).">
-          <Textarea id="bp-space" rows={4} value={lines(form.space_types)} onChange={(e) => set("space_types", toList(e.target.value))} />
+          <Textarea id="bp-space" rows={4} value={listText.space_types} onChange={(e) => setListText((t) => ({ ...t, space_types: e.target.value }))} />
         </Field>
         <Field id="bp-needs" label="Necessidades" hint="Uma opção por linha (caixas de seleção no formulário).">
-          <Textarea id="bp-needs" rows={4} value={lines(form.needs)} onChange={(e) => set("needs", toList(e.target.value))} />
+          <Textarea id="bp-needs" rows={4} value={listText.needs} onChange={(e) => setListText((t) => ({ ...t, needs: e.target.value }))} />
         </Field>
         <Field id="bp-cta" label="Texto do botão">
           <Input id="bp-cta" value={form.cta_label} maxLength={60} onChange={(e) => set("cta_label", e.target.value)} />
