@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   AIQuotaDeniedError,
   LLMProviderError,
+  LLMRefusalError,
   LLMValidationError,
+  isRetryableStatus,
+  parseProviderResponse,
   logLLMUsage,
   modelsFor,
   redactStrings,
@@ -46,15 +49,16 @@ function fakeDb(opts: { deny?: string; logError?: { message: string; code?: stri
   return { db, rpcCalls, logs, get logAttempts() { return logAttempts; } };
 }
 
-type Reply = { status: number; body: unknown } | Error;
+type Reply = { status: number; body: unknown } | Error | "hang";
 
 function fakeFetch(replies: Reply[]) {
   const requests: { url: string; headers: Record<string, string>; body: any }[] = [];
-  const fn = async (url: string, init: { headers: Record<string, string>; body: string }) => {
+  const fn = async (url: string, init: { headers: Record<string, string>; body: string; signal?: AbortSignal }) => {
     requests.push({ url, headers: init.headers, body: JSON.parse(init.body) });
     const r = replies.shift();
     if (!r) throw new Error("sem resposta preparada");
     if (r instanceof Error) throw r;
+    if (r === "hang") return new Promise<never>(() => {});
     return {
       ok: r.status >= 200 && r.status < 300,
       status: r.status,
@@ -188,6 +192,90 @@ describe("runLLMTask", () => {
     const http = fakeFetch([openaiToolReply({ ok: true })]);
     const r = await runLLMTask({ ...spec, models: ["openai:gpt-5-mini", "google/gemini-2.5-flash"] }, { note: "x", total: 1 }, validate, ctx, deps(f.db, http.fn));
     expect(r.model).toBe("google/gemini-2.5-flash");
+    expect(http.requests).toHaveLength(1);
+  });
+});
+
+const openaiRefusal = (kind: "refusal" | "content_filter") => ({
+  status: 200,
+  body: kind === "refusal"
+    ? { choices: [{ finish_reason: "stop", message: { content: null, refusal: "Não posso ajudar com isso." } }], usage: { prompt_tokens: 300, completion_tokens: 12 } }
+    : { choices: [{ finish_reason: "content_filter", message: { content: "" } }], usage: { prompt_tokens: 300, completion_tokens: 0 } },
+});
+
+describe("recusas e alternativo", () => {
+  it("recusa do modelo principal: termina, não chama o alternativo, regista recusa e devolve a quota", async () => {
+    const f = fakeDb();
+    const http = fakeFetch([openaiRefusal("refusal"), openaiToolReply({ ok: true })]);
+    const validated: unknown[] = [];
+    const err = await runLLMTask(spec, { note: "x", total: 1 }, (raw) => { validated.push(raw); return validate(raw); }, ctx, deps(f.db, http.fn)).catch((e) => e);
+    expect(err).toBeInstanceOf(LLMRefusalError);
+    expect(err.model).toBe("google/gemini-3-flash-preview");
+    expect(err.signal).toBe("message.refusal");
+    expect(http.requests).toHaveLength(1); // nem repetição nem alternativo
+    expect(validated).toHaveLength(0); // conteúdo da recusa nunca chega à validação
+    expect(f.rpcCalls.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_release"]); // uma só reserva, devolvida
+    expect(f.logs).toHaveLength(1);
+    expect(f.logs[0]).toMatchObject({ was_error: true, error_type: "refusal", tokens_input: 300, tokens_output: 12 });
+    expect(JSON.stringify(f.logs[0])).not.toContain("Não posso ajudar"); // texto da recusa não é gravado
+  });
+
+  it("finish_reason content_filter também é recusa", async () => {
+    const f = fakeDb();
+    const http = fakeFetch([openaiRefusal("content_filter")]);
+    const err = await runLLMTask(spec, { note: "x", total: 1 }, validate, ctx, deps(f.db, http.fn)).catch((e) => e);
+    expect(err).toBeInstanceOf(LLMRefusalError);
+    expect(err.signal).toBe("finish_reason:content_filter");
+    expect(http.requests).toHaveLength(1);
+  });
+
+  it("falha técnica (timeout) no principal: passa ao alternativo com a mesma reserva", async () => {
+    const f = fakeDb();
+    const http = fakeFetch(["hang", openaiToolReply({ ok: true })]);
+    const r = await runLLMTask({ ...spec, timeoutMs: 20 }, { note: "x", total: 1 }, validate, ctx, deps(f.db, http.fn));
+    expect(r.model).toBe("google/gemini-2.5-flash");
+    expect(f.logs.map((l) => l.error_type)).toEqual(["timeout", null]);
+    expect(f.rpcCalls.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_commit"]);
+  });
+
+  it("falha técnica no principal e recusa do alternativo: termina com recusa e devolve a quota", async () => {
+    const f = fakeDb();
+    const http = fakeFetch([{ status: 502, body: {} }, openaiRefusal("refusal")]);
+    const err = await runLLMTask({ ...spec, models: [...spec.models, "google/gemini-2.5-pro"] }, { note: "x", total: 1 }, validate, ctx, deps(f.db, http.fn)).catch((e) => e);
+    expect(err).toBeInstanceOf(LLMRefusalError);
+    expect(err.model).toBe("google/gemini-2.5-flash");
+    expect(http.requests).toHaveLength(2); // o terceiro modelo nunca é chamado
+    expect(f.logs.map((l) => l.error_type)).toEqual(["http_502", "refusal"]);
+    expect(f.rpcCalls.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_release"]);
+  });
+
+  it("402 (créditos) não passa ao alternativo", async () => {
+    const f = fakeDb();
+    const http = fakeFetch([{ status: 402, body: {} }, openaiToolReply({ ok: true })]);
+    const err = await runLLMTask(spec, { note: "x", total: 1 }, validate, ctx, deps(f.db, http.fn)).catch((e) => e);
+    expect(err).toBeInstanceOf(LLMProviderError);
+    expect(err.status).toBe(402);
+    expect(http.requests).toHaveLength(1);
+    expect(f.rpcCalls.at(-1)?.fn).toBe("ai_quota_release");
+  });
+
+  it("isRetryableStatus: só timeout/rede, 408, 425, 429 e 5xx", () => {
+    expect([null, 408, 425, 429, 500, 502, 503, 504].every(isRetryableStatus)).toBe(true);
+    expect([400, 401, 402, 403, 404, 413, 422].some(isRetryableStatus)).toBe(false);
+  });
+
+  it("parseProviderResponse reconhece a recusa da Anthropic e não confunde texto sem ferramenta com recusa", () => {
+    expect(parseProviderResponse("anthropic", "t", { stop_reason: "refusal", content: [], usage: { input_tokens: 5, output_tokens: 1 } }))
+      .toEqual({ kind: "refusal", signal: "stop_reason:refusal", tokensInput: 5, tokensOutput: 1 });
+    expect(parseProviderResponse("lovable", "t", { choices: [{ finish_reason: "stop", message: { content: "olá" } }] }))
+      .toMatchObject({ kind: "answer", toolInput: null });
+  });
+
+  it("recusa do Anthropic direto também termina o fluxo", async () => {
+    const f = fakeDb();
+    const http = fakeFetch([{ status: 200, body: { stop_reason: "refusal", content: [], usage: { input_tokens: 9, output_tokens: 0 } } }]);
+    const err = await runLLMTask({ ...spec, models: ["anthropic:claude-haiku-4-5", "google/gemini-2.5-flash"] }, { note: "x", total: 1 }, validate, ctx, deps(f.db, http.fn, { ANTHROPIC_API_KEY: "a" })).catch((e) => e);
+    expect(err).toBeInstanceOf(LLMRefusalError);
     expect(http.requests).toHaveLength(1);
   });
 });

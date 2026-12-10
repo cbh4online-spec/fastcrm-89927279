@@ -4,10 +4,14 @@
 // `runLLMTask`. A porta trata do resto, sempre pela mesma ordem:
 //   1. privacidade: tira emails, telefones, NIF e IBAN dos textos enviados ao modelo;
 //   2. quota: reserva atómica (withAIQuota, migração 0242); sem reserva não há chamada;
-//   3. modelo: escolhe o fornecedor pelo prefixo do modelo e tenta os alternativos se o
-//      principal estiver indisponível (429/5xx/rede);
-//   4. validação: a resposta tem de passar no `validate` da tarefa; se não passar a
-//      reserva é devolvida e a função recebe um erro explícito;
+//   3. modelo: escolhe o fornecedor pelo prefixo do modelo e só passa ao alternativo numa
+//      falha técnica recuperável (ver isRetryableStatus): timeout, rede, chave em falta,
+//      408, 425, 429 ou 5xx. Nunca repete o mesmo modelo;
+//   4. resposta: uma RECUSA do modelo (refusal, content_filter/safety, stop_reason
+//      "refusal") termina o fluxo: não há nova tentativa nem alternativo, nada é devolvido
+//      ao chamador e a reserva é devolvida. Uma resposta que não passa no `validate` da
+//      tarefa também termina o fluxo (LLMValidationError), pelo mesmo motivo: repetir só
+//      gasta tokens;
 //   5. registo: tokens, custo estimado, latência, modelo e versão do prompt em ai_usage_logs.
 //
 // Sem dependências de Deno nem npm: corre nas edge functions e nos testes vitest.
@@ -37,6 +41,8 @@ export interface LLMTaskSpec<I> {
   tier: AIQuotaTier;
   maxTokens: number;
   temperature: number;
+  /** Tempo máximo por tentativa (ms). Por omissão 45 s. */
+  timeoutMs?: number;
 }
 
 // ── Fornecedores ─────────────────────────────────────────────────────────────
@@ -52,16 +58,32 @@ export interface ProviderRequest {
   temperature: number;
 }
 
-export interface ProviderResponse {
-  toolInput: unknown;
-  tokensInput: number;
-  tokensOutput: number;
+export type ProviderResponse =
+  | { kind: "answer"; toolInput: unknown; tokensInput: number; tokensOutput: number }
+  | { kind: "refusal"; signal: string; tokensInput: number; tokensOutput: number };
+
+/**
+ * Falhas técnicas que justificam passar ao modelo seguinte. null = sem resposta HTTP
+ * (timeout, rede, chave em falta). 402 (créditos) não entra: é uma falha de conta, não de
+ * disponibilidade, e o chamador mostra «Créditos de IA insuficientes».
+ */
+export function isRetryableStatus(status: number | null): boolean {
+  if (status === null) return true;
+  return status === 408 || status === 425 || status === 429 || status >= 500;
 }
 
 export class LLMProviderError extends Error {
   constructor(message: string, public readonly status: number | null, public readonly retryable: boolean) {
     super(message);
     this.name = "LLMProviderError";
+  }
+}
+
+/** O modelo recusou responder. Termina o fluxo: sem nova tentativa nem alternativo. */
+export class LLMRefusalError extends Error {
+  constructor(public readonly model: string, public readonly signal: string) {
+    super("O modelo recusou responder");
+    this.name = "LLMRefusalError";
   }
 }
 
@@ -72,7 +94,7 @@ export class LLMValidationError extends Error {
   }
 }
 
-type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{
+type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{
   ok: boolean;
   status: number;
   json(): Promise<unknown>;
@@ -106,6 +128,7 @@ async function callProvider(
   provider: ProviderId,
   req: ProviderRequest,
   deps: { fetch: FetchLike; env: (k: string) => string | undefined },
+  timeoutMs: number,
 ): Promise<ProviderResponse> {
   const key = deps.env(KEY_ENV[provider]);
   if (!key) throw new LLMProviderError(`${KEY_ENV[provider]} não configurada`, null, true);
@@ -135,28 +158,70 @@ async function callProvider(
     };
   }
 
-  let res: Awaited<ReturnType<FetchLike>>;
-  try {
-    res = await deps.fetch(ENDPOINTS[provider], { method: "POST", headers, body: JSON.stringify(body) });
-  } catch (e) {
-    throw new LLMProviderError(`rede: ${e instanceof Error ? e.message : String(e)}`, null, true);
-  }
-  if (!res.ok) {
-    const detail = (await res.text().catch(() => "")).slice(0, 200);
-    // 402 (créditos) e outros 4xx não se resolvem a tentar outro modelo do mesmo fornecedor,
-    // mas podem resolver-se noutro fornecedor; 429 e 5xx são temporários.
-    throw new LLMProviderError(`${provider} ${res.status} ${detail}`, res.status, res.status === 429 || res.status >= 500 || res.status === 402);
-  }
-  const data = (await res.json()) as Record<string, any>;
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller?.abort();
+      reject(new LLMProviderError(`timeout ${timeoutMs}ms`, null, true));
+    }, timeoutMs);
+  });
 
-  if (provider === "anthropic") {
-    const block = (data.content ?? []).find((b: any) => b?.type === "tool_use" && b?.name === req.tool.name);
-    return { toolInput: block?.input ?? null, tokensInput: data.usage?.input_tokens ?? 0, tokensOutput: data.usage?.output_tokens ?? 0 };
+  let data: Record<string, any>;
+  try {
+    const call = (async () => {
+      let res: Awaited<ReturnType<FetchLike>>;
+      try {
+        res = await deps.fetch(ENDPOINTS[provider], { method: "POST", headers, body: JSON.stringify(body), signal: controller?.signal });
+      } catch (e) {
+        throw new LLMProviderError(`rede: ${e instanceof Error ? e.message : String(e)}`, null, true);
+      }
+      if (!res.ok) {
+        const detail = (await res.text().catch(() => "")).slice(0, 200);
+        throw new LLMProviderError(`${provider} ${res.status} ${detail}`, res.status, isRetryableStatus(res.status));
+      }
+      try {
+        return (await res.json()) as Record<string, any>;
+      } catch {
+        // 200 com corpo ilegível: trata-se como indisponibilidade do fornecedor.
+        throw new LLMProviderError(`${provider} resposta ilegível`, null, true);
+      }
+    })();
+    data = await Promise.race([call, timeout]);
+  } finally {
+    clearTimeout(timer);
   }
-  const raw = data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
+  return parseProviderResponse(provider, req.tool.name, data);
+}
+
+const REFUSAL_FINISH = new Set(["content_filter", "safety", "refusal", "prohibited_content", "blocklist", "spii", "recitation"]);
+
+/**
+ * Lê a resposta de um fornecedor. Uma recusa só é reconhecida por sinais explícitos
+ * (campo refusal, finish_reason/stop_reason de segurança); uma resposta sem a ferramenta e
+ * sem esses sinais segue para a validação, que a rejeita.
+ */
+export function parseProviderResponse(provider: ProviderId, toolName: string, data: Record<string, any>): ProviderResponse {
+  if (provider === "anthropic") {
+    const tokensInput = data.usage?.input_tokens ?? 0;
+    const tokensOutput = data.usage?.output_tokens ?? 0;
+    if (data.stop_reason === "refusal") return { kind: "refusal", signal: "stop_reason:refusal", tokensInput, tokensOutput };
+    const block = (data.content ?? []).find((b: any) => b?.type === "tool_use" && b?.name === toolName);
+    return { kind: "answer", toolInput: block?.input ?? null, tokensInput, tokensOutput };
+  }
+  const tokensInput = data.usage?.prompt_tokens ?? 0;
+  const tokensOutput = data.usage?.completion_tokens ?? 0;
+  const choice = data.choices?.[0];
+  const message = choice?.message;
+  if (typeof message?.refusal === "string" && message.refusal.trim() !== "") {
+    return { kind: "refusal", signal: "message.refusal", tokensInput, tokensOutput };
+  }
+  const finish = typeof choice?.finish_reason === "string" ? choice.finish_reason.toLowerCase() : "";
+  if (REFUSAL_FINISH.has(finish)) return { kind: "refusal", signal: `finish_reason:${finish}`, tokensInput, tokensOutput };
+  const raw = message?.tool_calls?.[0]?.function?.arguments;
   let toolInput: unknown = null;
   try { toolInput = typeof raw === "string" ? JSON.parse(raw) : raw ?? null; } catch { toolInput = null; }
-  return { toolInput, tokensInput: data.usage?.prompt_tokens ?? 0, tokensOutput: data.usage?.completion_tokens ?? 0 };
+  return { kind: "answer", toolInput, tokensInput, tokensOutput };
 }
 
 // ── Custo (USD por 1M tokens; estimativa) ────────────────────────────────────
@@ -342,17 +407,24 @@ export async function runLLMTask<I, O>(
 
         let res: ProviderResponse;
         try {
-          res = await callProvider(provider, { model, system: spec.system, user, tool: spec.tool, maxTokens: spec.maxTokens, temperature: spec.temperature }, deps);
+          res = await callProvider(provider, { model, system: spec.system, user, tool: spec.tool, maxTokens: spec.maxTokens, temperature: spec.temperature }, deps, spec.timeoutMs ?? 45_000);
         } catch (e) {
           lastError = e;
           const status = e instanceof LLMProviderError ? e.status : null;
-          await record({ was_error: true, error_type: status === 429 ? "rate_limit" : status === 402 ? "payment_required" : status ? `http_${status}` : "unavailable" });
-          if (e instanceof LLMProviderError && e.retryable) continue; // tenta o modelo seguinte
+          const timedOut = e instanceof LLMProviderError && e.message.startsWith("timeout");
+          await record({ was_error: true, error_type: timedOut ? "timeout" : status === 429 ? "rate_limit" : status === 402 ? "payment_required" : status ? `http_${status}` : "unavailable" });
+          if (e instanceof LLMProviderError && e.retryable) continue; // falha técnica recuperável: modelo seguinte
           throw e;
         }
 
         const latencyMs = now() - started;
         const costUsd = estimateCostUSD(full, res.tokensInput, res.tokensOutput);
+        if (res.kind === "refusal") {
+          // Recusa: fica registada (com os tokens gastos), nada do conteúdo é usado ou gravado,
+          // e o fluxo termina aqui. withAIQuota devolve a reserva ao apanhar o erro.
+          await record({ tokens_input: res.tokensInput, tokens_output: res.tokensOutput, cost_usd: costUsd, latency_ms: latencyMs, was_error: true, error_type: "refusal" });
+          throw new LLMRefusalError(full, res.signal);
+        }
         const output = validate(res.toolInput);
         await record({ tokens_input: res.tokensInput, tokens_output: res.tokensOutput, cost_usd: costUsd, latency_ms: latencyMs, was_error: output === null, error_type: output === null ? "invalid_output" : null });
         // Resposta inválida não passa ao modelo seguinte: o problema costuma ser o prompt, não o

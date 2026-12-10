@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3.23.8";
-import { AIQuotaDeniedError, LLMProviderError, LLMValidationError, runLLMTask } from "../_shared/llm-gateway.ts";
+import { AIQuotaDeniedError, LLMProviderError, LLMRefusalError, LLMValidationError, runLLMTask } from "../_shared/llm-gateway.ts";
 import { BGI_INSIGHTS_PROMPT } from "./prompt.ts";
 import { buildInsightsPayload, stableHash } from "./payload.ts";
 import { sanitizeInsights } from "./schema.ts";
@@ -91,6 +91,10 @@ Deno.serve(async (req) => {
         if (reason === "token_budget") return json({ error: "budget", message: "Orçamento de IA atingido" }, 402);
         if (reason === "error") return json({ fallback: true, error: "quota_unavailable", message: "Não foi possível verificar a quota de IA. Tente novamente." }, 503);
         return json({ error: "plan", message: "O plano atual não inclui análises com IA ou a quota foi atingida." }, 402);
+      }
+      if (e instanceof LLMRefusalError) {
+        console.warn("[BGI-INSIGHTS] model refusal", { model: e.model, signal: e.signal });
+        return json({ fallback: true, error: "ai_refused", message: "A IA recusou gerar esta análise. Nada foi guardado nem descontado da quota." });
       }
       if (e instanceof LLMValidationError) return json({ fallback: true, error: "invalid_ai_output", message: "A IA devolveu uma resposta inválida. Tente novamente mais tarde." });
       const status = e instanceof LLMProviderError ? e.status : null;
