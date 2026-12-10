@@ -21,7 +21,7 @@ import { insightsSchema, sanitizeInsights } from "@/lib/bgi/insightsSchema";
 
 type Call = { fn: string; args: Record<string, unknown> };
 
-function fakeDb(opts: { deny?: string; logError?: { message: string; code?: string } } = {}) {
+function fakeDb(opts: { deny?: string; logError?: { message: string; code?: string }; failIncrement?: boolean } = {}) {
   const rpcCalls: Call[] = [];
   const logs: Record<string, unknown>[] = [];
   let logAttempts = 0;
@@ -33,6 +33,7 @@ function fakeDb(opts: { deny?: string; logError?: { message: string; code?: stri
           ? { data: { allowed: false, reason: opts.deny }, error: null }
           : { data: { allowed: true, reservation_id: "res-1", is_overage: false }, error: null });
       }
+      if (fn === "increment_ai_usage" && opts.failIncrement) return Promise.resolve({ data: null, error: { message: "timeout" } });
       return Promise.resolve({ data: { ok: true }, error: null });
     },
     from(_t: string) {
@@ -295,6 +296,35 @@ describe("recusas e alternativo", () => {
   });
 });
 
+describe("falha ao somar o custo ao orçamento mensal", () => {
+  it("entrega a análise, confirma a quota e sinaliza cost_counted=false (sem repetir a soma)", async () => {
+    const f = fakeDb({ failIncrement: true });
+    const http = fakeFetch([openaiToolReply({ ok: true })]);
+    const r = await runLLMTask(spec, { note: "x", total: 1 }, validate, ctx, deps(f.db, http.fn));
+    expect(r.output).toEqual({ ok: true });
+    expect(r.costCounted).toBe(false);
+    expect(f.quota.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_commit"]);
+    expect(f.cost).toHaveLength(1); // não é repetida: a soma não é idempotente
+    expect(f.logs[0]).toMatchObject({ cost_counted: false, was_error: false, tokens_total: 1200 });
+  });
+
+  it("caso normal: costCounted=true e cost_counted=true no registo", async () => {
+    const f = fakeDb();
+    const http = fakeFetch([openaiToolReply({ ok: true })]);
+    const r = await runLLMTask(spec, { note: "x", total: 1 }, validate, ctx, deps(f.db, http.fn));
+    expect(r.costCounted).toBe(true);
+    expect(f.logs[0]).toMatchObject({ cost_counted: true });
+  });
+
+  it("falha técnica sem tokens não conta como custo por somar", async () => {
+    const f = fakeDb({ failIncrement: true });
+    const http = fakeFetch([{ status: 503, body: {} }, openaiToolReply({ ok: true }, { prompt_tokens: 0, completion_tokens: 0 })]);
+    const r = await runLLMTask(spec, { note: "x", total: 1 }, validate, ctx, deps(f.db, http.fn));
+    expect(r.costCounted).toBe(true);
+    expect(f.cost).toHaveLength(0);
+  });
+});
+
 describe("peças da porta", () => {
   it("resolveModel separa fornecedor direto do gateway do Lovable", () => {
     expect(resolveModel("google/gemini-2.5-flash")).toEqual({ provider: "lovable", model: "google/gemini-2.5-flash" });
@@ -324,6 +354,7 @@ describe("peças da porta", () => {
     expect(f.logAttempts).toBe(2);
     expect(f.logs).toHaveLength(1);
     expect(f.logs[0]).not.toHaveProperty("prompt_version");
+    expect(f.logs[0]).not.toHaveProperty("cost_counted");
     expect(f.logs[0]).toMatchObject({ cost_usd: 0, tokens_total: 2 });
   });
 });
@@ -358,7 +389,7 @@ describe("migração 0243", () => {
     const { resolve } = await import("path");
     const sql = readFileSync(resolve(__dirname, "../../../drizzle/migrations/0243_ai_usage_logs_prompt_version.sql"), "utf8");
     const db = new PGlite();
-    await db.exec(`CREATE TABLE public.ai_usage_logs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), feature text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());`);
+    await db.exec(`CREATE TABLE public.ai_usage_logs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, feature text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());`);
     await db.exec(sql);
     await db.exec(sql);
     await db.query(`INSERT INTO public.ai_usage_logs(feature, prompt_id, prompt_version) VALUES ('bgi-insights','bgi-insights','2026-12-10.1')`);

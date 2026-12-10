@@ -146,7 +146,20 @@ describe("runLLMTask contra a base (0242 aplicada, 0243 por aplicar)", () => {
     await db.exec(readFileSync(resolve(__dirname, "../../../drizzle/migrations/0243_ai_usage_logs_prompt_version.sql"), "utf8"));
     const { d } = deps([{ choices: [{ message: { tool_calls: [{ function: { arguments: JSON.stringify({ ok: true }) } }] } }], usage: { prompt_tokens: 1, completion_tokens: 1 } }]);
     await runLLMTask(spec, { a: 1 }, (x) => x as { ok: boolean }, ctx, d);
-    expect(await one(`SELECT prompt_id, prompt_version FROM public.ai_usage_logs`)).toEqual({ prompt_id: "bgi-insights", prompt_version: "t1" });
+    expect(await one(`SELECT prompt_id, prompt_version, cost_counted FROM public.ai_usage_logs`)).toEqual({ prompt_id: "bgi-insights", prompt_version: "t1", cost_counted: true });
+  });
+
+  it("com a 0243 e increment_ai_usage em falha: análise entregue e linha marcada cost_counted=false para reconciliar", async () => {
+    await db.exec(readFileSync(resolve(__dirname, "../../../drizzle/migrations/0243_ai_usage_logs_prompt_version.sql"), "utf8"));
+    await db.exec(`DROP FUNCTION public.increment_ai_usage(uuid, bigint, numeric)`);
+    const { d } = deps([{ choices: [{ message: { tool_calls: [{ function: { arguments: JSON.stringify({ ok: true }) } }] } }], usage: { prompt_tokens: 4, completion_tokens: 2 } }]);
+    const r = await runLLMTask(spec, { a: 1 }, (x) => x as { ok: boolean }, ctx, d);
+    expect(r.output).toEqual({ ok: true });
+    expect(r.costCounted).toBe(false);
+    expect(await callsUsed()).toBe(1);
+    expect(await one(`SELECT current_month_tokens::int AS t FROM public.ai_settings`)).toBeUndefined();
+    // Consulta de acompanhamento: o que ficou por somar ao orçamento.
+    expect(await one(`SELECT count(*)::int AS n, sum(tokens_total)::int AS t FROM public.ai_usage_logs WHERE cost_counted = false`)).toEqual({ n: 1, t: 6 });
   });
 });
 

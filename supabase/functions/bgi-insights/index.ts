@@ -105,6 +105,9 @@ Deno.serve(async (req) => {
       return json({ fallback: true, error: "ai_failed", message: "Não foi possível gerar a análise agora." });
     }
     const content = run.output;
+    // A análise é válida e foi paga; se o custo não entrou no orçamento mensal fica sinalizado
+    // (ai_usage_logs.cost_counted = false e [LLM] COST_NOT_COUNTED) sem bloquear o utilizador.
+    if (!run.costCounted) console.error("[BGI-INSIGHTS] cost_not_counted", { workspaceId, model: run.model });
 
     const { data: saved, error: saveErr } = await admin.from("bgi_ai_insights").insert({
       workspace_id: workspaceId, period_type: period, period_start: v.start, content,

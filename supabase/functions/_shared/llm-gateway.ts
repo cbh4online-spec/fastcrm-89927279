@@ -308,23 +308,40 @@ export interface InsertClient {
  *   - grava em ai_usage_logs (com o custo estimado e o error_type);
  *   - soma tokens e custo a ai_settings.current_month_tokens/current_month_cost_usd
  *     (increment_ai_usage), que é o que o orçamento mensal de tokens da 0242 lê.
- * Se as colunas prompt_id/prompt_version ainda não existirem (0243 por aplicar) grava de
- * novo sem elas, para nunca perder o registo.
+ *
+ * Se increment_ai_usage falhar, o custo NÃO entra no orçamento mensal. Não se repete (a soma
+ * não é idempotente: repetir uma chamada que afinal passou contaria duas vezes) nem se
+ * transforma a análise em erro (a resposta é válida e já foi paga). Fica sinalizado para
+ * acompanhamento: `cost_counted = false` na linha de ai_usage_logs (coluna da 0243), erro
+ * "[LLM] COST_NOT_COUNTED" no log da função e `costCounted: false` no resultado.
+ *
+ * Se as colunas da 0243 ainda não existirem grava de novo sem elas, para nunca perder o
+ * registo; nesse caso a sinalização fica só no log da função.
+ *
+ * Devolve true quando o custo ficou somado (ou não havia tokens a somar).
  */
-export async function logLLMUsage(db: InsertClient & RpcClient, r: LLMUsageRecord): Promise<void> {
-  await insertUsageRow(db, r);
+export async function logLLMUsage(db: InsertClient & RpcClient, r: LLMUsageRecord): Promise<boolean> {
   const tokens = r.tokens_input + r.tokens_output;
-  if (tokens <= 0) return;
-  if (r.cost_usd === null) console.warn("[LLM] preço desconhecido para o modelo; custo registado como 0:", r.model);
-  try {
-    const { error } = await db.rpc("increment_ai_usage", { p_workspace_id: r.workspace_id, p_tokens: tokens, p_cost: r.cost_usd ?? 0 });
-    if (error) console.error("[LLM] increment_ai_usage error:", error.message);
-  } catch (e) {
-    console.error("[LLM] increment_ai_usage error:", e instanceof Error ? e.message : e);
+  let costCounted = true;
+  if (tokens > 0) {
+    if (r.cost_usd === null) console.warn("[LLM] preço desconhecido para o modelo; custo registado como 0:", r.model);
+    let reason: string | null = null;
+    try {
+      const { error } = await db.rpc("increment_ai_usage", { p_workspace_id: r.workspace_id, p_tokens: tokens, p_cost: r.cost_usd ?? 0 });
+      if (error) reason = error.message;
+    } catch (e) {
+      reason = e instanceof Error ? e.message : String(e);
+    }
+    if (reason !== null) {
+      costCounted = false;
+      console.error("[LLM] COST_NOT_COUNTED", { workspace_id: r.workspace_id, feature: r.feature, model: r.model, tokens, cost_usd: r.cost_usd, reason });
+    }
   }
+  await insertUsageRow(db, r, costCounted);
+  return costCounted;
 }
 
-async function insertUsageRow(db: InsertClient, r: LLMUsageRecord): Promise<void> {
+async function insertUsageRow(db: InsertClient, r: LLMUsageRecord, costCounted: boolean): Promise<void> {
   const base: Record<string, unknown> = {
     workspace_id: r.workspace_id,
     user_id: r.user_id,
@@ -344,9 +361,9 @@ async function insertUsageRow(db: InsertClient, r: LLMUsageRecord): Promise<void
     entity_id: r.entity_id ?? null,
   };
   try {
-    const { error } = await db.from("ai_usage_logs").insert({ ...base, prompt_id: r.prompt_id, prompt_version: r.prompt_version });
+    const { error } = await db.from("ai_usage_logs").insert({ ...base, prompt_id: r.prompt_id, prompt_version: r.prompt_version, cost_counted: costCounted });
     if (!error) return;
-    if (error.code === "PGRST204" || /prompt_(id|version)/.test(error.message)) {
+    if (error.code === "PGRST204" || /prompt_(id|version)|cost_counted/.test(error.message)) {
       const retry = await db.from("ai_usage_logs").insert(base);
       if (retry.error) console.error("[LLM] log error:", retry.error.message);
       return;
@@ -383,6 +400,8 @@ export interface LLMRunResult<O> {
   costUsd: number | null;
   latencyMs: number;
   redactions: number;
+  /** false se algum custo desta execução não entrou no orçamento mensal (ver logLLMUsage). */
+  costCounted: boolean;
 }
 
 /**
@@ -413,16 +432,17 @@ export async function runLLMTask<I, O>(
     { workspaceId: ctx.workspaceId, tier: spec.tier, edgeFunction: spec.id, userId: ctx.userId, estimatedTokens },
     async () => {
       let lastError: unknown = null;
+      let costCounted = true;
       for (const full of modelsFor(spec, deps.env)) {
         const { provider, model } = resolveModel(full);
         const started = now();
-        const record = (extra: Partial<LLMUsageRecord>) => logLLMUsage(deps.db, {
+        const record = async (extra: Partial<LLMUsageRecord>) => { if (!(await logLLMUsage(deps.db, {
           workspace_id: ctx.workspaceId, user_id: ctx.userId, feature: spec.id,
           prompt_id: spec.id, prompt_version: spec.version, model: full, provider,
           tokens_input: 0, tokens_output: 0, cost_usd: null, latency_ms: now() - started,
           was_error: false, error_type: null, entity_type: ctx.entityType ?? null, entity_id: ctx.entityId ?? null,
           ...extra,
-        });
+        }))) costCounted = false; };
 
         let res: ProviderResponse;
         try {
@@ -452,7 +472,7 @@ export async function runLLMTask<I, O>(
         if (output === null) throw new LLMValidationError(full);
 
         return {
-          result: { output, model: full, promptId: spec.id, promptVersion: spec.version, tokensInput: res.tokensInput, tokensOutput: res.tokensOutput, costUsd, latencyMs, redactions },
+          result: { output, model: full, promptId: spec.id, promptVersion: spec.version, tokensInput: res.tokensInput, tokensOutput: res.tokensOutput, costUsd, latencyMs, redactions, costCounted },
           tokensInput: res.tokensInput,
           tokensOutput: res.tokensOutput,
         };
