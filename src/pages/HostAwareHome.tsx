@@ -1,0 +1,43 @@
+import { lazy, useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { customDomainCandidates, isPlatformHost } from "@/lib/store/storeHost";
+
+const FastCRMLanding = lazy(() => import("@/pages/FastCRMLanding"));
+
+/**
+ * Página inicial "/". No domínio da plataforma mostra a apresentação do
+ * FastCRM; no domínio próprio de uma loja (store_settings.custom_domain)
+ * abre essa loja. Se a procura falhar, mostra a apresentação (fail soft).
+ */
+export default function HostAwareHome() {
+  const hostname = typeof window !== "undefined" ? window.location.hostname : "";
+  const platform = isPlatformHost(hostname);
+  const [storeSlug, setStoreSlug] = useState<string | null | undefined>(platform ? null : undefined);
+
+  useEffect(() => {
+    if (platform) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await supabase
+          .from("public_store_settings")
+          .select("store_slug")
+          .in("custom_domain", customDomainCandidates(hostname))
+          .not("store_slug", "is", null)
+          .limit(1)
+          .maybeSingle();
+        if (!cancelled) setStoreSlug((data as { store_slug?: string | null } | null)?.store_slug || null);
+      } catch {
+        if (!cancelled) setStoreSlug(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [hostname, platform]);
+
+  if (storeSlug === undefined) return null;
+  if (storeSlug) return <Navigate to={`/store/${storeSlug}`} replace />;
+  return <FastCRMLanding />;
+}
