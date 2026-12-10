@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, Search, X, Heart, ClipboardList, User, ChevronDown, Grid3X3, TrendingUp, ArrowRight, Star, Users, Gift } from "lucide-react";
+import { ShoppingBag, Search, X, Heart, ClipboardList, User, ChevronDown, Grid3X3, TrendingUp, ArrowRight, Star, Users, Gift, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/navigation-menu";
 import type { StoreCategory, StoreProduct } from "@/hooks/useStoreProducts";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
+import { useStoreBusinessPage } from "@/hooks/store/useStoreBusinessPage";
 
 interface StoreHeaderProps {
   storeName?: string;
@@ -36,6 +37,8 @@ interface StoreHeaderProps {
 
 export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSlug, categories = [], onSelectCategory, products = [] }: StoreHeaderProps) {
   const { totalItems, setIsOpen } = useStoreCart();
+  const { data: businessPage } = useStoreBusinessPage(workspaceSlug);
+  const businessUrl = `/store/${workspaceSlug}/empresas`;
   const [searchOpen, setSearchOpen] = useState(false);
   const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
 
@@ -48,15 +51,16 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
   }, [hoveredCategoryId, products]);
 
   // Count products per category
-  const productCountByCategory = useMemo(() => {
-    const counts = new Map<string, number>();
-    products.forEach(p => {
-      if (p.store_category_id) {
-        counts.set(p.store_category_id, (counts.get(p.store_category_id) || 0) + 1);
-      }
-    });
-    return counts;
-  }, [products]);
+  // Contagem de todo o catálogo publicado (incluindo subcategorias), vinda de useStoreCategories.
+  // Antes contava só os produtos já carregados na página e mostrava categorias com 0.
+  const visibleCategories = useMemo(
+    () => categories.filter((c) => (c.product_count ?? 0) > 0),
+    [categories],
+  );
+  const totalProducts = useMemo(
+    () => visibleCategories.reduce((sum, c) => sum + (c.product_count ?? 0), 0),
+    [visibleCategories],
+  );
 
   const formatPrice = (price: number, currency: string) => {
     return new Intl.NumberFormat("pt-PT", { style: "currency", currency }).format(price);
@@ -79,7 +83,7 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
           </Link>
 
           {/* Mega Menu - Categories */}
-          {categories.length > 0 && onSelectCategory && (
+          {visibleCategories.length > 0 && onSelectCategory && (
             <NavigationMenu className="hidden md:flex">
               <NavigationMenuList>
                 <NavigationMenuItem>
@@ -98,9 +102,9 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
                         >
                           <Grid3X3 className="h-4 w-4 text-primary flex-shrink-0" />
                           <span className="font-medium">Todos os Produtos</span>
-                          <span className="ml-auto text-xs text-muted-foreground">{products.length}</span>
+                          <span className="ml-auto text-xs text-muted-foreground">{Math.max(totalProducts, products.length)}</span>
                         </button>
-                        {categories.map((cat) => (
+                        {visibleCategories.map((cat) => (
                           <button
                             key={cat.id}
                             onClick={() => onSelectCategory(cat.id)}
@@ -118,7 +122,7 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
                             )}
                             <span className="font-medium">{cat.name}</span>
                             <span className="ml-auto text-xs text-muted-foreground">
-                              {productCountByCategory.get(cat.id) || 0}
+                              {cat.product_count}
                             </span>
                           </button>
                         ))}
@@ -179,6 +183,14 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
               </NavigationMenuList>
             </NavigationMenu>
           )}
+          {businessPage?.enabled && (
+            <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex h-9 gap-1.5 text-sm">
+              <Link to={businessUrl}>
+                <Building2 className="h-4 w-4" />
+                Para empresas
+              </Link>
+            </Button>
+          )}
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2">
@@ -226,6 +238,14 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
+              {businessPage?.enabled && (
+                <DropdownMenuItem asChild className="md:hidden">
+                  <Link to={businessUrl} className="flex items-center gap-2">
+                    <Building2 className="h-4 w-4" />
+                    Para empresas
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem asChild>
                 <Link to={`/store/${workspaceSlug}/wishlist`} className="flex items-center gap-2">
                   <Heart className="h-4 w-4" />
