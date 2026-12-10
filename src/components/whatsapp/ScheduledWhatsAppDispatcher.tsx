@@ -130,8 +130,12 @@ export function ScheduledWhatsAppDispatcher() {
             // Tarefa associada pelo conector: fica concluída com o envio (o trigger da base de dados
             // encadeia o passo seguinte). Uma falha aqui não repete nem anula a mensagem.
             if (fromConnector && typeof meta.task_id === "string") {
-              await supabase.from("tasks").update({ status: "done" }).eq("id", meta.task_id).eq("workspace_id", workspaceId).eq("status", "pending");
-              invalidateTaskQueries(queryClient, workspaceId);
+              try {
+                await supabase.from("tasks").update({ status: "done" }).eq("id", meta.task_id).eq("workspace_id", workspaceId).eq("status", "pending");
+                invalidateTaskQueries(queryClient, workspaceId);
+              } catch {
+                /* a mensagem já saiu e ficou registada como enviada; a tarefa fica por concluir à mão */
+              }
             }
             toast.success(`Mensagem agendada enviada a ${name}`);
           } catch (err) {
