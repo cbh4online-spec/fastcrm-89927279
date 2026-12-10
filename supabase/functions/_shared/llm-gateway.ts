@@ -302,10 +302,29 @@ export interface InsertClient {
 }
 
 /**
- * Grava em ai_usage_logs. Se as colunas prompt_id/prompt_version ainda não existirem
- * (migração 0243 por aplicar) grava de novo sem elas, para nunca perder o registo.
+ * Regista o CUSTO junto do fornecedor, que é independente da quota do plano: uma recusa ou
+ * uma resposta inválida devolve a chamada à quota do utilizador, mas os tokens foram gastos
+ * e o fornecedor pode cobrá-los. Por isso, sempre que houve tokens:
+ *   - grava em ai_usage_logs (com o custo estimado e o error_type);
+ *   - soma tokens e custo a ai_settings.current_month_tokens/current_month_cost_usd
+ *     (increment_ai_usage), que é o que o orçamento mensal de tokens da 0242 lê.
+ * Se as colunas prompt_id/prompt_version ainda não existirem (0243 por aplicar) grava de
+ * novo sem elas, para nunca perder o registo.
  */
-export async function logLLMUsage(db: InsertClient, r: LLMUsageRecord): Promise<void> {
+export async function logLLMUsage(db: InsertClient & RpcClient, r: LLMUsageRecord): Promise<void> {
+  await insertUsageRow(db, r);
+  const tokens = r.tokens_input + r.tokens_output;
+  if (tokens <= 0) return;
+  if (r.cost_usd === null) console.warn("[LLM] preço desconhecido para o modelo; custo registado como 0:", r.model);
+  try {
+    const { error } = await db.rpc("increment_ai_usage", { p_workspace_id: r.workspace_id, p_tokens: tokens, p_cost: r.cost_usd ?? 0 });
+    if (error) console.error("[LLM] increment_ai_usage error:", error.message);
+  } catch (e) {
+    console.error("[LLM] increment_ai_usage error:", e instanceof Error ? e.message : e);
+  }
+}
+
+async function insertUsageRow(db: InsertClient, r: LLMUsageRecord): Promise<void> {
   const base: Record<string, unknown> = {
     workspace_id: r.workspace_id,
     user_id: r.user_id,
@@ -420,8 +439,9 @@ export async function runLLMTask<I, O>(
         const latencyMs = now() - started;
         const costUsd = estimateCostUSD(full, res.tokensInput, res.tokensOutput);
         if (res.kind === "refusal") {
-          // Recusa: fica registada (com os tokens gastos), nada do conteúdo é usado ou gravado,
-          // e o fluxo termina aqui. withAIQuota devolve a reserva ao apanhar o erro.
+          // Recusa: nada do conteúdo é usado ou gravado e o fluxo termina aqui. Quota e custo são
+          // separados: withAIQuota devolve a chamada à quota do plano ao apanhar o erro, mas os
+          // tokens gastos ficam registados como custo (ai_usage_logs + increment_ai_usage).
           await record({ tokens_input: res.tokensInput, tokens_output: res.tokensOutput, cost_usd: costUsd, latency_ms: latencyMs, was_error: true, error_type: "refusal" });
           throw new LLMRefusalError(full, res.signal);
         }

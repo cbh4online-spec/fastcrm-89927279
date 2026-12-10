@@ -89,12 +89,13 @@ Deno.serve(async (req) => {
         const reason = e.denied.reason;
         console.warn("[BGI-INSIGHTS] quota denied", { reason });
         if (reason === "token_budget") return json({ error: "budget", message: "Orçamento de IA atingido" }, 402);
-        if (reason === "error") return json({ fallback: true, error: "quota_unavailable", message: "Não foi possível verificar a quota de IA. Tente novamente." }, 503);
+        // Sem a 0242 (ou RPC em falha) o modelo não é chamado: erro claro, nada é gasto.
+        if (reason === "error") return json({ fallback: true, error: "quota_unavailable", message: "A análise com IA está indisponível: não foi possível verificar a quota de IA. Nada foi gerado nem cobrado. Se persistir, contacte o suporte." }, 503);
         return json({ error: "plan", message: "O plano atual não inclui análises com IA ou a quota foi atingida." }, 402);
       }
       if (e instanceof LLMRefusalError) {
         console.warn("[BGI-INSIGHTS] model refusal", { model: e.model, signal: e.signal });
-        return json({ fallback: true, error: "ai_refused", message: "A IA recusou gerar esta análise. Nada foi guardado nem descontado da quota." });
+        return json({ fallback: true, error: "ai_refused", message: "A IA recusou gerar esta análise. Nada foi guardado e o pedido não conta para a quota do plano." });
       }
       if (e instanceof LLMValidationError) return json({ fallback: true, error: "invalid_ai_output", message: "A IA devolveu uma resposta inválida. Tente novamente mais tarde." });
       const status = e instanceof LLMProviderError ? e.status : null;

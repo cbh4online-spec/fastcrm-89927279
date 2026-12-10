@@ -21,7 +21,13 @@ const BASE_SCHEMA = `
     created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
   CREATE TABLE public.ai_settings (
     workspace_id uuid PRIMARY KEY, monthly_token_budget bigint NOT NULL DEFAULT 0,
-    current_month_tokens bigint NOT NULL DEFAULT 0);
+    current_month_tokens bigint NOT NULL DEFAULT 0, current_month_cost_usd numeric NOT NULL DEFAULT 0);
+  -- Igual à definição em supabase/migrations/20260323225855.
+  CREATE FUNCTION public.increment_ai_usage(p_workspace_id uuid, p_tokens bigint, p_cost numeric) RETURNS void LANGUAGE sql AS $$
+    INSERT INTO public.ai_settings (workspace_id, current_month_tokens, current_month_cost_usd) VALUES (p_workspace_id, p_tokens, p_cost)
+    ON CONFLICT (workspace_id) DO UPDATE SET current_month_tokens = ai_settings.current_month_tokens + p_tokens,
+      current_month_cost_usd = ai_settings.current_month_cost_usd + p_cost;
+  $$;
   CREATE TABLE public.ai_call_log (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid NOT NULL, edge_function text NOT NULL,
     tier text NOT NULL, tokens_input int, tokens_output int, is_overage boolean NOT NULL DEFAULT false,
@@ -122,6 +128,8 @@ describe("runLLMTask contra a base (0242 aplicada, 0243 por aplicar)", () => {
     expect(await one(`SELECT count(*)::int AS n, min(status) AS s FROM public.ai_quota_reservations`)).toEqual({ n: 1, s: "released" });
     expect(await one(`SELECT count(*)::int AS n FROM public.ai_call_log`)).toEqual({ n: 0 });
     expect(await one(`SELECT error_type, was_error, tokens_input FROM public.ai_usage_logs`)).toEqual({ error_type: "refusal", was_error: true, tokens_input: 7 });
+    // Quota do plano devolvida, custo do fornecedor somado ao mês (orçamento de tokens).
+    expect(await one(`SELECT current_month_tokens::int AS t, (current_month_cost_usd > 0) AS c FROM public.ai_settings`)).toEqual({ t: 8, c: true });
   });
 
   it("sucesso: confirma a reserva e grava o registo mesmo sem as colunas da 0243", async () => {
@@ -131,6 +139,7 @@ describe("runLLMTask contra a base (0242 aplicada, 0243 por aplicar)", () => {
     expect(await callsUsed()).toBe(1);
     expect(await one(`SELECT status FROM public.ai_quota_reservations`)).toEqual({ status: "committed" });
     expect(await one(`SELECT count(*)::int AS n, bool_or(was_error) AS e FROM public.ai_usage_logs`)).toEqual({ n: 1, e: false });
+    expect(await one(`SELECT current_month_tokens::int AS t FROM public.ai_settings`)).toEqual({ t: 10 });
   });
 
   it("com a 0243 aplicada: grava prompt_id e prompt_version", async () => {

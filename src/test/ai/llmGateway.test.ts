@@ -46,7 +46,14 @@ function fakeDb(opts: { deny?: string; logError?: { message: string; code?: stri
       };
     },
   };
-  return { db, rpcCalls, logs, get logAttempts() { return logAttempts; } };
+  return {
+    db, rpcCalls, logs,
+    get logAttempts() { return logAttempts; },
+    /** Só as chamadas à quota do plano (reserve/commit/release). */
+    get quota() { return rpcCalls.filter((c) => c.fn.startsWith("ai_quota_")); },
+    /** Custo registado ao fornecedor (increment_ai_usage), separado da quota. */
+    get cost() { return rpcCalls.filter((c) => c.fn === "increment_ai_usage").map((c) => c.args); },
+  };
 }
 
 type Reply = { status: number; body: unknown } | Error | "hang";
@@ -104,11 +111,12 @@ describe("runLLMTask", () => {
     expect(r.model).toBe("google/gemini-3-flash-preview");
     expect(r.promptVersion).toBe("v7");
     expect(r.costUsd).toBeCloseTo((1000 * 0.15 + 200 * 0.6) / 1_000_000, 10);
-    expect(f.rpcCalls.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_commit"]);
-    expect(f.rpcCalls[0].args).toMatchObject({ p_workspace_id: "ws-1", p_tier: "light", p_edge_function: "demo-task" });
-    expect(f.rpcCalls[1].args).toMatchObject({ p_reservation_id: "res-1", p_tokens_input: 1000, p_tokens_output: 200 });
+    expect(f.quota.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_commit"]);
+    expect(f.quota[0].args).toMatchObject({ p_workspace_id: "ws-1", p_tier: "light", p_edge_function: "demo-task" });
+    expect(f.quota[1].args).toMatchObject({ p_reservation_id: "res-1", p_tokens_input: 1000, p_tokens_output: 200 });
     expect(f.logs).toHaveLength(1);
     expect(f.logs[0]).toMatchObject({ feature: "demo-task", prompt_id: "demo-task", prompt_version: "v7", provider: "lovable", was_error: false, tokens_total: 1200 });
+    expect(f.cost).toEqual([{ p_workspace_id: "ws-1", p_tokens: 1200, p_cost: r.costUsd }]);
     expect(http.requests[0].url).toContain("ai.gateway.lovable.dev");
     expect(http.requests[0].body).toMatchObject({ model: "google/gemini-3-flash-preview", max_tokens: 500, temperature: 0.1 });
   });
@@ -122,7 +130,7 @@ describe("runLLMTask", () => {
       ["google/gemini-3-flash-preview", true, "http_503"],
       ["google/gemini-2.5-flash", false, null],
     ]);
-    expect(f.rpcCalls.filter((c) => c.fn === "ai_quota_commit")).toHaveLength(1);
+    expect(f.quota.filter((c) => c.fn === "ai_quota_commit")).toHaveLength(1);
   });
 
   it("resposta inválida: devolve a quota, não tenta outro modelo e lança LLMValidationError", async () => {
@@ -130,7 +138,7 @@ describe("runLLMTask", () => {
     const http = fakeFetch([openaiToolReply({ nada: 1 })]);
     await expect(runLLMTask(spec, { note: "x", total: 1 }, validate, ctx, deps(f.db, http.fn))).rejects.toBeInstanceOf(LLMValidationError);
     expect(http.requests).toHaveLength(1);
-    expect(f.rpcCalls.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_release"]);
+    expect(f.quota.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_release"]);
     expect(f.logs[0]).toMatchObject({ was_error: true, error_type: "invalid_output", tokens_input: 1000 });
   });
 
@@ -140,6 +148,7 @@ describe("runLLMTask", () => {
     const err = await runLLMTask(spec, { note: "x", total: 1 }, validate, ctx, deps(f.db, http.fn)).catch((e) => e);
     expect(err).toBeInstanceOf(AIQuotaDeniedError);
     expect(err.denied.reason).toBe("quota_exhausted");
+    expect(f.cost).toHaveLength(0);
     expect(http.requests).toHaveLength(0);
     expect(f.logs).toHaveLength(0);
   });
@@ -151,7 +160,7 @@ describe("runLLMTask", () => {
     expect(err).toBeInstanceOf(LLMProviderError);
     expect(err.status).toBe(400);
     expect(http.requests).toHaveLength(1);
-    expect(f.rpcCalls.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_release"]);
+    expect(f.quota.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_release"]);
   });
 
   it("todos os modelos indisponíveis: lança o último erro e devolve a quota", async () => {
@@ -160,7 +169,7 @@ describe("runLLMTask", () => {
     const err = await runLLMTask(spec, { note: "x", total: 1 }, validate, ctx, deps(f.db, http.fn)).catch((e) => e);
     expect(err).toBeInstanceOf(LLMProviderError);
     expect(f.logs.map((l) => l.error_type)).toEqual(["rate_limit", "unavailable"]);
-    expect(f.rpcCalls.at(-1)?.fn).toBe("ai_quota_release");
+    expect(f.quota.at(-1)?.fn).toBe("ai_quota_release");
   });
 
   it("tira dados pessoais dos textos antes de enviar, sem mexer nos números", async () => {
@@ -214,10 +223,15 @@ describe("recusas e alternativo", () => {
     expect(err.signal).toBe("message.refusal");
     expect(http.requests).toHaveLength(1); // nem repetição nem alternativo
     expect(validated).toHaveLength(0); // conteúdo da recusa nunca chega à validação
-    expect(f.rpcCalls.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_release"]); // uma só reserva, devolvida
+    expect(f.quota.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_release"]); // uma só reserva, devolvida
     expect(f.logs).toHaveLength(1);
     expect(f.logs[0]).toMatchObject({ was_error: true, error_type: "refusal", tokens_input: 300, tokens_output: 12 });
     expect(JSON.stringify(f.logs[0])).not.toContain("Não posso ajudar"); // texto da recusa não é gravado
+    // Quota do plano devolvida, mas o custo junto do fornecedor fica registado.
+    expect(f.cost).toHaveLength(1);
+    expect(f.cost[0]).toMatchObject({ p_workspace_id: "ws-1", p_tokens: 312 });
+    expect(f.cost[0].p_cost as number).toBeCloseTo((300 * 0.15 + 12 * 0.6) / 1_000_000, 12);
+    expect(f.logs[0].cost_usd).toBeCloseTo((300 * 0.15 + 12 * 0.6) / 1_000_000, 12);
   });
 
   it("finish_reason content_filter também é recusa", async () => {
@@ -235,7 +249,7 @@ describe("recusas e alternativo", () => {
     const r = await runLLMTask({ ...spec, timeoutMs: 20 }, { note: "x", total: 1 }, validate, ctx, deps(f.db, http.fn));
     expect(r.model).toBe("google/gemini-2.5-flash");
     expect(f.logs.map((l) => l.error_type)).toEqual(["timeout", null]);
-    expect(f.rpcCalls.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_commit"]);
+    expect(f.quota.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_commit"]);
   });
 
   it("falha técnica no principal e recusa do alternativo: termina com recusa e devolve a quota", async () => {
@@ -246,7 +260,8 @@ describe("recusas e alternativo", () => {
     expect(err.model).toBe("google/gemini-2.5-flash");
     expect(http.requests).toHaveLength(2); // o terceiro modelo nunca é chamado
     expect(f.logs.map((l) => l.error_type)).toEqual(["http_502", "refusal"]);
-    expect(f.rpcCalls.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_release"]);
+    expect(f.cost).toHaveLength(1); // a falha técnica sem tokens não gera custo; a recusa sim
+    expect(f.quota.map((c) => c.fn)).toEqual(["ai_quota_reserve", "ai_quota_release"]);
   });
 
   it("402 (créditos) não passa ao alternativo", async () => {
@@ -256,7 +271,7 @@ describe("recusas e alternativo", () => {
     expect(err).toBeInstanceOf(LLMProviderError);
     expect(err.status).toBe(402);
     expect(http.requests).toHaveLength(1);
-    expect(f.rpcCalls.at(-1)?.fn).toBe("ai_quota_release");
+    expect(f.quota.at(-1)?.fn).toBe("ai_quota_release");
   });
 
   it("isRetryableStatus: só timeout/rede, 408, 425, 429 e 5xx", () => {
@@ -331,7 +346,7 @@ describe("prompt bgi-insights", () => {
     const input = { period: "month", start: "2026-12-01", end: "2026-12-31", indicators: [{ id: "revenue_invoiced", name: "Faturação", unit: "eur", current: 1000, previous: 800, yoy: null }], objectives: [] };
     const r = await runLLMTask(BGI_INSIGHTS_PROMPT, input, (raw) => sanitizeInsights(raw, new Set(["revenue_invoiced"])), ctx, deps(f.db, http.fn));
     expect(r.output?.highlights).toEqual([{ text: "Subiu", indicator_id: "revenue_invoiced" }]);
-    expect(f.rpcCalls[0].args).toMatchObject({ p_tier: "medium", p_edge_function: "bgi-insights" });
+    expect(f.quota[0].args).toMatchObject({ p_tier: "medium", p_edge_function: "bgi-insights" });
     expect(f.logs[0]).toMatchObject({ prompt_id: "bgi-insights", prompt_version: BGI_INSIGHTS_PROMPT.version });
   });
 });
