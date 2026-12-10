@@ -59,7 +59,7 @@ describe("validateBusinessQuote", () => {
       config,
     );
     expect(r.ok).toBe(false);
-    if (r.ok) return;
+    if (r.ok !== false) return;
     expect(Object.keys(r.errors).sort()).toEqual(["consent", "email", "phone", "space_type", "tax_id"]);
   });
 

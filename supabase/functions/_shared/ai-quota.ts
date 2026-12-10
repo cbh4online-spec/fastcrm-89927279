@@ -97,7 +97,7 @@ export async function withAIQuota<T>(
   fn: (reservation: AIQuotaReservation) => Promise<{ result: T; tokensInput?: number; tokensOutput?: number }>,
 ): Promise<T> {
   const reservation = await reserveAIQuota(supabase, params);
-  if (!reservation.allowed) throw new AIQuotaDeniedError(reservation);
+  if (reservation.allowed === false) throw new AIQuotaDeniedError(reservation);
 
   let out: Awaited<ReturnType<typeof fn>>;
   try {
