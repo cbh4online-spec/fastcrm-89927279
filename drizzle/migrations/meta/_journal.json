@@ -1702,6 +1702,13 @@
       "when": 1796865665916,
       "tag": "0242_ai_quota_reservations",
       "breakpoints": true
+    },
+    {
+      "idx": 243,
+      "version": "7",
+      "when": 1796869265916,
+      "tag": "0243_ai_usage_logs_prompt_version",
+      "breakpoints": true
     }
   ]
 }
