@@ -5,7 +5,7 @@ import { isWorkspaceMember, auditCall } from "../safeRead";
 import { createSupabaseWhatsAppGateway } from "../whatsapp/gateway";
 import { resolveTarget } from "../whatsapp/service";
 import { McpWhatsAppError } from "../whatsapp/policy";
-import { optoutPhoneDigits } from "../sequenceAutomation";
+import { isUniqueViolation, optoutPhoneDigits } from "../sequenceAutomation";
 
 export default defineTool({
   name: "register_whatsapp_optout",
@@ -35,15 +35,13 @@ export default defineTool({
       const target = await resolveTarget(gateway, input.workspace_id, input);
       const phone = optoutPhoneDigits(target.phone);
 
-      const already = await gateway.isOptedOut(input.workspace_id, target.phone);
-      if (!already) {
-        const inserted = await supabase
-          .from("whatsapp_optouts")
-          .insert({ workspace_id: input.workspace_id, phone, source: "mcp", reason: input.reason.slice(0, 300) });
-        if (inserted.error && !/duplicate|unique/i.test(inserted.error.message)) {
-          return errorResult("Não foi possível registar a oposição.");
-        }
-      }
+      // Insere sempre (idempotente pela chave única workspace_id+phone): o sucesso só é devolvido
+      // quando a linha ficou mesmo gravada ou já existia, nunca a partir de uma leitura que falhou.
+      const inserted = await supabase
+        .from("whatsapp_optouts")
+        .insert({ workspace_id: input.workspace_id, phone, source: "mcp", reason: input.reason.slice(0, 300) });
+      const already = isUniqueViolation(inserted.error);
+      if (inserted.error && !already) return errorResult("Não foi possível registar a oposição.");
 
       let stoppedTasks = 0;
       const entity = target.lead ?? target.contact;

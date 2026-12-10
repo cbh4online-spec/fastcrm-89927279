@@ -13,9 +13,10 @@ describe("detectOptoutIntent", () => {
     "Não quero receber mais mensagens",
     "nao desejo receber publicidade",
     "Não me contactem mais, obrigada",
+    "Não me contactem mais, até à próxima",
     "Não me voltem a contactar",
     "Deixem de me enviar mensagens",
-    "Não quero ser contactada",
+    "Não quero voltar a ser contactada",
     "Não utilizem o meu número",
   ])("deteta oposição: %s", (text) => {
     expect(detectOptoutIntent(text)).toBe("optout");
@@ -34,6 +35,11 @@ describe("detectOptoutIntent", () => {
     "Talvez no futuro. Para já tenho um sistema simples em Excel",
     "Já tenho alguém a tratar disso",
     "Não posso nesse horário, pode ser às 16h?",
+    "Não me liguem agora, estou numa reunião. Podem ligar amanhã?",
+    "Não me enviem a proposta ainda, falta acertar o preço.",
+    "Não quero ser contactada agora, só depois de janeiro",
+    "Não me contactem mais hoje, estou com clientes",
+    "Deixem de me enviar a proposta por email, prefiro WhatsApp",
     "",
   ])("não deteta nada: %s", (text) => {
     expect(detectOptoutIntent(text)).toBeNull();

@@ -106,6 +106,12 @@ export function buildLimitsPatch(input: { auto_daily_limit?: number; auto_min_ga
   return { ok: true, values };
 }
 
+/** O registo já existia (chave única), por código Postgres 23505 ou pela mensagem. */
+export function isUniqueViolation(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  return error.code === "23505" || /duplicate key|unique constraint/i.test(error.message ?? "");
+}
+
 /** Formato guardado em whatsapp_optouts: só algarismos (o mesmo do detetor automático). */
 export function optoutPhoneDigits(e164: string): string {
   return e164.replace(/\D/g, "");

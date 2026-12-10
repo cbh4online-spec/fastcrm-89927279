@@ -35,22 +35,40 @@ export function normalizeOptoutText(text: string): string {
 
 const CONTACT_NOUN = "(?:numero|n\\.?º|contacto|contato|telefone|telemovel|dados)";
 
-/** Pedidos por extenso (texto já normalizado: sem acentos, minúsculas). */
-const OPTOUT_PHRASES: RegExp[] = [
+/** Pedidos explícitos sobre o próprio número ou dados: valem sempre (texto normalizado). */
+const EXPLICIT_DATA_PHRASES: RegExp[] = [
   // «retirem o meu número», «retirar o meu contacto da vossa base de dados»
   new RegExp(`\\bretir(?:em|ar|e|a|am)\\s+(?:o\\s+|os\\s+)?(?:meu|meus)\\s+${CONTACT_NOUN}`),
   // «apaguem / eliminem / removam o meu número / os meus dados»
   new RegExp(`\\b(?:apag|elimin|remov)\\w*\\s+(?:o\\s+|os\\s+)?(?:meu|meus)\\s+${CONTACT_NOUN}`),
-  // «não quero receber mais mensagens», «não desejo receber comunicações»
-  /\bnao\s+(?:quero|desejo|pretendo)\s+(?:voltar\s+a\s+)?(?:receber|ser\s+contactad[oa]|ser\s+contatad[oa])\s+(?:mais\s+)?(?:mensagens|contactos|contatos|publicidade|comunicacoes|promocoes|nada)\b/,
-  /\bnao\s+(?:quero|desejo|pretendo)\s+(?:voltar\s+a\s+)?ser\s+(?:contactad[oa]|contatad[oa])\b/,
-  // «não me contactem», «não me voltem a contactar», «não me enviem mais mensagens»
-  /\bnao\s+me\s+(?:voltem\s+a\s+)?(?:contactem|contatem|contactar|contatar|enviem|mandem|liguem)\b/,
-  // «deixem de me contactar», «parem de me enviar mensagens»
-  /\b(?:deixem|parem)\s+de\s+me\s+(?:contactar|contatar|enviar|mandar|ligar)\b/,
-  // «não utilizem o meu número», «que não o utilizem para contactos comerciais»
-  new RegExp(`\\bnao\\s+(?:o\\s+(?:utilizem|usem)\\b|(?:utilizem|usem)\\s+(?:o\\s+)?(?:meu\\s+)?${CONTACT_NOUN})`),
+  // «não utilizem o meu número»
+  new RegExp(`\\bnao\\s+(?:utilizem|usem)\\s+(?:o\\s+)?meu\\s+${CONTACT_NOUN}`),
 ];
+
+/**
+ * Pedidos para deixar de ser contactado. Exigem um sinal de permanência («mais», «voltem a»,
+ * «nunca») ou um objeto de comunicação comercial, para não confundir com adiamentos
+ * («Não me liguem agora», «Não me enviem a proposta ainda»).
+ */
+const STOP_CONTACT_PHRASES: RegExp[] = [
+  // «não quero receber mais mensagens», «não desejo receber publicidade»
+  /\bnao\s+(?:quero|desejo|pretendo)\s+(?:voltar\s+a\s+)?receber\s+(?:mais\s+)?(?:mensagens|contactos|contatos|publicidade|comunicacoes|promocoes)\b/,
+  /\bnao\s+(?:quero|desejo|pretendo)\s+receber\s+mais\s+nada\b/,
+  // «não quero voltar a ser contactada», «não quero ser contactada mais»
+  /\bnao\s+(?:quero|desejo|pretendo)\s+(?:voltar\s+a\s+ser|ser\s+mais)\s+(?:contactad[oa]|contatad[oa])\b/,
+  /\bnao\s+(?:quero|desejo|pretendo)\s+ser\s+(?:contactad[oa]|contatad[oa])\s+(?:mais|novamente|outra\s+vez)\b/,
+  // «não me contactem mais», «não me enviem mais mensagens»
+  /\bnao\s+me\s+(?:contactem|contatem|enviem|mandem|liguem)\s+mais\b/,
+  // «não me voltem a contactar», «nunca mais me contactem»
+  /\bnao\s+me\s+voltem\s+a\s+(?:contactar|contatar|enviar|mandar|ligar)\b/,
+  /\bnunca\s+mais\s+me\s+(?:contactem|contatem|enviem|mandem|liguem)\b/,
+  // «deixem de me contactar», «parem de me enviar mensagens»
+  /\b(?:deixem|parem)\s+de\s+me\s+(?:contactar|contatar|ligar)\b/,
+  /\b(?:deixem|parem)\s+de\s+me\s+(?:enviar|mandar)\s+(?:mensagens|publicidade|promocoes|comunicacoes)\b/,
+];
+
+/** Marcas de adiamento: com elas, só os pedidos explícitos sobre o número contam. */
+const DEFERRAL = /\b(?:agora|ainda|hoje|amanha|esta\s+semana|neste\s+momento|nesta\s+altura|mais\s+tarde|depois\s+de|ate\s+(?:janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)|por\s+agora|de\s+momento)\b/;
 
 /**
  * Classifica a mensagem: «optout», «optin» ou null (sem pedido claro).
@@ -71,6 +89,7 @@ export function detectOptoutIntent(text: string): OptoutIntent | null {
     if (OPTIN_KEYWORDS.includes(bare)) return "optin";
   }
 
-  if (OPTOUT_PHRASES.some((re) => re.test(t))) return "optout";
+  if (EXPLICIT_DATA_PHRASES.some((re) => re.test(t))) return "optout";
+  if (!DEFERRAL.test(t) && STOP_CONTACT_PHRASES.some((re) => re.test(t))) return "optout";
   return null;
 }

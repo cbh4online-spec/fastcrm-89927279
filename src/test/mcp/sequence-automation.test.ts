@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   buildLimitsPatch,
+  isUniqueViolation,
   messageVariables,
   optoutPhoneDigits,
   validateStepPatch,
@@ -73,5 +74,14 @@ describe("buildLimitsPatch", () => {
 describe("optoutPhoneDigits", () => {
   it("guarda só algarismos, como o detetor automático", () => {
     expect(optoutPhoneDigits("+351932576778")).toBe("351932576778");
+  });
+});
+
+describe("isUniqueViolation", () => {
+  it("reconhece a chave única e ignora outros erros", () => {
+    expect(isUniqueViolation({ code: "23505", message: "x" })).toBe(true);
+    expect(isUniqueViolation({ message: "duplicate key value violates unique constraint" })).toBe(true);
+    expect(isUniqueViolation({ code: "42501", message: "permission denied" })).toBe(false);
+    expect(isUniqueViolation(null)).toBe(false);
   });
 });
