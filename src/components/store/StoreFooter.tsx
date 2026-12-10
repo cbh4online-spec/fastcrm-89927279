@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { usePublicCompanyData } from "@/modules/growth-seo/hooks/usePublicCompanyData";
 import type { StoreCategory } from "@/hooks/useStoreProducts";
+import { useStoreBusinessPage } from "@/hooks/store/useStoreBusinessPage";
 
 interface StoreFooterProps {
   workspaceSlug: string;
@@ -16,6 +17,7 @@ interface StoreFooterProps {
 
 export function StoreFooter({ workspaceSlug, storeName, categories = [], footerText, pricesIncludeVat = true, vatRate = 23 }: StoreFooterProps) {
   const { company, fullAddress } = usePublicCompanyData();
+  const { data: businessPage } = useStoreBusinessPage(workspaceSlug);
 
   return (
     <footer className="border-t bg-muted/30 mt-16">
@@ -110,6 +112,14 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
           <div>
             <h4 className="font-semibold text-foreground mb-3">A Sua Conta</h4>
             <ul className="space-y-2 text-muted-foreground">
+              {businessPage?.enabled && (
+                <li>
+                  <Link to={`/store/${workspaceSlug}/empresas`} className="hover:text-foreground transition-colors flex items-center gap-1.5">
+                    <Users className="h-3.5 w-3.5" />
+                    Para empresas
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link to={`/store/${workspaceSlug}/orders`} className="hover:text-foreground transition-colors flex items-center gap-1.5">
                   <ClipboardList className="h-3.5 w-3.5" />
