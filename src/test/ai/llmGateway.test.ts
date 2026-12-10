@@ -52,7 +52,7 @@ function fakeDb(opts: { deny?: string; logError?: { message: string; code?: stri
 type Reply = { status: number; body: unknown } | Error | "hang";
 
 function fakeFetch(replies: Reply[]) {
-  const requests: { url: string; headers: Record<string, string>; body: any }[] = [];
+  const requests: { url: string; headers: Record<string, string>; body: { messages: { content: string }[] } & Record<string, unknown> }[] = [];
   const fn = async (url: string, init: { headers: Record<string, string>; body: string; signal?: AbortSignal }) => {
     requests.push({ url, headers: init.headers, body: JSON.parse(init.body) });
     const r = replies.shift();
