@@ -46,6 +46,7 @@ import { VariableContext } from "@/lib/templateVariables";
 import { buildInboxTemplateContext } from "@/lib/inbox/templateContext";
 import { EmailMessageBubble } from "./EmailMessageBubble";
 import { AIMessageComposer, AIMessageComposerRef } from "./AIMessageComposer";
+import { AutopilotDraftBanner } from "./AutopilotDraftBanner";
 import { ConversationTagBar } from "./ConversationTagBar";
 import { InstagramWindowAlert } from "./InstagramWindowAlert";
 import { CreateProposalDialog } from "@/components/proposals/CreateProposalDialog";
@@ -562,6 +563,12 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
             </div>
           )}
         </ScrollArea>
+
+        {/* Rascunho do Auto-Pilot: só vai para o compositor; a pessoa envia */}
+        <AutopilotDraftBanner
+          target={conversationId ? { conversationId } : null}
+          onUse={(text) => composerRef.current?.setMessage(text)}
+        />
 
         {/* AI Message Composer */}
         <AIMessageComposer

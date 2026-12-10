@@ -22,6 +22,7 @@ import { AddMemberDialog } from "./AddMemberDialog";
 import { ProductPickerButton } from "./ProductPickerButton";
 import { ProductMessageCard } from "./ProductMessageCard";
 import { TelegramChatPicker } from "./TelegramChatPicker";
+import { AutopilotDraftBanner } from "@/components/inbox/AutopilotDraftBanner";
 import { BotControlPanel } from "./BotControlPanel";
 import { GroupSignalsPanel } from "./GroupSignalsPanel";
 import { AutopilotMonitorPanel } from "@/components/settings/sections/AutopilotMonitorPanel";
@@ -350,6 +351,7 @@ export function GroupChat({ group, onBack }: GroupChatProps) {
       </ScrollArea>
 
       {/* Composer */}
+      <AutopilotDraftBanner target={{ groupId: group.id }} onUse={(t) => setText(t)} />
       <div className="border-t p-4 bg-card">
         <div className="flex items-center gap-2">
           <ProductPickerButton onSelect={handleSendProduct} disabled={sendMessage.isPending} />
