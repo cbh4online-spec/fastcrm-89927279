@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, Search, X, Heart, ClipboardList, User, ChevronDown, Grid3X3, TrendingUp, ArrowRight, Star, Users, Gift } from "lucide-react";
+import { ShoppingBag, Search, X, Heart, ClipboardList, User, ChevronDown, Grid3X3, TrendingUp, ArrowRight, Star, Users, Gift, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/navigation-menu";
 import type { StoreCategory, StoreProduct } from "@/hooks/useStoreProducts";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
+import { useStoreBusinessPage } from "@/hooks/store/useStoreBusinessPage";
 
 interface StoreHeaderProps {
   storeName?: string;
@@ -36,6 +37,8 @@ interface StoreHeaderProps {
 
 export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSlug, categories = [], onSelectCategory, products = [] }: StoreHeaderProps) {
   const { totalItems, setIsOpen } = useStoreCart();
+  const { data: businessPage } = useStoreBusinessPage(workspaceSlug);
+  const businessUrl = `/store/${workspaceSlug}/empresas`;
   const [searchOpen, setSearchOpen] = useState(false);
   const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
 
@@ -179,6 +182,14 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
               </NavigationMenuList>
             </NavigationMenu>
           )}
+          {businessPage?.enabled && (
+            <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex h-9 gap-1.5 text-sm">
+              <Link to={businessUrl}>
+                <Building2 className="h-4 w-4" />
+                Para empresas
+              </Link>
+            </Button>
+          )}
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2">
@@ -226,6 +237,14 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
+              {businessPage?.enabled && (
+                <DropdownMenuItem asChild className="md:hidden">
+                  <Link to={businessUrl} className="flex items-center gap-2">
+                    <Building2 className="h-4 w-4" />
+                    Para empresas
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem asChild>
                 <Link to={`/store/${workspaceSlug}/wishlist`} className="flex items-center gap-2">
                   <Heart className="h-4 w-4" />
