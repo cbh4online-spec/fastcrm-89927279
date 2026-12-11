@@ -51,3 +51,19 @@ export function waitingLabel(lastMessageAt: string | null, now: Date = new Date(
   if (minutes < 48 * 60) return `há ${Math.floor(minutes / 60)} h`;
   return `há ${Math.floor(minutes / (24 * 60))} dias`;
 }
+
+/** «segunda-feira, 14 de dezembro, às 10h45», sempre em hora de Lisboa. */
+export function demoSlotLabel(startIso: string): string {
+  const at = new Date(startIso);
+  if (Number.isNaN(at.getTime())) return "";
+  const day = new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", weekday: "long", day: "numeric", month: "long" }).format(at);
+  const time = new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at);
+  return `${day}, às ${time.replace(":", "h")}`;
+}
+
+/** Texto de confirmação de uma demonstração marcada, para a pessoa rever antes de enviar. */
+export function demoConfirmationText(name: string | null | undefined, startIso: string): string {
+  const first = (name ?? "").trim().split(/\s+/)[0] ?? "";
+  const greeting = first && /^\p{L}+$/u.test(first) ? `Olá ${first}, fica` : "Fica";
+  return `${greeting} confirmada a nossa demonstração: ${demoSlotLabel(startIso)}, 30 minutos por videochamada. Se precisar de mudar a hora, responda a esta mensagem.`;
+}
