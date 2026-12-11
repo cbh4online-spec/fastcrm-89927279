@@ -38,6 +38,12 @@ export interface InboxContext {
   knowledge: Array<{ id: string; title: string; question?: string | null; content: string }>;
   persona: { name: string; tone_of_voice?: string | null; technical_depth?: string | null; language_style?: string | null; system_prompt?: string | null; limitations?: string[] | null } | null;
   memories: string[];
+  bookingLinks?: Array<{ title: string; url: string; durationMinutes?: number | null }>;
+}
+
+/** Endereço público de uma página de agendamento: o mesmo de «Copiar link» (src/lib/scheduling/bookingUrl.ts). */
+export function bookingLinkUrl(baseUrl: string, workspaceSlug: string, pageSlug: string): string {
+  return `${baseUrl.replace(/\/+$/, "")}/${workspaceSlug}/book/${pageSlug}`;
 }
 
 export interface HttpReply { status: number; body: Record<string, unknown> }
@@ -93,6 +99,10 @@ export function buildInboxInput(b: HumanReplyRequest, ctx: InboxContext): InboxR
       limitations: (p.limitations ?? []).map((x) => cut(x, 200)).filter(Boolean).slice(0, 10),
     } : null,
     memories: ctx.memories.map((m) => cut(m, 500)).filter(Boolean).slice(0, 5),
+    bookingLinks: (ctx.bookingLinks ?? [])
+      .map((l) => ({ title: cut(l.title, 120), url: cut(l.url, 300), durationMinutes: typeof l.durationMinutes === "number" && l.durationMinutes > 0 ? l.durationMinutes : undefined }))
+      .filter((l) => l.title && /^https:\/\//.test(l.url))
+      .slice(0, 3),
     ...(action === "modify_reply" ? { currentReply: cut(b.currentReply, 4000), modifyAction: (b.modifyAction as ModifyAction) ?? "rewrite" } : {}),
     ...(action === "use_template" && b.template ? { template: { name: cut(b.template.name, 120) || undefined, content: cut(b.template.content, 4000), tone: cut(b.template.tone, 40) || undefined, goal: cut(b.template.goal, 80) || undefined } } : {}),
   };
