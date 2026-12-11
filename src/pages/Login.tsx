@@ -2,6 +2,7 @@ import { AuthLayout } from "@/components/auth/AuthLayout";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navigate, useSearchParams } from "react-router-dom";
+import { pendingTrialPath } from "@/lib/onboardingIntent";
 
 export default function Login() {
   const { user, loading } = useAuth();
@@ -9,7 +10,7 @@ export default function Login() {
   const redirectTo = searchParams.get("redirect");
 
   if (!loading && user) {
-    return <Navigate to={redirectTo && redirectTo.startsWith("/") ? redirectTo : "/dashboard"} replace />;
+    return <Navigate to={redirectTo && redirectTo.startsWith("/") ? redirectTo : pendingTrialPath() ?? "/dashboard"} replace />;
   }
 
   return (

@@ -3,17 +3,25 @@ import { AuthLayout } from "@/components/auth/AuthLayout";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { SignupForm } from "@/components/auth/SignupForm";
 import { useAuth } from "@/contexts/AuthContext";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { LogIn, Plus, LogOut, Loader2 } from "lucide-react";
+import { parseTrialPlanParam, readOnboardingIntent, saveOnboardingIntent } from "@/lib/onboardingIntent";
 
 export default function Auth() {
-  const [isLogin, setIsLogin] = useState(true);
+  const [searchParams] = useSearchParams();
+  // Vindo do botão «Experimentar 14 dias grátis» do site: /auth?plano=grow
+  const trialPlan = parseTrialPlanParam(searchParams.get("plano"));
+  const [isLogin, setIsLogin] = useState(!trialPlan);
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [checkingWorkspaces, setCheckingWorkspaces] = useState(false);
   const [hasWorkspaces, setHasWorkspaces] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (trialPlan) saveOnboardingIntent({ trialPlan });
+  }, [trialPlan]);
 
   useEffect(() => {
     if (user && !loading) {
@@ -40,7 +48,8 @@ export default function Auth() {
 
   // If user is authenticated and has workspaces, go to dashboard
   if (user && hasWorkspaces) {
-    return <Navigate to="/dashboard" replace />;
+    const pendingTrial = trialPlan ?? readOnboardingIntent()?.trialPlan;
+    return <Navigate to={pendingTrial ? "/dashboard/comecar-teste" : "/dashboard"} replace />;
   }
 
   // If user is authenticated but has no workspaces, show options

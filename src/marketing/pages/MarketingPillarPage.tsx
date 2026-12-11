@@ -58,8 +58,11 @@ export default function MarketingPillarPage() {
 
         <div className="text-center mt-16">
           <Button size="lg" asChild className="gap-2">
-            <Link to="/contacto?tipo=demo">Quero ver isto a funcionar <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/auth?plano=grow">Experimentar 14 dias grátis <ArrowRight className="h-4 w-4" /></Link>
           </Button>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Prefere ver primeiro? <Link to="/contacto?tipo=demo" className="underline underline-offset-2 hover:text-foreground">Agende uma demonstração</Link>
+          </p>
         </div>
       </section>
     </>

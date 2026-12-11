@@ -68,8 +68,8 @@ export default function MarketingFeaturesIndexPage() {
             loja online, faturação, cobranças e relatórios — ligados entre si.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/contacto?tipo=demo" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[0_10px_30px_-10px_hsl(218_100%_54%/0.6)] transition hover:-translate-y-0.5">
-              Agendar demonstração <ArrowRight className="h-4 w-4" />
+            <Link to="/auth?plano=grow" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[0_10px_30px_-10px_hsl(218_100%_54%/0.6)] transition hover:-translate-y-0.5">
+              Experimentar 14 dias grátis <ArrowRight className="h-4 w-4" />
             </Link>
             <a href="#modulos" className="inline-flex items-center rounded-full border border-navy-100 bg-background px-6 py-3 text-sm font-semibold text-navy transition hover:border-brand/40">
               Ver todos os módulos
@@ -183,10 +183,13 @@ export default function MarketingFeaturesIndexPage() {
       <Section>
         <div className="mx-auto max-w-3xl rounded-3xl border border-navy-100 bg-brand-ice p-10 text-center md:p-14">
           <h2 className="font-display text-3xl font-semibold text-navy md:text-4xl">Veja o FastCRM aplicado ao seu negócio</h2>
-          <p className="mt-4 text-navy-500">Demonstração gratuita de 30 minutos, com os seus processos reais.</p>
+          <p className="mt-4 text-navy-500">14 dias grátis, sem cartão. Se preferir, marcamos uma demonstração de 30 minutos com os seus processos reais.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/contacto?tipo=demo" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-primary-foreground">
-              Pedir demo personalizada <ArrowRight className="h-4 w-4" />
+            <Link to="/auth?plano=grow" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-primary-foreground">
+              Experimentar 14 dias grátis <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link to="/contacto?tipo=demo" className="inline-flex items-center rounded-full border border-navy-100 bg-background px-6 py-3 text-sm font-semibold text-navy">
+              Pedir demo personalizada
             </Link>
             <Link to="/precos" className="inline-flex items-center rounded-full border border-navy-100 bg-background px-6 py-3 text-sm font-semibold text-navy">
               Ver preços

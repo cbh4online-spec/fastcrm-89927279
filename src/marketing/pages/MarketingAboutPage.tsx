@@ -61,8 +61,11 @@ export default function MarketingAboutPage() {
 
         <div className="text-center">
           <Button size="lg" asChild>
-            <Link to="/contacto?tipo=demo">Conhecer o método em ação</Link>
+            <Link to="/auth?plano=grow">Experimentar 14 dias grátis</Link>
           </Button>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Prefere ver primeiro? <Link to="/contacto?tipo=demo" className="underline underline-offset-2 hover:text-foreground">Agende uma demonstração</Link>
+          </p>
         </div>
       </section>
     </>

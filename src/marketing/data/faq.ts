@@ -22,7 +22,7 @@ export const MARKETING_FAQ: MarketingFaqItem[] = [
   {
     question: "É possível experimentar antes de comprar?",
     answer:
-      "Sim. Pode marcar uma demonstração gratuita de 30 minutos na página de contacto e ver o FastCRM aplicado ao seu caso real.",
+      "Sim. Tem 14 dias de teste grátis, sem cartão, em qualquer plano. Se preferir, também pode marcar uma demonstração de 30 minutos na página de contacto.",
   },
   {
     question: "O FastCRM funciona no telemóvel?",

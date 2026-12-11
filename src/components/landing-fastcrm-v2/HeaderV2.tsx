@@ -122,7 +122,7 @@ export function HeaderV2() {
                     onClick={() => setMobileOpen(false)}
                     className="rounded-lg bg-navy px-3 py-2.5 text-center text-sm font-semibold text-white"
                   >
-                    Agendar demo
+                    {CTA.label}
                   </Link>
                 </div>
               </div>
