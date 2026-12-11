@@ -67,13 +67,39 @@ Deno.test("sem conversa/outbound em nenhum workspace fica no workspace do URL", 
   );
 });
 
-Deno.test("grupos ficam sempre no workspace do URL", () => {
+Deno.test("grupo sem regra fica no workspace do URL", () => {
   assertEquals(
     chooseZapiTargetWorkspace({
       defaultWorkspaceId: URL_WS,
       isGroup: true,
       sharingWorkspaceIds: [URL_WS, OTHER],
       candidates: [{ workspaceId: OTHER, lastOutboundAt: "2026-12-01T09:00:00Z" }],
+    }),
+    URL_WS,
+  );
+});
+
+Deno.test("grupo com regra vai para o workspace escolhido", () => {
+  assertEquals(
+    chooseZapiTargetWorkspace({
+      defaultWorkspaceId: URL_WS,
+      isGroup: true,
+      groupTargetWorkspaceId: OTHER,
+      sharingWorkspaceIds: [URL_WS, OTHER],
+      candidates: [],
+    }),
+    OTHER,
+  );
+});
+
+Deno.test("regra para workspace fora da instância é ignorada", () => {
+  assertEquals(
+    chooseZapiTargetWorkspace({
+      defaultWorkspaceId: URL_WS,
+      isGroup: true,
+      groupTargetWorkspaceId: "ws-estranho",
+      sharingWorkspaceIds: [URL_WS, OTHER],
+      candidates: [],
     }),
     URL_WS,
   );
@@ -165,4 +191,28 @@ Deno.test("LID desconhecido fica no workspace do URL", async () => {
     chatLid: "999",
   });
   assertEquals([r.workspaceId, r.rerouted], [URL_WS, false]);
+});
+
+Deno.test("resolver consulta a regra do grupo e devolve a ligação do destino", async () => {
+  const admin = fakeAdmin({
+    whatsapp_zapi_connections: sharedConns,
+    whatsapp_group_workspace_routes: (f) => f.some((x) => x[1] === "group_id" && x[2] === "G1")
+      ? [{ target_workspace_id: OTHER }]
+      : [],
+  });
+  const routed = await resolveZapiTargetWorkspace(admin, {
+    defaultConnection: { id: "c1", workspace_id: URL_WS, instance_id: "I" },
+    isGroup: true,
+    groupId: "G1",
+    phoneDigits: "",
+  });
+  assertEquals([routed.workspaceId, routed.connection.id, routed.rerouted], [OTHER, "c2", true]);
+
+  const fallback = await resolveZapiTargetWorkspace(admin, {
+    defaultConnection: { id: "c1", workspace_id: URL_WS, instance_id: "I" },
+    isGroup: true,
+    groupId: "G2",
+    phoneDigits: "",
+  });
+  assertEquals([fallback.workspaceId, fallback.connection.id, fallback.rerouted], [URL_WS, "c1", false]);
 });

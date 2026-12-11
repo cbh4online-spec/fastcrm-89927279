@@ -126,6 +126,7 @@
 
 ## Sequências — execução diária (2026-12-06)
 - [x] Mostrar mensagem e confirmação manual nas tarefas, sem escrita direta no histórico; envio oculto porque send-sequence-whatsapp devolve 404.
+- [x] Envio automático de passos WhatsApp só com texto (Z-API), pela sessão do utilizador com o FastCRM aberto: limite diário, intervalo entre envios e pausa quando a pessoa responde. Passos com modelo Meta continuam sem emissor.
 - [x] Ligar bloco da lead a inscrições/histórico, pausa/paragem e inscrição pelo fluxo existente; retoma só de tarefa manual pendente por gestor, conforme permissões existentes.
 - [x] Atualizar inscrição em lote, hora futura de Lisboa, janela e seleção sem perder filtros.
 - [x] 56 testes aprovados; QA autenticado real do estado vazio e simulado dos controlos/inscrições; 375 px sem scroll horizontal. Lead descartável e acesso de teste removidos.
@@ -136,3 +137,19 @@
 - [x] Aplicar 0226 (conversão) e 0227 (avisos); os agendamentos foram criados pelas ferramentas próprias porque o migrador recusou inspeção/HTTP em SQL, preservando funções e cadências.
 - [x] Implantar task-reminders-digest com autenticação do agendador gerido e send-transactional-email com task-digest registado; 16 testes aprovados.
 - [x] Confirmar task-reminders-due-soon (ID 329, */5) e task-reminders-digest (ID 330, 3 * * * *) ativos; site não publicado.
+
+## Encaminhamento de grupos Z-API partilhados (2026-12-07)
+- [x] Criar regras por instância+grupo com leitura por membros e escrita validada para gestores dos dois workspaces.
+- [x] Criar as duas exceções para myMYA Hub e mover as respetivas conversas/mensagens sem apagar dados, com auditoria.
+- [x] Ligar o webhook às regras e manter o destino predefinido nos restantes grupos; testes das decisões criados.
+- [x] Acrescentar a escolha do workspace nas definições de WhatsApp; destinos e gravação idempotente validados com a sessão do Jorge.
+- [x] Confirmar os manipuladores list_whatsapp_groups (2 grupos) e get_whatsapp_group_messages (6 mensagens) no myMYA Hub com permissões reais; endpoint externo não republicado isoladamente porque a plataforma o inclui apenas na próxima publicação da app.
+- [x] Webhook publicado, 13 testes aprovados e compilação verificada; não alterar envio nem outros grupos. Uma mensagem de grupo nova não foi simulada.
+
+## Conteúdos Z-API legíveis (2026-12-07)
+- [x] Diagnosticar histórico: 11 352 mensagens; 2 611 sem original e tipo indeterminável, quatro na conversa indicada.
+- [x] Interpretar os tipos documentados no webhook, Inbox e leitores MCP; webhook implantado, envio intacto e 60 testes aprovados.
+- [x] Reprocessar 11 352 mensagens com 11 352 registos de auditoria, preservando dados/datas; compilação automática OK.
+- [ ] Recuperar detalhes dos 2 611 desconhecidos — bloqueado: o webhook antigo não guardava payloads originais.
+- [ ] Validar Inbox/MCP real com acesso ao myMYA Hub — bloqueado: sessão disponível sem organização; MCP externo depende da publicação da app.
+- [x] Mostrar pergunta/opções e os votos recebidos; totais só quando fornecidos pela Z-API, sem inventar contagens históricas.

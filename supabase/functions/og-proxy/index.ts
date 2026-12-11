@@ -353,18 +353,40 @@ Deno.serve(async (req) => {
         const parts = slug.split("/");
         if (parts.length === 2) {
           const [wsSlug, productId] = parts;
-          const { data: product } = await supabase
-            .from("products")
-            .select("name, short_description, images, base_price, currency, category")
-            .eq("id", productId)
-            .single();
+          // A loja usa o slug da ficha (products.store_slug) no URL; o id só
+          // aparece em links antigos. Procurar pelo slug dentro da loja certa.
+          const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(productId);
+          const productSelect = "name, short_description, images, primary_image_index, base_price, currency, category, brand";
+          let product: any = null;
+          if (isUuid) {
+            ({ data: product } = await supabase.from("products").select(productSelect).eq("id", productId).maybeSingle());
+          } else {
+            let storeWorkspaceId: string | null = null;
+            const { data: ssBySlug } = await supabase.from("store_settings").select("workspace_id").eq("store_slug", wsSlug).maybeSingle();
+            storeWorkspaceId = ssBySlug?.workspace_id ?? null;
+            if (!storeWorkspaceId) {
+              const { data: wsBySlug } = await supabase.from("workspaces").select("id").eq("slug", wsSlug).maybeSingle();
+              storeWorkspaceId = wsBySlug?.id ?? null;
+            }
+            if (storeWorkspaceId) {
+              ({ data: product } = await supabase
+                .from("products")
+                .select(productSelect)
+                .eq("workspace_id", storeWorkspaceId)
+                .eq("store_slug", productId)
+                .eq("store_published", true)
+                .maybeSingle());
+            }
+          }
           if (product) {
             pageTitle = product.name || pageTitle;
             pageDescription = product.short_description || pageDescription;
             // Resolve image: try images array first, then product_images table
             const imgArr = product.images as string[] | null;
             if (imgArr && imgArr.length > 0) {
-              pageImage = imgArr[0];
+              // Imagem principal da ficha (primary_image_index), como na loja.
+              const idx = typeof product.primary_image_index === "number" ? product.primary_image_index : 0;
+              pageImage = (typeof imgArr[idx] === "string" && imgArr[idx]) || imgArr[0];
             } else {
               // Fallback to product_images table
               const { data: piRows } = await supabase

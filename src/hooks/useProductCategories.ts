@@ -36,6 +36,8 @@ export interface ProductCategory extends CategoryCostDefaults {
   slug: string | null;
   store_visible: boolean;
   variant_display_mode: VariantDisplayMode;
+  /** Categoria-mãe (null = categoria de topo). */
+  parent_id?: string | null;
   created_at: string;
   updated_at: string;
 }

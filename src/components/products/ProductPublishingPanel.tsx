@@ -142,6 +142,8 @@ export function ProductPublishingPanel({
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["product-publishing", productId] });
       qc.invalidateQueries({ queryKey: ["products"] });
+      // A ficha (useProduct) decide o botão «Ver na loja online» a partir de store_published.
+      qc.invalidateQueries({ queryKey: ["product", productId] });
       toast.success("Publicação atualizada");
     },
     onError: (e: any) =>

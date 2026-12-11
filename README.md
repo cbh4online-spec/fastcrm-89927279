@@ -117,9 +117,11 @@ Hierarquia baseada em workflow:
 ```sh
 git clone <YOUR_GIT_URL>
 cd <YOUR_PROJECT_NAME>
-npm install
-npm run dev
+bun install
+bun run dev
 ```
+
+O projeto usa só o Bun para gerir dependências (o Lovable e o CI também). A fonte das versões é o `bun.lock`; não há `package-lock.json`.
 
 ## Deployment
 

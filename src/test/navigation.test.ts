@@ -52,16 +52,16 @@ describe("Route Manifest integrity", () => {
     expect(dupes).toEqual([]);
   });
 
-  it("all 15 nav groups are defined", () => {
-    expect(NAV_GROUPS).toHaveLength(15);
-    expect(NAV_GROUP_ORDER).toHaveLength(15);
-    expect(NAV_GROUP_ORDER).toContain("ai-strategy");
-    expect(NAV_GROUP_ORDER).toContain("suporte");
-    expect(NAV_GROUP_ORDER).toContain("inicio");
-    expect(NAV_GROUP_ORDER).toContain("administracao");
-    expect(NAV_GROUP_ORDER).toContain("loja-online");
-    expect(NAV_GROUP_ORDER).toContain("marketplace-c2c");
-    expect(NAV_GROUP_ORDER).toContain("portal-b2b");
+  it("all 20 nav groups are defined, in a fixed set", () => {
+    const expected: NavGroup[] = [
+      "inicio", "ai-strategy", "comercial-crm", "comercial-pipeline", "comercial-prospecting",
+      "agenda", "comunicacao", "performance", "marketing", "vendas", "compras", "suporte",
+      "rh", "loja-online", "marketplace-c2c", "portal-b2b", "seguranca", "operacoes",
+      "inteligencia", "administracao",
+    ];
+    expect(NAV_GROUPS).toHaveLength(expected.length);
+    expect(NAV_GROUP_ORDER).toHaveLength(expected.length);
+    expect([...NAV_GROUP_ORDER].sort()).toEqual([...expected].sort());
     expect(NAV_GROUP_ORDER).not.toContain("comercio");
   });
 });
@@ -156,18 +156,27 @@ describe("Search routes", () => {
   });
 });
 
+// Ferramentas da plataforma que ainda vivem em /admin (fora de /super-admin).
+// Lista fechada: uma rota /admin nova faz o teste falhar até ser revista.
+const PLATFORM_ADMIN_HREFS = new Set([
+  "/admin/plan-management",
+  "/admin/kernel",
+  "/admin/product-audit",
+]);
+
 describe("Portal segregation", () => {
   it("no /client-portal routes in the manifest (separate navigation)", () => {
     const clientPortalRoutes = ROUTE_MANIFEST.filter((r) => r.href.startsWith("/client-portal"));
     expect(clientPortalRoutes).toHaveLength(0);
   });
 
-  it("all manifest routes are /dashboard, /settings, or /super-admin prefixed", () => {
+  it("all manifest routes are /dashboard, /settings, /super-admin or a listed platform /admin route", () => {
     for (const r of ROUTE_MANIFEST) {
       const valid =
         r.href.startsWith("/dashboard") ||
         r.href.startsWith("/settings") ||
-        r.href.startsWith("/super-admin");
+        r.href.startsWith("/super-admin") ||
+        PLATFORM_ADMIN_HREFS.has(r.href);
       expect(valid).toBe(true);
     }
   });

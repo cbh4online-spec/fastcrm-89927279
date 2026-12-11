@@ -24,6 +24,21 @@ vi.mock("@/hooks/useWorkspaceModules", () => ({
   useWorkspaceModules: vi.fn(),
 }));
 
+// O guarda também lê o onboarding do módulo (que usa useAuth/useWorkspace);
+// simula "sem onboarding pendente" para testar só a regra de instalação.
+vi.mock("@/hooks/useModuleOnboarding", () => ({
+  useModuleOnboarding: vi.fn(() => ({
+    presentation: null,
+    slides: [],
+    quiz: [],
+    requiresOnboarding: false,
+    isLoading: false,
+    completeMutation: { isPending: false, mutateAsync: vi.fn() },
+    submitQuizMutation: { isPending: false, mutateAsync: vi.fn() },
+    isSuperAdmin: false,
+  })),
+}));
+
 // Mock DashboardLayout to avoid provider dependencies
 vi.mock("@/components/layout/DashboardLayout", () => ({
   DashboardLayout: ({ children }: { children: React.ReactNode }) => <div data-testid="layout">{children}</div>,

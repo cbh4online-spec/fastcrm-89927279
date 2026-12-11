@@ -1625,6 +1625,104 @@
       "when": 1796591641446,
       "tag": "0231_renewal_manual_payments_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 232,
+      "version": "7",
+      "when": 1796647666635,
+      "tag": "0232_whatsapp_group_workspace_routing",
+      "breakpoints": true
+    },
+    {
+      "idx": 233,
+      "version": "7",
+      "when": 1796648481198,
+      "tag": "0233_whatsapp_group_routing_capability_alignment",
+      "breakpoints": true
+    },
+    {
+      "idx": 234,
+      "version": "7",
+      "when": 1796650595194,
+      "tag": "0234_unify_conversation_crm_tags",
+      "breakpoints": true
+    },
+    {
+      "idx": 235,
+      "version": "7",
+      "when": 1796650762113,
+      "tag": "0235_whatsapp_communities",
+      "breakpoints": true
+    },
+    {
+      "idx": 236,
+      "version": "7",
+      "when": 1796655023427,
+      "tag": "0236_whatsapp_community_workspace_routes",
+      "breakpoints": true
+    },
+    {
+      "idx": 237,
+      "version": "7",
+      "when": 1796721466804,
+      "tag": "0237_task_sequence_auto_whatsapp_browser",
+      "breakpoints": true
+    },
+    {
+      "idx": 238,
+      "version": "7",
+      "when": 1796761102791,
+      "tag": "0238_service_role_policies_match_database",
+      "breakpoints": true
+    },
+    {
+      "idx": 239,
+      "version": "7",
+      "when": 1796810889370,
+      "tag": "0239_invoice_stock_out",
+      "breakpoints": true
+    },
+    {
+      "idx": 240,
+      "version": "7",
+      "when": 1796812566842,
+      "tag": "0240_invoice_stock_physical_products",
+      "breakpoints": true
+    },
+    {
+      "idx": 241,
+      "version": "7",
+      "when": 1796813153507,
+      "tag": "0241_invoice_stock_reference_text",
+      "breakpoints": true
+    },
+    {
+      "idx": 242,
+      "version": "7",
+      "when": 1796865665916,
+      "tag": "0242_ai_quota_reservations",
+      "breakpoints": true
+    },
+    {
+      "idx": 243,
+      "version": "7",
+      "when": 1796895305484,
+      "tag": "0243_store_business_page",
+      "breakpoints": true
+    },
+    {
+      "idx": 244,
+      "version": "7",
+      "when": 1796898905484,
+      "tag": "0244_ai_usage_logs_prompt_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 245,
+      "version": "7",
+      "when": 1796902505484,
+      "tag": "0245_ai_reply_drafts",
+      "breakpoints": true
     }
   ]
 }

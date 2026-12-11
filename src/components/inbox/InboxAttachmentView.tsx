@@ -2,12 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Download, ExternalLink, FileText, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { safeZapiUrl } from "../../../supabase/functions/_shared/zapiMessageContent";
 
 export type InboxAttachmentData = {
   type: string;
   url?: string | null;
   name?: string;
   mime?: string;
+  mimeType?: string;
   size?: number;
   storage_path?: string;
   ptt?: boolean;
@@ -34,8 +36,8 @@ function useAttachmentUrl(attachment: InboxAttachmentData) {
 }
 
 const kindOf = (attachment: InboxAttachmentData) => {
-  const mime = (attachment.mime ?? "").toLowerCase();
-  if (attachment.type === "image" || mime.startsWith("image/")) return "image";
+  const mime = (attachment.mime ?? attachment.mimeType ?? "").toLowerCase();
+  if (attachment.type === "image" || attachment.type === "sticker" || mime.startsWith("image/")) return "image";
   if (attachment.type === "audio" || mime.startsWith("audio/")) return "audio";
   if (attachment.type === "video" || mime.startsWith("video/")) return "video";
   if (attachment.type === "link") return "link";
@@ -45,7 +47,7 @@ const kindOf = (attachment: InboxAttachmentData) => {
 /** Um anexo de uma mensagem: imagem, leitor de áudio/vídeo, ligação ou ficheiro para descarregar. */
 export function InboxAttachmentView({ attachment }: { attachment: InboxAttachmentData }) {
   const { url: resolved, loading, failed, fallback } = useAttachmentUrl(attachment);
-  const url = resolved ?? fallback;
+  const url = safeZapiUrl(resolved ?? fallback);
   const kind = kindOf(attachment);
 
   if (loading) return <div className="h-24 w-40 rounded-lg bg-muted animate-pulse" aria-label="A carregar anexo" />;
@@ -62,7 +64,7 @@ export function InboxAttachmentView({ attachment }: { attachment: InboxAttachmen
     return (
       <a href={url} target="_blank" rel="noopener noreferrer" className="block">
         <img src={url} alt={attachment.name || "Imagem recebida"} loading="lazy"
-          className="max-h-64 max-w-[260px] rounded-lg border border-border/50 object-cover" />
+          className="max-h-64 max-w-full w-auto rounded-lg border border-border/50 object-contain" />
       </a>
     );
   }
@@ -78,7 +80,7 @@ export function InboxAttachmentView({ attachment }: { attachment: InboxAttachmen
   }
   if (kind === "video") {
     return (
-      <video controls preload="metadata" src={url} className="max-h-72 max-w-[280px] rounded-lg border border-border/50">
+      <video controls preload="metadata" src={url} className="max-h-72 max-w-full w-auto rounded-lg border border-border/50">
         <track kind="captions" />
       </video>
     );

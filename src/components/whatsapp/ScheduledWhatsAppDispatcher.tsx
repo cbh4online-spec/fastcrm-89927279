@@ -7,10 +7,13 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { sendWhatsAppMessageNow } from "@/hooks/useWhatsAppMessage";
 import type { WhatsAppCallEntityType } from "@/hooks/useWhatsAppCall";
 import type { ScheduledWhatsAppMessage } from "@/hooks/useWhatsAppScheduled";
-import { phoneOptOutVariants } from "@/lib/whatsapp/phoneVariants";
+import { isWhatsAppStopped } from "@/lib/whatsapp/stopCheck";
 import { BROWSER_DISPATCH, decideDue } from "@/lib/whatsapp/scheduledSend";
+import { invalidateTaskQueries } from "@/lib/tasks/taskSequence";
 
 const CHECK_EVERY_MS = 60_000;
+/** `metadata.source` das mensagens postas em fila pelo conector (ver src/lib/mcp/whatsapp/browserQueue.ts). */
+const CONNECTOR_SOURCE = "mcp";
 const ENTITY_TYPES: WhatsAppCallEntityType[] = ["lead", "contact", "company"];
 
 // A tabela ainda não está nos tipos gerados.
@@ -24,20 +27,6 @@ async function finish(row: ScheduledWhatsAppMessage, patch: Record<string, unkno
   await scheduledTable()
     .update({ ...patch, metadata: { ...(row.metadata as Meta), browser_state: state, browser_finished_at: new Date().toISOString() } })
     .eq("id", row.id);
-}
-
-/** Oposição ou consentimento retirado para este número. Em caso de erro, não envia (fail-closed). */
-async function isStopped(workspaceId: string, phone: string): Promise<boolean> {
-  const variants = phoneOptOutVariants(phone);
-  if (variants.length === 0) return true;
-  const [opt, cons] = await Promise.all([
-    supabase.from("whatsapp_optouts").select("id").eq("workspace_id", workspaceId).in("phone", variants).limit(1),
-    supabase.from("whatsapp_consents").select("status,updated_at").eq("workspace_id", workspaceId).in("phone", variants)
-      .order("updated_at", { ascending: false }).limit(1),
-  ]);
-  if (opt.error || cons.error) throw new Error("Não foi possível confirmar a oposição do contacto.");
-  const last = (cons.data ?? [])[0] as { status?: string } | undefined;
-  return (opt.data ?? []).length > 0 || last?.status === "revoked";
 }
 
 /**
@@ -74,10 +63,18 @@ export function ScheduledWhatsAppDispatcher() {
         if (error || !data?.length) return;
 
         let touched = false;
+        let connectorTried = false;
         for (const row of data as ScheduledWhatsAppMessage[]) {
           if (stopped) break;
           const decision = decideDue(row.scheduled_at);
           if (decision === "wait" || decision === "outside_hours") continue;
+          // Fila do conector (MCP): no máximo uma mensagem por verificação, para que uma fila
+          // acumulada com o FastCRM fechado não saia toda de seguida.
+          const fromConnector = (row.metadata as Meta)?.source === CONNECTOR_SOURCE;
+          if (fromConnector && decision === "send") {
+            if (connectorTried) continue;
+            connectorTried = true;
+          }
           touched = true;
 
           if (decision === "too_late") {
@@ -107,7 +104,7 @@ export function ScheduledWhatsAppDispatcher() {
 
           try {
             if (!entityType || !entityId) throw new Error("Falta a ficha de origem da mensagem.");
-            if (await isStopped(workspaceId, row.to_phone)) {
+            if (await isWhatsAppStopped(workspaceId, row.to_phone)) {
               await finish(reserved, { status: "cancelled", last_error: "Não enviada: o contacto pediu para não ser contactado por WhatsApp." }, "stopped");
               toast.warning(`Mensagem agendada para ${name} não enviada`, { description: "O contacto pediu para não ser contactado por WhatsApp." });
               continue;
@@ -130,6 +127,16 @@ export function ScheduledWhatsAppDispatcher() {
               { workspaceId, userId, source: "scheduled_send" },
             );
             await finish(reserved, { status: "sent", sent_at: new Date().toISOString(), external_message_id: result.providerMessageId, last_error: null }, "sent");
+            // Tarefa associada pelo conector: fica concluída com o envio (o trigger da base de dados
+            // encadeia o passo seguinte). Uma falha aqui não repete nem anula a mensagem.
+            if (fromConnector && typeof meta.task_id === "string") {
+              try {
+                await supabase.from("tasks").update({ status: "done" }).eq("id", meta.task_id).eq("workspace_id", workspaceId).eq("status", "pending");
+                invalidateTaskQueries(queryClient, workspaceId);
+              } catch {
+                /* a mensagem já saiu e ficou registada como enviada; a tarefa fica por concluir à mão */
+              }
+            }
             toast.success(`Mensagem agendada enviada a ${name}`);
           } catch (err) {
             // Não repete sozinha: uma falha depois de o pedido sair podia enviar a mensagem duas vezes.

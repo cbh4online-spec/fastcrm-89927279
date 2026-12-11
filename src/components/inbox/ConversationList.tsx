@@ -66,6 +66,17 @@ import { useUpdateConversationStatus, useMarkConversationRead, useAssignConversa
 import { useAgentMembers } from "@/hooks/useWorkspaceMembers";
 import { useAuth } from "@/contexts/AuthContext";
 import { matchesAllWords } from "@/lib/search/normalize";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { EntityTagEditor } from "@/components/entity/EntityTagEditor";
+import { useUpdateConversationTags } from "@/hooks/useAutoTags";
+import { collectTagOptions, conversationTags, matchesTagFilter, mergeTags } from "@/lib/inbox/conversationTags";
+import { Tag as TagIcon, Clock as ClockIcon, Reply as ReplyIcon, Users as UsersIcon } from "lucide-react";
+import { CONVERSATION_KIND_OPTIONS, isConversationKindFilter, matchesConversationKind, groupDisplayName, type ConversationKindFilter } from "@/lib/inbox/conversationKind";
+import { useSessionState } from "@/hooks/useListPaging";
+import { useWhatsAppCommunities } from "@/hooks/useWhatsAppCommunities";
+import { conversationGroupKey, matchesCommunity } from "@/lib/inbox/communities";
+import { isSnoozed, isUnreplied, snoozeOptions } from "@/lib/inbox/snooze";
+import { useSnoozeConversation, useSnoozeSupport } from "@/hooks/useConversationSnooze";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useConversationCounts, INBOX_CHANNELS } from "@/hooks/useConversationCounts";
 
@@ -208,10 +219,35 @@ export function ConversationList({
   });
   const updateStatus = useUpdateConversationStatus();
   const markRead = useMarkConversationRead();
+  const updateTags = useUpdateConversationTags();
+  // Vistas rápidas: tudo, só as que esperam resposta, ou as adiadas.
+  const [quickView, setQuickView] = useState<"all" | "unreplied" | "snoozed">("all");
+  const snoozeSupported = useSnoozeSupport();
+  const snoozeConversation = useSnoozeConversation();
+  // Relógio da lista: faz as conversas adiadas voltarem quando chega a hora.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const [tagFilter, setTagFilter] = useState<string[]>([]);
+  const [kindFilter, setKindFilter] = useSessionState<ConversationKindFilter>("inbox:conversation-kind", "all", isConversationKindFilter);
+  const [communityFilter, setCommunityFilter] = useSessionState<string>("inbox:community", "all", (v): v is string => typeof v === "string");
+  const [bulkTags, setBulkTags] = useState<string[]>([]);
+  const [bulkTagOpen, setBulkTagOpen] = useState(false);
   const assignConversation = useAssignConversation();
   const { data: agents } = useAgentMembers();
   const { user } = useAuth();
   const { currentWorkspace } = useWorkspace();
+  const { data: communityData } = useWhatsAppCommunities(currentWorkspace?.id);
+  const communityByGroup = communityData?.byGroup ?? new Map();
+  const communityOptions = communityData?.communities ?? [];
+  // The stored filter is shared across workspaces: drop it once the loaded
+  // communities show it does not belong to the current workspace.
+  useEffect(() => {
+    if (!communityData || communityFilter === "all") return;
+    if (!communityData.communities.some((c) => c.id === communityFilter)) setCommunityFilter("all");
+  }, [communityData, communityFilter, setCommunityFilter]);
   const queryClient = useQueryClient();
 
   const density = densityProp ?? internalDensity;
@@ -399,13 +435,58 @@ export function ConversationList({
       );
     }
 
+    // Adiadas: saem da lista até à hora marcada ou até o cliente responder; têm a sua própria vista.
+    filtered = filtered.filter((conv) => isSnoozed(conv, now) === (quickView === "snoozed"));
+
+    // Por responder: a última mensagem é do cliente.
+    if (quickView === "unreplied") {
+      filtered = filtered.filter((conv) => isUnreplied(conv));
+    }
+
+    // Tipo de conversa (grupos / privadas)
+    if (kindFilter !== "all") {
+      filtered = filtered.filter((conv) => matchesConversationKind(conv as any, kindFilter));
+    }
+
+    // Comunidade do WhatsApp
+    if (communityFilter !== "all") {
+      filtered = filtered.filter((conv) => matchesCommunity(conv as any, communityFilter, communityByGroup));
+    }
+
+    // Etiquetas da conversa
+    if (tagFilter.length > 0) {
+      filtered = filtered.filter((conv) => matchesTagFilter(conversationTags(conv), tagFilter));
+    }
+
     // Filter by active view
     if (activeView === "unread") {
       filtered = filtered.filter(conv => conv.unread_count > 0);
     }
 
     return filtered;
-  }, [conversations, search, activeTab, activeView, categoryFilter, user?.id]);
+  }, [conversations, search, activeTab, activeView, categoryFilter, user?.id, tagFilter, quickView, now, kindFilter, communityFilter, communityByGroup]);
+
+  const snoozedCount = useMemo(
+    () => (conversations ?? []).filter((conv) => isSnoozed(conv, now)).length,
+    [conversations, now],
+  );
+  const unrepliedCount = useMemo(
+    () => (conversations ?? []).filter((conv) => !isSnoozed(conv, now) && isUnreplied(conv)).length,
+    [conversations, now],
+  );
+
+  const handleSnooze = (conversationId: string, until: Date | null) => {
+    snoozeConversation.mutate(
+      { conversationId, until },
+      {
+        onSuccess: () => toast.success(until ? "Conversa adiada" : "Adiamento retirado"),
+        onError: () => toast.error("Não foi possível adiar a conversa"),
+      },
+    );
+  };
+
+  // Etiquetas em uso nas conversas carregadas, para o filtro.
+  const tagOptions = useMemo(() => collectTagOptions(conversations), [conversations]);
 
   // Sort conversations
   const processedConversations = useMemo(() => {
@@ -445,6 +526,27 @@ export function ConversationList({
     const failed = results.filter((r) => r.status === "rejected").length;
     if (failed > 0) toast.error(`Não foi possível marcar ${failed} conversa(s) como lida(s)`);
     else toast.success(`${unreadIds.length} conversa(s) marcada(s) como lida(s)`);
+    setSelectedIds(new Set());
+    setSelectionMode(false);
+  };
+
+  const handleBulkTag = async () => {
+    if (bulkTags.length === 0) return;
+    const targets = (conversations ?? []).filter((c) => selectedIds.has(c.id));
+    const results = await Promise.allSettled(
+      targets.map((c) =>
+        updateTags.mutateAsync({
+          conversationId: c.id,
+          tags: mergeTags(conversationTags(c), bulkTags),
+          isUserOverride: true,
+        }),
+      ),
+    );
+    const failed = results.filter((r) => r.status === "rejected").length;
+    if (failed > 0) toast.error(`Não foi possível etiquetar ${failed} conversa(s)`);
+    else toast.success(`${targets.length} conversa(s) etiquetada(s)`);
+    setBulkTags([]);
+    setBulkTagOpen(false);
     setSelectedIds(new Set());
     setSelectionMode(false);
   };
@@ -577,12 +679,105 @@ export function ConversationList({
             </div>
           </div>
 
+          {/* Tipo de conversa */}
+          <div className="flex items-center gap-1" role="group" aria-label="Tipo de conversa">
+            {CONVERSATION_KIND_OPTIONS.map((opt) => (
+              <Button
+                key={opt.id}
+                variant={kindFilter === opt.id ? "secondary" : "ghost"}
+                size="sm"
+                className="h-6 gap-1 px-1.5 text-[11px]"
+                aria-pressed={kindFilter === opt.id}
+                onClick={() => setKindFilter(opt.id)}
+              >
+                {opt.id === "groups" && <UsersIcon className="w-3 h-3" />}
+                {opt.label}
+              </Button>
+            ))}
+            {(communityOptions.length > 0 || communityFilter !== "all") && (
+              <select
+                aria-label="Filtrar por comunidade"
+                className="h-6 max-w-[11rem] rounded-md border border-input bg-background px-1 text-[11px]"
+                value={communityFilter}
+                onChange={(e) => setCommunityFilter(e.target.value)}
+              >
+                <option value="all">Todas as comunidades</option>
+                {communityOptions.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          {/* Vistas rápidas */}
+          <div className="flex items-center gap-1">
+            <Button
+              variant={quickView === "unreplied" ? "secondary" : "ghost"}
+              size="sm"
+              className="h-6 gap-1 px-1.5 text-[11px]"
+              onClick={() => setQuickView(quickView === "unreplied" ? "all" : "unreplied")}
+            >
+              <ReplyIcon className="w-3 h-3" />
+              Por responder
+              {unrepliedCount > 0 && <span className="text-muted-foreground">{unrepliedCount}</span>}
+            </Button>
+            {(snoozeSupported || snoozedCount > 0) && (
+              <Button
+                variant={quickView === "snoozed" ? "secondary" : "ghost"}
+                size="sm"
+                className="h-6 gap-1 px-1.5 text-[11px]"
+                onClick={() => setQuickView(quickView === "snoozed" ? "all" : "snoozed")}
+              >
+                <ClockIcon className="w-3 h-3" />
+                Adiadas
+                {snoozedCount > 0 && <span className="text-muted-foreground">{snoozedCount}</span>}
+              </Button>
+            )}
+          </div>
+
           {/* Conversation count + controls */}
           <div className="flex items-center justify-between">
             <span className="text-[11px] text-muted-foreground">
               {processedConversations.length} conversa(s)
             </span>
             <div className="flex items-center gap-1">
+              {(tagOptions.length > 0 || tagFilter.length > 0) && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant={tagFilter.length > 0 ? "secondary" : "ghost"}
+                      size="sm"
+                      className="h-6 gap-1 px-1.5 text-[11px]"
+                    >
+                      <TagIcon className="w-3 h-3" />
+                      {tagFilter.length > 0 ? `Etiquetas (${tagFilter.length})` : "Etiquetas"}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56 max-h-72 overflow-y-auto">
+                    {tagFilter.length > 0 && (
+                      <DropdownMenuItem onClick={() => setTagFilter([])}>
+                        <span className="text-muted-foreground">Limpar filtro</span>
+                      </DropdownMenuItem>
+                    )}
+                    {tagOptions.map(({ tag, count }) => {
+                      const active = tagFilter.includes(tag);
+                      return (
+                        <DropdownMenuItem
+                          key={tag}
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            setTagFilter((prev) => (active ? prev.filter((t) => t !== tag) : [...prev, tag]));
+                          }}
+                        >
+                          <Check className={cn("mr-2 h-3.5 w-3.5", active ? "opacity-100" : "opacity-0")} />
+                          <span className="flex-1 truncate">{tag}</span>
+                          <span className="text-[10px] text-muted-foreground">{count}</span>
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="icon" className="h-6 w-6" onClick={toggleWrapMode}>
@@ -664,6 +859,32 @@ export function ConversationList({
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
+              <Popover open={bulkTagOpen} onOpenChange={setBulkTagOpen}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <PopoverTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Etiquetar">
+                        <TagIcon className="w-3.5 h-3.5" />
+                      </Button>
+                    </PopoverTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent><p>Etiquetar</p></TooltipContent>
+                </Tooltip>
+                <PopoverContent align="start" className="w-72 p-2 space-y-2">
+                  <p className="px-1 text-xs text-muted-foreground">
+                    Etiquetas a acrescentar a {selectedIds.size} conversa(s)
+                  </p>
+                  <EntityTagEditor value={bulkTags} onChange={setBulkTags} placeholder="Adicionar etiqueta..." />
+                  <Button
+                    size="sm"
+                    className="w-full h-8 text-xs"
+                    onClick={handleBulkTag}
+                    disabled={bulkTags.length === 0 || updateTags.isPending}
+                  >
+                    Aplicar etiquetas
+                  </Button>
+                </PopoverContent>
+              </Popover>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => setShowDeleteDialog(true)}>
@@ -691,7 +912,11 @@ export function ConversationList({
             <div className="divide-y divide-border/50">
               {processedConversations.map((conv, idx) => {
                 const ChannelIcon = channelIcons[conv.channel];
-                const displayName = conv.contact?.name || conv.lead?.name || conv.resolved_contact?.name || (conv as any).channel_metadata?.from_name || ((conv as any).channel_metadata?.source === "meta_page" ? (conv.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger") : null) || conv.external_thread_id || "Desconhecido";
+                const groupName = groupDisplayName(conv as any);
+                const groupKey = groupName ? conversationGroupKey(conv as any) : null;
+                const community = groupKey ? communityByGroup.get(groupKey) : undefined;
+                const communityLabel = community ? `${community.communityName ?? "Comunidade"}${community.isAnnouncement ? " (avisos)" : ""}` : null;
+                const displayName = groupName || conv.contact?.name || conv.lead?.name || conv.resolved_contact?.name || (conv as any).channel_metadata?.from_name || ((conv as any).channel_metadata?.source === "meta_page" ? (conv.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger") : null) || conv.external_thread_id || "Desconhecido";
                 const avatarUrl = (conv.lead as any)?.avatar_url || (conv.contact as any)?.avatar_url;
                 const isSelected = selectedIds.has(conv.id);
                 const hasUnread = conv.unread_count > 0;
@@ -776,7 +1001,7 @@ export function ConversationList({
                                     "text-sm truncate cursor-help",
                                     hasUnread ? "font-bold text-foreground" : "font-normal text-foreground"
                                   )}>
-                                    {displayName}
+                                    {groupName && <UsersIcon className="inline w-3 h-3 mr-1 text-muted-foreground" aria-label="Grupo" />}{displayName}{communityLabel && <span className="ml-1 text-[11px] font-normal text-muted-foreground">· {communityLabel}</span>}
                                   </span>
                                 </TooltipTrigger>
                                 <TooltipContent>
@@ -795,7 +1020,7 @@ export function ConversationList({
                                 "text-sm truncate",
                                 hasUnread ? "font-bold text-foreground" : "font-normal text-foreground"
                               )}>
-                                {displayName}
+                                {groupName && <UsersIcon className="inline w-3 h-3 mr-1 text-muted-foreground" aria-label="Grupo" />}{displayName}{communityLabel && <span className="ml-1 text-[11px] font-normal text-muted-foreground">· {communityLabel}</span>}
                               </span>
                             )}
                             {density !== "compact" && conv.resolved_contact && !conv.contact?.name && !conv.lead?.name && (
@@ -898,6 +1123,32 @@ export function ConversationList({
                                   </TooltipTrigger>
                                   <TooltipContent><p>Arquivar</p></TooltipContent>
                                 </Tooltip>
+                                {snoozeSupported && (
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <button
+                                        className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-amber-500 transition-colors"
+                                        onClick={(e) => e.stopPropagation()}
+                                        aria-label="Adiar conversa"
+                                        title="Adiar"
+                                      >
+                                        <ClockIcon className="w-3.5 h-3.5" />
+                                      </button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end" className="w-52" onClick={(e) => e.stopPropagation()}>
+                                      {isSnoozed(conv, now) && (
+                                        <DropdownMenuItem onClick={() => handleSnooze(conv.id, null)}>
+                                          Retirar adiamento
+                                        </DropdownMenuItem>
+                                      )}
+                                      {snoozeOptions(now).map((option) => (
+                                        <DropdownMenuItem key={option.id} onClick={() => handleSnooze(conv.id, option.until)}>
+                                          {option.label}
+                                        </DropdownMenuItem>
+                                      ))}
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
+                                )}
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <button
@@ -979,6 +1230,25 @@ export function ConversationList({
                               </Badge>
                             )}
                           </div>
+                          {conversationTags(conv).length > 0 && (
+                            <div className="mt-1 flex items-center gap-1 overflow-hidden">
+                              {conversationTags(conv).slice(0, 2).map((tag) => (
+                                <Badge
+                                  key={tag}
+                                  variant="outline"
+                                  className="h-4 max-w-[110px] flex-shrink-0 truncate px-1.5 text-[9px] font-normal"
+                                  title={tag}
+                                >
+                                  {tag}
+                                </Badge>
+                              ))}
+                              {conversationTags(conv).length > 2 && (
+                                <span className="text-[9px] text-muted-foreground">
+                                  +{conversationTags(conv).length - 2}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>

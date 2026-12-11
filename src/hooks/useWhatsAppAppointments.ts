@@ -109,6 +109,8 @@ export function useAppointmentsForConversation(conversationId: string | null | u
 }
 
 export interface CreateAppointmentInput {
+  /** Calendário onde o agendamento fica; sem ele o servidor usa o calendário ativo mais antigo. */
+  calendar_id?: string | null;
   conversation_id?: string | null;
   contact_id?: string | null;
   lead_id?: string | null;
@@ -151,6 +153,7 @@ export function useCreateAppointment() {
       queryClient.invalidateQueries({ queryKey: ["whatsapp-appointments"] });
       queryClient.invalidateQueries({ queryKey: ["whatsapp-reminders"] });
       queryClient.invalidateQueries({ queryKey: ["whatsapp-followups"] });
+      queryClient.invalidateQueries({ queryKey: ["calendar-events"] });
       toast.success("Agendamento criado");
     },
     onError: (e: Error) => {

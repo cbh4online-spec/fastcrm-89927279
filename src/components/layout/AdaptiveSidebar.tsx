@@ -12,6 +12,7 @@ import { useSidebarBadges } from "@/hooks/useSidebarBadges";
 import { useWorkspaceModules } from "@/hooks/useWorkspaceModules";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { useMenuPermissions } from "@/hooks/useMenuPermissions";
+import { useCapability } from "@/hooks/useCapability";
 import { useAppMode } from "@/hooks/useAppMode";
 import {
   buildTopLevelSections,
@@ -44,6 +45,7 @@ import { useUserRole } from "@/hooks/useUserRole";
 import {
   resolveRouteVisibility,
   isGlobalAdminRoute,
+  canAccessHiddenWorkspaceSettings,
   resolveNavGroupVisibility,
   resolveTopGroupVisibility,
 } from "@/config/menuOverrides";
@@ -149,6 +151,7 @@ export function AdaptiveSidebar({ open, onClose, onOpen }: AdaptiveSidebarProps)
   const { installedModuleIds } = useWorkspaceModules();
   const { data: storeSettings } = useStoreSettings();
   const { canAccessMenu } = useMenuPermissions();
+  const canManageWorkspace = useCapability("workspace.manage");
   const { mode } = useAppMode();
   const sidebarRef = useRef<HTMLDivElement>(null);
   const [menuFilter, setMenuFilter] = useState("");
@@ -159,16 +162,22 @@ export function AdaptiveSidebar({ open, onClose, onOpen }: AdaptiveSidebarProps)
 
   // ── Build top-level (IX) sections from manifest ──
   const rawTopSections = useMemo(
-    () => buildTopLevelSections(installedModuleIds, canAccessMenu, mode),
-    [installedModuleIds, canAccessMenu, salesFunction, mode]
+    () => buildTopLevelSections(
+      installedModuleIds,
+      (key) => canAccessMenu(key) || canAccessHiddenWorkspaceSettings(key, canManageWorkspace),
+      mode,
+    ),
+    [installedModuleIds, canAccessMenu, canManageWorkspace, salesFunction, mode]
   );
 
   // ── Overrides de menu por workspace (Super Admin) ──
   const { map: menuOverrideMap, isReady: menuOverridesReady } = useMenuOverrideMap();
   const { isSuperAdmin } = useUserRole();
 
-  // Um super admin nunca pode perder a entrada de administração global.
-  const isForcedVisible = (item: RouteEntry) => isSuperAdmin && isGlobalAdminRoute(item);
+  // Administração global e definições essenciais do workspace não ficam inacessíveis.
+  const isForcedVisible = (item: RouteEntry) =>
+    (isSuperAdmin && isGlobalAdminRoute(item)) ||
+    canAccessHiddenWorkspaceSettings(item.key, canManageWorkspace);
 
   const lockedKeys = useMemo(() => {
     const s = new Set<string>();

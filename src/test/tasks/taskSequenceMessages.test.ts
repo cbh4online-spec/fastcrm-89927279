@@ -12,6 +12,17 @@ describe("Estados calculados das sequências", () => {
     expect(isSequenceStepInvalid({ channel: "whatsapp", send_mode: "automatic", whatsapp_template_name: "modelo" })).toBe(true);
     expect(isSequenceStepInvalid({ channel: "whatsapp", send_mode: "automatic", whatsapp_template_name: "modelo", whatsapp_template_language: "pt_PT" })).toBe(false);
   });
+  it("WhatsApp automático sem modelo basta ter texto (ligações sem modelos, como o Z-API)", () => {
+    expect(isSequenceStepInvalid({ channel: "whatsapp", send_mode: "automatic", message_body: "Olá" })).toBe(false);
+    expect(isSequenceStepInvalid({ channel: "whatsapp", send_mode: "automatic", message_body: " " })).toBe(true);
+    expect(sequenceStepHasNoMessage({ channel: "whatsapp", send_mode: "automatic", message_body: "Olá" })).toBe(false);
+    expect(sequenceStepHasNoMessage({ channel: "whatsapp", send_mode: "automatic" })).toBe(true);
+    const whatsapp = { ...step, channel: "whatsapp", send_mode: "automatic", message_subject: "" };
+    expect(sequenceDraftSchema.safeParse({ name: "Sequência", description: "", steps: [whatsapp] }).success).toBe(true);
+    expect(sequenceDraftSchema.safeParse({ name: "Sequência", description: "", steps: [{ ...whatsapp, message_body: "" }] }).success).toBe(false);
+    expect(sequenceDraftSchema.safeParse({ name: "Sequência", description: "", steps: [{ ...whatsapp, message_body: "", whatsapp_template_name: "modelo", whatsapp_template_language: "pt_PT" }] }).success).toBe(true);
+    expect(sequenceDraftSchema.safeParse({ name: "Sequência", description: "", steps: [{ ...whatsapp, whatsapp_template_name: "modelo", whatsapp_template_language: "" }] }).success).toBe(false);
+  });
   it("mensagem manual vazia conta como sem mensagem, sem invalidar o passo", () => { expect(sequenceStepHasNoMessage(manual)).toBe(true); expect(isSequenceStepInvalid(manual)).toBe(false); });
   it("um email automático sem corpo não pode ser gravado", () => expect(sequenceDraftSchema.safeParse({ name: "Sequência", description: "", steps: [{ ...step, send_mode: "automatic", message_body: "" }] }).success).toBe(false));
   it("uma chamada não aceita modo automático", () => expect(sequenceDraftSchema.safeParse({ name: "Sequência", description: "", steps: [{ ...step, channel: "call", send_mode: "automatic" }] }).success).toBe(false));

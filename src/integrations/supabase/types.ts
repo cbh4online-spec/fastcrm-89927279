@@ -8116,6 +8116,93 @@ export type Database = {
           },
         ]
       }
+      ai_quota_reservations: {
+        Row: {
+          counts_call: boolean
+          created_at: string
+          edge_function: string
+          expires_at: string
+          id: string
+          is_overage: boolean
+          overage_price: number | null
+          plan_id: string | null
+          settled_at: string | null
+          status: string
+          tier: string
+          tokens_input: number | null
+          tokens_output: number | null
+          tokens_reserved: number
+          user_id: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          counts_call?: boolean
+          created_at?: string
+          edge_function: string
+          expires_at: string
+          id?: string
+          is_overage?: boolean
+          overage_price?: number | null
+          plan_id?: string | null
+          settled_at?: string | null
+          status?: string
+          tier: string
+          tokens_input?: number | null
+          tokens_output?: number | null
+          tokens_reserved?: number
+          user_id?: string | null
+          workspace_id: string
+        }
+        Update: {
+          counts_call?: boolean
+          created_at?: string
+          edge_function?: string
+          expires_at?: string
+          id?: string
+          is_overage?: boolean
+          overage_price?: number | null
+          plan_id?: string | null
+          settled_at?: string | null
+          status?: string
+          tier?: string
+          tokens_input?: number | null
+          tokens_output?: number | null
+          tokens_reserved?: number
+          user_id?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_quota_reservations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_quota_reservations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "ai_quota_reservations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_quota_reservations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_response_audits: {
         Row: {
           ai_response: string
@@ -8259,6 +8346,7 @@ export type Database = {
           max_tokens_default: number
           max_tokens_generation: number
           monthly_token_budget: number
+          reserved_tokens: number
           response_language: string
           temperature_analytical: number
           temperature_balanced: number
@@ -8287,6 +8375,7 @@ export type Database = {
           max_tokens_default?: number
           max_tokens_generation?: number
           monthly_token_budget?: number
+          reserved_tokens?: number
           response_language?: string
           temperature_analytical?: number
           temperature_balanced?: number
@@ -8314,6 +8403,7 @@ export type Database = {
           max_tokens_default?: number
           max_tokens_generation?: number
           monthly_token_budget?: number
+          reserved_tokens?: number
           response_language?: string
           temperature_analytical?: number
           temperature_balanced?: number
@@ -11067,8 +11157,6 @@ export type Database = {
           public_description: string | null
           recommended: boolean
           seat_limit: number | null
-          seat_price_annual: number | null
-          seat_price_monthly: number | null
           slug: string | null
           sort_order: number
           status: string
@@ -11076,8 +11164,6 @@ export type Database = {
           stripe_price_id_annual: string | null
           stripe_price_id_monthly: string | null
           stripe_product_id: string | null
-          stripe_seat_price_id_annual: string | null
-          stripe_seat_price_id_monthly: string | null
           stripe_sync_error: string | null
           stripe_synced_at: string | null
           trial_days: number | null
@@ -11111,8 +11197,6 @@ export type Database = {
           public_description?: string | null
           recommended?: boolean
           seat_limit?: number | null
-          seat_price_annual?: number | null
-          seat_price_monthly?: number | null
           slug?: string | null
           sort_order?: number
           status?: string
@@ -11120,8 +11204,6 @@ export type Database = {
           stripe_price_id_annual?: string | null
           stripe_price_id_monthly?: string | null
           stripe_product_id?: string | null
-          stripe_seat_price_id_annual?: string | null
-          stripe_seat_price_id_monthly?: string | null
           stripe_sync_error?: string | null
           stripe_synced_at?: string | null
           trial_days?: number | null
@@ -11154,8 +11236,6 @@ export type Database = {
           public_description?: string | null
           recommended?: boolean
           seat_limit?: number | null
-          seat_price_annual?: number | null
-          seat_price_monthly?: number | null
           slug?: string | null
           sort_order?: number
           status?: string
@@ -11163,8 +11243,6 @@ export type Database = {
           stripe_price_id_annual?: string | null
           stripe_price_id_monthly?: string | null
           stripe_product_id?: string | null
-          stripe_seat_price_id_annual?: string | null
-          stripe_seat_price_id_monthly?: string | null
           stripe_sync_error?: string | null
           stripe_synced_at?: string | null
           trial_days?: number | null
@@ -88223,6 +88301,8 @@ export type Database = {
         Row: {
           attempt_count: number
           channel: Database["public"]["Enums"]["sequence_channel"]
+          claimed_at: string | null
+          claimed_by: string | null
           clicked_at: string | null
           contact_id: string | null
           created_at: string
@@ -88253,6 +88333,8 @@ export type Database = {
         Insert: {
           attempt_count?: number
           channel: Database["public"]["Enums"]["sequence_channel"]
+          claimed_at?: string | null
+          claimed_by?: string | null
           clicked_at?: string | null
           contact_id?: string | null
           created_at?: string
@@ -88282,6 +88364,8 @@ export type Database = {
         Update: {
           attempt_count?: number
           channel?: Database["public"]["Enums"]["sequence_channel"]
+          claimed_at?: string | null
+          claimed_by?: string | null
           clicked_at?: string | null
           contact_id?: string | null
           created_at?: string
@@ -94722,6 +94806,7 @@ export type Database = {
           accent_color: string | null
           bank_transfer_details: Json | null
           banner_url: string | null
+          business_page: Json | null
           c2c_allow_mixed_cart: boolean | null
           c2c_default_commission_rate: number | null
           c2c_enabled: boolean | null
@@ -94762,6 +94847,7 @@ export type Database = {
           accent_color?: string | null
           bank_transfer_details?: Json | null
           banner_url?: string | null
+          business_page?: Json | null
           c2c_allow_mixed_cart?: boolean | null
           c2c_default_commission_rate?: number | null
           c2c_enabled?: boolean | null
@@ -94801,6 +94887,7 @@ export type Database = {
           accent_color?: string | null
           bank_transfer_details?: Json | null
           banner_url?: string | null
+          business_page?: Json | null
           c2c_allow_mixed_cart?: boolean | null
           c2c_default_commission_rate?: number | null
           c2c_enabled?: boolean | null
@@ -105746,6 +105833,211 @@ export type Database = {
           },
         ]
       }
+      whatsapp_communities: {
+        Row: {
+          community_id: string
+          created_at: string
+          description: string | null
+          id: string
+          instance_id: string | null
+          name: string | null
+          synced_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          instance_id?: string | null
+          name?: string | null
+          synced_at?: string
+          workspace_id: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          instance_id?: string | null
+          name?: string | null
+          synced_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_communities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_communities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "whatsapp_communities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_communities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_community_groups: {
+        Row: {
+          checked_at: string
+          community_id: string | null
+          group_key: string
+          group_name: string | null
+          id: string
+          instance_id: string | null
+          is_announcement: boolean
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          community_id?: string | null
+          group_key: string
+          group_name?: string | null
+          id?: string
+          instance_id?: string | null
+          is_announcement?: boolean
+          workspace_id: string
+        }
+        Update: {
+          checked_at?: string
+          community_id?: string | null
+          group_key?: string
+          group_name?: string | null
+          id?: string
+          instance_id?: string | null
+          is_announcement?: boolean
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_community_groups_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_community_groups_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "whatsapp_community_groups_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_community_groups_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_community_sync_state: {
+        Row: {
+          instance_id: string
+          last_error: string | null
+          synced_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          instance_id: string
+          last_error?: string | null
+          synced_at?: string
+        }
+        Update: {
+          instance_id?: string
+          last_error?: string | null
+          synced_at?: string
+        }
+        Relationships: []
+      }
+      whatsapp_community_workspace_routes: {
+        Row: {
+          community_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          instance_id: string
+          target_workspace_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          instance_id: string
+          target_workspace_id: string
+          updated_at?: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          instance_id?: string
+          target_workspace_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_community_workspace_routes_target_workspace_id_fkey"
+            columns: ["target_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_community_workspace_routes_target_workspace_id_fkey"
+            columns: ["target_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "whatsapp_community_workspace_routes_target_workspace_id_fkey"
+            columns: ["target_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_community_workspace_routes_target_workspace_id_fkey"
+            columns: ["target_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       whatsapp_connections: {
         Row: {
           access_token: string | null
@@ -106382,6 +106674,66 @@ export type Database = {
             columns: ["whatsapp_group_id"]
             isOneToOne: false
             referencedRelation: "whatsapp_zapi_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_group_workspace_routes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          group_id: string
+          id: string
+          instance_id: string
+          target_workspace_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          group_id: string
+          id?: string
+          instance_id: string
+          target_workspace_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          group_id?: string
+          id?: string
+          instance_id?: string
+          target_workspace_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_group_workspace_routes_target_workspace_id_fkey"
+            columns: ["target_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_group_workspace_routes_target_workspace_id_fkey"
+            columns: ["target_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "whatsapp_group_workspace_routes_target_workspace_id_fkey"
+            columns: ["target_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_group_workspace_routes_target_workspace_id_fkey"
+            columns: ["target_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
             referencedColumns: ["id"]
           },
         ]
@@ -112175,6 +112527,8 @@ export type Database = {
       workspace_send_windows: {
         Row: {
           active_weekdays: number[]
+          auto_daily_limit: number
+          auto_min_gap_seconds: number
           created_at: string
           id: string
           timezone: string
@@ -112186,6 +112540,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active_weekdays?: number[]
+          auto_daily_limit?: number
+          auto_min_gap_seconds?: number
           created_at?: string
           id?: string
           timezone?: string
@@ -112196,6 +112552,8 @@ export type Database = {
         }
         Update: {
           active_weekdays?: number[]
+          auto_daily_limit?: number
+          auto_min_gap_seconds?: number
           created_at?: string
           id?: string
           timezone?: string
@@ -115341,6 +115699,16 @@ export type Database = {
       }
     }
     Functions: {
+      _ai_quota_lock: { Args: { p_workspace_id: string }; Returns: undefined }
+      _ai_quota_settle: {
+        Args: {
+          p_reservation_id: string
+          p_status: string
+          p_tokens_input?: number
+          p_tokens_output?: number
+        }
+        Returns: Json
+      }
       _product_enrichment_apply: {
         Args: {
           _actor: string
@@ -115473,6 +115841,27 @@ export type Database = {
       aggregate_bio_analytics_daily: {
         Args: { target_date?: string }
         Returns: undefined
+      }
+      ai_quota_commit: {
+        Args: {
+          p_reservation_id: string
+          p_tokens_input?: number
+          p_tokens_output?: number
+        }
+        Returns: Json
+      }
+      ai_quota_expire: { Args: { p_workspace_id?: string }; Returns: number }
+      ai_quota_release: { Args: { p_reservation_id: string }; Returns: Json }
+      ai_quota_reserve: {
+        Args: {
+          p_edge_function: string
+          p_estimated_tokens?: number
+          p_tier: string
+          p_ttl_seconds?: number
+          p_user_id?: string
+          p_workspace_id: string
+        }
+        Returns: Json
       }
       apply_category_costs_to_products: {
         Args: {
@@ -116006,6 +116395,22 @@ export type Database = {
       }
       delete_email: {
         Args: { message_id: number; queue_name: string }
+        Returns: boolean
+      }
+      delete_whatsapp_community_workspace_route: {
+        Args: {
+          p_actor_workspace_id: string
+          p_community_id: string
+          p_instance_id: string
+        }
+        Returns: boolean
+      }
+      delete_whatsapp_group_workspace_route: {
+        Args: {
+          p_actor_workspace_id: string
+          p_group_id: string
+          p_instance_id: string
+        }
         Returns: boolean
       }
       dm_add_member: {
@@ -116838,6 +117243,10 @@ export type Database = {
       }
       initialize_workspace_activity_profiles: {
         Args: { p_created_by?: string; p_workspace_id: string }
+        Returns: undefined
+      }
+      invoice_stock_sync: {
+        Args: { p_allow_activate: boolean; p_invoice_id: string }
         Returns: undefined
       }
       is_calendar_owner: { Args: { cal_id: string }; Returns: boolean }
@@ -117933,6 +118342,20 @@ export type Database = {
         Args: { p_campaign_id?: string; p_workspace_id: string }
         Returns: undefined
       }
+      sequence_auto_claim_next: {
+        Args: { p_workspace_id: string }
+        Returns: Json
+      }
+      sequence_auto_finish: {
+        Args: {
+          p_body?: string
+          p_error?: string
+          p_log_id: string
+          p_provider_message_id?: string
+          p_sent: boolean
+        }
+        Returns: Json
+      }
       sequence_render_message: {
         Args: { p_due: string; p_name: string; p_text: string }
         Returns: string
@@ -117944,6 +118367,24 @@ export type Database = {
       set_store_visitor_score: {
         Args: { p_score: number; p_session_id: string; p_workspace_id: string }
         Returns: undefined
+      }
+      set_whatsapp_community_workspace_route: {
+        Args: {
+          p_actor_workspace_id: string
+          p_community_id: string
+          p_instance_id: string
+          p_target_workspace_id: string
+        }
+        Returns: string
+      }
+      set_whatsapp_group_workspace_route: {
+        Args: {
+          p_actor_workspace_id: string
+          p_group_id: string
+          p_instance_id: string
+          p_target_workspace_id: string
+        }
+        Returns: string
       }
       settle_prospecting_search: {
         Args: { p_operation_id: string; p_response?: Json; p_success: boolean }
@@ -118300,6 +118741,12 @@ export type Database = {
         }
         Returns: undefined
       }
+      tag_key: { Args: { t: string }; Returns: string }
+      tags_apply_diff: {
+        Args: { added: string[]; base: string[]; removed: string[] }
+        Returns: string[]
+      }
+      tags_minus: { Args: { a: string[]; b: string[] }; Returns: string[] }
       task_due_has_time: { Args: { p_due_at: string }; Returns: boolean }
       task_reminder_digest_rows: {
         Args: { p_now?: string }
@@ -118529,6 +118976,15 @@ export type Database = {
       wake_lead_icp_scorer_depth: {
         Args: { _depth: number }
         Returns: undefined
+      }
+      whatsapp_move_group_conversations: {
+        Args: {
+          p_group_key: string
+          p_instance_id: string
+          p_reason: string
+          p_target_workspace_id: string
+        }
+        Returns: number
       }
       whatsapp_ops_dashboard: {
         Args: {

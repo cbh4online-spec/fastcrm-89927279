@@ -64,7 +64,8 @@ import {
   renderTemplate, 
   extractVariables 
 } from "@/lib/templateVariables";
-import { renderDynamicTemplate } from "@/lib/dynamicTemplateEngine";
+import { listEmptyVariables, renderDynamicTemplate } from "@/lib/dynamicTemplateEngine";
+import { templateVariablesFromContext } from "@/lib/inbox/templateContext";
 import { stripStructureLabels } from "@/lib/templateUtils";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -83,6 +84,10 @@ interface InboxTemplatePanelProps {
   trigger?: React.ReactNode;
   externalOpen?: boolean;
   onExternalOpenChange?: (open: boolean) => void;
+  /** Modelo de comunicação que o utilizador escolheu usar nesta conversa: o painel abre com ele preenchido. */
+  templateToOpenId?: string | null;
+  /** Chamado depois de o pedido acima ser tratado (aberto ou não encontrado). */
+  onTemplateOpened?: () => void;
 }
 
 const channelConfig: Record<string, { icon: React.ElementType; label: string; templateType: TemplateType }> = {
@@ -101,6 +106,24 @@ const goalConfig: Record<TemplateGoal, { icon: React.ElementType; label: string;
   other: { icon: FileText, label: "Outro", color: "bg-gray-500/10 text-gray-700 border-gray-500/30" },
 };
 
+/** Modelo de comunicação no formato que o painel usa. */
+function mapCommTemplate(ct: CommunicationTemplate, workspaceId: string | undefined): Template {
+  return {
+    id: `comm_${ct.id}`,
+    name: ct.name,
+    content: ct.body,
+    subject: ct.subject || '',
+    type: (ct.channel === 'whatsapp' ? 'whatsapp' : 'email') as TemplateType,
+    goal: 'follow_up' as TemplateGoal,
+    is_active: true,
+    usage_count: ct.usageCount || 0,
+    workspace_id: workspaceId || '',
+    created_at: ct.createdAt || '',
+    updated_at: ct.updatedAt || '',
+    _commTemplate: ct,
+  } as Template & { _commTemplate: CommunicationTemplate };
+}
+
 export function InboxTemplatePanel({
   channel,
   messages,
@@ -112,6 +135,8 @@ export function InboxTemplatePanel({
   trigger,
   externalOpen,
   onExternalOpenChange,
+  templateToOpenId,
+  onTemplateOpened,
 }: InboxTemplatePanelProps) {
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = externalOpen !== undefined;
@@ -133,6 +158,8 @@ export function InboxTemplatePanel({
   const [composedLength, setComposedLength] = useState<string | null>(null);
   const [composedCharCount, setComposedCharCount] = useState<number | null>(null);
   const [composedTargetLimit, setComposedTargetLimit] = useState<number | null>(null);
+  // Variáveis do modelo escolhido que não têm valor para esta conversa (ficam em branco no texto).
+  const [emptyVariables, setEmptyVariables] = useState<string[]>([]);
 
   const { currentWorkspace } = useWorkspace();
   const { trackTemplateUsed } = useCRMAnalytics();
@@ -213,20 +240,7 @@ export function InboxTemplatePanel({
         }
         return true;
       })
-      .map(ct => ({
-        id: `comm_${ct.id}`,
-        name: ct.name,
-        content: ct.body,
-        subject: ct.subject || '',
-        type: (ct.channel === 'whatsapp' ? 'whatsapp' : ct.channel === 'email' ? 'email' : 'email') as TemplateType,
-        goal: 'follow_up' as TemplateGoal,
-        is_active: true,
-        usage_count: ct.usageCount || 0,
-        workspace_id: currentWorkspace?.id || '',
-        created_at: ct.createdAt || '',
-        updated_at: ct.updatedAt || '',
-        _commTemplate: ct,
-      } as Template & { _commTemplate: CommunicationTemplate }));
+      .map(ct => mapCommTemplate(ct, currentWorkspace?.id));
 
     const all = [...fromTemplates, ...fromComm];
 
@@ -275,55 +289,11 @@ export function InboxTemplatePanel({
     const commTpl = (template as any)._commTemplate as CommunicationTemplate | undefined;
     
     if (commTpl) {
-      // Build variables from dynamicContext or fallback from templateContext
-      const vars: Record<string, string | number | undefined> = dynamicContext?.allVariables
-        ? { ...dynamicContext.allVariables }
-        : {};
-
-      // Sender / user variables
-      if (templateContext.user) {
-        const userName = templateContext.user.full_name || '';
-        if (!vars.sender_name) vars.sender_name = userName;
-        if (!vars.responsavel_nome) vars.responsavel_nome = userName;
-        if (!vars.assigned_user) vars.assigned_user = userName;
-        if (!vars.sender_email && templateContext.user.email) vars.sender_email = templateContext.user.email;
-      }
-
-      // Workspace variables
-      if (templateContext.workspace) {
-        const wsName = templateContext.workspace.name || '';
-        if (!vars.empresa_nome) vars.empresa_nome = wsName;
-        if (!vars.workspace_name) vars.workspace_name = wsName;
-      }
-
-      // Contact variables
-      if (templateContext.contact) {
-        const contactName = templateContext.contact.name || '';
-        if (!vars.nome_cliente) vars.nome_cliente = contactName;
-        if (!vars.primeiro_nome) vars.primeiro_nome = contactName.split(' ')[0];
-        if (!vars.first_name) vars.first_name = contactName.split(' ')[0];
-        if (!vars.company_name && templateContext.contact.company) vars.company_name = templateContext.contact.company;
-        if (!vars.city && (templateContext.contact as any).city) vars.city = (templateContext.contact as any).city;
-      }
-
-      // Lead variables
-      if (templateContext.lead) {
-        const leadName = templateContext.lead.name || '';
-        if (!vars.nome_cliente) vars.nome_cliente = leadName;
-        if (!vars.primeiro_nome) vars.primeiro_nome = leadName.split(' ')[0];
-        if (!vars.first_name) vars.first_name = leadName.split(' ')[0];
-        if (!vars.lead_score && (templateContext.lead as any).score) vars.lead_score = String((templateContext.lead as any).score);
-        if (!vars.pipeline_stage && (templateContext.lead as any).stage) vars.pipeline_stage = (templateContext.lead as any).stage;
-        if (!vars.potential_value && (templateContext.lead as any).value) vars.potential_value = String((templateContext.lead as any).value);
-      }
-
-      // Company variables
-      if (templateContext.company) {
-        if (!vars.company_name && templateContext.company.name) vars.company_name = templateContext.company.name;
-        if (!vars.industry && (templateContext.company as any).industry) vars.industry = (templateContext.company as any).industry;
-      }
+      // Variáveis do contexto dinâmico do lead, completadas com o contexto da conversa.
+      const vars = templateVariablesFromContext(templateContext, dynamicContext?.allVariables ?? {});
 
       // Always process dynamic syntax (conditionals + variables)
+      setEmptyVariables(listEmptyVariables(`${commTpl.subject ?? ''}\n${commTpl.body}`, vars));
       const rawContent = renderDynamicTemplate(commTpl.body, vars);
       const content = stripStructureLabels(rawContent);
       const subject = commTpl.subject
@@ -332,6 +302,7 @@ export function InboxTemplatePanel({
       setEditedContent(content);
       setEditedSubject(subject);
     } else {
+      setEmptyVariables([]);
       // Standard template rendering
       const rendered = stripStructureLabels(renderTemplate(template.content, templateContext));
       const renderedSubject = template.subject 
@@ -341,6 +312,30 @@ export function InboxTemplatePanel({
       setEditedSubject(renderedSubject);
     }
   };
+
+  // «Usar nesta conversa»: o utilizador escolheu esta conversa para o modelo que trouxe da página
+  // de modelos. O painel abre com ele preenchido para rever; nada é inserido nem enviado sozinho.
+  useEffect(() => {
+    if (!templateToOpenId || !commTemplates) return;
+    const found = commTemplates.find((t) => t.id === templateToOpenId);
+    onTemplateOpened?.();
+    if (!found) {
+      toast.error("Modelo não encontrado ou inativo");
+      return;
+    }
+    handleSelectTemplate(mapCommTemplate(found, currentWorkspace?.id));
+    setOpen(true);
+    // O modelo é preenchido com os dados da conversa aberta: diz ao utilizador qual é.
+    const recipient = templateContext.contact?.name || templateContext.lead?.name || "esta conversa";
+    const wrongChannel = found.channel === "whatsapp" && channel !== "whatsapp";
+    toast.info(`Modelo «${found.name}» preenchido para ${recipient}`, {
+      description: wrongChannel
+        ? "Atenção: é um modelo de WhatsApp e esta conversa é de outro canal. Reveja antes de inserir; nada é enviado sozinho."
+        : "Reveja o texto e insira-o na mensagem. Nada é enviado sozinho.",
+      duration: 8000,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templateToOpenId, commTemplates]);
 
   // AI adapt template to conversation
   const handleAIAdapt = async () => {
@@ -383,6 +378,12 @@ export function InboxTemplatePanel({
     if (unresolvedVars.length > 0) {
       toast.warning(`Atenção: ${unresolvedVars.length} variável(is) não resolvida(s)`);
     }
+    if (emptyVariables.length > 0) {
+      toast.warning("O modelo foi inserido com dados em falta", {
+        description: `Sem valor: ${emptyVariables.map((v) => `{{${v}}}`).join(", ")}. Confirme o texto antes de enviar.`,
+        duration: 8000,
+      });
+    }
     
     // Track template usage
     const commTpl = (selectedTemplate as any)?._commTemplate;
@@ -398,6 +399,7 @@ export function InboxTemplatePanel({
     setSelectedTemplate(null);
     setEditedContent("");
     setEditedSubject("");
+    setEmptyVariables([]);
     toast.success("Template inserido");
   };
 
@@ -652,6 +654,15 @@ export function InboxTemplatePanel({
                   </div>
 
                   {/* Validation Status */}
+                  {emptyVariables.length > 0 && (
+                    <Alert variant="destructive" className="py-2 mb-2">
+                      <AlertCircle className="h-4 w-4" />
+                      <AlertDescription className="text-xs">
+                        Sem dados para {emptyVariables.map((v) => `{{${v}}}`).join(", ")} nesta conversa. Essas partes ficaram
+                        em branco no texto: complete-as à mão antes de inserir.
+                      </AlertDescription>
+                    </Alert>
+                  )}
                   {validation && (
                     <div className="space-y-1">
                       {validation.unresolvedVariables.length > 0 ? (
@@ -662,7 +673,8 @@ export function InboxTemplatePanel({
                             A AI pode completar.
                           </AlertDescription>
                         </Alert>
-                      ) : (
+                      ) : emptyVariables.length > 0 ? null : (
+                        // Só diz que está tudo preenchido quando nenhuma variável ficou em branco.
                         <div className="flex items-center gap-1.5 text-green-600 text-xs">
                           <CheckCircle2 className="w-3 h-3" />
                           <span>Todas variáveis preenchidas</span>

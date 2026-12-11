@@ -11,6 +11,7 @@ import { WhatsAppProductMessageCard } from "@/components/whatsapp-pro/WhatsAppPr
 import { WhatsAppAudioMessageCard } from "@/components/whatsapp-pro/WhatsAppAudioMessageCard";
 import { InlineMessageTranslator } from "./InlineMessageTranslator";
 import { InboxAttachmentView, isAttachmentPlaceholder, type InboxAttachmentData } from "./InboxAttachmentView";
+import { readableZapiMessage } from "../../../supabase/functions/_shared/zapiMessageContent";
 interface MessageBubbleProps {
   message: {
     id: string;
@@ -49,6 +50,9 @@ export function MessageBubble({
   onUseSuggestedReply,
   onCreateTaskFromAudio,
 }: MessageBubbleProps) {
+  const readable = readableZapiMessage(message);
+  message = { ...message, content: readable.content, message_type: readable.messageType,
+    media_url: readable.mediaUrl, attachments: readable.attachments as InboxAttachmentData[] };
   const isOutbound = message.direction === "outbound";
   const deliveryStatus = getDeliveryStatus(message);
   const isFailed = deliveryStatus === "failed";
@@ -58,13 +62,24 @@ export function MessageBubble({
   // O áudio do WhatsApp já tem cartão próprio (com transcrição), por isso não se repete aqui.
   const attachments = ((message.attachments && message.attachments.length ? message.attachments : message.channel_metadata?.attachments) as InboxAttachmentData[] | undefined)
     ?.filter((att) => att && (att.url || att.storage_path))
-    .filter((att) => !(isAudio && att.type?.includes("audio")) && !(message.media_url && att.url === message.media_url));
+    .filter((att) => !(isAudio && att.type?.includes("audio")));
   const hideText = !!attachments?.length && isAttachmentPlaceholder(message.content);
 
   const renderAttachment = (att: InboxAttachmentData, idx: number) => <InboxAttachmentView key={idx} attachment={att} />;
+  const contentFlags = (readable.details.edited || readable.details.view_once || readable.details.expiration_seconds) ?
+    <span className="block mt-1 text-[11px] text-muted-foreground">
+      {[readable.details.edited ? "Editada" : null, readable.details.view_once ? "Visualização única" : null,
+        readable.details.expiration_seconds ? "Mensagem temporária" : null].filter(Boolean).join(" · ")}
+    </span> : null;
 
   const formattedTime = format(new Date(message.created_at), "HH:mm", { locale: pt });
   const formattedDate = format(new Date(message.created_at), "d MMM, HH:mm", { locale: pt });
+
+  if (["system", "revoked", "event_response"].includes(readable.messageType)) {
+    return <div className="my-3 px-3 text-center text-xs text-muted-foreground whitespace-pre-wrap break-words" role="note">
+      {message.content}<span className="block mt-1">{formattedTime}</span>
+    </div>;
+  }
 
   // Get initials for avatar
   const getInitials = (name: string) => {
@@ -106,6 +121,7 @@ export function MessageBubble({
             )}
 
             {/* Attachments */}
+            {contentFlags}
             {attachments && attachments.length > 0 && (
               <div className={cn("flex flex-wrap gap-2", !hideText && "mt-3 pt-3 border-t border-primary/15")}>
                 {attachments.map((att, idx) => renderAttachment(att, idx))}
@@ -190,6 +206,7 @@ export function MessageBubble({
           )}
 
           {/* Attachments */}
+          {contentFlags}
           {attachments && attachments.length > 0 && (
             <div className={cn("flex flex-wrap gap-2", !hideText && "mt-3 pt-3 border-t border-border/50")}>
               {attachments.map((att, idx) => renderAttachment(att, idx))}

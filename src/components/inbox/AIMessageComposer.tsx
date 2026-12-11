@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useImperativeHandle, forwardRef, useCallback } from "react";
+import { useState, useRef, useEffect, useImperativeHandle, forwardRef, useCallback, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -41,6 +41,8 @@ import { VoiceNoteRecorder } from "./VoiceNoteRecorder";
 import { ConversationSendProductButton } from "./ConversationSendProductButton";
 import { InsertBookingLinkButton } from "./InsertBookingLinkButton";
 import { appendToDraft, getDraft, onComposerInsert, setDraft } from "@/lib/inbox/composerBridge";
+import { clearPendingTemplate, getPendingTemplate, subscribePendingTemplate } from "@/lib/inbox/pendingTemplate";
+import { useCommunicationTemplates } from "@/hooks/useCommunicationTemplates";
 
 interface AIMessageComposerProps {
   conversationId: string;
@@ -91,6 +93,15 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
     const aiSuggestionUsed = useRef(false);
     const aiUsedInReply = useRef(false);
     const templateUsedInReply = useRef(false);
+
+    // Modelo trazido da página de modelos («Usar agora»): fica como oferta nesta conversa e só é
+    // preenchido quando o utilizador carrega em «Usar nesta conversa».
+    const pendingTemplateId = useSyncExternalStore(subscribePendingTemplate, getPendingTemplate, getPendingTemplate);
+    const { data: activeCommTemplates } = useCommunicationTemplates({ isActive: true });
+    const pendingTemplate = pendingTemplateId ? activeCommTemplates?.find((t) => t.id === pendingTemplateId) ?? null : null;
+    const [templateToOpenId, setTemplateToOpenId] = useState<string | null>(null);
+    // Um pedido feito numa conversa não passa para a seguinte.
+    useEffect(() => setTemplateToOpenId(null), [conversationId]);
 
     const { user } = useAuth();
     const agentName =
@@ -292,6 +303,36 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
 
     return (
       <div className="p-3 border-t border-border bg-card space-y-2 max-h-[50vh] flex flex-col">
+        {/* Modelo trazido da página de modelos: oferta explícita, nunca inserção automática */}
+        {pendingTemplateId && activeCommTemplates && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs"
+          >
+            <span className="min-w-0 break-words">
+              {pendingTemplate
+                ? <>Modelo <strong>«{pendingTemplate.name}»</strong> pronto a usar. Só é preenchido se o escolher aqui.</>
+                : "O modelo escolhido já não está disponível (inativo ou eliminado)."}
+            </span>
+            <span className="flex items-center gap-1.5">
+              {pendingTemplate && (
+                <Button
+                  size="sm"
+                  className="h-7 text-xs"
+                  onClick={() => {
+                    setTemplateToOpenId(pendingTemplate.id);
+                    clearPendingTemplate();
+                  }}
+                >
+                  Usar nesta conversa
+                </Button>
+              )}
+              <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => clearPendingTemplate()}>
+                Dispensar
+              </Button>
+            </span>
+          </div>
+        )}
         {/* AI toggle header */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-1.5">
@@ -346,8 +387,9 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
           <div className="flex items-center gap-1.5">
           <InsertBookingLinkButton
             disabled={disabled}
-            onInsert={(url) => {
-              setMessage(appendToDraft(message, url));
+            onInsert={(url, invite) => {
+              // Caixa vazia: o link vai com uma mensagem. Com texto já escrito, junta só o link.
+              setMessage(appendToDraft(message, message.trim() ? url : invite));
               textareaRef.current?.focus();
             }}
           />
@@ -358,6 +400,8 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
             leadData={leadData}
             opportunityData={opportunityData}
             onApply={handleTemplateApply}
+            templateToOpenId={templateToOpenId}
+            onTemplateOpened={() => setTemplateToOpenId(null)}
             trigger={
               <Button variant="outline" size="sm" className="h-7 text-xs gap-1">
                 <FileText className="w-3 h-3" />

@@ -3,7 +3,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { Loader2, Lock } from "lucide-react";
 import { ROUTE_MANIFEST, type RouteEntry } from "@/config/routeManifest";
 import { useMenuOverrideMap } from "@/hooks/useWorkspaceMenuOverrides";
-import { resolveRouteVisibility, isGlobalAdminPath } from "@/config/menuOverrides";
+import { resolveRouteVisibility, isGlobalAdminPath, canAccessHiddenWorkspaceSettings } from "@/config/menuOverrides";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Button } from "@/components/ui/button";
 import { useCapability } from "@/hooks/useCapability";
@@ -43,6 +43,7 @@ export function MenuVisibilityGuard({ children }: { children: ReactNode }) {
   const { map, isReady, error } = useMenuOverrideMap();
   const { isSuperAdmin, isLoading: roleLoading } = useUserRole();
   const canManageIntegrations = useCapability("integrations.manage");
+  const canManageWorkspace = useCapability("workspace.manage");
   const { canAccessMenu, profileLoading } = useMenuPermissions();
 
   const state = useMemo(() => {
@@ -57,6 +58,8 @@ export function MenuVisibilityGuard({ children }: { children: ReactNode }) {
     if (!isReady) return "pending" as const;
     const entry = matchRoute(location.pathname);
     if (!entry) return "visible" as const;
+    // Quem administra o workspace nunca perde o acesso às suas definições gerais.
+    if (canAccessHiddenWorkspaceSettings(entry.key, canManageWorkspace)) return "visible" as const;
     const resolved = resolveRouteVisibility(map, entry);
     if (resolved !== "visible" && canManageIntegrations && OWNER_ESSENTIAL_ROUTE_KEYS.has(entry.key)) {
       return "visible" as const;
@@ -69,7 +72,7 @@ export function MenuVisibilityGuard({ children }: { children: ReactNode }) {
     const menuKeyAllowed = entry.menuKey ? canAccessMenu(entry.menuKey) : true;
     if (!keyAllowed || !menuKeyAllowed) return "hidden" as const;
     return "visible" as const;
-  }, [isReady, location.pathname, map, isSuperAdmin, roleLoading, canManageIntegrations, canAccessMenu, profileLoading]);
+  }, [isReady, location.pathname, map, isSuperAdmin, roleLoading, canManageIntegrations, canManageWorkspace, canAccessMenu, profileLoading]);
 
   if (state === "pending") {
     return (

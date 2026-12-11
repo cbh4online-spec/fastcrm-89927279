@@ -7,6 +7,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { WorkspaceRole } from "../../permissions/workspaceRole";
+import { readableZapiMessage } from "../../../../supabase/functions/_shared/zapiMessageContent";
 
 export interface ResolvedEntity {
   kind: "contact" | "lead";
@@ -234,13 +235,17 @@ export function createSupabaseWhatsAppGateway(
       const { data } = await anyClient
         .from("messages")
         .select(
-          "id, direction, message_type, content, media_url, provider_status, external_message_id, sent_at, delivered_at, read_at",
+          "id, direction, message_type, content, media_url, provider_status, external_message_id, sent_at, delivered_at, read_at, metadata, attachments",
         )
         .eq("workspace_id", workspaceId)
         .eq("conversation_id", conversationId)
         .order("sent_at", { ascending: false })
         .limit(limit);
-      return ((data ?? []) as ConversationMessage[]).reverse();
+      return ((data ?? []) as (ConversationMessage & {metadata?: unknown; attachments?: unknown})[]).reverse().map(m => {
+        const readable = readableZapiMessage(m);
+        const { metadata: _metadata, attachments: _attachments, ...publicMessage } = m;
+        return { ...publicMessage, content: readable.content, message_type: readable.messageType, media_url: readable.mediaUrl, attachments: readable.attachments, details: readable.details };
+      });
     },
 
     async schedule(payload) {

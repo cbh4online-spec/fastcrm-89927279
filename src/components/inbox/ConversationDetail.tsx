@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { groupDisplayName, groupMessageSender, isGroupConversation } from "@/lib/inbox/conversationKind";
 import { Link } from "react-router-dom";
 import { useConversation, useMarkConversationRead, useUpdateConversationStatus, useAssignConversation, useLinkConversationLead } from "@/hooks/useConversations";
 import { isToday, isYesterday, format as formatDateFns, isSameDay, differenceInHours, differenceInMinutes } from "date-fns";
@@ -42,8 +43,11 @@ import { toast } from "sonner";
 import { WhatsAppWebFallbackError } from "@/lib/whatsapp/sendFallback";
 import { openWhatsAppChat } from "@/lib/whatsapp/openWhatsAppChat";
 import { VariableContext } from "@/lib/templateVariables";
+import { buildInboxTemplateContext } from "@/lib/inbox/templateContext";
 import { EmailMessageBubble } from "./EmailMessageBubble";
 import { AIMessageComposer, AIMessageComposerRef } from "./AIMessageComposer";
+import { AutopilotDraftBanner } from "./AutopilotDraftBanner";
+import { ConversationTagBar } from "./ConversationTagBar";
 import { InstagramWindowAlert } from "./InstagramWindowAlert";
 import { CreateProposalDialog } from "@/components/proposals/CreateProposalDialog";
 import { ScheduleAppointmentDialog } from "@/components/whatsapp-pro/ScheduleAppointmentDialog";
@@ -143,23 +147,8 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
     };
   }, [conversation?.lead_id, opportunities]);
 
-  // Build template context from conversation
-  const templateContext: VariableContext = {
-    lead: conversation?.lead ? {
-      id: conversation.lead.id,
-      name: conversation.lead.name,
-      email: conversation.lead.email || undefined,
-      phone: conversation.lead.phone || undefined,
-    } : null,
-    user: user ? {
-      id: user.id,
-      full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Utilizador',
-      email: user.email,
-    } : null,
-    workspace: currentWorkspace ? {
-      name: currentWorkspace.name || undefined,
-    } : null,
-  };
+  // Contexto dos modelos: contacto, lead e empresa do cliente desta conversa.
+  const templateContext: VariableContext = buildInboxTemplateContext(conversation, user, currentWorkspace);
 
   // Handle sending message
   // Devolve false quando a mensagem não saiu, para a caixa de texto manter o rascunho.
@@ -270,7 +259,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-foreground text-sm truncate">
-                {conversation.lead?.name || (conversation as any).contact?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || (((conversation as any).channel_metadata as any)?.source === "meta_page" ? (conversation.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger") : null) || conversation.external_thread_id || "Desconhecido"}
+                {groupDisplayName(conversation as any) || conversation.lead?.name || (conversation as any).contact?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || (((conversation as any).channel_metadata as any)?.source === "meta_page" ? (conversation.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger") : null) || conversation.external_thread_id || "Desconhecido"}
               </h3>
               <Badge
                 variant="outline"
@@ -438,6 +427,13 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
         </div>
       </div>
 
+      {/* Etiquetas da conversa */}
+      <ConversationTagBar
+        key={conversation.id}
+        conversationId={conversation.id}
+        serverTags={conversation.user_tags}
+      />
+
       {/* Messages Area */}
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <InstagramWindowAlert
@@ -544,7 +540,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                       }}
                       senderName={
                         message.direction === "inbound"
-                          ? conversation.lead?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || "Desconhecido"
+                          ? groupMessageSender((message as { metadata?: unknown }).metadata) || (isGroupConversation(conversation as any) ? "Participante" : null) || conversation.lead?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || "Desconhecido"
                           : undefined
                       }
                       companyName="Você"
@@ -567,6 +563,12 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
             </div>
           )}
         </ScrollArea>
+
+        {/* Rascunho do Auto-Pilot: só vai para o compositor; a pessoa envia */}
+        <AutopilotDraftBanner
+          target={conversationId ? { conversationId } : null}
+          onUse={(text) => composerRef.current?.setMessage(text)}
+        />
 
         {/* AI Message Composer */}
         <AIMessageComposer

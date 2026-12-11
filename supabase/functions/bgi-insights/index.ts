@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3.23.8";
-import { aiGate } from "../_shared/ai-gate.ts";
-import { checkAIBudget, callAIInstrumented } from "../_shared/ai-instrumentation.ts";
+import { AIQuotaDeniedError, LLMProviderError, LLMRefusalError, LLMValidationError, runLLMTask } from "../_shared/llm-gateway.ts";
+import { BGI_INSIGHTS_PROMPT } from "./prompt.ts";
 import { buildInsightsPayload, stableHash } from "./payload.ts";
 import { sanitizeInsights } from "./schema.ts";
 import { SUPPORTED_INDICATORS } from "./indicators.ts";
@@ -10,7 +10,6 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
-const MODEL = "google/gemini-3-flash-preview";
 const DAILY_LIMIT = 3;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -28,29 +27,6 @@ function lisbonDayStartIso(): string {
   d.setUTCHours(d.getUTCHours() - Number(off));
   return d.toISOString();
 }
-
-const TOOL = {
-  type: "function",
-  function: {
-    name: "report_growth_insights",
-    description: "Análise executiva baseada apenas nos indicadores fornecidos.",
-    parameters: {
-      type: "object",
-      additionalProperties: false,
-      required: ["summary", "highlights", "alerts", "objectives_at_risk", "actions"],
-      properties: {
-        summary: { type: "string", description: "3 a 5 frases em português de Portugal." },
-        highlights: { type: "array", items: { $ref: "#/$defs/item" } },
-        alerts: { type: "array", items: { $ref: "#/$defs/item" } },
-        objectives_at_risk: { type: "array", items: { $ref: "#/$defs/item" } },
-        actions: { type: "array", maxItems: 5, items: { $ref: "#/$defs/item" } },
-      },
-      $defs: {
-        item: { type: "object", additionalProperties: false, required: ["text", "indicator_id"], properties: { text: { type: "string" }, indicator_id: { type: "string" } } },
-      },
-    },
-  },
-};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -95,40 +71,47 @@ Deno.serve(async (req) => {
     const payload = buildInsightsPayload(SUPPORTED_INDICATORS, v, (objectives ?? []).map((o) => ({ ...o, target_value: Number(o.target_value) })));
     if (payload.indicators.length === 0) return json({ error: "no_data", message: "Ainda não há dados suficientes neste período para analisar." }, 422);
 
-    const budget = await checkAIBudget(workspaceId);
-    if (!budget.allowed) return json({ error: "budget", message: budget.reason ?? "Orçamento de IA atingido" }, 402);
-    const gate = await aiGate(workspaceId, "medium", "bgi-insights", user.id);
-    if (!gate.allowed) return json({ error: "plan", message: "O plano atual não inclui análises com IA ou a quota foi atingida." }, 402);
-
     const input = { period, start: v.start, end: v.end, indicators: payload.indicators, objectives: payload.objectives };
-    const system = "És um analista de crescimento para PME portuguesas. Responde em português de Portugal. Usa APENAS os números fornecidos; nunca inventes valores nem indicadores. Cada item tem de indicar o indicator_id em que se baseia (um dos ids fornecidos). 'previous' é o período anterior e 'yoy' o mesmo período do ano anterior. Objetivos com direction 'gte' são mínimos e 'lte' máximos. Dá no máximo 5 ações concretas e realistas.";
 
-    let result;
+    // Porta única: quota atómica (reserva → confirma/devolve), modelo com alternativa,
+    // validação da resposta e registo de custo/latência/versão do prompt.
+    let run;
     try {
-      result = await callAIInstrumented({
-        workspace_id: workspaceId, feature: "bgi-insights", model: MODEL, user_id: user.id,
-        system, messages: [{ role: "user", content: JSON.stringify(input) }],
-        tools: [TOOL], tool_choice: { type: "function", function: { name: "report_growth_insights" } },
-        max_tokens_type: "analysis", entity_type: "workspace", entity_id: workspaceId, maxRetries: 1,
-      });
+      run = await runLLMTask(
+        BGI_INSIGHTS_PROMPT,
+        input,
+        (raw) => sanitizeInsights(raw, payload.allowedIds),
+        { workspaceId, userId: user.id, entityType: "workspace", entityId: workspaceId },
+        { db: admin, fetch: (u, init) => fetch(u, init), env: (k) => Deno.env.get(k) },
+      );
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      console.error("[BGI-INSIGHTS] ai error", msg);
-      if (/429/.test(msg)) return json({ error: "rate_limited", message: "Serviço de IA ocupado. Tente dentro de alguns minutos." }, 429);
-      if (/402/.test(msg)) return json({ error: "credits", message: "Créditos de IA insuficientes." }, 402);
+      if (e instanceof AIQuotaDeniedError) {
+        const reason = e.denied.reason;
+        console.warn("[BGI-INSIGHTS] quota denied", { reason });
+        if (reason === "token_budget") return json({ error: "budget", message: "Orçamento de IA atingido" }, 402);
+        // Sem a 0242 (ou RPC em falha) o modelo não é chamado: erro claro, nada é gasto.
+        if (reason === "error") return json({ fallback: true, error: "quota_unavailable", message: "A análise com IA está indisponível: não foi possível verificar a quota de IA. Nada foi gerado nem cobrado. Se persistir, contacte o suporte." }, 503);
+        return json({ error: "plan", message: "O plano atual não inclui análises com IA ou a quota foi atingida." }, 402);
+      }
+      if (e instanceof LLMRefusalError) {
+        console.warn("[BGI-INSIGHTS] model refusal", { model: e.model, signal: e.signal });
+        return json({ fallback: true, error: "ai_refused", message: "A IA recusou gerar esta análise. Nada foi guardado e o pedido não conta para a quota do plano." });
+      }
+      if (e instanceof LLMValidationError) return json({ fallback: true, error: "invalid_ai_output", message: "A IA devolveu uma resposta inválida. Tente novamente mais tarde." });
+      const status = e instanceof LLMProviderError ? e.status : null;
+      console.error("[BGI-INSIGHTS] ai error", status ?? (e instanceof Error ? e.message : String(e)));
+      if (status === 429) return json({ error: "rate_limited", message: "Serviço de IA ocupado. Tente dentro de alguns minutos." }, 429);
+      if (status === 402) return json({ error: "credits", message: "Créditos de IA insuficientes." }, 402);
       return json({ fallback: true, error: "ai_failed", message: "Não foi possível gerar a análise agora." });
     }
-
-    const choice = (result.data as any)?.choices?.[0]?.message;
-    const argsRaw = choice?.tool_calls?.[0]?.function?.arguments;
-    let rawObj: unknown = null;
-    try { rawObj = typeof argsRaw === "string" ? JSON.parse(argsRaw) : argsRaw; } catch { rawObj = null; }
-    const content = sanitizeInsights(rawObj, payload.allowedIds);
-    if (!content) return json({ fallback: true, error: "invalid_ai_output", message: "A IA devolveu uma resposta inválida. Tente novamente mais tarde." });
+    const content = run.output;
+    // A análise é válida e foi paga; se o custo não entrou no orçamento mensal fica sinalizado
+    // (ai_usage_logs.cost_counted = false e [LLM] COST_NOT_COUNTED) sem bloquear o utilizador.
+    if (!run.costCounted) console.error("[BGI-INSIGHTS] cost_not_counted", { workspaceId, model: run.model });
 
     const { data: saved, error: saveErr } = await admin.from("bgi_ai_insights").insert({
       workspace_id: workspaceId, period_type: period, period_start: v.start, content,
-      input_hash: stableHash(input), model: MODEL, created_by: user.id,
+      input_hash: stableHash({ prompt: `${run.promptId}@${run.promptVersion}`, input }), model: run.model, created_by: user.id,
     }).select("id, content, created_at, created_by, model").single();
     if (saveErr) { console.error("[BGI-INSIGHTS] save error", saveErr.message); return json({ fallback: true, error: "save_failed", message: "Análise gerada mas não guardada." }); }
 

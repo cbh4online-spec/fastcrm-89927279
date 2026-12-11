@@ -14,6 +14,8 @@ export interface ConversationContact {
   email: string | null;
   phone: string | null;
   company: string | null;
+  /** Empresa a que o contacto está ligado (contacts.company_id); só vem na consulta de uma conversa. */
+  linked_company?: { id: string; name: string } | null;
 }
 
 export interface ConversationCompany {
@@ -27,6 +29,8 @@ export interface ConversationLead {
   email: string | null;
   phone: string | null;
   status: string;
+  /** Empresa escrita na ficha do lead; só vem na consulta de uma conversa. */
+  company_name?: string | null;
 }
 
 export interface ConversationOpportunity {
@@ -49,6 +53,12 @@ export interface Conversation {
   unread_count: number;
   last_message_at: string | null;
   last_message_preview: string | null;
+  /** Etiquetas da conversa escolhidas pela equipa. */
+  user_tags?: string[] | null;
+  /** Adiamento (ver src/lib/inbox/snooze.ts); só existem depois da migração 20261207130000. */
+  snoozed_until?: string | null;
+  snoozed_at?: string | null;
+  last_message_direction?: string | null;
   created_at: string;
   updated_at: string;
   lead?: ConversationLead | null;
@@ -280,8 +290,8 @@ export function useConversation(id: string | undefined) {
         .from("conversations")
         .select(`
           *,
-          lead:leads(id, name, email, phone, status),
-          contact:contacts(id, name, email, phone, company),
+          lead:leads(id, name, email, phone, status, company_name),
+          contact:contacts(id, name, email, phone, company, linked_company:companies!company_id(id, name)),
           company:companies(id, name)
         `)
         .eq("id", id)

@@ -158,3 +158,11 @@ describe("envio seguro", () => {
     expect(hooks).not.toContain("api.z-api.io");
   });
 });
+
+describe("formato Z-API -group", () => {
+  it("reconhece `<id>-group` como grupo e mantém o id", () => {
+    expect(isGroupJid("120363019502650977-group")).toBe(true);
+    expect(normalizeGroupId("120363019502650977-group")).toBe("120363019502650977-group");
+    expect(extractGroupIdFromPayload({ isGroup: true, phone: "120363019502650977-group" })).toBe("120363019502650977-group");
+  });
+});
