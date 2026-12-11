@@ -13,6 +13,7 @@ import { ConfirmStep } from "@/components/onboarding/b2b/ConfirmStep";
 import { usePendingInvites } from "@/hooks/onboarding/usePendingInvites";
 import { useOnboardingActions } from "@/hooks/onboarding/useOnboardingActions";
 import { readOnboardingIntent, clearOnboardingIntent } from "@/lib/onboardingIntent";
+import { getStarterPack } from "@/config/businessModelStarterPacks";
 
 type Step = "choose" | "details" | "confirm";
 
@@ -44,8 +45,13 @@ export default function Onboarding() {
     if (intentApplied || authLoading || workspaceLoading || !user) return;
     if (hasWorkspaces || invitesLoading || invites.length > 0) return;
     const intent = readOnboardingIntent();
-    if (intent?.name) {
-      setDetails((prev) => ({ ...prev, name: prev.name || intent.name! }));
+    const pack = getStarterPack(intent?.businessModel);
+    if (intent?.name || pack) {
+      setDetails((prev) => ({
+        ...prev,
+        name: prev.name || intent?.name || "",
+        business_type: prev.business_type || pack?.label || "",
+      }));
       setStep("details");
     }
     setIntentApplied(true);

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { getStarterPack } from "@/config/businessModelStarterPacks";
+import { applyStarterPack } from "@/lib/onboarding/applyStarterPack";
 
 export interface B2BWorkspacePayload {
   name: string;
@@ -34,6 +36,20 @@ export function useOnboardingActions() {
       if (error) throw error;
 
       const ws = data as { id: string; name: string; slug: string };
+
+      // Modelo de negócio com pacote de arranque: montar funil, campos,
+      // formulário e automações sugeridas antes de entrar no CRM.
+      const pack = getStarterPack(payload.business_type);
+      if (pack) {
+        const { data: auth } = await supabase.auth.getUser();
+        if (auth.user) {
+          const applied = await applyStarterPack(supabase, ws.id, auth.user.id, pack);
+          if (applied.errors.length > 0) {
+            console.warn("[onboarding] starter pack applied with errors", applied.errors);
+          }
+        }
+      }
+
       await refreshWorkspaces();
       // setCurrentWorkspace via id after refresh
       localStorage.setItem("currentWorkspaceId", ws.id);

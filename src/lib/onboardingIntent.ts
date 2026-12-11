@@ -6,6 +6,8 @@ export interface OnboardingIntent {
   email?: string;
   /** Plano do teste grátis escolhido no site (código em billing_plans) */
   trialPlan?: TrialPlanCode;
+  /** Modelo de negócio vindo do link de registo (`?modelo=distribuicao`). */
+  businessModel?: string;
   savedAt: string;
 }
 
