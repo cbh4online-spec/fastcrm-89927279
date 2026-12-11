@@ -52,7 +52,11 @@ export function SignupForm() {
     }
 
     // Guardar a intenção para pré-preencher o onboarding após a confirmação
-    saveOnboardingIntent({ name: fullName.trim(), email: email.trim() });
+    saveOnboardingIntent({
+      name: fullName.trim(),
+      email: email.trim(),
+      businessModel: searchParams.get("modelo") ?? undefined,
+    });
     setLoading(false);
 
     if (!session) {

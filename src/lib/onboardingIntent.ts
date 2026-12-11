@@ -4,6 +4,8 @@ export interface OnboardingIntent {
   /** Nome indicado no registo (usado como nome da organização por defeito) */
   name?: string;
   email?: string;
+  /** Modelo de negócio vindo do link de registo (`?modelo=distribuicao`). */
+  businessModel?: string;
   savedAt: string;
 }
 
