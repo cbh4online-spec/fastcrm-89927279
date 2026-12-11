@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  bookingLinkUrl,
   buildInboxInput,
   checkHumanRequest,
   runHumanInboxReply,
@@ -114,6 +115,27 @@ describe("ai-inbox-reply: entrada do modelo", () => {
     expect(withKb).toContain("Abrimos das 9h às 18h");
     const noKb = buildInboxUserMessage(buildInboxInput(request, { ...ctx, knowledge: [] }));
     expect(noKb).toContain("nenhuma entrada relevante");
+  });
+
+  it("quando o cliente aceita o que a equipa ofereceu, pede a entrega e dá só as ligações de marcação ativas", () => {
+    expect(INBOX_REPLY_PROMPTS.suggest_reply.system).toMatch(/ACEITA algo que a equipa ofereceu[\s\S]*ENTREGA já[\s\S]*Não voltes a pedir autorização/);
+    const accepted: HumanReplyRequest = {
+      ...request,
+      messages: [
+        { content: "Posso enviar-lhe um resumo rápido e mostrar-lhe numa demonstração de 30 minutos?", direction: "outbound" },
+        { content: "Olá, sim pode enviar.", direction: "inbound" },
+      ],
+    };
+    const links = [
+      { title: "Demonstração", url: bookingLinkUrl("https://app.exemplo.pt/", "loja", "demonstracao"), durationMinutes: 30 },
+      { title: "Sem https", url: "http://app.exemplo.pt/loja/book/x" },
+    ];
+    const input = buildInboxInput(accepted, { ...ctx, bookingLinks: links });
+    expect(input.bookingLinks).toEqual([{ title: "Demonstração", url: "https://app.exemplo.pt/loja/book/demonstracao", durationMinutes: 30 }]);
+    const message = buildInboxUserMessage(input);
+    expect(message).toContain("Ligações de marcação");
+    expect(message).toContain("Demonstração (30 minutos): https://app.exemplo.pt/loja/book/demonstracao");
+    expect(buildInboxUserMessage(buildInboxInput(accepted, ctx))).not.toContain("Ligações de marcação");
   });
 
   it("valida o pedido antes de gastar quota", () => {
