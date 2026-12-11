@@ -67,8 +67,11 @@ export default function MarketingCasesPage() {
 
         <div className="text-center mt-16">
           <Button size="lg" asChild>
-            <Link to="/contacto?tipo=demo">Quero resultados como estes</Link>
+            <Link to="/auth?plano=grow">Experimentar 14 dias grátis</Link>
           </Button>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Prefere ver primeiro? <Link to="/contacto?tipo=demo" className="underline underline-offset-2 hover:text-foreground">Agende uma demonstração</Link>
+          </p>
         </div>
       </section>
     </>
