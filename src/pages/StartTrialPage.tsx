@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { supabase } from "@/integrations/supabase/client";
-import { clearOnboardingIntent, readOnboardingIntent } from "@/lib/onboardingIntent";
+import { clearOnboardingIntent, parseTrialPlanParam, readOnboardingIntent } from "@/lib/onboardingIntent";
 
 export default function StartTrialPage() {
   const { user, loading: authLoading } = useAuth();
@@ -24,7 +24,9 @@ export default function StartTrialPage() {
   const [error, setError] = useState<string | null>(null);
   const started = useRef(false);
   const [manualStart, setManualStart] = useState(false);
-  const trialPlan = readOnboardingIntent()?.trialPlan ?? "growth";
+  // O plano vem do URL (regresso do Stripe) ou da intenção guardada em /auth?plano=…
+  const trialPlan =
+    parseTrialPlanParam(searchParams.get("plano")) ?? readOnboardingIntent()?.trialPlan ?? "growth";
 
   const startTrial = useCallback(async () => {
     if (!currentWorkspace?.id) return;
@@ -45,7 +47,7 @@ export default function StartTrialPage() {
           billing_plan_id: plan.id,
           interval: "month",
           successUrl: `${origin}/dashboard?teste=iniciado`,
-          cancelUrl: `${origin}/dashboard/comecar-teste?cancelado=1`,
+          cancelUrl: `${origin}/dashboard/comecar-teste?plano=${trialPlan}&cancelado=1`,
         },
       });
       if (fnError) throw fnError;
@@ -63,7 +65,7 @@ export default function StartTrialPage() {
     void startTrial();
   }, [canceled, authLoading, workspaceLoading, currentWorkspace?.id, startTrial]);
 
-  if (!authLoading && !user) return <Navigate to="/auth?plano=grow" replace />;
+  if (!authLoading && !user) return <Navigate to={`/auth?plano=${trialPlan}`} replace />;
   if (!authLoading && !workspaceLoading && user && !currentWorkspace) return <Navigate to="/onboarding" replace />;
 
   return (

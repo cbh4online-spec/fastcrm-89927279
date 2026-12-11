@@ -54,6 +54,11 @@ export function readOnboardingIntent(): OnboardingIntent | null {
   }
 }
 
+/** Destino depois de iniciar sessão quando a pessoa veio do botão do teste grátis. */
+export function pendingTrialPath(): string | null {
+  return readOnboardingIntent()?.trialPlan ? "/dashboard/comecar-teste" : null;
+}
+
 export function clearOnboardingIntent() {
   try {
     localStorage.removeItem(KEY);

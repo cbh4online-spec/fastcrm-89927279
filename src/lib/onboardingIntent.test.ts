@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { parseTrialPlanParam, readOnboardingIntent, saveOnboardingIntent } from "./onboardingIntent";
+import { parseTrialPlanParam, pendingTrialPath, readOnboardingIntent, saveOnboardingIntent } from "./onboardingIntent";
 
 describe("parseTrialPlanParam", () => {
   it("maps the site plan names to billing_plans codes", () => {
@@ -20,5 +20,15 @@ describe("saveOnboardingIntent", () => {
     const intent = readOnboardingIntent();
     expect(intent?.trialPlan).toBe("growth");
     expect(intent?.name).toBe("Ana");
+  });
+});
+
+describe("pendingTrialPath", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("sends a returning user to the trial checkout after login", () => {
+    expect(pendingTrialPath()).toBeNull();
+    saveOnboardingIntent({ trialPlan: "pro" });
+    expect(pendingTrialPath()).toBe("/dashboard/comecar-teste");
   });
 });
