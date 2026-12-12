@@ -68,6 +68,7 @@ import {
   Briefcase,
   Bell,
   Video,
+  LayoutTemplate,
 } from "lucide-react";
 
 // --- Types ---
@@ -282,6 +283,7 @@ export function getNavV2Groups(t: TNav): NavV2Group[] {
         { nameKey: "storeCategories", name: t("storeCategories"), href: "/dashboard/store-categories", icon: Tag, iconColor: "text-pink-500" },
         { nameKey: "storeCoupons", name: t("storeCoupons"), href: "/dashboard/store-coupons", icon: Ticket, iconColor: "text-pink-500" },
         { nameKey: "storeAnalytics", name: t("storeAnalytics"), href: "/dashboard/store-analytics", icon: BarChart3, iconColor: "text-pink-500" },
+        { nameKey: "storeTemplates", name: t("storeTemplates"), href: "/dashboard/store-templates", icon: LayoutTemplate, iconColor: "text-pink-500" },
         { nameKey: "storeSettings", name: t("storeSettings"), href: "/dashboard/store-settings", icon: Settings, iconColor: "text-pink-500" },
       ],
     },

@@ -187,6 +187,7 @@ export const IX_NAV_SECTIONS: IXNavSection[] = [
           { key: "store-reviews" },
           { key: "store-returns" },
           { key: "store-analytics" },
+          { key: "store-templates" },
           { key: "store-settings" },
         ],
       },

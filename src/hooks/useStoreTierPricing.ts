@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { ClientPriceTier, ProductTierPrice } from "@/types/pricing-tier";
 
-interface StoreTierPricing {
+export interface StoreTierPricing {
   tier: ClientPriceTier | null;
   tierPrices: Map<string, number>; // productId -> tier price
   isB2B: boolean;
