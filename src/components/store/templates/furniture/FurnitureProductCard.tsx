@@ -2,7 +2,7 @@
  * Cartão de produto do template «Casa & Mobiliário».
  * Mostra só dados da ficha: imagens, nome, categoria (se visível na loja), preço
  * (mesmo cálculo do cartão clássico, com IVA/tarifa B2B), «Preço sob consulta» e
- * «Esgotado». Não mostra avaliações, dimensões, descontos nem condições comerciais.
+ * a disponibilidade do produto (Esgotado, Indisponível, Por encomenda). Não mostra avaliações, dimensões, descontos nem condições comerciais.
  */
 import { Link } from "react-router-dom";
 import { Package } from "lucide-react";
@@ -11,6 +11,7 @@ import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStore
 import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
+import { storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
 
 const eur = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" });
 
@@ -38,7 +39,9 @@ export function FurnitureProductCard({
   const image = product.images?.[primary] || product.images?.[0];
   const second = (product.images?.length ?? 0) > 1 ? product.images.find((_, i) => i !== primary) : undefined;
   const onRequest = !!product.price_on_request;
-  const outOfStock = product.stock_status === "out_of_stock";
+  // Disponibilidade por produto (Em stock / Por encomenda / Indisponível)
+  const availability = storeAvailabilityDisplay(product);
+  const outOfStock = !availability.purchasable;
   // Mesmo preço do cartão clássico (IVA do artigo, tarifa B2B), sem mostrar o «antes».
   const { price } = getStorePrice(product.base_price, product.id, tierPricing, product as never);
 
@@ -72,7 +75,10 @@ export function FurnitureProductCard({
           </div>
         )}
         {outOfStock && (
-          <span className="absolute left-2 top-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium">Esgotado</span>
+          <span className="absolute left-2 top-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium">{availability.label}</span>
+        )}
+        {availability.madeToOrder && (
+          <span className="absolute left-2 top-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium">{availability.label}</span>
         )}
       </div>
       <div className="mt-2 space-y-0.5">

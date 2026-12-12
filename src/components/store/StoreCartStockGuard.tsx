@@ -6,6 +6,7 @@ import { useStoreCart } from "@/contexts/StoreCartContext";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 import { formatMoney } from "@/lib/money";
 import type { CartUnavailableItem } from "@/hooks/useStoreCartOffers";
+import { lineIdOf } from "@/stores/useStoreCartStore";
 
 interface StoreCartStockGuardProps {
   unavailable: CartUnavailableItem[];
@@ -19,6 +20,9 @@ function reasonText(item: CartUnavailableItem): string {
   if (item.reason === "unpublished") {
     return "Este artigo já não está disponível na loja.";
   }
+  if (item.reason === "unavailable") {
+    return "Este artigo está indisponível de momento.";
+  }
   return "Este artigo esgotou.";
 }
 
@@ -27,9 +31,13 @@ function reasonText(item: CartUnavailableItem): string {
  * alternativas equivalentes reais (preço, IVA e stock atuais da base de dados).
  */
 export function StoreCartStockGuard({ unavailable, onResolved }: StoreCartStockGuardProps) {
-  const { addItem, removeItem, updateQuantity } = useStoreCart();
+  const { items, addItem, removeItem, updateQuantity } = useStoreCart();
 
   if (unavailable.length === 0) return null;
+
+  // O mesmo produto pode ter várias linhas (escolhas diferentes): o stock é do produto.
+  const linesOf = (productId: string) => items.filter((i) => i.productId === productId).map(lineIdOf);
+  const removeProduct = (productId: string) => linesOf(productId).forEach((id) => removeItem(id));
 
   return (
     <div className="space-y-3 rounded-xl border border-destructive/40 bg-destructive/5 p-3">
@@ -44,13 +52,13 @@ export function StoreCartStockGuard({ unavailable, onResolved }: StoreCartStockG
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {item.reason === "insufficient_stock" && item.availableQuantity > 0 && (
+            {item.reason === "insufficient_stock" && item.availableQuantity > 0 && linesOf(item.productId).length === 1 && (
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 onClick={() => {
-                  updateQuantity(item.productId, item.availableQuantity);
+                  updateQuantity(linesOf(item.productId)[0], item.availableQuantity);
                   toast.success(`Quantidade ajustada para ${item.availableQuantity}`);
                   onResolved?.();
                 }}
@@ -64,7 +72,7 @@ export function StoreCartStockGuard({ unavailable, onResolved }: StoreCartStockG
               variant="ghost"
               className="gap-1 text-muted-foreground"
               onClick={() => {
-                removeItem(item.productId);
+                removeProduct(item.productId);
                 onResolved?.();
               }}
             >
@@ -115,7 +123,7 @@ export function StoreCartStockGuard({ unavailable, onResolved }: StoreCartStockG
                           typeof alt.availableQuantity === "number"
                             ? Math.max(1, Math.min(item.requestedQuantity, alt.availableQuantity))
                             : item.requestedQuantity;
-                        removeItem(item.productId);
+                        removeProduct(item.productId);
                         addItem(
                           {
                             productId: alt.id,

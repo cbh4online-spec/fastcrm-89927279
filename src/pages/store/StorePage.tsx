@@ -24,6 +24,7 @@ import { StoreSeoHead } from "@/components/store/storefront/StoreSeoHead";
 import { StoreHeroSections } from "@/components/store/storefront/StoreHeroSections";
 import { StoreCatalogSection } from "@/components/store/storefront/StoreCatalogSection";
 import { StoreExitIntentPopup } from "@/components/store/StoreExitIntentPopup";
+import { parseProductPageConfig } from "@/lib/store/productPageConfig";
 import { StorePersonalizedSection } from "@/components/store/StorePersonalizedSection";
 import { useStoreProducts, useStoreCategories, useInfiniteStoreProducts, useStoreBrandFacets } from "@/hooks/useStoreProducts";
 import { useStoreTierPricing } from "@/hooks/useStoreTierPricing";
@@ -114,6 +115,8 @@ export default function StorePage() {
   }, [allProducts, filters, reviewStats, salesCounts]);
 
   const storeName = storeSettings?.store_name || "Loja";
+  // Definições por loja (store_settings.product_page_config): pop-up de desconto
+  const pageConfig = parseProductPageConfig((storeSettings as any)?.product_page_config);
   const activeFilterCount = countActiveFilters(filters);
   const showHero = !search && activeFilterCount === 0;
   const isFiltering = !!search || activeFilterCount > 0;
@@ -277,8 +280,8 @@ export default function StorePage() {
             <StoreCompareModal workspaceSlug={wsSlug} tierPricing={tierPricing} reviewStats={reviewStats} />
 
 
-            {/* Exit Intent Popup */}
-            {!isPreview && <StoreExitIntentPopup workspaceSlug={wsSlug} />}
+            {/* Pop-up de desconto ao sair: só nas lojas que o ativam (código fixo VOLTA10, não validado aqui) */}
+            {!isPreview && pageConfig.exit_popup_enabled && <StoreExitIntentPopup workspaceSlug={wsSlug} />}
             <StoreCookieConsent />
           </div>
         </>

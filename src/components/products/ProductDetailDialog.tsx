@@ -90,6 +90,8 @@ import { ProductDocumentsTab } from "./ProductDocumentsTab";
 import { ProductSpecsTab } from "./ProductSpecsTab";
 import { ProductStockTab } from "./ProductStockTab";
 import { ProductVariantsTab } from "./ProductVariantsTab";
+import { ProductStoreOptionsEditor } from "./ProductStoreOptionsEditor";
+import { ProductStoreAvailabilityEditor } from "./ProductStoreAvailabilityEditor";
 import { ProductAnalyticsTab } from "./ProductAnalyticsTab";
 import { ProductLifecycleTab } from "./ProductLifecycleTab";
 import { ProductSalesPlaybookTab } from "./ProductSalesPlaybookTab";
@@ -908,11 +910,13 @@ export function ProductDetailDialog({
                     <ProductSpecsTab product={product} />
                   </TabsContent>
 
-                  <TabsContent value="stock" className="mt-4">
+                  <TabsContent value="stock" className="mt-4 space-y-4">
+                    <ProductStoreAvailabilityEditor productId={product.id} />
                     <ProductStockTab product={product as any} />
                   </TabsContent>
 
-                  <TabsContent value="variants" className="mt-4">
+                  <TabsContent value="variants" className="mt-4 space-y-4">
+                    <ProductStoreOptionsEditor productId={product.id} />
                     <ProductVariantsTab
                       productId={product.id}
                       workspaceId={product.workspace_id}

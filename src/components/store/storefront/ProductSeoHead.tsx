@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { schemaAvailability, type AvailabilityLevel } from "@/lib/store/storeAvailability";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import { useStripPlatformSeo } from "./useStripPlatformSeo";
 
@@ -29,6 +30,8 @@ interface ProductSeoHeadProps {
   images: string[];
   primaryIndex: number;
   isOutOfStock: boolean;
+  /** Disponibilidade do produto: «Por encomenda» publica MadeToOrder, «Indisponível» Discontinued. */
+  availabilityLevel?: AvailabilityLevel;
   /** Rich image metadata for SEO */
   productImages?: ProductSeoImage[];
   /** Perguntas frequentes reais da ficha (AI Commerce) — geram rich snippets FAQPage. */
@@ -44,7 +47,7 @@ interface ProductSeoHeadProps {
 
 const ALLOWED_SCHEMA_TYPES = ["Product", "SoftwareApplication", "Service", "Course"];
 
-export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg, reviewCount, images, primaryIndex, isOutOfStock, productImages, faq, aiSeo }: ProductSeoHeadProps) {
+export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg, reviewCount, images, primaryIndex, isOutOfStock, availabilityLevel, productImages, faq, aiSeo }: ProductSeoHeadProps) {
   useStripPlatformSeo();
   const defaultCanonical = `${getPublicBaseUrl()}/store/${wsSlug}/product/${(product as any).store_slug || product.id}`;
   // Só aceita canonical do AI Commerce se apontar para esta própria loja.
@@ -90,7 +93,7 @@ export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg,
       "@type": "Offer",
       price,
       priceCurrency: currency,
-      availability: isOutOfStock ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+      availability: schemaAvailability({ level: availabilityLevel ?? (isOutOfStock ? "out_of_stock" : "in_stock") }),
       url: canonical,
     },
     ...(reviewCount > 0 ? {

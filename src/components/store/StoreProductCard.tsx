@@ -22,6 +22,10 @@ import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStore
 import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 import { StoreStockLevel } from "@/components/store/StoreStockLevel";
+import { storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
+import { productHasStoreOptions } from "@/lib/store/productOptions";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 interface StoreProductCardProps {
   product: StoreProduct;
@@ -78,7 +82,9 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
   const primaryIndex = product.primary_image_index ?? 0;
   const imageUrl = product.images?.[primaryIndex] || product.images?.[0];
   const secondImageUrl = product.images?.length > 1 ? product.images?.find((_, i) => i !== primaryIndex) : null;
-  const isOutOfStock = product.stock_status === "out_of_stock";
+  // Disponibilidade por produto (Em stock / Por encomenda / Indisponível)
+  const availability = storeAvailabilityDisplay(product);
+  const isOutOfStock = !availability.purchasable;
   const isPriceOnRequest = !!product.price_on_request;
   const pricing = getStorePrice(product.base_price, product.id, tierPricing, product);
   const { price: effectivePrice, isDiscounted, discountLabel } = pricing;
@@ -88,7 +94,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
   const isPopular = soldCount > 25;
 
   // Stock urgency
-  const showStockBar = product.track_stock && product.stock_quantity != null && product.stock_quantity > 0 && product.stock_quantity < 20;
+  const showStockBar = availability.showStockUrgency && product.track_stock && product.stock_quantity != null && product.stock_quantity > 0 && product.stock_quantity < 20;
   const stockPercent = showStockBar ? Math.min((product.stock_quantity! / 20) * 100, 100) : 0;
 
   // Savings percentage
@@ -103,12 +109,21 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
 
   const soldLabel = soldCount >= 500 ? "500+" : soldCount >= 100 ? "100+" : soldCount >= 50 ? "50+" : soldCount >= 10 ? `${soldCount}+` : null;
 
-  const canAddToCart = !isPriceOnRequest && !isOutOfStock && !(product.track_stock && product.stock_quantity != null && product.stock_quantity <= 0);
+  const canAddToCart = !isPriceOnRequest && availability.purchasable;
+
+  const navigate = useNavigate();
+  const needsOptions = productHasStoreOptions(product as any);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (!canAddToCart) return;
+    // Material/Tecido/Tamanho escolhem-se na ficha, antes do carrinho
+    if (needsOptions) {
+      toast.info("Escolha as opções do produto antes de adicionar ao carrinho.");
+      navigate(productHref);
+      return;
+    }
     addItem({
       productId: product.id,
       name: product.name,
@@ -188,6 +203,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                 stockQuantity={product.stock_quantity}
                 isDiscounted={isDiscounted && !pricing.isPromo}
                 compact
+                stockUrgency={availability.showStockUrgency}
               />
               {pricing.isPromo && pricing.lowestPrice30d && (
                 <StorePromoBadge
@@ -220,7 +236,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
             {isOutOfStock && (
               <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
                 <Badge variant="secondary" className="text-sm font-medium px-4 py-1">
-                  Esgotado
+                  {availability.label}
                 </Badge>
               </div>
             )}
@@ -276,30 +292,17 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                   <Heart className={cn("h-4 w-4 transition-colors", isInWishlist && "fill-destructive text-destructive")} />
                 </Button>
               )}
-              {/* Quick Buy — desktop only */}
+              {/* Botão único de compra (o atalho «Comprar agora» foi retirado para uniformizar) */}
               {!isPriceOnRequest && (
                 <>
-                  <div className="hidden sm:block">
-                    <StoreQuickBuyButton
-                      product={{
-                        id: product.id,
-                        name: product.name,
-                        price: effectivePrice,
-                        currency: product.currency,
-                        image: imageUrl,
-                        sku: product.sku || undefined,
-                      }}
-                      workspaceSlug={workspaceSlug}
-                      disabled={!canAddToCart}
-                      compact
-                    />
-                  </div>
                   {/* Cart — always visible */}
                   <Button
                     size="icon"
                     className="h-10 w-10 rounded-full shadow-lg transition-transform duration-200 active:scale-90"
                     onClick={handleAddToCart}
                     disabled={!canAddToCart}
+                    aria-label="Adicionar ao carrinho"
+                    title="Adicionar ao carrinho"
                   >
                     <ShoppingBag className="h-4 w-4" />
                   </Button>
@@ -335,12 +338,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                </p>
              )}
 
-            <StoreStockLevel
-              stockStatus={product.stock_status}
-              stockQuantity={product.stock_quantity}
-              trackStock={product.track_stock}
-              className="mt-0.5"
-            />
+            <StoreStockLevel product={product} className="mt-0.5" />
 
 
             {/* Stars + review count */}

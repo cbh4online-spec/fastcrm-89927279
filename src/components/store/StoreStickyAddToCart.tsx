@@ -65,7 +65,8 @@ export function StoreStickyAddToCart({
               disabled={isOutOfStock}
             >
               <ShoppingBag className="h-4 w-4" />
-              <span className="hidden sm:inline">Adicionar</span>
+              <span className="hidden sm:inline">Adicionar ao carrinho</span>
+              <span className="sr-only sm:hidden">Adicionar ao carrinho</span>
             </Button>
           </div>
         </motion.div>

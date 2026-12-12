@@ -5,10 +5,12 @@ import { useStoreCompare } from "@/contexts/StoreCompareContext";
 import { Star, Check, X, Package, ShoppingBag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStoreCart } from "@/contexts/StoreCartContext";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
+import { storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
+import { productHasStoreOptions } from "@/lib/store/productOptions";
 import { usePublicCategoryVisibility } from "@/hooks/useStoreProducts";
 import { publicCategoryLabel } from "@/lib/store/categoryTree";
 
@@ -22,6 +24,7 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
   const { items, removeItem, isOpen, setIsOpen } = useStoreCompare();
   const categoryVisibility = usePublicCategoryVisibility((items[0] as any)?.workspace_id);
   const { addItem: addToCart } = useStoreCart();
+  const navigate = useNavigate();
 
   // Fetch spec attributes for all compared products
   const productIds = items.map(p => p.id);
@@ -76,13 +79,13 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
       values: items.map((p) => p.billing_type === "recurring" ? "Subscrição" : "Compra única"),
     },
     {
-      label: "Stock",
-      values: items.map((p) =>
-        p.stock_status === "out_of_stock"
-          ? "Esgotado"
-          : p.track_stock && p.stock_quantity != null
-          ? `${p.stock_quantity} unid.`
-          : "Disponível"
+      label: "Disponibilidade",
+      values: items.map((p) => {
+        const d = storeAvailabilityDisplay(p);
+        if (d.madeToOrder) return d.detail ?? d.label;
+        if (!d.purchasable) return d.label;
+        return p.track_stock && p.stock_quantity != null ? `${p.stock_quantity} unid.` : "Disponível";
+      }
       ),
     },
   ];
@@ -179,6 +182,12 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
                             variant="outline"
                             className="text-xs"
                             onClick={() => {
+                              // Material/Tecido/Tamanho escolhem-se na ficha do produto
+                              if (productHasStoreOptions(product)) {
+                                setIsOpen(false);
+                                navigate(productHref);
+                                return;
+                              }
                               addToCart({
                                 productId: product.id,
                                 name: product.name,
@@ -188,10 +197,10 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
                                 sku: product.sku || undefined,
                               });
                             }}
-                            disabled={product.stock_status === "out_of_stock"}
+                            disabled={!storeAvailabilityDisplay(product).purchasable}
                           >
                             <ShoppingBag className="h-3.5 w-3.5 mr-1" />
-                            Adicionar
+                            Adicionar ao carrinho
                           </Button>
                           <Button
                             size="sm"

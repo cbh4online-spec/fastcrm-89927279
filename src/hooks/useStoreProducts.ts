@@ -13,6 +13,11 @@ import {
 
 export interface StoreProduct {
   id: string;
+  /** products.metadata->store_options (listas leves): escolhas Material/Tecido/Tamanho. */
+  store_options?: unknown;
+  /** products.metadata->store_availability: Em stock / Por encomenda / Indisponível e prazo. */
+  store_availability?: unknown;
+  stock_reserved?: number | null;
   /** Slug público usado no URL da loja (SEO). */
   store_slug?: string | null;
   workspace_id: string;
@@ -139,6 +144,10 @@ async function resolveCategoryFilterIds(workspaceId: string, categoryId: string)
   return descendantIds(tree, categoryId);
 }
 
+// Tipado como string: o caminho JSON (metadata->store_options) torna a inferência do cliente demasiado profunda.
+const STORE_LIST_SELECT: string =
+  "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, barcode, saft_product_code, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, created_at, workspace_id, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, store_options:metadata->store_options, store_availability:metadata->store_availability";
+
 export function useStoreProducts({ workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy, limit }: UseStoreProductsOptions) {
   return useQuery({
     queryKey: ["store-products", workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy, limit],
@@ -148,7 +157,7 @@ export function useStoreProducts({ workspaceId, categoryId, category, search, fe
       const tagMatchIds = await findStoreProductIdsByTag(workspaceId, normalizedSearch);
       let query = supabase
         .from("products")
-        .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, barcode, saft_product_code, stock_status, stock_quantity, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, created_at, workspace_id, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d")
+        .select(STORE_LIST_SELECT)
         .eq("workspace_id", workspaceId)
         .eq("store_published", true)
         .eq("ai_commerce_gate_blocked", false)
@@ -190,7 +199,7 @@ export function useStoreProducts({ workspaceId, categoryId, category, search, fe
 
       const { data, error } = await query;
       if (error) throw error;
-      return withDisplayTitles(addMatchedReferences((data || []) as StoreProduct[], normalizedSearch, variantMatches));
+      return withDisplayTitles(addMatchedReferences((data || []) as unknown as StoreProduct[], normalizedSearch, variantMatches));
     },
     enabled: !!workspaceId,
   });
@@ -206,7 +215,7 @@ export interface InfiniteStoreProductsOptions extends UseStoreProductsOptions {
   brands?: string[];
 }
 
-const FULL_SELECT = "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, barcode, saft_product_code, stock_status, stock_quantity, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, created_at, workspace_id, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, brand";
+const FULL_SELECT = "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, barcode, saft_product_code, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, created_at, workspace_id, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, brand, store_options:metadata->store_options, store_availability:metadata->store_availability";
 
 /**
  * Catálogo paginado. Constrói primeiro um índice leve de TODO o catálogo que
@@ -322,7 +331,7 @@ export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId
 
       let query = supabase
         .from("products")
-        .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url")
+        .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url")
         .eq("store_published", true)
         .eq("ai_commerce_gate_blocked", false)
         .eq("status", "active");
@@ -343,7 +352,7 @@ export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId
       if (!UUID_RE.test(productIdOrSlug) && productIdOrSlug.length >= 8) {
         let fallback = supabase
           .from("products")
-          .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url")
+          .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url")
           .eq("store_published", true)
         .eq("ai_commerce_gate_blocked", false)
           .eq("status", "active")

@@ -110,7 +110,7 @@ export default function StoreWishlistPage() {
                           }
                         >
                           <ShoppingBag className="h-3 w-3" />
-                          {isOut ? "Esgotado" : "Adicionar"}
+                          {isOut ? "Esgotado" : "Adicionar ao carrinho"}
                         </Button>
                         <Button variant="ghost" size="sm" onClick={() => handleRemove(p.id)}>
                           <Trash2 className="h-3 w-3" />

@@ -21,7 +21,6 @@ import { StoreCartDrawer } from "@/components/store/StoreCartDrawer";
 import { StoreImageZoom } from "@/components/store/StoreImageZoom";
 import { StoreStickyAddToCart } from "@/components/store/StoreStickyAddToCart";
 import { StoreMobileConversionBar } from "@/components/store/StoreMobileConversionBar";
-import { StoreQuickBuyButton } from "@/components/store/StoreQuickBuyButton";
 import { StoreOfferCountdown } from "@/components/store/StoreOfferCountdown";
 import { StoreAddToCartAnimation } from "@/components/store/StoreAddToCartAnimation";
 import { StoreFooter } from "@/components/store/StoreFooter";
@@ -43,6 +42,13 @@ import { StoreStockLevel } from "@/components/store/StoreStockLevel";
 import { StoreProductConditionBadge } from "@/components/store/StoreProductConditionBadge";
 import { StoreOfferDialog } from "@/components/store/StoreOfferDialog";
 import { StorePurchasePanel } from "@/components/store/purchase/StorePurchasePanel";
+import {
+  StoreProductOptionsPicker,
+  type OptionSelection,
+} from "@/components/store/purchase/StoreProductOptionsPicker";
+import { describeOptionProblem, parseStoreOptions, validateStoreOptionSelection } from "@/lib/store/productOptions";
+import { storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
+import { toast } from "sonner";
 
 import { StorePriceRequestDialog } from "@/components/store/StorePriceRequestDialog";
 import { StoreProductAlertWidget } from "@/components/store/StoreProductAlertWidget";
@@ -111,7 +117,7 @@ import {
   Info,
   type LucideIcon,
 } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 import { trackViewItem, trackAddToCart } from "@/lib/ecommerceTracking";
@@ -285,8 +291,20 @@ export default function StoreProductPage() {
   const { data: tierPricing } = useStoreTierPricing(resolvedWsId);
   const { data: storeSettings } = usePublicStoreSettings(resolvedWsId || "");
   const pageConfig = parseProductPageConfig((storeSettings as any)?.product_page_config);
+  // Escolhas do produto (Material, Tecido, Tamanho) configuradas na ficha — products.metadata.store_options
+  const productMetadata = (product as any)?.metadata;
+  const optionGroups = useMemo(() => parseStoreOptions(productMetadata), [productMetadata]);
+  const [optionSelection, setOptionSelection] = useState<OptionSelection>({});
+  const [showOptionErrors, setShowOptionErrors] = useState(false);
+  const optionsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    setOptionSelection({});
+    setShowOptionErrors(false);
+  }, [product?.id]);
   const storeName = storeSettings?.store_name || "Loja";
-  const isOutOfStock = product?.stock_status === "out_of_stock";
+  // Disponibilidade por produto (Em stock / Por encomenda / Indisponível) — products.metadata.store_availability
+  const availability = product ? storeAvailabilityDisplay(product as any) : null;
+  const isOutOfStock = !availability?.purchasable;
   const isPriceOnRequest = !!product?.price_on_request;
   const pricing = product ? getStorePrice(product.base_price, product.id, tierPricing, product) : null;
   const { average: reviewAvg, count: reviewCount } = useStoreReviewStats(product?.id);
@@ -341,6 +359,13 @@ export default function StoreProductPage() {
 
   const handleAddToCart = () => {
     if (!product || isOutOfStock) return;
+    const validation = validateStoreOptionSelection(optionGroups, optionSelection);
+    if (!validation.ok) {
+      setShowOptionErrors(true);
+      toast.error(describeOptionProblem(product.name, validation) || "Escolha as opções do produto");
+      optionsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     const primaryIndex = product.primary_image_index ?? 0;
     addItem(
       {
@@ -350,6 +375,8 @@ export default function StoreProductPage() {
         currency: product.currency,
         image: product.images?.[primaryIndex] || product.images?.[0],
         sku: product.sku || undefined,
+        options: validation.options.length > 0 ? validation.options : undefined,
+        madeToOrderLeadTime: availability?.madeToOrder ? availability.leadTime ?? undefined : undefined,
       },
       quantity
     );
@@ -414,8 +441,9 @@ export default function StoreProductPage() {
   }
 
   // Smart Offer Page — new engine (backoffice-configurable via products.metadata.offer_page).
+  // Produtos com escolhas usam sempre a ficha normal, onde as opções são escolhidas antes do carrinho.
   const offerConfig = parseOfferPageConfig((product as any).metadata);
-  if (offerConfig) {
+  if (offerConfig && optionGroups.length === 0) {
     return <StoreSmartOfferPage config={offerConfig} product={product} workspaceSlug={wsSlug} />;
   }
 
@@ -446,6 +474,7 @@ export default function StoreProductPage() {
         images={images}
         primaryIndex={primaryIndex}
         isOutOfStock={isOutOfStock}
+        availabilityLevel={availability?.level}
         faq={storeContent.faq}
       />
 
@@ -683,11 +712,7 @@ export default function StoreProductPage() {
                 </ul>
               )}
 
-              <StoreStockLevel
-                stockStatus={product.stock_status}
-                stockQuantity={product.stock_quantity}
-                trackStock={product.track_stock}
-              />
+              <StoreStockLevel product={product as any} />
 
               <StoreProductBadges
                 createdAt={product.created_at}
@@ -696,6 +721,7 @@ export default function StoreProductPage() {
                 isDiscounted={pricing?.isDiscounted}
                 isFeatured={product.store_featured}
                 compact={false}
+                stockUrgency={availability?.showStockUrgency ?? true}
               />
               <StoreProductConditionBadge condition={(product as any).product_condition} compact={false} />
 
@@ -773,11 +799,16 @@ export default function StoreProductPage() {
                 {/* Stock status */}
                 {!isPriceOnRequest && (
                   isOutOfStock ? (
-                    <Badge variant="secondary">Esgotado</Badge>
+                    <Badge variant="secondary">{availability?.label ?? "Esgotado"}</Badge>
+                  ) : availability?.madeToOrder ? (
+                    <Badge variant="outline" className="border-primary/30 bg-primary/5 text-primary">
+                      <Clock className="h-3 w-3 mr-1" />
+                      {availability.label}
+                    </Badge>
                   ) : (
                     <Badge variant="outline" className="text-green-600 border-green-200 bg-green-50">
                       <Check className="h-3 w-3 mr-1" />
-                      Em stock
+                      {availability?.label ?? "Em stock"}
                     </Badge>
                   )
                 )}
@@ -788,6 +819,7 @@ export default function StoreProductPage() {
                     trackStock={product.track_stock}
                     stockQuantity={product.stock_quantity}
                     isOutOfStock={isOutOfStock}
+                    stockUrgency={availability?.showStockUrgency ?? true}
                     promoEndsAt={(product as any).offer_ends_at || pricing?.promoEndAt || null}
                     soldLabel={soldLabel}
                   />
@@ -800,7 +832,11 @@ export default function StoreProductPage() {
                   <div className="flex items-center gap-2 text-sm bg-muted/50 rounded-xl p-3">
                     <Truck className="h-4 w-4 text-primary flex-shrink-0" />
                     <span className="text-muted-foreground">
-                      Entrega estimada: <span className="font-semibold text-foreground">{getEstimatedDelivery()}</span>
+                      {availability?.detail ? (
+                        <span className="font-semibold text-foreground">{availability.detail}</span>
+                      ) : (
+                        <>Entrega estimada: <span className="font-semibold text-foreground">{getEstimatedDelivery()}</span></>
+                      )}
                     </span>
                   </div>
                 )}
@@ -829,6 +865,17 @@ export default function StoreProductPage() {
                     </>
                   ) : (
                     <>
+                      {optionGroups.length > 0 && (
+                        <div ref={optionsRef}>
+                          <StoreProductOptionsPicker
+                            groups={optionGroups}
+                            value={optionSelection}
+                            onChange={setOptionSelection}
+                            showErrors={showOptionErrors}
+                            disabled={isOutOfStock}
+                          />
+                        </div>
+                      )}
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                         <span className="text-sm font-medium">Qtd:</span>
                         <div className="flex items-center border rounded-xl overflow-hidden">
@@ -878,7 +925,7 @@ export default function StoreProductPage() {
                         storeName={storeName}
                         contactEmail={storeSettings?.notification_email}
                         directBullets={[
-                          `Entrega estimada: ${getEstimatedDelivery()}`,
+                          availability?.detail ?? `Entrega estimada: ${getEstimatedDelivery()}`,
                           pageConfig.trust_returns_text,
                           "Pagamento seguro",
                         ]}
@@ -903,22 +950,19 @@ export default function StoreProductPage() {
                         }
                       />
 
-                      <span ref={addToCartRef} aria-hidden="true" className="block h-0" />
+                      {/* Botão único de compra quando o painel de decisão (que já tem o seu) está desligado */}
+                      {!pageConfig.purchase_modes_enabled && (
+                        <Button
+                          className="w-full h-12 gap-2 rounded-xl text-base"
+                          onClick={handleAddToCart}
+                          disabled={isOutOfStock}
+                        >
+                          <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+                          Adicionar ao carrinho
+                        </Button>
+                      )}
 
-                      <StoreQuickBuyButton
-                        product={{
-                          id: product.id,
-                          name: product.name,
-                          price: pricing?.price ?? product.base_price,
-                          currency: product.currency,
-                          image: images[primaryIndex] || images[0],
-                          sku: product.sku || undefined,
-                        }}
-                        workspaceSlug={wsSlug}
-                        disabled={isOutOfStock}
-                        quantity={quantity}
-                        className="w-full h-12 text-base"
-                      />
+                      <span ref={addToCartRef} aria-hidden="true" className="block h-0" />
 
                       <StoreProductAlertWidget
                         productId={product.id}
@@ -938,7 +982,9 @@ export default function StoreProductPage() {
                   <div className="flex items-center gap-1">
                     <Truck className="h-3.5 w-3.5 text-primary" />
                     <span>
-                      {(storeSettings as any)?.delivery_business_days
+                      {availability?.madeToOrder
+                        ? "Portes calculados no checkout"
+                        : (storeSettings as any)?.delivery_business_days
                         ? `Entrega em ${businessDaysLabel((storeSettings as any).delivery_business_days)} · portes no checkout`
                         : "Portes calculados no checkout"}
                     </span>
@@ -1040,7 +1086,8 @@ export default function StoreProductPage() {
             sourceAvailable={!isOutOfStock}
           />
 
-          {/* Cross-sell por histórico de vendas */}
+          {/* Cross-sell em conjunto («Total do bundle») — desligado com os packs nas definições da loja */}
+          {pageConfig.bundles_enabled && (
           <StoreBoughtTogether
             productId={product.id}
             categoryId={product.store_category_id}
@@ -1048,6 +1095,7 @@ export default function StoreProductPage() {
             currentPrice={pricing?.price ?? product.base_price}
             currency={product.currency}
           />
+          )}
 
           {/* Sugestões automáticas — apenas quando a ficha ainda não tem relações validadas */}
           {!relations.hasRelations && (
@@ -1132,6 +1180,7 @@ export default function StoreProductPage() {
             workspaceSlug={wsSlug}
             isOutOfStock={isOutOfStock}
             triggerRef={addToCartRef as React.RefObject<HTMLElement>}
+            onAddToCart={handleAddToCart}
           />
         )}
 

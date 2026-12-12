@@ -25,6 +25,8 @@ export interface ProductPageConfig {
   purchase_modes_enabled: boolean;
   /** Painel de decisão: bloco de contacto com a loja */
   seller_contact_enabled: boolean;
+  /** Pop-up de desconto ao sair da página inicial da loja (desligado por omissão). */
+  exit_popup_enabled: boolean;
 }
 
 export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
@@ -44,6 +46,7 @@ export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
   qa_allow_questions: true,
   purchase_modes_enabled: true,
   seller_contact_enabled: true,
+  exit_popup_enabled: false,
 };
 
 /** Normaliza o JSON guardado, aplicando defaults a campos em falta. */
@@ -73,5 +76,6 @@ export function parseProductPageConfig(raw: unknown): ProductPageConfig {
     qa_allow_questions: bool("qa_allow_questions"),
     purchase_modes_enabled: bool("purchase_modes_enabled"),
     seller_contact_enabled: bool("seller_contact_enabled"),
+    exit_popup_enabled: bool("exit_popup_enabled"),
   };
 }

@@ -1,4 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { formatStoreOptions, type SelectedStoreOption } from "@/lib/store/productOptions";
+import { madeToOrderDetail } from "@/lib/store/storeAvailability";
 import { Helmet } from "react-helmet-async";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useStoreOrderDetail } from "@/hooks/useStoreOrderDetail";
@@ -46,7 +48,7 @@ export default function StoreOrderDetailPage() {
 
   const status = order.status as string;
   const statusConf = ORDER_STATUS_CONFIG[status] || { label: status, color: "bg-muted" };
-  const items = Array.isArray(order.items) ? (order.items as Array<{ name: string; quantity: number; unit_price: number; sku?: string }>) : [];
+  const items = Array.isArray(order.items) ? (order.items as Array<{ name: string; quantity: number; unit_price: number; sku?: string; options?: SelectedStoreOption[]; fulfilment?: string; lead_time?: string }>) : [];
   const handleStatus = (s: string) => updateStatus.mutate({ id: id!, status: s, oldStatus: status });
 
   return (
@@ -104,6 +106,14 @@ export default function StoreOrderDetailPage() {
                         <span>
                           {item.name} × {item.quantity}
                           {item.sku && <span className="text-muted-foreground ml-1">({item.sku})</span>}
+                          {Array.isArray(item.options) && item.options.length > 0 && (
+                            <span className="block text-xs text-muted-foreground">{formatStoreOptions(item.options)}</span>
+                          )}
+                          {item.fulfilment === "made_to_order" && (
+                            <Badge variant="outline" className="mt-1 block w-fit text-[11px] border-primary/30 text-primary">
+                              {madeToOrderDetail(item.lead_time)}
+                            </Badge>
+                          )}
                         </span>
                         <span className="font-medium">€{(item.unit_price * item.quantity).toFixed(2)}</span>
                       </div>

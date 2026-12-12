@@ -98,7 +98,7 @@ export function StoreAIAccessories({
                 }}
               >
                 <Plus className="h-3.5 w-3.5" />
-                Adicionar
+                Adicionar ao carrinho
               </Button>
             </div>
           ))}

@@ -15,6 +15,8 @@ import {
 import { Plus, Pencil, Trash2, Layers, Loader2 } from "lucide-react";
 import { useProductVariants, useCreateVariant, useUpdateVariant, useDeleteVariant, ProductVariant } from "@/hooks/useProductVariants";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { ProductStoreOptionsEditor } from "./ProductStoreOptionsEditor";
+import { ProductStoreAvailabilityEditor } from "./ProductStoreAvailabilityEditor";
 
 interface Props {
   productId: string;
@@ -109,6 +111,9 @@ export function ProductVariantsManager({ productId }: Props) {
   const isSaving = createVariant.isPending || updateVariant.isPending;
 
   return (
+    <>
+    <ProductStoreAvailabilityEditor productId={productId} />
+    <ProductStoreOptionsEditor productId={productId} />
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
@@ -252,5 +257,6 @@ export function ProductVariantsManager({ productId }: Props) {
         </DialogContent>
       </Dialog>
     </Card>
+    </>
   );
 }
