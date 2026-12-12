@@ -138,8 +138,11 @@ export function StoreIdentitySettings({ form, setForm, slugError }: StoreIdentit
         <Separator />
         <div className="flex items-center justify-between">
           <div>
-            <Label>Mostrar Categorias</Label>
-            <p className="text-xs text-muted-foreground">Filtros de categoria na loja</p>
+            <Label>Mostrar cards de categorias</Label>
+            <p className="text-xs text-muted-foreground">
+              Faixa de cards no topo e grelha de categorias na página inicial da loja. O menu «Categorias» e os filtros continuam
+              disponíveis. Para esconder uma categoria em concreto, use Produtos → Categorias → «Visível na loja».
+            </p>
           </div>
           <Switch
             checked={form.show_categories}
