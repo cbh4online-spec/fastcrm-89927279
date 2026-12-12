@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildCategoryOptions, matchExistingCategory } from "./categoryOptions";
+import {
+  ancestorIds,
+  buildCategoryOptions,
+  buildCategoryTree,
+  eligibleParentOptions,
+  findUniqueCategoryByName,
+  matchExistingCategory,
+  searchCategoryTree,
+} from "./categoryOptions";
 
 const cats = [
   { id: "m", name: "Mobiliário", parent_id: null, position: 1 },
@@ -51,5 +59,52 @@ describe("matchExistingCategory", () => {
     expect(matchExistingCategory("Sofas", cats)).toBeNull();
     expect(matchExistingCategory("", cats)).toBeNull();
     expect(matchExistingCategory(undefined, cats)).toBeNull();
+  });
+});
+
+
+const arvore = [
+  { id: "mob", name: "Mobiliário", parent_id: null, position: 0 },
+  { id: "sof", name: "Sofás", parent_id: "mob", position: 0 },
+  { id: "chs", name: "Chaise Longue", parent_id: "sof", position: 0 },
+  { id: "acs1", name: "Acessórios", parent_id: "sof", position: 1 },
+  { id: "cam", name: "Camas", parent_id: null, position: 1 },
+  { id: "acs2", name: "Acessórios", parent_id: "cam", position: 0 },
+];
+
+describe("árvore de categorias do produto", () => {
+  it("constrói a hierarquia com caminhos", () => {
+    const t = buildCategoryTree(arvore);
+    expect(t.map((n) => n.name)).toEqual(["Mobiliário", "Camas"]);
+    expect(t[0].children[0].children.map((n) => n.path)).toEqual([
+      "Mobiliário › Sofás › Chaise Longue",
+      "Mobiliário › Sofás › Acessórios",
+    ]);
+  });
+
+  it("pesquisa sem acentos mostra as correspondências e abre as categorias acima", () => {
+    const t = buildCategoryTree(arvore);
+    const r = searchCategoryTree(t, "chaise")!;
+    expect([...r.show].sort()).toEqual(["chs", "mob", "sof"]);
+    expect([...r.expand].sort()).toEqual(["mob", "sof"]);
+    expect(searchCategoryTree(t, "   ")).toBeNull();
+    const sofas = searchCategoryTree(t, "sofas")!; // sem acento
+    expect(sofas.show.has("chs")).toBe(true); // subcategorias da encontrada ficam escolhíveis
+  });
+
+  it("abre a árvore até à categoria escolhida", () => {
+    expect(ancestorIds(buildCategoryTree(arvore), "chs")).toEqual(["mob", "sof"]);
+    expect(ancestorIds(buildCategoryTree(arvore), null)).toEqual([]);
+  });
+
+  it("nome repetido em dois ramos não é adivinhado", () => {
+    expect(findUniqueCategoryByName("acessórios", arvore)).toBeNull();
+    expect(findUniqueCategoryByName(" camas ", arvore)?.id).toBe("cam");
+    expect(findUniqueCategoryByName("Inexistente", arvore)).toBeNull();
+  });
+
+  it("categoria superior: exclui a própria e as suas subcategorias", () => {
+    expect(eligibleParentOptions(arvore, "sof").map((o) => o.id)).toEqual(["mob", "cam", "acs2"]);
+    expect(eligibleParentOptions(arvore).map((o) => o.id)).toHaveLength(6);
   });
 });

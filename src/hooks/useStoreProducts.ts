@@ -4,7 +4,7 @@ import { sortRecommended, type RankableProduct } from "@/lib/store/recommendedRa
 import { useMemo } from "react";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { descendantIds, countByVisibleRoot, visibleRoots, type CategoryNode } from "@/lib/store/categoryTree";
+import { descendantIds, countByVisibleRoot, visibleRoots, visibleCategoryIds, type CategoryNode } from "@/lib/store/categoryTree";
 import {
   buildStorefrontProductSearchFilter,
   getMatchingProductReference,
@@ -78,6 +78,8 @@ interface UseStoreProductsOptions {
   minPrice?: number;
   maxPrice?: number;
   sortBy?: "price_asc" | "price_desc" | "name" | "newest";
+  /** Máximo de produtos (ex.: faixas de produtos dos templates). */
+  limit?: number;
 }
 
 type VariantSearchMatch = { product_id: string; sku: string | null };
@@ -146,9 +148,9 @@ async function resolveCategoryFilterIds(workspaceId: string, categoryId: string)
 const STORE_LIST_SELECT: string =
   "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, barcode, saft_product_code, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, created_at, workspace_id, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, store_options:metadata->store_options, store_availability:metadata->store_availability";
 
-export function useStoreProducts({ workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy }: UseStoreProductsOptions) {
+export function useStoreProducts({ workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy, limit }: UseStoreProductsOptions) {
   return useQuery({
-    queryKey: ["store-products", workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy],
+    queryKey: ["store-products", workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy, limit],
     queryFn: async () => {
       const normalizedSearch = normalizeStorefrontSearchTerm(search);
       const variantMatches = await findVariantReferences(workspaceId, normalizedSearch);
@@ -192,6 +194,8 @@ export function useStoreProducts({ workspaceId, categoryId, category, search, fe
       } else {
         query = query.order("store_sort_order", { ascending: true }).order("name", { ascending: true });
       }
+
+      if (limit) query = query.limit(limit);
 
       const { data, error } = await query;
       if (error) throw error;
@@ -369,6 +373,44 @@ export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId
 
     enabled: !!productIdOrSlug && !!workspaceId,
   });
+}
+
+/**
+ * IDs das categorias visíveis na loja (a própria e todas as de cima com «Mostrar na loja online»).
+ * Partilha a leitura da árvore com useStoreCategories. `undefined` enquanto carrega.
+ */
+export function usePublicCategoryVisibility(workspaceId: string | null | undefined): Set<string> | undefined {
+  const treeQ = useQuery({
+    queryKey: ["store-category-tree-rpc", workspaceId],
+    queryFn: () => fetchPublicCategoryTree(workspaceId!),
+    enabled: !!workspaceId,
+    staleTime: 5 * 60 * 1000,
+  });
+  return useMemo(
+    () => (treeQ.data && workspaceId ? visibleCategoryIds(treeQ.data, workspaceId) : undefined),
+    [treeQ.data, workspaceId],
+  );
+}
+
+/**
+ * Árvore pública completa (todas as categorias devolvidas pela RPC, incluindo as
+ * ocultas que a RPC mostra a membros) + produtos publicados por categoria.
+ * A visibilidade é decidida depois por `visibleCategoryIds` (templates da loja).
+ */
+export function useStoreCategoryTreeWithCounts(workspaceId: string | undefined) {
+  const treeQ = useQuery({
+    queryKey: ["store-category-tree-rpc", workspaceId],
+    queryFn: () => fetchPublicCategoryTree(workspaceId!),
+    enabled: !!workspaceId,
+    staleTime: 5 * 60 * 1000,
+  });
+  const rowsQ = useStoreFacetRows(workspaceId, (rows) => rows.filter((r) => r.store_category_id));
+  return {
+    tree: treeQ.data as PublicCategoryRow[] | undefined,
+    productRows: rowsQ.data as Array<{ store_category_id: string | null; workspace_id?: string | null }> | undefined,
+    isLoading: treeQ.isLoading || rowsQ.isLoading,
+    isError: treeQ.isError || rowsQ.isError,
+  };
 }
 
 export function useStoreCategories(workspaceId: string) {

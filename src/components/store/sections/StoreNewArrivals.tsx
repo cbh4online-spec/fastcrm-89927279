@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { Sparkles, Package, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { StoreProduct } from "@/hooks/useStoreProducts";
+import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStoreProducts";
+import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 
@@ -14,6 +15,7 @@ interface StoreNewArrivalsProps {
 }
 
 export function StoreNewArrivals({ products, workspaceSlug }: StoreNewArrivalsProps) {
+  const categoryVisibility = usePublicCategoryVisibility(products[0]?.workspace_id);
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
@@ -118,9 +120,9 @@ export function StoreNewArrivals({ products, workspaceSlug }: StoreNewArrivalsPr
                     </div>
                   </div>
                   <div className="p-3.5 space-y-1.5">
-                    {product.category && (
+                    {publicCategoryLabel(product, categoryVisibility) && (
                       <p className="text-[10px] font-semibold text-primary/70 uppercase tracking-widest">
-                        {product.category}
+                        {publicCategoryLabel(product, categoryVisibility)}
                       </p>
                     )}
                     <p className="text-sm font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-tight">

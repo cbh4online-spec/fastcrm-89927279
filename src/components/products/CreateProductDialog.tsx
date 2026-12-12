@@ -72,7 +72,7 @@ import { usePricingRules, resolveSuggestedOperationalCostPct } from "@/hooks/use
 import { useProductTypes, useBillingTypes } from "@/hooks/useProductSettings";
 import { ProductPublishingPanel } from "./ProductPublishingPanel";
 import { ProductCategoryPicker } from "./ProductCategoryPicker";
-import { matchExistingCategory } from "@/lib/products/categoryOptions";
+import { findUniqueCategoryByName } from "@/lib/products/categoryOptions";
 import { supabase } from "@/integrations/supabase/client";
 
 const DRAFT_STORAGE_KEY = "product-form-draft";
@@ -122,6 +122,8 @@ export function CreateProductDialog({
   const [name, setName] = useState("");
   const [productType, setProductType] = useState<ProductType>("simple");
   const [category, setCategory] = useState("");
+  // Categoria ligada (products.store_category_id): a escolha na árvore é feita por id
+  const [categoryId, setCategoryId] = useState<string | null>(null);
   const [basePrice, setBasePrice] = useState("");
   const [currency, setCurrency] = useState("EUR");
   const [billingType, setBillingType] = useState<BillingType>("one-off");
@@ -314,6 +316,7 @@ export function CreateProductDialog({
       setName(product.name);
       setProductType(product.product_type);
       setCategory(product.category || "");
+      setCategoryId((product as any).store_category_id ?? null);
       setBasePrice(product.base_price.toString());
       setCurrency(product.currency);
       setBillingType(product.billing_type);
@@ -487,6 +490,7 @@ export function CreateProductDialog({
     setName("");
     setProductType("simple");
     setCategory("");
+    setCategoryId(null);
     setBasePrice("");
     setCurrency("EUR");
     setBillingType("one-off");
@@ -538,10 +542,16 @@ export function CreateProductDialog({
   };
 
   const handleActualSubmit = async () => {
+    // Categoria: por id; sem id (rascunho/produto antigo) só se o nome corresponder a UMA categoria.
+    // Texto antigo sem correspondência e não alterado numa edição não é regravado (não cria nem adivinha).
+    const resolvedCategoryId = categoryId ?? findUniqueCategoryByName(category, existingCategories ?? [])?.id ?? null;
+    const keepLegacyCategory = isEditing && !resolvedCategoryId && !!category && category === (product?.category || "");
     const data: any = {
       name,
       product_type: productType,
-      category: category || undefined,
+      // Limpar a categoria numa edição grava null (antes ficava a antiga)
+      category: keepLegacyCategory ? undefined : category || (isEditing ? null : undefined),
+      store_category_id: keepLegacyCategory ? undefined : resolvedCategoryId || (isEditing ? null : undefined),
       base_price: parseFloat(basePrice) || 0,
       currency,
       billing_type: billingType,
@@ -755,9 +765,13 @@ export function CreateProductDialog({
   // AI Assistant handlers
   // Sugestões (IA/pesquisa) só são aceites se a categoria já existir — nunca criam categorias novas
   const handleApplyCategory = (cat: string) => {
-    const match = matchExistingCategory(cat, existingCategories ?? []);
-    if (match) setCategory(match);
-    else if (cat?.trim()) toast.info(`Categoria sugerida «${cat.trim()}» não existe. Escolha uma categoria existente.`);
+    const match = findUniqueCategoryByName(cat, existingCategories ?? []);
+    if (match) {
+      setCategory(match.name);
+      setCategoryId(match.id);
+    } else if (cat?.trim()) {
+      toast.info(`Categoria sugerida «${cat.trim()}» não corresponde a uma única categoria existente. Escolha-a na lista.`);
+    }
   };
   const handleApplyDescription = (desc: string) => setShortDescription(desc);
   const handleApplyProductType = (type: ProductType) => setProductType(type);
@@ -1101,7 +1115,15 @@ export function CreateProductDialog({
 
                 <div className="space-y-2">
                   <Label htmlFor="category">Categoria</Label>
-                  <ProductCategoryPicker id="category" value={category} onChange={setCategory} />
+                  <ProductCategoryPicker
+                    id="category"
+                    value={category}
+                    categoryId={categoryId}
+                    onChange={(name, id) => {
+                      setCategory(name);
+                      setCategoryId(id);
+                    }}
+                  />
                 </div>
               </div>
 

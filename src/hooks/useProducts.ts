@@ -200,8 +200,8 @@ export function useCreateProduct() {
         }
       }
 
-      // Ensure category exists in product_categories table
-      await ensureCategoryExists(input.category, currentWorkspace.id);
+      // Ensure category exists in product_categories table (escolha por id já é uma categoria existente)
+      if (!input.store_category_id) await ensureCategoryExists(input.category ?? undefined, currentWorkspace.id);
 
       const inputAny = input as any;
       const hasUserPlaybook =
@@ -378,8 +378,8 @@ export function useUpdateProduct() {
 
   return useMutation({
     mutationFn: async ({ id, ...input }: UpdateProductInput) => {
-      // Ensure category exists if being updated
-      if (input.category && currentWorkspace?.id) {
+      // Ensure category exists if being updated (escolha por id já é uma categoria existente)
+      if (input.category && !input.store_category_id && currentWorkspace?.id) {
         await ensureCategoryExists(input.category, currentWorkspace.id);
       }
 
@@ -392,6 +392,7 @@ export function useUpdateProduct() {
       if (input.product_type !== undefined) updateData.product_type = input.product_type;
       if (input.status !== undefined) updateData.status = input.status;
       if (input.category !== undefined) updateData.category = input.category;
+      if (input.store_category_id !== undefined) updateData.store_category_id = input.store_category_id;
       if (input.base_price !== undefined) updateData.base_price = input.base_price;
       if (input.currency !== undefined) updateData.currency = input.currency;
       if (input.billing_type !== undefined) updateData.billing_type = input.billing_type;

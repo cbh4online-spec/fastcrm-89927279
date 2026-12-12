@@ -9,7 +9,8 @@ import { getStorePrice } from "@/hooks/useStoreTierPricing";
 import { StoreProductBadges } from "@/components/store/StoreProductBadges";
 import { cn } from "@/lib/utils";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
-import type { StoreProduct } from "@/hooks/useStoreProducts";
+import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStoreProducts";
+import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 
 import { productHasStoreOptions } from "@/lib/store/productOptions";
@@ -30,6 +31,7 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
   const { addItem } = useStoreCart();
   const [quantity, setQuantity] = useState(1);
   const primaryIndex = product.primary_image_index ?? 0;
+  const categoryLabel = publicCategoryLabel(product, usePublicCategoryVisibility(product.workspace_id));
   const imageUrl = product.images?.[primaryIndex] || product.images?.[0];
   const availability = storeAvailabilityDisplay(product);
   const isOutOfStock = !availability.purchasable;
@@ -107,8 +109,8 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
           {/* Info */}
           <div className="p-6 flex flex-col gap-4">
             <DialogHeader className="text-left">
-              {product.category && (
-                <p className="text-[11px] font-semibold text-primary/70 uppercase tracking-widest">{product.category}</p>
+              {categoryLabel && (
+                <p className="text-[11px] font-semibold text-primary/70 uppercase tracking-widest">{categoryLabel}</p>
               )}
               <DialogTitle className="text-xl font-bold leading-tight">{product.name}</DialogTitle>
             </DialogHeader>

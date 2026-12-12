@@ -1,0 +1,165 @@
+import { describe, expect, it } from "vitest";
+import {
+  LIMITS,
+  buildPreviewUrl,
+  defaultTemplateConfig,
+  moveSection,
+  parseTemplateConfig,
+  publishState,
+  publishSummary,
+  readPreviewRequest,
+  readableTextColor,
+  resolveStorefrontConfig,
+  setSectionVisible,
+  switchTemplate,
+} from "./storeTemplates";
+
+const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+
+describe("parseTemplateConfig", () => {
+  it("JSON inválido ou vazio → Clássico (loja atual), sem lançar", () => {
+    for (const raw of [null, undefined, "x", 42, [], {}]) {
+      const c = parseTemplateConfig(raw);
+      expect(c.template).toBe("classic");
+      expect(c.sections).toEqual([]);
+      expect(c.benefits).toEqual([]);
+    }
+  });
+
+  it("template desconhecido cai para Clássico", () => {
+    expect(parseTemplateConfig({ template: "marca-x" }).template).toBe("classic");
+  });
+
+  it("mobiliário: mantém a ordem guardada, remove duplicados/desconhecidas, acrescenta as em falta, topo sempre no topo", () => {
+    const c = parseTemplateConfig({
+      template: "furniture",
+      sections: [
+        { id: "featured_products", visible: false },
+        { id: "benefits", visible: true },
+        { id: "featured_products", visible: true },
+        { id: "nao-existe", visible: true },
+        { id: "hero" },
+      ],
+    });
+    expect(c.sections.map((s) => s.id)).toEqual([
+      "benefits",
+      "rooms_nav",
+      "featured_products",
+      "hero",
+      "popular_categories",
+      "category_products",
+    ]);
+    expect(c.sections.find((s) => s.id === "featured_products")!.visible).toBe(false);
+  });
+
+  it("benefícios: só texto escrito pelo workspace, limitado e com ícone válido", () => {
+    const c = parseTemplateConfig({
+      template: "furniture",
+      benefits: [
+        { icon: "truck", text: "  Entrega   em Lisboa " },
+        { icon: "hack", text: "Pagamento seguro" },
+        { icon: "truck", text: "   " },
+        { text: "x".repeat(200) },
+        { text: "4" },
+        { text: "5" },
+      ],
+    });
+    expect(c.benefits).toHaveLength(LIMITS.benefits);
+    expect(c.benefits[0]).toEqual({ icon: "truck", text: "Entrega em Lisboa" });
+    expect(c.benefits[1].icon).toBe("sparkles");
+    expect(c.benefits[2].text).toHaveLength(LIMITS.benefitText);
+  });
+
+  it("ids de categorias: só UUID, sem duplicados, limitados", () => {
+    const c = parseTemplateConfig({
+      template: "furniture",
+      rooms: [U(1), U(1), "drop table", 5, U(2)],
+      popular: Array.from({ length: 20 }, (_, i) => U(i + 1)),
+      productSections: [{ categoryId: U(3), title: " Sala " }, { categoryId: U(3) }, { categoryId: "x" }, { categoryId: U(4) }],
+    });
+    expect(c.rooms).toEqual([U(1), U(2)]);
+    expect(c.popular).toHaveLength(LIMITS.popular);
+    expect(c.productSections).toEqual([{ categoryId: U(3), title: "Sala" }, { categoryId: U(4) }]);
+  });
+});
+
+describe("seleção de template e secções", () => {
+  it("escolher outro template mantém benefícios e categorias escolhidas", () => {
+    const base = parseTemplateConfig({ template: "furniture", benefits: [{ icon: "truck", text: "A" }], rooms: [U(1)] });
+    const classic = switchTemplate(base, "classic");
+    expect(classic.template).toBe("classic");
+    expect(classic.sections).toEqual([]);
+    const back = switchTemplate(classic, "furniture");
+    expect(back.benefits).toEqual([{ icon: "truck", text: "A" }]);
+    expect(back.rooms).toEqual([U(1)]);
+    expect(back.sections.every((s) => s.visible)).toBe(true);
+  });
+
+  it("mover secções só mexe na página inicial e respeita os limites", () => {
+    const c = defaultTemplateConfig("furniture");
+    const moved = moveSection(c, "featured_products", -1);
+    expect(moved.sections.map((s) => s.id).slice(2)).toEqual(["hero", "popular_categories", "featured_products", "category_products"]);
+    expect(moveSection(c, "hero", -1)).toBe(c);
+    expect(moveSection(c, "benefits", 1)).toBe(c);
+    const hidden = setSectionVisible(c, "hero", false);
+    expect(hidden.sections.find((s) => s.id === "hero")!.visible).toBe(false);
+  });
+});
+
+describe("publicação", () => {
+  const furniture = defaultTemplateConfig("furniture");
+
+  it("sem linha: ativo = Clássico, nada por publicar", () => {
+    expect(publishState(null)).toEqual({ activeKey: "classic", hasPublished: false, draftKey: "classic", hasUnpublishedChanges: false });
+  });
+
+  it("rascunho nunca publicado → por publicar; ativo continua Clássico", () => {
+    const s = publishState({ draft: furniture, published: null, published_at: null });
+    expect(s.activeKey).toBe("classic");
+    expect(s.draftKey).toBe("furniture");
+    expect(s.hasUnpublishedChanges).toBe(true);
+    expect(publishSummary({ draft: furniture, published: null, published_at: null })[0]).toContain("«Clássico» para «Casa & Mobiliário»");
+  });
+
+  it("rascunho igual ao publicado → nada por publicar; diferente → por publicar e o resumo avisa que substitui", () => {
+    const row = { draft: furniture, published: furniture, published_at: "2026-12-12T10:00:00Z" };
+    expect(publishState(row)).toMatchObject({ activeKey: "furniture", hasUnpublishedChanges: false });
+    const changed = { ...row, draft: setSectionVisible(furniture, "hero", false) };
+    expect(publishState(changed).hasUnpublishedChanges).toBe(true);
+    expect(publishSummary(changed).join(" ")).toContain("substituída");
+  });
+});
+
+describe("pré-visualização", () => {
+  it("monta e lê o endereço de pré-visualização", () => {
+    const url = buildPreviewUrl("/store/minha-loja/", "furniture");
+    expect(url).toBe("/store/minha-loja?template_preview=draft&template=furniture");
+    const params = new URLSearchParams(url.split("?")[1]);
+    expect(readPreviewRequest(params)).toEqual({ enabled: true, template: "furniture" });
+    expect(readPreviewRequest(new URLSearchParams("template_preview=draft&template=xpto"))).toEqual({ enabled: true });
+    expect(readPreviewRequest(new URLSearchParams("template=furniture"))).toEqual({ enabled: false });
+  });
+
+  it("loja normal usa só a publicada; pré-visualização usa o rascunho com o template pedido", () => {
+    const published = defaultTemplateConfig("classic");
+    const draft = { ...defaultTemplateConfig("furniture"), benefits: [{ icon: "truck", text: "Rascunho" }] };
+    expect(resolveStorefrontConfig({ published, draft, preview: { enabled: false } }).config.template).toBe("classic");
+    // Pedido de pré-visualização sem acesso ao rascunho (draft undefined) → publicada
+    expect(resolveStorefrontConfig({ published, preview: { enabled: true } })).toMatchObject({ isPreview: false });
+    const pv = resolveStorefrontConfig({ published, draft, preview: { enabled: true } });
+    expect(pv).toMatchObject({ isPreview: true });
+    expect(pv.config.benefits[0].text).toBe("Rascunho");
+    const asClassic = resolveStorefrontConfig({ published, draft, preview: { enabled: true, template: "classic" } });
+    expect(asClassic.config.template).toBe("classic");
+    expect(resolveStorefrontConfig({ published: null, preview: { enabled: false } }).config.template).toBe("classic");
+  });
+});
+
+describe("readableTextColor", () => {
+  it("escolhe a cor com mais contraste", () => {
+    expect(readableTextColor("#ffffff")).toBe("#000000");
+    expect(readableTextColor("#111827")).toBe("#ffffff");
+    expect(readableTextColor("#f59e0b")).toBe("#000000");
+    expect(readableTextColor("inválida")).toBe("#ffffff");
+  });
+});

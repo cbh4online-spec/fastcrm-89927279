@@ -1723,6 +1723,20 @@
       "when": 1796902505484,
       "tag": "0245_ai_reply_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 246,
+      "version": "7",
+      "when": 1796906105484,
+      "tag": "0246_product_category_hierarchy_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 247,
+      "version": "7",
+      "when": 1797076800000,
+      "tag": "0247_store_template_configs",
+      "breakpoints": true
     }
   ]
 }

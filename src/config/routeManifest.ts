@@ -42,6 +42,7 @@ import {
   Trophy, Flame, Star, Tv, Wrench, FileCheck, AlertTriangle, Landmark,
   Eye, Rocket, ShoppingBasket, UserCog, Gavel, Boxes, ChefHat, Heart, Repeat,
   Wand2, HandCoins, Euro,
+  LayoutTemplate,
 } from "lucide-react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -313,6 +314,7 @@ export const ROUTE_MANIFEST: RouteEntry[] = [
   e("store-reviews",    "Avaliações",     "/dashboard/store-reviews",    MessageSquare,"loja-online", { moduleSlug: "online-store" }),
   e("store-returns",   "Devoluções",     "/dashboard/store-returns",    RotateCcw,    "loja-online", { moduleSlug: "online-store" }),
   e("store-analytics",  "Analíticas",     "/dashboard/store-analytics",  BarChart3,    "loja-online", { moduleSlug: "online-store" }),
+  e("store-templates",  "Templates da loja", "/dashboard/store-templates", LayoutTemplate, "loja-online", { moduleSlug: "online-store" }),
   e("store-settings",   "Definições",     "/dashboard/store-settings",   Settings,     "loja-online", { moduleSlug: "online-store" }),
   e("ai-commerce",      "AI Commerce",    "/dashboard/ai-commerce",      Sparkles,     "loja-online", { moduleSlug: "ai-commerce" }),
 

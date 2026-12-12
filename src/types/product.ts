@@ -141,7 +141,9 @@ export interface CreateProductInput {
   name: string;
   product_type?: ProductType;
   status?: ProductStatus;
-  category?: string;
+  category?: string | null;
+  /** Categoria escolhida na árvore (product_categories.id); prevalece sobre o texto. */
+  store_category_id?: string | null;
   base_price: number;
   currency?: string;
   billing_type?: BillingType;

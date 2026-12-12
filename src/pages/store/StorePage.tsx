@@ -37,6 +37,15 @@ import { useC2CStorefrontProducts } from "@/hooks/useC2CStorefrontProducts";
 import { StoreShareButtons } from "@/components/store/StoreShareButtons";
 import { getShareUrl } from "@/utils/getShareUrl";
 import { Loader2 } from "lucide-react";
+import { Helmet } from "react-helmet-async";
+import { readPreviewRequest } from "@/lib/store/templates/storeTemplates";
+import { useStorefrontTemplate } from "@/hooks/store/useStoreTemplate";
+import {
+  FurnitureBenefitsBar,
+  FurnitureHome,
+  FurnitureRoomNav,
+  useFurnitureLayout,
+} from "@/components/store/templates/furniture/FurnitureStorefront";
 
 export default function StorePage() {
   const { workspaceSlug } = useParams<{ workspaceSlug: string }>();
@@ -113,8 +122,16 @@ export default function StorePage() {
   const isFiltering = !!search || activeFilterCount > 0;
   const dealProducts = featuredProducts.filter((p) => p.stock_status !== "out_of_stock");
 
+  // Template da loja (Templates da loja): publicado, ou rascunho em pré-visualização (membros).
+  const previewRequest = useMemo(() => readPreviewRequest(searchParams), [searchParams]);
+  const storefrontTemplate = useStorefrontTemplate(wsId, previewRequest);
+  const templateConfig = storefrontTemplate.config;
+  const isFurniture = templateConfig.template === "furniture";
+  const isPreview = storefrontTemplate.isPreview;
+  const { layout: furnitureLayout } = useFurnitureLayout(templateConfig, isFurniture ? wsId : undefined);
 
-  if (isResolving) {
+
+  if (isResolving || (wsId && storefrontTemplate.isLoading)) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -129,7 +146,18 @@ export default function StorePage() {
           <StoreSeoHead storeName={storeName} wsSlug={wsSlug} storeSettings={storeSettings} products={allProducts} />
 
           <div className="min-h-screen bg-background">
-            <StoreVisitorTracker workspaceId={wsId} currentPage={`/store/${wsSlug}`} />
+            {isPreview && (
+              <>
+                <Helmet>
+                  <meta name="robots" content="noindex, nofollow" />
+                </Helmet>
+                <div role="status" className="bg-amber-100 px-4 py-2 text-center text-xs font-medium text-amber-950 sm:text-sm">
+                  Pré-visualização do rascunho: os clientes continuam a ver a versão publicada.
+                </div>
+              </>
+            )}
+            {!isPreview && <StoreVisitorTracker workspaceId={wsId} currentPage={`/store/${wsSlug}`} />}
+            {isFurniture && <FurnitureBenefitsBar config={templateConfig} primaryColor={storeSettings?.primary_color} />}
             <StoreCouponBanner workspaceId={wsId} />
 
             <StoreHeader
@@ -143,7 +171,26 @@ export default function StorePage() {
             />
             <StoreCartDrawer workspaceSlug={wsSlug} />
 
-            {showHero && (
+            {isFurniture && furnitureLayout && templateConfig.sections.some((s) => s.id === "rooms_nav" && s.visible) && (
+              <FurnitureRoomNav rooms={furnitureLayout.rooms} selectedCategoryId={filters.categoryId} />
+            )}
+
+            {showHero && isFurniture && wsId && (
+              <FurnitureHome
+                config={templateConfig}
+                layout={furnitureLayout}
+                workspaceId={wsId}
+                wsSlug={wsSlug}
+                storeName={storeName}
+                storeDescription={storeSettings?.store_description}
+                bannerUrl={storeSettings?.banner_url}
+                primaryColor={storeSettings?.primary_color}
+                featuredProducts={featuredProducts}
+                tierPricing={tierPricing}
+              />
+            )}
+
+            {showHero && !isFurniture && (
               <StoreHeroSections
                 categories={categories}
                 featuredProducts={featuredProducts}
@@ -161,6 +208,7 @@ export default function StorePage() {
               />
             )}
 
+            <div id="catalogo" className="scroll-mt-4" />
             <StoreCatalogSection
               products={products}
               allProducts={allProducts}
@@ -233,7 +281,7 @@ export default function StorePage() {
 
 
             {/* Pop-up de desconto ao sair: só nas lojas que o ativam (código fixo VOLTA10, não validado aqui) */}
-            {pageConfig.exit_popup_enabled && <StoreExitIntentPopup workspaceSlug={wsSlug} />}
+            {!isPreview && pageConfig.exit_popup_enabled && <StoreExitIntentPopup workspaceSlug={wsSlug} />}
             <StoreCookieConsent />
           </div>
         </>
