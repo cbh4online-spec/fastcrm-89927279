@@ -4,6 +4,10 @@ import { formatMoney } from "@/lib/money";
 import type { CartItem } from "@/contexts/StoreCartContext";
 import { CheckoutCouponSection } from "./CheckoutCouponSection";
 import { CheckoutGiftCardSection } from "./CheckoutGiftCardSection";
+import { lineIdOf } from "@/stores/useStoreCartStore";
+import { formatStoreOptions } from "@/lib/store/productOptions";
+import { madeToOrderDetail } from "@/lib/store/storeAvailability";
+import { lineMadeToOrderLeadTime } from "@/hooks/useStoreCartOffers";
 
 interface CheckoutSummaryCardProps {
   items: CartItem[];
@@ -24,6 +28,8 @@ interface CheckoutSummaryCardProps {
   effectiveShippingCost: number;
   selectedCttOptionName?: string;
   finalTotal: number;
+  /** Produtos «Por encomenda» no carrinho → prazo (dados atuais; null enquanto carrega). */
+  madeToOrder?: Record<string, string> | null;
 }
 
 export function CheckoutSummaryCard({
@@ -45,7 +51,9 @@ export function CheckoutSummaryCard({
   effectiveShippingCost,
   selectedCttOptionName,
   finalTotal,
+  madeToOrder,
 }: CheckoutSummaryCardProps) {
+  const hasMadeToOrder = items.some((item) => lineMadeToOrderLeadTime(item, madeToOrder) !== null);
   return (
     <div className="rounded-xl border bg-card p-5 shadow-sm space-y-4 sticky top-24">
       {/* Header */}
@@ -62,7 +70,7 @@ export function CheckoutSummaryCard({
       {/* Items */}
       <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
         {items.map((item) => (
-          <div key={item.productId} className="flex gap-3 group">
+          <div key={lineIdOf(item)} className="flex gap-3 group">
             <div className="h-16 w-16 rounded-lg bg-muted overflow-hidden flex-shrink-0 border border-border/50">
               {item.image ? (
                 <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
@@ -74,6 +82,15 @@ export function CheckoutSummaryCard({
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium line-clamp-2 leading-tight">{item.name}</p>
+              {item.options && item.options.length > 0 && (
+                <p className="text-xs text-muted-foreground mt-0.5">{formatStoreOptions(item.options)}</p>
+              )}
+              {(() => {
+                const leadTime = lineMadeToOrderLeadTime(item, madeToOrder);
+                return leadTime !== null ? (
+                  <p className="text-xs font-medium text-primary mt-0.5">{madeToOrderDetail(leadTime)}</p>
+                ) : null;
+              })()}
               <div className="flex items-center justify-between mt-1">
                 <span className="text-xs text-muted-foreground">Qtd: {item.quantity}</span>
                 <span className="text-sm font-semibold">€{formatMoney(item.price * item.quantity)}</span>
@@ -157,10 +174,13 @@ export function CheckoutSummaryCard({
           <ShieldCheck className="h-3 w-3 text-green-600" />
           Compra segura
         </div>
-        <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-          <Truck className="h-3 w-3" />
-          Envio rápido
-        </div>
+        {/* «Envio rápido» contradiz o prazo de produção de produtos por encomenda */}
+        {!hasMadeToOrder && (
+          <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+            <Truck className="h-3 w-3" />
+            Envio rápido
+          </div>
+        )}
       </div>
     </div>
   );

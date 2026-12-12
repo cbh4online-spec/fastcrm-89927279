@@ -9,7 +9,11 @@ import { useNavigate } from "react-router-dom";
 import { StoreCartUpsell } from "@/components/store/StoreCartUpsell";
 import { StoreCartComplements } from "@/components/store/StoreCartComplements";
 import { StoreCartStockGuard } from "@/components/store/StoreCartStockGuard";
-import { useStoreCartOffers } from "@/hooks/useStoreCartOffers";
+import { StoreCartOptionsGuard } from "@/components/store/StoreCartOptionsGuard";
+import { lineIdOf } from "@/stores/useStoreCartStore";
+import { formatStoreOptions } from "@/lib/store/productOptions";
+import { madeToOrderDetail } from "@/lib/store/storeAvailability";
+import { lineMadeToOrderLeadTime, useStoreCartOffers } from "@/hooks/useStoreCartOffers";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { formatMoney } from "@/lib/money";
 import { toast } from "sonner";
@@ -23,7 +27,7 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
   const { isB2B, vatRate } = useStoreVat();
   const navigate = useNavigate();
   const { workspaceId } = useResolveStoreWorkspace(workspaceSlug);
-  const { complements, unavailable, hasBlockingIssue, isLoading, isChecking, isError, refetch } = useStoreCartOffers(
+  const { complements, unavailable, optionIssues, madeToOrder, hasBlockingIssue, isLoading, isChecking, isError, refetch } = useStoreCartOffers(
     workspaceId,
     items,
     { enabled: isOpen },
@@ -40,7 +44,11 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
       return;
     }
     if (hasBlockingIssue) {
-      toast.error("Há artigos indisponíveis no carrinho. Escolha uma alternativa para continuar.");
+      toast.error(
+        optionIssues.length > 0
+          ? optionIssues[0].message
+          : "Há artigos indisponíveis no carrinho. Escolha uma alternativa para continuar.",
+      );
       return;
     }
     setIsOpen(false);
@@ -74,7 +82,7 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
               <AnimatePresence mode="popLayout">
                 {items.map((item) => (
                   <motion.div
-                    key={item.productId}
+                    key={lineIdOf(item)}
                     layout
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -97,6 +105,15 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
                     </div>
                     <div className="flex-1 min-w-0">
                       <h4 className="font-medium text-sm line-clamp-2">{item.name}</h4>
+                      {item.options && item.options.length > 0 && (
+                        <p className="text-xs text-muted-foreground mt-0.5">{formatStoreOptions(item.options)}</p>
+                      )}
+                      {(() => {
+                        const leadTime = lineMadeToOrderLeadTime(item, madeToOrder);
+                        return leadTime !== null ? (
+                          <p className="text-xs font-medium text-primary mt-0.5">{madeToOrderDetail(leadTime)}</p>
+                        ) : null;
+                      })()}
                       <p className="text-sm font-semibold text-primary mt-1">
                         €{formatMoney(item.price * item.quantity)}
                       </p>
@@ -106,7 +123,7 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
                             variant="ghost"
                             size="icon"
                             className="h-7 w-7 rounded-none"
-                            onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                            onClick={() => updateQuantity(lineIdOf(item), item.quantity - 1)}
                           >
                             <Minus className="h-3 w-3" />
                           </Button>
@@ -117,7 +134,7 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
                             variant="ghost"
                             size="icon"
                             className="h-7 w-7 rounded-none"
-                            onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                            onClick={() => updateQuantity(lineIdOf(item), item.quantity + 1)}
                           >
                             <Plus className="h-3 w-3" />
                           </Button>
@@ -126,7 +143,7 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7 ml-auto text-muted-foreground hover:text-destructive transition-colors"
-                          onClick={() => removeItem(item.productId)}
+                          onClick={() => removeItem(lineIdOf(item))}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
@@ -146,6 +163,11 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
                   </Button>
                 </div>
               )}
+              <StoreCartOptionsGuard
+                issues={optionIssues}
+                workspaceSlug={workspaceSlug}
+                onNavigate={() => setIsOpen(false)}
+              />
               <StoreCartStockGuard unavailable={unavailable} onResolved={() => void refetch()} />
               {complements.length > 0 || isLoading ? (
                 <StoreCartComplements complements={complements} isLoading={isLoading} />

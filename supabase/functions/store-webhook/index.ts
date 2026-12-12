@@ -2,6 +2,8 @@ import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Resend } from "../_shared/resendGateway.ts";
+import { formatStoreOptions } from "../_shared/storeProductOptions.ts";
+import { madeToOrderDetail } from "../_shared/storeAvailability.ts";
 import {
   STORE_WEBHOOK_EVENTS,
   decideAction,
@@ -213,9 +215,11 @@ async function runPaidSideEffects(
 
           // Baixa de stock atómica (sem perder decrementos em pagamentos concorrentes)
           if (order?.items) {
-            const orderItems = order.items as Array<{ product_id: string; quantity: number }>;
+            const orderItems = order.items as Array<{ product_id: string; quantity: number; fulfilment?: string }>;
             for (const item of orderItems) {
               if (!UUID_RE.test(item.product_id || "")) continue;
+              // «Por encomenda»: não há unidades físicas a retirar do stock
+              if (item.fulfilment === "made_to_order") continue;
               const { error: stockErr } = await supabaseClient.rpc("decrement_store_product_stock", {
                 p_workspace_id: workspaceId,
                 p_product_id: item.product_id,
@@ -239,9 +243,11 @@ async function runPaidSideEffects(
             if (resendKey && order) {
               const resend = new Resend(resendKey);
 
-              const items = (order.items as Array<{ name: string; quantity: number; unit_price: number }>) || [];
+              const items = (order.items as Array<{ name: string; quantity: number; unit_price: number; options?: Array<{ label: string; value: string }>; fulfilment?: string; lead_time?: string }>) || [];
+              const escapeHtml = (v: string) =>
+                v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
               const itemsHtml = items.map(i =>
-                `<tr><td style="padding:8px;border-bottom:1px solid #eee">${i.name}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:center">${i.quantity}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:right">€${(i.unit_price * i.quantity).toFixed(2)}</td></tr>`
+                `<tr><td style="padding:8px;border-bottom:1px solid #eee">${i.name}${i.options?.length ? `<br><span style="font-size:12px;color:#666">${escapeHtml(formatStoreOptions(i.options))}</span>` : ""}${i.fulfilment === "made_to_order" ? `<br><span style="font-size:12px;color:#92400e">${escapeHtml(madeToOrderDetail(i.lead_time))}</span>` : ""}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:center">${i.quantity}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:right">€${(i.unit_price * i.quantity).toFixed(2)}</td></tr>`
               ).join("");
 
               // Customer confirmation email

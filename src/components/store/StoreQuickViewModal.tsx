@@ -12,6 +12,11 @@ import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 import type { StoreProduct } from "@/hooks/useStoreProducts";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 
+import { productHasStoreOptions } from "@/lib/store/productOptions";
+import { storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+
 interface StoreQuickViewModalProps {
   product: StoreProduct;
   workspaceSlug: string;
@@ -26,7 +31,8 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
   const [quantity, setQuantity] = useState(1);
   const primaryIndex = product.primary_image_index ?? 0;
   const imageUrl = product.images?.[primaryIndex] || product.images?.[0];
-  const isOutOfStock = product.stock_status === "out_of_stock";
+  const availability = storeAvailabilityDisplay(product);
+  const isOutOfStock = !availability.purchasable;
   const isPriceOnRequest = !!product.price_on_request;
   const pricing = getStorePrice(product.base_price, product.id, tierPricing, product);
   const { price: effectivePrice, isDiscounted, discountLabel } = pricing;
@@ -36,8 +42,18 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
   const reviewCount = reviewData?.count || 0;
   const reviewAvg = reviewCount > 0 ? reviewData!.sum / reviewCount : 0;
 
+  const needsOptions = productHasStoreOptions(product as any);
+  const navigate = useNavigate();
+
   const handleAddToCart = () => {
     if (isOutOfStock) return;
+    // Material/Tecido/Tamanho escolhem-se na ficha, antes do carrinho
+    if (needsOptions) {
+      onOpenChange(false);
+      toast.info("Escolha as opções do produto antes de adicionar ao carrinho.");
+      navigate(productHref);
+      return;
+    }
     addItem(
       {
         productId: product.id,
@@ -78,11 +94,12 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
                 stockQuantity={product.stock_quantity}
                 isDiscounted={isDiscounted}
                 compact
+                stockUrgency={availability.showStockUrgency}
               />
             </div>
             {isOutOfStock && (
               <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
-                <Badge variant="secondary" className="text-sm font-medium px-4 py-1">Esgotado</Badge>
+                <Badge variant="secondary" className="text-sm font-medium px-4 py-1">{availability.label}</Badge>
               </div>
             )}
           </div>
@@ -146,6 +163,9 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
             )}
 
             <div className="mt-auto space-y-3">
+              {availability.detail && (
+                <p className="text-sm font-medium text-foreground">{availability.detail}</p>
+              )}
               {isPriceOnRequest ? (
                 <Button variant="outline" className="w-full gap-2" asChild>
                   <Link to={productHref}>
@@ -171,7 +191,7 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
 
                   <Button className="w-full gap-2" onClick={handleAddToCart} disabled={isOutOfStock}>
                     <ShoppingBag className="h-4 w-4" />
-                    Adicionar ao Carrinho
+                    Adicionar ao carrinho
                   </Button>
 
                   <Button variant="outline" className="w-full gap-2" asChild>

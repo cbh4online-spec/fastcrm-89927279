@@ -8,6 +8,14 @@
 
 // deno-lint-ignore-file no-explicit-any
 
+import {
+  describeOptionProblem,
+  parseStoreOptions,
+  validateStoreOptionSelection,
+  type SelectedStoreOption,
+} from "./storeProductOptions.ts";
+import { evaluateStorePurchase } from "./storeAvailability.ts";
+
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
 /* ------------------------------------------------------------------ */
@@ -17,6 +25,8 @@ export interface CartItem {
   quantity: number;
   name?: string;   // ignored for pricing — only used as fallback label
   price?: number;  // ignored for pricing
+  /** Escolhas do cliente (Material, Tecido, Tamanho): validadas contra products.metadata.store_options. */
+  options?: Array<{ kind?: unknown; value?: unknown }>;
 }
 
 export interface ResolvedProduct {
@@ -37,6 +47,7 @@ export interface ResolvedProduct {
   billing_type: string | null;
   billing_frequency: string | null;
   category_id: string | null;
+  metadata?: unknown;
 }
 
 export interface ValidatedCoupon {
@@ -59,6 +70,14 @@ export interface NormalizedItem {
   unit_price: number;
   sku: string | null;
   category_id: string | null;
+  /** Só presente quando o cliente escolheu opções; guardado em store_orders.items. */
+  options?: SelectedStoreOption[];
+  /**
+   * Só em produtos «Por encomenda»: a linha não mexe no stock físico
+   * (store-webhook salta a baixa de stock) e a equipa vê o prazo na gestão.
+   */
+  fulfilment?: "made_to_order";
+  lead_time?: string;
 }
 
 export interface PricingBreakdown {
@@ -108,7 +127,7 @@ export async function resolveStoreProducts(
   const { data: products, error } = await supabase
     .from("products")
     .select(
-      "id, name, base_price, tax_included, tax_rate_estimate_pct, currency, sku, short_description, images, primary_image_index, stock_quantity, stock_reserved, track_stock, stock_status, weight, weight_gross, billing_type, billing_frequency, category_id:store_category_id",
+      "id, name, base_price, tax_included, tax_rate_estimate_pct, currency, sku, short_description, images, primary_image_index, stock_quantity, stock_reserved, track_stock, stock_status, weight, weight_gross, billing_type, billing_frequency, category_id:store_category_id, metadata",
     )
     .eq("workspace_id", workspaceId)
     .eq("store_published", true)
@@ -126,19 +145,33 @@ export async function resolveStoreProducts(
     totals.set(item.productId, (totals.get(item.productId) ?? 0) + q);
   }
 
-  // Regra espelhada em src/lib/store/cartStock.ts: track_stock real − reservado.
+  // Disponibilidade por produto (Em stock / Por encomenda / Indisponível) — mesma regra
+  // do carrinho (src/lib/store/storeAvailability.ts). Sem configuração mantém a regra antiga.
+  const madeToOrder = new Map<string, string>();
   for (const [productId, requested] of totals) {
     const p = products.find((pr: ResolvedProduct) => pr.id === productId);
     if (!p) throw new Error(`Produto ${productId} não encontrado ou indisponível`);
-    if (p.stock_status === "out_of_stock") throw new Error(`"${p.name}" está esgotado`);
-    const available = availableToSell(p);
-    if (available !== null && available <= 0) throw new Error(`"${p.name}" está esgotado`);
-    if (available !== null && requested > available)
-      throw new Error(`Stock insuficiente para "${p.name}". Disponível: ${available}`);
+    const check = evaluateStorePurchase(p, requested);
+    if (check.ok === false) {
+      if (check.reason === "unavailable") throw new Error(`"${p.name}" está indisponível`);
+      if (check.reason === "out_of_stock") throw new Error(`"${p.name}" está esgotado`);
+      throw new Error(`Stock insuficiente para "${p.name}". Disponível: ${check.available}`);
+    }
+    if (check.madeToOrder) madeToOrder.set(productId, check.leadTime ?? "");
   }
 
   const normalized: NormalizedItem[] = items.map((item) => {
     const p = products.find((pr: ResolvedProduct) => pr.id === item.productId)!;
+    // Escolhas obrigatórias e valores permitidos vêm da ficha (mesma regra do carrinho)
+    const groups = parseStoreOptions(p.metadata);
+    const hasInput = Array.isArray(item.options) && item.options.length > 0;
+    let options: SelectedStoreOption[] | undefined;
+    if (groups.length > 0 || hasInput) {
+      const validation = validateStoreOptionSelection(groups, hasInput ? item.options! : []);
+      const problem = describeOptionProblem(p.name, validation);
+      if (problem) throw new Error(problem);
+      options = validation.options.length > 0 ? validation.options : undefined;
+    }
     return {
       product_id: p.id,
       name: p.name,
@@ -146,6 +179,10 @@ export async function resolveStoreProducts(
       unit_price: storeGrossPrice(p as any),
       sku: p.sku,
       category_id: p.category_id ?? null,
+      ...(options ? { options } : {}),
+      ...(madeToOrder.has(p.id)
+        ? { fulfilment: "made_to_order" as const, lead_time: madeToOrder.get(p.id) || undefined }
+        : {}),
     };
   });
 

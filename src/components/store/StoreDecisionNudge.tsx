@@ -6,6 +6,8 @@ interface StoreDecisionNudgeProps {
   isOutOfStock?: boolean;
   promoEndsAt?: string | null;
   soldLabel?: string | null;
+  /** Falso em produtos «Por encomenda»: sem avisos de unidades restantes. */
+  stockUrgency?: boolean;
 }
 
 /**
@@ -18,12 +20,13 @@ export function StoreDecisionNudge({
   isOutOfStock,
   promoEndsAt,
   soldLabel,
+  stockUrgency = true,
 }: StoreDecisionNudgeProps) {
   if (isOutOfStock) return null;
 
   let message: string | null = null;
 
-  if (trackStock && typeof stockQuantity === "number" && stockQuantity > 0 && stockQuantity <= 5) {
+  if (stockUrgency && trackStock && typeof stockQuantity === "number" && stockQuantity > 0 && stockQuantity <= 5) {
     message = `Restam apenas ${stockQuantity} unidade${stockQuantity > 1 ? "s" : ""} em stock.`;
   } else if (promoEndsAt) {
     const end = new Date(promoEndsAt);

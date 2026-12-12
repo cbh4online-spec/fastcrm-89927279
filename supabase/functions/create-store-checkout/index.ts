@@ -1,5 +1,6 @@
 import { describeShippingIssue, quoteStoreShipping } from "../_shared/storeShipping.ts";
 import { loadShippingMethods, productRequiresShipping, toShippingLines } from "../_shared/storeShippingData.ts";
+import { formatStoreOptions } from "../_shared/storeProductOptions.ts";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -130,13 +131,20 @@ Deno.serve(async (req) => {
       quantity: i.quantity,
       name: i.name,
       price: i.price,
+      options: Array.isArray(i.options) ? i.options.slice(0, 5) : undefined,
     }));
 
-    const { products, normalized } = await resolveStoreProducts(
-      supabaseClient,
-      workspaceId,
-      cartItems,
-    );
+    let resolved: Awaited<ReturnType<typeof resolveStoreProducts>>;
+    try {
+      resolved = await resolveStoreProducts(supabaseClient, workspaceId, cartItems);
+    } catch (resolveError) {
+      // Stock, publicação ou escolhas (Material/Tecido/Tamanho): erro do cliente, não do servidor
+      const msg = resolveError instanceof Error ? resolveError.message : String(resolveError);
+      return new Response(JSON.stringify({ error: msg }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { products, normalized } = resolved;
 
     const currency = normalizeCurrency(products);
     // Bens físicos exigem método de envio válido antes de pagamento/encomenda.
@@ -472,9 +480,14 @@ Deno.serve(async (req) => {
           currency: currency.toLowerCase(),
           product_data: {
             name: product.name,
-            description: product.short_description || undefined,
+            // As escolhas do cliente aparecem na página de pagamento e no recibo da Stripe
+            description: formatStoreOptions(item.options) || product.short_description || undefined,
             ...(imageUrl ? { images: [imageUrl] } : {}),
-            metadata: { product_id: product.id, sku: product.sku || "" },
+            metadata: {
+              product_id: product.id,
+              sku: product.sku || "",
+              ...(item.options?.length ? { options: formatStoreOptions(item.options).slice(0, 450) } : {}),
+            },
           },
           unit_amount: Math.round(product.base_price * 100),
         };

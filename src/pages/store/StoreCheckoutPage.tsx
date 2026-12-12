@@ -25,6 +25,7 @@ import { formatMoney } from "@/lib/money";
 import { useStoreCartOffers } from "@/hooks/useStoreCartOffers";
 import { StoreCartComplements } from "@/components/store/StoreCartComplements";
 import { StoreCartStockGuard } from "@/components/store/StoreCartStockGuard";
+import { StoreCartOptionsGuard } from "@/components/store/StoreCartOptionsGuard";
 import type { PaymentMethodType } from "@/components/store/checkout/CheckoutPaymentMethodPicker";
 
 export default function StoreCheckoutPage() {
@@ -79,6 +80,10 @@ export default function StoreCheckoutPage() {
       toast.error("Há artigos indisponíveis. Escolha uma alternativa no resumo para continuar.");
       return;
     }
+    if ((fresh.data.optionIssues ?? []).length > 0) {
+      toast.error(fresh.data.optionIssues[0].message);
+      return;
+    }
 
 
     trackEvent("checkout_submit", { workspaceSlug: wsSlug, subtotal, total: pricing.finalTotal, itemCount: items.length, currency: items[0]?.currency });
@@ -96,7 +101,15 @@ export default function StoreCheckoutPage() {
       const { data, error } = await supabase.functions.invoke("create-store-checkout", {
         body: {
           workspaceId: wsId,
-          items: items.map((item) => ({ productId: item.productId, quantity: item.quantity, name: item.name, price: item.price })),
+          items: items.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+            name: item.name,
+            price: item.price,
+            ...(item.options && item.options.length > 0
+              ? { options: item.options.map((o) => ({ kind: o.kind, value: o.value })) }
+              : {}),
+          })),
           customerName: form.formData.name,
           customerEmail: form.formData.email,
           customerPhone: form.formData.phone || undefined,
@@ -310,6 +323,7 @@ export default function StoreCheckoutPage() {
 
             {/* Summary sidebar */}
             <div className="lg:col-span-2 space-y-4">
+              <StoreCartOptionsGuard issues={offers.optionIssues ?? []} workspaceSlug={wsSlug} />
               <StoreCartStockGuard
                 unavailable={offers.unavailable}
                 onResolved={() => void offers.refetch()}
@@ -333,6 +347,7 @@ export default function StoreCheckoutPage() {
                 effectiveShippingCost={pricing.effectiveShippingCost}
                 selectedCttOptionName={pricing.selectedShippingOption?.name}
                 finalTotal={pricing.finalTotal}
+                madeToOrder={offers.madeToOrder}
               />
               {offers.complements.length > 0 && (
                 <div className="rounded-xl border bg-card p-4">

@@ -1,9 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, Zap } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
-import { useStoreCart } from "@/contexts/StoreCartContext";
 
 interface StoreMobileConversionBarProps {
   product: {
@@ -14,20 +12,20 @@ interface StoreMobileConversionBarProps {
     image?: string;
     sku?: string;
   };
-  workspaceSlug: string;
+  workspaceSlug?: string;
   isOutOfStock: boolean;
   triggerRef: React.RefObject<HTMLElement>;
+  /** Mesma ação do botão principal da ficha (valida as escolhas obrigatórias). */
+  onAddToCart: () => void;
 }
 
 export function StoreMobileConversionBar({
   product,
-  workspaceSlug,
   isOutOfStock,
   triggerRef,
+  onAddToCart,
 }: StoreMobileConversionBarProps) {
   const [visible, setVisible] = useState(false);
-  const { addItem } = useStoreCart();
-  const navigate = useNavigate();
 
   useEffect(() => {
     const el = triggerRef.current;
@@ -40,17 +38,9 @@ export function StoreMobileConversionBar({
     return () => observer.disconnect();
   }, [triggerRef]);
 
-  const handleBuyNow = () => {
+  const handleAdd = () => {
     if (isOutOfStock) return;
-    addItem({
-      productId: product.id,
-      name: product.name,
-      price: product.price,
-      currency: product.currency,
-      image: product.image,
-      sku: product.sku,
-    });
-    navigate(`/store/${workspaceSlug}/checkout`);
+    onAddToCart();
   };
 
   return (
@@ -71,11 +61,11 @@ export function StoreMobileConversionBar({
             <Button
               size="lg"
               className="gap-2 h-12 px-6 rounded-xl font-semibold text-base shadow-lg shadow-primary/20"
-              onClick={handleBuyNow}
+              onClick={handleAdd}
               disabled={isOutOfStock}
             >
-              <Zap className="h-4 w-4" />
-              Comprar Agora
+              <ShoppingBag className="h-4 w-4" />
+              Adicionar ao carrinho
             </Button>
           </div>
         </motion.div>

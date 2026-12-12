@@ -190,6 +190,19 @@ export function StoreProductPageSettings() {
         </div>
       </IXCard>
 
+      <IXCard
+        title="Pop-up de desconto"
+        description="A disponibilidade (Em stock, Por encomenda, Indisponível) e o prazo definem-se em cada produto, em Variantes."
+      >
+        <ToggleRow
+          id="exit-popup"
+          label="Pop-up de desconto ao sair"
+          hint="Mostra o código VOLTA10 (10%) na página inicial da loja. Só ative se esse cupão existir em Cupões."
+          checked={form.exit_popup_enabled}
+          onChange={(v) => set("exit_popup_enabled", v)}
+        />
+      </IXCard>
+
       <IXCard title="Blocos da ficha" description="Ativar ou desativar secções da ficha de produto pública.">
         <ToggleRow
           id="purchase-modes"
@@ -222,7 +235,8 @@ export function StoreProductPageSettings() {
         />
         <ToggleRow
           id="bundles"
-          label="Packs"
+          label="Packs e «Frequentemente comprados juntos»"
+          hint="Desligar esconde os conjuntos na loja online. Não apaga packs, produtos nem encomendas."
           checked={form.bundles_enabled}
           onChange={(v) => set("bundles_enabled", v)}
         />

@@ -126,7 +126,15 @@ export function ProductOfferPageSettingsTab({ productId, workspaceId, metadata }
       if (!parsed.success) {
         throw new Error(parsed.error.issues[0]?.message || "Conteúdo inválido");
       }
-      const nextMetadata = { ...(metadata || {}), offer_page: next };
+      // Ler o metadata atual antes de gravar: outras chaves (ex.: store_options) podem ter mudado desde que a ficha abriu
+      const { data: fresh, error: readErr } = await supabase
+        .from("products")
+        .select("metadata")
+        .eq("id", productId)
+        .maybeSingle();
+      if (readErr) throw readErr;
+      const current = (fresh?.metadata && typeof fresh.metadata === "object" ? fresh.metadata : metadata) || {};
+      const nextMetadata = { ...(current as Record<string, any>), offer_page: next };
       const { error } = await supabase
         .from("products")
         .update({ metadata: nextMetadata as any })

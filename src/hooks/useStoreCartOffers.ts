@@ -10,8 +10,10 @@ import {
   type RelationOffer,
   type RelationType,
 } from "@/lib/ai-commerce/relationIntent";
-import type { CartItem } from "@/stores/useStoreCartStore";
-import { aggregateQuantities, evaluateLineStock } from "@/lib/store/cartStock";
+import { lineIdOf, type CartItem } from "@/stores/useStoreCartStore";
+import { describeOptionProblem, parseStoreOptions, validateStoreOptionSelection } from "@/lib/store/productOptions";
+import { aggregateQuantities } from "@/lib/store/cartStock";
+import { evaluateStorePurchase, storeAvailabilityOf } from "@/lib/store/storeAvailability";
 
 /**
  * Ofertas do carrinho / checkout alinhadas com o AI Commerce.
@@ -51,7 +53,7 @@ export interface CartUnavailableItem {
   requestedQuantity: number;
   /** Quantidade que ainda é possível comprar (0 = esgotado). */
   availableQuantity: number;
-  reason: "out_of_stock" | "unpublished" | "insufficient_stock";
+  reason: "out_of_stock" | "unpublished" | "insufficient_stock" | "unavailable";
   alternatives: CartComplement[];
 }
 
@@ -60,7 +62,7 @@ const COMPLEMENT_TYPES: RelationType[] = ["accessory", "required", "bundle", "co
 const SUBSTITUTE_TYPES: RelationType[] = ["alternative", "compatible", "upgrade"];
 
 const PRODUCT_FIELDS =
-  "id, name, store_slug, base_price, currency, images, primary_image_index, sku, status, store_published, stock_status, track_stock, stock_quantity, stock_reserved";
+  "id, name, store_slug, base_price, currency, images, primary_image_index, sku, status, store_published, stock_status, track_stock, stock_quantity, stock_reserved, metadata";
 
 type RawProduct = Record<string, any>;
 
@@ -107,9 +109,35 @@ function toFacts(p: RawProduct) {
   };
 }
 
+/** Linha do carrinho com escolhas em falta ou que o produto deixou de oferecer. */
+export interface CartOptionIssue {
+  lineId: string;
+  productId: string;
+  name: string;
+  slug: string | null;
+  message: string;
+}
+
 interface CartOffersResult {
   complements: CartComplement[];
   unavailable: CartUnavailableItem[];
+  optionIssues: CartOptionIssue[];
+  /** Produtos «Por encomenda» no carrinho → prazo de produção e entrega (dados atuais). */
+  madeToOrder: Record<string, string>;
+}
+
+/**
+ * Prazo «Por encomenda» de uma linha do carrinho: usa os dados atuais do produto quando
+ * já carregados; até lá, o prazo guardado quando o artigo foi adicionado. null = não é por encomenda.
+ */
+export function lineMadeToOrderLeadTime(
+  item: Pick<CartItem, "productId" | "madeToOrderLeadTime">,
+  madeToOrder: Record<string, string> | null | undefined,
+): string | null {
+  if (madeToOrder) {
+    return Object.prototype.hasOwnProperty.call(madeToOrder, item.productId) ? madeToOrder[item.productId] : null;
+  }
+  return item.madeToOrderLeadTime ?? null;
 }
 
 export function useStoreCartOffers(
@@ -121,7 +149,7 @@ export function useStoreCartOffers(
   const cartKey = useMemo(
     () =>
       items
-        .map((i) => `${i.productId}:${i.quantity}`)
+        .map((i) => `${lineIdOf(i)}:${i.quantity}`)
         .sort()
         .join("|"),
     [items],
@@ -186,6 +214,8 @@ export function useStoreCartOffers(
           .map((r: RawProduct) => {
             const target = targetById.get(r.target_product_id);
             if (!target) return null;
+            // Produtos marcados «Indisponível» na loja não são sugeridos
+            if (storeAvailabilityOf(target)?.mode === "unavailable") return null;
             const relationType = r.relation_type as RelationType;
             const intent = (r.commercial_intent ||
               classifyRelationIntent(relationType, sourcePrice, Number(target.base_price ?? 0))) as RelationIntent;
@@ -220,10 +250,14 @@ export function useStoreCartOffers(
 
       // 4. Artigos indisponíveis + alternativas equivalentes reais.
       const unavailable: CartUnavailableItem[] = [];
-      // Regra única (src/lib/store/cartStock.ts, espelhada no servidor):
-      // track_stock real + quantidade − reservado; linhas repetidas somadas.
+      // Regra única por produto (src/lib/store/storeAvailability.ts, a mesma do servidor):
+      // Em stock / Por encomenda / Indisponível; sem configuração, track_stock real
+      // + quantidade − reservado. Linhas repetidas somadas.
       const totals = aggregateQuantities(items);
+      const madeToOrder: Record<string, string> = {};
       for (const item of items) {
+        // Stock é do produto: uma só entrada mesmo com várias linhas (escolhas diferentes)
+        if (unavailable.some((u) => u.productId === item.productId)) continue;
         const product = cartById.get(item.productId);
         const published = product
           ? isRelationAvailable(
@@ -231,9 +265,12 @@ export function useStoreCartOffers(
               { requireStorePublished: true },
             )
           : false;
-        const stock = product ? evaluateLineStock(product, totals.get(item.productId) ?? item.quantity) : null;
+        const stock = product ? evaluateStorePurchase(product, totals.get(item.productId) ?? item.quantity) : null;
 
-        if (published && stock?.ok) continue;
+        if (published && stock?.ok) {
+          if (stock.madeToOrder) madeToOrder[item.productId] = stock.leadTime ?? "";
+          continue;
+        }
 
         const failure = stock && stock.ok === false ? (stock as Extract<typeof stock, { ok: false }>) : null;
         const available = failure ? failure.available : 0;
@@ -267,21 +304,45 @@ export function useStoreCartOffers(
         unavailable.push({
           productId: item.productId,
           name: product?.name || item.name,
-          requestedQuantity: item.quantity,
+          requestedQuantity: totals.get(item.productId) ?? item.quantity,
           availableQuantity: sellable ? (available ?? item.quantity) : 0,
           reason,
           alternatives,
         });
       }
 
-      return { complements: complements.slice(0, limit), unavailable };
+      // 5. Escolhas obrigatórias (Material, Tecido, Tamanho) — mesma regra do checkout no servidor.
+      const optionIssues: CartOptionIssue[] = [];
+      for (const item of items) {
+        const product = cartById.get(item.productId);
+        if (!product) continue;
+        const groups = parseStoreOptions(product.metadata);
+        if (groups.length === 0 && !(item.options && item.options.length > 0)) continue;
+        const validation = validateStoreOptionSelection(groups, item.options ?? []);
+        const message = describeOptionProblem(product.name || item.name, validation);
+        if (message) {
+          optionIssues.push({
+            lineId: lineIdOf(item),
+            productId: item.productId,
+            name: product.name || item.name,
+            slug: product.store_slug ?? null,
+            message,
+          });
+        }
+      }
+
+      return { complements: complements.slice(0, limit), unavailable, optionIssues, madeToOrder };
     },
   });
 
   return {
     complements: query.data?.complements ?? [],
     unavailable: query.data?.unavailable ?? [],
-    hasBlockingIssue: (query.data?.unavailable.length ?? 0) > 0,
+    optionIssues: query.data?.optionIssues ?? [],
+    /** null enquanto os dados atuais não chegam (ver lineMadeToOrderLeadTime). */
+    madeToOrder: query.data ? query.data.madeToOrder ?? {} : null,
+    hasBlockingIssue:
+      (query.data?.unavailable.length ?? 0) > 0 || (query.data?.optionIssues.length ?? 0) > 0,
     isLoading: query.isLoading,
     /** A confirmar disponibilidade (inclui refetch): não deixar avançar. */
     isChecking: query.isFetching,

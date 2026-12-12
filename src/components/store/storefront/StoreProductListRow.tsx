@@ -1,4 +1,7 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { productHasStoreOptions } from "@/lib/store/productOptions";
+import { storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
 import { motion } from "framer-motion";
 import { Package, ShoppingBag, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,12 +33,15 @@ export function StoreProductListRow({
   const { addItem } = useStoreCart();
   const href = getStorefrontItemPath(workspaceSlug, product);
   const imageUrl = product.images?.[product.primary_image_index ?? 0] || product.images?.[0];
-  const isOutOfStock = product.stock_status === "out_of_stock";
+  const availability = storeAvailabilityDisplay(product);
+  const isOutOfStock = !availability.purchasable;
   const isPriceOnRequest = !!product.price_on_request;
   const { price, isDiscounted } = getStorePrice(product.base_price, product.id, tierPricing, product);
   const stats = reviewStats?.get(product.id);
   const rating = stats && stats.count > 0 ? stats.sum / stats.count : null;
   const sold = salesCounts?.get(product.id) || 0;
+  const navigate = useNavigate();
+  const needsOptions = productHasStoreOptions(product);
 
   return (
     <motion.div
@@ -75,7 +81,8 @@ export function StoreProductListRow({
               </span>
             )}
             {sold > 0 && <span>{sold} vendidos</span>}
-            {isOutOfStock && <Badge variant="secondary" className="text-[10px]">Esgotado</Badge>}
+            {isOutOfStock && <Badge variant="secondary" className="text-[10px]">{availability.label}</Badge>}
+            {availability.madeToOrder && <Badge variant="outline" className="text-[10px]">{availability.label}</Badge>}
           </div>
         </div>
 
@@ -100,7 +107,13 @@ export function StoreProductListRow({
             <Button
               size="sm"
               className="gap-1.5 rounded-full"
-              onClick={() =>
+              onClick={() => {
+                // Material/Tecido/Tamanho escolhem-se na ficha, antes do carrinho
+                if (needsOptions) {
+                  toast.info("Escolha as opções do produto antes de adicionar ao carrinho.");
+                  navigate(href);
+                  return;
+                }
                 addItem({
                   productId: product.id,
                   name: product.name,
@@ -108,12 +121,11 @@ export function StoreProductListRow({
                   currency: product.currency || "EUR",
                   image: imageUrl,
                   sku: product.sku || undefined,
-                })
-              }
-
+                });
+              }}
             >
               <ShoppingBag className="h-3.5 w-3.5" />
-              Adicionar
+              Adicionar ao carrinho
             </Button>
           )}
         </div>
