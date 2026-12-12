@@ -342,7 +342,8 @@ export function CategoriesTabContent() {
                         <DropdownMenuItem
                           onClick={() => {
                             setMoveDestination(category.parent_id ?? "__root__");
-                            setMoveDialogFor(category);
+                            // Abrir o diálogo só depois de o menu fechar (o foco do menu e o do diálogo não se cruzam)
+                            setTimeout(() => setMoveDialogFor(category), 0);
                           }}
                         >
                           <FolderInput className="h-4 w-4 mr-2" />
