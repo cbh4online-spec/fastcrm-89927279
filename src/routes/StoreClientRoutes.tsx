@@ -22,6 +22,7 @@ const StoreOrderTrackingPage = lazy(() => import("@/pages/store/StoreOrderTracki
 const StoreOrdersPage = lazy(() => import("@/pages/StoreOrdersPage"));
 const StoreOrderDetailPage = lazy(() => import("@/pages/StoreOrderDetailPage"));
 const StoreSettingsPage = lazy(() => import("@/pages/StoreSettingsPage"));
+const StoreTemplatesPage = lazy(() => import("@/pages/StoreTemplatesPage"));
 const StoreProductsAdminPage = lazy(() => import("@/pages/StoreProductsAdminPage"));
 const AICommercePage = lazy(() => import("@/pages/AICommercePage"));
 const StoreCategoriesPage = lazy(() => import("@/pages/StoreCategoriesPage"));
@@ -139,6 +140,7 @@ export function StoreAdminRoutes() {
       <Route path="/dashboard/store-orders" element={<StoreOrdersPage />} />
       <Route path="/dashboard/store-orders/:id" element={<StoreOrderDetailPage />} />
       <Route path="/dashboard/store-settings" element={<StoreSettingsPage />} />
+      <Route path="/dashboard/store-templates" element={<StoreTemplatesPage />} />
       <Route path="/dashboard/store-products" element={<StoreProductsAdminPage />} />
       <Route path="/dashboard/store-categories" element={<StoreCategoriesPage />} />
       <Route path="/dashboard/store-coupons" element={<StoreCouponsPage />} />
