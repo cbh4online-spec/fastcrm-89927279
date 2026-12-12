@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { visibleCategoryIds } from "../_shared/storeCategoryVisibility.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -199,15 +200,15 @@ async function generateStoreCategoriesSitemap(supabase: any, baseUrl: string, st
   for (const store of stores) {
     const slug = store.store_slug || store.workspace_id;
 
+    // Lê a árvore toda do workspace: uma subcategoria só entra se ela e todas as de cima estiverem visíveis e ativas
     const { data: categories } = await supabase
       .from('product_categories')
-      .select('slug, updated_at')
-      .eq('workspace_id', store.workspace_id)
-      .eq('store_visible', true)
-      .not('slug', 'is', null);
+      .select('id, workspace_id, parent_id, store_visible, is_active, slug, updated_at')
+      .eq('workspace_id', store.workspace_id);
+    const visible = visibleCategoryIds(categories || [], store.workspace_id);
 
     for (const c of categories || []) {
-      if (!c.slug) continue;
+      if (!c.slug || !visible.has(c.id)) continue;
       entries.push({
         loc: `${baseUrl}/store/${slug}/catalog/${c.slug}`,
         lastmod: c.updated_at?.split('T')[0],

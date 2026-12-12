@@ -52,6 +52,8 @@ export interface CreateProductCategoryInput extends CategoryCostDefaults {
   store_visible?: boolean;
   slug?: string;
   variant_display_mode?: VariantDisplayMode;
+  /** Categoria superior (null = categoria de topo). */
+  parent_id?: string | null;
 }
 
 export interface UpdateProductCategoryInput extends Partial<CreateProductCategoryInput> {

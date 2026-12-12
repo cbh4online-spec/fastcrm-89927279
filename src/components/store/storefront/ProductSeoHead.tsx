@@ -110,7 +110,7 @@ export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg,
       "@type": "ListItem",
       position: 2,
       name: product.category,
-      item: `${getPublicBaseUrl()}/store/${wsSlug}?category=${encodeURIComponent(product.category)}`,
+      item: `${getPublicBaseUrl()}/store/${wsSlug}?category=${encodeURIComponent((product as any).store_category_id || product.category)}`,
     });
   }
   breadcrumbItems.push({

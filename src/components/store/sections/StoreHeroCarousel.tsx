@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { StoreProduct } from "@/hooks/useStoreProducts";
+import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStoreProducts";
+import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 
 interface StoreHeroCarouselProps {
@@ -19,6 +20,7 @@ const SLIDE_DURATION = 6000;
 
 export function StoreHeroCarousel({ products, workspaceSlug, storeName, storeDescription, bannerUrl }: StoreHeroCarouselProps) {
   const slides = products.slice(0, 5);
+  const categoryVisibility = usePublicCategoryVisibility(slides[0]?.workspace_id);
   const [current, setCurrent] = useState(0);
   const [progress, setProgress] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -105,7 +107,7 @@ export function StoreHeroCarousel({ products, workspaceSlug, storeName, storeDes
               className="space-y-5"
             >
               <span className="inline-block text-xs font-semibold uppercase tracking-widest text-primary/80">
-                {activeProduct.category || "Destaque"}
+                {publicCategoryLabel(activeProduct, categoryVisibility) || "Destaque"}
               </span>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground tracking-tight leading-[1.1]">
                 {activeProduct.name}

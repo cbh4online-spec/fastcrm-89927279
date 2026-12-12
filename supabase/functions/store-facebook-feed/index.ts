@@ -3,6 +3,7 @@
 // Só expõe produtos publicados na loja (dados já públicos na loja online).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { storeFeedPrice } from '../_shared/storeFeedPrice.ts';
+import { visibleCategoryIds } from '../_shared/storeCategoryVisibility.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -40,7 +41,7 @@ Deno.serve(async (req) => {
   for (let from = 0; from < 20000; from += 1000) {
     const { data, error } = await sb
       .from("products")
-      .select("id, name, short_description, commercial_description, base_price, currency, sku, mpn, brand, gtin, barcode, category, images, primary_image_index, stock_status, stock_quantity, track_stock, product_condition, store_slug, tax_rate_estimate_pct")
+      .select("id, name, short_description, commercial_description, base_price, currency, sku, mpn, brand, gtin, barcode, category, images, primary_image_index, stock_status, stock_quantity, track_stock, product_condition, store_slug, tax_rate_estimate_pct, store_category_id")
       .eq("workspace_id", settings.workspace_id)
       .eq("store_published", true)
       .eq("status", "active")
@@ -54,6 +55,15 @@ Deno.serve(async (req) => {
     all.push(...(data ?? []));
     if (!data || data.length < 1000) break;
   }
+
+  // Categoria oculta da loja online (ou por baixo de uma oculta) não vai para o feed como product_type
+  const { data: cats } = await sb
+    .from("product_categories")
+    .select("id, workspace_id, parent_id, store_visible, is_active")
+    .eq("workspace_id", settings.workspace_id);
+  const visibleCats = visibleCategoryIds(cats ?? [], settings.workspace_id);
+  const categoryFor = (p: any): string | null =>
+    !p.category ? null : !p.store_category_id || visibleCats.has(p.store_category_id) ? p.category : null;
 
   const items = all.map((p) => {
     const imgs: string[] = Array.isArray(p.images) ? p.images.filter((u: unknown) => typeof u === "string" && u) : [];
@@ -79,7 +89,7 @@ Deno.serve(async (req) => {
       `      <g:brand>${esc(p.brand || settings.store_name || "Loja")}</g:brand>`,
       p.mpn || p.sku ? `      <g:mpn>${esc(p.mpn || p.sku)}</g:mpn>` : "",
       gtin ? `      <g:gtin>${esc(gtin)}</g:gtin>` : "",
-      p.category ? `      <g:product_type>${esc(p.category)}</g:product_type>` : "",
+      categoryFor(p) ? `      <g:product_type>${esc(categoryFor(p)!)}</g:product_type>` : "",
       "    </item>",
     ].filter(Boolean).join("\n");
   });

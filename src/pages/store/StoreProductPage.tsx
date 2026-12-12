@@ -32,7 +32,8 @@ import { StoreRecentlyViewed } from "@/components/store/sections/StoreRecentlyVi
 import { StoreLoyaltyWidget } from "@/components/store/StoreLoyaltyWidget";
 import { StoreShareButtons } from "@/components/store/StoreShareButtons";
 import { getShareUrl } from "@/utils/getShareUrl";
-import { useStoreProduct } from "@/hooks/useStoreProducts";
+import { useStoreProduct, usePublicCategoryVisibility } from "@/hooks/useStoreProducts";
+import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { useStoreTierPricing, getStorePrice } from "@/hooks/useStoreTierPricing";
 import { StoreProductBadges } from "@/components/store/StoreProductBadges";
@@ -261,6 +262,9 @@ export default function StoreProductPage() {
     isLoading: isProductLoading,
     error: productError,
   } = useStoreProduct(productId, resolvedWsId);
+  // Categoria só aparece (caminho, etiqueta, SEO) se estiver visível na loja online
+  const categoryVisibility = usePublicCategoryVisibility((product as any)?.workspace_id || resolvedWsId);
+  const categoryLabel = product ? publicCategoryLabel(product as any, categoryVisibility) : null;
   const productSlug = (product as any)?.store_slug || product?.id;
   // Conteúdo estruturado do AI Commerce (preenche lacunas da ficha)
   const { data: aiContent } = useStoreProductAICommerce(product?.id);
@@ -427,7 +431,7 @@ export default function StoreProductPage() {
     <StoreVatProvider pricesIncludeVat={storeSettings?.prices_include_vat ?? true} vatRate={storeSettings?.vat_rate ?? 23} isB2B={tierPricing?.isB2B ?? false}>
     <>
       <ProductSeoHead
-        product={product}
+        product={{ ...product, category: categoryLabel }}
         aiSeo={{
           title: (product as any).seo_title,
           description: (product as any).seo_description || aiContent?.ai_short_description,
@@ -476,14 +480,18 @@ export default function StoreProductPage() {
               Loja
             </Link>
             <span>/</span>
-            {product.category && (
+            {categoryLabel && (
               <>
-                <Link
-                  to={`/store/${wsSlug}?category=${product.category}`}
-                  className="hover:text-foreground transition-colors"
-                >
-                  {product.category}
-                </Link>
+                {product.store_category_id ? (
+                  <Link
+                    to={`/store/${wsSlug}?category=${encodeURIComponent(product.store_category_id)}`}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    {categoryLabel}
+                  </Link>
+                ) : (
+                  <span>{categoryLabel}</span>
+                )}
                 <span>/</span>
               </>
             )}
@@ -573,9 +581,9 @@ export default function StoreProductPage() {
               className="min-w-0 space-y-5"
             >
               <div>
-                {product.category && (
+                {categoryLabel && (
                   <p className="text-sm font-semibold text-primary/70 uppercase tracking-widest mb-2">
-                    {product.category}
+                    {categoryLabel}
                   </p>
                 )}
                 <h1 className="text-2xl lg:text-3xl font-bold text-foreground tracking-tight">
