@@ -288,3 +288,54 @@ export function useApplyCategoryCostsToProducts() {
     },
   });
 }
+
+/**
+ * Produtos ligados (por id) a um conjunto de categorias: usado para avisar antes de mover um ramo.
+ * Conta só no servidor (head + count), sem descarregar produtos.
+ */
+export async function countProductsInCategories(workspaceId: string, categoryIds: string[]): Promise<number> {
+  if (!workspaceId || categoryIds.length === 0) return 0;
+  const { count, error } = await supabase
+    .from("products")
+    .select("id", { count: "exact", head: true })
+    .eq("workspace_id", workspaceId)
+    .in("store_category_id", categoryIds);
+  if (error) throw error;
+  return count ?? 0;
+}
+
+/**
+ * Mover/reordenar numa só operação (`move_product_category`, migração 0250). Não muda id, slug,
+ * nome nem produtos; a ordem fica em `position` e é a ordem da loja online.
+ */
+export function useMoveProductCategory() {
+  const queryClient = useQueryClient();
+  const { currentWorkspace } = useWorkspace();
+
+  return useMutation({
+    mutationFn: async (req: { categoryId: string; newParentId: string | null; orderedIds: string[] }) => {
+      // Função nova (0250) ainda fora dos tipos gerados
+      const client = supabase as unknown as {
+        rpc: (fn: string, args: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
+      };
+      const { error } = await client.rpc("move_product_category", {
+        p_category_id: req.categoryId,
+        p_new_parent_id: req.newParentId,
+        p_ordered_ids: req.orderedIds,
+      });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["product-categories"] });
+      queryClient.invalidateQueries({ queryKey: ["store-category-tree-rpc", currentWorkspace?.id] });
+    },
+    onError: (e: Error) => {
+      toast.error(
+        /move_product_category|function .* does not exist/i.test(e.message)
+          ? "Falta aplicar a migração 0250 na base de dados."
+          : e.message,
+      );
+      queryClient.invalidateQueries({ queryKey: ["product-categories"] });
+    },
+  });
+}
