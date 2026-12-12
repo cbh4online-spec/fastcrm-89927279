@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { eligibleParentOptions } from "@/lib/products/categoryOptions";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -53,6 +54,9 @@ const categorySchema = z.object({
   color: z.string().optional(),
   image_url: z.string().optional(),
   is_active: z.boolean().default(true),
+  /** «Mostrar na loja online» — independente de «Ativa». */
+  store_visible: z.boolean().default(true),
+  parent_id: z.string().nullable().default(null),
   variant_display_mode: z.enum(["grouped", "separate"]).default("grouped"),
 });
 
@@ -87,9 +91,13 @@ interface CategoryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   category?: ProductCategory | null;
+  /** Ao criar uma subcategoria: categoria superior pré-escolhida. */
+  defaultParentId?: string | null;
 }
 
-export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogProps) {
+const NO_PARENT = "__topo__";
+
+export function CategoryDialog({ open, onOpenChange, category, defaultParentId = null }: CategoryDialogProps) {
   const createCategory = useCreateProductCategory();
   const updateCategory = useUpdateProductCategory();
   const applyCategoryCosts = useApplyCategoryCostsToProducts();
@@ -119,6 +127,8 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
       color: "#3B82F6",
       image_url: "",
       is_active: true,
+      store_visible: true,
+      parent_id: null,
       variant_display_mode: "grouped",
     },
   });
@@ -131,6 +141,8 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
         color: category.color || "#3B82F6",
         image_url: category.image_url || "",
         is_active: category.is_active,
+        store_visible: category.store_visible !== false,
+        parent_id: category.parent_id ?? null,
         variant_display_mode: (category as any).variant_display_mode ?? "grouped",
       });
       setPreviewImage(category.image_url || null);
@@ -163,6 +175,8 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
         color: "#3B82F6",
         image_url: "",
         is_active: true,
+        store_visible: true,
+        parent_id: defaultParentId,
         variant_display_mode: "grouped",
       });
       setPreviewImage(null);
@@ -174,7 +188,12 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
       setTaxRate(emptyCost("percent"));
       setTargetMargin(emptyCost("percent"));
     }
-  }, [category, form, open]);
+  }, [category, form, open, defaultParentId]);
+
+  const parentOptions = useMemo(
+    () => eligibleParentOptions((existingCategories ?? []) as any, category?.id),
+    [existingCategories, category?.id],
+  );
 
   const buildCostDefaults = () => {
     const num = (s: string) => (s.trim() === "" ? null : Number(s));
@@ -210,6 +229,8 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
           color: data.color,
           image_url: data.image_url,
           is_active: data.is_active,
+          store_visible: data.store_visible,
+          parent_id: data.parent_id,
           variant_display_mode: data.variant_display_mode,
           ...costDefaults,
         });
@@ -555,13 +576,66 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
 
                 <FormField
                   control={form.control}
+                  name="parent_id"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Categoria superior</FormLabel>
+                      <Select
+                        value={field.value ?? NO_PARENT}
+                        onValueChange={(v) => field.onChange(v === NO_PARENT ? null : v)}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Nenhuma (categoria de topo)" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="max-h-72">
+                          <SelectItem value={NO_PARENT}>Nenhuma (categoria de topo)</SelectItem>
+                          {parentOptions.map((o) => (
+                            <SelectItem key={o.id} value={o.id}>
+                              {o.path}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-muted-foreground">
+                        Escolha uma categoria para criar esta como subcategoria. Não pode escolher a própria nem uma das suas subcategorias.
+                      </p>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="store_visible"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between rounded-lg border p-3">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base">
+                          {field.value ? "Mostrar na loja online" : "Ocultar da loja online"}
+                        </FormLabel>
+                        <p className="text-sm text-muted-foreground">
+                          Só muda a navegação da loja. Não altera «Ativa» nem a publicação dos produtos. Se a categoria
+                          superior estiver oculta, esta também não aparece.
+                        </p>
+                      </div>
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="is_active"
                   render={({ field }) => (
                     <FormItem className="flex items-center justify-between rounded-lg border p-3">
                       <div className="space-y-0.5">
-                        <FormLabel className="text-base">Ativa</FormLabel>
+                        <FormLabel className="text-base">Ativa no FastCRM</FormLabel>
                         <p className="text-sm text-muted-foreground">
-                          Categorias inativas não aparecem na seleção
+                          Categorias inativas não aparecem na seleção nem na loja
                         </p>
                       </div>
                       <FormControl>

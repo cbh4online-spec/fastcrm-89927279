@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { categoryStoreStatus } from "@/lib/store/categoryTree";
-import { Plus, Edit2, Trash2, MoreHorizontal, Package, Eye, ImageIcon, Store } from "lucide-react";
+import { buildCategoryTree, type CategoryTreeNode } from "@/lib/products/categoryOptions";
+import { Plus, Edit2, Trash2, MoreHorizontal, Package, Eye, ImageIcon, Store, FolderPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -52,12 +53,26 @@ export function CategoriesTabContent() {
     () => categoryStoreStatus((categories ?? []) as any, currentWorkspace?.id ?? ""),
     [categories, currentWorkspace?.id],
   );
+  // Lista em árvore: cada subcategoria logo abaixo da sua categoria superior, com recuo
+  const ordered = useMemo(() => {
+    const byId = new Map((categories ?? []).map((c) => [c.id, c]));
+    const out: { category: ProductCategory; depth: number }[] = [];
+    const walk = (nodes: CategoryTreeNode[]) =>
+      nodes.forEach((n) => {
+        const c = byId.get(n.id);
+        if (c) out.push({ category: c, depth: n.depth });
+        walk(n.children);
+      });
+    walk(buildCategoryTree((categories ?? []) as any));
+    return out;
+  }, [categories]);
   const { data: productCounts } = useProductCountByCategory();
   const deleteCategory = useDeleteProductCategory();
   const updateCategory = useUpdateProductCategory();
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<ProductCategory | null>(null);
+  const [newParentId, setNewParentId] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [categoryToDelete, setCategoryToDelete] = useState<ProductCategory | null>(null);
   
@@ -145,7 +160,7 @@ export function CategoriesTabContent() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {categories.map((category) => (
+              {ordered.map(({ category, depth }) => (
                 <TableRow 
                   key={category.id} 
                   className="cursor-pointer hover:bg-muted/50"
@@ -169,7 +184,8 @@ export function CategoriesTabContent() {
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="font-medium">
+                  <TableCell className="font-medium" style={{ paddingLeft: 16 + depth * 20 }}>
+                    {depth > 0 && <span className="mr-1 text-muted-foreground">└</span>}
                     {category.name}
                     {category.parent_id && storeStatus.get(category.id)?.path && (
                       <div className="text-xs font-normal text-muted-foreground">{storeStatus.get(category.id)!.path}</div>
@@ -243,6 +259,16 @@ export function CategoriesTabContent() {
                           Editar
                         </DropdownMenuItem>
                         <DropdownMenuItem
+                          onClick={() => {
+                            setEditingCategory(null);
+                            setNewParentId(category.id);
+                            setDialogOpen(true);
+                          }}
+                        >
+                          <FolderPlus className="h-4 w-4 mr-2" />
+                          Nova subcategoria
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
                           onClick={() => handleDelete(category)}
                           className="text-destructive focus:text-destructive"
                         >
@@ -279,6 +305,7 @@ export function CategoriesTabContent() {
         open={dialogOpen}
         onOpenChange={handleDialogClose}
         category={editingCategory}
+        defaultParentId={editingCategory ? null : newParentId}
       />
 
       {/* Products Sheet */}
