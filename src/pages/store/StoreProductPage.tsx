@@ -348,7 +348,7 @@ export default function StoreProductPage() {
       price: pricing?.price ?? product.base_price,
       quantity: 1,
       currency: product.currency,
-      item_brand: (product as any).brand || undefined,
+      item_brand: (product as any).brand?.trim() || undefined,
       item_category: (product as any).category?.name || undefined,
       sku: product.sku || undefined,
     });
@@ -618,6 +618,9 @@ export default function StoreProductPage() {
                 <h1 className="text-2xl lg:text-3xl font-bold text-foreground tracking-tight">
                   {product.name}
                 </h1>
+                {(product as any).brand?.trim() && (
+                  <p className="text-xs text-muted-foreground mt-1">Marca: {(product as any).brand.trim()}</p>
+                )}
                 {product.sku && (
                   <p className="text-xs text-muted-foreground mt-1">SKU: {product.sku}</p>
                 )}

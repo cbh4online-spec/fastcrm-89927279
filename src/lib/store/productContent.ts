@@ -25,6 +25,12 @@ export interface StoreProductContentInput {
   short_description?: string | null;
   commercial_description?: string | null;
   benefits?: string[] | null;
+  /** Campos da ficha preenchidos pelo motor de produtos / «Preencher com IA» (colunas de products). */
+  main_benefits?: string[] | null;
+  features?: string[] | null;
+  target_audience?: string | null;
+  problem_solved?: string | null;
+  use_cases?: string[] | null;
 }
 
 export interface ResolvedStoreProductContent {
@@ -49,6 +55,10 @@ function cleanList(value?: string[] | null): string[] {
   return (value || []).map((item) => (item || "").trim()).filter((item) => item.length > 0);
 }
 
+function firstNonEmptyList(...lists: string[][]): string[] {
+  return lists.find((list) => list.length > 0) ?? [];
+}
+
 export function normalizeStoreFaq(value: unknown): StoreAIFaqEntry[] {
   if (!Array.isArray(value)) return [];
   return value
@@ -69,12 +79,18 @@ export function resolveStoreProductContent(
   const shortDescription = clean(product.short_description) || clean(ai?.ai_short_description);
   const longDescription = clean(product.commercial_description) || clean(ai?.ai_long_description);
 
-  const ownBenefits = cleanList(product.benefits);
-  const highlights = ownBenefits.length > 0 ? ownBenefits : cleanList(ai?.ai_key_features);
+  // Ficha primeiro (benefits, depois main_benefits), depois AI Commerce, por fim features da ficha.
+  const highlights = firstNonEmptyList(
+    cleanList(product.benefits),
+    cleanList(product.main_benefits),
+    cleanList(ai?.ai_key_features),
+    cleanList(product.features),
+  );
 
-  const targetAudience = clean(ai?.ai_target_audience);
-  const problemSolved = clean(ai?.ai_problem_solved);
-  const useCases = cleanList(ai?.ai_use_cases);
+  const targetAudience = clean(product.target_audience) || clean(ai?.ai_target_audience);
+  const problemSolved = clean(product.problem_solved) || clean(ai?.ai_problem_solved);
+  const ownUseCases = cleanList(product.use_cases);
+  const useCases = ownUseCases.length > 0 ? ownUseCases : cleanList(ai?.ai_use_cases);
   const faq = normalizeStoreFaq(ai?.ai_faq);
 
   return {
