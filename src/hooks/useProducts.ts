@@ -10,34 +10,18 @@ import { emitKernelEvent } from "@/lib/kernelEmitter";
 import type { Product, CreateProductInput, UpdateProductInput } from "@/types/product";
 import { DEFAULT_SALES_PLAYBOOK } from "@/components/products/salesPlaybookTemplate";
 
-// Helper function to ensure category exists in product_categories table
-async function ensureCategoryExists(categoryName: string | undefined, workspaceId: string): Promise<void> {
-  if (!categoryName || !categoryName.trim()) return;
-
-  const trimmedName = categoryName.trim();
-
-  // Check if category already exists
-  const { data: existingCategory } = await supabase
+// Categorias: nunca criadas a partir do texto do produto (decisão de 12 dez 2026). O texto que
+// não corresponde a uma categoria existente fica por ligar e aparece na vista
+// product_category_link_review para uma pessoa escolher a categoria.
+async function findMissingCategoryNames(names: string[], workspaceId: string): Promise<string[]> {
+  const wanted = [...new Set(names.map((n) => n.trim()).filter(Boolean))];
+  if (wanted.length === 0) return [];
+  const { data } = await supabase
     .from("product_categories")
-    .select("id")
-    .eq("workspace_id", workspaceId)
-    .eq("name", trimmedName)
-    .maybeSingle();
-
-  // If category doesn't exist, create it
-  if (!existingCategory) {
-    const { error } = await supabase
-      .from("product_categories")
-      .insert({
-        name: trimmedName,
-        workspace_id: workspaceId,
-        is_active: true,
-      });
-
-    if (error && !error.message.includes("duplicate")) {
-      console.warn("Failed to create category:", error);
-    }
-  }
+    .select("name")
+    .eq("workspace_id", workspaceId);
+  const existing = new Set((data ?? []).map((c: { name: string }) => c.name.trim().toLowerCase()));
+  return wanted.filter((n) => !existing.has(n.toLowerCase()));
 }
 
 export function useProducts(filters?: {
@@ -199,9 +183,6 @@ export function useCreateProduct() {
           throw new Error(`Já existe um produto com o nome "${input.name.trim()}"`);
         }
       }
-
-      // Ensure category exists in product_categories table (escolha por id já é uma categoria existente)
-      if (!input.store_category_id) await ensureCategoryExists(input.category ?? undefined, currentWorkspace.id);
 
       const inputAny = input as any;
       const hasUserPlaybook =
@@ -378,11 +359,6 @@ export function useUpdateProduct() {
 
   return useMutation({
     mutationFn: async ({ id, ...input }: UpdateProductInput) => {
-      // Ensure category exists if being updated (escolha por id já é uma categoria existente)
-      if (input.category && !input.store_category_id && currentWorkspace?.id) {
-        await ensureCategoryExists(input.category, currentWorkspace.id);
-      }
-
       const updateData: Record<string, any> = {
         updated_at: new Date().toISOString(),
       };
@@ -606,13 +582,11 @@ export function useCreateProductsBatch() {
         }
       }
 
-      // 2. Collect unique categories and ensure they exist (batch)
-      const uniqueCategories = [...new Set(
-        items.map(i => i.category?.trim()).filter(Boolean) as string[]
-      )];
-      for (const cat of uniqueCategories) {
-        await ensureCategoryExists(cat, workspaceId);
-      }
+      // 2. Categorias: só se ligam às existentes; as que não existem ficam por ligar (não se criam)
+      const missingCategories = await findMissingCategoryNames(
+        items.map(i => i.category ?? "").filter(Boolean),
+        workspaceId,
+      );
 
       // 3. Separate items into toInsert, toUpdate, skipped
       const toInsert: Record<string, any>[] = [];
@@ -805,7 +779,7 @@ export function useCreateProductsBatch() {
         }
       }
 
-      return { created, updated, skipped };
+      return { created, updated, skipped, missingCategories };
     },
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
@@ -816,6 +790,13 @@ export function useCreateProductsBatch() {
       if (result.skipped.length > 0) parts.push(`${result.skipped.length} ignorado(s)`);
       const msg = parts.length > 0 ? parts.join(", ") : "Importação concluída";
       toast.success(msg);
+      if (result.missingCategories.length > 0) {
+        const shown = result.missingCategories.slice(0, 5).join(", ");
+        const more = result.missingCategories.length > 5 ? ` e mais ${result.missingCategories.length - 5}` : "";
+        toast.warning(
+          `Categorias que não existem e não foram criadas: ${shown}${more}. Crie-as em «Categorias da Loja» e escolha-as nos produtos.`,
+        );
+      }
       console.log(`[PRODUCTS] Batch import: ${result.created} created, ${result.updated} updated, ${result.skipped.length} skipped`);
       if (currentWorkspace?.id) {
         emitKernelEvent({

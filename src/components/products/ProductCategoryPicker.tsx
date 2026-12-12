@@ -1,16 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ChevronDown, ChevronRight, ChevronsUpDown, Search, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useMemo } from "react";
+import { AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useProductCategoriesList } from "@/hooks/useProductCategories";
 import {
-  ancestorIds,
   buildCategoryTree,
   findUniqueCategoryByName,
-  searchCategoryTree,
   type CategoryTreeNode,
 } from "@/lib/products/categoryOptions";
 
@@ -24,27 +18,62 @@ interface ProductCategoryPickerProps {
   disabled?: boolean;
 }
 
+const SELECT_CLASS =
+  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 " +
+  "disabled:cursor-not-allowed disabled:opacity-50";
+
+function levelLabel(level: number): string {
+  if (level === 0) return "Categoria principal";
+  if (level === 1) return "Subcategoria";
+  return `Subcategoria (nível ${level + 1})`;
+}
+
+/** Caminho da raiz até ao nó (inclusive). */
+function chainTo(byId: Map<string, { node: CategoryTreeNode; parent: string | null }>, id: string | null): CategoryTreeNode[] {
+  const out: CategoryTreeNode[] = [];
+  let cur = id;
+  let guard = 0;
+  while (cur && guard++ < 100) {
+    const entry = byId.get(cur);
+    if (!entry) break;
+    out.unshift(entry.node);
+    cur = entry.parent;
+  }
+  return out;
+}
+
 /**
- * Categoria do produto escolhida na árvore de categorias e subcategorias existentes
- * (Produtos → Categorias), com pesquisa e caixas de seleção. Um produto tem UMA categoria:
- * marcar outra caixa substitui a anterior. Não aceita texto livre.
+ * Categoria do produto escolhida em campos em cascata sobre a árvore central
+ * (Produtos → Categorias): categoria principal, depois subcategoria, e mais níveis enquanto
+ * a categoria escolhida tiver filhas. Um produto tem UMA categoria (a mais funda escolhida).
+ * Não aceita texto livre nem cria categorias.
  */
 export function ProductCategoryPicker({ id, value, categoryId, onChange, disabled }: ProductCategoryPickerProps) {
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const { data: categories = [], isLoading } = useProductCategoriesList();
 
-  // Inativas não aparecem na seleção (regra de «Ativa no FastCRM»), exceto a já escolhida
-  const pickable = useMemo(
-    () => categories.filter((c) => c.is_active !== false || c.id === categoryId),
-    [categories, categoryId],
-  );
+  // Inativas não aparecem na seleção (regra de «Ativa no FastCRM»), exceto a já escolhida e as suas superiores
+  const pickable = useMemo(() => {
+    const keep = new Set<string>();
+    const parentOf = new Map(categories.map((c) => [c.id, c.parent_id ?? null]));
+    let cur: string | null = categoryId ?? null;
+    let guard = 0;
+    while (cur && guard++ < 100) {
+      keep.add(cur);
+      cur = parentOf.get(cur) ?? null;
+    }
+    return categories.filter((c) => c.is_active !== false || keep.has(c.id));
+  }, [categories, categoryId]);
+
   const tree = useMemo(() => buildCategoryTree(pickable), [pickable]);
   const byId = useMemo(() => {
-    const m = new Map<string, CategoryTreeNode>();
-    const walk = (ns: CategoryTreeNode[]) => ns.forEach((n) => (m.set(n.id, n), walk(n.children)));
-    walk(tree);
+    const m = new Map<string, { node: CategoryTreeNode; parent: string | null }>();
+    const walk = (ns: CategoryTreeNode[], parent: string | null) =>
+      ns.forEach((n) => {
+        m.set(n.id, { node: n, parent });
+        walk(n.children, n.id);
+      });
+    walk(tree, null);
     return m;
   }, [tree]);
 
@@ -53,141 +82,72 @@ export function ProductCategoryPicker({ id, value, categoryId, onChange, disable
     (categoryId && byId.has(categoryId) ? categoryId : null) ??
     findUniqueCategoryByName(value, pickable)?.id ??
     null;
-  const selected = selectedId ? byId.get(selectedId) : undefined;
-  const missing = !!value.trim() && !selected;
+  const chain = useMemo(() => chainTo(byId, selectedId), [byId, selectedId]);
+  const missing = !!value.trim() && !selectedId;
 
-  const search = useMemo(() => searchCategoryTree(tree, query), [tree, query]);
+  // Um campo por nível: o primeiro com as categorias principais; cada escolha com filhas abre o seguinte.
+  const levels: { options: CategoryTreeNode[]; chosen: CategoryTreeNode | undefined }[] = [
+    { options: tree, chosen: chain[0] },
+  ];
+  for (let i = 0; i < chain.length; i++) {
+    if (chain[i].children.length === 0) break;
+    levels.push({ options: chain[i].children, chosen: chain[i + 1] });
+  }
 
-  // Ao abrir, mostra a categoria escolhida dentro da árvore
-  useEffect(() => {
-    if (open) setExpanded((prev) => new Set([...prev, ...ancestorIds(tree, selectedId)]));
-  }, [open, tree, selectedId]);
-
-  const toggleExpand = (nodeId: string) =>
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(nodeId)) next.delete(nodeId);
-      else next.add(nodeId);
-      return next;
-    });
-
-  const choose = (node: CategoryTreeNode, checked: boolean) => {
-    if (checked) onChange(node.name, node.id);
+  const pick = (level: number, nextId: string) => {
+    if (nextId) {
+      const node = byId.get(nextId)?.node;
+      if (node) onChange(node.name, node.id);
+      return;
+    }
+    // «Sem subcategoria»: fica a categoria do nível acima; no primeiro nível, sem categoria
+    const parent = level > 0 ? chain[level - 1] : undefined;
+    if (parent) onChange(parent.name, parent.id);
     else onChange("", null);
   };
 
-  const renderNodes = (nodes: CategoryTreeNode[]): JSX.Element[] =>
-    nodes
-      .filter((n) => !search || search.show.has(n.id))
-      .map((n) => {
-        const hasKids = n.children.length > 0;
-        const isOpen = search ? search.expand.has(n.id) || expanded.has(n.id) : expanded.has(n.id);
-        const isChecked = n.id === selectedId;
-        return (
-          <div key={n.id} role="treeitem" aria-expanded={hasKids ? isOpen : undefined} aria-selected={isChecked}>
-            <div
-              className={cn("flex items-center gap-1.5 rounded-sm py-1 pr-2 hover:bg-accent", isChecked && "bg-accent/60")}
-              style={{ paddingLeft: 4 + n.depth * 16 }}
-            >
-              {hasKids ? (
-                <button
-                  type="button"
-                  className="flex h-5 w-5 items-center justify-center rounded hover:bg-muted"
-                  aria-label={isOpen ? `Fechar ${n.name}` : `Abrir subcategorias de ${n.name}`}
-                  onClick={() => toggleExpand(n.id)}
-                >
-                  {isOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                </button>
-              ) : (
-                <span className="w-5" />
-              )}
-              <Checkbox
-                id={`cat-${n.id}`}
-                checked={isChecked}
-                onCheckedChange={(v) => choose(n, v === true)}
-                aria-label={n.path}
-              />
-              <label
-                htmlFor={`cat-${n.id}`}
-                className={cn("flex-1 cursor-pointer truncate text-sm", n.inactive && "text-muted-foreground")}
-                title={n.path}
-              >
-                {n.name}
-                {hasKids && <span className="ml-1 text-xs text-muted-foreground">({n.children.length})</span>}
-              </label>
-              {n.inactive && <span className="text-[10px] text-muted-foreground">inativa</span>}
-            </div>
-            {hasKids && isOpen && <div role="group">{renderNodes(n.children)}</div>}
-          </div>
-        );
-      });
-
-  const rows = renderNodes(tree);
+  if (!isLoading && categories.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Ainda não há categorias. Crie-as em Produtos → Categorias.
+      </p>
+    );
+  }
 
   return (
-    <div className="space-y-1">
-      <Popover
-        open={open}
-        onOpenChange={(o) => {
-          setOpen(o);
-          if (!o) setQuery("");
-        }}
-        modal={true}
-      >
-        <PopoverTrigger asChild>
-          <Button
-            id={id}
-            type="button"
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            disabled={disabled}
-            className="w-full justify-between font-normal"
+    <div className="space-y-2">
+      {levels.map((lvl, i) => (
+        <div key={i} className={cn(i > 0 && "pl-3 border-l-2 border-muted")}>
+          {i > 0 && <span className="mb-1 block text-xs text-muted-foreground">{levelLabel(i)}</span>}
+          <select
+            id={i === 0 ? id : undefined}
+            aria-label={levelLabel(i)}
+            className={SELECT_CLASS}
+            disabled={disabled || isLoading}
+            value={lvl.chosen?.id ?? ""}
+            onChange={(e) => pick(i, e.target.value)}
           >
-            <span className={cn("truncate", !selected && "text-muted-foreground")}>
-              {selected ? selected.path : isLoading ? "A carregar categorias…" : "Escolher categoria"}
-            </span>
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-0" align="start">
-          <div className="flex items-center gap-2 border-b px-3 py-2">
-            <Search className="h-4 w-4 shrink-0 opacity-50" />
-            <Input
-              autoFocus
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Pesquisar categorias e subcategorias…"
-              className="h-8 border-0 p-0 shadow-none focus-visible:ring-0"
-            />
-          </div>
-          <div className="max-h-72 overflow-y-auto overscroll-contain">
-            <div role="tree" aria-label="Categorias" className="p-1">
-              {rows.length > 0 ? (
-                rows
-              ) : (
-                <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                  {categories.length === 0
-                    ? "Ainda não há categorias. Crie-as em Produtos → Categorias."
-                    : "Nenhuma categoria encontrada."}
-                </p>
-              )}
-            </div>
-          </div>
-          <div className="flex items-center justify-between border-t px-3 py-2 text-xs text-muted-foreground">
-            <span>Um produto tem uma única categoria.</span>
-            {selected && (
-              <Button type="button" variant="ghost" size="sm" className="h-6 gap-1 px-2 text-xs" onClick={() => onChange("", null)}>
-                <X className="h-3 w-3" /> Sem categoria
-              </Button>
-            )}
-          </div>
-        </PopoverContent>
-      </Popover>
+            <option value="">
+              {i === 0 ? (isLoading ? "A carregar categorias…" : "Sem categoria") : "Sem subcategoria"}
+            </option>
+            {lvl.options.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.name}
+                {n.inactive ? " (inativa)" : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+      ))}
+      {chain.length > 1 && (
+        <p className="text-xs text-muted-foreground" data-testid="category-path">
+          {chain.map((n) => n.name).join(" › ")}
+        </p>
+      )}
       {missing && (
         <p className="flex items-center gap-1 text-xs text-amber-600">
           <AlertTriangle className="h-3 w-3" />
-          «{value.trim()}» não corresponde a uma única categoria existente. Escolha a categoria na lista.
+          «{value.trim()}» não corresponde a uma única categoria existente. Escolha a categoria nos campos acima.
         </p>
       )}
     </div>
