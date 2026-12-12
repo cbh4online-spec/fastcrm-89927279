@@ -23,7 +23,7 @@ describe("ProductCategoryPicker (campos em cascata)", () => {
 
   it("começa só com a categoria principal; inativas não aparecem", () => {
     render(<ProductCategoryPicker value="" onChange={onChange} />);
-    expect(optionsOf("Categoria principal")).toEqual(["Sem categoria", "Mobiliário", "Camas"]);
+    expect(optionsOf("Categoria principal")).toEqual(["Sem categoria", "Camas", "Mobiliário"]);
     expect(screen.queryByLabelText("Subcategoria")).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Categoria principal"), { target: { value: "mob" } });
     expect(onChange).toHaveBeenCalledWith("Mobiliário", "mob");
@@ -45,6 +45,20 @@ describe("ProductCategoryPicker (campos em cascata)", () => {
     expect(onChange).toHaveBeenCalledWith("Mobiliário", "mob");
     fireEvent.change(screen.getByLabelText("Categoria principal"), { target: { value: "" } });
     expect(onChange).toHaveBeenLastCalledWith("", null);
+  });
+
+  it("seletores por ordem alfabética, sem distinguir maiúsculas nem acentos (a posição da loja é ignorada)", () => {
+    categories.push(
+      { id: "a1", workspace_id: "ws", name: "Árvores", parent_id: null, position: 9, is_active: true },
+      { id: "a2", workspace_id: "ws", name: "almofadas", parent_id: null, position: 8, is_active: true },
+      { id: "a3", workspace_id: "ws", name: "Zebra", parent_id: null, position: -1, is_active: true },
+    );
+    try {
+      render(<ProductCategoryPicker value="" onChange={onChange} />);
+      expect(optionsOf("Categoria principal")).toEqual(["Sem categoria", "almofadas", "Árvores", "Camas", "Mobiliário", "Zebra"]);
+    } finally {
+      categories.splice(categories.length - 3, 3);
+    }
   });
 
   it("não há campo de texto livre; texto antigo sem correspondência fica assinalado", () => {

@@ -7,6 +7,7 @@ import {
   findUniqueCategoryByName,
   type CategoryTreeNode,
 } from "@/lib/products/categoryOptions";
+import { compareCategoryNames } from "@/lib/products/categoryMove";
 
 interface ProductCategoryPickerProps {
   id?: string;
@@ -86,12 +87,14 @@ export function ProductCategoryPicker({ id, value, categoryId, onChange, disable
   const missing = !!value.trim() && !selectedId;
 
   // Um campo por nível: o primeiro com as categorias principais; cada escolha com filhas abre o seguinte.
+  // Nos seletores: ordem alfabética (sem maiúsculas/acentos). A ordem da loja (position) não muda.
+  const alpha = (ns: CategoryTreeNode[]) => [...ns].sort((a, b) => compareCategoryNames(a.name, b.name));
   const levels: { options: CategoryTreeNode[]; chosen: CategoryTreeNode | undefined }[] = [
-    { options: tree, chosen: chain[0] },
+    { options: alpha(tree), chosen: chain[0] },
   ];
   for (let i = 0; i < chain.length; i++) {
     if (chain[i].children.length === 0) break;
-    levels.push({ options: chain[i].children, chosen: chain[i + 1] });
+    levels.push({ options: alpha(chain[i].children), chosen: chain[i + 1] });
   }
 
   const pick = (level: number, nextId: string) => {

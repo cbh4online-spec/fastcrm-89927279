@@ -58,3 +58,17 @@ de caminhos abaixo, depois de revisão.
 - `store_categories` e a sua coluna `image_url` não são copiadas; imagens úteis têm de ser postas à mão
   na gestão central.
 - Possível erro por verificar: o sitemap gera `/store/<loja>/catalog/<slug da categoria>`, rota que serve catálogos.
+
+## Mover e reordenar (0250)
+
+- Hierarquia = `parent_id`; ordem = `position` dentro de cada nível (ordem da loja online, gestão e templates).
+- Um movimento = `move_product_category(categoria, novo_superior, ordem_completa_do_destino)` (SECURITY INVOKER,
+  numa transação, bloqueio por workspace). Recusa ciclos, outro workspace e listas desatualizadas
+  (outra pessoa mudou o nível entretanto). Renumera o nível de origem.
+- Nunca muda id, slug, nome nem produtos: associações e `?category=<id>` mantêm-se.
+- Gestão: arrastar pela pega (rato; toque longo de 250 ms; teclado com espaço/setas/Esc e anúncios em português).
+  Largar no topo de uma linha = antes dela; no resto da linha = subcategoria; zona «Tornar categoria principal».
+  Alternativas explícitas no menu da linha: «Mover para categoria…», «Subir», «Descer».
+- Confirmação quando muda de nível e: há produtos ligados (a própria ou subcategorias, contados no servidor),
+  o destino está oculto/inativo, ou já existe uma categoria com o mesmo nome no destino. Reordenar no mesmo nível não pede.
+- Seletores da ficha (e criação rápida): ordem alfabética sem distinguir maiúsculas/acentos; não altera `position`.
