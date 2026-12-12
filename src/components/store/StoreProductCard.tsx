@@ -18,7 +18,8 @@ import { StoreQuickViewModal } from "@/components/store/StoreQuickViewModal";
 import { useToggleWishlist } from "@/hooks/useStoreReviewsWishlist";
 import { useStoreCompare } from "@/contexts/StoreCompareContext";
 import { StoreQuickBuyButton } from "@/components/store/StoreQuickBuyButton";
-import type { StoreProduct } from "@/hooks/useStoreProducts";
+import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStoreProducts";
+import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 import { StoreStockLevel } from "@/components/store/StoreStockLevel";
 
@@ -43,6 +44,8 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
   const isC2CListing = Boolean((product as any)._isC2C);
   const productHref = getStorefrontItemPath(workspaceSlug, product as any);
   const productWorkspaceId = product.workspace_id || workspaceId;
+  // Categoria oculta da loja online (ou por baixo de uma oculta) não aparece no cartão
+  const categoryLabel = publicCategoryLabel(product, usePublicCategoryVisibility(productWorkspaceId));
 
   // Prefetch product data on hover for instant PDP navigation
   const handleMouseEnter = useCallback(() => {
@@ -318,9 +321,9 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                 Vendido por {(product as any)._sellerName}
               </Link>
             )}
-            {product.category && (
+            {categoryLabel && (
               <p className="hidden sm:block text-[10px] sm:text-[11px] font-semibold text-primary/70 uppercase tracking-wider sm:tracking-widest line-clamp-1 overflow-hidden text-ellipsis">
-                {product.category}
+                {categoryLabel}
               </p>
             )}
             <h3 className="text-sm sm:text-base font-semibold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors duration-200">

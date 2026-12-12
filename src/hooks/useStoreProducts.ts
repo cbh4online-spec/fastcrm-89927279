@@ -4,7 +4,7 @@ import { sortRecommended, type RankableProduct } from "@/lib/store/recommendedRa
 import { useMemo } from "react";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { descendantIds, countByVisibleRoot, visibleRoots, type CategoryNode } from "@/lib/store/categoryTree";
+import { descendantIds, countByVisibleRoot, visibleRoots, visibleCategoryIds, type CategoryNode } from "@/lib/store/categoryTree";
 import {
   buildStorefrontProductSearchFilter,
   getMatchingProductReference,
@@ -360,6 +360,23 @@ export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId
 
     enabled: !!productIdOrSlug && !!workspaceId,
   });
+}
+
+/**
+ * IDs das categorias visíveis na loja (a própria e todas as de cima com «Mostrar na loja online»).
+ * Partilha a leitura da árvore com useStoreCategories. `undefined` enquanto carrega.
+ */
+export function usePublicCategoryVisibility(workspaceId: string | null | undefined): Set<string> | undefined {
+  const treeQ = useQuery({
+    queryKey: ["store-category-tree-rpc", workspaceId],
+    queryFn: () => fetchPublicCategoryTree(workspaceId!),
+    enabled: !!workspaceId,
+    staleTime: 5 * 60 * 1000,
+  });
+  return useMemo(
+    () => (treeQ.data && workspaceId ? visibleCategoryIds(treeQ.data, workspaceId) : undefined),
+    [treeQ.data, workspaceId],
+  );
 }
 
 export function useStoreCategories(workspaceId: string) {

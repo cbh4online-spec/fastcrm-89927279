@@ -9,6 +9,8 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
+import { usePublicCategoryVisibility } from "@/hooks/useStoreProducts";
+import { publicCategoryLabel } from "@/lib/store/categoryTree";
 
 interface StoreCompareModalProps {
   workspaceSlug: string;
@@ -18,6 +20,7 @@ interface StoreCompareModalProps {
 
 export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: StoreCompareModalProps) {
   const { items, removeItem, isOpen, setIsOpen } = useStoreCompare();
+  const categoryVisibility = usePublicCategoryVisibility((items[0] as any)?.workspace_id);
   const { addItem: addToCart } = useStoreCart();
 
   // Fetch spec attributes for all compared products
@@ -66,7 +69,7 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
     },
     {
       label: "Categoria",
-      values: items.map((p) => p.category || "—"),
+      values: items.map((p) => publicCategoryLabel(p as any, categoryVisibility) || "—"),
     },
     {
       label: "Tipo",

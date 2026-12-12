@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { categoryStoreStatus } from "@/lib/store/categoryTree";
 import { Plus, Edit2, Trash2, MoreHorizontal, Package, Eye, ImageIcon, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,6 +46,12 @@ import {
 
 export function CategoriesTabContent() {
   const { data: categories, isLoading } = useProductCategoriesList();
+  const { currentWorkspace } = useWorkspace();
+  // Estado na loja online (a própria + categorias acima). Não mexe em «Ativo» nem na publicação dos produtos.
+  const storeStatus = useMemo(
+    () => categoryStoreStatus((categories ?? []) as any, currentWorkspace?.id ?? ""),
+    [categories, currentWorkspace?.id],
+  );
   const { data: productCounts } = useProductCountByCategory();
   const deleteCategory = useDeleteProductCategory();
   const updateCategory = useUpdateProductCategory();
@@ -132,7 +140,7 @@ export function CategoriesTabContent() {
                 <TableHead>Descrição</TableHead>
                 <TableHead className="text-center">Produtos</TableHead>
                 <TableHead className="text-center">Estado</TableHead>
-                <TableHead className="text-center">Loja</TableHead>
+                <TableHead className="text-center">Loja online</TableHead>
                 <TableHead className="w-[100px]"></TableHead>
               </TableRow>
             </TableHeader>
@@ -161,7 +169,12 @@ export function CategoriesTabContent() {
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="font-medium">{category.name}</TableCell>
+                  <TableCell className="font-medium">
+                    {category.name}
+                    {category.parent_id && storeStatus.get(category.id)?.path && (
+                      <div className="text-xs font-normal text-muted-foreground">{storeStatus.get(category.id)!.path}</div>
+                    )}
+                  </TableCell>
                   <TableCell className="text-muted-foreground max-w-[300px] truncate">
                     {category.description || "—"}
                   </TableCell>
@@ -198,9 +211,20 @@ export function CategoriesTabContent() {
                         </div>
                       </TooltipTrigger>
                       <TooltipContent>
-                        {category.store_visible !== false ? "Visível na loja" : "Oculta da loja"}
+                        {category.store_visible !== false
+                          ? "Mostrar na loja online (desligue para ocultar da loja online)"
+                          : "Ocultar da loja online (ligue para mostrar na loja online)"}
                       </TooltipContent>
                     </Tooltip>
+                    <div className="mt-1 text-[11px] leading-tight text-muted-foreground">
+                      {category.store_visible === false
+                        ? "Oculta da loja online"
+                        : storeStatus.get(category.id)?.blockedBy
+                          ? `Oculta: «${storeStatus.get(category.id)!.blockedBy!.name}» está ${
+                              storeStatus.get(category.id)!.blockedBy!.reason === "hidden" ? "oculta" : "inativa"
+                            }`
+                          : "Mostrar na loja online"}
+                    </div>
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>

@@ -1,7 +1,11 @@
 /**
  * Árvore de categorias públicas da loja (product_categories.parent_id).
  * Raízes visíveis = menu; filhos ocultos continuam a resolver links antigos.
+ * Visibilidade efetiva (a própria + todas as de cima): visibleCategoryIds.
  */
+import { visibleCategoryIds } from "../../../supabase/functions/_shared/storeCategoryVisibility";
+
+export { visibleCategoryIds };
 export interface CategoryNode {
   id: string;
   workspace_id: string;
@@ -70,4 +74,67 @@ export function countByVisibleRoot(
 
 export function visibleRoots<T extends CategoryNode>(nodes: T[], workspaceId: string): T[] {
   return nodes.filter((n) => n.workspace_id === workspaceId && !n.parent_id && n.store_visible);
+}
+
+/**
+ * Categoria a mostrar num produto nas páginas públicas (cartão, ficha, SEO).
+ * - Produto ligado a uma categoria (store_category_id): só mostra se a categoria
+ *   estiver visível na loja; enquanto a árvore carrega (`visible` undefined) não mostra.
+ * - Produto sem ligação (ex.: C2C, texto sem categoria correspondente): mantém o texto.
+ * A publicação do produto nunca é afetada.
+ */
+export function publicCategoryLabel(
+  product: { category?: string | null; store_category_id?: string | null },
+  visible: Set<string> | undefined,
+): string | null {
+  const text = product.category?.trim() || null;
+  if (!text) return null;
+  if (!product.store_category_id) return text;
+  if (!visible) return null;
+  return visible.has(product.store_category_id) ? text : null;
+}
+
+export interface CategoryStoreStatus {
+  /** Caminho completo, ex.: «Mobiliário › Sofás». */
+  path: string;
+  /** Interruptor da própria categoria («Mostrar na loja online»). */
+  own: boolean;
+  /** Aparece mesmo na loja (a própria e todas as de cima visíveis e ativas). */
+  effective: boolean;
+  /** Primeira categoria acima que a esconde (oculta ou inativa), se houver. */
+  blockedBy?: { name: string; reason: "hidden" | "inactive" };
+}
+
+/**
+ * Estado na loja online para o ecrã Produtos → Categorias (backoffice).
+ * Só lê: não altera is_active nem a publicação dos produtos.
+ */
+export function categoryStoreStatus(
+  nodes: Array<CategoryNode & { is_active?: boolean | null }>,
+  workspaceId: string,
+): Map<string, CategoryStoreStatus> {
+  const scoped = nodes.filter((n) => n.workspace_id === workspaceId);
+  const byId = new Map(scoped.map((n) => [n.id, n]));
+  const visible = visibleCategoryIds(scoped, workspaceId);
+  const out = new Map<string, CategoryStoreStatus>();
+  for (const n of scoped) {
+    const names = [n.name.trim()];
+    let blockedBy: CategoryStoreStatus["blockedBy"];
+    const seen = new Set([n.id]);
+    let cur = n.parent_id ? byId.get(n.parent_id) : undefined;
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      names.unshift(cur.name.trim());
+      if (!blockedBy && cur.store_visible === false) blockedBy = { name: cur.name.trim(), reason: "hidden" };
+      else if (!blockedBy && cur.is_active === false) blockedBy = { name: cur.name.trim(), reason: "inactive" };
+      cur = cur.parent_id ? byId.get(cur.parent_id) : undefined;
+    }
+    out.set(n.id, {
+      path: names.join(" › "),
+      own: n.store_visible !== false,
+      effective: visible.has(n.id),
+      ...(blockedBy ? { blockedBy } : {}),
+    });
+  }
+  return out;
 }
