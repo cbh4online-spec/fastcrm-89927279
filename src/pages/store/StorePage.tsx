@@ -18,6 +18,7 @@ import {
   isServerSort,
 } from "@/lib/store/catalogClientFilters";
 import { readCategoryParam, withCategoryParam } from "@/lib/store/categoryUrlParam";
+import { shouldShowCategoryCards } from "@/lib/store/storefrontSections";
 
 import { StoreSeoHead } from "@/components/store/storefront/StoreSeoHead";
 import { StoreHeroSections } from "@/components/store/storefront/StoreHeroSections";
@@ -153,6 +154,7 @@ export default function StorePage() {
                 bannerUrl={storeSettings?.banner_url}
                 filters={filters}
                 onFilterChange={setFilters}
+                showCategoryCards={shouldShowCategoryCards(storeSettings)}
               />
             )}
 
