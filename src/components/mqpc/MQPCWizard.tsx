@@ -6,7 +6,8 @@ import { MQPCStepSKU, type SKUSearchResult } from "./MQPCStepSKU";
 import { MQPCStepImages, type ImageItem } from "./MQPCStepImages";
 import { MQPCStepDetails, type ProductDetails } from "./MQPCStepDetails";
 import { MQPCStepExtras, type ExtrasData } from "./MQPCStepExtras";
-import { useAdminStoreCategories } from "@/hooks/useAdminStoreCategories";
+import { useProductCategoriesList } from "@/hooks/useProductCategories";
+import { findUniqueCategoryByName } from "@/lib/products/categoryOptions";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,7 +20,8 @@ export function MQPCWizard() {
   const [searchParams] = useSearchParams();
   const initialBarcode = searchParams.get("barcode") || "";
   const { currentWorkspace } = useWorkspace();
-  const { data: categories = [] } = useAdminStoreCategories();
+  // Categorias da gestão central (product_categories), as mesmas da ficha e da loja
+  const { data: categories = [] } = useProductCategoriesList();
   const { trackMQPCCreatedDraft, trackMQPCCreatedActive } = useCRMAnalytics();
   const [step, setStep] = useState(0);
   const [creating, setCreating] = useState(false);
@@ -49,12 +51,11 @@ export function MQPCWizard() {
     const name = result.commercialName || result.name || "";
     const price = result.suggestedPrice ? result.suggestedPrice.toString() : "";
 
-    // Match category by name
+    // Match category by name (exact, unique)
     let categoryId = "";
     if (result.category) {
-      const match = categories.find(c =>
-        c.is_active && c.name.toLowerCase().includes(result.category!.toLowerCase())
-      );
+      // Só correspondência exata e única; nunca adivinhar nem criar
+      const match = findUniqueCategoryByName(result.category, categories.filter(c => c.is_active !== false));
       if (match) categoryId = match.id;
     }
 

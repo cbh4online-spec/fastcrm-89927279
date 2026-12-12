@@ -326,8 +326,10 @@ export function StoreQuickProductDialog({ open, onOpenChange }: StoreQuickProduc
         }
       }
 
-      // Ensure store category exists (auto-create with AI if needed)
+      // Categoria só entre as existentes na gestão central (product_categories): nunca criar.
+      // Sem correspondência única, o produto é criado sem categoria e a pessoa escolhe-a na ficha.
       let storeCategoryId: string | null = null;
+      let storeCategoryName: string | null = null;
       if (preview.category?.trim()) {
         try {
           const { data: catData, error: catError } = await supabase.functions.invoke("ai-product-assistant", {
@@ -337,11 +339,11 @@ export function StoreQuickProductDialog({ open, onOpenChange }: StoreQuickProduc
               workspaceId,
             },
           });
-          if (!catError && catData?.success) {
+          if (!catError && catData?.success && catData.data?.categoryId) {
             storeCategoryId = catData.data.categoryId;
-            if (catData.data.isNew) {
-              toast.info(`Categoria "${catData.data.categoryName}" criada automaticamente`);
-            }
+            storeCategoryName = catData.data.categoryName;
+          } else {
+            toast.info(`A categoria "${preview.category.trim()}" não existe. Escolha a categoria na ficha do produto.`);
           }
         } catch (e) {
           console.error("ensure-store-category failed:", e);
@@ -389,7 +391,7 @@ export function StoreQuickProductDialog({ open, onOpenChange }: StoreQuickProduc
         short_description: preview.description,
         commercial_description: preview.description,
         base_price: preview.price,
-        category: preview.category,
+        category: storeCategoryName ?? undefined,
         store_category_id: storeCategoryId,
         sku: preview.sku,
         images: storageUrls,
@@ -410,8 +412,6 @@ export function StoreQuickProductDialog({ open, onOpenChange }: StoreQuickProduc
 
       queryClient.invalidateQueries({ queryKey: ["store-admin-products"] });
       queryClient.invalidateQueries({ queryKey: ["store-products"] });
-      queryClient.invalidateQueries({ queryKey: ["admin-store-categories"] });
-      queryClient.invalidateQueries({ queryKey: ["store-categories-db"] });
       toast.success("Produto criado e publicado na loja!");
       handleReset();
       onOpenChange(false);

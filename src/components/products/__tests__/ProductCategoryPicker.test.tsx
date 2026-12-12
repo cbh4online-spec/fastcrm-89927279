@@ -15,47 +15,42 @@ vi.mock("@/hooks/useProductCategories", () => ({
 import { ProductCategoryPicker } from "../ProductCategoryPicker";
 
 const onChange = vi.fn();
-const open = () => fireEvent.click(screen.getByRole("combobox"));
+const optionsOf = (label: string) =>
+  Array.from((screen.getByLabelText(label) as HTMLSelectElement).options).map((o) => o.textContent);
 
-describe("ProductCategoryPicker", () => {
+describe("ProductCategoryPicker (campos em cascata)", () => {
   beforeEach(() => onChange.mockReset());
 
-  it("mostra a árvore, expande subcategorias e escolhe por caixa de seleção", () => {
+  it("começa só com a categoria principal; inativas não aparecem", () => {
     render(<ProductCategoryPicker value="" onChange={onChange} />);
-    open();
-    expect(screen.getByLabelText("Mobiliário")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Mobiliário › Sofás")).not.toBeInTheDocument();
-    expect(screen.queryByText("Descontinuada")).not.toBeInTheDocument(); // inativa não aparece
-    fireEvent.click(screen.getByRole("button", { name: "Abrir subcategorias de Mobiliário" }));
-    fireEvent.click(screen.getByRole("button", { name: "Abrir subcategorias de Sofás" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Mobiliário › Sofás › Chaise Longue" }));
+    expect(optionsOf("Categoria principal")).toEqual(["Sem categoria", "Mobiliário", "Camas"]);
+    expect(screen.queryByLabelText("Subcategoria")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Categoria principal"), { target: { value: "mob" } });
+    expect(onChange).toHaveBeenCalledWith("Mobiliário", "mob");
+  });
+
+  it("abre um campo por nível enquanto a escolhida tiver subcategorias (sem limite de 2 níveis)", () => {
+    render(<ProductCategoryPicker value="Sofás" categoryId="sof" onChange={onChange} />);
+    expect((screen.getByLabelText("Categoria principal") as HTMLSelectElement).value).toBe("mob");
+    expect((screen.getByLabelText("Subcategoria") as HTMLSelectElement).value).toBe("sof");
+    expect(optionsOf("Subcategoria (nível 3)")).toEqual(["Sem subcategoria", "Chaise Longue"]);
+    fireEvent.change(screen.getByLabelText("Subcategoria (nível 3)"), { target: { value: "chs" } });
     expect(onChange).toHaveBeenCalledWith("Chaise Longue", "chs");
   });
 
-  it("pesquisa abre o ramo da subcategoria encontrada", () => {
-    render(<ProductCategoryPicker value="" onChange={onChange} />);
-    open();
-    fireEvent.change(screen.getByPlaceholderText("Pesquisar categorias e subcategorias…"), { target: { value: "chaise" } });
-    expect(screen.getByRole("checkbox", { name: "Mobiliário › Sofás › Chaise Longue" })).toBeInTheDocument();
-    expect(screen.queryByLabelText("Camas")).not.toBeInTheDocument();
-  });
-
-  it("uma única categoria: a escolhida está marcada e desmarcar limpa", () => {
+  it("mostra o caminho e «Sem subcategoria» volta à categoria de cima", () => {
     render(<ProductCategoryPicker value="Chaise Longue" categoryId="chs" onChange={onChange} />);
-    expect(screen.getByRole("combobox")).toHaveTextContent("Mobiliário › Sofás › Chaise Longue");
-    open();
-    const box = screen.getByRole("checkbox", { name: "Mobiliário › Sofás › Chaise Longue" });
-    expect(box).toHaveAttribute("data-state", "checked");
-    fireEvent.click(box);
-    expect(onChange).toHaveBeenCalledWith("", null);
+    expect(screen.getByTestId("category-path")).toHaveTextContent("Mobiliário › Sofás › Chaise Longue");
+    fireEvent.change(screen.getByLabelText("Subcategoria"), { target: { value: "" } });
+    expect(onChange).toHaveBeenCalledWith("Mobiliário", "mob");
+    fireEvent.change(screen.getByLabelText("Categoria principal"), { target: { value: "" } });
+    expect(onChange).toHaveBeenLastCalledWith("", null);
   });
 
-  it("não há campo para escrever categorias novas; texto antigo sem correspondência fica assinalado", () => {
+  it("não há campo de texto livre; texto antigo sem correspondência fica assinalado", () => {
     render(<ProductCategoryPicker value="Sofas - Canto" onChange={onChange} />);
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.getByText(/não corresponde a uma única categoria existente/)).toBeInTheDocument();
-    open();
-    fireEvent.change(screen.getByPlaceholderText("Pesquisar categorias e subcategorias…"), { target: { value: "Nova categoria" } });
-    expect(screen.getByText("Nenhuma categoria encontrada.")).toBeInTheDocument();
     expect(onChange).not.toHaveBeenCalled();
   });
 });
