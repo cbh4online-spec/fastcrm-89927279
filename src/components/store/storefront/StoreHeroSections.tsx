@@ -22,6 +22,8 @@ interface StoreHeroSectionsProps {
   bannerUrl?: string | null;
   filters: StoreFilters;
   onFilterChange: (fn: (prev: StoreFilters) => StoreFilters) => void;
+  /** Definições da Loja → «Mostrar cards de categorias» (store_settings.show_categories). */
+  showCategoryCards?: boolean;
 }
 
 export function StoreHeroSections({
@@ -37,11 +39,12 @@ export function StoreHeroSections({
   bannerUrl,
   filters,
   onFilterChange,
+  showCategoryCards = true,
 }: StoreHeroSectionsProps) {
   return (
     <>
       {/* Category Carousel */}
-      {categories.length > 0 && (
+      {showCategoryCards && categories.length > 0 && (
         <StoreCategoryCarousel
           categories={categories}
           selectedCategoryId={filters.categoryId}
@@ -61,7 +64,7 @@ export function StoreHeroSections({
       <StoreTrustSection />
 
       {/* Category Grid — Quad Cards */}
-      {categories.length > 0 && (
+      {showCategoryCards && categories.length > 0 && (
         <StoreCategoryGrid
           categories={categories}
           onSelectCategory={(id) => {

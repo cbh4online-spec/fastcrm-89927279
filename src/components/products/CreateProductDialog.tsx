@@ -71,6 +71,8 @@ import { useProductCategoriesList } from "@/hooks/useProductCategories";
 import { usePricingRules, resolveSuggestedOperationalCostPct } from "@/hooks/useProductPricingIntelligence";
 import { useProductTypes, useBillingTypes } from "@/hooks/useProductSettings";
 import { ProductPublishingPanel } from "./ProductPublishingPanel";
+import { ProductCategoryPicker } from "./ProductCategoryPicker";
+import { matchExistingCategory } from "@/lib/products/categoryOptions";
 import { supabase } from "@/integrations/supabase/client";
 
 const DRAFT_STORAGE_KEY = "product-form-draft";
@@ -751,7 +753,12 @@ export function CreateProductDialog({
   };
 
   // AI Assistant handlers
-  const handleApplyCategory = (cat: string) => setCategory(cat);
+  // Sugestões (IA/pesquisa) só são aceites se a categoria já existir — nunca criam categorias novas
+  const handleApplyCategory = (cat: string) => {
+    const match = matchExistingCategory(cat, existingCategories ?? []);
+    if (match) setCategory(match);
+    else if (cat?.trim()) toast.info(`Categoria sugerida «${cat.trim()}» não existe. Escolha uma categoria existente.`);
+  };
   const handleApplyDescription = (desc: string) => setShortDescription(desc);
   const handleApplyProductType = (type: ProductType) => setProductType(type);
   const handleApplyName = (newName: string) => setName(newName);
@@ -788,7 +795,7 @@ export function CreateProductDialog({
   const handleApplyAll = (data: { name?: string; description?: string; category?: string; images?: string[]; specifications?: Record<string, string> }) => {
     if (data.name) setName(data.name);
     if (data.description) setShortDescription(data.description);
-    if (data.category) setCategory(data.category);
+    if (data.category) handleApplyCategory(data.category);
     if (data.images && data.images.length > 0) {
       // Store found images for gallery selection
       setSkuFoundImages(prev => {
@@ -1094,12 +1101,7 @@ export function CreateProductDialog({
 
                 <div className="space-y-2">
                   <Label htmlFor="category">Categoria</Label>
-                  <Input
-                    id="category"
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    placeholder="ex: Formação, Consultoria, Software"
-                  />
+                  <ProductCategoryPicker id="category" value={category} onChange={setCategory} />
                 </div>
               </div>
 
