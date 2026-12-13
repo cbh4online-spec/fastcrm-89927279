@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import {
-  DEFAULT_MADE_TO_ORDER_LEAD_TIME,
   evaluateStorePurchase,
   madeToOrderDetail,
   parseStoreAvailability,
@@ -16,7 +15,7 @@ const meta = (store_availability: unknown) => ({ metadata: { store_availability 
 describe("disponibilidade por produto na loja", () => {
   it("produto em stock: vende enquanto houver quantidade disponível (quantidade − reservado)", () => {
     const p = { ...meta({ mode: "in_stock" }), track_stock: true, stock_quantity: 3, stock_reserved: 1 };
-    expect(evaluateStorePurchase(p, 2)).toEqual({ ok: true, madeToOrder: false, leadTime: null });
+    expect(evaluateStorePurchase(p, 2)).toEqual({ ok: true, mode: "in_stock", madeToOrder: false, leadTime: null });
     expect(evaluateStorePurchase(p, 3)).toEqual({ ok: false, reason: "insufficient_stock", available: 2 });
     const d = storeAvailabilityDisplay(p);
     expect(d.label).toBe("Últimas unidades");
@@ -39,8 +38,8 @@ describe("disponibilidade por produto na loja", () => {
   });
 
   it("produto por encomenda com stock zero pode ser comprado e mostra o prazo", () => {
-    const p = { ...meta({ mode: "made_to_order" }), track_stock: true, stock_quantity: 0, stock_status: "out_of_stock" };
-    expect(evaluateStorePurchase(p, 5)).toEqual({ ok: true, madeToOrder: true, leadTime: "1 mês" });
+    const p = { ...meta({ mode: "made_to_order", lead_time: "1 mês" }), track_stock: true, stock_quantity: 0, stock_status: "out_of_stock" };
+    expect(evaluateStorePurchase(p, 5)).toEqual({ ok: true, mode: "made_to_order", madeToOrder: true, leadTime: "1 mês" });
     const d = storeAvailabilityDisplay(p);
     expect(d.label).toBe("Por encomenda");
     expect(d.detail).toBe("Por encomenda — produção e entrega: 1 mês");
@@ -59,14 +58,14 @@ describe("disponibilidade por produto na loja", () => {
     expect(schemaAvailability(d)).toBe("https://schema.org/Discontinued");
   });
 
-  it("prazo de entrega: 1 mês por omissão, configurável por produto", () => {
-    expect(DEFAULT_MADE_TO_ORDER_LEAD_TIME).toBe("1 mês");
-    expect(parseStoreAvailability({ mode: "made_to_order" })?.leadTime).toBe("1 mês");
+  it("prazo de entrega: sem valor fixo na plataforma, configurável por produto", () => {
+    expect(parseStoreAvailability({ mode: "made_to_order" })?.leadTime).toBeNull();
     expect(parseStoreAvailability({ mode: "made_to_order", lead_time: "  6 semanas " })?.leadTime).toBe("6 semanas");
-    expect(parseStoreAvailability({ mode: "made_to_order", lead_time: "   " })?.leadTime).toBe("1 mês");
-    expect(parseStoreAvailability({ mode: "in_stock", lead_time: "6 semanas" })?.leadTime).toBeNull();
+    expect(parseStoreAvailability({ mode: "made_to_order", lead_time: "   " })?.leadTime).toBeNull();
+    expect(parseStoreAvailability({ mode: "in_stock", lead_time: "6 semanas" })?.leadTime).toBe("6 semanas");
+    expect(parseStoreAvailability({ mode: "unavailable", lead_time: "6 semanas" })?.leadTime).toBeNull();
     expect(madeToOrderDetail("6 semanas")).toBe("Por encomenda — produção e entrega: 6 semanas");
-    expect(madeToOrderDetail(null)).toBe("Por encomenda — produção e entrega: 1 mês");
+    expect(madeToOrderDetail(null)).toBe("Por encomenda — prazo a confirmar");
   });
 
   it("produtos sem definição mantêm a regra de stock anterior", () => {
@@ -80,7 +79,11 @@ describe("disponibilidade por produto na loja", () => {
   it("withStoreAvailability preserva o resto do metadata e permite remover a definição", () => {
     const base = { offer_page: { enabled: true }, store_options: { groups: [] } };
     const set = withStoreAvailability(base, { mode: "made_to_order", leadTime: "" });
-    expect(set).toEqual({ ...base, store_availability: { mode: "made_to_order", lead_time: "1 mês" } });
+    expect(set).toEqual({ ...base, store_availability: { mode: "made_to_order" } });
+    expect(withStoreAvailability(base, { mode: "made_to_order", leadTime: " 3 semanas " }).store_availability).toEqual({
+      mode: "made_to_order",
+      lead_time: "3 semanas",
+    });
     expect(withStoreAvailability(set, { mode: "unavailable" }).store_availability).toEqual({ mode: "unavailable" });
     expect(withStoreAvailability(set, null)).toEqual(base);
   });
@@ -92,8 +95,9 @@ describe("disponibilidade por produto na loja", () => {
     expect(lineMadeToOrderLeadTime(item, {})).toBeNull();
   });
 
-  it("pop-up de desconto fica desligado por omissão", () => {
-    expect(parseProductPageConfig(null).exit_popup_enabled).toBe(false);
-    expect(parseProductPageConfig({ exit_popup_enabled: true }).exit_popup_enabled).toBe(true);
+  it("pop-up promocional fica desligado por omissão e lê o campo antigo", () => {
+    expect(parseProductPageConfig(null).exit_popup.enabled).toBe(false);
+    expect(parseProductPageConfig({ exit_popup_enabled: true }).exit_popup.enabled).toBe(true);
+    expect(parseProductPageConfig({ exit_popup_enabled: true, exit_popup: { enabled: false } }).exit_popup.enabled).toBe(false);
   });
 });

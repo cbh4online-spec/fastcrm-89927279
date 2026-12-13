@@ -12,6 +12,7 @@ import {
   type PurchaseTier,
   type TierProduct,
 } from "./useStorePurchaseTiers";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface BundleTierSelectorProps {
   productId: string;
@@ -171,7 +172,7 @@ export function BundleTierSelector({
           onClick={addSelection}
         >
           <ShoppingBag className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-          <span className="min-w-0">Adicionar ao carrinho</span>
+          <span className="min-w-0">{STORE_ADD_TO_CART_LABEL}</span>
         </Button>
         {shippingCost !== null && (
           <p className="mt-2 text-[10px] text-muted-foreground">

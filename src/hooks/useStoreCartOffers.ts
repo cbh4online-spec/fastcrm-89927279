@@ -11,9 +11,20 @@ import {
   type RelationType,
 } from "@/lib/ai-commerce/relationIntent";
 import { lineIdOf, type CartItem } from "@/stores/useStoreCartStore";
-import { describeOptionProblem, parseStoreOptions, validateStoreOptionSelection } from "@/lib/store/productOptions";
+import {
+  describeOptionProblem,
+  parseStoreOptions,
+  validateStoreOptionSelection,
+  withOptionAvailability,
+} from "@/lib/store/productOptions";
 import { aggregateQuantities } from "@/lib/store/cartStock";
-import { evaluateStorePurchase, storeAvailabilityOf } from "@/lib/store/storeAvailability";
+import {
+  effectiveStoreAvailability,
+  evaluateStorePurchase,
+  leadTimeDetail,
+  madeToOrderDetail,
+} from "@/lib/store/storeAvailability";
+import { useStoreAvailabilityDefaultState } from "@/hooks/useStoreAvailability";
 
 /**
  * Ofertas do carrinho / checkout alinhadas com o AI Commerce.
@@ -122,8 +133,26 @@ interface CartOffersResult {
   complements: CartComplement[];
   unavailable: CartUnavailableItem[];
   optionIssues: CartOptionIssue[];
-  /** Produtos «Por encomenda» no carrinho → prazo de produção e entrega (dados atuais). */
+  /** Linhas «Por encomenda» (lineId) → prazo de produção e entrega (dados atuais). */
   madeToOrder: Record<string, string>;
+  /** Linha (lineId) → texto de prazo atual (estado + prazo do valor, do produto ou da loja, ou «prazo a confirmar»). */
+  deliveryDetails: Record<string, string>;
+}
+
+/**
+ * Texto de prazo de uma linha do carrinho: dados atuais quando carregados; até lá, o texto
+ * guardado quando o artigo foi adicionado (ou o prazo «Por encomenda» de carrinhos antigos).
+ */
+export function lineDeliveryDetail(
+  item: Pick<CartItem, "productId" | "lineId" | "options" | "madeToOrderLeadTime" | "availabilityDetail">,
+  deliveryDetails: Record<string, string> | null | undefined,
+): string | null {
+  if (deliveryDetails) {
+    const key = lineIdOf(item);
+    return Object.prototype.hasOwnProperty.call(deliveryDetails, key) ? deliveryDetails[key] : null;
+  }
+  if (item.availabilityDetail) return item.availabilityDetail;
+  return item.madeToOrderLeadTime !== undefined ? madeToOrderDetail(item.madeToOrderLeadTime) : null;
 }
 
 /**
@@ -131,11 +160,12 @@ interface CartOffersResult {
  * já carregados; até lá, o prazo guardado quando o artigo foi adicionado. null = não é por encomenda.
  */
 export function lineMadeToOrderLeadTime(
-  item: Pick<CartItem, "productId" | "madeToOrderLeadTime">,
+  item: Pick<CartItem, "productId" | "lineId" | "options" | "madeToOrderLeadTime">,
   madeToOrder: Record<string, string> | null | undefined,
 ): string | null {
   if (madeToOrder) {
-    return Object.prototype.hasOwnProperty.call(madeToOrder, item.productId) ? madeToOrder[item.productId] : null;
+    const key = lineIdOf(item);
+    return Object.prototype.hasOwnProperty.call(madeToOrder, key) ? madeToOrder[key] : null;
   }
   return item.madeToOrderLeadTime ?? null;
 }
@@ -155,9 +185,13 @@ export function useStoreCartOffers(
     [items],
   );
 
+  // Predefinição da loja deste workspace (a mesma que o checkout no servidor aplica)
+  const { storeDefault, isLoading: storeDefaultLoading } = useStoreAvailabilityDefaultState(workspaceId);
+  const storeDefaultKey = storeDefault ? JSON.stringify(storeDefault) : "none";
+
   const query = useQuery<CartOffersResult>({
-    queryKey: ["store-cart-offers", workspaceId, cartKey, limit],
-    enabled: !!workspaceId && items.length > 0 && options.enabled !== false,
+    queryKey: ["store-cart-offers", workspaceId, cartKey, limit, storeDefaultKey],
+    enabled: !!workspaceId && items.length > 0 && options.enabled !== false && !storeDefaultLoading,
     staleTime: 30_000,
     queryFn: async () => {
       const cartIds = items.map((i) => i.productId);
@@ -215,7 +249,7 @@ export function useStoreCartOffers(
             const target = targetById.get(r.target_product_id);
             if (!target) return null;
             // Produtos marcados «Indisponível» na loja não são sugeridos
-            if (storeAvailabilityOf(target)?.mode === "unavailable") return null;
+            if (effectiveStoreAvailability(target, storeDefault)?.mode === "unavailable") return null;
             const relationType = r.relation_type as RelationType;
             const intent = (r.commercial_intent ||
               classifyRelationIntent(relationType, sourcePrice, Number(target.base_price ?? 0))) as RelationIntent;
@@ -255,8 +289,27 @@ export function useStoreCartOffers(
       // + quantidade − reservado. Linhas repetidas somadas.
       const totals = aggregateQuantities(items);
       const madeToOrder: Record<string, string> = {};
-      for (const item of items) {
-        // Stock é do produto: uma só entrada mesmo com várias linhas (escolhas diferentes)
+      const deliveryDetails: Record<string, string> = {};
+      // Disponibilidade de cada linha: a do produto, substituída pela dos valores escolhidos
+      // (ex.: uma cor em entrega rápida, outra por encomenda) — a mesma regra do servidor.
+      const lineFacts = items.map((item) => {
+        const product = cartById.get(item.productId);
+        if (!product) return null;
+        const validation = validateStoreOptionSelection(parseStoreOptions(product.metadata), item.options ?? []);
+        return withOptionAvailability(product, validation.availability);
+      });
+      const singleChecks = items.map((item, i) =>
+        lineFacts[i] ? evaluateStorePurchase(lineFacts[i]!, item.quantity, storeDefault) : null,
+      );
+      // O stock é do produto: as linhas que mexem no stock (tudo menos «Por encomenda») somam-se
+      const stockTotals = new Map<string, number>();
+      items.forEach((item, i) => {
+        const c = singleChecks[i];
+        if (c && c.ok === true && c.madeToOrder) return;
+        stockTotals.set(item.productId, (stockTotals.get(item.productId) ?? 0) + item.quantity);
+      });
+      for (const [i, item] of items.entries()) {
+        // Uma só entrada por produto mesmo com várias linhas (escolhas diferentes)
         if (unavailable.some((u) => u.productId === item.productId)) continue;
         const product = cartById.get(item.productId);
         const published = product
@@ -265,10 +318,18 @@ export function useStoreCartOffers(
               { requireStorePublished: true },
             )
           : false;
-        const stock = product ? evaluateStorePurchase(product, totals.get(item.productId) ?? item.quantity) : null;
+        const single = singleChecks[i];
+        const stock =
+          single && single.ok === true && single.madeToOrder
+            ? single
+            : lineFacts[i]
+              ? evaluateStorePurchase(lineFacts[i]!, stockTotals.get(item.productId) ?? item.quantity, storeDefault)
+              : null;
 
         if (published && stock?.ok) {
-          if (stock.madeToOrder) madeToOrder[item.productId] = stock.leadTime ?? "";
+          const key = lineIdOf(item);
+          if (stock.madeToOrder) madeToOrder[key] = stock.leadTime ?? "";
+          deliveryDetails[key] = leadTimeDetail(stock.mode, stock.leadTime);
           continue;
         }
 
@@ -304,7 +365,7 @@ export function useStoreCartOffers(
         unavailable.push({
           productId: item.productId,
           name: product?.name || item.name,
-          requestedQuantity: totals.get(item.productId) ?? item.quantity,
+          requestedQuantity: stockTotals.get(item.productId) ?? totals.get(item.productId) ?? item.quantity,
           availableQuantity: sellable ? (available ?? item.quantity) : 0,
           reason,
           alternatives,
@@ -331,7 +392,7 @@ export function useStoreCartOffers(
         }
       }
 
-      return { complements: complements.slice(0, limit), unavailable, optionIssues, madeToOrder };
+      return { complements: complements.slice(0, limit), unavailable, optionIssues, madeToOrder, deliveryDetails };
     },
   });
 
@@ -341,11 +402,12 @@ export function useStoreCartOffers(
     optionIssues: query.data?.optionIssues ?? [],
     /** null enquanto os dados atuais não chegam (ver lineMadeToOrderLeadTime). */
     madeToOrder: query.data ? query.data.madeToOrder ?? {} : null,
+    deliveryDetails: query.data ? query.data.deliveryDetails ?? {} : null,
     hasBlockingIssue:
       (query.data?.unavailable.length ?? 0) > 0 || (query.data?.optionIssues.length ?? 0) > 0,
     isLoading: query.isLoading,
     /** A confirmar disponibilidade (inclui refetch): não deixar avançar. */
-    isChecking: query.isFetching,
+    isChecking: query.isFetching || storeDefaultLoading,
     isError: query.isError,
     refetch: query.refetch,
   };

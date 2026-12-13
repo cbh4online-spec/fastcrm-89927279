@@ -14,9 +14,10 @@ import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 
 import { productHasStoreOptions } from "@/lib/store/productOptions";
-import { storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
+import { useStoreAvailabilityDisplay } from "@/hooks/useStoreAvailability";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreQuickViewModalProps {
   product: StoreProduct;
@@ -33,7 +34,8 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
   const primaryIndex = product.primary_image_index ?? 0;
   const categoryLabel = publicCategoryLabel(product, usePublicCategoryVisibility(product.workspace_id));
   const imageUrl = product.images?.[primaryIndex] || product.images?.[0];
-  const availability = storeAvailabilityDisplay(product);
+  // Disponibilidade do produto, senão a predefinição da loja do mesmo workspace
+  const availability = useStoreAvailabilityDisplay(product)!;
   const isOutOfStock = !availability.purchasable;
   const isPriceOnRequest = !!product.price_on_request;
   const pricing = getStorePrice(product.base_price, product.id, tierPricing, product);
@@ -193,7 +195,7 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
 
                   <Button className="w-full gap-2" onClick={handleAddToCart} disabled={isOutOfStock}>
                     <ShoppingBag className="h-4 w-4" />
-                    Adicionar ao carrinho
+                    {STORE_ADD_TO_CART_LABEL}
                   </Button>
 
                   <Button variant="outline" className="w-full gap-2" asChild>

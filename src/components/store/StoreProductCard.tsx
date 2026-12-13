@@ -22,10 +22,11 @@ import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStore
 import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 import { StoreStockLevel } from "@/components/store/StoreStockLevel";
-import { storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
+import { useStoreAvailabilityDefault, useStoreAvailabilityDisplay } from "@/hooks/useStoreAvailability";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreProductCardProps {
   product: StoreProduct;
@@ -83,7 +84,9 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
   const imageUrl = product.images?.[primaryIndex] || product.images?.[0];
   const secondImageUrl = product.images?.length > 1 ? product.images?.find((_, i) => i !== primaryIndex) : null;
   // Disponibilidade por produto (Em stock / Por encomenda / Indisponível)
-  const availability = storeAvailabilityDisplay(product);
+  // Disponibilidade do produto, senão a predefinição da loja do mesmo workspace
+  const storeAvailabilityDefault = useStoreAvailabilityDefault(product.workspace_id);
+  const availability = useStoreAvailabilityDisplay(product)!;
   const isOutOfStock = !availability.purchasable;
   const isPriceOnRequest = !!product.price_on_request;
   const pricing = getStorePrice(product.base_price, product.id, tierPricing, product);
@@ -301,8 +304,8 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                     className="h-10 w-10 rounded-full shadow-lg transition-transform duration-200 active:scale-90"
                     onClick={handleAddToCart}
                     disabled={!canAddToCart}
-                    aria-label="Adicionar ao carrinho"
-                    title="Adicionar ao carrinho"
+                    aria-label={STORE_ADD_TO_CART_LABEL}
+                    title={STORE_ADD_TO_CART_LABEL}
                   >
                     <ShoppingBag className="h-4 w-4" />
                   </Button>
@@ -338,7 +341,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                </p>
              )}
 
-            <StoreStockLevel product={product} className="mt-0.5" />
+            <StoreStockLevel product={product} storeDefault={storeAvailabilityDefault} className="mt-0.5" />
 
 
             {/* Stars + review count */}

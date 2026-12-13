@@ -17,11 +17,12 @@ const product = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-function fakeSupabase(rows: unknown[]) {
+function fakeSupabase(rows: unknown[], productPageConfig: unknown = null) {
   const chain: any = {
     select: () => chain,
     eq: () => chain,
     in: () => Promise.resolve({ data: rows, error: null }),
+    maybeSingle: () => Promise.resolve({ data: productPageConfig ? { product_page_config: productPageConfig } : null, error: null }),
   };
   return { from: () => chain };
 }
@@ -47,7 +48,7 @@ describe("checkout no servidor: escolhas do produto", () => {
       { productId: "p1", quantity: 2, options: [{ kind: "size", value: "140x190" }] },
     ]);
     expect(normalized).toHaveLength(2);
-    expect(normalized[0].options).toEqual([{ kind: "size", label: "Tamanho", value: "160x200" }]);
+    expect(normalized[0].options).toEqual([{ kind: "size", label: "Tamanho", value: "160x200", group: "size" }]);
     expect(normalized[1].options?.[0].value).toBe("140x190");
     expect(normalized[0].unit_price).toBe(359.99); // as opções não mudam o preço
   });

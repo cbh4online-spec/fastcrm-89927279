@@ -1,6 +1,6 @@
 import { describeShippingIssue, quoteStoreShipping } from "../_shared/storeShipping.ts";
 import { loadShippingMethods, productRequiresShipping, toShippingLines } from "../_shared/storeShippingData.ts";
-import { formatStoreOptions } from "../_shared/storeProductOptions.ts";
+import { formatStoreOptions, MAX_OPTION_GROUPS } from "../_shared/storeProductOptions.ts";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -130,8 +130,9 @@ Deno.serve(async (req) => {
       productId: i.productId,
       quantity: i.quantity,
       name: i.name,
+      // price do browser é ignorado: resolveStoreProducts recalcula a partir da ficha
       price: i.price,
-      options: Array.isArray(i.options) ? i.options.slice(0, 5) : undefined,
+      options: Array.isArray(i.options) ? i.options.slice(0, MAX_OPTION_GROUPS) : undefined,
     }));
 
     let resolved: Awaited<ReturnType<typeof resolveStoreProducts>>;
@@ -489,7 +490,8 @@ Deno.serve(async (req) => {
               ...(item.options?.length ? { options: formatStoreOptions(item.options).slice(0, 450) } : {}),
             },
           },
-          unit_amount: Math.round(product.base_price * 100),
+          // Preço da linha calculado no servidor (preço do produto c/ IVA + acréscimos das escolhas)
+          unit_amount: Math.round(item.unit_price * 100),
         };
 
         if (sessionMode === "subscription") {

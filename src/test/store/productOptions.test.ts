@@ -26,7 +26,17 @@ describe("opções de produto da loja (Material, Tecido, Tamanho)", () => {
   it("lê só os tipos conhecidos com valores, na ordem Material → Tecido → Tamanho, sem duplicados", () => {
     const groups = parseStoreOptions(metadata);
     expect(groups.map((g) => g.kind)).toEqual(["fabric", "size"]);
-    expect(groups[1]).toEqual({ kind: "size", label: "Tamanho", required: true, values: ["140x190", "160x200"] });
+    expect(groups[1]).toEqual({
+      id: "size",
+      kind: "size",
+      label: "Tamanho",
+      required: true,
+      includedInBasePrice: false,
+      values: [
+        { label: "140x190", priceDelta: 0, availability: null },
+        { label: "160x200", priceDelta: 0, availability: null },
+      ],
+    });
     expect(groups[0].required).toBe(false);
   });
 
@@ -60,7 +70,8 @@ describe("opções de produto da loja (Material, Tecido, Tamanho)", () => {
 
     const ok = validateStoreOptionSelection(groups, [{ kind: "size", value: " 160X200 " }]);
     expect(ok.ok).toBe(true);
-    expect(ok.options).toEqual([{ kind: "size", label: "Tamanho", value: "160x200" }]);
+    expect(ok.options).toEqual([{ kind: "size", label: "Tamanho", value: "160x200", group: "size" }]);
+    expect(ok.priceDelta).toBe(0);
   });
 
   it("o mesmo produto com escolhas diferentes fica em linhas diferentes do carrinho", () => {
@@ -86,7 +97,11 @@ describe("opções de produto da loja (Material, Tecido, Tamanho)", () => {
   it("gravar a configuração mantém as outras chaves do metadata e remove-a quando fica vazia", () => {
     const saved = withStoreOptions(metadata, [{ kind: "material", required: true, values: ["Carvalho", "carvalho"] }]);
     expect(saved.offer_page).toEqual({ enabled: true });
-    expect(saved.store_options).toEqual({ version: 1, groups: [{ kind: "material", required: true, values: ["Carvalho"] }] });
+    // Grava sempre na versão 2 (sem acréscimos nem disponibilidade quando não indicados)
+    expect(saved.store_options).toEqual({
+      version: 2,
+      groups: [{ id: "material", kind: "material", required: true, included_in_base_price: false, values: [{ label: "Carvalho" }] }],
+    });
     const cleared = withStoreOptions(saved, []);
     expect(cleared.store_options).toBeUndefined();
     expect(cleared.offer_page).toEqual({ enabled: true });

@@ -2,6 +2,7 @@ import { Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useStoreCart } from "@/contexts/StoreCartContext";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreQuickBuyButtonProps {
   product: {
@@ -62,7 +63,7 @@ export function StoreQuickBuyButton({
         className="h-9 w-9 rounded-full shadow-lg backdrop-blur-sm bg-background/80 hover:bg-primary hover:text-primary-foreground transition-all duration-200 active:scale-90"
         onClick={handleBuyNow}
         disabled={disabled}
-        title="Comprar Agora"
+        title={STORE_ADD_TO_CART_LABEL}
       >
         <Zap className="h-4 w-4" />
       </Button>
@@ -78,7 +79,7 @@ export function StoreQuickBuyButton({
       disabled={disabled}
     >
       <Zap className="h-5 w-5" />
-      Comprar Agora
+      {STORE_ADD_TO_CART_LABEL}
     </Button>
   );
 }

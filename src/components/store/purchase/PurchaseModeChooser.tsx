@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 import { cn } from "@/lib/utils";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface PurchaseModeChooserProps {
   price: number;
@@ -46,7 +47,7 @@ export function PurchaseModeChooser({
             Compra segura
           </span>
         </div>
-        <p className="font-semibold">Comprar agora</p>
+        <p className="font-semibold">Compra direta</p>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-2xl font-bold text-primary">
           <span>€{price.toFixed(2)}</span> <StoreVatLabel />
         </p>
@@ -64,7 +65,7 @@ export function PurchaseModeChooser({
           disabled={disabled}
         >
           <ShoppingBag className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-          <span className="min-w-0">Adicionar ao carrinho</span>
+          <span className="min-w-0">{STORE_ADD_TO_CART_LABEL}</span>
         </Button>
       </div>
 

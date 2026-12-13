@@ -19,6 +19,7 @@ import {
   DEFAULT_PRODUCT_PAGE_CONFIG,
   type ProductPageConfig,
 } from "@/lib/store/productPageConfig";
+import { StoreAvailabilityDefaultCard, StorePromoPopupCard } from "./StoreConfigCards";
 
 const sb = supabase as any;
 
@@ -190,18 +191,19 @@ export function StoreProductPageSettings() {
         </div>
       </IXCard>
 
-      <IXCard
-        title="Pop-up de desconto"
-        description="A disponibilidade (Em stock, Por encomenda, Indisponível) e o prazo definem-se em cada produto, em Variantes."
-      >
-        <ToggleRow
-          id="exit-popup"
-          label="Pop-up de desconto ao sair"
-          hint="Mostra o código VOLTA10 (10%) na página inicial da loja. Só ative se esse cupão existir em Cupões."
-          checked={form.exit_popup_enabled}
-          onChange={(v) => set("exit_popup_enabled", v)}
-        />
-      </IXCard>
+      <StoreAvailabilityDefaultCard
+        workspaceId={wsId}
+        value={form.availability_default}
+        leadTimes={form.lead_times}
+        onChange={(v) => set("availability_default", v)}
+        onLeadTimesChange={(v) => set("lead_times", v)}
+      />
+
+      <StorePromoPopupCard
+        workspaceId={wsId}
+        value={form.exit_popup}
+        onChange={(v) => set("exit_popup", v)}
+      />
 
       <IXCard title="Blocos da ficha" description="Ativar ou desativar secções da ficha de produto pública.">
         <ToggleRow

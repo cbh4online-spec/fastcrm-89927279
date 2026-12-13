@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreStickyAddToCartProps {
   name: string;
@@ -65,8 +66,8 @@ export function StoreStickyAddToCart({
               disabled={isOutOfStock}
             >
               <ShoppingBag className="h-4 w-4" />
-              <span className="hidden sm:inline">Adicionar ao carrinho</span>
-              <span className="sr-only sm:hidden">Adicionar ao carrinho</span>
+              <span className="hidden sm:inline">{STORE_ADD_TO_CART_LABEL}</span>
+              <span className="sr-only sm:hidden">{STORE_ADD_TO_CART_LABEL}</span>
             </Button>
           </div>
         </motion.div>

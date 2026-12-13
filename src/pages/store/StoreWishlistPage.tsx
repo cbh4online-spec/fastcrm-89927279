@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Package, ShoppingBag, Trash2, ArrowLeft } from "lucide-react";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 export default function StoreWishlistPage() {
   const { workspaceSlug } = useParams<{ workspaceSlug: string }>();
@@ -110,7 +111,7 @@ export default function StoreWishlistPage() {
                           }
                         >
                           <ShoppingBag className="h-3 w-3" />
-                          {isOut ? "Esgotado" : "Adicionar ao carrinho"}
+                          {isOut ? "Esgotado" : STORE_ADD_TO_CART_LABEL}
                         </Button>
                         <Button variant="ghost" size="sm" onClick={() => handleRemove(p.id)}>
                           <Trash2 className="h-3 w-3" />
