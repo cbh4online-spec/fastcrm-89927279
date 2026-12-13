@@ -48,7 +48,7 @@ export default function StoreOrderDetailPage() {
 
   const status = order.status as string;
   const statusConf = ORDER_STATUS_CONFIG[status] || { label: status, color: "bg-muted" };
-  const items = Array.isArray(order.items) ? (order.items as Array<{ name: string; quantity: number; unit_price: number; sku?: string; options?: SelectedStoreOption[]; fulfilment?: string; lead_time?: string; lead_time_missing?: boolean }>) : [];
+  const items = Array.isArray(order.items) ? (order.items as Array<{ name: string; quantity: number; unit_price: number; sku?: string; options?: SelectedStoreOption[]; fulfilment?: string; lead_time?: string; lead_time_missing?: boolean; base_unit_price?: number; options_price_delta?: number }>) : [];
   const handleStatus = (s: string) => updateStatus.mutate({ id: id!, status: s, oldStatus: status });
 
   return (
@@ -108,6 +108,12 @@ export default function StoreOrderDetailPage() {
                           {item.sku && <span className="text-muted-foreground ml-1">({item.sku})</span>}
                           {Array.isArray(item.options) && item.options.length > 0 && (
                             <span className="block text-xs text-muted-foreground">{formatStoreOptions(item.options)}</span>
+                          )}
+                          {typeof item.base_unit_price === "number" && typeof item.options_price_delta === "number" && (
+                            <span className="block text-xs text-muted-foreground" data-testid="order-line-price-breakdown">
+                              Preço base €{item.base_unit_price.toFixed(2)} {item.options_price_delta >= 0 ? "+" : "−"} opções €
+                              {Math.abs(item.options_price_delta).toFixed(2)} (por unidade)
+                            </span>
                           )}
                           {orderLineLeadTimeText(item) && (
                             <Badge variant="outline" className="mt-1 block w-fit text-[11px] border-primary/30 text-primary">

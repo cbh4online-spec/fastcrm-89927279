@@ -11,7 +11,9 @@
 import {
   describeOptionProblem,
   parseStoreOptions,
+  roundMoney,
   validateStoreOptionSelection,
+  withOptionAvailability,
   type SelectedStoreOption,
 } from "./storeProductOptions.ts";
 import {
@@ -30,7 +32,7 @@ export interface CartItem {
   name?: string;   // ignored for pricing — only used as fallback label
   price?: number;  // ignored for pricing
   /** Escolhas do cliente (Material, Tecido, Tamanho): validadas contra products.metadata.store_options. */
-  options?: Array<{ kind?: unknown; value?: unknown }>;
+  options?: Array<{ kind?: unknown; group?: unknown; value?: unknown }>;
 }
 
 export interface ResolvedProduct {
@@ -71,7 +73,12 @@ export interface NormalizedItem {
   product_id: string;
   name: string;
   quantity: number;
+  /** Preço unitário final = base_unit_price + options_price_delta (sempre calculado no servidor). */
   unit_price: number;
+  /** Preço do produto sem escolhas (só quando há acréscimos). */
+  base_unit_price?: number;
+  /** Soma dos acréscimos das escolhas, por unidade (só quando ≠ 0). */
+  options_price_delta?: number;
   sku: string | null;
   category_id: string | null;
   /** Só presente quando o cliente escolheu opções; guardado em store_orders.items. */
@@ -185,42 +192,66 @@ export async function resolveStoreProducts(
     totals.set(item.productId, (totals.get(item.productId) ?? 0) + q);
   }
 
-  // Disponibilidade por produto (Em stock / Por encomenda / Indisponível) — mesma regra
-  // do carrinho (src/lib/store/storeAvailability.ts). Sem configuração mantém a regra antiga.
-  const lineAvailability = new Map<string, { mode: string; leadTime: string | null }>();
-  for (const [productId, requested] of totals) {
-    const p = products.find((pr: ResolvedProduct) => pr.id === productId);
-    if (!p) throw new Error(`Produto ${productId} não encontrado ou indisponível`);
-    const check = evaluateStorePurchase(p, requested, storeDefault);
-    if (check.ok === false) {
-      if (check.reason === "unavailable") throw new Error(`"${p.name}" está indisponível`);
-      if (check.reason === "out_of_stock") throw new Error(`"${p.name}" está esgotado`);
-      throw new Error(`Stock insuficiente para "${p.name}". Disponível: ${check.available}`);
-    }
-    lineAvailability.set(productId, { mode: check.mode, leadTime: check.leadTime });
-  }
-
-  const normalized: NormalizedItem[] = items.map((item) => {
-    const p = products.find((pr: ResolvedProduct) => pr.id === item.productId)!;
-    // Escolhas obrigatórias e valores permitidos vêm da ficha (mesma regra do carrinho)
+  // 1. Escolhas de cada linha validadas contra a ficha (mesma regra do carrinho): valores
+  //    permitidos, obrigatórias, acréscimos e disponibilidade imposta pelos valores escolhidos.
+  const lines = items.map((item) => {
+    const p = products.find((pr: ResolvedProduct) => pr.id === item.productId);
+    if (!p) throw new Error(`Produto ${item.productId} não encontrado ou indisponível`);
     const groups = parseStoreOptions(p.metadata);
     const hasInput = Array.isArray(item.options) && item.options.length > 0;
     let options: SelectedStoreOption[] | undefined;
+    let priceDelta = 0;
+    let facts: any = p;
     if (groups.length > 0 || hasInput) {
       const validation = validateStoreOptionSelection(groups, hasInput ? item.options! : []);
       const problem = describeOptionProblem(p.name, validation);
       if (problem) throw new Error(problem);
       options = validation.options.length > 0 ? validation.options : undefined;
+      priceDelta = validation.priceDelta;
+      facts = withOptionAvailability(p, validation.availability);
     }
+    return { item, p, options, priceDelta, facts };
+  });
+
+  // 2. Disponibilidade por linha (Em stock / Entrega rápida / Por encomenda / Indisponível) — mesma
+  //    regra do carrinho. O stock é do produto: as linhas do mesmo produto que mexem no stock
+  //    (tudo menos «Por encomenda») somam-se para não contornar a quantidade disponível.
+  const checks = lines.map(({ item, facts }) => evaluateStorePurchase(facts, Number(item.quantity), storeDefault));
+  const stockTotals = new Map<string, number>();
+  lines.forEach(({ item }, i) => {
+    const c = checks[i];
+    if (c.ok === true && c.madeToOrder) return;
+    stockTotals.set(item.productId, (stockTotals.get(item.productId) ?? 0) + Number(item.quantity));
+  });
+  const lineAvailability = lines.map(({ item, p, facts }, i) => {
+    const single = checks[i];
+    const check =
+      single.ok === true && single.madeToOrder
+        ? single
+        : evaluateStorePurchase(facts, stockTotals.get(item.productId) ?? Number(item.quantity), storeDefault);
+    if (check.ok === false) {
+      if (check.reason === "unavailable") throw new Error(`"${p.name}" está indisponível`);
+      if (check.reason === "out_of_stock") throw new Error(`"${p.name}" está esgotado`);
+      throw new Error(`Stock insuficiente para "${p.name}". Disponível: ${check.available}`);
+    }
+    return { mode: check.mode, leadTime: check.leadTime };
+  });
+
+  // 3. Preço da linha recalculado aqui: preço do produto + acréscimos da ficha (nunca o do browser).
+  const normalized: NormalizedItem[] = lines.map(({ item, p, options, priceDelta }, i) => {
+    const base = storeGrossPrice(p as any);
+    const unit = roundMoney(base + priceDelta);
+    if (!(unit > 0)) throw new Error(`O preço de "${p.name}" com as escolhas feitas não é válido.`);
     return {
       product_id: p.id,
       name: p.name,
       quantity: item.quantity,
-      unit_price: storeGrossPrice(p as any),
+      unit_price: unit,
+      ...(priceDelta !== 0 ? { base_unit_price: base, options_price_delta: priceDelta } : {}),
       sku: p.sku,
       category_id: p.category_id ?? null,
       ...(options ? { options } : {}),
-      ...lineFulfilment(lineAvailability.get(p.id)),
+      ...lineFulfilment(lineAvailability[i]),
     };
   });
 

@@ -43,7 +43,14 @@ import {
   StoreProductOptionsPicker,
   type OptionSelection,
 } from "@/components/store/purchase/StoreProductOptionsPicker";
-import { describeOptionProblem, parseStoreOptions, validateStoreOptionSelection } from "@/lib/store/productOptions";
+import {
+  describeOptionProblem,
+  formatOptionDelta,
+  parseStoreOptions,
+  roundMoney,
+  validateStoreOptionSelection,
+  withOptionAvailability,
+} from "@/lib/store/productOptions";
 import { useStoreAvailabilityDefault, useStoreAvailabilityDisplay } from "@/hooks/useStoreAvailability";
 import { toast } from "sonner";
 
@@ -294,10 +301,24 @@ export default function StoreProductPage() {
   const storeName = storeSettings?.store_name || "Loja";
   // Disponibilidade por produto (Em stock / Por encomenda / Indisponível) — products.metadata.store_availability
   const storeAvailabilityDefault = useStoreAvailabilityDefault((product as any)?.workspace_id);
-  const availability = useStoreAvailabilityDisplay(product as any);
+  // Escolha atual: acréscimo ao preço e disponibilidade própria do valor escolhido (o servidor recalcula no checkout)
+  const optionCheck = useMemo(
+    () => validateStoreOptionSelection(optionGroups, optionSelection),
+    [optionGroups, optionSelection],
+  );
+  const availabilityFacts = useMemo(
+    () => (product ? withOptionAvailability(product as any, optionCheck.availability) : null),
+    [product, optionCheck.availability],
+  );
+  const availability = useStoreAvailabilityDisplay(availabilityFacts as any);
+  // Disponibilidade do produto sem escolhas: decide se as escolhas podem ser feitas
+  const productAvailability = useStoreAvailabilityDisplay(product as any);
   const isOutOfStock = !availability?.purchasable;
   const isPriceOnRequest = !!product?.price_on_request;
   const pricing = product ? getStorePrice(product.base_price, product.id, tierPricing, product) : null;
+  const optionsDelta = optionCheck.priceDelta;
+  /** Preço unitário mostrado e posto no carrinho: preço da loja + acréscimos das escolhas. */
+  const unitPrice = product ? roundMoney((pricing?.price ?? product.base_price) + optionsDelta) : 0;
   const { average: reviewAvg, count: reviewCount } = useStoreReviewStats(product?.id);
   const { data: wishlist = [] } = useStoreWishlist((product as any)?.workspace_id);
   const toggleWishlist = useToggleWishlist();
@@ -362,7 +383,7 @@ export default function StoreProductPage() {
       {
         productId: product.id,
         name: product.name,
-        price: pricing?.price ?? product.base_price,
+        price: unitPrice,
         currency: product.currency,
         image: product.images?.[primaryIndex] || product.images?.[0],
         sku: product.sku || undefined,
@@ -377,7 +398,7 @@ export default function StoreProductPage() {
       workspaceId: (product as any).workspace_id,
       eventType: "add_to_cart",
       productId: product.id,
-      value: (pricing?.price ?? product.base_price) * quantity,
+      value: unitPrice * quantity,
       currency: product.currency,
     });
   };
@@ -658,7 +679,7 @@ export default function StoreProductPage() {
                 <div className="xl:hidden">
                   <div className="flex items-baseline gap-2">
                      <span className="text-3xl font-bold text-primary">
-                       €{(pricing?.price ?? product.base_price).toFixed(2)}
+                       €{unitPrice.toFixed(2)}
                      </span>
                      <StoreVatLabel />
                     {pricing?.isDiscounted && !pricing?.isPromo && (
@@ -674,6 +695,11 @@ export default function StoreProductPage() {
                       <span className="text-muted-foreground">/mês</span>
                     )}
                   </div>
+                  {optionsDelta !== 0 && (
+                    <p className="text-xs text-muted-foreground mt-1" data-testid="store-product-options-delta">
+                      Inclui {formatOptionDelta(optionsDelta, product.currency)} das opções escolhidas
+                    </p>
+                  )}
                   {pricing?.isPromo && pricing.lowestPrice30d && (
                     <p className="text-[10px] text-muted-foreground mt-1">
                       Preço mais baixo nos últimos 30 dias: €{pricing.lowestPrice30d.toFixed(2)}
@@ -752,9 +778,8 @@ export default function StoreProductPage() {
                 ) : (
                   <div className="hidden xl:block">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                       <span className="text-3xl font-bold text-primary break-words">
-
-                         €{(pricing?.price ?? product.base_price).toFixed(2)}
+                       <span className="text-3xl font-bold text-primary break-words" data-testid="store-product-unit-price">
+                         €{unitPrice.toFixed(2)}
                        </span>
                        <StoreVatLabel />
                       {pricing?.isDiscounted && !pricing?.isPromo && (
@@ -770,6 +795,11 @@ export default function StoreProductPage() {
                         <span className="text-muted-foreground">/mês</span>
                       )}
                     </div>
+                    {optionsDelta !== 0 && (
+                      <p className="text-xs text-muted-foreground mt-1" data-testid="store-product-options-delta">
+                        Inclui {formatOptionDelta(optionsDelta, product.currency)} das opções escolhidas
+                      </p>
+                    )}
                     {pricing?.isPromo && pricing.lowestPrice30d && (
                       <p className="text-[10px] text-muted-foreground mt-1">
                         Preço mais baixo nos últimos 30 dias: €{pricing.lowestPrice30d.toFixed(2)}
@@ -862,7 +892,11 @@ export default function StoreProductPage() {
                             value={optionSelection}
                             onChange={setOptionSelection}
                             showErrors={showOptionErrors}
-                            disabled={isOutOfStock}
+                            disabled={
+                              !productAvailability?.purchasable &&
+                              !optionGroups.some((g) => g.values.some((v) => v.availability && v.availability.mode !== "unavailable"))
+                            }
+                            currency={product.currency}
                           />
                         </div>
                       )}

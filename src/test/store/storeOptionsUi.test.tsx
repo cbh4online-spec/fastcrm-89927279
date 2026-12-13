@@ -55,7 +55,7 @@ describe("ficha do produto: escolhas antes do carrinho", () => {
     fireEvent.click(screen.getByRole("button", { name: "Adicionar ao carrinho" }));
     const ok = onAdd.mock.calls[1][0];
     expect(ok.ok).toBe(true);
-    expect(ok.options).toEqual([{ kind: "size", label: "Tamanho", value: "160x200" }]);
+    expect(ok.options).toEqual([{ kind: "size", label: "Tamanho", value: "160x200", group: "size" }]);
   });
 
   it("carrinho bloqueia linhas sem escolha e leva à ficha", () => {
