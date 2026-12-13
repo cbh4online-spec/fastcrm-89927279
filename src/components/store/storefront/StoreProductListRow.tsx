@@ -84,7 +84,7 @@ export function StoreProductListRow({
             )}
             {sold > 0 && <span>{sold} vendidos</span>}
             {isOutOfStock && <Badge variant="secondary" className="text-[10px]">{availability.label}</Badge>}
-            {availability.madeToOrder && <Badge variant="outline" className="text-[10px]">{availability.label}</Badge>}
+            {(availability.madeToOrder || availability.level === "quick_delivery") && <Badge variant="outline" className="text-[10px]">{availability.label}</Badge>}
           </div>
         </div>
 

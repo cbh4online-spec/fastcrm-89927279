@@ -9,7 +9,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
-import { storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
+import { availabilitySummary, storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
 import { useStoreAvailabilityDefault } from "@/hooks/useStoreAvailability";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
 import { usePublicCategoryVisibility } from "@/hooks/useStoreProducts";
@@ -86,9 +86,8 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
       label: "Disponibilidade",
       values: items.map((p) => {
         const d = storeAvailabilityDisplay(p, storeDefault);
-        if (d.madeToOrder) return d.detail ?? d.label;
-        if (!d.purchasable) return d.label;
-        return p.track_stock && p.stock_quantity != null ? `${p.stock_quantity} unid.` : "Disponível";
+        // Estado + prazo do produto ou da loja (ou «prazo a confirmar»); nunca um prazo calculado
+        return availabilitySummary(d);
       }
       ),
     },

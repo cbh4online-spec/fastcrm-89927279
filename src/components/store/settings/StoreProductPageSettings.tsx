@@ -192,8 +192,11 @@ export function StoreProductPageSettings() {
       </IXCard>
 
       <StoreAvailabilityDefaultCard
+        workspaceId={wsId}
         value={form.availability_default}
+        leadTimes={form.lead_times}
         onChange={(v) => set("availability_default", v)}
+        onLeadTimesChange={(v) => set("lead_times", v)}
       />
 
       <StorePromoPopupCard

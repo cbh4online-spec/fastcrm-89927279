@@ -9,8 +9,9 @@ import {
 } from "@/lib/store/storeAvailability";
 
 /**
- * Predefinição de disponibilidade da loja do workspace indicado
- * (store_settings.product_page_config.availability_default, lida pela view pública).
+ * Predefinições de disponibilidade e prazos da loja do workspace indicado
+ * (store_settings.product_page_config.availability_default/lead_times e delivery_business_days,
+ * lidos pela view pública).
  * A query é partilhada (mesma chave) por todos os cartões da mesma loja.
  */
 export function useStoreAvailabilityDefaultState(workspaceId: string | null | undefined): {
@@ -18,8 +19,10 @@ export function useStoreAvailabilityDefaultState(workspaceId: string | null | un
   isLoading: boolean;
 } {
   const { data, isLoading } = usePublicStoreSettings(workspaceId || "");
-  const config = (data as { product_page_config?: unknown } | null | undefined)?.product_page_config;
-  const storeDefault = useMemo(() => parseStoreAvailabilityDefault(config), [config]);
+  const row = data as { product_page_config?: unknown; delivery_business_days?: unknown } | null | undefined;
+  const config = row?.product_page_config;
+  const sellerDays = row?.delivery_business_days;
+  const storeDefault = useMemo(() => parseStoreAvailabilityDefault(config, sellerDays), [config, sellerDays]);
   return { storeDefault, isLoading: !!workspaceId && isLoading };
 }
 

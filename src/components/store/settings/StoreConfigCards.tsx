@@ -6,66 +6,147 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { madeToOrderDetail, MAX_LEAD_TIME_LENGTH } from "@/lib/store/storeAvailability";
+import {
+  availabilitySummary,
+  leadTimeDetail,
+  MAX_LEAD_TIME_LENGTH,
+  parseStoreAvailabilityDefault,
+  storeAvailabilityDisplay,
+  type StoreLeadTimeMode,
+} from "@/lib/store/storeAvailability";
 import {
   EXIT_POPUP_LIMITS,
   type ExitPopupConfig,
   type StoreAvailabilityDefaultConfig,
+  type StoreLeadTimesConfig,
 } from "@/lib/store/productPageConfig";
 
 type DefaultChoice = "none" | StoreAvailabilityDefaultConfig["mode"];
 
-/** Predefinição de disponibilidade desta loja; cada produto pode substituí-la na sua ficha. */
+const LEAD_TIME_FIELDS: Array<{ mode: StoreLeadTimeMode; label: string; hint: string }> = [
+  { mode: "in_stock", label: "Em stock", hint: "Vazio: usa o prazo de entrega dos dados do vendedor, se existir." },
+  { mode: "quick_delivery", label: "Entrega rápida/imediata", hint: "Prazo próprio; não é o mesmo que «Por encomenda»." },
+  { mode: "made_to_order", label: "Por encomenda", hint: "Produção e entrega." },
+];
+
+const MISSING_LIST_LIMIT = 8;
+
+/** Produtos publicados desta loja que vendem sem prazo (produto e loja vazios). Só leitura. */
+function useProductsWithoutLeadTime(
+  workspaceId: string | undefined,
+  value: StoreAvailabilityDefaultConfig | null,
+  leadTimes: StoreLeadTimesConfig,
+) {
+  const query = useQuery({
+    queryKey: ["store-products-lead-time-check", workspaceId],
+    enabled: !!workspaceId,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const sb = supabase as any;
+      const [{ data: products, error }, { data: settings }] = await Promise.all([
+        sb
+          .from("products")
+          .select("id, name, metadata, track_stock, stock_quantity, stock_reserved, stock_status")
+          .eq("workspace_id", workspaceId)
+          .eq("store_published", true)
+          .eq("status", "active")
+          .limit(5000),
+        sb.from("store_settings").select("delivery_business_days").eq("workspace_id", workspaceId).maybeSingle(),
+      ]);
+      if (error) throw error;
+      return { products: (products || []) as Array<Record<string, unknown> & { id: string; name: string }>, sellerDays: settings?.delivery_business_days ?? null };
+    },
+  });
+  // Avaliado com as predefinições do formulário (ainda por guardar), para ver o efeito antes de gravar
+  const storeDefault = parseStoreAvailabilityDefault({ availability_default: value, lead_times: leadTimes }, query.data?.sellerDays);
+  const missing = (query.data?.products ?? []).filter((p) => storeAvailabilityDisplay(p as any, storeDefault).leadTimeMissing);
+  return { missing, total: query.data?.products.length ?? 0, isLoading: query.isLoading };
+}
+
+/** Estado predefinido e prazos desta loja; cada produto pode substituí-los na sua ficha. */
 export function StoreAvailabilityDefaultCard({
+  workspaceId,
   value,
+  leadTimes,
   onChange,
+  onLeadTimesChange,
 }: {
+  workspaceId?: string;
   value: StoreAvailabilityDefaultConfig | null;
+  leadTimes: StoreLeadTimesConfig;
   onChange: (v: StoreAvailabilityDefaultConfig | null) => void;
+  onLeadTimesChange: (v: StoreLeadTimesConfig) => void;
 }) {
   const choice: DefaultChoice = value?.mode ?? "none";
-  const lead = value?.lead_time ?? "";
+  const { missing, total, isLoading } = useProductsWithoutLeadTime(workspaceId, value, leadTimes);
 
-  const setChoice = (c: DefaultChoice) => {
-    if (c === "none") return onChange(null);
-    if (c === "made_to_order") return onChange(lead ? { mode: c, lead_time: lead } : { mode: c });
-    onChange({ mode: c });
+  const setLead = (mode: StoreLeadTimeMode, text: string) => {
+    const next = { ...leadTimes };
+    if (text) next[mode] = text;
+    else delete next[mode];
+    onLeadTimesChange(next);
   };
 
   return (
     <IXCard
-      title="Disponibilidade predefinida"
-      description="Aplica-se só aos produtos desta loja que não têm disponibilidade própria. Cada produto pode substituí-la na ficha (Variantes → Disponibilidade na loja online). Não altera o stock."
+      title="Disponibilidade e prazos de entrega"
+      description="Aplicam-se só aos produtos desta loja que não têm estado ou prazo próprio. Cada produto pode substituí-los na ficha (Variantes → Disponibilidade na loja online). Não alteram o stock nem os produtos."
     >
       <div className="space-y-1.5 py-3">
-        <Label htmlFor="availability-default">Predefinição</Label>
-        <Select value={choice} onValueChange={(v) => setChoice(v as DefaultChoice)}>
+        <Label htmlFor="availability-default">Estado predefinido</Label>
+        <Select value={choice} onValueChange={(v) => onChange(v === "none" ? null : { mode: v as StoreAvailabilityDefaultConfig["mode"] })}>
           <SelectTrigger id="availability-default">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="none">Sem predefinição (segue o stock)</SelectItem>
             <SelectItem value="in_stock">Em stock</SelectItem>
+            <SelectItem value="quick_delivery">Entrega rápida/imediata</SelectItem>
             <SelectItem value="made_to_order">Por encomenda</SelectItem>
             <SelectItem value="unavailable">Indisponível</SelectItem>
           </SelectContent>
         </Select>
       </div>
-      {choice === "made_to_order" && (
-        <div className="space-y-1.5 py-3">
-          <Label htmlFor="availability-default-lead">Prazo de produção e entrega (opcional)</Label>
-          <Input
-            id="availability-default-lead"
-            value={lead}
-            maxLength={MAX_LEAD_TIME_LENGTH}
-            placeholder="ex.: 6 semanas"
-            onChange={(e) =>
-              onChange(e.target.value ? { mode: "made_to_order", lead_time: e.target.value } : { mode: "made_to_order" })
-            }
-          />
-          <p className="text-xs text-muted-foreground">Na loja aparece: «{madeToOrderDetail(lead)}»</p>
-        </div>
-      )}
+
+      <div className="grid gap-3 py-3 sm:grid-cols-3">
+        {LEAD_TIME_FIELDS.map((f) => (
+          <div key={f.mode} className="space-y-1.5">
+            <Label htmlFor={`lead-time-${f.mode}`}>Prazo — {f.label}</Label>
+            <Input
+              id={`lead-time-${f.mode}`}
+              value={leadTimes[f.mode] ?? ""}
+              maxLength={MAX_LEAD_TIME_LENGTH}
+              placeholder="por definir"
+              onChange={(e) => setLead(f.mode, e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              {f.hint} Na loja: «{leadTimeDetail(f.mode, leadTimes[f.mode])}».
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div className="py-3" data-testid="store-lead-time-missing-summary">
+        {isLoading ? null : missing.length === 0 ? (
+          <p className="text-xs text-muted-foreground">
+            {total > 0 ? `Todos os ${total} produtos publicados têm prazo.` : "Sem produtos publicados."}
+          </p>
+        ) : (
+          <div role="status" className="space-y-1 text-xs">
+            <p className="font-medium text-warning">
+              {missing.length} de {total} produtos publicados aparecem com «prazo a confirmar».
+            </p>
+            <ul className="list-disc pl-4 text-muted-foreground">
+              {missing.slice(0, MISSING_LIST_LIMIT).map((p) => (
+                <li key={p.id}>
+                  {p.name} — {availabilitySummary(storeAvailabilityDisplay(p as any, parseStoreAvailabilityDefault({ availability_default: value, lead_times: leadTimes })))}
+                </li>
+              ))}
+              {missing.length > MISSING_LIST_LIMIT && <li>e mais {missing.length - MISSING_LIST_LIMIT}</li>}
+            </ul>
+          </div>
+        )}
+      </div>
     </IXCard>
   );
 }

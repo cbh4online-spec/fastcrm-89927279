@@ -29,6 +29,8 @@ export interface CartItem {
    * (só para mostrar; o carrinho e o checkout confirmam com o produto atual).
    */
   madeToOrderLeadTime?: string;
+  /** Texto de prazo mostrado quando o artigo foi adicionado (até o carrinho reler os dados atuais). */
+  availabilityDetail?: string;
 }
 
 /** Identificador estável de uma linha do carrinho (compatível com carrinhos antigos). */

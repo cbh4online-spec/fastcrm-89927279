@@ -10,8 +10,6 @@ import { StoreProductAIContext, StoreProductAIFaq } from "@/components/store/sec
 import { useStoreProductAICommerce } from "@/hooks/useStoreProductAICommerce";
 import { resolveStoreProductContent } from "@/lib/store/productContent";
 import { humanizeSpecKey, filterValidSpecs } from "@/utils/specLabels";
-import { addDays, format, isWeekend, nextMonday } from "date-fns";
-import { pt } from "date-fns/locale";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { StoreHeader } from "@/components/store/StoreHeader";
@@ -37,7 +35,6 @@ import { useStoreCart } from "@/contexts/StoreCartContext";
 import { useStoreTierPricing, getStorePrice } from "@/hooks/useStoreTierPricing";
 import { StoreProductBadges } from "@/components/store/StoreProductBadges";
 import { isEmptyHousingSku, housingBaseSku } from "@/lib/store/emptyHousing";
-import { businessDaysLabel } from "@/lib/store/sellerInfo";
 import { StoreStockLevel } from "@/components/store/StoreStockLevel";
 import { StoreProductConditionBadge } from "@/components/store/StoreProductConditionBadge";
 import { StoreOfferDialog } from "@/components/store/StoreOfferDialog";
@@ -46,7 +43,14 @@ import {
   StoreProductOptionsPicker,
   type OptionSelection,
 } from "@/components/store/purchase/StoreProductOptionsPicker";
-import { describeOptionProblem, parseStoreOptions, validateStoreOptionSelection } from "@/lib/store/productOptions";
+import {
+  describeOptionProblem,
+  formatOptionDelta,
+  parseStoreOptions,
+  roundMoney,
+  validateStoreOptionSelection,
+  withOptionAvailability,
+} from "@/lib/store/productOptions";
 import { useStoreAvailabilityDefault, useStoreAvailabilityDisplay } from "@/hooks/useStoreAvailability";
 import { toast } from "sonner";
 
@@ -159,15 +163,6 @@ function getSpecIcon(key: string): LucideIcon {
 }
 
 // Add-to-cart animation trigger counter
-
-function getEstimatedDelivery(): string {
-  let date = addDays(new Date(), 3);
-  // Skip weekends
-  while (isWeekend(date)) {
-    date = addDays(date, 1);
-  }
-  return format(date, "EEE, d MMM", { locale: pt });
-}
 
 function useRecentViewers(productId: string | undefined) {
   return useQuery({
@@ -306,10 +301,24 @@ export default function StoreProductPage() {
   const storeName = storeSettings?.store_name || "Loja";
   // Disponibilidade por produto (Em stock / Por encomenda / Indisponível) — products.metadata.store_availability
   const storeAvailabilityDefault = useStoreAvailabilityDefault((product as any)?.workspace_id);
-  const availability = useStoreAvailabilityDisplay(product as any);
+  // Escolha atual: acréscimo ao preço e disponibilidade própria do valor escolhido (o servidor recalcula no checkout)
+  const optionCheck = useMemo(
+    () => validateStoreOptionSelection(optionGroups, optionSelection),
+    [optionGroups, optionSelection],
+  );
+  const availabilityFacts = useMemo(
+    () => (product ? withOptionAvailability(product as any, optionCheck.availability) : null),
+    [product, optionCheck.availability],
+  );
+  const availability = useStoreAvailabilityDisplay(availabilityFacts as any);
+  // Disponibilidade do produto sem escolhas: decide se as escolhas podem ser feitas
+  const productAvailability = useStoreAvailabilityDisplay(product as any);
   const isOutOfStock = !availability?.purchasable;
   const isPriceOnRequest = !!product?.price_on_request;
   const pricing = product ? getStorePrice(product.base_price, product.id, tierPricing, product) : null;
+  const optionsDelta = optionCheck.priceDelta;
+  /** Preço unitário mostrado e posto no carrinho: preço da loja + acréscimos das escolhas. */
+  const unitPrice = product ? roundMoney((pricing?.price ?? product.base_price) + optionsDelta) : 0;
   const { average: reviewAvg, count: reviewCount } = useStoreReviewStats(product?.id);
   const { data: wishlist = [] } = useStoreWishlist((product as any)?.workspace_id);
   const toggleWishlist = useToggleWishlist();
@@ -374,12 +383,13 @@ export default function StoreProductPage() {
       {
         productId: product.id,
         name: product.name,
-        price: pricing?.price ?? product.base_price,
+        price: unitPrice,
         currency: product.currency,
         image: product.images?.[primaryIndex] || product.images?.[0],
         sku: product.sku || undefined,
         options: validation.options.length > 0 ? validation.options : undefined,
         madeToOrderLeadTime: availability?.madeToOrder ? availability.leadTime ?? undefined : undefined,
+        availabilityDetail: availability?.detail ?? undefined,
       },
       quantity
     );
@@ -388,7 +398,7 @@ export default function StoreProductPage() {
       workspaceId: (product as any).workspace_id,
       eventType: "add_to_cart",
       productId: product.id,
-      value: (pricing?.price ?? product.base_price) * quantity,
+      value: unitPrice * quantity,
       currency: product.currency,
     });
   };
@@ -669,7 +679,7 @@ export default function StoreProductPage() {
                 <div className="xl:hidden">
                   <div className="flex items-baseline gap-2">
                      <span className="text-3xl font-bold text-primary">
-                       €{(pricing?.price ?? product.base_price).toFixed(2)}
+                       €{unitPrice.toFixed(2)}
                      </span>
                      <StoreVatLabel />
                     {pricing?.isDiscounted && !pricing?.isPromo && (
@@ -685,6 +695,11 @@ export default function StoreProductPage() {
                       <span className="text-muted-foreground">/mês</span>
                     )}
                   </div>
+                  {optionsDelta !== 0 && (
+                    <p className="text-xs text-muted-foreground mt-1" data-testid="store-product-options-delta">
+                      Inclui {formatOptionDelta(optionsDelta, product.currency)} das opções escolhidas
+                    </p>
+                  )}
                   {pricing?.isPromo && pricing.lowestPrice30d && (
                     <p className="text-[10px] text-muted-foreground mt-1">
                       Preço mais baixo nos últimos 30 dias: €{pricing.lowestPrice30d.toFixed(2)}
@@ -763,9 +778,8 @@ export default function StoreProductPage() {
                 ) : (
                   <div className="hidden xl:block">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                       <span className="text-3xl font-bold text-primary break-words">
-
-                         €{(pricing?.price ?? product.base_price).toFixed(2)}
+                       <span className="text-3xl font-bold text-primary break-words" data-testid="store-product-unit-price">
+                         €{unitPrice.toFixed(2)}
                        </span>
                        <StoreVatLabel />
                       {pricing?.isDiscounted && !pricing?.isPromo && (
@@ -781,6 +795,11 @@ export default function StoreProductPage() {
                         <span className="text-muted-foreground">/mês</span>
                       )}
                     </div>
+                    {optionsDelta !== 0 && (
+                      <p className="text-xs text-muted-foreground mt-1" data-testid="store-product-options-delta">
+                        Inclui {formatOptionDelta(optionsDelta, product.currency)} das opções escolhidas
+                      </p>
+                    )}
                     {pricing?.isPromo && pricing.lowestPrice30d && (
                       <p className="text-[10px] text-muted-foreground mt-1">
                         Preço mais baixo nos últimos 30 dias: €{pricing.lowestPrice30d.toFixed(2)}
@@ -830,16 +849,14 @@ export default function StoreProductPage() {
 
 
 
-                {/* Delivery */}
-                {!isPriceOnRequest && (
+                {/* Prazo: do produto ou da loja; sem prazo configurado mostra «prazo a confirmar» (nunca uma data calculada) */}
+                {!isPriceOnRequest && availability?.detail && (
                   <div className="flex items-center gap-2 text-sm bg-muted/50 rounded-xl p-3">
                     <Truck className="h-4 w-4 text-primary flex-shrink-0" />
                     <span className="text-muted-foreground">
-                      {availability?.detail ? (
-                        <span className="font-semibold text-foreground">{availability.detail}</span>
-                      ) : (
-                        <>Entrega estimada: <span className="font-semibold text-foreground">{getEstimatedDelivery()}</span></>
-                      )}
+                      <span className="font-semibold text-foreground" data-testid="store-product-lead-time">
+                        {availability.detail}
+                      </span>
                     </span>
                   </div>
                 )}
@@ -875,7 +892,11 @@ export default function StoreProductPage() {
                             value={optionSelection}
                             onChange={setOptionSelection}
                             showErrors={showOptionErrors}
-                            disabled={isOutOfStock}
+                            disabled={
+                              !productAvailability?.purchasable &&
+                              !optionGroups.some((g) => g.values.some((v) => v.availability && v.availability.mode !== "unavailable"))
+                            }
+                            currency={product.currency}
                           />
                         </div>
                       )}
@@ -928,10 +949,10 @@ export default function StoreProductPage() {
                         storeName={storeName}
                         contactEmail={storeSettings?.notification_email}
                         directBullets={[
-                          availability?.detail ?? `Entrega estimada: ${getEstimatedDelivery()}`,
+                          availability?.detail,
                           pageConfig.trust_returns_text,
                           "Pagamento seguro",
-                        ]}
+                        ].filter((b): b is string => !!b)}
                         currentProduct={{
                           id: product.id,
                           name: product.name,
@@ -985,11 +1006,8 @@ export default function StoreProductPage() {
                   <div className="flex items-center gap-1">
                     <Truck className="h-3.5 w-3.5 text-primary" />
                     <span>
-                      {availability?.madeToOrder
-                        ? "Portes calculados no checkout"
-                        : (storeSettings as any)?.delivery_business_days
-                        ? `Entrega em ${businessDaysLabel((storeSettings as any).delivery_business_days)} · portes no checkout`
-                        : "Portes calculados no checkout"}
+                      {/* O prazo aparece na linha de disponibilidade (produto ou loja); aqui só os portes */}
+                      Portes calculados no checkout
                     </span>
                   </div>
                   <div className="h-3 w-px bg-border" />

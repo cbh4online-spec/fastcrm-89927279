@@ -105,9 +105,13 @@ export default function StoreCheckoutPage() {
             productId: item.productId,
             quantity: item.quantity,
             name: item.name,
+            // Só informativo: o servidor recalcula o preço a partir da ficha (produto + acréscimos)
             price: item.price,
             ...(item.options && item.options.length > 0
-              ? { options: item.options.map((o) => ({ kind: o.kind, value: o.value })) }
+              ? {
+                  // Só o grupo e o valor: o acréscimo é sempre o da ficha, nunca o do browser
+                  options: item.options.map((o) => ({ kind: o.kind, value: o.value, ...(o.group ? { group: o.group } : {}) })),
+                }
               : {}),
           })),
           customerName: form.formData.name,
@@ -347,7 +351,7 @@ export default function StoreCheckoutPage() {
                 effectiveShippingCost={pricing.effectiveShippingCost}
                 selectedCttOptionName={pricing.selectedShippingOption?.name}
                 finalTotal={pricing.finalTotal}
-                madeToOrder={offers.madeToOrder}
+                deliveryDetails={offers.deliveryDetails}
               />
               {offers.complements.length > 0 && (
                 <div className="rounded-xl border bg-card p-4">
