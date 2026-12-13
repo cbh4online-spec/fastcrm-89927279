@@ -6,8 +6,7 @@ import { CheckoutCouponSection } from "./CheckoutCouponSection";
 import { CheckoutGiftCardSection } from "./CheckoutGiftCardSection";
 import { lineIdOf } from "@/stores/useStoreCartStore";
 import { formatStoreOptions } from "@/lib/store/productOptions";
-import { madeToOrderDetail } from "@/lib/store/storeAvailability";
-import { lineMadeToOrderLeadTime } from "@/hooks/useStoreCartOffers";
+import { lineDeliveryDetail } from "@/hooks/useStoreCartOffers";
 
 interface CheckoutSummaryCardProps {
   items: CartItem[];
@@ -28,8 +27,8 @@ interface CheckoutSummaryCardProps {
   effectiveShippingCost: number;
   selectedCttOptionName?: string;
   finalTotal: number;
-  /** Produtos «Por encomenda» no carrinho → prazo (dados atuais; null enquanto carrega). */
-  madeToOrder?: Record<string, string> | null;
+  /** Produto → texto de prazo atual (null enquanto carrega). */
+  deliveryDetails?: Record<string, string> | null;
 }
 
 export function CheckoutSummaryCard({
@@ -51,9 +50,8 @@ export function CheckoutSummaryCard({
   effectiveShippingCost,
   selectedCttOptionName,
   finalTotal,
-  madeToOrder,
+  deliveryDetails,
 }: CheckoutSummaryCardProps) {
-  const hasMadeToOrder = items.some((item) => lineMadeToOrderLeadTime(item, madeToOrder) !== null);
   return (
     <div className="rounded-xl border bg-card p-5 shadow-sm space-y-4 sticky top-24">
       {/* Header */}
@@ -86,10 +84,8 @@ export function CheckoutSummaryCard({
                 <p className="text-xs text-muted-foreground mt-0.5">{formatStoreOptions(item.options)}</p>
               )}
               {(() => {
-                const leadTime = lineMadeToOrderLeadTime(item, madeToOrder);
-                return leadTime !== null ? (
-                  <p className="text-xs font-medium text-primary mt-0.5">{madeToOrderDetail(leadTime)}</p>
-                ) : null;
+                const detail = lineDeliveryDetail(item, deliveryDetails);
+                return detail ? <p className="text-xs font-medium text-primary mt-0.5">{detail}</p> : null;
               })()}
               <div className="flex items-center justify-between mt-1">
                 <span className="text-xs text-muted-foreground">Qtd: {item.quantity}</span>
@@ -174,13 +170,7 @@ export function CheckoutSummaryCard({
           <ShieldCheck className="h-3 w-3 text-green-600" />
           Compra segura
         </div>
-        {/* «Envio rápido» contradiz o prazo de produção de produtos por encomenda */}
-        {!hasMadeToOrder && (
-          <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-            <Truck className="h-3 w-3" />
-            Envio rápido
-          </div>
-        )}
+        {/* Sem «Envio rápido» genérico: o prazo de cada artigo aparece na sua linha (produto ou loja) */}
       </div>
     </div>
   );

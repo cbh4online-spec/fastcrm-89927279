@@ -78,7 +78,7 @@ export function FurnitureProductCard({
         {outOfStock && (
           <span className="absolute left-2 top-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium">{availability.label}</span>
         )}
-        {availability.madeToOrder && (
+        {(availability.madeToOrder || availability.level === "quick_delivery") && (
           <span className="absolute left-2 top-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium">{availability.label}</span>
         )}
       </div>

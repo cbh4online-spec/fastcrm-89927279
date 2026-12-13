@@ -77,11 +77,14 @@ export interface NormalizedItem {
   /** Só presente quando o cliente escolheu opções; guardado em store_orders.items. */
   options?: SelectedStoreOption[];
   /**
-   * Só em produtos «Por encomenda»: a linha não mexe no stock físico
-   * (store-webhook salta a baixa de stock) e a equipa vê o prazo na gestão.
+   * «Por encomenda»: a linha não mexe no stock físico (store-webhook salta a baixa de stock).
+   * «Entrega rápida»: marca informativa; o stock segue a regra normal.
    */
-  fulfilment?: "made_to_order";
+  fulfilment?: "made_to_order" | "quick_delivery";
+  /** Prazo mostrado ao cliente no momento da compra (produto ou loja). */
   lead_time?: string;
+  /** true quando a linha foi vendida sem prazo configurado («prazo a confirmar»): a equipa tem de o indicar. */
+  lead_time_missing?: true;
 }
 
 export interface PricingBreakdown {
@@ -125,6 +128,15 @@ export function availableToSell(p: {
  * Predefinição de disponibilidade da loja deste workspace (store_settings é único por workspace).
  * Falha suave: sem leitura → sem predefinição (regra do produto ou regra anterior).
  */
+function lineFulfilment(a: { mode: string; leadTime: string | null } | undefined): Partial<NormalizedItem> {
+  if (!a) return {};
+  const out: Partial<NormalizedItem> = {};
+  if (a.mode === "made_to_order" || a.mode === "quick_delivery") out.fulfilment = a.mode;
+  if (a.leadTime) out.lead_time = a.leadTime;
+  else out.lead_time_missing = true;
+  return out;
+}
+
 export async function loadStoreAvailabilityDefault(
   supabase: any,
   workspaceId: string,
@@ -132,11 +144,11 @@ export async function loadStoreAvailabilityDefault(
   try {
     const { data, error } = await supabase
       .from("store_settings")
-      .select("product_page_config")
+      .select("product_page_config, delivery_business_days")
       .eq("workspace_id", workspaceId)
       .maybeSingle();
     if (error) return null;
-    return parseStoreAvailabilityDefault(data?.product_page_config);
+    return parseStoreAvailabilityDefault(data?.product_page_config, data?.delivery_business_days);
   } catch {
     return null;
   }
@@ -175,7 +187,7 @@ export async function resolveStoreProducts(
 
   // Disponibilidade por produto (Em stock / Por encomenda / Indisponível) — mesma regra
   // do carrinho (src/lib/store/storeAvailability.ts). Sem configuração mantém a regra antiga.
-  const madeToOrder = new Map<string, string>();
+  const lineAvailability = new Map<string, { mode: string; leadTime: string | null }>();
   for (const [productId, requested] of totals) {
     const p = products.find((pr: ResolvedProduct) => pr.id === productId);
     if (!p) throw new Error(`Produto ${productId} não encontrado ou indisponível`);
@@ -185,7 +197,7 @@ export async function resolveStoreProducts(
       if (check.reason === "out_of_stock") throw new Error(`"${p.name}" está esgotado`);
       throw new Error(`Stock insuficiente para "${p.name}". Disponível: ${check.available}`);
     }
-    if (check.madeToOrder) madeToOrder.set(productId, check.leadTime ?? "");
+    lineAvailability.set(productId, { mode: check.mode, leadTime: check.leadTime });
   }
 
   const normalized: NormalizedItem[] = items.map((item) => {
@@ -208,9 +220,7 @@ export async function resolveStoreProducts(
       sku: p.sku,
       category_id: p.category_id ?? null,
       ...(options ? { options } : {}),
-      ...(madeToOrder.has(p.id)
-        ? { fulfilment: "made_to_order" as const, lead_time: madeToOrder.get(p.id) || undefined }
-        : {}),
+      ...lineFulfilment(lineAvailability.get(p.id)),
     };
   });
 

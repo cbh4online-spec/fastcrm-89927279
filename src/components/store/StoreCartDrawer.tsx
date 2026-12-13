@@ -12,8 +12,7 @@ import { StoreCartStockGuard } from "@/components/store/StoreCartStockGuard";
 import { StoreCartOptionsGuard } from "@/components/store/StoreCartOptionsGuard";
 import { lineIdOf } from "@/stores/useStoreCartStore";
 import { formatStoreOptions } from "@/lib/store/productOptions";
-import { madeToOrderDetail } from "@/lib/store/storeAvailability";
-import { lineMadeToOrderLeadTime, useStoreCartOffers } from "@/hooks/useStoreCartOffers";
+import { lineDeliveryDetail, useStoreCartOffers } from "@/hooks/useStoreCartOffers";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { formatMoney } from "@/lib/money";
 import { toast } from "sonner";
@@ -27,7 +26,7 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
   const { isB2B, vatRate } = useStoreVat();
   const navigate = useNavigate();
   const { workspaceId } = useResolveStoreWorkspace(workspaceSlug);
-  const { complements, unavailable, optionIssues, madeToOrder, hasBlockingIssue, isLoading, isChecking, isError, refetch } = useStoreCartOffers(
+  const { complements, unavailable, optionIssues, deliveryDetails, hasBlockingIssue, isLoading, isChecking, isError, refetch } = useStoreCartOffers(
     workspaceId,
     items,
     { enabled: isOpen },
@@ -109,10 +108,8 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
                         <p className="text-xs text-muted-foreground mt-0.5">{formatStoreOptions(item.options)}</p>
                       )}
                       {(() => {
-                        const leadTime = lineMadeToOrderLeadTime(item, madeToOrder);
-                        return leadTime !== null ? (
-                          <p className="text-xs font-medium text-primary mt-0.5">{madeToOrderDetail(leadTime)}</p>
-                        ) : null;
+                        const detail = lineDeliveryDetail(item, deliveryDetails);
+                        return detail ? <p className="text-xs font-medium text-primary mt-0.5">{detail}</p> : null;
                       })()}
                       <p className="text-sm font-semibold text-primary mt-1">
                         €{formatMoney(item.price * item.quantity)}

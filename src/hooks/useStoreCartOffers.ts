@@ -13,7 +13,12 @@ import {
 import { lineIdOf, type CartItem } from "@/stores/useStoreCartStore";
 import { describeOptionProblem, parseStoreOptions, validateStoreOptionSelection } from "@/lib/store/productOptions";
 import { aggregateQuantities } from "@/lib/store/cartStock";
-import { effectiveStoreAvailability, evaluateStorePurchase } from "@/lib/store/storeAvailability";
+import {
+  effectiveStoreAvailability,
+  evaluateStorePurchase,
+  leadTimeDetail,
+  madeToOrderDetail,
+} from "@/lib/store/storeAvailability";
 import { useStoreAvailabilityDefaultState } from "@/hooks/useStoreAvailability";
 
 /**
@@ -125,6 +130,23 @@ interface CartOffersResult {
   optionIssues: CartOptionIssue[];
   /** Produtos «Por encomenda» no carrinho → prazo de produção e entrega (dados atuais). */
   madeToOrder: Record<string, string>;
+  /** Produto → texto de prazo atual (estado + prazo do produto ou da loja, ou «prazo a confirmar»). */
+  deliveryDetails: Record<string, string>;
+}
+
+/**
+ * Texto de prazo de uma linha do carrinho: dados atuais quando carregados; até lá, o texto
+ * guardado quando o artigo foi adicionado (ou o prazo «Por encomenda» de carrinhos antigos).
+ */
+export function lineDeliveryDetail(
+  item: Pick<CartItem, "productId" | "madeToOrderLeadTime" | "availabilityDetail">,
+  deliveryDetails: Record<string, string> | null | undefined,
+): string | null {
+  if (deliveryDetails) {
+    return Object.prototype.hasOwnProperty.call(deliveryDetails, item.productId) ? deliveryDetails[item.productId] : null;
+  }
+  if (item.availabilityDetail) return item.availabilityDetail;
+  return item.madeToOrderLeadTime !== undefined ? madeToOrderDetail(item.madeToOrderLeadTime) : null;
 }
 
 /**
@@ -158,7 +180,7 @@ export function useStoreCartOffers(
 
   // Predefinição da loja deste workspace (a mesma que o checkout no servidor aplica)
   const { storeDefault, isLoading: storeDefaultLoading } = useStoreAvailabilityDefaultState(workspaceId);
-  const storeDefaultKey = storeDefault ? `${storeDefault.mode}:${storeDefault.leadTime ?? ""}` : "none";
+  const storeDefaultKey = storeDefault ? JSON.stringify(storeDefault) : "none";
 
   const query = useQuery<CartOffersResult>({
     queryKey: ["store-cart-offers", workspaceId, cartKey, limit, storeDefaultKey],
@@ -260,6 +282,7 @@ export function useStoreCartOffers(
       // + quantidade − reservado. Linhas repetidas somadas.
       const totals = aggregateQuantities(items);
       const madeToOrder: Record<string, string> = {};
+      const deliveryDetails: Record<string, string> = {};
       for (const item of items) {
         // Stock é do produto: uma só entrada mesmo com várias linhas (escolhas diferentes)
         if (unavailable.some((u) => u.productId === item.productId)) continue;
@@ -274,6 +297,7 @@ export function useStoreCartOffers(
 
         if (published && stock?.ok) {
           if (stock.madeToOrder) madeToOrder[item.productId] = stock.leadTime ?? "";
+          deliveryDetails[item.productId] = leadTimeDetail(stock.mode, stock.leadTime);
           continue;
         }
 
@@ -336,7 +360,7 @@ export function useStoreCartOffers(
         }
       }
 
-      return { complements: complements.slice(0, limit), unavailable, optionIssues, madeToOrder };
+      return { complements: complements.slice(0, limit), unavailable, optionIssues, madeToOrder, deliveryDetails };
     },
   });
 
@@ -346,6 +370,7 @@ export function useStoreCartOffers(
     optionIssues: query.data?.optionIssues ?? [],
     /** null enquanto os dados atuais não chegam (ver lineMadeToOrderLeadTime). */
     madeToOrder: query.data ? query.data.madeToOrder ?? {} : null,
+    deliveryDetails: query.data ? query.data.deliveryDetails ?? {} : null,
     hasBlockingIssue:
       (query.data?.unavailable.length ?? 0) > 0 || (query.data?.optionIssues.length ?? 0) > 0,
     isLoading: query.isLoading,

@@ -10,8 +10,9 @@ import { Label } from "@/components/ui/label";
 import { useStoreAvailabilityDefault } from "@/hooks/useStoreAvailability";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
+  isLeadTimeMode,
+  availabilitySummary,
   MAX_LEAD_TIME_LENGTH,
-  madeToOrderDetail,
   parseStoreAvailability,
   physicalAvailable,
   storeAvailabilityDisplay,
@@ -35,6 +36,11 @@ const CHOICES: Array<{ value: Choice; label: string; hint: string }> = [
     value: "in_stock",
     label: "Em stock",
     hint: "Pode ser comprado enquanto houver quantidade disponível. Com quantidade zero aparece como esgotado.",
+  },
+  {
+    value: "quick_delivery",
+    label: "Entrega rápida/imediata",
+    hint: "Pronto a enviar, com prazo próprio (diferente de «Por encomenda»). Com controlo de stock só vende com quantidade disponível.",
   },
   {
     value: "made_to_order",
@@ -99,7 +105,7 @@ export function ProductStoreAvailabilityEditor({ productId }: Props) {
       if (error) throw error;
       const nextMetadata = withStoreAvailability(
         current?.metadata ?? null,
-        choice === "auto" ? null : { mode: choice, leadTime },
+        choice === "auto" ? null : { mode: choice, leadTime: isLeadTimeMode(choice) ? leadTime : null },
       );
       const { error: upErr } = await supabase
         .from("products")
@@ -121,6 +127,16 @@ export function ProductStoreAvailabilityEditor({ productId }: Props) {
   const available = data ? physicalAvailable(data) : null;
   const selected = CHOICES.find((c) => c.value === choice) ?? CHOICES[0];
   const inStockWithoutUnits = choice === "in_stock" && (available ?? 0) <= 0;
+  // Pré-visualização do que a loja mostra com a escolha atual (prazo do produto ou da loja)
+  const preview = data
+    ? storeAvailabilityDisplay(
+        {
+          ...data,
+          metadata: withStoreAvailability(null, choice === "auto" ? null : { mode: choice, leadTime }),
+        } as any,
+        storeDefault,
+      )
+    : null;
 
   return (
     <Card data-testid="product-store-availability-editor">
@@ -153,29 +169,35 @@ export function ProductStoreAvailabilityEditor({ productId }: Props) {
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">{selected.hint}</p>
-              {choice === "auto" && (
-                <p className="text-xs text-muted-foreground" data-testid="store-availability-default-hint">
-                  {storeDefault
-                    ? `Predefinição atual desta loja: «${(() => { const d = storeAvailabilityDisplay({ ...(data ?? {}), metadata: null } as any, storeDefault); return d.detail ?? d.label; })()}»`
-                    : "Esta loja não tem predefinição: usa o estado de stock do produto."}
-                </p>
-              )}
             </div>
 
-            {choice === "made_to_order" && (
+            {isLeadTimeMode(choice) && (
               <div className="space-y-1.5">
-                <Label htmlFor={`lead-time-${productId}`}>Prazo de produção e entrega</Label>
+                <Label htmlFor={`lead-time-${productId}`}>Prazo de entrega deste produto (opcional)</Label>
                 <Input
                   id={`lead-time-${productId}`}
                   value={leadTime}
                   maxLength={MAX_LEAD_TIME_LENGTH}
-                  placeholder={storeDefault?.leadTime ?? "ex.: 6 semanas"}
+                  placeholder={storeDefault?.leadTimes?.[choice] ?? "ex.: 6 semanas"}
                   onChange={(e) => setLeadTime(e.target.value)}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Na loja aparece: «{madeToOrderDetail(leadTime)}»
+                  Vazio = usa o prazo da loja para «{selected.label}»
+                  {storeDefault?.leadTimes?.[choice] ? ` (${storeDefault.leadTimes[choice]})` : " (não definido)"}.
                 </p>
               </div>
+            )}
+
+            {preview && (
+              <p className="text-xs text-muted-foreground" data-testid="store-availability-preview">
+                Na loja aparece: «{availabilitySummary(preview)}»
+              </p>
+            )}
+            {preview?.leadTimeMissing && (
+              <p role="status" className="text-xs font-medium text-warning" data-testid="store-lead-time-missing">
+                Sem prazo configurado: a loja mostra «prazo a confirmar». Defina o prazo aqui ou em Loja → Ficha de
+                produto → Prazos de entrega.
+              </p>
             )}
 
             <p className="text-xs text-muted-foreground">

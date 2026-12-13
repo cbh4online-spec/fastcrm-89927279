@@ -89,7 +89,7 @@ describe("duas lojas com configurações diferentes", () => {
   it("disponibilidade: a predefinição da loja A não afeta a loja B", () => {
     const defA = parseStoreAvailabilityDefault(STORE_SETTINGS[WS_A].product_page_config);
     const defB = parseStoreAvailabilityDefault(STORE_SETTINGS[WS_B].product_page_config);
-    expect(defA).toEqual({ mode: "made_to_order", leadTime: "6 semanas" });
+    expect(defA).toMatchObject({ mode: "made_to_order", leadTime: "6 semanas", leadTimes: { made_to_order: "6 semanas" } });
     expect(defB).toBeNull();
 
     // Mesmos factos de stock (zero), lojas diferentes
@@ -104,11 +104,11 @@ describe("duas lojas com configurações diferentes", () => {
   it("a ficha do produto substitui a predefinição da loja", () => {
     const defA = parseStoreAvailabilityDefault(STORE_SETTINGS[WS_A].product_page_config);
     expect(evaluateStorePurchase(product("a2"), 1, defA)).toEqual({ ok: false, reason: "unavailable", available: 0 });
-    expect(evaluateStorePurchase(product("a3"), 1, defA)).toEqual({ ok: true, madeToOrder: true, leadTime: "2 semanas" });
+    expect(evaluateStorePurchase(product("a3"), 1, defA)).toMatchObject({ ok: true, madeToOrder: true, leadTime: "2 semanas" });
     // «Por encomenda» na ficha sem prazo próprio herda o prazo da loja
     expect(
       evaluateStorePurchase({ metadata: { store_availability: { mode: "made_to_order" } } }, 1, defA),
-    ).toEqual({ ok: true, madeToOrder: true, leadTime: "6 semanas" });
+    ).toMatchObject({ ok: true, madeToOrder: true, leadTime: "6 semanas" });
   });
 
   it("checkout no servidor lê a predefinição só da loja da encomenda", async () => {

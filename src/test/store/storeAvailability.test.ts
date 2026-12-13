@@ -15,7 +15,7 @@ const meta = (store_availability: unknown) => ({ metadata: { store_availability 
 describe("disponibilidade por produto na loja", () => {
   it("produto em stock: vende enquanto houver quantidade disponível (quantidade − reservado)", () => {
     const p = { ...meta({ mode: "in_stock" }), track_stock: true, stock_quantity: 3, stock_reserved: 1 };
-    expect(evaluateStorePurchase(p, 2)).toEqual({ ok: true, madeToOrder: false, leadTime: null });
+    expect(evaluateStorePurchase(p, 2)).toEqual({ ok: true, mode: "in_stock", madeToOrder: false, leadTime: null });
     expect(evaluateStorePurchase(p, 3)).toEqual({ ok: false, reason: "insufficient_stock", available: 2 });
     const d = storeAvailabilityDisplay(p);
     expect(d.label).toBe("Últimas unidades");
@@ -39,7 +39,7 @@ describe("disponibilidade por produto na loja", () => {
 
   it("produto por encomenda com stock zero pode ser comprado e mostra o prazo", () => {
     const p = { ...meta({ mode: "made_to_order", lead_time: "1 mês" }), track_stock: true, stock_quantity: 0, stock_status: "out_of_stock" };
-    expect(evaluateStorePurchase(p, 5)).toEqual({ ok: true, madeToOrder: true, leadTime: "1 mês" });
+    expect(evaluateStorePurchase(p, 5)).toEqual({ ok: true, mode: "made_to_order", madeToOrder: true, leadTime: "1 mês" });
     const d = storeAvailabilityDisplay(p);
     expect(d.label).toBe("Por encomenda");
     expect(d.detail).toBe("Por encomenda — produção e entrega: 1 mês");
@@ -62,9 +62,10 @@ describe("disponibilidade por produto na loja", () => {
     expect(parseStoreAvailability({ mode: "made_to_order" })?.leadTime).toBeNull();
     expect(parseStoreAvailability({ mode: "made_to_order", lead_time: "  6 semanas " })?.leadTime).toBe("6 semanas");
     expect(parseStoreAvailability({ mode: "made_to_order", lead_time: "   " })?.leadTime).toBeNull();
-    expect(parseStoreAvailability({ mode: "in_stock", lead_time: "6 semanas" })?.leadTime).toBeNull();
+    expect(parseStoreAvailability({ mode: "in_stock", lead_time: "6 semanas" })?.leadTime).toBe("6 semanas");
+    expect(parseStoreAvailability({ mode: "unavailable", lead_time: "6 semanas" })?.leadTime).toBeNull();
     expect(madeToOrderDetail("6 semanas")).toBe("Por encomenda — produção e entrega: 6 semanas");
-    expect(madeToOrderDetail(null)).toBe("Por encomenda");
+    expect(madeToOrderDetail(null)).toBe("Por encomenda — prazo a confirmar");
   });
 
   it("produtos sem definição mantêm a regra de stock anterior", () => {

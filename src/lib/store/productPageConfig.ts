@@ -6,16 +6,20 @@
  * concreta (prazo, código de desconto, bundles) pode ficar fixo no código.
  */
 import {
-  MAX_LEAD_TIME_LENGTH,
-  parseStoreAvailabilityDefault,
+  cleanLeadTime,
+  parseStoreAvailability,
+  STORE_LEAD_TIME_MODES,
   type StoreAvailabilityMode,
+  type StoreLeadTimeMode,
 } from "@/lib/store/storeAvailability";
 
-/** Predefinição de disponibilidade da loja, no formato guardado (igual a metadata.store_availability). */
+/** Estado predefinido da loja (aplicado aos produtos sem estado próprio). */
 export interface StoreAvailabilityDefaultConfig {
   mode: StoreAvailabilityMode;
-  lead_time?: string;
 }
+
+/** Prazo por estado, usado pelos produtos sem prazo próprio. Vazio = «prazo a confirmar». */
+export type StoreLeadTimesConfig = Partial<Record<StoreLeadTimeMode, string>>;
 
 export type ExitPopupTrigger = "exit_intent" | "delay";
 export type ExitPopupPages = "home" | "home_and_products";
@@ -81,6 +85,8 @@ export interface ProductPageConfig {
   exit_popup: ExitPopupConfig;
   /** Disponibilidade aplicada aos produtos sem disponibilidade própria; null = regra de stock. */
   availability_default: StoreAvailabilityDefaultConfig | null;
+  /** Prazos da loja por estado (Em stock, Entrega rápida, Por encomenda). */
+  lead_times: StoreLeadTimesConfig;
 }
 
 export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
@@ -102,6 +108,7 @@ export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
   seller_contact_enabled: true,
   exit_popup: DEFAULT_EXIT_POPUP,
   availability_default: null,
+  lead_times: {},
 };
 
 function clampInt(v: unknown, min: number, max: number, fallback: number): number {
@@ -144,12 +151,28 @@ export function exitPopupAppliesTo(cfg: ExitPopupConfig, page: "home" | "product
   return page === "home" || cfg.pages === "home_and_products";
 }
 
-/** Normaliza a predefinição de disponibilidade para o formato guardado. */
+/** Normaliza o estado predefinido para o formato guardado. */
 export function parseAvailabilityDefaultConfig(raw: unknown): StoreAvailabilityDefaultConfig | null {
-  const parsed = parseStoreAvailabilityDefault({ availability_default: raw });
-  if (!parsed) return null;
-  const lead = parsed.leadTime ? parsed.leadTime.slice(0, MAX_LEAD_TIME_LENGTH) : null;
-  return lead ? { mode: parsed.mode, lead_time: lead } : { mode: parsed.mode };
+  const parsed = parseStoreAvailability(raw);
+  return parsed ? { mode: parsed.mode } : null;
+}
+
+/**
+ * Normaliza os prazos por estado. Compatibilidade: o prazo guardado junto do estado
+ * predefinido (availability_default.lead_time, PR 100) passa a ser o prazo desse estado.
+ */
+export function parseLeadTimesConfig(raw: unknown, legacyDefault?: unknown): StoreLeadTimesConfig {
+  const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const out: StoreLeadTimesConfig = {};
+  for (const m of STORE_LEAD_TIME_MODES) {
+    const t = cleanLeadTime(obj[m]);
+    if (t) out[m] = t;
+  }
+  const legacy = parseStoreAvailability(legacyDefault);
+  if (legacy?.leadTime && (legacy.mode === "in_stock" || legacy.mode === "quick_delivery" || legacy.mode === "made_to_order") && !out[legacy.mode]) {
+    out[legacy.mode] = legacy.leadTime;
+  }
+  return out;
 }
 
 /** Normaliza o JSON guardado, aplicando defaults a campos em falta. */
@@ -181,5 +204,6 @@ export function parseProductPageConfig(raw: unknown): ProductPageConfig {
     seller_contact_enabled: bool("seller_contact_enabled"),
     exit_popup: parseExitPopupConfig(obj.exit_popup, obj.exit_popup_enabled),
     availability_default: parseAvailabilityDefaultConfig(obj.availability_default),
+    lead_times: parseLeadTimesConfig(obj.lead_times, obj.availability_default),
   };
 }

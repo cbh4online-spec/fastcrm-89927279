@@ -347,7 +347,7 @@ export default function StoreCheckoutPage() {
                 effectiveShippingCost={pricing.effectiveShippingCost}
                 selectedCttOptionName={pricing.selectedShippingOption?.name}
                 finalTotal={pricing.finalTotal}
-                madeToOrder={offers.madeToOrder}
+                deliveryDetails={offers.deliveryDetails}
               />
               {offers.complements.length > 0 && (
                 <div className="rounded-xl border bg-card p-4">

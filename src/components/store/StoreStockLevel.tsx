@@ -23,6 +23,7 @@ interface StoreStockLevelProps {
 const FILLED: Record<AvailabilityLevel, number> = {
   in_stock: 3,
   made_to_order: 3,
+  quick_delivery: 3,
   low_stock: 2,
   out_of_stock: 0,
   unavailable: 0,
@@ -33,7 +34,7 @@ export function StoreStockLevel({ product, storeDefault, showLabel = true, class
   const { level, label } = display;
   const filled = FILLED[level];
   const tone =
-    level === "in_stock" ? "success" : level === "low_stock" ? "warning" : level === "made_to_order" ? "primary" : "muted";
+    level === "in_stock" || level === "quick_delivery" ? "success" : level === "low_stock" ? "warning" : level === "made_to_order" ? "primary" : "muted";
 
   return (
     <div
