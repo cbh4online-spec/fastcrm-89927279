@@ -16,6 +16,7 @@
 // Logs every callback in ifthenpay_callback_logs for audit.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+import { constantTimeEqual, redactCallbackParams } from "../_shared/ifthenpayCallback.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -57,6 +58,8 @@ Deno.serve(async (req) => {
   const providedKey = params.key || "";
   const ifthenpayOrderId = params.orderId || params.id || "";
   const amountStr = params.amount || "";
+  // A chave anti-phishing vem no URL: nunca a gravar (registos nem metadata).
+  const safeParams = redactCallbackParams(params);
 
   // Helper to write a log entry (best-effort)
   async function logCallback(
@@ -67,7 +70,7 @@ Deno.serve(async (req) => {
       await supabase.from("ifthenpay_callback_logs").insert({
         workspace_id: extras.workspace_id ?? null,
         payment_id: extras.payment_id ?? null,
-        query_params: params,
+        query_params: safeParams,
         outcome,
         error_message: extras.error_message ?? null,
         request_ip: ip,
@@ -112,16 +115,7 @@ Deno.serve(async (req) => {
     }
 
     // Validate anti-phishing key (constant-time comparison)
-    const expected = settings.anti_phishing_key || "";
-    if (!providedKey || providedKey.length !== expected.length) {
-      await logCallback("rejected_key", { workspace_id: workspaceId as string });
-      return ok({ status: "rejected" });
-    }
-    let mismatch = 0;
-    for (let i = 0; i < expected.length; i++) {
-      mismatch |= expected.charCodeAt(i) ^ providedKey.charCodeAt(i);
-    }
-    if (mismatch !== 0) {
+    if (!constantTimeEqual(settings.anti_phishing_key || "", providedKey)) {
       await logCallback("rejected_key", { workspace_id: workspaceId as string });
       return ok({ status: "rejected" });
     }
@@ -167,7 +161,7 @@ Deno.serve(async (req) => {
         status: "paid",
         paid_at: new Date().toISOString(),
         paid_amount: paidAmount,
-        metadata: params,
+        metadata: safeParams,
       })
       .eq("id", payment.id);
 

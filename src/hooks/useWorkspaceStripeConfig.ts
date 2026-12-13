@@ -3,19 +3,23 @@ import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
+import {
+  STRIPE_CONFIG_PUBLIC_COLUMNS,
+  parseCredentialsStatus,
+  type PaymentCredentialsStatus,
+} from "@/lib/payments/credentialStatus";
 
 export interface WorkspaceStripeConfig {
   id: string;
   workspace_id: string;
   stripe_account_id: string | null;
-  stripe_secret_key_encrypted: string | null;
-  stripe_webhook_secret_encrypted: string | null;
-  store_webhook_secret_encrypted?: string | null;
   stripe_publishable_key: string | null;
   is_active: boolean;
   test_mode: boolean;
   created_at: string;
   updated_at: string;
+  /** Só «configurado» + últimos 4 caracteres; os segredos nunca chegam ao browser (0251). */
+  secrets: PaymentCredentialsStatus["stripe"];
 }
 
 export function useWorkspaceStripeConfig() {
@@ -29,12 +33,17 @@ export function useWorkspaceStripeConfig() {
 
       const { data, error } = await supabase
         .from("workspace_stripe_config")
-        .select("*")
+        .select(STRIPE_CONFIG_PUBLIC_COLUMNS)
         .eq("workspace_id", currentWorkspace.id)
         .maybeSingle();
 
       if (error) throw error;
-      return data as WorkspaceStripeConfig | null;
+      if (!data) return null;
+      const { data: status, error: statusError } = await (supabase as any).rpc("payment_credentials_status", {
+        p_workspace_id: currentWorkspace.id,
+      });
+      if (statusError) throw statusError;
+      return { ...(data as object), secrets: parseCredentialsStatus(status).stripe } as WorkspaceStripeConfig;
     },
     enabled: !!currentWorkspace?.id,
   });
@@ -81,7 +90,7 @@ export function useWorkspaceStripeConfig() {
           .from("workspace_stripe_config")
           .update(payload)
           .eq("id", config.id)
-          .select()
+          .select(STRIPE_CONFIG_PUBLIC_COLUMNS)
           .single();
 
         if (error) throw error;
@@ -90,7 +99,7 @@ export function useWorkspaceStripeConfig() {
         const { data, error } = await supabase
           .from("workspace_stripe_config")
           .insert(payload)
-          .select()
+          .select(STRIPE_CONFIG_PUBLIC_COLUMNS)
           .single();
 
         if (error) throw error;
@@ -181,6 +190,6 @@ export function useWorkspaceStripeConfig() {
     error,
     saveConfig,
     testConnection,
-    isConfigured: !!config?.is_active && !!config?.stripe_secret_key_encrypted,
+    isConfigured: !!config?.is_active && !!config?.secrets?.secret_key.configured,
   };
 }
