@@ -34,8 +34,16 @@ vi.mock("@/contexts/StoreCartContext", () => ({
         currency: "EUR",
         options: [{ kind: "size", label: "Tamanho", value: "160x200" }],
       },
+      {
+        productId: "p2",
+        quantity: 1,
+        name: "Sofá Teste",
+        price: 449.99,
+        currency: "EUR",
+        options: [{ kind: "color", label: "Cor da estrutura", value: "Cinza", group: "cor-estrutura", price_delta: 50 }],
+      },
     ],
-    subtotal: 359.99,
+    subtotal: 809.98,
     clearCart: vi.fn(),
     removeItem: vi.fn(),
   }),
@@ -79,6 +87,8 @@ describe("checkout envia as escolhas do produto", () => {
     const body = (invoke.mock.calls.find((c) => c[0] === "create-store-checkout") as any)[1].body;
     expect(body.items).toEqual([
       { productId: "p1", quantity: 1, name: "Cama Alba", price: 359.99, options: [{ kind: "size", value: "160x200" }] },
+      // v2: vai o grupo, nunca o acréscimo (o servidor usa o da ficha)
+      { productId: "p2", quantity: 1, name: "Sofá Teste", price: 449.99, options: [{ kind: "color", value: "Cinza", group: "cor-estrutura" }] },
     ]);
   });
 });
