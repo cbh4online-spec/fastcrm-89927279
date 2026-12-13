@@ -155,7 +155,7 @@ export function WorkspaceStripeSettings() {
               <Input
                 id="secret-key"
                 type={showSecretKey ? "text" : "password"}
-                placeholder={config?.stripe_secret_key_encrypted 
+                placeholder={config?.secrets?.secret_key.configured 
                   ? "••••••••••••••••••••" 
                   : testMode ? "sk_test_..." : "sk_live_..."}
                 value={secretKey}
@@ -171,9 +171,9 @@ export function WorkspaceStripeSettings() {
                 {showSecretKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </Button>
             </div>
-            {config?.stripe_secret_key_encrypted && !secretKey && (
+            {config?.secrets?.secret_key.configured && !secretKey && (
               <p className="text-xs text-muted-foreground">
-                Chave já configurada. Deixe em branco para manter a atual.
+                Chave já configurada{config?.secrets?.secret_key.hint ? ` (${config.secrets.secret_key.hint})` : ""}. Deixe em branco para manter a atual.
               </p>
             )}
           </div>
@@ -185,7 +185,7 @@ export function WorkspaceStripeSettings() {
               <Input
                 id="webhook-secret"
                 type={showWebhookSecret ? "text" : "password"}
-                placeholder={config?.stripe_webhook_secret_encrypted 
+                placeholder={config?.secrets?.webhook_secret.configured 
                   ? "••••••••••••••••••••" 
                   : "whsec_..."}
                 value={webhookSecret}
@@ -201,9 +201,9 @@ export function WorkspaceStripeSettings() {
                 {showWebhookSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </Button>
             </div>
-            {config?.stripe_webhook_secret_encrypted && !webhookSecret && (
+            {config?.secrets?.webhook_secret.configured && !webhookSecret && (
               <p className="text-xs text-muted-foreground">
-                Secret já configurado. Deixe em branco para manter o atual.
+                Secret já configurado{config?.secrets?.webhook_secret.hint ? ` (${config.secrets.webhook_secret.hint})` : ""}. Deixe em branco para manter o atual.
               </p>
             )}
           </div>
@@ -219,7 +219,7 @@ export function WorkspaceStripeSettings() {
             <Switch
               checked={isActive}
               onCheckedChange={setIsActive}
-              disabled={!config?.stripe_secret_key_encrypted && !secretKey}
+              disabled={!config?.secrets?.secret_key.configured && !secretKey}
             />
           </div>
         </CardContent>
@@ -279,7 +279,7 @@ export function WorkspaceStripeSettings() {
               type="password"
               autoComplete="off"
               maxLength={210}
-              placeholder={config?.store_webhook_secret_encrypted ? "••••••••••••••••••••" : "whsec_..."}
+              placeholder={config?.secrets?.store_webhook_secret.configured ? "••••••••••••••••••••" : "whsec_..."}
               value={storeWebhookSecret}
               onChange={(e) => setStoreWebhookSecret(e.target.value)}
               aria-invalid={!!storeSecretError}
@@ -288,8 +288,8 @@ export function WorkspaceStripeSettings() {
             {storeSecretError && (
               <p id="store-webhook-secret-error" className="text-xs text-destructive">{storeSecretError}</p>
             )}
-            {config?.store_webhook_secret_encrypted && !storeWebhookSecret && (
-              <p className="text-xs text-muted-foreground">Segredo já configurado. Deixe em branco para manter o atual.</p>
+            {config?.secrets?.store_webhook_secret.configured && !storeWebhookSecret && (
+              <p className="text-xs text-muted-foreground">Segredo já configurado{config?.secrets?.store_webhook_secret.hint ? ` (${config.secrets.store_webhook_secret.hint})` : ""}. Deixe em branco para manter o atual.</p>
             )}
           </div>
         </CardContent>

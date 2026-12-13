@@ -2,6 +2,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
+import {
+  IFTHENPAY_SETTINGS_PUBLIC_COLUMNS,
+  parseCredentialsStatus,
+  type PaymentCredentialsStatus,
+} from "@/lib/payments/credentialStatus";
 
 export interface IfthenpaySettings {
   id: string;
@@ -10,17 +15,16 @@ export interface IfthenpaySettings {
   test_mode: boolean;
   mb_entidade: string | null;
   mb_subentidade: string | null;
-  mb_key: string | null;
-  mbway_key: string | null;
-  cc_key: string | null;
-  payshop_key: string | null;
-  pix_key: string | null;
-  anti_phishing_key: string;
   enabled_methods: string[];
   expiry_days: number;
   created_at: string;
   updated_at: string;
 }
+
+/** Campos que o ecrã pode gravar. As chaves são só de escrita: nunca voltam ao browser. */
+export type IfthenpaySettingsPatch = Partial<
+  Pick<IfthenpaySettings, "is_active" | "test_mode" | "mb_entidade" | "mb_subentidade" | "enabled_methods" | "expiry_days">
+> & Partial<Record<"mb_key" | "mbway_key" | "cc_key" | "payshop_key" | "pix_key", string | null>>;
 
 export type IfthenpayMethod = "multibanco" | "mbway" | "cc" | "payshop" | "pix";
 
@@ -44,7 +48,7 @@ export function useIfthenpaySettings() {
       if (!workspaceId) return null;
       const { data, error } = await (supabase as any)
         .from("ifthenpay_settings")
-        .select("*")
+        .select(IFTHENPAY_SETTINGS_PUBLIC_COLUMNS)
         .eq("workspace_id", workspaceId)
         .maybeSingle();
       if (error) throw error;
@@ -60,7 +64,7 @@ export function useIfthenpaySettings() {
       const { data, error } = await (supabase as any)
         .from("ifthenpay_settings")
         .insert({ workspace_id: workspaceId })
-        .select("*")
+        .select(IFTHENPAY_SETTINGS_PUBLIC_COLUMNS)
         .single();
       if (error) throw error;
       return data as IfthenpaySettings;
@@ -73,46 +77,57 @@ export function useIfthenpaySettings() {
   });
 
   const updateSettings = useMutation({
-    mutationFn: async (patch: Partial<IfthenpaySettings>) => {
+    mutationFn: async (patch: IfthenpaySettingsPatch) => {
       if (!workspaceId) throw new Error("Sem workspace");
       const { data, error } = await (supabase as any)
         .from("ifthenpay_settings")
         .update(patch)
         .eq("workspace_id", workspaceId)
-        .select("*")
+        .select(IFTHENPAY_SETTINGS_PUBLIC_COLUMNS)
         .single();
       if (error) throw error;
       return data as IfthenpaySettings;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ifthenpay-settings", workspaceId] });
+      queryClient.invalidateQueries({ queryKey: ["payment-credentials-status", workspaceId] });
       toast.success("Configuração atualizada");
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao atualizar"),
   });
 
-  const rotateKey = useMutation({
-    mutationFn: async () => {
-      if (!workspaceId) throw new Error("Sem workspace");
-      // Gera nova key client-side (32 hex chars) — SECURITY DEFINER protegeria mais,
-      // mas uma vez que só admins têm UPDATE via RLS isto é seguro o suficiente.
-      const bytes = new Uint8Array(18);
-      crypto.getRandomValues(bytes);
-      const newKey = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
-      const { data, error } = await (supabase as any)
-        .from("ifthenpay_settings")
-        .update({ anti_phishing_key: newKey })
-        .eq("workspace_id", workspaceId)
-        .select("anti_phishing_key")
-        .single();
+  // Estado das chaves (configurada + últimos 4 caracteres), nunca os valores.
+  const credentialsQuery = useQuery({
+    queryKey: ["payment-credentials-status", workspaceId],
+    queryFn: async (): Promise<PaymentCredentialsStatus> => {
+      const { data, error } = await (supabase as any).rpc("payment_credentials_status", {
+        p_workspace_id: workspaceId,
+      });
       if (error) throw error;
-      return data?.anti_phishing_key as string;
+      return parseCredentialsStatus(data);
+    },
+    enabled: !!workspaceId && !!settingsQuery.data,
+    staleTime: 30_000,
+    retry: false,
+  });
+
+  // A nova chave é gerada no servidor e devolvida só nesta resposta, para o admin a
+  // colar no backoffice Ifthenpay. Depois disso o ecrã mostra apenas o hint.
+  const rotateKey = useMutation({
+    mutationFn: async (): Promise<string> => {
+      if (!workspaceId) throw new Error("Sem workspace");
+      const { data, error } = await (supabase as any).rpc("ifthenpay_rotate_anti_phishing_key", {
+        p_workspace_id: workspaceId,
+      });
+      if (error) throw error;
+      if (typeof data !== "string" || data.length < 32) throw new Error("Resposta inválida do servidor");
+      return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["ifthenpay-settings", workspaceId] });
-      toast.success("Anti-phishing key rodada — atualiza no backoffice ifthenpay!");
+      queryClient.invalidateQueries({ queryKey: ["payment-credentials-status", workspaceId] });
+      toast.success("Nova chave anti-phishing gerada — atualiza-a no backoffice Ifthenpay!");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao rodar key"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao gerar chave"),
   });
 
   // Build callback URL — ifthenpay exige TEMPLATE com placeholders entre [ ]
@@ -143,7 +158,7 @@ export function useIfthenpaySettings() {
       if (!workspaceId) return [];
       const { data, error } = await (supabase as any)
         .from("ifthenpay_callback_logs")
-        .select("*")
+        .select("id, received_at, outcome, error_message, request_ip, query_params")
         .eq("workspace_id", workspaceId)
         .order("received_at", { ascending: false })
         .limit(20);
@@ -167,6 +182,8 @@ export function useIfthenpaySettings() {
     initSettings,
     updateSettings,
     rotateKey,
+    credentials: credentialsQuery.data ?? null,
+    credentialsLoading: credentialsQuery.isLoading,
     callbackUrl,
     logs: logsQuery.data ?? [],
     logsLoading: logsQuery.isLoading,
