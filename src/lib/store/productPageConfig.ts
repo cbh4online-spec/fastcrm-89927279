@@ -1,7 +1,59 @@
 /**
  * Configuração da ficha de produto pública (guardada em store_settings.product_page_config).
  * Fonte única de verdade partilhada entre backoffice e loja pública.
+ *
+ * Tudo aqui é por loja (uma linha de store_settings por workspace): nenhum valor de uma loja
+ * concreta (prazo, código de desconto, bundles) pode ficar fixo no código.
  */
+import {
+  MAX_LEAD_TIME_LENGTH,
+  parseStoreAvailabilityDefault,
+  type StoreAvailabilityMode,
+} from "@/lib/store/storeAvailability";
+
+/** Predefinição de disponibilidade da loja, no formato guardado (igual a metadata.store_availability). */
+export interface StoreAvailabilityDefaultConfig {
+  mode: StoreAvailabilityMode;
+  lead_time?: string;
+}
+
+export type ExitPopupTrigger = "exit_intent" | "delay";
+export type ExitPopupPages = "home" | "home_and_products";
+
+/** Pop-up promocional da loja: se aparece e em que condições. */
+export interface ExitPopupConfig {
+  enabled: boolean;
+  /** exit_intent = ao tentar sair (rato para fora no computador, subida rápida no telemóvel); delay = após N segundos. */
+  trigger: ExitPopupTrigger;
+  delay_seconds: number;
+  pages: ExitPopupPages;
+  headline: string;
+  message: string;
+  /** Código de um cupão desta loja (Cupões); vazio = pop-up sem código. */
+  discount_code: string;
+  /** Dias até voltar a mostrar ao mesmo visitante; 0 = uma vez por sessão do browser. */
+  frequency_days: number;
+}
+
+export const EXIT_POPUP_LIMITS = {
+  delayMin: 3,
+  delayMax: 120,
+  frequencyMax: 90,
+  headlineMax: 80,
+  messageMax: 240,
+  codeMax: 40,
+} as const;
+
+export const DEFAULT_EXIT_POPUP: ExitPopupConfig = {
+  enabled: false,
+  trigger: "exit_intent",
+  delay_seconds: 15,
+  pages: "home",
+  headline: "Antes de sair",
+  message: "",
+  discount_code: "",
+  frequency_days: 0,
+};
 
 export interface ProductPageConfig {
   /** Faixa de confiança */
@@ -25,8 +77,10 @@ export interface ProductPageConfig {
   purchase_modes_enabled: boolean;
   /** Painel de decisão: bloco de contacto com a loja */
   seller_contact_enabled: boolean;
-  /** Pop-up de desconto ao sair da página inicial da loja (desligado por omissão). */
-  exit_popup_enabled: boolean;
+  /** Pop-up promocional (desligado por omissão). */
+  exit_popup: ExitPopupConfig;
+  /** Disponibilidade aplicada aos produtos sem disponibilidade própria; null = regra de stock. */
+  availability_default: StoreAvailabilityDefaultConfig | null;
 }
 
 export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
@@ -46,8 +100,57 @@ export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
   qa_allow_questions: true,
   purchase_modes_enabled: true,
   seller_contact_enabled: true,
-  exit_popup_enabled: false,
+  exit_popup: DEFAULT_EXIT_POPUP,
+  availability_default: null,
 };
+
+function clampInt(v: unknown, min: number, max: number, fallback: number): number {
+  const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function cleanText(v: unknown, max: number, fallback: string): string {
+  if (typeof v !== "string") return fallback;
+  return v.replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+/** Normaliza o pop-up. Aceita o campo antigo exit_popup_enabled (PR 94) como «ligado». */
+export function parseExitPopupConfig(raw: unknown, legacyEnabled?: unknown): ExitPopupConfig {
+  const obj = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const d = DEFAULT_EXIT_POPUP;
+  const enabled =
+    typeof obj.enabled === "boolean" ? obj.enabled : typeof legacyEnabled === "boolean" ? legacyEnabled : d.enabled;
+  return {
+    enabled,
+    trigger: obj.trigger === "delay" ? "delay" : "exit_intent",
+    delay_seconds: clampInt(obj.delay_seconds, EXIT_POPUP_LIMITS.delayMin, EXIT_POPUP_LIMITS.delayMax, d.delay_seconds),
+    pages: obj.pages === "home_and_products" ? "home_and_products" : "home",
+    headline: cleanText(obj.headline, EXIT_POPUP_LIMITS.headlineMax, d.headline) || d.headline,
+    message: cleanText(obj.message, EXIT_POPUP_LIMITS.messageMax, d.message),
+    discount_code: cleanText(obj.discount_code, EXIT_POPUP_LIMITS.codeMax, "").toUpperCase().replace(/\s/g, ""),
+    frequency_days: clampInt(obj.frequency_days, 0, EXIT_POPUP_LIMITS.frequencyMax, d.frequency_days),
+  };
+}
+
+/** O pop-up só aparece se estiver ligado e tiver algo a mostrar (mensagem ou código). */
+export function exitPopupHasContent(cfg: ExitPopupConfig): boolean {
+  return cfg.enabled && (cfg.message.length > 0 || cfg.discount_code.length > 0);
+}
+
+/** Deve aparecer nesta página? */
+export function exitPopupAppliesTo(cfg: ExitPopupConfig, page: "home" | "product"): boolean {
+  if (!exitPopupHasContent(cfg)) return false;
+  return page === "home" || cfg.pages === "home_and_products";
+}
+
+/** Normaliza a predefinição de disponibilidade para o formato guardado. */
+export function parseAvailabilityDefaultConfig(raw: unknown): StoreAvailabilityDefaultConfig | null {
+  const parsed = parseStoreAvailabilityDefault({ availability_default: raw });
+  if (!parsed) return null;
+  const lead = parsed.leadTime ? parsed.leadTime.slice(0, MAX_LEAD_TIME_LENGTH) : null;
+  return lead ? { mode: parsed.mode, lead_time: lead } : { mode: parsed.mode };
+}
 
 /** Normaliza o JSON guardado, aplicando defaults a campos em falta. */
 export function parseProductPageConfig(raw: unknown): ProductPageConfig {
@@ -76,6 +179,7 @@ export function parseProductPageConfig(raw: unknown): ProductPageConfig {
     qa_allow_questions: bool("qa_allow_questions"),
     purchase_modes_enabled: bool("purchase_modes_enabled"),
     seller_contact_enabled: bool("seller_contact_enabled"),
-    exit_popup_enabled: bool("exit_popup_enabled"),
+    exit_popup: parseExitPopupConfig(obj.exit_popup, obj.exit_popup_enabled),
+    availability_default: parseAvailabilityDefaultConfig(obj.availability_default),
   };
 }

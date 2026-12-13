@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import {
   storeAvailabilityDisplay,
   type AvailabilityFacts,
+  type StoreAvailabilityDefault,
   type AvailabilityLevel,
 } from "@/lib/store/storeAvailability";
 
@@ -12,6 +13,8 @@ interface StoreStockLevelProps {
    * (Em stock / Por encomenda / Indisponível) — ver src/lib/store/storeAvailability.ts.
    */
   product: AvailabilityFacts;
+  /** Predefinição da loja do produto (useStoreAvailabilityDefault); sem ela, só a definição do produto. */
+  storeDefault?: StoreAvailabilityDefault;
   /** Mostrar a legenda ao lado dos blocos */
   showLabel?: boolean;
   className?: string;
@@ -25,8 +28,8 @@ const FILLED: Record<AvailabilityLevel, number> = {
   unavailable: 0,
 };
 
-export function StoreStockLevel({ product, showLabel = true, className }: StoreStockLevelProps) {
-  const display = storeAvailabilityDisplay(product);
+export function StoreStockLevel({ product, storeDefault, showLabel = true, className }: StoreStockLevelProps) {
+  const display = storeAvailabilityDisplay(product, storeDefault);
   const { level, label } = display;
   const filled = FILLED[level];
   const tone =

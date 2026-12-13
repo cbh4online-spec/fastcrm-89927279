@@ -2,6 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
+// A predefinição de disponibilidade da loja vem de usePublicStoreSettings (react-query); aqui: sem predefinição
+vi.mock("@/hooks/useStoreAvailability", async () => {
+  const { storeAvailabilityDisplay } = await import("@/lib/store/storeAvailability");
+  return {
+    useStoreAvailabilityDefault: () => null,
+    useStoreAvailabilityDefaultState: () => ({ storeDefault: null, isLoading: false }),
+    useStoreAvailabilityDisplay: (p: any) => (p ? storeAvailabilityDisplay(p, null) : null),
+  };
+});
+
 vi.mock("@/hooks/useStoreProducts", () => ({
   // Categoria «Sala» visível; a do produto oculto não
   usePublicCategoryVisibility: () => new Set(["c0000000-0000-4000-8000-000000000001"]),

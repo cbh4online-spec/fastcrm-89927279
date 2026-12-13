@@ -10,9 +10,11 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 import { storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
+import { useStoreAvailabilityDefault } from "@/hooks/useStoreAvailability";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
 import { usePublicCategoryVisibility } from "@/hooks/useStoreProducts";
 import { publicCategoryLabel } from "@/lib/store/categoryTree";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreCompareModalProps {
   workspaceSlug: string;
@@ -25,6 +27,8 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
   const categoryVisibility = usePublicCategoryVisibility((items[0] as any)?.workspace_id);
   const { addItem: addToCart } = useStoreCart();
   const navigate = useNavigate();
+  // A comparação é sempre dentro da mesma loja (workspace)
+  const storeDefault = useStoreAvailabilityDefault(items[0]?.workspace_id);
 
   // Fetch spec attributes for all compared products
   const productIds = items.map(p => p.id);
@@ -81,7 +85,7 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
     {
       label: "Disponibilidade",
       values: items.map((p) => {
-        const d = storeAvailabilityDisplay(p);
+        const d = storeAvailabilityDisplay(p, storeDefault);
         if (d.madeToOrder) return d.detail ?? d.label;
         if (!d.purchasable) return d.label;
         return p.track_stock && p.stock_quantity != null ? `${p.stock_quantity} unid.` : "Disponível";
@@ -197,10 +201,10 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
                                 sku: product.sku || undefined,
                               });
                             }}
-                            disabled={!storeAvailabilityDisplay(product).purchasable}
+                            disabled={!storeAvailabilityDisplay(product, storeDefault).purchasable}
                           >
                             <ShoppingBag className="h-3.5 w-3.5 mr-1" />
-                            Adicionar ao carrinho
+                            {STORE_ADD_TO_CART_LABEL}
                           </Button>
                           <Button
                             size="sm"

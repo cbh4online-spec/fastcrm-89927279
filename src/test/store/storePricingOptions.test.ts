@@ -17,11 +17,12 @@ const product = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-function fakeSupabase(rows: unknown[]) {
+function fakeSupabase(rows: unknown[], productPageConfig: unknown = null) {
   const chain: any = {
     select: () => chain,
     eq: () => chain,
     in: () => Promise.resolve({ data: rows, error: null }),
+    maybeSingle: () => Promise.resolve({ data: productPageConfig ? { product_page_config: productPageConfig } : null, error: null }),
   };
   return { from: () => chain };
 }

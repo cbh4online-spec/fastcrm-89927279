@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreMobileConversionBarProps {
   product: {
@@ -65,7 +66,7 @@ export function StoreMobileConversionBar({
               disabled={isOutOfStock}
             >
               <ShoppingBag className="h-4 w-4" />
-              Adicionar ao carrinho
+              {STORE_ADD_TO_CART_LABEL}
             </Button>
           </div>
         </motion.div>

@@ -13,7 +13,8 @@ import {
 import { lineIdOf, type CartItem } from "@/stores/useStoreCartStore";
 import { describeOptionProblem, parseStoreOptions, validateStoreOptionSelection } from "@/lib/store/productOptions";
 import { aggregateQuantities } from "@/lib/store/cartStock";
-import { evaluateStorePurchase, storeAvailabilityOf } from "@/lib/store/storeAvailability";
+import { effectiveStoreAvailability, evaluateStorePurchase } from "@/lib/store/storeAvailability";
+import { useStoreAvailabilityDefaultState } from "@/hooks/useStoreAvailability";
 
 /**
  * Ofertas do carrinho / checkout alinhadas com o AI Commerce.
@@ -155,9 +156,13 @@ export function useStoreCartOffers(
     [items],
   );
 
+  // Predefinição da loja deste workspace (a mesma que o checkout no servidor aplica)
+  const { storeDefault, isLoading: storeDefaultLoading } = useStoreAvailabilityDefaultState(workspaceId);
+  const storeDefaultKey = storeDefault ? `${storeDefault.mode}:${storeDefault.leadTime ?? ""}` : "none";
+
   const query = useQuery<CartOffersResult>({
-    queryKey: ["store-cart-offers", workspaceId, cartKey, limit],
-    enabled: !!workspaceId && items.length > 0 && options.enabled !== false,
+    queryKey: ["store-cart-offers", workspaceId, cartKey, limit, storeDefaultKey],
+    enabled: !!workspaceId && items.length > 0 && options.enabled !== false && !storeDefaultLoading,
     staleTime: 30_000,
     queryFn: async () => {
       const cartIds = items.map((i) => i.productId);
@@ -215,7 +220,7 @@ export function useStoreCartOffers(
             const target = targetById.get(r.target_product_id);
             if (!target) return null;
             // Produtos marcados «Indisponível» na loja não são sugeridos
-            if (storeAvailabilityOf(target)?.mode === "unavailable") return null;
+            if (effectiveStoreAvailability(target, storeDefault)?.mode === "unavailable") return null;
             const relationType = r.relation_type as RelationType;
             const intent = (r.commercial_intent ||
               classifyRelationIntent(relationType, sourcePrice, Number(target.base_price ?? 0))) as RelationIntent;
@@ -265,7 +270,7 @@ export function useStoreCartOffers(
               { requireStorePublished: true },
             )
           : false;
-        const stock = product ? evaluateStorePurchase(product, totals.get(item.productId) ?? item.quantity) : null;
+        const stock = product ? evaluateStorePurchase(product, totals.get(item.productId) ?? item.quantity, storeDefault) : null;
 
         if (published && stock?.ok) {
           if (stock.madeToOrder) madeToOrder[item.productId] = stock.leadTime ?? "";
@@ -345,7 +350,7 @@ export function useStoreCartOffers(
       (query.data?.unavailable.length ?? 0) > 0 || (query.data?.optionIssues.length ?? 0) > 0,
     isLoading: query.isLoading,
     /** A confirmar disponibilidade (inclui refetch): não deixar avançar. */
-    isChecking: query.isFetching,
+    isChecking: query.isFetching || storeDefaultLoading,
     isError: query.isError,
     refetch: query.refetch,
   };

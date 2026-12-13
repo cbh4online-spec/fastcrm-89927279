@@ -57,6 +57,8 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
       const { data, error } = await supabase
         .from("store_coupons")
         .select("id, code, discount_type, discount_value, min_order_amount, max_uses, used_count, valid_until, is_active, single_use_per_customer, category_ids, max_discount_amount")
+        // Só cupões desta loja (o servidor também valida por workspace em validateCoupon)
+        .eq("workspace_id", wsId)
         .eq("code", couponCode.toUpperCase().trim())
         .eq("is_active", true)
         .limit(1)

@@ -17,6 +17,7 @@ import { useStoreCart } from "@/contexts/StoreCartContext";
 import { formatMoney } from "@/lib/money";
 import { toast } from "sonner";
 import type { StoreRelationItem } from "@/hooks/store/useStoreProductRelations";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 const RELATION_LABEL: Record<string, string> = {
   required: "Necessário",
@@ -132,7 +133,7 @@ function RelationCard({
         >
           {item.available ? (
             <>
-              <Plus className="mr-1 h-3.5 w-3.5" /> Adicionar ao carrinho
+              <Plus className="mr-1 h-3.5 w-3.5" /> {STORE_ADD_TO_CART_LABEL}
             </>
           ) : (
             "Indisponível"

@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useStoreCartSafe } from "@/contexts/StoreCartContext";
 import { toast } from "sonner";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreAIAdvisorProps {
   workspaceId: string;
@@ -370,7 +371,7 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
                                         </>
                                       ) : (
                                         <>
-                                          <ShoppingBag className="h-3.5 w-3.5" /> Adicionar ao carrinho
+                                          <ShoppingBag className="h-3.5 w-3.5" /> {STORE_ADD_TO_CART_LABEL}
                                         </>
                                       )}
                                     </Button>

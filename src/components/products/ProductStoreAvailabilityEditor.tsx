@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useStoreAvailabilityDefault } from "@/hooks/useStoreAvailability";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  DEFAULT_MADE_TO_ORDER_LEAD_TIME,
   MAX_LEAD_TIME_LENGTH,
   madeToOrderDetail,
   parseStoreAvailability,
   physicalAvailable,
+  storeAvailabilityDisplay,
   withStoreAvailability,
   type StoreAvailabilityMode,
 } from "@/lib/store/storeAvailability";
@@ -27,8 +28,8 @@ type Choice = "auto" | StoreAvailabilityMode;
 const CHOICES: Array<{ value: Choice; label: string; hint: string }> = [
   {
     value: "auto",
-    label: "Sem definição (regra atual)",
-    hint: "A loja usa o estado de stock do produto, como até agora.",
+    label: "Predefinição da loja",
+    hint: "Segue a predefinição definida em Loja → Ficha de produto. Sem predefinição, usa o estado de stock do produto.",
   },
   {
     value: "in_stock",
@@ -59,7 +60,7 @@ export function ProductStoreAvailabilityEditor({ productId }: Props) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("metadata, track_stock, stock_quantity, stock_reserved")
+        .select("metadata, track_stock, stock_quantity, stock_reserved, stock_status, workspace_id")
         .eq("id", productId)
         .maybeSingle();
       if (error) throw error;
@@ -68,19 +69,23 @@ export function ProductStoreAvailabilityEditor({ productId }: Props) {
         track_stock: boolean | null;
         stock_quantity: number | null;
         stock_reserved: number | null;
+        stock_status: string | null;
+        workspace_id: string;
       } | null;
     },
   });
 
   const [choice, setChoice] = useState<Choice>("auto");
-  const [leadTime, setLeadTime] = useState(DEFAULT_MADE_TO_ORDER_LEAD_TIME);
+  const [leadTime, setLeadTime] = useState("");
+  // Predefinição da loja do workspace deste produto (só leitura; altera-se nas definições da loja)
+  const storeDefault = useStoreAvailabilityDefault(data?.workspace_id);
 
   useEffect(() => {
     if (!data) return;
     const meta = data.metadata && typeof data.metadata === "object" ? (data.metadata as Record<string, unknown>) : null;
     const setting = parseStoreAvailability(meta?.store_availability);
     setChoice(setting?.mode ?? "auto");
-    setLeadTime(setting?.leadTime ?? DEFAULT_MADE_TO_ORDER_LEAD_TIME);
+    setLeadTime(setting?.leadTime ?? "");
   }, [data]);
 
   const save = useMutation({
@@ -92,9 +97,6 @@ export function ProductStoreAvailabilityEditor({ productId }: Props) {
         .eq("id", productId)
         .maybeSingle();
       if (error) throw error;
-      if (choice === "made_to_order" && !leadTime.trim()) {
-        throw new Error("Indique o prazo de produção e entrega.");
-      }
       const nextMetadata = withStoreAvailability(
         current?.metadata ?? null,
         choice === "auto" ? null : { mode: choice, leadTime },
@@ -151,6 +153,13 @@ export function ProductStoreAvailabilityEditor({ productId }: Props) {
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">{selected.hint}</p>
+              {choice === "auto" && (
+                <p className="text-xs text-muted-foreground" data-testid="store-availability-default-hint">
+                  {storeDefault
+                    ? `Predefinição atual desta loja: «${(() => { const d = storeAvailabilityDisplay({ ...(data ?? {}), metadata: null } as any, storeDefault); return d.detail ?? d.label; })()}»`
+                    : "Esta loja não tem predefinição: usa o estado de stock do produto."}
+                </p>
+              )}
             </div>
 
             {choice === "made_to_order" && (
@@ -160,7 +169,7 @@ export function ProductStoreAvailabilityEditor({ productId }: Props) {
                   id={`lead-time-${productId}`}
                   value={leadTime}
                   maxLength={MAX_LEAD_TIME_LENGTH}
-                  placeholder={DEFAULT_MADE_TO_ORDER_LEAD_TIME}
+                  placeholder={storeDefault?.leadTime ?? "ex.: 6 semanas"}
                   onChange={(e) => setLeadTime(e.target.value)}
                 />
                 <p className="text-xs text-muted-foreground">

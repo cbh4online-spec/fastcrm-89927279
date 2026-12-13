@@ -2,10 +2,11 @@
  * Disponibilidade de cada produto na loja online — regra única partilhada pela
  * loja (src/lib/store/storeAvailability.ts reexporta) e pelo checkout no servidor.
  *
- * Configuração por produto em products.metadata.store_availability:
- *   { mode: "in_stock" | "made_to_order" | "unavailable", lead_time?: "1 mês" }
- * Sem configuração (produtos existentes) mantém-se a regra anterior
- * (stock_status + track_stock + quantidade − reservado).
+ * Ordem (por workspace/loja, nada fixo por loja no código):
+ *   1. products.metadata.store_availability  { mode, lead_time? }  — definido na ficha do produto;
+ *   2. store_settings.product_page_config.availability_default { mode, lead_time? } — predefinição da loja;
+ *   3. nenhum dos dois → regra anterior (stock_status + track_stock + quantidade − reservado).
+ * Um produto «Por encomenda» sem prazo próprio usa o prazo da predefinição da loja, se existir.
  *
  * - Em stock: só vende enquanto houver quantidade disponível (quantidade − reservado > 0).
  * - Por encomenda: vende mesmo com stock zero; a linha da encomenda fica marcada
@@ -17,16 +18,18 @@
 
 export type StoreAvailabilityMode = "in_stock" | "made_to_order" | "unavailable";
 
-export const DEFAULT_MADE_TO_ORDER_LEAD_TIME = "1 mês";
 export const MAX_LEAD_TIME_LENGTH = 60;
 /** Limite de quantidade por linha (igual a cartStock.ts). */
 export const MAX_LINE_QUANTITY = 999;
 
 export interface StoreAvailabilitySetting {
   mode: StoreAvailabilityMode;
-  /** Só para «Por encomenda»: prazo de produção e entrega. */
+  /** Só para «Por encomenda»: prazo de produção e entrega (null = sem prazo indicado). */
   leadTime: string | null;
 }
+
+/** Predefinição da loja (store_settings.product_page_config.availability_default); null = sem predefinição. */
+export type StoreAvailabilityDefault = StoreAvailabilitySetting | null;
 
 export interface AvailabilityFacts {
   metadata?: unknown;
@@ -55,8 +58,31 @@ export function parseStoreAvailability(raw: unknown): StoreAvailabilitySetting |
   if (!isMode(obj.mode)) return null;
   return {
     mode: obj.mode,
-    leadTime: obj.mode === "made_to_order" ? cleanLeadTime(obj.lead_time) ?? DEFAULT_MADE_TO_ORDER_LEAD_TIME : null,
+    leadTime: obj.mode === "made_to_order" ? cleanLeadTime(obj.lead_time) : null,
   };
+}
+
+/** Lê a predefinição da loja a partir de store_settings.product_page_config. */
+export function parseStoreAvailabilityDefault(productPageConfig: unknown): StoreAvailabilityDefault {
+  if (!productPageConfig || typeof productPageConfig !== "object") return null;
+  return parseStoreAvailability((productPageConfig as Record<string, unknown>).availability_default);
+}
+
+/**
+ * Disponibilidade efetiva: a do produto, senão a predefinição da loja (null = regra anterior).
+ * «Por encomenda» sem prazo próprio herda o prazo da predefinição da loja.
+ */
+export function effectiveStoreAvailability(
+  p: AvailabilityFacts | null | undefined,
+  storeDefault?: StoreAvailabilityDefault,
+): StoreAvailabilitySetting | null {
+  const own = storeAvailabilityOf(p);
+  const base = own ?? storeDefault ?? null;
+  if (!base) return null;
+  if (base.mode === "made_to_order" && !base.leadTime && storeDefault?.mode === "made_to_order" && storeDefault.leadTime) {
+    return { mode: base.mode, leadTime: storeDefault.leadTime };
+  }
+  return base;
 }
 
 export function storeAvailabilityOf(p: AvailabilityFacts | null | undefined): StoreAvailabilitySetting | null {
@@ -78,10 +104,8 @@ export function withStoreAvailability(
     delete base.store_availability;
     return base;
   }
-  base.store_availability =
-    setting.mode === "made_to_order"
-      ? { mode: setting.mode, lead_time: cleanLeadTime(setting.leadTime) ?? DEFAULT_MADE_TO_ORDER_LEAD_TIME }
-      : { mode: setting.mode };
+  const lead = setting.mode === "made_to_order" ? cleanLeadTime(setting.leadTime) : null;
+  base.store_availability = lead ? { mode: setting.mode, lead_time: lead } : { mode: setting.mode };
   return base;
 }
 
@@ -97,8 +121,12 @@ export type StorePurchaseCheck =
   | { ok: false; reason: "unavailable" | "out_of_stock" | "insufficient_stock"; available: number };
 
 /** Pode comprar `requested` unidades? Mesma regra no carrinho e no servidor. */
-export function evaluateStorePurchase(p: AvailabilityFacts, requested: number): StorePurchaseCheck {
-  const setting = storeAvailabilityOf(p);
+export function evaluateStorePurchase(
+  p: AvailabilityFacts,
+  requested: number,
+  storeDefault?: StoreAvailabilityDefault,
+): StorePurchaseCheck {
+  const setting = effectiveStoreAvailability(p, storeDefault);
 
   if (setting?.mode === "unavailable") return { ok: false, reason: "unavailable", available: 0 };
   if (setting?.mode === "made_to_order") return { ok: true, madeToOrder: true, leadTime: setting.leadTime };
@@ -131,22 +159,26 @@ export interface StoreAvailabilityDisplay {
   purchasable: boolean;
   madeToOrder: boolean;
   leadTime: string | null;
-  /** «Por encomenda — produção e entrega: 1 mês» (só por encomenda). */
+  /** «Por encomenda — produção e entrega: <prazo>» ou só «Por encomenda» sem prazo (só por encomenda). */
   detail: string | null;
   /** Avisos de unidades restantes só fazem sentido com stock físico à venda. */
   showStockUrgency: boolean;
 }
 
 export function madeToOrderDetail(leadTime: string | null | undefined): string {
-  return `Por encomenda — produção e entrega: ${cleanLeadTime(leadTime) ?? DEFAULT_MADE_TO_ORDER_LEAD_TIME}`;
+  const lead = cleanLeadTime(leadTime);
+  return lead ? `Por encomenda — produção e entrega: ${lead}` : "Por encomenda";
 }
 
 const LOW_STOCK_THRESHOLD = 5;
 
 /** O que a loja mostra (distintivo, botão de compra) para o produto. */
-export function storeAvailabilityDisplay(p: AvailabilityFacts): StoreAvailabilityDisplay {
-  const check = evaluateStorePurchase(p, 1);
-  const setting = storeAvailabilityOf(p);
+export function storeAvailabilityDisplay(
+  p: AvailabilityFacts,
+  storeDefault?: StoreAvailabilityDefault,
+): StoreAvailabilityDisplay {
+  const check = evaluateStorePurchase(p, 1, storeDefault);
+  const setting = effectiveStoreAvailability(p, storeDefault);
 
   if (check.ok === false) {
     const unavailable = check.reason === "unavailable";

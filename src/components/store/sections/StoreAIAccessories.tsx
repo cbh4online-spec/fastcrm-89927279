@@ -10,6 +10,7 @@ import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { useStoreAccessorySuggestions } from "@/hooks/store/useStoreAccessorySuggestions";
 import { toast } from "sonner";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreAIAccessoriesProps {
   productId: string;
@@ -98,7 +99,7 @@ export function StoreAIAccessories({
                 }}
               >
                 <Plus className="h-3.5 w-3.5" />
-                Adicionar ao carrinho
+                {STORE_ADD_TO_CART_LABEL}
               </Button>
             </div>
           ))}

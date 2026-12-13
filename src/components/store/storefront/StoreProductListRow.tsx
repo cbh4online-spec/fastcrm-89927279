@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
-import { storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
+import { useStoreAvailabilityDisplay } from "@/hooks/useStoreAvailability";
 import { motion } from "framer-motion";
 import { Package, ShoppingBag, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { useStoreCart } from "@/contexts/StoreCartContext";
 import { getStorePrice } from "@/hooks/useStoreTierPricing";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreProductListRowProps {
   product: any;
@@ -33,7 +34,8 @@ export function StoreProductListRow({
   const { addItem } = useStoreCart();
   const href = getStorefrontItemPath(workspaceSlug, product);
   const imageUrl = product.images?.[product.primary_image_index ?? 0] || product.images?.[0];
-  const availability = storeAvailabilityDisplay(product);
+  // Disponibilidade do produto, senão a predefinição da loja do mesmo workspace
+  const availability = useStoreAvailabilityDisplay(product)!;
   const isOutOfStock = !availability.purchasable;
   const isPriceOnRequest = !!product.price_on_request;
   const { price, isDiscounted } = getStorePrice(product.base_price, product.id, tierPricing, product);
@@ -125,7 +127,7 @@ export function StoreProductListRow({
               }}
             >
               <ShoppingBag className="h-3.5 w-3.5" />
-              Adicionar ao carrinho
+              {STORE_ADD_TO_CART_LABEL}
             </Button>
           )}
         </div>

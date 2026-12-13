@@ -47,7 +47,7 @@ import {
   type OptionSelection,
 } from "@/components/store/purchase/StoreProductOptionsPicker";
 import { describeOptionProblem, parseStoreOptions, validateStoreOptionSelection } from "@/lib/store/productOptions";
-import { storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
+import { useStoreAvailabilityDefault, useStoreAvailabilityDisplay } from "@/hooks/useStoreAvailability";
 import { toast } from "sonner";
 
 import { StorePriceRequestDialog } from "@/components/store/StorePriceRequestDialog";
@@ -65,7 +65,8 @@ import { StoreProductSections } from "@/components/store/sections/StoreProductSe
 import { StoreProductBundles } from "@/components/store/sections/StoreProductBundles";
 import { StoreProductQA } from "@/components/store/sections/StoreProductQA";
 import { StoreCheaperAlternatives } from "@/components/store/sections/StoreCheaperAlternatives";
-import { parseProductPageConfig } from "@/lib/store/productPageConfig";
+import { exitPopupAppliesTo, parseProductPageConfig } from "@/lib/store/productPageConfig";
+import { StoreExitIntentPopup } from "@/components/store/StoreExitIntentPopup";
 
 import { StoreAIAdvisor } from "@/components/store/StoreAIAdvisor";
 import { StoreReviewsSection } from "@/components/store/StoreReviewsSection";
@@ -123,6 +124,7 @@ import { trackEvent } from "@/lib/analytics";
 import { trackViewItem, trackAddToCart } from "@/lib/ecommerceTracking";
 import { parseOfferPageConfig } from "@/components/store/offer-page/offerPageTypes";
 import { StoreSmartOfferPage } from "@/components/store/offer-page/StoreSmartOfferPage";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 // Spec icon mapping
 const SPEC_ICON_MAP: Record<string, LucideIcon> = {
@@ -303,7 +305,8 @@ export default function StoreProductPage() {
   }, [product?.id]);
   const storeName = storeSettings?.store_name || "Loja";
   // Disponibilidade por produto (Em stock / Por encomenda / Indisponível) — products.metadata.store_availability
-  const availability = product ? storeAvailabilityDisplay(product as any) : null;
+  const storeAvailabilityDefault = useStoreAvailabilityDefault((product as any)?.workspace_id);
+  const availability = useStoreAvailabilityDisplay(product as any);
   const isOutOfStock = !availability?.purchasable;
   const isPriceOnRequest = !!product?.price_on_request;
   const pricing = product ? getStorePrice(product.base_price, product.id, tierPricing, product) : null;
@@ -712,7 +715,7 @@ export default function StoreProductPage() {
                 </ul>
               )}
 
-              <StoreStockLevel product={product as any} />
+              <StoreStockLevel product={product as any} storeDefault={storeAvailabilityDefault} />
 
               <StoreProductBadges
                 createdAt={product.created_at}
@@ -958,7 +961,7 @@ export default function StoreProductPage() {
                           disabled={isOutOfStock}
                         >
                           <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-                          Adicionar ao carrinho
+                          {STORE_ADD_TO_CART_LABEL}
                         </Button>
                       )}
 
@@ -1186,6 +1189,9 @@ export default function StoreProductPage() {
 
         {/* Add to Cart Animation */}
         <StoreAddToCartAnimation trigger={cartAnimTrigger} />
+        {resolvedWsId && exitPopupAppliesTo(pageConfig.exit_popup, "product") && (
+          <StoreExitIntentPopup storeKey={resolvedWsId} config={pageConfig.exit_popup} />
+        )}
         <StoreCookieConsent />
       </div>
     </>

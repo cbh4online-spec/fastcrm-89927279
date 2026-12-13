@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Package, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreProductBundlesProps {
   productId: string;
@@ -165,7 +166,7 @@ export function StoreProductBundles({ productId, workspaceId }: StoreProductBund
               </div>
               <Button size="sm" className="gap-2" onClick={() => addBundle(b)}>
                 <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                Comprar pack
+                {STORE_ADD_TO_CART_LABEL}
               </Button>
             </div>
           </div>
