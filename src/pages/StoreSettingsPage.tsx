@@ -20,6 +20,7 @@ import { StoreSellerSettings } from "@/components/store-settings/sections/StoreS
 import { StoreLegalSettings } from "@/components/store-settings/sections/StoreLegalSettings";
 import { useShippingMethods } from "@/hooks/useShippingMethods";
 import { validateSeller, sellerPayload, type SellerForm } from "@/lib/store/sellerInfo";
+import { StoreThemeSettingsCard } from "@/components/store/settings/StoreThemeSettingsCard";
 import { StoreProductPageSettings } from "@/components/store/settings/StoreProductPageSettings";
 import { StoreBusinessPageSettings } from "@/components/store/settings/StoreBusinessPageSettings";
 
@@ -246,6 +247,7 @@ export default function StoreSettingsPage() {
                 isGeneratingBanner={isGeneratingBanner}
                 isSuggestingColors={isSuggestingColors}
               />
+              <StoreThemeSettingsCard />
             </TabsContent>
 
             <TabsContent value="notifications" className="space-y-4 mt-4">

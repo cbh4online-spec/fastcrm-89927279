@@ -6,6 +6,7 @@ import {
   parseProductPageConfig,
   type ProductPageConfig,
 } from "@/lib/store/productPageConfig";
+import { parseStoreThemeConfig, type StoreThemeConfig } from "@/lib/store/storeTheme";
 
 const sb = supabase as any;
 
@@ -28,6 +29,48 @@ export function useProductPageConfig(workspaceId?: string) {
   });
 }
 
+/** Lê o JSON guardado desta loja (só a linha do próprio workspace). */
+async function readStoredProductPageConfig(workspaceId: string): Promise<Record<string, unknown>> {
+  const { data, error } = await sb
+    .from("store_settings")
+    .select("product_page_config")
+    .eq("workspace_id", workspaceId)
+    .maybeSingle();
+  if (error) throw error;
+  const raw = data?.product_page_config;
+  return raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+}
+
+async function writeProductPageConfig(workspaceId: string, config: Record<string, unknown>) {
+  const { error } = await sb
+    .from("store_settings")
+    .upsert(
+      {
+        workspace_id: workspaceId,
+        product_page_config: config,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "workspace_id" }
+    );
+  if (error) throw error;
+}
+
+/**
+ * Junta o que o formulário da ficha guarda com o JSON atual, mantendo o tema da loja
+ * guardado (é editado noutro separador, em Branding) e campos que este formulário não conhece.
+ */
+export function mergeProductPageSave(stored: Record<string, unknown>, config: ProductPageConfig): Record<string, unknown> {
+  const { store_theme: _ignored, ...rest } = config;
+  const merged: Record<string, unknown> = { ...stored, ...rest };
+  if (stored.store_theme !== undefined) merged.store_theme = stored.store_theme;
+  return merged;
+}
+
+/** Junta só o tema ao JSON atual, sem tocar no resto das definições da ficha. */
+export function mergeStoreThemeSave(stored: Record<string, unknown>, theme: StoreThemeConfig): Record<string, unknown> {
+  return { ...stored, store_theme: parseStoreThemeConfig(theme) };
+}
+
 /** Guarda a configuração da ficha de produto do workspace atual. */
 export function useUpdateProductPageConfig(workspaceId?: string) {
   const qc = useQueryClient();
@@ -35,17 +78,8 @@ export function useUpdateProductPageConfig(workspaceId?: string) {
   return useMutation({
     mutationFn: async (config: ProductPageConfig) => {
       if (!workspaceId) throw new Error("Workspace não definido");
-      const { error } = await sb
-        .from("store_settings")
-        .upsert(
-          {
-            workspace_id: workspaceId,
-            product_page_config: config,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "workspace_id" }
-        );
-      if (error) throw error;
+      const stored = await readStoredProductPageConfig(workspaceId);
+      await writeProductPageConfig(workspaceId, mergeProductPageSave(stored, config));
       return config;
     },
     onSuccess: () => {
@@ -54,6 +88,28 @@ export function useUpdateProductPageConfig(workspaceId?: string) {
       toast.success("Definições da ficha de produto guardadas");
     },
     onError: (error: any) => {
+      toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));
+    },
+  });
+}
+
+/** Guarda o tema claro/escuro desta loja (Branding). Não altera o tema do CRM nem outras lojas. */
+export function useUpdateStoreTheme(workspaceId?: string) {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (theme: StoreThemeConfig) => {
+      if (!workspaceId) throw new Error("Workspace não definido");
+      const stored = await readStoredProductPageConfig(workspaceId);
+      await writeProductPageConfig(workspaceId, mergeStoreThemeSave(stored, theme));
+      return theme;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["product-page-config", workspaceId] });
+      qc.invalidateQueries({ queryKey: ["store-settings"] });
+      toast.success("Tema da loja guardado");
+    },
+    onError: (error: Error) => {
       toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));
     },
   });

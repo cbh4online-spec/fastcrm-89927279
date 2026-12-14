@@ -12,6 +12,7 @@ import {
   type StoreAvailabilityMode,
   type StoreLeadTimeMode,
 } from "@/lib/store/storeAvailability";
+import { DEFAULT_STORE_THEME, parseStoreThemeConfig, type StoreThemeConfig } from "@/lib/store/storeTheme";
 
 /** Estado predefinido da loja (aplicado aos produtos sem estado próprio). */
 export interface StoreAvailabilityDefaultConfig {
@@ -87,6 +88,8 @@ export interface ProductPageConfig {
   availability_default: StoreAvailabilityDefaultConfig | null;
   /** Prazos da loja por estado (Em stock, Entrega rápida, Por encomenda). */
   lead_times: StoreLeadTimesConfig;
+  /** Tema claro/escuro da loja (independente do CRM). Por omissão: claro, sem escolha do visitante. */
+  store_theme: StoreThemeConfig;
 }
 
 export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
@@ -109,6 +112,7 @@ export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
   exit_popup: DEFAULT_EXIT_POPUP,
   availability_default: null,
   lead_times: {},
+  store_theme: DEFAULT_STORE_THEME,
 };
 
 function clampInt(v: unknown, min: number, max: number, fallback: number): number {
@@ -205,5 +209,6 @@ export function parseProductPageConfig(raw: unknown): ProductPageConfig {
     exit_popup: parseExitPopupConfig(obj.exit_popup, obj.exit_popup_enabled),
     availability_default: parseAvailabilityDefaultConfig(obj.availability_default),
     lead_times: parseLeadTimesConfig(obj.lead_times, obj.availability_default),
+    store_theme: parseStoreThemeConfig(obj.store_theme),
   };
 }

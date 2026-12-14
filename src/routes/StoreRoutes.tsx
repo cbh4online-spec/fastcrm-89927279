@@ -2,6 +2,7 @@ import { lazy } from "react";
 import { Route, Routes } from "react-router-dom";
 import { StoreCartProvider } from "@/contexts/StoreCartContext";
 import { StoreErrorBoundary } from "@/components/store/StoreErrorBoundary";
+import { StoreThemeLayout } from "@/components/store/theme/StoreThemeScope";
 
 const StorePage = lazy(() => import("@/pages/store/StorePage"));
 const StoreProductPage = lazy(() => import("@/pages/store/StoreProductPage"));
@@ -25,26 +26,29 @@ export function StoreRoutes() {
   return (
     <StoreCartProvider>
       <Routes>
-        <Route path=":workspaceSlug" element={<StorePage />} />
-        <Route
-          path=":workspaceSlug/product/:productId"
-          element={<StoreErrorBoundary><StoreProductPage /></StoreErrorBoundary>}
-        />
-        <Route path=":workspaceSlug/checkout" element={<StoreCheckoutPage />} />
-        <Route path=":workspaceSlug/success" element={<StoreSuccessPage />} />
-        <Route path=":workspaceSlug/cancel" element={<StoreCancelPage />} />
-        <Route path=":workspaceSlug/wishlist" element={<StoreWishlistPage />} />
-        <Route path=":workspaceSlug/orders" element={<StoreOrderHistoryPage />} />
-        <Route path=":workspaceSlug/downloads" element={<StoreDigitalAssetsPage />} />
-        <Route path=":workspaceSlug/loyalty" element={<StoreLoyaltyPage />} />
-        <Route path=":workspaceSlug/referrals" element={<StoreReferralPage />} />
-        <Route path=":workspaceSlug/gift-cards" element={<StoreGiftCardsPage />} />
-        <Route path=":workspaceSlug/recover/:token" element={<StoreRecoverCartPage />} />
-        <Route path=":workspaceSlug/seller/:sellerSlug" element={<StoreSellerPage />} />
-        <Route path=":workspaceSlug/order/:orderId" element={<StoreOrderTrackingPage />} />
-        <Route path=":workspaceSlug/terms" element={<StoreTermsPage />} />
-        <Route path=":workspaceSlug/empresas" element={<StoreBusinessPage />} />
-        <Route path=":workspaceSlug/catalog/:catalogSlug" element={<StoreCatalogViewPage />} />
+        {/* Tema claro/escuro por loja, independente do CRM, em todas as páginas da loja. */}
+        <Route path=":workspaceSlug" element={<StoreThemeLayout />}>
+          <Route index element={<StorePage />} />
+          <Route
+            path="product/:productId"
+            element={<StoreErrorBoundary><StoreProductPage /></StoreErrorBoundary>}
+          />
+          <Route path="checkout" element={<StoreCheckoutPage />} />
+          <Route path="success" element={<StoreSuccessPage />} />
+          <Route path="cancel" element={<StoreCancelPage />} />
+          <Route path="wishlist" element={<StoreWishlistPage />} />
+          <Route path="orders" element={<StoreOrderHistoryPage />} />
+          <Route path="downloads" element={<StoreDigitalAssetsPage />} />
+          <Route path="loyalty" element={<StoreLoyaltyPage />} />
+          <Route path="referrals" element={<StoreReferralPage />} />
+          <Route path="gift-cards" element={<StoreGiftCardsPage />} />
+          <Route path="recover/:token" element={<StoreRecoverCartPage />} />
+          <Route path="seller/:sellerSlug" element={<StoreSellerPage />} />
+          <Route path="order/:orderId" element={<StoreOrderTrackingPage />} />
+          <Route path="terms" element={<StoreTermsPage />} />
+          <Route path="empresas" element={<StoreBusinessPage />} />
+          <Route path="catalog/:catalogSlug" element={<StoreCatalogViewPage />} />
+        </Route>
       </Routes>
     </StoreCartProvider>
   );

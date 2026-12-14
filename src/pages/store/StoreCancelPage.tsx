@@ -16,7 +16,7 @@ export default function StoreCancelPage() {
       <div className="min-h-screen bg-background">
         <StoreHeader workspaceSlug={wsSlug} />
         <div className="container mx-auto px-4 py-20 text-center max-w-lg">
-          <div className="mx-auto mb-6 h-20 w-20 rounded-full bg-orange-100 flex items-center justify-center">
+          <div className="mx-auto mb-6 h-20 w-20 rounded-full bg-orange-100 dark:bg-orange-950/40 flex items-center justify-center">
             <XCircle className="h-10 w-10 text-orange-500" />
           </div>
           <h1 className="text-3xl font-bold mb-3">Pagamento Cancelado</h1>
