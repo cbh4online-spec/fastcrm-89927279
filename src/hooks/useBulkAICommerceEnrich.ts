@@ -5,10 +5,14 @@
  * de cadência da IA), guarda o conteúdo estruturado em `products` e na camada
  * `product_ai_commerce`, e recalcula o estado de prontidão.
  *
- * Faz em massa o mesmo que a edição de um produto: primeiro a pesquisa pelo
- * código (nome real quando o nome é só o SKU, descrição, categoria e
- * especificações), depois o «Preencher com IA», incluindo marca, modelo e
- * garantia. Só preenche campos vazios, salvo reescrita pedida.
+ * Aplica o resultado da IA exatamente como o botão «Preencher com IA (AI Commerce)»
+ * da edição de um produto: o título comercial passa a ser o nome, a descrição
+ * curta e o conteúdo estruturado são os da IA, e a categoria só é aceite quando
+ * corresponde a uma única categoria existente (nunca cria categorias novas).
+ * Marca, fabricante, modelo, garantia e especificações só entram em campos vazios.
+ *
+ * Antes, quando falta o nome real ou as especificações, faz a pesquisa pelo código
+ * para a IA partir de dados reais do artigo (essa pesquisa não grava categoria).
  *
  * Nunca escreve preços, stock, GTIN ou MPN — apenas conteúdo descritivo/semântico.
  */
@@ -19,6 +23,7 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import type { AICommerceSuggestion } from "@/components/products/AICommerceAssistantPanel";
 import { buildEditParityPatch, needsCodeSearch, type CodeSearchResult, type ProductSnapshot } from "@/lib/products/editParityPatch";
+import { buildButtonParityUpdate, type CategoryRef } from "@/lib/products/aiCommerceButtonParity";
 
 export interface BulkEnrichTarget {
   id: string;
@@ -58,26 +63,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   unauthorized: "Sem permissão",
 };
 
-const PRODUCT_TEXT_FIELDS = [
-  "short_description",
-  "commercial_description",
-  "target_audience",
-  "problem_solved",
-  "seo_title",
-  "seo_description",
-  "category",
-] as const;
-
-const PRODUCT_LIST_FIELDS = ["main_benefits", "features", "use_cases"] as const;
-
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function isEmpty(value: unknown): boolean {
-  if (value === null || value === undefined) return true;
-  if (typeof value === "string") return value.trim().length === 0;
-  if (Array.isArray(value)) return value.length === 0;
-  return false;
-}
 
 export function useBulkAICommerceEnrich() {
   const qc = useQueryClient();
@@ -110,6 +96,13 @@ export function useBulkAICommerceEnrich() {
       setItems(targets.map((t) => ({ ...t, status: "pending" as BulkEnrichItemStatus })));
 
       const baseUrl = getPublicBaseUrl();
+
+      // Categorias existentes: como no botão, a sugestão só é aceite se corresponder a uma delas.
+      const { data: categoryRows } = await supabase
+        .from("product_categories")
+        .select("id, name")
+        .eq("workspace_id", currentWorkspace.id);
+      const categories = (categoryRows ?? []) as CategoryRef[];
 
       // Vários produtos em paralelo: cada um demora dezenas de segundos (pesquisa + IA),
       // por isso tratar um de cada vez tornava os lotes grandes impraticáveis.
@@ -145,6 +138,8 @@ export function useBulkAICommerceEnrich() {
               const result = (found as { success?: boolean; data?: CodeSearchResult } | null);
               if (result?.success && result.data) {
                 const codePatch = buildEditParityPatch(snapshot, result.data, null);
+                // A categoria vem do «Preencher com IA», só de entre as existentes.
+                delete codePatch.category;
                 if (Object.keys(codePatch).length > 0) {
                   const { error: codeError } = await supabase.from("products").update(codePatch as never).eq("id", target.id);
                   if (!codeError) codeFields = Object.keys(codePatch).length;
@@ -186,33 +181,8 @@ export function useBulkAICommerceEnrich() {
 
           const row = current as unknown as Record<string, unknown>;
 
-          const proposed: Record<string, unknown> = {
-            category: suggestion.ai_category,
-            short_description: suggestion.ai_short_description,
-            commercial_description: suggestion.ai_long_description,
-            target_audience: suggestion.ai_target_audience,
-            problem_solved: suggestion.ai_problem_solved,
-            seo_title: suggestion.seo_title,
-            seo_description: suggestion.seo_description,
-            main_benefits: suggestion.main_benefits,
-            features: suggestion.ai_key_features,
-            use_cases: suggestion.ai_use_cases,
-          };
-
-          const update: Record<string, unknown> = {};
-          for (const field of [...PRODUCT_TEXT_FIELDS, ...PRODUCT_LIST_FIELDS]) {
-            const value = proposed[field];
-            if (isEmpty(value)) continue;
-            if (!options.overwrite && !isEmpty(row[field])) continue;
-            update[field] = value;
-          }
-          if (suggestion.schema_type && (options.overwrite || isEmpty(row.schema_type))) {
-            update.schema_type = suggestion.schema_type;
-          }
-
-          // Dados técnicos do «Preencher com IA» (marca, fabricante, modelo, garantia e
-          // especificações), como na edição: só entram em campos vazios.
-          Object.assign(update, buildEditParityPatch(row as ProductSnapshot, null, suggestion));
+          // Mesmo resultado que o botão «Preencher com IA (AI Commerce)» seguido de Guardar.
+          const update = buildButtonParityUpdate(row as ProductSnapshot, suggestion, categories);
 
           if (Object.keys(update).length > 0) {
             const { error: updateError } = await supabase
