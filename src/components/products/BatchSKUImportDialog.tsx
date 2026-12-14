@@ -451,7 +451,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
 
       // If not using AI, pre-fill data from mapped columns
       const itemData: SKUResult["data"] = {};
-      if (!useAi) {
+      {
         for (const [header, field] of Object.entries(columnMapping)) {
           if (field === "ignore" || field === "extra" || !columnIncluded[header]) continue;
           const idx = allCsvHeaders.indexOf(header);
@@ -498,7 +498,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
         selected: !isSuspicious,
         suspicious: isSuspicious,
         rawRow,
-        data: useAi ? undefined : (Object.keys(itemData).length > 0 ? itemData : undefined),
+        data: Object.keys(itemData).length > 0 ? itemData : undefined,
       });
     }
 
@@ -535,13 +535,13 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
           if (result.status === "fulfilled") {
             const { idx, data } = result.value;
             if (data.success && data.data?.found) {
-              next[idx] = { ...next[idx], status: "success", data: data.data, selected: true };
+              next[idx] = { ...next[idx], status: "success", data: { ...(next[idx].data ?? {}), ...Object.fromEntries(Object.entries(data.data).filter(([, v]) => v !== undefined && v !== null && v !== "")) }, selected: true };
             } else {
-              next[idx] = { ...next[idx], status: "error", error: "Produto não encontrado", selected: false };
+              next[idx] = { ...next[idx], status: "error", error: "Produto não encontrado pela IA — usa os dados do ficheiro", selected: !next[idx].suspicious };
             }
           } else {
             const idx = batchIndices[results.indexOf(result)];
-            next[idx] = { ...next[idx], status: "error", error: result.reason?.message || "Erro desconhecido", selected: false };
+            next[idx] = { ...next[idx], status: "error", error: result.reason?.message || "Erro desconhecido", selected: !next[idx].suspicious };
           }
         }
         return next;
@@ -660,7 +660,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
   };
 
   const createSelectedProducts = async () => {
-    const selected = skuList.filter(s => s.selected && (s.status === "success" || s.data));
+    const selected = skuList.filter(s => s.selected && !!s.sku);
     if (selected.length === 0) { toast.error("Nenhum produto seleccionado"); return; }
     setIsCreating(true);
 
@@ -754,7 +754,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
     : 0;
   const successCount = skuList.filter(s => s.status === "success").length;
   const errorCount = skuList.filter(s => s.status === "error").length;
-  const selectedCount = skuList.filter(s => s.selected && (s.status === "success" || s.data)).length;
+  const selectedCount = skuList.filter(s => s.selected && !!s.sku).length;
   const allSelected = skuList.length > 0 && skuList.filter(s => s.status === "success" || s.data).every(s => s.selected);
 
   const hasCsvData = csvHeaders.length > 0;
