@@ -46,6 +46,9 @@ import { VariableContext } from "@/lib/templateVariables";
 import { buildInboxTemplateContext } from "@/lib/inbox/templateContext";
 import { EmailMessageBubble } from "./EmailMessageBubble";
 import { AIMessageComposer, AIMessageComposerRef } from "./AIMessageComposer";
+import { useLeadContactPause } from "@/hooks/useLeadContactPause";
+import { useContactPauseConfirm } from "@/hooks/useContactPauseConfirm";
+import { ContactPauseBanner } from "@/components/leads/ContactPauseBanner";
 import { AutopilotDraftBanner } from "./AutopilotDraftBanner";
 import { ConversationTagBar } from "./ConversationTagBar";
 import { InstagramWindowAlert } from "./InstagramWindowAlert";
@@ -84,6 +87,9 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   const workspaceCtx = useWorkspace();
   const currentWorkspace = workspaceCtx?.currentWorkspace;
   const { data: conversation, isLoading: convLoading } = useConversation(conversationId || undefined);
+  const pauseLeadId = (conversation as any)?.lead?.id ?? conversation?.lead_id ?? null;
+  const { data: contactPause } = useLeadContactPause(pauseLeadId);
+  const pauseConfirm = useContactPauseConfirm(contactPause);
   const { data: messages, isLoading: messagesLoading } = useMessages(conversationId || undefined);
   const { data: opportunities } = useOpportunities();
   const sendMessage = useSendMessage();
@@ -154,6 +160,8 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   // Devolve false quando a mensagem não saiu, para a caixa de texto manter o rascunho.
   const handleSendMessage = async (content: string): Promise<boolean> => {
     if (!conversationId) return false;
+    // Lead em pausa: pedir confirmação; «Cancelar» mantém o texto no compositor.
+    if (!(await pauseConfirm.confirm())) return false;
     try {
       await sendMessage.mutateAsync({ conversationId, content });
       return true;
@@ -569,6 +577,9 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
           target={conversationId ? { conversationId } : null}
           onUse={(text) => composerRef.current?.setMessage(text)}
         />
+
+        <ContactPauseBanner pause={contactPause} className="mx-3 mb-2 w-auto" />
+        {pauseConfirm.dialog}
 
         {/* AI Message Composer */}
         <AIMessageComposer

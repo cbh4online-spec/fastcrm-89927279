@@ -1,3 +1,5 @@
+import { useLeadsContactPause } from "@/hooks/useLeadContactPause";
+import { ContactPauseBadge } from "@/components/leads/ContactPauseBadge";
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -87,6 +89,7 @@ export function TaskList({
     setStopTarget({ relatedType: task.related_type, relatedId: task.related_id, sequenceId: task.sequence_id, sequenceName: name, recordName });
   };
 
+  const { data: pauseById } = useLeadsContactPause(tasks.filter((t) => t.related_type === "lead").map((t) => t.related_id));
   const pendingTasks = tasks.filter(t => t.status === 'pending');
   const doneTasks = tasks.filter(t => t.status === 'done');
   const overdueTasks = pendingTasks.filter(t => isTaskOverdue(t));
@@ -209,6 +212,9 @@ export function TaskList({
                           )}>
                             {task.title}
                           </p>
+                          {task.related_type === "lead" && task.related_id && pauseById?.[task.related_id] && (
+                            <div className="mt-1 flex"><ContactPauseBadge pause={pauseById[task.related_id]} /></div>
+                          )}
                           {task.sequence_id && (
                             <div className="mt-1 flex min-w-0">
                               <TaskSequenceBadge task={task} />

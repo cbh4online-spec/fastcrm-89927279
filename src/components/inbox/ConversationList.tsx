@@ -1,3 +1,5 @@
+import { useLeadsContactPause } from "@/hooks/useLeadContactPause";
+import { ContactPauseBadge } from "@/components/leads/ContactPauseBadge";
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useConversations, useDeleteConversations, ConversationChannel, ConversationStatus, Conversation } from "@/hooks/useConversations";
@@ -501,6 +503,7 @@ export function ConversationList({
     });
     return filtered;
   }, [tabFilteredConversations, pinnedIds]);
+  const { data: pauseById } = useLeadsContactPause((processedConversations ?? []).map((c: any) => c.lead?.id ?? c.lead_id));
 
   const toggleSelect = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -1023,6 +1026,7 @@ export function ConversationList({
                                 {groupName && <UsersIcon className="inline w-3 h-3 mr-1 text-muted-foreground" aria-label="Grupo" />}{displayName}{communityLabel && <span className="ml-1 text-[11px] font-normal text-muted-foreground">· {communityLabel}</span>}
                               </span>
                             )}
+                            <ContactPauseBadge pause={pauseById?.[(conv as any).lead?.id ?? (conv as any).lead_id]} />
                             {density !== "compact" && conv.resolved_contact && !conv.contact?.name && !conv.lead?.name && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
