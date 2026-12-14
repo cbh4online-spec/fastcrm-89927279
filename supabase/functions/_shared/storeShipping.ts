@@ -23,6 +23,36 @@ export interface ShippingZoneConfig {
   is_active: boolean;
 }
 
+/**
+ * Tipo de serviço do método (shipping_methods.service_type, migração 0252):
+ *  - transport: transporte até à morada (zonas + escalões de peso, como até aqui);
+ *  - pickup: recolha pelo cliente (sem destino nem peso; preço = preço base do método);
+ *  - assembly: montagem — serviço opcional à parte (storeAssembly.ts), nunca uma forma de entrega.
+ * Sem coluna (migração por aplicar) = transport, o comportamento anterior.
+ */
+export type ShippingServiceType = "transport" | "pickup" | "assembly";
+export const SHIPPING_SERVICE_TYPES: ReadonlyArray<{ value: ShippingServiceType; label: string }> = [
+  { value: "transport", label: "Transporte" },
+  { value: "pickup", label: "Recolha pelo cliente" },
+  { value: "assembly", label: "Montagem" },
+];
+
+/** Disponibilidades a que um método se aplica (as mesmas de storeAvailability.ts). */
+export type ShippingAvailabilityMode = "in_stock" | "quick_delivery" | "made_to_order";
+export const SHIPPING_AVAILABILITY_MODES: readonly ShippingAvailabilityMode[] = ["in_stock", "quick_delivery", "made_to_order"];
+
+/**
+ * A que produtos o método se aplica (shipping_methods.applies_to). Lista vazia ou ausente = todos.
+ * O método só é oferecido quando TODAS as linhas enviadas do carrinho cumprem as regras.
+ */
+export interface ShippingAppliesTo {
+  availability_modes?: ShippingAvailabilityMode[] | null;
+  /** products.product_type (ex.: physical). */
+  product_types?: string[] | null;
+  /** products.store_category_id. */
+  category_ids?: string[] | null;
+}
+
 export interface ShippingMethodConfig {
   id: string;
   name: string;
@@ -31,6 +61,11 @@ export interface ShippingMethodConfig {
   free_shipping_threshold: number | null;
   estimated_delivery: string | null;
   sort_order?: number | null;
+  description?: string | null;
+  service_type?: ShippingServiceType | string | null;
+  applies_to?: ShippingAppliesTo | null;
+  /** Só montagem: preços por categoria { by_category: { id: preço } } (migração 0252). */
+  assembly_pricing?: unknown;
   shipping_zones?: ShippingZoneConfig[] | null;
 }
 
@@ -44,6 +79,10 @@ export interface ShippingCartLine {
   weightKg: number | null;
   /** false para subscrições/serviços recorrentes, que não são enviados. */
   requiresShipping: boolean;
+  /** Disponibilidade da linha (produto + escolhas); ausente = em stock / regra antiga. */
+  availabilityMode?: string | null;
+  productType?: string | null;
+  categoryId?: string | null;
 }
 
 export interface ShippingOption {
@@ -54,6 +93,10 @@ export interface ShippingOption {
   zoneName: string | null;
   /** true quando o limiar de portes grátis do método foi atingido. */
   freeShippingApplied: boolean;
+  /** transport ou pickup (a montagem nunca é uma opção de entrega). */
+  serviceType: "transport" | "pickup";
+  /** Recolha: local/indicações configurados no método (description). */
+  details?: string | null;
 }
 
 export type ShippingIssue =
@@ -61,7 +104,8 @@ export type ShippingIssue =
   | { code: "missing_weight"; products: Array<{ productId: string; name: string }> }
   | { code: "missing_destination" }
   | { code: "destination_not_served"; country: string }
-  | { code: "no_rate_for_weight"; country: string; totalWeightKg: number; methods: string[] };
+  | { code: "no_rate_for_weight"; country: string; totalWeightKg: number; methods: string[] }
+  | { code: "no_method_for_cart"; products: Array<{ productId: string; name: string }> };
 
 export interface ShippingQuote {
   requiresShipping: boolean;
@@ -175,6 +219,36 @@ export function servedCountries(methods: ShippingMethodConfig[]): string[] {
   return [...set].sort();
 }
 
+export function methodServiceType(m: Pick<ShippingMethodConfig, "service_type">): ShippingServiceType {
+  return m.service_type === "pickup" || m.service_type === "assembly" ? m.service_type : "transport";
+}
+
+const cleanList = (v: unknown): string[] =>
+  Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && x.trim() !== "").map((x) => x.trim()))] : [];
+
+/** Regras de aplicação normalizadas (listas vazias = sem restrição). */
+export function parseAppliesTo(raw: unknown): { availabilityModes: string[]; productTypes: string[]; categoryIds: string[] } {
+  const o = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  return {
+    availabilityModes: cleanList(o.availability_modes).filter((m) => (SHIPPING_AVAILABILITY_MODES as readonly string[]).includes(m)),
+    productTypes: cleanList(o.product_types),
+    categoryIds: cleanList(o.category_ids),
+  };
+}
+
+/** A linha cumpre as regras do método? Sem regras = sim. */
+export function methodAppliesToLine(
+  m: Pick<ShippingMethodConfig, "applies_to">,
+  line: Pick<ShippingCartLine, "availabilityMode" | "productType" | "categoryId">,
+): boolean {
+  const r = parseAppliesTo(m.applies_to);
+  const mode = line.availabilityMode || "in_stock";
+  if (r.availabilityModes.length > 0 && !r.availabilityModes.includes(mode)) return false;
+  if (r.productTypes.length > 0 && !r.productTypes.includes(String(line.productType || ""))) return false;
+  if (r.categoryIds.length > 0 && !(line.categoryId && r.categoryIds.includes(line.categoryId))) return false;
+  return true;
+}
+
 /**
  * Calcula as opções de envio do carrinho.
  * @param subtotalForFreeShipping valor dos produtos depois de descontos de cupão
@@ -186,9 +260,17 @@ export function quoteStoreShipping(params: {
   country: string | null | undefined;
   subtotalForFreeShipping: number;
 }): ShippingQuote {
-  const methods = params.methods
+  const active = params.methods
     .filter((m) => m.is_active)
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  // A montagem é um serviço à parte: nunca entra como forma de entrega.
+  const delivery = active.filter((m) => methodServiceType(m) !== "assembly");
+  const shippedLines = params.lines.filter((l) => l.requiresShipping && l.quantity > 0);
+  // Só os métodos cujas regras servem todas as linhas enviadas do carrinho.
+  const applicable = delivery.filter((m) => shippedLines.every((l) => methodAppliesToLine(m, l)));
+  const transport = applicable.filter((m) => methodServiceType(m) === "transport");
+  const pickup = applicable.filter((m) => methodServiceType(m) === "pickup");
+
   const country = normCountry(params.country) || null;
   const weight = cartShippingWeight(params.lines);
   const base: ShippingQuote = {
@@ -197,19 +279,61 @@ export function quoteStoreShipping(params: {
     country,
     options: [],
     issues: [],
-    servedCountries: servedCountries(methods),
+    servedCountries: servedCountries(transport),
   };
   if (!weight.requiresShipping) return base;
 
-  if (methods.length === 0) base.issues.push({ code: "no_methods" });
-  if (weight.missing.length > 0) base.issues.push({ code: "missing_weight", products: weight.missing });
-  if (!country) base.issues.push({ code: "missing_destination" });
-  if (base.issues.length > 0 || weight.totalWeightKg === null || !country) return base;
+  const freeFor = (m: ShippingMethodConfig, price: number) => {
+    const threshold = m.free_shipping_threshold === null || m.free_shipping_threshold === undefined ? null : Number(m.free_shipping_threshold);
+    const free = threshold !== null && threshold > 0 && params.subtotalForFreeShipping >= threshold;
+    return { price: free ? 0 : round2(price), freeShippingApplied: free && price > 0 };
+  };
+
+  // Recolha: não depende do destino nem do peso; preço = preço base configurado no método.
+  for (const m of pickup) {
+    base.options.push({
+      id: m.id,
+      name: m.name,
+      ...freeFor(m, Number(m.base_price) || 0),
+      estimate: m.estimated_delivery,
+      zoneName: null,
+      serviceType: "pickup",
+      details: m.description?.trim() || null,
+    });
+  }
+
+  if (delivery.length === 0) {
+    base.issues.push({ code: "no_methods" });
+    return base;
+  }
+  if (applicable.length === 0) {
+    const products = shippedLines
+      .filter((l) => !delivery.some((m) => methodAppliesToLine(m, l)))
+      .map((l) => ({ productId: l.productId, name: l.name }));
+    base.issues.push({
+      code: "no_method_for_cart",
+      products: (products.length > 0 ? products : shippedLines.map((l) => ({ productId: l.productId, name: l.name }))).filter(
+        (p, i, arr) => arr.findIndex((x) => x.productId === p.productId) === i,
+      ),
+    });
+    return base;
+  }
+  if (transport.length === 0) return base;
+
+  // Transporte: precisa do peso de todos os produtos e do destino.
+  const transportIssues: ShippingIssue[] = [];
+  if (weight.missing.length > 0) transportIssues.push({ code: "missing_weight", products: weight.missing });
+  if (!country) transportIssues.push({ code: "missing_destination" });
+  if (transportIssues.length > 0 || weight.totalWeightKg === null || !country) {
+    base.issues.push(...transportIssues);
+    return base;
+  }
 
   const totalWeightKg = weight.totalWeightKg;
   let served = false;
   const noRate: string[] = [];
-  for (const m of methods) {
+  const before = base.options.length;
+  for (const m of transport) {
     const r = priceMethod(m, country, totalWeightKg);
     if (r.status === "not_served") continue;
     served = true;
@@ -217,19 +341,17 @@ export function quoteStoreShipping(params: {
       noRate.push(m.name);
       continue;
     }
-    const threshold = m.free_shipping_threshold === null ? null : Number(m.free_shipping_threshold);
-    const free = threshold !== null && threshold > 0 && params.subtotalForFreeShipping >= threshold;
     base.options.push({
       id: m.id,
       name: m.name,
-      price: free ? 0 : round2(r.price),
+      ...freeFor(m, r.price),
       estimate: m.estimated_delivery,
       zoneName: r.zoneName,
-      freeShippingApplied: free && r.price > 0,
+      serviceType: "transport",
     });
   }
   if (!served) base.issues.push({ code: "destination_not_served", country });
-  else if (base.options.length === 0) {
+  else if (base.options.length === before) {
     base.issues.push({ code: "no_rate_for_weight", country, totalWeightKg, methods: noRate });
   }
   return base;
@@ -248,5 +370,154 @@ export function describeShippingIssue(issue: ShippingIssue): string {
       return `A loja não tem envios configurados para ${issue.country}.`;
     case "no_rate_for_weight":
       return `Não há tarifa configurada para ${issue.totalWeightKg.toLocaleString("pt-PT")} kg com destino a ${issue.country}. Contacte-nos para orçamento de envio.`;
+    case "no_method_for_cart":
+      return `A loja não tem um método de entrega configurado para ${issue.products.map((p) => `«${p.name}»`).join(", ")}. Contacte-nos para combinar a entrega.`;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Avisos ao administrador (Loja → Definições → Envios)                */
+/* ------------------------------------------------------------------ */
+
+export interface ShippingSetupProduct {
+  id: string;
+  name: string;
+  weight?: number | null;
+  weight_gross?: number | null;
+  billing_type?: string | null;
+  availabilityMode?: string | null;
+  productType?: string | null;
+  categoryId?: string | null;
+}
+
+export type ShippingSetupSeverity = "error" | "warning" | "info";
+
+export interface ShippingSetupWarning {
+  code:
+    | "no_delivery_methods"
+    | "missing_estimate"
+    | "zero_price_unconfirmed"
+    | "no_zones_any_country"
+    | "zone_without_countries"
+    | "zone_without_cost_rule"
+    | "weight_rules_start_above_zero"
+    | "pickup_without_location"
+    | "assembly_without_prices"
+    | "products_missing_weight"
+    | "products_without_method";
+  severity: ShippingSetupSeverity;
+  message: string;
+  methodId?: string;
+  products?: Array<{ id: string; name: string }>;
+}
+
+const listNames = (items: Array<{ name: string }>, max = 5) =>
+  items.slice(0, max).map((p) => `«${p.name}»`).join(", ") + (items.length > max ? ` e mais ${items.length - max}` : "");
+
+/**
+ * O que falta ou deve ser confirmado na configuração de envios de UMA loja.
+ * Não corrige nada: só descreve. Os produtos são os publicados dessa loja.
+ */
+export function shippingSetupWarnings(methods: ShippingMethodConfig[], products: ShippingSetupProduct[]): ShippingSetupWarning[] {
+  const out: ShippingSetupWarning[] = [];
+  const active = methods.filter((m) => m.is_active);
+  const delivery = active.filter((m) => methodServiceType(m) !== "assembly");
+  const shipped = products.filter((p) => !["recurring", "subscription"].includes(String(p.billing_type || "").toLowerCase()));
+
+  if (delivery.length === 0) {
+    out.push({
+      code: "no_delivery_methods",
+      severity: "error",
+      message: "Não há nenhum método de entrega ativo: o checkout não consegue calcular portes.",
+    });
+  }
+
+  for (const m of active) {
+    const type = methodServiceType(m);
+    const zones = (m.shipping_zones || []).filter((z) => z.is_active);
+    const price = Number(m.base_price) || 0;
+    if (type !== "assembly" && !m.estimated_delivery?.trim()) {
+      out.push({ code: "missing_estimate", severity: "warning", methodId: m.id, message: `«${m.name}»: sem prazo indicado. No checkout não aparece nenhum prazo para este método.` });
+    }
+    if (type === "assembly") {
+      const by = m.assembly_pricing && typeof m.assembly_pricing === "object" ? (m.assembly_pricing as any).by_category : null;
+      const hasCategoryPrices = !!by && typeof by === "object" && Object.values(by).some((v) => Number(v) > 0);
+      if (!hasCategoryPrices) {
+        out.push({
+          code: "assembly_without_prices",
+          severity: "warning",
+          methodId: m.id,
+          message: `«${m.name}»: sem preços por categoria. Os produtos sem preço de montagem na ficha aparecem como «Montagem sob orçamento» e não são cobrados.`,
+        });
+      }
+      continue;
+    }
+    if (type === "pickup") {
+      if (!m.description?.trim()) {
+        out.push({ code: "pickup_without_location", severity: "warning", methodId: m.id, message: `«${m.name}»: recolha sem local indicado (use a descrição do método).` });
+      }
+      continue;
+    }
+    if (zones.length === 0) {
+      out.push({
+        code: "no_zones_any_country",
+        severity: "warning",
+        methodId: m.id,
+        message: `«${m.name}»: sem zonas, é oferecido para qualquer país ao preço base (${price.toFixed(2)} €) e o checkout não sabe que países servir.`,
+      });
+      if (price === 0) {
+        out.push({ code: "zero_price_unconfirmed", severity: "warning", methodId: m.id, message: `«${m.name}»: preço 0 € sem tarifas por zona. Confirme se a entrega é mesmo gratuita.` });
+      }
+    }
+    for (const z of zones) {
+      if (!z.countries || z.countries.length === 0) {
+        out.push({ code: "zone_without_countries", severity: "warning", methodId: m.id, message: `«${m.name}» › «${z.name}»: zona sem países, nunca é usada.` });
+      }
+      const rules = z.weight_rules || [];
+      if (rules.length === 0 && (z.flat_price === null || z.flat_price === undefined)) {
+        out.push({
+          code: "zone_without_cost_rule",
+          severity: "warning",
+          methodId: m.id,
+          message: `«${m.name}» › «${z.name}»: sem escalões de peso nem preço fixo; usa o preço base do método (${price.toFixed(2)} €).`,
+        });
+      }
+      if (rules.length > 0) {
+        const firstMin = Math.min(...rules.map((r) => Number(r.min_weight)).filter(Number.isFinite));
+        if (Number.isFinite(firstMin) && firstMin > 0) {
+          out.push({
+            code: "weight_rules_start_above_zero",
+            severity: "warning",
+            methodId: m.id,
+            message: `«${m.name}» › «${z.name}»: o primeiro escalão começa em ${firstMin.toLocaleString("pt-PT")} kg; carrinhos mais leves ficam sem tarifa.`,
+          });
+        }
+      }
+    }
+  }
+
+  const hasTransport = delivery.some((m) => methodServiceType(m) === "transport");
+  if (hasTransport) {
+    const noWeight = shipped.filter((p) => lineUnitWeightKg({ weightGrossKg: p.weight_gross ?? null, weightKg: p.weight ?? null }) === null);
+    if (noWeight.length > 0) {
+      out.push({
+        code: "products_missing_weight",
+        severity: "error",
+        products: noWeight.map((p) => ({ id: p.id, name: p.name })),
+        message: `${noWeight.length} produto(s) publicado(s) sem peso: o transporte não pode ser calculado (${listNames(noWeight)}).`,
+      });
+    }
+  }
+  if (delivery.length > 0) {
+    const uncovered = shipped.filter((p) => !delivery.some((m) => methodAppliesToLine(m, p)));
+    if (uncovered.length > 0) {
+      out.push({
+        code: "products_without_method",
+        severity: "error",
+        products: uncovered.map((p) => ({ id: p.id, name: p.name })),
+        message: `${uncovered.length} produto(s) publicado(s) sem nenhum método de entrega aplicável (${listNames(uncovered)}).`,
+      });
+    }
+  }
+  return out;
 }

@@ -1,5 +1,6 @@
 import { describeShippingIssue, quoteStoreShipping } from "../_shared/storeShipping.ts";
-import { loadShippingMethods, productRequiresShipping, toShippingLines } from "../_shared/storeShippingData.ts";
+import { loadCategoryParents, loadShippingMethods, productRequiresShipping, toShippingLines } from "../_shared/storeShippingData.ts";
+import { priceSelectedAssembly, quoteStoreAssembly, type AssemblyChargeLine } from "../_shared/storeAssembly.ts";
 import { formatStoreOptions, MAX_OPTION_GROUPS } from "../_shared/storeProductOptions.ts";
 import {
   ifthenpayReadyFor,
@@ -116,6 +117,7 @@ Deno.serve(async (req) => {
       mode: checkoutMode,
       abandonedCartId,
       paymentMethod: requestedPaymentMethod,
+      assemblyProductIds,
     } = await req.json();
 
     const paymentMethod = requestedPaymentMethod || "stripe_card";
@@ -261,12 +263,16 @@ Deno.serve(async (req) => {
     let shippingWeightKg: number | null = null;
     let resolvedShippingMethodName: string | null = null;
     let resolvedShippingCountry: string | null = null;
+    const storeMethods = hasPhysicalGoods || (Array.isArray(assemblyProductIds) && assemblyProductIds.length > 0)
+      ? await loadShippingMethods(supabaseClient, workspaceId)
+      : [];
     if (hasPhysicalGoods) {
       const discountPreview = calculateOrderTotals(normalized, validatedCoupon, 0, 0, currency);
       const quote = quoteStoreShipping({
-        methods: await loadShippingMethods(supabaseClient, workspaceId),
+        methods: storeMethods,
         lines: toShippingLines(
-          normalized.map((n) => ({ productId: n.product_id, quantity: n.quantity })),
+          // Disponibilidade da linha já resolvida no servidor (produto + escolhas + loja)
+          normalized.map((n) => ({ productId: n.product_id, quantity: n.quantity, availabilityMode: n.fulfilment ?? "in_stock" })),
           products as any[],
         ),
         country: typeof shippingCountry === "string" ? shippingCountry : null,
@@ -289,6 +295,36 @@ Deno.serve(async (req) => {
       shippingWeightKg = quote.totalWeightKg;
       resolvedShippingMethodName = chosen.name;
       resolvedShippingCountry = quote.country;
+    }
+
+    // ── Montagem opcional escolhida pelo cliente ──
+    // Preço da ficha do produto ou da categoria (loja deste workspace), recalculado aqui.
+    // Produto sem preço («Montagem sob orçamento») ou sem método de montagem: recusa, nunca cobra 0 €.
+    let assemblyLines: AssemblyChargeLine[] = [];
+    if (Array.isArray(assemblyProductIds) && assemblyProductIds.length > 0) {
+      const offers = quoteStoreAssembly({
+        methods: storeMethods,
+        lines: normalized.map((n) => {
+          const p = products.find((pr: any) => pr.id === n.product_id) as any;
+          return {
+            productId: n.product_id,
+            name: n.name,
+            quantity: n.quantity,
+            metadata: p?.metadata,
+            availabilityMode: n.fulfilment ?? "in_stock",
+            productType: p?.product_type ?? null,
+            categoryId: p?.category_id ?? null,
+          };
+        }),
+        categoryParents: await loadCategoryParents(supabaseClient, workspaceId),
+      });
+      const priced = priceSelectedAssembly(offers, assemblyProductIds);
+      if (priced.ok === false) {
+        return new Response(JSON.stringify({ error: priced.error }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      assemblyLines = priced.lines;
     }
 
     // ── FASE C: Gift card validation (no immediate debit) ──
@@ -322,6 +358,7 @@ Deno.serve(async (req) => {
       parsedShippingCost,
       0, // no GC yet
       currency,
+      assemblyLines,
     );
 
     // Determine gift card reservation amount
@@ -337,6 +374,7 @@ Deno.serve(async (req) => {
       parsedShippingCost,
       giftCardReserved,
       currency,
+      assemblyLines,
     );
 
     logStep("Final pricing", {
@@ -362,6 +400,11 @@ Deno.serve(async (req) => {
     }
     if (paymentProvider === "ifthenpay" && !(breakdown.total_payable > 0)) {
       return new Response(JSON.stringify({ error: "Valor da encomenda inválido" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (sessionMode === "subscription" && assemblyLines.length > 0) {
+      return new Response(JSON.stringify({ error: "A montagem não pode ser adicionada a uma subscrição. Contacte a loja." }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -426,7 +469,7 @@ Deno.serve(async (req) => {
           shipping_method_id: hasPhysicalGoods ? shippingMethodId : null,
           shipping_method_name: resolvedShippingMethodName,
           shipping_weight: shippingWeightKg,
-          total: breakdown.subtotal - breakdown.discount_amount + breakdown.shipping_amount,
+          total: breakdown.subtotal - breakdown.discount_amount + breakdown.shipping_amount + (breakdown.assembly_amount ?? 0),
           currency: breakdown.currency,
           status: "paid",
           paid_at: new Date().toISOString(),
@@ -593,6 +636,20 @@ Deno.serve(async (req) => {
           },
           quantity: 1,
         });
+      }
+
+      // Montagem: uma linha à parte por produto (valor calculado no servidor)
+      if (sessionMode === "payment") {
+        for (const a of assemblyLines) {
+          lineItems.push({
+            price_data: {
+              currency: currency.toLowerCase(),
+              product_data: { name: `Montagem — ${a.name}`, metadata: { product_id: a.product_id, service: "assembly" } },
+              unit_amount: Math.round(a.unit_price * 100),
+            },
+            quantity: a.quantity,
+          });
+        }
       }
     }
 

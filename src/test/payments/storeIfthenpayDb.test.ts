@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 
-// Migração 0252 em Postgres isolado (PGlite), sem tocar em nenhuma base real.
+// Migração 0253 em Postgres isolado (PGlite), sem tocar em nenhuma base real.
 // Nota: o PGlite tem uma só ligação, por isso callbacks "simultâneos" correm em série;
 // o FOR UPDATE da função é o que os serializa em produção.
-const m0252 = readFileSync(
-  resolve(__dirname, "../../../drizzle/migrations/0252_store_ifthenpay_payments.sql"),
+const m0253 = readFileSync(
+  resolve(__dirname, "../../../drizzle/migrations/0253_store_ifthenpay_payments.sql"),
   "utf8",
 );
 
@@ -43,7 +43,7 @@ beforeEach(async () => {
       customer_name text, customer_email text, contact_id uuid, company_id uuid,
       items jsonb NOT NULL DEFAULT '[]', subtotal numeric, shipping_cost numeric DEFAULT 0, shipping_method_name text,
       discount_amount numeric DEFAULT 0, total numeric NOT NULL, currency text DEFAULT 'EUR', payment_method text,
-      notes text, paid_at timestamptz, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now());
+      notes text, paid_at timestamptz, pricing_breakdown jsonb, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now());
     CREATE TABLE public.ifthenpay_payments (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid NOT NULL, method text, amount numeric NOT NULL,
       currency text DEFAULT 'EUR', status text NOT NULL DEFAULT 'pending', reference_type text, reference_id uuid,
@@ -80,7 +80,7 @@ beforeEach(async () => {
       ORDER2, WS2,
     ],
   );
-  await db.exec(m0252);
+  await db.exec(m0253);
   // Depois da migração, as encomendas passam a "awaiting_payment" (como o checkout faria).
   await db.query(
     `UPDATE public.store_orders SET status='awaiting_payment', payment_provider='ifthenpay', payment_expires_at = now() + interval '3 days'`,
@@ -93,7 +93,7 @@ beforeEach(async () => {
   );
 });
 
-describe("0252 — estados e restrições", () => {
+describe("0253 — estados e restrições", () => {
   it("acrescenta awaiting_payment/expired à restrição existente sem perder os outros estados", async () => {
     const def = (await one(
       `SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conname='store_orders_status_check'`,
@@ -107,7 +107,7 @@ describe("0252 — estados e restrições", () => {
   });
 
   it("é idempotente (pode correr duas vezes)", async () => {
-    await db.exec(m0252);
+    await db.exec(m0253);
   });
 
   it("só service_role pode executar as funções", async () => {
@@ -127,7 +127,7 @@ describe("0252 — estados e restrições", () => {
   });
 });
 
-describe("0252 — confirmação do pagamento", () => {
+describe("0253 — confirmação do pagamento", () => {
   it("sucesso: valor certo marca pagamento e encomenda como pagos", async () => {
     const r = await confirm(PAY, 135);
     expect(r).toMatchObject({ outcome: "paid", order_id: ORDER, paid_after_expiry: false });
@@ -172,7 +172,7 @@ describe("0252 — confirmação do pagamento", () => {
   });
 });
 
-describe("0252 — expiração", () => {
+describe("0253 — expiração", () => {
   it("expira só encomendas Ifthenpay vencidas e o seu pagamento pendente", async () => {
     await db.query(`UPDATE public.store_orders SET payment_expires_at = now() - interval '1 minute' WHERE id=$1`, [ORDER]);
     expect((await one(`SELECT public.store_expire_unpaid_ifthenpay() AS n`)).n).toBe(1);
@@ -198,7 +198,7 @@ describe("0252 — expiração", () => {
   });
 });
 
-describe("0252 — rascunho de fatura", () => {
+describe("0253 — rascunho de fatura", () => {
   it("não cria fatura para encomenda por pagar", async () => {
     expect((await one(`SELECT public.store_order_invoice_draft($1) AS id`, [ORDER])).id).toBeNull();
   });
@@ -222,6 +222,19 @@ describe("0252 — rascunho de fatura", () => {
     expect(Number(items[1].gross_total)).toBeCloseTo(12.3, 2);
     // Total da fatura = total pago (122,70 + 12,30), a menos de arredondamento ao cêntimo.
     expect(Math.abs(Number(inv.total) - 135)).toBeLessThanOrEqual(0.01);
+  });
+
+  it("inclui a montagem escolhida no checkout (pricing_breakdown.assembly_lines)", async () => {
+    await db.query(
+      `UPDATE public.store_orders SET pricing_breakdown = $1::jsonb WHERE id = $2`,
+      [JSON.stringify({ assembly_lines: [{ product_id: PRODUCT, name: "Sofá", quantity: 1, unit_price: 49.2, total: 49.2 }] }), ORDER],
+    );
+    await confirm(PAY, 135);
+    const id = (await one(`SELECT public.store_order_invoice_draft($1) AS id`, [ORDER])).id;
+    const items = (await db.query<Row>(`SELECT description, gross_total FROM public.invoice_items WHERE invoice_id=$1 ORDER BY position`, [id])).rows;
+    expect(items.map((i) => i.description)).toContain("Montagem — Sofá");
+    const inv = await one(`SELECT total FROM public.invoices WHERE id=$1`, [id]);
+    expect(Math.abs(Number(inv.total) - (135 + 49.2))).toBeLessThanOrEqual(0.01);
   });
 
   it("isolamento: o rascunho fica no workspace da encomenda", async () => {

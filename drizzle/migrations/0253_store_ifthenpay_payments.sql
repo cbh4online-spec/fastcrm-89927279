@@ -1,4 +1,4 @@
--- 0252 — Pagamento Ifthenpay (Multibanco / MB WAY) nas encomendas da loja online
+-- 0253 — Pagamento Ifthenpay (Multibanco / MB WAY) nas encomendas da loja online
 --
 -- * store_orders: fornecedor do pagamento, validade e token para a página pública do pagamento.
 -- * Estado «expired» para encomendas por pagar cuja referência / pedido MB WAY expirou.
@@ -275,6 +275,17 @@ BEGIN
     VALUES (v_invoice_id, 'Envio — ' || coalesce(o.shipping_method_name, 'portes'), 1, round(v_net, 2), v_net, 0, 23,
             round(v_net, 2), round(v_net, 2), round(v_net * 0.23, 2), round(o.shipping_cost, 2), v_pos);
   END IF;
+
+  -- Montagem (serviço escolhido no checkout, valor com IVA a 23%, como os portes).
+  FOR it IN SELECT * FROM jsonb_array_elements(coalesce(o.pricing_breakdown->'assembly_lines', '[]'::jsonb)) LOOP
+    v_qty := coalesce((it->>'quantity')::numeric, 1);
+    v_net := round(coalesce((it->>'unit_price')::numeric, 0) / 1.23, 6);
+    v_pos := v_pos + 1;
+    INSERT INTO public.invoice_items (invoice_id, product_id, description, quantity, unit_price, unit_price_precise,
+                                      discount_percent, tax_rate, total, net_total, tax_amount, gross_total, position)
+    VALUES (v_invoice_id, NULL, left('Montagem — ' || coalesce(it->>'name', 'artigo'), 500), v_qty, round(v_net, 2), v_net, 0, 23,
+            round(v_net * v_qty, 2), round(v_net * v_qty, 2), round(v_net * v_qty * 0.23, 2), round(v_net * v_qty * 1.23, 2), v_pos);
+  END LOOP;
 
   -- Totais a partir das linhas (o total pago fica nas notas da encomenda e no pagamento).
   UPDATE public.invoices i

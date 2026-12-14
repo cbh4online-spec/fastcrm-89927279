@@ -83,7 +83,7 @@ SELECT (SELECT count(*) FROM public.ifthenpay_callback_logs WHERE query_params ?
    sempre rascunho para rever cliente, NIF e IVA.
 
 ### Ordem para pôr em produção
-1. Aplicar a migração **0252** no editor SQL (antes de publicar: o novo callback chama as RPCs da 0252).
+1. Aplicar a migração **0253** no editor SQL (antes de publicar: o novo callback chama as RPCs da 0253).
 2. Implantar as funções `create-store-checkout`, `ifthenpay-callback`, `store-ifthenpay-status`, `store-webhook`.
    `supabase/config.toml` passa a ter `verify_jwt = false` para `ifthenpay-callback` e `store-ifthenpay-status`
    (a Ifthenpay não envia JWT; sem isto o callback pode estar a ser recusado antes de chegar ao código — por confirmar

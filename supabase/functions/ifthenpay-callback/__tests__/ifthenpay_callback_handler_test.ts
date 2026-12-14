@@ -1,5 +1,5 @@
 // Testes isolados do handler REAL de ifthenpay-callback. Chave fictícia gerada aqui; sem rede.
-// A transição atómica (store_ifthenpay_confirm_payment) é simulada com a mesma regra da migração 0252,
+// A transição atómica (store_ifthenpay_confirm_payment) é simulada com a mesma regra da migração 0253,
 // testada em Postgres em src/test/payments/storeIfthenpayDb.test.ts.
 import { assertEquals } from "jsr:@std/assert@1";
 import { db, reset, rpcs } from "./mock_supabase.ts";
@@ -44,7 +44,7 @@ function seed() {
   invoiceDrafts = 0;
   stockCalls = 0;
   rpcs.ifthenpay_resolve_workspace_by_slug = async ({ p_slug }) => ({ data: p_slug === "loja-a" ? WS_A : p_slug === "loja-b" ? WS_B : null, error: null });
-  // Mesma regra da 0252: lock + estado + valor exato + encomenda condicional.
+  // Mesma regra da 0253: lock + estado + valor exato + encomenda condicional.
   rpcs.store_ifthenpay_confirm_payment = async ({ p_payment_id, p_paid_amount }) => {
     const pay = T().ifthenpay_payments.find((p) => p.id === p_payment_id);
     if (!pay) return { data: { outcome: "unknown_payment" }, error: null };
