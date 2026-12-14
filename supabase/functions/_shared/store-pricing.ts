@@ -81,6 +81,8 @@ export interface NormalizedItem {
   options_price_delta?: number;
   sku: string | null;
   category_id: string | null;
+  /** Taxa de IVA do produto (%), incluída no preço; usada no rascunho de fatura. */
+  tax_rate?: number;
   /** Só presente quando o cliente escolheu opções; guardado em store_orders.items. */
   options?: SelectedStoreOption[];
   /**
@@ -250,6 +252,7 @@ export async function resolveStoreProducts(
       ...(priceDelta !== 0 ? { base_unit_price: base, options_price_delta: priceDelta } : {}),
       sku: p.sku,
       category_id: p.category_id ?? null,
+      tax_rate: Number((p as any).tax_rate_estimate_pct ?? 23) || 0,
       ...(options ? { options } : {}),
       ...lineFulfilment(lineAvailability[i]),
     };

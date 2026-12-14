@@ -1,6 +1,16 @@
 import { describeShippingIssue, quoteStoreShipping } from "../_shared/storeShipping.ts";
 import { loadShippingMethods, productRequiresShipping, toShippingLines } from "../_shared/storeShippingData.ts";
 import { formatStoreOptions, MAX_OPTION_GROUPS } from "../_shared/storeProductOptions.ts";
+import {
+  ifthenpayReadyFor,
+  makeIfthenpayOrderId,
+  normalizeMbwayPhone,
+  paymentExpiry,
+  publicPaymentView,
+  requestIfthenpayPayment,
+  resolveStorePaymentProvider,
+  type IfthenpayStoreMethod,
+} from "../_shared/storeIfthenpay.ts";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -157,23 +167,63 @@ Deno.serve(async (req) => {
       });
     }
 
-    // ── Get workspace Stripe config ──
-    const { data: stripeConfig, error: configError } = await supabaseClient
-      .from("workspace_stripe_config")
-      .select("stripe_secret_key_encrypted, stripe_publishable_key, is_active, test_mode")
+    // ── Fornecedor do pagamento: decidido pelas definições da loja, nunca pelo browser ──
+    const { data: storePaymentSettings } = await supabaseClient
+      .from("store_settings")
+      .select("payment_methods")
       .eq("workspace_id", workspaceId)
-      .eq("is_active", true)
-      .single();
+      .maybeSingle();
+    const providerDecision = resolveStorePaymentProvider(storePaymentSettings?.payment_methods, paymentMethod);
+    if (!providerDecision.ok) {
+      return new Response(JSON.stringify({ error: providerDecision.error }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const paymentProvider = providerDecision.provider;
 
-    if (configError || !stripeConfig?.stripe_secret_key_encrypted) {
-      throw new Error("Stripe não configurado para este workspace");
+    let ifthenpaySettings: Record<string, any> | null = null;
+    if (paymentProvider === "ifthenpay") {
+      const { data } = await supabaseClient
+        .from("ifthenpay_settings")
+        .select("is_active, enabled_methods, mb_key, mbway_key, expiry_days")
+        .eq("workspace_id", workspaceId)
+        .maybeSingle();
+      ifthenpaySettings = data;
+      if (!ifthenpayReadyFor(ifthenpaySettings, paymentMethod as IfthenpayStoreMethod)) {
+        return new Response(JSON.stringify({ error: "Este método de pagamento está temporariamente indisponível" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (paymentMethod === "mbway" && !normalizeMbwayPhone(customerPhone)) {
+        return new Response(JSON.stringify({ error: "Indique um telemóvel português válido para MB WAY" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (giftCardCode) {
+        return new Response(JSON.stringify({ error: "Os Gift Cards só podem ser usados com pagamento por cartão" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
-    logStep("Stripe config loaded", { testMode: stripeConfig.test_mode });
-
-    const stripe = new Stripe(stripeConfig.stripe_secret_key_encrypted, {
-      apiVersion: "2025-08-27.basil",
-    });
+    // A Stripe só é carregada quando é mesmo usada (cartão, ou MB WAY/Multibanco pela Stripe).
+    let stripeClient: Stripe | null = null;
+    const getStripe = async (): Promise<Stripe> => {
+      if (stripeClient) return stripeClient;
+      const { data: stripeConfig, error: configError } = await supabaseClient
+        .from("workspace_stripe_config")
+        .select("stripe_secret_key_encrypted, is_active, test_mode")
+        .eq("workspace_id", workspaceId)
+        .eq("is_active", true)
+        .single();
+      if (configError || !stripeConfig?.stripe_secret_key_encrypted) {
+        throw new Error("Stripe não configurado para este workspace");
+      }
+      logStep("Stripe config loaded", { testMode: stripeConfig.test_mode });
+      stripeClient = new Stripe(stripeConfig.stripe_secret_key_encrypted, { apiVersion: "2025-08-27.basil" });
+      return stripeClient;
+    };
+    if (paymentProvider === "stripe") await getStripe();
 
 
     // ── FASE B: Backend coupon validation ──
@@ -305,13 +355,15 @@ Deno.serve(async (req) => {
         checkoutMode === "subscription",
     );
     const sessionMode = hasRecurringProduct ? "subscription" : "payment";
-
-    // ── Stripe customer lookup ──
-    const customers = await stripe.customers.list({ email: customerEmail, limit: 1 });
-    let customerId: string | undefined;
-    if (customers.data.length > 0) {
-      customerId = customers.data[0].id;
-      logStep("Found existing Stripe customer", { customerId });
+    if (paymentProvider === "ifthenpay" && hasRecurringProduct) {
+      return new Response(JSON.stringify({ error: "Subscrições só podem ser pagas com cartão" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (paymentProvider === "ifthenpay" && !(breakdown.total_payable > 0)) {
+      return new Response(JSON.stringify({ error: "Valor da encomenda inválido" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     // ── Optional auth ──
@@ -565,8 +617,10 @@ Deno.serve(async (req) => {
         shipping_weight: shippingWeightKg,
         total: breakdown.total_payable,
         currency: breakdown.currency,
-        status: paymentMethod === "bank_transfer" ? "awaiting_payment" : "pending",
+        status: paymentProvider === "stripe" ? "pending" : "awaiting_payment",
         payment_method: paymentMethod,
+        payment_provider: paymentProvider,
+        ...(paymentProvider === "ifthenpay" ? { payment_status_token: crypto.randomUUID() } : {}),
         coupon_id: breakdown.coupon_id,
         coupon_code: breakdown.coupon_code,
         gift_card_id: giftCardId,
@@ -687,6 +741,76 @@ Deno.serve(async (req) => {
         .eq("id", reservationId);
     }
 
+    // ── IFTHENPAY: referência Multibanco ou pedido MB WAY com o valor calculado aqui ──
+    if (paymentProvider === "ifthenpay") {
+      if (!orderId) throw new Error("Não foi possível registar a encomenda");
+      const method = paymentMethod as IfthenpayStoreMethod;
+      const { data: orderRow } = await supabaseClient
+        .from("store_orders")
+        .select("order_number, payment_status_token")
+        .eq("id", orderId)
+        .single();
+      const ifthenpayOrderId = makeIfthenpayOrderId();
+      const amount = breakdown.total_payable;
+      const result = await requestIfthenpayPayment(fetch as any, method, ifthenpaySettings!, {
+        orderId: ifthenpayOrderId,
+        amount,
+        description: `Encomenda ${orderRow?.order_number || orderId}`,
+        phone: customerPhone,
+        email: customerEmail,
+      });
+      if (!result.ok) {
+        // A encomenda fica registada como falhada (nunca como paga) e o cliente pode tentar de novo.
+        await supabaseClient.from("store_orders")
+          .update({ status: "failed", updated_at: new Date().toISOString() })
+          .eq("id", orderId).eq("workspace_id", workspaceId).eq("status", "awaiting_payment");
+        logStep("Ifthenpay request failed", { orderId, method, error: result.error });
+        const clientMsg = method === "mbway" && /telem/i.test(result.error || "")
+          ? result.error
+          : "Não foi possível criar o pagamento. Tente novamente ou escolha outro método.";
+        return new Response(JSON.stringify({ error: clientMsg }), {
+          status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const expiresAt = paymentExpiry(method, new Date(), {
+        expiryDays: ifthenpaySettings?.expiry_days,
+        providerExpiry: result.providerExpiry,
+      }).toISOString();
+      const { data: payment, error: payErr } = await supabaseClient
+        .from("ifthenpay_payments")
+        .insert({
+          workspace_id: workspaceId,
+          reference_type: "order",
+          reference_id: orderId,
+          method,
+          amount,
+          currency: breakdown.currency,
+          ifthenpay_order_id: ifthenpayOrderId,
+          status: "pending",
+          mb_expiry_date: method === "multibanco" ? expiresAt : null,
+          ...result.row,
+          metadata: { ...((result.row?.metadata as object) || {}), source: "store_checkout", expires_at: expiresAt },
+        })
+        .select("method, status, amount, currency, mb_entidade, mb_referencia, mbway_phone")
+        .single();
+      if (payErr) throw new Error(`Erro a guardar o pagamento: ${payErr.message}`);
+      await supabaseClient.from("store_orders")
+        .update({ payment_expires_at: expiresAt })
+        .eq("id", orderId).eq("workspace_id", workspaceId);
+      logStep("Ifthenpay payment created", { orderId, method });
+
+      return new Response(JSON.stringify({
+        ifthenpay: true,
+        orderId,
+        orderNumber: orderRow?.order_number || orderId,
+        statusToken: orderRow?.payment_status_token || null,
+        payment: publicPaymentView({ ...payment, expires_at: expiresAt }),
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
+      });
+    }
+
     // ── BANK TRANSFER: skip Stripe, return order info ──
     if (paymentMethod === "bank_transfer") {
       logStep("Bank transfer order created", { orderId });
@@ -713,6 +837,11 @@ Deno.serve(async (req) => {
     }
 
     // ── Create Stripe Checkout Session ──
+    const stripe = await getStripe();
+    const customers = await stripe.customers.list({ email: customerEmail, limit: 1 });
+    const customerId: string | undefined = customers.data[0]?.id;
+    if (customerId) logStep("Found existing Stripe customer", { customerId });
+
     const sessionConfig: Record<string, unknown> = {
       customer: customerId,
       customer_email: customerId ? undefined : customerEmail,
