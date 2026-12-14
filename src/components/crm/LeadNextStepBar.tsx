@@ -122,6 +122,11 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
       if (inSequence && outcome === "not_interested" && task?.sequence_id) {
         await stopSequence.mutateAsync({ relatedType: "lead", relatedId: leadId, sequenceId: task.sequence_id, sequenceName: sequenceName(task.sequence_id), silent: true });
       }
+      // «Sem interesse» ativa a pausa de contacto (para sequências e cancela a fila WhatsApp).
+      if (outcome === "not_interested") {
+        const pause = await supabase.rpc("lead_apply_contact_pause", { p_lead_id: leadId, p_reason: "not_interested" });
+        if (pause.error) throw new Error("Não foi possível ativar a pausa de contacto desta lead.");
+      }
       await addNote(`Contacto: ${OUTCOME_LABEL[outcome]}${reason ? ` — ${reason}` : ""}`);
       const completed = task
         ? await updateTask.mutateAsync({ id: task.id, status: "done", suppressSequenceNotice: inSequence && outcome === "not_interested" })

@@ -1779,6 +1779,13 @@
       "when": 1797346800000,
       "tag": "0253_store_ifthenpay_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 254,
+      "version": "7",
+      "when": 1797346800001,
+      "tag": "0254_lead_contact_pause",
+      "breakpoints": true
     }
   ]
 }

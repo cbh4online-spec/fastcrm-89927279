@@ -2370,6 +2370,8 @@ var record_lead_outcome_default = defineTool30({
           return errorResult("N\xE3o foi poss\xEDvel parar as sequ\xEAncias desta lead (exige gestor ou respons\xE1vel pela lead). Nada foi registado.");
         }
         stoppedTasks = stop.data;
+        const pause = await supabase.rpc("lead_apply_contact_pause", { p_lead_id: lead_id, p_reason: "not_interested" });
+        if (pause.error) return errorResult("As sequ\xEAncias pararam, mas n\xE3o foi poss\xEDvel ativar a pausa de contacto. Nada mais foi registado.");
       }
       const note = await supabase.from("entity_notes").insert([{
         workspace_id,

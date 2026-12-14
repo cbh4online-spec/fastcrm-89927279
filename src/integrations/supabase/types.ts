@@ -8210,6 +8210,117 @@ export type Database = {
           },
         ]
       }
+      ai_reply_drafts: {
+        Row: {
+          alternatives: NonNullable<Json>
+          body: string
+          channel: string
+          conversation_id: string | null
+          created_at: string
+          followup_queue_id: string | null
+          group_id: string | null
+          id: string
+          lead_id: string | null
+          model: string | null
+          prompt_version: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          source: string
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alternatives?: NonNullable<Json>
+          body: string
+          channel: string
+          conversation_id?: string | null
+          created_at?: string
+          followup_queue_id?: string | null
+          group_id?: string | null
+          id?: string
+          lead_id?: string | null
+          model?: string | null
+          prompt_version?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source: string
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          alternatives?: NonNullable<Json>
+          body?: string
+          channel?: string
+          conversation_id?: string | null
+          created_at?: string
+          followup_queue_id?: string | null
+          group_id?: string | null
+          id?: string
+          lead_id?: string | null
+          model?: string | null
+          prompt_version?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_reply_drafts_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "communication_conversations_unified"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_reply_drafts_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_reply_drafts_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_reply_drafts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_reply_drafts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "ai_reply_drafts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_reply_drafts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_response_audits: {
         Row: {
           ai_response: string
@@ -8514,6 +8625,7 @@ export type Database = {
       }
       ai_usage_logs: {
         Row: {
+          cost_counted: boolean | null
           cost_usd: number
           created_at: string
           entity_id: string | null
@@ -8524,6 +8636,8 @@ export type Database = {
           job_id: string | null
           latency_ms: number | null
           model: string
+          prompt_id: string | null
+          prompt_version: string | null
           provider: string
           request_type: string | null
           tokens_input: number
@@ -8536,6 +8650,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cost_counted?: boolean | null
           cost_usd?: number
           created_at?: string
           entity_id?: string | null
@@ -8546,6 +8661,8 @@ export type Database = {
           job_id?: string | null
           latency_ms?: number | null
           model: string
+          prompt_id?: string | null
+          prompt_version?: string | null
           provider?: string
           request_type?: string | null
           tokens_input?: number
@@ -8557,6 +8674,7 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          cost_counted?: boolean | null
           cost_usd?: number
           created_at?: string
           entity_id?: string | null
@@ -8567,6 +8685,8 @@ export type Database = {
           job_id?: string | null
           latency_ms?: number | null
           model?: string
+          prompt_id?: string | null
+          prompt_version?: string | null
           provider?: string
           request_type?: string | null
           tokens_input?: number
@@ -56480,6 +56600,12 @@ export type Database = {
           company_name: string | null
           company_status: string | null
           confidence_score: number | null
+          contact_pause_hard: boolean
+          contact_pause_lifted_at: string | null
+          contact_paused: boolean
+          contact_paused_at: string | null
+          contact_paused_by: string | null
+          contact_paused_reason: string | null
           contact_person: string | null
           contact_person_role: string | null
           conversion_probability: number | null
@@ -56616,6 +56742,12 @@ export type Database = {
           company_name?: string | null
           company_status?: string | null
           confidence_score?: number | null
+          contact_pause_hard?: boolean
+          contact_pause_lifted_at?: string | null
+          contact_paused?: boolean
+          contact_paused_at?: string | null
+          contact_paused_by?: string | null
+          contact_paused_reason?: string | null
           contact_person?: string | null
           contact_person_role?: string | null
           conversion_probability?: number | null
@@ -56751,6 +56883,12 @@ export type Database = {
           company_name?: string | null
           company_status?: string | null
           confidence_score?: number | null
+          contact_pause_hard?: boolean
+          contact_pause_lifted_at?: string | null
+          contact_paused?: boolean
+          contact_paused_at?: string | null
+          contact_paused_by?: string | null
+          contact_paused_reason?: string | null
           contact_person?: string | null
           contact_person_role?: string | null
           conversion_probability?: number | null
@@ -116540,6 +116678,15 @@ export type Database = {
         }
         Returns: Json
       }
+      _lead_contact_pause_apply: {
+        Args: {
+          p_actor: string
+          p_hard: boolean
+          p_lead: string
+          p_reason: string
+        }
+        Returns: Json
+      }
       _product_enrichment_apply: {
         Args: {
           _actor: string
@@ -117107,6 +117254,11 @@ export type Database = {
         }
         Returns: Json
       }
+      contact_pause_kind_from_tags: {
+        Args: { p_tags: string[] }
+        Returns: string
+      }
+      contact_pause_tag_key: { Args: { p: string }; Returns: string }
       convert_lead_move_history: {
         Args: { p_lead_id: string; p_target_id: string; p_target_type: string }
         Returns: Json
@@ -118166,6 +118318,14 @@ export type Database = {
       lead_ads_label: {
         Args: { p_campaign: string; p_course: string; p_form: string }
         Returns: string
+      }
+      lead_apply_contact_pause: {
+        Args: { p_lead_id: string; p_reason?: string }
+        Returns: Json
+      }
+      lead_contact_blocked: {
+        Args: { p_lead: string; p_phone: string; p_workspace: string }
+        Returns: boolean
       }
       lead_course_label: {
         Args: { p_campaign: string; p_form: string }
