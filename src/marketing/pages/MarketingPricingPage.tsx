@@ -3,10 +3,12 @@ import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2 } from "lucide-react";
-import { MARKETING_PLANS, ENTERPRISE_PLAN, MARKETING_MODULE_PRICES, BASE_PRICE_PER_USER } from "@/marketing/data/pricingPlans";
+import { ENTERPRISE_PLAN } from "@/marketing/data/pricingPlans";
+import { useMarketingPricing } from "@/marketing/hooks/useMarketingPricing";
 import { MarketingFaqSection } from "@/marketing/components/MarketingFaqSection";
 
 export default function MarketingPricingPage() {
+  const { plans, packs } = useMarketingPricing();
   return (
     <>
       <Helmet>
@@ -28,15 +30,15 @@ export default function MarketingPricingPage() {
             Planos transparentes. Sem surpresas.
           </h1>
           <p className="text-lg text-muted-foreground">
-            Paga pelas pessoas que usam e pelos módulos de que precisa. 14 dias de trial, sem cartão de crédito. Cancele quando quiser.
+            Cada plano já inclui utilizadores. Junte mais pessoas ou packs de módulos quando precisar. 14 dias de trial, sem cartão de crédito. Cancele quando quiser.
           </p>
           <p className="text-sm text-muted-foreground mt-3">
-            Preço mensal = utilizadores × preço base + pack da empresa. Valores com faturação anual, sem IVA.
+            Preços mensais, sem IVA. Com faturação anual, paga menos.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-12">
-          {MARKETING_PLANS.map((p) => (
+          {plans.map((p) => (
             <div
               key={p.slug}
               className={`rounded-2xl border p-8 flex flex-col ${
@@ -51,7 +53,7 @@ export default function MarketingPricingPage() {
               <div className="mb-6">
                 <span className="text-4xl font-bold">{p.price}</span>
                 <p className="text-xs text-muted-foreground mt-1">{p.sub}</p>
-                <p className="text-xs font-medium mt-2">Exemplo: {p.exampleTeamOf3}</p>
+                {p.annualNote && <p className="text-xs font-medium mt-2">{p.annualNote}</p>}
               </div>
               <ul className="space-y-3 mb-8 flex-1">
                 {p.features.map((f) => (
@@ -89,26 +91,30 @@ export default function MarketingPricingPage() {
           </div>
         </div>
 
-        {/* Módulos avulsos */}
-        <div className="max-w-6xl mx-auto mt-16">
-          <div className="text-center mb-8">
-            <Badge variant="outline" className="mb-3">Monte o seu plano</Badge>
-            <h2 className="text-3xl font-bold tracking-tight mb-3">Base + só os módulos de que precisa</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Base a {BASE_PRICE_PER_USER.annual} €/utilizador/mês (faturação anual) ou {BASE_PRICE_PER_USER.monthly} € (faturação mensal),
-              com CRM, pipeline, tarefas, calendário, email, relatórios e app móvel. Os módulos são cobrados por empresa, não por utilizador.
-            </p>
+        {/* Packs de módulos */}
+        {packs.length > 0 && (
+          <div className="max-w-6xl mx-auto mt-16">
+            <div className="text-center mb-8">
+              <Badge variant="outline" className="mb-3">Packs de módulos</Badge>
+              <h2 className="text-3xl font-bold tracking-tight mb-3">Junte só os módulos de que precisa</h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto">
+                Os packs somam-se ao plano e são cobrados por empresa, não por utilizador.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border bg-card divide-y divide-border">
+              {packs.map((m) => (
+                <div key={m.key} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6 px-6 py-4">
+                  <span className="font-medium sm:w-64">{m.name}</span>
+                  <span className="text-sm text-muted-foreground flex-1">
+                    {m.includes}
+                    {m.note && <span className="block text-xs mt-0.5">{m.note}</span>}
+                  </span>
+                  <span className="font-semibold whitespace-nowrap">{m.price}/mês</span>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="rounded-2xl border border-border bg-card divide-y divide-border">
-            {MARKETING_MODULE_PRICES.map((m) => (
-              <div key={m.name} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6 px-6 py-4">
-                <span className="font-medium sm:w-64">{m.name}</span>
-                <span className="text-sm text-muted-foreground flex-1">{m.includes}</span>
-                <span className="font-semibold whitespace-nowrap">{m.price}/mês</span>
-              </div>
-            ))}
-          </div>
-        </div>
+        )}
 
         <div className="text-center mt-16 text-sm text-muted-foreground">
           <p>Todos os planos incluem suporte em português, atualizações automáticas e backup diário.</p>
