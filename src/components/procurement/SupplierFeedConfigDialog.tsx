@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { suggestImageField } from "../../../supabase/functions/_shared/productImportImages";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +26,8 @@ const PRODUCT_FIELDS = [
   { value: "subcategory", label: "Subcategoria" },
   { value: "brand", label: "Marca" },
   { value: "barcode", label: "Código de barras (legacy)" },
-  { value: "image_url", label: "URL da imagem" },
+  { value: "image_url", label: "Imagem principal (URL)" },
+  { value: "image_details", label: "Imagens de detalhe (JSON ou URLs)" },
   { value: "stock", label: "Stock" },
   { value: "weight", label: "Peso (kg)" },
   { value: "dimensions", label: "Dimensões" },
@@ -80,6 +82,7 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
       const inverted: Record<string, string> = {};
       const cols = new Set<string>();
       for (const [sysField, csvCol] of Object.entries(feed.column_mapping || {})) {
+        if (!csvCol) continue;
         inverted[csvCol] = sysField;
         cols.add(csvCol);
       }
@@ -109,6 +112,9 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
       if (sysField && selectedColumns.has(csvCol)) {
         mapping[sysField] = csvCol;
       }
+    }
+    if (mapping.image_url && !mapping.image_details && (previewHeaders.length || feed?.column_mapping?.image_details === "")) {
+      mapping.image_details = "";
     }
     return mapping;
   };
@@ -159,21 +165,31 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
         else if (/subcateg/i.test(lower)) mapped = 'subcategory';
         else if (/^(categ|familia|group|tipo$|type$)/i.test(lower)) mapped = 'category';
         else if (/^(marca|brand|fabricante|manufacturer)/i.test(lower)) mapped = 'brand';
-        else if (/^(image|foto|photo|picture|img)/i.test(lower)) mapped = 'image_url';
         else if (/^(stock|qty|quantity|disponible|available)/i.test(lower)) mapped = 'stock';
         else if (/^(peso|weight|kg)/i.test(lower)) mapped = 'weight';
         else if (/^(dimen)/i.test(lower)) mapped = 'dimensions';
         else if (/^(model)/i.test(lower)) mapped = 'model';
         else if (/^(garant|warranty)/i.test(lower)) mapped = 'warranty';
         else if (/^(ficha|datasheet|spec|technical)/i.test(lower)) mapped = 'datasheet_url';
+        else mapped = suggestImageField(h, result.sample_rows.map(row => row[h])) ?? "";
 
+        if (mapped === "image_details" && feed?.column_mapping?.image_details === "") continue;
         if (mapped && !usedFields.has(mapped)) {
           usedFields.add(mapped);
           autoInverted[h] = mapped;
           autoCols.add(h);
         }
       }
-      setInvertedMapping(prev => ({ ...autoInverted, ...prev }));
+      setInvertedMapping(prev => {
+        const merged = { ...autoInverted, ...prev };
+        // Older feeds could only map the JSON column as the main image.
+        if (!Object.values(prev).includes("image_details")) {
+          for (const h of result.headers) {
+            if (prev[h] === "image_url" && autoInverted[h] === "image_details") merged[h] = "image_details";
+          }
+        }
+        return merged;
+      });
       setSelectedColumns(prev => {
         const next = new Set(prev);
         autoCols.forEach(c => next.add(c));
