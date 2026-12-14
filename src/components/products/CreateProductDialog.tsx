@@ -246,7 +246,7 @@ export function CreateProductDialog({
   // Calculate margins in real-time (resolve mode/base into € amounts)
   // Margens são sempre calculadas sobre o valor líquido (sem IVA).
   const rawPrice = parseFloat(basePrice) || 0;
-  const vatRateNum = parseFloat(taxRateEstimate) || 0;
+  const vatRateNum = parseFloat(taxRateEstimate) || 23; // mesma taxa que o seletor de IVA mostra
   const price = taxIncluded ? netFromGross(rawPrice, vatRateNum) : rawPrice;
   const directCostNum = parseFloat(directCost) || 0;
   const operationalCostNum = parseFloat(operationalCost) || 0;
