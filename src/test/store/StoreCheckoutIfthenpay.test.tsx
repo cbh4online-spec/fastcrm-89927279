@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // Sem rede: checkout e estado do pagamento Ifthenpay simulados; nenhuma chamada real.
 let orderStatus = "awaiting_payment";
-const invoke = vi.fn(async (name: string) => {
+const invoke = vi.fn(async (name: string, _options?: { body: Record<string, unknown> }) => {
   if (name === "store-capture-lead") return { data: { contactId: null }, error: null };
   if (name === "store-ifthenpay-status") {
     return { data: { orderStatus, payment: { method: "multibanco", status: orderStatus === "paid" ? "paid" : "pending", amount: 103.9 } }, error: null };
