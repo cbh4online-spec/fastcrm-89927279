@@ -165,15 +165,18 @@ Deno.serve(async (req) => {
       .eq("is_active", true)
       .single();
 
-    if (configError || !stripeConfig?.stripe_secret_key_encrypted) {
+    // A transferência bancária não passa pelo Stripe: uma loja sem Stripe
+    // configurado pode vender por transferência.
+    const hasStripe = !configError && !!stripeConfig?.stripe_secret_key_encrypted;
+    if (!hasStripe && paymentMethod !== "bank_transfer") {
       throw new Error("Stripe não configurado para este workspace");
     }
 
-    logStep("Stripe config loaded", { testMode: stripeConfig.test_mode });
+    logStep("Stripe config loaded", { hasStripe, testMode: stripeConfig?.test_mode });
 
-    const stripe = new Stripe(stripeConfig.stripe_secret_key_encrypted, {
-      apiVersion: "2025-08-27.basil",
-    });
+    const stripe = hasStripe
+      ? new Stripe(stripeConfig!.stripe_secret_key_encrypted, { apiVersion: "2025-08-27.basil" })
+      : null;
 
 
     // ── FASE B: Backend coupon validation ──
@@ -307,7 +310,9 @@ Deno.serve(async (req) => {
     const sessionMode = hasRecurringProduct ? "subscription" : "payment";
 
     // ── Stripe customer lookup ──
-    const customers = await stripe.customers.list({ email: customerEmail, limit: 1 });
+    const customers = stripe
+      ? await stripe.customers.list({ email: customerEmail, limit: 1 })
+      : { data: [] as { id: string }[] };
     let customerId: string | undefined;
     if (customers.data.length > 0) {
       customerId = customers.data[0].id;
@@ -766,6 +771,7 @@ Deno.serve(async (req) => {
       };
     }
 
+    if (!stripe) throw new Error("Stripe não configurado para este workspace");
     const session = await stripe.checkout.sessions.create(sessionConfig as any);
 
     logStep("Checkout session created", { sessionId: session.id, url: session.url, paymentMethod });

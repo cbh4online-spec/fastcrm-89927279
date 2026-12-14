@@ -24,6 +24,8 @@ import {
 import type { StoreCategory, StoreProduct } from "@/hooks/useStoreProducts";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 import { useStoreBusinessPage } from "@/hooks/store/useStoreBusinessPage";
+import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
+import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 
 interface StoreHeaderProps {
   storeName?: string;
@@ -35,7 +37,13 @@ interface StoreHeaderProps {
   products?: StoreProduct[];
 }
 
-export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSlug, categories = [], onSelectCategory, products = [] }: StoreHeaderProps) {
+export function StoreHeader({ storeName: storeNameProp, logoUrl: logoUrlProp, onSearch, workspaceSlug, categories = [], onSelectCategory, products = [] }: StoreHeaderProps) {
+  // Páginas que não passam o nome/logótipo (produto, checkout, etc.) mostravam "Loja":
+  // vamos buscá-los às definições públicas da loja (em cache pelo react-query).
+  const { workspaceId: resolvedWorkspaceId } = useResolveStoreWorkspace(workspaceSlug);
+  const { data: publicSettings } = usePublicStoreSettings(storeNameProp ? "" : resolvedWorkspaceId || "");
+  const storeName = storeNameProp || publicSettings?.store_name || "Loja";
+  const logoUrl = logoUrlProp ?? (storeNameProp ? undefined : publicSettings?.logo_url || undefined);
   const { totalItems, setIsOpen } = useStoreCart();
   const { data: businessPage } = useStoreBusinessPage(workspaceSlug);
   const businessUrl = `/store/${workspaceSlug}/empresas`;
