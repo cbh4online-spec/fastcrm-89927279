@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, rm, symlink, lstat } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { ESLint } from "eslint";
 
@@ -18,57 +17,54 @@ if (!base) {
   if (files.length === 0) {
     console.log("O pull request não altera ficheiros JavaScript ou TypeScript.");
   } else {
-    const worktree = await mkdtemp(join(tmpdir(), "fastcrm-lint-base-"));
-    let added = false;
-    try {
-      execFileSync("git", ["worktree", "add", "--quiet", "--detach", worktree, base], { cwd: root, stdio: "inherit" });
-      added = true;
-      const baseModules = join(worktree, "node_modules");
-      try { await lstat(baseModules); }
-      catch { await symlink(join(root, "node_modules"), baseModules, "dir"); }
+    const eslint = new ESLint({ cwd: root });
 
-      const existingBaseFiles = files.filter(path => {
-        try {
-          execFileSync("git", ["cat-file", "-e", `${base}:${path}`], { cwd: root, stdio: "ignore" });
-          return true;
-        } catch { return false; }
-      });
-
-      async function diagnostics(cwd, selected) {
-        if (selected.length === 0) return new Map();
-        const eslint = new ESLint({ cwd });
-        const results = await eslint.lintFiles(selected);
-        const counts = new Map();
-        for (const result of results) {
-          const path = relative(cwd, result.filePath).split(sep).join("/");
-          for (const message of result.messages) {
-            const key = `${path}\t${message.ruleId ?? "fatal"}\t${message.severity}`;
-            counts.set(key, (counts.get(key) ?? 0) + 1);
-          }
+    async function diagnostics(sourceForFile) {
+      const counts = new Map();
+      for (const [path, source] of sourceForFile) {
+        const [result] = await eslint.lintText(source, { filePath: join(root, path) });
+        for (const message of result.messages) {
+          const key = [
+            relative(root, result.filePath).split(sep).join("/"),
+            message.ruleId ?? "fatal",
+            message.severity,
+            message.message,
+          ].join("\t");
+          counts.set(key, (counts.get(key) ?? 0) + 1);
         }
-        return counts;
       }
+      return counts;
+    }
 
-      const before = await diagnostics(worktree, existingBaseFiles);
-      const after = await diagnostics(root, files);
-      const addedDiagnostics = [];
-      for (const [key, count] of after) {
-        const previous = before.get(key) ?? 0;
-        if (count > previous) addedDiagnostics.push(`${key.replaceAll("\t", " · ")}: ${previous} → ${count}`);
+    const before = new Map();
+    for (const path of files) {
+      try {
+        const source = execFileSync("git", ["show", `${base}:${path}`], { cwd: root, encoding: "utf8" });
+        before.set(path, source);
+      } catch {
+        // New files have no diagnostics in the base branch.
       }
+    }
 
-      if (addedDiagnostics.length) {
-        console.error("O lint encontrou novos problemas face à base:");
-        for (const diagnostic of addedDiagnostics) console.error(`- ${diagnostic}`);
-        process.exitCode = 1;
-      } else {
-        const total = [...after.values()].reduce((sum, count) => sum + count, 0);
-        const baseline = [...before.values()].reduce((sum, count) => sum + count, 0);
-        console.log(`Nenhum problema novo de lint. ${total} diagnósticos nos ficheiros alterados, ${baseline} já existiam na base.`);
-      }
-    } finally {
-      if (added) execFileSync("git", ["worktree", "remove", "--force", worktree], { cwd: root, stdio: "inherit" });
-      await rm(worktree, { recursive: true, force: true });
+    const after = new Map();
+    for (const path of files) after.set(path, await readFile(join(root, path), "utf8"));
+
+    const baseDiagnostics = await diagnostics(before);
+    const changedDiagnostics = await diagnostics(after);
+    const added = [];
+    for (const [key, count] of changedDiagnostics) {
+      const previous = baseDiagnostics.get(key) ?? 0;
+      if (count > previous) added.push(`${key.replaceAll("\t", " · ")}: ${previous} → ${count}`);
+    }
+
+    if (added.length) {
+      console.error("O lint encontrou novos problemas face à base:");
+      for (const diagnostic of added) console.error(`- ${diagnostic}`);
+      process.exitCode = 1;
+    } else {
+      const currentTotal = [...changedDiagnostics.values()].reduce((sum, count) => sum + count, 0);
+      const baseTotal = [...baseDiagnostics.values()].reduce((sum, count) => sum + count, 0);
+      console.log(`Nenhum problema novo de lint. ${currentTotal} diagnósticos nos ficheiros alterados, ${baseTotal} já existiam na base.`);
     }
   }
 }
