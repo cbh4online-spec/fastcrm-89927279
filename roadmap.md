@@ -1,6 +1,11 @@
 
 - [x] Corrigir violação de `entity_activities_activity_type_check` (tipo `message_sent` no registo de mensagens WhatsApp) — constraint alargada na migration 0005.
 
+## Telefone da ligação Z-API (2026-12-14)
+- [x] Corrigir apenas o telefone inválido da ligação myMYA Hub, mantendo instância e credenciais; alteração auditada.
+- [x] Proteger status, mudança de instância, webhook e comparação de participantes; quatro funções implantadas, 47 testes aprovados; acesso ao grupo confirmado com respostas reais (telefone oculto por LID, identidade de /device).
+- [x] Verificar atualização de estado (200, telefone preservado) e abertura da conversa no navegador sem enviar mensagens reais. Layout móvel existente tem cortes; erros de recursos/ligação do preview observados, fora do âmbito. Envio final não executado.
+
 ## Project monitoring (2026-10-27)
 - [ ] Reputação FastMatch: problema confirmado; aguarda aprovação do plano de cálculo autoritativo e proteção de escrita.
 - [x] Corrigir origem na importação após «Já enviei»; não agendar follow-ups de prospeção que a conversão cancela. Testes aprovados, sem criar leads reais.

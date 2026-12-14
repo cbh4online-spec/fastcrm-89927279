@@ -200,6 +200,15 @@ Deno.serve(async (req) => {
           }
         },
         instancePhone: conn.phone_number,
+        fetchInstanceIdentity: async () => {
+          try {
+            const res = await zapiCall(creds, '/device', { method: 'GET' });
+            const device = await safeJson(res);
+            return res.ok && device && !device.error ? { phone: device.phone, lid: device.lid } : null;
+          } catch {
+            return null;
+          }
+        },
       });
       if (!availability.ok) {
         console.warn(`[zapi-send] ws=${workspaceId} group_refused code=${availability.code}`);

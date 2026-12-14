@@ -118,6 +118,45 @@ describe("grupo disponível na instância", () => {
     expect(live).not.toHaveBeenCalled();
   });
 
+  it("id da instância guardado como telefone não causa falsa ausência após confirmação live", async () => {
+    const live = liveOk(["351925990747@c.us"]);
+    expect(await checkGroupAvailability(GROUP, depsFor(WS_A, [], live, "3F2AB27A354CB2F2EFBFFA4054C6596D")))
+      .toEqual({ ok: true });
+    expect(live).toHaveBeenCalledWith(GROUP);
+  });
+
+  it("telefone inválido nunca dispensa confirmação de acesso pela instância", async () => {
+    const live = vi.fn(async () => parseLiveGroupResponse(404, null, GROUP));
+    expect(await checkGroupAvailability(GROUP, depsFor(WS_A, [], live, "3F2AB27A354CB2F2EFBFFA4054C6596D")))
+      .toEqual({ ok: false, code: "GROUP_NOT_AVAILABLE" });
+  });
+
+  it("confirma o próprio participante oculto por LID através do dispositivo da mesma instância", async () => {
+    const live = vi.fn(async () => parseLiveGroupResponse(200, {
+      phone: GROUP, participants: [{ phone: '123456789012345@lid', lid: '123456789012345' }],
+    }, GROUP));
+    const deps = depsFor(WS_A, [], live, PHONE);
+    deps.fetchInstanceIdentity = vi.fn(async () => ({ phone: PHONE, lid: '123456789012345@lid' }));
+    expect(await checkGroupAvailability(GROUP, deps)).toEqual({ ok: true });
+    expect(deps.fetchInstanceIdentity).toHaveBeenCalledOnce();
+  });
+
+  it("LID de outro dispositivo não autoriza o grupo", async () => {
+    const deps = depsFor(WS_A, [], vi.fn(async () => parseLiveGroupResponse(200, {
+      phone: GROUP, participants: [{ phone: '123456789012345@lid' }],
+    }, GROUP)), PHONE);
+    deps.fetchInstanceIdentity = async () => ({ lid: '999999999999999@lid' });
+    expect(await checkGroupAvailability(GROUP, deps)).toEqual({ ok: false, code: 'GROUP_NOT_AVAILABLE' });
+  });
+
+  it("falha ao ler identidade do dispositivo mantém o envio bloqueado", async () => {
+    const deps = depsFor(WS_A, [], vi.fn(async () => parseLiveGroupResponse(200, {
+      phone: GROUP, participants: [{ phone: '123456789012345@lid' }],
+    }, GROUP)), PHONE);
+    deps.fetchInstanceIdentity = async () => null;
+    expect(await checkGroupAvailability(GROUP, deps)).toEqual({ ok: false, code: 'GROUP_CHECK_FAILED' });
+  });
+
   it("grupo só de administradores é recusado quando a instância não é admin", async () => {
     const rows = [{ workspace_id: WS_A, group_id: GROUP, status: "ACTIVE", admin_only_message: true, is_admin: false }];
     expect(await checkGroupAvailability(GROUP, depsFor(WS_A, rows, liveOk()))).toEqual({ ok: false, code: "GROUP_ADMIN_ONLY" });

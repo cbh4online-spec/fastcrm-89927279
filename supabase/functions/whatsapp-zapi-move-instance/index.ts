@@ -12,6 +12,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { corsHeaders } from '../_shared/cors.ts';
 import { zapiCall, safeJson } from '../_shared/zapi.ts';
+import { normalizeZapiInstancePhone, resolveZapiInstancePhone } from '../_shared/zapiInstancePhone.ts';
 
 function jsonRes(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -162,7 +163,7 @@ Deno.serve(async (req) => {
 
     // 7. Refrescar status / phone
     let connected = false;
-    let phoneNumber: string | null = conn.phone_number;
+    let phoneNumber = normalizeZapiInstancePhone(conn.phone_number, conn.instance_id);
     let newStatus = conn.status;
     try {
       const statusRes = await zapiCall(creds, '/status');
@@ -171,9 +172,9 @@ Deno.serve(async (req) => {
       if (connected) {
         newStatus = 'connected';
         try {
-          const meRes = await zapiCall(creds, '/me');
+          const meRes = await zapiCall(creds, '/device');
           const meJson = await safeJson(meRes);
-          phoneNumber = meJson?.phone ?? meJson?.id ?? phoneNumber;
+          phoneNumber = resolveZapiInstancePhone(meJson, phoneNumber, conn.instance_id);
         } catch {}
       } else {
         newStatus = 'disconnected';

@@ -1,5 +1,5 @@
 /**
- * Envio de WhatsApp para grupos pela Z-API: regras puras (sem imports) para o
+ * Envio de WhatsApp para grupos pela Z-API: regras partilhadas para o
  * servidor (whatsapp-zapi-send) e para os testes (vitest).
  *
  * - Um grupo nunca é confundido com um contacto: o destino de grupo só aceita
@@ -11,6 +11,8 @@
  *   instância deixou e grupos só de administradores; a confirmação final é uma
  *   leitura à própria instância (GET /light-group-metadata/{id}), sem publicar nada.
  */
+
+import { normalizeZapiInstancePhone } from './zapiInstancePhone.ts';
 
 const GROUP_JID_SUFFIX = "@g.us";
 
@@ -149,7 +151,7 @@ export interface KnownGroupRow {
 
 /** Resultado da leitura à instância: `null` quando a leitura falhou (rede, 5xx). */
 export type LiveGroupCheck =
-  | { reachable: true; available: boolean; participants?: string[] | null; adminOnlyMessage?: boolean | null; isAdmin?: boolean | null }
+  | { reachable: true; available: boolean; participants?: string[] | null; participantLids?: string[]; adminOnlyMessage?: boolean | null; isAdmin?: boolean | null }
   | null;
 
 export interface GroupAvailabilityDeps {
@@ -159,12 +161,19 @@ export interface GroupAvailabilityDeps {
   fetchLiveGroup: (groupId: string) => Promise<LiveGroupCheck>;
   /** Número da instância (whatsapp_zapi_connections.phone_number), se conhecido. */
   instancePhone?: string | null;
+  /** Live identity from /device on this workspace's instance; never client supplied. */
+  fetchInstanceIdentity?: () => Promise<{ phone?: unknown; lid?: unknown } | null>;
 }
 
 const UNAVAILABLE_STATUSES = new Set(["LEFT", "REMOVED", "INACTIVE"]);
 
 function digitsOf(raw: unknown): string {
   return clean(raw).replace(/@.*$/, "").replace(/\D/g, "");
+}
+
+function lidOf(raw: unknown): string {
+  const value = clean(raw).replace(/@lid$/i, '');
+  return /^\d{5,}$/.test(value) ? value : '';
 }
 
 /**
@@ -191,13 +200,28 @@ export async function checkGroupAvailability(
   if (!live) return { ok: false, code: "GROUP_CHECK_FAILED" };
   if (!live.available) return { ok: false, code: "GROUP_NOT_AVAILABLE" };
 
-  const own = digitsOf(deps.instancePhone);
+  // An invalid saved instance ID cannot prove absence from the group.
+  // The workspace's live group check above remains mandatory.
+  const own = normalizeZapiInstancePhone(deps.instancePhone);
   if (own && Array.isArray(live.participants) && live.participants.length > 0) {
     const inGroup = live.participants.some((p) => {
       const d = digitsOf(p);
       return !!d && (d === own || d.endsWith(own) || own.endsWith(d));
     });
-    if (!inGroup) return { ok: false, code: "GROUP_NOT_AVAILABLE" };
+    if (!inGroup) {
+      // WhatsApp may conceal the instance's phone behind its LID in participants.
+      // Confirm that LID using the same instance's live device identity, never by guessing.
+      if (live.participantLids?.length && deps.fetchInstanceIdentity) {
+        const identity = await deps.fetchInstanceIdentity();
+        if (!identity) return { ok: false, code: "GROUP_CHECK_FAILED" };
+        const ownLid = lidOf(identity.lid);
+        if (!ownLid || !live.participantLids.includes(ownLid)) {
+          return { ok: false, code: "GROUP_NOT_AVAILABLE" };
+        }
+      } else {
+        return { ok: false, code: "GROUP_NOT_AVAILABLE" };
+      }
+    }
   }
   if (live.adminOnlyMessage === true && live.isAdmin === false) return { ok: false, code: "GROUP_ADMIN_ONLY" };
   return { ok: true };
@@ -229,5 +253,12 @@ export function parseLiveGroupResponse(
         .filter(Boolean)
     : null;
   const adminOnly = d.adminOnlyMessage === true || d.announcement === true ? true : d.adminOnlyMessage === false ? false : null;
-  return { reachable: true, available: true, participants, adminOnlyMessage: adminOnly, isAdmin: null };
+  const participantLids = Array.isArray(d.participants)
+    ? (d.participants as unknown[]).flatMap((p) => {
+        const row = p && typeof p === 'object' ? p as Record<string, unknown> : null;
+        return [row?.lid, ...[row?.phone ?? p].filter((v) => clean(v).endsWith('@lid'))]
+          .map(lidOf).filter(Boolean);
+      })
+    : [];
+  return { reachable: true, available: true, participants, participantLids, adminOnlyMessage: adminOnly, isAdmin: null };
 }
