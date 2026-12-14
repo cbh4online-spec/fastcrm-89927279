@@ -2,7 +2,7 @@
 
 Base analisada: `main` em `ca1e3b5` (PR 100–102 integrados), 13 dez 2026.
 
-## Parte 1 — Credenciais só no servidor (este PR)
+## Parte 1 — Credenciais só no servidor (PR 103, integrado e aplicado a 13 dez 2026)
 
 ### O que estava mal (confirmado no código)
 
@@ -52,35 +52,68 @@ SELECT (SELECT count(*) FROM public.ifthenpay_callback_logs WHERE query_params ?
        (SELECT count(*) FROM public.ifthenpay_payments WHERE metadata ? 'key') AS payments;
 ```
 
-## Parte 2 — Pagamento Ifthenpay na loja (plano, PR seguinte)
+## Parte 2 — Pagamento Ifthenpay na loja (PR seguinte)
 
-### Estado atual (confirmado no código)
+### Fluxo
+1. **Definições da loja → Pagamentos**: MB WAY e Multibanco têm «Processado por» Stripe ou Ifthenpay.
+   A Ifthenpay só pode ser escolhida quando a conta está ativa, o método está ligado e a chave existe
+   (estado lido pela RPC `payment_credentials_status`, nunca a chave). Grava-se `{ enabled, provider: "ifthenpay" }`;
+   com Stripe continua a gravar-se o booleano antigo. As regras de leitura estão em
+   `supabase/functions/_shared/storeIfthenpay.ts` e são as mesmas no browser (`src/lib/store/storePaymentMethods.ts`)
+   e no servidor.
+2. **Checkout** (`create-store-checkout`): o fornecedor vem de `store_settings.payment_methods` (o browser só envia o método).
+   O valor é o `total_payable` recalculado no servidor (preço da ficha + opções, portes, cupão). A encomenda fica
+   `awaiting_payment` com `payment_provider = 'ifthenpay'` e um `payment_status_token` aleatório. Gift cards e subscrições
+   são recusados com a Ifthenpay. Se a Ifthenpay falhar, a encomenda passa a `failed` e o cliente vê uma mensagem genérica.
+3. **Página do pagamento**: Multibanco mostra entidade, referência, valor e validade; MB WAY pede para aprovar na app.
+   A página pergunta o estado a `store-ifthenpay-status` (id da encomenda + token; nada mais é devolvido).
+4. **Callback** (`ifthenpay-callback`): chave anti-phishing (comparação em tempo constante, nunca gravada) →
+   pagamento pelo `orderId` **e** workspace → entidade/referência, se vierem, têm de coincidir → RPC
+   `store_ifthenpay_confirm_payment` (lock na linha, valor exato ao cêntimo, encomenda só deste workspace, criada para a
+   Ifthenpay e ainda por pagar). Só quem ganha a transição corre os efeitos de encomenda paga (os mesmos do Stripe,
+   agora em `_shared/storeOrderPaid.ts`: stock, entregáveis digitais, email, eventos) e cria o rascunho de fatura.
+   Um callback repetido devolve `duplicate` e não faz mais nada.
+5. **Expiração**: `store_expire_unpaid_ifthenpay()` (pg_cron, 5 em 5 minutos) passa a `expired` as encomendas e
+   pagamentos vencidos. MB WAY: 10 minutos (4 na app + margem). Multibanco: data devolvida pela Ifthenpay, senão
+   `ifthenpay_settings.expiry_days` (3 por omissão). Um pagamento que chegue depois de expirar é aceite (o dinheiro entrou)
+   e a encomenda fica paga com nota «confirmar stock e prazo».
+6. **Fatura**: `store_order_invoice_draft()` cria **um rascunho** por encomenda (índice único `uq_invoices_store_order`),
+   com linhas sem IVA a partir do preço com IVA, opções na descrição e portes. A emissão certificada automática não existe
+   no servidor hoje (o `invoicexpress-push-document` só cria rascunhos e precisa da sessão do utilizador), por isso fica
+   sempre rascunho para rever cliente, NIF e IVA.
 
-- `create-store-checkout` só fala com a Stripe: `mbway`/`multibanco` viram `payment_method_types` de uma sessão Stripe, e exige Stripe ativa mesmo para transferência bancária.
-- `StorePaymentSettings` liga/desliga métodos, sem escolher fornecedor; o texto diz «MB Way (requer Stripe…)».
-- `ifthenpay-create-payment` exige sessão de membro e recebe `amount` do browser; `ifthenpay_payments.reference_type='order'` existe mas nada o usa para encomendas da loja.
-- `ifthenpay-callback` marca o pagamento como pago e termina com `TODO (Fase 3)`; não toca na encomenda. A idempotência é «ler e depois escrever» (dois callbacks simultâneos podem passar os dois), não compara o valor pago com o devido e substitui a `metadata` inteira.
-- O pagamento confirmado pela Stripe (`store-webhook` → `runPaidSideEffects`) faz: transição atómica `pending → paid`, baixa de stock, entregáveis, emails, eventos de automação. **Não cria faturas.**
-- Não existe expiração de encomendas por pagar.
+### Ordem para pôr em produção
+1. Aplicar a migração **0253** no editor SQL (antes de publicar: o novo callback chama as RPCs da 0253).
+2. Implantar as funções `create-store-checkout`, `ifthenpay-callback`, `store-ifthenpay-status`, `store-webhook`.
+   `supabase/config.toml` passa a ter `verify_jwt = false` para `ifthenpay-callback` e `store-ifthenpay-status`
+   (a Ifthenpay não envia JWT; sem isto o callback pode estar a ser recusado antes de chegar ao código — por confirmar
+   nos registos).
+3. Publicar o frontend.
+4. Na Ifthenpay, confirmar que o URL de callback configurado é o do ecrã de definições (com `[AMOUNT]`).
 
-### Desenho proposto
+### Verificação só de leitura depois de aplicar
+```sql
+SELECT
+  (SELECT count(*) FROM pg_proc WHERE proname IN
+     ('store_ifthenpay_confirm_payment','store_expire_unpaid_ifthenpay','store_order_invoice_draft')) AS fns,
+  (SELECT count(*) FROM cron.job WHERE jobname = 'store-expire-unpaid-ifthenpay') AS cron_job,
+  (SELECT count(*) FROM information_schema.columns
+    WHERE table_name = 'store_orders' AND column_name IN ('payment_provider','payment_expires_at','payment_status_token')) AS cols;
+```
+Esperado: `fns = 3`, `cron_job = 1`, `cols = 3`.
 
-1. **Fornecedor por método e por loja** — `store_settings.payment_methods` passa a aceitar `{ mbway: { enabled, provider: "stripe" | "ifthenpay" }, multibanco: {…} }` (continua a ler o formato booleano atual = Stripe). O ecrã só deixa escolher Ifthenpay quando `ifthenpay_settings` está ativo, com o método ligado e a chave configurada (via `payment_credentials_status`).
-2. **Criação no servidor** — `create-store-checkout` decide o fornecedor a partir das definições da loja (nunca do browser). Para Ifthenpay: cria a encomenda com `status = 'awaiting_payment'`, `payment_provider = 'ifthenpay'`, e o pagamento com `reference_type='order'`, `reference_id = order.id`, `amount = breakdown.total_payable` (o mesmo cálculo do PR 102). Lógica comum extraída de `ifthenpay-create-payment` para `_shared/ifthenpayProvider.ts`. Uma encomenda tem no máximo um pagamento pendente (índice único parcial).
-3. **Apresentação** — página de encomenda pública por token (não pelo id): Multibanco mostra entidade, referência, valor e validade; MB WAY mostra «aprovar na app em 4 minutos» e consulta o estado. Nada disto expõe dados de outras encomendas.
-4. **Expiração** — `mb_expiry_date` (Multibanco) e +4 min (MB WAY, mais tolerância); `pg_cron` chama `store_expire_unpaid_orders()` que passa `awaiting_payment → expired` e o pagamento a `expired`, liberta reservas de gift card. Um callback que chegue depois da expiração com valor certo marca como paga e fica sinalizado para revisão (o dinheiro entrou).
-5. **Callback seguro e idempotente** — depois da chave anti-phishing válida: encontra o pagamento por `ifthenpay_order_id` **e** `workspace_id` do URL; confirma valor (`amount` = devido, ao cêntimo) e, no Multibanco, entidade/referência; transição atómica `UPDATE … SET status='paid' WHERE id=… AND status IN ('pending','expired') RETURNING` e só quem ganha a linha continua; depois `UPDATE store_orders … WHERE status IN ('awaiting_payment','expired')` também condicional; só então corre os mesmos efeitos do Stripe (`runPaidSideEffects` extraído para `_shared/storeOrderPaid.ts`, partilhado). Um callback repetido encontra o pagamento já pago e termina sem efeitos (sem segunda baixa de stock, email ou evento).
-6. **Faturas** — hoje nenhum pagamento da loja cria fatura; não acrescento isso sem decisão. Se for pedido, a fatura fica ligada por `store_order_id` com índice único, para nunca duplicar.
+### Testes
+- `src/test/payments/storeIfthenpayDb.test.ts` (PGlite, 17): sucesso, valor errado, callback repetido, isolamento entre
+  lojas, encomenda cancelada, expiração, pagamento depois de expirar, rascunho idempotente, permissões, restrição de estado.
+- `src/test/payments/storeIfthenpay.test.ts` (12): fornecedor por método, telemóvel, validade, valor, pedidos à API simulados.
+- `src/test/store/StoreCheckoutIfthenpay.test.tsx` e `storePaymentMethods.test.ts`: página da referência e definições.
+- `supabase/functions/ifthenpay-callback/__tests__` (Deno, 6): handler real com base simulada — chave errada, sucesso,
+  repetição simultânea, valor, referência, isolamento. O CI não corre testes Deno; correr com
+  `deno test --allow-all --import-map=import_map.json --no-check` dentro dessa pasta.
 
-### Migração prevista (0252)
-
-`store_orders.payment_provider`, `store_orders.payment_expires_at`, estado `expired`; `ifthenpay_payments` índice único parcial `(reference_type, reference_id) WHERE status='pending'`; outcome `rejected_amount` nos registos; função de expiração + `pg_cron`.
-
-### Testes previstos
-
-Sucesso Multibanco e MB WAY; chave errada; valor diferente; encomenda de outra loja (mesmo `orderId` com workspace diferente no URL); callback repetido e dois callbacks em simultâneo (um só decremento de stock e um só email); expiração e callback tardio; preço vindo do browser ignorado; método com fornecedor Stripe continua a ir para a Stripe.
-
-### Decisões pedidas antes de implementar
-
-- Criar fatura automaticamente quando a encomenda é paga (hoje não acontece em nenhum fornecedor)?
-- Validade da referência Multibanco por omissão (hoje `expiry_days` = 3)?
+### Em aberto
+- Validade do Multibanco: hoje 3 dias por omissão (configurável por conta Ifthenpay). Por decidir.
+- O cliente vê a referência só na página do checkout; falta enviá-la por email (se fechar a página, perde-a).
+- URLs da API (MB WAY `api/spg/payment/mbway`, Multibanco `api/multibanco/reference/init`) são os que já estavam no repo;
+  confirmar com a Ifthenpay num pagamento de teste.
+- Se os efeitos de encomenda paga falharem a meio (ex.: email), não há nova tentativa automática; a encomenda fica paga.

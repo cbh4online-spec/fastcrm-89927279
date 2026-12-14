@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
+import { enabledStorePaymentMethods } from "@/lib/store/storePaymentMethods";
 import { businessDaysLabel } from "@/lib/store/sellerInfo";
 import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
 import { EMPTY_STORE_POLICIES } from "@/lib/store/storePolicies";
@@ -61,7 +62,7 @@ export default function StoreTermsPage() {
   const storeName = settings?.store_name || "Loja";
   const vatRate = settings?.vat_rate ?? 23;
   const includeVat = settings?.prices_include_vat ?? true;
-  const methods = Object.entries((settings as any)?.payment_methods || {})
+  const methods = Object.entries(enabledStorePaymentMethods((settings as any)?.payment_methods || {}))
     .filter(([, on]) => on === true)
     .map(([k]) => PAYMENT_LABELS[k] || k);
   const st = (settings as any) || {};
