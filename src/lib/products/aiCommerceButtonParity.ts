@@ -40,7 +40,7 @@ export function buildButtonParityUpdate(
     const match = findUniqueCategoryByName(suggestion.ai_category, categories);
     if (match) {
       update.category = match.name;
-      update.category_id = match.id;
+      update.store_category_id = match.id;
     }
   }
 
