@@ -46,6 +46,7 @@ import { clearPendingTemplate, getPendingTemplate, subscribePendingTemplate } fr
 import { useCommunicationTemplates } from "@/hooks/useCommunicationTemplates";
 import { WhatsAppAttachmentTray } from "./WhatsAppAttachmentTray";
 import { useWhatsAppAttachmentSender } from "@/hooks/useWhatsAppAttachmentSender";
+import { ScheduleSendPopover } from "@/components/inbox/ScheduleSendPopover";
 import { addAttachments, type PendingAttachment } from "@/lib/whatsapp/attachmentSend";
 import { WA_ATTACHMENT_ACCEPT, WA_ATTACHMENT_MAX_FILES } from "../../../supabase/functions/_shared/whatsappAttachments";
 
@@ -59,6 +60,8 @@ interface AIMessageComposerProps {
   /** Devolve false (ou lança erro) quando a mensagem não foi enviada, para o rascunho ser mantido. */
   onSend: (message: string) => Promise<boolean | void>;
   onSendAndResolve?: (message: string) => Promise<boolean | void>;
+  /** Agendar a saída da mensagem (só texto). Devolve true quando ficou agendada. */
+  onSchedule?: (message: string, scheduledAtIso: string) => Promise<boolean>;
   isSending?: boolean;
   disabled?: boolean;
 }
@@ -69,7 +72,7 @@ export interface AIMessageComposerRef {
 }
 
 export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageComposerProps>(
-  ({ conversationId, messages, leadData, opportunityData, channel, templateContext, onSend, onSendAndResolve, isSending, disabled }, ref) => {
+  ({ conversationId, messages, leadData, opportunityData, channel, templateContext, onSend, onSendAndResolve, onSchedule, isSending, disabled }, ref) => {
     // O rascunho pertence à conversa: guarda-se por conversa e repõe-se ao voltar a ela.
     const [message, setMessageState] = useState(() => getDraft(conversationId));
     const setMessage = useCallback(
@@ -806,6 +809,18 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
                 channel={channel}
                 disabled={disabled || isSending}
               />
+              {onSchedule && (
+                <ScheduleSendPopover
+                  message={message}
+                  disabled={disabled || isSending || attachmentsBusy || hasPendingAttachments}
+                  disabledReason={hasPendingAttachments ? "Só é possível agendar mensagens de texto, sem anexos." : undefined}
+                  onSchedule={async (text, iso) => {
+                    const ok = await onSchedule(text, iso);
+                    if (ok) setMessage("");
+                    return ok;
+                  }}
+                />
+              )}
               <Button
                 onClick={handleSend}
                 disabled={(!message.trim() && !(supportsAttachments && hasPendingAttachments)) || isSending || disabled || attachmentsBusy}
