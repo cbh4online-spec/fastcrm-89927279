@@ -6,6 +6,7 @@ import { corsHeaders } from '../_shared/cors.ts';
 import { zapiCall, safeJson, type ZapiCredentials } from '../_shared/zapi.ts';
 import { verifyWorkerRequest } from '../_shared/sdr-engine/workerAuth.ts';
 import { consumeWorkerDispatch, parseSdrBinding } from '../_shared/sdr-engine/transportGuard.ts';
+import { fileExtension, isWorkspaceAttachmentPath } from '../_shared/whatsappAttachments.ts';
 
 interface ButtonOption {
   id?: string;
@@ -30,6 +31,10 @@ interface SendBody {
     caption?: string;
     fileName?: string;
     ptt?: boolean; // Push-to-talk (audio only)
+    /** Anexo no bucket privado inbox-media: o histórico guarda o caminho, nunca o endereço assinado. */
+    storagePath?: string;
+    mimeType?: string;
+    size?: number;
   };
   // Optional buttons (interactive)
   buttons?: ButtonOption[];
@@ -91,6 +96,10 @@ Deno.serve(async (req) => {
     if (!message && !media) return jsonRes({ error: 'message or media required' }, 400);
 
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+
+    if (media?.storagePath && !isWorkspaceAttachmentPath(workspaceId, media.storagePath)) {
+      return jsonRes({ error: 'attachment_not_in_workspace' }, 403);
+    }
 
     if (worker.ok) {
       if (worker.workspaceId !== workspaceId || groupId || !phone || media || buttons?.length) {
@@ -239,11 +248,19 @@ Deno.serve(async (req) => {
           zapiBody = { ...destPayload, video: media.url, caption: media.caption || '' };
           messagePreview = media.caption || '[Vídeo]';
           break;
-        case 'document':
-          zapiPath = '/send-document/' + (media.fileName?.split('.').pop() || 'pdf');
-          zapiBody = { ...destPayload, document: media.url, fileName: media.fileName || 'file' };
-          messagePreview = `[Documento: ${media.fileName || 'file'}]`;
+        case 'document': {
+          // A Z-API exige a extensão no caminho (/send-document/{ext}).
+          const ext = fileExtension(media.fileName) || 'pdf';
+          zapiPath = '/send-document/' + ext;
+          zapiBody = {
+            ...destPayload,
+            document: media.url,
+            fileName: media.fileName || 'file',
+            ...(media.caption ? { caption: media.caption } : {}),
+          };
+          messagePreview = media.caption || `[Documento: ${media.fileName || 'file'}]`;
           break;
+        }
         default:
           return jsonRes({ error: 'Tipo de mídia não suportado' }, 400);
       }
@@ -259,7 +276,8 @@ Deno.serve(async (req) => {
       zapiBody.delayMessage = Math.round(delaySeconds);
     }
 
-    console.log(`[zapi-send] ws=${workspaceId} to=${targetPhone || targetGroupId} type=${buttons ? 'buttons' : media?.type || 'text'}`);
+    // Sem número completo, endereços, tokens nem conteúdo nos registos.
+    console.log(`[zapi-send] ws=${workspaceId} dest=${isGroup ? 'group' : 'phone'} type=${buttons ? 'buttons' : media?.type || 'text'}`);
 
     const res = await zapiCall(creds, zapiPath, {
       method: 'POST',
@@ -268,7 +286,7 @@ Deno.serve(async (req) => {
     const zapiResp = await safeJson(res);
 
     if (!res.ok) {
-      console.error('[zapi-send] Z-API error', res.status, zapiResp);
+      console.error('[zapi-send] Z-API error', res.status, typeof zapiResp?.error === 'string' ? zapiResp.error.slice(0, 120) : '');
       return jsonRes({
         error: 'Falha ao enviar via Z-API',
         details: zapiResp?.error || zapiResp?.message || `HTTP ${res.status}`,
@@ -326,7 +344,13 @@ Deno.serve(async (req) => {
 
     if (convId) {
       const attachments = media
-        ? [{ type: media.type, url: media.url, name: media.fileName, caption: media.caption, ptt: media.ptt || false }]
+        ? media.storagePath
+          ? [{
+              type: media.type, name: media.fileName, mime: media.mimeType, size: media.size,
+              storage_path: media.storagePath, status: 'sent',
+              ...(media.caption ? { caption: media.caption } : {}),
+            }]
+          : [{ type: media.type, url: media.url, name: media.fileName, caption: media.caption, ptt: media.ptt || false }]
         : [];
 
       await admin.from('messages').insert({
