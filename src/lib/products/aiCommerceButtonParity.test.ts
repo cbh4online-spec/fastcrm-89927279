@@ -55,11 +55,11 @@ describe("buildButtonParityUpdate", () => {
   it("só aceita a categoria quando corresponde a uma existente e grava o id", () => {
     const update = buildButtonParityUpdate({ name: "x", sku: "y" }, suggestion, categories);
     expect(update.category).toBe("Câmaras Bullet");
-    expect(update.category_id).toBe("c1");
+    expect(update.store_category_id).toBe("c1");
 
     const none = buildButtonParityUpdate({ name: "x", sku: "y" }, { ...suggestion, ai_category: "Nova categoria" }, categories);
     expect(none).not.toHaveProperty("category");
-    expect(none).not.toHaveProperty("category_id");
+    expect(none).not.toHaveProperty("store_category_id");
   });
 
   it("dados técnicos só entram em campos vazios e nunca há preços, GTIN ou MPN", () => {
