@@ -20,6 +20,12 @@ import {
 } from "../_shared/whatsappAttachments.ts";
 import { findOrCreateWascriptConversation } from "../_shared/wascriptInbox.ts";
 
+/** Recusas de destino/grupo vindas de whatsapp-zapi-send (ver _shared/whatsappGroupSend.ts). */
+const GROUP_REFUSAL_CODES = new Set([
+  "INVALID_GROUP_ID", "INVALID_RECIPIENT", "CONVERSATION_TARGET_MISMATCH",
+  "GROUP_NOT_AVAILABLE", "GROUP_ADMIN_ONLY", "GROUP_CHECK_FAILED",
+]);
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -216,7 +222,7 @@ Deno.serve(async (req) => {
     // Encaminha conforme adapter
     const provider = (instance.provider_name as string) ?? "zapi";
 
-    let result: { success: boolean; providerMessageId?: string | null; error?: string };
+    let result: { success: boolean; providerMessageId?: string | null; error?: string; code?: string };
 
     if (provider === "zapi" || provider === "zapy") {
       // Reutiliza a função existente, mas em formato adaptado.
@@ -290,9 +296,14 @@ Deno.serve(async (req) => {
       );
 
       if (sendErr) {
-        result = { success: false, error: sendErr.message };
+        // Respostas 4xx da whatsapp-zapi-send (ex.: grupo indisponível) trazem a razão no corpo.
+        let detail: { error?: string; code?: string } | null = null;
+        try {
+          detail = await (sendErr as { context?: Response }).context?.clone().json() ?? null;
+        } catch { /* corpo não JSON */ }
+        result = { success: false, error: detail?.error || sendErr.message, code: detail?.code };
       } else if (sendData?.error) {
-        result = { success: false, error: sendData.error };
+        result = { success: false, error: sendData.error, code: sendData.code };
       } else {
         if (body.mediaUrl && validCtaUrl) {
           const ctaPrompt =
@@ -489,7 +500,13 @@ Deno.serve(async (req) => {
         });
       }
       // Anexos não têm alternativa pelo WhatsApp Web: o erro é mostrado e o ficheiro fica para nova tentativa.
-      return json({ error: result.error ?? "Falha ao enviar", code: prepared ? "PROVIDER_ERROR" : undefined, fallback: !prepared }, 200);
+      // Grupos não têm alternativa pelo WhatsApp Web (wa.me abre só contactos individuais).
+      const isGroupSend = !!body.groupId || GROUP_REFUSAL_CODES.has(result.code ?? "");
+      return json({
+        error: result.error ?? "Falha ao enviar",
+        code: result.code ?? (prepared ? "PROVIDER_ERROR" : undefined),
+        fallback: !prepared && !isGroupSend,
+      }, 200);
     }
 
     // Enriquecer mensagem persistida com metadata WhatsApp Pro (se já criada)
