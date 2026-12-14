@@ -24,6 +24,7 @@ import {
 import type { StoreCategory, StoreProduct } from "@/hooks/useStoreProducts";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 import { useStoreBusinessPage } from "@/hooks/store/useStoreBusinessPage";
+import { StoreThemeToggle } from "@/components/store/theme/StoreThemeToggle";
 
 interface StoreHeaderProps {
   storeName?: string;
@@ -217,7 +218,7 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
               </motion.div>
             ) : (
               <motion.div key="search-btn" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setSearchOpen(true)}>
+                <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setSearchOpen(true)} aria-label="Pesquisar">
                   <Search className="h-5 w-5" />
                 </Button>
               </motion.div>
@@ -231,9 +232,11 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
             compact
           />
 
+          <StoreThemeToggle />
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9">
+              <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Conta">
                 <User className="h-5 w-5" />
               </Button>
             </DropdownMenuTrigger>
@@ -284,6 +287,7 @@ export function StoreHeader({ storeName = "Loja", logoUrl, onSearch, workspaceSl
             size="icon"
             className="relative h-9 w-9"
             onClick={() => setIsOpen(true)}
+            aria-label={totalItems > 0 ? `Carrinho, ${totalItems} artigos` : "Carrinho"}
           >
             <ShoppingBag className="h-5 w-5" />
             <AnimatePresence>

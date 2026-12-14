@@ -64,7 +64,7 @@ export function StoreVolumeDiscountTable({
                     {currency}{rule.pricePerUnit.toFixed(2)}
                   </td>
                   <td className="px-3 py-2 text-right">
-                    <Badge variant="secondary" className="text-[10px] bg-green-50 text-green-700 border-green-200">
+                    <Badge variant="secondary" className="text-[10px] bg-green-50 text-green-700 border-green-200 dark:bg-green-950/30 dark:text-green-400 dark:border-green-800">
                       -{rule.discount}%
                     </Badge>
                   </td>

@@ -234,7 +234,7 @@ function FurnitureHero({
           {description && <p className="mt-3 text-sm opacity-90 sm:text-base">{description}</p>}
           <a
             href="#catalogo"
-            className="mt-6 inline-flex items-center rounded-full bg-white px-5 py-2.5 text-sm font-medium text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
+            className="light mt-6 inline-flex items-center rounded-full bg-white px-5 py-2.5 text-sm font-medium text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
           >
             Ver produtos
           </a>

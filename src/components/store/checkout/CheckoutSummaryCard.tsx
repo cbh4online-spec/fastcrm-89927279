@@ -134,8 +134,8 @@ export function CheckoutSummaryCard({
         )}
         {appliedGiftCard && giftCardAmount > 0 && (
           <div className="flex justify-between text-sm">
-            <span className="text-purple-600">Gift Card</span>
-            <span className="text-purple-600 font-medium">-€{formatMoney(giftCardAmount)}</span>
+            <span className="text-purple-600 dark:text-purple-400">Gift Card</span>
+            <span className="text-purple-600 font-medium dark:text-purple-400">-€{formatMoney(giftCardAmount)}</span>
           </div>
         )}
         {effectiveShippingCost > 0 && selectedCttOptionName && (
