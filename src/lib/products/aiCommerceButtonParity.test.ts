@@ -47,6 +47,11 @@ describe("buildButtonParityUpdate", () => {
     expect(update.seo_title).toBe("Câmara ColorVu 4 MP");
   });
 
+  it("não substitui um MPN já preenchido", () => {
+    const update = buildButtonParityUpdate({ name: "x", sku: "DS-1", mpn: "MPN-REAL" }, suggestion, categories);
+    expect(update).not.toHaveProperty("mpn");
+  });
+
   it("só aceita a categoria quando corresponde a uma existente e grava o id", () => {
     const update = buildButtonParityUpdate({ name: "x", sku: "y" }, suggestion, categories);
     expect(update.category).toBe("Câmaras Bullet");
@@ -66,7 +71,8 @@ describe("buildButtonParityUpdate", () => {
     expect(update).not.toHaveProperty("brand");
     expect(update.model).toBe("DS-2CD2T47G2");
     expect(update.specifications).toEqual({ Resolução: "8 MP", Lente: "2,8 mm" });
-    for (const key of ["price", "public_price", "cost_price", "stock", "gtin", "mpn"]) {
+    expect(update.mpn).toBe("y");
+    for (const key of ["price", "public_price", "cost_price", "stock", "gtin"]) {
       expect(update).not.toHaveProperty(key);
     }
   });

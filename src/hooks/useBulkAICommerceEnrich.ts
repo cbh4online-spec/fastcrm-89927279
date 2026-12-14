@@ -14,7 +14,7 @@
  * Antes, quando falta o nome real ou as especificações, faz a pesquisa pelo código
  * para a IA partir de dados reais do artigo (essa pesquisa não grava categoria).
  *
- * Nunca escreve preços, stock, GTIN ou MPN — apenas conteúdo descritivo/semântico.
+ * Nunca escreve preços, stock ou GTIN; o MPN só recebe o SKU quando está vazio.
  */
 import { useCallback, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -169,7 +169,7 @@ export function useBulkAICommerceEnrich() {
           const { data: current, error: readError } = await supabase
             .from("products")
             .select(
-              "id, workspace_id, name, sku, category, short_description, commercial_description, target_audience, problem_solved, seo_title, seo_description, main_benefits, features, use_cases, schema_type, brand, manufacturer, model, warranty_months, warranty_type, specifications",
+              "id, workspace_id, name, sku, category, short_description, commercial_description, target_audience, problem_solved, seo_title, seo_description, main_benefits, features, use_cases, schema_type, brand, manufacturer, model, warranty_months, warranty_type, specifications, mpn",
             )
             .eq("id", target.id)
             .maybeSingle();
