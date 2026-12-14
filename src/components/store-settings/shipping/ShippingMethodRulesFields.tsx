@@ -18,7 +18,7 @@ const MODE_LABELS: Record<string, string> = {
 const SERVICE_HINTS: Record<ShippingServiceType, string> = {
   transport: "Entrega na morada: usa zonas, escalões de peso ou preço base.",
   pickup: "O cliente recolhe: sem destino nem peso. Indique o local na descrição.",
-  assembly: "Serviço à parte: não aparece como forma de entrega nem é cobrado no checkout.",
+  assembly: "Serviço opcional: o cliente escolhe-o no checkout, produto a produto. Preço por produto (ficha) ou por categoria (abaixo); sem preço aparece «Montagem sob orçamento».",
 };
 
 interface Props {

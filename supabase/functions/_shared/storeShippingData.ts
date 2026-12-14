@@ -6,8 +6,8 @@ import { parseStoreOptions, validateStoreOptionSelection, withOptionAvailability
 
 const BASE_FIELDS =
   "id, name, description, is_active, base_price, free_shipping_threshold, estimated_delivery, sort_order, shipping_zones(name, countries, weight_rules, flat_price, is_active)";
-/** service_type e applies_to vêm da migração 0252. */
-const FULL_FIELDS = `${BASE_FIELDS}, service_type, applies_to`;
+/** service_type, applies_to e assembly_pricing vêm da migração 0252. */
+const FULL_FIELDS = `${BASE_FIELDS}, service_type, applies_to, assembly_pricing`;
 
 /** Coluna inexistente (migração por aplicar): PostgREST 42703 / PGRST204. */
 export function isMissingColumnError(error: { code?: string; message?: string } | null | undefined): boolean {
@@ -78,4 +78,24 @@ export function lineAvailabilityMode(
   const chosen = Array.isArray(options) ? (options as Array<{ kind?: unknown; group?: unknown; value?: unknown }>) : [];
   const facts = groups.length > 0 ? withOptionAvailability(product, validateStoreOptionSelection(groups, chosen).availability) : product;
   return effectiveStoreAvailability(facts as any, storeDefault)?.mode ?? "in_stock";
+}
+
+/**
+ * Categoria-mãe de cada categoria de produto da MESMA loja (para o preço de montagem por
+ * categoria valer nas subcategorias). Falha suave: sem leitura = só a categoria direta.
+ */
+export async function loadCategoryParents(supabase: any, workspaceId: string): Promise<Map<string, string | null>> {
+  const parents = new Map<string, string | null>();
+  try {
+    const { data, error } = await supabase
+      .from("product_categories")
+      .select("id, parent_id")
+      .eq("workspace_id", workspaceId)
+      .limit(5000);
+    if (error) return parents;
+    for (const c of data || []) parents.set(String(c.id), c.parent_id ? String(c.parent_id) : null);
+  } catch {
+    // sem hierarquia
+  }
+  return parents;
 }

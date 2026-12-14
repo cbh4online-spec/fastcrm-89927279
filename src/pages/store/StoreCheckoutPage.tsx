@@ -124,6 +124,8 @@ export default function StoreCheckoutPage() {
           shippingCost: pricing.effectiveShippingCost,
           shippingMethodName: pricing.selectedShippingOption?.name || undefined,
           shippingCountry: pricing.requiresShipping ? pricing.shippingCountry || undefined : undefined,
+          // Só os produtos: o preço da montagem é sempre o da ficha/categoria, calculado no servidor
+          ...((pricing.selectedAssemblyIds ?? []).length > 0 ? { assemblyProductIds: pricing.selectedAssemblyIds } : {}),
           abandonedCartId: abandonedCartId || undefined,
           paymentMethod: selectedPaymentMethod,
           successUrl: `${getPublicBaseUrl()}/store/${wsSlug}/success`,
@@ -308,6 +310,9 @@ export default function StoreCheckoutPage() {
                   shippingCountry={pricing.shippingCountry}
                   servedCountries={pricing.servedCountries}
                   onCountryChange={pricing.setShippingCountry}
+                  assemblyOffers={pricing.assemblyOffers}
+                  selectedAssemblyIds={pricing.selectedAssemblyIds}
+                  onToggleAssembly={pricing.toggleAssembly}
                   enabledPaymentMethods={paymentMethods}
                   selectedPaymentMethod={selectedPaymentMethod}
                   onSelectPaymentMethod={setSelectedPaymentMethod}
@@ -349,6 +354,7 @@ export default function StoreCheckoutPage() {
                 onRemoveGiftCard={() => pricing.setAppliedGiftCard(null)}
                 giftCardAmount={pricing.giftCardAmount}
                 effectiveShippingCost={pricing.effectiveShippingCost}
+                assemblyAmount={pricing.assemblyAmount}
                 selectedCttOptionName={pricing.selectedShippingOption?.name}
                 finalTotal={pricing.finalTotal}
                 deliveryDetails={offers.deliveryDetails}

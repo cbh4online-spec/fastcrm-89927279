@@ -27,7 +27,7 @@ export interface ShippingZoneConfig {
  * Tipo de serviço do método (shipping_methods.service_type, migração 0252):
  *  - transport: transporte até à morada (zonas + escalões de peso, como até aqui);
  *  - pickup: recolha pelo cliente (sem destino nem peso; preço = preço base do método);
- *  - assembly: montagem — serviço à parte, nunca oferecido como forma de entrega no checkout.
+ *  - assembly: montagem — serviço opcional à parte (storeAssembly.ts), nunca uma forma de entrega.
  * Sem coluna (migração por aplicar) = transport, o comportamento anterior.
  */
 export type ShippingServiceType = "transport" | "pickup" | "assembly";
@@ -64,6 +64,8 @@ export interface ShippingMethodConfig {
   description?: string | null;
   service_type?: ShippingServiceType | string | null;
   applies_to?: ShippingAppliesTo | null;
+  /** Só montagem: preços por categoria { by_category: { id: preço } } (migração 0252). */
+  assembly_pricing?: unknown;
   shipping_zones?: ShippingZoneConfig[] | null;
 }
 
@@ -400,7 +402,7 @@ export interface ShippingSetupWarning {
     | "zone_without_cost_rule"
     | "weight_rules_start_above_zero"
     | "pickup_without_location"
-    | "assembly_not_in_checkout"
+    | "assembly_without_prices"
     | "products_missing_weight"
     | "products_without_method";
   severity: ShippingSetupSeverity;
@@ -438,14 +440,15 @@ export function shippingSetupWarnings(methods: ShippingMethodConfig[], products:
       out.push({ code: "missing_estimate", severity: "warning", methodId: m.id, message: `«${m.name}»: sem prazo indicado. No checkout não aparece nenhum prazo para este método.` });
     }
     if (type === "assembly") {
-      out.push({
-        code: "assembly_not_in_checkout",
-        severity: "info",
-        methodId: m.id,
-        message: `«${m.name}» é montagem: não aparece como forma de entrega nem é cobrada no checkout.`,
-      });
-      if (price === 0) {
-        out.push({ code: "zero_price_unconfirmed", severity: "warning", methodId: m.id, message: `«${m.name}»: montagem com preço 0 €. Confirme se é gratuita.` });
+      const by = m.assembly_pricing && typeof m.assembly_pricing === "object" ? (m.assembly_pricing as any).by_category : null;
+      const hasCategoryPrices = !!by && typeof by === "object" && Object.values(by).some((v) => Number(v) > 0);
+      if (!hasCategoryPrices) {
+        out.push({
+          code: "assembly_without_prices",
+          severity: "warning",
+          methodId: m.id,
+          message: `«${m.name}»: sem preços por categoria. Os produtos sem preço de montagem na ficha aparecem como «Montagem sob orçamento» e não são cobrados.`,
+        });
       }
       continue;
     }

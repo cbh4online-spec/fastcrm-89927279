@@ -2,8 +2,9 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Lock, Loader2, Info } from "lucide-react";
 import { CheckoutShippingSection } from "./CheckoutShippingSection";
+import { CheckoutAssemblySection } from "./CheckoutAssemblySection";
 import { CheckoutPaymentMethodPicker, type PaymentMethodType } from "./CheckoutPaymentMethodPicker";
-import type { StoreShippingOption } from "./useCheckoutPricing";
+import type { StoreAssemblyOffer, StoreShippingOption } from "./useCheckoutPricing";
 
 const BUTTON_LABELS: Record<PaymentMethodType, string> = {
   stripe_card: "Pagar com Cartão",
@@ -32,6 +33,10 @@ interface CheckoutPaymentStepProps {
   shippingCountry: string;
   servedCountries: string[];
   onCountryChange: (country: string) => void;
+  // Montagem opcional
+  assemblyOffers?: StoreAssemblyOffer[];
+  selectedAssemblyIds?: string[];
+  onToggleAssembly?: (productId: string, checked: boolean) => void;
   // Payment methods
   enabledPaymentMethods: Record<string, boolean>;
   selectedPaymentMethod: PaymentMethodType;
@@ -62,6 +67,9 @@ export function CheckoutPaymentStep({
   shippingCountry,
   servedCountries,
   onCountryChange,
+  assemblyOffers = [],
+  selectedAssemblyIds = [],
+  onToggleAssembly,
   enabledPaymentMethods,
   selectedPaymentMethod,
   onSelectPaymentMethod,
@@ -99,6 +107,10 @@ export function CheckoutPaymentStep({
           servedCountries={servedCountries}
           onCountryChange={onCountryChange}
         />
+      )}
+
+      {onToggleAssembly && (
+        <CheckoutAssemblySection offers={assemblyOffers} selectedIds={selectedAssemblyIds} onToggle={onToggleAssembly} />
       )}
 
       <CheckoutPaymentMethodPicker

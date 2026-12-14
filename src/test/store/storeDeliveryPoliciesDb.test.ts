@@ -39,11 +39,14 @@ describe("0252 entrega e condições por loja", () => {
       { name: "Método A", base_price: "3.95", service_type: "transport", applies_to: {}, is_active: true },
       { name: "Método B", base_price: "0", service_type: "transport", applies_to: {}, is_active: true },
     ]);
+    const pricing = await db.query<{ assembly_pricing: unknown }>("SELECT DISTINCT assembly_pricing FROM public.shipping_methods");
+    expect(pricing.rows).toEqual([{ assembly_pricing: {} }]);
   });
 
   it("recusa tipos de serviço desconhecidos e regras que não são objeto", async () => {
     await expect(db.query("UPDATE public.shipping_methods SET service_type = 'drone'")).rejects.toThrow();
     await expect(db.query("UPDATE public.shipping_methods SET applies_to = '[]'::jsonb")).rejects.toThrow();
+    await expect(db.query("UPDATE public.shipping_methods SET assembly_pricing = '[]'::jsonb")).rejects.toThrow();
     await expect(db.query("UPDATE public.store_settings SET store_policies = '\"x\"'::jsonb")).rejects.toThrow();
   });
 

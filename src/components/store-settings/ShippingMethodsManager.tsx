@@ -19,6 +19,7 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { methodServiceType, SHIPPING_SERVICE_TYPES } from "@/lib/store/storeShipping";
 import { ShippingSetupWarningsCard } from "./shipping/ShippingSetupWarningsCard";
 import { ShippingMethodRulesFields, appliesToSummary } from "./shipping/ShippingMethodRulesFields";
+import { AssemblyCategoryPricesFields } from "./shipping/AssemblyCategoryPricesFields";
 
 const COUNTRY_OPTIONS = [
   { code: "PT", label: "Portugal" },
@@ -278,8 +279,14 @@ export function ShippingMethodsManager() {
                     <Badge variant="outline">
                       {SHIPPING_SERVICE_TYPES.find((t) => t.value === methodServiceType(method as any))?.label}
                     </Badge>
-                    <Badge variant="outline">€{method.base_price.toFixed(2)}</Badge>
-                    {method.free_shipping_threshold && (
+                    {methodServiceType(method as any) === "assembly" ? (
+                      <Badge variant="outline">
+                        {Object.keys(method.assembly_pricing?.by_category ?? {}).length} categoria(s) com preço
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline">€{method.base_price.toFixed(2)}</Badge>
+                    )}
+                    {methodServiceType(method as any) !== "assembly" && method.free_shipping_threshold && (
                       <Badge variant="outline" className="text-green-600">Grátis &gt; €{method.free_shipping_threshold}</Badge>
                     )}
                   </div>
@@ -610,6 +617,13 @@ export function ShippingMethodsManager() {
               productTypes={productTypes}
               onChange={(next) => setEditingMethod((p) => p && { ...p, ...next })}
             />
+            {editingMethod?.service_type === "assembly" ? (
+              <AssemblyCategoryPricesFields
+                value={editingMethod?.assembly_pricing}
+                categories={categories}
+                onChange={(next) => setEditingMethod((p) => p && { ...p, assembly_pricing: next })}
+              />
+            ) : (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Preço base (€)</Label>
@@ -620,6 +634,7 @@ export function ShippingMethodsManager() {
                 <Input type="number" step="0.01" min="0" value={editingMethod?.free_shipping_threshold ?? ""} onChange={(e) => setEditingMethod((p) => p && { ...p, free_shipping_threshold: e.target.value ? parseFloat(e.target.value) : null })} placeholder="Sem limite" />
               </div>
             </div>
+            )}
             <div className="space-y-2">
               <Label>Prazo indicado ao cliente</Label>
               <Input value={editingMethod?.estimated_delivery || ""} onChange={(e) => setEditingMethod((p) => p && { ...p, estimated_delivery: e.target.value })} placeholder="Vazio = «Prazo a confirmar pela loja»" />

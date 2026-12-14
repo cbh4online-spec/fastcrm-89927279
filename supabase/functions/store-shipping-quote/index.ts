@@ -5,7 +5,8 @@
 // É só uma cotação: a create-store-checkout recalcula tudo no servidor.
 import { createClient } from "@supabase/supabase-js";
 import { describeShippingIssue, quoteStoreShipping } from "../_shared/storeShipping.ts";
-import { lineAvailabilityMode, loadShippingMethods, toShippingLines } from "../_shared/storeShippingData.ts";
+import { lineAvailabilityMode, loadCategoryParents, loadShippingMethods, toShippingLines } from "../_shared/storeShippingData.ts";
+import { quoteStoreAssembly } from "../_shared/storeAssembly.ts";
 import { loadStoreAvailabilityDefault } from "../_shared/store-pricing.ts";
 
 const corsHeaders = {
@@ -51,20 +52,31 @@ Deno.serve(async (req) => {
     const storeDefault = await loadStoreAvailabilityDefault(supabase, workspaceId);
     const byId = new Map((products || []).map((p: any) => [p.id, p]));
     const subtotal = Number(subtotalAfterDiscount);
+    const lines = toShippingLines(
+      cart.map((i) => ({
+        ...i,
+        availabilityMode: byId.has(i.productId) ? lineAvailabilityMode(byId.get(i.productId) as any, i.options, storeDefault) : null,
+      })),
+      (products || []) as any[],
+    );
     const quote = quoteStoreShipping({
       methods,
-      lines: toShippingLines(
-        cart.map((i) => ({
-          ...i,
-          availabilityMode: byId.has(i.productId) ? lineAvailabilityMode(byId.get(i.productId) as any, i.options, storeDefault) : null,
-        })),
-        (products || []) as any[],
-      ),
+      lines,
       country: typeof country === "string" ? country : null,
       subtotalForFreeShipping: Number.isFinite(subtotal) && subtotal > 0 ? subtotal : 0,
     });
+    // Montagem opcional (só se a loja tiver um método de montagem ativo): preço da ficha ou da
+    // categoria; sem preço = «Montagem sob orçamento». A create-store-checkout recalcula.
+    const hasAssembly = methods.some((m) => m.service_type === "assembly");
+    const assembly = hasAssembly
+      ? quoteStoreAssembly({
+          methods,
+          lines: lines.map((l) => ({ ...l, metadata: (byId.get(l.productId) as any)?.metadata })),
+          categoryParents: await loadCategoryParents(supabase, workspaceId),
+        })
+      : [];
 
-    return json({ success: true, ...quote, messages: quote.issues.map(describeShippingIssue) });
+    return json({ success: true, ...quote, assembly, messages: quote.issues.map(describeShippingIssue) });
   } catch (err) {
     console.error("[STORE-SHIPPING-QUOTE]", err instanceof Error ? err.message : String(err));
     return json({ success: false, error: "Não foi possível calcular os portes" }, 500);

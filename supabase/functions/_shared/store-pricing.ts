@@ -21,6 +21,7 @@ import {
   parseStoreAvailabilityDefault,
   type StoreAvailabilityDefault,
 } from "./storeAvailability.ts";
+import type { AssemblyChargeLine } from "./storeAssembly.ts";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -104,6 +105,9 @@ export interface PricingBreakdown {
   items_normalized: NormalizedItem[];
   coupon_id: string | null;
   coupon_code: string | null;
+  /** Montagem escolhida pelo cliente (linha à parte; sem cupão nem portes grátis). Só quando > 0. */
+  assembly_amount?: number;
+  assembly_lines?: AssemblyChargeLine[];
 }
 
 const log = (msg: string, data?: unknown) =>
@@ -367,6 +371,7 @@ export function calculateOrderTotals(
   shippingCost: number,
   giftCardReserved: number,
   currency: string,
+  assemblyLines: AssemblyChargeLine[] = [],
 ): PricingBreakdown {
   const subtotal = normalized.reduce((s, i) => s + i.unit_price * i.quantity, 0);
   const roundedSubtotal = Math.round(subtotal * 100) / 100;
@@ -386,7 +391,9 @@ export function calculateOrderTotals(
   }
 
   const afterDiscount = Math.round((roundedSubtotal - discountAmount) * 100) / 100;
-  const withShipping = Math.round((afterDiscount + shippingCost) * 100) / 100;
+  // Montagem: valor à parte, calculado no servidor (storeAssembly.ts); o cupão não se aplica.
+  const assemblyAmount = Math.round(assemblyLines.reduce((s, l) => s + (Number(l.total) || 0), 0) * 100) / 100;
+  const withShipping = Math.round((afterDiscount + shippingCost + assemblyAmount) * 100) / 100;
   const totalPayable = Math.max(0, Math.round((withShipping - giftCardReserved) * 100) / 100);
 
   const breakdown: PricingBreakdown = {
@@ -399,12 +406,14 @@ export function calculateOrderTotals(
     items_normalized: normalized,
     coupon_id: coupon?.id ?? null,
     coupon_code: coupon?.code ?? null,
+    ...(assemblyAmount > 0 ? { assembly_amount: assemblyAmount, assembly_lines: assemblyLines } : {}),
   };
 
   log("Order totals calculated", {
     subtotal: roundedSubtotal,
     discount: discountAmount,
     shipping: shippingCost,
+    assembly: assemblyAmount,
     gcReserved: giftCardReserved,
     totalPayable,
   });

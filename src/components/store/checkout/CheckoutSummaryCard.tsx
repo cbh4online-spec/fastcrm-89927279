@@ -25,6 +25,8 @@ interface CheckoutSummaryCardProps {
   onRemoveGiftCard: () => void;
   giftCardAmount: number;
   effectiveShippingCost: number;
+  /** Montagem escolhida (linha à parte; o servidor recalcula). */
+  assemblyAmount?: number;
   selectedCttOptionName?: string;
   finalTotal: number;
   /** Produto → texto de prazo atual (null enquanto carrega). */
@@ -48,6 +50,7 @@ export function CheckoutSummaryCard({
   onRemoveGiftCard,
   giftCardAmount,
   effectiveShippingCost,
+  assemblyAmount = 0,
   selectedCttOptionName,
   finalTotal,
   deliveryDetails,
@@ -152,6 +155,12 @@ export function CheckoutSummaryCard({
               <Truck className="h-3 w-3" /> Envio
             </span>
             <span className="text-green-600 font-medium">Grátis</span>
+          </div>
+        )}
+        {assemblyAmount > 0 && (
+          <div className="flex justify-between text-sm" data-testid="summary-assembly">
+            <span className="text-muted-foreground">Montagem</span>
+            <span>€{formatMoney(assemblyAmount)}</span>
           </div>
         )}
       </div>

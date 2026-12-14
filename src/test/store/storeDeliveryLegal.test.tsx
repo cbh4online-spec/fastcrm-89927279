@@ -186,7 +186,7 @@ describe("avisos de configuração dos envios", () => {
 
   it("sem métodos de entrega é um erro", () => {
     expect(codes(shippingSetupWarnings([assembly({ base_price: 25 })], [{ id: "a", name: "A", weight: 1 }]))).toEqual([
-      "assembly_not_in_checkout",
+      "assembly_without_prices",
       "no_delivery_methods",
     ]);
   });
@@ -213,13 +213,12 @@ describe("avisos de configuração dos envios", () => {
     ]);
     expect(codes(w)).toEqual(
       [
-        "assembly_not_in_checkout",
+        "assembly_without_prices",
         "missing_estimate",
         "no_zones_any_country",
         "pickup_without_location",
         "products_missing_weight",
         "weight_rules_start_above_zero",
-        "zero_price_unconfirmed",
         "zero_price_unconfirmed",
         "zone_without_cost_rule",
         "zone_without_countries",

@@ -31,6 +31,8 @@ export interface ShippingMethod {
   service_type?: ShippingServiceType | null;
   /** 0252: disponibilidades, tipos de produto e categorias a que o método se aplica (vazio = todos). */
   applies_to?: ShippingAppliesTo | null;
+  /** 0252, só montagem: preços por categoria { by_category: { id: preço } }; sem preço = sob orçamento. */
+  assembly_pricing?: { by_category?: Record<string, number> } | null;
   created_at: string;
   updated_at: string;
   shipping_zones?: ShippingZone[];
@@ -39,7 +41,7 @@ export interface ShippingMethod {
 /** Mensagem clara quando a migração 0252 ainda não foi aplicada. */
 export function shippingSaveErrorMessage(err: { code?: string; message?: string }): string {
   if (isMissingColumnError(err)) {
-    return "Para guardar o tipo de serviço e as regras de aplicação é preciso aplicar a migração 0252 na base de dados.";
+    return "Para guardar o tipo de serviço, as regras de aplicação e os preços de montagem é preciso aplicar a migração 0252 na base de dados.";
   }
   return "Erro: " + (err.message || "não foi possível guardar");
 }
@@ -98,6 +100,7 @@ export function useSaveShippingMethod() {
         // Colunas da 0252: só enviadas quando o método as tem (não falha antes da migração)
         ...(method.service_type ? { service_type: method.service_type } : {}),
         ...(method.applies_to ? { applies_to: method.applies_to } : {}),
+        ...(method.assembly_pricing ? { assembly_pricing: method.assembly_pricing } : {}),
       } as Record<string, unknown>;
 
       if (method.id) {

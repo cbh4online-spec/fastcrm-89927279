@@ -19,6 +19,18 @@ export interface StoreShippingOption {
   details?: string | null;
 }
 
+/** Montagem opcional de um produto (store-shipping-quote). unitPrice null = «Montagem sob orçamento». */
+export interface StoreAssemblyOffer {
+  productId: string;
+  name: string;
+  quantity: number;
+  methodId: string;
+  methodName: string;
+  details: string | null;
+  unitPrice: number | null;
+  onRequest: boolean;
+}
+
 interface UseCheckoutPricingOptions {
   items: CartItem[];
   subtotal: number;
@@ -47,6 +59,9 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
   const [shippingMessages, setShippingMessages] = useState<string[]>([]);
   const [servedCountries, setServedCountries] = useState<string[]>([]);
   const [requiresShipping, setRequiresShipping] = useState(true);
+  const [assemblyOffers, setAssemblyOffers] = useState<StoreAssemblyOffer[]>([]);
+  // Produtos com montagem escolhida pelo cliente (só ofertas com preço definido)
+  const [selectedAssemblyIds, setSelectedAssemblyIds] = useState<string[]>([]);
 
   const [appliedGiftCard, setAppliedGiftCard] = useState<{
     id: string;
@@ -164,6 +179,12 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
         setTotalWeight(typeof data.totalWeightKg === "number" ? data.totalWeightKg : null);
         setShippingMessages(Array.isArray(data.messages) ? data.messages : []);
         setRequiresShipping(data.requiresShipping !== false);
+        const assembly: StoreAssemblyOffer[] = Array.isArray(data.assembly) ? data.assembly : [];
+        setAssemblyOffers(assembly);
+        // Nunca manter uma escolha que deixou de ter preço (ou de existir) depois de mudar o carrinho
+        setSelectedAssemblyIds((current) =>
+          current.filter((id) => assembly.some((a) => a.productId === id && typeof a.unitPrice === "number" && a.unitPrice > 0)),
+        );
         const served: string[] = Array.isArray(data.servedCountries) ? data.servedCountries : [];
         setServedCountries(served);
         // Destino por omissão só quando é inequívoco: Portugal servido, ou um único país.
@@ -190,18 +211,27 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
   const selectedShippingOption = shippingOptions.find((o) => o.id === selectedShippingId);
   const effectiveShippingCost = selectedShippingOption?.price ?? 0;
 
+  const selectedAssembly = assemblyOffers.filter(
+    (a) => selectedAssemblyIds.includes(a.productId) && typeof a.unitPrice === "number" && a.unitPrice > 0,
+  );
+  // Só para mostrar: a create-store-checkout recalcula a montagem a partir da ficha/categoria.
+  const assemblyAmount = moneyToNumber(
+    selectedAssembly.reduce((sum, a) => moneyAdd(sum, moneyMul(a.unitPrice as number, a.quantity)), toMoney(0)),
+  );
+  const toggleAssembly = (productId: string, checked: boolean) => {
+    const offer = assemblyOffers.find((a) => a.productId === productId);
+    if (checked && !(offer && typeof offer.unitPrice === "number" && offer.unitPrice > 0)) return;
+    setSelectedAssemblyIds((current) =>
+      checked ? [...new Set([...current, productId])] : current.filter((id) => id !== productId),
+    );
+  };
+
+  const totalBeforeGiftCard = moneyAdd(moneyAdd(moneySub(subtotal, discountAmount), effectiveShippingCost), assemblyAmount);
   const giftCardAmount = appliedGiftCard
-    ? moneyToNumber(
-        moneyMin(
-          appliedGiftCard.current_balance,
-          moneyAdd(moneySub(subtotal, discountAmount), effectiveShippingCost)
-        )
-      )
+    ? moneyToNumber(moneyMin(appliedGiftCard.current_balance, totalBeforeGiftCard))
     : 0;
 
-  const finalTotal = moneyToNumber(
-    moneyMax(0, moneySub(moneyAdd(moneySub(subtotal, discountAmount), effectiveShippingCost), giftCardAmount))
-  );
+  const finalTotal = moneyToNumber(moneyMax(0, moneySub(totalBeforeGiftCard, giftCardAmount)));
 
   return {
     // Coupon
@@ -226,6 +256,11 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
     requiresShipping,
     selectedShippingOption,
     effectiveShippingCost,
+    // Montagem
+    assemblyOffers,
+    selectedAssemblyIds: selectedAssembly.map((a) => a.productId),
+    toggleAssembly,
+    assemblyAmount,
     // Gift Card
     appliedGiftCard,
     setAppliedGiftCard,
