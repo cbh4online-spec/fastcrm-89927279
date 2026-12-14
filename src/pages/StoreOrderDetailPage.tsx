@@ -49,6 +49,9 @@ export default function StoreOrderDetailPage() {
   const status = order.status as string;
   const statusConf = ORDER_STATUS_CONFIG[status] || { label: status, color: "bg-muted" };
   const items = Array.isArray(order.items) ? (order.items as Array<{ name: string; quantity: number; unit_price: number; sku?: string; options?: SelectedStoreOption[]; fulfilment?: string; lead_time?: string; lead_time_missing?: boolean; base_unit_price?: number; options_price_delta?: number }>) : [];
+  // Montagem escolhida no checkout: linhas à parte em pricing_breakdown (calculadas no servidor)
+  const breakdown = (order.pricing_breakdown ?? null) as { assembly_lines?: Array<{ product_id: string; name: string; quantity: number; unit_price: number; total: number }> } | null;
+  const assemblyLines = Array.isArray(breakdown?.assembly_lines) ? breakdown!.assembly_lines : [];
   const handleStatus = (s: string) => updateStatus.mutate({ id: id!, status: s, oldStatus: status });
 
   return (
@@ -141,6 +144,14 @@ export default function StoreOrderDetailPage() {
                         <span>€{(order.shipping_cost as number).toFixed(2)}</span>
                       </div>
                     )}
+                    {assemblyLines.map((a) => (
+                      <div key={a.product_id} className="flex justify-between" data-testid="order-assembly-line">
+                        <span className="text-muted-foreground">
+                          Montagem — {a.name}{a.quantity > 1 ? ` (${a.quantity} × €${Number(a.unit_price).toFixed(2)})` : ""}
+                        </span>
+                        <span>€{Number(a.total).toFixed(2)}</span>
+                      </div>
+                    ))}
                     {order.tax_total != null && (
                       <div className="flex justify-between"><span className="text-muted-foreground">IVA</span><span>€{(order.tax_total as number).toFixed(2)}</span></div>
                     )}

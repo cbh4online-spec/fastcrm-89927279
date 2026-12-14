@@ -1,0 +1,4 @@
+{ "imports": {
+  "@supabase/supabase-js": "./mock_supabase.ts",
+  "resend": "../../store-webhook/__tests__/mock_resend.ts"
+} }

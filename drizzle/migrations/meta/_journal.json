@@ -1765,6 +1765,20 @@
       "when": 1797174000000,
       "tag": "0251_payment_secrets_server_only",
       "breakpoints": true
+    },
+    {
+      "idx": 252,
+      "version": "7",
+      "when": 1797260400000,
+      "tag": "0252_store_delivery_and_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 253,
+      "version": "7",
+      "when": 1797346800000,
+      "tag": "0253_store_ifthenpay_payments",
+      "breakpoints": true
     }
   ]
 }
