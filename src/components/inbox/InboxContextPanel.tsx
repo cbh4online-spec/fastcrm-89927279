@@ -25,6 +25,8 @@ import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { ConversationIntelligencePanel } from "./ConversationIntelligencePanel";
 import { WhatsAppInboxIntelligencePanel } from "./WhatsAppInboxIntelligencePanel";
+import { CrmExtractionPanel, type PanelMessage } from "./CrmExtractionPanel";
+import { isGroupConversation } from "@/lib/inbox/conversationKind";
 import { useConversationSummary } from "@/hooks/useConversationSummary";
 import { UnifiedActivityLog } from "@/components/crm/UnifiedActivityLog";
 import { ScheduleFollowupDialog } from "./ScheduleFollowupDialog";
@@ -284,6 +286,15 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
         <TabsContent value="ai" className="flex-1 m-0 overflow-hidden">
           <ScrollArea className="h-full">
             <div className="p-3">
+              {/* Sugestões de registos CRM a partir de mensagens (inclui grupos); só gravam com confirmação. */}
+              {conversation?.channel === "whatsapp" && conversationId && (
+                <CrmExtractionPanel
+                  conversationId={conversationId}
+                  workspaceId={conversation?.workspace_id}
+                  isGroup={isGroupConversation(conversation as Parameters<typeof isGroupConversation>[0])}
+                  messages={messages as PanelMessage[] | undefined}
+                />
+              )}
               {/* Análise IA estruturada (10 campos, cache + auto a cada inbound) */}
               {conversation?.channel === "whatsapp" && (
                 <WhatsAppInboxIntelligencePanel
