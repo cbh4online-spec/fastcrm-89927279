@@ -23,6 +23,10 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.
 
 const TIMELINE_STEPS = ["pending", "paid", "processing", "shipped", "delivered"];
 
+// Só as linhas de montagem do pricing_breakdown (não o resto do cálculo interno)
+const TRACKING_FIELDS: string =
+  "id, order_number, status, items, subtotal, discount_amount, shipping_cost, total, currency, created_at, paid_at, shipped_at, completed_at, tracking_number, tracking_carrier, tracking_url, shipping_method_name, assembly_lines:pricing_breakdown->assembly_lines";
+
 export default function StoreOrderTrackingPage() {
   const { workspaceSlug, orderId } = useParams<{ workspaceSlug: string; orderId: string }>();
 
@@ -31,11 +35,11 @@ export default function StoreOrderTrackingPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("store_orders")
-        .select("id, order_number, status, items, subtotal, discount_amount, shipping_cost, total, currency, created_at, paid_at, shipped_at, completed_at, tracking_number, tracking_carrier, tracking_url, shipping_method_name")
+        .select(TRACKING_FIELDS)
         .eq("id", orderId!)
         .single();
       if (error) throw error;
-      return data;
+      return data as any;
     },
     enabled: !!orderId,
   });
@@ -230,6 +234,12 @@ export default function StoreOrderTrackingPage() {
                   <span>€{formatMoney(order.shipping_cost)}</span>
                 </div>
               )}
+              {(Array.isArray((order as any).assembly_lines) ? ((order as any).assembly_lines as Array<{ product_id: string; name: string; total: number }>) : []).map((a) => (
+                <div key={a.product_id} className="flex justify-between">
+                  <span className="text-muted-foreground">Montagem — {a.name}</span>
+                  <span>€{formatMoney(Number(a.total))}</span>
+                </div>
+              ))}
               <Separator />
               <div className="flex justify-between font-semibold text-base pt-1">
                 <span>Total</span>

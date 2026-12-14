@@ -92,6 +92,7 @@ import { ProductStockTab } from "./ProductStockTab";
 import { ProductVariantsTab } from "./ProductVariantsTab";
 import { ProductStoreOptionsEditor } from "./ProductStoreOptionsEditor";
 import { ProductStoreAvailabilityEditor } from "./ProductStoreAvailabilityEditor";
+import { ProductStoreAssemblyEditor } from "./ProductStoreAssemblyEditor";
 import { ProductAnalyticsTab } from "./ProductAnalyticsTab";
 import { ProductLifecycleTab } from "./ProductLifecycleTab";
 import { ProductSalesPlaybookTab } from "./ProductSalesPlaybookTab";
@@ -912,6 +913,7 @@ export function ProductDetailDialog({
 
                   <TabsContent value="stock" className="mt-4 space-y-4">
                     <ProductStoreAvailabilityEditor productId={product.id} />
+                    <ProductStoreAssemblyEditor productId={product.id} />
                     <ProductStockTab product={product as any} />
                   </TabsContent>
 
