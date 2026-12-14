@@ -5,6 +5,8 @@
  * Only fills empty fields — never overwrites existing data.
  */
 import { createClient } from "@supabase/supabase-js";
+import { authorizeRequest, denyResponse } from "../_shared/authz.ts";
+import { resolveTrustedMessage } from "./guard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -106,16 +108,20 @@ Deno.serve(async (req) => {
     // 2. Batch: { workspace_id, batch: true } — processes recent unprocessed messages
 
     if (body.batch && body.workspace_id) {
+      // Lote: só chamadas internas (service role) ou um membro com crm.write nesse workspace.
+      const authz = await authorizeRequest(supabase, req, String(body.workspace_id), "crm.write");
+      if (!authz.ok) return denyResponse(authz, corsHeaders);
       return await handleBatch(supabase, body.workspace_id);
     }
 
-    const { message_id, conversation_id, content, workspace_id } = body;
-
-    if (!content || !conversation_id || !workspace_id) {
-      return new Response(JSON.stringify({ skipped: true, reason: "missing fields" }), {
+    // Mensagem única: o texto, a conversa e a lead vêm da base, nunca do corpo do pedido.
+    const trusted = await resolveTrustedMessage(supabase, body);
+    if (!trusted.ok) {
+      return new Response(JSON.stringify({ skipped: true, reason: trusted.reason }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    const { content, leadId, workspaceId } = trusted.message;
 
     const extracted = extractFromText(content);
     if (Object.keys(extracted).length === 0) {
@@ -123,26 +129,15 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
-    // Get lead_id from conversation
-    const { data: conv } = await supabase
-      .from("conversations")
-      .select("lead_id")
-      .eq("id", conversation_id)
-      .single();
-
-    if (!conv?.lead_id) {
-      return new Response(JSON.stringify({ skipped: true, reason: "no lead found" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    const conv = { lead_id: leadId };
 
     // Get current lead data to check which fields are empty
     const { data: lead } = await supabase
       .from("leads")
       .select("email, phone, instagram_url, linkedin_url, facebook_url, twitter_url, website")
       .eq("id", conv.lead_id)
-      .single();
+      .eq("workspace_id", workspaceId)
+      .maybeSingle();
 
     if (!lead) {
       return new Response(JSON.stringify({ skipped: true, reason: "lead not found" }), {
@@ -169,11 +164,12 @@ Deno.serve(async (req) => {
     const { error: updateError } = await supabase
       .from("leads")
       .update(updates)
-      .eq("id", conv.lead_id);
+      .eq("id", conv.lead_id)
+      .eq("workspace_id", workspaceId);
 
     if (updateError) {
-      console.error("[Extract] Error updating lead:", updateError);
-      return new Response(JSON.stringify({ error: updateError.message }), {
+      console.error("[Extract] Error updating lead:", updateError.code ?? "");
+      return new Response(JSON.stringify({ error: "update_failed" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -233,7 +229,8 @@ async function handleBatch(supabase: ReturnType<typeof createClient>, workspaceI
       .from("conversations")
       .select("lead_id")
       .eq("id", convId)
-      .single();
+      .eq("workspace_id", workspaceId)
+      .maybeSingle();
 
     if (!conv?.lead_id) continue;
 
@@ -241,7 +238,8 @@ async function handleBatch(supabase: ReturnType<typeof createClient>, workspaceI
       .from("leads")
       .select("email, phone, instagram_url, linkedin_url, facebook_url, twitter_url, website")
       .eq("id", conv.lead_id)
-      .single();
+      .eq("workspace_id", workspaceId)
+      .maybeSingle();
 
     if (!lead) continue;
 
@@ -255,7 +253,7 @@ async function handleBatch(supabase: ReturnType<typeof createClient>, workspaceI
     if (!lead.website && extracted.website) updates.website = extracted.website;
 
     if (Object.keys(updates).length > 0) {
-      await supabase.from("leads").update(updates).eq("id", conv.lead_id);
+      await supabase.from("leads").update(updates).eq("id", conv.lead_id).eq("workspace_id", workspaceId);
       updatedCount++;
       console.log(`[Extract Batch] Updated lead ${conv.lead_id}: ${Object.keys(updates).join(", ")}`);
     }
