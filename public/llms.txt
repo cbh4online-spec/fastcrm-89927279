@@ -4,7 +4,7 @@
 
 O FastCRM é operado por Simples e Divertido, Unipessoal, Lda (Método PARE), em Portugal. Está disponível em português, inglês, espanhol e francês, é uma Progressive Web App instalável em Android e iOS, e cumpre RGPD, e-Fatura e o Decreto-Lei Omnibus para apresentação de preços.
 
-Planos (base por utilizador + pack por empresa, faturação anual, sem IVA): Start 19 €/utilizador/mês + 39 €/mês por empresa, Grow 19 €/utilizador/mês + 99 €/mês por empresa, Pro 29 €/utilizador/mês + 199 €/mês por empresa, Enterprise sob consulta. Também é possível escolher só a base (19 €/utilizador/mês) e módulos avulsos. Contacto: online@metodopare.ai.
+Planos (sem IVA, utilizadores incluídos): Start 79 €/mês com 2 utilizadores, Grow 179 €/mês com 5 utilizadores, Pro 349 €/mês com 10 utilizadores, Enterprise sob consulta. Packs de módulos a partir de 19 €/mês. Contacto: online@metodopare.ai.
 
 ## Pages
 
