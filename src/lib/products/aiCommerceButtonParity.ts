@@ -10,7 +10,10 @@
  *   problema resolvido, SEO e schema ← conteúdo da IA.
  * - Marca, fabricante, modelo, garantia e especificações ← só em campos vazios.
  *
- * Nunca toca em preços, stock, GTIN ou MPN.
+ * - MPN ← o SKU, só quando o MPN está vazio (nos artigos de marca o SKU é a
+ *   referência do fabricante; decisão do utilizador, 14/12/2026).
+ *
+ * Nunca toca em preços, stock ou GTIN/EAN (a IA inventaria códigos de barras).
  */
 import type { AICommerceSuggestion } from "@/components/products/AICommerceAssistantPanel";
 import { findUniqueCategoryByName } from "@/lib/products/categoryOptions";
@@ -24,7 +27,7 @@ export interface CategoryRef {
 const filled = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 
 export function buildButtonParityUpdate(
-  product: ProductSnapshot,
+  product: ProductSnapshot & { mpn?: string | null },
   suggestion: AICommerceSuggestion,
   categories: CategoryRef[],
 ): Record<string, unknown> {
@@ -52,6 +55,8 @@ export function buildButtonParityUpdate(
   if (filled(suggestion.schema_type)) update.schema_type = suggestion.schema_type;
 
   Object.assign(update, buildEditParityPatch(product, null, suggestion));
+
+  if (!filled(product.mpn) && filled(product.sku)) update.mpn = product.sku.trim().slice(0, 70);
 
   return update;
 }

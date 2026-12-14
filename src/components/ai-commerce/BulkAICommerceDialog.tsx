@@ -147,7 +147,7 @@ export function BulkAICommerceDialog({ open, onOpenChange, targets }: Props) {
         <Alert>
           <Info className="h-4 w-4" aria-hidden />
           <AlertDescription className="text-sm">
-            Os preços, stock e referências (GTIN/MPN) nunca são alterados — apenas o conteúdo descritivo.
+            Os preços, o stock e o EAN nunca são alterados. Quando o MPN está vazio, recebe o SKU (referência do fabricante).
           </AlertDescription>
         </Alert>
 
