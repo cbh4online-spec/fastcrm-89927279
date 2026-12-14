@@ -5,7 +5,8 @@
 // É só uma cotação: a create-store-checkout recalcula tudo no servidor.
 import { createClient } from "@supabase/supabase-js";
 import { describeShippingIssue, quoteStoreShipping } from "../_shared/storeShipping.ts";
-import { loadShippingMethods, toShippingLines } from "../_shared/storeShippingData.ts";
+import { lineAvailabilityMode, loadShippingMethods, toShippingLines } from "../_shared/storeShippingData.ts";
+import { loadStoreAvailabilityDefault } from "../_shared/store-pricing.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -25,7 +26,12 @@ Deno.serve(async (req) => {
     if (!Array.isArray(items) || items.length === 0 || items.length > 200) {
       return json({ success: false, error: "Carrinho inválido" }, 400);
     }
-    const cart = items.map((i: any) => ({ productId: String(i?.productId || ""), quantity: Number(i?.quantity) }));
+    const cart = items.map((i: any) => ({
+      productId: String(i?.productId || ""),
+      quantity: Number(i?.quantity),
+      // Escolhas da linha: só servem para saber a disponibilidade (ex.: cor por encomenda)
+      options: Array.isArray(i?.options) ? i.options.slice(0, 12) : undefined,
+    }));
     if (cart.some((i) => !i.productId || !Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 999)) {
       return json({ success: false, error: "Quantidade inválida no carrinho" }, 400);
     }
@@ -33,7 +39,7 @@ Deno.serve(async (req) => {
     const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
     const { data: products, error } = await supabase
       .from("products")
-      .select("id, name, weight, weight_gross, billing_type")
+      .select("id, name, weight, weight_gross, billing_type, product_type, store_category_id, metadata")
       .eq("workspace_id", workspaceId)
       .eq("store_published", true)
       .eq("status", "active")
@@ -41,10 +47,19 @@ Deno.serve(async (req) => {
     if (error) throw new Error(error.message);
 
     const methods = await loadShippingMethods(supabase, workspaceId);
+    // Predefinição de disponibilidade da MESMA loja (decide que métodos se aplicam a cada linha)
+    const storeDefault = await loadStoreAvailabilityDefault(supabase, workspaceId);
+    const byId = new Map((products || []).map((p: any) => [p.id, p]));
     const subtotal = Number(subtotalAfterDiscount);
     const quote = quoteStoreShipping({
       methods,
-      lines: toShippingLines(cart, (products || []) as any[]),
+      lines: toShippingLines(
+        cart.map((i) => ({
+          ...i,
+          availabilityMode: byId.has(i.productId) ? lineAvailabilityMode(byId.get(i.productId) as any, i.options, storeDefault) : null,
+        })),
+        (products || []) as any[],
+      ),
       country: typeof country === "string" ? country : null,
       subtotalForFreeShipping: Number.isFinite(subtotal) && subtotal > 0 ? subtotal : 0,
     });

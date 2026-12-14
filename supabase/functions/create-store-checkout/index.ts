@@ -216,7 +216,8 @@ Deno.serve(async (req) => {
       const quote = quoteStoreShipping({
         methods: await loadShippingMethods(supabaseClient, workspaceId),
         lines: toShippingLines(
-          normalized.map((n) => ({ productId: n.product_id, quantity: n.quantity })),
+          // Disponibilidade da linha já resolvida no servidor (produto + escolhas + loja)
+          normalized.map((n) => ({ productId: n.product_id, quantity: n.quantity, availabilityMode: n.fulfilment ?? "in_stock" })),
           products as any[],
         ),
         country: typeof shippingCountry === "string" ? shippingCountry : null,

@@ -95,9 +95,21 @@ export function CheckoutShippingSection({
               <div className="flex items-center gap-3">
                 <RadioGroupItem value={option.id} />
                 <div>
-                  <p className="text-sm font-medium">{option.name}</p>
-                  {option.estimate && (
+                  <p className="text-sm font-medium">
+                    {option.name}
+                    {option.serviceType === "pickup" && (
+                      <span className="ml-1 text-xs font-normal text-muted-foreground">(recolha)</span>
+                    )}
+                  </p>
+                  {option.serviceType === "pickup" && option.details && (
+                    <p className="text-xs text-muted-foreground">{option.details}</p>
+                  )}
+                  {option.estimate ? (
                     <p className="text-xs text-muted-foreground">Prazo indicado pela loja: {option.estimate}</p>
+                  ) : (
+                    <p className="text-xs text-muted-foreground" data-testid="shipping-estimate-missing">
+                      Prazo a confirmar pela loja
+                    </p>
                   )}
                   {option.freeShippingApplied && (
                     <p className="text-xs text-green-600">Portes grátis nesta encomenda</p>
@@ -110,7 +122,8 @@ export function CheckoutShippingSection({
             </div>
           ))}
         </RadioGroup>
-      ) : shippingMessages.length > 0 ? (
+      ) : null}
+      {!shippingLoading && !shippingError && shippingMessages.length > 0 ? (
         <div className="space-y-2">
           {shippingMessages.map((m) => (
             <div
@@ -122,9 +135,9 @@ export function CheckoutShippingSection({
             </div>
           ))}
         </div>
-      ) : (
+      ) : !shippingLoading && !shippingError && shippingOptions.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nenhuma opção de envio disponível.</p>
-      )}
+      ) : null}
     </div>
   );
 }
