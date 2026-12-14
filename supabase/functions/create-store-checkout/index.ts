@@ -12,6 +12,8 @@ import {
   resolveStorePaymentProvider,
   type IfthenpayStoreMethod,
 } from "../_shared/storeIfthenpay.ts";
+import { buildIfthenpayPaymentEmail } from "../_shared/storeIfthenpayEmail.ts";
+import { Resend } from "../_shared/resendGateway.ts";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -172,7 +174,7 @@ Deno.serve(async (req) => {
     // ── Fornecedor do pagamento: decidido pelas definições da loja, nunca pelo browser ──
     const { data: storePaymentSettings } = await supabaseClient
       .from("store_settings")
-      .select("payment_methods")
+      .select("payment_methods, store_name, notification_email")
       .eq("workspace_id", workspaceId)
       .maybeSingle();
     const providerDecision = resolveStorePaymentProvider(storePaymentSettings?.payment_methods, paymentMethod);
@@ -856,12 +858,41 @@ Deno.serve(async (req) => {
         .eq("id", orderId).eq("workspace_id", workspaceId);
       logStep("Ifthenpay payment created", { orderId, method });
 
+      const paymentView = publicPaymentView({ ...payment, expires_at: expiresAt });
+
+      // Dados de pagamento por email ao cliente (uma vez, ao criar o pagamento; nunca bloqueia o checkout).
+      // Valores vindos do pagamento guardado acima, não do browser.
+      try {
+        const email = buildIfthenpayPaymentEmail({
+          orderNumber: String(orderRow?.order_number || orderId),
+          customerName,
+          storeName: storePaymentSettings?.store_name ?? null,
+          payment: paymentView,
+        });
+        if (email && customerEmail && Deno.env.get("RESEND_API_KEY")) {
+          const replyTo = storePaymentSettings?.notification_email;
+          const sent = await new Resend(Deno.env.get("RESEND_API_KEY")).emails.send({
+            from: "Loja <noreply@updates.fastcrm.pt>",
+            to: [customerEmail],
+            ...(replyTo ? { reply_to: replyTo } : {}),
+            subject: email.subject,
+            html: email.html,
+            text: email.text,
+          });
+          logStep(sent.error ? "Payment details email failed (non-blocking)" : "Payment details email sent", {
+            orderId, method, ...(sent.error ? { status: sent.error.statusCode ?? null } : {}),
+          });
+        }
+      } catch (emailError) {
+        logStep("Payment details email error (non-blocking)", { orderId, message: (emailError as Error).message });
+      }
+
       return new Response(JSON.stringify({
         ifthenpay: true,
         orderId,
         orderNumber: orderRow?.order_number || orderId,
         statusToken: orderRow?.payment_status_token || null,
-        payment: publicPaymentView({ ...payment, expires_at: expiresAt }),
+        payment: paymentView,
       }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 200,
