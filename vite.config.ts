@@ -35,7 +35,7 @@ export default defineConfig(({ mode }) => ({
         enabled: false,
       },
       workbox: {
-        navigateFallbackDenylist: [/^\/~oauth/],
+        navigateFallbackDenylist: [/^\/~oauth/, /^\/a-quem-ligar/],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         // Apaga apenas caches de precache de versões anteriores (Cache Storage);
         // carrinho e dados do cliente vivem em localStorage e não são tocados.
