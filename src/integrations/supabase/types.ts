@@ -118644,6 +118644,17 @@ export type Database = {
         }
         Returns: number
       }
+      product_catalog_read: {
+        Args: {
+          p_can_view_cost?: boolean
+          p_filters?: Json
+          p_limit?: number
+          p_mode?: string
+          p_offset?: number
+          p_workspace_id: string
+        }
+        Returns: Json
+      }
       product_enrichment_accept: {
         Args: { _overwrite?: boolean; _proposal_ids: string[] }
         Returns: Json

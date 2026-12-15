@@ -22,6 +22,9 @@ interface ProductsExportDialogProps {
   onOpenChange: (open: boolean) => void;
   products: Product[];
   filteredProducts: Product[];
+  filteredCount?: number;
+  totalCount?: number;
+  loadProducts?: (scope: "filtered" | "all") => Promise<Product[]>;
   formatCurrency: (value: number, currency?: string) => string;
   getProductTypeLabel: (code: string) => string;
   getBillingTypeLabel: (code: string) => string;
@@ -40,6 +43,7 @@ export function ProductsExportDialog({
   onOpenChange,
   products,
   filteredProducts,
+  filteredCount, totalCount, loadProducts,
   formatCurrency,
   getProductTypeLabel,
   getBillingTypeLabel,
@@ -67,8 +71,6 @@ export function ProductsExportDialog({
       return next;
     });
   };
-
-  const sourceProducts = scope === "filtered" ? filteredProducts : products;
 
   const getCellValue = (product: Product, colId: string): string | number => {
     switch (colId) {
@@ -141,6 +143,7 @@ export function ProductsExportDialog({
 
     setExporting(true);
     try {
+      const sourceProducts = loadProducts ? await loadProducts(scope) : (scope === "filtered" ? filteredProducts : products);
       if (format === "xlsx") {
         const wb = new ExcelJS.Workbook();
         const ws = wb.addWorksheet("Produtos");
@@ -219,13 +222,13 @@ export function ProductsExportDialog({
               <div className="flex items-center gap-2">
                 <RadioGroupItem value="filtered" id="scope-filtered" />
                 <Label htmlFor="scope-filtered" className="text-sm">
-                  Produtos filtrados ({filteredProducts.length})
+                  Produtos filtrados ({filteredCount ?? filteredProducts.length})
                 </Label>
               </div>
               <div className="flex items-center gap-2">
                 <RadioGroupItem value="all" id="scope-all" />
                 <Label htmlFor="scope-all" className="text-sm">
-                  Todos os produtos ({products.length})
+                  Todos os produtos ({totalCount ?? products.length})
                 </Label>
               </div>
             </RadioGroup>

@@ -158,3 +158,8 @@
 - [ ] Recuperar detalhes dos 2 611 desconhecidos — bloqueado: o webhook antigo não guardava payloads originais.
 - [ ] Validar Inbox/MCP real com acesso ao myMYA Hub — bloqueado: sessão disponível sem organização; MCP externo depende da publicação da app.
 - [x] Mostrar pergunta/opções e os votos recebidos; totais só quando fornecidos pela Z-API, sem inventar contagens históricas.
+
+## Abertura de produtos Ajax (2026-12-15)
+- [x] Paginar a listagem e agregar totais/filtros no servidor, preservando o catálogo inteiro; funções invoker 0255/0256 e índice aplicados, sem alterar produtos.
+- [x] Preservar seleção entre páginas e dados das ações em lote; comparação e exportação filtrada verificadas no navegador. Exportação completa e IDs além de 1000 testados sem escritas reais.
+- [x] 15 testes aprovados (incluindo RLS na base isolada); Ajax real: 25 itens/13186 ativos, última página, pesquisa, vazio, seleção, exportação, erro/recuperação; mobile 390 px: página seguinte e 20 arquivados, sem overflow. Nenhuma publicação ou alteração de produtos.
