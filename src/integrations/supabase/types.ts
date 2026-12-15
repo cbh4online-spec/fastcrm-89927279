@@ -7175,6 +7175,186 @@ export type Database = {
           },
         ]
       }
+      ai_commerce_bulk_claims: {
+        Row: {
+          attempts: number
+          claim_token: string
+          claimed_at: string
+          last_error: string | null
+          product_id: string
+          released: boolean
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          claim_token?: string
+          claimed_at?: string
+          last_error?: string | null
+          product_id: string
+          released?: boolean
+          workspace_id: string
+        }
+        Update: {
+          attempts?: number
+          claim_token?: string
+          claimed_at?: string
+          last_error?: string | null
+          product_id?: string
+          released?: boolean
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_commerce_bulk_claims_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "partner_b2b_catalog_grouped"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_commerce_bulk_claims_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "product_b2b_content"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "ai_commerce_bulk_claims_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "product_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_commerce_bulk_claims_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "product_category_link_review"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "ai_commerce_bulk_claims_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "product_usage_stats"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "ai_commerce_bulk_claims_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_commerce_bulk_claims_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_commerce_bulk_claims_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "ai_commerce_bulk_claims_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_commerce_bulk_claims_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_commerce_bulk_jobs: {
+        Row: {
+          base_url: string | null
+          concurrency: number
+          failed: number
+          finished_at: string | null
+          id: string
+          last_error: string | null
+          last_tick_at: string | null
+          processed: number
+          started_at: string
+          started_by: string | null
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          base_url?: string | null
+          concurrency?: number
+          failed?: number
+          finished_at?: string | null
+          id?: string
+          last_error?: string | null
+          last_tick_at?: string | null
+          processed?: number
+          started_at?: string
+          started_by?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          base_url?: string | null
+          concurrency?: number
+          failed?: number
+          finished_at?: string | null
+          id?: string
+          last_error?: string | null
+          last_tick_at?: string | null
+          processed?: number
+          started_at?: string
+          started_by?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_commerce_bulk_jobs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_commerce_bulk_jobs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "ai_commerce_bulk_jobs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_commerce_bulk_jobs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_commerce_events: {
         Row: {
           campaign: string | null
@@ -117085,6 +117265,14 @@ export type Database = {
           value: Json
         }[]
       }
+      acb_assert_service: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      acb_is_service_role: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       accept_workspace_invite: { Args: { p_token: string }; Returns: Json }
       acquire_agent_lock:
         | {
@@ -117185,6 +117373,36 @@ export type Database = {
       }
       aggregate_bio_analytics_daily: {
         Args: { target_date?: string }
+        Returns: undefined
+      }
+      ai_commerce_bulk_claim: {
+        Args: { p_job: string; p_limit: number }
+        Returns: {
+          claim_token: string
+          product_id: string
+        }[]
+      }
+      ai_commerce_bulk_maybe_finish: {
+        Args: { p_job: string }
+        Returns: boolean
+      }
+      ai_commerce_bulk_record: {
+        Args: {
+          p_error?: string
+          p_job: string
+          p_outcome: string
+          p_product: string
+          p_token: string
+        }
+        Returns: undefined
+      }
+      ai_commerce_bulk_start: {
+        Args: { p_base_url?: string; p_workspace: string }
+        Returns: string
+      }
+      ai_commerce_bulk_status: { Args: { p_workspace: string }; Returns: Json }
+      ai_commerce_bulk_stop: {
+        Args: { p_workspace: string }
         Returns: undefined
       }
       ai_quota_commit: {

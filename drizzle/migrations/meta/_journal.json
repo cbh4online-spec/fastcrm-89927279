@@ -1821,6 +1821,13 @@
       "when": 1797346800006,
       "tag": "0259_ai_commerce_bulk_server",
       "breakpoints": true
+    },
+    {
+      "idx": 260,
+      "version": "7",
+      "when": 1797355670663,
+      "tag": "0260_apply_pending_ai_commerce_bulk_server",
+      "breakpoints": true
     }
   ]
 }
