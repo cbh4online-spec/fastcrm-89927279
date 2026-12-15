@@ -80,11 +80,14 @@ export function BulkAICommerceDialog({ open, onOpenChange, targets }: Props) {
     staleTime: 30_000,
     queryFn: async (): Promise<BulkEnrichTarget[]> => {
       const all: BulkEnrichTarget[] = [];
-      for (let from = 0; from < 10000; from += 1000) {
+      // Sem teto: catálogos com mais de 10 000 artigos (ex.: importações de distribuidores)
+      // ficavam com o resto de fora. Ordenado por id para a paginação ser estável.
+      for (let from = 0; ; from += 1000) {
         const { data, error } = await supabase
           .from("products")
           .select("id, name, sku")
           .eq("workspace_id", wsId!)
+          .order("id", { ascending: true })
           .range(from, from + 999);
         if (error) throw error;
         all.push(...((data ?? []) as BulkEnrichTarget[]));
