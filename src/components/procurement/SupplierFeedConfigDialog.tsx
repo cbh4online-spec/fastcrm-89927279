@@ -13,6 +13,10 @@ import { useSupplierFeeds, SupplierFeed } from "@/hooks/useSupplierFeeds";
 import { useFeedCategorySuggestions } from "@/hooks/useFeedCategorySuggestions";
 import { SupplierFeedCategoryPreview } from "./SupplierFeedCategoryPreview";
 import { toast } from "sonner";
+import { SUPPLIER_ATTRIBUTE_MAPPINGS, type SupplierFormat } from "@/lib/products/supplierAttributes";
+
+/** Chave reservada em column_mapping com o formato explícito dos atributos do fornecedor. */
+const ATTRIBUTES_FORMAT_KEY = "__attributes_format";
 
 const PRODUCT_FIELDS = [
   { value: "sku", label: "SKU / Referência" },
@@ -35,6 +39,7 @@ const PRODUCT_FIELDS = [
   { value: "family", label: "Linha / Família" },
   { value: "warranty", label: "Garantia" },
   { value: "datasheet_url", label: "Ficha técnica (URL)" },
+  { value: "attributes", label: "Atributos do fornecedor (JSON)" },
 ];
 
 interface Props {
@@ -62,6 +67,8 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
   const [aiCategoriesEnabled, setAiCategoriesEnabled] = useState(false);
   // Default markup
   const [defaultMarkup, setDefaultMarkup] = useState(30);
+  // Formato dos atributos (gama, uso, stock…): escolhido explicitamente, nunca adivinhado
+  const [attributesFormat, setAttributesFormat] = useState<SupplierFormat>("generic");
 
   // Preview state
   const [previewHeaders, setPreviewHeaders] = useState<string[]>([]);
@@ -81,7 +88,10 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
       // Convert system→csv mapping to csv→system mapping
       const inverted: Record<string, string> = {};
       const cols = new Set<string>();
+      const savedFormat = (feed.column_mapping || {})[ATTRIBUTES_FORMAT_KEY];
+      setAttributesFormat(savedFormat && savedFormat in SUPPLIER_ATTRIBUTE_MAPPINGS ? (savedFormat as SupplierFormat) : "generic");
       for (const [sysField, csvCol] of Object.entries(feed.column_mapping || {})) {
+        if (sysField.startsWith("__")) continue;
         if (!csvCol) continue;
         inverted[csvCol] = sysField;
         cols.add(csvCol);
@@ -102,6 +112,7 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
       categorySuggestions.clearSuggestions();
       setAiCategoriesEnabled(false);
       setDefaultMarkup(30);
+      setAttributesFormat("generic");
     }
   }, [feed, open]);
 
@@ -113,6 +124,7 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
         mapping[sysField] = csvCol;
       }
     }
+    if (attributesFormat !== "generic") mapping[ATTRIBUTES_FORMAT_KEY] = attributesFormat;
     if (mapping.image_url && !mapping.image_details && (previewHeaders.length || feed?.column_mapping?.image_details === "")) {
       mapping.image_details = "";
     }
@@ -455,6 +467,25 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
               onEnabledChange={setAiCategoriesEnabled}
             />
           )}
+
+          {/* Formato dos atributos do fornecedor */}
+          <div className="border rounded-lg p-4 space-y-2">
+            <Label className="text-sm font-medium">Formato dos atributos do fornecedor</Label>
+            <p className="text-xs text-muted-foreground">
+              Define como a coluna «Atributos do fornecedor (JSON)» e o stock são lidos: cada atributo vira uma
+              especificação, a categoria segue para a categoria do produto e o stock para a disponibilidade no fornecedor.
+            </p>
+            <Select value={attributesFormat} onValueChange={v => setAttributesFormat(v as SupplierFormat)}>
+              <SelectTrigger className="w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.values(SUPPLIER_ATTRIBUTE_MAPPINGS).map(m => (
+                  <SelectItem key={m.format} value={m.format}>{m.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           {/* Markup default */}
           <div className="border rounded-lg p-4 space-y-2">

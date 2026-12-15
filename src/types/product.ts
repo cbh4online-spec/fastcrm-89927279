@@ -203,6 +203,11 @@ export interface CreateProductInput {
   image_url?: string;
   // Multiple image URLs from CSV import
   image_urls?: string[];
+  // Importação: marca, metadata (ex.: supplier_attributes para diagnóstico)
+  brand?: string | null;
+  metadata?: Record<string, unknown>;
+  // Transient field — campos que, num produto existente, só preenchem quando estão vazios
+  import_fill_only?: string[];
   // Physical attributes (frascos líquidos, peso, dimensões, embalagem)
   weight_net?: number | null;
   weight_gross?: number | null;

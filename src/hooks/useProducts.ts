@@ -1,7 +1,7 @@
 import { applySearchNormWords, resolveSearchNormWords } from "@/lib/search/searchNorm";
 import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { buildExistingProductPatch } from "@/lib/products/existingProductPatch";
+import { applyImportPrecedence, buildExistingProductPatch, type ExistingProductSnapshot } from "@/lib/products/existingProductPatch";
 import { importedImageRows, parseProductImages } from "../../supabase/functions/_shared/productImportImages";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -524,6 +524,8 @@ export function useCreateProductsBatch() {
       const skus = items.map(i => i.sku?.trim()).filter(Boolean) as string[];
       // Map lowercase SKU → existing product id
       const existingSkuMap = new Map<string, string>();
+      // Valores atuais dos produtos existentes, para a regra de precedência na reimportação
+      const existingById = new Map<string, ExistingProductSnapshot>();
       if (skus.length > 0) {
         for (let i = 0; i < skus.length; i += 200) {
           const batch = skus.slice(i, i + 200);
@@ -531,12 +533,13 @@ export function useCreateProductsBatch() {
           const variants = [...new Set(batch.flatMap(s => [s, s.toUpperCase(), s.toLowerCase()]))];
           const { data } = await supabase
             .from("products")
-            .select("id, sku")
+            .select("id, sku, specifications, metadata, brand, category, subcategory")
             .eq("workspace_id", workspaceId)
             .in("sku", variants);
           if (data) {
             for (const d of data) {
               if (d.sku) existingSkuMap.set(d.sku.toLowerCase(), d.id);
+              existingById.set(d.id, d as ExistingProductSnapshot);
             }
           }
         }
@@ -569,13 +572,20 @@ export function useCreateProductsBatch() {
         const images = parseProductImages([item.image_url, ...(item.image_urls ?? [])]);
         if (images.length && sku) imageUrlsBySku.set(sku.toLowerCase(), images);
 
-        const { image_url: _imgUrl, image_urls: _imgUrls, ...itemWithoutImage } = item;
+        const { image_url: _imgUrl, image_urls: _imgUrls, import_fill_only: fillOnly, ...itemWithoutImage } = item;
 
         if (sku && existingSkuMap.has(sku.toLowerCase())) {
           // Existing product → update
           const existingId = existingSkuMap.get(sku.toLowerCase())!;
           const { sku: _sku, ...rawUpdate } = itemWithoutImage;
-          toUpdate.push({ id: existingId, data: buildExistingProductPatch(rawUpdate, sku) });
+          toUpdate.push({
+            id: existingId,
+            data: applyImportPrecedence(
+              buildExistingProductPatch(rawUpdate, sku),
+              existingById.get(existingId) ?? {},
+              fillOnly ?? [],
+            ),
+          });
         } else {
           // New product → insert
           toInsert.push({
