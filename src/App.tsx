@@ -1,5 +1,6 @@
 const BUILD_VERSION = "v20260916-1505";
 
+import { CustomDomainGuard } from "@/components/store/CustomDomainGuard";
 import { Suspense, lazy } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -145,6 +146,7 @@ const App = () => (
             <MetaPixelLoader />
             <ChunkErrorBoundary>
             <Suspense fallback={<PageLoader />}>
+              <CustomDomainGuard>
               <Routes>
                 {/* Public home stays independent from the authenticated CRM bundle. */}
                 <Route path="/" element={<HostAwareHome />} />
@@ -279,6 +281,7 @@ const App = () => (
                 {/* CRM and all other routes - WITH CRM providers */}
                 <Route path="/*" element={<CRMRoutesV2 />} />
               </Routes>
+              </CustomDomainGuard>
             </Suspense>
             </ChunkErrorBoundary>
           </GTMProvider>

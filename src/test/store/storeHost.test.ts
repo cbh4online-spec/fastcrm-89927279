@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { customDomainCandidates, isPlatformHost, normalizeStoreHost } from "@/lib/store/storeHost";
+import { customDomainCandidates, isCustomDomainPathAllowed, isPlatformHost, normalizeStoreHost } from "@/lib/store/storeHost";
 
 describe("storeHost", () => {
   it("normaliza domínios", () => {
@@ -18,5 +18,19 @@ describe("storeHost", () => {
 
   it("gera as variantes com e sem www", () => {
     expect(customDomainCandidates("www.vigiatotal.com")).toEqual(["vigiatotal.com", "www.vigiatotal.com"]);
+  });
+
+  it("no domínio próprio só deixa abrir a loja desse workspace", () => {
+    const ws = "1d208cbe-3285-45d0-8d9e-7d2bd6e9b2d6";
+    expect(isCustomDomainPathAllowed("/", "ajax", ws)).toBe(true);
+    expect(isCustomDomainPathAllowed("/store/ajax", "ajax", ws)).toBe(true);
+    expect(isCustomDomainPathAllowed("/store/ajax/product/hub-2", "ajax", ws)).toBe(true);
+    expect(isCustomDomainPathAllowed(`/store/${ws}/success`, "ajax", ws)).toBe(true);
+    expect(isCustomDomainPathAllowed("/privacy", "ajax", ws)).toBe(true);
+    expect(isCustomDomainPathAllowed("/dashboard", "ajax", ws)).toBe(false);
+    expect(isCustomDomainPathAllowed("/auth", "ajax", ws)).toBe(false);
+    expect(isCustomDomainPathAllowed("/store/outra-loja", "ajax", ws)).toBe(false);
+    expect(isCustomDomainPathAllowed("/store/ajaxx", "ajax", ws)).toBe(false);
+    expect(isCustomDomainPathAllowed("/marketplace/ajax", "ajax", ws)).toBe(false);
   });
 });
