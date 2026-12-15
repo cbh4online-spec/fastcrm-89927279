@@ -212,6 +212,10 @@ verify_jwt = false
 [functions.marketing-send-campaign]
 verify_jwt = false
 
+# «Completar fichas» no servidor: só o agendador interno (pg_cron, x-cron-secret validado na função).
+[functions.ai-commerce-bulk-worker]
+verify_jwt = false
+
 [functions.task-reminders-digest]
 verify_jwt = false
 
