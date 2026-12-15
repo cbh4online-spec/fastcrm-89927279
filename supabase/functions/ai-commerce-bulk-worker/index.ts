@@ -53,7 +53,7 @@ type Outcome = { kind: "done" } | { kind: "error"; message: string } | { kind: "
 class RateLimited extends Error {}
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
-  let timer: number | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   return Promise.race([
     promise,
     new Promise<T>((_, reject) => {
@@ -200,27 +200,56 @@ async function runJob(admin: any, job: Job, startedAt: number) {
   let done = 0;
   let failed = 0;
 
-  const worker = async () => {
-    while (!stop && Date.now() - startedAt < CLAIM_BUDGET_MS) {
-      const { data: claimed, error } = await admin.rpc("ai_commerce_bulk_claim", { p_job: job.id, p_limit: 1 });
-      const row = !error && Array.isArray(claimed) ? (claimed[0] as { product_id?: string; claim_token?: string } | undefined) : undefined;
-      const productId = row?.product_id;
-      const token = row?.claim_token;
-      if (!productId || !token) return;
+  // Reserva em lotes (um pedido por lote em vez de um por produto), para não carregar a
+  // base de dados quando há outras operações pesadas (ex.: importações) a correr.
+  // Só reserva enquanto ainda há tempo para tratar o lote; o que sobrar é libertado no fim.
+  type Claim = { product_id: string; claim_token: string };
+  const concurrency = Math.max(1, Math.min(30, job.concurrency || 12));
+  const queue: Claim[] = [];
+  let exhausted = false;
+  let claiming: Promise<void> | null = null;
 
-      // Trabalho sem ninguém a ver: confirma a cada produto que o plano de IA do workspace
-      // ainda tem chamadas disponíveis (a mesma regra do aiGate) e para quando acabar.
-      if (!(await workspaceQuotaAvailable(admin, job.workspace_id))) {
-        stop = true;
-        await admin.rpc("ai_commerce_bulk_record", {
-          p_job: job.id, p_product: productId, p_token: token, p_outcome: "retry",
-          p_error: "Sem chamadas de IA disponíveis no plano do workspace",
-        });
-        await admin.from("ai_commerce_bulk_jobs")
-          .update({ last_error: "Sem chamadas de IA disponíveis no plano do workspace", updated_at: new Date().toISOString() })
-          .eq("id", job.id);
-        return;
-      }
+  const claimBatch = async () => {
+    // Trabalho sem ninguém a ver: antes de cada lote confirma que o plano de IA do
+    // workspace ainda tem chamadas disponíveis (a mesma regra do aiGate).
+    if (!(await workspaceQuotaAvailable(admin, job.workspace_id))) {
+      stop = true;
+      await admin.from("ai_commerce_bulk_jobs")
+        .update({ last_error: "Sem chamadas de IA disponíveis no plano do workspace", updated_at: new Date().toISOString() })
+        .eq("id", job.id);
+      return;
+    }
+    const { data: claimed, error } = await admin.rpc("ai_commerce_bulk_claim", { p_job: job.id, p_limit: concurrency });
+    if (error) {
+      // Base de dados ocupada: termina esta execução; a próxima (dentro de 1 minuto) retoma.
+      console.warn("[ai-commerce-bulk] reserva falhou:", error.message);
+      exhausted = true;
+      return;
+    }
+    const rows = (Array.isArray(claimed) ? claimed : []) as Claim[];
+    if (rows.length === 0) exhausted = true;
+    queue.push(...rows.filter((r) => r.product_id && r.claim_token));
+  };
+
+  const nextClaim = async (): Promise<Claim | null> => {
+    while (true) {
+      // Paragem ou fim do tempo: não começa mais nenhum produto; o que ficou na fila
+      // é libertado no fim da execução.
+      if (stop || Date.now() - startedAt > CLAIM_BUDGET_MS) return null;
+      const item = queue.shift();
+      if (item) return item;
+      if (exhausted) return null;
+      if (!claiming) claiming = claimBatch().finally(() => { claiming = null; });
+      await claiming;
+    }
+  };
+
+  const worker = async () => {
+    while (!stop) {
+      const claim = await nextClaim();
+      if (!claim) return;
+      const productId = claim.product_id;
+      const token = claim.claim_token;
 
       let outcome: Outcome;
       try {
@@ -247,8 +276,13 @@ async function runJob(admin: any, job: Job, startedAt: number) {
     }
   };
 
-  const concurrency = Math.max(1, Math.min(30, job.concurrency || 12));
   await Promise.all(Array.from({ length: concurrency }, () => worker()));
+  // Reservas que ficaram por tratar (paragem ou fim do tempo) voltam já para a fila.
+  for (const left of queue.splice(0)) {
+    await admin.rpc("ai_commerce_bulk_record", {
+      p_job: job.id, p_product: left.product_id, p_token: left.claim_token, p_outcome: "retry", p_error: null,
+    });
+  }
   await admin.rpc("ai_commerce_bulk_maybe_finish", { p_job: job.id });
   console.log(`[ai-commerce-bulk] job ${job.id}: ${done} gravados, ${failed} falhas`);
 }
