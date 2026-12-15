@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { RefreshCw, Pencil, Trash2, ChevronDown, Clock, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { RefreshCw, Pencil, Trash2, ChevronDown, Clock, CheckCircle2, XCircle, Loader2, ImageIcon } from "lucide-react";
 import { SupplierFeed, useSupplierFeedLogs } from "@/hooks/useSupplierFeeds";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
@@ -14,9 +14,11 @@ interface Props {
   onSync: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  /** Abre a recuperação de imagens dos produtos existentes a partir deste catálogo. */
+  onRecoverImages?: () => void;
 }
 
-export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete }: Props) {
+export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete, onRecoverImages }: Props) {
   const [showLogs, setShowLogs] = useState(false);
   const { data: logs = [] } = useSupplierFeedLogs(showLogs ? feed.id : undefined);
 
@@ -66,6 +68,12 @@ export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete }: 
               {isSyncing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
               <span className="ml-1 hidden sm:inline">Sincronizar</span>
             </Button>
+            {onRecoverImages && (
+              <Button size="sm" variant="outline" onClick={onRecoverImages} title="Recuperar imagens dos produtos existentes">
+                <ImageIcon className="h-3.5 w-3.5" />
+                <span className="ml-1 hidden sm:inline">Imagens</span>
+              </Button>
+            )}
             <Button size="icon" variant="ghost" onClick={onEdit}>
               <Pencil className="h-3.5 w-3.5" />
             </Button>

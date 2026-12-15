@@ -1,6 +1,5 @@
 # Verificação automática de cada pull request e de cada integração no main.
-# Build: o que o Lovable publica. Testes: a suite completa (Vitest).
-# Informativo (não bloqueia ainda): verificação de tipos e lint, até o código existente ficar limpo.
+# Build e testes são obrigatórios. O lint do PR bloqueia erros novos face à base.
 name: Verificação
 
 on:
@@ -38,17 +37,23 @@ jobs:
         run: bunx vitest run
 
   tipos-e-lint:
-    name: Tipos e lint (informativo)
+    name: Tipos e lint
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
       - name: Instalar dependências
         run: bun install
       - name: Verificação de tipos
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: bunx tsc -p tsconfig.app.json --noEmit
-      - name: Lint
-        if: always()
+      - name: Lint existente do repositório
         run: bun run lint
+        continue-on-error: true
+      - name: Lint das alterações face à base
+        if: github.event_name == 'pull_request'
+        run: bun scripts/lint-diff.mjs "${{ github.event.pull_request.base.sha }}"
