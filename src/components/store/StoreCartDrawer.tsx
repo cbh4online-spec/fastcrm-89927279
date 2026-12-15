@@ -192,7 +192,7 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
               )}
               {!isB2B && (
                 <p className="text-xs text-muted-foreground">
-                  Impostos e portes calculados no checkout
+                  Preços com IVA incluído. Portes calculados no checkout
                 </p>
               )}
               <Button
