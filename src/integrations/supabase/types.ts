@@ -109069,15 +109069,18 @@ export type Database = {
           created_at: string
           created_by: string
           external_message_id: string | null
+          group_id: string | null
           id: string
           last_error: string | null
           lead_id: string | null
           media_mime_type: string | null
           media_url: string | null
           metadata: NonNullable<Json>
+          reply_to_message_id: string | null
           scheduled_at: string
           sent_at: string | null
           status: string
+          target_type: string
           timezone: string
           to_phone: string
           updated_at: string
@@ -109092,15 +109095,18 @@ export type Database = {
           created_at?: string
           created_by: string
           external_message_id?: string | null
+          group_id?: string | null
           id?: string
           last_error?: string | null
           lead_id?: string | null
           media_mime_type?: string | null
           media_url?: string | null
           metadata?: NonNullable<Json>
+          reply_to_message_id?: string | null
           scheduled_at: string
           sent_at?: string | null
           status?: string
+          target_type?: string
           timezone?: string
           to_phone: string
           updated_at?: string
@@ -109114,15 +109120,18 @@ export type Database = {
           created_at?: string
           created_by?: string
           external_message_id?: string | null
+          group_id?: string | null
           id?: string
           last_error?: string | null
           lead_id?: string | null
           media_mime_type?: string | null
           media_url?: string | null
           metadata?: NonNullable<Json>
+          reply_to_message_id?: string | null
           scheduled_at?: string
           sent_at?: string | null
           status?: string
+          target_type?: string
           timezone?: string
           to_phone?: string
           updated_at?: string
@@ -120691,6 +120700,10 @@ export type Database = {
       wake_lead_icp_scorer_depth: {
         Args: { _depth: number }
         Returns: undefined
+      }
+      whatsapp_group_in_workspace: {
+        Args: { p_group_id: string; p_workspace: string }
+        Returns: boolean
       }
       whatsapp_move_group_conversations: {
         Args: {

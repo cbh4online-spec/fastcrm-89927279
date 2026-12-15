@@ -1842,6 +1842,13 @@
       "when": 1797361299512,
       "tag": "0262_product_catalog_indexed_page",
       "breakpoints": true
+    },
+    {
+      "idx": 263,
+      "version": "7",
+      "when": 1797376877618,
+      "tag": "0263_whatsapp_queue_group_target",
+      "breakpoints": true
     }
   ]
 }

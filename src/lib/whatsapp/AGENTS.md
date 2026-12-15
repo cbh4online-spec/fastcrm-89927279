@@ -1,2 +1,3 @@
 # src/lib/whatsapp
 - Inbox composer scheduling (WhatsApp, text only, groups included) saves rows with `metadata.source = "inbox"` + `conversation_id`; `scheduledRowRoute` sends them through the inbox `useSendMessage` path inside `ScheduledWhatsAppDispatcher`, same claim/never-retry rules.
+- Queue rows (`whatsapp_scheduled_messages`) carry `target_type` (`contact`/`lead`/`group`); a group row has `group_id` ending in `-group`, `to_phone = group_id` and no lead/contact, and RLS (`whatsapp_group_in_workspace`) only accepts groups of the row's workspace, so a group id can never be queued as a phone or for another workspace. `reply_to_message_id` is the Z-API messageId (`messages.external_message_id`) of the quoted message.
