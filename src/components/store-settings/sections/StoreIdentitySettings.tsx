@@ -20,6 +20,7 @@ interface StoreIdentitySettingsProps {
     footer_text: string;
     show_categories: boolean;
     show_search: boolean;
+    hide_out_of_stock: boolean;
   };
   setForm: React.Dispatch<React.SetStateAction<any>>;
   slugError: string | null;
@@ -157,6 +158,20 @@ export function StoreIdentitySettings({ form, setForm, slugError }: StoreIdentit
           <Switch
             checked={form.show_search}
             onCheckedChange={(v) => setForm((p: any) => ({ ...p, show_search: v }))}
+          />
+        </div>
+        <div className="flex items-center justify-between">
+          <div>
+            <Label>Esconder produtos sem stock</Label>
+            <p className="text-xs text-muted-foreground">
+              Os produtos esgotados deixam de aparecer na loja (lista, pesquisa e página do produto) e voltam sozinhos
+              quando houver stock. Conta como esgotado: estado «Esgotado», stock controlado a 0, ou todos os fornecedores
+              a indicar sem stock.
+            </p>
+          </div>
+          <Switch
+            checked={form.hide_out_of_stock}
+            onCheckedChange={(v) => setForm((p: typeof form) => ({ ...p, hide_out_of_stock: v }))}
           />
         </div>
       </CardContent>

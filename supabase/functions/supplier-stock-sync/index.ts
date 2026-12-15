@@ -171,8 +171,9 @@ Deno.serve(async (req) => {
               .eq('id', row.id)
 
             // Reflete no catálogo: sem stock no fornecedor → sob encomenda na loja
+            // Valores do enum products.stock_status (available | limited | backorder | out_of_stock).
             const stockStatus =
-              parsed.level === 'none' ? 'out_of_stock' : parsed.level === 'low' ? 'low_stock' : 'in_stock'
+              parsed.level === 'none' ? 'out_of_stock' : parsed.level === 'low' ? 'limited' : 'available'
             await admin
               .from('products')
               .update({ stock_status: stockStatus })
