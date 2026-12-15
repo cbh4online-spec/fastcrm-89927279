@@ -5,7 +5,7 @@ import { useStoreSettings, useUpsertStoreSettings } from "@/hooks/useStoreSettin
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Store, Palette, Bell, Save, Loader2, Truck, TrendingUp, ShoppingBag, CreditCard, FileText } from "lucide-react";
+import { Store, Palette, Bell, Save, Loader2, Truck, TrendingUp, ShoppingBag, CreditCard, FileText, Scale } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { StoreShareCard } from "@/components/store-settings/StoreShareCard";
@@ -17,7 +17,10 @@ import { StoreNotificationSettings } from "@/components/store-settings/sections/
 import { StoreGrowthSettings } from "@/components/store-settings/sections/StoreGrowthSettings";
 import { StorePaymentSettings } from "@/components/store-settings/sections/StorePaymentSettings";
 import { StoreSellerSettings } from "@/components/store-settings/sections/StoreSellerSettings";
+import { StoreLegalSettings } from "@/components/store-settings/sections/StoreLegalSettings";
+import { useShippingMethods } from "@/hooks/useShippingMethods";
 import { validateSeller, sellerPayload, type SellerForm } from "@/lib/store/sellerInfo";
+import { StoreThemeSettingsCard } from "@/components/store/settings/StoreThemeSettingsCard";
 import { StoreProductPageSettings } from "@/components/store/settings/StoreProductPageSettings";
 import { StoreBusinessPageSettings } from "@/components/store/settings/StoreBusinessPageSettings";
 
@@ -25,6 +28,8 @@ export default function StoreSettingsPage() {
   const { currentWorkspace } = useWorkspace();
   const { data: settings, isLoading } = useStoreSettings();
   const upsert = useUpsertStoreSettings();
+  const { data: shippingMethods = [] } = useShippingMethods();
+  const hasAssembly = shippingMethods.some((m) => m.is_active && m.service_type === "assembly");
   const [isGeneratingBanner, setIsGeneratingBanner] = useState(false);
   const [isSuggestingColors, setIsSuggestingColors] = useState(false);
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
@@ -216,6 +221,7 @@ export default function StoreSettingsPage() {
                   <TabsTrigger value="notifications" className="shrink-0 gap-1.5 whitespace-nowrap"><Bell className="h-4 w-4" /> Notificações</TabsTrigger>
                   <TabsTrigger value="payments" className="shrink-0 gap-1.5 whitespace-nowrap"><CreditCard className="h-4 w-4" /> Pagamentos</TabsTrigger>
                   <TabsTrigger value="shipping" className="shrink-0 gap-1.5 whitespace-nowrap"><Truck className="h-4 w-4" /> Envio</TabsTrigger>
+                  <TabsTrigger value="legal" className="shrink-0 gap-1.5 whitespace-nowrap"><Scale className="h-4 w-4" /> Condições e legal</TabsTrigger>
                   <TabsTrigger value="growth" className="shrink-0 gap-1.5 whitespace-nowrap"><TrendingUp className="h-4 w-4" /> Crescimento</TabsTrigger>
                   <TabsTrigger value="marketplace" className="shrink-0 gap-1.5 whitespace-nowrap"><ShoppingBag className="h-4 w-4" /> Marketplace</TabsTrigger>
                   <TabsTrigger value="product-page" className="shrink-0 gap-1.5 whitespace-nowrap"><FileText className="h-4 w-4" /> Ficha de Produto</TabsTrigger>
@@ -241,6 +247,7 @@ export default function StoreSettingsPage() {
                 isGeneratingBanner={isGeneratingBanner}
                 isSuggestingColors={isSuggestingColors}
               />
+              <StoreThemeSettingsCard />
             </TabsContent>
 
             <TabsContent value="notifications" className="space-y-4 mt-4">
@@ -253,6 +260,10 @@ export default function StoreSettingsPage() {
 
             <TabsContent value="shipping" className="mt-4">
               <ShippingMethodsManager />
+            </TabsContent>
+
+            <TabsContent value="legal" className="mt-4">
+              <StoreLegalSettings workspaceId={currentWorkspace?.id} seller={seller} hasAssembly={hasAssembly} />
             </TabsContent>
 
             <TabsContent value="growth" className="mt-4">

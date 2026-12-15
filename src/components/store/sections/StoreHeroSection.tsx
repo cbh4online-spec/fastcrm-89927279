@@ -22,8 +22,8 @@ export function StoreHeroSection({ storeName, storeDescription, bannerUrl, featu
     <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-primary/70 text-primary-foreground">
       {/* Background pattern */}
       <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-0 left-0 w-72 h-72 bg-white rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full translate-x-1/3 translate-y-1/3 blur-3xl" />
+        <div className="light absolute top-0 left-0 w-72 h-72 bg-white rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
+        <div className="light absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full translate-x-1/3 translate-y-1/3 blur-3xl" />
       </div>
 
       {bannerUrl && (
@@ -80,7 +80,7 @@ export function StoreHeroSection({ storeName, storeDescription, bannerUrl, featu
                   className="relative w-80 h-80 lg:w-96 lg:h-96 object-cover rounded-3xl shadow-2xl ring-1 ring-white/20"
                 />
                 {featuredProduct && (
-                  <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-sm rounded-xl p-3 shadow-lg">
+                  <div className="light absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-sm rounded-xl p-3 shadow-lg">
                     <p className="text-sm font-semibold text-foreground truncate">{featuredProduct.name}</p>
                     <p className="text-primary text-lg font-bold">€{featuredProduct.base_price.toFixed(2)} <StoreVatLabel /></p>
                   </div>

@@ -1,3 +1,7 @@
+import { isContactPaused } from "@/lib/leads/contactPauseDisplay";
+import { ContactPauseBanner } from "@/components/leads/ContactPauseBanner";
+import { useLeadContactPause } from "@/hooks/useLeadContactPause";
+import { useContactPauseConfirm } from "@/hooks/useContactPauseConfirm";
 /**
  * Diálogo "Enviar WhatsApp" — usado nas fichas de Contacto, Lead e Empresa.
  */
@@ -103,6 +107,8 @@ export function WhatsAppMessageDialog({
 
   const { data: instance, isLoading: loadingInstance } = useWhatsAppProviderInstance();
   const { data: conversation } = useEntityWhatsAppConversation(entityType, entityId, phone);
+  const { data: contactPause } = useLeadContactPause(entityType === "lead" ? entityId : null);
+  const pauseConfirm = useContactPauseConfirm(contactPause);
   const { data: templates = [] } = useWhatsAppProTemplates();
   const send = useSendWhatsAppMessage();
   // Envio agendado: só no canal FastCRM e fora dos fluxos com confirmação própria (prospeção).
@@ -227,6 +233,7 @@ export function WhatsAppMessageDialog({
   const handleSend = async () => {
     if (!normalized || !canSend) return;
     if (assistedOnly && channel !== "link") return;
+    if (isContactPaused(contactPause) && !(await pauseConfirm.confirm())) return;
     const text = finalText.trim();
     if (channel === "link") {
       // Abrir o WhatsApp não é envio: nada é registado até «Já enviei».
@@ -295,6 +302,7 @@ export function WhatsAppMessageDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
+        {pauseConfirm.dialog}
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Send className="h-4 w-4 text-emerald-600" />
@@ -305,6 +313,7 @@ export function WhatsAppMessageDialog({
             {normalized ? `+${normalized}` : "Sem número válido"}
           </DialogDescription>
         </DialogHeader>
+        <ContactPauseBanner pause={contactPause} />
 
         {!normalized ? (
           <Alert variant="destructive">

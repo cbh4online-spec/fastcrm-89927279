@@ -8,7 +8,8 @@ import { sendWhatsAppMessageNow } from "@/hooks/useWhatsAppMessage";
 import type { WhatsAppCallEntityType } from "@/hooks/useWhatsAppCall";
 import type { ScheduledWhatsAppMessage } from "@/hooks/useWhatsAppScheduled";
 import { isWhatsAppStopped } from "@/lib/whatsapp/stopCheck";
-import { BROWSER_DISPATCH, decideDue } from "@/lib/whatsapp/scheduledSend";
+import { BROWSER_DISPATCH, decideDue, scheduledRowRoute } from "@/lib/whatsapp/scheduledSend";
+import { useSendMessage } from "@/hooks/useMessages";
 import { invalidateTaskQueries } from "@/lib/tasks/taskSequence";
 
 const CHECK_EVERY_MS = 60_000;
@@ -39,6 +40,10 @@ export function ScheduledWhatsAppDispatcher() {
   const { currentWorkspace } = useWorkspace();
   const queryClient = useQueryClient();
   const running = useRef(false);
+  // Envio da caixa de escrita da conversa (DMs e grupos), para as agendadas na Inbox.
+  const inboxSend = useSendMessage();
+  const inboxSendRef = useRef(inboxSend.mutateAsync);
+  inboxSendRef.current = inboxSend.mutateAsync;
   const userId = user?.id ?? null;
   const workspaceId = currentWorkspace?.id ?? null;
 
@@ -103,8 +108,10 @@ export function ScheduledWhatsAppDispatcher() {
           const name = typeof meta.entity_name === "string" && meta.entity_name ? meta.entity_name : row.to_phone;
 
           try {
-            if (!entityType || !entityId) throw new Error("Falta a ficha de origem da mensagem.");
-            if (await isWhatsAppStopped(workspaceId, row.to_phone)) {
+            const route = scheduledRowRoute(meta, row.conversation_id);
+            if (route === "invalid" || (route === "entity" && (!entityType || !entityId)))
+              throw new Error("Falta a ficha ou a conversa de origem da mensagem.");
+            if (meta.is_group !== true && (await isWhatsAppStopped(workspaceId, row.to_phone))) {
               await finish(reserved, { status: "cancelled", last_error: "Não enviada: o contacto pediu para não ser contactado por WhatsApp." }, "stopped");
               toast.warning(`Mensagem agendada para ${name} não enviada`, { description: "O contacto pediu para não ser contactado por WhatsApp." });
               continue;
@@ -113,6 +120,13 @@ export function ScheduledWhatsAppDispatcher() {
             const { data: current, error: currentError } = await scheduledTable().select("status").eq("id", row.id).maybeSingle();
             if (currentError) throw new Error("Não foi possível confirmar o estado do agendamento.");
             if (current?.status !== "pending") continue;
+            if (route === "inbox") {
+              const sent = await inboxSendRef.current({ conversationId: row.conversation_id!, content: row.body });
+              const providerId = (sent as { external_message_id?: string | null } | undefined)?.external_message_id ?? null;
+              await finish(reserved, { status: "sent", sent_at: new Date().toISOString(), external_message_id: providerId, last_error: null }, "sent");
+              toast.success(`Mensagem agendada enviada a ${name}`);
+              continue;
+            }
             const result = await sendWhatsAppMessageNow(
               {
                 channel: "pro",

@@ -57,7 +57,9 @@ async function loadSuppressed(admin: Db, workspaceId: string, emails: string[]):
       admin.from("suppressed_emails").select("email").in("email", chunk),
       admin.from("email_unsubscribe_tokens").select("email").in("email", chunk).not("used_at", "is", null),
     ]);
-    for (const res of [ws, global, used]) {
+    // Leads em pausa de contacto («sem interesse»/«não contactar») não recebem campanhas.
+    const paused = await admin.from("leads").select("email").eq("workspace_id", workspaceId).eq("contact_paused", true).in("email", chunk);
+    for (const res of [ws, global, used, paused]) {
       if (res.error) throw new Error(`Falha a ler a lista de supressão: ${res.error.message}`);
       for (const row of res.data ?? []) suppressed.add(String(row.email).trim().toLowerCase());
     }

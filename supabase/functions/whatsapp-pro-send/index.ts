@@ -8,8 +8,23 @@ import { signWorkerRequest, verifyWorkerRequest } from "../_shared/sdr-engine/wo
 import { consumeWorkerDispatch, parseSdrBinding } from "../_shared/sdr-engine/transportGuard.ts";
 import { isMetaInstanceAllowed, toMetaRecipient, sendMetaText } from "../_shared/whatsappMetaOfficial.ts";
 import { phoneOptOutVariants } from "../_shared/phoneVariants.ts";
-import { toWascriptPhone, sendWascript, wascriptKind, fetchAsDataUri } from "../_shared/wascript.ts";
+import { toWascriptPhone, sendWascript, wascriptKind, fetchAsDataUri, bytesToDataUri } from "../_shared/wascript.ts";
+import {
+  WA_ATTACHMENT_BUCKET,
+  WA_CAPTION_MAX,
+  WA_PROVIDER_URL_TTL_SECONDS,
+  attachmentHistoryRecord,
+  attachmentPreview,
+  prepareOutgoingAttachment,
+  type PreparedAttachment,
+} from "../_shared/whatsappAttachments.ts";
 import { findOrCreateWascriptConversation } from "../_shared/wascriptInbox.ts";
+
+/** Recusas de destino/grupo vindas de whatsapp-zapi-send (ver _shared/whatsappGroupSend.ts). */
+const GROUP_REFUSAL_CODES = new Set([
+  "INVALID_GROUP_ID", "INVALID_RECIPIENT", "CONVERSATION_TARGET_MISMATCH",
+  "GROUP_NOT_AVAILABLE", "GROUP_ADMIN_ONLY", "GROUP_CHECK_FAILED",
+]);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,6 +43,11 @@ interface SendPayload {
   text?: string;
   mediaUrl?: string;
   mediaMimeType?: string;
+  /**
+   * Anexo carregado pelo utilizador no bucket privado `inbox-media` (via whatsapp-attachment-upload).
+   * Só um por pedido; o servidor valida caminho, tamanho e tipo real antes de o entregar ao fornecedor.
+   */
+  attachment?: { storagePath?: string; fileName?: string | null } | null;
   fileName?: string;
   ptt?: boolean;
   ctaUrl?: string | null;
@@ -81,7 +101,7 @@ Deno.serve(async (req) => {
       // Worker SDR: sem utilizador; workspace assinado tem de coincidir e só texto 1:1.
       if (worker.workspaceId !== body.workspaceId) return json({ error: "worker_workspace_mismatch" }, 403);
       if (body.groupId || body.messageType !== "text" || !body.expectedInstanceId || !body.phone ||
-          body.mediaUrl || body.ctaUrl || body.buttons?.length || body.productId || body.templateId) {
+          body.mediaUrl || body.attachment || body.ctaUrl || body.buttons?.length || body.productId || body.templateId) {
         return json({ error: "worker_payload_not_allowed" }, 400);
       }
       if (body.conversationId) {
@@ -153,6 +173,46 @@ Deno.serve(async (req) => {
       return json({ error: "worker_instance_mismatch" }, 403);
     }
 
+    // Anexo do utilizador: valida no servidor (caminho do workspace, tamanho, tipo real pelos bytes).
+    let prepared: PreparedAttachment | null = null;
+    const attachmentData: { bytes: Uint8Array | null } = { bytes: null };
+    let attachmentCaption: string | null = null;
+    if (body.attachment) {
+      if (body.mediaUrl || body.buttons?.length || body.ctaUrl || body.templateId || body.productId) {
+        return json({ error: "Um anexo segue sozinho, sem outros conteúdos.", code: "ATTACHMENT_BAD_REQUEST" }, 400);
+      }
+      if (body.conversationId) {
+        const { data: ownConv } = await adminClient.from("conversations").select("id")
+          .eq("id", body.conversationId).eq("workspace_id", body.workspaceId).maybeSingle();
+        if (!ownConv) return json({ error: "conversation_not_in_workspace", code: "CONVERSATION_NOT_IN_WORKSPACE" }, 403);
+      }
+      const check = await prepareOutgoingAttachment(
+        { workspaceId: body.workspaceId, storagePath: body.attachment.storagePath, fileName: body.attachment.fileName },
+        {
+          download: async (path) => {
+            const { data: blob, error } = await adminClient.storage.from(WA_ATTACHMENT_BUCKET).download(path);
+            if (error || !blob) return null;
+            const bytes = new Uint8Array(await blob.arrayBuffer());
+            attachmentData.bytes = bytes;
+            return { size: bytes.byteLength, head: bytes.subarray(0, 16) };
+          },
+        },
+      );
+      if (!check.ok) {
+        const status = check.code === "ATTACHMENT_FORBIDDEN" ? 403 : 400;
+        return json({ error: check.message, code: check.code }, status);
+      }
+      prepared = check.attachment;
+      const caption = (body.text ?? "").trim();
+      if (caption.length > WA_CAPTION_MAX) {
+        return json({ error: `A legenda de um anexo pode ter até ${WA_CAPTION_MAX} caracteres.`, code: "ATTACHMENT_CAPTION_TOO_LONG" }, 400);
+      }
+      attachmentCaption = caption || null;
+      body.messageType = prepared.kind;
+      body.mediaMimeType = prepared.mime;
+      body.fileName = prepared.fileName;
+    }
+
     // Encaminhamento para whatsapp-zapi-send: utilizador reencaminha o JWT; worker reassina.
     const forwardHeaders = async (payload: Record<string, unknown>): Promise<Record<string, string>> => {
       if (!worker.ok) return { Authorization: authHeader };
@@ -162,7 +222,7 @@ Deno.serve(async (req) => {
     // Encaminha conforme adapter
     const provider = (instance.provider_name as string) ?? "zapi";
 
-    let result: { success: boolean; providerMessageId?: string | null; error?: string };
+    let result: { success: boolean; providerMessageId?: string | null; error?: string; code?: string };
 
     if (provider === "zapi" || provider === "zapy") {
       // Reutiliza a função existente, mas em formato adaptado.
@@ -206,6 +266,24 @@ Deno.serve(async (req) => {
         }
         // Quando vai como media com caption, não duplicar como mensagem de texto separada.
         delete invokePayload.message;
+      } else if (prepared) {
+        // Endereço assinado de curta duração, só para a Z-API descarregar o ficheiro; nunca é gravado nem registado.
+        const { data: signed, error: signErr } = await adminClient.storage
+          .from(WA_ATTACHMENT_BUCKET)
+          .createSignedUrl(prepared.storagePath, WA_PROVIDER_URL_TTL_SECONDS);
+        if (signErr || !signed?.signedUrl) {
+          return json({ error: "Não foi possível preparar o anexo para envio. Tente novamente.", code: "ATTACHMENT_SIGN_FAILED" }, 200);
+        }
+        invokePayload.media = {
+          type: prepared.kind,
+          url: signed.signedUrl,
+          caption: attachmentCaption ?? undefined,
+          fileName: prepared.fileName,
+          storagePath: prepared.storagePath,
+          mimeType: prepared.mime,
+          size: prepared.size,
+        };
+        delete invokePayload.message;
       }
 
       const zapiBody = { workspaceId: body.workspaceId, ...invokePayload, ...(worker.ok ? { sdr: body.sdr } : {}) };
@@ -218,9 +296,14 @@ Deno.serve(async (req) => {
       );
 
       if (sendErr) {
-        result = { success: false, error: sendErr.message };
+        // Respostas 4xx da whatsapp-zapi-send (ex.: grupo indisponível) trazem a razão no corpo.
+        let detail: { error?: string; code?: string } | null = null;
+        try {
+          detail = await (sendErr as { context?: Response }).context?.clone().json() ?? null;
+        } catch { /* corpo não JSON */ }
+        result = { success: false, error: detail?.error || sendErr.message, code: detail?.code };
       } else if (sendData?.error) {
-        result = { success: false, error: sendData.error };
+        result = { success: false, error: sendData.error, code: sendData.code };
       } else {
         if (body.mediaUrl && validCtaUrl) {
           const ctaPrompt =
@@ -255,6 +338,9 @@ Deno.serve(async (req) => {
         phone = conv?.external_thread_id ?? "";
       }
       const to = toMetaRecipient(phone);
+      if (prepared) {
+        return json({ error: "A linha oficial do WhatsApp ainda não envia anexos pelo FastCRM. Envie só texto ou use a linha Z-API.", code: "META_ATTACHMENTS_UNSUPPORTED" }, 200);
+      }
       if (body.groupId || body.mediaUrl || body.buttons?.length || !body.text?.trim()) {
         return json({ error: "A linha oficial envia, por agora, só mensagens de texto para um contacto.", code: "META_UNSUPPORTED", fallback: true }, 200);
       }
@@ -324,13 +410,17 @@ Deno.serve(async (req) => {
       }
       const textParts = [body.text?.trim(), body.ctaUrl ? `${body.ctaLabel ? body.ctaLabel + ": " : ""}${body.ctaUrl}` : null].filter(Boolean);
       const text = textParts.join("\n\n").slice(0, 4096);
-      const kind = body.mediaUrl ? wascriptKind(body.messageType, body.mediaMimeType) : "texto";
+      const kind = prepared
+        ? wascriptKind(prepared.kind, prepared.mime)
+        : body.mediaUrl ? wascriptKind(body.messageType, body.mediaMimeType) : "texto";
       let sent;
       if (kind === "texto") {
         if (!text) return json({ error: "Escreva uma mensagem.", code: "EMPTY_MESSAGE", fallback: true }, 200);
         sent = await sendWascript(wconn.api_token, "texto", { phone: to, message: text });
       } else {
-        const media = await fetchAsDataUri(body.mediaUrl!);
+        const media = prepared && attachmentData.bytes
+          ? { dataUri: bytesToDataUri(attachmentData.bytes, prepared.mime), mime: prepared.mime }
+          : await fetchAsDataUri(body.mediaUrl!);
         if ("error" in media) return json({ error: media.error, code: "WASCRIPT_MEDIA", fallback: true }, 200);
         const payload: Record<string, unknown> = { phone: to, base64: media.dataUri };
         if (kind === "documento") payload.name = (body.fileName || "documento").slice(0, 120);
@@ -350,7 +440,7 @@ Deno.serve(async (req) => {
       const now = new Date().toISOString();
       const externalId = `wascript:out:${crypto.randomUUID()}`;
       result = { success: true, providerMessageId: externalId };
-      const preview = text || (body.fileName ?? "Anexo");
+      const preview = prepared ? attachmentPreview(prepared, attachmentCaption) : text || (body.fileName ?? "Anexo");
       const convId = await findOrCreateWascriptConversation(adminClient, {
         workspaceId: body.workspaceId, phone: to, preview, direction: "outbound", at: now,
         contactId: body.contactId ?? null, conversationId: body.conversationId ?? null,
@@ -359,7 +449,9 @@ Deno.serve(async (req) => {
         await adminClient.from("messages").insert({
           workspace_id: body.workspaceId, conversation_id: convId, direction: "outbound", content: preview,
           sender_id: senderUserId, sent_at: now, external_message_id: externalId,
-          attachments: body.mediaUrl ? [{ type: body.messageType, url: body.mediaUrl, name: body.fileName ?? null, mimeType: body.mediaMimeType ?? null }] : [],
+          attachments: prepared
+            ? [attachmentHistoryRecord(prepared, "sent", attachmentCaption)]
+            : body.mediaUrl ? [{ type: body.messageType, url: body.mediaUrl, name: body.fileName ?? null, mimeType: body.mediaMimeType ?? null }] : [],
           metadata: { source: "wascript" },
         });
       }
@@ -379,7 +471,8 @@ Deno.serve(async (req) => {
         request_payload: {
           phone: body.phone,
           message_type: body.messageType,
-          has_media: !!body.mediaUrl,
+          has_media: !!body.mediaUrl || !!prepared,
+          attachment_kind: prepared?.kind ?? null,
           product_id: body.productId ?? null,
           template_id: body.templateId ?? null,
         },
@@ -395,7 +488,25 @@ Deno.serve(async (req) => {
     } catch (_) { /* noop */ }
 
     if (!result.success) {
-      return json({ error: result.error ?? "Falha ao enviar", fallback: true }, 200);
+      // Anexo que o fornecedor recusou: fica no histórico da conversa como «falhou» (sem endereços).
+      if (prepared && body.conversationId) {
+        const now = new Date().toISOString();
+        await adminClient.from("messages").insert({
+          workspace_id: body.workspaceId, conversation_id: body.conversationId, direction: "outbound",
+          content: attachmentPreview(prepared, attachmentCaption), sender_id: senderUserId, sent_at: now,
+          attachments: [attachmentHistoryRecord(prepared, "failed", attachmentCaption)],
+          message_type: prepared.kind, media_mime_type: prepared.mime, provider_status: "failed",
+          metadata: { source: "whatsapp_attachment", provider, send_error: String(result.error ?? "").slice(0, 200) },
+        });
+      }
+      // Anexos não têm alternativa pelo WhatsApp Web: o erro é mostrado e o ficheiro fica para nova tentativa.
+      // Grupos não têm alternativa pelo WhatsApp Web (wa.me abre só contactos individuais).
+      const isGroupSend = !!body.groupId || GROUP_REFUSAL_CODES.has(result.code ?? "");
+      return json({
+        error: result.error ?? "Falha ao enviar",
+        code: result.code ?? (prepared ? "PROVIDER_ERROR" : undefined),
+        fallback: !prepared && !isGroupSend,
+      }, 200);
     }
 
     // Enriquecer mensagem persistida com metadata WhatsApp Pro (se já criada)

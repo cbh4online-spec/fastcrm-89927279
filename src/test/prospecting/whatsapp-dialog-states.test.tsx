@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 const mutateAsync = vi.fn();
 const scheduleAsync = vi.fn();
 let proActive = false;
+vi.mock("@/hooks/useLeadContactPause", () => ({ useLeadContactPause: () => ({ data: null }) }));
 vi.mock("@/hooks/useWhatsAppScheduled", () => ({
   useScheduleWhatsAppMessage: () => ({ mutateAsync: scheduleAsync, isPending: false }),
   useCancelScheduledMessage: () => ({ mutate: vi.fn(), isPending: false }),

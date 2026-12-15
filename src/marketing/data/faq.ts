@@ -17,7 +17,7 @@ export const MARKETING_FAQ: MarketingFaqItem[] = [
   {
     question: "Quanto custa o FastCRM?",
     answer:
-      "Paga uma base por utilizador e um pack por empresa. Start: 19 €/utilizador/mês + 39 €/mês. Grow: 19 €/utilizador/mês + 99 €/mês. Pro: 29 €/utilizador/mês + 199 €/mês. Uma equipa de 3 pessoas no Grow paga 156 €/mês. Também pode escolher só a base e os módulos de que precisa. Valores com faturação anual, sem IVA. Existe ainda um plano Enterprise sob consulta.",
+      "Cada plano inclui utilizadores. Start: 79 €/mês com 2 utilizadores (12 € por utilizador extra). Grow: 179 €/mês com 5 utilizadores (10 € por extra). Pro: 349 €/mês com 10 utilizadores (8 € por extra). Com faturação anual: 806 €, 1 826 € e 3 560 € por ano. Há packs de módulos a partir de 19 €/mês e um plano Enterprise sob consulta. Valores sem IVA.",
   },
   {
     question: "É possível experimentar antes de comprar?",
@@ -32,7 +32,7 @@ export const MARKETING_FAQ: MarketingFaqItem[] = [
   {
     question: "O FastCRM liga-se ao WhatsApp?",
     answer:
-      "Sim. Liga-se ao WhatsApp Business através da API oficial da Meta e também através da integração com o GoHighLevel, com registo automático das mensagens e chamadas na ficha do cliente. Também pode falar connosco por WhatsApp: +351 925 990 747.",
+      "Sim. Liga-se ao WhatsApp Business através da API oficial da Meta, com registo automático das mensagens e chamadas na ficha do cliente. Também pode falar connosco por WhatsApp: +351 925 990 747.",
   },
   {
     question: "O FastCRM emite faturas em Portugal?",

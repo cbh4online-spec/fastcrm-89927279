@@ -27,6 +27,8 @@ import { StoreCartComplements } from "@/components/store/StoreCartComplements";
 import { StoreCartStockGuard } from "@/components/store/StoreCartStockGuard";
 import { StoreCartOptionsGuard } from "@/components/store/StoreCartOptionsGuard";
 import type { PaymentMethodType } from "@/components/store/checkout/CheckoutPaymentMethodPicker";
+import { CheckoutIfthenpayPayment, type IfthenpayCheckoutState } from "@/components/store/checkout/CheckoutIfthenpayPayment";
+import { enabledStorePaymentMethods } from "@/lib/store/storePaymentMethods";
 
 export default function StoreCheckoutPage() {
   const { workspaceSlug } = useParams<{ workspaceSlug: string }>();
@@ -40,6 +42,7 @@ export default function StoreCheckoutPage() {
 
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethodType>("stripe_card");
   const [bankTransferOrder, setBankTransferOrder] = useState<{ orderNumber: string; bankDetails: any } | null>(null);
+  const [ifthenpayOrder, setIfthenpayOrder] = useState<IfthenpayCheckoutState | null>(null);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [termsError, setTermsError] = useState<string | null>(null);
 
@@ -48,7 +51,8 @@ export default function StoreCheckoutPage() {
   const offers = useStoreCartOffers(wsId, items, { limit: 3 });
   const pricing = useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmail: form.formData.email });
 
-  const paymentMethods = (storeSettings as any)?.payment_methods || { stripe_card: true };
+  // Formato antigo (booleanos) e novo ({ enabled, provider }): mesma regra do servidor.
+  const paymentMethods = enabledStorePaymentMethods((storeSettings as any)?.payment_methods || { stripe_card: true });
   const bankTransferDetails = (storeSettings as any)?.bank_transfer_details || {};
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -124,6 +128,8 @@ export default function StoreCheckoutPage() {
           shippingCost: pricing.effectiveShippingCost,
           shippingMethodName: pricing.selectedShippingOption?.name || undefined,
           shippingCountry: pricing.requiresShipping ? pricing.shippingCountry || undefined : undefined,
+          // Só os produtos: o preço da montagem é sempre o da ficha/categoria, calculado no servidor
+          ...((pricing.selectedAssemblyIds ?? []).length > 0 ? { assemblyProductIds: pricing.selectedAssemblyIds } : {}),
           abandonedCartId: abandonedCartId || undefined,
           paymentMethod: selectedPaymentMethod,
           successUrl: `${getPublicBaseUrl()}/store/${wsSlug}/success`,
@@ -137,6 +143,17 @@ export default function StoreCheckoutPage() {
       if (data?.paidWithGiftCard) {
         clearCart();
         window.location.href = `/store/${wsSlug}/success?order_id=${data.orderId || ""}`;
+      } else if (data?.ifthenpay && data?.payment) {
+        // Referência / pedido MB WAY criado no servidor com o valor calculado lá.
+        trackEvent("checkout_ifthenpay_created", { workspaceSlug: wsSlug, method: data.payment.method });
+        clearCart();
+        setIfthenpayOrder({
+          orderId: data.orderId,
+          orderNumber: data.orderNumber,
+          statusToken: data.statusToken,
+          payment: data.payment,
+        });
+        form.setIsProcessing(false);
       } else if (data?.bankTransfer) {
         clearCart();
         setBankTransferOrder({
@@ -157,6 +174,25 @@ export default function StoreCheckoutPage() {
       form.setIsProcessing(false);
     }
   };
+
+  if (ifthenpayOrder) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Helmet>
+          <meta name="robots" content="noindex, nofollow" />
+        </Helmet>
+        <StoreHeader workspaceSlug={wsSlug} />
+        <div className="container mx-auto px-4 py-12 max-w-lg space-y-6">
+          <CheckoutIfthenpayPayment state={ifthenpayOrder} />
+          <div className="text-center">
+            <Link to={`/store/${wsSlug}`}>
+              <Button variant="outline" className="gap-2"><ArrowLeft className="h-4 w-4" /> Voltar à Loja</Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Bank transfer confirmation view
   if (bankTransferOrder) {
@@ -308,6 +344,9 @@ export default function StoreCheckoutPage() {
                   shippingCountry={pricing.shippingCountry}
                   servedCountries={pricing.servedCountries}
                   onCountryChange={pricing.setShippingCountry}
+                  assemblyOffers={pricing.assemblyOffers}
+                  selectedAssemblyIds={pricing.selectedAssemblyIds}
+                  onToggleAssembly={pricing.toggleAssembly}
                   enabledPaymentMethods={paymentMethods}
                   selectedPaymentMethod={selectedPaymentMethod}
                   onSelectPaymentMethod={setSelectedPaymentMethod}
@@ -349,6 +388,7 @@ export default function StoreCheckoutPage() {
                 onRemoveGiftCard={() => pricing.setAppliedGiftCard(null)}
                 giftCardAmount={pricing.giftCardAmount}
                 effectiveShippingCost={pricing.effectiveShippingCost}
+                assemblyAmount={pricing.assemblyAmount}
                 selectedCttOptionName={pricing.selectedShippingOption?.name}
                 finalTotal={pricing.finalTotal}
                 deliveryDetails={offers.deliveryDetails}

@@ -128,6 +128,9 @@ export function useSupplierFeeds() {
       queryClient.invalidateQueries({ queryKey: ['supplier_feeds', workspaceId] });
       queryClient.invalidateQueries({ queryKey: ['supplier_feed_logs'] });
       queryClient.invalidateQueries({ queryKey: ['supplier_products'] });
+      queryClient.invalidateQueries({ queryKey: ['products', workspaceId] });
+      queryClient.invalidateQueries({ queryKey: ['product'] });
+      queryClient.invalidateQueries({ queryKey: ['product-images'] });
       toast.success(
         `Sincronização concluída: ${summary.created} criados, ${summary.updated} atualizados, ${summary.errors} erros`
       );

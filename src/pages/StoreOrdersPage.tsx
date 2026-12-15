@@ -35,6 +35,9 @@ import {
 
 const statusConfig: Record<string, { label: string; tone: DocumentStatusTone; icon: React.ReactNode }> = {
   pending: { label: "Pendente", tone: "pending", icon: <Clock className="h-3 w-3" /> },
+  awaiting_payment: { label: "A aguardar pagamento", tone: "pending", icon: <Clock className="h-3 w-3" /> },
+  expired: { label: "Expirada", tone: "neutral", icon: <XCircle className="h-3 w-3" /> },
+  failed: { label: "Falhada", tone: "cancelled", icon: <XCircle className="h-3 w-3" /> },
   paid: { label: "Pago", tone: "paid", icon: <CheckCircle2 className="h-3 w-3" /> },
   processing: { label: "Em Preparação", tone: "sent", icon: <Package className="h-3 w-3" /> },
   shipped: { label: "Enviado", tone: "sent", icon: <Truck className="h-3 w-3" /> },

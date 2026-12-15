@@ -295,6 +295,14 @@
     border-color: hsl(var(--border));
   }
 
+  /* Loja online (claro e escuro): foco visível por teclado em elementos interativos que
+     não definem o seu próprio indicador. Especificidade mínima (:where) para que os
+     anéis já definidos (focus-visible:ring-*, outline-none) continuem a mandar. */
+  :where(html[data-store-theme]) :where(a[href], button, [role="button"], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
 
   /* Ensure minimum touch target for interactive elements */
   @media (pointer: coarse) {

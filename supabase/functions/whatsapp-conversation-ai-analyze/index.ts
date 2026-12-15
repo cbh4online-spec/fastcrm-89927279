@@ -14,6 +14,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { corsHeaders } from '../_shared/cors.ts';
+import { authorizeRequest, isInternalCall } from '../_shared/authz.ts';
 
 const GATEWAY_URL = 'https://ai.gateway.lovable.dev/v1/chat/completions';
 
@@ -281,16 +282,10 @@ Deno.serve(async (req) => {
     triggerType = body?.trigger_type || 'manual';
     if (!conversationId) return jsonRes({ ok: false, error: 'conversationId required' }, 400);
 
-    const internalCall = req.headers.get('x-internal-call') === '1';
-    if (!internalCall) {
-      const authHeader = req.headers.get('Authorization');
-      if (!authHeader?.startsWith('Bearer ')) return jsonRes({ error: 'Unauthorized' }, 401);
-      const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
-        global: { headers: { Authorization: authHeader } },
-      });
-      const { data: claims } = await userClient.auth.getClaims(authHeader.replace('Bearer ', ''));
-      if (!claims?.claims?.sub) return jsonRes({ error: 'Unauthorized' }, 401);
-      triggeredBy = claims.claims.sub as string;
+    // Chamada interna só com a service role key (o cabeçalho x-internal-call sozinho não chega).
+    const internalCall = isInternalCall(req);
+    if (!internalCall && !req.headers.get('Authorization')?.startsWith('Bearer ')) {
+      return jsonRes({ error: 'Unauthorized' }, 401);
     }
 
     const { data: conv } = await admin
@@ -301,6 +296,13 @@ Deno.serve(async (req) => {
       .eq('id', conversationId)
       .maybeSingle();
     if (!conv) return jsonRes({ ok: false, error: 'Conversation not found' }, 404);
+
+    // Utilizador: tem de ser membro do workspace da conversa (lido da base) com inbox.read.
+    if (!internalCall) {
+      const authz = await authorizeRequest(admin, req, conv.workspace_id, 'inbox.read');
+      if (!authz.ok) return jsonRes({ ok: false, error: authz.error }, authz.status);
+      triggeredBy = authz.userId ?? null;
+    }
     workspaceIdForLog = conv.workspace_id;
 
     const { count: msgCount } = await admin

@@ -22,6 +22,7 @@ import {
   Languages,
   CheckSquare,
   Zap,
+  Paperclip,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -43,6 +44,11 @@ import { InsertBookingLinkButton } from "./InsertBookingLinkButton";
 import { appendToDraft, getDraft, onComposerInsert, setDraft } from "@/lib/inbox/composerBridge";
 import { clearPendingTemplate, getPendingTemplate, subscribePendingTemplate } from "@/lib/inbox/pendingTemplate";
 import { useCommunicationTemplates } from "@/hooks/useCommunicationTemplates";
+import { WhatsAppAttachmentTray } from "./WhatsAppAttachmentTray";
+import { useWhatsAppAttachmentSender } from "@/hooks/useWhatsAppAttachmentSender";
+import { ScheduleSendPopover } from "@/components/inbox/ScheduleSendPopover";
+import { addAttachments, type PendingAttachment } from "@/lib/whatsapp/attachmentSend";
+import { WA_ATTACHMENT_ACCEPT, WA_ATTACHMENT_MAX_FILES } from "../../../supabase/functions/_shared/whatsappAttachments";
 
 interface AIMessageComposerProps {
   conversationId: string;
@@ -54,6 +60,8 @@ interface AIMessageComposerProps {
   /** Devolve false (ou lança erro) quando a mensagem não foi enviada, para o rascunho ser mantido. */
   onSend: (message: string) => Promise<boolean | void>;
   onSendAndResolve?: (message: string) => Promise<boolean | void>;
+  /** Agendar a saída da mensagem (só texto). Devolve true quando ficou agendada. */
+  onSchedule?: (message: string, scheduledAtIso: string) => Promise<boolean>;
   isSending?: boolean;
   disabled?: boolean;
 }
@@ -64,7 +72,7 @@ export interface AIMessageComposerRef {
 }
 
 export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageComposerProps>(
-  ({ conversationId, messages, leadData, opportunityData, channel, templateContext, onSend, onSendAndResolve, isSending, disabled }, ref) => {
+  ({ conversationId, messages, leadData, opportunityData, channel, templateContext, onSend, onSendAndResolve, onSchedule, isSending, disabled }, ref) => {
     // O rascunho pertence à conversa: guarda-se por conversa e repõe-se ao voltar a ela.
     const [message, setMessageState] = useState(() => getDraft(conversationId));
     const setMessage = useCallback(
@@ -86,6 +94,55 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
     const [showTemplateDialog, setShowTemplateDialog] = useState(false);
     const [templateToCreate, setTemplateToCreate] = useState<CommunicationTemplate | null>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+    // Anexos (só WhatsApp): imagens, vídeos e PDF enviados como media pelo fornecedor do workspace.
+    const supportsAttachments = channel === "whatsapp";
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
+    const [attachmentsBusy, setAttachmentsBusy] = useState(false);
+    const attachmentsRef = useRef<PendingAttachment[]>([]);
+    attachmentsRef.current = attachments;
+    const revokePreview = (item: PendingAttachment) => {
+      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+    };
+    // Os anexos pertencem à conversa: ao mudar de conversa (ou sair) são descartados.
+    useEffect(() => {
+      return () => {
+        attachmentsRef.current.forEach(revokePreview);
+        setAttachments([]);
+      };
+    }, [conversationId]);
+    const pendingAttachments = attachments.filter((a) => a.status !== "sent");
+    const hasPendingAttachments = pendingAttachments.length > 0;
+    const sendTextForAttachments = useCallback(async (text: string) => {
+      try {
+        return (await onSend(text)) !== false;
+      } catch {
+        return false;
+      }
+    }, [onSend]);
+    const sendAttachments = useWhatsAppAttachmentSender(conversationId, sendTextForAttachments);
+
+    const handleFilesChosen = (list: FileList | null) => {
+      const files = Array.from(list ?? []);
+      if (!files.length) return;
+      const { next, rejected } = addAttachments(
+        attachmentsRef.current,
+        files,
+        () => crypto.randomUUID(),
+        (file, kind) => (kind === "document" ? null : URL.createObjectURL(file)),
+      );
+      setAttachments(next);
+      rejected.forEach((r) => toast.error(`${r.name}: ${r.message}`));
+    };
+
+    const removeAttachment = (id: string) => {
+      setAttachments((prev) => {
+        const item = prev.find((a) => a.id === id);
+        if (item) revokePreview(item);
+        return prev.filter((a) => a.id !== id);
+      });
+    };
     
     const { isLoading, suggestReplies, modifyReply } = useInboxAI();
     const { trackConversationReplied, trackAISuggestionGenerated, trackAISuggestionAccepted, trackAISuggestionRejected } = useCRMAnalytics();
@@ -231,7 +288,39 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
       textareaRef.current?.focus();
     };
 
+    const handleSendWithAttachments = async () => {
+      if (attachmentsBusy || isSending || disabled) return;
+      setAttachmentsBusy(true);
+      try {
+        const result = await sendAttachments(pendingAttachments, message, (id, patch) =>
+          setAttachments((prev) => prev.map((a) => (a.id === id ? { ...a, ...patch } : a))),
+        );
+        if (result.textDelivered) setMessage("");
+        // Os enviados saem da lista (já aparecem na conversa); os que falharam ficam com o motivo.
+        setAttachments((prev) => {
+          prev.filter((a) => a.status === "sent").forEach(revokePreview);
+          return prev.filter((a) => a.status !== "sent");
+        });
+        if (result.failed > 0) {
+          toast.error(
+            result.failed === 1 ? "1 anexo não foi enviado" : `${result.failed} anexos não foram enviados`,
+            { description: "Veja o motivo junto do ficheiro. Pode tentar de novo ou removê-lo." },
+          );
+        } else if (result.sent > 0) {
+          toast.success(result.sent === 1 ? "Anexo enviado" : `${result.sent} anexos enviados`);
+        } else if (!result.textDelivered) {
+          toast.error("A mensagem não foi enviada; os anexos ficaram por enviar.");
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Falha ao enviar os anexos");
+      } finally {
+        setAttachmentsBusy(false);
+        requestAnimationFrame(() => textareaRef.current?.focus());
+      }
+    };
+
     const handleSend = async () => {
+      if (supportsAttachments && hasPendingAttachments) return handleSendWithAttachments();
       if (!message.trim() || isSending || disabled) return;
       trackConversationReplied({
         response_time_minutes: 0,
@@ -260,6 +349,8 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
     };
 
     const handleSendAndResolve = () => {
+      // Com anexos, envia-os primeiro; a conversa só se resolve depois, à mão.
+      if (supportsAttachments && hasPendingAttachments) return void handleSendWithAttachments();
       if (!onSendAndResolve || !message.trim() || isSending || disabled) return;
       void runSend(() => onSendAndResolve(message.trim()));
     };
@@ -589,6 +680,10 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
           </div>
         )}
 
+        {supportsAttachments && (
+          <WhatsAppAttachmentTray items={attachments} onRemove={removeAttachment} />
+        )}
+
         {/* Message Input */}
         <div className="flex gap-2 relative">
           <Textarea
@@ -669,6 +764,41 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
           )}
           <div className="flex flex-col gap-1 items-stretch">
             <div className="flex items-center gap-1">
+              {supportsAttachments && (
+                <>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    accept={WA_ATTACHMENT_ACCEPT}
+                    className="hidden"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    onChange={(e) => {
+                      handleFilesChosen(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={disabled || isSending || attachmentsBusy || pendingAttachments.length >= WA_ATTACHMENT_MAX_FILES}
+                        aria-label="Anexar ficheiros"
+                      >
+                        <Paperclip className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Anexar imagem (JPEG/PNG até 5 MB), vídeo (MP4/3GP até 16 MB) ou PDF (até 15 MB), até {WA_ATTACHMENT_MAX_FILES}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </>
+              )}
               <ConversationSendProductButton
                 conversationId={conversationId}
                 channel={channel}
@@ -679,12 +809,25 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
                 channel={channel}
                 disabled={disabled || isSending}
               />
+              {onSchedule && (
+                <ScheduleSendPopover
+                  message={message}
+                  disabled={disabled || isSending || attachmentsBusy || hasPendingAttachments}
+                  disabledReason={hasPendingAttachments ? "Só é possível agendar mensagens de texto, sem anexos." : undefined}
+                  onSchedule={async (text, iso) => {
+                    const ok = await onSchedule(text, iso);
+                    if (ok) setMessage("");
+                    return ok;
+                  }}
+                />
+              )}
               <Button
                 onClick={handleSend}
-                disabled={!message.trim() || isSending || disabled}
+                disabled={(!message.trim() && !(supportsAttachments && hasPendingAttachments)) || isSending || disabled || attachmentsBusy}
                 className="h-9 px-4"
+                aria-label={hasPendingAttachments ? "Enviar com anexos" : "Enviar"}
               >
-                {isSending ? (
+                {isSending || attachmentsBusy ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   <Send className="w-4 h-4" />

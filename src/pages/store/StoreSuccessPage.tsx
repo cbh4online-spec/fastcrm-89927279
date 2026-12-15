@@ -59,7 +59,7 @@ export default function StoreSuccessPage() {
       <div className="min-h-screen bg-background">
         <StoreHeader workspaceSlug={wsSlug} />
         <div className="container mx-auto px-4 py-20 text-center max-w-lg">
-          <div className="mx-auto mb-6 h-20 w-20 rounded-full bg-green-100 flex items-center justify-center">
+          <div className="mx-auto mb-6 h-20 w-20 rounded-full bg-green-100 dark:bg-green-950/40 flex items-center justify-center">
             <CheckCircle2 className="h-10 w-10 text-green-600" />
           </div>
           <h1 className="text-3xl font-bold mb-3">Compra Confirmada!</h1>

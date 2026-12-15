@@ -1,6 +1,5 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 
-const MOBILE_PAGE_SIZE = 25;
 import { Search, X, Plus, ScanLine, SlidersHorizontal, Loader2, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -9,6 +8,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { PullToRefresh } from "@/components/mobile/PullToRefresh";
 import { MobilePageHeader } from "@/components/mobile/MobilePageHeader";
+import { ProductsPagination } from "../table/ProductsPagination";
 import { MobileProductCard } from "./MobileProductCard";
 import { haptics } from "@/hooks/useHaptics";
 import type { Product } from "@/types/product";
@@ -28,6 +28,13 @@ interface MobileProductsViewProps {
   onScan: () => void;
   onRefresh: () => Promise<unknown> | void;
   totalCount: number;
+  quickFilter: string;
+  onQuickFilterChange: (filter: string) => void;
+  currentPage: number;
+  pageSize: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
 }
 
 type QuickFilterId = "all" | "active" | "archived" | "no_stock" | "low_stock" | "store" | "no_image" | "no_price";
@@ -52,28 +59,9 @@ export function MobileProductsView(props: MobileProductsViewProps) {
   } = props;
 
   const [searchOpen, setSearchOpen] = useState(false);
-  const [activeQuick, setActiveQuick] = useState<QuickFilterId>("all");
+  const activeQuick = props.quickFilter;
   const searchInputRef = useRef<HTMLInputElement>(null);
-
-  const filtered = useMemo(() => {
-    return products.filter((p: any) => {
-      switch (activeQuick) {
-        case "active": return p.status !== "archived";
-        case "archived": return p.status === "archived";
-        case "store": return !!p.store_published;
-        case "no_stock": return typeof p.total_units === "number" && p.total_units <= 0;
-        case "low_stock": return typeof p.total_units === "number" && p.total_units > 0 && p.total_units < 5;
-        case "no_image": return !Array.isArray(p.images) || p.images.length === 0;
-        case "no_price": return !p.base_price || Number(p.base_price) <= 0;
-        default: return true;
-      }
-    });
-  }, [products, activeQuick]);
-
-  // Renderização limitada: 25 cartões de cada vez. A pesquisa e os filtros
-  // continuam a correr sobre o catálogo completo (contagem real em "de N").
-  const [visibleCount, setVisibleCount] = useState(MOBILE_PAGE_SIZE);
-  useEffect(() => { setVisibleCount(MOBILE_PAGE_SIZE); }, [searchValue, activeQuick]);
+  const filtered = products;
 
   const handleShare = async (p: Product) => {
     haptics.tap();
@@ -123,13 +111,13 @@ export function MobileProductsView(props: MobileProductsViewProps) {
       />
 
       {/* Quick filter chips */}
-      <ScrollArea className="w-full shrink-0 border-b border-border bg-background">
+      <ScrollArea className="sticky top-14 z-20 w-full shrink-0 border-b border-border bg-background">
         <div className="flex gap-2 px-3 py-2">
           {QUICK_FILTERS.map((f) => (
             <button
               key={f.id}
               type="button"
-              onClick={() => { haptics.tap(); setActiveQuick(f.id); }}
+              onClick={() => { haptics.tap(); props.onQuickFilterChange(f.id); }}
               className={cn(
                 "shrink-0 rounded-full px-3 py-1.5 text-xs font-medium border transition-colors",
                 activeQuick === f.id
@@ -186,7 +174,7 @@ export function MobileProductsView(props: MobileProductsViewProps) {
             </div>
           ) : (
             <>
-              {filtered.slice(0, visibleCount).map((p) => (
+              {filtered.map((p) => (
                 <MobileProductCard
                   key={p.id}
                   product={p}
@@ -199,19 +187,11 @@ export function MobileProductsView(props: MobileProductsViewProps) {
                   onShare={handleShare}
                 />
               ))}
-              <p className="text-center text-xs text-muted-foreground pt-2">
-                A mostrar {Math.min(visibleCount, filtered.length)} de {filtered.length}
-              </p>
-              {visibleCount < filtered.length && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => setVisibleCount((n) => n + MOBILE_PAGE_SIZE)}
-                >
-                  Mostrar mais {Math.min(MOBILE_PAGE_SIZE, filtered.length - visibleCount)}
-                </Button>
-              )}
+              <ProductsPagination
+                currentPage={props.currentPage} totalPages={props.totalPages}
+                pageSize={props.pageSize} totalItems={totalCount}
+                onPageChange={props.onPageChange} onPageSizeChange={props.onPageSizeChange}
+              />
             </>
           )}
         </div>

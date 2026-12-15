@@ -1,9 +1,35 @@
+import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
+import { enabledStorePaymentMethods } from "@/lib/store/storePaymentMethods";
 import { businessDaysLabel } from "@/lib/store/sellerInfo";
+import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
+import { EMPTY_STORE_POLICIES } from "@/lib/store/storePolicies";
+
+/** Aviso visível quando a loja ainda não indicou uma informação. */
+function NotProvided({ children }: { children: ReactNode }) {
+  return (
+    <p className="mt-1 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-800 dark:bg-amber-950/30" data-testid="store-terms-missing">
+      {children}
+    </p>
+  );
+}
+
+/** Texto da loja com parágrafos (sem HTML). */
+function StoreText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/\n{2,}/).map((para, i) => (
+        <p key={i} className="whitespace-pre-line">
+          {para}
+        </p>
+      ))}
+    </>
+  );
+}
 
 const PAYMENT_LABELS: Record<string, string> = {
   mbway: "MB WAY",
@@ -22,8 +48,10 @@ export default function StoreTermsPage() {
   const { workspaceSlug } = useParams<{ workspaceSlug: string }>();
   const { workspaceId, slug, isLoading } = useResolveStoreWorkspace(workspaceSlug);
   const { data: settings, isLoading: loadingSettings } = usePublicStoreSettings(workspaceId || "");
+  const { data: policyData, isLoading: loadingPolicies } = usePublicStorePolicies(workspaceId);
+  const policies = policyData?.policies ?? EMPTY_STORE_POLICIES;
 
-  if (isLoading || loadingSettings) {
+  if (isLoading || loadingSettings || loadingPolicies) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -34,7 +62,7 @@ export default function StoreTermsPage() {
   const storeName = settings?.store_name || "Loja";
   const vatRate = settings?.vat_rate ?? 23;
   const includeVat = settings?.prices_include_vat ?? true;
-  const methods = Object.entries((settings as any)?.payment_methods || {})
+  const methods = Object.entries(enabledStorePaymentMethods((settings as any)?.payment_methods || {}))
     .filter(([, on]) => on === true)
     .map(([k]) => PAYMENT_LABELS[k] || k);
   const st = (settings as any) || {};
@@ -42,7 +70,13 @@ export default function StoreTermsPage() {
   const sellerNif: string | undefined = st.seller_tax_id || undefined;
   const sellerAddress: string | undefined = st.seller_address || undefined;
   const deliveryDays: number | undefined = st.delivery_business_days || undefined;
-  const contactEmail: string | undefined = (settings as any)?.notification_email || undefined;
+  const contactEmail: string | undefined = policies.contact.email || undefined;
+  const contactPhone: string | undefined = policies.contact.phone || undefined;
+  const missingSeller = [
+    !st.seller_legal_name && "nome legal",
+    !sellerNif && "NIF",
+    !sellerAddress && "morada",
+  ].filter(Boolean) as string[];
 
   return (
     <div className="min-h-screen bg-background">
@@ -67,8 +101,11 @@ export default function StoreTermsPage() {
               {sellerName !== storeName ? <> (loja {storeName})</> : null}
               {sellerNif ? <>, NIF {sellerNif}</> : null}
               {sellerAddress ? <>, com sede em {sellerAddress}</> : null}.
-              {contactEmail ? <> Para questões sobre encomendas, contacte <a className="underline" href={`mailto:${contactEmail}`}>{contactEmail}</a>.</> : null}
+              {contactEmail ? <> Email: <a className="underline" href={`mailto:${contactEmail}`}>{contactEmail}</a>.</> : null}
+              {contactPhone ? <> Telefone: {contactPhone}.</> : null}
             </p>
+            {missingSeller.length > 0 && <NotProvided>A loja ainda não indicou: {missingSeller.join(", ")} do vendedor.</NotProvided>}
+            {!contactEmail && !contactPhone && <NotProvided>A loja ainda não indicou um contacto para clientes.</NotProvided>}
           </section>
 
           <section>
@@ -81,13 +118,25 @@ export default function StoreTermsPage() {
             </p>
           </section>
 
-          {deliveryDays && (
+          <section>
+            <h2 className="mb-1 font-semibold">Entrega</h2>
+            {policies.delivery_terms.text ? (
+              <StoreText text={policies.delivery_terms.text} />
+            ) : deliveryDays ? (
+              <p>O prazo de entrega indicado é de {businessDaysLabel(deliveryDays)}.</p>
+            ) : (
+              <NotProvided>A loja ainda não indicou as condições de entrega.</NotProvided>
+            )}
+            <p className="mt-1">
+              Os métodos de entrega disponíveis, o respetivo custo e o prazo indicado pela loja são apresentados no checkout antes da
+              confirmação. Quando a loja não indicou um prazo, o checkout mostra «Prazo a confirmar pela loja».
+            </p>
+          </section>
+
+          {policies.assembly_terms.text && (
             <section>
-              <h2 className="mb-1 font-semibold">Entrega</h2>
-              <p>
-                O prazo de entrega indicado é de {businessDaysLabel(deliveryDays)}. O método de envio, o respetivo
-                custo e a estimativa de cada transportadora são apresentados no checkout antes da confirmação.
-              </p>
+              <h2 className="mb-1 font-semibold">Montagem</h2>
+              <StoreText text={policies.assembly_terms.text} />
             </section>
           )}
 
@@ -103,11 +152,23 @@ export default function StoreTermsPage() {
             <p>
               O consumidor pode resolver o contrato celebrado à distância no prazo de 14 dias a contar da receção dos bens, sem indicar motivo, nos termos do Decreto-Lei n.º 24/2014.
             </p>
+            {policies.returns.text && <StoreText text={policies.returns.text} />}
+            {policies.returns.address && <p className="mt-1">Morada de devolução: {policies.returns.address}.</p>}
+            {policies.returns.costs && <p className="mt-1">Custos de devolução: {policies.returns.costs}</p>}
+            {(!policies.returns.text || !policies.returns.address) && (
+              <NotProvided>A loja ainda não indicou {!policies.returns.text && !policies.returns.address ? "como e para onde devolver" : !policies.returns.text ? "como devolver" : "a morada de devolução"}. Contacte a loja antes de enviar.</NotProvided>
+            )}
           </section>
 
           <section>
             <h2 className="mb-1 font-semibold">Garantia</h2>
             <p>Os bens de consumo beneficiam da garantia legal de conformidade de 3 anos, nos termos do Decreto-Lei n.º 84/2021.</p>
+            {policies.warranty.text && (
+              <div className="mt-1">
+                <p className="font-medium">Garantia comercial da loja</p>
+                <StoreText text={policies.warranty.text} />
+              </div>
+            )}
           </section>
 
           <section>
@@ -118,6 +179,19 @@ export default function StoreTermsPage() {
               Em caso de litígio de consumo, pode recorrer a uma entidade de Resolução Alternativa de Litígios de Consumo (Lei n.º 144/2015), cuja lista está disponível em{" "}
               <a className="underline" href="https://www.consumidor.gov.pt/parceiros/sistema-de-defesa-do-consumidor/entidades-de-resolucao-alternativa-de-litigios-de-consumo" target="_blank" rel="noopener noreferrer">consumidor.gov.pt</a>.
             </p>
+            {policies.ral.name ? (
+              <p className="mt-1" data-testid="store-terms-ral">
+                Entidade RAL indicada pela loja: {policies.ral.name}
+                {policies.ral.website ? (
+                  <>
+                    {" "}(<a className="underline" href={policies.ral.website} target="_blank" rel="noopener noreferrer">{policies.ral.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a>)
+                  </>
+                ) : null}
+                .
+              </p>
+            ) : (
+              <NotProvided>A loja ainda não indicou a entidade RAL competente.</NotProvided>
+            )}
           </section>
         </div>
       </main>

@@ -214,3 +214,11 @@ verify_jwt = false
 
 [functions.task-reminders-digest]
 verify_jwt = false
+
+# Chamado pela Ifthenpay sem JWT; validado pela chave anti-phishing do workspace.
+[functions.ifthenpay-callback]
+verify_jwt = false
+
+# Página pública do pagamento da loja; validado pelo token da encomenda.
+[functions.store-ifthenpay-status]
+verify_jwt = false

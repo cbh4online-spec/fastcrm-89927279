@@ -39,6 +39,8 @@ export default defineTool({
           return errorResult("Não foi possível parar as sequências desta lead (exige gestor ou responsável pela lead). Nada foi registado.");
         }
         stoppedTasks = stop.data;
+        const pause = await supabase.rpc("lead_apply_contact_pause", { p_lead_id: lead_id, p_reason: "not_interested" });
+        if (pause.error) return errorResult("As sequências pararam, mas não foi possível ativar a pausa de contacto. Nada mais foi registado.");
       }
 
       const note = await supabase.from("entity_notes").insert([{

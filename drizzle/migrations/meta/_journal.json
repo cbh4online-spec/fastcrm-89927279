@@ -1765,6 +1765,48 @@
       "when": 1797174000000,
       "tag": "0251_payment_secrets_server_only",
       "breakpoints": true
+    },
+    {
+      "idx": 252,
+      "version": "7",
+      "when": 1797260400000,
+      "tag": "0252_store_delivery_and_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 253,
+      "version": "7",
+      "when": 1797346800000,
+      "tag": "0253_store_ifthenpay_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 254,
+      "version": "7",
+      "when": 1797346800001,
+      "tag": "0254_lead_contact_pause",
+      "breakpoints": true
+    },
+    {
+      "idx": 255,
+      "version": "7",
+      "when": 1797346800002,
+      "tag": "0255_product_catalog_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 256,
+      "version": "7",
+      "when": 1797346800003,
+      "tag": "0256_product_catalog_validation",
+      "breakpoints": true
+    },
+    {
+      "idx": 257,
+      "version": "7",
+      "when": 1797346800004,
+      "tag": "0257_supplier_image_recovery",
+      "breakpoints": true
     }
   ]
 }

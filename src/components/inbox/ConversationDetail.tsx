@@ -46,6 +46,12 @@ import { VariableContext } from "@/lib/templateVariables";
 import { buildInboxTemplateContext } from "@/lib/inbox/templateContext";
 import { EmailMessageBubble } from "./EmailMessageBubble";
 import { AIMessageComposer, AIMessageComposerRef } from "./AIMessageComposer";
+import { useLeadContactPause } from "@/hooks/useLeadContactPause";
+import { useContactPauseConfirm } from "@/hooks/useContactPauseConfirm";
+import { ConversationScheduledBanner } from "@/components/inbox/ConversationScheduledBanner";
+import { useScheduleWhatsAppMessage } from "@/hooks/useWhatsAppScheduled";
+import { BROWSER_DISPATCH, INBOX_SCHEDULE_SOURCE } from "@/lib/whatsapp/scheduledSend";
+import { ContactPauseBanner } from "@/components/leads/ContactPauseBanner";
 import { AutopilotDraftBanner } from "./AutopilotDraftBanner";
 import { ConversationTagBar } from "./ConversationTagBar";
 import { InstagramWindowAlert } from "./InstagramWindowAlert";
@@ -84,9 +90,13 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   const workspaceCtx = useWorkspace();
   const currentWorkspace = workspaceCtx?.currentWorkspace;
   const { data: conversation, isLoading: convLoading } = useConversation(conversationId || undefined);
+  const pauseLeadId = (conversation as any)?.lead?.id ?? conversation?.lead_id ?? null;
+  const { data: contactPause } = useLeadContactPause(pauseLeadId);
+  const pauseConfirm = useContactPauseConfirm(contactPause);
   const { data: messages, isLoading: messagesLoading } = useMessages(conversationId || undefined);
   const { data: opportunities } = useOpportunities();
   const sendMessage = useSendMessage();
+  const scheduleMessage = useScheduleWhatsAppMessage();
   const markRead = useMarkConversationRead();
   const updateStatus = useUpdateConversationStatus();
   const { trackConversationOpened } = useCRMAnalytics();
@@ -154,6 +164,8 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   // Devolve false quando a mensagem não saiu, para a caixa de texto manter o rascunho.
   const handleSendMessage = async (content: string): Promise<boolean> => {
     if (!conversationId) return false;
+    // Lead em pausa: pedir confirmação; «Cancelar» mantém o texto no compositor.
+    if (!(await pauseConfirm.confirm())) return false;
     try {
       await sendMessage.mutateAsync({ conversationId, content });
       return true;
@@ -174,6 +186,44 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
       }
       const msg = error instanceof Error ? error.message : "Falha ao enviar mensagem";
       toast.error(msg);
+      return false;
+    }
+  };
+
+  // Agendar a saída da mensagem (WhatsApp, só texto): sai pelo mesmo envio da caixa de escrita.
+  const handleScheduleMessage = async (content: string, scheduledAtIso: string): Promise<boolean> => {
+    if (!conversationId || !conversation) return false;
+    if (!(await pauseConfirm.confirm())) return false;
+    const meta = ((conversation as any).channel_metadata ?? {}) as Record<string, any>;
+    const isGroup = isGroupConversation(conversation as any);
+    const leadId = (conversation as any).lead?.id ?? conversation.lead_id ?? null;
+    const contactId = (conversation as any).contact_id ?? null;
+    const target = isGroup
+      ? (meta.group_id as string) || conversation.external_thread_id || ""
+      : (meta.phone as string) || (conversation as any).lead?.phone || conversation.external_thread_id || "";
+    if (!target) {
+      toast.error("Esta conversa não tem número de destino para agendar.");
+      return false;
+    }
+    try {
+      await scheduleMessage.mutateAsync({
+        to_phone: target,
+        body: content,
+        scheduled_at: scheduledAtIso,
+        conversation_id: conversationId,
+        lead_id: leadId,
+        contact_id: contactId,
+        metadata: {
+          dispatch: BROWSER_DISPATCH,
+          source: INBOX_SCHEDULE_SOURCE,
+          is_group: isGroup,
+          entity_type: leadId ? "lead" : contactId ? "contact" : null,
+          entity_id: leadId ?? contactId,
+          entity_name: groupDisplayName(conversation as any) || (conversation as any).lead?.name || (conversation as any).contact?.name || null,
+        },
+      });
+      return true;
+    } catch {
       return false;
     }
   };
@@ -570,6 +620,10 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
           onUse={(text) => composerRef.current?.setMessage(text)}
         />
 
+        <ContactPauseBanner pause={contactPause} className="mx-3 mb-2 w-auto" />
+        {conversation.channel === "whatsapp" && <ConversationScheduledBanner conversationId={conversationId} />}
+        {pauseConfirm.dialog}
+
         {/* AI Message Composer */}
         <AIMessageComposer
           key={conversationId}
@@ -581,6 +635,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
           channel={conversation.channel}
           templateContext={templateContext}
           onSend={handleSendMessage}
+          onSchedule={conversation.channel === "whatsapp" ? handleScheduleMessage : undefined}
           isSending={sendMessage.isPending}
           disabled={igWindowExpired}
         />

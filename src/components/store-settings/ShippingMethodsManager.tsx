@@ -13,6 +13,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Plus, Trash2, Truck, MapPin, Package, Edit2, Sparkles, Lightbulb, TrendingUp, Globe } from "lucide-react";
 import { toast } from "sonner";
+import { useProductCategoriesList } from "@/hooks/useProductCategories";
+import { useShippingSetupWarnings, useStorePublishedShippingFacts } from "@/hooks/useShippingSetupWarnings";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { methodServiceType, SHIPPING_SERVICE_TYPES } from "@/lib/store/storeShipping";
+import { ShippingSetupWarningsCard } from "./shipping/ShippingSetupWarningsCard";
+import { ShippingMethodRulesFields, appliesToSummary } from "./shipping/ShippingMethodRulesFields";
+import { AssemblyCategoryPricesFields } from "./shipping/AssemblyCategoryPricesFields";
 
 const COUNTRY_OPTIONS = [
   { code: "PT", label: "Portugal" },
@@ -34,6 +41,12 @@ export function ShippingMethodsManager() {
   const saveZone = useSaveShippingZone();
   const deleteZone = useDeleteShippingZone();
   const ai = useAIShipping();
+  const { currentWorkspace } = useWorkspace();
+  const { data: categoryRows = [] } = useProductCategoriesList();
+  const categories = categoryRows.map((c: any) => ({ id: c.id as string, name: c.name as string }));
+  const { data: publishedFacts = [] } = useStorePublishedShippingFacts(currentWorkspace?.id);
+  const productTypes = [...new Set(publishedFacts.map((p) => p.product_type).filter((t): t is string => !!t))].sort();
+  const setup = useShippingSetupWarnings(methods as any);
 
   const [editingMethod, setEditingMethod] = useState<Partial<ShippingMethod> | null>(null);
   const [editingZone, setEditingZone] = useState<{ methodId: string; zone: Partial<ShippingZone> } | null>(null);
@@ -117,7 +130,8 @@ export function ShippingMethodsManager() {
         base_price: suggestion.base_price,
         free_shipping_threshold: suggestion.free_shipping_threshold,
         estimated_delivery: suggestion.estimated_delivery,
-        is_active: true,
+        // Preços e prazos sugeridos pela IA não são dados da loja: o método fica inativo até alguém os confirmar
+        is_active: false,
       },
       {
         onSuccess: (methodId) => {
@@ -133,7 +147,9 @@ export function ShippingMethodsManager() {
               sort_order: 0,
             });
           });
-          toast.success(`Método "${suggestion.name}" criado com ${suggestion.zones.length} zona(s)`);
+          toast.success(
+            `Método "${suggestion.name}" criado INATIVO com ${suggestion.zones.length} zona(s). Confirme preços e prazos antes de o ativar.`,
+          );
         },
       }
     );
@@ -218,17 +234,26 @@ export function ShippingMethodsManager() {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-lg font-semibold flex items-center gap-2"><Truck className="h-5 w-5" /> Métodos de Envio</h3>
-          <p className="text-sm text-muted-foreground">Configure métodos de envio com preços por zona geográfica e peso.</p>
+          <p className="text-sm text-muted-foreground">
+            Transporte (por zona e peso), recolha e montagem, configurados só para esta loja. Nada é preenchido automaticamente.
+          </p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setShowAIWizard(true)} className="gap-2">
             <Sparkles className="h-4 w-4 text-amber-500" /> Criar com IA
           </Button>
-          <Button onClick={() => setEditingMethod({ name: "", base_price: 0, is_active: true })} className="gap-2">
+          <Button onClick={() => setEditingMethod({ name: "", base_price: 0, is_active: false })} className="gap-2">
             <Plus className="h-4 w-4" /> Adicionar
           </Button>
         </div>
       </div>
+
+      <ShippingSetupWarningsCard
+        warnings={setup.warnings}
+        isLoading={setup.isLoading}
+        isError={setup.isError}
+        productCount={setup.productCount}
+      />
 
       {methods.length === 0 ? (
         <Card>
@@ -251,8 +276,17 @@ export function ShippingMethodsManager() {
                     <Badge variant={method.is_active ? "default" : "secondary"}>
                       {method.is_active ? "Ativo" : "Inativo"}
                     </Badge>
-                    <Badge variant="outline">€{method.base_price.toFixed(2)}</Badge>
-                    {method.free_shipping_threshold && (
+                    <Badge variant="outline">
+                      {SHIPPING_SERVICE_TYPES.find((t) => t.value === methodServiceType(method as any))?.label}
+                    </Badge>
+                    {methodServiceType(method as any) === "assembly" ? (
+                      <Badge variant="outline">
+                        {Object.keys(method.assembly_pricing?.by_category ?? {}).length} categoria(s) com preço
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline">€{method.base_price.toFixed(2)}</Badge>
+                    )}
+                    {methodServiceType(method as any) !== "assembly" && method.free_shipping_threshold && (
                       <Badge variant="outline" className="text-green-600">Grátis &gt; €{method.free_shipping_threshold}</Badge>
                     )}
                   </div>
@@ -272,7 +306,14 @@ export function ShippingMethodsManager() {
                   </div>
                 </div>
                 {method.description && <p className="text-sm text-muted-foreground">{method.description}</p>}
-                {method.estimated_delivery && <p className="text-xs text-muted-foreground">⏱ {method.estimated_delivery}</p>}
+                {method.estimated_delivery ? (
+                  <p className="text-xs text-muted-foreground">⏱ {method.estimated_delivery}</p>
+                ) : methodServiceType(method as any) !== "assembly" ? (
+                  <p className="text-xs text-amber-700">⏱ Sem prazo indicado</p>
+                ) : null}
+                {appliesToSummary(method.applies_to, categories) && (
+                  <p className="text-xs text-muted-foreground">{appliesToSummary(method.applies_to, categories)}</p>
+                )}
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -563,8 +604,26 @@ export function ShippingMethodsManager() {
             </div>
             <div className="space-y-2">
               <Label>Descrição</Label>
-              <Input value={editingMethod?.description || ""} onChange={(e) => setEditingMethod((p) => p && { ...p, description: e.target.value })} placeholder="Opcional" />
+              <Input
+                value={editingMethod?.description || ""}
+                onChange={(e) => setEditingMethod((p) => p && { ...p, description: e.target.value })}
+                placeholder={editingMethod?.service_type === "pickup" ? "Local e horário de recolha" : "Opcional"}
+              />
             </div>
+            <ShippingMethodRulesFields
+              serviceType={methodServiceType((editingMethod || {}) as any)}
+              appliesTo={editingMethod?.applies_to}
+              categories={categories}
+              productTypes={productTypes}
+              onChange={(next) => setEditingMethod((p) => p && { ...p, ...next })}
+            />
+            {editingMethod?.service_type === "assembly" ? (
+              <AssemblyCategoryPricesFields
+                value={editingMethod?.assembly_pricing}
+                categories={categories}
+                onChange={(next) => setEditingMethod((p) => p && { ...p, assembly_pricing: next })}
+              />
+            ) : (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Preço base (€)</Label>
@@ -575,9 +634,10 @@ export function ShippingMethodsManager() {
                 <Input type="number" step="0.01" min="0" value={editingMethod?.free_shipping_threshold ?? ""} onChange={(e) => setEditingMethod((p) => p && { ...p, free_shipping_threshold: e.target.value ? parseFloat(e.target.value) : null })} placeholder="Sem limite" />
               </div>
             </div>
+            )}
             <div className="space-y-2">
-              <Label>Estimativa de entrega</Label>
-              <Input value={editingMethod?.estimated_delivery || ""} onChange={(e) => setEditingMethod((p) => p && { ...p, estimated_delivery: e.target.value })} placeholder="Ex: 2-3 dias úteis" />
+              <Label>Prazo indicado ao cliente</Label>
+              <Input value={editingMethod?.estimated_delivery || ""} onChange={(e) => setEditingMethod((p) => p && { ...p, estimated_delivery: e.target.value })} placeholder="Vazio = «Prazo a confirmar pela loja»" />
             </div>
             <div className="flex items-center gap-2">
               <Switch checked={editingMethod?.is_active ?? true} onCheckedChange={(v) => setEditingMethod((p) => p && { ...p, is_active: v })} />

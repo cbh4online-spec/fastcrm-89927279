@@ -1,4 +1,6 @@
 import { useState, useCallback } from "react";
+import Papa from "papaparse";
+import { parseProductImages, suggestImageField } from "../../../supabase/functions/_shared/productImportImages";
 import {
   Dialog,
   DialogContent,
@@ -150,7 +152,8 @@ const SYSTEM_FIELDS = [
   { key: "barcode", label: "Código de barras / EAN" },
   { key: "stock", label: "Stock" },
   { key: "weight", label: "Peso" },
-  { key: "image_url", label: "URL da Imagem (múltiplas)" },
+  { key: "image_url", label: "Imagem principal (URL)" },
+  { key: "image_details", label: "Imagens de detalhe (JSON ou URLs)" },
   { key: "model", label: "Modelo" },
   { key: "specifications", label: "Características / Specs" },
   { key: "related_products", label: "Produtos relacionados" },
@@ -176,7 +179,6 @@ const AUTO_MAP_PATTERNS: [RegExp, string][] = [
   [/^(barcode|ean|upc|gtin|código.?barras|codebar)$/i, "barcode"],
   [/^(stock|qty|quantity|quantidade|existencias|inventario)$/i, "stock"],
   [/^(weight|peso|poids|kg)$/i, "weight"],
-  [/^(image|img|imagem|image_url|foto|photo|url_image|url_img)[\s._-]?(\d+)?$/i, "image_url"],
   [/^(model|modelo|modèle)$/i, "model"],
   [/^(spec|specs|specifications|características|caracteristicas|features)$/i, "specifications"],
   [/^(related|relacionados|accessories|acessórios|complementos)$/i, "related_products"],
@@ -188,39 +190,6 @@ const AUTO_MAP_PATTERNS: [RegExp, string][] = [
 
 const BATCH_SIZE = 5;
 const BATCH_DELAY_MS = 500;
-
-/** RFC 4180–compliant CSV line parser that handles quoted fields containing delimiters */
-function parseCSVLine(line: string, delimiter: string): string[] {
-  const result: string[] = [];
-  let current = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (inQuotes) {
-      if (ch === '"') {
-        if (i + 1 < line.length && line[i + 1] === '"') {
-          current += '"';
-          i++; // skip escaped quote
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        current += ch;
-      }
-    } else {
-      if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === delimiter) {
-        result.push(current.trim());
-        current = "";
-      } else {
-        current += ch;
-      }
-    }
-  }
-  result.push(current.trim());
-  return result;
-}
 
 /** Strip HTML tags and return clean text */
 function stripHtmlToText(html: string): string {
@@ -303,20 +272,15 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
     return max > 0 ? best : ";";
   };
 
-  const autoMapHeaders = (headers: string[]) => {
+  const autoMapHeaders = (headers: string[], rows: string[][]) => {
     const mapping: Record<string, string> = {};
     const included: Record<string, boolean> = {};
     const usedFields = new Set<string>();
 
-    for (const h of headers) {
-      let mapped = "ignore";
-      for (const [regex, field] of AUTO_MAP_PATTERNS) {
-        if (regex.test(h) && (field === "image_url" || !usedFields.has(field))) {
-          mapped = field;
-          if (field !== "image_url") usedFields.add(field);
-          break;
-        }
-      }
+    for (const [index, h] of headers.entries()) {
+      const match = AUTO_MAP_PATTERNS.find(([regex, field]) => regex.test(h) && !usedFields.has(field));
+      const mapped = match?.[1] ?? suggestImageField(h, rows.slice(0, 5).map(row => row[index])) ?? "ignore";
+      if (match) usedFields.add(mapped);
       mapping[h] = mapped;
       included[h] = mapped !== "ignore";
     }
@@ -329,7 +293,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
     setSampleRows(rows.slice(0, 5));
     setAllRows(rows);
     setTotalUrlRows(totalRows);
-    const { mapping, included } = autoMapHeaders(headers);
+    const { mapping, included } = autoMapHeaders(headers, rows);
     setColumnMapping(mapping);
     setColumnIncluded(included);
     setPhase("mapping");
@@ -366,12 +330,11 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
     const reader = new FileReader();
     reader.onload = (event) => {
       const text = event.target?.result as string;
-      const lines = text.split(/[\r\n]+/).filter(Boolean);
-      if (lines.length === 0) return;
-
-      const delimiter = detectDelimiter(lines[0]);
-      const headers = parseCSVLine(lines[0], delimiter).map(h => h.replace(/^["']|["']$/g, ""));
-      const rows = lines.slice(1).map(line => parseCSVLine(line, delimiter));
+      const delimiter = detectDelimiter(text.split(/[\r\n]/, 1)[0]);
+      const [headers, ...rows] = Papa.parse<string[]>(text, {
+        delimiter, skipEmptyLines: "greedy", transform: value => value.trim(),
+      }).data;
+      if (!headers?.length) return;
 
       toast.success(`${rows.length} linhas · ${headers.length} colunas detectadas`);
       goToMapping(headers, rows, rows.length);
@@ -385,11 +348,11 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
     if (lines.length === 0) { toast.error("Nenhum SKU válido encontrado"); return; }
 
     const delimiter = detectDelimiter(lines[0]);
-    const firstCols = parseCSVLine(lines[0], delimiter);
+    const [headers, ...rows] = Papa.parse<string[]>(manualInput, {
+      delimiter, skipEmptyLines: "greedy", transform: value => value.trim(),
+    }).data;
 
-    if (firstCols.length > 1) {
-      const headers = firstCols.map(h => h.replace(/^["']|["']$/g, ""));
-      const rows = lines.slice(1).map(line => parseCSVLine(line, delimiter));
+    if (headers?.length > 1) {
       if (rows.length > 0) {
         toast.success(`${rows.length} linhas · ${headers.length} colunas`);
         goToMapping(headers, rows, rows.length);
@@ -451,7 +414,9 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
 
       // If not using AI, pre-fill data from mapped columns
       const itemData: SKUResult["data"] = {};
-      if (!useAi) {
+      const mainImages: string[] = [];
+      const detailImages: string[] = [];
+      {
         for (const [header, field] of Object.entries(columnMapping)) {
           if (field === "ignore" || field === "extra" || !columnIncluded[header]) continue;
           const idx = allCsvHeaders.indexOf(header);
@@ -470,17 +435,8 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
             case "barcode": itemData.barcode = val; break;
             case "stock": itemData.stock = parseInt(val) || undefined; break;
             case "weight": itemData.weight = stripHtmlToText(val); break;
-            case "image_url": {
-              if (val.trim()) {
-                if (!itemData.imageUrls) itemData.imageUrls = [];
-                const urls = val.split(/[;,]/).map(u => u.trim()).filter(u => u.length > 0);
-                for (const url of urls) {
-                  itemData.imageUrls.push(url);
-                }
-                if (!itemData.imageUrl) itemData.imageUrl = urls[0];
-              }
-              break;
-            }
+            case "image_url": mainImages.push(val); break;
+            case "image_details": detailImages.push(val); break;
             case "model": itemData.model = stripHtmlToText(val); break;
             case "specifications": itemData.specifications = { specs: stripHtmlToText(val) }; break;
             case "related_products": itemData.relatedProducts = val; break;
@@ -491,6 +447,11 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
           }
         }
       }
+      const images = parseProductImages(mainImages, detailImages);
+      if (images.length) {
+        itemData.imageUrls = images;
+        itemData.imageUrl = images[0];
+      }
 
       parsedItems.push({
         sku,
@@ -498,7 +459,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
         selected: !isSuspicious,
         suspicious: isSuspicious,
         rawRow,
-        data: useAi ? undefined : (Object.keys(itemData).length > 0 ? itemData : undefined),
+        data: Object.keys(itemData).length > 0 ? itemData : undefined,
       });
     }
 
@@ -535,13 +496,16 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
           if (result.status === "fulfilled") {
             const { idx, data } = result.value;
             if (data.success && data.data?.found) {
-              next[idx] = { ...next[idx], status: "success", data: data.data, selected: true };
+              const original = next[idx].data;
+              const enriched = Object.fromEntries(Object.entries(data.data).filter(([, v]) => v !== undefined && v !== null && v !== ""));
+              const images = original?.imageUrls?.length ? { imageUrl: original.imageUrl, imageUrls: original.imageUrls } : {};
+              next[idx] = { ...next[idx], status: "success", data: { ...original, ...enriched, ...images }, selected: true };
             } else {
-              next[idx] = { ...next[idx], status: "error", error: "Produto não encontrado", selected: false };
+              next[idx] = { ...next[idx], status: "error", error: "Produto não encontrado pela IA — usa os dados do ficheiro", selected: !next[idx].suspicious };
             }
           } else {
             const idx = batchIndices[results.indexOf(result)];
-            next[idx] = { ...next[idx], status: "error", error: result.reason?.message || "Erro desconhecido", selected: false };
+            next[idx] = { ...next[idx], status: "error", error: result.reason?.message || "Erro desconhecido", selected: !next[idx].suspicious };
           }
         }
         return next;
@@ -647,7 +611,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
             name: ext.name || s.data?.name,
             brand: ext.brand || s.data?.brand,
             category: ext.category || s.data?.category,
-            imageUrl: ext.image_url || s.data?.imageUrl,
+            imageUrl: s.data?.imageUrl || ext.image_url,
           },
         };
       }));
@@ -660,7 +624,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
   };
 
   const createSelectedProducts = async () => {
-    const selected = skuList.filter(s => s.selected && (s.status === "success" || s.data));
+    const selected = skuList.filter(s => s.selected && !!s.sku);
     if (selected.length === 0) { toast.error("Nenhum produto seleccionado"); return; }
     setIsCreating(true);
 
@@ -697,7 +661,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
       };
     });
 
-    console.log("[BATCH_CREATE] Items to create:", items.length, JSON.stringify(items.slice(0, 2)));
+    console.log("[BATCH_CREATE] Items to create:", items.length);
 
     try {
       const result = await createProductsBatch.mutateAsync(items);
@@ -754,7 +718,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
     : 0;
   const successCount = skuList.filter(s => s.status === "success").length;
   const errorCount = skuList.filter(s => s.status === "error").length;
-  const selectedCount = skuList.filter(s => s.selected && (s.status === "success" || s.data)).length;
+  const selectedCount = skuList.filter(s => s.selected && !!s.sku).length;
   const allSelected = skuList.length > 0 && skuList.filter(s => s.status === "success" || s.data).every(s => s.selected);
 
   const hasCsvData = csvHeaders.length > 0;
@@ -1024,7 +988,11 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
                           {sampleRows.slice(0, 3).map((row, ri) => {
                             const colIdx = allCsvHeaders.indexOf(header);
                             const val = row[colIdx] || "";
-                            const display = val.length > 80 ? val.slice(0, 80) + "…" : val;
+                            const imageCount = mappedTo === "image_url" || mappedTo === "image_details"
+                              ? parseProductImages([val]).length : null;
+                            const display = imageCount !== null
+                              ? imageCount === 1 ? "1 imagem" : imageCount + " imagens"
+                              : val.length > 80 ? val.slice(0, 80) + "…" : val;
                             return (
                               <TableCell key={ri} className="px-2">
                                 <span className="text-xs text-muted-foreground whitespace-nowrap">{display || "—"}</span>

@@ -1,6 +1,11 @@
 
 - [x] Corrigir violação de `entity_activities_activity_type_check` (tipo `message_sent` no registo de mensagens WhatsApp) — constraint alargada na migration 0005.
 
+## Telefone da ligação Z-API (2026-12-14)
+- [x] Corrigir apenas o telefone inválido da ligação myMYA Hub, mantendo instância e credenciais; alteração auditada.
+- [x] Proteger status, mudança de instância, webhook e comparação de participantes; quatro funções implantadas, 47 testes aprovados; acesso ao grupo confirmado com respostas reais (telefone oculto por LID, identidade de /device).
+- [x] Verificar atualização de estado (200, telefone preservado) e abertura da conversa no navegador sem enviar mensagens reais. Layout móvel existente tem cortes; erros de recursos/ligação do preview observados, fora do âmbito. Envio final não executado.
+
 ## Project monitoring (2026-10-27)
 - [ ] Reputação FastMatch: problema confirmado; aguarda aprovação do plano de cálculo autoritativo e proteção de escrita.
 - [x] Corrigir origem na importação após «Já enviei»; não agendar follow-ups de prospeção que a conversão cancela. Testes aprovados, sem criar leads reais.
@@ -153,3 +158,8 @@
 - [ ] Recuperar detalhes dos 2 611 desconhecidos — bloqueado: o webhook antigo não guardava payloads originais.
 - [ ] Validar Inbox/MCP real com acesso ao myMYA Hub — bloqueado: sessão disponível sem organização; MCP externo depende da publicação da app.
 - [x] Mostrar pergunta/opções e os votos recebidos; totais só quando fornecidos pela Z-API, sem inventar contagens históricas.
+
+## Abertura de produtos Ajax (2026-12-15)
+- [x] Paginar a listagem e agregar totais/filtros no servidor, preservando o catálogo inteiro; funções invoker 0255/0256 e índice aplicados, sem alterar produtos.
+- [x] Preservar seleção entre páginas e dados das ações em lote; comparação e exportação filtrada verificadas no navegador. Exportação completa e IDs além de 1000 testados sem escritas reais.
+- [x] 15 testes aprovados (incluindo RLS na base isolada); Ajax real: 25 itens/13186 ativos, última página, pesquisa, vazio, seleção, exportação, erro/recuperação; mobile 390 px: página seguinte e 20 arquivados, sem overflow. Nenhuma publicação ou alteração de produtos.

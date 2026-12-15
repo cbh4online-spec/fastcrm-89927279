@@ -95,3 +95,25 @@ export function describeScheduleSlot(scheduledAtIso: string, now: Date = new Dat
   if (day === tomorrow) return `amanhã às ${hour}`;
   return `${formatInTimeZone(at, SCHEDULE_TZ, "dd/MM")} às ${hour}`;
 }
+
+/** `metadata.source` das mensagens agendadas na caixa de escrita da conversa (Inbox). */
+export const INBOX_SCHEDULE_SOURCE = "inbox";
+
+export type ScheduledRowRoute = "inbox" | "entity" | "invalid";
+
+/**
+ * Por onde sai uma mensagem agendada:
+ * - `inbox`: agendada na conversa (também grupos e conversas sem ficha) → mesmo envio da caixa de escrita;
+ * - `entity`: agendada a partir de uma ficha (lead/contacto/empresa) → envio do diálogo «Enviar WhatsApp»;
+ * - `invalid`: sem conversa nem ficha → não é enviada.
+ */
+export function scheduledRowRoute(
+  metadata: Record<string, unknown> | null | undefined,
+  conversationId: string | null | undefined,
+): ScheduledRowRoute {
+  const meta = metadata ?? {};
+  if (meta.source === INBOX_SCHEDULE_SOURCE) return conversationId ? "inbox" : "invalid";
+  const type = meta.entity_type;
+  const hasEntity = (type === "lead" || type === "contact" || type === "company") && typeof meta.entity_id === "string" && !!meta.entity_id;
+  return hasEntity ? "entity" : "invalid";
+}

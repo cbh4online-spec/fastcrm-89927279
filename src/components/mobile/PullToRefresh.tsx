@@ -93,7 +93,7 @@ export function PullToRefresh({
     >
       <div
         aria-hidden
-        className="absolute left-0 right-0 -top-12 flex items-center justify-center transition-opacity"
+        className="pointer-events-none absolute left-0 right-0 -top-12 flex items-center justify-center transition-opacity"
         style={{
           opacity: pull > 10 || refreshing ? 1 : 0,
           transform: `translateY(${Math.min(pull, threshold)}px)`,

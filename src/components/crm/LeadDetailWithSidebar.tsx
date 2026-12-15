@@ -1,3 +1,5 @@
+import { useLeadContactPause } from "@/hooks/useLeadContactPause";
+import { ContactPauseBanner } from "@/components/leads/ContactPauseBanner";
 import { UnifiedCallMenu } from "@/components/communications/UnifiedCallMenu";
 import { ZapiCallButton } from "@/components/whatsapp-pro/ZapiCallButton";
 import { CloudtalkCallButton } from "@/components/integrations/CloudtalkCallButton";
@@ -118,6 +120,7 @@ export function LeadDetailWithSidebar() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: lead, isLoading, isFetching, isPending } = useLead(id);
+  const { data: contactPause } = useLeadContactPause(id);
   const leadNavIds = useEntityNavIds("leads");
   const leadNavigation = useEntityListNavigation("lead", id, undefined, {
     fallbackIds: leadNavIds,
@@ -472,6 +475,7 @@ export function LeadDetailWithSidebar() {
             { label: lead.name },
           ]}
         />
+        <ContactPauseBanner pause={contactPause} showLifted className="mt-3" />
       </div>
 
       <IXEntityHeader

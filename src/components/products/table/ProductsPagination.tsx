@@ -52,7 +52,7 @@ export function ProductsPagination({
         <span className="text-sm text-muted-foreground">por página</span>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-muted-foreground">
           {from}–{to} de {totalItems.toLocaleString("pt-PT")} produtos
         </span>

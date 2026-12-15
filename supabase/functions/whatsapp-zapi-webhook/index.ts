@@ -10,6 +10,7 @@ import { extractGroupIdFromPayload, normalizeParticipantId } from '../_shared/wh
 import { phoneOptOutVariants } from '../_shared/phoneVariants.ts';
 import { resolveZapiTargetWorkspace } from '../_shared/zapiSharedInstanceRouting.ts';
 import { parseZapiChatIdentity, zapiContactName } from '../_shared/zapiChatIdentity.ts';
+import { resolveZapiInstancePhone } from '../_shared/zapiInstancePhone.ts';
 import { extractZapiContent, zapiContentPayload, zapiDatabaseType, ZAPI_CONTENT_VERSION } from '../_shared/zapiMessageContent.ts';
 
 
@@ -51,7 +52,7 @@ Deno.serve(async (req) => {
 
     const { data: conn } = await admin
       .from('whatsapp_zapi_connections')
-      .select('id, instance_id, status, webhook_secret')
+      .select('id, instance_id, status, webhook_secret, phone_number')
       .eq('workspace_id', workspaceId)
       .maybeSingle();
 
@@ -92,7 +93,9 @@ Deno.serve(async (req) => {
       updates.status = 'connected';
       updates.connected_at = now;
       updates.qr_code = null;
-      updates.phone_number = payload?.phone ?? payload?.connectedPhone ?? null;
+      updates.phone_number = resolveZapiInstancePhone(
+        { phone: payload?.phone, id: payload?.connectedPhone }, conn.phone_number, conn.instance_id,
+      );
       await admin.from('whatsapp_zapi_connections').update(updates).eq('workspace_id', workspaceId);
       return jsonRes({ ok: true, processed: 'connected' });
     }

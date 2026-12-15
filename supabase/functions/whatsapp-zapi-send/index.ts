@@ -6,6 +6,8 @@ import { corsHeaders } from '../_shared/cors.ts';
 import { zapiCall, safeJson, type ZapiCredentials } from '../_shared/zapi.ts';
 import { verifyWorkerRequest } from '../_shared/sdr-engine/workerAuth.ts';
 import { consumeWorkerDispatch, parseSdrBinding } from '../_shared/sdr-engine/transportGuard.ts';
+import { fileExtension, isWorkspaceAttachmentPath } from '../_shared/whatsappAttachments.ts';
+import { GROUP_SEND_MESSAGES, checkGroupAvailability, parseLiveGroupResponse, groupLookupKeys, resolveSendTarget } from '../_shared/whatsappGroupSend.ts';
 
 interface ButtonOption {
   id?: string;
@@ -30,6 +32,10 @@ interface SendBody {
     caption?: string;
     fileName?: string;
     ptt?: boolean; // Push-to-talk (audio only)
+    /** Anexo no bucket privado inbox-media: o histórico guarda o caminho, nunca o endereço assinado. */
+    storagePath?: string;
+    mimeType?: string;
+    size?: number;
   };
   // Optional buttons (interactive)
   buttons?: ButtonOption[];
@@ -44,10 +50,6 @@ function jsonRes(body: Record<string, unknown>, status = 200) {
     status,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
-}
-
-function normalizePhone(raw: string): string {
-  return raw.replace(/\D/g, '');
 }
 
 Deno.serve(async (req) => {
@@ -91,6 +93,10 @@ Deno.serve(async (req) => {
     if (!message && !media) return jsonRes({ error: 'message or media required' }, 400);
 
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+
+    if (media?.storagePath && !isWorkspaceAttachmentPath(workspaceId, media.storagePath)) {
+      return jsonRes({ error: 'attachment_not_in_workspace' }, 403);
+    }
 
     if (worker.ok) {
       if (worker.workspaceId !== workspaceId || groupId || !phone || media || buttons?.length) {
@@ -138,7 +144,7 @@ Deno.serve(async (req) => {
     // Fetch active connection
     const { data: conn } = await admin
       .from('whatsapp_zapi_connections')
-      .select('instance_id, instance_token, client_token, status')
+      .select('instance_id, instance_token, client_token, status, phone_number')
       .eq('workspace_id', workspaceId)
       .maybeSingle();
 
@@ -152,31 +158,63 @@ Deno.serve(async (req) => {
       clientToken: conn.client_token,
     };
 
-    // Resolve destination
-    let targetPhone = phone ? normalizePhone(phone) : '';
-    let targetGroupId = groupId || '';
-    let convData: any = null;
-
-    if (conversationId && !targetPhone && !targetGroupId) {
+    // Resolve destination: grupo e contacto nunca se misturam (regras em _shared/whatsappGroupSend.ts).
+    let convData: { external_thread_id: string | null; channel_metadata: Record<string, unknown> | null } | null = null;
+    if (conversationId) {
       const { data: conv } = await admin
         .from('conversations')
         .select('external_thread_id, channel_metadata')
         .eq('id', conversationId)
         .eq('workspace_id', workspaceId)
         .maybeSingle();
-      convData = conv;
-      if (conv) {
-        const meta = (conv.channel_metadata as any) || {};
-        if (meta.is_group && meta.group_id) {
-          targetGroupId = meta.group_id;
-        } else {
-          targetPhone = normalizePhone(meta.phone || conv.external_thread_id || '');
-        }
-      }
+      convData = conv ?? null;
     }
 
-    if (!targetPhone && !targetGroupId) {
-      return jsonRes({ error: 'Destino não pôde ser resolvido' }, 400);
+    const target = resolveSendTarget({ phone, groupId, conversation: convData });
+    if (!target.ok) {
+      if (target.code === 'NO_DESTINATION') return jsonRes({ error: 'Destino não pôde ser resolvido', code: 'NO_DESTINATION' }, 400);
+      return jsonRes({ error: GROUP_SEND_MESSAGES[target.code], code: target.code }, 400);
+    }
+    const targetPhone = target.kind === 'phone' ? target.phone : '';
+    const targetGroupId = target.kind === 'group' ? target.groupId : '';
+
+    // Grupo: tem de estar disponível na instância Z-API deste workspace (leitura, nunca publica nada).
+    if (targetGroupId) {
+      const availability = await checkGroupAvailability(targetGroupId, {
+        findKnownGroup: async (keys) => {
+          const { data: rows } = await admin
+            .from('whatsapp_zapi_groups')
+            .select('group_id, status, is_admin, admin_only_message')
+            .eq('workspace_id', workspaceId)
+            .in('group_id', keys)
+            .order('last_synced_at', { ascending: false, nullsFirst: false })
+            .limit(1);
+          return Array.isArray(rows) && rows[0] ? rows[0] : null;
+        },
+        fetchLiveGroup: async (id) => {
+          try {
+            const res = await zapiCall(creds, `/light-group-metadata/${encodeURIComponent(id)}`, { method: 'GET' });
+            return parseLiveGroupResponse(res.status, await safeJson(res), id);
+          } catch {
+            return null;
+          }
+        },
+        instancePhone: conn.phone_number,
+        fetchInstanceIdentity: async () => {
+          try {
+            const res = await zapiCall(creds, '/device', { method: 'GET' });
+            const device = await safeJson(res);
+            return res.ok && device && !device.error ? { phone: device.phone, lid: device.lid } : null;
+          } catch {
+            return null;
+          }
+        },
+      });
+      if (!availability.ok) {
+        console.warn(`[zapi-send] ws=${workspaceId} group_refused code=${availability.code}`);
+        const status = availability.code === 'GROUP_CHECK_FAILED' ? 200 : 403;
+        return jsonRes({ error: GROUP_SEND_MESSAGES[availability.code], code: availability.code }, status);
+      }
     }
 
     // Build Z-API request
@@ -239,11 +277,19 @@ Deno.serve(async (req) => {
           zapiBody = { ...destPayload, video: media.url, caption: media.caption || '' };
           messagePreview = media.caption || '[Vídeo]';
           break;
-        case 'document':
-          zapiPath = '/send-document/' + (media.fileName?.split('.').pop() || 'pdf');
-          zapiBody = { ...destPayload, document: media.url, fileName: media.fileName || 'file' };
-          messagePreview = `[Documento: ${media.fileName || 'file'}]`;
+        case 'document': {
+          // A Z-API exige a extensão no caminho (/send-document/{ext}).
+          const ext = fileExtension(media.fileName) || 'pdf';
+          zapiPath = '/send-document/' + ext;
+          zapiBody = {
+            ...destPayload,
+            document: media.url,
+            fileName: media.fileName || 'file',
+            ...(media.caption ? { caption: media.caption } : {}),
+          };
+          messagePreview = media.caption || `[Documento: ${media.fileName || 'file'}]`;
           break;
+        }
         default:
           return jsonRes({ error: 'Tipo de mídia não suportado' }, 400);
       }
@@ -259,7 +305,8 @@ Deno.serve(async (req) => {
       zapiBody.delayMessage = Math.round(delaySeconds);
     }
 
-    console.log(`[zapi-send] ws=${workspaceId} to=${targetPhone || targetGroupId} type=${buttons ? 'buttons' : media?.type || 'text'}`);
+    // Sem número completo, endereços, tokens nem conteúdo nos registos.
+    console.log(`[zapi-send] ws=${workspaceId} dest=${isGroup ? 'group' : 'phone'} type=${buttons ? 'buttons' : media?.type || 'text'}`);
 
     const res = await zapiCall(creds, zapiPath, {
       method: 'POST',
@@ -268,9 +315,10 @@ Deno.serve(async (req) => {
     const zapiResp = await safeJson(res);
 
     if (!res.ok) {
-      console.error('[zapi-send] Z-API error', res.status, zapiResp);
+      console.error('[zapi-send] Z-API error', res.status, typeof zapiResp?.error === 'string' ? zapiResp.error.slice(0, 120) : '');
       return jsonRes({
         error: 'Falha ao enviar via Z-API',
+        code: 'PROVIDER_ERROR',
         details: zapiResp?.error || zapiResp?.message || `HTTP ${res.status}`,
       }, 200); // 200 to avoid client crash, surface error in body
     }
@@ -285,13 +333,15 @@ Deno.serve(async (req) => {
     // Find or create conversation
     let convId = conversationId || null;
     if (!convId) {
-      const { data: existingConv } = await admin
+      const { data: existingRows } = await admin
         .from('conversations')
         .select('id')
         .eq('workspace_id', workspaceId)
         .eq('channel', 'whatsapp')
-        .eq('external_thread_id', channelKey)
-        .maybeSingle();
+        .in('external_thread_id', isGroup ? groupLookupKeys(targetGroupId) : [channelKey])
+        .order('last_message_at', { ascending: false, nullsFirst: false })
+        .limit(1);
+      const existingConv = Array.isArray(existingRows) ? existingRows[0] : null;
 
       if (existingConv) {
         convId = existingConv.id;
@@ -326,7 +376,13 @@ Deno.serve(async (req) => {
 
     if (convId) {
       const attachments = media
-        ? [{ type: media.type, url: media.url, name: media.fileName, caption: media.caption, ptt: media.ptt || false }]
+        ? media.storagePath
+          ? [{
+              type: media.type, name: media.fileName, mime: media.mimeType, size: media.size,
+              storage_path: media.storagePath, status: 'sent',
+              ...(media.caption ? { caption: media.caption } : {}),
+            }]
+          : [{ type: media.type, url: media.url, name: media.fileName, caption: media.caption, ptt: media.ptt || false }]
         : [];
 
       await admin.from('messages').insert({

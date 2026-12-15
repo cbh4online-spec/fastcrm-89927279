@@ -6,12 +6,13 @@ import {
   Users, Mail, ShoppingBag, BarChart3,
 } from "lucide-react";
 import { PILLARS } from "@/marketing/data/modules";
-import { MARKETING_PLANS } from "@/marketing/data/pricingPlans";
+import { useMarketingPricing } from "@/marketing/hooks/useMarketingPricing";
 import { TESTIMONIALS, STATS, LOGOS } from "@/marketing/data/socialProof";
 import { Helmet } from "react-helmet-async";
 import { MarketingFaqSection } from "@/marketing/components/MarketingFaqSection";
 
 export default function MarketingHomePage() {
+  const { plans } = useMarketingPricing();
   return (
     <>
       <Helmet>
@@ -209,7 +210,7 @@ export default function MarketingHomePage() {
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {MARKETING_PLANS.map((p) => (
+          {plans.map((p) => (
             <div
               key={p.slug}
               className={`rounded-2xl border p-6 ${p.highlight ? "border-primary bg-primary/5" : "border-border bg-card"}`}
@@ -220,7 +221,7 @@ export default function MarketingHomePage() {
                 <span className="text-3xl font-bold">{p.price}</span>
               </div>
               <p className="text-xs text-muted-foreground mb-1">{p.sub}</p>
-              <p className="text-xs font-medium mb-4">Exemplo: {p.exampleTeamOf3}</p>
+              <p className="text-xs font-medium mb-4">{p.annualNote}</p>
               <p className="text-sm text-muted-foreground mb-4">{p.description}</p>
               <ul className="space-y-2 mb-6">
                 {p.features.slice(0, 5).map((f) => (

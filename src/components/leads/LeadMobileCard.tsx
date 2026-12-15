@@ -1,3 +1,5 @@
+import { ContactPauseBadge } from "@/components/leads/ContactPauseBadge";
+import type { LeadContactPauseFields } from "@/lib/leads/contactPauseDisplay";
 import { Link } from "react-router-dom";
 import { LeadCourseLine, LeadNewBadge } from "@/components/leads/LeadArrivalBadges";
 import type { LeadArrivalInfo } from "@/hooks/useLeadArrival";
@@ -33,6 +35,7 @@ import {
 import { cn } from "@/lib/utils";
 
 interface LeadMobileCardProps {
+  contactPause?: LeadContactPauseFields | null;
   lead: SmartLead;
   isSelected: boolean;
   onToggleSelect: () => void;
@@ -66,6 +69,7 @@ export function LeadMobileCard({
   duplicateCount,
   onShowDuplicates,
   arrival,
+  contactPause,
 }: LeadMobileCardProps) {
   const { t } = useTranslation("crm");
 
@@ -117,6 +121,7 @@ export function LeadMobileCard({
               {lead.name}
             </span>
             <LeadNewBadge info={arrival} />
+            <ContactPauseBadge pause={contactPause} />
             {duplicateCount && (
               <Badge
                 variant="outline"
