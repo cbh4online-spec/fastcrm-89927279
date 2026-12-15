@@ -61,7 +61,7 @@ export function ServerBulkEnrichCard({ open }: { open: boolean }) {
   const wsId = currentWorkspace?.id;
   const key = ["ai-commerce-bulk-server", wsId];
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, dataUpdatedAt } = useQuery({
     queryKey: key,
     enabled: open && !!wsId,
     refetchInterval: (q) => ((q.state.data as BulkStatus | undefined)?.job?.status === "running" ? 15_000 : false),
@@ -100,11 +100,13 @@ export function ServerBulkEnrichCard({ open }: { open: boolean }) {
   };
   const runningJob = data?.job?.status === "running" ? data.job : null;
   const lastTick = runningJob ? new Date(runningJob.last_tick_at ?? runningJob.started_at).getTime() : 0;
+  // dataUpdatedAt avança a cada leitura (de 15 em 15 s), mesmo quando o estado não muda,
+  // por isso o tempo desde a última execução é reavaliado em cada leitura.
   useEffect(() => {
     if (!runningJob) return;
     if (Date.now() - lastTick > 120_000) kick();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [runningJob?.id, runningJob?.processed, lastTick, data]);
+  }, [runningJob?.id, lastTick, dataUpdatedAt]);
 
   const start = useMutation({
     mutationFn: async () => {
