@@ -302,8 +302,10 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
             const stockCell = (getMappedValue(row, mapping, 'stock') ?? '').toString().trim()
             const supplierStock = parseSupplierStock(stockCell || attributes?.stock?.raw || '', supplierMapping)
             if (supplierStock?.unrecognized) unrecognizedStock++
-            // Só há quantidade quando o feed a traz; 0 é um valor válido (esgotado).
-            const hasStock = supplierStock?.quantity != null
+            // Stock do armazém: só a coluna «Stock» do feed o altera (como antes); uma quantidade
+            // vinda dos atributos é do fornecedor e fica só em supplier_products.reported_stock_qty.
+            // 0 é um valor válido (esgotado).
+            const hasStock = stockCell !== '' && supplierStock?.quantity != null
             const stock = hasStock ? supplierStock!.quantity! : 0
             const supplierStockFields: Record<string, unknown> = supplierStock && !supplierStock.unrecognized
               ? {
@@ -346,6 +348,10 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
                 if (!getMappedValue(row, mapping, 'category') && attributes?.category) {
                   updatePayload.category = attributes.category
                   fillOnly.push('category')
+                }
+                if (!getMappedValue(row, mapping, 'subcategory') && attributes?.subcategory) {
+                  updatePayload.subcategory = attributes.subcategory
+                  fillOnly.push('subcategory')
                 }
               }
 

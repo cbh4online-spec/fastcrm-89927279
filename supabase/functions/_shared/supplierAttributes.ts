@@ -325,7 +325,8 @@ export function mergeSupplierSpecs(
   for (const extra of normalized.additional) {
     const target = normalizeAttributeKey(extra.label);
     const key = apply(findExistingKey((k) => normalizeAttributeKey(k) === target), extra.label, extra.value);
-    if (canonicalSpecId(key) === null) additionalKeys.add(key);
+    // Classificação do mapeamento escolhido (ex.: no genérico, «gama» é adicional).
+    additionalKeys.add(key);
   }
 
   return { specifications, additionalKeys: [...additionalKeys], added, filled, kept };

@@ -121,6 +121,7 @@ describe("atributos desconhecidos", () => {
     const n = normalizeSupplierAttributes({ gama: "Base", uso: "Exterior" }, "generic");
     expect(n.specs).toEqual([]);
     expect(n.additional.map((a) => a.label)).toEqual(["Gama", "Uso"]);
+    expect(mergeSupplierSpecs({}, n).additionalKeys).toEqual(["Gama", "Uso"]);
   });
 });
 
