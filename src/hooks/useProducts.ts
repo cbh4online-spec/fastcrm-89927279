@@ -2,6 +2,7 @@ import { applySearchNormWords, resolveSearchNormWords } from "@/lib/search/searc
 import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { applyImportPrecedence, buildExistingProductPatch, type ExistingProductSnapshot } from "@/lib/products/existingProductPatch";
+import { importedImageRows, parseProductImages } from "../../supabase/functions/_shared/productImportImages";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -41,53 +42,54 @@ export function useProducts(filters?: {
     queryFn: async () => {
       if (!currentWorkspace?.id) return [];
 
-      let query = supabase
-        .from("products")
-        .select("*, product_images(url)")
-        .eq("workspace_id", currentWorkspace.id);
+      // PostgREST caps each response. Read consecutive ranges so the existing
+      // list, exports and product pickers receive the complete filtered catalogue.
+      const pageSize = 500;
+      const normWords = filters?.search
+        ? await resolveSearchNormWords(supabase, "products", filters.search)
+        : null;
+      const products: Product[] = [];
+      let total: number | null = null;
 
-      // --- Server-side sorting ---
-      const sortCol = filters?.sortBy || "updated_at";
-      const sortAsc = filters?.sortDirection === "asc";
-      if (sortCol === "name") {
-        query = query.order("name", { ascending: sortAsc });
-      } else if (sortCol === "base_price") {
-        query = query.order("base_price", { ascending: sortAsc });
-      } else {
-        query = query.order("updated_at", { ascending: sortAsc });
+      while (total === null || products.length < total) {
+        const from = products.length;
+        let query = supabase
+          .from("products")
+          .select("*, product_images(url)", from === 0 ? { count: "exact" } : undefined)
+          .eq("workspace_id", currentWorkspace.id);
+
+        const sortCol = filters?.sortBy || "updated_at";
+        const sortAsc = filters?.sortDirection === "asc";
+        const orderColumn = sortCol === "name" || sortCol === "base_price" ? sortCol : "updated_at";
+        query = query.order(orderColumn, { ascending: sortAsc }).order("id", { ascending: true });
+
+        if (filters?.status && filters.status !== "all") query = query.eq("status", filters.status);
+        if (filters?.productType && filters.productType !== "all") query = query.eq("product_type", filters.productType);
+        if (filters?.category && filters.category !== "all") query = query.eq("category", filters.category);
+        if (filters?.billingType && filters.billingType !== "all") query = query.eq("billing_type", filters.billingType);
+        if (filters?.storePublished !== undefined) {
+          query = (query as any).eq("store_published", filters.storePublished);
+        }
+        if (filters?.search) {
+          if (normWords) query = applySearchNormWords(query, normWords);
+          else {
+            const term = sanitizeIlikeTerm(filters.search);
+            query = query.or(`name.ilike.%${term}%,category.ilike.%${term}%,sku.ilike.%${term}%`);
+          }
+        }
+
+        const { data, error, count } = await query.range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (from === 0) total = count;
+        const page = (data ?? []) as Product[];
+        if (page.length === 0) {
+          if (total !== null && from < total) {
+            throw new Error("O catálogo mudou durante a leitura. Atualize a listagem.");
+          }
+          break;
+        }
+        products.push(...page);
       }
-
-      // --- Server-side filters ---
-      if (filters?.status && filters.status !== "all") {
-        query = query.eq("status", filters.status);
-      }
-
-      if (filters?.productType && filters.productType !== "all") {
-        query = query.eq("product_type", filters.productType);
-      }
-
-      if (filters?.category && filters.category !== "all") {
-        query = query.eq("category", filters.category);
-      }
-
-      if (filters?.billingType && filters.billingType !== "all") {
-        query = query.eq("billing_type", filters.billingType);
-      }
-
-      if (filters?.storePublished !== undefined) {
-        query = (query as any).eq("store_published", filters.storePublished);
-      }
-
-      if (filters?.search) {
-        const normWords = await resolveSearchNormWords(supabase, "products", filters.search);
-        if (normWords) query = applySearchNormWords(query, normWords);
-        else query = query.or(`name.ilike.%${sanitizeIlikeTerm(filters.search)}%,category.ilike.%${sanitizeIlikeTerm(filters.search)}%,sku.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
-      }
-
-      const { data, error } = await query.limit(5000);
-
-      if (error) throw error;
-      const products = (data ?? []) as Product[];
 
       // Hydrate `images` from the inline join first (saves a round-trip when
       // the relation already came back).
@@ -609,16 +611,8 @@ export function useCreateProductsBatch() {
           seenSkus.add(lower);
         }
 
-        // Extract image URLs
-        const imageUrl = item.image_url;
-        const imageUrls = item.image_urls;
-        const allImages = new Set<string>();
-        if (imageUrls) imageUrls.forEach(u => { if (u?.trim()) allImages.add(u.trim()); });
-        if (imageUrl?.trim() && !allImages.has(imageUrl.trim())) allImages.add(imageUrl.trim());
-        
-        if (allImages.size > 0 && sku) {
-          imageUrlsBySku.set(sku.toLowerCase(), [...allImages]);
-        }
+        const images = parseProductImages([item.image_url, ...(item.image_urls ?? [])]);
+        if (images.length && sku) imageUrlsBySku.set(sku.toLowerCase(), images);
 
         const { image_url: _imgUrl, image_urls: _imgUrls, import_fill_only: fillOnly, ...itemWithoutImage } = item;
 
@@ -639,6 +633,7 @@ export function useCreateProductsBatch() {
           toInsert.push({
             ...itemWithoutImage,
             sku,
+            ...(images.length && !item.images?.length ? { images } : {}),
             workspace_id: workspaceId,
             created_by: user.id,
           });
@@ -647,7 +642,7 @@ export function useCreateProductsBatch() {
 
       // 4. Update existing products in batches
       let updated = 0;
-      const updatedProductIds: string[] = [];
+      const failedUpdates = new Set<string>();
       for (const item of toUpdate) {
         if (Object.keys(item.data).length === 0) continue;
         const { error } = await supabase
@@ -656,11 +651,11 @@ export function useCreateProductsBatch() {
           .eq("id", item.id)
           .eq("workspace_id", workspaceId);
         if (error) {
+          failedUpdates.add(item.id);
           console.warn(`[PRODUCTS] Failed to update product ${item.id}:`, error.message);
           skipped.push({ sku: item.data.name ?? item.id, reason: `Erro ao atualizar: ${error.message}` });
         } else {
           updated += 1;
-          updatedProductIds.push(item.id);
         }
       }
 
@@ -711,88 +706,48 @@ export function useCreateProductsBatch() {
         }
       }
 
-      // 6. Create product_images for NEW items that had image URLs
-      const skusWithImages = createdSkus.filter(s => imageUrlsBySku.has(s.toLowerCase()));
-      if (skusWithImages.length > 0) {
-        try {
-          const productImageInserts: { workspace_id: string; product_id: string; url: string; position: number }[] = [];
-          for (let i = 0; i < skusWithImages.length; i += 200) {
-            const batch = skusWithImages.slice(i, i + 200);
-            const { data: products } = await supabase
-              .from("products")
-              .select("id, sku")
-              .eq("workspace_id", workspaceId)
-              .in("sku", batch);
-            if (products) {
-              for (const p of products) {
-                const imgUrls = p.sku ? imageUrlsBySku.get(p.sku.toLowerCase()) : null;
-                if (imgUrls) {
-                  imgUrls.forEach((url, idx) => {
-                    productImageInserts.push({
-                      workspace_id: workspaceId,
-                      product_id: p.id,
-                      url,
-                      position: idx,
-                    });
-                  });
-                }
-              }
-            }
+      // 6. Include image-only updates, even when there were no other fields to patch.
+      const existingIds: string[] = [];
+      for (const key of imageUrlsBySku.keys()) {
+        const id = existingSkuMap.get(key);
+        if (id && !failedUpdates.has(id)) existingIds.push(id);
+      }
+      const newSkus = createdSkus.filter(sku => imageUrlsBySku.has(sku.toLowerCase()));
+      let imageErrors = 0;
+      for (const [field, values] of [["id", existingIds], ["sku", newSkus]] as const) {
+        for (let i = 0; i < values.length; i += 100) {
+          const batch = values.slice(i, i + 100);
+          const { data: products, error } = await supabase
+            .from("products")
+            .select("id, sku, images, primary_image_index, product_images(url, position)")
+            .eq("workspace_id", workspaceId)
+            .in(field, batch);
+          if (error || !products) {
+            imageErrors += batch.length;
+            continue;
           }
-          if (productImageInserts.length > 0) {
-            await supabase.from("product_images").insert(productImageInserts);
-            console.log(`[PRODUCTS] Created ${productImageInserts.length} product images from CSV`);
-          }
-        } catch (imgErr) {
-          console.warn("[PRODUCTS] Failed to create product images, products were still created:", imgErr);
+          imageErrors += Math.max(0, batch.length - products.length);
+          const gallery = products.flatMap(product => {
+            const urls = imageUrlsBySku.get(product.sku?.toLowerCase() ?? "") ?? [];
+            return importedImageRows(workspaceId, product, urls);
+          });
+          if (!gallery.length) continue;
+          const { error: saveError } = await supabase.from("product_images").upsert(gallery, {
+            onConflict: "product_id,url", ignoreDuplicates: true,
+          });
+          if (saveError) imageErrors += new Set(gallery.map(image => image.product_id)).size;
         }
       }
 
-      // 7. Add images for UPDATED products (only new URLs, avoid duplicates)
-      const updatedSkusWithImages = toUpdate
-        .filter(u => {
-          const sku = items.find(i => existingSkuMap.get(i.sku?.trim()?.toLowerCase() ?? '') === u.id)?.sku?.trim();
-          return sku && imageUrlsBySku.has(sku.toLowerCase());
-        });
-      if (updatedSkusWithImages.length > 0) {
-        try {
-          const ids = updatedSkusWithImages.map(u => u.id);
-          // Get existing images for these products
-          const { data: existingImages } = await supabase
-            .from("product_images")
-            .select("product_id, url")
-            .in("product_id", ids);
-          const existingUrlSet = new Set(
-            (existingImages ?? []).map(img => `${img.product_id}::${img.url}`)
-          );
-          const newImageInserts: { workspace_id: string; product_id: string; url: string; position: number }[] = [];
-          for (const u of updatedSkusWithImages) {
-            const item = items.find(i => existingSkuMap.get(i.sku?.trim()?.toLowerCase() ?? '') === u.id);
-            const sku = item?.sku?.trim();
-            if (!sku) continue;
-            const imgUrls = imageUrlsBySku.get(sku.toLowerCase());
-            if (!imgUrls) continue;
-            const existingCount = (existingImages ?? []).filter(img => img.product_id === u.id).length;
-            let pos = existingCount;
-            for (const url of imgUrls) {
-              if (!existingUrlSet.has(`${u.id}::${url}`)) {
-                newImageInserts.push({ workspace_id: workspaceId, product_id: u.id, url, position: pos++ });
-              }
-            }
-          }
-          if (newImageInserts.length > 0) {
-            await supabase.from("product_images").insert(newImageInserts);
-            console.log(`[PRODUCTS] Added ${newImageInserts.length} new images to updated products`);
-          }
-        } catch (imgErr) {
-          console.warn("[PRODUCTS] Failed to add images to updated products:", imgErr);
-        }
-      }
-
-      return { created, updated, skipped, missingCategories };
+      return { created, updated, skipped, missingCategories, imageErrors };
     },
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["product"] });
+      queryClient.invalidateQueries({ queryKey: ["product-images"] });
+      if (result.imageErrors) {
+        toast.warning(`Não foi possível sincronizar a galeria de ${result.imageErrors} produto(s).`);
+      }
       queryClient.invalidateQueries({ queryKey: ["product-categories"] });
       const parts: string[] = [];
       if (result.created > 0) parts.push(`${result.created} criado(s)`);

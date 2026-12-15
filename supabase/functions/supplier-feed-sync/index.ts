@@ -1,4 +1,6 @@
 import { logAIUsage } from '../_shared/ai-instrumentation.ts';
+import Papa from 'npm:papaparse@5.5.3'
+import { importedImageRows, feedImageUrls } from '../_shared/productImportImages.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import {
   ADDITIONAL_SPEC_KEYS_FIELD,
@@ -106,21 +108,30 @@ Deno.serve(async (req) => {
 
       // Parse CSV
       const delimiter = feed.csv_delimiter || ';'
-      const lines = csvText.split(/\r?\n/).filter((l: string) => l.trim().length > 0)
-      if (lines.length < 2) throw new Error('CSV has no data rows')
-
-      const headers = parseCSVLine(lines[0], delimiter)
-
-      // Preview mode: return first 5 rows + headers
-      if (preview_only) {
-        const sampleRows = lines.slice(1, 6).map((line: string) => {
-          const values = parseCSVLine(line, delimiter)
+      const headers: string[] = []
+      const dataRows: Record<string, string>[] = []
+      let totalRows = 0
+      Papa.parse(csvText, {
+        delimiter,
+        skipEmptyLines: 'greedy',
+        transform: (value: string) => value.trim(),
+        step: ({ data }: { data: string[] }) => {
+          if (!headers.length) {
+            headers.push(...data)
+            return
+          }
+          totalRows++
+          if (preview_only && totalRows > 5) return
           const row: Record<string, string> = {}
-          headers.forEach((h: string, i: number) => { row[h] = values[i] || '' })
-          return row
-        })
+          headers.forEach((h, i) => { row[h] = data[i] || '' })
+          dataRows.push(row)
+        },
+      })
+      if (!totalRows) throw new Error('CSV has no data rows')
+
+      if (preview_only) {
         return new Response(
-          JSON.stringify({ success: true, headers, sample_rows: sampleRows, total_rows: lines.length - 1 }),
+          JSON.stringify({ success: true, headers, sample_rows: dataRows, total_rows: totalRows }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         )
       }
@@ -135,12 +146,15 @@ Deno.serve(async (req) => {
       const useAiCategories = body.use_ai_categories === true
       let created = 0, updated = 0, skipped = 0, errors = 0
 
-      const dataRows = lines.slice(1).map((line: string) => {
-        const values = parseCSVLine(line, delimiter)
-        const row: Record<string, string> = {}
-        headers.forEach((h: string, i: number) => { row[h] = values[i] || '' })
-        return row
-      })
+      const saveImages = async (product: Parameters<typeof importedImageRows>[1], urls: string[]) => {
+        const rows = importedImageRows(feed.workspace_id, product, urls)
+        if (!rows.length) return
+        const { error } = await supabase.from('product_images').upsert(
+          rows,
+          { onConflict: 'product_id,url', ignoreDuplicates: true },
+        )
+        if (error) throw error
+      }
 
       // AI category suggestions (if enabled)
       let aiCategoryMap: Map<string, { category: string; subcategory: string }> | null = null
@@ -271,7 +285,7 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
             const description = stripHtml(getMappedValue(row, mapping, 'description')) || null
             const longDescription = stripHtml(getMappedValue(row, mapping, 'long_description')) || null
             const barcode = getMappedValue(row, mapping, 'barcode') || getMappedValue(row, mapping, 'ean') || null
-            const imageUrl = getMappedValue(row, mapping, 'image_url')?.trim() || null
+            const images = feedImageUrls(row, mapping)
             // Atributos do fornecedor (coluna JSON): especificações individuais, categoria e stock
             // pelo mapeamento explícito do formato escolhido; vazios e desconhecidos tratados à parte.
             const attributesPayload = parseAttributesPayload(getMappedValue(row, mapping, 'attributes'))
@@ -303,13 +317,14 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
             const datasheetUrl = getMappedValue(row, mapping, 'datasheet_url')?.trim() || null
 
             // Check if product exists by SKU
-            const { data: existingProduct } = await supabase
+            const { data: existingProduct, error: lookupError } = await supabase
               .from('products')
-              .select('id, specifications, metadata, brand, category, subcategory')
+              .select('id, images, primary_image_index, product_images(url, position), specifications, metadata, brand, category, subcategory')
               .eq('workspace_id', feed.workspace_id)
               .ilike('sku', sku.replace(/[\\%_]/g, (c: string) => `\\${c}`))
               .limit(1)
               .maybeSingle()
+            if (lookupError) throw lookupError
 
             if (existingProduct) {
               // Update existing product
@@ -357,23 +372,11 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
                   }, { onConflict: 'supplier_id,product_id' })
               }
 
-              // Upsert image if provided
-              if (imageUrl) {
-                await supabase
-                  .from('product_images')
-                  .upsert({
-                    product_id: existingProduct.id,
-                    workspace_id: feed.workspace_id,
-                    url: imageUrl,
-                    position: 0,
-                    source: feed.feed_name || 'feed',
-                  }, { onConflict: 'product_id,url' })
-              }
-
+              await saveImages(existingProduct, images)
               updated++
             } else {
               // Create new product as draft
-              const { data: newProduct } = await supabase
+              const { data: newProduct, error: insertError } = await supabase
                 .from('products')
                 .insert({
                   workspace_id: feed.workspace_id,
@@ -394,10 +397,11 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
                   commercial_description: longDescription,
                   status: 'draft',
                   stock_quantity: stock,
-                  images: imageUrl ? [imageUrl] : [],
+                  images,
                 })
                 .select('id')
                 .single()
+              if (insertError) throw insertError
 
               if (newProduct) {
                 // Create supplier_products link
@@ -418,18 +422,7 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
                     })
                 }
 
-                // Create product_images record
-                if (imageUrl) {
-                  await supabase
-                    .from('product_images')
-                    .insert({
-                      product_id: newProduct.id,
-                      workspace_id: feed.workspace_id,
-                      url: imageUrl,
-                      position: 0,
-                      source: feed.feed_name || 'feed',
-                    })
-                }
+                await saveImages(newProduct, images)
               }
 
               created++
@@ -504,31 +497,6 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
 })
 
 // ─── Helpers ────────────────────────────────────────────────────────
-
-function parseCSVLine(line: string, delimiter: string): string[] {
-  const result: string[] = []
-  let current = ''
-  let inQuotes = false
-
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i]
-    if (char === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"'
-        i++
-      } else {
-        inQuotes = !inQuotes
-      }
-    } else if (char === delimiter && !inQuotes) {
-      result.push(current.trim())
-      current = ''
-    } else {
-      current += char
-    }
-  }
-  result.push(current.trim())
-  return result
-}
 
 function getMappedValue(
   row: Record<string, string>,

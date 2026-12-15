@@ -1786,6 +1786,27 @@
       "when": 1797346800001,
       "tag": "0254_lead_contact_pause",
       "breakpoints": true
+    },
+    {
+      "idx": 255,
+      "version": "7",
+      "when": 1797346800002,
+      "tag": "0255_product_catalog_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 256,
+      "version": "7",
+      "when": 1797346800003,
+      "tag": "0256_product_catalog_validation",
+      "breakpoints": true
+    },
+    {
+      "idx": 257,
+      "version": "7",
+      "when": 1797346800004,
+      "tag": "0257_supplier_image_recovery",
+      "breakpoints": true
     }
   ]
 }
