@@ -6,6 +6,7 @@
  * não depende deste separador nem do computador ligado. Aqui só se inicia, para
  * e acompanha o progresso (ai_commerce_bulk_status).
  */
+import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Server } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,24 @@ export function ServerBulkEnrichCard({ open }: { open: boolean }) {
       return status as BulkStatus;
     },
   });
+
+  // O servidor grava produtos enquanto esta janela está aberta: quando o contador
+  // avança ou a tarefa termina, as listas e o estado do catálogo voltam a ser lidos.
+  const progressKey = data?.job ? `${data.job.id}:${data.job.processed}:${data.job.status}` : "";
+  const lastProgress = useRef(progressKey);
+  useEffect(() => {
+    if (!progressKey || progressKey === lastProgress.current) return;
+    lastProgress.current = progressKey;
+    for (const queryKey of [
+      ["ai-commerce-products"],
+      ["ai-commerce-catalog-pending"],
+      ["ai-commerce-enriched-status"],
+      ["products"],
+      ["store-admin-products"],
+    ]) {
+      qc.invalidateQueries({ queryKey });
+    }
+  }, [progressKey, qc]);
 
   const start = useMutation({
     mutationFn: async () => {

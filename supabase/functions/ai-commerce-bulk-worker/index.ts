@@ -62,6 +62,27 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
   ]).finally(() => clearTimeout(timer));
 }
 
+/** Planos que incluem chamadas «light» (ver _shared/ai-gate.ts). */
+const LIGHT_INCLUDED = new Set(["basic", "growth", "pro", "agency"]);
+
+/**
+ * Mesma regra de bloqueio do aiGate, sem gastar uma chamada: plano «free» ou
+ * chamadas incluídas esgotadas → para. Sem plano registado, segue como o botão.
+ */
+// deno-lint-ignore no-explicit-any
+async function workspaceQuotaAvailable(admin: any, workspaceId: string): Promise<boolean> {
+  const { data: plan } = await admin
+    .from("workspace_plans")
+    .select("plan, calls_included, calls_used")
+    .eq("workspace_id", workspaceId)
+    .eq("status", "active")
+    .maybeSingle();
+  if (!plan) return true;
+  if (plan.plan === "free") return false;
+  if (LIGHT_INCLUDED.has(plan.plan) && Number(plan.calls_used) >= Number(plan.calls_included)) return false;
+  return true;
+}
+
 // deno-lint-ignore no-explicit-any
 async function processProduct(admin: any, job: Job, productId: string, categories: CategoryRef[]): Promise<Outcome> {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -90,6 +111,8 @@ async function processProduct(admin: any, job: Job, productId: string, categorie
       );
       if (res.status === 429) throw new RateLimited("Limite de pedidos na pesquisa pelo código");
       const found = res.ok ? ((await res.json()) as { success?: boolean; data?: CodeSearchResult; error?: string }) : null;
+      // quota_exceeded na pesquisa: segue sem ela, como no browser; o plano esgotado é
+      // verificado antes de cada produto (workspaceQuotaAvailable).
       if (found?.success && found.data) {
         const codePatch = buildEditParityPatch(snapshot, found.data, null);
         // A categoria vem do «Preencher com IA», só de entre as existentes.
@@ -180,8 +203,24 @@ async function runJob(admin: any, job: Job, startedAt: number) {
   const worker = async () => {
     while (!stop && Date.now() - startedAt < CLAIM_BUDGET_MS) {
       const { data: claimed, error } = await admin.rpc("ai_commerce_bulk_claim", { p_job: job.id, p_limit: 1 });
-      const productId = !error && Array.isArray(claimed) && claimed[0]?.product_id as string | undefined;
-      if (!productId) return;
+      const row = !error && Array.isArray(claimed) ? (claimed[0] as { product_id?: string; claim_token?: string } | undefined) : undefined;
+      const productId = row?.product_id;
+      const token = row?.claim_token;
+      if (!productId || !token) return;
+
+      // Trabalho sem ninguém a ver: confirma a cada produto que o plano de IA do workspace
+      // ainda tem chamadas disponíveis (a mesma regra do aiGate) e para quando acabar.
+      if (!(await workspaceQuotaAvailable(admin, job.workspace_id))) {
+        stop = true;
+        await admin.rpc("ai_commerce_bulk_record", {
+          p_job: job.id, p_product: productId, p_token: token, p_outcome: "retry",
+          p_error: "Sem chamadas de IA disponíveis no plano do workspace",
+        });
+        await admin.from("ai_commerce_bulk_jobs")
+          .update({ last_error: "Sem chamadas de IA disponíveis no plano do workspace", updated_at: new Date().toISOString() })
+          .eq("id", job.id);
+        return;
+      }
 
       let outcome: Outcome;
       try {
@@ -194,11 +233,12 @@ async function runJob(admin: any, job: Job, startedAt: number) {
           outcome = { kind: "error", message: e instanceof Error ? e.message : "Erro inesperado" };
         }
       }
-      if (outcome.kind === "retry" && outcome.message.startsWith("Sem créditos")) stop = true;
+      if (outcome.kind === "retry" && outcome.message.startsWith("Sem ")) stop = true;
 
       await admin.rpc("ai_commerce_bulk_record", {
         p_job: job.id,
         p_product: productId,
+        p_token: token,
         p_outcome: outcome.kind,
         p_error: outcome.kind === "done" ? null : outcome.message,
       });

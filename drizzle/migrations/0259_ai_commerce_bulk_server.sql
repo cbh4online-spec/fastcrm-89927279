@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS public.ai_commerce_bulk_claims (
   claimed_at timestamptz NOT NULL DEFAULT now(),
   attempts integer NOT NULL DEFAULT 1,
   released boolean NOT NULL DEFAULT false,
+  claim_token uuid NOT NULL DEFAULT gen_random_uuid(),
   last_error text
 );
 CREATE INDEX IF NOT EXISTS ai_commerce_bulk_claims_ws ON public.ai_commerce_bulk_claims (workspace_id);
@@ -123,8 +124,12 @@ BEGIN
     RETURN v_id;
   END IF;
 
-  -- Nova tarefa: os produtos que falharam antes voltam a ter 3 tentativas.
-  DELETE FROM public.ai_commerce_bulk_claims WHERE workspace_id = p_workspace;
+  -- Nova tarefa: os produtos que falharam antes voltam a ter 3 tentativas. As reservas
+  -- ainda em tratamento (de uma tarefa parada há pouco) mantêm-se, para nunca serem
+  -- tratadas duas vezes ao mesmo tempo.
+  DELETE FROM public.ai_commerce_bulk_claims
+   WHERE workspace_id = p_workspace
+     AND (released OR claimed_at < now() - interval '15 minutes');
 
   INSERT INTO public.ai_commerce_bulk_jobs (workspace_id, base_url, started_by)
   VALUES (
@@ -158,7 +163,7 @@ GRANT EXECUTE ON FUNCTION public.ai_commerce_bulk_stop(uuid) TO authenticated;
 -- Reserva até p_limit produtos em falta (do mais recente para o mais antigo).
 -- Uma reserva com mais de 15 minutos é considerada perdida e pode ser retomada.
 CREATE OR REPLACE FUNCTION public.ai_commerce_bulk_claim(p_job uuid, p_limit integer)
-RETURNS TABLE (product_id uuid)
+RETURNS TABLE (product_id uuid, claim_token uuid)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 #variable_conflict use_column
 DECLARE
@@ -181,13 +186,13 @@ BEGIN
      LIMIT greatest(1, least(p_limit, 50))
      FOR UPDATE OF p SKIP LOCKED
   ), ins AS (
-    INSERT INTO public.ai_commerce_bulk_claims AS c (product_id, workspace_id, claimed_at, attempts, released)
-    SELECT cand.id, v_ws, now(), 1, false FROM cand
+    INSERT INTO public.ai_commerce_bulk_claims AS c (product_id, workspace_id, claimed_at, attempts, released, claim_token)
+    SELECT cand.id, v_ws, now(), 1, false, gen_random_uuid() FROM cand
     ON CONFLICT ON CONSTRAINT ai_commerce_bulk_claims_pkey DO UPDATE
-      SET claimed_at = now(), attempts = c.attempts + 1, released = false
-    RETURNING c.product_id
+      SET claimed_at = now(), attempts = c.attempts + 1, released = false, claim_token = gen_random_uuid()
+    RETURNING c.product_id, c.claim_token
   )
-  SELECT ins.product_id FROM ins;
+  SELECT ins.product_id, ins.claim_token FROM ins;
 
   UPDATE public.ai_commerce_bulk_jobs SET last_tick_at = now(), updated_at = now() WHERE id = p_job;
 END;
@@ -197,29 +202,31 @@ GRANT EXECUTE ON FUNCTION public.ai_commerce_bulk_claim(uuid, integer) TO servic
 
 -- p_outcome: 'done' (gravado), 'error' (conta como tentativa falhada),
 -- 'retry' (limite de pedidos: liberta sem gastar tentativa).
-CREATE OR REPLACE FUNCTION public.ai_commerce_bulk_record(p_job uuid, p_product uuid, p_outcome text, p_error text DEFAULT NULL)
+-- Só a execução dona da reserva (p_token) a pode concluir ou libertar: uma
+-- execução antiga nunca apaga a reserva de outra mais recente.
+CREATE OR REPLACE FUNCTION public.ai_commerce_bulk_record(p_job uuid, p_product uuid, p_token uuid, p_outcome text, p_error text DEFAULT NULL)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   PERFORM public.acb_assert_service();
   IF p_outcome = 'done' THEN
-    DELETE FROM public.ai_commerce_bulk_claims WHERE product_id = p_product;
+    DELETE FROM public.ai_commerce_bulk_claims WHERE product_id = p_product AND claim_token = p_token;
     UPDATE public.ai_commerce_bulk_jobs SET processed = processed + 1, updated_at = now() WHERE id = p_job;
   ELSIF p_outcome = 'retry' THEN
     UPDATE public.ai_commerce_bulk_claims
        SET released = true, attempts = greatest(0, attempts - 1), last_error = left(p_error, 500)
-     WHERE product_id = p_product;
+     WHERE product_id = p_product AND claim_token = p_token;
   ELSE
     UPDATE public.ai_commerce_bulk_claims
        SET released = true, last_error = left(p_error, 500)
-     WHERE product_id = p_product;
+     WHERE product_id = p_product AND claim_token = p_token;
     UPDATE public.ai_commerce_bulk_jobs
        SET failed = failed + 1, last_error = left(p_error, 500), updated_at = now()
      WHERE id = p_job;
   END IF;
 END;
 $$;
-REVOKE ALL ON FUNCTION public.ai_commerce_bulk_record(uuid, uuid, text, text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.ai_commerce_bulk_record(uuid, uuid, text, text) TO service_role;
+REVOKE ALL ON FUNCTION public.ai_commerce_bulk_record(uuid, uuid, uuid, text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.ai_commerce_bulk_record(uuid, uuid, uuid, text, text) TO service_role;
 
 -- Conclui a tarefa quando já não há nada por reservar nem em tratamento.
 CREATE OR REPLACE FUNCTION public.ai_commerce_bulk_maybe_finish(p_job uuid)
