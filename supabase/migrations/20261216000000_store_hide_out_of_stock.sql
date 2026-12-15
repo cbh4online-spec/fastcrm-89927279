@@ -62,7 +62,9 @@ CREATE POLICY "Store hides out-of-stock products"
       AND public.product_is_store_out_of_stock(id, stock_status, track_stock, stock_quantity, stock_reserved),
       false
     )
-    OR (auth.uid() IS NOT NULL AND COALESCE(public.is_workspace_member(auth.uid(), workspace_id), false))
+    -- Membros e super-admin: verificação por conjunto (AGENTS.md: nada de is_workspace_member por linha).
+    OR workspace_id IN (SELECT public.get_user_workspace_ids())
+    OR COALESCE((SELECT public.is_super_admin(auth.uid())), false)
   );
 
 -- Loja Vigia Total (workspace Ajax Systems): pedido do dono da loja, 15/12/2026.
