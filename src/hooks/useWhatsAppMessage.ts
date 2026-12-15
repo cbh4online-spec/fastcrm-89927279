@@ -90,6 +90,8 @@ export interface SendInput {
   entityName?: string | null;
   conversationId?: string | null;
   templateName?: string | null;
+  /** messageId da Z-API da mensagem a citar (só canal `pro`). */
+  replyToMessageId?: string | null;
 }
 
 const channelLabel: Record<WhatsAppSendChannel, string> = {
@@ -123,6 +125,7 @@ export async function sendWhatsAppMessageNow(
         text,
         contactId: input.entityType === "contact" ? input.entityId : null,
         conversationId: input.conversationId ?? null,
+        ...(input.replyToMessageId ? { replyToMessageId: input.replyToMessageId } : {}),
         metadata: {
           source: ctx.source ?? "entity_detail",
           entity_type: input.entityType,

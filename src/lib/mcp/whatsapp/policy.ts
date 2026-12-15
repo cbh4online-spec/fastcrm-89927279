@@ -17,6 +17,8 @@ export type McpWhatsAppErrorCode =
   | "target_required"
   | "target_ambiguous"
   | "target_not_found"
+  | "group_not_found"
+  | "reply_not_found"
   | "invalid_phone"
   | "invalid_media_url"
   | "consent_required"
@@ -78,6 +80,35 @@ export function assertSingleTarget(input: TargetInput): "phone" | "contact_id" |
     throw new McpWhatsAppError("target_ambiguous", "Indique apenas um destino: phone, contact_id ou lead_id.");
   }
   return provided[0];
+}
+
+export interface QueueTargetInput extends TargetInput {
+  group_id?: string;
+}
+
+export type QueueTargetKind = "phone" | "contact_id" | "lead_id" | "group_id";
+
+/** Destino da fila: exatamente um de lead_id, contact_id, phone ou group_id. */
+export function assertSingleQueueTarget(input: QueueTargetInput): QueueTargetKind {
+  const provided = (["lead_id", "contact_id", "phone", "group_id"] as const).filter((k) => {
+    const v = input[k];
+    return typeof v === "string" && v.trim().length > 0;
+  });
+  if (provided.length === 0) {
+    throw new McpWhatsAppError("target_required", "Indique um destino: lead_id, contact_id, phone ou group_id.");
+  }
+  if (provided.length > 1) {
+    throw new McpWhatsAppError(
+      "target_ambiguous",
+      `Indique apenas um destino (lead_id, contact_id, phone ou group_id). Recebidos: ${provided.join(", ")}.`,
+    );
+  }
+  return provided[0];
+}
+
+/** ID de grupo WhatsApp tal como o FastCRM o guarda ("120363…-group"). */
+export function isQueueGroupId(value: string): boolean {
+  return /^[A-Za-z0-9._:@-]{1,113}-group$/.test(value);
 }
 
 const ALLOWED_MEDIA_EXTENSIONS: Record<"image" | "video", string[]> = {

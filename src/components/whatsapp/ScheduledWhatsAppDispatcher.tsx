@@ -184,6 +184,7 @@ export function ScheduledWhatsAppDispatcher() {
                 entityName: typeof meta.entity_name === "string" ? meta.entity_name : null,
                 conversationId: row.conversation_id,
                 templateName: typeof meta.template_name === "string" ? meta.template_name : null,
+                replyToMessageId: row.reply_to_message_id?.trim() || null,
               },
               { workspaceId, userId, source: "scheduled_send" },
             );

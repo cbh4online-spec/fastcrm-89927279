@@ -84,8 +84,12 @@ describe("regras da fila do conector", () => {
   });
 });
 
-function setup(opts: { stopped?: boolean; rows?: QueuedRow[]; role?: "admin" | null; lead?: ResolvedEntity | null; taskStatus?: string; taskRelated?: string } = {}) {
+const GROUP_ID = "120363430376271432-group";
+const GROUP = { groupId: GROUP_ID, name: "Salões de Sucesso 🚀", conversationId: "gconv" };
+
+function setup(opts: { group?: typeof GROUP | null; quoted?: { id: string; externalThreadId: string | null; isGroup: boolean }[]; stopped?: boolean; rows?: QueuedRow[]; role?: "admin" | null; lead?: ResolvedEntity | null; taskStatus?: string; taskRelated?: string } = {}) {
   const inserted: Record<string, unknown>[] = [];
+  const stoppedChecks = { count: 0 };
   const gateway = {
     getUserId: () => "u1",
     async getMembership() { return { role: opts.role === undefined ? "admin" : opts.role, isSuperAdmin: false }; },
@@ -93,15 +97,17 @@ function setup(opts: { stopped?: boolean; rows?: QueuedRow[]; role?: "admin" | n
     async getContact() { return null; },
     async findEntitiesByPhone() { return []; },
     async findConversationId() { return "conv1"; },
+    async getGroup(_ws: string, id: string) { return opts.group === undefined ? (id === GROUP_ID ? GROUP : null) : opts.group; },
+    async findMessageConversations() { return opts.quoted ?? []; },
   } as unknown as WhatsAppMcpGateway;
   const store: QueueStore = {
     async listMine() { return opts.rows ?? []; },
     async getLimits() { return { gapSeconds: 120, dailyLimit: 30 }; },
-    async isStopped() { return !!opts.stopped; },
+    async isStopped() { stoppedChecks.count++; return !!opts.stopped; },
     async getTask(_ws, id) { return { id, status: opts.taskStatus ?? "pending", related_type: "lead", related_id: opts.taskRelated ?? "l1" }; },
     async insert(row) { inserted.push(row); return { id: "q1" }; },
   };
-  return { gateway, store, inserted };
+  return { gateway, store, inserted, stoppedChecks };
 }
 
 const row = (patch: Partial<QueuedRow>): QueuedRow => ({
@@ -174,5 +180,83 @@ describe("queueWhatsAppMessage", () => {
       id: "q0", phone: "+351912345678", name: "Ana", lead_id: "l1", contact_id: null, message: "Olá",
       scheduled_at: "2026-12-10T12:00:00Z", status: "sending", sent_at: null, error: null, task_id: "t1",
     });
+  });
+
+  it("põe em fila uma mensagem para um grupo do workspace, sem verificar oposição", async () => {
+    const { gateway, store, inserted, stoppedChecks } = setup({ stopped: true });
+    const result = await queueWhatsAppMessage(gateway, store, { workspace_id: WS, group_id: GROUP_ID, message: "Bom dia a todos." }, NOON);
+    expect(result).toMatchObject({ status: "queued", target_type: "group", group_id: GROUP_ID, group_name: "Salões de Sucesso 🚀", reply_to_message_id: null });
+    expect(stoppedChecks.count).toBe(0);
+    expect(inserted[0]).toMatchObject({
+      workspace_id: WS, created_by: "u1", to_phone: GROUP_ID, target_type: "group", group_id: GROUP_ID,
+      lead_id: null, contact_id: null, conversation_id: "gconv", status: "pending", scheduled_at: NOON.toISOString(),
+      metadata: { dispatch: "browser", source: "mcp", is_group: true, group_name: "Salões de Sucesso 🚀" },
+    });
+    expect(inserted[0]).not.toHaveProperty("reply_to_message_id");
+  });
+
+  it("exige exatamente um destino", async () => {
+    const { gateway, store, inserted } = setup();
+    await expect(queueWhatsAppMessage(gateway, store, { workspace_id: WS, group_id: GROUP_ID, lead_id: "l1", message: "Olá" }, NOON))
+      .rejects.toMatchObject({ code: "target_ambiguous" });
+    await expect(queueWhatsAppMessage(gateway, store, { workspace_id: WS, message: "Olá" }, NOON))
+      .rejects.toMatchObject({ code: "target_required" });
+    expect(inserted).toHaveLength(0);
+  });
+
+  it("recusa um grupo de outro workspace, um ID que não é de grupo e uma tarefa num grupo", async () => {
+    const { gateway, store, inserted } = setup();
+    await expect(queueWhatsAppMessage(gateway, store, { workspace_id: WS, group_id: "999-group", message: "Olá" }, NOON))
+      .rejects.toMatchObject({ code: "group_not_found", message: "Grupo não encontrado neste workspace." });
+    await expect(queueWhatsAppMessage(gateway, store, { workspace_id: WS, group_id: "+351912345678", message: "Olá" }, NOON))
+      .rejects.toMatchObject({ code: "group_not_found" });
+    await expect(queueWhatsAppMessage(gateway, store, { workspace_id: WS, group_id: GROUP_ID, task_id: "t1", message: "Olá" }, NOON))
+      .rejects.toMatchObject({ code: "target_ambiguous" });
+    expect(inserted).toHaveLength(0);
+  });
+
+  it("só aceita responder a uma mensagem da conversa do próprio destino", async () => {
+    const inGroup = setup({ quoted: [{ id: "gconv", externalThreadId: GROUP_ID, isGroup: true }] });
+    const ok = await queueWhatsAppMessage(inGroup.gateway, inGroup.store, { workspace_id: WS, group_id: GROUP_ID, reply_to_message_id: "3EB0ABCDEF", message: "Obrigado!" }, NOON);
+    expect(ok).toMatchObject({ status: "queued", reply_to_message_id: "3EB0ABCDEF" });
+    expect(inGroup.inserted[0]).toMatchObject({ target_type: "group", reply_to_message_id: "3EB0ABCDEF" });
+
+    const otherGroup = setup({ quoted: [{ id: "x", externalThreadId: "111-group", isGroup: true }] });
+    await expect(queueWhatsAppMessage(otherGroup.gateway, otherGroup.store, { workspace_id: WS, group_id: GROUP_ID, reply_to_message_id: "3EB0ABCDEF", message: "Olá" }, NOON))
+      .rejects.toMatchObject({ code: "reply_not_found" });
+    const missing = setup();
+    await expect(queueWhatsAppMessage(missing.gateway, missing.store, { workspace_id: WS, lead_id: "l1", reply_to_message_id: "3EB0ABCDEF", message: "Olá" }, NOON))
+      .rejects.toMatchObject({ code: "reply_not_found" });
+    const badId = setup();
+    await expect(queueWhatsAppMessage(badId.gateway, badId.store, { workspace_id: WS, lead_id: "l1", reply_to_message_id: "a b", message: "Olá" }, NOON))
+      .rejects.toMatchObject({ code: "reply_not_found" });
+    // Uma mensagem de um grupo não serve para responder a uma pessoa.
+    const groupForLead = setup({ quoted: [{ id: "gconv", externalThreadId: GROUP_ID, isGroup: true }] });
+    await expect(queueWhatsAppMessage(groupForLead.gateway, groupForLead.store, { workspace_id: WS, lead_id: "l1", reply_to_message_id: "3EB0ABCDEF", message: "Olá" }, NOON))
+      .rejects.toMatchObject({ code: "reply_not_found" });
+    expect([otherGroup, missing, badId, groupForLead].every((s) => s.inserted.length === 0)).toBe(true);
+
+    const person = setup({ quoted: [{ id: "conv9", externalThreadId: "351912345678", isGroup: false }] });
+    await queueWhatsAppMessage(person.gateway, person.store, { workspace_id: WS, lead_id: "l1", reply_to_message_id: "3EB0ABCDEF", message: "Olá Ana." }, NOON);
+    expect(person.inserted[0]).toMatchObject({ target_type: "lead", lead_id: "l1", conversation_id: "conv9", reply_to_message_id: "3EB0ABCDEF" });
+  });
+
+  it("não duplica a mesma mensagem pendente de um grupo e conta as de grupo para o intervalo", async () => {
+    const pending = row({ id: "qg", to_phone: GROUP_ID, lead_id: null, target_type: "group", group_id: GROUP_ID });
+    const dup = setup({ rows: [pending] });
+    expect(await queueWhatsAppMessage(dup.gateway, dup.store, { workspace_id: WS, group_id: GROUP_ID, message: "Outra" }, NOON))
+      .toMatchObject({ status: "already_queued", queued_message_id: "qg" });
+    expect(dup.inserted).toHaveLength(0);
+    const lead = setup({ rows: [pending] });
+    await queueWhatsAppMessage(lead.gateway, lead.store, { workspace_id: WS, lead_id: "l1", message: "Olá" }, NOON);
+    expect(lead.inserted[0].scheduled_at).toBe("2026-12-10T12:02:00.000Z");
+  });
+
+  it("mostra o grupo e a mensagem citada na fila", () => {
+    const out = publicQueuedRow(row({
+      to_phone: GROUP_ID, lead_id: null, target_type: "group", group_id: GROUP_ID, reply_to_message_id: "3EB0ABCDEF",
+      metadata: { dispatch: "browser", source: "mcp", group_name: "Salões de Sucesso 🚀" },
+    }));
+    expect(out).toMatchObject({ target_type: "group", group_id: GROUP_ID, group_name: "Salões de Sucesso 🚀", reply_to_message_id: "3EB0ABCDEF", phone: null });
   });
 });

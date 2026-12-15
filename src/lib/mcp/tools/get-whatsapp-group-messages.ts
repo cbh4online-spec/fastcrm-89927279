@@ -7,7 +7,7 @@ import { readableZapiMessage } from "../../../../supabase/functions/_shared/zapi
 export default defineTool({
   name: "get_whatsapp_group_messages",
   title: "Ler mensagens de grupo WhatsApp",
-  description: "Devolve as mensagens guardadas de um grupo WhatsApp por ordem cronológica, com remetente, tipo e texto, e paginação. Apenas leitura.",
+  description: "Devolve as mensagens guardadas de um grupo WhatsApp por ordem cronológica, com remetente, tipo e texto, e paginação. Cada mensagem traz message_id, que pode ser usado em reply_to_message_id de queue_whatsapp_message. Apenas leitura.",
   inputSchema: {
     workspace_id: z.string().uuid().describe("ID do workspace (ver list_workspaces)."),
     group_id: z.string().trim().min(3).max(120).describe("ID do grupo (ver list_whatsapp_groups)."),
@@ -39,7 +39,7 @@ export default defineTool({
       if (!conv) return errorResult("Grupo não encontrado neste workspace.");
       let q = supabase
         .from("messages")
-        .select("id, sent_at, direction, content, message_type, media_url, attachments, metadata", { count: "exact" })
+        .select("id, external_message_id, sent_at, direction, content, message_type, media_url, attachments, metadata", { count: "exact" })
         .eq("workspace_id", workspace_id)
         .eq("conversation_id", conv.id);
       if (from) q = q.gte("sent_at", from);
@@ -54,6 +54,7 @@ export default defineTool({
         const readable = readableZapiMessage(m);
         return {
           id: m.id as string,
+          message_id: typeof m.external_message_id === "string" && m.external_message_id ? m.external_message_id : null,
           sent_at: m.sent_at as string,
           direction: m.direction as string,
           sender_name: typeof meta.participant_name === "string" ? meta.participant_name : null,

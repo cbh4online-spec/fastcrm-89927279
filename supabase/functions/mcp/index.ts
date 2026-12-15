@@ -545,6 +545,30 @@ function createSupabaseWhatsAppGateway(supabase, userId) {
       const { data } = await anyClient.from("workspace_members").select("role").eq("workspace_id", workspaceId).eq("user_id", userId).maybeSingle();
       return { role: data?.role ?? null, isSuperAdmin: false };
     },
+    async getGroup(workspaceId, groupId) {
+      const { data: convs, error: convError } = await anyClient.from("conversations").select("id, channel_metadata").eq("workspace_id", workspaceId).eq("channel", "whatsapp").eq("channel_metadata->>is_group", "true").eq("external_thread_id", groupId).limit(1);
+      if (convError) throw new Error("N\xE3o foi poss\xEDvel confirmar o grupo.");
+      const conv = convs?.[0];
+      const convName = typeof conv?.channel_metadata?.group_name === "string" ? conv.channel_metadata.group_name : null;
+      const { data: synced, error: syncedError } = await anyClient.from("whatsapp_zapi_groups").select("group_id, name").eq("workspace_id", workspaceId).in("group_id", [groupId, groupId.replace(/-group$/, "")]).limit(1);
+      if (syncedError && !conv) throw new Error("N\xE3o foi poss\xEDvel confirmar o grupo.");
+      const row = synced?.[0];
+      if (!conv && !row) return null;
+      return { groupId, name: convName || (typeof row?.name === "string" ? row.name : null), conversationId: conv?.id ?? null };
+    },
+    async findMessageConversations(workspaceId, externalMessageId) {
+      const { data: rows, error } = await anyClient.from("messages").select("conversation_id").eq("workspace_id", workspaceId).eq("external_message_id", externalMessageId).limit(5);
+      if (error) throw new Error("N\xE3o foi poss\xEDvel confirmar a mensagem a que quer responder.");
+      const ids = [...new Set((rows ?? []).map((r) => r.conversation_id).filter(Boolean))];
+      if (ids.length === 0) return [];
+      const { data: convs, error: convError } = await anyClient.from("conversations").select("id, external_thread_id, channel_metadata").eq("workspace_id", workspaceId).eq("channel", "whatsapp").in("id", ids);
+      if (convError) throw new Error("N\xE3o foi poss\xEDvel confirmar a mensagem a que quer responder.");
+      return (convs ?? []).map((c) => ({
+        id: c.id,
+        externalThreadId: c.external_thread_id,
+        isGroup: c.channel_metadata?.is_group === true || c.channel_metadata?.is_group === "true"
+      }));
+    },
     async getContact(workspaceId, contactId) {
       const { data } = await anyClient.from("contacts").select("id, name, phone, whatsapp_number").eq("workspace_id", workspaceId).eq("id", contactId).maybeSingle();
       if (!data) return null;
@@ -629,7 +653,7 @@ function createSupabaseWhatsAppGateway(supabase, userId) {
       return (data ?? []).reverse().map((m) => {
         const readable = readableZapiMessage(m);
         const { metadata: _metadata, attachments: _attachments, ...publicMessage } = m;
-        return { ...publicMessage, content: readable.content, message_type: readable.messageType, media_url: readable.mediaUrl, attachments: readable.attachments, details: readable.details };
+        return { ...publicMessage, message_id: m.external_message_id ?? null, content: readable.content, message_type: readable.messageType, media_url: readable.mediaUrl, attachments: readable.attachments, details: readable.details };
       });
     },
     async schedule(payload) {
@@ -798,6 +822,25 @@ function assertSingleTarget(input) {
   }
   return provided[0];
 }
+function assertSingleQueueTarget(input) {
+  const provided = ["lead_id", "contact_id", "phone", "group_id"].filter((k) => {
+    const v = input[k];
+    return typeof v === "string" && v.trim().length > 0;
+  });
+  if (provided.length === 0) {
+    throw new McpWhatsAppError("target_required", "Indique um destino: lead_id, contact_id, phone ou group_id.");
+  }
+  if (provided.length > 1) {
+    throw new McpWhatsAppError(
+      "target_ambiguous",
+      `Indique apenas um destino (lead_id, contact_id, phone ou group_id). Recebidos: ${provided.join(", ")}.`
+    );
+  }
+  return provided[0];
+}
+function isQueueGroupId(value) {
+  return /^[A-Za-z0-9._:@-]{1,113}-group$/.test(value);
+}
 var SECRET_KEYS = [
   "instanceid",
   "instancetoken",
@@ -893,7 +936,7 @@ var { purpose: _purpose, idempotency_key: _key, ...targetSchema } = whatsappTarg
 var get_whatsapp_conversation_default = defineTool10({
   name: "get_whatsapp_conversation",
   title: "Ler conversa WhatsApp",
-  description: "Devolve o hist\xF3rico recente de uma conversa WhatsApp do workspace, identificada por telefone, contacto ou lead. Apenas leitura.",
+  description: "Devolve o hist\xF3rico recente de uma conversa WhatsApp do workspace, identificada por telefone, contacto ou lead. Cada mensagem traz message_id, que pode ser usado em reply_to_message_id de queue_whatsapp_message. Apenas leitura.",
   inputSchema: {
     ...targetSchema,
     limit: z10.number().int().min(1).max(100).default(25).describe("N\xFAmero m\xE1ximo de mensagens (mais recentes).")
@@ -1407,7 +1450,7 @@ import { z as z21 } from "npm:zod@^3.25.76";
 var get_whatsapp_group_messages_default = defineTool20({
   name: "get_whatsapp_group_messages",
   title: "Ler mensagens de grupo WhatsApp",
-  description: "Devolve as mensagens guardadas de um grupo WhatsApp por ordem cronol\xF3gica, com remetente, tipo e texto, e pagina\xE7\xE3o. Apenas leitura.",
+  description: "Devolve as mensagens guardadas de um grupo WhatsApp por ordem cronol\xF3gica, com remetente, tipo e texto, e pagina\xE7\xE3o. Cada mensagem traz message_id, que pode ser usado em reply_to_message_id de queue_whatsapp_message. Apenas leitura.",
   inputSchema: {
     workspace_id: z21.string().uuid().describe("ID do workspace (ver list_workspaces)."),
     group_id: z21.string().trim().min(3).max(120).describe("ID do grupo (ver list_whatsapp_groups)."),
@@ -1430,7 +1473,7 @@ var get_whatsapp_group_messages_default = defineTool20({
       if (convErr) return errorResult("N\xE3o foi poss\xEDvel ler o grupo.");
       const conv = convs?.[0];
       if (!conv) return errorResult("Grupo n\xE3o encontrado neste workspace.");
-      let q = supabase.from("messages").select("id, sent_at, direction, content, message_type, media_url, attachments, metadata", { count: "exact" }).eq("workspace_id", workspace_id).eq("conversation_id", conv.id);
+      let q = supabase.from("messages").select("id, external_message_id, sent_at, direction, content, message_type, media_url, attachments, metadata", { count: "exact" }).eq("workspace_id", workspace_id).eq("conversation_id", conv.id);
       if (from) q = q.gte("sent_at", from);
       if (to) q = q.lte("sent_at", to);
       const { data, error, count } = await q.order("sent_at", { ascending: true }).order("id", { ascending: true }).range(offset, offset + limit - 1);
@@ -1440,6 +1483,7 @@ var get_whatsapp_group_messages_default = defineTool20({
         const readable = readableZapiMessage(m);
         return {
           id: m.id,
+          message_id: typeof m.external_message_id === "string" && m.external_message_id ? m.external_message_id : null,
           sent_at: m.sent_at,
           direction: m.direction,
           sender_name: typeof meta2.participant_name === "string" ? meta2.participant_name : null,
@@ -1702,6 +1746,14 @@ function phoneOptOutVariants(raw) {
   return [...out];
 }
 
+// supabase/functions/_shared/whatsappReplyTarget.ts
+function parseReplyTarget(value) {
+  if (value === void 0 || value === null || value === "") return { ok: true, messageId: null };
+  if (typeof value !== "string") return { ok: false };
+  const id = value.trim();
+  return /^[A-Za-z0-9._:@=-]{4,200}$/.test(id) ? { ok: true, messageId: id } : { ok: false };
+}
+
 // src/lib/mcp/whatsapp/browserQueue.ts
 var QUEUE_TZ = "Europe/Lisbon";
 var QUEUE_FIRST_HOUR = 8;
@@ -1819,19 +1871,50 @@ async function queueWhatsAppMessage(gateway, store, params, now = /* @__PURE__ *
   assertCapability(role, MCP_WHATSAPP_WRITE_CAPABILITY, isSuperAdmin);
   const message = validateQueueMessage(params.message);
   if (message.ok === false) throw new McpWhatsAppError("send_failed", message.error);
-  const target = await resolveTarget(gateway, workspaceId, params);
-  const entity = target.lead ?? target.contact;
-  if (!entity) {
+  const kind = assertSingleQueueTarget(params);
+  const reply = parseReplyTarget(params.reply_to_message_id?.trim() || null);
+  if (!reply.ok) throw new McpWhatsAppError("reply_not_found", "reply_to_message_id inv\xE1lido: use o message_id devolvido pelas ferramentas de leitura.");
+  const replyTo = reply.messageId;
+  let group = null;
+  let target = null;
+  if (kind === "group_id") {
+    const groupId = params.group_id.trim();
+    if (!isQueueGroupId(groupId)) {
+      throw new McpWhatsAppError("group_not_found", 'group_id inv\xE1lido: tem de terminar em "-group" (ver list_whatsapp_groups).');
+    }
+    if (params.task_id) {
+      throw new McpWhatsAppError("target_ambiguous", "task_id s\xF3 pode ser usado com uma lead ou um contacto, n\xE3o com um grupo.");
+    }
+    group = await gateway.getGroup(workspaceId, groupId);
+    if (!group) throw new McpWhatsAppError("group_not_found", "Grupo n\xE3o encontrado neste workspace.");
+  } else {
+    target = await resolveTarget(gateway, workspaceId, params);
+  }
+  const entity = target ? target.lead ?? target.contact : null;
+  if (target && !entity) {
     throw new McpWhatsAppError(
       "target_not_found",
       "Este n\xFAmero n\xE3o pertence a nenhuma lead ou contacto do workspace. Indique lead_id ou contact_id."
     );
   }
-  if (await store.isStopped(workspaceId, target.phone)) {
+  if (target && await store.isStopped(workspaceId, target.phone)) {
     throw new McpWhatsAppError("opted_out", "A pessoa pediu para n\xE3o ser contactada por WhatsApp. Nada foi posto em fila.");
   }
+  let replyConversationId = null;
+  if (replyTo) {
+    const conversations = await gateway.findMessageConversations(workspaceId, replyTo);
+    const match = conversations.find((c) => {
+      const thread = c.externalThreadId ?? "";
+      if (group) return c.isGroup && thread === group.groupId;
+      return !c.isGroup && !/-group$|@g\.us$|@lid$/.test(thread) && samePhoneTail(thread, target.phone);
+    });
+    if (!match) {
+      throw new McpWhatsAppError("reply_not_found", "A mensagem a que quer responder n\xE3o foi encontrada nesta conversa.");
+    }
+    replyConversationId = match.id;
+  }
   let taskId = null;
-  if (params.task_id) {
+  if (params.task_id && entity) {
     const task = await store.getTask(workspaceId, params.task_id);
     if (!task) throw new McpWhatsAppError("target_not_found", "Tarefa n\xE3o encontrada neste workspace.");
     if (task.status !== "pending") throw new McpWhatsAppError("send_failed", "A tarefa indicada j\xE1 n\xE3o est\xE1 pendente.");
@@ -1841,14 +1924,19 @@ async function queueWhatsAppMessage(gateway, store, params, now = /* @__PURE__ *
     taskId = task.id;
   }
   const mine = await store.listMine(workspaceId, new Date(now.getTime() - 3 * 24 * 60 * 6e4).toISOString());
-  const waiting = mine.find((row) => isPendingInQueue(row) && samePhoneTail(row.to_phone, target.phone));
+  const waiting = mine.find((row) => {
+    if (!isPendingInQueue(row)) return false;
+    if (group) return row.group_id === group.groupId && (row.reply_to_message_id ?? null) === replyTo;
+    return row.target_type !== "group" && samePhoneTail(row.to_phone, target.phone);
+  });
   if (waiting) {
     return {
       status: "already_queued",
       queued_message_id: waiting.id,
       scheduled_at: waiting.scheduled_at,
-      phone: target.phone,
-      note: "J\xE1 existe uma mensagem em fila para este n\xFAmero. Cancele-a primeiro se quiser trocar o texto."
+      phone: target?.phone ?? null,
+      ...group ? { target_type: "group", group_id: group.groupId, group_name: group.name } : {},
+      note: group ? "J\xE1 existe uma mensagem igual em fila para este grupo. Cancele-a primeiro se quiser trocar o texto." : "J\xE1 existe uma mensagem em fila para este n\xFAmero. Cancele-a primeiro se quiser trocar o texto."
     };
   }
   const limits = await store.getLimits(workspaceId);
@@ -1860,24 +1948,66 @@ async function queueWhatsAppMessage(gateway, store, params, now = /* @__PURE__ *
     dailyLimit: limits.dailyLimit
   });
   if (slot.ok === false) throw new McpWhatsAppError("schedule_invalid", slot.error);
-  const conversationId = await gateway.findConversationId(workspaceId, target.phone);
-  const { id } = await store.insert({
+  const note = "A mensagem sai pelo FastCRM aberto na sess\xE3o do utilizador, \xE0 hora indicada ou logo que o abrir (at\xE9 um dia depois).";
+  const common = {
     workspace_id: workspaceId,
     created_by: gateway.getUserId(),
-    to_phone: target.phone,
     body: message.text,
     scheduled_at: slot.scheduledAt,
     timezone: QUEUE_TZ,
     status: "pending",
+    ...replyTo ? { reply_to_message_id: replyTo } : {}
+  };
+  if (group) {
+    const { id: id2 } = await store.insert({
+      ...common,
+      to_phone: group.groupId,
+      conversation_id: group.conversationId,
+      contact_id: null,
+      lead_id: null,
+      target_type: "group",
+      group_id: group.groupId,
+      metadata: {
+        dispatch: QUEUE_DISPATCH,
+        source: QUEUE_SOURCE,
+        is_group: true,
+        group_id: group.groupId,
+        group_name: group.name,
+        entity_name: group.name,
+        template_name: null
+      }
+    });
+    return {
+      status: "queued",
+      queued_message_id: id2,
+      scheduled_at: slot.scheduledAt,
+      delayed: slot.delayed,
+      phone: null,
+      target_type: "group",
+      group_id: group.groupId,
+      group_name: group.name,
+      reply_to_message_id: replyTo,
+      lead_id: null,
+      contact_id: null,
+      completes_task_id: null,
+      note
+    };
+  }
+  const person = entity;
+  const conversationId = replyConversationId ?? await gateway.findConversationId(workspaceId, target.phone);
+  const { id } = await store.insert({
+    ...common,
+    to_phone: target.phone,
     conversation_id: conversationId,
-    contact_id: entity.kind === "contact" ? entity.id : null,
-    lead_id: entity.kind === "lead" ? entity.id : null,
+    contact_id: person.kind === "contact" ? person.id : null,
+    lead_id: person.kind === "lead" ? person.id : null,
+    target_type: person.kind,
     metadata: {
       dispatch: QUEUE_DISPATCH,
       source: QUEUE_SOURCE,
-      entity_type: entity.kind,
-      entity_id: entity.id,
-      entity_name: entity.name,
+      entity_type: person.kind,
+      entity_id: person.id,
+      entity_name: person.name,
       template_name: null,
       ...taskId ? { task_id: taskId } : {}
     }
@@ -1888,18 +2018,24 @@ async function queueWhatsAppMessage(gateway, store, params, now = /* @__PURE__ *
     scheduled_at: slot.scheduledAt,
     delayed: slot.delayed,
     phone: target.phone,
+    target_type: person.kind,
+    reply_to_message_id: replyTo,
     lead_id: target.lead?.id ?? null,
     contact_id: target.contact?.id ?? null,
     completes_task_id: taskId,
-    note: "A mensagem sai pelo FastCRM aberto na sess\xE3o do utilizador, \xE0 hora indicada ou logo que o abrir (at\xE9 um dia depois)."
+    note
   };
 }
 function publicQueuedRow(row) {
   const meta = row.metadata ?? {};
   const state = typeof meta.browser_state === "string" ? meta.browser_state : null;
+  const isGroup = row.target_type === "group";
+  const groupName = typeof meta.group_name === "string" ? meta.group_name : typeof meta.entity_name === "string" ? meta.entity_name : null;
   return {
     id: row.id,
-    phone: row.to_phone,
+    ...isGroup ? { target_type: "group", group_id: row.group_id ?? row.to_phone, group_name: groupName } : row.target_type ? { target_type: row.target_type } : {},
+    ...row.reply_to_message_id ? { reply_to_message_id: row.reply_to_message_id } : {},
+    phone: isGroup ? null : row.to_phone,
     name: typeof meta.entity_name === "string" ? meta.entity_name : null,
     lead_id: row.lead_id,
     contact_id: row.contact_id,
@@ -1911,7 +2047,7 @@ function publicQueuedRow(row) {
     task_id: typeof meta.task_id === "string" ? meta.task_id : null
   };
 }
-var QUEUE_COLUMNS = "id,to_phone,body,scheduled_at,status,sent_at,last_error,lead_id,contact_id,metadata";
+var QUEUE_COLUMNS = "id,to_phone,body,scheduled_at,status,sent_at,last_error,lead_id,contact_id,metadata,target_type,group_id,reply_to_message_id";
 function createSupabaseQueueStore(supabase, userId) {
   const db = supabase;
   return {
@@ -1942,8 +2078,11 @@ function createSupabaseQueueStore(supabase, userId) {
       return data ?? null;
     },
     async insert(row) {
-      const { data, error } = await db.from("whatsapp_scheduled_messages").insert(row).select("id").single();
+      const { data, error } = await db.from("whatsapp_scheduled_messages").insert(row).select("id,status").single();
       if (error) throw new Error("N\xE3o foi poss\xEDvel guardar a mensagem na fila.");
+      if (data.status === "cancelled") {
+        throw new McpWhatsAppError("opted_out", "O destino est\xE1 em pausa de contacto (sem interesse). A mensagem n\xE3o ficou em fila.");
+      }
       return { id: data.id };
     }
   };
@@ -1953,15 +2092,17 @@ function createSupabaseQueueStore(supabase, userId) {
 var queue_whatsapp_message_default = defineTool24({
   name: "queue_whatsapp_message",
   title: "P\xF4r mensagem WhatsApp em fila de envio",
-  description: "P\xF5e uma mensagem de texto WhatsApp em fila para uma lead ou contacto. O conector n\xE3o envia: a mensagem sai pelo FastCRM aberto na sess\xE3o do utilizador, entre as 8h00 e as 22h00 de Lisboa, com intervalo entre mensagens e m\xE1ximo di\xE1rio (os mesmos limites dos envios autom\xE1ticos). Use s\xF3 depois de o utilizador aprovar o texto final e o destinat\xE1rio. N\xE3o \xE9 enviada a quem pediu para n\xE3o ser contactado. Com task_id, essa tarefa \xE9 conclu\xEDda quando a mensagem sair.",
+  description: "P\xF5e uma mensagem de texto WhatsApp em fila para uma lead, um contacto ou um grupo (group_id, ver list_whatsapp_groups). Com reply_to_message_id, sai como resposta a essa mensagem. Use s\xF3 depois de o utilizador aprovar o texto final e o destinat\xE1rio. Indique exatamente um destino: lead_id, contact_id, phone ou group_id. O conector n\xE3o envia: a mensagem sai pelo FastCRM aberto na sess\xE3o do utilizador, entre as 8h00 e as 22h00 de Lisboa, com intervalo entre mensagens e m\xE1ximo di\xE1rio (os mesmos limites dos envios autom\xE1ticos). N\xE3o \xE9 enviada a quem pediu para n\xE3o ser contactado (n\xE3o se aplica a grupos). Com task_id, essa tarefa \xE9 conclu\xEDda quando a mensagem sair.",
   inputSchema: {
     workspace_id: z26.string().uuid().describe("ID do workspace (ver list_workspaces)."),
     lead_id: z26.string().uuid().optional().describe("ID da lead (ver list_leads)."),
     contact_id: z26.string().uuid().optional().describe("ID do contacto (alternativa a lead_id)."),
     phone: z26.string().trim().max(32).optional().describe("Telefone de uma lead ou contacto existente (alternativa a lead_id)."),
+    group_id: z26.string().trim().max(120).optional().describe('ID do grupo WhatsApp, no formato "\u2026-group" (ver list_whatsapp_groups). Alternativa a lead_id, contact_id e phone.'),
+    reply_to_message_id: z26.string().trim().max(200).optional().describe("message_id da mensagem a citar (ver get_whatsapp_group_messages ou get_whatsapp_conversation). Tem de ser dessa mesma conversa."),
     message: z26.string().trim().min(1).max(1e3).describe("Texto final da mensagem, sem campos por preencher."),
     send_at: z26.string().trim().max(40).optional().describe("Hora pretendida em ISO 8601 com fuso. Sem valor, o mais cedo poss\xEDvel."),
-    task_id: z26.string().uuid().optional().describe("Tarefa pendente deste registo a concluir quando a mensagem sair.")
+    task_id: z26.string().uuid().optional().describe("Tarefa pendente desta lead ou contacto a concluir quando a mensagem sair (n\xE3o se aplica a grupos).")
   },
   annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
   handler: async (input, ctx) => {
@@ -1989,7 +2130,7 @@ import { z as z27 } from "npm:zod@^3.25.76";
 var list_queued_whatsapp_messages_default = defineTool25({
   name: "list_queued_whatsapp_messages",
   title: "Ver fila de envio WhatsApp",
-  description: "Lista as mensagens WhatsApp que o utilizador p\xF4s em fila pelo conector nos \xFAltimos dias: pendentes, enviadas, falhadas e canceladas, com a hora marcada e o motivo de falha. Apenas leitura.",
+  description: "Lista as mensagens WhatsApp que o utilizador p\xF4s em fila pelo conector nos \xFAltimos dias: pendentes, enviadas, falhadas e canceladas, com a hora marcada e o motivo de falha. Inclui as mensagens para grupos (target_type, group_id e nome do grupo) e reply_to_message_id quando a mensagem \xE9 uma resposta. Apenas leitura.",
   inputSchema: {
     workspace_id: z27.string().uuid().describe("ID do workspace (ver list_workspaces)."),
     status: z27.enum(["pending", "sent", "failed", "cancelled"]).optional().describe("Filtrar por estado."),
@@ -2032,7 +2173,7 @@ import { z as z28 } from "npm:zod@^3.25.76";
 var cancel_queued_whatsapp_message_default = defineTool26({
   name: "cancel_queued_whatsapp_message",
   title: "Cancelar mensagem WhatsApp em fila",
-  description: "Cancela uma mensagem WhatsApp que o utilizador p\xF4s em fila pelo conector e que ainda n\xE3o saiu. Uma mensagem j\xE1 enviada ou a ser enviada n\xE3o pode ser cancelada.",
+  description: "Cancela uma mensagem WhatsApp que o utilizador p\xF4s em fila pelo conector (para uma lead, um contacto ou um grupo) e que ainda n\xE3o saiu. Uma mensagem j\xE1 enviada ou a ser enviada n\xE3o pode ser cancelada.",
   inputSchema: {
     workspace_id: z28.string().uuid().describe("ID do workspace (ver list_workspaces)."),
     queued_message_id: z28.string().uuid().describe("ID da mensagem em fila (ver list_queued_whatsapp_messages).")
@@ -2456,8 +2597,8 @@ var projectRef = "eumnfkccyvlyoyjchiwe";
 var mcp_default = defineMcp({
   name: "fastcrm-mcp",
   title: "FastCRM",
-  version: "0.8.0",
-  instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. O conector nunca envia WhatsApp diretamente: pode p\xF4r mensagens de texto em fila (`queue_whatsapp_message`), s\xF3 depois de o utilizador aprovar o texto e o destinat\xE1rio, e \xE9 o FastCRM aberto na sess\xE3o do utilizador que as envia, entre as 8h00 e as 22h00 de Lisboa, com intervalo entre mensagens e m\xE1ximo di\xE1rio; pode ver e cancelar a fila e listar as conversas \xE0 espera de resposta (`list_whatsapp_awaiting_reply`). Pode ver a agenda e marcar reuni\xF5es ou demonstra\xE7\xF5es (`create_appointment`), registar o resultado de um contacto com uma lead e arquivar leads (nunca apagar), sempre depois de o utilizador aprovar. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado. Pode consultar sequ\xEAncias de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequ\xEAncias; nenhuma destas a\xE7\xF5es envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens, s\xF3 em leitura. Pode configurar o envio autom\xE1tico de WhatsApp das sequ\xEAncias de tarefas (texto e modo de cada passo, limite di\xE1rio e intervalo entre mensagens) e registar oposi\xE7\xF5es a WhatsApp; os envios autom\xE1ticos saem s\xF3 pelo FastCRM aberto na sess\xE3o de um membro, nunca por esta via, e param sozinhos quando a pessoa responde ou se op\xF5e.",
+  version: "0.9.0",
+  instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. O conector nunca envia WhatsApp diretamente: pode p\xF4r mensagens de texto em fila (`queue_whatsapp_message`) para uma lead, um contacto ou um grupo, e como resposta a uma mensagem concreta (`reply_to_message_id`), s\xF3 depois de o utilizador aprovar o texto e o destinat\xE1rio, e \xE9 o FastCRM aberto na sess\xE3o do utilizador que as envia, entre as 8h00 e as 22h00 de Lisboa, com intervalo entre mensagens e m\xE1ximo di\xE1rio; pode ver e cancelar a fila e listar as conversas \xE0 espera de resposta (`list_whatsapp_awaiting_reply`). Pode ver a agenda e marcar reuni\xF5es ou demonstra\xE7\xF5es (`create_appointment`), registar o resultado de um contacto com uma lead e arquivar leads (nunca apagar), sempre depois de o utilizador aprovar. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado. Pode consultar sequ\xEAncias de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequ\xEAncias; nenhuma destas a\xE7\xF5es envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens (cada mensagem traz o `message_id` a usar numa resposta). Pode configurar o envio autom\xE1tico de WhatsApp das sequ\xEAncias de tarefas (texto e modo de cada passo, limite di\xE1rio e intervalo entre mensagens) e registar oposi\xE7\xF5es a WhatsApp; os envios autom\xE1ticos saem s\xF3 pelo FastCRM aberto na sess\xE3o de um membro, nunca por esta via, e param sozinhos quando a pessoa responde ou se op\xF5e.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"

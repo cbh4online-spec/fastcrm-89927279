@@ -34,6 +34,8 @@ function fakeGateway(opts: FakeOptions = {}) {
   const allowedWs = opts.workspaceId ?? WS;
   const gateway: WhatsAppMcpGateway = {
     getUserId: () => "u1",
+    async getGroup() { return null; },
+    async findMessageConversations() { return []; },
     async getMembership(workspaceId) {
       if (workspaceId !== allowedWs) return { role: null, isSuperAdmin: false };
       return { role: opts.role === undefined ? "admin" : opts.role, isSuperAdmin: false };
