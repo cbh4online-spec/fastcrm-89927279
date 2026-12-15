@@ -10,7 +10,7 @@ import {
 } from "./core.ts";
 
 export interface EnsiLeadStore {
-  rpc(name: string, params: Record<string, unknown>): Promise<{
+  rpc(name: string, params: Record<string, unknown>): PromiseLike<{
     data: unknown;
     error: { message: string } | null;
   }>;
