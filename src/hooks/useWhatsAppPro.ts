@@ -164,6 +164,18 @@ export function useWhatsAppProTemplates() {
 /**
  * Eventos WhatsApp Pro recentes (timeline operacional).
  */
+export interface WhatsAppProEvent {
+  id: string;
+  event_type: string;
+  entity_type: string | null;
+  entity_id: string | null;
+  conversation_id: string | null;
+  contact_id: string | null;
+  payload: unknown;
+  created_at: string;
+  created_by: string | null;
+}
+
 export function useWhatsAppProEvents(limit = 50) {
   const { currentWorkspace } = useWorkspace();
   return useQuery({
@@ -177,7 +189,8 @@ export function useWhatsAppProEvents(limit = 50) {
         .order("created_at", { ascending: false })
         .limit(limit);
       if (error) throw error;
-      return data ?? [];
+      // A tabela não está nos tipos gerados: o tipo da linha é explícito para não depender da versão do supabase-js.
+      return (data ?? []) as unknown as WhatsAppProEvent[];
     },
     enabled: !!currentWorkspace,
   });

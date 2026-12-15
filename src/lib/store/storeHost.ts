@@ -39,3 +39,19 @@ export function customDomainCandidates(hostname: string): string[] {
   if (!host) return [];
   return [host, `www.${host}`];
 }
+
+/** Páginas legais ligadas no rodapé da loja, que também abrem no domínio próprio. */
+const CUSTOM_DOMAIN_EXTRA_PATHS = new Set(["/privacy", "/cookies", "/gdpr"]);
+
+/**
+ * No domínio próprio de uma loja só abrem: a raiz, as páginas dessa loja
+ * (pelo slug ou pelo id do workspace, usado nos regressos do pagamento) e as páginas legais.
+ */
+export function isCustomDomainPathAllowed(pathname: string, storeSlug: string, workspaceId: string): boolean {
+  const path = (pathname || "/").replace(/\/+$/, "") || "/";
+  if (path === "/") return true;
+  if (CUSTOM_DOMAIN_EXTRA_PATHS.has(path)) return true;
+  return [storeSlug, workspaceId].some(
+    (id) => !!id && (path === `/store/${id}` || path.startsWith(`/store/${id}/`)),
+  );
+}
