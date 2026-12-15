@@ -41,53 +41,54 @@ export function useProducts(filters?: {
     queryFn: async () => {
       if (!currentWorkspace?.id) return [];
 
-      let query = supabase
-        .from("products")
-        .select("*, product_images(url)")
-        .eq("workspace_id", currentWorkspace.id);
+      // PostgREST caps each response. Read consecutive ranges so the existing
+      // list, exports and product pickers receive the complete filtered catalogue.
+      const pageSize = 500;
+      const normWords = filters?.search
+        ? await resolveSearchNormWords(supabase, "products", filters.search)
+        : null;
+      const products: Product[] = [];
+      let total: number | null = null;
 
-      // --- Server-side sorting ---
-      const sortCol = filters?.sortBy || "updated_at";
-      const sortAsc = filters?.sortDirection === "asc";
-      if (sortCol === "name") {
-        query = query.order("name", { ascending: sortAsc });
-      } else if (sortCol === "base_price") {
-        query = query.order("base_price", { ascending: sortAsc });
-      } else {
-        query = query.order("updated_at", { ascending: sortAsc });
+      while (total === null || products.length < total) {
+        const from = products.length;
+        let query = supabase
+          .from("products")
+          .select("*, product_images(url)", from === 0 ? { count: "exact" } : undefined)
+          .eq("workspace_id", currentWorkspace.id);
+
+        const sortCol = filters?.sortBy || "updated_at";
+        const sortAsc = filters?.sortDirection === "asc";
+        const orderColumn = sortCol === "name" || sortCol === "base_price" ? sortCol : "updated_at";
+        query = query.order(orderColumn, { ascending: sortAsc }).order("id", { ascending: true });
+
+        if (filters?.status && filters.status !== "all") query = query.eq("status", filters.status);
+        if (filters?.productType && filters.productType !== "all") query = query.eq("product_type", filters.productType);
+        if (filters?.category && filters.category !== "all") query = query.eq("category", filters.category);
+        if (filters?.billingType && filters.billingType !== "all") query = query.eq("billing_type", filters.billingType);
+        if (filters?.storePublished !== undefined) {
+          query = (query as any).eq("store_published", filters.storePublished);
+        }
+        if (filters?.search) {
+          if (normWords) query = applySearchNormWords(query, normWords);
+          else {
+            const term = sanitizeIlikeTerm(filters.search);
+            query = query.or(`name.ilike.%${term}%,category.ilike.%${term}%,sku.ilike.%${term}%`);
+          }
+        }
+
+        const { data, error, count } = await query.range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (from === 0) total = count;
+        const page = (data ?? []) as Product[];
+        if (page.length === 0) {
+          if (total !== null && from < total) {
+            throw new Error("O catálogo mudou durante a leitura. Atualize a listagem.");
+          }
+          break;
+        }
+        products.push(...page);
       }
-
-      // --- Server-side filters ---
-      if (filters?.status && filters.status !== "all") {
-        query = query.eq("status", filters.status);
-      }
-
-      if (filters?.productType && filters.productType !== "all") {
-        query = query.eq("product_type", filters.productType);
-      }
-
-      if (filters?.category && filters.category !== "all") {
-        query = query.eq("category", filters.category);
-      }
-
-      if (filters?.billingType && filters.billingType !== "all") {
-        query = query.eq("billing_type", filters.billingType);
-      }
-
-      if (filters?.storePublished !== undefined) {
-        query = (query as any).eq("store_published", filters.storePublished);
-      }
-
-      if (filters?.search) {
-        const normWords = await resolveSearchNormWords(supabase, "products", filters.search);
-        if (normWords) query = applySearchNormWords(query, normWords);
-        else query = query.or(`name.ilike.%${sanitizeIlikeTerm(filters.search)}%,category.ilike.%${sanitizeIlikeTerm(filters.search)}%,sku.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
-      }
-
-      const { data, error } = await query.limit(5000);
-
-      if (error) throw error;
-      const products = (data ?? []) as Product[];
 
       // Hydrate `images` from the inline join first (saves a round-trip when
       // the relation already came back).
