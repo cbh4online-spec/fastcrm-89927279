@@ -10,6 +10,7 @@ import { StoreProductAIContext, StoreProductAIFaq } from "@/components/store/sec
 import { useStoreProductAICommerce } from "@/hooks/useStoreProductAICommerce";
 import { resolveStoreProductContent } from "@/lib/store/productContent";
 import { humanizeSpecKey, filterValidSpecs } from "@/utils/specLabels";
+import { readAdditionalSpecKeys, splitAdditionalSpecs } from "@/lib/products/supplierAttributes";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { StoreHeader } from "@/components/store/StoreHeader";
@@ -184,7 +185,7 @@ function useRecentViewers(productId: string | undefined) {
 }
 
 /** Specs section — zebra table for >6 specs, cards for ≤6 */
-function StoreProductSpecs({ specs }: { specs: Record<string, string> }) {
+function StoreProductSpecs({ specs, title = "Especificações" }: { specs: Record<string, string>; title?: string }) {
   const [expanded, setExpanded] = useState(false);
   const entries = Object.entries(specs);
   const useTable = entries.length > 6;
@@ -192,7 +193,7 @@ function StoreProductSpecs({ specs }: { specs: Record<string, string> }) {
 
   return (
     <div>
-      <h2 className="text-lg font-semibold mb-4">Especificações</h2>
+      <h2 className="text-lg font-semibold mb-4">{title}</h2>
       {useTable ? (
         <div className="rounded-xl border overflow-hidden">
           <table className="w-full text-sm">
@@ -462,7 +463,11 @@ export default function StoreProductPage() {
 
   const images = product.images?.length ? product.images : [];
   const rawSpecs = product.specifications || {};
-  const specs = filterValidSpecs(rawSpecs);
+  // Atributos desconhecidos do fornecedor ficam numa secção própria («Especificações adicionais»)
+  const { main: specs, additional: additionalSpecs } = splitAdditionalSpecs(
+    filterValidSpecs(rawSpecs),
+    readAdditionalSpecKeys((product as { metadata?: unknown }).metadata),
+  );
   const hasVideo = !!product.demo_video_url;
   const primaryIndex = product.primary_image_index ?? 0;
   const currentImage = images[selectedImage];
@@ -1049,6 +1054,9 @@ export default function StoreProductPage() {
             {/* 3. Specifications — humanized */}
             {Object.keys(specs).length > 0 && (
               <StoreProductSpecs specs={specs} />
+            )}
+            {Object.keys(additionalSpecs).length > 0 && (
+              <StoreProductSpecs specs={additionalSpecs} title="Especificações adicionais" />
             )}
 
             {/* 4. Secções estruturadas publicadas (com âncoras) */}
