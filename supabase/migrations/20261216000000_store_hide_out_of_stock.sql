@@ -11,7 +11,7 @@ COMMENT ON COLUMN public.store_settings.hide_out_of_stock IS
   'Quando true, os produtos sem stock (ver product_is_store_out_of_stock) não aparecem na loja pública.';
 
 -- Sem stock = estado «out_of_stock», ou stock controlado sem unidades livres,
--- ou todos os fornecedores com nível reportado a indicar «none».
+-- ou fornecedores com informação de stock e nenhum com stock (nível high/low ou quantidade > 0).
 CREATE OR REPLACE FUNCTION public.product_is_store_out_of_stock(
   p_product_id uuid,
   p_stock_status public.stock_status,
@@ -30,11 +30,13 @@ AS $$
     OR (COALESCE(p_track_stock, false) AND p_stock_quantity IS NOT NULL
         AND p_stock_quantity - GREATEST(COALESCE(p_stock_reserved, 0), 0) <= 0)
     OR (
+      -- Fornecedores com informação de stock (nível ou quantidade) e nenhum com stock.
       EXISTS (SELECT 1 FROM public.supplier_products sp
-              WHERE sp.product_id = p_product_id AND sp.reported_stock_level IS NOT NULL)
+              WHERE sp.product_id = p_product_id
+                AND (sp.reported_stock_level IS NOT NULL OR sp.reported_stock_qty IS NOT NULL))
       AND NOT EXISTS (SELECT 1 FROM public.supplier_products sp
-              WHERE sp.product_id = p_product_id AND COALESCE(sp.reported_stock_level, '') <> 'none'
-                AND sp.reported_stock_level IS NOT NULL)
+              WHERE sp.product_id = p_product_id
+                AND (sp.reported_stock_level IN ('high', 'low') OR COALESCE(sp.reported_stock_qty, 0) > 0))
     );
 $$;
 
@@ -58,6 +60,8 @@ CREATE POLICY "Store hides out-of-stock products"
   USING (
     NOT COALESCE(
       store_published = true
+      -- Fichas técnicas públicas (sheet_published) têm publicação própria: não são escondidas.
+      AND NOT COALESCE(sheet_published, false)
       AND public.store_hides_out_of_stock(workspace_id)
       AND public.product_is_store_out_of_stock(id, stock_status, track_stock, stock_quantity, stock_reserved),
       false
