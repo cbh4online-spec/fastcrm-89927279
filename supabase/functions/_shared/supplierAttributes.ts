@@ -412,8 +412,15 @@ export function applyImportPrecedence(
     if (Array.isArray(incoming[ADDITIONAL_SPEC_KEYS_FIELD])) {
       // União com as chaves adicionais anteriores, só as que continuam nas especificações.
       const specs = asRecord(out.specifications ?? existing.specifications);
-      const keys = new Set<string>([...readAdditionalSpecKeys(current), ...readAdditionalSpecKeys(incoming)]);
-      incoming[ADDITIONAL_SPEC_KEYS_FIELD] = [...keys].filter((k) => Object.prototype.hasOwnProperty.call(specs, k));
+      // Cada rótulo é resolvido para a chave que ficou nas especificações (ex.: «Frecuencia radio»
+      // → "frecuencia_radio" já existente), para a classificação não se perder.
+      const byNormalized = new Map(Object.keys(specs).map((k) => [normalizeAttributeKey(k), k]));
+      const keys = new Set<string>();
+      for (const k of [...readAdditionalSpecKeys(current), ...readAdditionalSpecKeys(incoming)]) {
+        const retained = Object.prototype.hasOwnProperty.call(specs, k) ? k : byNormalized.get(normalizeAttributeKey(k));
+        if (retained) keys.add(retained);
+      }
+      incoming[ADDITIONAL_SPEC_KEYS_FIELD] = [...keys];
     }
     const merged = { ...current, ...incoming };
     if (JSON.stringify(merged) === JSON.stringify(current)) delete out.metadata;

@@ -62,4 +62,13 @@ describe("applyImportPrecedence (reimportação)", () => {
     expect(applyImportPrecedence({ category: "Acessórios" }, { category: "Sirenes" }))
       .toEqual({ category: "Acessórios" });
   });
+
+  it("resolve rótulos adicionais para a chave já existente com outro formato", () => {
+    const patch = applyImportPrecedence(
+      { specifications: { "Frecuencia radio": "868 MHz" }, metadata: { additional_spec_keys: ["Frecuencia radio"] } },
+      { specifications: { frecuencia_radio: "433 MHz" }, metadata: {} },
+    );
+    expect(patch.specifications).toBeUndefined();
+    expect(patch.metadata).toEqual({ additional_spec_keys: ["frecuencia_radio"] });
+  });
 });
