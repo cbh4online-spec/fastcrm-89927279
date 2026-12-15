@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -16,64 +16,15 @@ import ExcelJS from "exceljs";
 import { PRODUCT_COLUMNS } from "./hooks/useProductsListState";
 import { useCanViewCostMargin, COST_MARGIN_FIELDS } from "@/hooks/useCanViewCostMargin";
 import type { Product } from "@/types/product";
-import { supabase } from "@/integrations/supabase/client";
-import { fetchAllRows } from "@/lib/supabase/fetchAllRows";
-import { fetchMatchingProductIds, fetchProductsByIds } from "@/lib/products/productListFetch";
-import {
-  applyProductFilters,
-  applyProductSort,
-  isComputedSmartFilter,
-  withTagJoin,
-  type PendingUpdateContext,
-  type ProductListFilters,
-} from "@/lib/products/productListQuery";
-import { resolveSearchNormWords } from "@/lib/search/searchNorm";
-
-/** Colunas usadas na exportação (sem `embedding` e outros campos pesados). */
-const EXPORT_COLUMNS =
-  "id, name, sku, product_type, category, base_price, direct_cost, operational_cost, billing_type, billing_frequency, status, store_published, b2b_published, total_units, unit_duration, validity_days, tax_rate_estimate_pct, commission_default, delivery_mode, created_at, updated_at, short_description, commercial_description, benefits, conditions, specifications, currency, setup_fee, recurring_fee, target_margin_pct, unit_name, labor_hours, labor_hourly_rate, sheet_slug, demo_video_url, store_featured, images, primary_image_index";
-
-/**
- * Lê para exportação todos os produtos (do workspace ou só os filtrados), em
- * blocos, com a mesma ordenação da listagem.
- */
-async function loadProductsForExport(
-  workspaceId: string,
-  scope: "filtered" | "all",
-  filters: ProductListFilters,
-  pending: PendingUpdateContext,
-): Promise<Product[]> {
-  if (scope === "filtered" && isComputedSmartFilter(filters.activeFilterId)) {
-    const ids = await fetchMatchingProductIds(supabase, workspaceId, filters, { pending });
-    return fetchProductsByIds<Product>(supabase, workspaceId, ids, EXPORT_COLUMNS);
-  }
-  const effective: ProductListFilters = scope === "filtered"
-    ? filters
-    : { status: "all", sortBy: filters.sortBy, sortDirection: filters.sortDirection };
-  const words = effective.search ? await resolveSearchNormWords(supabase, "products", effective.search) : null;
-  const { rows } = await fetchAllRows<Product>((withCount) =>
-    applyProductSort(
-      applyProductFilters(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (supabase as any).from("products").select(withTagJoin(EXPORT_COLUMNS, effective), withCount ? { count: "exact" } : undefined),
-        effective,
-        { workspaceId, searchNormWords: words },
-      ),
-      effective,
-    ),
-  );
-  return rows;
-}
 
 interface ProductsExportDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  workspaceId?: string;
-  /** Filtros ativos da listagem (a exportação "filtrados" usa exatamente os mesmos). */
-  filters: ProductListFilters;
-  /** Total real de resultados filtrados (todas as páginas). */
-  filteredCount: number;
-  pending: PendingUpdateContext;
+  products: Product[];
+  filteredProducts: Product[];
+  filteredCount?: number;
+  totalCount?: number;
+  loadProducts?: (scope: "filtered" | "all") => Promise<Product[]>;
   formatCurrency: (value: number, currency?: string) => string;
   getProductTypeLabel: (code: string) => string;
   getBillingTypeLabel: (code: string) => string;
@@ -90,10 +41,9 @@ function escapeCsv(value: string | number | undefined | null): string {
 export function ProductsExportDialog({
   open,
   onOpenChange,
-  workspaceId,
-  filters,
-  filteredCount,
-  pending,
+  products,
+  filteredProducts,
+  filteredCount, totalCount, loadProducts,
   formatCurrency,
   getProductTypeLabel,
   getBillingTypeLabel,
@@ -121,19 +71,6 @@ export function ProductsExportDialog({
       return next;
     });
   };
-
-  // Total do workspace (todas as linhas), só quando o diálogo está aberto.
-  const [allCount, setAllCount] = useState<number | null>(null);
-  useEffect(() => {
-    if (!open || !workspaceId) return;
-    let cancelled = false;
-    supabase
-      .from("products")
-      .select("id", { count: "exact", head: true })
-      .eq("workspace_id", workspaceId)
-      .then(({ count }) => { if (!cancelled) setAllCount(count ?? null); });
-    return () => { cancelled = true; };
-  }, [open, workspaceId]);
 
   const getCellValue = (product: Product, colId: string): string | number => {
     switch (colId) {
@@ -204,10 +141,9 @@ export function ProductsExportDialog({
       return;
     }
 
-    if (!workspaceId) return;
     setExporting(true);
     try {
-      const sourceProducts = await loadProductsForExport(workspaceId, scope, filters, pending);
+      const sourceProducts = loadProducts ? await loadProducts(scope) : (scope === "filtered" ? filteredProducts : products);
       if (format === "xlsx") {
         const wb = new ExcelJS.Workbook();
         const ws = wb.addWorksheet("Produtos");
@@ -286,13 +222,13 @@ export function ProductsExportDialog({
               <div className="flex items-center gap-2">
                 <RadioGroupItem value="filtered" id="scope-filtered" />
                 <Label htmlFor="scope-filtered" className="text-sm">
-                  Produtos filtrados ({filteredCount.toLocaleString("pt-PT")})
+                  Produtos filtrados ({filteredCount ?? filteredProducts.length})
                 </Label>
               </div>
               <div className="flex items-center gap-2">
                 <RadioGroupItem value="all" id="scope-all" />
                 <Label htmlFor="scope-all" className="text-sm">
-                  Todos os produtos ({allCount == null ? "…" : allCount.toLocaleString("pt-PT")})
+                  Todos os produtos ({totalCount ?? products.length})
                 </Label>
               </div>
             </RadioGroup>

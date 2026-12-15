@@ -1,7 +1,4 @@
 import { useMemo, useState, useCallback, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import type { Product } from "@/types/product";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -144,25 +141,10 @@ export function ProductsList() {
     navigate(path);
   }, [navigate]);
 
-  // Produtos selecionados podem estar noutras páginas: vêm de uma leitura por id.
-  const comparisonProducts = state.selectedProducts;
-
-  /** A vista móvel trabalha com linhas leves: a edição abre sempre a ficha completa. */
-  const openEditById = useCallback(async (id: string) => {
-    if (!state.currentWorkspace?.id) return;
-    const { data, error } = await supabase
-      .from("products")
-      .select("*")
-      .eq("id", id)
-      .eq("workspace_id", state.currentWorkspace.id)
-      .maybeSingle();
-    if (error || !data) {
-      toast.error("Não foi possível abrir o produto");
-      return;
-    }
-    state.setEditProduct(data as unknown as Product);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.currentWorkspace?.id, state.setEditProduct]);
+  const comparisonProducts = useMemo(() => {
+    if (!state.products) return [];
+    return state.products.filter(p => state.selectedIds.includes(p.id));
+  }, [state.products, state.selectedIds]);
 
   const handleApplyPreset = useCallback((preset: LayoutPreset) => {
     state.setVisibleColumns(new Set(preset.visibleColumns));
@@ -272,16 +254,20 @@ export function ProductsList() {
   if (isMobile && state.activeTab === "products") {
     return (
       <>
+        {state.catalogError && <div role="alert" className="p-3 text-destructive">Não foi possível carregar o catálogo. <Button variant="outline" onClick={state.refetch}>Tentar novamente</Button></div>}
         <MobileProductsView
-          products={state.catalogSummaryProducts}
-          isLoading={state.catalogIndexLoading}
+          products={state.filteredProducts}
+          isLoading={state.isLoading}
           searchValue={state.searchValue}
           onSearchChange={state.setSearchValue}
           formatCurrency={state.formatCurrency}
           getProductTypeLabel={state.getProductTypeLabel}
           totalCount={state.totalProducts}
+          quickFilter={state.quickFilter} onQuickFilterChange={state.setQuickFilter}
+          currentPage={state.currentPage} totalPages={state.totalPages} pageSize={state.pageSize}
+          onPageChange={state.setCurrentPage} onPageSizeChange={state.setPageSize}
           onOpenProduct={(p) => state.setDetailProduct(p)}
-          onEditProduct={(p) => openEditById(p.id)}
+          onEditProduct={(p) => state.setEditProduct(p)}
           onArchiveProduct={(p) => state.handleArchive(p)}
           onDeleteProduct={(p) => state.setDeleteConfirmProduct(p)}
           onCreate={() => goToMobileQuickCreate()}
@@ -290,12 +276,12 @@ export function ProductsList() {
         />
 
         {/* Dialogs partilhados */}
-        <CreateProductDialog open={state.createOpen} onOpenChange={state.setCreateOpen} />
-        <CreateProductDialog
+        {state.createOpen && <CreateProductDialog open={state.createOpen} onOpenChange={state.setCreateOpen} />}
+        {state.editProduct && <CreateProductDialog
           open={!!state.editProduct}
           onOpenChange={(open) => !open && state.setEditProduct(null)}
           product={state.editProduct ?? undefined}
-        />
+        />}
         <MobileProductDetailSheet
           productId={state.detailProduct?.id ?? null}
           open={!!state.detailProduct}
@@ -313,7 +299,7 @@ export function ProductsList() {
           }}
           formatCurrency={state.formatCurrency}
         />
-        <BatchSKUImportDialog open={state.batchImportOpen} onOpenChange={state.setBatchImportOpen} />
+        {state.batchImportOpen && <BatchSKUImportDialog open={state.batchImportOpen} onOpenChange={state.setBatchImportOpen} />}
 
         <AlertDialog
           open={!!state.deleteConfirmProduct}
@@ -352,7 +338,7 @@ export function ProductsList() {
           isLoading={state.scanLoading}
           onOpenProduct={(id) => {
             const p = state.products?.find(pr => pr.id === id);
-            state.setDetailProduct(p ?? ({ id } as Product));
+            if (p) state.setDetailProduct(p);
           }}
           onQuickCreate={(barcode) => {
             state.setScanResultOpen(false);
@@ -441,6 +427,7 @@ export function ProductsList() {
 
         {state.activeTab === "products" && (
           <>
+            {state.catalogError && <div role="alert" className="rounded-lg border border-destructive p-3 text-sm">Não foi possível carregar o catálogo completo. <Button variant="outline" onClick={state.refetch}>Tentar novamente</Button></div>}
             <Toolbar
               searchValue={state.searchValue}
               searchPlaceholder="Pesquisar produtos..."
@@ -509,9 +496,9 @@ export function ProductsList() {
               }
             />
 
-            {state.catalogSummaryProducts.length > 0 && (
+            {state.catalogStats && (
               <ProductsCatalogSummary
-                products={state.catalogSummaryProducts}
+                stats={state.catalogStats}
                 formatCurrency={state.formatCurrency}
                 productIndicators={state.productIndicators}
                 activeFilterId={state.activeFilterId}
@@ -520,7 +507,7 @@ export function ProductsList() {
               />
             )}
 
-            <ProductBulkActions
+            {state.selectionLoading ? <p role="status" className="text-sm text-muted-foreground">A carregar produtos selecionados…</p> : <ProductBulkActions
               selectedIds={state.selectedIds}
               bulkDeleteOpen={state.bulkDeleteOpen}
               setBulkDeleteOpen={state.setBulkDeleteOpen}
@@ -541,7 +528,7 @@ export function ProductsList() {
               onBulkMarketResearch={() => setBulkMarketOpen(true)}
               filteredCount={state.totalProducts}
               onSelectAllFiltered={state.handleSelectAllFiltered}
-            />
+            />}
 
 
             <ProductsDataTable
@@ -594,12 +581,12 @@ export function ProductsList() {
       </div>
 
       {/* Dialogs */}
-      <CreateProductDialog open={state.createOpen} onOpenChange={state.setCreateOpen} />
-      <CreateProductDialog
+      {state.createOpen && <CreateProductDialog open={state.createOpen} onOpenChange={state.setCreateOpen} />}
+      {state.editProduct && <CreateProductDialog
         open={!!state.editProduct}
         onOpenChange={(open) => !open && state.setEditProduct(null)}
         product={state.editProduct ?? undefined}
-      />
+      />}
       {state.detailProduct && (
         <ProductDetailDialog
           open={!!state.detailProduct}
@@ -607,15 +594,15 @@ export function ProductsList() {
           productId={state.detailProduct.id}
         />
       )}
-      <BatchSKUImportDialog open={state.batchImportOpen} onOpenChange={state.setBatchImportOpen} />
-      <ProductImportWizard open={importWizardOpen} onOpenChange={setImportWizardOpen} />
+      {state.batchImportOpen && <BatchSKUImportDialog open={state.batchImportOpen} onOpenChange={state.setBatchImportOpen} />}
+      {importWizardOpen && <ProductImportWizard open={importWizardOpen} onOpenChange={setImportWizardOpen} />}
       <ProductsExportDialog
         open={exportOpen}
         onOpenChange={setExportOpen}
-        workspaceId={state.currentWorkspace?.id}
-        filters={state.listFilters}
-        filteredCount={state.totalProducts}
-        pending={state.pendingCtx}
+        products={state.products || []}
+        filteredProducts={state.filteredProducts}
+        filteredCount={state.totalProducts} totalCount={state.catalogStats?.total}
+        loadProducts={state.loadExportProducts}
         formatCurrency={state.formatCurrency}
         getProductTypeLabel={state.getProductTypeLabel}
         getBillingTypeLabel={state.getBillingTypeLabel}
@@ -633,14 +620,15 @@ export function ProductsList() {
         open={bulkMarketOpen}
         onOpenChange={setBulkMarketOpen}
         workspaceId={state.currentWorkspace?.id}
-        products={state.selectedProducts}
+        products={(state.products || []).filter((p) => state.selectedIds.includes(p.id))}
         onComplete={() => state.setSelectedIds([])}
       />
 
       <BulkImageFillDialog
         open={bulkImagesOpen}
         onOpenChange={setBulkImagesOpen}
-        targets={state.selectedProducts
+        targets={(state.products || [])
+          .filter((p) => state.selectedIds.includes(p.id))
           .map((p) => {
             const anyP = p as any;
             return {
@@ -665,14 +653,16 @@ export function ProductsList() {
       <BulkAICommerceDialog
         open={bulkEnrichOpen}
         onOpenChange={setBulkEnrichOpen}
-        targets={state.selectedProducts
+        targets={(state.products || [])
+          .filter((p) => state.selectedIds.includes(p.id))
           .map((p) => ({ id: p.id, name: p.name, sku: p.sku ?? undefined }))}
       />
 
       <BulkTagsDialog
         open={bulkTagsOpen}
         onOpenChange={setBulkTagsOpen}
-        targets={state.selectedProducts
+        targets={(state.products || [])
+          .filter((p) => state.selectedIds.includes(p.id))
           .map((p) => {
             const anyP = p as any;
             return {
@@ -725,7 +715,7 @@ export function ProductsList() {
         isLoading={state.scanLoading}
         onOpenProduct={(id) => {
           const p = state.products?.find(pr => pr.id === id);
-          state.setDetailProduct(p ?? ({ id } as Product));
+          if (p) state.setDetailProduct(p);
         }}
         onQuickCreate={(barcode) => {
           state.setScanResultOpen(false);

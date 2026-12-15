@@ -1,7 +1,7 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
-import { fetchProductPickerResults, type ProductPickerOptions } from "@/lib/products/productListFetch";
+import { fetchProductPickerResults, type ProductPickerOptions } from "@/lib/products/productReads";
 import type { Product } from "@/types/product";
 
 /**

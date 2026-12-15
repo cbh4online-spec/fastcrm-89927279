@@ -8,7 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
 import { fetchAllRows } from "@/lib/supabase/fetchAllRows";
-import { applyProductFilters, applyProductSort, type ProductListFilters } from "@/lib/products/productListQuery";
+import { fetchAllProducts } from "@/lib/products/productReads";
 import type { Product, CreateProductInput, UpdateProductInput } from "@/types/product";
 import { DEFAULT_SALES_PLAYBOOK } from "@/components/products/salesPlaybookTemplate";
 
@@ -43,8 +43,10 @@ export function useProducts(filters?: {
     queryFn: async () => {
       if (!currentWorkspace?.id) return [];
 
-      // Filtros, pesquisa e ordenação no servidor (mesmas regras da listagem paginada).
-      const listFilters: ProductListFilters = {
+      // A API devolve no máximo 1.000 linhas por pedido: lê todos os blocos com
+      // .range() e ordenação estável (coluna + id), sem repetidos. Pesquisa por
+      // nome, SKU, código de barras e categoria em todo o catálogo do workspace.
+      const products = await fetchAllProducts<Product>(supabase, currentWorkspace.id, {
         status: filters?.status,
         productType: filters?.productType,
         category: filters?.category,
@@ -53,33 +55,7 @@ export function useProducts(filters?: {
         search: filters?.search,
         sortBy: filters?.sortBy || "updated_at",
         sortDirection: filters?.sortDirection,
-      };
-      const normWords = filters?.search
-        ? await resolveSearchNormWords(supabase, "products", filters.search)
-        : null;
-
-      // A API devolve no máximo 1.000 linhas por pedido: lê todos os blocos com
-      // .range() e ordenação estável (coluna + id), sem repetidos.
-      const { rows } = await fetchAllRows<Product>((withCount) =>
-        applyProductSort(
-          applyProductFilters(
-            supabase.from("products").select("*, product_images(url)", withCount ? { count: "exact" } : undefined),
-            listFilters,
-            { workspaceId: currentWorkspace.id, searchNormWords: normWords },
-          ),
-          listFilters,
-        ),
-      );
-      const products = rows;
-
-      // Hydrate `images` from the inline join first (saves a round-trip when
-      // the relation already came back).
-      for (const product of products) {
-        const inline = (product as any).product_images as Array<{ url: string }> | undefined;
-        if ((!product.images || product.images.length === 0) && Array.isArray(inline) && inline.length > 0) {
-          product.images = inline.map((i) => i.url).filter(Boolean);
-        }
-      }
+      });
 
       return products;
     },
