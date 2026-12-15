@@ -90,6 +90,22 @@ export function ServerBulkEnrichCard({ open }: { open: boolean }) {
     }
   }, [progressKey, qc]);
 
+  // Se o agendador do servidor não tratou a tarefa há mais de 2 minutos (por exemplo,
+  // logo a seguir a arrancar), pede um avanço à função (só a tarefa em curso deste workspace).
+  const kickedAt = useRef(0);
+  const kick = () => {
+    if (!wsId || Date.now() - kickedAt.current < 60_000) return;
+    kickedAt.current = Date.now();
+    void supabase.functions.invoke("ai-commerce-bulk-worker", { body: { action: "kick", workspaceId: wsId } });
+  };
+  const runningJob = data?.job?.status === "running" ? data.job : null;
+  const lastTick = runningJob ? new Date(runningJob.last_tick_at ?? runningJob.started_at).getTime() : 0;
+  useEffect(() => {
+    if (!runningJob) return;
+    if (Date.now() - lastTick > 120_000) kick();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runningJob?.id, runningJob?.processed, lastTick, data]);
+
   const start = useMutation({
     mutationFn: async () => {
       const { error: rpcError } = await db.rpc("ai_commerce_bulk_start", {
@@ -100,6 +116,7 @@ export function ServerBulkEnrichCard({ open }: { open: boolean }) {
     },
     onSuccess: () => {
       toast.success("Começou no servidor. Pode fechar esta janela e desligar o computador.");
+      kick();
       qc.invalidateQueries({ queryKey: key });
     },
     onError: (e: Error) => toast.error(e.message),

@@ -12,6 +12,10 @@
  *   3. Grava com buildButtonParityUpdate (_shared/ai-commerce/buttonParity.ts) e
  *      marca o produto em product_ai_commerce.ai_last_validation.
  *
+ * Também aceita {action:"kick", workspaceId} com a sessão de um membro do workspace
+ * (o cartão «Completar no servidor» usa-o ao arrancar e quando o agendador está
+ * parado há mais de 2 minutos): só avança a tarefa já em curso desse workspace.
+ *
  * Cada produto é reservado por ai_commerce_bulk_claim (SKIP LOCKED), por isso
  * execuções sobrepostas nunca tratam o mesmo produto; no máximo 3 tentativas.
  * Nunca escreve preços, stock ou EAN; o MPN só recebe o SKU quando está vazio.
@@ -38,8 +42,16 @@ const REQUEST_TIMEOUT_MS = 45_000;
 const PRODUCT_COLUMNS =
   "id, workspace_id, name, sku, category, short_description, commercial_description, target_audience, problem_solved, seo_title, seo_description, main_benefits, features, use_cases, schema_type, brand, manufacturer, model, warranty_months, warranty_type, specifications, mpn";
 
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface Job {
   id: string;
@@ -53,7 +65,7 @@ type Outcome = { kind: "done" } | { kind: "error"; message: string } | { kind: "
 class RateLimited extends Error {}
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
-  let timer: number | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   return Promise.race([
     promise,
     new Promise<T>((_, reject) => {
@@ -254,29 +266,62 @@ async function runJob(admin: any, job: Job, startedAt: number) {
 }
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const admin = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
 
-  // Só o agendador interno (segredo guardado em _cron_config).
-  const cronSecret = req.headers.get("x-cron-secret") ?? "";
-  const { data: cfg } = await admin.from("_cron_config").select("value").eq("key", SECRET_KEY).maybeSingle();
-  if (!cronSecret || !cfg?.value || cfg.value !== cronSecret) return json({ error: "forbidden" }, 403);
-
-  const { data: jobs } = await admin
+  const body = (await req.json().catch(() => ({}))) as { action?: string; workspaceId?: string };
+  let jobsQuery = admin
     .from("ai_commerce_bulk_jobs")
     .select("id, workspace_id, base_url, concurrency")
     .eq("status", "running");
+
+  const cronSecret = req.headers.get("x-cron-secret") ?? "";
+  if (cronSecret) {
+    // Agendador interno (segredo guardado em _cron_config): trata todas as tarefas em curso.
+    const { data: cfg } = await admin.from("_cron_config").select("value").eq("key", SECRET_KEY).maybeSingle();
+    if (!cfg?.value || cfg.value !== cronSecret) return json({ error: "forbidden" }, 403);
+  } else {
+    // «kick» pela app: um membro do workspace pede para avançar já a tarefa em curso
+    // desse workspace (não cria nem altera tarefas; só a mesma execução do agendador).
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const workspaceId = String(body.workspaceId ?? "");
+    if (body.action !== "kick" || !authHeader.startsWith("Bearer ") || !UUID.test(workspaceId)) {
+      return json({ error: "forbidden" }, 403);
+    }
+    const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { error: accessError } = await userClient.rpc("ai_commerce_bulk_status", { p_workspace: workspaceId });
+    if (accessError) return json({ error: "forbidden" }, 403);
+    jobsQuery = jobsQuery.eq("workspace_id", workspaceId);
+  }
+
+  const { data: jobs, error: jobsError } = await jobsQuery;
+  if (jobsError) return json({ error: "jobs_unavailable", detail: jobsError.message }, 500);
   if (!jobs || jobs.length === 0) return json({ ok: true, jobs: 0 });
+
+  // Sem sobreposição desnecessária: se o agendador tratou a tarefa há menos de 50 s, o «kick» não faz nada.
+  if (!cronSecret) {
+    const { data: fresh } = await admin
+      .from("ai_commerce_bulk_jobs")
+      .select("last_tick_at")
+      .eq("id", (jobs as Job[])[0].id)
+      .maybeSingle();
+    const last = fresh?.last_tick_at ? new Date(fresh.last_tick_at as string).getTime() : 0;
+    if (Date.now() - last < 50_000) return json({ ok: true, jobs: jobs.length, skipped: "recent_tick" });
+  }
 
   const startedAt = Date.now();
   const work = Promise.all((jobs as Job[]).map((job) => runJob(admin, job, startedAt))).catch((e) =>
     console.error("[ai-commerce-bulk] erro:", e instanceof Error ? e.message : e),
   );
 
-  // Responde já ao agendador e continua o trabalho em segundo plano.
+  // Responde já e continua o trabalho em segundo plano.
   // @ts-ignore — EdgeRuntime existe no runtime das Edge Functions
   if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) {
     // @ts-ignore
