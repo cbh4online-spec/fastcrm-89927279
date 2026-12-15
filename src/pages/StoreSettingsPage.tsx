@@ -170,10 +170,7 @@ export default function StoreSettingsPage() {
     if (slugError) { toast.error(slugError); return; }
     const sellerError = validateSeller(seller);
     if (sellerError) { toast.error(sellerError); return; }
-    // hide_out_of_stock só é enviado quando a coluna já existe (migração aplicada); senão a gravação falharia.
-    const { hide_out_of_stock, ...rest } = form;
-    const hideField = settings && "hide_out_of_stock" in settings ? { hide_out_of_stock } : {};
-    upsert.mutate({ ...rest, ...hideField, ...(sellerPayload(seller) as any), store_slug: form.store_slug.trim() || null, custom_domain: form.custom_domain.trim() || null });
+    upsert.mutate({ ...form, ...(sellerPayload(seller) as any), store_slug: form.store_slug.trim() || null, custom_domain: form.custom_domain.trim() || null });
   };
 
   const storeSlugOrId = form.store_slug.trim() || currentWorkspace?.id || "";

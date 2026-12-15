@@ -1,6 +1,8 @@
 -- Loja pública: opção por loja para esconder produtos sem stock.
--- Aplicada na política RLS de leitura pública, por isso vale para todas as leituras
--- anónimas da loja (lista, pesquisa, página do produto, recomendações) sem mexer em cada consulta.
+-- Aplicada numa política RLS RESTRICTIVE, por isso vale para todas as leituras da loja
+-- (lista, pesquisa, página do produto, recomendações) sem mexer em cada consulta e sem
+-- poder ser contornada por outras políticas públicas (ex.: sheet_published).
+-- Os membros do workspace continuam a ver todos os produtos.
 
 ALTER TABLE public.store_settings
   ADD COLUMN IF NOT EXISTS hide_out_of_stock boolean NOT NULL DEFAULT false;
@@ -24,7 +26,7 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
   SELECT
-    p_stock_status = 'out_of_stock'
+    COALESCE(p_stock_status = 'out_of_stock', false)
     OR (COALESCE(p_track_stock, false) AND p_stock_quantity IS NOT NULL
         AND p_stock_quantity - GREATEST(COALESCE(p_stock_reserved, 0), 0) <= 0)
     OR (
@@ -49,15 +51,18 @@ AS $$
   );
 $$;
 
-DROP POLICY IF EXISTS "Public can view store-published products" ON public.products;
-CREATE POLICY "Public can view store-published products"
-  ON public.products FOR SELECT
+DROP POLICY IF EXISTS "Store hides out-of-stock products" ON public.products;
+CREATE POLICY "Store hides out-of-stock products"
+  ON public.products AS RESTRICTIVE FOR SELECT
+  TO anon, authenticated
   USING (
-    store_published = true
-    AND NOT (
-      public.store_hides_out_of_stock(workspace_id)
-      AND public.product_is_store_out_of_stock(id, stock_status, track_stock, stock_quantity, stock_reserved)
+    NOT COALESCE(
+      store_published = true
+      AND public.store_hides_out_of_stock(workspace_id)
+      AND public.product_is_store_out_of_stock(id, stock_status, track_stock, stock_quantity, stock_reserved),
+      false
     )
+    OR (auth.uid() IS NOT NULL AND COALESCE(public.is_workspace_member(auth.uid(), workspace_id), false))
   );
 
 -- Loja Vigia Total (workspace Ajax Systems): pedido do dono da loja, 15/12/2026.
