@@ -8,6 +8,8 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
+import { fetchAllRows } from "@/lib/supabase/fetchAllRows";
+import { fetchAllProducts } from "@/lib/products/productReads";
 import type { Product, CreateProductInput, UpdateProductInput } from "@/types/product";
 import { DEFAULT_SALES_PLAYBOOK } from "@/components/products/salesPlaybookTemplate";
 
@@ -42,63 +44,19 @@ export function useProducts(filters?: {
     queryFn: async () => {
       if (!currentWorkspace?.id) return [];
 
-      // PostgREST caps each response. Read consecutive ranges so the existing
-      // list, exports and product pickers receive the complete filtered catalogue.
-      const pageSize = 500;
-      const normWords = filters?.search
-        ? await resolveSearchNormWords(supabase, "products", filters.search)
-        : null;
-      const products: Product[] = [];
-      let total: number | null = null;
-
-      while (total === null || products.length < total) {
-        const from = products.length;
-        let query = supabase
-          .from("products")
-          .select("*, product_images(url)", from === 0 ? { count: "exact" } : undefined)
-          .eq("workspace_id", currentWorkspace.id);
-
-        const sortCol = filters?.sortBy || "updated_at";
-        const sortAsc = filters?.sortDirection === "asc";
-        const orderColumn = sortCol === "name" || sortCol === "base_price" ? sortCol : "updated_at";
-        query = query.order(orderColumn, { ascending: sortAsc }).order("id", { ascending: true });
-
-        if (filters?.status && filters.status !== "all") query = query.eq("status", filters.status);
-        if (filters?.productType && filters.productType !== "all") query = query.eq("product_type", filters.productType);
-        if (filters?.category && filters.category !== "all") query = query.eq("category", filters.category);
-        if (filters?.billingType && filters.billingType !== "all") query = query.eq("billing_type", filters.billingType);
-        if (filters?.storePublished !== undefined) {
-          query = (query as any).eq("store_published", filters.storePublished);
-        }
-        if (filters?.search) {
-          if (normWords) query = applySearchNormWords(query, normWords);
-          else {
-            const term = sanitizeIlikeTerm(filters.search);
-            query = query.or(`name.ilike.%${term}%,category.ilike.%${term}%,sku.ilike.%${term}%`);
-          }
-        }
-
-        const { data, error, count } = await query.range(from, from + pageSize - 1);
-        if (error) throw error;
-        if (from === 0) total = count;
-        const page = (data ?? []) as Product[];
-        if (page.length === 0) {
-          if (total !== null && from < total) {
-            throw new Error("O catálogo mudou durante a leitura. Atualize a listagem.");
-          }
-          break;
-        }
-        products.push(...page);
-      }
-
-      // Hydrate `images` from the inline join first (saves a round-trip when
-      // the relation already came back).
-      for (const product of products) {
-        const inline = (product as any).product_images as Array<{ url: string }> | undefined;
-        if ((!product.images || product.images.length === 0) && Array.isArray(inline) && inline.length > 0) {
-          product.images = inline.map((i) => i.url).filter(Boolean);
-        }
-      }
+      // A API devolve no máximo 1.000 linhas por pedido: lê todos os blocos com
+      // .range() e ordenação estável (coluna + id), sem repetidos. Pesquisa por
+      // nome, SKU, código de barras e categoria em todo o catálogo do workspace.
+      const products = await fetchAllProducts<Product>(supabase, currentWorkspace.id, {
+        status: filters?.status,
+        productType: filters?.productType,
+        category: filters?.category,
+        billingType: filters?.billingType,
+        storePublished: filters?.storePublished,
+        search: filters?.search,
+        sortBy: filters?.sortBy || "updated_at",
+        sortDirection: filters?.sortDirection,
+      });
 
       return products;
     },
@@ -779,15 +737,17 @@ export function useProductCategories() {
     queryFn: async () => {
       if (!currentWorkspace?.id) return [];
 
-      const { data, error } = await supabase
-        .from("products")
-        .select("category")
-        .eq("workspace_id", currentWorkspace.id)
-        .not("category", "is", null);
+      // Todas as linhas (em blocos): com .select() simples a API parava nas primeiras 1.000.
+      const { rows } = await fetchAllRows<{ id: string; category: string | null }>((withCount) =>
+        supabase
+          .from("products")
+          .select("id, category", withCount ? { count: "exact" } : undefined)
+          .eq("workspace_id", currentWorkspace.id)
+          .not("category", "is", null)
+          .order("id", { ascending: true }),
+      );
 
-      if (error) throw error;
-
-      const categories = [...new Set(data.map((p) => p.category).filter(Boolean))] as string[];
+      const categories = [...new Set(rows.map((p) => p.category).filter(Boolean))] as string[];
       return categories.sort();
     },
     enabled: !!currentWorkspace?.id,

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { fetchAllRows } from "@/lib/supabase/fetchAllRows";
 import { supabase } from "@/integrations/supabase/client";
 import { IXCard } from "@/components/entity/ix/IXCard";
 import { Input } from "@/components/ui/input";
@@ -43,17 +44,19 @@ function useProductsWithoutLeadTime(
     staleTime: 60_000,
     queryFn: async () => {
       const sb = supabase as any;
-      const [{ data: products, error }, { data: settings }] = await Promise.all([
-        sb
-          .from("products")
-          .select("id, name, metadata, track_stock, stock_quantity, stock_reserved, stock_status")
-          .eq("workspace_id", workspaceId)
-          .eq("store_published", true)
-          .eq("status", "active")
-          .limit(5000),
+      const [{ rows: products }, { data: settings }] = await Promise.all([
+        // Todas as linhas, em blocos (a API corta cada resposta em 1.000).
+        fetchAllRows<Record<string, unknown> & { id: string; name: string }>((withCount: boolean) =>
+          sb
+            .from("products")
+            .select("id, name, metadata, track_stock, stock_quantity, stock_reserved, stock_status", withCount ? { count: "exact" } : undefined)
+            .eq("workspace_id", workspaceId)
+            .eq("store_published", true)
+            .eq("status", "active")
+            .order("id", { ascending: true }),
+        ),
         sb.from("store_settings").select("delivery_business_days").eq("workspace_id", workspaceId).maybeSingle(),
       ]);
-      if (error) throw error;
       return { products: (products || []) as Array<Record<string, unknown> & { id: string; name: string }>, sellerDays: settings?.delivery_business_days ?? null };
     },
   });
