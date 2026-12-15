@@ -16,6 +16,7 @@ export interface StoreSettings {
   footer_text: string | null;
   show_categories: boolean;
   show_search: boolean;
+  hide_out_of_stock?: boolean;
   notification_email: string | null;
   store_slug: string | null;
   custom_domain: string | null;

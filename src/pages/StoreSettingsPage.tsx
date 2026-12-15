@@ -48,6 +48,7 @@ export default function StoreSettingsPage() {
     footer_text: "",
     show_categories: true,
     show_search: true,
+    hide_out_of_stock: false,
     notification_email: "",
     store_slug: "",
     custom_domain: "",
@@ -72,6 +73,7 @@ export default function StoreSettingsPage() {
         footer_text: settings.footer_text || "",
         show_categories: settings.show_categories ?? true,
         show_search: settings.show_search ?? true,
+        hide_out_of_stock: (settings as { hide_out_of_stock?: boolean }).hide_out_of_stock ?? false,
         notification_email: settings.notification_email || "",
         store_slug: settings.store_slug || "",
         custom_domain: settings.custom_domain || "",
@@ -168,7 +170,10 @@ export default function StoreSettingsPage() {
     if (slugError) { toast.error(slugError); return; }
     const sellerError = validateSeller(seller);
     if (sellerError) { toast.error(sellerError); return; }
-    upsert.mutate({ ...form, ...(sellerPayload(seller) as any), store_slug: form.store_slug.trim() || null, custom_domain: form.custom_domain.trim() || null });
+    // hide_out_of_stock só é enviado quando a coluna já existe (migração aplicada); senão a gravação falharia.
+    const { hide_out_of_stock, ...rest } = form;
+    const hideField = settings && "hide_out_of_stock" in settings ? { hide_out_of_stock } : {};
+    upsert.mutate({ ...rest, ...hideField, ...(sellerPayload(seller) as any), store_slug: form.store_slug.trim() || null, custom_domain: form.custom_domain.trim() || null });
   };
 
   const storeSlugOrId = form.store_slug.trim() || currentWorkspace?.id || "";
