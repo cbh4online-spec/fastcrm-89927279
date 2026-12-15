@@ -233,9 +233,12 @@ async function runJob(admin: any, job: Job, startedAt: number) {
 
   const nextClaim = async (): Promise<Claim | null> => {
     while (true) {
+      // Paragem ou fim do tempo: não começa mais nenhum produto; o que ficou na fila
+      // é libertado no fim da execução.
+      if (stop || Date.now() - startedAt > CLAIM_BUDGET_MS) return null;
       const item = queue.shift();
       if (item) return item;
-      if (exhausted || stop || Date.now() - startedAt > CLAIM_BUDGET_MS) return null;
+      if (exhausted) return null;
       if (!claiming) claiming = claimBatch().finally(() => { claiming = null; });
       await claiming;
     }
