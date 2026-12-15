@@ -29,6 +29,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { ServerBulkEnrichCard } from "./ServerBulkEnrichCard";
 
 interface Props {
   open: boolean;
@@ -180,6 +181,8 @@ export function BulkAICommerceDialog({ open, onOpenChange, targets }: Props) {
             )}
           </div>
         )}
+
+        {!started && <ServerBulkEnrichCard open={open} />}
 
         {!started && !checking && (
           <RadioGroup

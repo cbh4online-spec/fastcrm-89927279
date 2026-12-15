@@ -48,6 +48,7 @@ export const EDGE_FUNCTION_CLASSIFICATIONS = {
   "meta-ads-sync": "internal-cron",
   "meta-social-publish": "internal-cron",
   "event-reminder-cron": "internal-cron",
+  "ai-commerce-bulk-worker": "internal-cron",
   "process-email-queue": "private-authenticated", // already has verify_jwt=true
 } as const;
 
