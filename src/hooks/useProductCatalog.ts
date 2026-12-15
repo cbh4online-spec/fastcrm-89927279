@@ -13,6 +13,7 @@ export function useProductCatalog(filters: CatalogFilters, page: number, pageSiz
     queryKey: ['products', ws, 'catalog-page', filters, page, pageSize, canViewCost],
     queryFn: () => readCatalogPage(supabase, ws!, filters, (page - 1) * pageSize, pageSize, canViewCost),
     enabled: !!ws && enabled, staleTime: 60_000,
+    retry: (failureCount, error: any) => error?.code !== '57014' && failureCount < 1,
   });
   const summaryQuery = useQuery({
     queryKey: ['products', ws, 'catalog-summary', basicFilters, canViewCost],
@@ -22,7 +23,8 @@ export function useProductCatalog(filters: CatalogFilters, page: number, pageSiz
       });
       if (error) throw error;
       return data as unknown as CatalogSummary;
-    }, enabled: !!ws && enabled, staleTime: 60_000,
+    }, enabled: !!ws && enabled && !!pageQuery.data, staleTime: 60_000,
+    retry: (failureCount, error: any) => error?.code !== '57014' && failureCount < 1,
   });
   const facetsQuery = useQuery({
     queryKey: ['products', ws, 'catalog-facets'],

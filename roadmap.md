@@ -163,3 +163,8 @@
 - [x] Paginar a listagem e agregar totais/filtros no servidor, preservando o catálogo inteiro; funções invoker 0255/0256 e índice aplicados, sem alterar produtos.
 - [x] Preservar seleção entre páginas e dados das ações em lote; comparação e exportação filtrada verificadas no navegador. Exportação completa e IDs além de 1000 testados sem escritas reais.
 - [x] 15 testes aprovados (incluindo RLS na base isolada); Ajax real: 25 itens/13186 ativos, última página, pesquisa, vazio, seleção, exportação, erro/recuperação; mobile 390 px: página seguinte e 20 arquivados, sem overflow. Nenhuma publicação ou alteração de produtos.
+
+## Abertura de produtos Ajax — timeouts (2026-12-15)
+- [x] Otimizar leitura escalar e caminho indexado, com permissões equivalentes e filtros/totais completos; 0261/0262 aplicadas.
+- [x] Manter linhas visíveis ao atualizar, carregar resumo depois da página e não repetir timeouts automaticamente.
+- [x] 17 testes aprovados; Ajax autenticado: 25/13186 produtos, leitura inicial 96–118 ms, página seguinte, pesquisa e vazio sem 500. Abertura total da prévia ~3,8 s (inclui arranque/sessão). Controlos mobile verificados; redimensionar com menu lateral aberto apresenta cortes existentes, não alterados. Compilação OK; site não publicado.

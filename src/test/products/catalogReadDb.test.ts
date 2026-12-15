@@ -21,6 +21,8 @@ beforeAll(async () => {
     CREATE TABLE product_images(product_id uuid, workspace_id uuid, url text);
     CREATE TABLE product_market_research(product_id uuid, workspace_id uuid, research_date timestamptz);
     CREATE TABLE product_tags(product_id uuid, workspace_id uuid, tag text);
+    CREATE TABLE workspaces(id uuid PRIMARY KEY, managed_by_workspace_id uuid);
+    CREATE TABLE workspace_members(workspace_id uuid, user_id uuid, role text);
     INSERT INTO products SELECT ('10000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid, '${ws}', 'active', 'Câmera Ajax '||n, 'SKU-'||n, CASE WHEN n=1001 THEN 'Última categoria' ELSE 'Câmeras' END, 'simple', 'one_time', 19.9, 5, true, 23, '{}', now()-n*interval '1 minute', 1, true, false, '', '' FROM generate_series(1,1001) n;
     INSERT INTO products VALUES ('20000000-0000-0000-0000-000000000001','${other}','active','PRIVATE','PRIVATE',NULL,'simple','one_time',1,1,false,0,'{}',now(),1,false,false,'','');
     INSERT INTO product_images VALUES ('10000000-0000-0000-0000-000000000001','${ws}','one.jpg');
@@ -32,12 +34,16 @@ beforeAll(async () => {
     ALTER TABLE products ENABLE ROW LEVEL SECURITY;
     CREATE POLICY visible_products ON products FOR SELECT TO authenticated USING (workspace_id='${ws}' OR store_published);
     ALTER TABLE product_images ENABLE ROW LEVEL SECURITY;
-    CREATE POLICY visible_images ON product_images FOR SELECT TO authenticated USING (workspace_id='${ws}');
+    CREATE POLICY "Product images can be viewed by workspace managers" ON product_images FOR SELECT TO authenticated USING (workspace_id='${ws}');
+    CREATE POLICY "Super admins can view all products" ON products FOR SELECT TO authenticated USING (public.is_super_admin(auth.uid()));
     ALTER TABLE product_market_research ENABLE ROW LEVEL SECURITY;
     CREATE POLICY visible_research ON product_market_research FOR SELECT TO authenticated USING (workspace_id='${ws}');
     ALTER TABLE product_tags ENABLE ROW LEVEL SECURITY;
     CREATE POLICY visible_tags ON product_tags FOR SELECT TO authenticated USING (workspace_id='${ws}');
-    SET ROLE authenticated;`);
+    GRANT SELECT ON workspaces,workspace_members TO authenticated;`);
+  await db.exec(readFileSync('drizzle/migrations/0261_product_catalog_scalar_reads.sql','utf8'));
+  await db.exec(readFileSync('drizzle/migrations/0262_product_catalog_indexed_page.sql','utf8'));
+  await db.exec('SET ROLE authenticated;');
 }, 30000);
 afterAll(async () => { await db.close(); });
 it('returns 25 items and the exact full total', async () => {

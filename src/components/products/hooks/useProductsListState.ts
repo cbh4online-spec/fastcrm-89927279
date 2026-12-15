@@ -227,7 +227,8 @@ export function useProductsListState() {
   const products = useMemo(() => Array.from(new Map(
     [...(selectedQuery.data ?? []), ...paginatedProducts].map(p => [p.id, p]),
   ).values()), [selectedQuery.data, pageQuery.data]);
-  const isLoading = pageQuery.isLoading || pageQuery.isFetching;
+  // A background refresh must not hide an already-loaded page.
+  const isLoading = pageQuery.isLoading;
   const totalProducts = pageQuery.data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalProducts / pageSize));
   const categories = facetsQuery.data?.categories;

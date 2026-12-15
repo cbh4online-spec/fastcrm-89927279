@@ -1828,6 +1828,20 @@
       "when": 1797355670663,
       "tag": "0260_apply_pending_ai_commerce_bulk_server",
       "breakpoints": true
+    },
+    {
+      "idx": 261,
+      "version": "7",
+      "when": 1797361097789,
+      "tag": "0261_product_catalog_scalar_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 262,
+      "version": "7",
+      "when": 1797361299512,
+      "tag": "0262_product_catalog_indexed_page",
+      "breakpoints": true
     }
   ]
 }
