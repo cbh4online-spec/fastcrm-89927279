@@ -171,7 +171,7 @@ export function StoreIdentitySettings({ form, setForm, slugError }: StoreIdentit
           </div>
           <Switch
             checked={form.hide_out_of_stock}
-            onCheckedChange={(v) => setForm((p: any) => ({ ...p, hide_out_of_stock: v }))}
+            onCheckedChange={(v) => setForm((p: typeof form) => ({ ...p, hide_out_of_stock: v }))}
           />
         </div>
       </CardContent>
