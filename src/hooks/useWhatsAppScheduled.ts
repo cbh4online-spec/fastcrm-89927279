@@ -23,6 +23,9 @@ export interface ScheduledWhatsAppMessage {
   sent_at: string | null;
   external_message_id: string | null;
   metadata: Record<string, unknown>;
+  target_type?: "contact" | "lead" | "group";
+  group_id?: string | null;
+  reply_to_message_id?: string | null;
   created_at: string;
   updated_at: string;
 }

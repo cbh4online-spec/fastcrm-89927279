@@ -8,7 +8,9 @@ import { sendWhatsAppMessageNow } from "@/hooks/useWhatsAppMessage";
 import type { WhatsAppCallEntityType } from "@/hooks/useWhatsAppCall";
 import type { ScheduledWhatsAppMessage } from "@/hooks/useWhatsAppScheduled";
 import { isWhatsAppStopped } from "@/lib/whatsapp/stopCheck";
-import { BROWSER_DISPATCH, decideDue, scheduledRowRoute } from "@/lib/whatsapp/scheduledSend";
+import { BROWSER_DISPATCH, decideDue, lisbonDayStartIso, queuePaceDecision, scheduledRowRoute } from "@/lib/whatsapp/scheduledSend";
+import { sendQueuedGroupMessage } from "@/lib/whatsapp/groupQueueSend";
+import { QUEUE_DEFAULT_DAILY_LIMIT, QUEUE_DEFAULT_GAP_SECONDS } from "@/lib/mcp/whatsapp/browserQueue";
 import { useSendMessage } from "@/hooks/useMessages";
 import { invalidateTaskQueries } from "@/lib/tasks/taskSequence";
 
@@ -22,6 +24,34 @@ const ENTITY_TYPES: WhatsAppCallEntityType[] = ["lead", "contact", "company"];
 const scheduledTable = () => (supabase as any).from("whatsapp_scheduled_messages");
 
 type Meta = Record<string, unknown>;
+
+/**
+ * Uma mensagem de grupo da fila pode sair agora? Conta as mensagens automáticas já enviadas hoje
+ * (fila do conector e grupos) contra o máximo diário e o intervalo mínimo do workspace.
+ * Sem conseguir ler os limites ou a contagem, não envia (tenta de novo no minuto seguinte).
+ */
+async function groupQueueMaySend(workspaceId: string): Promise<boolean> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = supabase as any;
+  const [limits, sent] = await Promise.all([
+    db.from("workspace_send_windows").select("auto_daily_limit,auto_min_gap_seconds").eq("workspace_id", workspaceId).limit(1).maybeSingle(),
+    scheduledTable()
+      .select("sent_at", { count: "exact" })
+      .eq("workspace_id", workspaceId)
+      .eq("status", "sent")
+      .gte("sent_at", lisbonDayStartIso())
+      .or(`target_type.eq.group,metadata->>source.eq.${CONNECTOR_SOURCE}`)
+      .order("sent_at", { ascending: false })
+      .limit(1),
+  ]);
+  if (limits.error || sent.error || typeof sent.count !== "number") return false;
+  return queuePaceDecision({
+    sentToday: sent.count,
+    lastSentAtIso: sent.data?.[0]?.sent_at ?? null,
+    dailyLimit: typeof limits.data?.auto_daily_limit === "number" ? limits.data.auto_daily_limit : QUEUE_DEFAULT_DAILY_LIMIT,
+    gapSeconds: typeof limits.data?.auto_min_gap_seconds === "number" ? limits.data.auto_min_gap_seconds : QUEUE_DEFAULT_GAP_SECONDS,
+  }) === "send";
+}
 
 /** Fecha o registo com o resultado; `browser_state` impede que volte a ser tentado sozinho. */
 async function finish(row: ScheduledWhatsAppMessage, patch: Record<string, unknown>, state: string) {
@@ -69,6 +99,7 @@ export function ScheduledWhatsAppDispatcher() {
 
         let touched = false;
         let connectorTried = false;
+        let groupTried = false;
         for (const row of data as ScheduledWhatsAppMessage[]) {
           if (stopped) break;
           const decision = decideDue(row.scheduled_at);
@@ -79,6 +110,13 @@ export function ScheduledWhatsAppDispatcher() {
           if (fromConnector && decision === "send") {
             if (connectorTried) continue;
             connectorTried = true;
+          }
+          // Destino de grupo: uma por verificação e só dentro do máximo diário e do intervalo do workspace.
+          const toGroup = row.target_type === "group";
+          if (toGroup && decision === "send") {
+            if (groupTried) continue;
+            groupTried = true;
+            if (!(await groupQueueMaySend(workspaceId))) continue;
           }
           touched = true;
 
@@ -108,10 +146,11 @@ export function ScheduledWhatsAppDispatcher() {
           const name = typeof meta.entity_name === "string" && meta.entity_name ? meta.entity_name : row.to_phone;
 
           try {
-            const route = scheduledRowRoute(meta, row.conversation_id);
+            const route = scheduledRowRoute(meta, row.conversation_id, row);
             if (route === "invalid" || (route === "entity" && (!entityType || !entityId)))
               throw new Error("Falta a ficha ou a conversa de origem da mensagem.");
-            if (meta.is_group !== true && (await isWhatsAppStopped(workspaceId, row.to_phone))) {
+            // A oposição (opt-out) é de uma pessoa: não se aplica a um grupo.
+            if (route !== "group" && meta.is_group !== true && (await isWhatsAppStopped(workspaceId, row.to_phone))) {
               await finish(reserved, { status: "cancelled", last_error: "Não enviada: o contacto pediu para não ser contactado por WhatsApp." }, "stopped");
               toast.warning(`Mensagem agendada para ${name} não enviada`, { description: "O contacto pediu para não ser contactado por WhatsApp." });
               continue;
@@ -120,6 +159,14 @@ export function ScheduledWhatsAppDispatcher() {
             const { data: current, error: currentError } = await scheduledTable().select("status").eq("id", row.id).maybeSingle();
             if (currentError) throw new Error("Não foi possível confirmar o estado do agendamento.");
             if (current?.status !== "pending") continue;
+            if (route === "group") {
+              // A função de envio valida o grupo na instância, cita a mensagem (se houver) e grava a
+              // mensagem de saída na conversa do grupo com o messageId devolvido pela Z-API.
+              const sent = await sendQueuedGroupMessage(row, workspaceId);
+              await finish(reserved, { status: "sent", sent_at: new Date().toISOString(), external_message_id: sent.providerMessageId, last_error: null }, "sent");
+              toast.success("Mensagem agendada enviada ao grupo");
+              continue;
+            }
             if (route === "inbox") {
               const sent = await inboxSendRef.current({ conversationId: row.conversation_id!, content: row.body });
               const providerId = (sent as { external_message_id?: string | null } | undefined)?.external_message_id ?? null;

@@ -13,3 +13,4 @@
 - Resend calls go through `_shared/resendGateway.ts`, which retries only on 429 (`_shared/resendRetry.ts`, bounded wait per run); queue items refused with 429 return to `pending`, never `failed`, because a 429 means the email was not accepted.
 
 - `check-subscription` shares a bounded fetch budget across Auth, database and Stripe (no Stripe retries); a verified database fallback preserves existing eligibility rules and unverified failures return `internal_error`, so transient outages cannot masquerade as a downgrade.
+- Quoted replies: `replyToMessageId` (text only, Z-API line only) is accepted by `whatsapp-zapi-send` only when `_shared/whatsappReplyTarget.ts` confirms the quoted `messages.external_message_id` belongs to the destination's own conversation in that workspace, checked before any Z-API call, so a message from another conversation or workspace can never be quoted.

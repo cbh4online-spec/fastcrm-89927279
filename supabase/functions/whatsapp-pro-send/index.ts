@@ -60,6 +60,8 @@ interface SendPayload {
   buttonHeader?: string;
   buttonFooter?: string;
   delayMessage?: number;
+  /** messageId da Z-API da mensagem a citar (resposta). Só texto, só linha Z-API. */
+  replyToMessageId?: string | null;
   metadata?: Record<string, unknown>;
   /** Modo worker: instância explícita da campanha; recusa se diferente da activa. */
   expectedInstanceId?: string | null;
@@ -101,7 +103,7 @@ Deno.serve(async (req) => {
       // Worker SDR: sem utilizador; workspace assinado tem de coincidir e só texto 1:1.
       if (worker.workspaceId !== body.workspaceId) return json({ error: "worker_workspace_mismatch" }, 403);
       if (body.groupId || body.messageType !== "text" || !body.expectedInstanceId || !body.phone ||
-          body.mediaUrl || body.attachment || body.ctaUrl || body.buttons?.length || body.productId || body.templateId) {
+          body.mediaUrl || body.attachment || body.ctaUrl || body.replyToMessageId || body.buttons?.length || body.productId || body.templateId) {
         return json({ error: "worker_payload_not_allowed" }, 400);
       }
       if (body.conversationId) {
@@ -222,7 +224,11 @@ Deno.serve(async (req) => {
     // Encaminha conforme adapter
     const provider = (instance.provider_name as string) ?? "zapi";
 
-    let result: { success: boolean; providerMessageId?: string | null; error?: string; code?: string };
+    let result: { success: boolean; providerMessageId?: string | null; error?: string; code?: string; details?: string };
+
+    if (body.replyToMessageId && provider !== "zapi" && provider !== "zapy") {
+      return json({ error: "Responder a uma mensagem concreta só está disponível na linha Z-API.", code: "REPLY_UNSUPPORTED" }, 200);
+    }
 
     if (provider === "zapi" || provider === "zapy") {
       // Reutiliza a função existente, mas em formato adaptado.
@@ -232,6 +238,7 @@ Deno.serve(async (req) => {
         conversationId: body.conversationId ?? undefined,
         message: body.text,
         delayMessage: body.delayMessage,
+        replyToMessageId: body.replyToMessageId || undefined,
       };
       const validCtaUrl = body.ctaUrl && /^https?:\/\//i.test(body.ctaUrl) ? body.ctaUrl : null;
       if (body.buttons?.length) {
@@ -303,7 +310,11 @@ Deno.serve(async (req) => {
         } catch { /* corpo não JSON */ }
         result = { success: false, error: detail?.error || sendErr.message, code: detail?.code };
       } else if (sendData?.error) {
-        result = { success: false, error: sendData.error, code: sendData.code };
+        // `details` traz o motivo devolvido pela Z-API (sem dados do destinatário).
+        result = {
+          success: false, error: sendData.error, code: sendData.code,
+          details: typeof sendData.details === "string" ? sendData.details.slice(0, 200) : undefined,
+        };
       } else {
         if (body.mediaUrl && validCtaUrl) {
           const ctaPrompt =
@@ -505,6 +516,7 @@ Deno.serve(async (req) => {
       return json({
         error: result.error ?? "Falha ao enviar",
         code: result.code ?? (prepared ? "PROVIDER_ERROR" : undefined),
+        details: result.details,
         fallback: !prepared && !isGroupSend,
       }, 200);
     }
@@ -520,7 +532,7 @@ Deno.serve(async (req) => {
           product_id: body.productId ?? null,
           template_id: body.templateId ?? null,
           provider_status: "sent",
-          metadata: body.metadata ?? {},
+          metadata: { ...(body.metadata ?? {}), ...(body.replyToMessageId ? { reply_to_message_id: body.replyToMessageId } : {}) },
         })
         .eq("workspace_id", body.workspaceId)
         .eq("external_message_id", result.providerMessageId);
