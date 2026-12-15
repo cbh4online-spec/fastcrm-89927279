@@ -12,6 +12,8 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { categoryLevel, categoryScope, filterInvoiceProducts } from "@/lib/invoices/productPicker";
 import type { Product } from "@/types/product";
 
+const MAX_VISIBLE = 100;
+
 interface InvoiceProductSelectorProps {
   selectedProductIds: string[];
   onAddProduct: (product: Product) => void;
@@ -46,6 +48,8 @@ export function InvoiceProductSelector({
     () => filterInvoiceProducts(products, { search, category: scope }),
     [products, search, scope],
   );
+  // O catálogo pode ter milhares de produtos: mostra os primeiros e pede para refinar.
+  const visibleProducts = useMemo(() => filteredProducts.slice(0, MAX_VISIBLE), [filteredProducts]);
   const hasFilters = isSearching || !!categoryId;
   const clearFilters = () => {
     setSearch("");
@@ -143,7 +147,7 @@ export function InvoiceProductSelector({
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2">
-            {filteredProducts.map((product) => {
+            {visibleProducts.map((product) => {
               const isSelected = selectedProductIds.includes(product.id);
               return (
                 <Card
@@ -180,6 +184,12 @@ export function InvoiceProductSelector({
           </div>
         )}
       </ScrollArea>
+
+      {filteredProducts.length > visibleProducts.length && (
+        <p className="text-center text-xs text-muted-foreground" data-testid="invoice-products-more">
+          A mostrar {visibleProducts.length} de {filteredProducts.length.toLocaleString("pt-PT")}. Pesquise por nome, SKU ou código de barras para encontrar os restantes.
+        </p>
+      )}
 
       {/* Selection Count */}
       <div className="text-xs text-muted-foreground text-center pt-2 border-t">

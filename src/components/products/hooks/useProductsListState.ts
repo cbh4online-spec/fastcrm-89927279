@@ -1,8 +1,7 @@
-import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useProducts, useProductCategories, useArchiveProduct, useDeleteProduct, useDeleteProductsBatch } from "@/hooks/useProducts";
+import { useProductCategories, useArchiveProduct, useDeleteProduct, useDeleteProductsBatch } from "@/hooks/useProducts";
 import { useProductTypes, useBillingTypes } from "@/hooks/useProductSettings";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBarcodeLookup } from "@/hooks/useBarcodeLookup";
@@ -22,7 +21,24 @@ import {
   type BillingType,
 } from "@/types/product";
 import { toast } from "sonner";
-import { calcMarginPct, getNetPrice } from "@/utils/productPricing";
+import { fetchAllRows } from "@/lib/supabase/fetchAllRows";
+import { useProductCatalogIndex, useProductsPage, useSelectedProducts } from "@/hooks/useProductsPage";
+import {
+  fetchMatchingProductIds,
+  fetchProductsByIds,
+  updateProductsByIds,
+} from "@/lib/products/productListFetch";
+import {
+  PRODUCT_SELECTION_COLUMNS,
+  computeIndicators,
+  hydrateImages,
+  isComputedSmartFilter,
+  isPendingUpdate as isPendingUpdateRule,
+  type PendingUpdateContext,
+  type ProductIndexRow,
+  type ProductIndicators,
+  type ProductListFilters,
+} from "@/lib/products/productListQuery";
 
 export const PAGE_SIZE_OPTIONS = [25, 50, 100, 250];
 
@@ -202,28 +218,83 @@ export function useProductsListState() {
     };
   }, [colWidths.onMouseMove, colWidths.onMouseUp]);
 
-  // --- Data queries (server-side sort + filter) ---
-  const productsQueryKey = useMemo(() => ["products", currentWorkspace?.id, {
+  // --- Data queries: paginação, filtros, pesquisa e ordenação no servidor ---
+  // O filtro da barra lateral (smart_* / tag_*) também vai para o servidor; os
+  // restantes ids (type_, status_, cat_, billing_, store_) já se refletem nos filtros base.
+  const pageFilterId = activeFilterId && (activeFilterId.startsWith("smart_") || activeFilterId.startsWith("tag_"))
+    ? activeFilterId
+    : undefined;
+  const listFilters = useMemo<ProductListFilters>(() => ({
     status: statusFilter,
     productType: typeFilter,
     category: categoryFilter,
     search: debouncedSearch || undefined,
     billingType: billingFilter !== "all" ? billingFilter : undefined,
     storePublished: storePublishedFilter,
+    activeFilterId: pageFilterId,
     sortBy,
     sortDirection,
-  }], [currentWorkspace?.id, statusFilter, typeFilter, categoryFilter, debouncedSearch, billingFilter, storePublishedFilter, sortBy, sortDirection]);
+  }), [statusFilter, typeFilter, categoryFilter, debouncedSearch, billingFilter, storePublishedFilter, pageFilterId, sortBy, sortDirection]);
 
-  const { data: products, isLoading, refetch } = useProducts({
-    status: statusFilter,
-    productType: typeFilter,
-    category: categoryFilter,
-    search: debouncedSearch || undefined,
-    billingType: billingFilter !== "all" ? billingFilter : undefined,
-    storePublished: storePublishedFilter,
-    sortBy,
-    sortDirection,
+  // --- Produtos com pesquisa de mercado recente (últimos 30 dias), em blocos ---
+  const { data: recentResearchIds } = useQuery({
+    queryKey: ["product-recent-research", currentWorkspace?.id],
+    queryFn: async () => {
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const { rows } = await fetchAllRows<{ id: string; product_id: string }>((withCount) =>
+        (supabase as any)
+          .from("product_market_research")
+          .select("id, product_id", withCount ? { count: "exact" } : undefined)
+          .eq("workspace_id", currentWorkspace!.id)
+          .gte("research_date", since)
+          .order("id", { ascending: true }),
+      );
+      return new Set<string>(rows.map((d) => d.product_id));
+    },
+    enabled: !!currentWorkspace?.id,
+    staleTime: 5 * 60 * 1000,
   });
+
+  const pendingCtx = useMemo<PendingUpdateContext>(
+    () => ({ canViewCostMargin, recentResearchIds: recentResearchIds ?? null }),
+    [canViewCostMargin, recentResearchIds],
+  );
+
+  // Índice leve de TODO o catálogo filtrado (resumo, indicadores, filtros calculados).
+  const indexQuery = useProductCatalogIndex(listFilters);
+  const catalogIndex = indexQuery.data?.rows;
+
+  const pageQuery = useProductsPage(listFilters, currentPage, pageSize, {
+    pending: pendingCtx,
+    index: catalogIndex,
+    indexReady: !!catalogIndex && !indexQuery.isPlaceholderData,
+  });
+  const isLoading = pageQuery.isLoading || (isComputedSmartFilter(pageFilterId) && indexQuery.isLoading);
+  const refetch = useCallback(async () => {
+    await Promise.all([pageQuery.refetch(), indexQuery.refetch()]);
+  }, [pageQuery, indexQuery]);
+
+  /** Produtos da página atual (já filtrados, ordenados e paginados no servidor). */
+  const paginatedProducts = useMemo(() => pageQuery.data?.rows ?? [], [pageQuery.data]);
+  /** Compatibilidade: os produtos carregados são os da página atual. */
+  const products = pageQuery.data ? paginatedProducts : undefined;
+  const filteredProducts = paginatedProducts;
+  /** Total real de resultados (todas as páginas). */
+  const totalProducts = pageQuery.data?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalProducts / pageSize));
+  const pageQueryKey = useMemo(
+    () => ["products", currentWorkspace?.id, "page"],
+    [currentWorkspace?.id],
+  );
+
+  // Produtos selecionados (podem estar noutras páginas): dados leves para as ações em massa.
+  const selectedProductsQuery = useSelectedProducts(selectedIds);
+  const selectedProducts = useMemo(() => {
+    const byId = new Map((selectedProductsQuery.data ?? []).map((p) => [p.id, p]));
+    // A página atual tem dados mais frescos depois de edições inline.
+    for (const p of paginatedProducts) if (byId.has(p.id)) byId.set(p.id, p);
+    return selectedIds.map((id) => byId.get(id)).filter(Boolean) as Product[];
+  }, [selectedProductsQuery.data, paginatedProducts, selectedIds]);
 
   const { data: categories } = useProductCategories();
   const { data: workspaceTags } = useWorkspaceTags();
@@ -235,33 +306,36 @@ export function useProductsListState() {
   const deleteProduct = useDeleteProduct();
   const deleteProductsBatch = useDeleteProductsBatch();
 
+  /** Atualiza uma linha em todas as páginas em cache (otimista). */
+  const patchCachedRows = useCallback((id: string, patch: Partial<Product>) => {
+    const snapshot = queryClient.getQueriesData<{ rows: Product[]; total: number }>({ queryKey: pageQueryKey });
+    for (const [key, value] of snapshot) {
+      if (!value?.rows) continue;
+      queryClient.setQueryData(key, { ...value, rows: value.rows.map((p) => (p.id === id ? ({ ...p, ...patch } as Product) : p)) });
+    }
+    return snapshot;
+  }, [queryClient, pageQueryKey]);
+
+  const restoreCachedRows = useCallback((snapshot?: Array<[readonly unknown[], unknown]>) => {
+    for (const [key, value] of snapshot ?? []) queryClient.setQueryData(key, value);
+  }, [queryClient]);
+
   // --- Optimistic toggle store_published ---
   const toggleStorePublished = useMutation({
     mutationFn: async ({ id, published }: { id: string; published: boolean }) => {
       const { error } = await supabase
         .from("products")
         .update({ store_published: published } as any)
-        .eq("id", id);
+        .eq("id", id)
+        .eq("workspace_id", currentWorkspace!.id);
       if (error) throw error;
     },
     onMutate: async ({ id, published }) => {
-      // Cancel any outgoing refetches
-      await queryClient.cancelQueries({ queryKey: ["products"] });
-      // Snapshot previous value
-      const previousProducts = queryClient.getQueryData<Product[]>(productsQueryKey);
-      // Optimistically update
-      if (previousProducts) {
-        queryClient.setQueryData<Product[]>(productsQueryKey, 
-          previousProducts.map(p => p.id === id ? { ...p, store_published: published } as any : p)
-        );
-      }
-      return { previousProducts };
+      await queryClient.cancelQueries({ queryKey: pageQueryKey });
+      return { snapshot: patchCachedRows(id, { store_published: published } as Partial<Product>) };
     },
     onError: (_err, _vars, context) => {
-      // Rollback
-      if (context?.previousProducts) {
-        queryClient.setQueryData(productsQueryKey, context.previousProducts);
-      }
+      restoreCachedRows(context?.snapshot);
       toast.error("Erro ao atualizar visibilidade na loja");
     },
     onSettled: () => {
@@ -283,23 +357,16 @@ export function useProductsListState() {
       const { error } = await supabase
         .from("products")
         .update({ [field]: value, updated_at: new Date().toISOString() } as any)
-        .eq("id", id);
+        .eq("id", id)
+        .eq("workspace_id", currentWorkspace!.id);
       if (error) throw error;
     },
     onMutate: async ({ id, field, value }) => {
-      await queryClient.cancelQueries({ queryKey: ["products"] });
-      const previousProducts = queryClient.getQueryData<Product[]>(productsQueryKey);
-      if (previousProducts) {
-        queryClient.setQueryData<Product[]>(productsQueryKey,
-          previousProducts.map(p => p.id === id ? { ...p, [field]: value } as Product : p)
-        );
-      }
-      return { previousProducts };
+      await queryClient.cancelQueries({ queryKey: pageQueryKey });
+      return { snapshot: patchCachedRows(id, { [field]: value } as Partial<Product>) };
     },
     onError: (_err, _vars, context) => {
-      if (context?.previousProducts) {
-        queryClient.setQueryData(productsQueryKey, context.previousProducts);
-      }
+      restoreCachedRows(context?.snapshot);
       toast.error("Erro ao atualizar campo");
     },
     onSettled: () => {
@@ -310,57 +377,11 @@ export function useProductsListState() {
     },
   });
 
-  // --- Tag filter query ---
-  const activeTagName = activeFilterId?.startsWith("tag_") ? activeFilterId.replace("tag_", "") : null;
-  const { data: tagProductIds } = useQuery({
-    queryKey: ["tag-product-ids", currentWorkspace?.id, activeTagName],
-    queryFn: async () => {
-      const { data } = await (supabase as any)
-        .from("product_tags")
-        .select("product_id")
-        .eq("workspace_id", currentWorkspace!.id)
-        .eq("tag", activeTagName!);
-      return (data || []).map((d: any) => d.product_id as string);
-    },
-    enabled: !!activeTagName && !!currentWorkspace?.id,
-  });
-
-  // --- Produtos com pesquisa de mercado recente (últimos 30 dias) ---
-  const { data: recentResearchIds } = useQuery({
-    queryKey: ["product-recent-research", currentWorkspace?.id],
-    queryFn: async () => {
-      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-      const { data } = await (supabase as any)
-        .from("product_market_research")
-        .select("product_id")
-        .eq("workspace_id", currentWorkspace!.id)
-        .gte("research_date", since);
-      return new Set<string>((data || []).map((d: any) => d.product_id as string));
-    },
-    enabled: !!currentWorkspace?.id,
-    staleTime: 5 * 60 * 1000,
-  });
-
   // --- Regra única: produto pendente de atualização ---
-  const isPendingUpdate = useCallback((p: Product) => {
-    const anyP = p as any;
-    const net = getNetPrice(p);
-    const hasImage = (p.images && p.images.length > 0) || (Array.isArray(anyP.product_images) && anyP.product_images.length > 0);
-    // Preço
-    if (!p.base_price || p.base_price <= 0) return true;
-    // Ficha técnica / imagens / gate
-    if (!hasImage) return true;
-    if (!p.sku || p.sku.trim() === "") return true;
-    if (anyP.ai_commerce_gate_blocked === true) return true;
-    // Custos e margem (apenas para quem tem permissão de ver custos)
-    if (canViewCostMargin) {
-      if (!p.direct_cost || p.direct_cost <= 0) return true;
-      if (p.direct_cost && net > 0 && p.direct_cost > net) return true;
-    }
-    // Mercado: com SKU mas sem pesquisa de concorrência nos últimos 30 dias
-    if (recentResearchIds && p.sku && p.sku.trim() !== "" && !recentResearchIds.has(p.id)) return true;
-    return false;
-  }, [canViewCostMargin, recentResearchIds]);
+  const isPendingUpdate = useCallback(
+    (p: Product) => isPendingUpdateRule(p as unknown as ProductIndexRow, pendingCtx),
+    [pendingCtx],
+  );
 
   /**
    * Requisitos mínimos obrigatórios para um produto poder ir para a loja pública:
@@ -396,102 +417,8 @@ export function useProductsListState() {
     return typeCode.charAt(0).toUpperCase() + typeCode.slice(1);
   }, [billingTypesConfig]);
 
-  // --- Filtered products (only smart/tag filters remain client-side) ---
-  const filteredProducts = useMemo(() => {
-    if (!products) return [];
-    let result = products;
-
-    // Client-side search (for immediate feedback while debounce is pending)
-    if (searchValue && searchValue !== debouncedSearch) {
-      const lower = searchValue.toLowerCase();
-      result = result.filter(
-        (p) =>
-          p.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(lower)) ||
-          p.sku?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(lower)) ||
-          p.category?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(lower))
-      );
-    }
-
-    // Smart filters (client-side only — calculated fields)
-    if (activeFilterId?.startsWith("smart_")) {
-      const now = new Date();
-      const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-      switch (activeFilterId) {
-        case "smart_recent":
-          result = result.filter((p) => new Date(p.updated_at) >= sevenDaysAgo);
-          break;
-        case "smart_high_price":
-          result = result.filter((p) => (p.base_price || 0) > 100);
-          break;
-        case "smart_low_price":
-          result = result.filter((p) => (p.base_price || 0) < 50);
-          break;
-        case "smart_invalid_sku":
-          result = result.filter((p) => {
-            if (!p.sku) return false;
-            const sku = p.sku;
-            if (/<[^>]+>/.test(sku)) return true;
-            if (/^\d+[\s.,]*[a-zA-Zµ°]{1,5}$/.test(sku.trim())) return true;
-            if (sku.split(/\s+/).length > 3) return true;
-            if (/^(Impermeável|Ethernet|Iluminação|Compatible|Resolução|BaseT)/i.test(sku.trim())) return true;
-            return false;
-          });
-          break;
-        case "smart_no_price":
-          result = result.filter((p) => !p.base_price || p.base_price === 0);
-          break;
-        case "smart_no_cost":
-          result = result.filter((p) => !p.direct_cost || p.direct_cost === 0);
-          break;
-        case "smart_negative_margin":
-          result = result.filter((p) => {
-            const net = getNetPrice(p);
-            return p.direct_cost && net > 0 && p.direct_cost > net;
-          });
-          break;
-        case "smart_low_margin":
-          result = result.filter((p) => {
-            const m = calcMarginPct(p);
-            return m != null && m > 0 && m < 15;
-          });
-          break;
-        case "smart_pending_update":
-          result = result.filter(isPendingUpdate);
-          break;
-        case "smart_no_image":
-
-          result = result.filter((p) => !p.images || p.images.length === 0);
-          break;
-        case "smart_no_sku":
-          result = result.filter((p) => !p.sku || p.sku.trim() === "");
-          break;
-        case "smart_no_category":
-          result = result.filter((p) => !p.category || p.category.trim() === "");
-          break;
-        case "smart_no_description":
-          result = result.filter((p) => !p.short_description && !p.commercial_description);
-          break;
-      }
-    }
-
-    // Tag filter (client-side join)
-    if (activeFilterId?.startsWith("tag_") && tagProductIds) {
-      result = result.filter((p) => tagProductIds.includes(p.id));
-    }
-
-    return result;
-  }, [products, searchValue, debouncedSearch, activeFilterId, tagProductIds, isPendingUpdate]);
-
-  // --- Pagination ---
-  const totalProducts = filteredProducts.length;
-  const totalPages = Math.max(1, Math.ceil(totalProducts / pageSize));
-  const paginatedProducts = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredProducts.slice(start, start + pageSize);
-  }, [filteredProducts, currentPage, pageSize]);
-
-  // Repor a página só quando o utilizador muda realmente pesquisa/filtros (não em atualizações de dados)
-  const filtersKey = JSON.stringify([debouncedSearch, statusFilter, typeFilter, categoryFilter, billingFilter, storePublishedFilter, pageSize]);
+  // Repor a página só quando o utilizador muda realmente pesquisa/filtros/ordenação (não em atualizações de dados)
+  const filtersKey = JSON.stringify([debouncedSearch, statusFilter, typeFilter, categoryFilter, billingFilter, storePublishedFilter, pageFilterId, sortBy, sortDirection, pageSize]);
   const prevFiltersKey = useRef(filtersKey);
   useEffect(() => {
     if (prevFiltersKey.current === filtersKey) return;
@@ -499,11 +426,11 @@ export function useProductsListState() {
     setCurrentPage(1);
   }, [filtersKey]);
 
-  // Nunca ficar numa página inexistente — só depois de os dados estarem carregados
+  // Nunca ficar numa página inexistente — só depois de o total real estar carregado
   useEffect(() => {
-    if (isLoading || !products) return;
+    if (!pageQuery.data || pageQuery.isPlaceholderData) return;
     if (currentPage > totalPages) setCurrentPage(totalPages);
-  }, [currentPage, totalPages, isLoading, products]);
+  }, [currentPage, totalPages, pageQuery.data, pageQuery.isPlaceholderData]);
 
   // Guardar página e tamanho no endereço para sobreviver a refresh
   useEffect(() => {
@@ -515,27 +442,17 @@ export function useProductsListState() {
     if (url.search !== prev) window.history.replaceState(window.history.state, "", url.toString());
   }, [currentPage, pageSize]);
 
-  // --- Product health indicators ---
-  const productIndicators = useMemo(() => {
-    if (!products) return { total: 0, noPrice: 0, noCost: 0, negativeMargin: 0, lowMargin: 0, noImage: 0, pendingUpdate: 0 };
-    const noPrice = products.filter(p => !p.base_price || p.base_price === 0).length;
-    const noCost = products.filter(p => !p.direct_cost || p.direct_cost === 0).length;
-    const negativeMargin = products.filter(p => p.direct_cost && p.direct_cost > p.base_price).length;
-    const lowMargin = products.filter(p => {
-      if (!p.base_price || !p.direct_cost || p.base_price === 0) return false;
-      const m = ((p.base_price - p.direct_cost) / p.base_price) * 100;
-      return m > 0 && m < 15;
-    }).length;
-    const hasAnyImage = (p: Product) => {
-      if (p.images && p.images.length > 0) return true;
-      const rel = (p as any).product_images;
-      return Array.isArray(rel) && rel.length > 0;
-    };
-    const noImage = products.filter(p => !hasAnyImage(p)).length;
-    const pendingUpdate = products.filter(isPendingUpdate).length;
-    return { total: products.length, noPrice, noCost, negativeMargin, lowMargin, noImage, pendingUpdate };
-  }, [products, isPendingUpdate]);
+  // --- Product health indicators (catálogo inteiro, filtros base) ---
+  const productIndicators = useMemo<ProductIndicators>(() => {
+    if (!catalogIndex) return { total: 0, noPrice: 0, noCost: 0, negativeMargin: 0, lowMargin: 0, noImage: 0, pendingUpdate: 0 };
+    return computeIndicators(catalogIndex, pendingCtx, indexQuery.data?.total);
+  }, [catalogIndex, pendingCtx, indexQuery.data?.total]);
 
+  /** Linhas leves de todo o catálogo filtrado (para o resumo do catálogo). */
+  const catalogSummaryProducts = useMemo(
+    () => (catalogIndex ?? []) as unknown as Product[],
+    [catalogIndex],
+  );
 
   const filtersActive = statusFilter !== "active" || typeFilter !== "all" || categoryFilter !== "all" || billingFilter !== "all" || storePublishedFilter !== undefined || !!activeFilterId;
 
@@ -575,11 +492,23 @@ export function useProductsListState() {
     setSelectedIds(checked ? paginatedProducts.map((p) => p.id) : []);
   }, [paginatedProducts]);
 
-  // Seleciona todos os artigos que correspondem aos filtros ativos
-  const handleSelectAllFiltered = useCallback(() => {
-    setSelectedIds(filteredProducts.map((p) => p.id));
-  }, [filteredProducts]);
-
+  // Seleciona TODOS os artigos que correspondem aos filtros ativos (todas as páginas, no servidor)
+  const [selectingAll, setSelectingAll] = useState(false);
+  const handleSelectAllFiltered = useCallback(async () => {
+    if (!currentWorkspace?.id) return;
+    setSelectingAll(true);
+    try {
+      const ids = await fetchMatchingProductIds(supabase, currentWorkspace.id, listFilters, {
+        pending: pendingCtx,
+        index: isComputedSmartFilter(pageFilterId) ? catalogIndex : undefined,
+      });
+      setSelectedIds(ids);
+    } catch (e: any) {
+      toast.error("Não foi possível selecionar todos os resultados: " + (e?.message ?? "erro"));
+    } finally {
+      setSelectingAll(false);
+    }
+  }, [currentWorkspace?.id, listFilters, pendingCtx, pageFilterId, catalogIndex]);
 
   const handleSelectOne = useCallback((id: string, checked: boolean) => {
     setSelectedIds((prev) =>
@@ -600,8 +529,9 @@ export function useProductsListState() {
     setDeleteConfirmProduct(null);
   }, [deleteConfirmProduct, deleteProduct]);
 
-  const handleBulkExport = useCallback(() => {
-    const selected = products?.filter((p) => selectedIds.includes(p.id)) || [];
+  const handleBulkExport = useCallback(async () => {
+    if (selectedIds.length === 0 || !currentWorkspace?.id) return;
+    const selected = await fetchProductsByIds<Product>(supabase, currentWorkspace.id, selectedIds, PRODUCT_SELECTION_COLUMNS);
     if (selected.length === 0) return;
     const csv = [
       ["Nome", "Tipo", "Categoria", "Preço", "Cobrança", "Estado"].join(","),
@@ -616,7 +546,7 @@ export function useProductsListState() {
         ].join(",")
       ),
     ].join("\n");
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -624,43 +554,42 @@ export function useProductsListState() {
     a.click();
     URL.revokeObjectURL(url);
     toast.success(`${selected.length} produtos exportados`);
-  }, [products, selectedIds, getProductTypeLabel, getBillingTypeLabel]);
+  }, [selectedIds, currentWorkspace?.id, getProductTypeLabel, getBillingTypeLabel]);
 
   const handleBulkArchive = useCallback(async () => {
-    const selected = products?.filter((p) => selectedIds.includes(p.id)) || [];
-    if (selected.length === 0) return;
-    for (const p of selected) {
-      await archiveProduct.mutateAsync({ id: p.id, archive: true });
+    if (selectedIds.length === 0 || !currentWorkspace?.id) return;
+    try {
+      const n = await updateProductsByIds(supabase, currentWorkspace.id, selectedIds, { status: "archived" });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      setSelectedIds([]);
+      toast.success(`${n} produtos arquivados`);
+    } catch (e: any) {
+      toast.error("Erro ao arquivar produtos: " + (e?.message ?? "erro"));
     }
-    setSelectedIds([]);
-    toast.success(`${selected.length} produtos arquivados`);
-  }, [products, selectedIds, archiveProduct]);
+  }, [selectedIds, currentWorkspace?.id, queryClient]);
 
-  // --- Bulk publish/unpublish ---
+  // --- Bulk publish/unpublish (em blocos, sem URLs gigantes) ---
   const handleBulkPublish = useCallback(async (published: boolean) => {
-    const selected = products?.filter((p) => selectedIds.includes(p.id)) || [];
-    if (selected.length === 0) return;
-    const { error } = await supabase
-      .from("products")
-      .update({ store_published: published } as any)
-      .in("id", selectedIds);
-    if (error) {
+    if (selectedIds.length === 0 || !currentWorkspace?.id) return;
+    try {
+      const n = await updateProductsByIds(supabase, currentWorkspace.id, selectedIds, { store_published: published });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      setSelectedIds([]);
+      toast.success(`${n} produtos ${published ? "publicados" : "removidos"} da loja`);
+    } catch {
       toast.error("Erro ao atualizar visibilidade em massa");
-      return;
     }
-    queryClient.invalidateQueries({ queryKey: ["products"] });
-    setSelectedIds([]);
-    toast.success(`${selected.length} produtos ${published ? "publicados" : "removidos"} da loja`);
-  }, [products, selectedIds, queryClient]);
+  }, [selectedIds, currentWorkspace?.id, queryClient]);
 
   /**
    * Publica apenas os produtos selecionados que cumprem os requisitos mínimos da loja.
    * Os restantes ficam intactos e o utilizador é informado de quantos aguardam correção.
    */
   const handleBulkPublishReady = useCallback(async () => {
-    const selected = products?.filter((p) => selectedIds.includes(p.id)) || [];
+    if (selectedIds.length === 0 || !currentWorkspace?.id) return;
+    const selected = await fetchProductsByIds<Product>(supabase, currentWorkspace.id, selectedIds, PRODUCT_SELECTION_COLUMNS);
     if (selected.length === 0) return;
-    const ready = selected.filter(isStoreReady);
+    const ready = hydrateImages(selected).filter(isStoreReady);
     const skipped = selected.length - ready.length;
     if (ready.length === 0) {
       toast.error(
@@ -668,11 +597,9 @@ export function useProductsListState() {
       );
       return;
     }
-    const { error } = await supabase
-      .from("products")
-      .update({ store_published: true } as any)
-      .in("id", ready.map((p) => p.id));
-    if (error) {
+    try {
+      await updateProductsByIds(supabase, currentWorkspace.id, ready.map((p) => p.id), { store_published: true });
+    } catch {
       toast.error("Erro ao publicar os produtos aptos");
       return;
     }
@@ -683,11 +610,12 @@ export function useProductsListState() {
         ? `${ready.length} produtos publicados. ${skipped} aguardam preço, imagem ou referência.`
         : `${ready.length} produtos publicados na loja`,
     );
-  }, [products, selectedIds, isStoreReady, queryClient]);
+  }, [selectedIds, currentWorkspace?.id, isStoreReady, queryClient]);
 
   // --- Bulk duplicate ---
   const handleBulkDuplicate = useCallback(async () => {
-    const selected = products?.filter((p) => selectedIds.includes(p.id)) || [];
+    if (selectedIds.length === 0 || !currentWorkspace?.id) return;
+    const selected = await fetchProductsByIds<Product>(supabase, currentWorkspace.id, selectedIds, PRODUCT_SELECTION_COLUMNS);
     if (selected.length === 0) return;
     const copies = selected.map((p) => ({
       name: `${p.name} (cópia)`,
@@ -704,16 +632,18 @@ export function useProductsListState() {
       short_description: p.short_description,
       images: p.images,
     }));
-    const { error } = await supabase.from("products").insert(copies);
-    if (error) {
-      toast.error("Erro ao duplicar produtos: " + error.message);
-      return;
+    for (let i = 0; i < copies.length; i += 500) {
+      const { error } = await supabase.from("products").insert(copies.slice(i, i + 500));
+      if (error) {
+        toast.error("Erro ao duplicar produtos: " + error.message);
+        queryClient.invalidateQueries({ queryKey: ["products"] });
+        return;
+      }
     }
     queryClient.invalidateQueries({ queryKey: ["products"] });
     setSelectedIds([]);
     toast.success(`${selected.length} produtos duplicados`);
-  }, [products, selectedIds, currentWorkspace, queryClient]);
-
+  }, [selectedIds, currentWorkspace, user, queryClient]);
   const formatCurrency = useCallback((value: number, currency = "EUR") => {
     return new Intl.NumberFormat("pt-PT", { style: "currency", currency }).format(value);
   }, []);
@@ -753,7 +683,8 @@ export function useProductsListState() {
     products, isLoading, refetch,
     categories, workspaceTags, productTypesConfig, billingTypesConfig,
     filteredProducts, paginatedProducts, totalProducts, totalPages,
-    productIndicators,
+    productIndicators, catalogSummaryProducts, catalogIndexLoading: indexQuery.isLoading,
+    selectedProducts, selectingAll, listFilters, pendingCtx,
     toggleStorePublished, archiveProduct, deleteProduct, deleteProductsBatch,
     updateProductPrice,
     statusFilter, typeFilter, categoryFilter, billingFilter, storeFilter,

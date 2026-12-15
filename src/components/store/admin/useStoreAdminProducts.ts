@@ -2,6 +2,7 @@ import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/supabase/fetchAllRows";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -73,20 +74,24 @@ export function useStoreAdminProducts(search: string) {
     queryKey: ["store-admin-products", currentWorkspace?.id, search],
     queryFn: async () => {
       if (!currentWorkspace?.id) return [];
-      let query = supabase
-        .from("products")
-        .select("id, name, sku, category, base_price, currency, status, store_published, store_featured, store_sort_order, images, primary_image_index, competitor_price_low, competitor_source, competitor_refs_count, competitor_checked_at, auto_price_excluded, tax_included, tax_rate_estimate_pct, brand_logo_url, specifications, direct_cost, operational_cost, short_description, product_condition, stock_status, stock_quantity, price_on_request, weight, product_variants(count), product_images(url, position, is_cover, created_at)")
-        .eq("workspace_id", currentWorkspace.id)
-        .eq("status", "active")
-        .order("store_sort_order", { ascending: true, nullsFirst: false })
-        .order("name", { ascending: true });
+      // Todo o catálogo ativo, em blocos (a API corta cada resposta em 1.000 linhas),
+      // com ordenação estável (… + id) para não haver repetidos entre blocos.
+      const { rows: data } = await fetchAllRows<StoreProductRow>((withCount) => {
+        let query = supabase
+          .from("products")
+          .select("id, name, sku, category, base_price, currency, status, store_published, store_featured, store_sort_order, images, primary_image_index, competitor_price_low, competitor_source, competitor_refs_count, competitor_checked_at, auto_price_excluded, tax_included, tax_rate_estimate_pct, brand_logo_url, specifications, direct_cost, operational_cost, short_description, product_condition, stock_status, stock_quantity, price_on_request, weight, product_variants(count), product_images(url, position, is_cover, created_at)", withCount ? { count: "exact" } : undefined)
+          .eq("workspace_id", currentWorkspace.id)
+          .eq("status", "active")
+          .order("store_sort_order", { ascending: true, nullsFirst: false })
+          .order("name", { ascending: true })
+          .order("id", { ascending: true });
 
-      if (search) {
-        query = query.or(`name.ilike.%${sanitizeIlikeTerm(search)}%,sku.ilike.%${sanitizeIlikeTerm(search)}%`);
-      }
-
-      const { data, error } = await query;
-      if (error) throw error;
+        if (search) {
+          const t = sanitizeIlikeTerm(search);
+          query = query.or(`name.ilike.%${t}%,sku.ilike.%${t}%,barcode.ilike.%${t}%,gtin.ilike.%${t}%,category.ilike.%${t}%`);
+        }
+        return query;
+      });
       return ((data || []) as StoreProductRow[]).map((item) => ({
         ...item,
         images: item.images?.length

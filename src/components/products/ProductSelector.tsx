@@ -16,7 +16,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Check, ChevronsUpDown, Package, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useProducts } from "@/hooks/useProducts";
+import { useProduct } from "@/hooks/useProducts";
+import { useProductPicker } from "@/hooks/useProductPicker";
+import { useDebounce } from "@/hooks/useDebounce";
 import type { Product } from "@/types/product";
 
 interface ProductSelectorProps {
@@ -33,9 +35,13 @@ export function ProductSelector({
   disabled = false,
 }: ProductSelectorProps) {
   const [open, setOpen] = useState(false);
-  const { data: products, isLoading } = useProducts({ status: "active" });
-
-  const selectedProduct = products?.find((p) => p.id === value);
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search.trim(), 250);
+  // Pesquisa no servidor em todo o catálogo (também para lá do registo 1.000).
+  const { products, total, isLoading } = useProductPicker({ status: "active", search: debouncedSearch, limit: 50, enabled: open });
+  // O produto escolhido pode não estar nos resultados visíveis: lê-o pelo id.
+  const { data: valueProduct } = useProduct(value);
+  const selectedProduct = products.find((p) => p.id === value) ?? (valueProduct?.id === value ? valueProduct : undefined);
 
   const formatCurrency = (val: number, currency = "EUR") => {
     return new Intl.NumberFormat("pt-PT", {
@@ -69,8 +75,8 @@ export function ProductSelector({
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[400px] p-0" align="start">
-        <Command>
-          <CommandInput placeholder="Pesquisar produtos..." autoFocus />
+        <Command shouldFilter={false}>
+          <CommandInput placeholder="Pesquisar por nome, SKU ou código de barras..." autoFocus value={search} onValueChange={setSearch} />
           <CommandList
             className="max-h-[300px] overflow-y-auto overscroll-contain"
             onWheel={(e) => e.stopPropagation()}
@@ -84,7 +90,7 @@ export function ProductSelector({
               <>
                 <CommandEmpty>Nenhum produto encontrado.</CommandEmpty>
                 <CommandGroup>
-                  {products?.map((product) => (
+                  {products.map((product) => (
                     <CommandItem
                       key={product.id}
                       value={`${product.name} ${product.sku || ""} ${product.category || ""} ${product.id}`}
@@ -115,6 +121,11 @@ export function ProductSelector({
                     </CommandItem>
                   ))}
                 </CommandGroup>
+                {total > products.length && (
+                  <p className="px-3 py-2 text-xs text-muted-foreground">
+                    A mostrar {products.length} de {total.toLocaleString("pt-PT")}. Escreva para refinar a pesquisa.
+                  </p>
+                )}
               </>
             )}
           </CommandList>

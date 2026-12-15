@@ -4,6 +4,7 @@ import { sortRecommended, type RankableProduct } from "@/lib/store/recommendedRa
 import { useMemo } from "react";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/supabase/fetchAllRows";
 import { descendantIds, countByVisibleRoot, visibleRoots, visibleCategoryIds, type CategoryNode } from "@/lib/store/categoryTree";
 import {
   buildStorefrontProductSearchFilter,
@@ -231,10 +232,10 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
       // Etiquetas: a pesquisa da loja também encontra produtos pela etiqueta.
       const tagMatchIds = await findStoreProductIdsByTag(workspaceId, normalizedSearch);
       const categoryIds = categoryId ? await resolveCategoryFilterIds(workspaceId!, categoryId) : null;
-      const base = (select: string) => {
+      const base = (select: string, withCount = false) => {
         let q = supabase
           .from("products")
-          .select(select)
+          .select(select, withCount ? { count: "exact" } : undefined)
           .eq("workspace_id", workspaceId!)
           .eq("store_published", true)
           .eq("ai_commerce_gate_blocked", false)
@@ -249,14 +250,17 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
         return q;
       };
 
-      let index = base("id, name, base_price, created_at, store_sort_order, store_featured, stock_status");
-      if (sortBy === "price_asc") index = index.order("base_price", { ascending: true });
-      else if (sortBy === "price_desc") index = index.order("base_price", { ascending: false });
-      else if (sortBy === "newest") index = index.order("created_at", { ascending: false });
-      else index = index.order("name", { ascending: true });
-      const { data: idx, error: idxErr } = await index.limit(5000);
-      if (idxErr) throw idxErr;
-      let ordered = (idx || []) as unknown as RankableProduct[];
+      // Índice de TODO o catálogo filtrado, lido em blocos de 1.000 (a API corta cada resposta
+      // em 1.000 linhas), com ordenação estável (coluna + id) para não haver repetidos.
+      const { rows: idx } = await fetchAllRows<RankableProduct>((withCount) => {
+        let index = base("id, name, base_price, created_at, store_sort_order, store_featured, stock_status", withCount);
+        if (sortBy === "price_asc") index = index.order("base_price", { ascending: true });
+        else if (sortBy === "price_desc") index = index.order("base_price", { ascending: false });
+        else if (sortBy === "newest") index = index.order("created_at", { ascending: false });
+        else index = index.order("name", { ascending: true });
+        return index.order("id", { ascending: true });
+      });
+      let ordered = idx;
       if (!sortBy) ordered = sortRecommended(ordered);
 
       const from = pageParam * PAGE_SIZE;
@@ -291,16 +295,17 @@ function useStoreFacetRows<T>(workspaceId: string | undefined, select: (rows: Fa
     enabled: !!workspaceId,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("products")
-        .select("store_category_id, brand, workspace_id")
-        .eq("workspace_id", workspaceId!)
-        .eq("store_published", true)
-        .eq("ai_commerce_gate_blocked", false)
-        .eq("status", "active")
-        .limit(5000);
-      if (error) throw error;
-      return (data || []) as FacetRow[];
+      const { rows } = await fetchAllRows<FacetRow & { id: string }>((withCount) =>
+        supabase
+          .from("products")
+          .select("id, store_category_id, brand, workspace_id", withCount ? { count: "exact" } : undefined)
+          .eq("workspace_id", workspaceId!)
+          .eq("store_published", true)
+          .eq("ai_commerce_gate_blocked", false)
+          .eq("status", "active")
+          .order("id", { ascending: true }),
+      );
+      return rows as FacetRow[];
     },
     select,
   });
