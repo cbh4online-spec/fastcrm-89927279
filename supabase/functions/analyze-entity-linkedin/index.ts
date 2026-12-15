@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { createClient } from "@supabase/supabase-js";
 
 const corsHeaders = {
@@ -70,7 +71,7 @@ Deno.serve(async (req) => {
       try {
         console.log(`Scraping ${page.type}: ${page.url}`);
         
-        const response = await fetch('https://api.firecrawl.dev/v1/scrape', {
+        const response = await firecrawlFetch('/scrape', {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${firecrawlKey}`,

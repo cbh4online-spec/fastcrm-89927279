@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { logAIUsage } from '../_shared/ai-instrumentation.ts';
 import { aiGate } from '../_shared/ai-gate.ts';
 
@@ -125,7 +126,7 @@ function buildSkuFallbackResult(sku: string, results: any[], images: string[], r
       console.log('Searching brand logo for:', brandName);
       const logoQuery = `"${brandName}" official logo png transparent`;
       
-      const searchResponse = await fetch('https://api.firecrawl.dev/v1/search', {
+      const searchResponse = await firecrawlFetch('/search', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${firecrawlKey}`,
@@ -355,7 +356,7 @@ Responda no formato JSON:
       const searchPromises = searchQueries.map(async (searchQuery) => {
         try {
           console.log('Searching with query:', searchQuery);
-          const searchResponse = await fetch('https://api.firecrawl.dev/v1/search', {
+          const searchResponse = await firecrawlFetch('/search', {
             method: 'POST',
             headers: {
               'Authorization': `Bearer ${FIRECRAWL_API_KEY}`,
@@ -591,7 +592,7 @@ REGRAS para descrição comercial:
       for (const query of videoQueries) {
         try {
           console.log('Searching videos with query:', query);
-          const searchResponse = await fetch('https://api.firecrawl.dev/v1/search', {
+          const searchResponse = await firecrawlFetch('/search', {
             method: 'POST',
             headers: {
               'Authorization': `Bearer ${FIRECRAWL_API_KEY}`,
@@ -860,7 +861,7 @@ Responda em JSON:
       for (const platform of searchPlatforms) {
         try {
           console.log(`Searching ${platform.name}:`, platform.query);
-          const searchResponse = await fetch('https://api.firecrawl.dev/v1/search', {
+          const searchResponse = await firecrawlFetch('/search', {
             method: 'POST',
             headers: {
               'Authorization': `Bearer ${FIRECRAWL_API_KEY}`,
@@ -1515,7 +1516,7 @@ Se não conseguir identificar o produto, responda: {"found": false}`;
 
           for (const q of enrichQueries) {
             try {
-              const sr = await fetch('https://api.firecrawl.dev/v1/search', {
+              const sr = await firecrawlFetch('/search', {
                 method: 'POST',
                 headers: { 'Authorization': `Bearer ${FIRECRAWL_API_KEY}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ query: q, limit: 5, scrapeOptions: { formats: ['markdown', 'html'] } }),

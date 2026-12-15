@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -43,7 +44,7 @@ interface SalesOpportunity {
 async function scrapePage(url: string, apiKey: string): Promise<{ markdown: string; metadata?: any } | null> {
   try {
     console.log(`Scraping: ${url}`);
-    const response = await fetch('https://api.firecrawl.dev/v1/scrape', {
+    const response = await firecrawlFetch('/scrape', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${apiKey}`,

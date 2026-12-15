@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { aiGate } from '../_shared/ai-gate.ts';
 import { logAIUsage } from '../_shared/ai-instrumentation.ts';
 
@@ -22,7 +23,7 @@ async function extractUrlContent(url: string): Promise<string> {
     try {
       console.log("[AI-KNOWLEDGE] Using Firecrawl for URL extraction:", url);
       
-      const response = await fetch("https://api.firecrawl.dev/v1/scrape", {
+      const response = await firecrawlFetch("/scrape", {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,

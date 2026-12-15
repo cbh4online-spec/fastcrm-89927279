@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 import { logAIUsage } from "../_shared/ai-instrumentation.ts";
@@ -175,7 +176,7 @@ async function searchRetailPages(
   const query = sku ? `"${sku}" preço` : barcode ? `"${barcode}" preço` : `${productName} preço`;
 
   try {
-    const resp = await fetch("https://api.firecrawl.dev/v1/search", {
+    const resp = await firecrawlFetch("/search", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ query, limit: 8 }),

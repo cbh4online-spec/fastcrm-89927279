@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { aiGate } from '../_shared/ai-gate.ts';
 import { logAIUsage } from '../_shared/ai-instrumentation.ts';
 import { createClient } from "@supabase/supabase-js";
@@ -400,7 +401,7 @@ async function scrapeWithFirecrawl(url: string, apiKey: string): Promise<string 
   try {
     console.log(`Attempting to scrape: ${url}`);
     
-    const response = await fetch("https://api.firecrawl.dev/v1/scrape", {
+    const response = await firecrawlFetch("/scrape", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,

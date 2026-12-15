@@ -1807,6 +1807,13 @@
       "when": 1797346800004,
       "tag": "0257_supplier_image_recovery",
       "breakpoints": true
+    },
+    {
+      "idx": 258,
+      "version": "7",
+      "when": 1797346800005,
+      "tag": "0258_scheduled_whatsapp_pause_confirmed",
+      "breakpoints": true
     }
   ]
 }

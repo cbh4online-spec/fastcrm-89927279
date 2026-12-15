@@ -1,4 +1,4 @@
-import { isContactPaused } from "@/lib/leads/contactPauseDisplay";
+import { contactPauseState, isContactPaused } from "@/lib/leads/contactPauseDisplay";
 import { ContactPauseBanner } from "@/components/leads/ContactPauseBanner";
 import { useLeadContactPause } from "@/hooks/useLeadContactPause";
 import { useContactPauseConfirm } from "@/hooks/useContactPauseConfirm";
@@ -193,6 +193,12 @@ export function WhatsAppMessageDialog({
     if (!normalized || !canSend || scheduleProblem) return;
     const scheduledAt = lisbonDateTimeToIso(scheduleDate, scheduleTime);
     if (!scheduledAt) return;
+    const pauseState = contactPauseState(contactPause);
+    if (pauseState === "hard") {
+      toast.error("Esta lead está marcada como «Não contactar». Não é possível agendar mensagens.");
+      return;
+    }
+    if (pauseState === "soft" && !(await pauseConfirm.confirm())) return;
     try {
       await schedule.mutateAsync({
         to_phone: `+${normalized}`,
@@ -203,6 +209,7 @@ export function WhatsAppMessageDialog({
         lead_id: entityType === "lead" ? entityId ?? null : null,
         metadata: {
           dispatch: BROWSER_DISPATCH,
+          ...(pauseState === "soft" ? { contact_pause_confirmed: true } : {}),
           entity_type: entityType,
           entity_id: entityId ?? null,
           entity_name: entityName ?? null,

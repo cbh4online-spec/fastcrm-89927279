@@ -47,6 +47,7 @@ import { buildInboxTemplateContext } from "@/lib/inbox/templateContext";
 import { EmailMessageBubble } from "./EmailMessageBubble";
 import { AIMessageComposer, AIMessageComposerRef } from "./AIMessageComposer";
 import { useLeadContactPause } from "@/hooks/useLeadContactPause";
+import { contactPauseState } from "@/lib/leads/contactPauseDisplay";
 import { useContactPauseConfirm } from "@/hooks/useContactPauseConfirm";
 import { ConversationScheduledBanner } from "@/components/inbox/ConversationScheduledBanner";
 import { useScheduleWhatsAppMessage } from "@/hooks/useWhatsAppScheduled";
@@ -193,6 +194,11 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   // Agendar a saída da mensagem (WhatsApp, só texto): sai pelo mesmo envio da caixa de escrita.
   const handleScheduleMessage = async (content: string, scheduledAtIso: string): Promise<boolean> => {
     if (!conversationId || !conversation) return false;
+    const pauseState = contactPauseState(contactPause);
+    if (pauseState === "hard") {
+      toast.error("Esta lead está marcada como «Não contactar». Não é possível agendar mensagens.");
+      return false;
+    }
     if (!(await pauseConfirm.confirm())) return false;
     const meta = ((conversation as any).channel_metadata ?? {}) as Record<string, any>;
     const isGroup = isGroupConversation(conversation as any);
@@ -216,6 +222,8 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
         metadata: {
           dispatch: BROWSER_DISPATCH,
           source: INBOX_SCHEDULE_SOURCE,
+          // A pessoa confirmou «Enviar mesmo assim»: sem isto a base de dados cancela o agendamento.
+          ...(pauseState === "soft" ? { contact_pause_confirmed: true } : {}),
           is_group: isGroup,
           entity_type: leadId ? "lead" : contactId ? "contact" : null,
           entity_id: leadId ?? contactId,

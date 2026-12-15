@@ -97498,6 +97498,7 @@ export type Database = {
           feed_type: string
           feed_url: string
           id: string
+          image_mapping: NonNullable<Json>
           is_active: boolean
           last_sync_at: string | null
           last_sync_rows: number | null
@@ -97520,6 +97521,7 @@ export type Database = {
           feed_type?: string
           feed_url: string
           id?: string
+          image_mapping?: NonNullable<Json>
           is_active?: boolean
           last_sync_at?: string | null
           last_sync_rows?: number | null
@@ -97541,6 +97543,7 @@ export type Database = {
           feed_type?: string
           feed_url?: string
           id?: string
+          image_mapping?: NonNullable<Json>
           is_active?: boolean
           last_sync_at?: string | null
           last_sync_rows?: number | null
@@ -97581,6 +97584,370 @@ export type Database = {
           },
           {
             foreignKeyName: "supplier_feeds_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_image_recovery_items: {
+        Row: {
+          attempts: number
+          candidates: number
+          cover_url: string | null
+          gallery_urls: string[]
+          id: number
+          inserted_count: number
+          job_id: string
+          match_field: string | null
+          match_kind: string | null
+          match_value: string | null
+          message: string | null
+          product_id: string
+          status: string
+          supplier_ref: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          candidates?: number
+          cover_url?: string | null
+          gallery_urls?: string[]
+          id?: number
+          inserted_count?: number
+          job_id: string
+          match_field?: string | null
+          match_kind?: string | null
+          match_value?: string | null
+          message?: string | null
+          product_id: string
+          status: string
+          supplier_ref?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          attempts?: number
+          candidates?: number
+          cover_url?: string | null
+          gallery_urls?: string[]
+          id?: number
+          inserted_count?: number
+          job_id?: string
+          match_field?: string | null
+          match_kind?: string | null
+          match_value?: string | null
+          message?: string | null
+          product_id?: string
+          status?: string
+          supplier_ref?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_image_recovery_items_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_image_recovery_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_image_recovery_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "partner_b2b_catalog_grouped"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_image_recovery_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_b2b_content"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "supplier_image_recovery_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_image_recovery_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_category_link_review"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "supplier_image_recovery_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_usage_stats"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "supplier_image_recovery_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_image_recovery_jobs: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          feed_id: string | null
+          finished_at: string | null
+          id: string
+          mapping: NonNullable<Json>
+          mode: string
+          snapshot_id: string | null
+          started_at: string | null
+          status: string
+          summary: NonNullable<Json>
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          feed_id?: string | null
+          finished_at?: string | null
+          id?: string
+          mapping: NonNullable<Json>
+          mode?: string
+          snapshot_id?: string | null
+          started_at?: string | null
+          status?: string
+          summary?: NonNullable<Json>
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          feed_id?: string | null
+          finished_at?: string | null
+          id?: string
+          mapping?: NonNullable<Json>
+          mode?: string
+          snapshot_id?: string | null
+          started_at?: string | null
+          status?: string
+          summary?: NonNullable<Json>
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_image_recovery_jobs_feed_id_fkey"
+            columns: ["feed_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_feeds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_image_recovery_jobs_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_image_snapshots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_image_recovery_jobs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_image_recovery_jobs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "supplier_image_recovery_jobs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_image_recovery_jobs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_image_snapshot_keys: {
+        Row: {
+          key: string
+          kind: string
+          row_id: number
+          snapshot_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          kind: string
+          row_id: number
+          snapshot_id: string
+        }
+        Update: {
+          key?: string
+          kind?: string
+          row_id?: number
+          snapshot_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_image_snapshot_keys_row_id_fkey"
+            columns: ["row_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_image_snapshot_rows"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_image_snapshot_keys_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_image_snapshots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_image_snapshot_rows: {
+        Row: {
+          cover_url: string | null
+          gallery_urls: string[]
+          id: number
+          image_signature: string
+          ref: string
+          row_no: number
+          snapshot_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cover_url?: string | null
+          gallery_urls?: string[]
+          id?: number
+          image_signature: string
+          ref: string
+          row_no: number
+          snapshot_id: string
+          workspace_id: string
+        }
+        Update: {
+          cover_url?: string | null
+          gallery_urls?: string[]
+          id?: number
+          image_signature?: string
+          ref?: string
+          row_no?: number
+          snapshot_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_image_snapshot_rows_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_image_snapshots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_image_snapshots: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          error: string | null
+          feed_id: string | null
+          id: string
+          mapping: NonNullable<Json>
+          mapping_hash: string
+          ready_at: string | null
+          row_count: number
+          source: string
+          stats: NonNullable<Json>
+          status: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          feed_id?: string | null
+          id?: string
+          mapping: NonNullable<Json>
+          mapping_hash: string
+          ready_at?: string | null
+          row_count?: number
+          source?: string
+          stats?: NonNullable<Json>
+          status?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          feed_id?: string | null
+          id?: string
+          mapping?: NonNullable<Json>
+          mapping_hash?: string
+          ready_at?: string | null
+          row_count?: number
+          source?: string
+          stats?: NonNullable<Json>
+          status?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_image_snapshots_feed_id_fkey"
+            columns: ["feed_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_feeds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_image_snapshots_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_image_snapshots_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "supplier_image_snapshots_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_image_snapshots_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces_public"
@@ -118327,6 +118694,10 @@ export type Database = {
         Args: { p_lead: string; p_phone: string; p_workspace: string }
         Returns: boolean
       }
+      lead_contact_hard_blocked: {
+        Args: { p_lead: string; p_phone: string; p_workspace: string }
+        Returns: boolean
+      }
       lead_course_label: {
         Args: { p_campaign: string; p_form: string }
         Returns: string
@@ -119455,6 +119826,16 @@ export type Database = {
         Args: { p_conversation_id: string; p_workspace_id: string }
         Returns: Json
       }
+      sir_assert_manager: {
+        Args: { _workspace_id: string }
+        Returns: undefined
+      }
+      sir_is_service_role: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      sir_key_compact: { Args: { _value: string }; Returns: string }
+      sir_key_exact: { Args: { _value: string }; Returns: string }
       sj_canonical_profile: {
         Args: { _profile_id: string; _workspace_id: string }
         Returns: string
@@ -119789,6 +120170,53 @@ export type Database = {
           p_old_memory_id: string
         }
         Returns: string
+      }
+      supplier_image_recovery_cancel: {
+        Args: { _job_id: string }
+        Returns: undefined
+      }
+      supplier_image_recovery_retry_failed: {
+        Args: { _job_id: string }
+        Returns: number
+      }
+      supplier_image_recovery_run_batch: {
+        Args: { _batch_size?: number; _job_id: string }
+        Returns: Json
+      }
+      supplier_image_recovery_simulate: {
+        Args: {
+          _mode?: string
+          _product_fields?: string[]
+          _snapshot_id: string
+        }
+        Returns: Json
+      }
+      supplier_image_recovery_summary: {
+        Args: { _job_id: string }
+        Returns: Json
+      }
+      supplier_image_snapshot_add_rows: {
+        Args: { _rows: Json; _snapshot_id: string }
+        Returns: number
+      }
+      supplier_image_snapshot_begin: {
+        Args: {
+          _feed_id: string
+          _mapping: Json
+          _max_age_hours?: number
+          _source?: string
+          _workspace_id?: string
+        }
+        Returns: Json
+      }
+      supplier_image_snapshot_finish: {
+        Args: {
+          _error?: string
+          _ok: boolean
+          _snapshot_id: string
+          _stats?: Json
+        }
+        Returns: Json
       }
       sync_cost_guard_from_plan: {
         Args: { p_plan_id: string; p_workspace_id: string }

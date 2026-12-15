@@ -96,6 +96,12 @@ export function useScheduleWhatsAppMessage() {
         .select()
         .single();
       if (error) throw error;
+      // A base de dados cancela na hora os agendamentos para leads em pausa de contacto.
+      // Sem este controlo, a pessoa via «Mensagem agendada» e a mensagem nunca saía.
+      if ((data as ScheduledWhatsAppMessage).status === "cancelled") {
+        qc.invalidateQueries({ queryKey: ["whatsapp-scheduled"] });
+        throw new Error("A mensagem não foi agendada: esta lead tem pausa de contacto.");
+      }
       return data as ScheduledWhatsAppMessage;
     },
     onSuccess: () => {
