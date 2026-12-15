@@ -11,3 +11,5 @@
 
 - Firecrawl is called only on v2 through `_shared/firecrawl-client.ts` or `firecrawlFetch` (`_shared/firecrawlV2Compat.ts`, which returns search results and map links in the old list shape); never call `api.firecrawl.dev/v1` or `/extract`, because Firecrawl removed them (410).
 - Resend calls go through `_shared/resendGateway.ts`, which retries only on 429 (`_shared/resendRetry.ts`, bounded wait per run); queue items refused with 429 return to `pending`, never `failed`, because a 429 means the email was not accepted.
+
+- `check-subscription` shares a bounded fetch budget across Auth, database and Stripe (no Stripe retries); a verified database fallback preserves existing eligibility rules and unverified failures return `internal_error`, so transient outages cannot masquerade as a downgrade.

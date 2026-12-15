@@ -168,3 +168,7 @@
 - [x] Otimizar leitura escalar e caminho indexado, com permissões equivalentes e filtros/totais completos; 0261/0262 aplicadas.
 - [x] Manter linhas visíveis ao atualizar, carregar resumo depois da página e não repetir timeouts automaticamente.
 - [x] 17 testes aprovados; Ajax autenticado: 25/13186 produtos, leitura inicial 96–118 ms, página seguinte, pesquisa e vazio sem 500. Abertura total da prévia ~3,8 s (inclui arranque/sessão). Controlos mobile verificados; redimensionar com menu lateral aberto apresenta cortes existentes, não alterados. Compilação OK; site não publicado.
+
+## Verificação de subscrição — timeout (2026-12-15)
+- [x] Limitar esperas externas e impedir verificações simultâneas, sem alterar regras comerciais.
+- [x] 18 testes aprovados: limites, fallback, períodos expirados, acesso, isolamento e recuperação; apenas check-subscription implantada. Ajax real: 200 em 1,6 s, plano ativo preservado, lista e paginação sem ecrã em branco, um pedido. Compilação OK; avisos WebSocket e recursos 404/406 da prévia fora deste âmbito; site não publicado.
