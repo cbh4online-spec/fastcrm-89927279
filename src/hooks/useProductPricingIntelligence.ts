@@ -49,6 +49,23 @@ export interface MarketResearch {
   suggested_margin_pct: number | null;
   research_date: string;
   model_used: string | null;
+  /** «validated_sources_v2» = preços validados no servidor; valores anteriores não foram validados */
+  research_source?: string | null;
+}
+
+/** Origem das pesquisas cujos preços foram confirmados pelo servidor (referência, EUR, IVA). */
+export const VALIDATED_RESEARCH_SOURCE = "validated_sources_v2";
+
+/** Resultado da validação de uma página no servidor (aceite, não validado ou rejeitado, com o motivo). */
+export interface MarketSourceCheck {
+  url: string;
+  host: string;
+  status: "accepted" | "unverified" | "rejected";
+  reason: string;
+  price?: number;
+  vat_included?: boolean | null;
+  product_name?: string;
+  matched_by?: "sku" | "barcode" | "name";
 }
 
 export interface MarketCompetitor {
@@ -61,8 +78,14 @@ export interface MarketCompetitor {
 
 export interface MarketResearchResult {
   success: boolean;
-  /** true apenas quando existem preços reais extraídos de fontes verificáveis */
+  /** true apenas quando há lojas suficientes com preço confirmado pelo servidor */
   grounded?: boolean;
+  /** «not_confirmed» = Preço não confirmado: nada é sugerido nem aplicado */
+  price_status?: "confirmed" | "not_confirmed";
+  /** Todas as páginas analisadas, com o motivo da aceitação ou rejeição */
+  source_checks?: MarketSourceCheck[];
+  /** Regra usada para o preço sugerido (distinta do preço encontrado) */
+  suggestion_rule?: string;
   market_avg_price?: number;
   market_min_price?: number;
   market_max_price?: number;
@@ -209,9 +232,9 @@ export function useRunMarketResearch() {
       qc.invalidateQueries({ queryKey: ["credit-wallet"] });
       qc.invalidateQueries({ queryKey: ["credit-ledger"] });
       if (result?.grounded === false) {
-        toast.info("Nenhum concorrente encontrado com esta referência. Nada foi estimado.");
+        toast.info("Preço não confirmado. Nada foi estimado nem sugerido.");
       } else {
-        toast.success("Preços de concorrentes reais recolhidos");
+        toast.success("Preços confirmados em lojas reais");
       }
     },
     onError: (e: Error) => {
