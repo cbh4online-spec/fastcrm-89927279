@@ -1856,6 +1856,13 @@
       "when": 1797378831347,
       "tag": "0264_store_hide_out_of_stock",
       "breakpoints": true
+    },
+    {
+      "idx": 265,
+      "version": "7",
+      "when": 1797380334466,
+      "tag": "0265_store_hide_out_of_stock_policy_comment",
+      "breakpoints": true
     }
   ]
 }

@@ -95784,6 +95784,7 @@ export type Database = {
           facebook_pixel_id: string | null
           footer_text: string | null
           google_merchant_id: string | null
+          hide_out_of_stock: boolean
           id: string
           indexnow_key: string | null
           logo_url: string | null
@@ -95826,6 +95827,7 @@ export type Database = {
           facebook_pixel_id?: string | null
           footer_text?: string | null
           google_merchant_id?: string | null
+          hide_out_of_stock?: boolean
           id?: string
           indexnow_key?: string | null
           logo_url?: string | null
@@ -95867,6 +95869,7 @@ export type Database = {
           facebook_pixel_id?: string | null
           footer_text?: string | null
           google_merchant_id?: string | null
+          hide_out_of_stock?: boolean
           id?: string
           indexnow_key?: string | null
           logo_url?: string | null
@@ -119363,6 +119366,16 @@ export type Database = {
           updated_at: string
         }[]
       }
+      product_is_store_out_of_stock: {
+        Args: {
+          p_product_id: string
+          p_stock_quantity: number
+          p_stock_reserved: number
+          p_stock_status: Database["public"]["Enums"]["stock_status"]
+          p_track_stock: boolean
+        }
+        Returns: boolean
+      }
       product_sheet_completeness: {
         Args: { _product_ids?: string[]; _workspace_id: string }
         Returns: {
@@ -120350,6 +120363,10 @@ export type Database = {
       store_expire_unpaid_ifthenpay: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      store_hides_out_of_stock: {
+        Args: { p_workspace_id: string }
+        Returns: boolean
       }
       store_ifthenpay_confirm_payment: {
         Args: { p_callback?: Json; p_paid_amount: number; p_payment_id: string }
