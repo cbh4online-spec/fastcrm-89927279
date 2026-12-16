@@ -23,7 +23,7 @@ import {
   Plus, PanelLeft, PanelLeftClose, Store, RefreshCw,
   Upload, ScanLine, Columns, AlertTriangle, Trash2,
   Package, Repeat, FileBox, Tag, CircleDollarSign,
-  Calendar, Layers, Download, ScanText, MoreHorizontal,
+  Calendar, Layers, Download, ScanText, MoreHorizontal, Link2,
 } from "lucide-react";
 import { Toolbar } from "@/components/common/Toolbar";
 import { BarcodeScannerModal } from "@/components/barcode/BarcodeScannerModal";
@@ -58,6 +58,7 @@ import { BulkAICommerceDialog } from "@/components/ai-commerce/BulkAICommerceDia
 import { BulkSourcedFillDialog } from "@/components/products/engine/BulkSourcedFillDialog";
 import { BulkImageFillDialog } from "@/components/products/BulkImageFillDialog";
 import { BulkTagsDialog } from "@/components/products/BulkTagsDialog";
+import { BulkRelationsDialog } from "@/components/products/relations/BulkRelationsDialog";
 import { useProductsListState, PRODUCT_COLUMNS, pageTabs, sortOptions } from "./hooks/useProductsListState";
 
 import { usePageElementVisibility } from "@/hooks/usePageElementVisibility";
@@ -80,6 +81,7 @@ export function ProductsList() {
   const [bulkSourcedFillOpen, setBulkSourcedFillOpen] = useState(false);
   const [bulkImagesOpen, setBulkImagesOpen] = useState(false);
   const [bulkTagsOpen, setBulkTagsOpen] = useState(false);
+  const [bulkRelationsOpen, setBulkRelationsOpen] = useState(false);
 
   const isMobile = useIsMobile();
   const canViewCostMargin = useCanViewCostMargin();
@@ -300,6 +302,7 @@ export function ProductsList() {
           formatCurrency={state.formatCurrency}
         />
         {state.batchImportOpen && <BatchSKUImportDialog open={state.batchImportOpen} onOpenChange={state.setBatchImportOpen} />}
+        {bulkRelationsOpen && <BulkRelationsDialog open={bulkRelationsOpen} onOpenChange={setBulkRelationsOpen} />}
 
         <AlertDialog
           open={!!state.deleteConfirmProduct}
@@ -409,6 +412,9 @@ export function ProductsList() {
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setExportOpen(true)}>
                       <Download className="h-4 w-4 mr-2" /> Exportar
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setBulkRelationsOpen(true)}>
+                      <Link2 className="h-4 w-4 mr-2" /> Gerir relações em massa
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
