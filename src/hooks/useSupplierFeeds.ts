@@ -1,3 +1,4 @@
+import type { SyncSummary } from '@/lib/procurement/supplierFeedDailySync';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
@@ -37,6 +38,9 @@ export interface SupplierFeedLog {
   error_message: string | null;
   started_at: string;
   completed_at: string | null;
+  /** Resumo da sincronização diária (supplier-feed-daily-sync); null nas sincronizações antigas. */
+  summary?: SyncSummary | null;
+  trigger?: string | null;
 }
 
 export interface FeedSyncSummary {
