@@ -97586,6 +97586,51 @@ export type Database = {
           },
         ]
       }
+      supplier_feed_items: {
+        Row: {
+          cost: number | null
+          feed_id: string
+          first_seen_at: string
+          last_seen_at: string
+          left_at: string | null
+          sku: string
+          sku_key: string
+          stock_level: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cost?: number | null
+          feed_id: string
+          first_seen_at?: string
+          last_seen_at?: string
+          left_at?: string | null
+          sku: string
+          sku_key: string
+          stock_level?: string | null
+          workspace_id: string
+        }
+        Update: {
+          cost?: number | null
+          feed_id?: string
+          first_seen_at?: string
+          last_seen_at?: string
+          left_at?: string | null
+          sku?: string
+          sku_key?: string
+          stock_level?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_feed_items_feed_id_fkey"
+            columns: ["feed_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_feeds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       supplier_feed_logs: {
         Row: {
           completed_at: string | null
@@ -97597,7 +97642,9 @@ export type Database = {
           skipped_count: number
           started_at: string
           status: string
+          summary: Json | null
           total_rows: number
+          trigger: string | null
           updated_count: number
           workspace_id: string
         }
@@ -97612,7 +97659,9 @@ export type Database = {
           skipped_count?: number
           started_at?: string
           status?: string
+          summary?: Json | null
           total_rows?: number
+          trigger?: string | null
           updated_count?: number
           workspace_id: string
         }
@@ -97626,7 +97675,9 @@ export type Database = {
           skipped_count?: number
           started_at?: string
           status?: string
+          summary?: Json | null
           total_rows?: number
+          trigger?: string | null
           updated_count?: number
           workspace_id?: string
         }
@@ -120414,6 +120465,10 @@ export type Database = {
           p_old_memory_id: string
         }
         Returns: string
+      }
+      supplier_feed_apply_product_changes: {
+        Args: { p_changes: Json; p_workspace_id: string }
+        Returns: number
       }
       supplier_image_recovery_cancel: {
         Args: { _job_id: string }

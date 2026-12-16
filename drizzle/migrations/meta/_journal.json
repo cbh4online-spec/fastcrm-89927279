@@ -1884,6 +1884,13 @@
       "when": 1797383649204,
       "tag": "0268_vigia_total_migrations_confirmation",
       "breakpoints": true
+    },
+    {
+      "idx": 269,
+      "version": "7",
+      "when": 1797439141338,
+      "tag": "0269_supplier_feed_daily_sync_applied",
+      "breakpoints": true
     }
   ]
 }
