@@ -377,3 +377,23 @@ describe("revisão: quantidades mínimas, subdomínios e usados em packs", () =>
     expect(v.status).toBe("rejected");
   });
 });
+
+describe("revisão: ofertas agregadas", () => {
+  it("rejeita AggregateOffer mesmo com preço mínimo igual ao máximo", () => {
+    const v = evaluateSourcePage(
+      URL_A,
+      page({
+        ld: product({}, {
+          "@type": "AggregateOffer",
+          price: undefined,
+          lowPrice: "100",
+          highPrice: "100",
+          offers: [{ "@type": "Offer", price: "100", priceCurrency: "EUR", itemCondition: "https://schema.org/UsedCondition" }],
+        }),
+        text: "IVA incluído",
+      }),
+      TARGET,
+    );
+    expect(v.status).toBe("rejected");
+  });
+});

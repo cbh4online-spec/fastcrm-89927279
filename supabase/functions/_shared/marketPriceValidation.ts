@@ -241,12 +241,10 @@ export function readOffer(product: Node): OfferRead {
 
   for (const offer of offers) {
     const types = typesOf(offer);
+    // Uma oferta agregada resume várias ofertas (vendedores, estados, variantes) que não são validadas uma a uma.
     if (types.includes("AggregateOffer")) {
-      const low = parsePrice(offer.lowPrice);
-      const high = parsePrice(offer.highPrice);
-      if (low == null || high == null || low !== high) {
-        return { ok: false, reason: "intervalo de preços (várias ofertas ou variantes)" };
-      }
+      return { ok: false, reason: "oferta agregada de vários vendedores ou variantes (não é um preço único verificável)" };
+    }
     }
     if (USED_CONDITION.test(String(offer.itemCondition ?? ""))) {
       return { ok: false, reason: "artigo usado ou recondicionado" };
@@ -263,7 +261,7 @@ export function readOffer(product: Node): OfferRead {
     const amounts: Array<{ price: number; currency: string | null; vat: boolean | null }> = [];
     const offerCurrency = typeof offer.priceCurrency === "string" ? offer.priceCurrency : null;
     const offerVat = typeof offer.valueAddedTaxIncluded === "boolean" ? offer.valueAddedTaxIncluded : null;
-    const offerPrice = parsePrice(offer.price ?? (types.includes("AggregateOffer") ? offer.lowPrice : undefined));
+    const offerPrice = parsePrice(offer.price);
     if (offerPrice != null) amounts.push({ price: offerPrice, currency: offerCurrency, vat: offerVat });
 
     for (const spec of asArray(offer.priceSpecification)) {
