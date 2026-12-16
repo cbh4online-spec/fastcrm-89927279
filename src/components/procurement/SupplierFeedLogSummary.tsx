@@ -15,6 +15,9 @@ const eur = (v: SummaryLine["from"]) =>
 
 type Kind = "stock" | "eur" | "plain";
 
+/** Linhas mostradas por secção no ecrã (o resumo guarda a lista completa). */
+const UI_LIMIT = 500;
+
 function Section({ title, lines, total, kind }: { title: string; lines: SummaryLine[]; total: number; kind: Kind }) {
   if (!total) return null;
   return (
@@ -23,7 +26,7 @@ function Section({ title, lines, total, kind }: { title: string; lines: SummaryL
         {title} ({total})
       </p>
       <ul className="mt-1 space-y-0.5 max-h-48 overflow-auto">
-        {lines.map((l, i) => (
+        {lines.slice(0, UI_LIMIT).map((l, i) => (
           <li key={`${l.sku}-${i}`} className="flex gap-2">
             <span className="font-mono shrink-0">{l.sku}</span>
             <span className="truncate text-muted-foreground">
@@ -40,7 +43,9 @@ function Section({ title, lines, total, kind }: { title: string; lines: SummaryL
           </li>
         ))}
       </ul>
-      {total > lines.length && <p className="text-muted-foreground">… e mais {total - lines.length}.</p>}
+      {total > Math.min(lines.length, UI_LIMIT) && (
+        <p className="text-muted-foreground">… e mais {total - Math.min(lines.length, UI_LIMIT)}.</p>
+      )}
     </div>
   );
 }
