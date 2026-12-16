@@ -226,3 +226,6 @@ verify_jwt = false
 # Página pública do pagamento da loja; validado pelo token da encomenda.
 [functions.store-ifthenpay-status]
 verify_jwt = false
+
+[functions.supplier-feed-daily-sync]
+verify_jwt = false
