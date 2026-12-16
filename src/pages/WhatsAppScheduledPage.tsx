@@ -20,7 +20,9 @@ import {
   CheckCircle2,
   AlertTriangle,
   Clock,
+  Users,
 } from "lucide-react";
+import { scheduledTargetLabel } from "@/lib/whatsapp/inboxSchedule";
 import {
   useScheduledWhatsAppMessages,
   useCancelScheduledMessage,
@@ -49,7 +51,7 @@ function StatusBadge({ status }: { status: string }) {
 
 export default function WhatsAppScheduledPage() {
   const [tab, setTab] = useState<ScheduleStatusFilter>("pending");
-  const { data: list, isLoading } = useScheduledWhatsAppMessages(tab);
+  const { data: list, isLoading, error, refetch } = useScheduledWhatsAppMessages(tab);
   const cancelMut = useCancelScheduledMessage();
   const deleteMut = useDeleteScheduledMessage();
 
@@ -94,6 +96,11 @@ export default function WhatsAppScheduledPage() {
               <div className="py-16 flex items-center justify-center">
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>
+            ) : error ? (
+              <div className="py-16 px-4 text-center text-sm text-destructive space-y-3" role="alert">
+                <p>Não foi possível carregar as mensagens agendadas: {(error as Error).message || "erro desconhecido"}</p>
+                <Button variant="outline" size="sm" onClick={() => refetch()}>Tentar de novo</Button>
+              </div>
             ) : !list || list.length === 0 ? (
               <div className="py-16 text-center text-sm text-muted-foreground">
                 Sem mensagens nesta categoria.
@@ -112,7 +119,19 @@ export default function WhatsAppScheduledPage() {
                 <TableBody>
                   {list.map((m) => (
                     <TableRow key={m.id}>
-                      <TableCell className="font-medium text-sm">{m.to_phone}</TableCell>
+                      <TableCell className="font-medium text-sm">
+                        {(() => {
+                          const target = scheduledTargetLabel(m);
+                          if (!target.isGroup) return m.to_phone;
+                          return (
+                            <span className="flex items-center gap-1.5 min-w-0">
+                              <Users className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                              <span className="truncate">{target.label}</span>
+                              <span className="text-[10px] font-normal text-muted-foreground shrink-0">Grupo</span>
+                            </span>
+                          );
+                        })()}
+                      </TableCell>
                       <TableCell className="max-w-[380px]">
                         <p className="text-xs text-muted-foreground line-clamp-2 whitespace-pre-wrap">
                           {m.body}

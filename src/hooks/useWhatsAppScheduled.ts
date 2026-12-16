@@ -53,6 +53,54 @@ export function useScheduledWhatsAppMessages(status: ScheduleStatusFilter = "all
   });
 }
 
+/** Agendadas (pendentes) e falhadas desta conversa ou deste grupo, para mostrar no fim da conversa. */
+export function useConversationScheduledMessages(conversationId: string | null, groupId?: string | null) {
+  const { currentWorkspace } = useWorkspace();
+  return useQuery({
+    queryKey: ["whatsapp-scheduled", currentWorkspace?.id, "conversation", conversationId, groupId ?? null],
+    enabled: !!conversationId && !!currentWorkspace?.id,
+    staleTime: 15_000,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const safeGroup = groupId && /^[\w@.-]+-group$/.test(groupId) ? groupId : null;
+      let q = (supabase as any)
+        .from("whatsapp_scheduled_messages")
+        .select("*")
+        .eq("workspace_id", currentWorkspace!.id)
+        .in("status", ["pending", "failed"]);
+      q = safeGroup
+        ? q.or(`conversation_id.eq.${conversationId},group_id.eq."${safeGroup}"`)
+        : q.eq("conversation_id", conversationId);
+      const { data, error } = await q.order("scheduled_at", { ascending: true }).order("id", { ascending: true }).limit(50);
+      if (error) throw error;
+      return (data || []) as ScheduledWhatsAppMessage[];
+    },
+  });
+}
+
+/** Altera o texto e a hora de uma mensagem agendada que ainda está pendente e por reservar. */
+export function useUpdateScheduledMessage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { id: string; body: string; scheduled_at: string }) => {
+      const { data, error } = await (supabase as any)
+        .from("whatsapp_scheduled_messages")
+        .update({ body: input.body, scheduled_at: input.scheduled_at })
+        .eq("id", input.id)
+        .eq("status", "pending")
+        .filter("metadata->>browser_state", "is", null)
+        .select("id,status");
+      if (error) throw error;
+      if (!data?.length) throw new Error("Esta mensagem já não pode ser editada: já foi enviada, cancelada ou está a ser enviada.");
+      if (data[0].status !== "pending") throw new Error("A mensagem foi cancelada: este contacto tem pausa de contacto.");
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["whatsapp-scheduled"] });
+      toast.success("Mensagem agendada atualizada");
+    },
+  });
+}
+
 export interface ScheduleMessageInput {
   to_phone: string;
   body: string;
@@ -63,6 +111,11 @@ export interface ScheduleMessageInput {
   media_url?: string | null;
   media_mime_type?: string | null;
   timezone?: string;
+  /** Destino de grupo: `group_id` termina em `-group` e não há lead nem contacto. */
+  target_type?: "contact" | "lead" | "group";
+  group_id?: string | null;
+  /** messageId da Z-API da mensagem a citar. */
+  reply_to_message_id?: string | null;
   /** Dados extra (por exemplo a ficha de origem e quem despacha o envio). */
   metadata?: Record<string, unknown>;
 }
@@ -94,6 +147,9 @@ export function useScheduleWhatsAppMessage() {
           media_url: input.media_url ?? null,
           media_mime_type: input.media_mime_type ?? null,
           timezone: input.timezone ?? "Europe/Lisbon",
+          ...(input.target_type ? { target_type: input.target_type } : {}),
+          ...(input.group_id ? { group_id: input.group_id } : {}),
+          ...(input.reply_to_message_id ? { reply_to_message_id: input.reply_to_message_id } : {}),
           ...(input.metadata ? { metadata: input.metadata } : {}),
         })
         .select()

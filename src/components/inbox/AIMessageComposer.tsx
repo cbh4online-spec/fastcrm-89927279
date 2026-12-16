@@ -23,6 +23,8 @@ import {
   CheckSquare,
   Zap,
   Paperclip,
+  Reply,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -47,6 +49,7 @@ import { useCommunicationTemplates } from "@/hooks/useCommunicationTemplates";
 import { WhatsAppAttachmentTray } from "./WhatsAppAttachmentTray";
 import { useWhatsAppAttachmentSender } from "@/hooks/useWhatsAppAttachmentSender";
 import { ScheduleSendPopover } from "@/components/inbox/ScheduleSendPopover";
+import { QuotedMessage } from "@/components/inbox/QuotedMessage";
 import { addAttachments, type PendingAttachment } from "@/lib/whatsapp/attachmentSend";
 import { WA_ATTACHMENT_ACCEPT, WA_ATTACHMENT_MAX_FILES } from "../../../supabase/functions/_shared/whatsappAttachments";
 
@@ -62,6 +65,9 @@ interface AIMessageComposerProps {
   onSendAndResolve?: (message: string) => Promise<boolean | void>;
   /** Agendar a saída da mensagem (só texto). Devolve true quando ficou agendada. */
   onSchedule?: (message: string, scheduledAtIso: string) => Promise<boolean>;
+  /** Mensagem a que se está a responder (citada por cima da caixa de escrita). */
+  replyTo?: { author: string; preview: string } | null;
+  onCancelReply?: () => void;
   isSending?: boolean;
   disabled?: boolean;
 }
@@ -72,7 +78,7 @@ export interface AIMessageComposerRef {
 }
 
 export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageComposerProps>(
-  ({ conversationId, messages, leadData, opportunityData, channel, templateContext, onSend, onSendAndResolve, onSchedule, isSending, disabled }, ref) => {
+  ({ conversationId, messages, leadData, opportunityData, channel, templateContext, onSend, onSendAndResolve, onSchedule, replyTo, onCancelReply, isSending, disabled }, ref) => {
     // O rascunho pertence à conversa: guarda-se por conversa e repõe-se ao voltar a ela.
     const [message, setMessageState] = useState(() => getDraft(conversationId));
     const setMessage = useCallback(
@@ -677,6 +683,19 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
                 Não foi possível gerar sugestões. Tente novamente.
               </p>
             )}
+          </div>
+        )}
+
+        {replyTo && (
+          <div className="mb-2 flex items-start gap-2 rounded-md border bg-muted/40 px-3 py-2" role="status">
+            <Reply className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <div className="flex-1 min-w-0">
+              <p className="text-[11px] text-muted-foreground">A responder a</p>
+              <QuotedMessage author={replyTo.author} preview={replyTo.preview} />
+            </div>
+            <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onCancelReply} aria-label="Retirar citação" title="Retirar citação">
+              <X className="w-4 h-4" />
+            </Button>
           </div>
         )}
 

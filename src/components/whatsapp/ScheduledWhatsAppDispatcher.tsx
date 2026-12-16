@@ -168,7 +168,7 @@ export function ScheduledWhatsAppDispatcher() {
               continue;
             }
             if (route === "inbox") {
-              const sent = await inboxSendRef.current({ conversationId: row.conversation_id!, content: row.body });
+              const sent = await inboxSendRef.current({ conversationId: row.conversation_id!, content: row.body, replyToMessageId: row.reply_to_message_id?.trim() || null });
               const providerId = (sent as { external_message_id?: string | null } | undefined)?.external_message_id ?? null;
               await finish(reserved, { status: "sent", sent_at: new Date().toISOString(), external_message_id: providerId, last_error: null }, "sent");
               toast.success(`Mensagem agendada enviada a ${name}`);

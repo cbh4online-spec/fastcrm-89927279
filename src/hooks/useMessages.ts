@@ -122,12 +122,15 @@ export function useSendMessage() {
       attachments = [],
       isAutomated = false,
       skipSafetyCheck = false,
+      replyToMessageId = null,
     }: {
       conversationId: string;
       content: string;
       attachments?: MessageAttachment[];
       isAutomated?: boolean;
       skipSafetyCheck?: boolean;
+      /** messageId da Z-API da mensagem a citar (WhatsApp). */
+      replyToMessageId?: string | null;
     }) => {
       if (!currentWorkspace || !user) throw new Error("Not authenticated");
 
@@ -206,6 +209,7 @@ export function useSendMessage() {
             ...(isGroup ? { groupId } : { phone: recipientPhone }),
             messageType: "text",
             text: content,
+            ...(replyToMessageId ? { replyToMessageId } : {}),
           },
         });
 

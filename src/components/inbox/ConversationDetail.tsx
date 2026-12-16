@@ -49,9 +49,10 @@ import { AIMessageComposer, AIMessageComposerRef } from "./AIMessageComposer";
 import { useLeadContactPause } from "@/hooks/useLeadContactPause";
 import { contactPauseState } from "@/lib/leads/contactPauseDisplay";
 import { useContactPauseConfirm } from "@/hooks/useContactPauseConfirm";
-import { ConversationScheduledBanner } from "@/components/inbox/ConversationScheduledBanner";
+import { ConversationScheduledMessages } from "@/components/inbox/ConversationScheduledMessages";
 import { useScheduleWhatsAppMessage } from "@/hooks/useWhatsAppScheduled";
-import { BROWSER_DISPATCH, INBOX_SCHEDULE_SOURCE } from "@/lib/whatsapp/scheduledSend";
+import { buildInboxScheduleRow } from "@/lib/whatsapp/inboxSchedule";
+import { quotedReferenceId, replyPreviewText, replyTargetFromMessage, type ReplyTarget } from "@/lib/inbox/messageReply";
 import { ContactPauseBanner } from "@/components/leads/ContactPauseBanner";
 import { AutopilotDraftBanner } from "./AutopilotDraftBanner";
 import { ConversationTagBar } from "./ConversationTagBar";
@@ -110,6 +111,26 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   const [showButtonsDialog, setShowButtonsDialog] = useState(false);
   const [showScheduleDialog, setShowScheduleDialog] = useState(false);
   const [showTicketDialog, setShowTicketDialog] = useState(false);
+  // Resposta a uma mensagem concreta (só em grupos): fica citada por cima da caixa de escrita.
+  const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
+  useEffect(() => setReplyTo(null), [conversationId]);
+  const isGroup = isGroupConversation(conversation as any);
+  const messageAuthor = useCallback(
+    (m: { direction: string; metadata?: unknown }) =>
+      m.direction === "outbound" ? "Você" : groupMessageSender(m.metadata) || "Participante",
+    [],
+  );
+  // Mensagens por identificador do WhatsApp, para mostrar o excerto de cada citação.
+  const quoteIndex = useMemo(() => {
+    const index = new Map<string, { author: string; preview: string }>();
+    if (!isGroup) return index;
+    for (const m of messages ?? []) {
+      const id = (m as { external_message_id?: string | null }).external_message_id;
+      if (id) index.set(id, { author: messageAuthor(m as any), preview: replyPreviewText(m.content) });
+    }
+    return index;
+  }, [messages, isGroup, messageAuthor]);
+  const resolveQuote = useCallback((id: string) => quoteIndex.get(id) ?? null, [quoteIndex]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<AIMessageComposerRef>(null);
   const trackedConvId = useRef<string | null>(null);
@@ -168,7 +189,8 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
     // Lead em pausa: pedir confirmação; «Cancelar» mantém o texto no compositor.
     if (!(await pauseConfirm.confirm())) return false;
     try {
-      await sendMessage.mutateAsync({ conversationId, content });
+      await sendMessage.mutateAsync({ conversationId, content, replyToMessageId: replyTo?.externalId ?? null });
+      setReplyTo(null);
       return true;
     } catch (error) {
       if (error instanceof WhatsAppWebFallbackError) {
@@ -200,36 +222,21 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
       return false;
     }
     if (!(await pauseConfirm.confirm())) return false;
-    const meta = ((conversation as any).channel_metadata ?? {}) as Record<string, any>;
-    const isGroup = isGroupConversation(conversation as any);
-    const leadId = (conversation as any).lead?.id ?? conversation.lead_id ?? null;
-    const contactId = (conversation as any).contact_id ?? null;
-    const target = isGroup
-      ? (meta.group_id as string) || conversation.external_thread_id || ""
-      : (meta.phone as string) || (conversation as any).lead?.phone || conversation.external_thread_id || "";
-    if (!target) {
+    const row = buildInboxScheduleRow({
+      conversationId,
+      conversation: conversation as any,
+      content,
+      scheduledAtIso,
+      replyToMessageId: replyTo?.externalId ?? null,
+      pauseConfirmed: pauseState === "soft",
+    });
+    if (!row) {
       toast.error("Esta conversa não tem número de destino para agendar.");
       return false;
     }
     try {
-      await scheduleMessage.mutateAsync({
-        to_phone: target,
-        body: content,
-        scheduled_at: scheduledAtIso,
-        conversation_id: conversationId,
-        lead_id: leadId,
-        contact_id: contactId,
-        metadata: {
-          dispatch: BROWSER_DISPATCH,
-          source: INBOX_SCHEDULE_SOURCE,
-          // A pessoa confirmou «Enviar mesmo assim»: sem isto a base de dados cancela o agendamento.
-          ...(pauseState === "soft" ? { contact_pause_confirmed: true } : {}),
-          is_group: isGroup,
-          entity_type: leadId ? "lead" : contactId ? "contact" : null,
-          entity_id: leadId ?? contactId,
-          entity_name: groupDisplayName(conversation as any) || (conversation as any).lead?.name || (conversation as any).contact?.name || null,
-        },
-      });
+      await scheduleMessage.mutateAsync(row);
+      setReplyTo(null);
       return true;
     } catch {
       return false;
@@ -247,6 +254,13 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  const startReply = (message: { external_message_id?: string | null; content?: string | null; direction: string; metadata?: unknown }) => {
+    const target = replyTargetFromMessage(message, messageAuthor(message));
+    if (!target) return;
+    setReplyTo(target);
+    composerRef.current?.focus();
+  };
 
   const handleStatusChange = async (status: "open" | "closed" | "pending" | "archived") => {
     if (!conversationId) return;
@@ -604,6 +618,12 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                       companyName="Você"
                       showTimestamp={true}
                       onUseSuggestedReply={(text) => composerRef.current?.setMessage(text)}
+                      onReply={isGroup && (message as any).external_message_id ? () => startReply(message as any) : undefined}
+                      quoted={(() => {
+                        if (!isGroup) return null;
+                        const ref = quotedReferenceId((message as { metadata?: unknown }).metadata);
+                        return ref ? resolveQuote(ref) ?? { author: "Mensagem citada", preview: "Mensagem anterior, fora desta conversa carregada." } : null;
+                      })()}
                       onCreateTaskFromAudio={(title, description, priority) => {
                         const params = new URLSearchParams({
                           title,
@@ -617,9 +637,18 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                   </div>
                 );
               })}
-              <div ref={messagesEndRef} />
             </div>
           )}
+          {conversation.channel === "whatsapp" && (
+            <div className="px-4 md:px-6 pb-4 min-w-0 max-w-3xl mx-auto w-full">
+              <ConversationScheduledMessages
+                conversationId={conversationId}
+                groupId={isGroup ? conversation.external_thread_id : null}
+                resolveQuote={resolveQuote}
+              />
+            </div>
+          )}
+          <div ref={messagesEndRef} />
         </ScrollArea>
 
         {/* Rascunho do Auto-Pilot: só vai para o compositor; a pessoa envia */}
@@ -629,7 +658,6 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
         />
 
         <ContactPauseBanner pause={contactPause} className="mx-3 mb-2 w-auto" />
-        {conversation.channel === "whatsapp" && <ConversationScheduledBanner conversationId={conversationId} />}
         {pauseConfirm.dialog}
 
         {/* AI Message Composer */}
@@ -644,6 +672,8 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
           templateContext={templateContext}
           onSend={handleSendMessage}
           onSchedule={conversation.channel === "whatsapp" ? handleScheduleMessage : undefined}
+          replyTo={replyTo}
+          onCancelReply={() => setReplyTo(null)}
           isSending={sendMessage.isPending}
           disabled={igWindowExpired}
         />

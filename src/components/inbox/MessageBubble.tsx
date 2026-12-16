@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
-import { FileText, Paperclip, Download, Info, AlertCircle, RotateCcw } from "lucide-react";
+import { FileText, Paperclip, Download, Info, AlertCircle, RotateCcw, Reply } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import { WhatsAppProductMessageCard } from "@/components/whatsapp-pro/WhatsAppPr
 import { WhatsAppAudioMessageCard } from "@/components/whatsapp-pro/WhatsAppAudioMessageCard";
 import { InlineMessageTranslator } from "./InlineMessageTranslator";
 import { InboxAttachmentView, isAttachmentPlaceholder, type InboxAttachmentData } from "./InboxAttachmentView";
+import { QuotedMessage } from "./QuotedMessage";
+import { useSwipeToReply } from "@/hooks/useSwipeToReply";
 import { readableZapiMessage } from "../../../supabase/functions/_shared/zapiMessageContent";
 interface MessageBubbleProps {
   message: {
@@ -38,6 +40,10 @@ interface MessageBubbleProps {
   onRetry?: (messageContent: string) => void;
   onUseSuggestedReply?: (text: string) => void;
   onCreateTaskFromAudio?: (title: string, description: string, priority: string | null) => void;
+  /** Responder a esta mensagem (botão, ou deslizar para a direita em ecrãs táteis). */
+  onReply?: () => void;
+  /** Mensagem que esta mensagem cita. */
+  quoted?: { author: string; preview: string } | null;
 }
 
 export function MessageBubble({
@@ -49,7 +55,25 @@ export function MessageBubble({
   onRetry,
   onUseSuggestedReply,
   onCreateTaskFromAudio,
+  onReply,
+  quoted,
 }: MessageBubbleProps) {
+  const swipe = useSwipeToReply(onReply);
+  const swipeStyle = swipe.offset ? { transform: `translateX(${swipe.offset}px)` } : undefined;
+  const replyButton = onReply ? (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="h-8 w-8 shrink-0 text-muted-foreground opacity-70 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+      onClick={onReply}
+      aria-label="Responder"
+      title="Responder"
+    >
+      <Reply className="w-4 h-4" />
+    </Button>
+  ) : null;
+  const quotedBlock = quoted ? <QuotedMessage author={quoted.author} preview={quoted.preview} className="mb-1.5" /> : null;
   const readable = readableZapiMessage(message);
   message = { ...message, content: readable.content, message_type: readable.messageType,
     media_url: readable.mediaUrl, attachments: readable.attachments as InboxAttachmentData[] };
@@ -94,7 +118,8 @@ export function MessageBubble({
   if (isOutbound) {
     // Outbound message (sent by company) - aligned right
     return (
-      <div className="flex justify-end mb-3 group">
+      <div className="flex justify-end items-center gap-1 mb-3 group" style={swipeStyle} {...swipe.handlers}>
+        {replyButton}
         <div className="max-w-[78%] flex flex-col items-end">
           {/* Bubble */}
           <div className={cn(
@@ -103,6 +128,7 @@ export function MessageBubble({
               ? "border border-destructive/50 bg-destructive/5"
               : "bg-primary/10 border border-primary/20 text-foreground"
           )}>
+            {quotedBlock}
             {isAudio ? (
               <WhatsAppAudioMessageCard
                 messageId={message.id}
@@ -171,7 +197,7 @@ export function MessageBubble({
 
   // Inbound message (received) - aligned left
   return (
-    <div className="flex gap-2.5 mb-3 group">
+    <div className="flex gap-2.5 mb-3 group" style={swipeStyle} {...swipe.handlers}>
       <Avatar className="h-8 w-8 flex-shrink-0 mt-0.5">
         <AvatarImage src={senderAvatar} />
         <AvatarFallback className="text-xs bg-primary/10 text-primary">
@@ -181,7 +207,9 @@ export function MessageBubble({
 
       <div className="flex-1 min-w-0 max-w-[82%]">
         {/* Bubble */}
-        <div className="bg-muted/70 border border-border/50 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-sm inline-block max-w-full">
+        <div className="flex items-center gap-1">
+        <div className="bg-muted/70 border border-border/50 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-sm inline-block max-w-full min-w-0">
+          {quotedBlock}
           {isAudio ? (
             <WhatsAppAudioMessageCard
               messageId={message.id}
@@ -212,6 +240,8 @@ export function MessageBubble({
               {attachments.map((att, idx) => renderAttachment(att, idx))}
             </div>
           )}
+        </div>
+        {replyButton}
         </div>
 
         {/* Footer: sender + time (single source) */}
