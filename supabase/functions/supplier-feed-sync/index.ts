@@ -343,7 +343,22 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
               if (finalSalePrice) updatePayload.base_price = finalSalePrice
               if (finalCost) updatePayload.direct_cost = finalCost
               if (hasStock) updatePayload.stock_quantity = stock
-              if (catalogStockStatus) updatePayload.stock_status = catalogStockStatus
+              if (catalogStockStatus === 'out_of_stock') {
+                // Esgotado neste fornecedor: só fica esgotado no catálogo se nenhum outro
+                // fornecedor ligado ao produto ainda tiver stock.
+                let otherSuppliers = supabase
+                  .from('supplier_products')
+                  .select('id')
+                  .eq('product_id', existingProduct.id)
+                  .or('reported_stock_level.in.(high,low),reported_stock_qty.gt.0')
+                  .limit(1)
+                if (feed.supplier_id) otherSuppliers = otherSuppliers.neq('supplier_id', feed.supplier_id)
+                const { data: stockedElsewhere, error: otherStockError } = await otherSuppliers
+                if (otherStockError) throw otherStockError
+                updatePayload.stock_status = stockedElsewhere && stockedElsewhere.length > 0 ? 'available' : 'out_of_stock'
+              } else if (catalogStockStatus) {
+                updatePayload.stock_status = catalogStockStatus
+              }
               if (brand) updatePayload.brand = brand
               else if (attributeBrand) updatePayload.brand = attributeBrand
 
