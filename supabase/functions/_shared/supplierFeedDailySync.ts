@@ -273,7 +273,8 @@ export interface SyncSummary {
   }
 }
 
-export const SUMMARY_DETAIL_LIMIT = 300
+/** Linhas guardadas por tipo no resumo (lista completa para rever; o email mostra 50). */
+export const SUMMARY_DETAIL_LIMIT = 20000
 
 export function emptySummary(dryRun: boolean): SyncSummary {
   return {
