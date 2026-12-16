@@ -1,55 +1,16 @@
 import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
-import { logAIUsage } from "../_shared/ai-instrumentation.ts";
-
-// ── AI usage logging helper ───────────────────────────────────────────────────
-async function __loggedAIFetch(
-  workspaceId: string | null,
-  feature: string,
-  init: RequestInit
-): Promise<Response> {
-  const start = Date.now();
-  const url = "https://ai.gateway.lovable.dev/v1/chat/completions";
-  const body = init.body ? JSON.parse(init.body as string) : {};
-  const model = body.model || "google/gemini-3-flash-preview";
-  let response: Response;
-  try {
-    response = await fetch(url, init);
-  } catch (e) {
-    if (workspaceId) {
-      logAIUsage({
-        workspace_id: workspaceId,
-        feature,
-        model,
-        tokens_input: 0,
-        tokens_output: 0,
-        latency_ms: Date.now() - start,
-        was_error: true,
-        error_type: "network",
-      });
-    }
-    throw e;
-  }
-
-  if (!workspaceId) return response;
-
-  const clone = response.clone();
-  clone.json().then((data: any) => {
-    logAIUsage({
-      workspace_id: workspaceId,
-      feature,
-      model,
-      tokens_input: data?.usage?.prompt_tokens ?? 0,
-      tokens_output: data?.usage?.completion_tokens ?? 0,
-      latency_ms: Date.now() - start,
-      was_error: !response.ok,
-      error_type: response.ok ? undefined : `http_${response.status}`,
-    });
-  }).catch(() => {});
-
-  return response;
-}
+import {
+  decideMarketPrice,
+  evaluateSourcePage,
+  excludedHostReason,
+  hostOf,
+  hasUsableReference,
+  textMentionsReference,
+  type ReferenceTarget,
+  type SourceVerdict,
+} from "../_shared/marketPriceValidation.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -62,15 +23,16 @@ const PARALLEL_GATEWAY = "https://connector-gateway.lovable.dev/parallel";
 /** Margem mínima de segurança quando não existe regra configurada. */
 const DEFAULT_MIN_MARGIN_PCT = 15;
 
-/** Desconto aplicado ao concorrente mais barato (1% abaixo). */
-const UNDERCUT_FACTOR = 0.99;
+/** Máximo de páginas lidas e validadas por artigo. */
+const MAX_PAGES_TO_VALIDATE = 10;
 
 type Competitor = {
   name: string;
   price: number;
   url: string;
-  vat_included?: boolean | null;
+  vat_included: boolean;
   collected_at: string;
+  reason: string;
 };
 
 function json(body: unknown, status = 200) {
@@ -78,14 +40,6 @@ function json(body: unknown, status = 200) {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-}
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return "";
-  }
 }
 
 type PageHit = { url: string; title?: string; excerpts: string[] };
@@ -201,88 +155,65 @@ async function searchRetailPages(
   }
 }
 
-/** Lê os blocos Schema.org/JSON-LD da página e devolve o preço estruturado declarado. */
-function extractStructuredPrice(html: string): { price: number; currency: string | null } | null {
-  const blocks = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
-  const found: Array<{ price: number; currency: string | null }> = [];
-
-  const visit = (node: unknown) => {
-    if (!node || typeof node !== "object") return;
-    if (Array.isArray(node)) {
-      node.forEach(visit);
-      return;
-    }
-    const obj = node as Record<string, unknown>;
-    const rawPrice = obj.price ?? obj.lowPrice;
-    if (rawPrice !== undefined && rawPrice !== null) {
-      const num = Number(String(rawPrice).replace(",", "."));
-      if (Number.isFinite(num) && num > 0 && num < 1_000_000) {
-        const cur = typeof obj.priceCurrency === "string" ? obj.priceCurrency : null;
-        found.push({ price: Math.round(num * 100) / 100, currency: cur });
-      }
-    }
-    for (const value of Object.values(obj)) visit(value);
-  };
-
-  for (const block of blocks) {
-    try {
-      visit(JSON.parse(block[1].trim()));
-    } catch {
-      // bloco inválido: ignorar
+/**
+ * Lê cada página candidata e valida-a no servidor (referência, oferta, moeda, IVA).
+ * Nenhuma página sem a referência exata é usada como alternativa.
+ */
+async function validatePages(pages: PageHit[], target: ReferenceTarget): Promise<SourceVerdict[]> {
+  const verdicts: SourceVerdict[] = [];
+  const candidates: PageHit[] = [];
+  for (const page of pages) {
+    const excluded = excludedHostReason(page.url);
+    if (excluded) {
+      verdicts.push({ url: page.url, host: hostOf(page.url), status: "rejected", reason: excluded });
+    } else {
+      candidates.push(page);
     }
   }
 
-  const euro = found.filter((f) => !f.currency || f.currency.toUpperCase() === "EUR");
-  if (!euro.length) return null;
-  euro.sort((a, b) => a.price - b.price);
-  return euro[0];
-}
+  // Primeiro as páginas cujo resultado de pesquisa já mostra a referência exata.
+  const mentions = (p: PageHit) => !!textMentionsReference(`${p.url} ${p.title ?? ""} ${p.excerpts.join(" ")}`, target);
+  candidates.sort((a, b) => Number(mentions(b)) - Number(mentions(a)));
 
-function normalizeRef(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
-}
+  const toRead = candidates.slice(0, MAX_PAGES_TO_VALIDATE);
+  for (const page of candidates.slice(MAX_PAGES_TO_VALIDATE)) {
+    verdicts.push({
+      url: page.url,
+      host: hostOf(page.url),
+      status: "rejected",
+      reason: `não analisada (limite de ${MAX_PAGES_TO_VALIDATE} páginas por artigo)`,
+    });
+  }
 
-/** Mantém apenas páginas onde a referência exata aparece no URL, título ou conteúdo. */
-function filterRelevantPages(pages: PageHit[], sku: string | null): PageHit[] {
-  if (!sku) return pages;
-  const ref = normalizeRef(sku);
-  if (ref.length < 5) return pages;
-  const relevant = pages.filter((p) => {
-    const haystack = normalizeRef(`${p.url} ${p.title ?? ""} ${p.excerpts.join(" ")}`);
-    return haystack.includes(ref);
-  });
-  return relevant.length ? relevant : pages;
-}
-
-/** Enriquece as páginas com o preço declarado em Schema.org quando o excerto não o traz. */
-async function enrichWithStructuredPrices(pages: PageHit[]): Promise<PageHit[]> {
-  const targets = pages.slice(0, 12);
-  const enriched = await Promise.all(
-    targets.map(async (page) => {
-      const hasPrice = page.excerpts.some((e) => /(\d+[.,]\d{2}\s*€|€\s*\d+[.,]\d{2}|EUR\s*\d)/.test(e));
-      if (hasPrice) return page;
+  const read = await Promise.all(
+    toRead.map(async (page): Promise<SourceVerdict> => {
+      const base = { url: page.url, host: hostOf(page.url) };
       try {
         const resp = await fetch(page.url, {
-          headers: { "User-Agent": "Mozilla/5.0 (compatible; FastCRM/1.0)" },
+          headers: {
+            "User-Agent": "Mozilla/5.0 (compatible; FastCRM/1.0)",
+            "Accept-Language": "pt-PT,pt;q=0.9",
+          },
+          redirect: "follow",
           signal: AbortSignal.timeout(12000),
         });
-        if (!resp.ok) return page;
-        const html = (await resp.text()).slice(0, 900_000);
-        const structured = extractStructuredPrice(html);
-        if (!structured) return page;
-        return {
-          ...page,
-          excerpts: [
-            ...page.excerpts,
-            `Preço declarado nos dados estruturados desta página (Schema.org): ${structured.price.toFixed(2)} ${structured.currency ?? "EUR"}`,
-          ],
-        };
+        if (!resp.ok) {
+          await resp.body?.cancel();
+          return { ...base, status: "rejected", reason: `página não acessível para validação (HTTP ${resp.status})` };
+        }
+        const type = resp.headers.get("content-type") ?? "";
+        if (!/html/i.test(type)) {
+          await resp.body?.cancel();
+          return { ...base, status: "rejected", reason: "não é uma página web de loja" };
+        }
+        const html = (await resp.text()).slice(0, 1_500_000);
+        return evaluateSourcePage(page.url, html, target);
       } catch {
-        return page;
+        return { ...base, status: "rejected", reason: "página não acessível para validação (tempo esgotado ou bloqueio)" };
       }
-    })
+    }),
   );
-  return [...enriched, ...pages.slice(12)];
+  return [...read, ...verdicts];
 }
 
 /** Débito autoritário de créditos no workspace do cliente. */
@@ -311,12 +242,6 @@ async function debitCredits(
   return { ok: true, consumed: row.credits_consumed, balance: row.balance_remaining };
 }
 
-function median(values: number[]): number {
-  const s = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(s.length / 2);
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
-}
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -339,7 +264,6 @@ Deno.serve(async (req) => {
     const productId = typeof payload.product_id === "string" ? payload.product_id : "";
     const sku = typeof payload.sku === "string" && payload.sku.trim() ? payload.sku.trim().slice(0, 80) : null;
     const barcode = typeof payload.barcode === "string" && payload.barcode.trim() ? payload.barcode.trim().slice(0, 40) : null;
-    const category = typeof payload.category === "string" ? payload.category.slice(0, 120) : null;
     const brand = typeof payload.brand === "string" && payload.brand.trim() ? payload.brand.trim().slice(0, 80) : null;
     const costPrice = typeof payload.cost_price === "number" && payload.cost_price > 0 ? payload.cost_price : null;
     const minMarginPct = typeof payload.min_margin_pct === "number" && payload.min_margin_pct >= 0
@@ -349,7 +273,6 @@ Deno.serve(async (req) => {
     const vatRate = typeof payload.vat_rate === "number" && payload.vat_rate >= 0 && payload.vat_rate < 100
       ? payload.vat_rate
       : 23;
-
 
     if (!productName || !workspaceId || !productId) {
       return json({ error: "product_name, workspace_id e product_id são obrigatórios" }, 400);
@@ -362,6 +285,20 @@ Deno.serve(async (req) => {
       .eq("user_id", user.id)
       .maybeSingle();
     if (!membership) return json({ error: "Not a workspace member" }, 403);
+
+    // Sem SKU (4+ caracteres) ou código de barras válido não há forma de confirmar o artigo: não pesquisa nem cobra.
+    const target: ReferenceTarget = { sku, barcode, productName };
+    if (!hasUsableReference(target)) {
+      return json({
+        success: true,
+        grounded: false,
+        price_status: "not_confirmed",
+        competitors: [],
+        source_checks: [],
+        market_summary:
+          "Preço não confirmado: o artigo não tem uma referência (SKU) nem um código de barras suficientemente específicos para confirmar a loja certa.",
+      });
+    }
 
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -395,169 +332,47 @@ Deno.serve(async (req) => {
       return json({
         success: true,
         grounded: false,
+        price_status: "not_confirmed",
         competitors: [],
+        source_checks: [],
         market_summary: sku
-          ? `Nenhuma loja encontrada com a referência ${sku}. Não foi estimado nenhum preço.`
-          : "Nenhuma loja encontrada para este artigo. Não foi estimado nenhum preço.",
+          ? `Preço não confirmado: nenhuma loja encontrada com a referência ${sku}. Não foi estimado nenhum preço.`
+          : "Preço não confirmado: nenhuma loja encontrada para este artigo. Não foi estimado nenhum preço.",
         credits_consumed: debit.consumed,
         credits_balance: debit.balance,
       });
     }
 
-    // 2) Filtro de relevância + leitura dos dados estruturados (Schema.org)
-    const relevant = filterRelevantPages(discovered, sku);
-    const pages = await enrichWithStructuredPrices(relevant);
+    // 2) Validação no servidor de cada página: só preços comprovadamente do artigo certo
+    const verdicts = await validatePages(discovered, target);
+    const decision = decideMarketPrice({ verdicts, costPrice, vatRate, minMarginPct });
+    const sourceChecks = decision.verdicts;
 
-    const allowedUrls = new Set(pages.map((p) => p.url));
-    const context = pages
-      .map((p, i) => `[Fonte ${i + 1}] URL: ${p.url}\nTítulo: ${p.title ?? "N/A"}\nConteúdo: ${p.excerpts.join(" \u2022 ").slice(0, 1500)}`)
-      .join("\n\n---\n\n");
-
-    // 3) Extração estritamente ancorada nas fontes
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) return json({ error: "AI not configured" }, 500);
-
-    const systemPrompt = `És um extrator de preços. Regras absolutas:
-1. Só podes devolver preços que estejam LITERALMENTE escritos no conteúdo das fontes fornecidas, incluindo os preços indicados como "Preço declarado nos dados estruturados desta página (Schema.org)" — esses são preços reais da loja e devem ser usados.
-2. É PROIBIDO estimar, arredondar por categoria, inferir ou inventar qualquer valor.
-3. Cada preço tem de vir acompanhado do URL exato da fonte onde aparece (copiado da lista).
-4. Ignora páginas que vendam apenas acessórios, packs de várias unidades, produtos usados ou artigos diferentes da referência pedida.
-5. Ignora páginas institucionais, comparadores genéricos, listas de lojas físicas, redes sociais e páginas sem a referência pedida.
-6. Se nenhuma fonte contiver um preço verificável para este artigo, devolve a lista de concorrentes vazia.
-Responde em português de Portugal.`;
-
-    const userPrompt = `Artigo: ${productName}
-${sku ? `Referência (SKU): ${sku}` : ""}
-${barcode ? `Código de barras (EAN): ${barcode}` : ""}
-${brand ? `Marca: ${brand}` : ""}
-${category ? `Categoria: ${category}` : ""}
-
-Fontes recolhidas:
-${context}`;
-
-    const aiResp = await __loggedAIFetch(workspaceId, "ai-market-price-research", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-        tools: [
-          {
-            type: "function",
-            function: {
-              name: "extract_real_prices",
-              description: "Devolve apenas preços literalmente presentes nas fontes fornecidas",
-              parameters: {
-                type: "object",
-                properties: {
-                  competitors: {
-                    type: "array",
-                    items: {
-                      type: "object",
-                      properties: {
-                        name: { type: "string", description: "Nome da loja/distribuidor" },
-                        price: { type: "number", description: "Preço em euros tal como aparece na fonte" },
-                        url: { type: "string", description: "URL exato copiado da lista de fontes" },
-                        vat_included: { type: "boolean", description: "Verdadeiro se o preço inclui IVA" },
-                      },
-                      required: ["name", "price", "url"],
-                    },
-                  },
-                  market_summary: { type: "string", description: "Resumo factual em português, sem estimativas" },
-                },
-                required: ["competitors", "market_summary"],
-              },
-            },
-          },
-        ],
-        tool_choice: { type: "function", function: { name: "extract_real_prices" } },
-      }),
-    });
-
-    if (!aiResp.ok) {
-      if (aiResp.status === 429) return json({ error: "Demasiados pedidos. Tente novamente em instantes." }, 429);
-      if (aiResp.status === 402) return json({ error: "Créditos de IA esgotados." }, 402);
-      throw new Error(`AI gateway error: ${aiResp.status}`);
-    }
-
-    const aiData = await aiResp.json();
-    const args = aiData.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
-    const extracted = args ? JSON.parse(args) : { competitors: [], market_summary: "" };
-
-    const now = new Date().toISOString();
-    let competitors: Competitor[] = (Array.isArray(extracted.competitors) ? extracted.competitors : [])
-      .filter((c: any) => typeof c?.url === "string" && allowedUrls.has(c.url))
-      .filter((c: any) => typeof c?.price === "number" && c.price > 0 && c.price < 1_000_000)
-      .map((c: any) => ({
-        name: String(c.name || hostOf(c.url) || "Loja").slice(0, 120),
-        price: Math.round(c.price * 100) / 100,
-        url: c.url,
-        vat_included: typeof c.vat_included === "boolean" ? c.vat_included : null,
-        collected_at: now,
-      }));
-
-    // Um preço por domínio (o mais barato)
-    const byHost = new Map<string, Competitor>();
-    for (const c of competitors) {
-      const h = hostOf(c.url) || c.url;
-      const prev = byHost.get(h);
-      if (!prev || c.price < prev.price) byHost.set(h, c);
-    }
-    competitors = [...byHost.values()];
-
-    // 3) Filtro anti-outliers
-    if (competitors.length >= 3) {
-      const med = median(competitors.map((c) => c.price));
-      competitors = competitors.filter((c) => c.price >= med * 0.3 && c.price <= med * 3);
-    }
-    if (costPrice) {
-      competitors = competitors.filter((c) => c.price >= costPrice * 0.5);
-    }
-    competitors.sort((a, b) => a.price - b.price);
-
-    if (!competitors.length) {
+    if (decision.status !== "confirmed" || !decision.market || !decision.suggestion) {
       return json({
         success: true,
         grounded: false,
+        price_status: "not_confirmed",
         competitors: [],
-        market_summary: sku
-          ? `Nenhum preço verificável encontrado para a referência ${sku}. Nada foi estimado.`
-          : "Nenhum preço verificável encontrado. Nada foi estimado.",
-        sources: pages.map((p) => p.url),
+        market_summary: decision.summary,
+        source_checks: sourceChecks,
+        sources: sourceChecks.map((v) => v.url),
         credits_consumed: debit.consumed,
         credits_balance: debit.balance,
       });
     }
 
-    const prices = competitors.map((c) => c.price);
-    const marketMin = prices[0];
-    const marketMax = prices[prices.length - 1];
-    const marketAvg = Math.round((prices.reduce((a, b) => a + b, 0) / prices.length) * 100) / 100;
-
-    // 4) Proteção de margem — os preços de mercado são PVP c/IVA, o custo é líquido
-    const toNet = (gross: number) => Math.round((gross / (1 + vatRate / 100)) * 100) / 100;
-    const toGross = (net: number) => Math.round(net * (1 + vatRate / 100) * 100) / 100;
-
-    const undercutGross = Math.round(marketMin * UNDERCUT_FACTOR * 100) / 100;
-    const undercutNet = toNet(undercutGross);
-    const floorNet = costPrice ? Math.ceil((costPrice / (1 - minMarginPct / 100)) * 100) / 100 : null;
-    const marginBlocked = !!(floorNet && undercutNet < floorNet);
-    const suggestedNet = marginBlocked ? floorNet! : undercutNet;
-    const suggestedPrice = marginBlocked ? toGross(floorNet!) : undercutGross;
-    const suggestedMarginPct = costPrice
-      ? Math.round(((suggestedNet - costPrice) / suggestedNet) * 1000) / 10
-      : null;
-
-    const marginNote = marginBlocked
-      ? ` Atenção: acompanhar o concorrente mais barato (${marketMin.toFixed(2)} € c/IVA) violaria a margem mínima de ${minMarginPct}%. O preço sugerido foi travado em ${suggestedPrice.toFixed(2)} € c/IVA (${suggestedNet.toFixed(2)} € s/IVA).`
-      : "";
-
+    const now = new Date().toISOString();
+    const competitors: Competitor[] = decision.accepted.map((v) => ({
+      name: (v.host || "Loja").slice(0, 120),
+      price: v.price!,
+      url: v.url,
+      vat_included: true,
+      collected_at: now,
+      reason: v.reason,
+    }));
+    const { min: marketMin, max: marketMax, avg: marketAvg } = decision.market;
+    const s = decision.suggestion;
 
     await admin.from("product_market_research").insert({
       workspace_id: workspaceId,
@@ -566,28 +381,30 @@ ${context}`;
       market_min_price: marketMin,
       market_max_price: marketMax,
       competitors_json: competitors,
-      suggested_price: suggestedPrice,
-      suggested_margin_pct: suggestedMarginPct,
-      research_source: "parallel_grounded",
-      model_used: "gemini-3-flash-preview",
+      suggested_price: s.gross,
+      suggested_margin_pct: s.marginPct,
+      research_source: "validated_sources_v2",
+      model_used: null,
     });
 
     return json({
       success: true,
       grounded: true,
+      price_status: "confirmed",
       market_avg_price: marketAvg,
       market_min_price: marketMin,
       market_max_price: marketMax,
-      suggested_price: suggestedPrice,
-      suggested_price_net: suggestedNet,
+      suggested_price: s.gross,
+      suggested_price_net: s.net,
+      suggestion_rule: s.rule,
       vat_rate: vatRate,
-      suggested_margin_pct: suggestedMarginPct,
-      margin_blocked: marginBlocked,
+      suggested_margin_pct: s.marginPct,
+      margin_blocked: s.marginBlocked,
       min_margin_pct: minMarginPct,
-
       competitors,
-      sources: pages.map((p) => p.url),
-      market_summary: String(extracted.market_summary || "").slice(0, 1000) + marginNote,
+      source_checks: sourceChecks,
+      sources: sourceChecks.map((v) => v.url),
+      market_summary: decision.summary,
       credits_consumed: debit.consumed,
       credits_balance: debit.balance,
     });
