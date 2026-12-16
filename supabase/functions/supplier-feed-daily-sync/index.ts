@@ -2,7 +2,7 @@
  * supplier-feed-daily-sync — sincronização diária de um feed de fornecedor (Visiotech) com o catálogo.
  *
  * Chamadas (POST JSON):
- *  - agendador interno (pg_cron, cabeçalho x-cron-secret) `{ action: "tick" }`: corre os feeds com
+ *  - agendador (pg_cron com cabeçalho x-cron-secret, ou o agendador gerido com a chave service role) `{ action: "tick" }`: corre os feeds com
  *    `auto_sync_enabled` que já passaram do intervalo (`sync_interval_hours`, 24 h por omissão);
  *  - gestor do workspace (sessão do utilizador) `{ feed_id, dry_run? }`: corre já; `dry_run` só calcula.
  *
@@ -454,10 +454,17 @@ Deno.serve(async (req) => {
   }
 
   // Agendador interno: corre os feeds automáticos em atraso, um de cada vez.
+  // Aceita o segredo em _cron_config (pg_cron) ou a chave service role (agendador gerido da plataforma),
+  // como a supplier-stock-sync.
   const cronSecret = req.headers.get("x-cron-secret") ?? "";
-  if (cronSecret) {
-    const { data: cfg } = await admin.from("_cron_config").select("value").eq("key", SECRET_KEY).maybeSingle();
-    if (!cfg?.value || cfg.value !== cronSecret) return json({ success: false, error: "forbidden" }, 403);
+  const bearer = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const byServiceKey = body.action === "tick" && !!serviceKey && bearer === serviceKey;
+  if (cronSecret || byServiceKey) {
+    if (!byServiceKey) {
+      const { data: cfg } = await admin.from("_cron_config").select("value").eq("key", SECRET_KEY).maybeSingle();
+      if (!cfg?.value || cfg.value !== cronSecret) return json({ success: false, error: "forbidden" }, 403);
+    }
     const { data: feeds } = await admin
       .from("supplier_feeds")
       .select(FEED_COLUMNS)
