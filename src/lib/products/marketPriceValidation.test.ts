@@ -51,7 +51,7 @@ describe("referência exata", () => {
 
 describe("páginas com referência errada ou sem referência", () => {
   it("rejeita a página quando os dados estruturados descrevem outro SKU", () => {
-    const v = evaluateSourcePage(URL_A, page({ ld: product({ sku: "DS-2CD2143G2-IS" }), text: "IVA incluído" }), TARGET);
+    const v = evaluateSourcePage(URL_A, page({ ld: product({ sku: "DS-2CD2143G2-IS" }), text: "Todos os preços incluem IVA." }), TARGET);
     expect(v.status).toBe("rejected");
     expect(v.reason).toContain("outro artigo");
   });
@@ -59,7 +59,7 @@ describe("páginas com referência errada ou sem referência", () => {
   it("rejeita a variante cujo nome contém a referência mas o SKU é outro", () => {
     const v = evaluateSourcePage(
       URL_A,
-      page({ ld: product({ name: "DS-2CD2143G2-I (versão IS)", sku: "DS-2CD2143G2-IS" }), text: "IVA incluído" }),
+      page({ ld: product({ name: "DS-2CD2143G2-I (versão IS)", sku: "DS-2CD2143G2-IS" }), text: "Todos os preços incluem IVA." }),
       TARGET,
     );
     expect(v.status).toBe("rejected");
@@ -68,7 +68,7 @@ describe("páginas com referência errada ou sem referência", () => {
   it("rejeita a página sem a referência e nunca usa o preço como alternativa", () => {
     const v = evaluateSourcePage(
       URL_A,
-      page({ ld: { "@type": "Product", name: "Câmara IP 4MP", offers: { price: "50", priceCurrency: "EUR" } }, text: "IVA incluído" }),
+      page({ ld: { "@type": "Product", name: "Câmara IP 4MP", offers: { price: "50", priceCurrency: "EUR" } }, text: "Todos os preços incluem IVA." }),
       TARGET,
     );
     expect(v.status).toBe("rejected");
@@ -84,7 +84,7 @@ describe("páginas com referência errada ou sem referência", () => {
   it("aceita pelo código de barras exato", () => {
     const v = evaluateSourcePage(
       URL_A,
-      page({ ld: product({ sku: "LOJA-123", gtin13: "6941264098436" }), text: "Preços com IVA incluído" }),
+      page({ ld: product({ sku: "LOJA-123", gtin13: "6941264098436" }), text: "Todos os preços incluem IVA." }),
       TARGET,
     );
     expect(v.status).toBe("accepted");
@@ -124,7 +124,7 @@ describe("IVA", () => {
   });
 
   it("rejeita preços sem IVA (distribuidor)", () => {
-    const v = evaluateSourcePage(URL_A, page({ ld: product(), text: "105,61 € s/IVA" }), TARGET);
+    const v = evaluateSourcePage(URL_A, page({ ld: product(), text: "129,90 € s/IVA" }), TARGET);
     expect(v.status).toBe("rejected");
     expect(v.vat_included).toBe(false);
   });
@@ -139,7 +139,7 @@ describe("variantes, packs, usados, intervalos e preços de tabela", () => {
   it("rejeita intervalos (AggregateOffer)", () => {
     const v = evaluateSourcePage(
       URL_A,
-      page({ ld: product({}, { "@type": "AggregateOffer", price: undefined, lowPrice: "99", highPrice: "149" }), text: "IVA incluído" }),
+      page({ ld: product({}, { "@type": "AggregateOffer", price: undefined, lowPrice: "99", highPrice: "149" }), text: "Todos os preços incluem IVA." }),
       TARGET,
     );
     expect(v.status).toBe("rejected");
@@ -152,14 +152,14 @@ describe("variantes, packs, usados, intervalos e preços de tabela", () => {
       { "@type": "Offer", price: "129.90", priceCurrency: "EUR" },
       { "@type": "Offer", price: "139.90", priceCurrency: "EUR" },
     ];
-    const v = evaluateSourcePage(URL_A, page({ ld, text: "IVA incluído" }), TARGET);
+    const v = evaluateSourcePage(URL_A, page({ ld, text: "Todos os preços incluem IVA." }), TARGET);
     expect(v.status).toBe("rejected");
   });
 
   it("rejeita ProductGroup com variantes", () => {
     const v = evaluateSourcePage(
       URL_A,
-      page({ ld: product({ "@type": "ProductGroup", productGroupID: "x" }), text: "IVA incluído" }),
+      page({ ld: product({ "@type": "ProductGroup", productGroupID: "x" }), text: "Todos os preços incluem IVA." }),
       TARGET,
     );
     expect(v.status).toBe("rejected");
@@ -167,11 +167,11 @@ describe("variantes, packs, usados, intervalos e preços de tabela", () => {
   });
 
   it("rejeita packs e usados", () => {
-    const pack = evaluateSourcePage(URL_A, page({ ld: product({ name: "Pack 4 câmaras DS-2CD2143G2-I" }), text: "IVA incluído" }), TARGET);
+    const pack = evaluateSourcePage(URL_A, page({ ld: product({ name: "Pack 4 câmaras DS-2CD2143G2-I" }), text: "Todos os preços incluem IVA." }), TARGET);
     expect(pack.status).toBe("rejected");
     const used = evaluateSourcePage(
       URL_A,
-      page({ ld: product({}, { itemCondition: "https://schema.org/UsedCondition" }), text: "IVA incluído" }),
+      page({ ld: product({}, { itemCondition: "https://schema.org/UsedCondition" }), text: "Todos os preços incluem IVA." }),
       TARGET,
     );
     expect(used.status).toBe("rejected");
@@ -180,7 +180,7 @@ describe("variantes, packs, usados, intervalos e preços de tabela", () => {
   it("rejeita acessórios identificados só pelo nome", () => {
     const v = evaluateSourcePage(
       URL_A,
-      page({ ld: { "@type": "Product", name: "Suporte de parede para DS-2CD2143G2-I", offers: { price: "9.90", priceCurrency: "EUR" } }, text: "IVA incluído" }),
+      page({ ld: { "@type": "Product", name: "Suporte de parede para DS-2CD2143G2-I", offers: { price: "9.90", priceCurrency: "EUR" } }, text: "Todos os preços incluem IVA." }),
       TARGET,
     );
     expect(v.status).toBe("rejected");
@@ -194,7 +194,7 @@ describe("variantes, packs, usados, intervalos e preços de tabela", () => {
           price: "119.00",
           priceSpecification: [{ "@type": "UnitPriceSpecification", priceType: "https://schema.org/ListPrice", price: "159.00", priceCurrency: "EUR" }],
         }),
-        text: "IVA incluído",
+        text: "Todos os preços incluem IVA.",
       }),
       TARGET,
     );
@@ -205,15 +205,15 @@ describe("variantes, packs, usados, intervalos e preços de tabela", () => {
 
 describe("dados estruturados ambíguos", () => {
   it("exige moeda EUR declarada", () => {
-    const noCur = evaluateSourcePage(URL_A, page({ ld: product({}, { priceCurrency: undefined }), text: "IVA incluído" }), TARGET);
+    const noCur = evaluateSourcePage(URL_A, page({ ld: product({}, { priceCurrency: undefined }), text: "Todos os preços incluem IVA." }), TARGET);
     expect(noCur.status).toBe("rejected");
-    const usd = evaluateSourcePage(URL_A, page({ ld: product({}, { priceCurrency: "USD" }), text: "IVA incluído" }), TARGET);
+    const usd = evaluateSourcePage(URL_A, page({ ld: product({}, { priceCurrency: "USD" }), text: "Todos os preços incluem IVA." }), TARGET);
     expect(usd.status).toBe("rejected");
   });
 
   it("não escolhe o menor preço de outros objetos da página (relacionados, acessórios)", () => {
     const related = { "@type": "Product", name: "Suporte", sku: "DS-1280ZJ-XS", offers: { price: "7.50", priceCurrency: "EUR" } };
-    const v = evaluateSourcePage(URL_A, page({ ld: [product(), related], text: "IVA incluído" }), TARGET);
+    const v = evaluateSourcePage(URL_A, page({ ld: [product(), related], text: "Todos os preços incluem IVA." }), TARGET);
     expect(v.status).toBe("accepted");
     expect(v.price).toBe(129.9);
   });
@@ -221,7 +221,7 @@ describe("dados estruturados ambíguos", () => {
   it("rejeita duas fichas com a mesma referência e preços diferentes", () => {
     const v = evaluateSourcePage(
       URL_A,
-      page({ ld: [product(), product({}, { price: "99.00" })], text: "IVA incluído" }),
+      page({ ld: [product(), product({}, { price: "99.00" })], text: "Todos os preços incluem IVA." }),
       TARGET,
     );
     expect(v.status).toBe("rejected");
@@ -229,7 +229,7 @@ describe("dados estruturados ambíguos", () => {
   });
 
   it("procura o produto dentro de @graph", () => {
-    const v = evaluateSourcePage(URL_A, page({ ld: { "@context": "https://schema.org", "@graph": [{ "@type": "WebPage" }, product()] }, text: "IVA incluído" }), TARGET);
+    const v = evaluateSourcePage(URL_A, page({ ld: { "@context": "https://schema.org", "@graph": [{ "@type": "WebPage" }, product()] }, text: "Todos os preços incluem IVA." }), TARGET);
     expect(v.status).toBe("accepted");
   });
 });
@@ -283,7 +283,7 @@ describe("revisão: condição do produto e especificações de preço", () => {
   it("rejeita itemCondition usado declarado no Product", () => {
     const v = evaluateSourcePage(
       URL_A,
-      page({ ld: product({ itemCondition: "https://schema.org/UsedCondition" }), text: "IVA incluído" }),
+      page({ ld: product({ itemCondition: "https://schema.org/UsedCondition" }), text: "Todos os preços incluem IVA." }),
       TARGET,
     );
     expect(v.status).toBe("rejected");
@@ -300,7 +300,7 @@ describe("revisão: condição do produto e especificações de preço", () => {
             { "@type": "UnitPriceSpecification", price: "100", priceCurrency: "EUR" },
           ],
         }),
-        text: "IVA incluído",
+        text: "Todos os preços incluem IVA.",
       }),
       TARGET,
     );
@@ -340,7 +340,7 @@ describe("revisão: GTIN-8 com zero à esquerda e IVA entre fichas", () => {
   it("aceita um GTIN-8 que começa por zero", () => {
     const t: ReferenceTarget = { sku: null, barcode: "01234565", productName: "Sensor" };
     expect(hasUsableReference(t)).toBe(true);
-    const v = evaluateSourcePage(URL_A, page({ ld: product({ sku: undefined, gtin8: "01234565" }), text: "IVA incluído" }), t);
+    const v = evaluateSourcePage(URL_A, page({ ld: product({ sku: undefined, gtin8: "01234565" }), text: "Todos os preços incluem IVA." }), t);
     expect(v.status).toBe("accepted");
   });
 
@@ -356,7 +356,7 @@ describe("revisão: quantidades mínimas, subdomínios e usados em packs", () =>
   it("rejeita ofertas com compra mínima de várias unidades", () => {
     const v = evaluateSourcePage(
       URL_A,
-      page({ ld: product({}, { eligibleQuantity: { "@type": "QuantitativeValue", minValue: 10 } }), text: "IVA incluído" }),
+      page({ ld: product({}, { eligibleQuantity: { "@type": "QuantitativeValue", minValue: 10 } }), text: "Todos os preços incluem IVA." }),
       TARGET,
     );
     expect(v.status).toBe("rejected");
@@ -373,7 +373,7 @@ describe("revisão: quantidades mínimas, subdomínios e usados em packs", () =>
 
   it("rejeita recondicionados mesmo quando o nosso artigo é um pack", () => {
     const t: ReferenceTarget = { ...TARGET, productName: "Pack 2 câmaras IP" };
-    const v = evaluateSourcePage(URL_A, page({ ld: product({ name: "Câmara IP recondicionada" }), text: "IVA incluído" }), t);
+    const v = evaluateSourcePage(URL_A, page({ ld: product({ name: "Câmara IP recondicionada" }), text: "Todos os preços incluem IVA." }), t);
     expect(v.status).toBe("rejected");
   });
 });
@@ -390,7 +390,7 @@ describe("revisão: ofertas agregadas", () => {
           highPrice: "100",
           offers: [{ "@type": "Offer", price: "100", priceCurrency: "EUR", itemCondition: "https://schema.org/UsedCondition" }],
         }),
-        text: "IVA incluído",
+        text: "Todos os preços incluem IVA.",
       }),
       TARGET,
     );
@@ -402,7 +402,56 @@ describe("revisão: nomes de todas as fichas", () => {
   it("rejeita quando uma segunda ficha com a referência é recondicionada, em qualquer ordem", () => {
     const a = product();
     const b = product({ name: "Câmara IP recondicionada" });
-    expect(evaluateSourcePage(URL_A, page({ ld: [a, b], text: "IVA incluído" }), TARGET).status).toBe("rejected");
-    expect(evaluateSourcePage(URL_A, page({ ld: [b, a], text: "IVA incluído" }), TARGET).status).toBe("rejected");
+    expect(evaluateSourcePage(URL_A, page({ ld: [a, b], text: "Todos os preços incluem IVA." }), TARGET).status).toBe("rejected");
+    expect(evaluateSourcePage(URL_A, page({ ld: [b, a], text: "Todos os preços incluem IVA." }), TARGET).status).toBe("rejected");
+  });
+});
+
+describe("revisão: domínio próprio, usados em inglês, aluguer e IVA junto do preço", () => {
+  it("exclui o domínio próprio configurado no workspace", () => {
+    expect(excludedHostReason("https://loja.minhamarca.pt/p/1", ["minhamarca.pt"])).toBeTruthy();
+    const v = evaluateSourcePage("https://www.minhamarca.pt/p", page({ ld: product(), text: "Todos os preços incluem IVA." }), { ...TARGET, ownHosts: ["minhamarca.pt"] });
+    expect(v.status).toBe("rejected");
+  });
+
+  it("rejeita nomes «Used»", () => {
+    const v = evaluateSourcePage(URL_A, page({ ld: product({ name: "Used Hikvision DS-2CD2143G2-I camera" }), text: "Todos os preços incluem IVA." }), TARGET);
+    expect(v.status).toBe("rejected");
+  });
+
+  it("rejeita aluguer e preços periódicos", () => {
+    const lease = evaluateSourcePage(
+      URL_A,
+      page({ ld: product({}, { businessFunction: "http://purl.org/goodrelations/v1#LeaseOut" }), text: "Todos os preços incluem IVA." }),
+      TARGET,
+    );
+    expect(lease.status).toBe("rejected");
+    const monthly = evaluateSourcePage(
+      URL_A,
+      page({
+        ld: product({}, {
+          price: undefined,
+          priceSpecification: { "@type": "UnitPriceSpecification", price: "10", priceCurrency: "EUR", billingDuration: "P1M", valueAddedTaxIncluded: true },
+        }),
+      }),
+      TARGET,
+    );
+    expect(monthly.status).toBe("rejected");
+  });
+
+  it("não usa «IVA incluído» que acompanha outro preço", () => {
+    const v = evaluateSourcePage(
+      URL_A,
+      page({ ld: product({}, { price: "100" }), text: "Preço base: 100 €. PVP: 123 € IVA incluído." }),
+      TARGET,
+    );
+    expect(v.status).toBe("unverified");
+  });
+
+  it("aceita «IVA incluído» junto do próprio preço ou declaração geral da loja", () => {
+    expect(checkVat(null, "Preço: 129,90 € IVA incluído", 129.9).included).toBe(true);
+    expect(checkVat(null, "Câmara 1.299,00 € (IVA incl.)", 1299).included).toBe(true);
+    expect(checkVat(null, "Câmara 99 €. Todos os preços incluem IVA.", 99).included).toBe(true);
+    expect(checkVat(null, "Câmara 99 €. Portes grátis.", 99).included).toBeNull();
   });
 });

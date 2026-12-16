@@ -29,6 +29,8 @@ export interface ReferenceTarget {
   sku: string | null;
   barcode: string | null;
   productName: string;
+  /** Domínios da nossa própria loja configurados no workspace (store_settings.custom_domain). */
+  ownHosts?: string[];
 }
 
 // ── Domínios que nunca são lojas a considerar ────────────────────────────────
@@ -50,9 +52,13 @@ export function hostOf(url: string): string {
 }
 
 /** Devolve o motivo de exclusão do domínio, ou null se pode ser uma loja. */
-export function excludedHostReason(url: string): string | null {
+export function excludedHostReason(url: string, ownHosts: string[] = []): string | null {
   const host = hostOf(url);
   if (!host) return "URL inválido";
+  for (const own of ownHosts) {
+    const o = own.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
+    if (o && (host === o || host.endsWith(`.${o}`))) return "é a nossa própria loja";
+  }
   if (/\.pdf($|\?)/i.test(url)) return "documento PDF (tabela de preços), não é uma página de loja";
   for (const [re, reason] of EXCLUDED_HOSTS) if (re.test(host)) return reason;
   return null;
@@ -254,6 +260,9 @@ export function readOffer(product: Node): OfferRead {
 
     // Todos os valores de venda declarados nesta oferta (o próprio preço e cada especificação que não seja de tabela).
     // Preços só para compras mínimas de várias unidades não são comparáveis com o preço de um artigo.
+    if (/LeaseOut|Repair|Maintain|ProvideService/i.test(String(offer.businessFunction ?? ""))) {
+      return { ok: false, reason: "aluguer ou serviço, não venda do artigo" };
+    }
     if (minQuantity(offer.eligibleQuantity) > 1) {
       return { ok: false, reason: "preço só para compras de várias unidades" };
     }
@@ -266,6 +275,9 @@ export function readOffer(product: Node): OfferRead {
     for (const spec of asArray(offer.priceSpecification)) {
       if (!spec || typeof spec !== "object") continue;
       const sp = spec as Node;
+      if (sp.billingDuration != null || sp.billingIncrement != null || sp.billingStart != null) {
+        return { ok: false, reason: "preço periódico (aluguer ou subscrição), não preço de compra" };
+      }
       if (minQuantity(sp.eligibleQuantity) > 1 || minQuantity(sp.referenceQuantity) > 1) {
         return { ok: false, reason: "preço por várias unidades, não por artigo" };
       }
@@ -314,22 +326,59 @@ const VAT_EXCLUDED =
 
 export type VatCheck = { included: boolean | null; reason: string };
 
-/** Confirma se o preço é PVP com IVA: primeiro pelos dados estruturados, depois pelo texto da página. */
-export function checkVat(vatFromData: boolean | null, text: string): VatCheck {
+/** Declarações gerais da loja, válidas para todos os preços da página. */
+const VAT_ALL_PRICES =
+  /(todos\s+os\s+pre[cç]os\s+(incluem|t[eê]m|com)\s+(o\s+)?iva|pre[cç]os\s+com\s+iva\s+inclu[ií]do|todos\s+los\s+precios\s+incluyen\s+(el\s+)?iva|precios\s+con\s+iva\s+incluido|all\s+prices\s+include\s+vat)/i;
+
+const ANY_PRICE = /\d+[.,]\d{2}(?!\d)|\d+\s*€/g;
+
+/** Trechos de texto junto de cada ocorrência do preço, cortados no preço vizinho seguinte/anterior. */
+function priceContexts(text: string, price: number): string[] {
+  const [intPart, cents] = price.toFixed(2).split(".");
+  const intRe = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, "[.\\s ]?");
+  const patterns = [`(?<![\\d.,])${intRe}[.,]${cents}(?!\\d)`];
+  if (cents === "00") patterns.push(`(?<![\\d.,])${intRe}(?=\\s*€)`);
+  const re = new RegExp(patterns.join("|"), "g");
+  const out: string[] = [];
+  for (const m of text.matchAll(re)) {
+    const start = m.index ?? 0;
+    const end = start + m[0].length;
+    let after = text.slice(end, end + 40);
+    ANY_PRICE.lastIndex = 0;
+    const nextAfter = after.replace(/^\s*€/, "").search(ANY_PRICE);
+    if (nextAfter >= 0) after = after.slice(0, nextAfter + (after.length - after.replace(/^\s*€/, "").length));
+    let before = text.slice(Math.max(0, start - 25), start);
+    const prev = [...before.matchAll(ANY_PRICE)].pop();
+    if (prev) before = before.slice((prev.index ?? 0) + prev[0].length);
+    out.push(`${before} ${after}`);
+  }
+  return out;
+}
+
+/**
+ * Confirma se o preço é PVP com IVA: primeiro pelos dados estruturados; depois pelo texto junto
+ * desse mesmo valor na página, ou por uma declaração geral da loja («todos os preços incluem IVA»).
+ */
+export function checkVat(vatFromData: boolean | null, text: string, price?: number): VatCheck {
   if (vatFromData === true) return { included: true, reason: "IVA incluído declarado nos dados estruturados" };
   if (vatFromData === false) return { included: false, reason: "a loja declara o preço sem IVA" };
-  const inc = VAT_INCLUDED.test(text);
-  const exc = VAT_EXCLUDED.test(text);
-  if (inc && !exc) return { included: true, reason: "a página indica «IVA incluído»" };
-  if (exc && !inc) return { included: false, reason: "a página indica preços sem IVA" };
+  const pageExc = VAT_EXCLUDED.test(text);
+  const scope = price == null ? [text] : priceContexts(text, price);
+  const inc = scope.some((t) => VAT_INCLUDED.test(t));
+  const exc = scope.some((t) => VAT_EXCLUDED.test(t));
+  if (inc && !exc) return { included: true, reason: "a página indica «IVA incluído» junto deste preço" };
+  if (exc && !inc) return { included: false, reason: "a página indica este preço sem IVA" };
   if (inc && exc) return { included: null, reason: "a página mostra preços com e sem IVA; não é possível saber qual é este" };
-  return { included: null, reason: "a página não indica se o preço inclui IVA" };
+  if (VAT_ALL_PRICES.test(text) && !pageExc) {
+    return { included: true, reason: "a loja declara que todos os preços incluem IVA" };
+  }
+  return { included: null, reason: "a página não indica junto deste preço se inclui IVA" };
 }
 
 // ── Artigo certo: packs, usados, acessórios ─────────────────────────────────
 
 const PACK = /(\bpack\b|\blote\b|conjunto\s+de\s+\d+|\b\d+\s*(unidades|unid\.|pcs|pe[cç]as)\b)/i;
-const USED_NAME = /(\busad[oa]\b|recondicionad|\bseminov|refurbished|open[\s-]?box|segunda[\s-]m[aã]o|reacondicionad)/i;
+const USED_NAME = /(\busad[oa]\b|\bused\b|pre[\s-]?owned|second[\s-]?hand|\bocasi[oó]n\b|recondicionad|\bseminov|refurbished|open[\s-]?box|segunda[\s-]m[aã]o|reacondicionad)/i;
 const ACCESSORY = /(\bpara\b|\bcompat[ií]vel\b|\bcompatible\b|\bfor\b|\bsuporte\b|\bacess[oó]rio|\baccessor|\bbracket\b|\bcapa\b|\bcover\b|\bholder\b|\bmount\b)/i;
 
 function nameOf(node: Node): string {
@@ -347,7 +396,7 @@ function nameOf(node: Node): string {
 export function evaluateSourcePage(url: string, html: string, target: ReferenceTarget): SourceVerdict {
   const host = hostOf(url);
   const base = { url, host };
-  const excluded = excludedHostReason(url);
+  const excluded = excludedHostReason(url, target.ownHosts);
   if (excluded) return { ...base, status: "rejected", reason: excluded };
 
   const text = visibleText(html);
@@ -424,7 +473,7 @@ export function evaluateSourcePage(url: string, html: string, target: ReferenceT
   }
   const price = okReads[0].price;
   const vatFromData = vatDeclared.size ? [...vatDeclared][0] : null;
-  const vat = checkVat(vatFromData, text);
+  const vat = checkVat(vatFromData, text, price);
   const matchedLabel =
     first.by === "sku" ? "SKU/MPN exato nos dados do produto" : first.by === "barcode" ? "código de barras exato" : "referência exata no nome do produto";
 

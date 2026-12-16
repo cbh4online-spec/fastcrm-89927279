@@ -163,7 +163,7 @@ async function validatePages(pages: PageHit[], target: ReferenceTarget): Promise
   const verdicts: SourceVerdict[] = [];
   const candidates: PageHit[] = [];
   for (const page of pages) {
-    const excluded = excludedHostReason(page.url);
+    const excluded = excludedHostReason(page.url, target.ownHosts);
     if (excluded) {
       verdicts.push({ url: page.url, host: hostOf(page.url), status: "rejected", reason: excluded });
     } else {
@@ -307,6 +307,16 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
+
+    // Domínios próprios da loja do workspace: nunca contam como concorrentes.
+    const { data: storeRows } = await admin
+      .from("store_settings")
+      .select("custom_domain")
+      .eq("workspace_id", workspaceId);
+    const ownHosts = ((storeRows ?? []) as Array<{ custom_domain: string | null }>)
+      .map((r) => r.custom_domain ?? "")
+      .filter(Boolean);
+    target.ownHosts = ownHosts;
 
     // Créditos antes de qualquer chamada paga
     const debit = await debitCredits(admin, workspaceId, user.id, productId);
