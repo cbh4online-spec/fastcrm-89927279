@@ -6901,12 +6901,29 @@ WITH em_stock(sku) AS (VALUES
   ('ZSM1-KIT-EU-3-M-IMOU'),
   ('ZSM1-KIT-EU-6-M-IMOU')
 ),
+-- Categorias visíveis na loja: a própria e todas as de cima ativas e com «Mostrar na loja»
+-- (mesma regra de _shared/storeCategoryVisibility.ts).
+cat_visiveis AS (
+  WITH RECURSIVE v AS (
+    SELECT c.id
+    FROM public.product_categories c
+    WHERE c.workspace_id = '1d208cbe-3285-45d0-8d9e-7d2bd6e9b2d6'
+      AND c.parent_id IS NULL
+      AND COALESCE(c.store_visible, true) AND COALESCE(c.is_active, true)
+    UNION
+    SELECT c.id
+    FROM public.product_categories c
+    JOIN v ON c.parent_id = v.id
+    WHERE c.workspace_id = '1d208cbe-3285-45d0-8d9e-7d2bd6e9b2d6'
+      AND COALESCE(c.store_visible, true) AND COALESCE(c.is_active, true)
+  )
+  SELECT id FROM v
+),
 prontos AS (
   SELECT p.id
   FROM public.products p
   JOIN em_stock f ON upper(p.sku) = f.sku
-  LEFT JOIN public.product_categories c ON c.id = p.store_category_id
-  LEFT JOIN public.product_categories cp ON cp.id = c.parent_id
+  JOIN cat_visiveis cv ON cv.id = p.store_category_id
   WHERE p.workspace_id = '1d208cbe-3285-45d0-8d9e-7d2bd6e9b2d6'
     AND p.store_published IS NOT TRUE
     AND p.status IN ('active', 'draft')
@@ -6918,9 +6935,6 @@ prontos AS (
     AND p.stock_status IN ('available', 'limited')
     AND (COALESCE(array_length(p.images, 1), 0) > 0
          OR EXISTS (SELECT 1 FROM public.product_images i WHERE i.product_id = p.id))
-    AND p.store_category_id IS NOT NULL
-    AND COALESCE(c.store_visible, false) = true
-    AND (c.parent_id IS NULL OR COALESCE(cp.store_visible, false) = true)
 )
 UPDATE public.products p
   SET store_published = true,

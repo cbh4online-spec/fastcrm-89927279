@@ -328,7 +328,7 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
             // Check if product exists by SKU
             const { data: existingProduct, error: lookupError } = await supabase
               .from('products')
-              .select('id, images, primary_image_index, product_images(url, position), specifications, metadata, brand, category, subcategory')
+              .select('id, images, primary_image_index, product_images(url, position), specifications, metadata, brand, category, subcategory, track_stock, stock_quantity, stock_reserved')
               .eq('workspace_id', feed.workspace_id)
               .ilike('sku', sku.replace(/[\\%_]/g, (c: string) => `\\${c}`))
               .limit(1)
@@ -343,7 +343,14 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
               if (finalSalePrice) updatePayload.base_price = finalSalePrice
               if (finalCost) updatePayload.direct_cost = finalCost
               if (hasStock) updatePayload.stock_quantity = stock
-              if (catalogStockStatus === 'out_of_stock') {
+              // Stock próprio vendável (armazém): a quantidade que este feed grava, ou a atual.
+              const ownQty = hasStock ? stock : (existingProduct.stock_quantity ?? 0)
+              const ownSellable = existingProduct.track_stock === true &&
+                ownQty - (existingProduct.stock_reserved ?? 0) > 0
+              if (catalogStockStatus === 'out_of_stock' && ownSellable) {
+                // Sem stock no fornecedor, mas há unidades próprias: continua à venda.
+                updatePayload.stock_status = 'available'
+              } else if (catalogStockStatus === 'out_of_stock') {
                 // Esgotado neste fornecedor: só fica esgotado no catálogo se nenhum outro
                 // fornecedor ligado ao produto ainda tiver stock.
                 let otherSuppliers = supabase
