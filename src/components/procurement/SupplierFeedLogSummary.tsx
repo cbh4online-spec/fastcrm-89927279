@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Download } from "lucide-react";
 import { summaryHeadline, type SummaryLine, type SyncSummary } from "@/lib/procurement/supplierFeedDailySync";
 
 const STOCK_PT: Record<string, string> = {
@@ -50,8 +50,49 @@ function Section({ title, lines, total, kind }: { title: string; lines: SummaryL
   );
 }
 
+const SECTIONS: { key: keyof SyncSummary["details"]; label: string }[] = [
+  { key: "price_raises", label: "Preço subido" },
+  { key: "cost_changes", label: "Custo alterado" },
+  { key: "out_of_stock", label: "Esgotou" },
+  { key: "back_in_stock", label: "Voltou a ter stock" },
+  { key: "left_feed", label: "Saiu do feed" },
+  { key: "new_products", label: "Produto novo" },
+];
+
+const NOTE_PT: Record<string, string> = {
+  margem_minima: "abaixo da margem mínima de 15%",
+  abaixo_do_custo: "abaixo do custo",
+  sem_preco: "sem preço",
+};
+
+const csvCell = (v: unknown) => {
+  const text = v == null ? "" : typeof v === "number" ? String(v).replace(".", ",") : String(STOCK_PT[String(v)] ?? v);
+  return /[";\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+};
+
+/** Lista completa de uma corrida em CSV (separador «;», para abrir no Excel em português). */
+function summaryCsv(summary: SyncSummary): string {
+  const rows = [["Alteração", "SKU", "Nome", "Publicado na loja", "Antes", "Depois", "Nota"]];
+  for (const { key, label } of SECTIONS) {
+    for (const l of summary.details[key] ?? []) {
+      rows.push([label, l.sku, l.name ?? "", l.published ? "sim" : "não", l.from, l.to, NOTE_PT[l.note ?? ""] ?? l.note ?? ""].map(csvCell) as string[]);
+    }
+  }
+  return "\uFEFF" + rows.map((r) => r.join(";")).join("\r\n");
+}
+
+function downloadCsv(summary: SyncSummary, startedAt?: string) {
+  const blob = new Blob([summaryCsv(summary)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `sincronizacao-${(startedAt ?? new Date().toISOString()).slice(0, 16).replace(/[:T]/g, "-")}${summary.dry_run ? "-simulacao" : ""}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** Resumo de uma corrida da sincronização diária, no histórico do feed. */
-export function SupplierFeedLogSummary({ summary }: { summary: SyncSummary }) {
+export function SupplierFeedLogSummary({ summary, startedAt }: { summary: SyncSummary; startedAt?: string }) {
   const [open, setOpen] = useState(false);
   const d = summary.details;
   return (
@@ -60,10 +101,16 @@ export function SupplierFeedLogSummary({ summary }: { summary: SyncSummary }) {
       {summaryHeadline(summary).map((line) => (
         <p key={line}>{line}</p>
       ))}
-      <Button variant="ghost" size="sm" className="p-0 h-auto text-xs" onClick={() => setOpen((v) => !v)}>
-        <ChevronDown className={`h-3 w-3 mr-1 transition-transform ${open ? "rotate-180" : ""}`} />
-        {open ? "Esconder detalhe" : "Ver detalhe"}
-      </Button>
+      <div className="flex gap-3">
+        <Button variant="ghost" size="sm" className="p-0 h-auto text-xs" onClick={() => setOpen((v) => !v)}>
+          <ChevronDown className={`h-3 w-3 mr-1 transition-transform ${open ? "rotate-180" : ""}`} />
+          {open ? "Esconder detalhe" : "Ver detalhe"}
+        </Button>
+        <Button variant="ghost" size="sm" className="p-0 h-auto text-xs" onClick={() => downloadCsv(summary, startedAt)}>
+          <Download className="h-3 w-3 mr-1" />
+          Descarregar lista completa (CSV)
+        </Button>
+      </div>
       {open && (
         <div>
           <Section title="Esgotaram" lines={d.out_of_stock} total={summary.now_out_of_stock} kind="stock" />

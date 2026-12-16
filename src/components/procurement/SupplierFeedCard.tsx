@@ -116,7 +116,7 @@ export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete, on
                       </span>
                     </div>
                     {log.error_message && <p className="mt-1 text-destructive">{log.error_message}</p>}
-                    {log.summary && <SupplierFeedLogSummary summary={log.summary} />}
+                    {log.summary && <SupplierFeedLogSummary summary={log.summary} startedAt={log.started_at} />}
                     </div>
                   );
                 })}
