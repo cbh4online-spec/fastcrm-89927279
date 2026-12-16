@@ -314,6 +314,13 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
                   stock_checked_at: new Date().toISOString(),
                 }
               : {}
+            // Estado de stock do catálogo (enum products.stock_status) a partir do fornecedor,
+            // para a loja poder esconder esgotados: none/0 → out_of_stock, low → limited, resto → available.
+            const catalogStockStatus = supplierStock && !supplierStock.unrecognized
+              ? (supplierStock.level === 'none' || supplierStock.quantity === 0
+                  ? 'out_of_stock'
+                  : supplierStock.level === 'low' ? 'limited' : 'available')
+              : null
             const weight = getMappedValue(row, mapping, 'weight') || null
             const warranty = getMappedValue(row, mapping, 'warranty') || null
             const datasheetUrl = getMappedValue(row, mapping, 'datasheet_url')?.trim() || null
@@ -321,7 +328,7 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
             // Check if product exists by SKU
             const { data: existingProduct, error: lookupError } = await supabase
               .from('products')
-              .select('id, images, primary_image_index, product_images(url, position), specifications, metadata, brand, category, subcategory')
+              .select('id, images, primary_image_index, product_images(url, position), specifications, metadata, brand, category, subcategory, track_stock, stock_quantity, stock_reserved')
               .eq('workspace_id', feed.workspace_id)
               .ilike('sku', sku.replace(/[\\%_]/g, (c: string) => `\\${c}`))
               .limit(1)
@@ -336,6 +343,29 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
               if (finalSalePrice) updatePayload.base_price = finalSalePrice
               if (finalCost) updatePayload.direct_cost = finalCost
               if (hasStock) updatePayload.stock_quantity = stock
+              // Stock próprio vendável (armazém): a quantidade que este feed grava, ou a atual.
+              const ownQty = hasStock ? stock : (existingProduct.stock_quantity ?? 0)
+              const ownSellable = existingProduct.track_stock === true &&
+                ownQty - (existingProduct.stock_reserved ?? 0) > 0
+              if (catalogStockStatus === 'out_of_stock' && ownSellable) {
+                // Sem stock no fornecedor, mas há unidades próprias: continua à venda.
+                updatePayload.stock_status = 'available'
+              } else if (catalogStockStatus === 'out_of_stock') {
+                // Esgotado neste fornecedor: só fica esgotado no catálogo se nenhum outro
+                // fornecedor ligado ao produto ainda tiver stock.
+                let otherSuppliers = supabase
+                  .from('supplier_products')
+                  .select('id')
+                  .eq('product_id', existingProduct.id)
+                  .or('reported_stock_level.in.(high,low),reported_stock_qty.gt.0')
+                  .limit(1)
+                if (feed.supplier_id) otherSuppliers = otherSuppliers.neq('supplier_id', feed.supplier_id)
+                const { data: stockedElsewhere, error: otherStockError } = await otherSuppliers
+                if (otherStockError) throw otherStockError
+                updatePayload.stock_status = stockedElsewhere && stockedElsewhere.length > 0 ? 'available' : 'out_of_stock'
+              } else if (catalogStockStatus) {
+                updatePayload.stock_status = catalogStockStatus
+              }
               if (brand) updatePayload.brand = brand
               else if (attributeBrand) updatePayload.brand = attributeBrand
 
@@ -403,6 +433,7 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
                   commercial_description: longDescription,
                   status: 'draft',
                   stock_quantity: stock,
+                  ...(catalogStockStatus ? { stock_status: catalogStockStatus } : {}),
                   images,
                 })
                 .select('id')

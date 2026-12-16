@@ -90,8 +90,8 @@ const GENERIC_MAPPING: SupplierAttributeMapping = {
 
 /**
  * Visiotech: atributos do catálogo (gama, color, uso, grado, tipo, categoria, marca, stock).
- * O stock chega como nível («High»…), não como quantidade. Só «High» foi observado nos dados
- * recebidos; os restantes níveis seguem a mesma escala usada em supplier_products
+ * O stock chega como nível, não como quantidade. No feed de 15/12/2026 aparecem high, medium,
+ * low e none; medium é guardado como low (há stock, limitado), na escala de supplier_products
  * (high/low/none). Qualquer outro valor fica por interpretar e guardado em bruto.
  */
 const VISIOTECH_MAPPING: SupplierAttributeMapping = {
@@ -107,6 +107,8 @@ const VISIOTECH_MAPPING: SupplierAttributeMapping = {
   },
   stockLevels: {
     high: "high",
+    // «medium» aparece no feed da Visiotech (dez/2026): há stock, mas limitado.
+    medium: "low",
     low: "low",
     none: "none",
     no_stock: "none",
