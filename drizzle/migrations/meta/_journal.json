@@ -1863,6 +1863,13 @@
       "when": 1797380334466,
       "tag": "0265_store_hide_out_of_stock_policy_comment",
       "breakpoints": true
+    },
+    {
+      "idx": 266,
+      "version": "7",
+      "when": 1797381754201,
+      "tag": "0266_vigia_total_stock_from_visiotech_feed",
+      "breakpoints": true
     }
   ]
 }

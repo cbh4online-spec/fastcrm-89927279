@@ -314,6 +314,13 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
                   stock_checked_at: new Date().toISOString(),
                 }
               : {}
+            // Estado de stock do catálogo (enum products.stock_status) a partir do fornecedor,
+            // para a loja poder esconder esgotados: none/0 → out_of_stock, low → limited, resto → available.
+            const catalogStockStatus = supplierStock && !supplierStock.unrecognized
+              ? (supplierStock.level === 'none' || supplierStock.quantity === 0
+                  ? 'out_of_stock'
+                  : supplierStock.level === 'low' ? 'limited' : 'available')
+              : null
             const weight = getMappedValue(row, mapping, 'weight') || null
             const warranty = getMappedValue(row, mapping, 'warranty') || null
             const datasheetUrl = getMappedValue(row, mapping, 'datasheet_url')?.trim() || null
@@ -336,6 +343,7 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
               if (finalSalePrice) updatePayload.base_price = finalSalePrice
               if (finalCost) updatePayload.direct_cost = finalCost
               if (hasStock) updatePayload.stock_quantity = stock
+              if (catalogStockStatus) updatePayload.stock_status = catalogStockStatus
               if (brand) updatePayload.brand = brand
               else if (attributeBrand) updatePayload.brand = attributeBrand
 
@@ -403,6 +411,7 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
                   commercial_description: longDescription,
                   status: 'draft',
                   stock_quantity: stock,
+                  ...(catalogStockStatus ? { stock_status: catalogStockStatus } : {}),
                   images,
                 })
                 .select('id')

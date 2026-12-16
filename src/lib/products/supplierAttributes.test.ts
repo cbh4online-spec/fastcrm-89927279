@@ -167,8 +167,11 @@ describe("stock", () => {
   it("número inteiro explícito é quantidade", () => {
     expect(parseSupplierStock("12", visiotech)).toEqual({ raw: "12", level: null, quantity: 12, unrecognized: false });
   });
+  it("«Medium» (feed Visiotech) conta como stock limitado", () => {
+    expect(parseSupplierStock("Medium", visiotech)).toEqual({ raw: "Medium", level: "low", quantity: null, unrecognized: false });
+  });
   it("texto desconhecido fica por interpretar (não se adivinha)", () => {
-    expect(parseSupplierStock("Medium", visiotech)).toEqual({ raw: "Medium", level: null, quantity: null, unrecognized: true });
+    expect(parseSupplierStock("Talvez", visiotech)).toEqual({ raw: "Talvez", level: null, quantity: null, unrecognized: true });
   });
   it("no formato genérico, «High» não é interpretado", () => {
     expect(parseSupplierStock("High", getSupplierMapping("generic"))?.level).toBeNull();
