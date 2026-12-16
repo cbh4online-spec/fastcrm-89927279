@@ -6,6 +6,7 @@ import {
   excludedHostReason,
   hasUsableReference,
   referencePattern,
+  storeKey,
   type ReferenceTarget,
   type SourceVerdict,
 } from "./marketPriceValidation";
@@ -348,5 +349,31 @@ describe("revisão: GTIN-8 com zero à esquerda e IVA entre fichas", () => {
     const b = product({}, { price: "100", valueAddedTaxIncluded: false });
     expect(evaluateSourcePage(URL_A, page({ ld: [a, b] }), TARGET).status).toBe("rejected");
     expect(evaluateSourcePage(URL_A, page({ ld: [b, a] }), TARGET).status).toBe("rejected");
+  });
+});
+
+describe("revisão: quantidades mínimas, subdomínios e usados em packs", () => {
+  it("rejeita ofertas com compra mínima de várias unidades", () => {
+    const v = evaluateSourcePage(
+      URL_A,
+      page({ ld: product({}, { eligibleQuantity: { "@type": "QuantitativeValue", minValue: 10 } }), text: "IVA incluído" }),
+      TARGET,
+    );
+    expect(v.status).toBe("rejected");
+  });
+
+  it("conta subdomínios da mesma loja uma só vez, mas não lojas de plataformas", () => {
+    const mk = (host: string, price: number): SourceVerdict => ({ url: `https://${host}/p`, host, status: "accepted", reason: "ok", price, vat_included: true });
+    expect(storeKey("pt.example-shop.com")).toBe(storeKey("es.example-shop.com"));
+    expect(storeKey("loja.com.pt")).toBe("loja.com.pt");
+    expect(storeKey("a.myshopify.com")).not.toBe(storeKey("b.myshopify.com"));
+    const d = decideMarketPrice({ verdicts: [mk("pt.example-shop.com", 100), mk("es.example-shop.com", 100)], costPrice: null, vatRate: 23, minMarginPct: 15 });
+    expect(d.status).toBe("not_confirmed");
+  });
+
+  it("rejeita recondicionados mesmo quando o nosso artigo é um pack", () => {
+    const t: ReferenceTarget = { ...TARGET, productName: "Pack 2 câmaras IP" };
+    const v = evaluateSourcePage(URL_A, page({ ld: product({ name: "Câmara IP recondicionada" }), text: "IVA incluído" }), t);
+    expect(v.status).toBe("rejected");
   });
 });

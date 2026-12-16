@@ -213,6 +213,16 @@ type OfferRead =
   | { ok: true; price: number; vatFromData: boolean | null }
   | { ok: false; reason: string };
 
+/** Quantidade mínima declarada num QuantitativeValue (value ou minValue); 1 quando não declarada. */
+function minQuantity(q: unknown): number {
+  for (const item of asArray(q)) {
+    if (!item || typeof item !== "object") continue;
+    const n = Number((item as Node).minValue ?? (item as Node).value);
+    if (Number.isFinite(n) && n > 1) return n;
+  }
+  return 1;
+}
+
 const USED_CONDITION = /(Used|Refurbished|Damaged)Condition/i;
 
 /**
@@ -246,6 +256,10 @@ export function readOffer(product: Node): OfferRead {
     }
 
     // Todos os valores de venda declarados nesta oferta (o próprio preço e cada especificação que não seja de tabela).
+    // Preços só para compras mínimas de várias unidades não são comparáveis com o preço de um artigo.
+    if (minQuantity(offer.eligibleQuantity) > 1) {
+      return { ok: false, reason: "preço só para compras de várias unidades" };
+    }
     const amounts: Array<{ price: number; currency: string | null; vat: boolean | null }> = [];
     const offerCurrency = typeof offer.priceCurrency === "string" ? offer.priceCurrency : null;
     const offerVat = typeof offer.valueAddedTaxIncluded === "boolean" ? offer.valueAddedTaxIncluded : null;
@@ -255,6 +269,9 @@ export function readOffer(product: Node): OfferRead {
     for (const spec of asArray(offer.priceSpecification)) {
       if (!spec || typeof spec !== "object") continue;
       const sp = spec as Node;
+      if (minQuantity(sp.eligibleQuantity) > 1 || minQuantity(sp.referenceQuantity) > 1) {
+        return { ok: false, reason: "preço por várias unidades, não por artigo" };
+      }
       if (LIST_PRICE_TYPES.test(String(sp.priceType ?? ""))) continue; // preço de tabela / riscado
       const specPrice = parsePrice(sp.price);
       if (specPrice == null) {
@@ -314,8 +331,8 @@ export function checkVat(vatFromData: boolean | null, text: string): VatCheck {
 
 // ── Artigo certo: packs, usados, acessórios ─────────────────────────────────
 
-const PACK_OR_USED =
-  /(\bpack\b|\blote\b|conjunto\s+de\s+\d+|\b\d+\s*(unidades|unid\.|pcs|pe[cç]as)\b|\busad[oa]\b|recondicionad|\bseminov|refurbished|open[\s-]?box|segunda[\s-]m[aã]o|reacondicionad)/i;
+const PACK = /(\bpack\b|\blote\b|conjunto\s+de\s+\d+|\b\d+\s*(unidades|unid\.|pcs|pe[cç]as)\b)/i;
+const USED_NAME = /(\busad[oa]\b|recondicionad|\bseminov|refurbished|open[\s-]?box|segunda[\s-]m[aã]o|reacondicionad)/i;
 const ACCESSORY = /(\bpara\b|\bcompat[ií]vel\b|\bcompatible\b|\bfor\b|\bsuporte\b|\bacess[oó]rio|\baccessor|\bbracket\b|\bcapa\b|\bcover\b|\bholder\b|\bmount\b)/i;
 
 function nameOf(node: Node): string {
@@ -381,8 +398,12 @@ export function evaluateSourcePage(url: string, html: string, target: ReferenceT
   }
 
   const ourName = target.productName || "";
-  if (PACK_OR_USED.test(productName) && !PACK_OR_USED.test(ourName)) {
-    return { ...base, status: "rejected", reason: "pack, lote ou artigo usado", product_name: productName };
+  // Usado/recondicionado rejeita sempre; pack só quando o nosso artigo não é também um pack.
+  if (USED_NAME.test(productName)) {
+    return { ...base, status: "rejected", reason: "artigo usado ou recondicionado", product_name: productName };
+  }
+  if (PACK.test(productName) && !PACK.test(ourName)) {
+    return { ...base, status: "rejected", reason: "pack ou lote de várias unidades", product_name: productName };
   }
   if (first.by === "name" && ACCESSORY.test(productName) && !ACCESSORY.test(ourName)) {
     return { ...base, status: "rejected", reason: "parece um acessório para o artigo, não o próprio artigo", product_name: productName };
@@ -462,6 +483,23 @@ export interface MarketDecision {
   };
 }
 
+/** Plataformas onde cada subdomínio é uma loja independente. */
+const MULTI_TENANT = /(\.myshopify\.com|\.wixsite\.com|\.square\.site|\.webnode\.[a-z]+|\.wordpress\.com|\.blogspot\.com|\.lojaintegrada\.com\.br|\.shopk\.it)$/i;
+const TWO_LEVEL_SUFFIX = /^(com|co|org|net|gov|edu|ac)\.[a-z]{2}$/i;
+
+/**
+ * Identidade da loja para contar lojas independentes: pt.loja.com e es.loja.com são a mesma loja;
+ * subdomínios de plataformas de lojas (myshopify, wixsite…) são lojas diferentes.
+ */
+export function storeKey(host: string): string {
+  const h = host.toLowerCase().replace(/^www\./, "");
+  if (MULTI_TENANT.test(h)) return h;
+  const labels = h.split(".");
+  if (labels.length <= 2) return h;
+  const lastTwo = labels.slice(-2).join(".");
+  return TWO_LEVEL_SUFFIX.test(lastTwo) ? labels.slice(-3).join(".") : lastTwo;
+}
+
 function median(values: number[]): number {
   const s = [...values].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);
@@ -480,7 +518,11 @@ export function decideMarketPrice(input: MarketDecisionInput): MarketDecision {
 
   // Um preço por loja; outra página da mesma loja com preço diferente torna a loja ambígua.
   const byHost = new Map<string, SourceVerdict[]>();
-  for (const v of verdicts) if (v.status === "accepted") byHost.set(v.host, [...(byHost.get(v.host) ?? []), v]);
+  for (const v of verdicts) {
+    if (v.status !== "accepted") continue;
+    const key = storeKey(v.host);
+    byHost.set(key, [...(byHost.get(key) ?? []), v]);
+  }
   for (const list of byHost.values()) {
     if (list.length < 2) continue;
     const distinct = new Set(list.map((v) => v.price));
