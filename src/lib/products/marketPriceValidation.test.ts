@@ -277,3 +277,60 @@ describe("decisão e preço sugerido", () => {
     expect(d.status).toBe("not_confirmed");
   });
 });
+
+describe("revisão: condição do produto e especificações de preço", () => {
+  it("rejeita itemCondition usado declarado no Product", () => {
+    const v = evaluateSourcePage(
+      URL_A,
+      page({ ld: product({ itemCondition: "https://schema.org/UsedCondition" }), text: "IVA incluído" }),
+      TARGET,
+    );
+    expect(v.status).toBe("rejected");
+  });
+
+  it("rejeita várias especificações com valores diferentes", () => {
+    const v = evaluateSourcePage(
+      URL_A,
+      page({
+        ld: product({}, {
+          price: undefined,
+          priceSpecification: [
+            { "@type": "UnitPriceSpecification", price: "80", priceCurrency: "EUR" },
+            { "@type": "UnitPriceSpecification", price: "100", priceCurrency: "EUR" },
+          ],
+        }),
+        text: "IVA incluído",
+      }),
+      TARGET,
+    );
+    expect(v.status).toBe("rejected");
+  });
+
+  it("não usa o IVA de uma especificação com outro valor para confirmar o preço", () => {
+    const v = evaluateSourcePage(
+      URL_A,
+      page({
+        ld: product({}, {
+          price: "100",
+          priceSpecification: { "@type": "UnitPriceSpecification", price: "123", priceCurrency: "EUR", valueAddedTaxIncluded: true },
+        }),
+      }),
+      TARGET,
+    );
+    expect(v.status).toBe("rejected");
+  });
+
+  it("rejeita indicações de IVA contraditórias para o mesmo valor", () => {
+    const v = evaluateSourcePage(
+      URL_A,
+      page({
+        ld: product({}, {
+          valueAddedTaxIncluded: false,
+          priceSpecification: { "@type": "UnitPriceSpecification", price: "129.90", priceCurrency: "EUR", valueAddedTaxIncluded: true },
+        }),
+      }),
+      TARGET,
+    );
+    expect(v.status).toBe("rejected");
+  });
+});

@@ -207,7 +207,10 @@ async function validatePages(pages: PageHit[], target: ReferenceTarget): Promise
           return { ...base, status: "rejected", reason: "não é uma página web de loja" };
         }
         const html = (await resp.text()).slice(0, 1_500_000);
-        return evaluateSourcePage(page.url, html, target);
+        // Valida pela página final: um redirecionamento para outra loja, comparador ou para a nossa loja conta como esse destino.
+        const finalUrl = resp.url || page.url;
+        const verdict = evaluateSourcePage(finalUrl, html, target);
+        return finalUrl === page.url ? verdict : { ...verdict, reason: `${verdict.reason} (redirecionada de ${base.host})` };
       } catch {
         return { ...base, status: "rejected", reason: "página não acessível para validação (tempo esgotado ou bloqueio)" };
       }

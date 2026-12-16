@@ -205,13 +205,21 @@ type OfferRead =
   | { ok: true; price: number; vatFromData: boolean | null }
   | { ok: false; reason: string };
 
-/** Lê a oferta única de um produto: rejeita intervalos, variantes, usados, moeda não-EUR e preços de tabela. */
+const USED_CONDITION = /(Used|Refurbished|Damaged)Condition/i;
+
+/**
+ * Lê a oferta única de um produto: rejeita intervalos, variantes, usados, moeda não-EUR, preços de tabela
+ * e preços ou indicações de IVA contraditórios. A indicação de IVA só conta quando acompanha o mesmo valor.
+ */
 export function readOffer(product: Node): OfferRead {
+  if (USED_CONDITION.test(String(product.itemCondition ?? ""))) {
+    return { ok: false, reason: "artigo usado ou recondicionado" };
+  }
   const offers = asArray(product.offers).filter((o): o is Node => !!o && typeof o === "object");
   if (!offers.length) return { ok: false, reason: "a página não declara nenhuma oferta de venda" };
 
   const prices = new Set<number>();
-  let vatFromData: boolean | null = null;
+  const vatFlags = new Set<boolean>();
 
   for (const offer of offers) {
     const types = typesOf(offer);
@@ -222,42 +230,57 @@ export function readOffer(product: Node): OfferRead {
         return { ok: false, reason: "intervalo de preços (várias ofertas ou variantes)" };
       }
     }
-    const condition = String(offer.itemCondition ?? "");
-    if (/(Used|Refurbished|Damaged)Condition/i.test(condition)) {
+    if (USED_CONDITION.test(String(offer.itemCondition ?? ""))) {
       return { ok: false, reason: "artigo usado ou recondicionado" };
     }
     if (/Discontinued/i.test(String(offer.availability ?? ""))) {
       return { ok: false, reason: "artigo descontinuado nesta loja (preço possivelmente desatualizado)" };
     }
 
-    let price = parsePrice(offer.price ?? (types.includes("AggregateOffer") ? offer.lowPrice : undefined));
-    let currency = typeof offer.priceCurrency === "string" ? offer.priceCurrency : null;
+    // Todos os valores de venda declarados nesta oferta (o próprio preço e cada especificação que não seja de tabela).
+    const amounts: Array<{ price: number; currency: string | null; vat: boolean | null }> = [];
+    const offerCurrency = typeof offer.priceCurrency === "string" ? offer.priceCurrency : null;
+    const offerVat = typeof offer.valueAddedTaxIncluded === "boolean" ? offer.valueAddedTaxIncluded : null;
+    const offerPrice = parsePrice(offer.price ?? (types.includes("AggregateOffer") ? offer.lowPrice : undefined));
+    if (offerPrice != null) amounts.push({ price: offerPrice, currency: offerCurrency, vat: offerVat });
 
     for (const spec of asArray(offer.priceSpecification)) {
       if (!spec || typeof spec !== "object") continue;
-      const s = spec as Node;
-      if (LIST_PRICE_TYPES.test(String(s.priceType ?? ""))) continue; // preço de tabela / riscado
-      if (typeof s.valueAddedTaxIncluded === "boolean") vatFromData = s.valueAddedTaxIncluded;
-      if (price == null) {
-        if (s.price == null && (s.minPrice != null || s.maxPrice != null)) {
+      const sp = spec as Node;
+      if (LIST_PRICE_TYPES.test(String(sp.priceType ?? ""))) continue; // preço de tabela / riscado
+      const specPrice = parsePrice(sp.price);
+      if (specPrice == null) {
+        if (sp.minPrice != null || sp.maxPrice != null) {
           return { ok: false, reason: "intervalo de preços (mínimo/máximo)" };
         }
-        price = parsePrice(s.price);
+        continue;
       }
-      if (!currency && typeof s.priceCurrency === "string") currency = s.priceCurrency;
+      amounts.push({
+        price: specPrice,
+        currency: typeof sp.priceCurrency === "string" ? sp.priceCurrency : offerCurrency,
+        vat: typeof sp.valueAddedTaxIncluded === "boolean" ? sp.valueAddedTaxIncluded : offerVat,
+      });
     }
-    if (typeof offer.valueAddedTaxIncluded === "boolean") vatFromData = offer.valueAddedTaxIncluded;
 
-    if (price == null) return { ok: false, reason: "oferta sem preço legível" };
-    if (!currency) return { ok: false, reason: "moeda não declarada nos dados estruturados" };
-    if (currency.toUpperCase() !== "EUR") return { ok: false, reason: `preço em ${currency.toUpperCase()}, não em euros` };
-    prices.add(price);
+    if (!amounts.length) return { ok: false, reason: "oferta sem preço legível" };
+    if (new Set(amounts.map((x) => x.price)).size > 1) {
+      return { ok: false, reason: "preços diferentes na mesma oferta (por exemplo com e sem IVA)" };
+    }
+    for (const x of amounts) {
+      if (!x.currency) return { ok: false, reason: "moeda não declarada nos dados estruturados" };
+      if (x.currency.toUpperCase() !== "EUR") return { ok: false, reason: `preço em ${x.currency.toUpperCase()}, não em euros` };
+      if (x.vat != null) vatFlags.add(x.vat);
+    }
+    prices.add(amounts[0].price);
   }
 
   if (prices.size > 1) {
     return { ok: false, reason: "vários preços na mesma página (variantes ou opções)" };
   }
-  return { ok: true, price: [...prices][0], vatFromData };
+  if (vatFlags.size > 1) {
+    return { ok: false, reason: "os dados estruturados indicam o mesmo preço com e sem IVA" };
+  }
+  return { ok: true, price: [...prices][0], vatFromData: vatFlags.size ? [...vatFlags][0] : null };
 }
 
 // ── IVA ──────────────────────────────────────────────────────────────────────
