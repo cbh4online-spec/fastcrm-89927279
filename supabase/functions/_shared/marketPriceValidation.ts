@@ -229,6 +229,15 @@ function minQuantity(q: unknown): number {
   return 1;
 }
 
+/** Falso quando a oferta declara uma validade já terminada ou ainda por começar. */
+function isCurrentlyValid(node: Node, now = Date.now()): boolean {
+  const until = Date.parse(String(node.priceValidUntil ?? node.validThrough ?? ""));
+  if (Number.isFinite(until) && until + 86_400_000 < now) return false;
+  const from = Date.parse(String(node.validFrom ?? ""));
+  if (Number.isFinite(from) && from > now) return false;
+  return true;
+}
+
 const USED_CONDITION = /(Used|Refurbished|Damaged)Condition/i;
 
 /**
@@ -263,6 +272,9 @@ export function readOffer(product: Node): OfferRead {
     if (/LeaseOut|Repair|Maintain|ProvideService/i.test(String(offer.businessFunction ?? ""))) {
       return { ok: false, reason: "aluguer ou serviço, não venda do artigo" };
     }
+    if (!isCurrentlyValid(offer)) {
+      return { ok: false, reason: "preço fora do período de validade declarado pela loja" };
+    }
     if (minQuantity(offer.eligibleQuantity) > 1) {
       return { ok: false, reason: "preço só para compras de várias unidades" };
     }
@@ -277,6 +289,9 @@ export function readOffer(product: Node): OfferRead {
       const sp = spec as Node;
       if (sp.billingDuration != null || sp.billingIncrement != null || sp.billingStart != null) {
         return { ok: false, reason: "preço periódico (aluguer ou subscrição), não preço de compra" };
+      }
+      if (!isCurrentlyValid(sp)) {
+        return { ok: false, reason: "preço fora do período de validade declarado pela loja" };
       }
       if (minQuantity(sp.eligibleQuantity) > 1 || minQuantity(sp.referenceQuantity) > 1) {
         return { ok: false, reason: "preço por várias unidades, não por artigo" };

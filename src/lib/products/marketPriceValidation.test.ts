@@ -455,3 +455,14 @@ describe("revisão: domínio próprio, usados em inglês, aluguer e IVA junto do
     expect(checkVat(null, "Câmara 99 €. Portes grátis.", 99).included).toBeNull();
   });
 });
+
+describe("revisão: validade do preço", () => {
+  it("rejeita ofertas com validade terminada", () => {
+    const v = evaluateSourcePage(
+      URL_A,
+      page({ ld: product({}, { priceValidUntil: "2020-01-01" }), text: "Todos os preços incluem IVA." }),
+      TARGET,
+    );
+    expect(v.status).toBe("rejected");
+  });
+});
