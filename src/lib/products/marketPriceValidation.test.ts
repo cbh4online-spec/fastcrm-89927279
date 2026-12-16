@@ -397,3 +397,12 @@ describe("revisão: ofertas agregadas", () => {
     expect(v.status).toBe("rejected");
   });
 });
+
+describe("revisão: nomes de todas as fichas", () => {
+  it("rejeita quando uma segunda ficha com a referência é recondicionada, em qualquer ordem", () => {
+    const a = product();
+    const b = product({ name: "Câmara IP recondicionada" });
+    expect(evaluateSourcePage(URL_A, page({ ld: [a, b], text: "IVA incluído" }), TARGET).status).toBe("rejected");
+    expect(evaluateSourcePage(URL_A, page({ ld: [b, a], text: "IVA incluído" }), TARGET).status).toBe("rejected");
+  });
+});

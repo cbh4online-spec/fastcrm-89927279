@@ -395,15 +395,18 @@ export function evaluateSourcePage(url: string, html: string, target: ReferenceT
   }
 
   const ourName = target.productName || "";
-  // Usado/recondicionado rejeita sempre; pack só quando o nosso artigo não é também um pack.
-  if (USED_NAME.test(productName)) {
-    return { ...base, status: "rejected", reason: "artigo usado ou recondicionado", product_name: productName };
-  }
-  if (PACK.test(productName) && !PACK.test(ourName)) {
-    return { ...base, status: "rejected", reason: "pack ou lote de várias unidades", product_name: productName };
-  }
-  if (first.by === "name" && ACCESSORY.test(productName) && !ACCESSORY.test(ourName)) {
-    return { ...base, status: "rejected", reason: "parece um acessório para o artigo, não o próprio artigo", product_name: productName };
+  // Verifica todas as fichas com a referência. Usado/recondicionado rejeita sempre; pack só quando o nosso artigo não é um pack.
+  for (const m of matches) {
+    const name = nameOf(m.p);
+    if (USED_NAME.test(name)) {
+      return { ...base, status: "rejected", reason: "artigo usado ou recondicionado", product_name: name };
+    }
+    if (PACK.test(name) && !PACK.test(ourName)) {
+      return { ...base, status: "rejected", reason: "pack ou lote de várias unidades", product_name: name };
+    }
+    if (m.by === "name" && ACCESSORY.test(name) && !ACCESSORY.test(ourName)) {
+      return { ...base, status: "rejected", reason: "parece um acessório para o artigo, não o próprio artigo", product_name: name };
+    }
   }
 
   const reads = matches.map((m) => readOffer(m.p));
