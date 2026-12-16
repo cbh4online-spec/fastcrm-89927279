@@ -334,3 +334,19 @@ describe("revisão: condição do produto e especificações de preço", () => {
     expect(v.status).toBe("rejected");
   });
 });
+
+describe("revisão: GTIN-8 com zero à esquerda e IVA entre fichas", () => {
+  it("aceita um GTIN-8 que começa por zero", () => {
+    const t: ReferenceTarget = { sku: null, barcode: "01234565", productName: "Sensor" };
+    expect(hasUsableReference(t)).toBe(true);
+    const v = evaluateSourcePage(URL_A, page({ ld: product({ sku: undefined, gtin8: "01234565" }), text: "IVA incluído" }), t);
+    expect(v.status).toBe("accepted");
+  });
+
+  it("rejeita fichas com o mesmo preço mas IVA contraditório, em qualquer ordem", () => {
+    const a = product({}, { price: "100", valueAddedTaxIncluded: true });
+    const b = product({}, { price: "100", valueAddedTaxIncluded: false });
+    expect(evaluateSourcePage(URL_A, page({ ld: [a, b] }), TARGET).status).toBe("rejected");
+    expect(evaluateSourcePage(URL_A, page({ ld: [b, a] }), TARGET).status).toBe("rejected");
+  });
+});

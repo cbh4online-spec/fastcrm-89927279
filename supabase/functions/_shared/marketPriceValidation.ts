@@ -90,10 +90,18 @@ export function referencePattern(ref: string | null): RegExp | null {
   );
 }
 
-function barcodePattern(barcode: string | null): RegExp | null {
+/** GTIN válido: 8 a 14 dígitos contados antes de retirar zeros à esquerda. */
+function validGtinDigits(barcode: string | null): string | null {
   if (!barcode) return null;
-  const digits = normalizeGtin(barcode);
-  if (digits.length < 8 || digits.length > 14) return null;
+  const raw = barcode.replace(/\D/g, "");
+  if (raw.length < 8 || raw.length > 14) return null;
+  const digits = normalizeGtin(raw);
+  return digits ? digits : null;
+}
+
+function barcodePattern(barcode: string | null): RegExp | null {
+  const digits = validGtinDigits(barcode);
+  if (!digits) return null;
   return new RegExp(`(?<!\\d)0*${digits}(?!\\d)`);
 }
 
@@ -178,8 +186,8 @@ function identifierMatch(node: Node, target: ReferenceTarget): "sku" | "barcode"
   const { refs, gtins } = identifiersOf(node);
   const sku = target.sku && referencePattern(target.sku) ? normalizeRef(target.sku) : null;
   if (sku && refs.some((r) => normalizeRef(r) === sku)) return "sku";
-  const ean = target.barcode ? normalizeGtin(target.barcode) : "";
-  if (ean.length >= 8 && [...gtins, ...refs].some((g) => normalizeGtin(g) === ean && /^\d+$/.test(g.trim())))
+  const ean = validGtinDigits(target.barcode);
+  if (ean && [...gtins, ...refs].some((g) => normalizeGtin(g) === ean && /^\d+$/.test(g.trim())))
     return "barcode";
   return null;
 }
@@ -388,7 +396,13 @@ export function evaluateSourcePage(url: string, html: string, target: ReferenceT
     return { ...base, status: "rejected", reason: "dados estruturados ambíguos: vários preços para a mesma referência", product_name: productName };
   }
 
-  const { price, vatFromData } = okReads[0];
+  // As indicações de IVA de todas as fichas com a referência têm de concordar.
+  const vatDeclared = new Set(okReads.map((r) => r.vatFromData).filter((v): v is boolean => v != null));
+  if (vatDeclared.size > 1) {
+    return { ...base, status: "rejected", reason: "dados estruturados ambíguos: o mesmo preço aparece com e sem IVA", product_name: productName };
+  }
+  const price = okReads[0].price;
+  const vatFromData = vatDeclared.size ? [...vatDeclared][0] : null;
   const vat = checkVat(vatFromData, text);
   const matchedLabel =
     first.by === "sku" ? "SKU/MPN exato nos dados do produto" : first.by === "barcode" ? "código de barras exato" : "referência exata no nome do produto";
