@@ -143,7 +143,7 @@ describe("variantes, packs, usados, intervalos e preços de tabela", () => {
       TARGET,
     );
     expect(v.status).toBe("rejected");
-    expect(v.reason).toContain("intervalo");
+    expect(v.reason).toContain("agregada");
   });
 
   it("rejeita várias ofertas com preços diferentes", () => {

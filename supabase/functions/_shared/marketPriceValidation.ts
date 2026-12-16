@@ -245,7 +245,6 @@ export function readOffer(product: Node): OfferRead {
     if (types.includes("AggregateOffer")) {
       return { ok: false, reason: "oferta agregada de vários vendedores ou variantes (não é um preço único verificável)" };
     }
-    }
     if (USED_CONDITION.test(String(offer.itemCondition ?? ""))) {
       return { ok: false, reason: "artigo usado ou recondicionado" };
     }
