@@ -2,7 +2,9 @@ import { Link } from "react-router-dom";
 import { ArrowUp, Shield, CreditCard, Truck, Heart, ClipboardList, Lock, RotateCcw, BadgeCheck, Star, Users, ExternalLink, BookOpen, Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { usePublicCompanyData } from "@/modules/growth-seo/hooks/usePublicCompanyData";
+import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
+import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
+import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
 import type { StoreCategory } from "@/hooks/useStoreProducts";
 import { useStoreBusinessPage } from "@/hooks/store/useStoreBusinessPage";
 
@@ -16,7 +18,17 @@ interface StoreFooterProps {
 }
 
 export function StoreFooter({ workspaceSlug, storeName, categories = [], footerText, pricesIncludeVat = true, vatRate = 23 }: StoreFooterProps) {
-  const { company, fullAddress } = usePublicCompanyData();
+  // Identificação do vendedor (DL 7/2004): dados DESTA loja, nunca os da plataforma FastCRM.
+  const { workspaceId } = useResolveStoreWorkspace(workspaceSlug);
+  const { data: settings } = usePublicStoreSettings(workspaceId || "");
+  const { data: policyData } = usePublicStorePolicies(workspaceId);
+  const st = ((settings as unknown as Record<string, unknown> | null | undefined) || {});
+  const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
+  const sellerName = str(st.seller_legal_name);
+  const sellerNif = str(st.seller_tax_id);
+  const sellerAddress = str(st.seller_address);
+  const contactEmail = policyData?.policies.contact.email || null;
+  const contactPhone = policyData?.policies.contact.phone || null;
   const { data: businessPage } = useStoreBusinessPage(workspaceSlug);
 
   return (
@@ -88,20 +100,20 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
           <div className="col-span-2 md:col-span-1">
             <h3 className="font-bold text-foreground text-lg mb-3">{storeName}</h3>
             <div className="text-muted-foreground text-xs leading-relaxed space-y-1">
-              {company.company_name && <p className="font-medium text-foreground/80">{company.company_name}</p>}
-              {company.nif && <p>NIF: {company.nif}</p>}
-              {fullAddress && <p>{fullAddress}</p>}
-              {company.email_general && (
+              {sellerName && <p className="font-medium text-foreground/80">{sellerName}</p>}
+              {sellerNif && <p>NIF: {sellerNif}</p>}
+              {sellerAddress && <p>{sellerAddress}</p>}
+              {contactEmail && (
                 <p>
-                  <a href={`mailto:${company.email_general}`} className="hover:text-foreground transition-colors">
-                    {company.email_general}
+                  <a href={`mailto:${contactEmail}`} className="hover:text-foreground transition-colors">
+                    {contactEmail}
                   </a>
                 </p>
               )}
-              {company.phone && (
+              {contactPhone && (
                 <p>
-                  <a href={`tel:${company.phone}`} className="hover:text-foreground transition-colors">
-                    {company.phone}
+                  <a href={`tel:${contactPhone.replace(/\s+/g, "")}`} className="hover:text-foreground transition-colors">
+                    {contactPhone}
                   </a>
                 </p>
               )}

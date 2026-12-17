@@ -1,5 +1,6 @@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Loader2, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { StoreShippingOption } from "./useCheckoutPricing";
@@ -16,6 +17,10 @@ interface CheckoutShippingSectionProps {
   shippingCountry: string;
   servedCountries: string[];
   onCountryChange: (country: string) => void;
+  /** Os portes deste país dependem do código postal (ex.: ilhas): pede-o antes das opções. */
+  postalCodeRequired?: boolean;
+  shippingPostalCode?: string;
+  onPostalCodeChange?: (postalCode: string) => void;
 }
 
 function countryName(code: string): string {
@@ -37,6 +42,9 @@ export function CheckoutShippingSection({
   shippingCountry,
   servedCountries,
   onCountryChange,
+  postalCodeRequired,
+  shippingPostalCode = "",
+  onPostalCodeChange,
 }: CheckoutShippingSectionProps) {
   return (
     <div className="space-y-3">
@@ -62,6 +70,26 @@ export function CheckoutShippingSection({
               </option>
             ))}
           </select>
+        </div>
+      )}
+
+      {postalCodeRequired && onPostalCodeChange && (
+        <div className="space-y-1">
+          <Label htmlFor="shipping-postal-code" className="text-xs text-muted-foreground">
+            Código postal de entrega
+          </Label>
+          <Input
+            id="shipping-postal-code"
+            inputMode="numeric"
+            autoComplete="postal-code"
+            placeholder={shippingCountry === "PT" ? "0000-000" : ""}
+            maxLength={16}
+            value={shippingPostalCode}
+            onChange={(e) => onPostalCodeChange(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">
+            Use o mesmo código postal na morada de envio que vai indicar no pagamento.
+          </p>
         </div>
       )}
 

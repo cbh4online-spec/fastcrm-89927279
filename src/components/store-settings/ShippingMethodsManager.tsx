@@ -335,6 +335,9 @@ export function ShippingMethodsManager() {
                               <Badge key={c} variant="secondary" className="text-xs">{c}</Badge>
                             ))}
                           </div>
+                          {(zone.postal_codes || []).length > 0 && (
+                            <p className="text-xs text-muted-foreground">Códigos postais: {(zone.postal_codes || []).join(", ")}</p>
+                          )}
                           {zone.flat_price !== null ? (
                             <p className="text-xs text-muted-foreground">Preço fixo: €{zone.flat_price.toFixed(2)}</p>
                           ) : (
@@ -679,6 +682,30 @@ export function ShippingMethodsManager() {
                   </Badge>
                 ))}
               </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Códigos postais (opcional)</Label>
+              <Input
+                value={(editingZone?.zone?.postal_codes || []).join(", ")}
+                onChange={(e) =>
+                  setEditingZone((p) =>
+                    p && {
+                      ...p,
+                      zone: {
+                        ...p.zone,
+                        postal_codes: e.target.value
+                          .split(/[,;\s]+/)
+                          .map((x) => x.trim())
+                          .filter((x) => x !== "" && x !== "-"),
+                      },
+                    }
+                  )
+                }
+                placeholder="Ex.: 9000-9999 (Madeira e Açores). Vazio = o país todo"
+              />
+              <p className="text-xs text-muted-foreground">
+                Intervalos (9000-9999) ou prefixos (9). Uma zona com códigos postais tem prioridade sobre a zona do mesmo país sem códigos.
+              </p>
             </div>
             <Separator />
             <div className="space-y-2">

@@ -32,6 +32,9 @@ interface CheckoutPaymentStepProps {
   onSelectShipping: (id: string) => void;
   shippingCountry: string;
   servedCountries: string[];
+  postalCodeRequired?: boolean;
+  shippingPostalCode?: string;
+  onPostalCodeChange?: (postalCode: string) => void;
   onCountryChange: (country: string) => void;
   // Montagem opcional
   assemblyOffers?: StoreAssemblyOffer[];
@@ -66,6 +69,9 @@ export function CheckoutPaymentStep({
   onSelectShipping,
   shippingCountry,
   servedCountries,
+  postalCodeRequired,
+  shippingPostalCode,
+  onPostalCodeChange,
   onCountryChange,
   assemblyOffers = [],
   selectedAssemblyIds = [],
@@ -106,6 +112,9 @@ export function CheckoutPaymentStep({
           shippingCountry={shippingCountry}
           servedCountries={servedCountries}
           onCountryChange={onCountryChange}
+          postalCodeRequired={postalCodeRequired}
+          shippingPostalCode={shippingPostalCode}
+          onPostalCodeChange={onPostalCodeChange}
         />
       )}
 

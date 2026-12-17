@@ -3,6 +3,7 @@
  * Partilhado por store-webhook (Stripe) e ifthenpay-callback. Só pode ser chamado por quem
  * ganhou a transição atómica para «paid» (exatamente 1 linha), para nunca correr duas vezes.
  */
+import { storeEmailSender } from "./storeEmailSender.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Resend } from "./resendGateway.ts";
 import { formatStoreOptions } from "./storeProductOptions.ts";
@@ -254,20 +255,35 @@ export async function runPaidSideEffects(
                 `<tr><td style="padding:8px;border-bottom:1px solid #eee">${i.name}${i.options?.length ? `<br><span style="font-size:12px;color:#666">${escapeHtml(formatStoreOptions(i.options))}</span>` : ""}${orderLineLeadTimeText(i) ? `<br><span style="font-size:12px;color:#92400e">${escapeHtml(orderLineLeadTimeText(i))}</span>` : ""}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:center">${i.quantity}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:right">€${(i.unit_price * i.quantity).toFixed(2)}</td></tr>`
               ).join("");
 
+              const { data: storeSettings } = await supabaseClient
+                .from("store_settings")
+                .select("notification_email, store_name")
+                .eq("workspace_id", workspaceId)
+                .maybeSingle();
+              const from = storeEmailSender(storeSettings?.store_name);
+              const replyTo = storeSettings?.notification_email || undefined;
+              const billing = (order.billing_address && typeof order.billing_address === "object" ? order.billing_address : {}) as Record<string, unknown>;
+              const ship = (order.shipping_address && typeof order.shipping_address === "object" ? order.shipping_address : {}) as Record<string, unknown>;
+              const shipText = ["name", "line1", "line2", "postal_code", "city", "country"]
+                .map((k) => (typeof ship[k] === "string" ? (ship[k] as string).trim() : ""))
+                .filter(Boolean)
+                .join(", ");
+
               // Customer confirmation email
               await resend.emails.send({
-                from: "Loja <noreply@updates.fastcrm.pt>",
+                from,
+                ...(replyTo ? { reply_to: replyTo } : {}),
                 to: [order.customer_email],
                 subject: `Confirmação de encomenda${order.order_number ? ` #${order.order_number}` : ""}`,
                 html: `
                   <div style="font-family:sans-serif;max-width:600px;margin:0 auto">
                     <h1 style="color:#333">Obrigado pela sua compra!</h1>
-                    <p>Olá ${order.customer_name},</p>
+                    <p>Olá ${escapeHtml(String(order.customer_name || ""))},</p>
                     <p>A sua encomenda foi confirmada com sucesso.</p>
                     <table style="width:100%;border-collapse:collapse;margin:20px 0">
                       <thead><tr style="background:#f5f5f5"><th style="padding:8px;text-align:left">Produto</th><th style="padding:8px;text-align:center">Qtd</th><th style="padding:8px;text-align:right">Total</th></tr></thead>
                       <tbody>${itemsHtml}</tbody>
-                      <tfoot><tr><td colspan="2" style="padding:12px 8px;font-weight:bold">Total</td><td style="padding:12px 8px;text-align:right;font-weight:bold">€${order.total?.toFixed(2)}</td></tr></tfoot>
+                      <tfoot>${Number(order.shipping_cost) > 0 ? `<tr><td colspan="2" style="padding:8px">Portes</td><td style="padding:8px;text-align:right">€${Number(order.shipping_cost).toFixed(2)}</td></tr>` : ""}<tr><td colspan="2" style="padding:12px 8px;font-weight:bold">Total (IVA incluído)</td><td style="padding:12px 8px;text-align:right;font-weight:bold">€${order.total?.toFixed(2)}</td></tr></tfoot>
                     </table>
                     <p style="color:#666;font-size:14px">Receberá mais informações quando a sua encomenda for enviada.</p>
                   </div>
@@ -276,21 +292,21 @@ export async function runPaidSideEffects(
               logStep("Customer confirmation email sent");
 
               // Admin notification
-              const { data: storeSettings } = await supabaseClient
-                .from("store_settings")
-                .select("notification_email")
-                .eq("workspace_id", workspaceId)
-                .single();
-
               if (storeSettings?.notification_email) {
+                const nif = typeof billing.tax_id === "string" ? billing.tax_id : "";
+                const company = typeof billing.company === "string" ? billing.company : "";
                 await resend.emails.send({
-                  from: "Loja <noreply@updates.fastcrm.pt>",
+                  from,
                   to: [storeSettings.notification_email],
                   subject: `Nova encomenda${order.order_number ? ` #${order.order_number}` : ""} — €${order.total?.toFixed(2)}`,
                   html: `
                     <div style="font-family:sans-serif;max-width:600px;margin:0 auto">
                       <h1 style="color:#333">Nova Encomenda Recebida!</h1>
-                      <p><strong>Cliente:</strong> ${order.customer_name} (${order.customer_email})</p>
+                      <p><strong>Cliente:</strong> ${escapeHtml(String(order.customer_name || ""))} (${escapeHtml(String(order.customer_email || ""))})${order.customer_phone ? ` · ${escapeHtml(String(order.customer_phone))}` : ""}</p>
+                      ${nif ? `<p><strong>Fatura com NIF:</strong> ${escapeHtml(nif)}${company ? ` — ${escapeHtml(company)}` : ""}</p>` : `<p><strong>Fatura:</strong> consumidor final (sem NIF)</p>`}
+                      ${shipText ? `<p><strong>Morada de envio:</strong> ${escapeHtml(shipText)}</p>` : ""}
+                      ${ship.postal_code_mismatch ? `<p style="color:#b45309"><strong>Atenção:</strong> os portes foram calculados para o código postal ${escapeHtml(String(ship.quoted_postal_code || ""))}, mas a morada de envio tem outro código postal. Confirme os portes antes de enviar.</p>` : ""}
+                      ${order.shipping_method_name ? `<p><strong>Envio:</strong> ${escapeHtml(String(order.shipping_method_name))} (€${Number(order.shipping_cost || 0).toFixed(2)})</p>` : ""}
                       <p><strong>Total:</strong> €${order.total?.toFixed(2)}</p>
                       <p><strong>Itens:</strong> ${items.length}</p>
                       <table style="width:100%;border-collapse:collapse;margin:20px 0">
