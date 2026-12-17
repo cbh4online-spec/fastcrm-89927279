@@ -90307,7 +90307,6 @@ export type Database = {
           id: string
           is_active: boolean
           name: string
-          postal_codes: string[] | null
           shipping_method_id: string
           sort_order: number
           weight_rules: NonNullable<Json>
@@ -90321,7 +90320,6 @@ export type Database = {
           id?: string
           is_active?: boolean
           name: string
-          postal_codes?: string[] | null
           shipping_method_id: string
           sort_order?: number
           weight_rules?: NonNullable<Json>
@@ -90334,7 +90332,6 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string
-          postal_codes?: string[] | null
           shipping_method_id?: string
           sort_order?: number
           weight_rules?: NonNullable<Json>
