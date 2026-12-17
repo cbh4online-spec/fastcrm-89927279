@@ -29,6 +29,7 @@ import { StoreCartOptionsGuard } from "@/components/store/StoreCartOptionsGuard"
 import type { PaymentMethodType } from "@/components/store/checkout/CheckoutPaymentMethodPicker";
 import { CheckoutIfthenpayPayment, type IfthenpayCheckoutState } from "@/components/store/checkout/CheckoutIfthenpayPayment";
 import { enabledStorePaymentMethods } from "@/lib/store/storePaymentMethods";
+import { shippingAddressProblems, type ShippingAddressField } from "@/lib/store/storeShippingAddress";
 
 export default function StoreCheckoutPage() {
   const { workspaceSlug } = useParams<{ workspaceSlug: string }>();
@@ -50,6 +51,10 @@ export default function StoreCheckoutPage() {
   const form = useCheckoutForm({ wsId, wsSlug, items, subtotal });
   const offers = useStoreCartOffers(wsId, items, { limit: 3 });
   const pricing = useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmail: form.formData.email });
+  const [addressErrors, setAddressErrors] = useState<ShippingAddressField[]>([]);
+  // Envio até à morada (não recolha): a morada completa é pedida aqui e não no pagamento.
+  const addressRequired =
+    pricing.requiresShipping && !!pricing.selectedShippingOption && pricing.selectedShippingOption.serviceType !== "pickup";
 
   // Formato antigo (booleanos) e novo ({ enabled, provider }): mesma regra do servidor.
   const paymentMethods = enabledStorePaymentMethods((storeSettings as any)?.payment_methods || { stripe_card: true });
@@ -72,6 +77,15 @@ export default function StoreCheckoutPage() {
           "Não foi possível calcular os portes. Escolha um método de envio ou tente novamente.",
       );
       return;
+    }
+    if (addressRequired) {
+      const problems = shippingAddressProblems(pricing.shippingAddress, pricing.shippingPostalCode, pricing.shippingCountry);
+      setAddressErrors(problems);
+      if (problems.length > 0) {
+        toast.error("Complete a morada de entrega.");
+        document.getElementById(problems[0] === "postal_code" ? "shipping-postal-code" : `shipping-${problems[0]}`)?.focus();
+        return;
+      }
     }
 
     // Nunca perder a venda: revalidar disponibilidade real antes de pagar.
@@ -131,6 +145,16 @@ export default function StoreCheckoutPage() {
           shippingMethodName: pricing.selectedShippingOption?.name || undefined,
           shippingCountry: pricing.requiresShipping ? pricing.shippingCountry || undefined : undefined,
           shippingPostalCode: pricing.requiresShipping ? pricing.quotePostalCode || undefined : undefined,
+          // Morada completa: o Stripe recebe-a e só pede o pagamento.
+          ...(addressRequired
+            ? {
+                shippingAddress: {
+                  line1: pricing.shippingAddress.line1.trim(),
+                  line2: pricing.shippingAddress.line2.trim() || undefined,
+                  city: pricing.shippingAddress.city.trim(),
+                },
+              }
+            : {}),
           // Só os produtos: o preço da montagem é sempre o da ficha/categoria, calculado no servidor
           ...((pricing.selectedAssemblyIds ?? []).length > 0 ? { assemblyProductIds: pricing.selectedAssemblyIds } : {}),
           abandonedCartId: abandonedCartId || undefined,
@@ -350,6 +374,13 @@ export default function StoreCheckoutPage() {
                   postalCodeRequired={pricing.postalCodeRequired}
                   shippingPostalCode={pricing.shippingPostalCode}
                   onPostalCodeChange={pricing.setShippingPostalCode}
+                  addressRequired={addressRequired}
+                  shippingAddress={pricing.shippingAddress}
+                  onAddressChange={(field, value) => {
+                    pricing.updateShippingAddress(field, value);
+                    if (addressErrors.length > 0) setAddressErrors([]);
+                  }}
+                  addressErrors={addressErrors}
                   assemblyOffers={pricing.assemblyOffers}
                   selectedAssemblyIds={pricing.selectedAssemblyIds}
                   onToggleAssembly={pricing.toggleAssembly}

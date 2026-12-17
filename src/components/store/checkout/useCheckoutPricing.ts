@@ -6,6 +6,13 @@ import { trackEvent } from "@/lib/analytics";
 import { toast } from "sonner";
 import type { CartItem } from "@/contexts/StoreCartContext";
 
+/** Morada de entrega escrita no checkout (código postal e país vêm dos portes). */
+export interface CheckoutShippingAddress {
+  line1: string;
+  line2: string;
+  city: string;
+}
+
 /** Opção de envio calculada pela função store-shipping-quote. */
 export interface StoreShippingOption {
   id: string;
@@ -63,6 +70,10 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
   // (ex.: Madeira e Açores). Só é enviado ao servidor quando está completo.
   const [shippingPostalCode, setShippingPostalCode] = useState("");
   const [postalCodeCountries, setPostalCodeCountries] = useState<string[]>([]);
+  // Morada de entrega pedida aqui: o Stripe recebe-a e não volta a pedi-la.
+  const [shippingAddress, setShippingAddress] = useState<CheckoutShippingAddress>({ line1: "", line2: "", city: "" });
+  const updateShippingAddress = (field: keyof CheckoutShippingAddress, value: string) =>
+    setShippingAddress((prev) => ({ ...prev, [field]: value }));
   // PT: código completo (NNNN-NNN). Outros países: qualquer código com 3+ carateres (há códigos
   // alfanuméricos, ex.: «SW1A 1AA»); o servidor decide a zona.
   const quotePostalCode = (shippingCountry === "PT" ? isValidPtPostalCode(shippingPostalCode) : shippingPostalCode.trim().length >= 3)
@@ -269,6 +280,8 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
     setShippingPostalCode,
     quotePostalCode,
     postalCodeRequired: postalCodeCountries.includes(shippingCountry),
+    shippingAddress,
+    updateShippingAddress,
     requiresShipping,
     selectedShippingOption,
     effectiveShippingCost,

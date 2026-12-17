@@ -59,6 +59,7 @@ vi.mock("@/components/store/checkout/useCheckoutPricing", () => ({
   useCheckoutPricing: () => ({
     totalWeight: 1, shippingLoading: false, shippingError: false, shippingMessages: [], requiresShipping: true,
     shippingOptions: [ctt], selectedShippingId: "ctt", setSelectedShippingId: vi.fn(), selectedShippingOption: ctt,
+    shippingAddress: { line1: "Rua Augusta 1", line2: "", city: "Lisboa" }, shippingPostalCode: "1100-048", updateShippingAddress: vi.fn(),
     shippingCountry: "PT", servedCountries: ["PT"], setShippingCountry: vi.fn(),
     effectiveShippingCost: 3.9, finalTotal: 363.89, appliedCoupon: null, appliedGiftCard: null,
   }),
@@ -85,6 +86,8 @@ describe("checkout envia as escolhas do produto", () => {
     fireEvent.click(screen.getByRole("button", { name: /pagar com cartão/i }));
     await waitFor(() => expect(invoke.mock.calls.some((c) => c[0] === "create-store-checkout")).toBe(true));
     const body = (invoke.mock.calls.find((c) => c[0] === "create-store-checkout") as any)[1].body;
+    // A morada vai da loja para o servidor: o Stripe não a volta a pedir.
+    expect(body.shippingAddress).toEqual({ line1: "Rua Augusta 1", city: "Lisboa" });
     expect(body.items).toEqual([
       { productId: "p1", quantity: 1, name: "Cama Alba", price: 359.99, options: [{ kind: "size", value: "160x200" }] },
       // v2: vai o grupo, nunca o acréscimo (o servidor usa o da ficha)
