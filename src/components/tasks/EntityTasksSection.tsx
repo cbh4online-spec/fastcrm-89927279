@@ -1,4 +1,5 @@
 import type { TaskPriority } from "@/types/taskTemplate";
+import { taskUpdateErrorMessage } from "@/lib/tasks/taskSequence";
 import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -87,7 +88,7 @@ export function EntityTasksSection({
         toast.success(currentStatus === 'pending' ? "Tarefa concluída!" : "Tarefa reaberta");
       }
     } catch (error) {
-      toast.error("Erro ao atualizar tarefa");
+      toast.error(taskUpdateErrorMessage(error));
     }
   };
 

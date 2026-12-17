@@ -13,7 +13,7 @@ import { TaskQuickActions } from "@/components/tasks/TaskQuickActions";
 import { TaskAISuggestions, AITaskSuggestion } from "@/components/tasks/TaskAISuggestions";
 import { CreateTaskDialog } from "@/components/tasks/CreateTaskDialog";
 import { EditTaskDialog } from "@/components/tasks/EditTaskDialog";
-import { OPEN_TASK_EVENT } from "@/lib/tasks/taskSequence";
+import { OPEN_TASK_EVENT, taskUpdateErrorMessage } from "@/lib/tasks/taskSequence";
 import { useTasks, useCreateTask, useDeleteTask, useToggleTaskStatus, useUpdateTask, Task, TaskRelatedType } from "@/hooks/useTasks";
 import { Plus, ListTodo, LayoutGrid, Sparkles, CalendarDays, ListOrdered } from "lucide-react";
 import { useCapability } from "@/hooks/useCapability";
@@ -148,7 +148,7 @@ export default function TasksPage() {
   const handleToggle = async (taskId: string, currentStatus: "pending" | "done") => {
     try {
       await toggleStatus.mutateAsync({ id: taskId, currentStatus });
-    } catch { toast.error("Erro ao atualizar tarefa"); }
+    } catch (error) { toast.error(taskUpdateErrorMessage(error)); }
   };
 
   const handleEditSave = async (id: string, updates: { title?: string; due_at?: string | null; assigned_to?: string | null; priority?: TaskPriority }) => {

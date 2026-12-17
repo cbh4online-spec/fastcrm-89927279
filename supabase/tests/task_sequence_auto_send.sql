@@ -69,9 +69,11 @@ BEGIN
  SELECT id INTO nt FROM public.tasks WHERE chained_from_task_id=t;
  SELECT id INTO nlog FROM public.sequence_message_log WHERE task_id=nt AND status='scheduled' AND send_mode='automatic';
  IF nt IS NULL OR nlog IS NULL THEN RAISE EXCEPTION 'Successor task and scheduled log expected'; END IF;
- denied:=false;
- BEGIN PERFORM public.sequence_auto_finish(logid,true,NULL,NULL,NULL); EXCEPTION WHEN OTHERS THEN denied:=true; END;
- IF NOT denied THEN RAISE EXCEPTION 'A finished message cannot be finished again'; END IF;
+ -- Repetir o registo não muda nada (idempotente).
+ r:=public.sequence_auto_finish(logid,true,'zapi-2','Outro texto',NULL);
+ IF r->>'state'<>'sent' OR coalesce((r->>'already')::boolean,false) IS NOT TRUE THEN RAISE EXCEPTION 'Repeated finish must report already sent: %',r; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.sequence_message_log WHERE id=logid AND status='sent' AND provider_message_id='zapi-1' AND rendered_body='Olá QA') THEN RAISE EXCEPTION 'Repeated finish changed the log'; END IF;
+ IF (SELECT count(*) FROM public.tasks WHERE chained_from_task_id=t)<>1 THEN RAISE EXCEPTION 'Repeated finish duplicated the successor'; END IF;
 
  -- 6. Passo seguinte em atraso: nunca no mesmo dia do toque anterior.
  EXECUTE 'RESET ROLE';

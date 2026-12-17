@@ -223,3 +223,11 @@ export async function announceSequenceCompletion(params: {
   params.invalidate();
   return { notice, successor };
 }
+
+/** Mensagem para uma alteração de tarefa recusada: a base só permite uma tarefa pendente por sequência e registo. */
+export function taskUpdateErrorMessage(error: unknown): string {
+  const e = error as { code?: string; message?: string } | null;
+  return e?.code === "23505" && /pending task of this sequence/.test(e.message ?? "")
+    ? "Não é possível reabrir: esta sequência já tem um passo pendente para este registo."
+    : "Erro ao atualizar tarefa";
+}
