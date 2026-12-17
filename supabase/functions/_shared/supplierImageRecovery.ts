@@ -151,7 +151,7 @@ function galleryValue(value: string, base: string): unknown {
     try {
       const parsed = JSON.parse(text);
       const items = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.details) ? parsed.details : null;
-      if (items) return items.map(item => absolute(item, base));
+      if (items) return items.map((item: unknown) => absolute(item, base));
     } catch {
       // Texto inválido: segue para a leitura normal, que o ignora em segurança.
     }
