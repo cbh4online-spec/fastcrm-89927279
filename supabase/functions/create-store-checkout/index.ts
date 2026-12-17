@@ -1,5 +1,6 @@
 import { storeEmailSender } from "../_shared/storeEmailSender.ts";
 import { customerBillingFromInput } from "../_shared/storeCustomerTax.ts";
+import { shippingAddressFromInput, type StoreShippingAddress } from "../_shared/storeShippingAddress.ts";
 import { describeShippingIssue, quoteStoreShipping } from "../_shared/storeShipping.ts";
 import { loadCategoryParents, loadShippingMethods, productRequiresShipping, toShippingLines } from "../_shared/storeShippingData.ts";
 import { priceSelectedAssembly, quoteStoreAssembly, type AssemblyChargeLine } from "../_shared/storeAssembly.ts";
@@ -119,6 +120,7 @@ Deno.serve(async (req) => {
       shippingMethodName,
       shippingCountry,
       shippingPostalCode,
+      shippingAddress: shippingAddressInput,
       giftCardCode,
       couponCode,
       mode: checkoutMode,
@@ -277,6 +279,9 @@ Deno.serve(async (req) => {
     // Código postal usado nos portes (zonas por código postal, ex.: ilhas). O webhook compara-o
     // com a morada que o cliente der no Stripe e avisa a loja se não bater certo.
     let resolvedShippingPostalCode: string | null = null;
+    // Morada completa pedida na loja (transporte): o Stripe já não a volta a pedir.
+    let resolvedShippingAddress: StoreShippingAddress | null = null;
+    let resolvedServiceType: "transport" | "pickup" | null = null;
     const storeMethods = hasPhysicalGoods || (Array.isArray(assemblyProductIds) && assemblyProductIds.length > 0)
       ? await loadShippingMethods(supabaseClient, workspaceId)
       : [];
@@ -311,6 +316,16 @@ Deno.serve(async (req) => {
       resolvedShippingMethodName = chosen.name;
       resolvedShippingCountry = quote.country;
       resolvedShippingPostalCode = quote.postalCode ?? null;
+      resolvedServiceType = chosen.serviceType;
+      if (chosen.serviceType === "transport") {
+        resolvedShippingAddress = shippingAddressFromInput(
+          shippingAddressInput,
+          String(customerName ?? ""),
+          // O código postal da morada é sempre o mesmo que calculou os portes.
+          (typeof shippingPostalCode === "string" ? shippingPostalCode : null) ?? quote.postalCode ?? null,
+          quote.country,
+        );
+      }
     }
 
     // ── Montagem opcional escolhida pelo cliente ──
@@ -680,6 +695,7 @@ Deno.serve(async (req) => {
         customer_email: customerEmail,
         customer_phone: customerPhone || null,
         ...(customerBilling ? { billing_address: customerBilling } : {}),
+        ...(resolvedShippingAddress ? { shipping_address: resolvedShippingAddress } : {}),
         user_id: userId,
         contact_id: contactId,
         items: breakdown.items_normalized,
@@ -941,9 +957,33 @@ Deno.serve(async (req) => {
 
     // ── Create Stripe Checkout Session ──
     const stripe = await getStripe();
-    const customers = await stripe.customers.list({ email: customerEmail, limit: 1 });
-    const customerId: string | undefined = customers.data[0]?.id;
-    if (customerId) logStep("Found existing Stripe customer", { customerId });
+    let customerId: string | undefined;
+    if (resolvedShippingAddress) {
+      // Morada já pedida na loja: cliente Stripe novo com essa morada, para o Stripe
+      // não a voltar a pedir. Nunca se altera um cliente existente encontrado pelo
+      // email (quem compra não está autenticado).
+      const addr = {
+        line1: resolvedShippingAddress.line1,
+        line2: resolvedShippingAddress.line2 ?? undefined,
+        city: resolvedShippingAddress.city,
+        postal_code: resolvedShippingAddress.postal_code,
+        country: resolvedShippingAddress.country,
+      };
+      const created = await stripe.customers.create({
+        email: customerEmail,
+        name: customerBilling?.company || customerName || undefined,
+        phone: customerPhone || undefined,
+        address: addr,
+        shipping: { name: resolvedShippingAddress.name || customerName, phone: customerPhone || undefined, address: addr },
+        metadata: { workspace_id: workspaceId, source: "store", store_order_id: orderId || "" },
+      });
+      customerId = created.id;
+      logStep("Stripe customer created with store address", { customerId });
+    } else {
+      const customers = await stripe.customers.list({ email: customerEmail, limit: 1 });
+      customerId = customers.data[0]?.id;
+      if (customerId) logStep("Found existing Stripe customer", { customerId });
+    }
 
     const sessionConfig: Record<string, unknown> = {
       customer: customerId,
@@ -975,11 +1015,15 @@ Deno.serve(async (req) => {
     if (sessionMode === "payment") {
       // O preço dos portes depende do país escolhido no checkout: a morada
       // pedida pelo Stripe fica limitada a esse país.
-      sessionConfig.shipping_address_collection = {
-        allowed_countries: resolvedShippingCountry
-          ? [resolvedShippingCountry]
-          : ["PT", "ES", "FR", "DE", "IT", "GB", "US", "BR"],
-      };
+      // Morada pedida na loja → o Stripe não a pede outra vez. Recolha na loja → sem morada.
+      // Sem morada completa (versão antiga da página), o Stripe continua a pedi-la.
+      if (!resolvedShippingAddress && resolvedServiceType !== "pickup" && hasPhysicalGoods) {
+        sessionConfig.shipping_address_collection = {
+          allowed_countries: resolvedShippingCountry
+            ? [resolvedShippingCountry]
+            : ["PT", "ES", "FR", "DE", "IT", "GB", "US", "BR"],
+        };
+      }
 
       if (paymentMethod === "mbway") {
         sessionConfig.payment_method_types = ["mb_way"];

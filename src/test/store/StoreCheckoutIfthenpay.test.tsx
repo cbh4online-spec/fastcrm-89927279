@@ -49,6 +49,7 @@ vi.mock("@/components/store/checkout/useCheckoutPricing", () => ({
   useCheckoutPricing: () => ({
     totalWeight: 1, shippingLoading: false, shippingError: false, shippingMessages: [], requiresShipping: true,
     shippingOptions: [ctt], selectedShippingId: "ctt", setSelectedShippingId: vi.fn(), selectedShippingOption: ctt,
+    shippingAddress: { line1: "Rua Augusta 1", line2: "", city: "Lisboa" }, shippingPostalCode: "1100-048", updateShippingAddress: vi.fn(),
     shippingCountry: "PT", servedCountries: ["PT"], setShippingCountry: vi.fn(),
     effectiveShippingCost: 3.9, finalTotal: 103.9, appliedCoupon: null, appliedGiftCard: null,
   }),

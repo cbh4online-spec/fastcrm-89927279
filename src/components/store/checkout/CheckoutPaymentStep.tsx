@@ -4,7 +4,8 @@ import { Lock, Loader2, Info } from "lucide-react";
 import { CheckoutShippingSection } from "./CheckoutShippingSection";
 import { CheckoutAssemblySection } from "./CheckoutAssemblySection";
 import { CheckoutPaymentMethodPicker, type PaymentMethodType } from "./CheckoutPaymentMethodPicker";
-import type { StoreAssemblyOffer, StoreShippingOption } from "./useCheckoutPricing";
+import type { CheckoutShippingAddress, StoreAssemblyOffer, StoreShippingOption } from "./useCheckoutPricing";
+import type { ShippingAddressField } from "@/lib/store/storeShippingAddress";
 
 const BUTTON_LABELS: Record<PaymentMethodType, string> = {
   stripe_card: "Pagar com Cartão",
@@ -35,6 +36,10 @@ interface CheckoutPaymentStepProps {
   postalCodeRequired?: boolean;
   shippingPostalCode?: string;
   onPostalCodeChange?: (postalCode: string) => void;
+  addressRequired?: boolean;
+  shippingAddress?: CheckoutShippingAddress;
+  onAddressChange?: (field: keyof CheckoutShippingAddress, value: string) => void;
+  addressErrors?: ShippingAddressField[];
   onCountryChange: (country: string) => void;
   // Montagem opcional
   assemblyOffers?: StoreAssemblyOffer[];
@@ -72,6 +77,10 @@ export function CheckoutPaymentStep({
   postalCodeRequired,
   shippingPostalCode,
   onPostalCodeChange,
+  addressRequired,
+  shippingAddress,
+  onAddressChange,
+  addressErrors,
   onCountryChange,
   assemblyOffers = [],
   selectedAssemblyIds = [],
@@ -115,6 +124,10 @@ export function CheckoutPaymentStep({
           postalCodeRequired={postalCodeRequired}
           shippingPostalCode={shippingPostalCode}
           onPostalCodeChange={onPostalCodeChange}
+          addressRequired={addressRequired}
+          shippingAddress={shippingAddress}
+          onAddressChange={onAddressChange}
+          addressErrors={addressErrors}
         />
       )}
 

@@ -3,7 +3,8 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Loader2, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { StoreShippingOption } from "./useCheckoutPricing";
+import type { CheckoutShippingAddress, StoreShippingOption } from "./useCheckoutPricing";
+import type { ShippingAddressField } from "@/lib/store/storeShippingAddress";
 
 interface CheckoutShippingSectionProps {
   totalWeight: number | null;
@@ -21,6 +22,12 @@ interface CheckoutShippingSectionProps {
   postalCodeRequired?: boolean;
   shippingPostalCode?: string;
   onPostalCodeChange?: (postalCode: string) => void;
+  /** Envio até à morada: pede a morada completa aqui (o pagamento já não a pede). */
+  addressRequired?: boolean;
+  shippingAddress?: CheckoutShippingAddress;
+  onAddressChange?: (field: keyof CheckoutShippingAddress, value: string) => void;
+  /** Campos assinalados depois de tentar pagar. */
+  addressErrors?: ShippingAddressField[];
 }
 
 function countryName(code: string): string {
@@ -45,7 +52,14 @@ export function CheckoutShippingSection({
   postalCodeRequired,
   shippingPostalCode = "",
   onPostalCodeChange,
+  addressRequired = false,
+  shippingAddress,
+  onAddressChange,
+  addressErrors = [],
 }: CheckoutShippingSectionProps) {
+  const showAddress = addressRequired && !!shippingAddress && !!onAddressChange;
+  const showPostalCode = (postalCodeRequired || showAddress) && !!onPostalCodeChange;
+  const err = (f: ShippingAddressField) => addressErrors.includes(f);
   return (
     <div className="space-y-3">
       <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -73,7 +87,7 @@ export function CheckoutShippingSection({
         </div>
       )}
 
-      {postalCodeRequired && onPostalCodeChange && (
+      {showPostalCode && onPostalCodeChange && (
         <div className="space-y-1">
           <Label htmlFor="shipping-postal-code" className="text-xs text-muted-foreground">
             Código postal de entrega
@@ -81,15 +95,18 @@ export function CheckoutShippingSection({
           <Input
             id="shipping-postal-code"
             inputMode="numeric"
-            autoComplete="postal-code"
+            autoComplete="shipping postal-code"
             placeholder={shippingCountry === "PT" ? "0000-000" : ""}
             maxLength={16}
             value={shippingPostalCode}
             onChange={(e) => onPostalCodeChange(e.target.value)}
+            aria-invalid={err("postal_code")}
           />
-          <p className="text-xs text-muted-foreground">
-            Use o mesmo código postal na morada de envio que vai indicar no pagamento.
-          </p>
+          {err("postal_code") && (
+            <p className="text-xs text-destructive">
+              {shippingCountry === "PT" ? "Indique o código postal completo (ex.: 2785-064)." : "Indique o código postal."}
+            </p>
+          )}
         </div>
       )}
 
@@ -166,6 +183,47 @@ export function CheckoutShippingSection({
       ) : !shippingLoading && !shippingError && shippingOptions.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nenhuma opção de envio disponível.</p>
       ) : null}
+      {showAddress && shippingAddress && onAddressChange && (
+        <div className="space-y-3 rounded-lg border p-3" data-testid="shipping-address">
+          <p className="text-sm font-medium">Morada de entrega</p>
+          <div className="space-y-1">
+            <Label htmlFor="shipping-line1" className="text-xs text-muted-foreground">Morada</Label>
+            <Input
+              id="shipping-line1"
+              autoComplete="shipping address-line1"
+              placeholder="Rua, número, andar"
+              maxLength={120}
+              value={shippingAddress.line1}
+              onChange={(e) => onAddressChange("line1", e.target.value)}
+              aria-invalid={err("line1")}
+            />
+            {err("line1") && <p className="text-xs text-destructive">Indique a morada de entrega.</p>}
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="shipping-line2" className="text-xs text-muted-foreground">Complemento (opcional)</Label>
+            <Input
+              id="shipping-line2"
+              autoComplete="shipping address-line2"
+              placeholder="Lote, porta, empresa…"
+              maxLength={120}
+              value={shippingAddress.line2}
+              onChange={(e) => onAddressChange("line2", e.target.value)}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="shipping-city" className="text-xs text-muted-foreground">Localidade</Label>
+            <Input
+              id="shipping-city"
+              autoComplete="shipping address-level2"
+              maxLength={80}
+              value={shippingAddress.city}
+              onChange={(e) => onAddressChange("city", e.target.value)}
+              aria-invalid={err("city")}
+            />
+            {err("city") && <p className="text-xs text-destructive">Indique a localidade.</p>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
