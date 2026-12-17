@@ -6,12 +6,13 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { sendWhatsAppMessageNow } from "@/hooks/useWhatsAppMessage";
 import { invalidateTaskQueries } from "@/lib/tasks/taskSequence";
-import { buildSequenceAutoMessage, isMissingSequenceAutoRpc, parseSequenceAutoClaim } from "@/lib/tasks/sequenceAutoSend";
+import { buildSequenceAutoMessage, callSequenceRpcWithRetry, isMissingSequenceAutoRpc, parseSequenceAutoClaim } from "@/lib/tasks/sequenceAutoSend";
 import { isWhatsAppStopped } from "@/lib/whatsapp/stopCheck";
 
 const CHECK_EVERY_MS = 60_000;
 const PAUSE_AFTER_FAILURE_MS = 15 * 60_000;
 const PAUSE_WITHOUT_RPC_MS = 60 * 60_000;
+const RECONCILE_EVERY_MS = 5 * 60_000;
 
 type RpcResult = { data: unknown; error: { code?: string; message?: string } | null };
 
@@ -19,7 +20,10 @@ type RpcResult = { data: unknown; error: { code?: string; message?: string } | n
  * Envia os passos WhatsApp automáticos das sequências de tarefas enquanto o utilizador tem o FastCRM
  * aberto: usa a sessão dele e o mesmo caminho de um envio feito à mão. O servidor decide o que pode
  * sair (janela de envio, limite diário, intervalo entre envios, resposta da pessoa, oposição) e
- * reserva uma mensagem de cada vez; uma mensagem reservada nunca é repetida sozinha.
+ * reserva uma mensagem de cada vez. O resultado de um envio é registado com até 3 repetições se a
+ * rede falhar; uma reserva que fique sem resultado mais de 15 minutos é reconciliada no servidor
+ * (`sequence_auto_reconcile`): fechada como enviada se a mensagem está na conversa, libertada se
+ * não está. Uma mensagem que já saiu nunca é reenviada.
  */
 export function SequenceAutoDispatcher() {
   const { user } = useAuth();
@@ -28,6 +32,7 @@ export function SequenceAutoDispatcher() {
   const queryClient = useQueryClient();
   const running = useRef(false);
   const pausedUntil = useRef(0);
+  const reconciledAt = useRef(0);
   const userId = user?.id ?? null;
   const workspaceId = currentWorkspace?.id ?? null;
 
@@ -47,6 +52,13 @@ export function SequenceAutoDispatcher() {
       if (running.current || stopped || Date.now() < pausedUntil.current) return;
       running.current = true;
       try {
+        if (Date.now() - reconciledAt.current >= RECONCILE_EVERY_MS) {
+          reconciledAt.current = Date.now();
+          // Falhar aqui não impede os envios: volta a tentar daqui a 5 minutos.
+          const reconciled = await rpc("sequence_auto_reconcile", { p_workspace_id: workspaceId }).then((r) => r, () => null);
+          const summary = reconciled?.data as { closed?: number; released?: number; failed?: number } | null | undefined;
+          if (summary && ((summary.closed ?? 0) > 0 || (summary.released ?? 0) > 0 || (summary.failed ?? 0) > 0)) refresh();
+        }
         const claimed = await rpc("sequence_auto_claim_next", { p_workspace_id: workspaceId });
         if (claimed.error) {
           if (isMissingSequenceAutoRpc(claimed.error)) pausedUntil.current = Date.now() + PAUSE_WITHOUT_RPC_MS;
@@ -90,8 +102,8 @@ export function SequenceAutoDispatcher() {
         }
 
         // A mensagem já saiu: daqui em diante nunca é tratada como falha de envio.
-        const finished = await rpc("sequence_auto_finish", { p_log_id: claim.log_id, p_sent: true, p_provider_message_id: providerMessageId, p_body: message.text })
-          .catch(() => ({ data: null, error: { message: "network" } }) as RpcResult);
+        // O registo é idempotente no servidor, por isso repetir depois de uma falha de rede é seguro.
+        const finished = await callSequenceRpcWithRetry(() => rpc("sequence_auto_finish", { p_log_id: claim.log_id, p_sent: true, p_provider_message_id: providerMessageId, p_body: message.text }));
         if (finished.error) toast.warning(`Mensagem enviada a ${name}, mas a sequência não ficou atualizada`, { description: "Conclua a tarefa à mão para a sequência avançar." });
         else toast.success(`Mensagem da sequência enviada a ${name}`);
         refresh();

@@ -10,7 +10,8 @@ import { announceSequenceCompletion, invalidateTaskQueries, OPEN_TASK_EVENT, typ
 import { taskDueYmd } from "@/lib/tasks/taskDue";
 import { fetchTaskSequences, taskSequencesQueryKey } from "@/hooks/useTaskSequences";
 
-export type TaskStatus = "pending" | "done";
+/** «cancelled» só é escrito pelo servidor (sequência parada); as listas mostram pendentes e concluídas. */
+export type TaskStatus = "pending" | "done" | "cancelled";
 export type TaskRelatedType = "lead" | "contact" | "company" | "opportunity";
 
 export interface Task {

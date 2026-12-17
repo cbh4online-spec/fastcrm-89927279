@@ -68,7 +68,32 @@ export function buildSequenceAutoMessage(claim: Pick<SequenceAutoClaim, "body" |
 /** A função ainda não existe na base de dados (migração por aplicar). */
 export function isMissingSequenceAutoRpc(error: { code?: string; message?: string } | null | undefined): boolean {
   if (!error) return false;
-  return error.code === "PGRST202" || error.code === "42883" || /sequence_auto_(claim_next|finish)/.test(error.message ?? "");
+  return error.code === "PGRST202" || error.code === "42883" || /sequence_auto_(claim_next|finish|reconcile)/.test(error.message ?? "");
+}
+
+export type SequenceRpcOutcome = { data: unknown; error: { code?: string; message?: string } | null };
+
+/** Falha sem código de erro: o pedido não chegou ao servidor ou a resposta perdeu-se (rede, gateway). */
+export function isTransientSequenceRpcFailure(error: { code?: string; message?: string } | null | undefined): boolean {
+  return Boolean(error) && !error?.code;
+}
+
+/**
+ * Regista o resultado de um envio repetindo até 3 vezes quando a falha é de rede. Só serve para
+ * chamadas idempotentes (`sequence_auto_finish`); um erro do servidor (com código) nunca é repetido.
+ */
+export async function callSequenceRpcWithRetry(
+  call: () => PromiseLike<SequenceRpcOutcome>,
+  retries = 3,
+  wait: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+): Promise<SequenceRpcOutcome> {
+  let last: SequenceRpcOutcome = { data: null, error: { message: "network" } };
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    if (attempt > 0) await wait(1000 * 2 ** (attempt - 1));
+    try { last = await call(); } catch { last = { data: null, error: { message: "network" } }; }
+    if (!isTransientSequenceRpcFailure(last.error)) return last;
+  }
+  return last;
 }
 
 /** O que mostrar numa tarefa cujo passo sai sozinho. `problem` = precisa de atenção da pessoa. */

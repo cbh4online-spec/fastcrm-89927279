@@ -21,8 +21,8 @@ import { sequenceAutoStatus } from "@/lib/tasks/sequenceAutoSend";
 export function SequenceTaskMessage({ task, onCompleted }: { task: Task; onCompleted?: () => void }) {
   const { data: sequences } = useTaskSequencesData();
   const step = sequences?.steps.find(s => s.id === task.sequence_step_id);
-  // O modo vem do registo da mensagem (fixado na inscrição), não do passo: um passo mudado para
-  // automático não altera as tarefas que já estavam criadas em modo manual.
+  // O modo vem do registo da mensagem, que o servidor mantém igual ao modo atual do passo enquanto
+  // a tarefa está por tratar (trigger sequence_step_sync_pending_logs).
   const supported = Boolean(task.sequence_enrollment_id && task.related_type === "lead" && step?.channel === "whatsapp");
   const query = useSequenceTaskMessage(task.id, supported);
   const { workspaceClient } = useWorkspaceInstance();

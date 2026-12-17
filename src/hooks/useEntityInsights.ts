@@ -131,7 +131,7 @@ export function useEntityKPIs(entityType: "lead" | "contact", entityId: string |
       const lastInteractionDate = lastMessageDate || lastConversationDate;
 
       // Tasks
-      const openActivities = tasks.filter((t) => t.status !== "done").length;
+      const openActivities = tasks.filter((t) => t.status === "pending").length;
       const closedActivities = tasks.filter((t) => t.status === "done").length;
 
       // Opportunities

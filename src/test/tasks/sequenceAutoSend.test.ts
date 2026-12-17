@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { buildSequenceAutoMessage, isMissingSequenceAutoRpc, parseSequenceAutoClaim, sequenceAutoStatus, sequenceNameUnusable } from "@/lib/tasks/sequenceAutoSend";
+import { describe, expect, it, vi } from "vitest";
+import { buildSequenceAutoMessage, callSequenceRpcWithRetry, isMissingSequenceAutoRpc, parseSequenceAutoClaim, sequenceAutoStatus, sequenceNameUnusable } from "@/lib/tasks/sequenceAutoSend";
 
 const claimed = { state: "claimed", log_id: "log", task_id: "task", entity_type: "lead", entity_id: "lead", name: "Marta Costa", email: null, company_name: null, phone: "351900000001", body: "Olá {{primeiro_nome}}" };
 
@@ -48,5 +48,26 @@ describe("Estado do envio automático na tarefa", () => {
   it("parada ou em pausa não promete envio", () => {
     expect(sequenceAutoStatus({ ...base, status: "scheduled", stopped: true })).toBeNull();
     expect(sequenceAutoStatus({ ...base, status: "skipped", errorMessage: "Enrollment paused" })).toMatchObject({ problem: false });
+  });
+});
+
+describe("Registo do resultado de um envio", () => {
+  const noWait = () => Promise.resolve();
+  const network = { data: null, error: { message: "TypeError: Failed to fetch", code: "" } };
+  const done = { data: { state: "sent" }, error: null };
+  it("repete até 3 vezes quando a rede falha e pára logo que o registo fica feito", async () => {
+    const call = vi.fn().mockResolvedValueOnce(network).mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(done);
+    expect(await callSequenceRpcWithRetry(call, 3, noWait)).toEqual(done);
+    expect(call).toHaveBeenCalledTimes(3);
+  });
+  it("desiste depois da tentativa inicial e de 3 repetições", async () => {
+    const call = vi.fn().mockResolvedValue(network);
+    expect((await callSequenceRpcWithRetry(call, 3, noWait)).error).toBeTruthy();
+    expect(call).toHaveBeenCalledTimes(4);
+  });
+  it("não repete um erro devolvido pelo servidor", async () => {
+    const call = vi.fn().mockResolvedValue({ data: null, error: { code: "42501", message: "Message unavailable" } });
+    expect((await callSequenceRpcWithRetry(call, 3, noWait)).error?.code).toBe("42501");
+    expect(call).toHaveBeenCalledTimes(1);
   });
 });

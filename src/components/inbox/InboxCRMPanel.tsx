@@ -374,10 +374,10 @@ export function InboxCRMPanel({ conversationId }: InboxCRMPanelProps) {
               )}
 
               {/* Pending Tasks */}
-              {leadTasks.filter(t => t.status !== "done").length > 0 && (
+              {leadTasks.filter(t => t.status === "pending").length > 0 && (
                 <div className="space-y-2">
                   <h4 className="text-xs font-medium text-muted-foreground">Tarefas Pendentes</h4>
-                  {leadTasks.filter(t => t.status !== "done").slice(0, 3).map(task => (
+                  {leadTasks.filter(t => t.status === "pending").slice(0, 3).map(task => (
                     <div key={task.id} className="p-2 rounded border bg-background">
                       <p className="text-xs font-medium">{task.title}</p>
                       {task.due_at && (
