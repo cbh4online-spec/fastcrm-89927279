@@ -1,3 +1,5 @@
+import { storeEmailSender } from "../_shared/storeEmailSender.ts";
+import { customerBillingFromInput } from "../_shared/storeCustomerTax.ts";
 import { describeShippingIssue, quoteStoreShipping } from "../_shared/storeShipping.ts";
 import { loadCategoryParents, loadShippingMethods, productRequiresShipping, toShippingLines } from "../_shared/storeShippingData.ts";
 import { priceSelectedAssembly, quoteStoreAssembly, type AssemblyChargeLine } from "../_shared/storeAssembly.ts";
@@ -107,6 +109,8 @@ Deno.serve(async (req) => {
       customerName,
       customerEmail,
       customerPhone,
+      customerTaxId,
+      customerCompany,
       contactId: providedContactId,
       successUrl,
       cancelUrl,
@@ -114,6 +118,7 @@ Deno.serve(async (req) => {
       shippingCost,
       shippingMethodName,
       shippingCountry,
+      shippingPostalCode,
       giftCardCode,
       couponCode,
       mode: checkoutMode,
@@ -138,6 +143,10 @@ Deno.serve(async (req) => {
     if (!customerEmail) throw new Error("Customer email is required");
     if (!customerName) throw new Error("Customer name is required");
     if (!customerPhone) throw new Error("Customer phone is required");
+    // Fatura com contribuinte (opcional): NIF português validado aqui, nunca só no browser.
+    const billingInput = customerBillingFromInput(customerTaxId, customerCompany);
+    if (!billingInput.ok) throw new Error(billingInput.error);
+    const customerBilling = billingInput.billing;
 
     // ── FASE A: Server-side product resolution & pricing ──
     const cartItems: CartItem[] = items.map((i: any) => ({
@@ -265,6 +274,9 @@ Deno.serve(async (req) => {
     let shippingWeightKg: number | null = null;
     let resolvedShippingMethodName: string | null = null;
     let resolvedShippingCountry: string | null = null;
+    // Código postal usado nos portes (zonas por código postal, ex.: ilhas). O webhook compara-o
+    // com a morada que o cliente der no Stripe e avisa a loja se não bater certo.
+    let resolvedShippingPostalCode: string | null = null;
     const storeMethods = hasPhysicalGoods || (Array.isArray(assemblyProductIds) && assemblyProductIds.length > 0)
       ? await loadShippingMethods(supabaseClient, workspaceId)
       : [];
@@ -278,6 +290,7 @@ Deno.serve(async (req) => {
           products as any[],
         ),
         country: typeof shippingCountry === "string" ? shippingCountry : null,
+        postalCode: typeof shippingPostalCode === "string" ? shippingPostalCode.slice(0, 16) : null,
         subtotalForFreeShipping: discountPreview.subtotal - discountPreview.discount_amount,
       });
       const chosen = quote.options.find((o) => o.id === String(shippingMethodId));
@@ -297,6 +310,7 @@ Deno.serve(async (req) => {
       shippingWeightKg = quote.totalWeightKg;
       resolvedShippingMethodName = chosen.name;
       resolvedShippingCountry = quote.country;
+      resolvedShippingPostalCode = quote.postalCode ?? null;
     }
 
     // ── Montagem opcional escolhida pelo cliente ──
@@ -665,6 +679,7 @@ Deno.serve(async (req) => {
         customer_name: customerName,
         customer_email: customerEmail,
         customer_phone: customerPhone || null,
+        ...(customerBilling ? { billing_address: customerBilling } : {}),
         user_id: userId,
         contact_id: contactId,
         items: breakdown.items_normalized,
@@ -872,7 +887,7 @@ Deno.serve(async (req) => {
         if (email && customerEmail && Deno.env.get("RESEND_API_KEY")) {
           const replyTo = storePaymentSettings?.notification_email;
           const sent = await new Resend(Deno.env.get("RESEND_API_KEY")).emails.send({
-            from: "Loja <noreply@updates.fastcrm.pt>",
+            from: storeEmailSender(storePaymentSettings?.store_name),
             to: [customerEmail],
             ...(replyTo ? { reply_to: replyTo } : {}),
             subject: email.subject,
@@ -943,6 +958,8 @@ Deno.serve(async (req) => {
         customer_name: customerName,
         customer_phone: customerPhone || "",
         customer_email: customerEmail,
+        customer_tax_id: customerBilling?.tax_id || "",
+        shipping_postal_code: resolvedShippingPostalCode || "",
         source: "store",
         store_order_id: orderId || "",
         gift_card_id: giftCardId || "",

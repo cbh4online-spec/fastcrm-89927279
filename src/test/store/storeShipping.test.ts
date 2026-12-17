@@ -141,6 +141,25 @@ describe("quoteStoreShipping", () => {
     expect(describeShippingIssue(q.issues[0])).toContain("«Teclado»");
   });
 
+  it("preço fixo por zona não precisa do peso dos produtos", () => {
+    const q = quoteStoreShipping({ ...base, lines: [line({ name: "Teclado", weightKg: null })], country: "ES" });
+    expect(q.issues).toEqual([]);
+    expect(q.options).toEqual([expect.objectContaining({ id: "m-standard", price: 4.9 })]);
+  });
+
+  it("produto sem peso: só os métodos por escalões ficam de fora", () => {
+    const flat: ShippingMethodConfig = {
+      ...standard,
+      id: "m-flat",
+      name: "Fixo",
+      free_shipping_threshold: 100,
+      shipping_zones: [{ name: "PT", countries: ["PT"], is_active: true, flat_price: 5.9, weight_rules: [] }],
+    };
+    const q = quoteStoreShipping({ methods: [standard, flat], lines: [line({ weightKg: null })], country: "PT", subtotalForFreeShipping: 120 });
+    expect(q.issues).toEqual([]);
+    expect(q.options).toEqual([expect.objectContaining({ id: "m-flat", price: 0, freeShippingApplied: true })]);
+  });
+
   it("sem métodos configurados não usa nenhuma tabela por omissão", () => {
     const q = quoteStoreShipping({ methods: [], lines: [line()], country: "PT", subtotalForFreeShipping: 0 });
     expect(q.issues[0]).toEqual({ code: "no_methods" });

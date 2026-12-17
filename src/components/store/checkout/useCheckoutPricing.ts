@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
+import { isValidPtPostalCode } from "@/lib/store/storeShipping";
 import { supabase } from "@/integrations/supabase/client";
 import { toMoney, moneySub, moneyAdd, moneyMul, moneyMin, moneyMax, moneyToNumber } from "@/lib/money";
 import { trackEvent } from "@/lib/analytics";
@@ -58,6 +59,13 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
   const [totalWeight, setTotalWeight] = useState<number | null>(null);
   const [shippingMessages, setShippingMessages] = useState<string[]>([]);
   const [servedCountries, setServedCountries] = useState<string[]>([]);
+  // Código postal de entrega: só conta para os portes quando o país tem zonas por código postal
+  // (ex.: Madeira e Açores). Só é enviado ao servidor quando está completo.
+  const [shippingPostalCode, setShippingPostalCode] = useState("");
+  const [postalCodeCountries, setPostalCodeCountries] = useState<string[]>([]);
+  const quotePostalCode = (shippingCountry === "PT" ? isValidPtPostalCode(shippingPostalCode) : /\d{3,}/.test(shippingPostalCode))
+    ? shippingPostalCode.trim()
+    : "";
   const [requiresShipping, setRequiresShipping] = useState(true);
   const [assemblyOffers, setAssemblyOffers] = useState<StoreAssemblyOffer[]>([]);
   // Produtos com montagem escolhida pelo cliente (só ofertas com preço definido)
@@ -165,6 +173,7 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
                 : {}),
             })),
             country: shippingCountry || null,
+            postalCode: quotePostalCode || null,
             subtotalAfterDiscount,
           },
         });
@@ -187,6 +196,7 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
         );
         const served: string[] = Array.isArray(data.servedCountries) ? data.servedCountries : [];
         setServedCountries(served);
+        setPostalCodeCountries(Array.isArray(data.postalCodeCountries) ? data.postalCodeCountries : []);
         // Destino por omissão só quando é inequívoco: Portugal servido, ou um único país.
         if (!shippingCountry && served.length > 0) {
           const fallback = served.includes("PT") ? "PT" : served.length === 1 ? served[0] : "";
@@ -206,7 +216,7 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cartKey, wsId, shippingCountry, subtotalAfterDiscount]);
+  }, [cartKey, wsId, shippingCountry, quotePostalCode, subtotalAfterDiscount]);
 
   const selectedShippingOption = shippingOptions.find((o) => o.id === selectedShippingId);
   const effectiveShippingCost = selectedShippingOption?.price ?? 0;
@@ -253,6 +263,10 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
     shippingCountry,
     setShippingCountry,
     servedCountries,
+    shippingPostalCode,
+    setShippingPostalCode,
+    quotePostalCode,
+    postalCodeRequired: postalCodeCountries.includes(shippingCountry),
     requiresShipping,
     selectedShippingOption,
     effectiveShippingCost,

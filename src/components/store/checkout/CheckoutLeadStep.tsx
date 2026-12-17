@@ -1,10 +1,10 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { User, Phone, Mail, ChevronRight, ShieldCheck } from "lucide-react";
+import { User, Phone, Mail, ChevronRight, ShieldCheck, FileText, Building2 } from "lucide-react";
 
 interface CheckoutLeadStepProps {
-  formData: { name: string; phone: string; email: string };
+  formData: { name: string; phone: string; email: string; taxId?: string; company?: string };
   fieldErrors: Record<string, string>;
   isStep1Valid: () => boolean;
   onFieldChange: (field: string, value: string) => void;
@@ -75,6 +75,39 @@ export function CheckoutLeadStep({ formData, fieldErrors, isStep1Valid, onFieldC
               className={fieldErrors.phone ? "border-destructive" : ""}
             />
             {fieldErrors.phone && <p className="text-xs text-destructive">{fieldErrors.phone}</p>}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="taxId" className="flex items-center gap-1.5 text-sm">
+                <FileText className="h-3.5 w-3.5 text-muted-foreground" />
+                NIF <span className="text-xs font-normal text-muted-foreground">(opcional)</span>
+              </Label>
+              <Input
+                id="taxId"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="Para fatura com contribuinte"
+                value={formData.taxId ?? ""}
+                onChange={(e) => onFieldChange("taxId", e.target.value)}
+                className={fieldErrors.taxId ? "border-destructive" : ""}
+              />
+              {fieldErrors.taxId && <p className="text-xs text-destructive">{fieldErrors.taxId}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="company" className="flex items-center gap-1.5 text-sm">
+                <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
+                Empresa <span className="text-xs font-normal text-muted-foreground">(opcional)</span>
+              </Label>
+              <Input
+                id="company"
+                autoComplete="organization"
+                placeholder="Nome na fatura"
+                value={formData.company ?? ""}
+                onChange={(e) => onFieldChange("company", e.target.value)}
+                className={fieldErrors.company ? "border-destructive" : ""}
+              />
+              {fieldErrors.company && <p className="text-xs text-destructive">{fieldErrors.company}</p>}
+            </div>
           </div>
         </div>
       </div>

@@ -21,7 +21,7 @@ export function useCheckoutForm({ wsId, wsSlug, items, subtotal }: UseCheckoutFo
   const [step, setStep] = useState<1 | 2>(1);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const [formData, setFormData] = useState({ name: "", email: "", phone: "" });
+  const [formData, setFormData] = useState({ name: "", email: "", phone: "", taxId: "", company: "" });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const captureLead = useCallback(

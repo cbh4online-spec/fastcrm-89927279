@@ -277,8 +277,10 @@ describe("leitura dos métodos por loja", () => {
   it("sem a migração 0252 lê sem as colunas novas (o checkout não parte)", async () => {
     const { client, calls } = fakeSupabase({ "ws-a": [transport({ id: "a" })] }, true);
     expect((await loadShippingMethods(client, "ws-a")).map((m) => m.id)).toEqual(["a"]);
-    expect(calls).toHaveLength(2);
-    expect(calls[1].fields).not.toContain("service_type");
+    // 0271 (postal_codes) → 0252 (service_type) → colunas base
+    expect(calls).toHaveLength(3);
+    expect(calls[0].fields).toContain("postal_codes");
+    expect(calls[2].fields).not.toContain("service_type");
     expect(isMissingColumnError({ code: "PGRST204" })).toBe(true);
     expect(isMissingColumnError({ code: "23505" })).toBe(false);
   });

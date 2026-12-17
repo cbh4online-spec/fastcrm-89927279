@@ -15,6 +15,8 @@ export interface ShippingZone {
   flat_price: number | null;
   is_active: boolean;
   sort_order: number;
+  /** 0271: intervalos («9000-9999») ou prefixos de código postal; vazio = o país todo. */
+  postal_codes?: string[] | null;
 }
 
 export interface ShippingMethod {
@@ -158,6 +160,9 @@ export function useSaveShippingZone() {
         flat_price: zone.flat_price ?? null,
         is_active: zone.is_active ?? true,
         sort_order: zone.sort_order ?? 0,
+        // Só envia a coluna quando a zona a traz (lida da BD ou editada): a migração 0271 pode
+        // ainda não estar aplicada.
+        ...(zone.postal_codes !== undefined ? { postal_codes: zone.postal_codes || [] } : {}),
       };
 
       if (zone.id) {
@@ -172,7 +177,12 @@ export function useSaveShippingZone() {
       queryClient.invalidateQueries({ queryKey: ["shipping-methods"] });
       toast.success("Zona de envio guardada");
     },
-    onError: (err) => toast.error("Erro: " + err.message),
+    onError: (err: { code?: string; message?: string }) =>
+      toast.error(
+        isMissingColumnError(err)
+          ? "Para guardar códigos postais na zona é preciso aplicar a migração 0271 na base de dados."
+          : "Erro: " + err.message,
+      ),
   });
 }
 

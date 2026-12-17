@@ -121,6 +121,8 @@ export default function StoreCheckoutPage() {
           customerName: form.formData.name,
           customerEmail: form.formData.email,
           customerPhone: form.formData.phone || undefined,
+          customerTaxId: form.formData.taxId?.trim() || undefined,
+          customerCompany: form.formData.company?.trim() || undefined,
           contactId: form.contactId || undefined,
           couponCode: pricing.appliedCoupon?.code || undefined,
           giftCardCode: pricing.appliedGiftCard?.code || undefined,
@@ -128,6 +130,7 @@ export default function StoreCheckoutPage() {
           shippingCost: pricing.effectiveShippingCost,
           shippingMethodName: pricing.selectedShippingOption?.name || undefined,
           shippingCountry: pricing.requiresShipping ? pricing.shippingCountry || undefined : undefined,
+          shippingPostalCode: pricing.requiresShipping ? pricing.quotePostalCode || undefined : undefined,
           // Só os produtos: o preço da montagem é sempre o da ficha/categoria, calculado no servidor
           ...((pricing.selectedAssemblyIds ?? []).length > 0 ? { assemblyProductIds: pricing.selectedAssemblyIds } : {}),
           abandonedCartId: abandonedCartId || undefined,
@@ -344,6 +347,9 @@ export default function StoreCheckoutPage() {
                   shippingCountry={pricing.shippingCountry}
                   servedCountries={pricing.servedCountries}
                   onCountryChange={pricing.setShippingCountry}
+                  postalCodeRequired={pricing.postalCodeRequired}
+                  shippingPostalCode={pricing.shippingPostalCode}
+                  onPostalCodeChange={pricing.setShippingPostalCode}
                   assemblyOffers={pricing.assemblyOffers}
                   selectedAssemblyIds={pricing.selectedAssemblyIds}
                   onToggleAssembly={pricing.toggleAssembly}
