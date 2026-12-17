@@ -1891,6 +1891,13 @@
       "when": 1797439141338,
       "tag": "0269_supplier_feed_daily_sync_applied",
       "breakpoints": true
+    },
+    {
+      "idx": 270,
+      "version": "7",
+      "when": 1797499711017,
+      "tag": "0270_product_relations_bulk_applied",
+      "breakpoints": true
     }
   ]
 }

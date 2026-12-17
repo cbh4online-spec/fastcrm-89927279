@@ -78594,6 +78594,241 @@ export type Database = {
           },
         ]
       }
+      product_relation_feed_state: {
+        Row: {
+          feed_id: string
+          related_hash: string
+          sku_key: string
+          synced_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          feed_id: string
+          related_hash: string
+          sku_key: string
+          synced_at?: string
+          workspace_id: string
+        }
+        Update: {
+          feed_id?: string
+          related_hash?: string
+          sku_key?: string
+          synced_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_relation_feed_state_feed_id_fkey"
+            columns: ["feed_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_feeds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_relation_run_items: {
+        Row: {
+          attempts: number
+          claim_token: string | null
+          claimed_at: string | null
+          finished_at: string | null
+          last_error: string | null
+          product_id: string
+          rejected: number
+          run_id: string
+          status: string
+          suggestions_created: number
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          claim_token?: string | null
+          claimed_at?: string | null
+          finished_at?: string | null
+          last_error?: string | null
+          product_id: string
+          rejected?: number
+          run_id: string
+          status?: string
+          suggestions_created?: number
+          workspace_id: string
+        }
+        Update: {
+          attempts?: number
+          claim_token?: string | null
+          claimed_at?: string | null
+          finished_at?: string | null
+          last_error?: string | null
+          product_id?: string
+          rejected?: number
+          run_id?: string
+          status?: string
+          suggestions_created?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_relation_run_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "partner_b2b_catalog_grouped"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_relation_run_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_b2b_content"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_relation_run_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_relation_run_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_category_link_review"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_relation_run_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_usage_stats"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_relation_run_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_relation_run_items_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "product_relation_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_relation_runs: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          credits_estimated: number
+          credits_used: number
+          dry_run: boolean
+          error: string | null
+          failed: number
+          feed_id: string | null
+          finished_at: string | null
+          id: string
+          incremental: boolean
+          kind: string
+          processed: number
+          relations_created: number
+          scope: NonNullable<Json>
+          started_at: string | null
+          status: string
+          summary: NonNullable<Json>
+          total: number
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          credits_estimated?: number
+          credits_used?: number
+          dry_run?: boolean
+          error?: string | null
+          failed?: number
+          feed_id?: string | null
+          finished_at?: string | null
+          id?: string
+          incremental?: boolean
+          kind: string
+          processed?: number
+          relations_created?: number
+          scope?: NonNullable<Json>
+          started_at?: string | null
+          status?: string
+          summary?: NonNullable<Json>
+          total?: number
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          credits_estimated?: number
+          credits_used?: number
+          dry_run?: boolean
+          error?: string | null
+          failed?: number
+          feed_id?: string | null
+          finished_at?: string | null
+          id?: string
+          incremental?: boolean
+          kind?: string
+          processed?: number
+          relations_created?: number
+          scope?: NonNullable<Json>
+          started_at?: string | null
+          status?: string
+          summary?: NonNullable<Json>
+          total?: number
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_relation_runs_feed_id_fkey"
+            columns: ["feed_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_feeds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_relation_runs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_relation_runs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "product_relation_runs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_relation_runs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_relations: {
         Row: {
           commercial_intent: string | null
@@ -78607,8 +78842,10 @@ export type Database = {
           related_product_name_suggested: string | null
           relation_reason: string | null
           relation_type: string
+          run_id: string | null
           sort_order: number
           source: string | null
+          source_feed_id: string | null
           source_product_id: string
           target_product_id: string
           updated_at: string
@@ -78630,8 +78867,10 @@ export type Database = {
           related_product_name_suggested?: string | null
           relation_reason?: string | null
           relation_type: string
+          run_id?: string | null
           sort_order?: number
           source?: string | null
+          source_feed_id?: string | null
           source_product_id: string
           target_product_id: string
           updated_at?: string
@@ -78652,8 +78891,10 @@ export type Database = {
           related_product_name_suggested?: string | null
           relation_reason?: string | null
           relation_type?: string
+          run_id?: string | null
           sort_order?: number
           source?: string | null
+          source_feed_id?: string | null
           source_product_id?: string
           target_product_id?: string
           updated_at?: string
@@ -119296,6 +119537,20 @@ export type Database = {
         }
         Returns: number
       }
+      prb_assert_service: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      prb_category_tree: {
+        Args: { p_category_ids: string[]; p_workspace: string }
+        Returns: {
+          id: string
+        }[]
+      }
+      prb_is_service_role: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       product_catalog_read: {
         Args: {
           p_can_view_cost?: boolean
@@ -119426,6 +119681,40 @@ export type Database = {
           p_track_stock: boolean
         }
         Returns: boolean
+      }
+      product_relation_ai_claim: {
+        Args: { p_limit: number; p_run: string }
+        Returns: {
+          claim_token: string
+          product_id: string
+        }[]
+      }
+      product_relation_ai_enqueue: { Args: { p_run: string }; Returns: number }
+      product_relation_ai_finish: {
+        Args: {
+          p_created?: number
+          p_credits?: number
+          p_error?: string
+          p_product: string
+          p_rejected?: number
+          p_run: string
+          p_status: string
+          p_token: string
+        }
+        Returns: boolean
+      }
+      product_relations_bulk_counts: {
+        Args: { p_workspace: string }
+        Returns: Json
+      }
+      product_relations_review: {
+        Args: {
+          p_action: string
+          p_filters?: Json
+          p_ids?: string[]
+          p_workspace: string
+        }
+        Returns: number
       }
       product_sheet_completeness: {
         Args: { _product_ids?: string[]; _workspace_id: string }
