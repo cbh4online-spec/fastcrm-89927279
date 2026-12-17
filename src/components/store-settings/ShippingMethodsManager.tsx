@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useShippingMethods, useSaveShippingMethod, useDeleteShippingMethod, useSaveShippingZone, useDeleteShippingZone } from "@/hooks/useShippingMethods";
 import type { ShippingMethod, ShippingZone } from "@/hooks/useShippingMethods";
 import { useAIShipping, AISuggestedMethod, AIPriceSuggestion, AIZoneOptimization } from "@/hooks/useAIShipping";
@@ -50,6 +50,15 @@ export function ShippingMethodsManager() {
 
   const [editingMethod, setEditingMethod] = useState<Partial<ShippingMethod> | null>(null);
   const [editingZone, setEditingZone] = useState<{ methodId: string; zone: Partial<ShippingZone> } | null>(null);
+  // Texto dos códigos postais tal como está a ser escrito (separadores incluídos); a lista
+  // guardada na zona é lida deste texto, mas o texto nunca é reescrito enquanto se escreve.
+  const [postalCodesText, setPostalCodesText] = useState("");
+  const editingZoneKey = editingZone ? `${editingZone.methodId}:${editingZone.zone.id ?? "nova"}` : "";
+  useEffect(() => {
+    setPostalCodesText((editingZone?.zone?.postal_codes || []).join(", "));
+    // Só quando se abre outra zona, não a cada tecla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingZoneKey]);
 
   // AI state
   const [showAIWizard, setShowAIWizard] = useState(false);
@@ -686,21 +695,23 @@ export function ShippingMethodsManager() {
             <div className="space-y-2">
               <Label>Códigos postais (opcional)</Label>
               <Input
-                value={(editingZone?.zone?.postal_codes || []).join(", ")}
-                onChange={(e) =>
+                value={postalCodesText}
+                onChange={(e) => {
+                  const text = e.target.value;
+                  setPostalCodesText(text);
                   setEditingZone((p) =>
                     p && {
                       ...p,
                       zone: {
                         ...p.zone,
-                        postal_codes: e.target.value
+                        postal_codes: text
                           .split(/[,;\s]+/)
                           .map((x) => x.trim())
                           .filter((x) => x !== "" && x !== "-"),
                       },
                     }
-                  )
-                }
+                  );
+                }}
                 placeholder="Ex.: 9000-9999 (Madeira e Açores). Vazio = o país todo"
               />
               <p className="text-xs text-muted-foreground">

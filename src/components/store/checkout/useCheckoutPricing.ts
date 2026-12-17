@@ -63,7 +63,9 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
   // (ex.: Madeira e Açores). Só é enviado ao servidor quando está completo.
   const [shippingPostalCode, setShippingPostalCode] = useState("");
   const [postalCodeCountries, setPostalCodeCountries] = useState<string[]>([]);
-  const quotePostalCode = (shippingCountry === "PT" ? isValidPtPostalCode(shippingPostalCode) : /\d{3,}/.test(shippingPostalCode))
+  // PT: código completo (NNNN-NNN). Outros países: qualquer código com 3+ carateres (há códigos
+  // alfanuméricos, ex.: «SW1A 1AA»); o servidor decide a zona.
+  const quotePostalCode = (shippingCountry === "PT" ? isValidPtPostalCode(shippingPostalCode) : shippingPostalCode.trim().length >= 3)
     ? shippingPostalCode.trim()
     : "";
   const [requiresShipping, setRequiresShipping] = useState(true);
