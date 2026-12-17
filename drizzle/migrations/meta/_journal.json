@@ -1898,6 +1898,13 @@
       "when": 1797499711017,
       "tag": "0270_product_relations_bulk_applied",
       "breakpoints": true
+    },
+    {
+      "idx": 271,
+      "version": "7",
+      "when": 1797517786765,
+      "tag": "0271_shipping_zones_postal_codes_applied",
+      "breakpoints": true
     }
   ]
 }
