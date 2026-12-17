@@ -229,3 +229,6 @@ verify_jwt = false
 
 [functions.supplier-feed-daily-sync]
 verify_jwt = false
+
+[functions.product-relations-bulk]
+verify_jwt = false
