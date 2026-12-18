@@ -41,19 +41,19 @@ interface Row {
   product: Product;
   state: RowState;
   /** PVP sugerido, com IVA */
-  suggestedGross?: number;
+  suggestedGross?: number | undefined;
   /** Equivalente sem IVA */
-  suggestedNet?: number;
-  marketMin?: number;
-  marginPct?: number | null;
-  marginBlocked?: boolean;
-  topStoreUrl?: string;
-  topStoreName?: string;
+  suggestedNet?: number | undefined;
+  marketMin?: number | undefined;
+  marginPct?: number | null | undefined;
+  marginBlocked?: boolean | undefined;
+  topStoreUrl?: string | undefined;
+  topStoreName?: string | undefined;
   /** Páginas analisadas e motivo de cada decisão (revisão humana). */
-  sourceChecks?: MarketSourceCheck[];
+  sourceChecks?: MarketSourceCheck[] | undefined;
   /** Resumo do servidor (ex.: motivo de «Preço não confirmado»). */
-  summary?: string;
-  error?: string;
+  summary?: string | undefined;
+  error?: string | undefined;
   selected: boolean;
 }
 
@@ -75,8 +75,8 @@ interface BulkMarketPricingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   products: Product[];
-  workspaceId?: string;
-  onComplete?: () => void;
+  workspaceId?: string | undefined;
+  onComplete?: (() => void) | undefined;
 }
 
 export function BulkMarketPricingDialog({
@@ -144,8 +144,8 @@ export function BulkMarketPricingDialog({
               workspace_id: workspaceId,
               product_name: p.name,
               sku: p.sku ?? undefined,
-              brand: (p as unknown as { brand?: string }).brand,
-              barcode: (p as unknown as { barcode?: string }).barcode,
+              brand: (p as unknown as { brand?: string | undefined }).brand,
+              barcode: (p as unknown as { barcode?: string | undefined }).barcode,
               category: p.category ?? undefined,
               cost_price: p.direct_cost ?? undefined,
               min_margin_pct: marginRule.minMargin || 15,
@@ -154,7 +154,7 @@ export function BulkMarketPricingDialog({
           });
 
           if (error) {
-            const ctx = (error as { context?: { body?: unknown } }).context;
+            const ctx = (error as { context?: { body?: unknown } | undefined }).context;
             const body = typeof ctx?.body === "string" ? safeParse(ctx.body) : (ctx?.body as any);
             if (body?.code === "insufficient_credits") {
               queue.length = 0;
@@ -179,16 +179,16 @@ export function BulkMarketPricingDialog({
           if ((data as any)?.error) throw new Error((data as any).error);
 
           const res = data as {
-            grounded?: boolean;
-            price_status?: "confirmed" | "not_confirmed";
-            source_checks?: MarketSourceCheck[];
-            market_summary?: string;
-            market_min_price?: number;
-            suggested_price?: number;
-            suggested_price_net?: number;
-            suggested_margin_pct?: number | null;
-            margin_blocked?: boolean;
-            competitors?: Array<{ name?: string; url?: string; price?: number }>;
+            grounded?: boolean | undefined;
+            price_status?: "confirmed" | "not_confirmed" | undefined;
+            source_checks?: MarketSourceCheck[] | undefined;
+            market_summary?: string | undefined;
+            market_min_price?: number | undefined;
+            suggested_price?: number | undefined;
+            suggested_price_net?: number | undefined;
+            suggested_margin_pct?: number | null | undefined;
+            margin_blocked?: boolean | undefined;
+            competitors?: Array<{ name?: string | undefined; url?: string | undefined; price?: number | undefined }> | undefined;
           };
 
           // Só um resultado confirmado pelo servidor pode trazer sugestão; tudo o resto é «Preço não confirmado».

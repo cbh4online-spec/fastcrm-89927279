@@ -43,10 +43,10 @@ interface TemplateValidationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   content: string;
-  subject?: string;
+  subject?: string | undefined;
   context: VariableContext;
   onApply: (renderedContent: string, renderedSubject?: string, variablesUsed?: Record<string, string>) => void;
-  isApplying?: boolean;
+  isApplying?: boolean | undefined;
 }
 
 type ResolutionMode = 'fill' | 'map' | 'remove';
@@ -55,7 +55,7 @@ interface VariableResolution {
   variable: string;
   mode: ResolutionMode;
   value: string;
-  mappedField?: string;
+  mappedField?: string | undefined;
 }
 
 // Variable alternatives for mapping
@@ -126,7 +126,7 @@ export function TemplateValidationDialog({
   const updateResolution = (variable: string, updates: Partial<VariableResolution>) => {
     setResolutions(prev => ({
       ...prev,
-      [variable]: { ...prev[variable], ...updates },
+      [variable]: { ...prev[variable]!, ...updates },
     }));
   };
   
@@ -269,7 +269,7 @@ export function TemplateValidationDialog({
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           {getStatusIcon(variable)}
-                          <code className="text-sm font-mono bg-muted px-2 py-0.5 rounded">
+                          <code className="text-sm font-mono bg-muted px-2 py-0.5 rounded-xs">
                             {variable}
                           </code>
                           {info && (
@@ -295,7 +295,7 @@ export function TemplateValidationDialog({
                                 Preencher valor
                               </div>
                             </SelectItem>
-                            {variableAlternatives[variable]?.length > 0 && (
+                            {variableAlternatives[variable]!?.length > 0 && (
                               <SelectItem value="map">
                                 <div className="flex items-center gap-2">
                                   <Link className="h-3 w-3" />

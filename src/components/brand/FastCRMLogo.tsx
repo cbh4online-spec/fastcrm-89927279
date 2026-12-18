@@ -27,13 +27,13 @@ export type FastCRMLogoSize = keyof typeof LOGO_SIZE;
 
 interface FastCRMLogoProps {
   /** "full" para lockup completo, "mark" só para o símbolo */
-  variant?: "full" | "mark";
+  variant?: "full" | "mark" | undefined;
   /** Preset de tamanho (preferido). Default: "md" */
-  size?: FastCRMLogoSize;
+  size?: FastCRMLogoSize | undefined;
   /** Override numérico em px. Usar apenas em casos excepcionais. */
-  height?: number;
-  className?: string;
-  alt?: string;
+  height?: number | undefined;
+  className?: string | undefined;
+  alt?: string | undefined;
 }
 
 /**

@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { useEffect } from 'react';
 import { SEOPublicLayout } from '../components/layout/SEOPublicLayout';
 import { SEOHead, generateBreadcrumbs } from '../components/seo/SEOHead';

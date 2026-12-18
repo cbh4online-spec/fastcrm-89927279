@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { SettingsSection } from "../SettingsSection";
 import { Button } from "@/components/ui/button";
 import { Building2, CreditCard, Crown, RefreshCw, Plug, ArrowRight } from "lucide-react";
@@ -8,8 +8,8 @@ import { PricingCards } from "@/components/subscription/PricingCards";
 import { CompanyBillingForm } from "./CompanyBillingForm";
 
 interface BillingSettingsProps {
-  searchQuery?: string;
-  matchedSections?: Set<string>;
+  searchQuery?: string | undefined;
+  matchedSections?: Set<string> | undefined;
 }
 
 export function BillingSettings({ searchQuery = "", matchedSections }: BillingSettingsProps) {

@@ -17,7 +17,7 @@ interface SearchHistoryItem {
 interface SearchHistoryProps {
   searches: SearchHistoryItem[];
   onSelectSearch: (query: string) => void;
-  onClose?: () => void;
+  onClose?: (() => void) | undefined;
 }
 
 const searchTypeIcons: Record<string, React.ReactNode> = {

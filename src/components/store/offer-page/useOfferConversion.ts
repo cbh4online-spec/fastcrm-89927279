@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { trackAddToCart } from "@/lib/ecommerceTracking";
 import { trackEvent } from "@/lib/analytics";
@@ -11,8 +11,8 @@ interface UseOfferConversionArgs {
   workspaceSlug: string;
   price: number;
   quantity: number;
-  variantId?: string;
-  selection?: Record<string, string>;
+  variantId?: string | undefined;
+  selection?: Record<string, string> | undefined;
 }
 
 export interface OfferConversionResult {

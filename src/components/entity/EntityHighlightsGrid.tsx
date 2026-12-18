@@ -12,14 +12,14 @@ interface HighlightCard {
   value: string | number;
   icon: React.ElementType;
   color: string;
-  customRender?: React.ReactNode;
+  customRender?: React.ReactNode | undefined;
 }
 
 interface EntityHighlightsGridProps {
   entityType: EntityType;
   entity: Entity;
   /** Cartões a esconder (ex.: na ficha da lead o gestor está no cabeçalho e a nota é o Lead 360º) */
-  hide?: Array<'score' | 'temperature' | 'assignee'>;
+  hide?: Array<'score' | 'temperature' | 'assignee'> | undefined;
 }
 
 const TEMPERATURE_LABELS: Record<string, { label: string; icon: React.ElementType; color: string }> = {

@@ -9,18 +9,18 @@ interface ConversationContext {
     content: string;
     sent_at: string;
   }>;
-  leadName?: string;
-  leadEmail?: string;
-  channel?: string;
-  aiIntent?: string;
-  aiSentiment?: string;
+  leadName?: string | undefined;
+  leadEmail?: string | undefined;
+  channel?: string | undefined;
+  aiIntent?: string | undefined;
+  aiSentiment?: string | undefined;
 }
 
 interface GeneratedAutomation {
   name: string;
   description: string;
   trigger: string;
-  trigger_config?: Record<string, unknown>;
+  trigger_config?: Record<string, unknown> | undefined;
   conditions: Array<{
     field_name: string;
     operator: string;
@@ -35,8 +35,8 @@ interface GeneratedAutomation {
 }
 
 interface GenerateAutomationInput {
-  conversation?: ConversationContext;
-  userRequest?: string;
+  conversation?: ConversationContext | undefined;
+  userRequest?: string | undefined;
 }
 
 export function useGenerateAutomation() {

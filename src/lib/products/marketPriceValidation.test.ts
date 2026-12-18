@@ -13,7 +13,7 @@ import {
 
 const TARGET: ReferenceTarget = { sku: "DS-2CD2143G2-I", barcode: "6941264098436", productName: "Câmara IP 4MP" };
 
-function page(opts: { ld?: unknown | unknown[]; text?: string }) {
+function page(opts: { ld?: unknown | unknown[]; text?: string | undefined }) {
   const blocks = (Array.isArray(opts.ld) ? opts.ld : opts.ld ? [opts.ld] : [])
     .map((b) => `<script type="application/ld+json">${JSON.stringify(b)}</script>`)
     .join("\n");
@@ -148,7 +148,7 @@ describe("variantes, packs, usados, intervalos e preços de tabela", () => {
 
   it("rejeita várias ofertas com preços diferentes", () => {
     const ld = product();
-    (ld as Record<string, unknown>).offers = [
+    (ld as Record<string, unknown>)["offers"] = [
       { "@type": "Offer", price: "129.90", priceCurrency: "EUR" },
       { "@type": "Offer", price: "139.90", priceCurrency: "EUR" },
     ];

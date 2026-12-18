@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { formatTokenCount } from "@/types/ai-settings";
 import {
   Cpu, Thermometer, ToggleLeft, BarChart3, Save, ArrowLeft,

@@ -11,8 +11,8 @@ interface CustomField {
   label: string;
   type: string;
   required: boolean;
-  placeholder?: string;
-  options?: string[];
+  placeholder?: string | undefined;
+  options?: string[] | undefined;
 }
 
 interface Props {
@@ -29,13 +29,13 @@ interface Props {
   onGuestPhone: (v: string) => void;
   onGuestMessage: (v: string) => void;
   onCustomField: (id: string, v: string) => void;
-  error?: string | null;
+  error?: string | null | undefined;
 }
 
 function FormField({ icon: Icon, label, required, children }: {
-  icon?: React.ElementType;
+  icon?: React.ElementType | undefined;
   label: string;
-  required?: boolean;
+  required?: boolean | undefined;
   children: React.ReactNode;
 }) {
   return (

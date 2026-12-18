@@ -32,8 +32,8 @@ export function isStoreThemeMode(v: unknown): v is StoreThemeMode {
 export function parseStoreThemeConfig(raw: unknown): StoreThemeConfig {
   const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   return {
-    default_mode: isStoreThemeMode(obj.default_mode) ? obj.default_mode : DEFAULT_STORE_THEME.default_mode,
-    visitor_toggle: typeof obj.visitor_toggle === "boolean" ? obj.visitor_toggle : DEFAULT_STORE_THEME.visitor_toggle,
+    default_mode: isStoreThemeMode(obj["default_mode"]) ? obj["default_mode"] : DEFAULT_STORE_THEME.default_mode,
+    visitor_toggle: typeof obj["visitor_toggle"] === "boolean" ? obj["visitor_toggle"] : DEFAULT_STORE_THEME.visitor_toggle,
   };
 }
 

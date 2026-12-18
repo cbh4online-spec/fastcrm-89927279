@@ -268,9 +268,9 @@ function KPI({
   icon: React.ReactNode;
   title: string;
   value: string;
-  hint?: string;
-  valueClass?: string;
-  progress?: number;
+  hint?: string | undefined;
+  valueClass?: string | undefined;
+  progress?: number | undefined;
 }) {
   return (
     <Card>

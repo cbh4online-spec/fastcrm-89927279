@@ -80,7 +80,7 @@ export default function StoreTemplatesPage() {
       toast.success("Rascunho guardado. A loja pública não mudou.");
       return true;
     } catch (e) {
-      toast.error("Não foi possível guardar o rascunho: " + ((e as { message?: string })?.message || "tente novamente"));
+      toast.error("Não foi possível guardar o rascunho: " + ((e as { message?: string | undefined })?.message || "tente novamente"));
       return false;
     }
   };
@@ -102,7 +102,7 @@ export default function StoreTemplatesPage() {
       await save.mutateAsync({ config: base, exists: !!row });
       toast.success("Rascunho reposto com a versão publicada.");
     } catch (e) {
-      toast.error("Não foi possível repor: " + ((e as { message?: string })?.message || "tente novamente"));
+      toast.error("Não foi possível repor: " + ((e as { message?: string | undefined })?.message || "tente novamente"));
     } finally {
       setConfirmDiscard(false);
     }
@@ -146,7 +146,7 @@ export default function StoreTemplatesPage() {
       </Helmet>
       <DashboardLayout>
         <div className="mx-auto w-full max-w-5xl px-4 pb-10 sm:px-6">
-          <div className="sticky top-0 z-20 -mx-4 mb-6 border-b bg-background/95 px-4 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:-mx-6 sm:px-6">
+          <div className="sticky top-0 z-20 -mx-4 mb-6 border-b bg-background/95 px-4 py-4 backdrop-blur-sm supports-[backdrop-filter]:bg-background/75 sm:-mx-6 sm:px-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight sm:text-2xl">

@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecuritySystem, useSecurityZones, useSecurityInstalledDevices, useSecuritySystems } from "@/hooks/security/useSecuritySystems";
@@ -181,7 +181,7 @@ export default function SecuritySystemDetailPage() {
                 ) : (
                   <div className="space-y-2">
                     {zones.map((z: any) => (
-                      <div key={z.id} className="flex items-center gap-3 p-2 rounded border">
+                      <div key={z.id} className="flex items-center gap-3 p-2 rounded-xs border">
                         <Badge variant="outline">{z.zone_type || "zona"}</Badge>
                         <span className="text-sm font-medium">{z.zone_name}</span>
                         {z.notes && <span className="text-xs text-muted-foreground ml-auto">{z.notes}</span>}

@@ -19,15 +19,15 @@ interface CheckoutShippingSectionProps {
   servedCountries: string[];
   onCountryChange: (country: string) => void;
   /** Os portes deste país dependem do código postal (ex.: ilhas): pede-o antes das opções. */
-  postalCodeRequired?: boolean;
-  shippingPostalCode?: string;
-  onPostalCodeChange?: (postalCode: string) => void;
+  postalCodeRequired?: boolean | undefined;
+  shippingPostalCode?: string | undefined;
+  onPostalCodeChange?: ((postalCode: string) => void) | undefined;
   /** Envio até à morada: pede a morada completa aqui (o pagamento já não a pede). */
-  addressRequired?: boolean;
-  shippingAddress?: CheckoutShippingAddress;
-  onAddressChange?: (field: keyof CheckoutShippingAddress, value: string) => void;
+  addressRequired?: boolean | undefined;
+  shippingAddress?: CheckoutShippingAddress | undefined;
+  onAddressChange?: ((field: keyof CheckoutShippingAddress, value: string) => void) | undefined;
   /** Campos assinalados depois de tentar pagar. */
-  addressErrors?: ShippingAddressField[];
+  addressErrors?: ShippingAddressField[] | undefined;
 }
 
 function countryName(code: string): string {
@@ -123,7 +123,7 @@ export function CheckoutShippingSection({
         </div>
       ) : shippingError ? (
         <div className="flex items-center gap-2 text-sm text-amber-600 border border-amber-200 rounded-lg p-3 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800">
-          <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+          <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>Não foi possível calcular os portes. Tente novamente.</span>
         </div>
       ) : shippingOptions.length > 0 ? (
@@ -175,7 +175,7 @@ export function CheckoutShippingSection({
               key={m}
               className="flex items-center gap-2 text-sm text-amber-600 border border-amber-200 rounded-lg p-3 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800"
             >
-              <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+              <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>{m}</span>
             </div>
           ))}

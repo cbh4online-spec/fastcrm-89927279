@@ -1,4 +1,4 @@
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { ProductSeoHead } from "@/components/store/storefront/ProductSeoHead";
 import { AICommerceProductExtras } from "@/components/ai-commerce/AICommerceProductExtras";
@@ -185,7 +185,7 @@ function useRecentViewers(productId: string | undefined) {
 }
 
 /** Specs section — zebra table for >6 specs, cards for ≤6 */
-function StoreProductSpecs({ specs, title = "Especificações" }: { specs: Record<string, string>; title?: string }) {
+function StoreProductSpecs({ specs, title = "Especificações" }: { specs: Record<string, string>; title?: string | undefined }) {
   const [expanded, setExpanded] = useState(false);
   const entries = Object.entries(specs);
   const useTable = entries.length > 6;
@@ -204,7 +204,7 @@ function StoreProductSpecs({ specs, title = "Especificações" }: { specs: Recor
                   <tr key={key} className={cn(i % 2 === 0 ? "bg-muted/30" : "bg-card")}>
                     <td className="px-4 py-2.5 font-medium text-muted-foreground whitespace-nowrap w-[40%]">
                       <span className="flex items-center gap-2">
-                        <SpecIcon className="h-3.5 w-3.5 text-primary flex-shrink-0" />
+                        <SpecIcon className="h-3.5 w-3.5 text-primary shrink-0" />
                         {humanizeSpecKey(key)}
                       </span>
                     </td>
@@ -230,9 +230,9 @@ function StoreProductSpecs({ specs, title = "Especificações" }: { specs: Recor
             return (
               <div
                 key={key}
-                className="group flex items-start gap-3 rounded-xl border bg-card p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5"
+                className="group flex items-start gap-3 rounded-xl border bg-card p-4 shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5"
               >
-                <div className="flex-shrink-0 flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-primary/15 to-primary/5 text-primary group-hover:from-primary/25 group-hover:to-primary/10 transition-colors">
+                <div className="shrink-0 flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-primary/15 to-primary/5 text-primary group-hover:from-primary/25 group-hover:to-primary/10 transition-colors">
                   <SpecIcon className="h-4 w-4" />
                 </div>
                 <div className="min-w-0 text-left">
@@ -589,7 +589,7 @@ export default function StoreProductPage() {
                       <button
                         onClick={() => { setShowVideo(true); }}
                         className={cn(
-                          "h-16 w-16 lg:h-14 lg:w-14 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all duration-200 relative",
+                          "h-16 w-16 lg:h-14 lg:w-14 rounded-xl overflow-hidden border-2 shrink-0 transition-all duration-200 relative",
                           showVideo
                             ? "border-primary ring-2 ring-primary/20"
                             : "border-transparent hover:border-muted-foreground/30 opacity-70 hover:opacity-100"
@@ -606,7 +606,7 @@ export default function StoreProductPage() {
                         key={i}
                         onClick={() => { setSelectedImage(i); setShowVideo(false); }}
                         className={cn(
-                          "h-16 w-16 lg:h-14 lg:w-14 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all duration-200",
+                          "h-16 w-16 lg:h-14 lg:w-14 rounded-xl overflow-hidden border-2 shrink-0 transition-all duration-200",
                           !showVideo && selectedImage === i
                             ? "border-primary ring-2 ring-primary/20"
                             : "border-transparent hover:border-muted-foreground/30 opacity-70 hover:opacity-100"
@@ -728,7 +728,7 @@ export default function StoreProductPage() {
                 <ul className="space-y-1.5">
                   {product.benefits.slice(0, 5).map((b, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
-                      <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                      <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                       <span className="text-muted-foreground">{b}</span>
                     </li>
                   ))}
@@ -772,7 +772,7 @@ export default function StoreProductPage() {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="md:col-span-2 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:row-span-2 min-w-0"
             >
-              <div className="@container/buybox xl:sticky xl:top-24 space-y-4 border rounded-2xl p-4 sm:p-5 bg-card shadow-sm">
+              <div className="@container/buybox xl:sticky xl:top-24 space-y-4 border rounded-2xl p-4 sm:p-5 bg-card shadow-xs">
 
                 {/* Price in Buy Box (desktop only) */}
                 {isPriceOnRequest ? (
@@ -857,7 +857,7 @@ export default function StoreProductPage() {
                 {/* Prazo: do produto ou da loja; sem prazo configurado mostra «prazo a confirmar» (nunca uma data calculada) */}
                 {!isPriceOnRequest && availability?.detail && (
                   <div className="flex items-center gap-2 text-sm bg-muted/50 rounded-xl p-3">
-                    <Truck className="h-4 w-4 text-primary flex-shrink-0" />
+                    <Truck className="h-4 w-4 text-primary shrink-0" />
                     <span className="text-muted-foreground">
                       <span className="font-semibold text-foreground" data-testid="store-product-lead-time">
                         {availability.detail}

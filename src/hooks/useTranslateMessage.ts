@@ -4,8 +4,8 @@ import { toast } from "sonner";
 
 export interface TranslateInput {
   text: string;
-  target_language?: string;
-  source_language?: string;
+  target_language?: string | undefined;
+  source_language?: string | undefined;
 }
 
 export interface TranslateResult {

@@ -10,7 +10,7 @@ interface ProductAITagSuggestionsProps {
   product: any;
   existingTags: string[];
   onApply: (tags: string[]) => void;
-  isApplying?: boolean;
+  isApplying?: boolean | undefined;
 }
 
 export function ProductAITagSuggestions({

@@ -92,7 +92,8 @@ export function FieldDefaultsDialog({ pageKeys }: Props) {
     } finally {
       setSubmitting(false);
     }
-  };
+    return undefined;
+};
 
   const allOn = Object.values(perProfile).every(Boolean);
   const allOff = Object.values(perProfile).every((v) => !v);

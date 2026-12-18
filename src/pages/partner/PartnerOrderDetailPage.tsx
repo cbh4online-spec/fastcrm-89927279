@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 
 import { usePartnerOrderDetail } from "@/hooks/partner/usePartnerOrders";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

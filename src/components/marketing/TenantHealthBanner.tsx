@@ -19,7 +19,7 @@ interface TenantHealthBannerProps {
   totalSent: number;
   totalBounced: number;
   totalComplained: number;
-  className?: string;
+  className?: string | undefined;
 }
 
 const statusConfig: Record<HealthStatus, {

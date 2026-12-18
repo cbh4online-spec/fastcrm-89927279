@@ -41,10 +41,10 @@ export function useAddProductComponent() {
     mutationFn: async (input: {
       parentProductId: string;
       componentProductId: string;
-      quantity?: number;
-      isOptional?: boolean;
-      priceOverride?: number;
-      costOverride?: number;
+      quantity?: number | undefined;
+      isOptional?: boolean | undefined;
+      priceOverride?: number | undefined;
+      costOverride?: number | undefined;
     }) => {
       if (!currentWorkspace?.id) {
         throw new Error("Workspace não encontrado");
@@ -58,7 +58,7 @@ export function useAddProductComponent() {
         .order("position", { ascending: false })
         .limit(1);
 
-      const position = existing && existing.length > 0 ? existing[0].position + 1 : 0;
+      const position = existing && existing.length > 0 ? existing[0]!.position + 1 : 0;
 
       const { data, error } = await supabase
         .from("product_components")
@@ -71,7 +71,7 @@ export function useAddProductComponent() {
           price_override: input.priceOverride,
           cost_override: input.costOverride,
           position,
-        })
+        } as never)
         .select()
         .single();
 
@@ -96,25 +96,25 @@ export function useUpdateProductComponent() {
     mutationFn: async (input: {
       id: string;
       parentProductId: string;
-      quantity?: number;
-      isOptional?: boolean;
-      priceOverride?: number | null;
-      costOverride?: number | null;
-      position?: number;
+      quantity?: number | undefined;
+      isOptional?: boolean | undefined;
+      priceOverride?: number | null | undefined;
+      costOverride?: number | null | undefined;
+      position?: number | undefined;
     }) => {
       const updateData: Record<string, any> = {
         updated_at: new Date().toISOString(),
       };
 
-      if (input.quantity !== undefined) updateData.quantity = input.quantity;
-      if (input.isOptional !== undefined) updateData.is_optional = input.isOptional;
-      if (input.priceOverride !== undefined) updateData.price_override = input.priceOverride;
-      if (input.costOverride !== undefined) updateData.cost_override = input.costOverride;
-      if (input.position !== undefined) updateData.position = input.position;
+      if (input.quantity !== undefined) updateData["quantity"] = input.quantity;
+      if (input.isOptional !== undefined) updateData["is_optional"] = input.isOptional;
+      if (input.priceOverride !== undefined) updateData["price_override"] = input.priceOverride;
+      if (input.costOverride !== undefined) updateData["cost_override"] = input.costOverride;
+      if (input.position !== undefined) updateData["position"] = input.position;
 
       const { data, error } = await supabase
         .from("product_components")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", input.id)
         .select()
         .single();

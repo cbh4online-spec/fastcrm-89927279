@@ -20,16 +20,16 @@ export interface CataloguePreview {
 
 export interface SnapshotInfo {
   snapshot_id: string;
-  reused?: boolean;
-  status?: string;
-  row_count?: number;
-  ready_at?: string | null;
-  stats?: Record<string, number>;
-  error?: string | null;
+  reused?: boolean | undefined;
+  status?: string | undefined;
+  row_count?: number | undefined;
+  ready_at?: string | null | undefined;
+  stats?: Record<string, number> | undefined;
+  error?: string | null | undefined;
 }
 
 export interface RecoverySummary {
-  job_id?: string;
+  job_id?: string | undefined;
   status: string;
   mode: RecoveryMode;
   eligible: number;
@@ -60,7 +60,7 @@ async function invokeSnapshot<T>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke("supplier-image-snapshot", { body });
   if (error) {
     // A função devolve a mensagem no corpo também em erro.
-    const context = (error as { context?: Response }).context;
+    const context = (error as { context?: Response | undefined }).context;
     const detail = context && typeof context.json === "function" ? await context.json().catch(() => null) : null;
     throw new Error(detail?.error ?? error.message);
   }

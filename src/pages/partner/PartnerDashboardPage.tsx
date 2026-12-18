@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Loader2, TrendingUp, Package, FileText, AlertCircle, ShoppingCart, CreditCard } from "lucide-react";
 import { formatMoneyEur } from "@/lib/money";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { partnerOrderStatusConfig } from "@/types/partner";
 
 export default function PartnerDashboardPage() {

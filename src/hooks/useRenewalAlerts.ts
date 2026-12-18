@@ -10,9 +10,9 @@ export interface RenewalAlert {
   message: string;
   contractId: string;
   companyName: string;
-  itemName?: string;
-  daysUntil?: number;
-  percentage?: number;
+  itemName?: string | undefined;
+  daysUntil?: number | undefined;
+  percentage?: number | undefined;
 }
 
 export function useRenewalAlerts() {
@@ -91,8 +91,8 @@ export function useRenewalAlerts() {
         // Low packs
         if (item.item_type === "hours_pack" && item.meta_json) {
           const meta = item.meta_json as Record<string, any>;
-          const included = meta.hours_included || 0;
-          const remaining = meta.hours_remaining || 0;
+          const included = meta["hours_included"] || 0;
+          const remaining = meta["hours_remaining"] || 0;
           if (included > 0) {
             const pct = Math.round((remaining / included) * 100);
             if (pct <= 20) {
@@ -110,8 +110,8 @@ export function useRenewalAlerts() {
           }
 
           // Expiring packs (15 days)
-          if (meta.expiry_date) {
-            const daysToExpiry = Math.ceil((new Date(meta.expiry_date).getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+          if (meta["expiry_date"]) {
+            const daysToExpiry = Math.ceil((new Date(meta["expiry_date"]).getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
             if (daysToExpiry > 0 && daysToExpiry <= 15) {
               alerts.push({
                 id: `expiring-${item.id}`,

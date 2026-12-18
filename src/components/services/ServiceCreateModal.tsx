@@ -27,7 +27,7 @@ interface ServiceCreateModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   categories: ServiceCategory[];
-  service?: Service | null;
+  service?: Service | null | undefined;
   onSubmit: (data: CreateServiceData) => Promise<unknown>;
   onCreateCategory: (name: string, color?: string) => Promise<unknown>;
 }

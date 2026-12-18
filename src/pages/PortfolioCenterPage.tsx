@@ -178,7 +178,7 @@ function SettingsPanel() {
               min={0}
               max={50}
               step={5}
-              onValueChange={([v]) => setLocal({ ...vals, [key]: v / 100 })}
+              onValueChange={([v]) => setLocal({ ...vals, [key]: v! / 100 })}
             />
           </div>
         ))}

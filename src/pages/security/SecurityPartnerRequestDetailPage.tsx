@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { useSecurityPartnerRequests } from "@/hooks/security/useSecurityPartnerRequests";
 import { ArrowLeft, Sparkles, CheckCircle, AlertTriangle, FileSearch, Loader2, XCircle, RotateCcw, ArrowRight, Clock } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -38,7 +38,7 @@ export default function SecurityPartnerRequestDetailPage() {
   const navigate = useNavigate();
   const { requests, extractData, updateRequest } = useSecurityPartnerRequests();
   const { convertRequestToLead } = useSecurityConversions();
-  const request = requests.find((r) => r.id === id);
+  const request = requests.find((r: any) => r.id === id);
   const [editedPayload, setEditedPayload] = useState<Record<string, any>>({});
   const [rejectDialog, setRejectDialog] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
@@ -162,7 +162,7 @@ export default function SecurityPartnerRequestDetailPage() {
                         <span className="text-xs whitespace-nowrap">{step.label}</span>
                       </div>
                       {i < STEPS.length - 1 && (
-                        <div className={`flex-1 h-0.5 mx-2 rounded ${isPast ? "bg-primary/40" : "bg-muted"}`} />
+                        <div className={`flex-1 h-0.5 mx-2 rounded-xs ${isPast ? "bg-primary/40" : "bg-muted"}`} />
                       )}
                     </div>
                   );
@@ -278,7 +278,7 @@ export default function SecurityPartnerRequestDetailPage() {
                           <Label className="text-xs">{fieldLabels[key] || key}</Label>
                           <div className="space-y-1 mt-1">
                             {items.map((item: any, i: number) => (
-                              <div key={i} className="bg-muted/50 rounded px-3 py-1.5 text-sm">
+                              <div key={i} className="bg-muted/50 rounded-xs px-3 py-1.5 text-sm">
                                 {typeof item === "string" ? item : JSON.stringify(item)}
                               </div>
                             ))}
@@ -338,8 +338,8 @@ export default function SecurityPartnerRequestDetailPage() {
                 {missingFields.length > 0 ? (
                   <div className="space-y-2">
                     {missingFields.map((field, i) => (
-                      <div key={i} className="flex items-center gap-2 text-sm p-2 bg-amber-500/5 rounded">
-                        <AlertTriangle className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />
+                      <div key={i} className="flex items-center gap-2 text-sm p-2 bg-amber-500/5 rounded-xs">
+                        <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                         <span>{fieldLabels[field] || field}</span>
                       </div>
                     ))}

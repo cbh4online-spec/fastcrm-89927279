@@ -41,11 +41,11 @@ import { proposalNetUnitPrice } from "@/lib/pricing/proposalPricing";
 interface CreateProposalDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  opportunityId?: string;
+  opportunityId?: string | undefined;
   // Pre-fill from inbox context
-  contactName?: string;
-  companyName?: string;
-  conversationContext?: string;
+  contactName?: string | undefined;
+  companyName?: string | undefined;
+  conversationContext?: string | undefined;
 }
 
 const defaultBlocks: ContentBlock[] = [
@@ -531,7 +531,7 @@ export function CreateProposalDialog({
                         type="color"
                         value={ctaColor}
                         onChange={(e) => setCtaColor(e.target.value)}
-                        className="w-10 h-10 rounded border cursor-pointer"
+                        className="w-10 h-10 rounded-xs border cursor-pointer"
                       />
                       <Input
                         value={ctaColor}

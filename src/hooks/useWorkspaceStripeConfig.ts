@@ -50,13 +50,13 @@ export function useWorkspaceStripeConfig() {
 
   const saveConfig = useMutation({
     mutationFn: async (configData: {
-      stripe_secret_key?: string;
-      stripe_webhook_secret?: string;
-      store_webhook_secret?: string;
-      stripe_publishable_key?: string;
-      stripe_account_id?: string;
-      is_active?: boolean;
-      test_mode?: boolean;
+      stripe_secret_key?: string | undefined;
+      stripe_webhook_secret?: string | undefined;
+      store_webhook_secret?: string | undefined;
+      stripe_publishable_key?: string | undefined;
+      stripe_account_id?: string | undefined;
+      is_active?: boolean | undefined;
+      test_mode?: boolean | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("No workspace selected");
 

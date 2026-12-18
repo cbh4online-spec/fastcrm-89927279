@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -177,8 +177,8 @@ export function WorkspaceVideoSettings() {
                   marketplace.zoom.us
                 </a>
               </p>
-              <p>2. Adicione o scope: <code className="bg-muted px-1 rounded">meeting:write</code></p>
-              <p>3. Configure o Redirect URL: <code className="bg-muted px-1 rounded text-[10px] break-all">{callbackUrl}</code></p>
+              <p>2. Adicione o scope: <code className="bg-muted px-1 rounded-xs">meeting:write</code></p>
+              <p>3. Configure o Redirect URL: <code className="bg-muted px-1 rounded-xs text-[10px] break-all">{callbackUrl}</code></p>
               <p>4. Cole o Client ID e Client Secret abaixo e clique "Conectar"</p>
             </AlertDescription>
           </Alert>

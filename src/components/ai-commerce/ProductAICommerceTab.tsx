@@ -28,7 +28,7 @@ import type { AIFaqEntry, CommerceProduct, ProductAICommerce } from "@/lib/ai-co
 
 interface Props {
   product: CommerceProduct;
-  activeFeeds?: number;
+  activeFeeds?: number | undefined;
 }
 
 const emptyState = {
@@ -165,7 +165,7 @@ export function ProductAICommerceTab({ product, activeFeeds = 0 }: Props) {
         body: { productId: product.id, baseUrl: getPublicBaseUrl() },
       });
       if (error) throw error;
-      const s = (data as { suggestion?: Record<string, unknown> })?.suggestion;
+      const s = (data as { suggestion?: Record<string, unknown> | undefined })?.suggestion;
       if (!s) throw new Error("Sem sugestões");
 
       const text = (current: string, next: unknown) =>
@@ -177,42 +177,42 @@ export function ProductAICommerceTab({ product, activeFeeds = 0 }: Props) {
 
       setForm((f) => ({
         ...f,
-        ai_title: text(f.ai_title, s.ai_title),
-        ai_category: text(f.ai_category, s.ai_category),
-        ai_short_description: text(f.ai_short_description, s.ai_short_description),
-        ai_long_description: text(f.ai_long_description, s.ai_long_description),
-        ai_target_audience: text(f.ai_target_audience, s.ai_target_audience),
-        ai_problem_solved: text(f.ai_problem_solved, s.ai_problem_solved),
-        ai_use_cases: lines(f.ai_use_cases, s.ai_use_cases),
-        ai_key_features: lines(f.ai_key_features, s.ai_key_features),
+        ai_title: text(f.ai_title, s["ai_title"]),
+        ai_category: text(f.ai_category, s["ai_category"]),
+        ai_short_description: text(f.ai_short_description, s["ai_short_description"]),
+        ai_long_description: text(f.ai_long_description, s["ai_long_description"]),
+        ai_target_audience: text(f.ai_target_audience, s["ai_target_audience"]),
+        ai_problem_solved: text(f.ai_problem_solved, s["ai_problem_solved"]),
+        ai_use_cases: lines(f.ai_use_cases, s["ai_use_cases"]),
+        ai_key_features: lines(f.ai_key_features, s["ai_key_features"]),
         ai_keywords:
-          Array.isArray(s.ai_keywords) && s.ai_keywords.length && (overwrite || !f.ai_keywords.trim())
-            ? (s.ai_keywords as string[]).join(", ")
+          Array.isArray(s["ai_keywords"]) && s["ai_keywords"].length && (overwrite || !f.ai_keywords.trim())
+            ? (s["ai_keywords"] as string[]).join(", ")
             : f.ai_keywords,
-        ai_recommendation_context: text(f.ai_recommendation_context, s.ai_recommendation_context),
-        ai_exclusions: text(f.ai_exclusions, s.ai_exclusions),
+        ai_recommendation_context: text(f.ai_recommendation_context, s["ai_recommendation_context"]),
+        ai_exclusions: text(f.ai_exclusions, s["ai_exclusions"]),
       }));
 
-      if (Array.isArray(s.ai_faq) && s.ai_faq.length) {
-        setFaq((prev) => (overwrite || prev.length === 0 ? (s.ai_faq as AIFaqEntry[]) : prev));
+      if (Array.isArray(s["ai_faq"]) && s["ai_faq"].length) {
+        setFaq((prev) => (overwrite || prev.length === 0 ? (s["ai_faq"] as AIFaqEntry[]) : prev));
       }
       setSeo((prev) => ({
         ...prev,
-        seo_title: text(prev.seo_title, s.seo_title),
-        seo_description: text(prev.seo_description, s.seo_description),
-        schema_type: text(prev.schema_type, s.schema_type),
-        canonical_url: text(prev.canonical_url, s.canonical_url),
-        checkout_url: text(prev.checkout_url, s.checkout_url),
+        seo_title: text(prev.seo_title, s["seo_title"]),
+        seo_description: text(prev.seo_description, s["seo_description"]),
+        schema_type: text(prev.schema_type, s["schema_type"]),
+        canonical_url: text(prev.canonical_url, s["canonical_url"]),
+        checkout_url: text(prev.checkout_url, s["checkout_url"]),
         languages:
-          Array.isArray(s.languages) && s.languages.length && (overwrite || !prev.languages.trim())
-            ? (s.languages as string[]).join(", ")
+          Array.isArray(s["languages"]) && s["languages"].length && (overwrite || !prev.languages.trim())
+            ? (s["languages"] as string[]).join(", ")
             : prev.languages,
         countries:
-          Array.isArray(s.countries) && s.countries.length && (overwrite || !prev.countries.trim())
-            ? (s.countries as string[]).join(", ")
+          Array.isArray(s["countries"]) && s["countries"].length && (overwrite || !prev.countries.trim())
+            ? (s["countries"] as string[]).join(", ")
             : prev.countries,
       }));
-      setBenefits((prev) => lines(prev, s.main_benefits));
+      setBenefits((prev) => lines(prev, s["main_benefits"]));
 
       toast.success("Sugestões preenchidas. Reveja e guarde.");
     } catch (error) {

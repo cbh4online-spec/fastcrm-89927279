@@ -111,7 +111,7 @@ interface ProductFormDraft {
 interface CreateProductDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  product?: Product;
+  product?: Product | undefined;
 }
 
 export function CreateProductDialog({
@@ -806,7 +806,7 @@ export function CreateProductDialog({
     
     setIsSpecsAutoFilled(true);
   };
-  const handleApplyAll = (data: { name?: string; description?: string; category?: string; images?: string[]; specifications?: Record<string, string> }) => {
+  const handleApplyAll = (data: { name?: string | undefined; description?: string | undefined; category?: string | undefined; images?: string[] | undefined; specifications?: Record<string, string> | undefined }) => {
     if (data.name) setName(data.name);
     if (data.description) setShortDescription(data.description);
     if (data.category) handleApplyCategory(data.category);

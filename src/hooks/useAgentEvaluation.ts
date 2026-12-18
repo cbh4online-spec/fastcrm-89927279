@@ -101,7 +101,7 @@ export function useAgentEvaluation(): UseAgentEvaluationReturn {
             body: {
               workspaceId: currentWorkspace?.id,
               entityType: input.entityType,
-              entityId: input.entityData.id || 'test-entity',
+              entityId: input.entityData["id"] || 'test-entity',
               entityData: input.entityData,
               agentType,
               isTestRun: true,
@@ -235,15 +235,15 @@ export function useAgentEvaluation(): UseAgentEvaluationReturn {
       
       setState(prev => ({
         ...prev,
-        currentTest: testCase.id,
+        currentTest: testCase!.id,
         progress: { ...prev.progress, completed: i },
       }));
 
       try {
-        const result = await executeTestCase(testCase, context);
+        const result = await executeTestCase(testCase!, context);
         results.push(result);
       } catch (error) {
-        console.error(`Test ${testCase.id} failed:`, error);
+        console.error(`Test ${testCase!.id} failed:`, error);
       }
 
       if (suite.config.stopOnFirstFailure && results[results.length - 1]?.verdict.status === 'fail') {
@@ -296,7 +296,7 @@ export function useAgentEvaluation(): UseAgentEvaluationReturn {
         severity: 'high',
         input: {
           entityType: agentType,
-          entityData: sampleInputs[i],
+          entityData: sampleInputs[i]!,
         },
         expectations: [
           { type: 'output_exists', operator: 'equals', value: true },

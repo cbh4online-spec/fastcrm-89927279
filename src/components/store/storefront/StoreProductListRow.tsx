@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
 import { useStoreAvailabilityDisplay } from "@/hooks/useStoreAvailability";
@@ -16,9 +16,9 @@ interface StoreProductListRowProps {
   product: any;
   workspaceSlug: string;
   tierPricing?: any;
-  reviewStats?: Map<string, { sum: number; count: number }>;
-  salesCounts?: Map<string, number>;
-  index?: number;
+  reviewStats?: Map<string, { sum: number; count: number }> | undefined;
+  salesCounts?: Map<string, number> | undefined;
+  index?: number | undefined;
 }
 
 const eur = (v: number) => new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(v || 0);

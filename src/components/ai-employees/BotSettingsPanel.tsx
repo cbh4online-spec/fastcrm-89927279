@@ -259,7 +259,7 @@ export function BotSettingsPanel({ bot }: BotSettingsPanelProps) {
             {knowledgeBases.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-2">Nenhuma KB disponível</p>
             ) : knowledgeBases.map((kb: any) => (
-              <label key={kb.id} className="flex items-center gap-3 cursor-pointer hover:bg-muted/50 rounded p-1.5">
+              <label key={kb.id} className="flex items-center gap-3 cursor-pointer hover:bg-muted/50 rounded-xs p-1.5">
                 <input
                   type="checkbox"
                   checked={(form.knowledge_base_ids || []).includes(kb.id)}
@@ -407,7 +407,7 @@ export function BotSettingsPanel({ bot }: BotSettingsPanelProps) {
             <Label>Eventos</Label>
             <div className="space-y-2 border border-border rounded-lg p-3">
               {WEBHOOK_EVENTS.map(evt => (
-                <label key={evt.value} className="flex items-center gap-2.5 cursor-pointer hover:bg-muted/50 rounded p-1.5">
+                <label key={evt.value} className="flex items-center gap-2.5 cursor-pointer hover:bg-muted/50 rounded-xs p-1.5">
                   <Checkbox
                     checked={(form.webhook_events || []).includes(evt.value)}
                     onCheckedChange={(checked) => toggleWebhookEvent(evt.value, !!checked)}

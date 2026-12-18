@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, ShoppingCart, AlertTriangle, PackageX } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -139,7 +139,7 @@ export default function StoreRecoverCartPage() {
                   <div key={i} className="flex items-center justify-between gap-2 border rounded-lg p-3">
                     <div className="flex items-center gap-3 min-w-0">
                       {item.image && (
-                        <img src={item.image} alt={item.name} className="h-10 w-10 rounded object-cover" />
+                        <img src={item.image} alt={item.name} className="h-10 w-10 rounded-xs object-cover" />
                       )}
                       <div className="min-w-0">
                         <p className="text-sm font-medium truncate">{item.name}</p>

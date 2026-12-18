@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Loader2 } from "lucide-react";
 import { IXCard } from "@/components/entity/ix/IXCard";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +27,7 @@ const RISK: Record<RiskLevel, { label: string; variant: "outline" | "secondary" 
 };
 const RiskBadge = ({ level }: { level: RiskLevel }) => <Badge variant={RISK[level].variant}>{RISK[level].label}</Badge>;
 
-function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Kpi({ label, value, hint }: { label: string; value: string; hint?: string | undefined }) {
   return (
     <div className="rounded-xl border border-border p-4 space-y-1">
       <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</p>

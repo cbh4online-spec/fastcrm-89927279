@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { useConsent } from '../../hooks/useConsent';
 import { initializeMetaPixel } from './GTMProvider';
 
@@ -48,7 +48,7 @@ export function MetaPixelLoader() {
  * MetaPixelNoScript - Fallback for browsers without JavaScript
  * This should be added to index.html or rendered at the top of the body
  */
-export function MetaPixelNoScript({ pixelId = DEFAULT_META_PIXEL_ID }: { pixelId?: string }) {
+export function MetaPixelNoScript({ pixelId = DEFAULT_META_PIXEL_ID }: { pixelId?: string | undefined }) {
   return (
     <noscript>
       <img

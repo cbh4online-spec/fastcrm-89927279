@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { toast } from "sonner";
 
 export interface CreditPackage {
@@ -68,7 +68,7 @@ export function useCreditPurchase() {
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      return data as { success: boolean; credits?: number; already_processed?: boolean };
+      return data as { success: boolean; credits?: number | undefined; already_processed?: boolean | undefined };
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["credit-wallet"] });

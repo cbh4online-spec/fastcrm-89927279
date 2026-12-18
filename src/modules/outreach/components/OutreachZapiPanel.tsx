@@ -5,7 +5,7 @@
  * nenhum token, URL secreta ou detalhe sensível é apresentado.
  */
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   Activity, Loader2, Plug, RefreshCw, ShieldAlert, Info, CircleCheck, CircleAlert,
 } from "lucide-react";

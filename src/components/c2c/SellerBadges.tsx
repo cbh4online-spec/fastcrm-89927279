@@ -81,7 +81,7 @@ interface SellerBadgesProps {
   totalSales: number;
   isVerified: boolean;
   memberSince: string; // ISO date
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 export function SellerBadges({

@@ -37,9 +37,9 @@ interface ControlPlaneResponse {
     status: WorkspaceStatus;
     supabase_url: string;
     supabase_anon_key: string;
-    metadata?: Record<string, unknown>;
-  };
-  error?: string;
+    metadata?: Record<string, unknown> | undefined;
+  } | undefined;
+  error?: string | undefined;
 }
 
 interface WorkspaceInstanceContextType {

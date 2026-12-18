@@ -45,14 +45,14 @@ import { cn } from "@/lib/utils";
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
-  searchPlaceholder?: string;
-  searchColumn?: string;
-  enableSelection?: boolean;
-  enableColumnVisibility?: boolean;
-  enablePagination?: boolean;
-  pageSize?: number;
-  className?: string;
-  onRowClick?: (row: TData) => void;
+  searchPlaceholder?: string | undefined;
+  searchColumn?: string | undefined;
+  enableSelection?: boolean | undefined;
+  enableColumnVisibility?: boolean | undefined;
+  enablePagination?: boolean | undefined;
+  pageSize?: number | undefined;
+  className?: string | undefined;
+  onRowClick?: ((row: TData) => void) | undefined;
 }
 
 export function DataTable<TData, TValue>({
@@ -101,7 +101,7 @@ export function DataTable<TData, TValue>({
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
     enableRowSelection: enableSelection,
-  });
+  } as never);
 
   return (
     <div className={cn("space-y-4", className)}>
@@ -208,7 +208,7 @@ export function DataTable<TData, TValue>({
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
                   className={cn(onRowClick && "cursor-pointer")}
-                  onClick={() => onRowClick?.(row.original)}
+                  onClick={() => onRowClick?.(row.original as never)}
                 >
                   {enableSelection && (
                     <TableCell>

@@ -22,7 +22,7 @@ export default defineTool({
     let ok = false;
     let auditWorkspace: string | null = null;
     try {
-      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))) return errorResult("Sem acesso a este workspace.");
+      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()!))) return errorResult("Sem acesso a este workspace.");
       auditWorkspace = workspace_id;
       const since = new Date(Date.now() - days * 24 * 60 * 60_000).toISOString();
       const rows = await createSupabaseQueueStore(supabase, ctx.getUserId()!).listMine(workspace_id, since);

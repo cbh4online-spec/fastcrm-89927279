@@ -15,8 +15,8 @@ export interface TierProduct {
 export interface PurchaseTier {
   id: string;
   label: string;
-  hint?: string;
-  badge?: string;
+  hint?: string | undefined;
+  badge?: string | undefined;
   products: TierProduct[];
   subtotal: number;
   discount: number;
@@ -57,7 +57,7 @@ export function useStorePurchaseTiers(params: {
   productId: string;
   workspaceId: string;
   currentProduct: TierProduct | null;
-  enabled?: boolean;
+  enabled?: boolean | undefined;
 }) {
   const { productId, workspaceId, currentProduct, enabled = true } = params;
 
@@ -147,8 +147,8 @@ export function useStorePurchaseTiers(params: {
       if (!tiers.length) return [single];
 
       tiers.sort((a, b) => a.itemsTotal - b.itemsTotal);
-      const best = tiers.reduce((acc, t) => (t.discount > acc.discount ? t : acc), tiers[0]);
-      if (best.discount > 0) best.badge = "Melhor valor";
+      const best = tiers.reduce((acc, t) => (t.discount > acc!.discount ? t : acc), tiers[0]);
+      if (best!.discount > 0) best!.badge = "Melhor valor";
 
       return [single, ...tiers];
     },

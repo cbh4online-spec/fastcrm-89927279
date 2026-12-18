@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { User, Phone, Mail, ChevronRight, ShieldCheck, FileText, Building2 } from "lucide-react";
 
 interface CheckoutLeadStepProps {
-  formData: { name: string; phone: string; email: string; taxId?: string; company?: string };
+  formData: { name: string; phone: string; email: string; taxId?: string | undefined; company?: string | undefined };
   fieldErrors: Record<string, string>;
   isStep1Valid: () => boolean;
   onFieldChange: (field: string, value: string) => void;
@@ -14,7 +14,7 @@ interface CheckoutLeadStepProps {
 export function CheckoutLeadStep({ formData, fieldErrors, isStep1Valid, onFieldChange, onSubmit }: CheckoutLeadStepProps) {
   return (
     <form onSubmit={onSubmit} className="space-y-6">
-      <div className="rounded-xl border bg-card p-6 shadow-sm space-y-5">
+      <div className="rounded-xl border bg-card p-6 shadow-xs space-y-5">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-primary" />
@@ -36,9 +36,9 @@ export function CheckoutLeadStep({ formData, fieldErrors, isStep1Valid, onFieldC
               onChange={(e) => onFieldChange("name", e.target.value)}
               required
               autoFocus
-              className={fieldErrors.name ? "border-destructive" : ""}
+              className={fieldErrors["name"] ? "border-destructive" : ""}
             />
-            {fieldErrors.name && <p className="text-xs text-destructive">{fieldErrors.name}</p>}
+            {fieldErrors["name"] && <p className="text-xs text-destructive">{fieldErrors["name"]}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="email" className="flex items-center gap-1.5 text-sm">
@@ -52,10 +52,10 @@ export function CheckoutLeadStep({ formData, fieldErrors, isStep1Valid, onFieldC
               value={formData.email}
               onChange={(e) => onFieldChange("email", e.target.value)}
               required
-              className={fieldErrors.email ? "border-destructive" : ""}
+              className={fieldErrors["email"] ? "border-destructive" : ""}
             />
-            {fieldErrors.email ? (
-              <p className="text-xs text-destructive">{fieldErrors.email}</p>
+            {fieldErrors["email"] ? (
+              <p className="text-xs text-destructive">{fieldErrors["email"]}</p>
             ) : (
               <p className="text-xs text-muted-foreground">Para recibo e atualizações da encomenda</p>
             )}
@@ -72,9 +72,9 @@ export function CheckoutLeadStep({ formData, fieldErrors, isStep1Valid, onFieldC
               value={formData.phone}
               onChange={(e) => onFieldChange("phone", e.target.value)}
               required
-              className={fieldErrors.phone ? "border-destructive" : ""}
+              className={fieldErrors["phone"] ? "border-destructive" : ""}
             />
-            {fieldErrors.phone && <p className="text-xs text-destructive">{fieldErrors.phone}</p>}
+            {fieldErrors["phone"] && <p className="text-xs text-destructive">{fieldErrors["phone"]}</p>}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -89,9 +89,9 @@ export function CheckoutLeadStep({ formData, fieldErrors, isStep1Valid, onFieldC
                 placeholder="Para fatura com contribuinte"
                 value={formData.taxId ?? ""}
                 onChange={(e) => onFieldChange("taxId", e.target.value)}
-                className={fieldErrors.taxId ? "border-destructive" : ""}
+                className={fieldErrors["taxId"] ? "border-destructive" : ""}
               />
-              {fieldErrors.taxId && <p className="text-xs text-destructive">{fieldErrors.taxId}</p>}
+              {fieldErrors["taxId"] && <p className="text-xs text-destructive">{fieldErrors["taxId"]}</p>}
             </div>
             <div className="space-y-2">
               <Label htmlFor="company" className="flex items-center gap-1.5 text-sm">
@@ -104,9 +104,9 @@ export function CheckoutLeadStep({ formData, fieldErrors, isStep1Valid, onFieldC
                 placeholder="Nome na fatura"
                 value={formData.company ?? ""}
                 onChange={(e) => onFieldChange("company", e.target.value)}
-                className={fieldErrors.company ? "border-destructive" : ""}
+                className={fieldErrors["company"] ? "border-destructive" : ""}
               />
-              {fieldErrors.company && <p className="text-xs text-destructive">{fieldErrors.company}</p>}
+              {fieldErrors["company"] && <p className="text-xs text-destructive">{fieldErrors["company"]}</p>}
             </div>
           </div>
         </div>

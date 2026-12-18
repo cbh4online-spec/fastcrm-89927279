@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export interface OfferSelectionState {
-  variantId?: string;
+  variantId?: string | undefined;
   quantity: number;
   mode: string; // e.g. "one_time" | "subscription" for cosmetics; free-form for other presets
-  bundleId?: string;
+  bundleId?: string | undefined;
   sectorSelections: Record<string, string>;
 }
 
@@ -67,7 +67,7 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             step={steps.length + 1}
             title="Escolha a modalidade"
             options={modalities}
-            value={selection.sectorSelections.modality}
+            value={selection.sectorSelections["modality"]}
             onChange={(v) =>
               onChange({
                 ...selection,
@@ -106,7 +106,7 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             "Condomínio",
             "Obra",
           ])}
-          value={selection.sectorSelections.space}
+          value={selection.sectorSelections["space"]}
           onChange={(v) =>
             onChange({
               ...selection,
@@ -128,7 +128,7 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             "Manutenção",
             "Monitorização",
           ])}
-          value={selection.sectorSelections.need}
+          value={selection.sectorSelections["need"]}
           onChange={(v) =>
             onChange({
               ...selection,
@@ -211,9 +211,9 @@ function VariantSelector({
 }: {
   step: number;
   variants: ProductVariant[];
-  value?: string;
+  value?: string | undefined;
   onChange: (v: string) => void;
-  title?: string;
+  title?: string | undefined;
 }) {
   return (
     <OfferOptionStep step={step} title={title}>
@@ -253,7 +253,7 @@ function SectorChoiceStep({
   step: number;
   title: string;
   options: string[];
-  value?: string;
+  value?: string | undefined;
   onChange: (v: string) => void;
 }) {
   if (!options.length) return null;

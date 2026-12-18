@@ -27,7 +27,7 @@ import { format, subMonths, subWeeks, startOfMonth, endOfMonth, startOfWeek, end
 import { pt } from "date-fns/locale";
 
 interface SalesProgressionChartProps {
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function SalesProgressionChart({ isLoading = false }: SalesProgressionChartProps) {

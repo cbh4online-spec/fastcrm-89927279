@@ -23,7 +23,7 @@ import { METRIC_TYPES, TYPE_COLORS, ALERT_CONDITIONS, ALERT_CHANNELS } from "@/c
 interface AISuggestion {
   name: string; description: string; metric_type: MetricType; formula: MetricFormula;
   source_table: string; source_field: string | null; unit: string;
-  target_value?: number; target_period?: MetricPeriod; reasoning: string;
+  target_value?: number | undefined; target_period?: MetricPeriod | undefined; reasoning: string;
 }
 
 interface AIAlertSuggestion {

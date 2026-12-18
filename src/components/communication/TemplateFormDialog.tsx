@@ -50,7 +50,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 interface TemplateFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  template?: CommunicationTemplate | null;
+  template?: CommunicationTemplate | null | undefined;
   onClose: () => void;
 }
 

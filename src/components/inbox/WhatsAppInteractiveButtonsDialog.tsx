@@ -19,11 +19,11 @@ interface WhatsAppInteractiveButtonsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Required: persist outbound msg in this conversation */
-  conversationId?: string;
+  conversationId?: string | undefined;
   /** Optional: route to specific phone (DM) */
-  phone?: string;
+  phone?: string | undefined;
   /** Optional: route to specific group */
-  groupId?: string;
+  groupId?: string | undefined;
 }
 
 interface ButtonItem {

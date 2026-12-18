@@ -75,7 +75,7 @@ export default function ClientPortalSlidesAdminPage() {
             {slides.map((s) => (
               <Card key={s.id} className="border-[hsl(var(--editorial-border))]/60">
                 <CardContent className="flex items-center gap-4 py-4">
-                  <div className="w-24 h-16 rounded-lg overflow-hidden bg-muted flex-shrink-0">
+                  <div className="w-24 h-16 rounded-lg overflow-hidden bg-muted shrink-0">
                     {s.image_url && <img src={s.image_url} alt="" className="w-full h-full object-cover" />}
                   </div>
                   <div className="flex-1 min-w-0">

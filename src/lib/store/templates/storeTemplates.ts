@@ -35,7 +35,7 @@ export interface BenefitItem {
 export interface ProductSectionSetting {
   categoryId: string;
   /** Título opcional; vazio = nome da categoria. */
-  title?: string;
+  title?: string | undefined;
 }
 
 export interface StoreTemplateConfig {
@@ -109,7 +109,7 @@ export const STORE_TEMPLATES: StoreTemplateDefinition[] = [
 export const DEFAULT_TEMPLATE_KEY: StoreTemplateKey = "classic";
 
 export function getTemplate(key: string | null | undefined): StoreTemplateDefinition {
-  return STORE_TEMPLATES.find((t) => t.key === key) ?? STORE_TEMPLATES[0];
+  return (STORE_TEMPLATES.find((t) => t.key === key) ?? STORE_TEMPLATES[0])!;
 }
 
 export function isTemplateKey(v: unknown): v is StoreTemplateKey {
@@ -154,16 +154,16 @@ function uniqueIds(v: unknown, max: number): string[] {
  */
 export function parseTemplateConfig(raw: unknown): StoreTemplateConfig {
   const obj = isObj(raw) ? raw : {};
-  const template = isTemplateKey(obj.template) ? obj.template : DEFAULT_TEMPLATE_KEY;
+  const template = isTemplateKey(obj["template"]) ? obj["template"] : DEFAULT_TEMPLATE_KEY;
   const supported = getTemplate(template).sections;
 
   const sections: SectionSetting[] = [];
-  if (Array.isArray(obj.sections)) {
-    for (const s of obj.sections) {
+  if (Array.isArray(obj["sections"])) {
+    for (const s of obj["sections"]) {
       if (!isObj(s)) continue;
-      const id = s.id as SectionId;
+      const id = s["id"] as SectionId;
       if (!supported.includes(id) || sections.some((x) => x.id === id)) continue;
-      sections.push({ id, visible: s.visible !== false });
+      sections.push({ id, visible: s["visible"] !== false });
     }
   }
   for (const id of supported) if (!sections.some((s) => s.id === id)) sections.push({ id, visible: true });
@@ -173,24 +173,24 @@ export function parseTemplateConfig(raw: unknown): StoreTemplateConfig {
   const home = sections.filter((s) => !isTopSection(s.id));
 
   const benefits: BenefitItem[] = [];
-  if (Array.isArray(obj.benefits)) {
-    for (const b of obj.benefits) {
+  if (Array.isArray(obj["benefits"])) {
+    for (const b of obj["benefits"]) {
       if (!isObj(b)) continue;
-      const text = cleanText(b.text, LIMITS.benefitText);
+      const text = cleanText(b["text"], LIMITS.benefitText);
       if (!text) continue;
-      const icon = (BENEFIT_ICONS as readonly string[]).includes(b.icon as string) ? (b.icon as BenefitIcon) : "sparkles";
+      const icon = (BENEFIT_ICONS as readonly string[]).includes(b["icon"] as string) ? (b["icon"] as BenefitIcon) : "sparkles";
       benefits.push({ icon, text });
       if (benefits.length >= LIMITS.benefits) break;
     }
   }
 
   const productSections: ProductSectionSetting[] = [];
-  if (Array.isArray(obj.productSections)) {
-    for (const p of obj.productSections) {
-      if (!isObj(p) || typeof p.categoryId !== "string" || !UUID_RE.test(p.categoryId)) continue;
-      const categoryId = p.categoryId.toLowerCase();
+  if (Array.isArray(obj["productSections"])) {
+    for (const p of obj["productSections"]) {
+      if (!isObj(p) || typeof p["categoryId"] !== "string" || !UUID_RE.test(p["categoryId"])) continue;
+      const categoryId = p["categoryId"].toLowerCase();
       if (productSections.some((x) => x.categoryId === categoryId)) continue;
-      const title = cleanText(p.title, LIMITS.sectionTitle);
+      const title = cleanText(p["title"], LIMITS.sectionTitle);
       productSections.push(title ? { categoryId, title } : { categoryId });
       if (productSections.length >= LIMITS.productSections) break;
     }
@@ -201,8 +201,8 @@ export function parseTemplateConfig(raw: unknown): StoreTemplateConfig {
     template,
     sections: [...top, ...home],
     benefits,
-    rooms: uniqueIds(obj.rooms, LIMITS.rooms),
-    popular: uniqueIds(obj.popular, LIMITS.popular),
+    rooms: uniqueIds(obj["rooms"], LIMITS.rooms),
+    popular: uniqueIds(obj["popular"], LIMITS.popular),
     productSections,
   };
 }
@@ -222,7 +222,7 @@ export function moveSection(config: StoreTemplateConfig, id: SectionId, delta: -
   const j = i + delta;
   if (i < 0 || j < 0 || j >= home.length) return config;
   const next = [...home];
-  [next[i], next[j]] = [next[j], next[i]];
+  [next[i], next[j]] = [next[j]!, next[i]!];
   return { ...config, sections: [...top, ...next] };
 }
 
@@ -296,7 +296,7 @@ export function buildPreviewUrl(storePath: string, template?: StoreTemplateKey):
 
 export interface PreviewRequest {
   enabled: boolean;
-  template?: StoreTemplateKey;
+  template?: StoreTemplateKey | undefined;
 }
 
 export function readPreviewRequest(params: URLSearchParams): PreviewRequest {
@@ -327,12 +327,12 @@ export function resolveStorefrontConfig(input: {
 export function readableTextColor(hex: string | null | undefined): "#000000" | "#ffffff" {
   const m = /^#?([0-9a-f]{6})$/i.exec((hex || "").trim());
   if (!m) return "#ffffff";
-  const n = parseInt(m[1], 16);
+  const n = parseInt(m[1]!, 16);
   const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
-  const L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  const L = 0.2126 * ch[0]! + 0.7152 * ch[1]! + 0.0722 * ch[2]!;
   // Contraste com branco = 1.05/(L+0.05); com preto = (L+0.05)/0.05
   return 1.05 / (L + 0.05) >= (L + 0.05) / 0.05 ? "#ffffff" : "#000000";
 }

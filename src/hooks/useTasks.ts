@@ -4,7 +4,7 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { announceSequenceCompletion, invalidateTaskQueries, OPEN_TASK_EVENT, type CompletionNotice, type SuccessorTask } from "@/lib/tasks/taskSequence";
 import { taskDueYmd } from "@/lib/tasks/taskDue";
@@ -24,34 +24,34 @@ export interface Task {
   assigned_to: string | null;
   status: TaskStatus;
   /** Importância: "high" | "medium" | "low" (vazio conta como Média, ver lib/tasks/taskPriority.ts). */
-  priority?: TaskPriority | null;
+  priority?: TaskPriority | null | undefined;
   created_at: string;
   updated_at: string;
-  sequence_id?: string | null;
-  sequence_step_id?: string | null;
-  chained_from_task_id?: string | null;
-  sequence_stopped_at?: string | null;
-  sequence_enrollment_id?: string | null;
-  description?: string | null;
+  sequence_id?: string | null | undefined;
+  sequence_step_id?: string | null | undefined;
+  chained_from_task_id?: string | null | undefined;
+  sequence_stopped_at?: string | null | undefined;
+  sequence_enrollment_id?: string | null | undefined;
+  description?: string | null | undefined;
 }
 
 /** Tarefa devolvida ao concluir: inclui o resultado da sequência quando a tarefa pertence a uma. */
-export type CompletedTask = Task & { sequenceResult?: { notice: CompletionNotice; successor: SuccessorTask | null } };
+export type CompletedTask = Task & { sequenceResult?: { notice: CompletionNotice; successor: SuccessorTask | null } | undefined };
 
 export interface CreateTaskInput {
-  related_type?: TaskRelatedType;
-  related_id?: string;
+  related_type?: TaskRelatedType | undefined;
+  related_id?: string | undefined;
   title: string;
-  due_at?: string;
-  assigned_to?: string;
-  status?: TaskStatus;
-  priority?: TaskPriority;
+  due_at?: string | undefined;
+  assigned_to?: string | undefined;
+  status?: TaskStatus | undefined;
+  priority?: TaskPriority | undefined;
 }
 
 export interface UpdateTaskInput extends Partial<Omit<CreateTaskInput, "related_type" | "related_id">> {
   id: string;
   /** Não mostrar o aviso de sequência (quem chama mostra uma mensagem própria). */
-  suppressSequenceNotice?: boolean;
+  suppressSequenceNotice?: boolean | undefined;
 }
 
 /**
@@ -108,10 +108,10 @@ function useSequenceCompletion() {
 }
 
 export function useTasks(filters?: { 
-  related_type?: TaskRelatedType; 
-  related_id?: string;
-  status?: TaskStatus;
-  assigned_to?: string;
+  related_type?: TaskRelatedType | undefined; 
+  related_id?: string | undefined;
+  status?: TaskStatus | undefined;
+  assigned_to?: string | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
@@ -189,8 +189,8 @@ export function useCreateTask() {
         .from("tasks")
         .insert({
           workspace_id: currentWorkspace.id,
-          related_type: input.related_type || null,
-          related_id: input.related_id || null,
+          related_type: (input.related_type || null)!,
+          related_id: (input.related_id || null)!,
           title: input.title,
           due_at: input.due_at || null,
           // Sem responsável escolhido, a tarefa fica de quem a cria (avisos e relatórios por vendedor).
@@ -238,7 +238,7 @@ export function useUpdateTask() {
 
       const { data, error } = await workspaceClient
         .from("tasks")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();

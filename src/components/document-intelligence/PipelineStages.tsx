@@ -112,7 +112,7 @@ export function MiniPipelineStages({ status }: { status: string }) {
           <div key={i} className="flex items-center gap-0.5">
             <div
               className={cn(
-                "flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium transition-colors",
+                "flex items-center gap-0.5 px-1.5 py-0.5 rounded-xs text-[10px] font-medium transition-colors",
                 isComplete && "bg-primary/15 text-primary",
                 isActive && "bg-primary/20 text-primary ring-1 ring-primary/30",
                 isPending && "bg-muted/50 text-muted-foreground/50"

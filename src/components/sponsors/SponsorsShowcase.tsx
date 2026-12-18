@@ -22,10 +22,10 @@ const TIER_ICONS: Record<string, React.ReactNode> = {
 
 interface SponsorsShowcaseProps {
   workspaceId: string;
-  variant?: "bar" | "grid" | "footer";
-  maxItems?: number;
-  tierFilter?: "gold" | "silver" | "bronze";
-  title?: string;
+  variant?: "bar" | "grid" | "footer" | undefined;
+  maxItems?: number | undefined;
+  tierFilter?: "gold" | "silver" | "bronze" | undefined;
+  title?: string | undefined;
 }
 
 export function SponsorsShowcase({
@@ -59,7 +59,7 @@ export function SponsorsShowcase({
               target="_blank"
               rel="noopener noreferrer sponsored"
               className={`flex items-center gap-3 px-4 py-3 rounded-xl border-2 transition-all hover:shadow-md ${
-                tierColors[sponsor.tier] || tierColors.bronze
+                tierColors[sponsor.tier] || tierColors["bronze"]
               }`}
             >
               {sponsor.logo_url && (
@@ -94,7 +94,7 @@ export function SponsorsShowcase({
               target="_blank"
               rel="noopener noreferrer sponsored"
               className={`flex flex-col gap-3 p-5 rounded-xl border-2 transition-all hover:shadow-lg ${
-                tierColors[sponsor.tier] || tierColors.bronze
+                tierColors[sponsor.tier] || tierColors["bronze"]
               }`}
             >
               <div className="flex items-center gap-3">

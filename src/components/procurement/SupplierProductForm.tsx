@@ -13,7 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   editItem?: any;
   onSave: (values: any) => Promise<void>;
 }

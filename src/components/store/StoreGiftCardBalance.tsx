@@ -6,9 +6,9 @@ import { Gift, Loader2, CheckCircle2, X } from "lucide-react";
 
 interface StoreGiftCardBalanceProps {
   workspaceId: string;
-  onApply?: (giftCard: { id: string; code: string; current_balance: number }) => void;
-  appliedGiftCard?: { id: string; code: string; current_balance: number } | null;
-  onRemove?: () => void;
+  onApply?: ((giftCard: { id: string; code: string; current_balance: number }) => void) | undefined;
+  appliedGiftCard?: { id: string; code: string; current_balance: number } | null | undefined;
+  onRemove?: (() => void) | undefined;
 }
 
 export function StoreGiftCardBalance({ workspaceId, onApply, appliedGiftCard, onRemove }: StoreGiftCardBalanceProps) {

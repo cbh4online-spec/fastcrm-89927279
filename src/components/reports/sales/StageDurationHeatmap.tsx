@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import type { StageDurationData } from "@/hooks/useSalesPerformance";
 
 interface Props {
-  data?: StageDurationData[];
+  data?: StageDurationData[] | undefined;
   isLoading: boolean;
 }
 

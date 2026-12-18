@@ -16,10 +16,10 @@ const RELATION_LABEL: Record<string, string> = {
 
 interface StoreCartComplementsProps {
   complements: CartComplement[];
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
   /** Título adaptado à superfície (carrinho vs finalização). */
-  title?: string;
-  compact?: boolean;
+  title?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 export function StoreCartComplements({
@@ -47,7 +47,7 @@ export function StoreCartComplements({
       <ul className="space-y-2">
         {complements.map((product) => (
           <li key={product.id} className="flex items-center gap-3 rounded-lg border p-2">
-            <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-md bg-muted">
+            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-muted">
               {product.image ? (
                 <img src={product.image} alt={product.name} className="h-full w-full object-cover" loading="lazy" />
               ) : (
@@ -77,7 +77,7 @@ export function StoreCartComplements({
               type="button"
               variant="outline"
               size="icon"
-              className="h-8 w-8 flex-shrink-0"
+              className="h-8 w-8 shrink-0"
               aria-label={`Adicionar ${product.name} ao carrinho`}
               onClick={() =>
                 addItem({

@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +20,7 @@ interface DashboardAIInsightsPanelProps {
   data: DashboardAIResponse | undefined;
   isLoading: boolean;
   onRefresh: () => void;
-  isRefreshing?: boolean;
+  isRefreshing?: boolean | undefined;
 }
 
 const insightIcons: Record<AIInsight["type"], React.ElementType> = {
@@ -47,11 +47,11 @@ function InsightCard({ insight, onAction }: { insight: AIInsight; onAction: () =
   
   return (
     <div className={cn(
-      "p-3 rounded-lg border-l-4 transition-all hover:shadow-sm",
+      "p-3 rounded-lg border-l-4 transition-all hover:shadow-xs",
       priorityStyles[insight.priority]
     )}>
       <div className="flex items-start gap-3">
-        <div className="p-1.5 rounded bg-background/80">
+        <div className="p-1.5 rounded-xs bg-background/80">
           <Icon className="h-4 w-4 text-muted-foreground" />
         </div>
         <div className="flex-1 min-w-0">

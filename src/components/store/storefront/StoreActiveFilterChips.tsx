@@ -7,8 +7,8 @@ interface StoreActiveFilterChipsProps {
   filters: StoreFilters;
   categories: { id: string; name: string }[];
   onFiltersChange: (filters: StoreFilters) => void;
-  search?: string;
-  onClearSearch?: () => void;
+  search?: string | undefined;
+  onClearSearch?: (() => void) | undefined;
 }
 
 export function StoreActiveFilterChips({

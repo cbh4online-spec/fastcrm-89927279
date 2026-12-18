@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Cookie, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,7 @@ function storeConsent(state: ConsentState) {
     /* armazenamento indisponível */
   }
   if (state.analytics) {
-    (window as unknown as { __fcLoadGA?: () => void }).__fcLoadGA?.();
+    (window as unknown as { __fcLoadGA?: (() => void) | undefined }).__fcLoadGA?.();
   }
 }
 
@@ -69,7 +69,7 @@ export function StoreCookieConsent() {
       <div className="container mx-auto max-w-2xl pointer-events-auto">
         <div className="bg-background border rounded-xl shadow-lg p-5 space-y-4">
           <div className="flex items-start gap-3">
-            <Cookie className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+            <Cookie className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <div className="flex-1 space-y-2">
               <p className="text-sm font-semibold text-foreground">
                 Utilizamos cookies

@@ -4,26 +4,26 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 
 export interface CreateSupportTicketInput {
-  conversation_id?: string | null;
-  contact_id?: string | null;
-  lead_id?: string | null;
-  whatsapp_message_id?: string | null;
-  product_id?: string | null;
-  order_id?: string | null;
-  deal_id?: string | null;
+  conversation_id?: string | null | undefined;
+  contact_id?: string | null | undefined;
+  lead_id?: string | null | undefined;
+  whatsapp_message_id?: string | null | undefined;
+  product_id?: string | null | undefined;
+  order_id?: string | null | undefined;
+  deal_id?: string | null | undefined;
   title: string;
-  description?: string | null;
-  category?: string | null;
-  category_id?: string | null;
-  priority?: "low" | "medium" | "high" | "critical";
-  assigned_to?: string | null;
-  ai_summary?: string | null;
-  ai_recommendation?: Record<string, unknown> | null;
-  ai_intent?: string | null;
-  ai_urgency?: string | null;
-  ai_draft?: boolean;
-  source?: string;
-  tags?: string[];
+  description?: string | null | undefined;
+  category?: string | null | undefined;
+  category_id?: string | null | undefined;
+  priority?: "low" | "medium" | "high" | "critical" | undefined;
+  assigned_to?: string | null | undefined;
+  ai_summary?: string | null | undefined;
+  ai_recommendation?: Record<string, unknown> | null | undefined;
+  ai_intent?: string | null | undefined;
+  ai_urgency?: string | null | undefined;
+  ai_draft?: boolean | undefined;
+  source?: string | undefined;
+  tags?: string[] | undefined;
 }
 
 export function useSupportCategories() {

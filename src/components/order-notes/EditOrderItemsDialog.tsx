@@ -22,7 +22,7 @@ interface EditableItem {
   quantity: number;
   unit_price_net: number;
   vat_rate: number;
-  _delete?: boolean;
+  _delete?: boolean | undefined;
 }
 
 interface Props {

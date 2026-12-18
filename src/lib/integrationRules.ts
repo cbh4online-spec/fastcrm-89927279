@@ -11,7 +11,7 @@ export interface IntegrationRequirement {
   name: string;
   description: string;
   status: "enforced" | "optional" | "warning";
-  checkFunction?: () => boolean;
+  checkFunction?: (() => boolean) | undefined;
 }
 
 export const INTEGRATION_REQUIREMENTS: IntegrationRequirement[] = [
@@ -56,17 +56,17 @@ export type MessageOrigin =
 
 export interface MessageAuditData {
   origin: MessageOrigin;
-  templateId?: string;
-  templateName?: string;
-  automationRuleId?: string;
-  automationRuleName?: string;
-  aiGenerated?: boolean;
-  aiModified?: boolean;
-  confirmedBy?: string;
-  confirmedAt?: string;
+  templateId?: string | undefined;
+  templateName?: string | undefined;
+  automationRuleId?: string | undefined;
+  automationRuleName?: string | undefined;
+  aiGenerated?: boolean | undefined;
+  aiModified?: boolean | undefined;
+  confirmedBy?: string | undefined;
+  confirmedAt?: string | undefined;
   channel: string;
   conversationId: string;
-  leadId?: string;
+  leadId?: string | undefined;
 }
 
 // Validate that a message can be sent
@@ -124,21 +124,21 @@ export interface ActivityLogContext {
   
   // Who/What initiated it
   initiatedBy: "user" | "automation" | "ai" | "system";
-  userId?: string;
-  automationRuleId?: string;
+  userId?: string | undefined;
+  automationRuleId?: string | undefined;
   
   // Related entities
-  conversationId?: string;
-  leadId?: string;
-  opportunityId?: string;
-  templateId?: string;
+  conversationId?: string | undefined;
+  leadId?: string | undefined;
+  opportunityId?: string | undefined;
+  templateId?: string | undefined;
   
   // Channel context
-  channel?: string;
+  channel?: string | undefined;
   
   // Result
   result: "success" | "failed" | "pending_confirmation" | "skipped";
-  resultDetails?: string;
+  resultDetails?: string | undefined;
   
   // Timestamps
   timestamp: string;
@@ -170,7 +170,7 @@ export interface IntegrationHealth {
     id: string;
     name: string;
     passed: boolean;
-    message?: string;
+    message?: string | undefined;
   }[];
 }
 

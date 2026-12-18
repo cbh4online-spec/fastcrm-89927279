@@ -44,7 +44,7 @@ import { AVAILABLE_VARIABLES, expandSnippetVariables } from "@/lib/snippetVariab
 import { toast } from "sonner";
 
 interface FormState {
-  id?: string;
+  id?: string | undefined;
   shortcut: string;
   title: string;
   content: string;
@@ -158,7 +158,7 @@ export default function WhatsAppQuickRepliesPage() {
               <Zap className="h-7 w-7 text-primary" /> Quick Replies WhatsApp
             </h1>
             <p className="text-muted-foreground mt-1">
-              Respostas rápidas com atalhos. Na conversa, escreva <code className="px-1.5 py-0.5 rounded bg-muted text-xs">/atalho</code> para inserir.
+              Respostas rápidas com atalhos. Na conversa, escreva <code className="px-1.5 py-0.5 rounded-xs bg-muted text-xs">/atalho</code> para inserir.
             </p>
           </div>
           <Button onClick={openCreate}>

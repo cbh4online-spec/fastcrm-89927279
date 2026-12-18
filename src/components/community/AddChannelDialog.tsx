@@ -37,7 +37,7 @@ interface AddChannelDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   workspaceId: string | undefined;
-  channel?: ChannelData | null;
+  channel?: ChannelData | null | undefined;
 }
 
 const EMOJI_GROUPS = [

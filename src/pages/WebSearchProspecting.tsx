@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { PageBreadcrumbs } from "@/components/layout/PageBreadcrumbs";
@@ -24,17 +24,17 @@ interface WebResult {
   url: string;
   title: string;
   description: string;
-  markdown?: string;
-  added?: boolean;
-  enriching?: boolean;
-  identity?: ProspectingIdentityCheck;
-  previouslyFound?: boolean;
+  markdown?: string | undefined;
+  added?: boolean | undefined;
+  enriching?: boolean | undefined;
+  identity?: ProspectingIdentityCheck | undefined;
+  previouslyFound?: boolean | undefined;
 }
 interface WebSearchItem {
-  url?: string;
-  title?: string;
-  description?: string;
-  markdown?: string;
+  url?: string | undefined;
+  title?: string | undefined;
+  description?: string | undefined;
+  markdown?: string | undefined;
 }
 
 function detectContentType(url: string): { label: string; icon: typeof Globe } {
@@ -245,21 +245,21 @@ export default function WebSearchProspecting() {
 
       // Map extracted fields to lead update
       const updates: Record<string, string> = {};
-      if (extracted.company_name) updates.company_name = extracted.company_name;
-      if (extracted.about) updates.about = extracted.about;
-      if (extracted.industry) updates.industry = extracted.industry;
-      if (extracted.city) updates.city = extracted.city;
-      if (extracted.address) updates.address = extracted.address;
+      if (extracted["company_name"]) updates["company_name"] = extracted["company_name"];
+      if (extracted["about"]) updates["about"] = extracted["about"];
+      if (extracted["industry"]) updates["industry"] = extracted["industry"];
+      if (extracted["city"]) updates["city"] = extracted["city"];
+      if (extracted["address"]) updates["address"] = extracted["address"];
       // AI contact fields need a separate identity review before being saved.
-      const suggestedContacts = [extracted.phone && `Telefone sugerido: ${extracted.phone}`,
-        extracted.email && `Email sugerido: ${extracted.email}`,
-        extracted.website && `Website sugerido: ${extracted.website}`].filter(Boolean);
-      if (suggestedContacts.length > 0) updates.notes = suggestedContacts.join("\n");
+      const suggestedContacts = [extracted["phone"] && `Telefone sugerido: ${extracted["phone"]}`,
+        extracted["email"] && `Email sugerido: ${extracted["email"]}`,
+        extracted["website"] && `Website sugerido: ${extracted["website"]}`].filter(Boolean);
+      if (suggestedContacts.length > 0) updates["notes"] = suggestedContacts.join("\n");
 
       if (Object.keys(updates).length > 0) {
         const { error: updateError } = await workspaceClient
           .from("leads")
-          .update(updates)
+          .update(updates as never)
           .eq("id", leadId);
 
         if (updateError) {

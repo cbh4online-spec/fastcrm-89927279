@@ -98,7 +98,7 @@ export function ExtensionPackCard({ pack }: ExtensionPackCardProps) {
           <Badge
             variant="outline"
             className={cn(
-              "flex-shrink-0 text-xs",
+              "shrink-0 text-xs",
               canInstall
                 ? "border-emerald-500/30 text-emerald-600 bg-emerald-500/10"
                 : "border-amber-500/30 text-amber-600 bg-amber-500/10"
@@ -164,7 +164,7 @@ export function ExtensionPackCard({ pack }: ExtensionPackCardProps) {
         ) : (
           <div className="space-y-2">
             <div className="flex items-center gap-2 p-3 rounded-lg bg-amber-500/5 border border-amber-500/20">
-              <Lock className="w-4 h-4 text-amber-600 flex-shrink-0" />
+              <Lock className="w-4 h-4 text-amber-600 shrink-0" />
               <span className="text-xs text-muted-foreground flex-1">
                 Disponível no plano {planInfo?.name || suggestedPlan}
                 {planInfo?.price ? ` — €${planInfo.price}/mês` : ""}

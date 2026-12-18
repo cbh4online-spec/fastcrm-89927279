@@ -17,18 +17,18 @@ import { toast } from "sonner";
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   onSave: (values: any) => Promise<void>;
 }
 
 interface RequestItem {
   product_id: string;
   product_name: string;
-  variant_id?: string;
+  variant_id?: string | undefined;
   quantity: number;
   estimated_unit_price: number;
-  chosen_supplier_id?: string;
-  chosen_unit_price?: number;
+  chosen_supplier_id?: string | undefined;
+  chosen_unit_price?: number | undefined;
   suggestions?: any;
 }
 
@@ -63,18 +63,18 @@ export function PurchaseRequestForm({ open, onOpenChange, workspaceId, onSave }:
   const handleProductSelect = (i: number, productId: string) => {
     const product = (products as any[]).find(p => p.id === productId);
     const updated = [...items];
-    updated[i] = { ...updated[i], product_id: productId, product_name: product?.name || "" };
+    updated[i] = { ...updated[i], product_id: productId, product_name: product?.name || "" } as never;
     setItems(updated);
   };
 
   const handleSuggest = async (i: number) => {
     const item = items[i];
-    if (!item.product_id || !workspaceId) return;
+    if (!item!.product_id || !workspaceId) return;
     setSuggestingIdx(i);
     try {
       const result = await suggestMutation.mutateAsync({
         workspaceId,
-        items: [{ product_id: item.product_id, variant_id: item.variant_id, requested_qty: item.quantity }],
+        items: [{ product_id: item!.product_id, variant_id: item!.variant_id, requested_qty: item!.quantity }],
       });
       const suggestion = result.item_suggestions?.[0];
       if (suggestion) {
@@ -88,7 +88,7 @@ export function PurchaseRequestForm({ open, onOpenChange, workspaceId, onSave }:
 
   const handleChooseSupplier = (i: number, supplierId: string, unitPrice: number) => {
     const updated = [...items];
-    updated[i] = { ...updated[i], chosen_supplier_id: supplierId, chosen_unit_price: unitPrice, estimated_unit_price: unitPrice };
+    updated[i] = { ...updated[i], chosen_supplier_id: supplierId, chosen_unit_price: unitPrice, estimated_unit_price: unitPrice } as never;
     setItems(updated);
   };
 

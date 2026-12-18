@@ -56,7 +56,7 @@ export function LegalPageEditor({ pageKey }: LegalPageEditorProps) {
     if (newIndex < 0 || newIndex >= form.sections.length) return;
     setForm((prev) => {
       const sections = [...prev.sections];
-      [sections[index], sections[newIndex]] = [sections[newIndex], sections[index]];
+      [sections[index], sections[newIndex]] = [sections[newIndex]!, sections[index]!];
       return { ...prev, sections };
     });
   };
@@ -103,12 +103,12 @@ export function LegalPageEditor({ pageKey }: LegalPageEditorProps) {
       <div className="flex items-center gap-2 px-1 py-2 rounded-lg bg-muted/50 text-xs text-muted-foreground">
         <Info className="h-3.5 w-3.5 shrink-0" />
         <span>
-          Variáveis disponíveis: <code className="bg-muted px-1 rounded">{"{{company_name}}"}</code>{" "}
-          <code className="bg-muted px-1 rounded">{"{{email_dpo}}"}</code>{" "}
-          <code className="bg-muted px-1 rounded">{"{{email_general}}"}</code>{" "}
-          <code className="bg-muted px-1 rounded">{"{{address}}"}</code>{" "}
-          <code className="bg-muted px-1 rounded">{"{{nif}}"}</code>{" "}
-          <code className="bg-muted px-1 rounded">{"{{phone}}"}</code>
+          Variáveis disponíveis: <code className="bg-muted px-1 rounded-xs">{"{{company_name}}"}</code>{" "}
+          <code className="bg-muted px-1 rounded-xs">{"{{email_dpo}}"}</code>{" "}
+          <code className="bg-muted px-1 rounded-xs">{"{{email_general}}"}</code>{" "}
+          <code className="bg-muted px-1 rounded-xs">{"{{address}}"}</code>{" "}
+          <code className="bg-muted px-1 rounded-xs">{"{{nif}}"}</code>{" "}
+          <code className="bg-muted px-1 rounded-xs">{"{{phone}}"}</code>
         </span>
       </div>
 

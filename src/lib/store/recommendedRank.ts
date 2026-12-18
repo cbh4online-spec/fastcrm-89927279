@@ -11,10 +11,10 @@
 
 export interface RankableProduct {
   id: string;
-  name?: string | null;
-  store_sort_order?: number | null;
-  store_featured?: boolean | null;
-  stock_status?: string | null;
+  name?: string | null | undefined;
+  store_sort_order?: number | null | undefined;
+  store_featured?: boolean | null | undefined;
+  stock_status?: string | null | undefined;
 }
 
 const norm = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

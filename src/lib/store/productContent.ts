@@ -12,19 +12,19 @@ export interface StoreAIFaqEntry {
 }
 
 export interface StoreAICommerceContent {
-  ai_short_description?: string | null;
-  ai_long_description?: string | null;
-  ai_key_features?: string[] | null;
-  ai_target_audience?: string | null;
-  ai_problem_solved?: string | null;
-  ai_use_cases?: string[] | null;
+  ai_short_description?: string | null | undefined;
+  ai_long_description?: string | null | undefined;
+  ai_key_features?: string[] | null | undefined;
+  ai_target_audience?: string | null | undefined;
+  ai_problem_solved?: string | null | undefined;
+  ai_use_cases?: string[] | null | undefined;
   ai_faq?: unknown;
 }
 
 export interface StoreProductContentInput {
-  short_description?: string | null;
-  commercial_description?: string | null;
-  benefits?: string[] | null;
+  short_description?: string | null | undefined;
+  commercial_description?: string | null | undefined;
+  benefits?: string[] | null | undefined;
 }
 
 export interface ResolvedStoreProductContent {
@@ -54,8 +54,8 @@ export function normalizeStoreFaq(value: unknown): StoreAIFaqEntry[] {
   return value
     .map((entry) => {
       const record = entry as Record<string, unknown> | null;
-      const question = clean(typeof record?.question === "string" ? record.question : null);
-      const answer = clean(typeof record?.answer === "string" ? record.answer : null);
+      const question = clean(typeof record?.["question"] === "string" ? record["question"] : null);
+      const answer = clean(typeof record?.["answer"] === "string" ? record["answer"] : null);
       return question && answer ? { question, answer } : null;
     })
     .filter((entry): entry is StoreAIFaqEntry => entry !== null)

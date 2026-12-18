@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "@/lib/router-compat";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,7 +23,7 @@ import { Input } from "@/components/ui/input";
 import { EASE_PREMIUM as EASE } from "@/lib/motion";
 import { FastCRMLogo } from "@/components/brand/FastCRMLogo";
 
-type NavItem = { id: string; label: string; icon: any; to: string; badge?: string };
+type NavItem = { id: string; label: string; icon: any; to: string; badge?: string | undefined };
 type NavGroup = { id: string; label: string; items: NavItem[] };
 
 const NAV: NavGroup[] = [
@@ -79,7 +79,7 @@ const NAV: NavGroup[] = [
   },
 ];
 
-function SidebarV2({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarV2({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const { pathname } = useLocation();
   const [open, setOpen] = useState<string[]>(["geral", "clientes", "billing"]);
   const toggle = (id: string) =>
@@ -257,7 +257,7 @@ function TopbarV2({ onMenu }: { onMenu: () => void }) {
             "focus-visible:border-brand focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-brand/15 focus-visible:shadow-[0_8px_24px_-12px_hsl(218_100%_54%/0.35)]"
           )}
         />
-        <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center rounded border border-navy-100 bg-white px-1.5 py-0.5 text-[10px] font-medium text-navy-300 md:inline-flex">
+        <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center rounded-xs border border-navy-100 bg-white px-1.5 py-0.5 text-[10px] font-medium text-navy-300 md:inline-flex">
           ⌘K
         </kbd>
       </div>
@@ -311,7 +311,7 @@ export function BackofficeShellV2({ children }: { children: ReactNode }) {
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               transition={{ duration: 0.22, ease: EASE }}
-              className="fixed inset-0 z-40 bg-navy/40 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-40 bg-navy/40 backdrop-blur-xs lg:hidden"
               onClick={() => setMobileOpen(false)}
             />
             <motion.div

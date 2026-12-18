@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { ModuleGuard } from "@/components/guards/ModuleGuard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -50,7 +50,7 @@ function copyToClipboard(text: string, label: string) {
 }
 
 function BriefSection({ icon: Icon, title, children, copyText }: {
-  icon: any; title: string; children: React.ReactNode; copyText?: string;
+  icon: any; title: string; children: React.ReactNode; copyText?: string | undefined;
 }) {
   return (
     <Card className="border-0 shadow-lg">
@@ -69,7 +69,7 @@ function BriefSection({ icon: Icon, title, children, copyText }: {
   );
 }
 
-function ListItems({ items, emptyText = "Sem dados" }: { items?: string[] | null; emptyText?: string }) {
+function ListItems({ items, emptyText = "Sem dados" }: { items?: string[] | null | undefined; emptyText?: string | undefined }) {
   if (!items?.length) return <p className="text-sm text-muted-foreground">{emptyText}</p>;
   return (
     <ul className="space-y-1.5">
@@ -502,7 +502,7 @@ export default function AccountBriefAccountDetailPage() {
                           value={leadSearchTerm}
                           onChange={(e) => setLeadSearchTerm(e.target.value)}
                           placeholder="Pesquisar lead por nome ou email..."
-                          className="h-8 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                          className="h-8 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                         />
                         <div className="max-h-40 overflow-y-auto rounded-md border border-border bg-background">
                           {isSearchingLeads ? (
@@ -682,10 +682,10 @@ export default function AccountBriefAccountDetailPage() {
                   ) : (
                     <div className="space-y-2">
                       {runs.slice(0, 5).map((run: any) => {
-                        const s = RUN_STATUS_LABELS[run.status] || RUN_STATUS_LABELS.queued;
+                        const s = RUN_STATUS_LABELS[run.status] || RUN_STATUS_LABELS["queued"];
                         return (
                           <div key={run.id} className="flex items-center justify-between p-2 rounded-lg bg-muted/30">
-                            <Badge className={cn("text-xs", s.color)}>{s.label}</Badge>
+                            <Badge className={cn("text-xs", s!.color)}>{s!.label}</Badge>
                             <span className="text-xs text-muted-foreground">
                               {run.created_at ? format(new Date(run.created_at), "dd/MM HH:mm") : "—"}
                             </span>

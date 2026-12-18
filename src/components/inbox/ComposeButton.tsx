@@ -35,7 +35,7 @@ import { toast } from "sonner";
 import { QuickWhatsAppZapiDialog } from "./QuickWhatsAppZapiDialog";
 import { QuickTwilioSMSDialog } from "./QuickTwilioSMSDialog";
 import { useWhatsAppZapiConnection } from "@/hooks/useWhatsAppZapiConnection";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { useMetaLeadAdsStatus } from "@/hooks/useMetaLeadAds";
 import { useInstagramConnection } from "@/hooks/useInstagramConnection";
@@ -55,7 +55,7 @@ function RecipientAutocomplete({
   onManualEmail,
   onClear,
 }: {
-  value: { id?: string; name: string; email: string; type?: "contact" | "lead" } | null;
+  value: { id?: string | undefined; name: string; email: string; type?: "contact" | "lead" | undefined } | null;
   onSelect: (s: RecipientSuggestion) => void;
   onManualEmail: (email: string, name: string) => void;
   onClear: () => void;
@@ -145,7 +145,7 @@ function RecipientAutocomplete({
             if (e.key === "Enter" && search.includes("@")) {
               e.preventDefault();
               const namePart = search.split("@")[0];
-              onManualEmail(search.trim(), namePart);
+              onManualEmail(search.trim(), namePart!);
               setSearch("");
               setShowDropdown(false);
             }
@@ -194,7 +194,7 @@ function RecipientAutocomplete({
             <div className="p-3 text-center text-sm text-muted-foreground">
               {search.includes("@") ? (
                 <span>
-                  Pressione <kbd className="px-1 py-0.5 rounded bg-muted text-[10px] font-mono">Enter</kbd> para usar <strong>{search}</strong>
+                  Pressione <kbd className="px-1 py-0.5 rounded-xs bg-muted text-[10px] font-mono">Enter</kbd> para usar <strong>{search}</strong>
                 </span>
               ) : (
                 "Nenhum resultado. Digite um email completo para enviar manualmente."
@@ -214,7 +214,7 @@ function QuickComposeDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConversationStarted?: (conversationId: string) => void;
+  onConversationStarted?: ((conversationId: string) => void) | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const { user } = useAuth();
@@ -222,10 +222,10 @@ function QuickComposeDialog({
   const { signatureHtml } = useEmailSignature();
 
   const [recipient, setRecipient] = useState<{
-    id?: string;
+    id?: string | undefined;
     name: string;
     email: string;
-    type?: "contact" | "lead";
+    type?: "contact" | "lead" | undefined;
   } | null>(null);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
@@ -257,7 +257,7 @@ function QuickComposeDialog({
         const { data: existingContact } = await supabase
           .from("contacts")
           .select("id")
-          .eq("workspace_id", currentWorkspace?.id)
+          .eq("workspace_id", currentWorkspace?.id!)
           .eq("email", recipient.email)
           .maybeSingle();
 
@@ -268,7 +268,7 @@ function QuickComposeDialog({
           const { data: existingLead } = await supabase
             .from("leads")
             .select("id")
-            .eq("workspace_id", currentWorkspace?.id)
+            .eq("workspace_id", currentWorkspace?.id!)
             .eq("email", recipient.email)
             .maybeSingle();
 
@@ -279,13 +279,13 @@ function QuickComposeDialog({
             const { data: newLead, error: createError } = await supabase
               .from("leads")
               .insert([{
-                workspace_id: currentWorkspace?.id,
+                workspace_id: currentWorkspace?.id!,
                 email: recipient.email,
-                name: recipient.name || recipient.email.split("@")[0],
+                name: (recipient.name || recipient.email.split("@")[0])!,
                 source: "email" as const,
                 status: "new" as const,
                 created_by: user?.id,
-              }])
+              } as never])
               .select("id")
               .single();
 
@@ -299,7 +299,7 @@ function QuickComposeDialog({
       const { data: conversation, error: convError } = await supabase
         .from("conversations")
         .insert({
-          workspace_id: currentWorkspace?.id,
+          workspace_id: currentWorkspace?.id!,
           channel: "email",
           status: "open",
           last_message_at: new Date().toISOString(),
@@ -464,10 +464,10 @@ function QuickComposeDialog({
 }
 
 interface ComposeButtonProps {
-  className?: string;
-  variant?: "default" | "floating";
+  className?: string | undefined;
+  variant?: "default" | "floating" | undefined;
   /** Chamado com a conversa acabada de criar ou reaberta, para o ecrã a abrir. */
-  onConversationStarted?: (conversationId: string) => void;
+  onConversationStarted?: ((conversationId: string) => void) | undefined;
 }
 
 export function ComposeButton({ className, variant = "default", onConversationStarted }: ComposeButtonProps) {
@@ -601,7 +601,7 @@ export function ComposeButton({ className, variant = "default", onConversationSt
         disabled={!channel.available}
         className="gap-3"
       >
-        <div className={cn("p-1.5 rounded", channel.color)}>
+        <div className={cn("p-1.5 rounded-xs", channel.color)}>
           <Icon className="w-4 h-4" />
         </div>
         <span className="flex-1">{channel.label}</span>

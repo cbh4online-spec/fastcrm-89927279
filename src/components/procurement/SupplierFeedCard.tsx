@@ -16,7 +16,7 @@ interface Props {
   onEdit: () => void;
   onDelete: () => void;
   /** Abre a recuperação de imagens dos produtos existentes a partir deste catálogo. */
-  onRecoverImages?: () => void;
+  onRecoverImages?: (() => void) | undefined;
 }
 
 export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete, onRecoverImages }: Props) {
@@ -100,7 +100,7 @@ export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete, on
                 {logs.map(log => {
                   const logStatus = statusConfig[log.status];
                   return (
-                    <div key={log.id} className="text-xs border rounded px-3 py-2">
+                    <div key={log.id} className="text-xs border rounded-xs px-3 py-2">
                     <div className="flex items-center gap-3">
                       {logStatus && (
                         <Badge variant="secondary" className={`text-xs gap-1 ${logStatus.color}`}>

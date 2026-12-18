@@ -150,7 +150,7 @@ export function EbookCtaPanel({ ebookId, workspaceId, chapters }: EbookCtaPanelP
                   type="checkbox"
                   checked={cta.is_active}
                   onChange={(e) => updateCta.mutate({ id: cta.id, ebook_id: cta.ebook_id, is_active: e.target.checked })}
-                  className="rounded border-border"
+                  className="rounded-xs border-border"
                 />
               </label>
               <Button

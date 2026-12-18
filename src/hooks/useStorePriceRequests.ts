@@ -7,8 +7,8 @@ interface CreatePriceRequestInput {
   product_id: string;
   customer_name: string;
   customer_email: string;
-  customer_phone?: string;
-  message?: string;
+  customer_phone?: string | undefined;
+  message?: string | undefined;
 }
 
 export function useCreateStorePriceRequest() {
@@ -64,7 +64,7 @@ export function useStorePriceRequests(workspaceId: string | undefined, status?: 
 export function useUpdatePriceRequestStatus() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, status, admin_notes }: { id: string; status: string; admin_notes?: string }) => {
+    mutationFn: async ({ id, status, admin_notes }: { id: string; status: string; admin_notes?: string | undefined }) => {
       const update: any = { status };
       if (admin_notes !== undefined) update.admin_notes = admin_notes;
       const { error } = await (supabase as any)

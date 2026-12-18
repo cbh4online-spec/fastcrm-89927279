@@ -82,7 +82,7 @@ function useRuns(workspaceId: string) {
   });
 }
 
-function sameScope(run: RelationRun, scope: { category_ids: string[]; published_only: boolean; reanalyse?: boolean }) {
+function sameScope(run: RelationRun, scope: { category_ids: string[]; published_only: boolean; reanalyse?: boolean | undefined }) {
   const a = [...(run.scope?.category_ids ?? [])].sort().join(",");
   const b = [...scope.category_ids].sort().join(",");
   return a === b && !!run.scope?.published_only === scope.published_only && (scope.reanalyse === undefined || !!run.scope?.reanalyse === scope.reanalyse);
@@ -145,8 +145,8 @@ function RunTab({ workspaceId, onReview }: { workspaceId: string; onReview: () =
   const supplierRun = latest("supplier_feed", false);
   const aiRun = latest("ai", false);
   const aiSummary = aiEstimate?.summary ?? {};
-  const remaining = aiSummary.credits_remaining as number | null | undefined;
-  const creditsNeeded = (aiSummary.credits_needed_max as number | undefined) ?? 0;
+  const remaining = aiSummary["credits_remaining"] as number | null | undefined;
+  const creditsNeeded = (aiSummary["credits_needed_max"] as number | undefined) ?? 0;
 
   return (
     <div className="space-y-4 py-2">
@@ -158,7 +158,7 @@ function RunTab({ workspaceId, onReview }: { workspaceId: string; onReview: () =
           <label className="flex items-center gap-2"><Checkbox checked={publishedOnly} onCheckedChange={(v) => setPublishedOnly(v === true)} /> Só produtos publicados na loja</label>
         </div>
         {scopeMode === "categories" && (
-          <ScrollArea className="h-48 rounded border p-2">
+          <ScrollArea className="h-48 rounded-xs border p-2">
             {roots.map((root) => (
               <div key={root.id} className="py-0.5">
                 <label className="flex items-center gap-2 text-sm font-medium">
@@ -228,7 +228,7 @@ function RunTab({ workspaceId, onReview }: { workspaceId: string; onReview: () =
           <AlertDialogHeader>
             <AlertDialogTitle>Iniciar sugestões com IA?</AlertDialogTitle>
             <AlertDialogDescription>
-              Até {fmt(creditsNeeded)} créditos de IA (1 por produto com candidatos) para {fmt(aiSummary.products_to_analyse)} produtos.
+              Até {fmt(creditsNeeded)} créditos de IA (1 por produto com candidatos) para {fmt(aiSummary["products_to_analyse"])} produtos.
               {typeof remaining === "number" && ` Créditos disponíveis no plano: ${fmt(remaining)}.`}
               {typeof remaining === "number" && remaining < creditsNeeded && " Os créditos não chegam para todo o âmbito: a execução para quando acabarem e os restantes ficam na fila."}
               {" "}Corre no servidor em segundo plano; as sugestões ficam pendentes para revisão.
@@ -244,9 +244,9 @@ function RunTab({ workspaceId, onReview }: { workspaceId: string; onReview: () =
   );
 }
 
-function RunCard({ run, onReview }: { run: RelationRun; onReview?: () => void }) {
+function RunCard({ run, onReview }: { run: RelationRun; onReview?: (() => void) | undefined }) {
   const s = run.summary ?? {};
-  const st = s.stats ?? {};
+  const st = s["stats"] ?? {};
   return (
     <div className="rounded-md bg-muted/40 p-3 text-sm space-y-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -274,16 +274,16 @@ function RunCard({ run, onReview }: { run: RelationRun; onReview?: () => void })
           {!run.dry_run && <li>Relações criadas: <b>{fmt(run.relations_created)}</b></li>}
         </ul>
       )}
-      {run.kind === "ai" && run.dry_run && s.products_in_scope !== undefined && (
+      {run.kind === "ai" && run.dry_run && s["products_in_scope"] !== undefined && (
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5">
-          <li>Produtos no âmbito: <b>{fmt(s.products_in_scope)}</b></li>
-          <li>Já analisados (saltados): {fmt(s.products_already_analysed)}</li>
-          <li>Produtos com candidatos (estimativa): <b>{fmt(s.products_with_candidates_estimate)}</b></li>
-          <li>Candidatos por produto: {s.avg_candidates_per_product} (com sinal forte: {s.avg_strong_candidates_per_product})</li>
-          <li>Sugestões possíveis: até {fmt(s.max_suggestions)}</li>
-          <li>Dados de vendas em conjunto: {s.sales_pairs ? `${fmt(s.sales_pairs)} pares` : "ainda não há"}</li>
-          <li>Créditos necessários: até <b>{fmt(s.credits_needed_max)}</b></li>
-          <li>Créditos disponíveis: {s.credits_remaining == null ? "—" : fmt(s.credits_remaining)}</li>
+          <li>Produtos no âmbito: <b>{fmt(s["products_in_scope"])}</b></li>
+          <li>Já analisados (saltados): {fmt(s["products_already_analysed"])}</li>
+          <li>Produtos com candidatos (estimativa): <b>{fmt(s["products_with_candidates_estimate"])}</b></li>
+          <li>Candidatos por produto: {s["avg_candidates_per_product"]} (com sinal forte: {s["avg_strong_candidates_per_product"]})</li>
+          <li>Sugestões possíveis: até {fmt(s["max_suggestions"])}</li>
+          <li>Dados de vendas em conjunto: {s["sales_pairs"] ? `${fmt(s["sales_pairs"])} pares` : "ainda não há"}</li>
+          <li>Créditos necessários: até <b>{fmt(s["credits_needed_max"])}</b></li>
+          <li>Créditos disponíveis: {s["credits_remaining"] == null ? "—" : fmt(s["credits_remaining"])}</li>
         </ul>
       )}
       {run.kind === "ai" && !run.dry_run && (
@@ -468,7 +468,7 @@ function HistoryTab({ workspaceId }: { workspaceId: string }) {
             <TableCell className="text-xs">{r.dry_run ? "Simulação" : "Execução"}</TableCell>
             <TableCell className="text-xs">{RUN_STATUS_LABEL[r.status]}{r.error && <div className="text-destructive">{r.error}</div>}</TableCell>
             <TableCell className="text-xs w-40">{r.total ? <><Progress value={runProgress(r)} /><span>{fmt(r.processed)}/{fmt(r.total)}</span></> : "—"}</TableCell>
-            <TableCell className="text-xs">{r.dry_run ? `${fmt(r.summary?.stats?.pairs_new ?? r.summary?.max_suggestions)} possíveis` : fmt(r.relations_created)}</TableCell>
+            <TableCell className="text-xs">{r.dry_run ? `${fmt(r.summary?.["stats"]?.pairs_new ?? r.summary?.["max_suggestions"])} possíveis` : fmt(r.relations_created)}</TableCell>
             <TableCell className="text-xs">{r.kind === "ai" ? (r.dry_run ? `até ${fmt(r.credits_estimated)}` : fmt(r.credits_used)) : "—"}</TableCell>
             <TableCell>{isActiveRun(r) && !r.dry_run && <Button size="sm" variant="ghost" onClick={() => cancelRelationRun(r.id).then(() => qc.invalidateQueries({ queryKey: ["product-relation-runs", workspaceId] }))}>Parar</Button>}</TableCell>
           </TableRow>

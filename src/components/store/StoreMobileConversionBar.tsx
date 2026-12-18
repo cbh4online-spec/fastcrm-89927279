@@ -10,10 +10,10 @@ interface StoreMobileConversionBarProps {
     name: string;
     price: number;
     currency: string;
-    image?: string;
-    sku?: string;
+    image?: string | undefined;
+    sku?: string | undefined;
   };
-  workspaceSlug?: string;
+  workspaceSlug?: string | undefined;
   isOutOfStock: boolean;
   triggerRef: React.RefObject<HTMLElement>;
   /** Mesma ação do botão principal da ficha (valida as escolhas obrigatórias). */
@@ -32,7 +32,7 @@ export function StoreMobileConversionBar({
     const el = triggerRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
-      ([entry]) => setVisible(!entry.isIntersecting),
+      ([entry]) => setVisible(!entry!.isIntersecting),
       { threshold: 0 }
     );
     observer.observe(el);

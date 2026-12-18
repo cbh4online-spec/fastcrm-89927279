@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils";
 interface CustomFieldsFormProps {
   entityType: CustomFieldEntityType;
   entityId: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function CustomFieldsForm({ entityType, entityId, className }: CustomFieldsFormProps) {
@@ -102,7 +102,7 @@ export interface AIAutofillResult {
   fieldName: string;
   fieldLabel: string;
   generatedValue: string;
-  isUnique?: boolean;
+  isUnique?: boolean | undefined;
 }
 
 export interface CustomFieldsFormCreateRef {
@@ -113,13 +113,13 @@ export interface CustomFieldsFormCreateRef {
 
 interface CustomFieldsFormCreateProps {
   entityType: CustomFieldEntityType;
-  className?: string;
+  className?: string | undefined;
   /** Filter fields by position: 'primary' (0-1), 'secondary' (>1), 'all' (default) */
-  positionFilter?: 'primary' | 'secondary' | 'all';
+  positionFilter?: 'primary' | 'secondary' | 'all' | undefined;
   /** Hide the "Campos Personalizados" label */
-  hideLabel?: boolean;
+  hideLabel?: boolean | undefined;
   /** Show the required (*) marker next to custom field labels */
-  showRequiredMarkers?: boolean;
+  showRequiredMarkers?: boolean | undefined;
 }
 
 export const CustomFieldsFormCreate = forwardRef<CustomFieldsFormCreateRef, CustomFieldsFormCreateProps>(
@@ -236,8 +236,8 @@ interface CustomFieldInputProps {
   field: CustomField;
   value: unknown;
   onChange: (value: unknown) => void;
-  isAIGenerated?: boolean;
-  showRequiredMarkers?: boolean;
+  isAIGenerated?: boolean | undefined;
+  showRequiredMarkers?: boolean | undefined;
 }
 
 function CustomFieldInput({ field, value, onChange, isAIGenerated = false, showRequiredMarkers = true }: CustomFieldInputProps) {
@@ -374,7 +374,7 @@ function CustomFieldInput({ field, value, onChange, isAIGenerated = false, showR
 interface CustomFieldsDisplayProps {
   entityType: CustomFieldEntityType;
   entityId: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function CustomFieldsDisplay({ entityType, entityId, className }: CustomFieldsDisplayProps) {

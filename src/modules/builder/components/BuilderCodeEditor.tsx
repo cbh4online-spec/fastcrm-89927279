@@ -9,8 +9,8 @@ interface Props {
   value: string;
   onChange: (next: string) => void;
   saveState: SaveState;
-  className?: string;
-  readOnly?: boolean;
+  className?: string | undefined;
+  readOnly?: boolean | undefined;
 }
 
 export interface BuilderCodeEditorHandle {
@@ -82,7 +82,7 @@ export const BuilderCodeEditor = forwardRef<BuilderCodeEditorHandle, Props>(func
 
   return (
     <div className={cn("flex flex-col h-full bg-muted/30 rounded-lg border overflow-hidden", className)}>
-      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b bg-background/60 backdrop-blur">
+      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b bg-background/60 backdrop-blur-sm">
         <div className="text-xs font-medium text-muted-foreground">HTML</div>
         <SaveIndicator state={saveState} />
       </div>
@@ -104,7 +104,7 @@ export const BuilderCodeEditor = forwardRef<BuilderCodeEditorHandle, Props>(func
             formatOnPaste: true,
             renderLineHighlight: "line",
             scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
-          }}
+          } as never}
           theme="vs-dark"
           loading={
             <div className="flex items-center justify-center h-full text-xs text-muted-foreground">

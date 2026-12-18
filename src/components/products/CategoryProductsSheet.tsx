@@ -39,8 +39,8 @@ interface CategoryProductsSheetProps {
   category: ProductCategory | null;
   categories: ProductCategory[];
   onCategoryChange: (category: ProductCategory) => void;
-  onViewProduct?: (product: Product) => void;
-  onEditProduct?: (product: Product) => void;
+  onViewProduct?: ((product: Product) => void) | undefined;
+  onEditProduct?: ((product: Product) => void) | undefined;
 }
 
 export function CategoryProductsSheet({
@@ -99,13 +99,13 @@ export function CategoryProductsSheet({
 
   const handlePrevCategory = () => {
     if (currentIndex > 0) {
-      onCategoryChange(categories[currentIndex - 1]);
+      onCategoryChange(categories[currentIndex - 1]!);
     }
   };
 
   const handleNextCategory = () => {
     if (currentIndex < categories.length - 1) {
-      onCategoryChange(categories[currentIndex + 1]);
+      onCategoryChange(categories[currentIndex + 1]!);
     }
   };
 

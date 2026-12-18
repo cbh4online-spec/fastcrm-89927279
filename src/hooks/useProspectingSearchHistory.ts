@@ -47,10 +47,10 @@ export function useProspectingSearchHistory(searchType: "web_search" | "google_l
   const saveSearch = useMutation({
     mutationFn: async (params: {
       query: string;
-      location?: string;
-      category?: string;
+      location?: string | undefined;
+      category?: string | undefined;
       results_count: number;
-      imported_count?: number;
+      imported_count?: number | undefined;
       result_identifiers: string[];
     }) => {
       if (!currentWorkspace?.id || !user?.id) return;

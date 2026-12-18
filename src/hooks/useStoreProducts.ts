@@ -18,9 +18,9 @@ export interface StoreProduct {
   store_options?: unknown;
   /** products.metadata->store_availability: Em stock / Por encomenda / Indisponível e prazo. */
   store_availability?: unknown;
-  stock_reserved?: number | null;
+  stock_reserved?: number | null | undefined;
   /** Slug público usado no URL da loja (SEO). */
-  store_slug?: string | null;
+  store_slug?: string | null | undefined;
   workspace_id: string;
   name: string;
   product_type: string;
@@ -34,25 +34,25 @@ export interface StoreProduct {
   primary_image_index: number | null;
   benefits: string[] | null;
   sku: string | null;
-  barcode?: string | null;
-  saft_product_code?: string | null;
-  matched_reference?: string | null;
+  barcode?: string | null | undefined;
+  saft_product_code?: string | null | undefined;
+  matched_reference?: string | null | undefined;
   stock_status: string | null;
   stock_quantity: number | null;
   track_stock: boolean | null;
   store_featured: boolean | null;
-  created_at?: string;
+  created_at?: string | undefined;
   store_sort_order: number | null;
   store_category_id: string | null;
   specifications: Record<string, string> | null;
   demo_video_url: string | null;
-  price_on_request?: boolean;
+  price_on_request?: boolean | undefined;
   // Promotion fields (Omnibus Directive)
-  compare_at_price?: number | null;
-  promo_start_at?: string | null;
-  promo_end_at?: string | null;
-  promo_label?: string | null;
-  lowest_price_30d?: number | null;
+  compare_at_price?: number | null | undefined;
+  promo_start_at?: string | null | undefined;
+  promo_end_at?: string | null | undefined;
+  promo_label?: string | null | undefined;
+  lowest_price_30d?: number | null | undefined;
 }
 
 export interface StoreCategory {
@@ -67,20 +67,20 @@ export interface StoreCategory {
   color: string | null;
   icon: string | null;
   store_visible: boolean;
-  product_count?: number;
+  product_count?: number | undefined;
 }
 
 interface UseStoreProductsOptions {
-  workspaceId?: string;
-  categoryId?: string;
-  category?: string;
-  search?: string;
-  featured?: boolean;
-  minPrice?: number;
-  maxPrice?: number;
-  sortBy?: "price_asc" | "price_desc" | "name" | "newest";
+  workspaceId?: string | undefined;
+  categoryId?: string | undefined;
+  category?: string | undefined;
+  search?: string | undefined;
+  featured?: boolean | undefined;
+  minPrice?: number | undefined;
+  maxPrice?: number | undefined;
+  sortBy?: "price_asc" | "price_desc" | "name" | "newest" | undefined;
   /** Máximo de produtos (ex.: faixas de produtos dos templates). */
-  limit?: number;
+  limit?: number | undefined;
 }
 
 type VariantSearchMatch = { product_id: string; sku: string | null };
@@ -159,7 +159,7 @@ export function useStoreProducts({ workspaceId, categoryId, category, search, fe
       let query = supabase
         .from("products")
         .select(STORE_LIST_SELECT)
-        .eq("workspace_id", workspaceId)
+        .eq("workspace_id", workspaceId!)
         .eq("store_published", true)
         .eq("ai_commerce_gate_blocked", false)
         .eq("status", "active");
@@ -208,12 +208,12 @@ export function useStoreProducts({ workspaceId, categoryId, category, search, fe
 
 const PAGE_SIZE = 12;
 
-function withDisplayTitles<T extends { name?: string | null }>(list: T[]): T[] {
+function withDisplayTitles<T extends { name?: string | null | undefined }>(list: T[]): T[] {
   return list.map((p) => ({ ...p, name: formatStoreTitle(p.name) }));
 }
 
 export interface InfiniteStoreProductsOptions extends UseStoreProductsOptions {
-  brands?: string[];
+  brands?: string[] | undefined;
 }
 
 const FULL_SELECT = "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, barcode, saft_product_code, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, created_at, workspace_id, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, brand, store_options:metadata->store_options, store_availability:metadata->store_availability";
@@ -412,7 +412,7 @@ export function useStoreCategoryTreeWithCounts(workspaceId: string | undefined) 
   const rowsQ = useStoreFacetRows(workspaceId, (rows) => rows.filter((r) => r.store_category_id));
   return {
     tree: treeQ.data as PublicCategoryRow[] | undefined,
-    productRows: rowsQ.data as Array<{ store_category_id: string | null; workspace_id?: string | null }> | undefined,
+    productRows: rowsQ.data as Array<{ store_category_id: string | null; workspace_id?: string | null | undefined }> | undefined,
     isLoading: treeQ.isLoading || rowsQ.isLoading,
     isError: treeQ.isError || rowsQ.isError,
   };

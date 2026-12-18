@@ -13,8 +13,8 @@ import type { FeedbackType } from "@/types/aiAgents";
 
 interface AgentFeedbackButtonsProps {
   executionId: string;
-  className?: string;
-  compact?: boolean;
+  className?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 export function AgentFeedbackButtons({ 

@@ -9,7 +9,7 @@ const healthConfig: Record<HealthStatus, { label: string; color: string; pulse: 
   critical: { label: "Módulos críticos indisponíveis", color: "text-destructive", pulse: true },
 };
 
-export function DependencyHealthIndicator({ className }: { className?: string }) {
+export function DependencyHealthIndicator({ className }: { className?: string | undefined }) {
   const { overallHealth, modules } = useDependencyHealth();
   const config = healthConfig[overallHealth];
   const problemModules = modules.filter((m) => m.state !== "CLOSED");

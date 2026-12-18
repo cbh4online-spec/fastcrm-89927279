@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowUp, Shield, CreditCard, Truck, Heart, ClipboardList, Lock, RotateCcw, BadgeCheck, Star, Users, ExternalLink, BookOpen, Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -11,10 +11,10 @@ import { useStoreBusinessPage } from "@/hooks/store/useStoreBusinessPage";
 interface StoreFooterProps {
   workspaceSlug: string;
   storeName: string;
-  categories?: StoreCategory[];
-  footerText?: string | null;
-  pricesIncludeVat?: boolean;
-  vatRate?: number;
+  categories?: StoreCategory[] | undefined;
+  footerText?: string | null | undefined;
+  pricesIncludeVat?: boolean | undefined;
+  vatRate?: number | undefined;
 }
 
 export function StoreFooter({ workspaceSlug, storeName, categories = [], footerText, pricesIncludeVat = true, vatRate = 23 }: StoreFooterProps) {
@@ -24,9 +24,9 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
   const { data: policyData } = usePublicStorePolicies(workspaceId);
   const st = ((settings as unknown as Record<string, unknown> | null | undefined) || {});
   const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
-  const sellerName = str(st.seller_legal_name);
-  const sellerNif = str(st.seller_tax_id);
-  const sellerAddress = str(st.seller_address);
+  const sellerName = str(st["seller_legal_name"]);
+  const sellerNif = str(st["seller_tax_id"]);
+  const sellerAddress = str(st["seller_address"]);
   const contactEmail = policyData?.policies.contact.email || null;
   const contactPhone = policyData?.policies.contact.phone || null;
   const { data: businessPage } = useStoreBusinessPage(workspaceSlug);
@@ -38,7 +38,7 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
         <div className="container mx-auto px-4 py-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="flex items-center gap-3 p-3 rounded-xl bg-background/60">
-              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                 <Shield className="h-5 w-5 text-primary" />
               </div>
               <div>
@@ -47,7 +47,7 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
               </div>
             </div>
             <div className="flex items-center gap-3 p-3 rounded-xl bg-background/60">
-              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                 <Truck className="h-5 w-5 text-primary" />
               </div>
               <div>
@@ -56,7 +56,7 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
               </div>
             </div>
             <div className="flex items-center gap-3 p-3 rounded-xl bg-background/60">
-              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                 <RotateCcw className="h-5 w-5 text-primary" />
               </div>
               <div>
@@ -65,7 +65,7 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
               </div>
             </div>
             <div className="flex items-center gap-3 p-3 rounded-xl bg-background/60">
-              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                 <BadgeCheck className="h-5 w-5 text-primary" />
               </div>
               <div>
@@ -82,10 +82,10 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
         <div className="container mx-auto px-4 py-4 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
           <span className="font-medium text-foreground/70">Métodos de pagamento:</span>
           <div className="flex items-center gap-3">
-            <span className="px-2.5 py-1 rounded bg-background border text-[11px] font-semibold tracking-wider">VISA</span>
-            <span className="px-2.5 py-1 rounded bg-background border text-[11px] font-semibold tracking-wider">MASTERCARD</span>
-            <span className="px-2.5 py-1 rounded bg-background border text-[11px] font-semibold tracking-wider">MB WAY</span>
-            <span className="px-2.5 py-1 rounded bg-background border text-[11px] font-semibold tracking-wider">MULTIBANCO</span>
+            <span className="px-2.5 py-1 rounded-xs bg-background border text-[11px] font-semibold tracking-wider">VISA</span>
+            <span className="px-2.5 py-1 rounded-xs bg-background border text-[11px] font-semibold tracking-wider">MASTERCARD</span>
+            <span className="px-2.5 py-1 rounded-xs bg-background border text-[11px] font-semibold tracking-wider">MB WAY</span>
+            <span className="px-2.5 py-1 rounded-xs bg-background border text-[11px] font-semibold tracking-wider">MULTIBANCO</span>
           </div>
           <span className="flex items-center gap-1 text-muted-foreground">
             <Lock className="h-3 w-3" /> SSL Seguro

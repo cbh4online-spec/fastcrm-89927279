@@ -10,7 +10,7 @@ import type { Product } from "@/types/product";
  * e o total real, para encontrar produtos para lá do registo 1.000 sem
  * descarregar o catálogo inteiro.
  */
-export function useProductPicker(opts: ProductPickerOptions & { enabled?: boolean }) {
+export function useProductPicker(opts: ProductPickerOptions & { enabled?: boolean | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const { enabled = true, ...options } = opts;
   const key = {

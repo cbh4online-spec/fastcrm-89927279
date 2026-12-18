@@ -58,7 +58,7 @@ export function StoreAbandonedCartOutreachDetail({ cart, open, onOpenChange }: P
   });
 
   const items = (cart.items || []) as any[];
-  const status = outreachStatusLabels[cart.outreach_status] || outreachStatusLabels.pending;
+  const status = outreachStatusLabels[cart.outreach_status] || outreachStatusLabels["pending"];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -73,7 +73,7 @@ export function StoreAbandonedCartOutreachDetail({ cart, open, onOpenChange }: P
         <div className="space-y-5">
           {/* Status badges */}
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant={status.variant}>{status.label}</Badge>
+            <Badge variant={status!.variant}>{status!.label}</Badge>
             {cart.outreach_step > 0 && (
               <Badge variant="outline" className="text-xs">Step {cart.outreach_step}</Badge>
             )}

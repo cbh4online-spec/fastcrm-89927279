@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Helmet } from "react-helmet-async";
@@ -56,7 +56,7 @@ export default function StoreOrderTrackingPage() {
       const { data } = await supabase
         .from("store_settings")
         .select("store_name, logo_url, primary_color")
-        .eq("workspace_id", ws.id)
+        .eq("workspace_id", ws.id!)
         .maybeSingle();
       return data;
     },
@@ -90,8 +90,8 @@ export default function StoreOrderTrackingPage() {
   }
 
   const status = order.status || "pending";
-  const statusConfig = STATUS_CONFIG[status] || STATUS_CONFIG.pending;
-  const StatusIcon = statusConfig.icon;
+  const statusConfig = STATUS_CONFIG[status] || STATUS_CONFIG["pending"];
+  const StatusIcon = statusConfig!.icon;
   const currentStepIdx = TIMELINE_STEPS.indexOf(status);
   const items = (order.items as any[]) || [];
 
@@ -112,9 +112,9 @@ export default function StoreOrderTrackingPage() {
               )}
               <span className="font-semibold">{storeName}</span>
             </div>
-            <Badge className={statusConfig.color}>
+            <Badge className={statusConfig!.color}>
               <StatusIcon className="h-3 w-3 mr-1" />
-              {statusConfig.label}
+              {statusConfig!.label}
             </Badge>
           </div>
         </header>
@@ -133,7 +133,7 @@ export default function StoreOrderTrackingPage() {
             <div className="flex items-center justify-between">
               {TIMELINE_STEPS.map((step, idx) => {
                 const stepConf = STATUS_CONFIG[step];
-                const StepIcon = stepConf.icon;
+                const StepIcon = stepConf!.icon;
                 const isActive = idx <= currentStepIdx;
                 const isCurrent = idx === currentStepIdx;
                 return (
@@ -158,7 +158,7 @@ export default function StoreOrderTrackingPage() {
                       <StepIcon className="h-4 w-4" />
                     </div>
                     <span className={`mt-1 text-[10px] font-medium ${isActive ? "text-foreground" : "text-muted-foreground"}`}>
-                      {stepConf.label}
+                      {stepConf!.label}
                     </span>
                   </div>
                 );
@@ -199,7 +199,7 @@ export default function StoreOrderTrackingPage() {
             <div className="space-y-3">
               {items.map((item: any, idx: number) => (
                 <div key={idx} className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded bg-muted flex items-center justify-center flex-shrink-0 overflow-hidden">
+                  <div className="h-12 w-12 rounded-xs bg-muted flex items-center justify-center shrink-0 overflow-hidden">
                     {item.image ? (
                       <img src={item.image} alt="" className="h-full w-full object-cover" />
                     ) : (

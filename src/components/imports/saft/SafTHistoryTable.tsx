@@ -28,7 +28,7 @@ const statusVariant: Record<string, "default" | "secondary" | "destructive" | "o
   uploaded: "outline",
 };
 
-function isStuck(r: { status: string; started_at: string | null; updated_at?: string; created_at: string }) {
+function isStuck(r: { status: string; started_at: string | null; updated_at?: string | undefined; created_at: string }) {
   if (!["analyzing", "importing"].includes(r.status)) return false;
   const ref = r.started_at || r.updated_at || r.created_at;
   return Date.now() - new Date(ref).getTime() > 5 * 60 * 1000;
@@ -109,7 +109,7 @@ export function SafTHistoryTable({ onSelect }: { onSelect: (id: string) => void 
                 <td className="p-3">
                   {r.period_start ? `${r.period_start} → ${r.period_end}` : "—"}
                 </td>
-                <td className="p-3">{r.stats?.invoices ?? "—"}</td>
+                <td className="p-3">{r.stats?.["invoices"] ?? "—"}</td>
                 <td className="p-3">
                   <Badge variant={statusVariant[r.status] ?? "outline"}>
                     {statusLabel[r.status] ?? r.status}

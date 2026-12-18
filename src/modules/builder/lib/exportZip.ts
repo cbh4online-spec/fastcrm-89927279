@@ -12,9 +12,9 @@ export interface ExportZipOptions {
    * - "inline": converte para data-URL embutida (auto-suficiente, ficheiro maior).
    * - "download": descarrega para pasta `/assets` dentro do ZIP (organizado).
    */
-  assetMode?: "keep" | "inline" | "download";
+  assetMode?: "keep" | "inline" | "download" | undefined;
   /** Limite por asset descarregado, em bytes (default 5MB). */
-  perAssetMaxBytes?: number;
+  perAssetMaxBytes?: number | undefined;
 }
 
 export interface ExportZipResult {
@@ -80,8 +80,8 @@ function extFromMime(mime: string): string {
 }
 
 function extFromUrl(url: string): string | null {
-  const m = url.split("?")[0].split("#")[0].match(/\.([a-z0-9]{2,5})$/i);
-  return m ? m[1].toLowerCase() : null;
+  const m = url.split("?")[0]!.split("#")[0]!.match(/\.([a-z0-9]{2,5})$/i);
+  return m ? m[1]!.toLowerCase() : null;
 }
 
 async function fetchAsset(url: string, maxBytes: number): Promise<{ blob: Blob; mime: string } | null> {
@@ -111,8 +111,8 @@ function collectExternalUrls(html: string): string[] {
   const reAttr = /\s(?:src|href)=("|')(https?:\/\/[^"']+)\1/gi;
   const reCss = /url\((['"]?)(https?:\/\/[^'")]*)\1\)/gi;
   let m: RegExpExecArray | null;
-  while ((m = reAttr.exec(html))) urls.add(m[2]);
-  while ((m = reCss.exec(html))) urls.add(m[2]);
+  while ((m = reAttr.exec(html))) urls.add(m[2]!);
+  while ((m = reCss.exec(html))) urls.add(m[2]!);
   return Array.from(urls);
 }
 

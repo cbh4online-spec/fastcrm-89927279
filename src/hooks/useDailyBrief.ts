@@ -19,15 +19,15 @@ export interface DailyBrief {
   revenue_highlight: string | null;
   action_suggestions: string[] | null;
   key_metrics: {
-    leads_today?: number;
-    revenue_today?: number;
-    new_opportunities?: number;
-    deals_won?: number;
-    deals_lost?: number;
-    deals_stalled?: number;
-    tasks_completed?: number;
-    tasks_pending?: number;
-    messages_today?: number;
+    leads_today?: number | undefined;
+    revenue_today?: number | undefined;
+    new_opportunities?: number | undefined;
+    deals_won?: number | undefined;
+    deals_lost?: number | undefined;
+    deals_stalled?: number | undefined;
+    tasks_completed?: number | undefined;
+    tasks_pending?: number | undefined;
+    messages_today?: number | undefined;
   } | null;
 }
 

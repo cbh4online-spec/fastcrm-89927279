@@ -76,7 +76,7 @@ describe("árvore de categorias do produto", () => {
   it("constrói a hierarquia com caminhos", () => {
     const t = buildCategoryTree(arvore);
     expect(t.map((n) => n.name)).toEqual(["Mobiliário", "Camas"]);
-    expect(t[0].children[0].children.map((n) => n.path)).toEqual([
+    expect(t[0]!.children[0]!.children.map((n) => n.path)).toEqual([
       "Mobiliário › Sofás › Chaise Longue",
       "Mobiliário › Sofás › Acessórios",
     ]);

@@ -15,7 +15,7 @@ export type AIProvider = "lovable" | "claude";
 
 export interface AIModuleConfig {
   provider: AIProvider;
-  model?: string;
+  model?: string | undefined;
 }
 
 export interface AIProviderConfig {
@@ -116,11 +116,11 @@ export function useAIProvider() {
     async (
       module: AIModule,
       payload: {
-        messages?: Array<{ role: string; content: string }>;
-        system?: string;
-        tools?: any[];
+        messages?: Array<{ role: string; content: string }> | undefined;
+        system?: string | undefined;
+        tools?: any[] | undefined;
         tool_choice?: any;
-        max_tokens?: number;
+        max_tokens?: number | undefined;
       }
     ) => {
       const { provider, model } = getProviderForModule(module);

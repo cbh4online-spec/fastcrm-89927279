@@ -32,8 +32,8 @@ import { RecommendationMessageDialog } from "./RecommendationMessageDialog";
 interface ProfileRecommendationsCardProps {
   profileId: string;
   profileName: string;
-  onScheduleFollowUp?: (courseId: string, courseName: string) => void;
-  onCreateEnrollment?: (courseId: string) => void;
+  onScheduleFollowUp?: ((courseId: string, courseName: string) => void) | undefined;
+  onCreateEnrollment?: ((courseId: string) => void) | undefined;
 }
 
 const REASON_ICONS: Record<MatchReason["type"], React.ReactNode> = {
@@ -254,7 +254,7 @@ export function ProfileRecommendationsCard({
                         {(rec.match_reasons as MatchReason[]).slice(0, 3).map((reason, i) => (
                           <Tooltip key={i}>
                             <TooltipTrigger asChild>
-                              <div className="flex items-center gap-1 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
+                              <div className="flex items-center gap-1 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded-xs">
                                 {REASON_ICONS[reason.type]}
                                 <span className="truncate max-w-[150px]">{reason.text}</span>
                               </div>

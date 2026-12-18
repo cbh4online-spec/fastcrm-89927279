@@ -314,9 +314,9 @@ function KPICard({
   value: string | number;
   icon: React.ReactNode;
   color: string;
-  badge?: string;
-  badgeVariant?: 'default' | 'destructive';
-  subtitle?: string;
+  badge?: string | undefined;
+  badgeVariant?: 'default' | 'destructive' | undefined;
+  subtitle?: string | undefined;
 }) {
   return (
     <Card className="p-4">

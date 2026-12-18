@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { type TimelineEvent } from "./statsHelpers";
 
 interface Props {
   timeline: TimelineEvent[];
-  templateSlug?: string;
+  templateSlug?: string | undefined;
 }
 
 type FilterType = "all" | "conversions" | "visits";
@@ -34,7 +34,7 @@ export function StatsTimelineTab({ timeline, templateSlug }: Props) {
     for (const evt of filtered) {
       if (evt.sessionId) {
         if (!sessions[evt.sessionId]) sessions[evt.sessionId] = [];
-        sessions[evt.sessionId].push(evt);
+        sessions[evt.sessionId]!.push(evt);
       } else {
         noSession.push(evt);
       }

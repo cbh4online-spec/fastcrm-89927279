@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { usePriceComparison, useExternalPrices } from "@/hooks/usePriceComparison";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink, BarChart3 } from "lucide-react";
@@ -12,7 +12,7 @@ interface PriceComparisonWidgetProps {
   category: string | undefined;
   workspaceId: string;
   workspaceSlug: string;
-  currency?: string;
+  currency?: string | undefined;
 }
 
 export function PriceComparisonWidget({
@@ -69,7 +69,7 @@ export function PriceComparisonWidget({
                   to={`/store/${workspaceSlug}/product/${(p as any).store_slug || p.id}`}
                   className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors"
                 >
-                  <div className="w-10 h-10 rounded-lg overflow-hidden bg-muted flex-shrink-0">
+                  <div className="w-10 h-10 rounded-lg overflow-hidden bg-muted shrink-0">
                     {p.images?.[primaryIdx] ? (
                       <img src={p.images[primaryIdx]} alt="" className="w-full h-full object-cover" />
                     ) : (

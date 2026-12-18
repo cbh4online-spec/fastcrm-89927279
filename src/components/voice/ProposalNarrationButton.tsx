@@ -6,7 +6,7 @@ import { useProposalNarration, useVoiceSettings } from "@/hooks/useVoice";
 
 interface ProposalNarrationButtonProps {
   proposalId: string;
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 export function ProposalNarrationButton({

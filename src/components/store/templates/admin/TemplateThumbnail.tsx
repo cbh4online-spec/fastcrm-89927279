@@ -11,9 +11,9 @@ export function TemplateThumbnail({
   className,
 }: {
   template: StoreTemplateKey;
-  primaryColor?: string | null;
-  accentColor?: string | null;
-  className?: string;
+  primaryColor?: string | null | undefined;
+  accentColor?: string | null | undefined;
+  className?: string | undefined;
 }) {
   const p = primaryColor || "#6366f1";
   const a = accentColor || "#f59e0b";

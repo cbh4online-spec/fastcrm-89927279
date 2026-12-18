@@ -65,7 +65,7 @@ type CategoryFormData = z.infer<typeof categorySchema>;
 type CostState = {
   value: string;
   mode: CostMode;
-  base?: CostBase;
+  base?: CostBase | undefined;
 };
 
 const emptyCost = (mode: CostMode = "value", base?: CostBase): CostState => ({
@@ -90,9 +90,9 @@ const PRESET_COLORS = [
 interface CategoryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  category?: ProductCategory | null;
+  category?: ProductCategory | null | undefined;
   /** Ao criar uma subcategoria: categoria superior pré-escolhida. */
-  defaultParentId?: string | null;
+  defaultParentId?: string | null | undefined;
 }
 
 const NO_PARENT = "__topo__";
@@ -332,7 +332,7 @@ export function CategoryDialog({ open, onOpenChange, category, defaultParentId =
         : base64Image;
       
       // Convert base64 to blob
-      const byteCharacters = atob(base64Data);
+      const byteCharacters = atob(base64Data!);
       const byteNumbers = new Array(byteCharacters.length);
       for (let i = 0; i < byteCharacters.length; i++) {
         byteNumbers[i] = byteCharacters.charCodeAt(i);
@@ -831,7 +831,7 @@ export function CategoryDialog({ open, onOpenChange, category, defaultParentId =
                         type="checkbox"
                         checked={includeSubcats}
                         onChange={(e) => setIncludeSubcats(e.target.checked)}
-                        className="rounded"
+                        className="rounded-xs"
                       />
                       Incluir subcategorias
                     </label>

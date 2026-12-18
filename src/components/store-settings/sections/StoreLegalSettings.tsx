@@ -20,7 +20,7 @@ interface Props {
   /** Dados do vendedor como estão no formulário «Geral». */
   seller: SellerFacts;
   /** A loja tem um serviço de montagem configurado em Envio. */
-  hasAssembly?: boolean;
+  hasAssembly?: boolean | undefined;
 }
 
 /**

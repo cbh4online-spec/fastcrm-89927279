@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Star, ShoppingCart, Loader2, Heart, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 
 export default function ClientFavoriteProtocolsPage() {
@@ -71,8 +71,8 @@ export default function ClientFavoriteProtocolsPage() {
                 <CardContent className="space-y-3">
                   <div className="flex items-center gap-2">
                     <Badge variant="outline" className="capitalize">{fav.default_kit_level}</Badge>
-                    {fav.protocol?.discount_percentage > 0 && (
-                      <Badge variant="default">-{fav.protocol.discount_percentage}%</Badge>
+                    {(fav.protocol?.discount_percentage ?? 0) > 0 && (
+                      <Badge variant="default">-{fav.protocol!.discount_percentage}%</Badge>
                     )}
                   </div>
                   <div className="flex gap-2">

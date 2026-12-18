@@ -6,9 +6,9 @@ import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 
 interface StoreHeroSectionProps {
   storeName: string;
-  storeDescription?: string | null;
-  bannerUrl?: string | null;
-  featuredProduct?: StoreProduct;
+  storeDescription?: string | null | undefined;
+  bannerUrl?: string | null | undefined;
+  featuredProduct?: StoreProduct | undefined;
 }
 
 /**
@@ -35,7 +35,7 @@ export function StoreHeroSection({ storeName, storeDescription, bannerUrl, featu
       <div className="container mx-auto px-4 py-20 md:py-32 relative z-10">
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <div className="space-y-6">
-            <Badge className="bg-white/20 text-primary-foreground border-white/30 backdrop-blur-sm gap-1.5 px-3 py-1">
+            <Badge className="bg-white/20 text-primary-foreground border-white/30 backdrop-blur-xs gap-1.5 px-3 py-1">
               <Sparkles className="h-3.5 w-3.5" />
               Novidades disponíveis
             </Badge>
@@ -80,7 +80,7 @@ export function StoreHeroSection({ storeName, storeDescription, bannerUrl, featu
                   className="relative w-80 h-80 lg:w-96 lg:h-96 object-cover rounded-3xl shadow-2xl ring-1 ring-white/20"
                 />
                 {featuredProduct && (
-                  <div className="light absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-sm rounded-xl p-3 shadow-lg">
+                  <div className="light absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-xs rounded-xl p-3 shadow-lg">
                     <p className="text-sm font-semibold text-foreground truncate">{featuredProduct.name}</p>
                     <p className="text-primary text-lg font-bold">€{featuredProduct.base_price.toFixed(2)} <StoreVatLabel /></p>
                   </div>

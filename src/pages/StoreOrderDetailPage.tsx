@@ -1,4 +1,5 @@
-import { useParams, useNavigate } from "react-router-dom";
+import type { ReactNode } from "react";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { formatStoreOptions, type SelectedStoreOption } from "@/lib/store/productOptions";
 import { orderLineLeadTimeText } from "@/lib/store/storeAvailability";
 import { Helmet } from "react-helmet-async";
@@ -46,17 +47,17 @@ export default function StoreOrderDetailPage() {
     );
   }
 
-  const status = order.status as string;
+  const status = order["status"] as string;
   const statusConf = ORDER_STATUS_CONFIG[status] || { label: status, color: "bg-muted" };
-  const items = Array.isArray(order.items) ? (order.items as Array<{ name: string; quantity: number; unit_price: number; sku?: string; options?: SelectedStoreOption[]; fulfilment?: string; lead_time?: string; lead_time_missing?: boolean; base_unit_price?: number; options_price_delta?: number }>) : [];
+  const items = Array.isArray(order["items"]) ? (order["items"] as Array<{ name: string; quantity: number; unit_price: number; sku?: string | undefined; options?: SelectedStoreOption[] | undefined; fulfilment?: string | undefined; lead_time?: string | undefined; lead_time_missing?: boolean | undefined; base_unit_price?: number | undefined; options_price_delta?: number | undefined }>) : [];
   // Montagem escolhida no checkout: linhas à parte em pricing_breakdown (calculadas no servidor)
-  const breakdown = (order.pricing_breakdown ?? null) as { assembly_lines?: Array<{ product_id: string; name: string; quantity: number; unit_price: number; total: number }> } | null;
+  const breakdown = (order["pricing_breakdown"] ?? null) as { assembly_lines?: Array<{ product_id: string; name: string; quantity: number; unit_price: number; total: number }> | undefined } | null;
   const assemblyLines = Array.isArray(breakdown?.assembly_lines) ? breakdown!.assembly_lines : [];
   const handleStatus = (s: string) => updateStatus.mutate({ id: id!, status: s, oldStatus: status });
 
   return (
     <>
-      <Helmet><title>Encomenda {(order.order_number as string) || (order.id as string).slice(0, 8)} | FastCRM</title></Helmet>
+      <Helmet><title>Encomenda {(order["order_number"] as string) || (order["id"] as string).slice(0, 8)} | FastCRM</title></Helmet>
       <DashboardLayout>
         <div className="p-6 space-y-6">
           {/* Header */}
@@ -67,10 +68,10 @@ export default function StoreOrderDetailPage() {
               </Button>
               <div>
                 <h1 className="text-xl font-bold font-mono">
-                  Encomenda {(order.order_number as string) || (order.id as string).slice(0, 8)}
+                  Encomenda {(order["order_number"] as string) || (order["id"] as string).slice(0, 8)}
                 </h1>
                 <p className="text-sm text-muted-foreground">
-                  {format(new Date(order.created_at as string), "dd MMM yyyy, HH:mm", { locale: pt })}
+                  {format(new Date(order["created_at"] as string), "dd MMM yyyy, HH:mm", { locale: pt })}
                 </p>
               </div>
               <Badge variant="outline" className={statusConf.color}>{statusConf.label}</Badge>
@@ -93,9 +94,9 @@ export default function StoreOrderDetailPage() {
               <Card>
                 <CardHeader className="pb-3"><CardTitle className="text-base">Cliente</CardTitle></CardHeader>
                 <CardContent className="text-sm space-y-1">
-                  <p className="font-medium">{order.customer_name as string}</p>
-                  <p className="text-muted-foreground">{order.customer_email as string}</p>
-                  {order.customer_phone && <p className="text-muted-foreground">{order.customer_phone as string}</p>}
+                  <p className="font-medium">{order["customer_name"] as string}</p>
+                  <p className="text-muted-foreground">{order["customer_email"] as string}</p>
+                  {order["customer_phone"] ? <p className="text-muted-foreground">{order["customer_phone"] as string}</p> : null}
                 </CardContent>
               </Card>
 
@@ -135,13 +136,13 @@ export default function StoreOrderDetailPage() {
                   </div>
                   <Separator className="my-3" />
                   <div className="space-y-1 text-sm">
-                    {order.subtotal != null && (
-                      <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>€{(order.subtotal as number).toFixed(2)}</span></div>
+                    {order["subtotal"] != null && (
+                      <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>€{(order["subtotal"] as number).toFixed(2)}</span></div>
                     )}
-                    {(order.shipping_cost as number) > 0 && (
+                    {(order["shipping_cost"] as number) > 0 && (
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">Envio{order.shipping_method_name ? ` (${order.shipping_method_name})` : ""}</span>
-                        <span>€{(order.shipping_cost as number).toFixed(2)}</span>
+                        <span className="text-muted-foreground">Envio{order["shipping_method_name"] ? ` (${order["shipping_method_name"]})` : ""}</span>
+                        <span>€{(order["shipping_cost"] as number).toFixed(2)}</span>
                       </div>
                     )}
                     {assemblyLines.map((a) => (
@@ -152,34 +153,34 @@ export default function StoreOrderDetailPage() {
                         <span>€{Number(a.total).toFixed(2)}</span>
                       </div>
                     ))}
-                    {order.tax_total != null && (
-                      <div className="flex justify-between"><span className="text-muted-foreground">IVA</span><span>€{(order.tax_total as number).toFixed(2)}</span></div>
+                    {order["tax_total"] != null && (
+                      <div className="flex justify-between"><span className="text-muted-foreground">IVA</span><span>€{(order["tax_total"] as number).toFixed(2)}</span></div>
                     )}
                     <div className="flex justify-between font-semibold text-base pt-1">
                       <span>Total</span>
-                      <span>€{(order.total as number)?.toFixed(2)}</span>
+                      <span>€{(order["total"] as number)?.toFixed(2)}</span>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
               {/* Addresses */}
-              {(order.billing_address || order.shipping_address) && (
+              {!!(order["billing_address"] || order["shipping_address"]) && (
                 <Card>
                   <CardHeader className="pb-3"><CardTitle className="text-base">Moradas</CardTitle></CardHeader>
                   <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                    {order.billing_address && (
+                    {(order["billing_address"] && (
                       <div>
                         <p className="font-medium mb-1">Faturação</p>
-                        <p className="text-muted-foreground">{Object.values(order.billing_address as Record<string, string>).filter(Boolean).join(", ")}</p>
+                        <p className="text-muted-foreground">{Object.values(order["billing_address"] as Record<string, string>).filter(Boolean).join(", ")}</p>
                       </div>
-                    )}
-                    {order.shipping_address && (
+                    )) as ReactNode}
+                    {(order["shipping_address"] && (
                       <div>
                         <p className="font-medium mb-1">Envio</p>
-                        <p className="text-muted-foreground">{Object.values(order.shipping_address as Record<string, string>).filter(Boolean).join(", ")}</p>
+                        <p className="text-muted-foreground">{Object.values(order["shipping_address"] as Record<string, string>).filter(Boolean).join(", ")}</p>
                       </div>
-                    )}
+                    )) as ReactNode}
                   </CardContent>
                 </Card>
               )}
@@ -188,11 +189,11 @@ export default function StoreOrderDetailPage() {
               <Card>
                 <CardHeader className="pb-3"><CardTitle className="text-base flex items-center gap-2"><Clock className="h-4 w-4" />Datas</CardTitle></CardHeader>
                 <CardContent className="text-sm space-y-1 text-muted-foreground">
-                  <p>Criada: {format(new Date(order.created_at as string), "dd/MM/yyyy HH:mm", { locale: pt })}</p>
-                  {order.paid_at && <p>Paga: {format(new Date(order.paid_at as string), "dd/MM/yyyy HH:mm", { locale: pt })}</p>}
-                  {order.shipped_at && <p>Enviada: {format(new Date(order.shipped_at as string), "dd/MM/yyyy HH:mm", { locale: pt })}</p>}
-                  {order.completed_at && <p>Concluída: {format(new Date(order.completed_at as string), "dd/MM/yyyy HH:mm", { locale: pt })}</p>}
-                  {order.refunded_at && <p>Reembolsada: {format(new Date(order.refunded_at as string), "dd/MM/yyyy HH:mm", { locale: pt })}</p>}
+                  <p>Criada: {format(new Date(order["created_at"] as string), "dd/MM/yyyy HH:mm", { locale: pt })}</p>
+                  {(order["paid_at"] && <p>Paga: {format(new Date(order["paid_at"] as string), "dd/MM/yyyy HH:mm", { locale: pt })}</p>) as ReactNode}
+                  {(order["shipped_at"] && <p>Enviada: {format(new Date(order["shipped_at"] as string), "dd/MM/yyyy HH:mm", { locale: pt })}</p>) as ReactNode}
+                  {(order["completed_at"] && <p>Concluída: {format(new Date(order["completed_at"] as string), "dd/MM/yyyy HH:mm", { locale: pt })}</p>) as ReactNode}
+                  {(order["refunded_at"] && <p>Reembolsada: {format(new Date(order["refunded_at"] as string), "dd/MM/yyyy HH:mm", { locale: pt })}</p>) as ReactNode}
                 </CardContent>
               </Card>
             </div>
@@ -201,18 +202,18 @@ export default function StoreOrderDetailPage() {
             <div className="space-y-6">
               <StoreOrderTracking
                 orderId={id!}
-                trackingNumber={order.tracking_number as string | null}
-                trackingCarrier={order.tracking_carrier as string | null}
-                trackingUrl={order.tracking_url as string | null}
-                trackingAddedAt={order.tracking_added_at as string | null}
-                customerEmail={order.customer_email as string}
-                customerName={order.customer_name as string}
-                orderNumber={order.order_number as string | null}
+                trackingNumber={order["tracking_number"] as string | null}
+                trackingCarrier={order["tracking_carrier"] as string | null}
+                trackingUrl={order["tracking_url"] as string | null}
+                trackingAddedAt={order["tracking_added_at"] as string | null}
+                customerEmail={order["customer_email"] as string}
+                customerName={order["customer_name"] as string}
+                orderNumber={order["order_number"] as string | null}
               />
               <ReturnRequestManager
                 orderId={id!}
                 orderItems={items}
-                orderTotal={order.total as number}
+                orderTotal={order["total"] as number}
                 orderStatus={status}
               />
               <StoreOrderCopilot order={order} />

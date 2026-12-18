@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 interface Props {
   step: number;
   title: string;
-  description?: string;
+  description?: string | undefined;
   children: ReactNode;
-  hidden?: boolean;
+  hidden?: boolean | undefined;
 }
 
 export function OfferOptionStep({ step, title, description, children, hidden }: Props) {

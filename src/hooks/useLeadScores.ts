@@ -18,9 +18,9 @@ export function useUpdateLeadScores() {
     }: {
       leadId: string;
       scores: {
-        icp_fit_score?: number;
-        engagement_score?: number;
-        pare_score?: number;
+        icp_fit_score?: number | undefined;
+        engagement_score?: number | undefined;
+        pare_score?: number | undefined;
       };
     }) => {
       const { error } = await workspaceClient

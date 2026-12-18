@@ -16,8 +16,8 @@ const HEALTH_LABELS: Record<string, { icon: typeof CheckCircle2; color: string; 
 interface Props {
   block: ImpactMapBlock;
   drift: DriftEntry | undefined;
-  healthState?: 'filled' | 'aging' | 'stale' | 'empty';
-  fillPercent?: number;
+  healthState?: 'filled' | 'aging' | 'stale' | 'empty' | undefined;
+  fillPercent?: number | undefined;
   impactResults: ImpactResult[];
   dependencies: ImpactMapDep[];
   blocks: ImpactMapBlock[];
@@ -40,7 +40,7 @@ export function ImpactMapSidebar({ block, drift, healthState, fillPercent, impac
   const lastUpdate = block.last_changed_at || block.updated_at;
 
   return (
-    <div className="absolute right-0 top-0 bottom-0 w-80 bg-background/95 backdrop-blur-sm border-l border-border/50 z-50 flex flex-col animate-fade-in">
+    <div className="absolute right-0 top-0 bottom-0 w-80 bg-background/95 backdrop-blur-xs border-l border-border/50 z-50 flex flex-col animate-fade-in">
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-border/30">
         <h3 className="text-sm font-semibold text-foreground truncate">{block.title}</h3>
@@ -119,7 +119,7 @@ export function ImpactMapSidebar({ block, drift, healthState, fillPercent, impac
                   <ArrowDownRight className="h-3 w-3" /> Influencia
                 </p>
                 {outgoing.map(dep => (
-                  <div key={dep.id} className="flex items-center justify-between px-2 py-1.5 rounded bg-muted/30 text-xs">
+                  <div key={dep.id} className="flex items-center justify-between px-2 py-1.5 rounded-xs bg-muted/30 text-xs">
                     <span className="text-foreground truncate">{getBlockTitle(dep.target_block_id)}</span>
                     <span className="text-muted-foreground shrink-0 ml-2">{dep.strength}%</span>
                   </div>
@@ -132,7 +132,7 @@ export function ImpactMapSidebar({ block, drift, healthState, fillPercent, impac
                   <ArrowUpRight className="h-3 w-3" /> Depende de
                 </p>
                 {incoming.map(dep => (
-                  <div key={dep.id} className="flex items-center justify-between px-2 py-1.5 rounded bg-muted/30 text-xs">
+                  <div key={dep.id} className="flex items-center justify-between px-2 py-1.5 rounded-xs bg-muted/30 text-xs">
                     <span className="text-foreground truncate">{getBlockTitle(dep.source_block_id)}</span>
                     <span className="text-muted-foreground shrink-0 ml-2">{dep.strength}%</span>
                   </div>

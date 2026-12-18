@@ -16,7 +16,7 @@ export interface StoreSettings {
   footer_text: string | null;
   show_categories: boolean;
   show_search: boolean;
-  hide_out_of_stock?: boolean;
+  hide_out_of_stock?: boolean | undefined;
   notification_email: string | null;
   store_slug: string | null;
   custom_domain: string | null;
@@ -86,7 +86,7 @@ export function useUpsertStoreSettings() {
             workspace_id: currentWorkspace.id,
             ...settings,
             updated_at: new Date().toISOString(),
-          },
+          } as never,
           { onConflict: "workspace_id" }
         )
         .select()

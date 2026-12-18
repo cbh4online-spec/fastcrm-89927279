@@ -44,13 +44,13 @@ export interface MarketResearch {
   market_avg_price: number | null;
   market_min_price: number | null;
   market_max_price: number | null;
-  competitors_json: Array<{ name: string; price: number; url?: string }>;
+  competitors_json: Array<{ name: string; price: number; url?: string | undefined }>;
   suggested_price: number | null;
   suggested_margin_pct: number | null;
   research_date: string;
   model_used: string | null;
   /** «validated_sources_v2» = preços validados no servidor; valores anteriores não foram validados */
-  research_source?: string | null;
+  research_source?: string | null | undefined;
 }
 
 /** Origem das pesquisas cujos preços foram confirmados pelo servidor (referência, EUR, IVA). */
@@ -62,51 +62,51 @@ export interface MarketSourceCheck {
   host: string;
   status: "accepted" | "unverified" | "rejected";
   reason: string;
-  price?: number;
-  vat_included?: boolean | null;
-  product_name?: string;
-  matched_by?: "sku" | "barcode" | "name";
+  price?: number | undefined;
+  vat_included?: boolean | null | undefined;
+  product_name?: string | undefined;
+  matched_by?: "sku" | "barcode" | "name" | undefined;
 }
 
 export interface MarketCompetitor {
   name: string;
   price: number;
-  url?: string;
-  vat_included?: boolean | null;
-  collected_at?: string;
+  url?: string | undefined;
+  vat_included?: boolean | null | undefined;
+  collected_at?: string | undefined;
 }
 
 export interface MarketResearchResult {
   success: boolean;
   /** true apenas quando há lojas suficientes com preço confirmado pelo servidor */
-  grounded?: boolean;
+  grounded?: boolean | undefined;
   /** «not_confirmed» = Preço não confirmado: nada é sugerido nem aplicado */
-  price_status?: "confirmed" | "not_confirmed";
+  price_status?: "confirmed" | "not_confirmed" | undefined;
   /** Todas as páginas analisadas, com o motivo da aceitação ou rejeição */
-  source_checks?: MarketSourceCheck[];
+  source_checks?: MarketSourceCheck[] | undefined;
   /** Regra usada para o preço sugerido (distinta do preço encontrado) */
-  suggestion_rule?: string;
-  market_avg_price?: number;
-  market_min_price?: number;
-  market_max_price?: number;
+  suggestion_rule?: string | undefined;
+  market_avg_price?: number | undefined;
+  market_min_price?: number | undefined;
+  market_max_price?: number | undefined;
   /** PVP sugerido, com IVA incluído (os preços das lojas são c/IVA) */
-  suggested_price?: number;
+  suggested_price?: number | undefined;
   /** Equivalente sem IVA, para preencher o preço base do produto */
-  suggested_price_net?: number;
+  suggested_price_net?: number | undefined;
   /** Taxa de IVA usada na conversão */
-  vat_rate?: number;
-  suggested_margin_pct?: number;
+  vat_rate?: number | undefined;
+  suggested_margin_pct?: number | undefined;
 
   /** true quando acompanhar o concorrente mais barato violaria a margem mínima */
-  margin_blocked?: boolean;
-  min_margin_pct?: number;
-  competitors?: MarketCompetitor[];
-  sources?: string[];
-  market_summary?: string;
-  price_position?: "below_market" | "at_market" | "above_market";
-  credits_consumed?: number;
-  credits_balance?: number;
-  error?: string;
+  margin_blocked?: boolean | undefined;
+  min_margin_pct?: number | undefined;
+  competitors?: MarketCompetitor[] | undefined;
+  sources?: string[] | undefined;
+  market_summary?: string | undefined;
+  price_position?: "below_market" | "at_market" | "above_market" | undefined;
+  credits_consumed?: number | undefined;
+  credits_balance?: number | undefined;
+  error?: string | undefined;
 }
 
 
@@ -138,7 +138,7 @@ export function useUpsertPricingRule() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async (rule: Partial<PricingRule> & { id?: string }) => {
+    mutationFn: async (rule: Partial<PricingRule> & { id?: string | undefined }) => {
       const wsId = currentWorkspace?.id;
       if (!wsId) throw new Error("No workspace");
       const payload = { ...rule, workspace_id: wsId, updated_at: new Date().toISOString() };
@@ -198,13 +198,13 @@ export function useRunMarketResearch() {
       product_id: string;
       workspace_id: string;
       product_name: string;
-      sku?: string;
-      brand?: string;
-      category?: string;
-      barcode?: string;
-      cost_price?: number;
-      min_margin_pct?: number;
-      vat_rate?: number;
+      sku?: string | undefined;
+      brand?: string | undefined;
+      category?: string | undefined;
+      barcode?: string | undefined;
+      cost_price?: number | undefined;
+      min_margin_pct?: number | undefined;
+      vat_rate?: number | undefined;
 
     }) => {
       const { data, error } = await supabase.functions.invoke("ai-market-price-research", {

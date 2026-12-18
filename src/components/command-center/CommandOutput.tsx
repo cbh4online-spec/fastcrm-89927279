@@ -6,17 +6,17 @@ import { motion } from "framer-motion";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
 
 interface Props {
-  slashResult?: SlashCommandResult | null;
-  askResult?: AskResult | null;
-  onAction?: (action: AskResultAction) => void;
-  onItemClick?: (item: AskResultItem) => void;
-  onDidYouMean?: (text: string) => void;
-  pendingAction?: AskResultAction | null;
-  onConfirmAction?: () => void;
-  onCancelAction?: () => void;
-  onConfirmAutomation?: (preview: AutomationPreview) => void;
-  onCancelAutomation?: () => void;
-  isConfirmingAutomation?: boolean;
+  slashResult?: SlashCommandResult | null | undefined;
+  askResult?: AskResult | null | undefined;
+  onAction?: ((action: AskResultAction) => void) | undefined;
+  onItemClick?: ((item: AskResultItem) => void) | undefined;
+  onDidYouMean?: ((text: string) => void) | undefined;
+  pendingAction?: AskResultAction | null | undefined;
+  onConfirmAction?: (() => void) | undefined;
+  onCancelAction?: (() => void) | undefined;
+  onConfirmAutomation?: ((preview: AutomationPreview) => void) | undefined;
+  onCancelAutomation?: (() => void) | undefined;
+  isConfirmingAutomation?: boolean | undefined;
 }
 
 export function CommandOutput({
@@ -37,7 +37,7 @@ export function CommandOutput({
   if (slashResult) {
     return (
       <motion.div
-        className="rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm p-5 space-y-3"
+        className="rounded-xl border border-border/50 bg-card/80 backdrop-blur-xs p-5 space-y-3"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
@@ -61,7 +61,7 @@ export function CommandOutput({
   if (askResult && onAction) {
     return (
       <motion.div
-        className="rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm p-5"
+        className="rounded-xl border border-border/50 bg-card/80 backdrop-blur-xs p-5"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}

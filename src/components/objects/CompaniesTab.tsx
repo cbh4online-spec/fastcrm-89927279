@@ -1,5 +1,5 @@
 import { useCompanies } from "@/hooks/useCompanies";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Plus, Building2 } from "lucide-react";
 import { useState } from "react";

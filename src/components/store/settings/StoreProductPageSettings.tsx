@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { IXCard } from "@/components/entity/ix/IXCard";
@@ -33,9 +33,9 @@ function ToggleRow({
 }: {
   id: string;
   label: string;
-  hint?: string;
+  hint?: string | undefined;
   checked: boolean;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   onChange: (v: boolean) => void;
 }) {
   return (

@@ -33,7 +33,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import {
   LineChart,
   Line,
@@ -75,16 +75,16 @@ function KPITile({
 }: {
   label: string;
   value: string | number;
-  hint?: string;
+  hint?: string | undefined;
   icon: typeof TrendingUp;
-  trend?: "up" | "down" | "neutral";
-  emphasis?: boolean;
-  href?: string;
+  trend?: "up" | "down" | "neutral" | undefined;
+  emphasis?: boolean | undefined;
+  href?: string | undefined;
 }) {
   const content = (
     <div
       className={cn(
-        "group rounded-2xl border border-border bg-card p-5 shadow-sm transition-colors",
+        "group rounded-2xl border border-border bg-card p-5 shadow-xs transition-colors",
         href && "hover:border-primary/40",
       )}
     >
@@ -138,7 +138,7 @@ function DeepDiveCard({
 }) {
   return (
     <Link to={href} className="group block">
-      <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-primary/40">
+      <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-xs transition-colors hover:border-primary/40">
         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
           <Icon className="h-5 w-5" />
         </div>
@@ -169,7 +169,7 @@ function InsightCard({ insight }: { insight: any }) {
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+    <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
       <div className="flex items-start gap-3">
         <Icon className={cn("mt-0.5 h-4 w-4 shrink-0", accentMap[insight.type])} />
         <div className="min-w-0 flex-1">

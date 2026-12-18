@@ -139,9 +139,9 @@ describe("reimportação do mesmo produto", () => {
     const manual = { Cor: "Preto mate", Garantia: "3 anos", Tipo: "" };
     const n = normalizeSupplierAttributes(VISIOTECH_SAMPLE, "visiotech");
     const merged = mergeSupplierSpecs(manual, n);
-    expect(merged.specifications.Cor).toBe("Preto mate");
-    expect(merged.specifications.Garantia).toBe("3 anos");
-    expect(merged.specifications.Tipo).toBe("Sirene");
+    expect(merged.specifications["Cor"]).toBe("Preto mate");
+    expect(merged.specifications["Garantia"]).toBe("3 anos");
+    expect(merged.specifications["Tipo"]).toBe("Sirene");
     expect(merged.kept).toContain("Cor");
     expect(merged.filled).toEqual(["Tipo"]);
   });

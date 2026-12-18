@@ -14,7 +14,7 @@ const PAUSE_AFTER_FAILURE_MS = 15 * 60_000;
 const PAUSE_WITHOUT_RPC_MS = 60 * 60_000;
 const RECONCILE_EVERY_MS = 5 * 60_000;
 
-type RpcResult = { data: unknown; error: { code?: string; message?: string } | null };
+type RpcResult = { data: unknown; error: { code?: string | undefined; message?: string | undefined } | null };
 
 /**
  * Envia os passos WhatsApp automáticos das sequências de tarefas enquanto o utilizador tem o FastCRM
@@ -56,7 +56,7 @@ export function SequenceAutoDispatcher() {
           reconciledAt.current = Date.now();
           // Falhar aqui não impede os envios: volta a tentar daqui a 5 minutos.
           const reconciled = await rpc("sequence_auto_reconcile", { p_workspace_id: workspaceId }).then((r) => r, () => null);
-          const summary = reconciled?.data as { closed?: number; released?: number; failed?: number } | null | undefined;
+          const summary = reconciled?.data as { closed?: number | undefined; released?: number | undefined; failed?: number | undefined } | null | undefined;
           if (summary && ((summary.closed ?? 0) > 0 || (summary.released ?? 0) > 0 || (summary.failed ?? 0) > 0)) refresh();
         }
         const claimed = await rpc("sequence_auto_claim_next", { p_workspace_id: workspaceId });
@@ -66,7 +66,7 @@ export function SequenceAutoDispatcher() {
         }
         const claim = parseSequenceAutoClaim(claimed.data);
         if (!claim) {
-          const state = (claimed.data as { state?: string } | null)?.state;
+          const state = (claimed.data as { state?: string | undefined } | null)?.state;
           if (state === "skipped") refresh();
           // Ligação com modelos (API oficial): este emissor não envia; volta a ver daqui a uma hora.
           if (state === "unsupported_provider") pausedUntil.current = Date.now() + PAUSE_WITHOUT_RPC_MS;

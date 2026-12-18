@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { Building2, Loader2, Plus, Sparkles } from "lucide-react";
@@ -89,7 +89,7 @@ export default function Onboarding() {
     );
   }
 
-  const firstName = user.user_metadata?.full_name?.split(" ")[0] || user.email?.split("@")[0] || "";
+  const firstName = user.user_metadata?.["full_name"]?.split(" ")[0] || user.email?.split("@")[0] || "";
 
   const handleAcceptInvite = async (token: string) => {
     try {

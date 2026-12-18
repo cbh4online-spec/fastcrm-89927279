@@ -30,9 +30,9 @@ export async function extractZipHtml(file: File): Promise<ExtractedBundle> {
   });
 
   const entry = htmlEntries[0];
-  let html = await entry.async("string");
-  const baseDir = entry.name.includes("/")
-    ? entry.name.slice(0, entry.name.lastIndexOf("/") + 1)
+  let html = await entry!.async("string");
+  const baseDir = entry!.name.includes("/")
+    ? entry!.name.slice(0, entry!.name.lastIndexOf("/") + 1)
     : "";
 
   // Construir mapa de assets com data-URL
@@ -71,14 +71,14 @@ export async function extractZipHtml(file: File): Promise<ExtractedBundle> {
 
   const resolveRef = (ref: string): string | null => {
     if (/^(https?:|data:|mailto:|tel:|#)/i.test(ref)) return null;
-    const cleaned = ref.split("?")[0].split("#")[0];
+    const cleaned = ref.split("?")[0]!.split("#")[0];
     const candidates = [
       baseDir + cleaned,
       cleaned,
-      cleaned.replace(/^\.\//, ""),
+      cleaned!.replace(/^\.\//, ""),
     ];
     for (const c of candidates) {
-      if (assetMap.has(c)) return assetMap.get(c)!;
+      if (assetMap.has(c!)) return assetMap.get(c!)!;
     }
     return null;
   };
@@ -98,5 +98,5 @@ export async function extractZipHtml(file: File): Promise<ExtractedBundle> {
     return replaced ? `url(${q}${replaced}${q})` : m;
   });
 
-  return { html, entryName: entry.name, files: entries.length };
+  return { html, entryName: entry!.name, files: entries.length };
 }

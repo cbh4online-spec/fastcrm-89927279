@@ -16,16 +16,16 @@ export interface AIJourneySuggestion {
   description: string;
   reasoning: string;
   suggestedAction: string;
-  actionType?: 'schedule' | 'call' | 'email' | 'task' | 'proposal';
+  actionType?: 'schedule' | 'call' | 'email' | 'task' | 'proposal' | undefined;
   metadata?: {
-    productId?: string;
-    productName?: string;
-    consumedQuantity?: number;
-    totalQuantity?: number;
-    daysSinceLastInteraction?: number;
-    expectedFrequencyDays?: number;
-    percentageConsumed?: number;
-  };
+    productId?: string | undefined;
+    productName?: string | undefined;
+    consumedQuantity?: number | undefined;
+    totalQuantity?: number | undefined;
+    daysSinceLastInteraction?: number | undefined;
+    expectedFrequencyDays?: number | undefined;
+    percentageConsumed?: number | undefined;
+  } | undefined;
   createdAt: Date;
 }
 

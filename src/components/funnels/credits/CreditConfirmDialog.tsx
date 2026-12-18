@@ -14,8 +14,8 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   actionKey: string;
   onConfirm: () => void;
-  isLoading?: boolean;
-  description?: string;
+  isLoading?: boolean | undefined;
+  description?: string | undefined;
 }
 
 const pkgIcons = [Zap, Sparkles, Crown];

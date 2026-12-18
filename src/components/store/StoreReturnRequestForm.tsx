@@ -21,7 +21,7 @@ const REASON_CATEGORIES: Record<string, string> = {
 };
 
 interface OrderItem {
-  product_id?: string;
+  product_id?: string | undefined;
   name: string;
   quantity: number;
   unit_price: number;
@@ -149,7 +149,7 @@ export function StoreReturnRequestForm({
                       type="checkbox"
                       checked={selectedItems[i] || false}
                       onChange={(e) => setSelectedItems(prev => ({ ...prev, [i]: e.target.checked }))}
-                      className="rounded"
+                      className="rounded-xs"
                     />
                     <Package className="h-4 w-4 text-muted-foreground" />
                     <span className="flex-1 text-sm">{item.name} × {item.quantity}</span>

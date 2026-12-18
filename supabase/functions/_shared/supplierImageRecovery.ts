@@ -36,14 +36,14 @@ export function normalizeImageMapping(value: unknown): ImageMapping {
   const raw = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
   const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
   const list = (v: unknown) => (Array.isArray(v) ? v.map(text).filter(Boolean) : []);
-  const fields = list(raw.product_fields).filter((f): f is ProductKeyField =>
+  const fields = list(raw["product_fields"]).filter((f): f is ProductKeyField =>
     (PRODUCT_KEY_FIELDS as readonly string[]).includes(f));
-  const base = text(raw.base_url);
+  const base = text(raw["base_url"]);
   return {
-    cover_column: text(raw.cover_column),
-    gallery_column: text(raw.gallery_column),
-    reference_columns: [...new Set(list(raw.reference_columns))].slice(0, 5),
-    extract_codes: raw.extract_codes !== false,
+    cover_column: text(raw["cover_column"]),
+    gallery_column: text(raw["gallery_column"]),
+    reference_columns: [...new Set(list(raw["reference_columns"]))].slice(0, 5),
+    extract_codes: raw["extract_codes"] !== false,
     product_fields: fields.length ? [...new Set(fields)] : [...DEFAULT_IMAGE_MAPPING.product_fields],
     base_url: /^https?:\/\//i.test(base) ? base : "",
   };
@@ -187,9 +187,9 @@ export function compileImageRowReader(headers: readonly string[], mapping: Image
     if (!all.length) return null;
     const first = coverOnly[0] ?? all[0];
     return {
-      ref: refValues.find(Boolean)?.trim().slice(0, 120) ?? keys[0],
+      ref: (refValues.find(Boolean)?.trim().slice(0, 120) ?? keys[0])!,
       keys,
-      cover: first,
+      cover: first!,
       gallery: all.filter(url => url !== first).slice(0, 30),
     };
   };
@@ -201,10 +201,10 @@ export function detectDelimiter(firstLine: string): string {
   let quoted = false;
   for (const char of firstLine) {
     if (char === '"') quoted = !quoted;
-    else if (!quoted && char in counts) counts[char]++;
+    else if (!quoted && char in counts) counts[char]!++;
   }
-  return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][1] > 0
-    ? Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0]
+  return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]![1] > 0
+    ? Object.entries(counts).sort((a, b) => b[1] - a[1])[0]![0]
     : ",";
 }
 
@@ -349,9 +349,9 @@ export interface CatalogueReadStats {
  */
 export function createCatalogueReader(options: {
   mapping: ImageMapping;
-  delimiter?: string;
-  batchSize?: number;
-  onHeaders?: (headers: string[]) => void;
+  delimiter?: string | undefined;
+  batchSize?: number | undefined;
+  onHeaders?: ((headers: string[]) => void) | undefined;
   onBatch: (rows: SnapshotRowPayload[]) => void;
 }) {
   const batchSize = options.batchSize ?? 1000;

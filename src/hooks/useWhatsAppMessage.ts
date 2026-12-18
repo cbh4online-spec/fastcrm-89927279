@@ -27,7 +27,7 @@ const entityColumn: Record<WhatsAppCallEntityType, "contact_id" | "lead_id" | "c
 /** Aplica variáveis simples ({{nome}}, {{empresa}}, {{primeiro_nome}}) a um template. */
 export function applyTemplateVariables(
   content: string,
-  vars: { name?: string | null; company?: string | null },
+  vars: { name?: string | null | undefined; company?: string | null | undefined },
 ): string {
   const name = (vars.name ?? "").trim();
   const first = name.split(/\s+/)[0] ?? "";
@@ -87,11 +87,11 @@ export interface SendInput {
   phone: string;
   entityType: WhatsAppCallEntityType;
   entityId: string;
-  entityName?: string | null;
-  conversationId?: string | null;
-  templateName?: string | null;
+  entityName?: string | null | undefined;
+  conversationId?: string | null | undefined;
+  templateName?: string | null | undefined;
   /** messageId da Z-API da mensagem a citar (só canal `pro`). */
-  replyToMessageId?: string | null;
+  replyToMessageId?: string | null | undefined;
 }
 
 const channelLabel: Record<WhatsAppSendChannel, string> = {
@@ -105,7 +105,7 @@ const channelLabel: Record<WhatsAppSendChannel, string> = {
  */
 export async function sendWhatsAppMessageNow(
   input: SendInput,
-  ctx: { workspaceId: string; userId: string | null; source?: string },
+  ctx: { workspaceId: string; userId: string | null; source?: string | undefined },
 ): Promise<{ providerMessageId: string | null; activityLogged: boolean }> {
   const normalized = normalizeWhatsAppNumber(input.phone);
   if (!normalized) throw new Error("Número de telefone inválido");
@@ -203,7 +203,7 @@ export function useSendWhatsAppMessage() {
 
 async function readEdgeError(error: unknown, fallback: string): Promise<string> {
   try {
-    const ctx = (error as { context?: { json?: () => Promise<{ error?: string }> } })?.context;
+    const ctx = (error as { context?: { json?: (() => Promise<{ error?: string | undefined }>) | undefined } | undefined })?.context;
     if (ctx?.json) {
       const body = await ctx.json();
       if (body?.error) return body.error;

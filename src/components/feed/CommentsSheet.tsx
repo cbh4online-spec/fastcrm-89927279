@@ -44,7 +44,7 @@ function CommentItem({
   onReply: (commentId: string) => void;
   onDelete: (commentId: string) => void;
   onReaction: (commentId: string, reaction: string) => void;
-  depth?: number;
+  depth?: number | undefined;
 }) {
   const { user } = useAuth();
   const [showReactions, setShowReactions] = useState(false);

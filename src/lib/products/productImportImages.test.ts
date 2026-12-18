@@ -30,9 +30,9 @@ describe("Importação de imagens do catálogo", () => {
   it.each([",", ";", "\t"])("preserva o JSON no CSV delimitado por %s e não desloca o SKU", delimiter => {
     const csv = Papa.unparse([["Fotos", "SKU", "Imagen"], [json, sku, cover]], { delimiter });
     const [headers, cells] = Papa.parse<string[]>(csv, { delimiter }).data;
-    expect(cells[1]).toBe(sku);
-    expect(headers.map((h, i) => suggestImageField(h, [cells[i]]))).toEqual(["image_details", undefined, "image_url"]);
-    expect(parseProductImages([cells[0], cells[2]])).toEqual(links);
+    expect(cells![1]).toBe(sku);
+    expect(headers!.map((h, i) => suggestImageField(h, [cells![i]!]))).toEqual(["image_details", undefined, "image_url"]);
+    expect(parseProductImages([cells![0], cells![2]])).toEqual(links);
   });
 
   it("reconhece colunas do fornecedor por nome ou conteúdo", () => {
@@ -88,14 +88,14 @@ describe("Importação de imagens do catálogo", () => {
 
   it("respeita uma galeria existente com posições não consecutivas", () => {
     const product = { id: "p2", product_images: [{ url: cover, position: 0 }, { url: photos[0], position: 8 }] };
-    const rows = importedImageRows("w2", product, links);
+    const rows = importedImageRows("w2", product as never, links);
     expect(rows.map(r => [r.url, r.position, r.is_cover])).toEqual([[photos[1], 9, false], [photos[2], 10, false]]);
-    expect(importedImageRows("w2", product, [])).toEqual([]);
+    expect(importedImageRows("w2", product as never, [])).toEqual([]);
   });
 
   it("preserva uma capa escolhida na lista antiga ao iniciar a galeria", () => {
     const product = { id: "p3", images: [cover, photos[2]], primary_image_index: 1 };
-    const rows = importedImageRows("w3", product, links);
+    const rows = importedImageRows("w3", product as never, links);
     expect(rows.map(r => r.url)).toEqual([photos[2], cover, photos[0], photos[1]]);
     expect(rows.map(r => r.is_cover)).toEqual([true, false, false, false]);
     expect(product.images).toEqual([cover, photos[2]]);

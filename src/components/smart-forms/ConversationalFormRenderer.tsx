@@ -17,13 +17,13 @@ interface ConversationalFormRendererProps {
   schema: SmartFormSchema;
   formName: string;
   onSubmit: (data: Record<string, unknown>) => Promise<void>;
-  isSubmitting?: boolean;
+  isSubmitting?: boolean | undefined;
 }
 
 interface Message {
   type: 'question' | 'answer';
   content: string;
-  field?: SmartFormField;
+  field?: SmartFormField | undefined;
 }
 
 export function ConversationalFormRenderer({
@@ -49,7 +49,7 @@ export function ConversationalFormRenderer({
     if (messages.length === 0 && fields.length > 0) {
       const greeting: Message = {
         type: 'question',
-        content: fields[0].conversationalPrompt || `Olá! Vamos começar. ${fields[0].label}?`,
+        content: fields[0]!.conversationalPrompt || `Olá! Vamos começar. ${fields[0]!.label}?`,
         field: fields[0],
       };
       setMessages([greeting]);
@@ -90,7 +90,7 @@ export function ConversationalFormRenderer({
       const nextField = fields[currentStep + 1];
       const nextQuestion: Message = {
         type: 'question',
-        content: nextField.conversationalPrompt || nextField.label,
+        content: nextField!.conversationalPrompt || nextField!.label,
         field: nextField,
       };
       

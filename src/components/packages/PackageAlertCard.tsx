@@ -15,8 +15,8 @@ import type { PackageAlert } from "@/types/entitlement";
 
 interface PackageAlertCardProps {
   alert: PackageAlert;
-  onAction?: (action: string, alert: PackageAlert) => void;
-  compact?: boolean;
+  onAction?: ((action: string, alert: PackageAlert) => void) | undefined;
+  compact?: boolean | undefined;
 }
 
 const alertIcons: Record<string, React.ReactNode> = {
@@ -62,10 +62,10 @@ export function PackageAlertCard({ alert, onAction, compact = false }: PackageAl
             size="sm"
             variant="ghost"
             className="h-7 text-xs"
-            onClick={() => onAction(alert.actions[0].action, alert)}
+            onClick={() => onAction(alert.actions[0]!.action, alert)}
           >
-            {actionIcons[alert.actions[0].action]}
-            <span className="ml-1">{alert.actions[0].label}</span>
+            {actionIcons[alert.actions[0]!.action]}
+            <span className="ml-1">{alert.actions[0]!.label}</span>
           </Button>
         )}
       </div>

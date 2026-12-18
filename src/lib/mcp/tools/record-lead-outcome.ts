@@ -24,7 +24,7 @@ export default defineTool({
     let ok = false;
     let auditWorkspace: string | null = null;
     try {
-      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))) return errorResult("Sem acesso a este workspace.");
+      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()!))) return errorResult("Sem acesso a este workspace.");
       auditWorkspace = workspace_id;
       const lead = await supabase.from("leads").select("id, name, status").eq("workspace_id", workspace_id).eq("id", lead_id).maybeSingle();
       if (lead.error) return errorResult("Não foi possível ler a lead.");

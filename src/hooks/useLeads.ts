@@ -108,54 +108,54 @@ export interface Lead {
 }
 
 export interface CreateLeadInput {
-  lead_type?: LeadType;
+  lead_type?: LeadType | undefined;
   name: string;
-  email?: string;
-  phone?: string;
-  source?: LeadSource;
-  status?: LeadStatus;
-  tags?: string[];
-  external_instagram_id?: string;
-  external_whatsapp_id?: string;
-  external_email?: string;
-  external_username?: string;
-  linkedin_url?: string;
-  facebook_url?: string;
-  instagram_url?: string;
-  twitter_url?: string;
-  youtube_url?: string;
-  tiktok_url?: string;
-  pinterest_url?: string;
-  whatsapp_url?: string;
+  email?: string | undefined;
+  phone?: string | undefined;
+  source?: LeadSource | undefined;
+  status?: LeadStatus | undefined;
+  tags?: string[] | undefined;
+  external_instagram_id?: string | undefined;
+  external_whatsapp_id?: string | undefined;
+  external_email?: string | undefined;
+  external_username?: string | undefined;
+  linkedin_url?: string | undefined;
+  facebook_url?: string | undefined;
+  instagram_url?: string | undefined;
+  twitter_url?: string | undefined;
+  youtube_url?: string | undefined;
+  tiktok_url?: string | undefined;
+  pinterest_url?: string | undefined;
+  whatsapp_url?: string | undefined;
   // Company fields
-  company_name?: string;
-  notes?: string;
-  tax_id?: string;
-  website?: string;
-  industry?: string;
-  number_of_employees?: string;
-  annual_revenue?: number;
-  contact_person?: string;
-  contact_person_role?: string;
-  address?: string;
-  address_number?: string;
-  address_floor?: string;
-  city?: string;
-  postal_code?: string;
-  country?: string;
+  company_name?: string | undefined;
+  notes?: string | undefined;
+  tax_id?: string | undefined;
+  website?: string | undefined;
+  industry?: string | undefined;
+  number_of_employees?: string | undefined;
+  annual_revenue?: number | undefined;
+  contact_person?: string | undefined;
+  contact_person_role?: string | undefined;
+  address?: string | undefined;
+  address_number?: string | undefined;
+  address_floor?: string | undefined;
+  city?: string | undefined;
+  postal_code?: string | undefined;
+  country?: string | undefined;
   // NIF enrichment fields
-  cae_codes?: string[];
-  cae_description?: string;
-  legal_nature?: string;
-  capital_social?: string;
-  founding_date?: string;
-  region?: string;
-  county?: string;
-  parish?: string;
-  fax?: string;
-  about?: string;
-  activity_description?: string;
-  racius_url?: string;
+  cae_codes?: string[] | undefined;
+  cae_description?: string | undefined;
+  legal_nature?: string | undefined;
+  capital_social?: string | undefined;
+  founding_date?: string | undefined;
+  region?: string | undefined;
+  county?: string | undefined;
+  parish?: string | undefined;
+  fax?: string | undefined;
+  about?: string | undefined;
+  activity_description?: string | undefined;
+  racius_url?: string | undefined;
 }
 
 export interface UpdateLeadInput extends Partial<CreateLeadInput> {
@@ -167,7 +167,7 @@ export async function fetchWorkspaceLeads(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   client: any,
   workspaceId: string,
-  filters?: { status?: LeadStatus; search?: string },
+  filters?: { status?: LeadStatus | undefined; search?: string | undefined },
 ): Promise<Lead[]> {
   let query = client
     .from("leads")
@@ -191,7 +191,7 @@ export async function fetchWorkspaceLeads(
   return data as Lead[];
 }
 
-export function useLeads(filters?: { status?: LeadStatus; search?: string }) {
+export function useLeads(filters?: { status?: LeadStatus | undefined; search?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
 
@@ -347,7 +347,7 @@ export function useUpdateLead() {
 
       const { data, error } = await workspaceClient
         .from("leads")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();
@@ -434,8 +434,8 @@ export function useBulkUpdateLeads() {
     mutationFn: async ({ ids, changes }: { ids: string[]; changes: Record<string, unknown> }) => {
       if (!ids.length) return;
       // For tags we merge instead of replace
-      if (changes.tags && Array.isArray(changes.tags)) {
-        const newTags = changes.tags as string[];
+      if (changes["tags"] && Array.isArray(changes["tags"])) {
+        const newTags = changes["tags"] as string[];
         // Fetch current tags for each lead
         const { data: currentLeads } = await workspaceClient
           .from("leads")
@@ -455,14 +455,14 @@ export function useBulkUpdateLeads() {
         if (Object.keys(rest).length > 0) {
           const { error } = await workspaceClient
             .from("leads")
-            .update(rest)
+            .update(rest as never)
             .in("id", ids);
           if (error) throw error;
         }
       } else {
         const { error } = await workspaceClient
           .from("leads")
-          .update(changes)
+          .update(changes as never)
           .in("id", ids);
         if (error) throw error;
       }

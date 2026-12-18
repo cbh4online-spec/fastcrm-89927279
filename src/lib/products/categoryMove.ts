@@ -8,10 +8,10 @@
 export interface MovableCategory {
   id: string;
   name: string;
-  parent_id?: string | null;
-  position?: number | null;
-  is_active?: boolean | null;
-  store_visible?: boolean | null;
+  parent_id?: string | null | undefined;
+  position?: number | null | undefined;
+  is_active?: boolean | null | undefined;
+  store_visible?: boolean | null | undefined;
 }
 
 /** Comparação alfabética para os seletores: ignora maiúsculas/minúsculas e acentos. */

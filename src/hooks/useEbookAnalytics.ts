@@ -125,8 +125,8 @@ export function useEbookAnalyticsKPIs(ebookId: string | undefined) {
   const ctaBreakdown: Record<string, { impressions: number; clicks: number; ctr: number }> = {};
   ctaEvents?.forEach(e => {
     if (!ctaBreakdown[e.cta_id]) ctaBreakdown[e.cta_id] = { impressions: 0, clicks: 0, ctr: 0 };
-    if (e.event_type === "cta_impression") ctaBreakdown[e.cta_id].impressions++;
-    if (e.event_type === "cta_click") ctaBreakdown[e.cta_id].clicks++;
+    if (e.event_type === "cta_impression") ctaBreakdown[e.cta_id]!.impressions++;
+    if (e.event_type === "cta_click") ctaBreakdown[e.cta_id]!.clicks++;
   });
   Object.values(ctaBreakdown).forEach(v => {
     v.ctr = v.impressions > 0 ? Math.round((v.clicks / v.impressions) * 100) : 0;
@@ -146,11 +146,11 @@ export function useEbookAnalyticsKPIs(ebookId: string | undefined) {
   for (let i = 29; i >= 0; i--) {
     const d = new Date(now);
     d.setDate(d.getDate() - i);
-    dailyViews[d.toISOString().split("T")[0]] = 0;
+    dailyViews[d.toISOString().split("T")[0]!] = 0;
   }
   views?.forEach(v => {
     const day = v.started_at.split("T")[0];
-    if (dailyViews[day] !== undefined) dailyViews[day]++;
+    if (dailyViews[day!] !== undefined) dailyViews[day!]!++;
   });
 
   // Device breakdown

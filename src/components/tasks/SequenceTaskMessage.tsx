@@ -18,7 +18,7 @@ import { sequenceAutoStatus } from "@/lib/tasks/sequenceAutoSend";
  * deployed, never substitute another sender here). Automatic steps: only the state of the send,
  * which SequenceAutoDispatcher owns.
  */
-export function SequenceTaskMessage({ task, onCompleted }: { task: Task; onCompleted?: () => void }) {
+export function SequenceTaskMessage({ task, onCompleted }: { task: Task; onCompleted?: (() => void) | undefined }) {
   const { data: sequences } = useTaskSequencesData();
   const step = sequences?.steps.find(s => s.id === task.sequence_step_id);
   // O modo vem do registo da mensagem, que o servidor mantém igual ao modo atual do passo enquanto
@@ -40,7 +40,7 @@ export function SequenceTaskMessage({ task, onCompleted }: { task: Task; onCompl
   if (!context || !step) return null;
   if (context.log.send_mode === "automatic") {
     if (task.status !== "pending") return null;
-    const auto = sequenceAutoStatus({ status: context.log.status, scheduledAt: context.log.scheduled_at, claimedAt: (context.log as { claimed_at?: string | null }).claimed_at ?? null, errorMessage: context.log.error_message, enrollmentStatus: context.enrollment.status, stopped: Boolean(task.sequence_stopped_at) });
+    const auto = sequenceAutoStatus({ status: context.log.status, scheduledAt: context.log.scheduled_at, claimedAt: (context.log as { claimed_at?: string | null | undefined }).claimed_at ?? null, errorMessage: context.log.error_message, enrollmentStatus: context.enrollment.status, stopped: Boolean(task.sequence_stopped_at) });
     return auto ? <p className={`mt-3 text-sm ${auto.problem ? "text-destructive" : "text-muted-foreground"}`}>{auto.text}</p> : null;
   }
   if (!step.message_body?.trim()) return <p className="mt-3 text-sm text-muted-foreground">Este passo não tem mensagem: só cria uma tarefa.</p>;

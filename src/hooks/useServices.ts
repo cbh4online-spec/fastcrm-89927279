@@ -42,11 +42,11 @@ export interface Service {
   created_by: string;
   created_at: string;
   updated_at: string;
-  category?: ServiceCategory;
-  locations?: ServiceLocation[];
-  user_assignments?: ServiceUserAssignment[];
-  team_assignments?: ServiceTeamAssignment[];
-  availability?: ServiceAvailability[];
+  category?: ServiceCategory | undefined;
+  locations?: ServiceLocation[] | undefined;
+  user_assignments?: ServiceUserAssignment[] | undefined;
+  team_assignments?: ServiceTeamAssignment[] | undefined;
+  availability?: ServiceAvailability[] | undefined;
 }
 
 export interface ServiceLocation {
@@ -90,24 +90,24 @@ export interface ServiceAvailability {
 
 export interface CreateServiceData {
   name: string;
-  description?: string;
-  category_id?: string;
+  description?: string | undefined;
+  category_id?: string | undefined;
   duration: number;
-  price?: number;
-  currency?: string;
-  color?: string;
-  buffer_before?: number;
-  buffer_after?: number;
-  min_notice_hours?: number;
-  max_booking_days?: number;
-  max_per_day?: number;
-  is_active?: boolean;
-  is_public?: boolean;
-  requires_confirmation?: boolean;
-  allow_cancellation?: boolean;
-  cancellation_hours?: number;
-  locations?: Omit<ServiceLocation, 'id' | 'service_id' | 'created_at'>[];
-  availability?: Omit<ServiceAvailability, 'id' | 'service_id' | 'created_at'>[];
+  price?: number | undefined;
+  currency?: string | undefined;
+  color?: string | undefined;
+  buffer_before?: number | undefined;
+  buffer_after?: number | undefined;
+  min_notice_hours?: number | undefined;
+  max_booking_days?: number | undefined;
+  max_per_day?: number | undefined;
+  is_active?: boolean | undefined;
+  is_public?: boolean | undefined;
+  requires_confirmation?: boolean | undefined;
+  allow_cancellation?: boolean | undefined;
+  cancellation_hours?: number | undefined;
+  locations?: Omit<ServiceLocation, 'id' | 'service_id' | 'created_at'>[] | undefined;
+  availability?: Omit<ServiceAvailability, 'id' | 'service_id' | 'created_at'>[] | undefined;
 }
 
 export function useServices() {
@@ -183,7 +183,7 @@ export function useServices() {
           ...serviceData,
           workspace_id: currentWorkspace.id,
           created_by: user.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -227,7 +227,7 @@ export function useServices() {
 
       const { error: updateError } = await supabase
         .from('services')
-        .update(serviceData)
+        .update(serviceData as never)
         .eq('id', id);
 
       if (updateError) throw updateError;

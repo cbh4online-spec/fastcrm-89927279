@@ -1,15 +1,15 @@
 import { type ReactNode } from "react";
 import { ErrorBoundary, type FallbackProps } from "react-error-boundary";
 import { AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Sentry } from "@/lib/sentry";
 import { isChunkLoadError, recoverFromChunkError } from "@/lib/chunkRecovery";
 
 interface StoreErrorBoundaryProps {
   children: ReactNode;
-  variant?: "page" | "section";
-  workspaceSlug?: string;
+  variant?: "page" | "section" | undefined;
+  workspaceSlug?: string | undefined;
 }
 
 function getWorkspaceSlug(fallback?: string) {

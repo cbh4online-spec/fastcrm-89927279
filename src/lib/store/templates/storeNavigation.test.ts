@@ -74,8 +74,8 @@ describe("buildStoreNavTree (categorias ocultas)", () => {
 
   it("subcategorias e sub-subcategorias visíveis aparecem", () => {
     const sala = tree[0];
-    expect(sala.children.map((c) => c.name)).toEqual(["Mesas de centro", "Sofás"]);
-    expect(sala.children.find((c) => c.id === C(2))!.children.map((c) => c.name)).toEqual(["Sofás-cama"]);
+    expect(sala!.children.map((c) => c.name)).toEqual(["Mesas de centro", "Sofás"]);
+    expect(sala!.children.find((c) => c.id === C(2))!.children.map((c) => c.name)).toEqual(["Sofás-cama"]);
   });
 
   it("isolamento: nunca mostra categorias de outro workspace", () => {

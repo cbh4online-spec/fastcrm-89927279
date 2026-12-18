@@ -28,11 +28,11 @@ import { MeetingToday } from '@/hooks/useMemberPanel';
 
 interface TodayMeetingsProps {
   meetings: MeetingToday[];
-  isLoading?: boolean;
-  onPrepareMeeting?: (meeting: MeetingToday) => void;
-  onOpenClient?: (meeting: MeetingToday) => void;
-  onSendMessage?: (meeting: MeetingToday) => void;
-  onReschedule?: (meeting: MeetingToday) => void;
+  isLoading?: boolean | undefined;
+  onPrepareMeeting?: ((meeting: MeetingToday) => void) | undefined;
+  onOpenClient?: ((meeting: MeetingToday) => void) | undefined;
+  onSendMessage?: ((meeting: MeetingToday) => void) | undefined;
+  onReschedule?: ((meeting: MeetingToday) => void) | undefined;
 }
 
 export function TodayMeetings({
@@ -47,7 +47,7 @@ export function TodayMeetings({
     return (
       <Card className="border-0 shadow-lg">
         <CardHeader className="pb-2">
-          <div className="animate-pulse h-6 w-40 bg-muted rounded" />
+          <div className="animate-pulse h-6 w-40 bg-muted rounded-xs" />
         </CardHeader>
         <CardContent className="space-y-3">
           {[1, 2, 3].map(i => (

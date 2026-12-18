@@ -2,16 +2,16 @@ import { useEffect, useCallback } from "react";
 import { canRunLetterHotkey, isTypingTarget, type HotkeyFocusState } from "@/lib/inbox/hotkeyGuard";
 
 export interface InboxHotkeyActions {
-  onCompose?: () => void;
-  onNextConversation?: () => void;
-  onPrevConversation?: () => void;
-  onResolve?: () => void;
-  onReply?: () => void;
-  onFollowUp?: () => void;
-  onArchive?: () => void;
-  onToggleCRMPanel?: () => void;
-  onToggleSidebar?: () => void;
-  onShowShortcuts?: () => void;
+  onCompose?: (() => void) | undefined;
+  onNextConversation?: (() => void) | undefined;
+  onPrevConversation?: (() => void) | undefined;
+  onResolve?: (() => void) | undefined;
+  onReply?: (() => void) | undefined;
+  onFollowUp?: (() => void) | undefined;
+  onArchive?: (() => void) | undefined;
+  onToggleCRMPanel?: (() => void) | undefined;
+  onToggleSidebar?: (() => void) | undefined;
+  onShowShortcuts?: (() => void) | undefined;
 }
 
 function readFocusState(): HotkeyFocusState {

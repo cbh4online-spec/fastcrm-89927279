@@ -104,7 +104,7 @@ export function FastMatchAnalytics() {
             {activities.slice(0, 10).map((activity, i) => (
               <div key={i} className="flex items-center gap-3 px-6 py-2.5 text-sm">
                 <div
-                  className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                     activity.type === "connection"
                       ? "bg-emerald-500"
                       : activity.type === "sent"

@@ -16,7 +16,7 @@ export interface KBCategory {
   description: string | null;
   sort_order: number;
   created_at: string;
-  article_count?: number;
+  article_count?: number | undefined;
 }
 
 export interface KBArticle {

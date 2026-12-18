@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowLeft, Star, Package } from "lucide-react";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreFooter } from "@/components/store/StoreFooter";
@@ -164,7 +164,7 @@ export function StoreSmartOfferPage({ config, product, workspaceSlug }: Props) {
 
             {/* Right column — sticky commercial panel (desktop only) */}
             <aside className="hidden lg:col-span-5 lg:block">
-              <div className="sticky top-24 space-y-5 rounded-2xl border bg-card p-6 shadow-sm">
+              <div className="sticky top-24 space-y-5 rounded-2xl border bg-card p-6 shadow-xs">
                 <DesktopHeader
                   headline={headline}
                   subheadline={subheadline}
@@ -238,7 +238,7 @@ export function StoreSmartOfferPage({ config, product, workspaceSlug }: Props) {
           </div>
         </div>
 
-        <StoreFooter workspaceSlug={workspaceSlug} storeName={storeSettings?.store_name} />
+        <StoreFooter workspaceSlug={workspaceSlug} storeName={storeSettings?.store_name!} />
         <StoreCartDrawer workspaceSlug={workspaceSlug} />
         <StoreCookieConsent />
 
@@ -362,7 +362,7 @@ function PriceBlock({
   priceOnRequest: boolean;
   formatCurrency: (v: number) => string;
   savings: number;
-  savingsText?: string;
+  savingsText?: string | undefined;
 }) {
   if (priceOnRequest) {
     return (

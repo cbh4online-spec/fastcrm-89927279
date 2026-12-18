@@ -9,9 +9,9 @@ interface SettingsSectionProps {
   description: string;
   icon: ReactNode;
   children: ReactNode;
-  isPremium?: boolean;
-  isLocked?: boolean;
-  planRequired?: string;
+  isPremium?: boolean | undefined;
+  isLocked?: boolean | undefined;
+  planRequired?: string | undefined;
 }
 
 export function SettingsSection({
@@ -71,9 +71,9 @@ export function SettingsSection({
 interface SettingsItemProps {
   title: string;
   description: string;
-  action?: ReactNode;
-  icon?: ReactNode;
-  onClick?: () => void;
+  action?: ReactNode | undefined;
+  icon?: ReactNode | undefined;
+  onClick?: (() => void) | undefined;
 }
 
 export function SettingsItem({ title, description, action, icon, onClick }: SettingsItemProps) {

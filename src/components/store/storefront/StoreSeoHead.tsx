@@ -8,7 +8,7 @@ interface StoreSeoHeadProps {
   wsSlug: string;
   storeSettings: StoreSettings | null | undefined;
   /** Pass all products for ItemList JSON-LD */
-  products?: Array<{ id: string; name: string; base_price: number; images?: string[]; primary_image_index?: number | null }>;
+  products?: Array<{ id: string; name: string; base_price: number; images?: string[] | undefined; primary_image_index?: number | null | undefined }> | undefined;
 }
 
 export function StoreSeoHead({ storeName, wsSlug, storeSettings, products }: StoreSeoHeadProps) {

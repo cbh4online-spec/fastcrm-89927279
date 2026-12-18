@@ -69,20 +69,20 @@ export function UXFrictionDashboard() {
     };
     for (const e of events) {
       if (counts[e.event_type] !== undefined) {
-        counts[e.event_type]++;
+        counts[e.event_type]!++;
       }
     }
     return [
-      { type: "error_shown", label: "Erros Exibidos", count: counts.error_shown, severity: "high" as const },
-      { type: "empty_state", label: "Estados Vazios", count: counts.empty_state, severity: "medium" as const },
-      { type: "rage_click", label: "Rage Clicks", count: counts.rage_click, severity: "high" as const },
-      { type: "dead_click", label: "Dead Clicks", count: counts.dead_click, severity: "medium" as const },
-      { type: "scroll_abandon", label: "Abandono antes de Generate", count: counts.scroll_abandon, severity: "high" as const },
+      { type: "error_shown", label: "Erros Exibidos", count: counts["error_shown"], severity: "high" as const },
+      { type: "empty_state", label: "Estados Vazios", count: counts["empty_state"], severity: "medium" as const },
+      { type: "rage_click", label: "Rage Clicks", count: counts["rage_click"], severity: "high" as const },
+      { type: "dead_click", label: "Dead Clicks", count: counts["dead_click"], severity: "medium" as const },
+      { type: "scroll_abandon", label: "Abandono antes de Generate", count: counts["scroll_abandon"], severity: "high" as const },
     ];
   }, [events]);
 
   const highSeverityCount = useMemo(
-    () => frictionData.filter((f) => f.severity === "high").reduce((sum, f) => sum + f.count, 0),
+    () => frictionData.filter((f) => f.severity === "high").reduce((sum, f) => sum + f.count!, 0),
     [frictionData]
   );
 
@@ -143,7 +143,7 @@ export function UXFrictionDashboard() {
     return depths.map((d) => {
       const row: Record<string, unknown> = { depth: `${d}%` };
       for (const pt of pageTypes) {
-        row[pt] = Math.round(((matrix[pt]?.[d] || 0) / totalByType[pt]) * 100);
+        row[pt] = Math.round(((matrix[pt]?.[d] || 0) / totalByType[pt]!) * 100);
       }
       return row;
     });
@@ -355,7 +355,7 @@ export function UXFrictionDashboard() {
                     <span className="font-medium">{friction.label}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-lg font-bold">{friction.count.toLocaleString()}</span>
+                    <span className="text-lg font-bold">{friction.count!.toLocaleString()}</span>
                     <Badge variant={friction.severity === "high" ? "destructive" : "secondary"}>
                       {friction.severity === "high" ? "Alta" : "Média"}
                     </Badge>

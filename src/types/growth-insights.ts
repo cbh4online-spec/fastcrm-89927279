@@ -27,16 +27,16 @@ export type ChurnRisk = 'low' | 'medium' | 'high' | 'critical';
 export interface TopCustomer {
   id: string;
   name: string;
-  email?: string;
-  company?: string;
+  email?: string | undefined;
+  company?: string | undefined;
   totalRevenue: number;
   recurringRevenue: number;
   purchaseCount: number;
-  lastPurchaseDate?: string;
+  lastPurchaseDate?: string | undefined;
   products: ProductPurchase[];
   ltv: number;
   churnRisk: ChurnRisk;
-  nextOpportunity?: NextOpportunity;
+  nextOpportunity?: NextOpportunity | undefined;
   insights: CustomerInsight[];
 }
 
@@ -45,7 +45,7 @@ export interface ProductPurchase {
   productName: string;
   purchaseDate: string;
   value: number;
-  sequence?: number;
+  sequence?: number | undefined;
 }
 
 export interface NextOpportunity {
@@ -62,14 +62,14 @@ export interface CustomerInsight {
   message: string;
   confidence: number;
   actionable: boolean;
-  suggestedAction?: string;
+  suggestedAction?: string | undefined;
 }
 
 export interface TopSeller {
   id: string;
   name: string;
-  email?: string;
-  avatarUrl?: string;
+  email?: string | undefined;
+  avatarUrl?: string | undefined;
   totalRevenue: number;
   forecastedRevenue: number;
   margin: number;
@@ -100,7 +100,7 @@ export interface NeedMatch {
   id: string;
   customerId: string;
   customerName: string;
-  currentProduct?: string;
+  currentProduct?: string | undefined;
   recommendedProduct: string;
   recommendedProductId: string;
   confidence: number;
@@ -110,16 +110,16 @@ export interface NeedMatch {
   };
   reasoning: string;
   basedOn: 'purchase_sequence' | 'similar_customers' | 'time_interval' | 'lifecycle';
-  patternDetails?: string;
+  patternDetails?: string | undefined;
 }
 
 export interface LifecycleTrigger {
   id: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   eventType: LifecycleEventType;
   eventValue: number; // days/months
-  productId?: string;
+  productId?: string | undefined;
   action: LifecycleActionType;
   actionConfig: Record<string, unknown>;
   isActive: boolean;
@@ -131,8 +131,8 @@ export interface LifecycleEvent {
   triggerId: string;
   customerId: string;
   customerName: string;
-  productId?: string;
-  productName?: string;
+  productId?: string | undefined;
+  productName?: string | undefined;
   eventDate: string;
   status: 'pending' | 'executed' | 'dismissed';
   actionType: LifecycleActionType;
@@ -157,8 +157,8 @@ export interface RankingConfig {
 }
 
 export interface AIGrowthAnalysis {
-  customerId?: string;
-  sellerId?: string;
+  customerId?: string | undefined;
+  sellerId?: string | undefined;
   insights: string[];
   recommendations: string[];
   patterns: string[];
@@ -173,8 +173,8 @@ export interface InsightFeedback {
   insightType: 'need_match' | 'lifecycle' | 'customer' | 'seller';
   insightId: string;
   accepted: boolean;
-  result?: 'converted' | 'ignored' | 'delayed';
-  resultDetails?: string;
+  result?: 'converted' | 'ignored' | 'delayed' | undefined;
+  resultDetails?: string | undefined;
   feedbackDate: string;
 }
 

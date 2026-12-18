@@ -32,7 +32,7 @@ export function useStoreAvailabilityDefault(workspaceId: string | null | undefin
 
 /** Disponibilidade apresentada para um produto: definição do produto, senão predefinição da sua loja. */
 export function useStoreAvailabilityDisplay(
-  product: (AvailabilityFacts & { workspace_id?: string | null }) | null | undefined,
+  product: (AvailabilityFacts & { workspace_id?: string | null | undefined }) | null | undefined,
 ): StoreAvailabilityDisplay | null {
   const storeDefault = useStoreAvailabilityDefault(product?.workspace_id);
   return product ? storeAvailabilityDisplay(product, storeDefault) : null;

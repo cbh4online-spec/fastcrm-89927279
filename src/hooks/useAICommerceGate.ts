@@ -123,8 +123,8 @@ export function useQualityGate() {
       body: { workspaceId, ...payload },
     });
     if (error) throw new Error(error.message);
-    if (data && (data as { ok?: boolean }).ok === false) {
-      throw new Error((data as { message?: string }).message || "Não foi possível concluir a operação.");
+    if (data && (data as { ok?: boolean | undefined }).ok === false) {
+      throw new Error((data as { message?: string | undefined }).message || "Não foi possível concluir a operação.");
     }
     return data as Record<string, unknown>;
   };
@@ -133,13 +133,13 @@ export function useQualityGate() {
     mutationFn: () => callGate({ action: "recompute" }),
     onSuccess: (data) => {
       invalidate();
-      toast.success(`Gate reavaliado: ${data.passed ?? 0} aprovados, ${data.blocked ?? 0} bloqueados.`);
+      toast.success(`Gate reavaliado: ${data["passed"] ?? 0} aprovados, ${data["blocked"] ?? 0} bloqueados.`);
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
   const applyFixes = useMutation({
-    mutationFn: (input: { fixes: GateFixCode[]; defaults?: GateFixDefaults; productIds?: string[] }) =>
+    mutationFn: (input: { fixes: GateFixCode[]; defaults?: GateFixDefaults | undefined; productIds?: string[] | undefined }) =>
       callGate({
         action: "fix",
         fixes: input.fixes,
@@ -148,7 +148,7 @@ export function useQualityGate() {
       }),
     onSuccess: (data) => {
       invalidate();
-      toast.success(`${data.fixed ?? 0} produto(s) corrigido(s). Bloqueados: ${data.blocked ?? 0}.`);
+      toast.success(`${data["fixed"] ?? 0} produto(s) corrigido(s). Bloqueados: ${data["blocked"] ?? 0}.`);
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -157,7 +157,7 @@ export function useQualityGate() {
     mutationFn: () => callGate({ action: "unpublish_blocked" }),
     onSuccess: (data) => {
       invalidate();
-      toast.success(`${data.unpublished ?? 0} produto(s) retirado(s) da loja.`);
+      toast.success(`${data["unpublished"] ?? 0} produto(s) retirado(s) da loja.`);
     },
     onError: (e: Error) => toast.error(e.message),
   });

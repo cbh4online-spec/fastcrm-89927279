@@ -3,9 +3,9 @@ import { MARKETING_FAQ } from "@/marketing/data/faq";
 
 interface MarketingFaqSectionProps {
   /** Título da secção */
-  title?: string;
+  title?: string | undefined;
   /** Incluir JSON-LD FAQPage (apenas numa página por site para evitar duplicação) */
-  withSchema?: boolean;
+  withSchema?: boolean | undefined;
 }
 
 /**

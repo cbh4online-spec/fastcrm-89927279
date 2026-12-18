@@ -46,9 +46,9 @@ import {
 import { ModuleChecklist } from "./ModuleChecklist";
 
 interface ModuleTemplateFormProps {
-  initialData?: Partial<ModuleTemplate>;
+  initialData?: Partial<ModuleTemplate> | undefined;
   onSave: (template: ModuleTemplate) => void;
-  onPreview?: (template: Partial<ModuleTemplate>) => void;
+  onPreview?: ((template: Partial<ModuleTemplate>) => void) | undefined;
 }
 
 // Using DataPermission entity type from marketplace.ts
@@ -110,7 +110,7 @@ export function ModuleTemplateForm({ initialData, onSave, onPreview }: ModuleTem
   const removeUseCase = (index: number) => {
     updateTemplate({
       use_cases: template.use_cases?.filter((_, i) => i !== index)
-    });
+    } as never);
   };
 
   const addExpectedResult = () => {
@@ -125,7 +125,7 @@ export function ModuleTemplateForm({ initialData, onSave, onPreview }: ModuleTem
   const removeExpectedResult = (index: number) => {
     updateTemplate({
       expected_results: template.expected_results?.filter((_, i) => i !== index)
-    });
+    } as never);
   };
 
   const handleSave = () => {
@@ -152,8 +152,8 @@ export function ModuleTemplateForm({ initialData, onSave, onPreview }: ModuleTem
       const updated = [...currentPermissions];
       updated[existingIndex] = {
         ...updated[existingIndex],
-        [permission]: !updated[existingIndex][permission]
-      };
+        [permission]: !updated[existingIndex]![permission]
+      } as never;
       updateTemplate({
         permissions: {
           ...template.permissions!,

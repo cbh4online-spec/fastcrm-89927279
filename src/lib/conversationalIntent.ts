@@ -9,7 +9,7 @@ export type ConversationalSubtype = 'greeting' | 'help' | 'status' | 'identity';
 
 interface IntentResult {
   type: IntentType;
-  subtype?: ConversationalSubtype;
+  subtype?: ConversationalSubtype | undefined;
 }
 
 const PATTERNS: { pattern: RegExp; subtype: ConversationalSubtype }[] = [
@@ -55,7 +55,7 @@ export interface ConversationalResponse {
 export function getConversationalResponse(
   subtype: ConversationalSubtype,
   userName?: string,
-  stats?: { leads?: number; opportunities?: number; decisions?: number }
+  stats?: { leads?: number | undefined; opportunities?: number | undefined; decisions?: number | undefined }
 ): ConversationalResponse {
   const name = userName?.split(' ')[0] || 'there';
   

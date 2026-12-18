@@ -9,7 +9,7 @@ import { isValidPhone } from "@/utils/phone";
 import { useCreateLead, LeadStatus, LeadType } from "@/hooks/useLeads";
 import { useNifLookup, NifLookupResult } from "@/hooks/useNifLookup";
 import { useLeadDuplicateCheck } from "@/hooks/useLeadDuplicates";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   Dialog,
   DialogContent,

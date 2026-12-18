@@ -106,7 +106,7 @@ export function ScheduledWhatsAppDispatcher() {
           if (decision === "wait" || decision === "outside_hours") continue;
           // Fila do conector (MCP): no máximo uma mensagem por verificação, para que uma fila
           // acumulada com o FastCRM fechado não saia toda de seguida.
-          const fromConnector = (row.metadata as Meta)?.source === CONNECTOR_SOURCE;
+          const fromConnector = (row.metadata as Meta)?.["source"] === CONNECTOR_SOURCE;
           if (fromConnector && decision === "send") {
             if (connectorTried) continue;
             connectorTried = true;
@@ -141,16 +141,16 @@ export function ScheduledWhatsAppDispatcher() {
           const reserved = { ...row, metadata: { ...(row.metadata as Meta), browser_state: "sending" } } as ScheduledWhatsAppMessage;
 
           const meta = row.metadata as Meta;
-          const entityType = ENTITY_TYPES.find((t) => t === meta.entity_type) ?? null;
-          const entityId = typeof meta.entity_id === "string" ? meta.entity_id : null;
-          const name = typeof meta.entity_name === "string" && meta.entity_name ? meta.entity_name : row.to_phone;
+          const entityType = ENTITY_TYPES.find((t) => t === meta["entity_type"]) ?? null;
+          const entityId = typeof meta["entity_id"] === "string" ? meta["entity_id"] : null;
+          const name = typeof meta["entity_name"] === "string" && meta["entity_name"] ? meta["entity_name"] : row.to_phone;
 
           try {
             const route = scheduledRowRoute(meta, row.conversation_id, row);
             if (route === "invalid" || (route === "entity" && (!entityType || !entityId)))
               throw new Error("Falta a ficha ou a conversa de origem da mensagem.");
             // A oposição (opt-out) é de uma pessoa: não se aplica a um grupo.
-            if (route !== "group" && meta.is_group !== true && (await isWhatsAppStopped(workspaceId, row.to_phone))) {
+            if (route !== "group" && meta["is_group"] !== true && (await isWhatsAppStopped(workspaceId, row.to_phone))) {
               await finish(reserved, { status: "cancelled", last_error: "Não enviada: o contacto pediu para não ser contactado por WhatsApp." }, "stopped");
               toast.warning(`Mensagem agendada para ${name} não enviada`, { description: "O contacto pediu para não ser contactado por WhatsApp." });
               continue;
@@ -169,7 +169,7 @@ export function ScheduledWhatsAppDispatcher() {
             }
             if (route === "inbox") {
               const sent = await inboxSendRef.current({ conversationId: row.conversation_id!, content: row.body, replyToMessageId: row.reply_to_message_id?.trim() || null });
-              const providerId = (sent as { external_message_id?: string | null } | undefined)?.external_message_id ?? null;
+              const providerId = (sent as { external_message_id?: string | null | undefined } | undefined)?.external_message_id ?? null;
               await finish(reserved, { status: "sent", sent_at: new Date().toISOString(), external_message_id: providerId, last_error: null }, "sent");
               toast.success(`Mensagem agendada enviada a ${name}`);
               continue;
@@ -179,11 +179,11 @@ export function ScheduledWhatsAppDispatcher() {
                 channel: "pro",
                 message: row.body,
                 phone: row.to_phone,
-                entityType,
-                entityId,
-                entityName: typeof meta.entity_name === "string" ? meta.entity_name : null,
+                entityType: entityType!,
+                entityId: entityId!,
+                entityName: typeof meta["entity_name"] === "string" ? meta["entity_name"] : null,
                 conversationId: row.conversation_id,
-                templateName: typeof meta.template_name === "string" ? meta.template_name : null,
+                templateName: typeof meta["template_name"] === "string" ? meta["template_name"] : null,
                 replyToMessageId: row.reply_to_message_id?.trim() || null,
               },
               { workspaceId, userId, source: "scheduled_send" },
@@ -191,9 +191,9 @@ export function ScheduledWhatsAppDispatcher() {
             await finish(reserved, { status: "sent", sent_at: new Date().toISOString(), external_message_id: result.providerMessageId, last_error: null }, "sent");
             // Tarefa associada pelo conector: fica concluída com o envio (o trigger da base de dados
             // encadeia o passo seguinte). Uma falha aqui não repete nem anula a mensagem.
-            if (fromConnector && typeof meta.task_id === "string") {
+            if (fromConnector && typeof meta["task_id"] === "string") {
               try {
-                await supabase.from("tasks").update({ status: "done" }).eq("id", meta.task_id).eq("workspace_id", workspaceId).eq("status", "pending");
+                await supabase.from("tasks").update({ status: "done" }).eq("id", meta["task_id"]).eq("workspace_id", workspaceId).eq("status", "pending");
                 invalidateTaskQueries(queryClient, workspaceId);
               } catch {
                 /* a mensagem já saiu e ficou registada como enviada; a tarefa fica por concluir à mão */

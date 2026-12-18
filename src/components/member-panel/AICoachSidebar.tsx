@@ -26,7 +26,7 @@ interface Tip {
 }
 
 interface AICoachSidebarProps {
-  className?: string;
+  className?: string | undefined;
 }
 
 export function AICoachSidebar({ className }: AICoachSidebarProps) {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -238,7 +238,7 @@ export function BotWizard() {
                     </p>
                   ) : (
                     knowledgeBases.map((kb: any) => (
-                      <label key={kb.id} className="flex items-center gap-3 cursor-pointer hover:bg-muted/50 rounded p-2">
+                      <label key={kb.id} className="flex items-center gap-3 cursor-pointer hover:bg-muted/50 rounded-xs p-2">
                         <input
                           type="checkbox"
                           checked={(form.knowledge_base_ids || []).includes(kb.id)}
@@ -249,7 +249,7 @@ export function BotWizard() {
                               e.target.checked ? [...ids, kb.id] : ids.filter(id => id !== kb.id)
                             );
                           }}
-                          className="rounded"
+                          className="rounded-xs"
                         />
                         <div>
                           <p className="text-sm font-medium">{kb.name}</p>
@@ -306,7 +306,7 @@ export function BotWizard() {
       </div>
 
       {/* Footer */}
-      <div className="fixed bottom-0 left-0 right-0 border-t border-border bg-background/95 backdrop-blur px-6 py-4 flex items-center justify-between">
+      <div className="fixed bottom-0 left-0 right-0 border-t border-border bg-background/95 backdrop-blur-sm px-6 py-4 flex items-center justify-between">
         <Button
           variant="outline"
           onClick={() => step > 1 ? setStep(s => s - 1) : navigate("/dashboard/ai-employees")}

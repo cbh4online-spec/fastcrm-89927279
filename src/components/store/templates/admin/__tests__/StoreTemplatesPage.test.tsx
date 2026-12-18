@@ -27,7 +27,7 @@ vi.mock("@/hooks/store/useStoreTemplate", () => ({
   useStoreTemplateAdmin: () => ({ data: row, isLoading: false, isError: false, refetch: vi.fn() }),
   useSaveStoreTemplateDraft: () => ({ mutateAsync: saveMutateAsync, isPending: false }),
   usePublishStoreTemplate: () => ({ mutateAsync: publishMutateAsync, isPending: false }),
-  publishErrorMessage: (e: { message?: string }) => e?.message ?? "erro",
+  publishErrorMessage: (e: { message?: string | undefined }) => e?.message ?? "erro",
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -71,7 +71,7 @@ describe("Templates da loja", () => {
     expect(publish).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: /Guardar rascunho/ }));
     await waitFor(() => expect(saveMutateAsync).toHaveBeenCalledTimes(1));
-    const arg = saveMutateAsync.mock.calls[0][0];
+    const arg = saveMutateAsync.mock.calls[0]![0];
     expect(arg.exists).toBe(false);
     expect(arg.config.template).toBe("furniture");
     expect(publishMutateAsync).not.toHaveBeenCalled();
@@ -101,10 +101,10 @@ describe("Templates da loja", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pré-visualizar Casa & Mobiliário" }));
     const frame = (await screen.findByTitle(/Pré-visualização do template Casa & Mobiliário em computador/)) as HTMLIFrameElement;
     expect(frame.getAttribute("src")).toBe("/store/loja-a?template_preview=draft&template=furniture");
-    expect(frame.dataset.device).toBe("desktop");
+    expect(frame.dataset["device"]).toBe("desktop");
     fireEvent.click(screen.getByRole("radio", { name: /Telemóvel/ }));
     const mobile = screen.getByTitle(/em telemóvel/) as HTMLIFrameElement;
-    expect(mobile.dataset.device).toBe("mobile");
+    expect(mobile.dataset["device"]).toBe("mobile");
     expect(mobile.style.width).toBe("390px");
   });
 });

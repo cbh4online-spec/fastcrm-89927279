@@ -26,18 +26,18 @@ export class CustomerRankingService {
     customers: Array<{
       id: string;
       name: string;
-      email?: string;
-      company?: string;
+      email?: string | undefined;
+      company?: string | undefined;
       createdAt: string;
     }>,
     opportunities: Array<{
       id: string;
-      contactId?: string;
-      companyId?: string;
+      contactId?: string | undefined;
+      companyId?: string | undefined;
       value: number;
       status: string;
-      closedAt?: string;
-      products?: string[];
+      closedAt?: string | undefined;
+      products?: string[] | undefined;
     }>,
     config: RankingConfig = {
       criteria: ['total_revenue', 'purchase_frequency', 'ltv'],
@@ -124,7 +124,7 @@ export class CustomerRankingService {
    */
   generateCustomerInsights(
     customer: TopCustomer,
-    allProducts: Array<{ id: string; name: string; category?: string }>,
+    allProducts: Array<{ id: string; name: string; category?: string | undefined }>,
     similarCustomers: TopCustomer[]
   ): CustomerInsight[] {
     const insights: CustomerInsight[] = [];
@@ -188,7 +188,7 @@ export class CustomerRankingService {
    */
   predictNextProduct(
     purchasedProducts: ProductPurchase[],
-    allProducts: Array<{ id: string; name: string; category?: string }>
+    allProducts: Array<{ id: string; name: string; category?: string | undefined }>
   ): { id: string; name: string; confidence: number } | null {
     if (purchasedProducts.length === 0) return null;
 
@@ -251,7 +251,7 @@ export class CustomerRankingService {
     return 'low';
   }
 
-  private extractProducts(opportunities: Array<{ products?: string[]; closedAt?: string; value: number }>): ProductPurchase[] {
+  private extractProducts(opportunities: Array<{ products?: string[] | undefined; closedAt?: string | undefined; value: number }>): ProductPurchase[] {
     const products: ProductPurchase[] = [];
     let sequence = 1;
 

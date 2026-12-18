@@ -61,9 +61,9 @@ function hostOf(url: string | null): string | null {
 
 /** Classifica canal a partir de UTMs e referrer. Nunca deduz o que não existe. */
 export function resolveChannel(params: {
-  source?: string | null;
-  medium?: string | null;
-  referrer?: string | null;
+  source?: string | null | undefined;
+  medium?: string | null | undefined;
+  referrer?: string | null | undefined;
 }): { channel: CommerceChannel; isAi: boolean } {
   const source = (params.source || "").toLowerCase().trim();
   const medium = (params.medium || "").toLowerCase().trim();
@@ -239,13 +239,13 @@ const CLIENT_ALLOWED_EVENTS: CommerceEventType[] = [
 export interface TrackCommerceEventInput {
   workspaceId: string;
   eventType: CommerceEventType;
-  productId?: string | null;
-  variantId?: string | null;
-  orderId?: string | null;
-  customerId?: string | null;
-  value?: number | null;
-  currency?: string | null;
-  country?: string | null;
+  productId?: string | null | undefined;
+  variantId?: string | null | undefined;
+  orderId?: string | null | undefined;
+  customerId?: string | null | undefined;
+  value?: number | null | undefined;
+  currency?: string | null | undefined;
+  country?: string | null | undefined;
 }
 
 /**

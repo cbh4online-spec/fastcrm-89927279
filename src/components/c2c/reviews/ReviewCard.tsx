@@ -8,12 +8,12 @@ interface ReviewCardProps {
   review: {
     id: string;
     rating: number;
-    comment?: string;
-    title?: string;
+    comment?: string | undefined;
+    title?: string | undefined;
     buyer_email: string;
-    is_verified_purchase?: boolean;
-    reply?: string;
-    reply_at?: string;
+    is_verified_purchase?: boolean | undefined;
+    reply?: string | undefined;
+    reply_at?: string | undefined;
     created_at: string;
   };
 }

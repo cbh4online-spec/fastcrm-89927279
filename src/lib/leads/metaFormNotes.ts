@@ -52,7 +52,7 @@ function parseSubmission(block: string, extra: string[]): MetaFormSubmission | n
   for (const chunk of rest.split(/\n\s*\n/)) {
     const lines = chunk.split("\n").map((l) => l.trim()).filter(Boolean);
     if (lines.length === 0) continue;
-    if (META_LINE.test(lines[0])) {
+    if (META_LINE.test(lines[0]!)) {
       for (const line of lines) {
         const m = line.match(META_LINE);
         if (!m) continue;
@@ -64,11 +64,11 @@ function parseSubmission(block: string, extra: string[]): MetaFormSubmission | n
     const [label, ...valueLines] = lines;
     const value = valueLines.join(" ").trim();
     if (!value) {
-      extra.push(label); // ex.: «Já existe como contacto: …» acrescentado depois
+      extra.push(label!); // ex.: «Já existe como contacto: …» acrescentado depois
       continue;
     }
-    if (CONTACT_LABEL.test(label)) continue;
-    answers.push({ label: label.replace(/_/g, " ").replace(/\?\s*$/, "?"), value });
+    if (CONTACT_LABEL.test(label!)) continue;
+    answers.push({ label: label!.replace(/_/g, " ").replace(/\?\s*$/, "?"), value });
   }
 
   return { formName, answers, pageName, campaignId };

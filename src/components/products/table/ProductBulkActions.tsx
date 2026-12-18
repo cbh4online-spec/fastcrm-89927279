@@ -29,22 +29,22 @@ interface ProductBulkActionsProps {
   onBulkArchive: () => void;
   onBulkDelete: () => Promise<unknown>;
   onClearSelection: () => void;
-  onBulkPublish?: (published: boolean) => void;
+  onBulkPublish?: ((published: boolean) => void) | undefined;
   /** Publica só os selecionados com preço, imagem, referência e sem bloqueio de qualidade */
-  onBulkPublishReady?: () => void;
+  onBulkPublishReady?: (() => void) | undefined;
   /** Completa fichas em massa com o AI Commerce (texto, SEO, benefícios) */
-  onBulkEnrich?: () => void;
+  onBulkEnrich?: (() => void) | undefined;
   /** Preenche fichas em massa só com dados das fontes de confiança (motor de produtos) */
-  onBulkSourcedFill?: () => void;
-  onBulkImages?: () => void;
+  onBulkSourcedFill?: (() => void) | undefined;
+  onBulkImages?: (() => void) | undefined;
   /** Gera etiquetas inteligentes em massa a partir dos dados reais das fichas */
-  onBulkTags?: () => void;
-  onBulkDuplicate?: () => void;
-  onCompare?: () => void;
-  onBulkMarketResearch?: () => void;
+  onBulkTags?: (() => void) | undefined;
+  onBulkDuplicate?: (() => void) | undefined;
+  onCompare?: (() => void) | undefined;
+  onBulkMarketResearch?: (() => void) | undefined;
   /** Total de artigos que correspondem aos filtros ativos (todas as páginas) */
-  filteredCount?: number;
-  onSelectAllFiltered?: () => void;
+  filteredCount?: number | undefined;
+  onSelectAllFiltered?: (() => void) | undefined;
 }
 
 

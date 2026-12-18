@@ -12,9 +12,9 @@ export function ShippingSetupWarningsCard({
   productCount,
 }: {
   warnings: ShippingSetupWarning[];
-  isLoading?: boolean;
-  isError?: boolean;
-  productCount?: number;
+  isLoading?: boolean | undefined;
+  isError?: boolean | undefined;
+  productCount?: number | undefined;
 }) {
   const sorted = [...warnings].sort((a, b) => ORDER[a.severity] - ORDER[b.severity]);
   return (

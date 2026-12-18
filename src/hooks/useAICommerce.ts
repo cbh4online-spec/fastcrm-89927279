@@ -203,7 +203,7 @@ export function useSaveProductAICommerce(productId: string | undefined) {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (patch: Partial<ProductAICommerce> & { readiness?: ReadinessResult }) => {
+    mutationFn: async (patch: Partial<ProductAICommerce> & { readiness?: ReadinessResult | undefined }) => {
       if (!productId || !currentWorkspace?.id) throw new Error("Produto ou workspace indisponível");
       const { readiness, ...fields } = patch;
       const payload: Record<string, unknown> = {
@@ -212,9 +212,9 @@ export function useSaveProductAICommerce(productId: string | undefined) {
         ...fields,
       };
       if (readiness) {
-        payload.ai_readiness_score = readiness.score;
-        payload.ai_readiness_issues = readiness.issues;
-        payload.ai_last_validation = new Date().toISOString();
+        payload["ai_readiness_score"] = readiness.score;
+        payload["ai_readiness_issues"] = readiness.issues;
+        payload["ai_last_validation"] = new Date().toISOString();
       }
       const { data, error } = await supabase
         .from("product_ai_commerce")
@@ -386,12 +386,12 @@ export interface ChannelPerformanceRow {
 
 export interface AICommerceAnalyticsFilters {
   days: number;
-  productId?: string | null;
-  country?: string | null;
-  channel?: string | null;
-  campaign?: string | null;
+  productId?: string | null | undefined;
+  country?: string | null | undefined;
+  channel?: string | null | undefined;
+  campaign?: string | null | undefined;
   /** Modelo de atribuição: primeira ou última origem. */
-  attribution?: "last_touch" | "first_touch";
+  attribution?: "last_touch" | "first_touch" | undefined;
 }
 
 export function useAICommerceAnalytics(filters: AICommerceAnalyticsFilters) {

@@ -64,7 +64,7 @@ export function AIAssistantsModule() {
   const stats = useMemo(() => ({
     totalAgents: agents.length,
     activeAgents: agents.filter(a => a.isActive).length,
-    autopilotAgents: agents.filter(a => a.settings?.autopilotEnabled).length,
+    autopilotAgents: agents.filter(a => a.settings?.["autopilotEnabled"]).length,
     totalPersonas: personas.length,
     totalBases: knowledgeBases.length,
     totalFlows: flows.length

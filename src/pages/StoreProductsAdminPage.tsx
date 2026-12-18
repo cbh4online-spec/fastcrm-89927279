@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Input } from "@/components/ui/input";
@@ -26,7 +26,7 @@ export default function StoreProductsAdminPage() {
   const [editProductId, setEditProductId] = useState<string | null>(null);
   const [batchWeightOpen, setBatchWeightOpen] = useState(false);
   const [enrichOpen, setEnrichOpen] = useState(false);
-  const [enrichTargets, setEnrichTargets] = useState<{ id: string; name: string; sku?: string | null }[]>([]);
+  const [enrichTargets, setEnrichTargets] = useState<{ id: string; name: string; sku?: string | null | undefined }[]>([]);
 
   const admin = useStoreAdminProducts(search);
 

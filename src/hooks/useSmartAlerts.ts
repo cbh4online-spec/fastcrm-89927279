@@ -41,15 +41,15 @@ export interface SmartAlert {
 }
 
 export interface AlertDetectionContext {
-  conversationId?: string;
-  leadId?: string;
-  hoursSinceLastMessage?: number;
-  temperatureScore?: number;
-  proposalViewCount?: number;
-  proposalTitle?: string;
-  opportunityValue?: number;
-  leadName?: string;
-  channel?: string;
+  conversationId?: string | undefined;
+  leadId?: string | undefined;
+  hoursSinceLastMessage?: number | undefined;
+  temperatureScore?: number | undefined;
+  proposalViewCount?: number | undefined;
+  proposalTitle?: string | undefined;
+  opportunityValue?: number | undefined;
+  leadName?: string | undefined;
+  channel?: string | undefined;
 }
 
 // Alert type configurations
@@ -217,7 +217,7 @@ export function useActionAlert() {
           is_actioned: true,
           actioned_at: new Date().toISOString(),
           actioned_by: user?.id,
-        })
+        } as never)
         .eq("id", alertId)
         .select()
         .single();
@@ -262,7 +262,7 @@ export function useCreateAlert() {
         .select("id")
         .eq("workspace_id", currentWorkspace.id)
         .eq("alert_type", alert.alert_type)
-        .eq("conversation_id", alert.conversation_id)
+        .eq("conversation_id", alert.conversation_id!)
         .eq("is_dismissed", false)
         .eq("is_actioned", false)
         .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
@@ -278,7 +278,7 @@ export function useCreateAlert() {
             context_data: alert.context_data as unknown as Record<string, never>,
             severity: alert.severity,
           })
-          .eq("id", existing[0].id)
+          .eq("id", existing[0]!.id)
           .select()
           .single();
 
@@ -320,13 +320,13 @@ export function detectAlerts(context: {
   conversations?: Array<{
     id: string;
     lead_id: string | null;
-    lead_name?: string;
+    lead_name?: string | undefined;
     last_message_at: string | null;
     status: string;
-    temperature_score?: number;
-    last_outbound_at?: string;
-    ai_tags?: string[];
-  }>;
+    temperature_score?: number | undefined;
+    last_outbound_at?: string | undefined;
+    ai_tags?: string[] | undefined;
+  }> | undefined;
   proposals?: Array<{
     id: string;
     title: string;
@@ -334,7 +334,7 @@ export function detectAlerts(context: {
     opportunity_id: string;
     expires_at: string | null;
     status: string;
-  }>;
+  }> | undefined;
   opportunities?: Array<{
     id: string;
     title: string;
@@ -342,13 +342,13 @@ export function detectAlerts(context: {
     updated_at: string;
     status: string;
     value: number | null;
-  }>;
+  }> | undefined;
   leads?: Array<{
     id: string;
     name: string;
     last_contact_at: string | null;
     status: string;
-  }>;
+  }> | undefined;
   rfqs?: Array<{
     id: string;
     title: string;
@@ -356,7 +356,7 @@ export function detectAlerts(context: {
     due_date: string | null;
     status: string;
     project_id: string | null;
-  }>;
+  }> | undefined;
 }): Array<Omit<SmartAlert, "id" | "workspace_id" | "created_at" | "updated_at" | "is_read" | "is_dismissed" | "is_actioned" | "actioned_at" | "actioned_by">> {
   const alerts: Array<Omit<SmartAlert, "id" | "workspace_id" | "created_at" | "updated_at" | "is_read" | "is_dismissed" | "is_actioned" | "actioned_at" | "actioned_by">> = [];
   const now = new Date();

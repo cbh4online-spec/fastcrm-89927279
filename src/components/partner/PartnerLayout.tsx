@@ -1,5 +1,5 @@
 import { ReactNode, useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import {
   LayoutDashboard, Package, ShoppingCart, FileText, LogOut, Menu, X,
   User, Building2, CreditCard,
@@ -36,9 +36,9 @@ function hexToHsl(hex: string): string | null {
   try {
     const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
     if (!result) return null;
-    let r = parseInt(result[1], 16) / 255;
-    let g = parseInt(result[2], 16) / 255;
-    let b = parseInt(result[3], 16) / 255;
+    let r = parseInt(result[1]!, 16) / 255;
+    let g = parseInt(result[2]!, 16) / 255;
+    let b = parseInt(result[3]!, 16) / 255;
     const max = Math.max(r, g, b), min = Math.min(r, g, b);
     let h = 0, s = 0;
     const l = (max + min) / 2;
@@ -111,7 +111,7 @@ export function PartnerLayout({ children }: PartnerLayoutProps) {
               <img
                 src={workspaceBranding.logo_url}
                 alt={workspaceBranding?.name || "Workspace"}
-                className="h-14 w-auto max-w-[260px] object-contain flex-shrink-0"
+                className="h-14 w-auto max-w-[260px] object-contain shrink-0"
               />
             ) : (
               <>

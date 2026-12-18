@@ -47,11 +47,11 @@ interface ProductLifecycleTabProps {
     workspace_id: string;
     name: string;
     status: string;
-    published_at?: string | null;
-    discontinued_at?: string | null;
-    reviewed_by?: string | null;
-    reviewed_at?: string | null;
-    discontinued_reason?: string | null;
+    published_at?: string | null | undefined;
+    discontinued_at?: string | null | undefined;
+    reviewed_by?: string | null | undefined;
+    reviewed_at?: string | null | undefined;
+    discontinued_reason?: string | null | undefined;
     created_at: string;
   };
 }

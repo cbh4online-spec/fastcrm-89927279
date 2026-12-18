@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate } from "@/lib/router-compat";
 import { ConversationList } from "./ConversationList";
 import { ConversationDetail } from "./ConversationDetail";
 import { InboxContextPanel } from "./InboxContextPanel";
@@ -358,7 +358,7 @@ export function InboxView() {
         <div className="flex-1 min-h-0 flex overflow-hidden">
           {/* LEFT — Sidebar (hidden on mobile) */}
           {showSidebar && (
-            <div className="w-48 min-h-0 flex-shrink-0 border-r border-border hidden lg:block overflow-hidden">
+            <div className="w-48 min-h-0 shrink-0 border-r border-border hidden lg:block overflow-hidden">
               <InboxSidebar
                 selectedCategory={selectedCategory}
                 onCategoryChange={setSelectedCategory}
@@ -400,9 +400,9 @@ export function InboxView() {
               <div className={cn(
                 "min-h-0 border-r border-border",
                 isMobile
-                  ? "w-full flex-shrink-0"
+                  ? "w-full shrink-0"
                   : selectedConversationId
-                    ? "w-[240px] md:w-[260px] lg:w-[280px] xl:w-[300px] flex-shrink-0"
+                    ? "w-[240px] md:w-[260px] lg:w-[280px] xl:w-[300px] shrink-0"
                     : "flex-1 min-w-0",
                 mobileShowDetail && "hidden"
               )}>
@@ -432,7 +432,7 @@ export function InboxView() {
 
           {/* RIGHT — Context Panel (hidden on mobile) */}
           {showContextPanel && (
-            <div className="w-80 min-h-0 flex-shrink-0 border-l border-border hidden xl:block overflow-hidden">
+            <div className="w-80 min-h-0 shrink-0 border-l border-border hidden xl:block overflow-hidden">
               <InboxContextPanel
                 conversationId={selectedConversationId}
                 onClose={() => setShowContextPanel(false)}

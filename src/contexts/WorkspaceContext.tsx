@@ -13,9 +13,9 @@ export interface Workspace {
   slug: string;
   role: WorkspaceRole;
   created_at: string;
-  isAgencyManaged?: boolean;
-  logo_url?: string | null;
-  ui_mode?: WorkspaceUiMode;
+  isAgencyManaged?: boolean | undefined;
+  logo_url?: string | null | undefined;
+  ui_mode?: WorkspaceUiMode | undefined;
 }
 
 interface WorkspaceContextType {
@@ -162,8 +162,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           console.warn("Saved workspace ID not found in user's workspaces, clearing:", savedWorkspaceId);
           localStorage.removeItem("currentWorkspaceId");
         }
-        setCurrentWorkspace(workspaceList[0]);
-        localStorage.setItem("currentWorkspaceId", workspaceList[0].id);
+        setCurrentWorkspace(workspaceList[0]!);
+        localStorage.setItem("currentWorkspaceId", workspaceList[0]!.id);
       } else {
         // No workspaces available, clear localStorage
         localStorage.removeItem("currentWorkspaceId");
@@ -194,7 +194,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       // O slug é gerado no servidor (sem acentos e garantidamente único)
       const { data, error } = await supabase.rpc('create_workspace_with_owner', {
         p_name: trimmedName,
-        p_slug: null,
+        p_slug: null!,
       });
 
       if (error) throw error;

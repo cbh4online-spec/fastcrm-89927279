@@ -41,7 +41,7 @@ export function useOnboardingProject(id?: string) {
 export function useUpdateChecklistItem() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, status, rejection_reason }: { id: string; status: string; rejection_reason?: string }) => {
+    mutationFn: async ({ id, status, rejection_reason }: { id: string; status: string; rejection_reason?: string | undefined }) => {
       const { error } = await supabase.from("customer_onboarding_checklist_items")
         .update({ status, rejection_reason: rejection_reason ?? null, reviewed_at: new Date().toISOString() })
         .eq("id", id);

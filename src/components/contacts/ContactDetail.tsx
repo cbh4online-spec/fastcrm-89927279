@@ -3,7 +3,7 @@ import { useState, useCallback } from "react";
 import { CloudtalkCallButton } from "@/components/integrations/CloudtalkCallButton";
 import { CloudtalkCallHistory } from "@/components/integrations/CloudtalkCallHistory";
 import { WascriptContactToolsGate } from "@/components/whatsapp-pro/WascriptContactToolsGate";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { useContacts, Contact } from "@/hooks/useContacts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -86,12 +86,12 @@ import { WhatsAppProductSharesSection } from "@/components/whatsapp-pro/WhatsApp
 // Reusable row component for label-value display
 interface DetailRowProps {
   label: string;
-  value?: string | React.ReactNode;
-  isEditing?: boolean;
-  editComponent?: React.ReactNode;
-  icon?: React.ReactNode;
-  isLink?: boolean;
-  linkType?: "email" | "phone" | "url";
+  value?: string | React.ReactNode | undefined;
+  isEditing?: boolean | undefined;
+  editComponent?: React.ReactNode | undefined;
+  icon?: React.ReactNode | undefined;
+  isLink?: boolean | undefined;
+  linkType?: "email" | "phone" | "url" | undefined;
 }
 
 function DetailRow({ label, value, isEditing, editComponent, icon, isLink, linkType = "email" }: DetailRowProps) {
@@ -104,7 +104,7 @@ function DetailRow({ label, value, isEditing, editComponent, icon, isLink, linkT
 
   return (
     <div className="flex items-start py-3 border-b border-border/50 last:border-0">
-      <div className="w-32 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+      <div className="w-32 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
         {icon}
         {label}
       </div>
@@ -775,7 +775,7 @@ export function ContactDetail() {
                             <DetailRow
                               label="ID"
                               value={
-                                <code className="text-xs bg-muted px-2 py-1 rounded font-mono">
+                                <code className="text-xs bg-muted px-2 py-1 rounded-xs font-mono">
                                   {contact.id}
                                 </code>
                               }
@@ -905,18 +905,18 @@ export function ContactDetail() {
         </main>
 
         {/* Right Sidebar - Insights */}
-        <aside className="w-72 border-l bg-muted/10 flex-shrink-0">
+        <aside className="w-72 border-l bg-muted/10 shrink-0">
           <ScrollArea className="h-full">
             <div className="p-4 space-y-4">
               {/* Company Widget */}
               {contact.company && (
-                <Card className="border-0 shadow-sm">
+                <Card className="border-0 shadow-xs">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">Empresa</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-xs bg-primary/10 flex items-center justify-center">
                         <Building2 className="w-4 h-4 text-primary" />
                       </div>
                       <span className="font-medium text-sm">{contact.company}</span>
@@ -926,7 +926,7 @@ export function ContactDetail() {
               )}
 
               {/* Best Time Widget */}
-              <Card className="border-0 shadow-sm">
+              <Card className="border-0 shadow-xs">
                 <CardHeader className="pb-2 flex flex-row items-center justify-between">
                   <CardTitle className="text-sm font-medium text-muted-foreground">Melhor Hora</CardTitle>
                   <span className="text-xs text-primary font-medium">Hoje</span>
@@ -945,7 +945,7 @@ export function ContactDetail() {
               </Card>
 
               {/* Last Activity Widget */}
-              <Card className="border-0 shadow-sm">
+              <Card className="border-0 shadow-xs">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">Última Atividade</CardTitle>
                 </CardHeader>
@@ -958,7 +958,7 @@ export function ContactDetail() {
               </Card>
 
               {/* Quick Actions */}
-              <Card className="border-0 shadow-sm">
+              <Card className="border-0 shadow-xs">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">Ações Rápidas</CardTitle>
                 </CardHeader>

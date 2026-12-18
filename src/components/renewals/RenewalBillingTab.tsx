@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,15 +21,15 @@ interface RenewalBillingTabProps {
   contractId: string;
   workspaceId: string;
   onGeneratePaymentLink: () => void;
-  stripeSubscriptionId?: string | null;
-  dunningAttempts?: number;
-  contractStatus?: string;
+  stripeSubscriptionId?: string | null | undefined;
+  dunningAttempts?: number | undefined;
+  contractStatus?: string | undefined;
   /** Dados da renovação para o registo de pagamentos manuais. */
-  currency?: string;
-  periodAmount?: number;
-  renewalInterval?: RenewalIntervalType;
-  startDate?: string | null;
-  nextRenewalDate?: string | null;
+  currency?: string | undefined;
+  periodAmount?: number | undefined;
+  renewalInterval?: RenewalIntervalType | undefined;
+  startDate?: string | null | undefined;
+  nextRenewalDate?: string | null | undefined;
 }
 
 export function RenewalBillingTab({

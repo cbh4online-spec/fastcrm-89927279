@@ -19,17 +19,17 @@ interface Activity {
   id: string;
   type: "call" | "email" | "meeting" | "note" | "task" | "system";
   title: string;
-  description?: string;
+  description?: string | undefined;
   created_at: string;
-  performed_by?: string;
-  avatar_url?: string;
+  performed_by?: string | undefined;
+  avatar_url?: string | undefined;
 }
 
 interface OpportunityActivityTimelineProps {
   activities: Activity[];
   opportunityId: string;
-  isLoading?: boolean;
-  compact?: boolean;
+  isLoading?: boolean | undefined;
+  compact?: boolean | undefined;
 }
 
 const activityIcons: Record<string, typeof Phone> = {

@@ -3,7 +3,7 @@ import type { PartnerCartTotals } from "@/hooks/partner/usePartnerCartTotals";
 
 interface Props {
   totals: PartnerCartTotals;
-  fallbackSubtotal?: number;
+  fallbackSubtotal?: number | undefined;
 }
 
 export function OrderSummaryBreakdown({ totals, fallbackSubtotal = 0 }: Props) {

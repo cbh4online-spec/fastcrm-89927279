@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { Sparkles, Package, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -92,7 +92,7 @@ export function StoreNewArrivals({ products, workspaceSlug }: StoreNewArrivalsPr
           return (
             <motion.div
               key={`${product.id}-${i}`}
-              className="flex-shrink-0 w-[260px] md:w-[280px]"
+              className="shrink-0 w-[260px] md:w-[280px]"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: Math.min(i, 4) * 0.07 }}

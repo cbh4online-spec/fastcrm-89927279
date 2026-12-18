@@ -9,11 +9,11 @@
 
 export interface CompetitorRefInput {
   id: string;
-  source_name?: string | null;
-  source_url?: string | null;
+  source_name?: string | null | undefined;
+  source_url?: string | null | undefined;
   price: number;
-  currency?: string | null;
-  fetched_at?: string | null;
+  currency?: string | null | undefined;
+  fetched_at?: string | null | undefined;
 }
 
 export interface CompetitorRefDisplay {
@@ -43,7 +43,7 @@ export function normalizeStoreKey(name?: string | null, url?: string | null): st
   let host = raw.toLowerCase().replace(/^\.+|\.+$/g, "");
   // Remover prefixos genéricos (www., loja., shop., m., …)
   let parts = host.split(".").filter(Boolean);
-  while (parts.length > 2 && GENERIC_PREFIXES.includes(parts[0])) {
+  while (parts.length > 2 && GENERIC_PREFIXES.includes(parts[0]!)) {
     parts = parts.slice(1);
   }
   host = parts.join(".");
@@ -54,7 +54,7 @@ export function normalizeStoreKey(name?: string | null, url?: string | null): st
 
   // Para domínios com TLD composto (ex.: loja.co.uk) manter os dois últimos rótulos como sufixo
   const main = labels.length >= 2 ? labels[labels.length - 2] : labels[0];
-  return main;
+  return main!;
 }
 
 function extractHost(url?: string | null): string | null {
@@ -81,7 +81,7 @@ export function storeLabel(name?: string | null, url?: string | null): string {
 export function prepareCompetitorRefs(
   input: CompetitorRefInput[],
   ourPrice: number,
-  options?: { max?: number },
+  options?: { max?: number | undefined },
 ): PreparedCompetitorRefs {
   const max = options?.max ?? 4;
   const valid = (input || []).filter(

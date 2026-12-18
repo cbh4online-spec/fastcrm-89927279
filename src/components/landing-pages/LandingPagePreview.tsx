@@ -24,9 +24,9 @@ interface PreviewData {
 
 interface LandingPagePreviewProps {
   data: PreviewData;
-  sections?: BuilderBlock[];
-  isPublic?: boolean;
-  onFormSubmit?: (formData: { name: string; email: string; phone: string; whatsappConsent: boolean }) => Promise<void>;
+  sections?: BuilderBlock[] | undefined;
+  isPublic?: boolean | undefined;
+  onFormSubmit?: ((formData: { name: string; email: string; phone: string; whatsappConsent: boolean }) => Promise<void>) | undefined;
 }
 
 export function LandingPagePreview({ data, sections, isPublic, onFormSubmit }: LandingPagePreviewProps) {
@@ -59,14 +59,14 @@ function SectionPreview({ section, ctaColor }: { section: BuilderBlock; ctaColor
         <section className="relative py-20 px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-              {(c.headline as string) || "Your Headline Here"}
+              {(c["headline"] as string) || "Your Headline Here"}
             </h1>
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-              {(c.subheadline as string) || ""}
+              {(c["subheadline"] as string) || ""}
             </p>
-            {(c.primary_cta as Record<string, string>)?.label && (
+            {(c["primary_cta"] as Record<string, string>)?.["label"] && (
               <Button size="lg" className="text-lg px-8 py-6" style={{ backgroundColor: ctaColor }}>
-                {(c.primary_cta as Record<string, string>).label}
+                {(c["primary_cta"] as Record<string, string>)["label"]}
               </Button>
             )}
           </div>
@@ -76,15 +76,15 @@ function SectionPreview({ section, ctaColor }: { section: BuilderBlock; ctaColor
       return (
         <section className="py-16 px-4 sm:px-6 lg:px-8 bg-muted/50">
           <div className="max-w-6xl mx-auto">
-            <h2 className="text-3xl font-bold text-center mb-12">{(c.title as string) || "Features"}</h2>
+            <h2 className="text-3xl font-bold text-center mb-12">{(c["title"] as string) || "Features"}</h2>
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {((c.items as Array<Record<string, string>>) || []).map((item, i) => (
-                <div key={i} className="bg-background rounded-lg p-6 shadow-sm border">
+              {((c["items"] as Array<Record<string, string>>) || []).map((item, i) => (
+                <div key={i} className="bg-background rounded-lg p-6 shadow-xs border">
                   <div className="w-12 h-12 rounded-lg mb-4 flex items-center justify-center" style={{ backgroundColor: `${ctaColor}20` }}>
                     <CheckCircle2 className="h-6 w-6" style={{ color: ctaColor }} />
                   </div>
-                  <h3 className="text-xl font-semibold mb-2">{item.title || `Feature ${i + 1}`}</h3>
-                  <p className="text-muted-foreground">{item.description || ""}</p>
+                  <h3 className="text-xl font-semibold mb-2">{item["title"] || `Feature ${i + 1}`}</h3>
+                  <p className="text-muted-foreground">{item["description"] || ""}</p>
                 </div>
               ))}
             </div>
@@ -95,9 +95,9 @@ function SectionPreview({ section, ctaColor }: { section: BuilderBlock; ctaColor
       return (
         <section className="py-16 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: `${ctaColor}10` }}>
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl font-bold mb-4">{(c.headline as string) || ""}</h2>
-            <p className="text-lg text-muted-foreground mb-8">{(c.supporting_text as string) || ""}</p>
-            <Button size="lg" style={{ backgroundColor: ctaColor }}>{(c.button_label as string) || "Learn More"}</Button>
+            <h2 className="text-3xl font-bold mb-4">{(c["headline"] as string) || ""}</h2>
+            <p className="text-lg text-muted-foreground mb-8">{(c["supporting_text"] as string) || ""}</p>
+            <Button size="lg" style={{ backgroundColor: ctaColor }}>{(c["button_label"] as string) || "Learn More"}</Button>
           </div>
         </section>
       );
@@ -105,13 +105,13 @@ function SectionPreview({ section, ctaColor }: { section: BuilderBlock; ctaColor
       return (
         <section className="py-16 px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
-            <h2 className="text-3xl font-bold text-center mb-12">{(c.title as string) || "Testimonials"}</h2>
+            <h2 className="text-3xl font-bold text-center mb-12">{(c["title"] as string) || "Testimonials"}</h2>
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {((c.items as Array<Record<string, string>>) || []).map((item, i) => (
+              {((c["items"] as Array<Record<string, string>>) || []).map((item, i) => (
                 <div key={i} className="bg-muted/30 rounded-lg p-6 border">
-                  <p className="text-muted-foreground italic mb-4">"{item.quote || ""}"</p>
-                  <div className="font-semibold">{item.name || ""}</div>
-                  {item.role && <div className="text-sm text-muted-foreground">{item.role}</div>}
+                  <p className="text-muted-foreground italic mb-4">"{item["quote"] || ""}"</p>
+                  <div className="font-semibold">{item["name"] || ""}</div>
+                  {item["role"] && <div className="text-sm text-muted-foreground">{item["role"]}</div>}
                 </div>
               ))}
             </div>
@@ -122,10 +122,10 @@ function SectionPreview({ section, ctaColor }: { section: BuilderBlock; ctaColor
       return (
         <section className="py-16 px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto">
-            <h2 className="text-3xl font-bold text-center mb-12">{(c.title as string) || "FAQ"}</h2>
+            <h2 className="text-3xl font-bold text-center mb-12">{(c["title"] as string) || "FAQ"}</h2>
             <div className="space-y-4">
-              {((c.items as Array<Record<string, string>>) || []).map((item, i) => (
-                <FAQItem key={i} question={item.question} answer={item.answer} />
+              {((c["items"] as Array<Record<string, string>>) || []).map((item, i) => (
+                <FAQItem key={i} question={item["question"]!} answer={item["answer"]!} />
               ))}
             </div>
           </div>
@@ -136,13 +136,13 @@ function SectionPreview({ section, ctaColor }: { section: BuilderBlock; ctaColor
       return (
         <section className="py-16 px-4 sm:px-6 lg:px-8 bg-muted/50">
           <div className="max-w-6xl mx-auto">
-            <h2 className="text-3xl font-bold text-center mb-12">{(c.title as string) || "Pricing"}</h2>
+            <h2 className="text-3xl font-bold text-center mb-12">{(c["title"] as string) || "Pricing"}</h2>
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {((c.plans as Array<Record<string, unknown>>) || []).map((plan, i) => (
-                <div key={i} className="bg-background rounded-lg p-6 shadow-sm border text-center">
-                  <h3 className="text-xl font-semibold mb-2">{(plan.name as string) || `Plan ${i + 1}`}</h3>
-                  <div className="text-3xl font-bold mb-4">{(plan.price as string) || ""}</div>
-                  <Button className="w-full" style={{ backgroundColor: ctaColor }}>{(plan.cta as string) || "Select"}</Button>
+              {((c["plans"] as Array<Record<string, unknown>>) || []).map((plan, i) => (
+                <div key={i} className="bg-background rounded-lg p-6 shadow-xs border text-center">
+                  <h3 className="text-xl font-semibold mb-2">{(plan["name"] as string) || `Plan ${i + 1}`}</h3>
+                  <div className="text-3xl font-bold mb-4">{(plan["price"] as string) || ""}</div>
+                  <Button className="w-full" style={{ backgroundColor: ctaColor }}>{(plan["cta"] as string) || "Select"}</Button>
                 </div>
               ))}
             </div>
@@ -154,16 +154,16 @@ function SectionPreview({ section, ctaColor }: { section: BuilderBlock; ctaColor
         <section className="py-16 px-4 sm:px-6 lg:px-8">
           <div className="max-w-md mx-auto">
             <div className="bg-background rounded-xl p-8 shadow-lg border">
-              <h2 className="text-2xl font-bold text-center mb-4">{(c.title as string) || "Get in Touch"}</h2>
-              {(c.description as string) && <p className="text-muted-foreground text-center mb-6">{c.description as string}</p>}
+              <h2 className="text-2xl font-bold text-center mb-4">{(c["title"] as string) || "Get in Touch"}</h2>
+              {(c["description"] as string) && <p className="text-muted-foreground text-center mb-6">{c["description"] as string}</p>}
               <div className="space-y-4">
-                {((c.form_fields as string[]) || ["name", "email"]).map((field) => (
+                {((c["form_fields"] as string[]) || ["name", "email"]).map((field) => (
                   <div key={field} className="space-y-1">
                     <Label className="capitalize">{field}</Label>
                     <Input placeholder={field} disabled />
                   </div>
                 ))}
-                <Button className="w-full" style={{ backgroundColor: ctaColor }}>{(c.cta as string) || "Submit"}</Button>
+                <Button className="w-full" style={{ backgroundColor: ctaColor }}>{(c["cta"] as string) || "Submit"}</Button>
               </div>
             </div>
           </div>
@@ -174,14 +174,14 @@ function SectionPreview({ section, ctaColor }: { section: BuilderBlock; ctaColor
         <section className="py-16 px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-3xl font-bold mb-4">{(c.headline as string) || ""}</h2>
-              <p className="text-muted-foreground mb-6">{(c.body as string) || ""}</p>
-              {(c.cta as Record<string, string>)?.label && (
-                <Button style={{ backgroundColor: ctaColor }}>{(c.cta as Record<string, string>).label}</Button>
+              <h2 className="text-3xl font-bold mb-4">{(c["headline"] as string) || ""}</h2>
+              <p className="text-muted-foreground mb-6">{(c["body"] as string) || ""}</p>
+              {(c["cta"] as Record<string, string>)?.["label"] && (
+                <Button style={{ backgroundColor: ctaColor }}>{(c["cta"] as Record<string, string>)["label"]}</Button>
               )}
             </div>
             <div className="bg-muted rounded-lg aspect-video flex items-center justify-center text-muted-foreground">
-              {(c.media as string) ? <img src={c.media as string} alt="" className="rounded-lg object-cover w-full h-full" /> : "Media"}
+              {(c["media"] as string) ? <img src={c["media"] as string} alt="" className="rounded-lg object-cover w-full h-full" /> : "Media"}
             </div>
           </div>
         </section>
@@ -191,8 +191,8 @@ function SectionPreview({ section, ctaColor }: { section: BuilderBlock; ctaColor
       return (
         <section className="py-16 px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto">
-            {(c.title as string) && <h2 className="text-3xl font-bold mb-4">{c.title as string}</h2>}
-            {(c.body as string) && <p className="text-muted-foreground whitespace-pre-wrap">{c.body as string}</p>}
+            {(c["title"] as string) && <h2 className="text-3xl font-bold mb-4">{c["title"] as string}</h2>}
+            {(c["body"] as string) && <p className="text-muted-foreground whitespace-pre-wrap">{c["body"] as string}</p>}
           </div>
         </section>
       );
@@ -212,7 +212,7 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
   );
 }
 
-function FlatPreview({ data, isPublic, onFormSubmit }: { data: PreviewData; isPublic?: boolean; onFormSubmit?: (formData: { name: string; email: string; phone: string; whatsappConsent: boolean }) => Promise<void> }) {
+function FlatPreview({ data, isPublic, onFormSubmit }: { data: PreviewData; isPublic?: boolean | undefined; onFormSubmit?: ((formData: { name: string; email: string; phone: string; whatsappConsent: boolean }) => Promise<void>) | undefined }) {
   const [formData, setFormData] = useState({ name: "", email: "", phone: "" });
   const [whatsappConsent, setWhatsappConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -257,7 +257,7 @@ function FlatPreview({ data, isPublic, onFormSubmit }: { data: PreviewData; isPu
             <h2 className="text-3xl font-bold text-center mb-12">Features</h2>
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
               {data.features.map((feature, index) => (
-                <div key={index} className="bg-background rounded-lg p-6 shadow-sm border">
+                <div key={index} className="bg-background rounded-lg p-6 shadow-xs border">
                   <div className="w-12 h-12 rounded-lg mb-4 flex items-center justify-center" style={{ backgroundColor: `${data.cta_color}20` }}>
                     <CheckCircle2 className="h-6 w-6" style={{ color: data.cta_color }} />
                   </div>

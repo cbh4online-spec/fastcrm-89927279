@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreCartDrawer } from "@/components/store/StoreCartDrawer";
@@ -26,12 +26,12 @@ interface DeliveryItem {
     name: string;
     config: Record<string, unknown>;
     product_id: string;
-    products?: { name: string; images: string[] | null } | null;
-  } | null;
+    products?: { name: string; images: string[] | null } | null | undefined;
+  } | null | undefined;
   store_orders?: {
     order_number: string | null;
     status: string;
-  } | null;
+  } | null | undefined;
 }
 
 function useDigitalAssets() {
@@ -81,7 +81,7 @@ export default function StoreDigitalAssetsPage() {
     const deliveryData = asset.delivery_data;
     if (!deliveryData) return;
 
-    const downloadUrl = deliveryData.download_url as string | undefined;
+    const downloadUrl = deliveryData["download_url"] as string | undefined;
     if (downloadUrl) {
       window.open(downloadUrl, "_blank");
     } else {

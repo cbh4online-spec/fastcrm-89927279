@@ -7,18 +7,18 @@ export type CostMode = "value" | "percent";
 export type CostBase = "price" | "direct_cost";
 
 export interface CategoryCostDefaults {
-  default_direct_cost?: number | null;
-  default_direct_cost_mode?: CostMode | null;
-  default_operational_cost?: number | null;
-  default_operational_cost_mode?: CostMode | null;
-  default_operational_cost_base?: CostBase | null;
-  default_commission?: number | null;
-  default_commission_mode?: CostMode | null;
-  default_commission_base?: CostBase | null;
-  default_tax_rate?: number | null;
-  default_tax_rate_mode?: CostMode | null;
-  default_target_margin?: number | null;
-  default_target_margin_mode?: CostMode | null;
+  default_direct_cost?: number | null | undefined;
+  default_direct_cost_mode?: CostMode | null | undefined;
+  default_operational_cost?: number | null | undefined;
+  default_operational_cost_mode?: CostMode | null | undefined;
+  default_operational_cost_base?: CostBase | null | undefined;
+  default_commission?: number | null | undefined;
+  default_commission_mode?: CostMode | null | undefined;
+  default_commission_base?: CostBase | null | undefined;
+  default_tax_rate?: number | null | undefined;
+  default_tax_rate_mode?: CostMode | null | undefined;
+  default_target_margin?: number | null | undefined;
+  default_target_margin_mode?: CostMode | null | undefined;
 }
 
 export type VariantDisplayMode = "grouped" | "separate";
@@ -37,23 +37,23 @@ export interface ProductCategory extends CategoryCostDefaults {
   store_visible: boolean;
   variant_display_mode: VariantDisplayMode;
   /** Categoria-mãe (null = categoria de topo). */
-  parent_id?: string | null;
+  parent_id?: string | null | undefined;
   created_at: string;
   updated_at: string;
 }
 
 export interface CreateProductCategoryInput extends CategoryCostDefaults {
   name: string;
-  description?: string;
-  color?: string;
-  icon?: string;
-  image_url?: string;
-  is_active?: boolean;
-  store_visible?: boolean;
-  slug?: string;
-  variant_display_mode?: VariantDisplayMode;
+  description?: string | undefined;
+  color?: string | undefined;
+  icon?: string | undefined;
+  image_url?: string | undefined;
+  is_active?: boolean | undefined;
+  store_visible?: boolean | undefined;
+  slug?: string | undefined;
+  variant_display_mode?: VariantDisplayMode | undefined;
   /** Categoria superior (null = categoria de topo). */
-  parent_id?: string | null;
+  parent_id?: string | null | undefined;
 }
 
 export interface UpdateProductCategoryInput extends Partial<CreateProductCategoryInput> {
@@ -148,7 +148,7 @@ export function useCreateProductCategory() {
         .insert({
           ...input,
           workspace_id: currentWorkspace.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -185,7 +185,7 @@ export function useUpdateProductCategory() {
         .update({
           ...input,
           updated_at: new Date().toISOString(),
-        })
+        } as never)
         .eq("id", id)
         .select()
         .single();
@@ -267,8 +267,8 @@ export function useApplyCategoryCostsToProducts() {
   return useMutation({
     mutationFn: async (params: {
       categoryId: string;
-      includeSubcategories?: boolean;
-      fields?: CategoryCostField[];
+      includeSubcategories?: boolean | undefined;
+      fields?: CategoryCostField[] | undefined;
     }) => {
       const { data, error } = await supabase.rpc("apply_category_costs_to_products" as any, {
         p_category_id: params.categoryId,

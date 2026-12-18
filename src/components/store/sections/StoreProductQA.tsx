@@ -19,7 +19,7 @@ interface StoreProductQAProps {
   productId: string;
   workspaceId: string;
   /** Permitir submissão de novas perguntas (mantém moderação). */
-  allowQuestions?: boolean;
+  allowQuestions?: boolean | undefined;
 }
 
 /** Perguntas e respostas públicas do produto. Novas perguntas ficam por moderar. */
@@ -132,9 +132,9 @@ export function StoreProductQA({ productId, workspaceId, allowQuestions = true }
               maxLength={500}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ex.: este produto é compatível com…?"
-              aria-invalid={!!errors.question}
+              aria-invalid={!!errors["question"]}
             />
-            {errors.question && <p className="text-xs text-destructive">{errors.question}</p>}
+            {errors["question"] && <p className="text-xs text-destructive">{errors["question"]}</p>}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="qa-name">Nome (opcional)</Label>
@@ -144,9 +144,9 @@ export function StoreProductQA({ productId, workspaceId, allowQuestions = true }
               maxLength={60}
               onChange={(e) => setName(e.target.value)}
               placeholder="Como quer ser identificado"
-              aria-invalid={!!errors.asker_name}
+              aria-invalid={!!errors["asker_name"]}
             />
-            {errors.asker_name && <p className="text-xs text-destructive">{errors.asker_name}</p>}
+            {errors["asker_name"] && <p className="text-xs text-destructive">{errors["asker_name"]}</p>}
           </div>
           <Button type="submit" disabled={ask.isPending}>
             {ask.isPending ? "A enviar…" : "Enviar pergunta"}

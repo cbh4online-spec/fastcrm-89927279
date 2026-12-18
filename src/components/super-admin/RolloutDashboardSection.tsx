@@ -28,14 +28,14 @@ function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+    [a[i], a[j]] = [a[j]!, a[i]!];
   }
   return a;
 }
 
 export function RolloutDashboardSection() {
   const { allFlags, workspaces, adoptionByFlag, bulkToggle, isLoading, flagMeta } = useAllFeatureFlags();
-  const [selectedFlag, setSelectedFlag] = useState<string>(ALL_FLAG_KEYS[0]);
+  const [selectedFlag, setSelectedFlag] = useState<string>(ALL_FLAG_KEYS[0]!);
   const [selectedWs, setSelectedWs] = useState<Set<string>>(new Set());
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean;

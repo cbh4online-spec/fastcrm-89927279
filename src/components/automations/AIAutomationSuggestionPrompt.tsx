@@ -48,11 +48,11 @@ interface AIAutomationSuggestionPromptProps {
   context: {
     type: "custom_field_created" | "form_created" | "field_updated";
     entityType: string;
-    fieldName?: string;
-    fieldType?: string;
-    formName?: string;
+    fieldName?: string | undefined;
+    fieldType?: string | undefined;
+    formName?: string | undefined;
   };
-  onAcceptSuggestion?: (suggestion: SuggestedAutomation) => void;
+  onAcceptSuggestion?: ((suggestion: SuggestedAutomation) => void) | undefined;
 }
 
 const triggerLabels: Record<string, string> = {
@@ -189,7 +189,7 @@ export function AIAutomationSuggestionPrompt({
 
                   {/* Rule Preview */}
                   <div className="flex items-center gap-2 text-sm flex-wrap">
-                    <div className="flex items-center gap-1 px-2 py-1 bg-amber-500/10 rounded">
+                    <div className="flex items-center gap-1 px-2 py-1 bg-amber-500/10 rounded-xs">
                       <Zap className="h-3 w-3 text-amber-600" />
                       <span>{triggerLabels[suggestion.trigger_type] || suggestion.trigger_type}</span>
                     </div>
@@ -197,7 +197,7 @@ export function AIAutomationSuggestionPrompt({
                     {suggestion.conditions.length > 0 && (
                       <>
                         <ArrowRight className="h-3 w-3 text-muted-foreground" />
-                        <div className="flex items-center gap-1 px-2 py-1 bg-blue-500/10 rounded">
+                        <div className="flex items-center gap-1 px-2 py-1 bg-blue-500/10 rounded-xs">
                           <Filter className="h-3 w-3 text-blue-600" />
                           <span>{suggestion.conditions.length} condição(ões)</span>
                         </div>
@@ -206,7 +206,7 @@ export function AIAutomationSuggestionPrompt({
                     
                     <ArrowRight className="h-3 w-3 text-muted-foreground" />
                     
-                    <div className="flex items-center gap-1 px-2 py-1 bg-green-500/10 rounded">
+                    <div className="flex items-center gap-1 px-2 py-1 bg-green-500/10 rounded-xs">
                       <PlayCircle className="h-3 w-3 text-green-600" />
                       <span>
                         {suggestion.actions.map(a => actionLabels[a.action_type] || a.action_type).join(", ")}

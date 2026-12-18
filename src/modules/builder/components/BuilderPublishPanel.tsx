@@ -297,7 +297,7 @@ export function BuilderPublishPanel({
                           </div>
                         </div>
                         {!d.verified && (
-                          <div className="text-[11px] bg-muted/50 rounded p-2 space-y-1">
+                          <div className="text-[11px] bg-muted/50 rounded-xs p-2 space-y-1">
                             <p className="text-muted-foreground">
                               Cria este registo TXT no DNS do domínio:
                             </p>

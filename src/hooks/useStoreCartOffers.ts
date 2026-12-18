@@ -42,8 +42,8 @@ export interface StoreOfferProduct {
   slug: string | null;
   price: number;
   currency: string;
-  image?: string;
-  sku?: string;
+  image?: string | undefined;
+  sku?: string | undefined;
   stockStatus: string | null;
   trackStock: boolean | null;
   stockQuantity: number | null;
@@ -78,45 +78,45 @@ const PRODUCT_FIELDS =
 type RawProduct = Record<string, any>;
 
 function resolveImage(p: RawProduct): string | undefined {
-  const images: string[] | null = p.images ?? null;
+  const images: string[] | null = p["images"] ?? null;
   if (!images?.length) return undefined;
-  const idx = typeof p.primary_image_index === "number" ? p.primary_image_index : 0;
+  const idx = typeof p["primary_image_index"] === "number" ? p["primary_image_index"] : 0;
   return images[idx] || images[0] || undefined;
 }
 
 function availableQuantity(p: RawProduct): number | null {
-  if (!p.track_stock) return null;
-  const qty = typeof p.stock_quantity === "number" ? p.stock_quantity : 0;
-  const reserved = typeof p.stock_reserved === "number" ? p.stock_reserved : 0;
+  if (!p["track_stock"]) return null;
+  const qty = typeof p["stock_quantity"] === "number" ? p["stock_quantity"] : 0;
+  const reserved = typeof p["stock_reserved"] === "number" ? p["stock_reserved"] : 0;
   return Math.max(0, qty - reserved);
 }
 
 function toOfferProduct(p: RawProduct): StoreOfferProduct {
   return {
-    id: p.id,
-    name: p.name,
-    slug: p.store_slug ?? null,
-    price: Number(p.base_price ?? 0),
-    currency: p.currency || "EUR",
+    id: p["id"],
+    name: p["name"],
+    slug: p["store_slug"] ?? null,
+    price: Number(p["base_price"] ?? 0),
+    currency: p["currency"] || "EUR",
     image: resolveImage(p),
-    sku: p.sku || undefined,
-    stockStatus: p.stock_status ?? null,
-    trackStock: p.track_stock ?? null,
-    stockQuantity: typeof p.stock_quantity === "number" ? p.stock_quantity : null,
+    sku: p["sku"] || undefined,
+    stockStatus: p["stock_status"] ?? null,
+    trackStock: p["track_stock"] ?? null,
+    stockQuantity: typeof p["stock_quantity"] === "number" ? p["stock_quantity"] : null,
     availableQuantity: availableQuantity(p),
   };
 }
 
 function toFacts(p: RawProduct) {
   return {
-    id: p.id,
-    name: p.name,
-    price: Number(p.base_price ?? 0),
-    status: p.status ?? null,
-    stockStatus: p.stock_status ?? null,
-    trackStock: p.track_stock ?? null,
+    id: p["id"],
+    name: p["name"],
+    price: Number(p["base_price"] ?? 0),
+    status: p["status"] ?? null,
+    stockStatus: p["stock_status"] ?? null,
+    trackStock: p["track_stock"] ?? null,
     stockQuantity: availableQuantity(p),
-    storePublished: p.store_published ?? null,
+    storePublished: p["store_published"] ?? null,
   };
 }
 
@@ -149,7 +149,7 @@ export function lineDeliveryDetail(
 ): string | null {
   if (deliveryDetails) {
     const key = lineIdOf(item);
-    return Object.prototype.hasOwnProperty.call(deliveryDetails, key) ? deliveryDetails[key] : null;
+    return Object.prototype.hasOwnProperty.call(deliveryDetails, key) ? deliveryDetails[key]! : null;
   }
   if (item.availabilityDetail) return item.availabilityDetail;
   return item.madeToOrderLeadTime !== undefined ? madeToOrderDetail(item.madeToOrderLeadTime) : null;
@@ -165,7 +165,7 @@ export function lineMadeToOrderLeadTime(
 ): string | null {
   if (madeToOrder) {
     const key = lineIdOf(item);
-    return Object.prototype.hasOwnProperty.call(madeToOrder, key) ? madeToOrder[key] : null;
+    return Object.prototype.hasOwnProperty.call(madeToOrder, key) ? madeToOrder[key]! : null;
   }
   return item.madeToOrderLeadTime ?? null;
 }
@@ -173,7 +173,7 @@ export function lineMadeToOrderLeadTime(
 export function useStoreCartOffers(
   workspaceId: string | undefined,
   items: CartItem[],
-  options: { limit?: number; enabled?: boolean } = {},
+  options: { limit?: number | undefined; enabled?: boolean | undefined } = {},
 ) {
   const limit = options.limit ?? 4;
   const cartKey = useMemo(
@@ -204,7 +204,7 @@ export function useStoreCartOffers(
         .in("id", cartIds);
       if (cartError) throw cartError;
 
-      const cartById = new Map<string, RawProduct>((cartProducts || []).map((p: RawProduct) => [p.id, p]));
+      const cartById = new Map<string, RawProduct>((cartProducts || []).map((p: RawProduct) => [p["id"], p]));
 
       // 2. Relações aprovadas para todos os artigos do carrinho.
       const { data: relations } = await supabase
@@ -217,12 +217,12 @@ export function useStoreCartOffers(
 
       const approved = (relations || []).filter(
         (r: RawProduct) =>
-          isRelationType(r.relation_type) &&
-          !REJECTED_VALIDATION.has(String(r.validation_status || "").toLowerCase()),
+          isRelationType(r["relation_type"]) &&
+          !REJECTED_VALIDATION.has(String(r["validation_status"] || "").toLowerCase()),
       );
 
       const targetIds = Array.from(
-        new Set(approved.map((r: RawProduct) => r.target_product_id as string)),
+        new Set(approved.map((r: RawProduct) => r["target_product_id"] as string)),
       ).filter((id) => !cartIds.includes(id));
 
       let targetById = new Map<string, RawProduct>();
@@ -233,7 +233,7 @@ export function useStoreCartOffers(
           .in("id", targetIds)
           .eq("store_published", true)
           .eq("status", "active");
-        targetById = new Map<string, RawProduct>((targets || []).map((p: RawProduct) => [p.id, p]));
+        targetById = new Map<string, RawProduct>((targets || []).map((p: RawProduct) => [p["id"], p]));
       }
 
       const buildOffers = (
@@ -241,18 +241,18 @@ export function useStoreCartOffers(
         types: RelationType[],
       ): RelationOffer<RawProduct>[] => {
         const source = cartById.get(sourceId);
-        const sourcePrice = source ? Number(source.base_price ?? 0) : null;
+        const sourcePrice = source ? Number(source["base_price"] ?? 0) : null;
         return approved
-          .filter((r: RawProduct) => r.source_product_id === sourceId)
-          .filter((r: RawProduct) => types.includes(r.relation_type as RelationType))
+          .filter((r: RawProduct) => r["source_product_id"] === sourceId)
+          .filter((r: RawProduct) => types.includes(r["relation_type"] as RelationType))
           .map((r: RawProduct) => {
-            const target = targetById.get(r.target_product_id);
+            const target = targetById.get(r["target_product_id"]);
             if (!target) return null;
             // Produtos marcados «Indisponível» na loja não são sugeridos
             if (effectiveStoreAvailability(target, storeDefault)?.mode === "unavailable") return null;
-            const relationType = r.relation_type as RelationType;
-            const intent = (r.commercial_intent ||
-              classifyRelationIntent(relationType, sourcePrice, Number(target.base_price ?? 0))) as RelationIntent;
+            const relationType = r["relation_type"] as RelationType;
+            const intent = (r["commercial_intent"] ||
+              classifyRelationIntent(relationType, sourcePrice, Number(target["base_price"] ?? 0))) as RelationIntent;
             return { relationType, intent, target: toFacts(target), payload: target };
           })
           .filter(Boolean) as RelationOffer<RawProduct>[];
@@ -263,15 +263,15 @@ export function useStoreCartOffers(
       const seen = new Set<string>(cartIds);
       for (const item of items) {
         const source = cartById.get(item.productId);
-        const sourcePrice = source ? Number(source.base_price ?? 0) : null;
+        const sourcePrice = source ? Number(source["base_price"] ?? 0) : null;
         const ranked = rankRelationOffers<RawProduct>(buildOffers(item.productId, COMPLEMENT_TYPES), {
           sourcePrice,
           sourceAvailable: true,
           limit,
         });
         for (const offer of ranked.upsell) {
-          if (seen.has(offer.payload.id)) continue;
-          seen.add(offer.payload.id);
+          if (seen.has(offer.payload["id"])) continue;
+          seen.add(offer.payload["id"]);
           complements.push({
             ...toOfferProduct(offer.payload),
             relationType: offer.relationType,
@@ -295,7 +295,7 @@ export function useStoreCartOffers(
       const lineFacts = items.map((item) => {
         const product = cartById.get(item.productId);
         if (!product) return null;
-        const validation = validateStoreOptionSelection(parseStoreOptions(product.metadata), item.options ?? []);
+        const validation = validateStoreOptionSelection(parseStoreOptions(product["metadata"]), item.options ?? []);
         return withOptionAvailability(product, validation.availability);
       });
       const singleChecks = items.map((item, i) =>
@@ -342,7 +342,7 @@ export function useStoreCartOffers(
             ? failure.reason
             : "out_of_stock";
 
-        const sourcePrice = product ? Number(product.base_price ?? 0) : item.price;
+        const sourcePrice = product ? Number(product["base_price"] ?? 0) : item.price;
         const ranked = rankRelationOffers<RawProduct>(buildOffers(item.productId, SUBSTITUTE_TYPES), {
           sourcePrice,
           sourceAvailable: false,
@@ -351,7 +351,7 @@ export function useStoreCartOffers(
         const ordered = [...ranked.downsell, ...ranked.upsell];
         const alternatives: CartComplement[] = [];
         for (const offer of ordered) {
-          if (alternatives.some((a) => a.id === offer.payload.id)) continue;
+          if (alternatives.some((a) => a.id === offer.payload["id"])) continue;
           alternatives.push({
             ...toOfferProduct(offer.payload),
             relationType: offer.relationType,
@@ -364,7 +364,7 @@ export function useStoreCartOffers(
 
         unavailable.push({
           productId: item.productId,
-          name: product?.name || item.name,
+          name: product?.["name"] || item.name,
           requestedQuantity: stockTotals.get(item.productId) ?? totals.get(item.productId) ?? item.quantity,
           availableQuantity: sellable ? (available ?? item.quantity) : 0,
           reason,
@@ -377,16 +377,16 @@ export function useStoreCartOffers(
       for (const item of items) {
         const product = cartById.get(item.productId);
         if (!product) continue;
-        const groups = parseStoreOptions(product.metadata);
+        const groups = parseStoreOptions(product["metadata"]);
         if (groups.length === 0 && !(item.options && item.options.length > 0)) continue;
         const validation = validateStoreOptionSelection(groups, item.options ?? []);
-        const message = describeOptionProblem(product.name || item.name, validation);
+        const message = describeOptionProblem(product["name"] || item.name, validation);
         if (message) {
           optionIssues.push({
             lineId: lineIdOf(item),
             productId: item.productId,
-            name: product.name || item.name,
-            slug: product.store_slug ?? null,
+            name: product["name"] || item.name,
+            slug: product["store_slug"] ?? null,
             message,
           });
         }

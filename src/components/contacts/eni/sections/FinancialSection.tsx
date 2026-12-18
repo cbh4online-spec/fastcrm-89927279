@@ -48,7 +48,7 @@ export function FinancialSection({
 
   if (!canEditFinancial) {
     return (
-      <Card className="border-border/50 bg-gradient-to-br from-card to-card/80 shadow-sm">
+      <Card className="border-border/50 bg-gradient-to-br from-card to-card/80 shadow-xs">
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <div className="p-1.5 rounded-md bg-purple-500/10">
@@ -68,7 +68,7 @@ export function FinancialSection({
   }
 
   return (
-    <Card className="border-purple-500/20 bg-gradient-to-br from-purple-50/50 to-card dark:from-purple-950/20 shadow-sm hover:shadow-md transition-shadow">
+    <Card className="border-purple-500/20 bg-gradient-to-br from-purple-50/50 to-card dark:from-purple-950/20 shadow-xs hover:shadow-md transition-shadow">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base flex items-center gap-2">

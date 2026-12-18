@@ -7,22 +7,22 @@ import { Search, Filter, Plus, Download, LucideIcon } from "lucide-react";
 
 interface NexusPageHeaderProps {
   title: string;
-  subtitle?: string;
-  badge?: string;
-  icon?: LucideIcon;
-  actions?: ReactNode;
-  showSearch?: boolean;
-  searchPlaceholder?: string;
-  onSearchChange?: (value: string) => void;
-  searchValue?: string;
-  showFilter?: boolean;
-  onFilterClick?: () => void;
-  showExport?: boolean;
-  onExportClick?: () => void;
-  showAdd?: boolean;
-  addLabel?: string;
-  onAddClick?: () => void;
-  className?: string;
+  subtitle?: string | undefined;
+  badge?: string | undefined;
+  icon?: LucideIcon | undefined;
+  actions?: ReactNode | undefined;
+  showSearch?: boolean | undefined;
+  searchPlaceholder?: string | undefined;
+  onSearchChange?: ((value: string) => void) | undefined;
+  searchValue?: string | undefined;
+  showFilter?: boolean | undefined;
+  onFilterClick?: (() => void) | undefined;
+  showExport?: boolean | undefined;
+  onExportClick?: (() => void) | undefined;
+  showAdd?: boolean | undefined;
+  addLabel?: string | undefined;
+  onAddClick?: (() => void) | undefined;
+  className?: string | undefined;
 }
 
 export function NexusPageHeader({

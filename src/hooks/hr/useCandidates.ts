@@ -40,7 +40,7 @@ export type Candidate = {
   created_at: string;
   updated_at: string;
   // joined
-  job_posting?: { id: string; title: string } | null;
+  job_posting?: { id: string; title: string } | null | undefined;
 };
 
 export function useCandidates(jobPostingId?: string) {

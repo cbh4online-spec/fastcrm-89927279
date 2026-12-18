@@ -6,7 +6,7 @@ export interface VoiceSettings {
   voice_similarity_boost: number;
   voice_style: number;
   voice_use_speaker_boost: boolean;
-  agent_id?: string;
+  agent_id?: string | undefined;
   proposal_narration_enabled: boolean;
   copilot_voice_enabled: boolean;
   voice_widget_enabled: boolean;
@@ -20,24 +20,24 @@ export interface ElevenLabsVoice {
   voice_id: string;
   name: string;
   category: string;
-  preview_url?: string;
-  labels?: Record<string, string>;
+  preview_url?: string | undefined;
+  labels?: Record<string, string> | undefined;
 }
 
 export interface TTSRequest {
   text: string;
-  voice_id?: string;
+  voice_id?: string | undefined;
   source_type: "proposal" | "summary" | "copilot" | "custom";
-  source_id?: string;
+  source_id?: string | undefined;
   workspace_id: string;
-  use_cache?: boolean;
+  use_cache?: boolean | undefined;
 }
 
 export interface TTSResponse {
   audio_url: string;
   cached: boolean;
-  duration_seconds?: number;
-  cache_id?: string;
+  duration_seconds?: number | undefined;
+  cache_id?: string | undefined;
 }
 
 export interface ProposalNarrationToken {
@@ -49,7 +49,7 @@ export interface ProposalNarrationToken {
 
 export interface ConversationConfig {
   agent_id: string;
-  dynamic_variables?: Record<string, string>;
+  dynamic_variables?: Record<string, string> | undefined;
 }
 
 export type AudioPlayerState =

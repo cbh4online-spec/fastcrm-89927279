@@ -24,7 +24,7 @@ interface RecommendationMessageDialogProps {
   profileName: string;
   courseId: string;
   courseName: string;
-  onMessageSent?: () => void;
+  onMessageSent?: (() => void) | undefined;
 }
 
 export function RecommendationMessageDialog({

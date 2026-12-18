@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 interface PeriodComparisonCardProps {
   comparison: KPIPeriodComparison | null;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 function TrendIcon({ trend }: { trend: TrendDirection }) {
@@ -43,8 +43,8 @@ interface ComparisonRowProps {
   change: number;
   changePercent: number;
   trend: TrendDirection;
-  format?: "number" | "currency" | "percentage";
-  invertColors?: boolean; // For metrics where down is good (e.g., response time)
+  format?: "number" | "currency" | "percentage" | undefined;
+  invertColors?: boolean | undefined; // For metrics where down is good (e.g., response time)
 }
 
 function ComparisonRow({

@@ -22,10 +22,10 @@ import { useDebounce } from "@/hooks/useDebounce";
 import type { Product } from "@/types/product";
 
 interface ProductSelectorProps {
-  value?: string;
+  value?: string | undefined;
   onSelect: (product: Product | null) => void;
-  placeholder?: string;
-  disabled?: boolean;
+  placeholder?: string | undefined;
+  disabled?: boolean | undefined;
 }
 
 export function ProductSelector({

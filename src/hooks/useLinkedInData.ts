@@ -21,8 +21,8 @@ export interface LinkedInData {
   linkedin_website: string | null;
   employee_count_linkedin: number | null;
   employees_on_linkedin: number | null;
-  key_people: Array<{ name: string; title: string; linkedin_url?: string }> | null;
-  recent_posts: Array<{ content: string; date?: string; likes?: number; comments?: number }> | null;
+  key_people: Array<{ name: string; title: string; linkedin_url?: string | undefined }> | null;
+  recent_posts: Array<{ content: string; date?: string | undefined; likes?: number | undefined; comments?: number | undefined }> | null;
   avg_likes_per_post: number | null;
   avg_comments_per_post: number | null;
   posting_frequency: string | null;
@@ -40,9 +40,9 @@ export interface LinkedInData {
 function transformLinkedInData(raw: Record<string, unknown>): LinkedInData {
   return {
     ...raw,
-    key_people: raw.key_people as LinkedInData['key_people'],
-    recent_posts: raw.recent_posts as LinkedInData['recent_posts'],
-    specialties: raw.specialties as string[] | null,
+    key_people: raw["key_people"] as LinkedInData['key_people'],
+    recent_posts: raw["recent_posts"] as LinkedInData['recent_posts'],
+    specialties: raw["specialties"] as string[] | null,
   } as LinkedInData;
 }
 
@@ -111,7 +111,7 @@ export function useBulkAnalyzeLinkedIn() {
         throw new Error('Workspace não encontrado');
       }
 
-      const results: Array<{ companyId: string; success: boolean; error?: string }> = [];
+      const results: Array<{ companyId: string; success: boolean; error?: string | undefined }> = [];
       setProgress({ current: 0, total: companies.length });
 
       for (let i = 0; i < companies.length; i++) {
@@ -121,24 +121,24 @@ export function useBulkAnalyzeLinkedIn() {
         try {
           const { data, error } = await supabase.functions.invoke('analyze-linkedin', {
             body: {
-              companyId: company.id,
-              linkedinUrl: company.linkedin_url,
+              companyId: company!.id,
+              linkedinUrl: company!.linkedin_url,
               workspaceId: currentWorkspace.id,
             },
           });
 
           if (error || !data.success) {
             results.push({
-              companyId: company.id,
+              companyId: company!.id,
               success: false,
               error: error?.message || data.error,
             });
           } else {
-            results.push({ companyId: company.id, success: true });
+            results.push({ companyId: company!.id, success: true });
           }
         } catch (err) {
           results.push({
-            companyId: company.id,
+            companyId: company!.id,
             success: false,
             error: err instanceof Error ? err.message : 'Unknown error',
           });

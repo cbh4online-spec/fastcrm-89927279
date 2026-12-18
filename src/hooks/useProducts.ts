@@ -28,14 +28,14 @@ async function findMissingCategoryNames(names: string[], workspaceId: string): P
 }
 
 export function useProducts(filters?: {
-  status?: string;
-  productType?: string;
-  category?: string;
-  search?: string;
-  billingType?: string;
-  storePublished?: boolean;
-  sortBy?: string;
-  sortDirection?: "asc" | "desc";
+  status?: string | undefined;
+  productType?: string | undefined;
+  category?: string | undefined;
+  search?: string | undefined;
+  billingType?: string | undefined;
+  storePublished?: boolean | undefined;
+  sortBy?: string | undefined;
+  sortDirection?: "asc" | "desc" | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
 
@@ -83,7 +83,7 @@ export function useProduct(id: string | undefined) {
 
       if (error) throw error;
       const product = data as Product & {
-        product_images?: Array<{ url: string; position: number | null; is_cover?: boolean | null; created_at?: string | null }>;
+        product_images?: Array<{ url: string; position: number | null; is_cover?: boolean | null | undefined; created_at?: string | null | undefined }> | undefined;
       };
       if ((!product.images || product.images.length === 0) && Array.isArray(product.product_images)) {
         product.images = product.product_images
@@ -127,7 +127,7 @@ export function useCreateProduct() {
           .ilike("sku", input.sku.trim())
           .limit(1);
         if (skuDup && skuDup.length > 0) {
-          throw new Error(`Já existe um produto com o SKU "${input.sku.trim()}": "${skuDup[0].name}"`);
+          throw new Error(`Já existe um produto com o SKU "${input.sku.trim()}": "${skuDup[0]!.name}"`);
         }
       }
 
@@ -324,74 +324,74 @@ export function useUpdateProduct() {
       };
 
       // Only include fields that are explicitly provided
-      if (input.name !== undefined) updateData.name = input.name;
-      if (input.product_type !== undefined) updateData.product_type = input.product_type;
-      if (input.status !== undefined) updateData.status = input.status;
-      if (input.category !== undefined) updateData.category = input.category;
-      if (input.store_category_id !== undefined) updateData.store_category_id = input.store_category_id;
-      if (input.base_price !== undefined) updateData.base_price = input.base_price;
-      if (input.currency !== undefined) updateData.currency = input.currency;
-      if (input.billing_type !== undefined) updateData.billing_type = input.billing_type;
-      if (input.short_description !== undefined) updateData.short_description = input.short_description;
-      if (input.sku !== undefined) updateData.sku = input.sku;
-      if (input.direct_cost !== undefined) updateData.direct_cost = input.direct_cost;
-      if (input.direct_cost_mode !== undefined) updateData.direct_cost_mode = input.direct_cost_mode;
-      if (input.operational_cost !== undefined) updateData.operational_cost = input.operational_cost;
-      if (input.operational_cost_mode !== undefined) updateData.operational_cost_mode = input.operational_cost_mode;
-      if (input.operational_cost_base !== undefined) updateData.operational_cost_base = input.operational_cost_base;
-      if (input.commission_default !== undefined) updateData.commission_default = input.commission_default;
-      if (input.commission_mode !== undefined) updateData.commission_mode = input.commission_mode;
-      if (input.commission_base !== undefined) updateData.commission_base = input.commission_base;
-      if (input.tax_rate_estimate_pct !== undefined) updateData.tax_rate_estimate_pct = input.tax_rate_estimate_pct;
-      if (input.tax_included !== undefined) updateData.tax_included = input.tax_included;
-      if (input.tax_rate_mode !== undefined) updateData.tax_rate_mode = input.tax_rate_mode;
-      if (input.target_margin_pct !== undefined) updateData.target_margin_pct = input.target_margin_pct;
-      if (input.target_margin_mode !== undefined) updateData.target_margin_mode = input.target_margin_mode;
-      if (input.images !== undefined) updateData.images = input.images;
-      if (input.bundle_price_mode !== undefined) updateData.bundle_price_mode = input.bundle_price_mode;
-      if (input.total_units !== undefined) updateData.total_units = input.total_units;
-      if (input.unit_name !== undefined) updateData.unit_name = input.unit_name;
-      if (input.setup_fee !== undefined) updateData.setup_fee = input.setup_fee;
-      if (input.recurring_fee !== undefined) updateData.recurring_fee = input.recurring_fee;
+      if (input.name !== undefined) updateData["name"] = input.name;
+      if (input.product_type !== undefined) updateData["product_type"] = input.product_type;
+      if (input.status !== undefined) updateData["status"] = input.status;
+      if (input.category !== undefined) updateData["category"] = input.category;
+      if (input.store_category_id !== undefined) updateData["store_category_id"] = input.store_category_id;
+      if (input.base_price !== undefined) updateData["base_price"] = input.base_price;
+      if (input.currency !== undefined) updateData["currency"] = input.currency;
+      if (input.billing_type !== undefined) updateData["billing_type"] = input.billing_type;
+      if (input.short_description !== undefined) updateData["short_description"] = input.short_description;
+      if (input.sku !== undefined) updateData["sku"] = input.sku;
+      if (input.direct_cost !== undefined) updateData["direct_cost"] = input.direct_cost;
+      if (input.direct_cost_mode !== undefined) updateData["direct_cost_mode"] = input.direct_cost_mode;
+      if (input.operational_cost !== undefined) updateData["operational_cost"] = input.operational_cost;
+      if (input.operational_cost_mode !== undefined) updateData["operational_cost_mode"] = input.operational_cost_mode;
+      if (input.operational_cost_base !== undefined) updateData["operational_cost_base"] = input.operational_cost_base;
+      if (input.commission_default !== undefined) updateData["commission_default"] = input.commission_default;
+      if (input.commission_mode !== undefined) updateData["commission_mode"] = input.commission_mode;
+      if (input.commission_base !== undefined) updateData["commission_base"] = input.commission_base;
+      if (input.tax_rate_estimate_pct !== undefined) updateData["tax_rate_estimate_pct"] = input.tax_rate_estimate_pct;
+      if (input.tax_included !== undefined) updateData["tax_included"] = input.tax_included;
+      if (input.tax_rate_mode !== undefined) updateData["tax_rate_mode"] = input.tax_rate_mode;
+      if (input.target_margin_pct !== undefined) updateData["target_margin_pct"] = input.target_margin_pct;
+      if (input.target_margin_mode !== undefined) updateData["target_margin_mode"] = input.target_margin_mode;
+      if (input.images !== undefined) updateData["images"] = input.images;
+      if (input.bundle_price_mode !== undefined) updateData["bundle_price_mode"] = input.bundle_price_mode;
+      if (input.total_units !== undefined) updateData["total_units"] = input.total_units;
+      if (input.unit_name !== undefined) updateData["unit_name"] = input.unit_name;
+      if (input.setup_fee !== undefined) updateData["setup_fee"] = input.setup_fee;
+      if (input.recurring_fee !== undefined) updateData["recurring_fee"] = input.recurring_fee;
       // Consumption model fields
-      if (input.consumption_model !== undefined) updateData.consumption_model = input.consumption_model;
-      if (input.included_quantity !== undefined) updateData.included_quantity = input.included_quantity;
-      if (input.recommended_frequency !== undefined) updateData.recommended_frequency = input.recommended_frequency;
-      if (input.typical_duration_days !== undefined) updateData.typical_duration_days = input.typical_duration_days;
-      if (input.is_trackable !== undefined) updateData.is_trackable = input.is_trackable;
+      if (input.consumption_model !== undefined) updateData["consumption_model"] = input.consumption_model;
+      if (input.included_quantity !== undefined) updateData["included_quantity"] = input.included_quantity;
+      if (input.recommended_frequency !== undefined) updateData["recommended_frequency"] = input.recommended_frequency;
+      if (input.typical_duration_days !== undefined) updateData["typical_duration_days"] = input.typical_duration_days;
+      if (input.is_trackable !== undefined) updateData["is_trackable"] = input.is_trackable;
       // Technical specifications
-      if (input.specifications !== undefined) updateData.specifications = input.specifications;
+      if (input.specifications !== undefined) updateData["specifications"] = input.specifications;
       // Demo video
-      if (input.demo_video_url !== undefined) updateData.demo_video_url = input.demo_video_url;
+      if (input.demo_video_url !== undefined) updateData["demo_video_url"] = input.demo_video_url;
       // Labor fields
-      if (input.labor_hours !== undefined) updateData.labor_hours = input.labor_hours;
-      if (input.labor_hourly_rate !== undefined) updateData.labor_hourly_rate = input.labor_hourly_rate;
-      if (input.labor_included_in_price !== undefined) updateData.labor_included_in_price = input.labor_included_in_price;
-      if (input.labor_notes !== undefined) updateData.labor_notes = input.labor_notes;
+      if (input.labor_hours !== undefined) updateData["labor_hours"] = input.labor_hours;
+      if (input.labor_hourly_rate !== undefined) updateData["labor_hourly_rate"] = input.labor_hourly_rate;
+      if (input.labor_included_in_price !== undefined) updateData["labor_included_in_price"] = input.labor_included_in_price;
+      if (input.labor_notes !== undefined) updateData["labor_notes"] = input.labor_notes;
       // B2B Portal visibility
-      if (input.b2b_published !== undefined) updateData.b2b_published = input.b2b_published;
+      if (input.b2b_published !== undefined) updateData["b2b_published"] = input.b2b_published;
       // Barcode
-      if (input.barcode !== undefined) updateData.barcode = input.barcode;
+      if (input.barcode !== undefined) updateData["barcode"] = input.barcode;
       // Sheet / storefront publishing
-      if (input.sheet_published !== undefined) updateData.sheet_published = input.sheet_published;
-      if (input.sheet_slug !== undefined) updateData.sheet_slug = input.sheet_slug;
-      if (input.store_published !== undefined) updateData.store_published = input.store_published;
-      if (input.commercial_description !== undefined) updateData.commercial_description = input.commercial_description;
-      if (input.benefits !== undefined) updateData.benefits = input.benefits;
-      if (input.conditions !== undefined) updateData.conditions = input.conditions;
+      if (input.sheet_published !== undefined) updateData["sheet_published"] = input.sheet_published;
+      if (input.sheet_slug !== undefined) updateData["sheet_slug"] = input.sheet_slug;
+      if (input.store_published !== undefined) updateData["store_published"] = input.store_published;
+      if (input.commercial_description !== undefined) updateData["commercial_description"] = input.commercial_description;
+      if (input.benefits !== undefined) updateData["benefits"] = input.benefits;
+      if (input.conditions !== undefined) updateData["conditions"] = input.conditions;
       // Physical attributes (frascos líquidos, peso, dimensões, embalagem)
-      if (input.weight_net !== undefined) updateData.weight_net = input.weight_net;
-      if (input.weight_gross !== undefined) updateData.weight_gross = input.weight_gross;
-      if (input.volume_value !== undefined) updateData.volume_value = input.volume_value;
-      if (input.volume_unit !== undefined) updateData.volume_unit = input.volume_unit;
-      if (input.length_cm !== undefined) updateData.length_cm = input.length_cm;
-      if (input.width_cm !== undefined) updateData.width_cm = input.width_cm;
-      if (input.height_cm !== undefined) updateData.height_cm = input.height_cm;
-      if (input.package_type !== undefined) updateData.package_type = input.package_type;
+      if (input.weight_net !== undefined) updateData["weight_net"] = input.weight_net;
+      if (input.weight_gross !== undefined) updateData["weight_gross"] = input.weight_gross;
+      if (input.volume_value !== undefined) updateData["volume_value"] = input.volume_value;
+      if (input.volume_unit !== undefined) updateData["volume_unit"] = input.volume_unit;
+      if (input.length_cm !== undefined) updateData["length_cm"] = input.length_cm;
+      if (input.width_cm !== undefined) updateData["width_cm"] = input.width_cm;
+      if (input.height_cm !== undefined) updateData["height_cm"] = input.height_cm;
+      if (input.package_type !== undefined) updateData["package_type"] = input.package_type;
 
       const { data, error } = await supabase
         .from("products")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();
@@ -495,12 +495,12 @@ export function useCreateProductsBatch() {
   const { currentWorkspace } = useWorkspace();
   const { user } = useAuth();
 
-  const isUniqueViolation = (error: { code?: string; message?: string } | null) =>
+  const isUniqueViolation = (error: { code?: string | undefined; message?: string | undefined } | null) =>
     error?.code === "23505" || error?.message?.toLowerCase().includes("duplicate key") === true;
 
   const getDuplicateReason = (
-    error: { message?: string } | null,
-    row: { sku?: string | null; barcode?: string | null }
+    error: { message?: string | undefined } | null,
+    row: { sku?: string | null | undefined; barcode?: string | null | undefined }
   ) => {
     const msg = error?.message?.toLowerCase() ?? "";
     if (msg.includes("barcode")) {
@@ -611,7 +611,7 @@ export function useCreateProductsBatch() {
         if (error) {
           failedUpdates.add(item.id);
           console.warn(`[PRODUCTS] Failed to update product ${item.id}:`, error.message);
-          skipped.push({ sku: item.data.name ?? item.id, reason: `Erro ao atualizar: ${error.message}` });
+          skipped.push({ sku: item.data["name"] ?? item.id, reason: `Erro ao atualizar: ${error.message}` });
         } else {
           updated += 1;
         }
@@ -629,7 +629,7 @@ export function useCreateProductsBatch() {
         if (!error) {
           created += batch.length;
           for (const row of batch) {
-            if (row.sku) createdSkus.push(row.sku);
+            if (row["sku"]) createdSkus.push(row["sku"]);
           }
           continue;
         }
@@ -645,16 +645,16 @@ export function useCreateProductsBatch() {
 
           if (!rowError) {
             created += 1;
-            if (row.sku) createdSkus.push(row.sku);
+            if (row["sku"]) createdSkus.push(row["sku"]);
             continue;
           }
 
           if (isUniqueViolation(rowError)) {
             skipped.push({
-              sku: row.sku ?? row.name ?? "(sem SKU)",
+              sku: row["sku"] ?? row["name"] ?? "(sem SKU)",
               reason: getDuplicateReason(rowError, {
-                sku: row.sku ?? null,
-                barcode: row.barcode ?? null,
+                sku: row["sku"] ?? null,
+                barcode: row["barcode"] ?? null,
               }),
             });
             continue;

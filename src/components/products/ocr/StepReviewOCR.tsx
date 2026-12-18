@@ -101,7 +101,7 @@ export function StepReviewOCR({ doc, data, onChange }: Props) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ScrollArea className="h-[500px] rounded border bg-muted/20 p-3">
+          <ScrollArea className="h-[500px] rounded-xs border bg-muted/20 p-3">
             <pre className="text-xs whitespace-pre-wrap font-mono">{data.ocr_raw_text || "—"}</pre>
           </ScrollArea>
           {data.notes && (

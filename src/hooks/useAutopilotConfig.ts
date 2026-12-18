@@ -66,7 +66,7 @@ export function useAutopilotConfig(channel?: string) {
         .select("id")
         .eq("workspace_id", currentWorkspace.id)
         .eq("config_scope", configData.config_scope || "workspace")
-        .eq("channel", configData.channel || null)
+        .eq("channel", (configData.channel || null)!)
         .maybeSingle();
 
       if (existing.data) {
@@ -134,7 +134,8 @@ export function useAutopilotConfig(channel?: string) {
         .eq("id", config.id);
 
       if (error) throw error;
-    },
+      return undefined;
+},
     onSuccess: (_, isActive) => {
       queryClient.invalidateQueries({ queryKey: ["autopilot-config"] });
       queryClient.invalidateQueries({ queryKey: ["autopilot-configs-all"] });

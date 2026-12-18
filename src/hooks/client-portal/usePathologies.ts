@@ -12,7 +12,7 @@ export interface Pathology {
   is_active: boolean;
   position: number;
   created_at: string;
-  protocol_count?: number;
+  protocol_count?: number | undefined;
 }
 
 export interface PathologyWithProtocols extends Pathology {

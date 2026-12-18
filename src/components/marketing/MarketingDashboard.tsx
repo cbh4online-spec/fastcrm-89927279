@@ -41,7 +41,7 @@ import { useAIRecommendations } from '@/hooks/useAIRecommendations';
 import { useCampaignBenchmarks } from '@/hooks/useCampaignBenchmarks';
 
 interface MarketingDashboardProps {
-  onCreateCampaign?: () => void;
+  onCreateCampaign?: (() => void) | undefined;
 }
 
 export function MarketingDashboard({ onCreateCampaign }: MarketingDashboardProps) {

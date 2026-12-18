@@ -188,7 +188,7 @@ export function CTAV2() {
   );
 }
 
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { FastCRMLogo } from "@/components/brand/FastCRMLogo";
 
 export function FooterV2() {

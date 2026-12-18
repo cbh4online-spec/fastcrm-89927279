@@ -29,14 +29,14 @@ export type ConfidenceLevel = 'high' | 'medium' | 'low';
 
 export interface IndustryLabels {
   // Entity labels (plural forms for menus/lists)
-  contacts?: string;
-  companies?: string;
-  leads?: string;
-  products?: string;
-  opportunities?: string;
+  contacts?: string | undefined;
+  companies?: string | undefined;
+  leads?: string | undefined;
+  products?: string | undefined;
+  opportunities?: string | undefined;
   
   // Field labels customization
-  fieldLabels?: Record<string, Record<string, string>>;
+  fieldLabels?: Record<string, Record<string, string>> | undefined;
 }
 
 export const INDUSTRY_PRESETS: Record<IndustryType, IndustryLabels> = {
@@ -118,8 +118,8 @@ export interface ColumnDetection {
   sampleValues: string[];
   detectedType: DetectedDataType;
   confidence: ConfidenceLevel;
-  suggestedField?: string;
-  suggestedTransformations?: DataTransformation[];
+  suggestedField?: string | undefined;
+  suggestedTransformations?: DataTransformation[] | undefined;
 }
 
 export interface DataTransformation {
@@ -128,18 +128,18 @@ export interface DataTransformation {
   example?: {
     before: string;
     after: string;
-  };
+  } | undefined;
   enabled: boolean;
 }
 
 export interface ColumnMapping {
   sourceColumn: string;
   targetField: string | null; // null = ignore
-  targetEntityType?: ImportEntityType;
+  targetEntityType?: ImportEntityType | undefined;
   isNewField: boolean;
-  newFieldConfig?: NewFieldConfig;
+  newFieldConfig?: NewFieldConfig | undefined;
   detectedType: DetectedDataType;
-  manualType?: DetectedDataType;
+  manualType?: DetectedDataType | undefined;
   transformations: DataTransformation[];
   applyTransformations: boolean;
 }
@@ -149,8 +149,8 @@ export interface NewFieldConfig {
   label: string;
   fieldType: 'text' | 'number' | 'date' | 'boolean' | 'select';
   entityType: ImportEntityType;
-  options?: string[]; // For select type
-  required?: boolean;
+  options?: string[] | undefined; // For select type
+  required?: boolean | undefined;
 }
 
 export interface ConflictResolution {
@@ -172,8 +172,8 @@ export interface ImportProgress {
   current: number;
   total: number;
   status: 'processing' | 'resolving_conflicts' | 'complete' | 'error';
-  currentRow?: Record<string, unknown>;
-  conflicts?: ConflictResolution[];
+  currentRow?: Record<string, unknown> | undefined;
+  conflicts?: ConflictResolution[] | undefined;
 }
 
 export interface ImportResult {
@@ -185,7 +185,7 @@ export interface ImportResult {
   fieldsCreated: string[];
   errorDetails: Array<{
     row: number;
-    field?: string;
+    field?: string | undefined;
     error: string;
   }>;
 }
@@ -195,8 +195,8 @@ export interface FieldDefinition {
   field: string;
   label: string;
   type: DetectedDataType;
-  required?: boolean;
-  group?: string;
+  required?: boolean | undefined;
+  group?: string | undefined;
 }
 
 export const ENTITY_FIELDS: Record<ImportEntityType, FieldDefinition[]> = {

@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { MessageSquareText } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ShoppingBag, Star, Package, Heart, Eye, TrendingUp, Flame, GitCompareArrows, User, Zap } from "lucide-react";
@@ -24,19 +24,19 @@ import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 import { StoreStockLevel } from "@/components/store/StoreStockLevel";
 import { useStoreAvailabilityDefault, useStoreAvailabilityDisplay } from "@/hooks/useStoreAvailability";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreProductCardProps {
   product: StoreProduct;
   workspaceSlug: string;
-  workspaceId?: string;
-  wishlistProductIds?: string[];
-  tierPricing?: { tier: import("@/types/pricing-tier").ClientPriceTier | null; tierPrices: Map<string, number>; isB2B: boolean } | null;
-  index?: number;
-  reviewStats?: Map<string, { sum: number; count: number }>;
-  salesCounts?: Map<string, number>;
+  workspaceId?: string | undefined;
+  wishlistProductIds?: string[] | undefined;
+  tierPricing?: { tier: import("@/types/pricing-tier").ClientPriceTier | null; tierPrices: Map<string, number>; isB2B: boolean } | null | undefined;
+  index?: number | undefined;
+  reviewStats?: Map<string, { sum: number; count: number }> | undefined;
+  salesCounts?: Map<string, number> | undefined;
 }
 
 export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlistProductIds = [], tierPricing, index = 0, reviewStats, salesCounts }: StoreProductCardProps) {
@@ -223,21 +223,21 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
             {/* Popular badge or sold count */}
             <div className="absolute top-3 right-3 flex flex-col gap-1.5">
               {isPopular && (
-                <Badge className="text-[9px] sm:text-[10px] bg-amber-500/90 text-white border-0 gap-0.5 sm:gap-1 shadow-md backdrop-blur-sm px-1.5 sm:px-2.5">
+                <Badge className="text-[9px] sm:text-[10px] bg-amber-500/90 text-white border-0 gap-0.5 sm:gap-1 shadow-md backdrop-blur-xs px-1.5 sm:px-2.5">
                   <TrendingUp className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                   <span className="hidden sm:inline">Escolha Popular</span>
                   <span className="sm:hidden">Popular</span>
                 </Badge>
               )}
               {!isPopular && soldLabel && (
-                <Badge variant="secondary" className="text-[10px] bg-background/90 backdrop-blur-sm shadow-sm">
+                <Badge variant="secondary" className="text-[10px] bg-background/90 backdrop-blur-xs shadow-xs">
                   {soldLabel} vendidos
                 </Badge>
               )}
             </div>
 
             {isOutOfStock && (
-              <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
+              <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-xs">
                 <Badge variant="secondary" className="text-sm font-medium px-4 py-1">
                   {availability.label}
                 </Badge>
@@ -251,7 +251,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                 size="icon"
                 variant="secondary"
                 className={cn(
-                  "hidden sm:flex h-9 w-9 rounded-full shadow-lg backdrop-blur-sm bg-background/80 hover:bg-background transition-transform duration-200 active:scale-90",
+                  "hidden sm:flex h-9 w-9 rounded-full shadow-lg backdrop-blur-xs bg-background/80 hover:bg-background transition-transform duration-200 active:scale-90",
                   inCompare && "bg-primary text-primary-foreground hover:bg-primary/90"
                 )}
                 onClick={(e) => {
@@ -271,7 +271,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
               <Button
                 size="icon"
                 variant="secondary"
-                className="hidden sm:flex h-9 w-9 rounded-full shadow-lg backdrop-blur-sm bg-background/80 hover:bg-background transition-transform duration-200 active:scale-90"
+                className="hidden sm:flex h-9 w-9 rounded-full shadow-lg backdrop-blur-xs bg-background/80 hover:bg-background transition-transform duration-200 active:scale-90"
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -285,7 +285,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                 <Button
                   size="icon"
                   variant="secondary"
-                  className="h-9 w-9 rounded-full shadow-lg backdrop-blur-sm bg-background/80 hover:bg-background transition-transform duration-200 active:scale-90"
+                  className="h-9 w-9 rounded-full shadow-lg backdrop-blur-xs bg-background/80 hover:bg-background transition-transform duration-200 active:scale-90"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();

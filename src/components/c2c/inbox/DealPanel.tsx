@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink, MapPin, Package, HandCoins, Shield, Star, ShoppingBag } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 import type { C2CConversation } from "@/hooks/useC2CMessages";
@@ -39,7 +39,7 @@ export function DealPanel({ conversation, offers, onMakeOffer }: DealPanelProps)
     reserved: { label: "Reservado", color: "bg-[hsl(38,92%,50%)]/20 text-[hsl(38,92%,50%)]" },
     sold: { label: "Vendido", color: "bg-destructive/20 text-destructive" },
   };
-  const st = statusConfig[conversation.listing_status] || statusConfig.active;
+  const st = statusConfig[conversation.listing_status] || statusConfig["active"];
 
   return (
     <div className="glass-premium rounded-xl h-full flex flex-col overflow-y-auto">
@@ -156,7 +156,7 @@ export function DealPanel({ conversation, offers, onMakeOffer }: DealPanelProps)
       {/* Status */}
       <div className="p-4 border-b border-border/30">
         <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider mb-2">Estado</h4>
-        <Badge className={`${st.color} border-0 text-xs`}>{st.label}</Badge>
+        <Badge className={`${st!.color} border-0 text-xs`}>{st!.label}</Badge>
       </div>
 
       {/* Trust */}

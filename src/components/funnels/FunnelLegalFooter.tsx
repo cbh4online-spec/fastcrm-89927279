@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ExternalLink, BookOpen, Scale, Mail, Phone, MapPin } from "lucide-react";
 import { usePublicCompanyData } from "@/modules/growth-seo/hooks/usePublicCompanyData";
 
@@ -21,13 +21,13 @@ export function FunnelLegalFooter() {
             {company.nif && <p>NIF: {company.nif}</p>}
             {fullAddress && (
               <p className="flex items-start gap-1.5">
-                <MapPin className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                <MapPin className="h-3 w-3 mt-0.5 shrink-0" />
                 {fullAddress}
               </p>
             )}
             {company.email_general && (
               <p className="flex items-center gap-1.5">
-                <Mail className="h-3 w-3 flex-shrink-0" />
+                <Mail className="h-3 w-3 shrink-0" />
                 <a href={`mailto:${company.email_general}`} className="hover:text-foreground transition-colors">
                   {company.email_general}
                 </a>
@@ -35,7 +35,7 @@ export function FunnelLegalFooter() {
             )}
             {company.phone && (
               <p className="flex items-center gap-1.5">
-                <Phone className="h-3 w-3 flex-shrink-0" />
+                <Phone className="h-3 w-3 shrink-0" />
                 <a href={`tel:${company.phone}`} className="hover:text-foreground transition-colors">
                   {company.phone}
                 </a>

@@ -31,16 +31,16 @@ interface MarketResearchPanelProps {
   productId: string;
   workspaceId: string;
   productName: string;
-  sku?: string;
-  brand?: string;
-  category?: string;
-  barcode?: string;
-  currentPrice?: number;
-  costPrice?: number;
+  sku?: string | undefined;
+  brand?: string | undefined;
+  category?: string | undefined;
+  barcode?: string | undefined;
+  currentPrice?: number | undefined;
+  costPrice?: number | undefined;
   /** Taxa de IVA do produto (%), usada para converter PVP de lojas em preço sem IVA. */
-  vatRate?: number;
+  vatRate?: number | undefined;
   /** Recebe o preço sem IVA e o PVP com IVA do valor sugerido. */
-  onApplyPrice?: (netPrice: number, grossPrice: number) => void;
+  onApplyPrice?: ((netPrice: number, grossPrice: number) => void) | undefined;
 }
 
 
@@ -95,7 +95,7 @@ export function MarketResearchPanel({
   const latestResearch: MarketResearchResult | null =
     liveResult ||
     (history.length > 0
-      ? history[0].research_source !== VALIDATED_RESEARCH_SOURCE
+      ? history[0]!.research_source !== VALIDATED_RESEARCH_SOURCE
         ? {
             // Pesquisa feita antes da validação no servidor: mostrada só para revisão, nunca para adotar.
             success: true,
@@ -103,7 +103,7 @@ export function MarketResearchPanel({
             price_status: "not_confirmed",
             market_summary:
               "A última pesquisa é anterior à validação das fontes e os preços não foram confirmados. Pesquise de novo.",
-            source_checks: (history[0].competitors_json || []).map((c) => ({
+            source_checks: (history[0]!.competitors_json || []).map((c) => ({
               url: c.url ?? "",
               host: hostOf(c.url),
               status: "unverified" as const,
@@ -113,13 +113,13 @@ export function MarketResearchPanel({
           }
         : {
           success: true,
-          grounded: (history[0].competitors_json || []).length > 0,
-          market_avg_price: history[0].market_avg_price ?? undefined,
-          market_min_price: history[0].market_min_price ?? undefined,
-          market_max_price: history[0].market_max_price ?? undefined,
-          suggested_price: history[0].suggested_price ?? undefined,
-          suggested_margin_pct: history[0].suggested_margin_pct ?? undefined,
-          competitors: history[0].competitors_json,
+          grounded: (history[0]!.competitors_json || []).length > 0,
+          market_avg_price: history[0]!.market_avg_price ?? undefined,
+          market_min_price: history[0]!.market_min_price ?? undefined,
+          market_max_price: history[0]!.market_max_price ?? undefined,
+          suggested_price: history[0]!.suggested_price ?? undefined,
+          suggested_margin_pct: history[0]!.suggested_margin_pct ?? undefined,
+          competitors: history[0]!.competitors_json,
         }
       : null);
 
@@ -273,7 +273,7 @@ export function MarketResearchPanel({
                 {latestResearch.competitors!.map((c, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between text-xs bg-muted/30 rounded px-2 py-1.5"
+                    className="flex items-center justify-between text-xs bg-muted/30 rounded-xs px-2 py-1.5"
                   >
                     <div className="min-w-0 mr-2">
                       <p className="truncate font-medium">{c.name}</p>

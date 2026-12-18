@@ -1,10 +1,10 @@
 import { Check, Sparkles } from "lucide-react";
 
 interface StoreProductHighlightsProps {
-  benefits?: string[];
-  shortDescription?: string | null;
-  specs?: Record<string, string>;
-  maxItems?: number;
+  benefits?: string[] | undefined;
+  shortDescription?: string | null | undefined;
+  specs?: Record<string, string> | undefined;
+  maxItems?: number | undefined;
 }
 
 /**
@@ -53,7 +53,7 @@ export function StoreProductHighlights({
       <ul className="space-y-2">
         {highlights.map((item, i) => (
           <li key={i} className="flex items-start gap-2 text-sm">
-            <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+            <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
             <span className="text-muted-foreground">{item}</span>
           </li>
         ))}

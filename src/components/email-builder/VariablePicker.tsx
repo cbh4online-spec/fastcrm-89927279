@@ -12,13 +12,13 @@ import { DYNAMIC_VARIABLES, type DynamicVariable } from '@/types/emailBuilder';
 import { useEmailEditorContext } from '@/contexts/EmailEditorContext';
 
 interface VariablePickerProps {
-  onInsert?: (variable: string) => void;
-  variant?: 'bar' | 'button' | 'compact';
-  className?: string;
-  useContext?: boolean;
+  onInsert?: ((variable: string) => void) | undefined;
+  variant?: 'bar' | 'button' | 'compact' | undefined;
+  className?: string | undefined;
+  useContext?: boolean | undefined;
 }
 
-const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   contact: User,
   company: Building,
   campaign: Mail,
@@ -108,11 +108,11 @@ export function VariablePicker({ onInsert, variant = 'bar', className, useContex
             {DYNAMIC_VARIABLES.slice(0, 8).map((variable) => (
               <button
                 key={variable.key}
-                className="w-full text-left px-2 py-1.5 text-sm rounded hover:bg-accent flex items-center justify-between group"
+                className="w-full text-left px-2 py-1.5 text-sm rounded-xs hover:bg-accent flex items-center justify-between group"
                 onClick={() => handleInsert(variable.key)}
               >
                 <span>{variable.label}</span>
-                <code className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded group-hover:bg-background">
+                <code className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded-xs group-hover:bg-background">
                   {variable.key}
                 </code>
               </button>
@@ -168,7 +168,7 @@ export function VariablePicker({ onInsert, variant = 'bar', className, useContex
               key={variable.key}
               onClick={() => handleInsert(variable.key)}
               className={cn(
-                "flex-shrink-0 px-2.5 py-1 rounded-full text-xs font-medium",
+                "shrink-0 px-2.5 py-1 rounded-full text-xs font-medium",
                 "bg-primary/10 text-primary hover:bg-primary/20 transition-colors",
                 "border border-primary/20"
               )}
@@ -197,14 +197,14 @@ function VariableItem({
       className="w-full text-left px-3 py-2 rounded-md hover:bg-accent flex items-center gap-3 group"
       onClick={onClick}
     >
-      <div className="p-1.5 rounded bg-muted group-hover:bg-background">
+      <div className="p-1.5 rounded-xs bg-muted group-hover:bg-background">
         <Icon className="h-3.5 w-3.5 text-muted-foreground" />
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate">{variable.label}</p>
         <p className="text-xs text-muted-foreground truncate">{variable.key}</p>
       </div>
-      <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">
+      <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-xs">
         {variable.preview}
       </span>
     </button>

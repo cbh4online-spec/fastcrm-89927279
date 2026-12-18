@@ -51,7 +51,7 @@ import { CreateProposalDialog } from "@/components/proposals/CreateProposalDialo
 import { format, formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { calculateTemperature } from "@/lib/conversationTemperature";
 
@@ -353,7 +353,7 @@ export function InboxCRMPanel({ conversationId }: InboxCRMPanelProps) {
                 <div className="space-y-2">
                   <h4 className="text-xs font-medium text-muted-foreground">Em Aberto</h4>
                   {openOpportunities.slice(0, 3).map(opp => (
-                    <div key={opp.id} className="p-2 rounded border bg-background flex items-center justify-between gap-2">
+                    <div key={opp.id} className="p-2 rounded-xs border bg-background flex items-center justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium truncate">{opp.title}</p>
                         <p className="text-xs text-muted-foreground">
@@ -378,7 +378,7 @@ export function InboxCRMPanel({ conversationId }: InboxCRMPanelProps) {
                 <div className="space-y-2">
                   <h4 className="text-xs font-medium text-muted-foreground">Tarefas Pendentes</h4>
                   {leadTasks.filter(t => t.status === "pending").slice(0, 3).map(task => (
-                    <div key={task.id} className="p-2 rounded border bg-background">
+                    <div key={task.id} className="p-2 rounded-xs border bg-background">
                       <p className="text-xs font-medium">{task.title}</p>
                       {task.due_at && (
                         <p className="text-xs text-muted-foreground">

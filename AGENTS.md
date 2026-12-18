@@ -8,7 +8,8 @@
 - Public store code must use `src/lib/browser/safeBrowser.ts` for IDs and local/session storage (never bare `crypto.randomUUID`/storage), because older iOS and in-app browsers crashed product pages.
 - Store legal pages live under `/store/:slug/*` (e.g. `StoreTermsPage`) and show only configured store data; the CRM `/terms` covers SaaS subscriptions only.
 - Store error boundaries must route chunk-load errors to `recoverFromChunkError`, because a plain reload keeps the stale service-worker HTML.
-- The PWA service worker must use skipWaiting + clientsClaim + cleanupOutdatedCaches (autoUpdate), because a waiting worker without a visible prompt kept old clients on stale HTML whose chunks were already removed.
+- The app runs on TanStack Start with file routes under `src/routes/` (CRM pages under the pathless `_crm` layout); pages keep react-router-style APIs only through `src/lib/router-compat.tsx`, and the root renders the app inside `ClientOnly`, because pages read session, storage and host during render and crash on the server.
+- `public/sw.js` is a kill-switch that unregisters the old Workbox worker; do not add a caching service worker back without a TanStack-compatible setup, because the old one kept clients on stale HTML whose chunks were already removed.
 - Payment settings routes in `OWNER_ESSENTIAL_ROUTE_KEYS` (MenuVisibilityGuard) stay reachable by direct link for users with `integrations.manage` even when menu overrides hide them, so owners can always configure payments while the menu stays simplified.
 
 - Keep prospecting destinations in the shared route manifest and use `isNavigationRouteActive` for query/anchor matching, so section links highlight the same destination without adding pages or duplicating URLs.

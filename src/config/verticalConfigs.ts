@@ -2,30 +2,30 @@ export interface VerticalTestimonial {
   name: string;
   role: string;
   quote: string;
-  avatar_url?: string;
+  avatar_url?: string | undefined;
   rating: number;
-  post_url?: string;
+  post_url?: string | undefined;
 }
 
 export interface VerticalVideoSection {
   url: string;
-  caption?: string;
-  autoplay?: boolean;
-  muted?: boolean;
-  loop?: boolean;
+  caption?: string | undefined;
+  autoplay?: boolean | undefined;
+  muted?: boolean | undefined;
+  loop?: boolean | undefined;
   [key: string]: string | boolean | undefined;
 }
 
 export interface SocialLinks {
-  facebook?: string;
-  instagram?: string;
-  linkedin?: string;
-  whatsapp?: string;
-  youtube?: string;
-  tiktok?: string;
-  twitter?: string;
-  website?: string;
-  publications?: { title: string; url: string }[];
+  facebook?: string | undefined;
+  instagram?: string | undefined;
+  linkedin?: string | undefined;
+  whatsapp?: string | undefined;
+  youtube?: string | undefined;
+  tiktok?: string | undefined;
+  twitter?: string | undefined;
+  website?: string | undefined;
+  publications?: { title: string; url: string }[] | undefined;
 }
 
 export interface VerticalConfig {
@@ -42,9 +42,9 @@ export interface VerticalConfig {
   cta_secundario: string;
   ai_persona_nome: string;
   seo: { title: string; description: string; canonical: string };
-  testimonials?: VerticalTestimonial[];
-  video_section?: VerticalVideoSection;
-  social_links?: SocialLinks;
+  testimonials?: VerticalTestimonial[] | undefined;
+  video_section?: VerticalVideoSection | undefined;
+  social_links?: SocialLinks | undefined;
 }
 
 export const verticalConfigs: Record<string, VerticalConfig> = {

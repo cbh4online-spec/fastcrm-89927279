@@ -56,7 +56,7 @@ export function normalizeInstagramUsername(raw: string | null | undefined): stri
   if (!raw) return null;
   let v = String(raw).trim();
   const m = v.match(/^https:\/\/(?:www\.|m\.)?instagram\.com\/([^/?#]+)\/?(?:[?#].*)?$/i);
-  if (m) v = m[1];
+  if (m) v = m[1]!;
   else if (/[/:]/.test(v)) return null;
   v = v.replace(/^@/, "").toLowerCase();
   if (!USERNAME_RE.test(v) || RESERVED.has(v)) return null;
@@ -96,7 +96,7 @@ export function parseCsvText(text: string): Record<string, string>[] {
   const clean = text.replace(/^\uFEFF/, "");
   const firstLine = clean.split(/\r?\n/, 1)[0] ?? "";
   const counts = [";", ",", "\t"].map((d) => [d, firstLine.split(d).length] as const);
-  const delim = counts.sort((a, b) => b[1] - a[1])[0][0];
+  const delim = counts.sort((a, b) => b[1] - a[1])[0]![0];
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";

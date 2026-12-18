@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useMemo, useState, useCallback, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { openShortcutsHelp } from "@/hooks/useGlobalShortcutsHelp";
 
@@ -27,7 +27,7 @@ import { resolveRouteVisibility, resolveNavGroupVisibility } from "@/config/menu
 import {
   X, ChevronRight, Search, Star, Clock, Pin, Lock, Sun, Monitor, Moon,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTheme } from "next-themes";
 
 import {
@@ -41,7 +41,7 @@ import { SidebarNavItem } from "./sidebar/SidebarNavItem";
 interface WatidySidebarProps {
   open: boolean;
   onClose: () => void;
-  onOpen?: () => void;
+  onOpen?: (() => void) | undefined;
 }
 
 const STORAGE_KEY_GROUPS = "watidy.sidebar.expandedGroups";
@@ -55,7 +55,7 @@ function NavBadge({ count }: { count: number }) {
   );
 }
 
-function ItemTag({ isPro, isBeta }: { isPro?: boolean; isBeta?: boolean }) {
+function ItemTag({ isPro, isBeta }: { isPro?: boolean | undefined; isBeta?: boolean | undefined }) {
   if (isPro)
     return (
       <Badge variant="outline" className="ml-1 h-4 px-1.5 text-[10px] font-semibold border-amber-500/40 text-amber-500">
@@ -87,10 +87,10 @@ function SidebarFooter() {
       <button
         type="button"
         onClick={() => openShortcutsHelp()}
-        className="w-full flex items-center justify-center gap-1.5 text-[11px] text-sidebar-foreground/55 hover:text-sidebar-foreground transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        className="w-full flex items-center justify-center gap-1.5 text-[11px] text-sidebar-foreground/55 hover:text-sidebar-foreground transition-colors rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
       >
         <span>Prima</span>
-        <kbd className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded border border-sidebar-border bg-sidebar-accent text-[10px] font-semibold text-sidebar-foreground/70">
+        <kbd className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-xs border border-sidebar-border bg-sidebar-accent text-[10px] font-semibold text-sidebar-foreground/70">
           ?
         </kbd>
         <span>para ver os atalhos</span>
@@ -110,7 +110,7 @@ function SidebarFooter() {
               className={cn(
                 "flex-1 flex items-center justify-center h-7 rounded-full transition-colors",
                 active
-                  ? "bg-background text-sidebar-foreground shadow-sm"
+                  ? "bg-background text-sidebar-foreground shadow-xs"
                   : "text-sidebar-foreground/55 hover:text-sidebar-foreground",
               )}
             >
@@ -218,7 +218,7 @@ export function WatidySidebar({ open, onClose }: WatidySidebarProps) {
     if (!activeMegaFromRoute) return;
     setExpandedGroups((p) => {
       if (activeMegaFromRoute === "inicio") {
-        return p.inicio ? p : { ...p, inicio: true };
+        return p["inicio"] ? p : { ...p, inicio: true };
       }
       const next: Record<string, boolean> = { ...p };
       for (const key of Object.keys(next)) {
@@ -295,7 +295,7 @@ export function WatidySidebar({ open, onClose }: WatidySidebarProps) {
     [megaGroups, getBadge],
   );
 
-  const userName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Utilizador";
+  const userName = user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "Utilizador";
   const userInitials = userName.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase();
   const workspaceName = storeSettings?.store_name || currentWorkspace?.name || "Workspace";
   const logoUrl = storeSettings?.logo_url;
@@ -338,7 +338,7 @@ export function WatidySidebar({ open, onClose }: WatidySidebarProps) {
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFavorite(item.key); }}
           aria-label={fav ? "Desafixar dos favoritos" : "Fixar nos favoritos"}
           className={cn(
-            "absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded transition-opacity",
+            "absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-xs transition-opacity",
             fav
               ? "opacity-100 text-amber-400 hover:text-amber-300"
               : "opacity-0 group-hover:opacity-100 text-sidebar-foreground/40 hover:text-sidebar-foreground",
@@ -368,7 +368,7 @@ export function WatidySidebar({ open, onClose }: WatidySidebarProps) {
 
   return (
     <>
-      {open && <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden" onClick={onClose} />}
+      {open && <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 lg:hidden" onClick={onClose} />}
 
       <aside
         role="navigation"
@@ -386,7 +386,7 @@ export function WatidySidebar({ open, onClose }: WatidySidebarProps) {
           </div>
           <button
             onClick={onClose}
-            className="lg:hidden p-1 rounded hover:bg-sidebar-accent text-sidebar-foreground/50"
+            className="lg:hidden p-1 rounded-xs hover:bg-sidebar-accent text-sidebar-foreground/50"
             aria-label="Fechar"
           >
             <X className="w-4 h-4" />
@@ -403,7 +403,7 @@ export function WatidySidebar({ open, onClose }: WatidySidebarProps) {
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="Pesquisar..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md bg-sidebar-accent/50 border border-sidebar-border text-sidebar-foreground placeholder:text-sidebar-foreground/30 focus:outline-none focus:ring-1 focus:ring-sidebar-primary/50"
+              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md bg-sidebar-accent/50 border border-sidebar-border text-sidebar-foreground placeholder:text-sidebar-foreground/30 focus:outline-hidden focus:ring-1 focus:ring-sidebar-primary/50"
             />
           </div>
         </div>
@@ -429,7 +429,7 @@ export function WatidySidebar({ open, onClose }: WatidySidebarProps) {
             const color = megaGroupColor(mg.key);
             const HeaderIcon = mg.icon;
             const count = megaBadge(mg.key);
-            const locked = (mg as { _visibility?: { lockedByPlan: boolean } })._visibility?.lockedByPlan ?? false;
+            const locked = (mg as { _visibility?: { lockedByPlan: boolean } | undefined })._visibility?.lockedByPlan ?? false;
             const sections = filterSections(mg.sections);
             const open = isMegaOpen(mg.key);
             const isActiveRoute = activeMegaFromRoute === mg.key;

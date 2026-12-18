@@ -9,22 +9,22 @@ interface Visit {
   scheduled_at: string;
   visit_status: string;
   security_systems?: {
-    system_type?: string;
-    security_installation_sites?: { site_name?: string };
-  };
-  security_maintenance_plans?: { frequency_type?: string };
+    system_type?: string | undefined;
+    security_installation_sites?: { site_name?: string | undefined } | undefined;
+  } | undefined;
+  security_maintenance_plans?: { frequency_type?: string | undefined } | undefined;
 }
 
 interface Plan {
   id: string;
-  next_visit_at?: string;
-  frequency_type?: string;
-  status?: string;
+  next_visit_at?: string | undefined;
+  frequency_type?: string | undefined;
+  status?: string | undefined;
   security_systems?: {
-    system_type?: string;
-    security_installation_sites?: { site_name?: string };
-  };
-  security_contracts?: { contract_type?: string; contract_status?: string };
+    system_type?: string | undefined;
+    security_installation_sites?: { site_name?: string | undefined } | undefined;
+  } | undefined;
+  security_contracts?: { contract_type?: string | undefined; contract_status?: string | undefined } | undefined;
 }
 
 interface Props {
@@ -38,8 +38,8 @@ interface Alert {
   severity: "critical" | "warning" | "info";
   title: string;
   description: string;
-  visitId?: string;
-  planId?: string;
+  visitId?: string | undefined;
+  planId?: string | undefined;
 }
 
 export function SecuritySLAAlerts({ visits, plans, onVisitClick }: Props) {
@@ -153,18 +153,18 @@ export function SecuritySLAAlerts({ visits, plans, onVisitClick }: Props) {
             }`}
           >
             {alert.severity === "critical" ? (
-              <AlertTriangle className="h-4 w-4 text-destructive mt-0.5 flex-shrink-0" />
+              <AlertTriangle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
             ) : alert.severity === "warning" ? (
-              <Clock className="h-4 w-4 text-yellow-600 mt-0.5 flex-shrink-0" />
+              <Clock className="h-4 w-4 text-yellow-600 mt-0.5 shrink-0" />
             ) : (
-              <Bell className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+              <Bell className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
             )}
             <div className="flex-1 min-w-0">
               <p className="font-medium text-xs">{alert.title}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{alert.description}</p>
             </div>
             {alert.visitId && (
-              <Button variant="ghost" size="icon" className="h-7 w-7 flex-shrink-0" onClick={() => onVisitClick(alert.visitId!)}>
+              <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={() => onVisitClick(alert.visitId!)}>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             )}

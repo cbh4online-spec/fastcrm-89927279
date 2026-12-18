@@ -96,7 +96,7 @@ export const REMINDER_SKIP_REASON: Record<Exclude<ReminderDecision, "wait" | "se
 
 export interface CalendarOption {
   id: string;
-  created_by?: string | null;
+  created_by?: string | null | undefined;
 }
 
 /**
@@ -112,5 +112,5 @@ export function pickDefaultCalendarId(
   if (calendars.length === 0) return null;
   if (lastUsedId && calendars.some((c) => c.id === lastUsedId)) return lastUsedId;
   const own = userId ? calendars.find((c) => c.created_by === userId) : undefined;
-  return (own ?? calendars[0]).id;
+  return (own ?? calendars[0])!.id;
 }

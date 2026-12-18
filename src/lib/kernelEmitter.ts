@@ -10,17 +10,17 @@ export async function emitKernelEvent(params: {
   type: string;
   entity_kind: string;
   entity_id: string;
-  actor_type?: string;
-  actor_id?: string;
-  payload?: Record<string, unknown>;
-  source_module?: string;
-  source_route?: string;
-  idempotency_key?: string;
-  correlation_id?: string;
-  causation_id?: string;
-  occurred_at?: string;
-  schema_version?: number;
-  metadata?: Record<string, unknown>;
+  actor_type?: string | undefined;
+  actor_id?: string | undefined;
+  payload?: Record<string, unknown> | undefined;
+  source_module?: string | undefined;
+  source_route?: string | undefined;
+  idempotency_key?: string | undefined;
+  correlation_id?: string | undefined;
+  causation_id?: string | undefined;
+  occurred_at?: string | undefined;
+  schema_version?: number | undefined;
+  metadata?: Record<string, unknown> | undefined;
 }) {
   try {
     const correlation_id = params.correlation_id ?? generateRequestId();

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, Loader2 } from "lucide-react";
 import { useCreateRenewalContract, useCreateRenewalItem } from "@/hooks/useRenewals";
@@ -14,15 +14,15 @@ interface ProposalToRenewalCTAProps {
     name: string;
     quantity: number;
     unit_price: number;
-    cost_price?: number;
-    description?: string;
-    product_id?: string | null;
+    cost_price?: number | undefined;
+    description?: string | undefined;
+    product_id?: string | null | undefined;
     product?: {
       id: string;
       name: string;
-      category?: string | null;
-    } | null;
-  }>;
+      category?: string | null | undefined;
+    } | null | undefined;
+  }> | undefined;
 }
 
 // Map product categories to renewal item types
@@ -47,7 +47,7 @@ const CATEGORY_TO_RENEWAL_TYPE: Record<string, RenewalItemType> = {
   subscrição: "subscription",
 };
 
-function detectItemType(item: { name: string; product?: { category?: string | null } | null }): RenewalItemType | null {
+function detectItemType(item: { name: string; product?: { category?: string | null | undefined } | null | undefined }): RenewalItemType | null {
   const category = item.product?.category?.toLowerCase() || "";
   const name = item.name.toLowerCase();
 
@@ -96,8 +96,8 @@ export function ProposalToRenewalCTA({ proposal, proposalItems = [] }: ProposalT
       for (const item of renewableItems) {
         const metaJson: Record<string, unknown> = {};
         if (item.renewalType === "hours_pack") {
-          metaJson.hours_included = item.quantity;
-          metaJson.hours_remaining = item.quantity;
+          metaJson["hours_included"] = item.quantity;
+          metaJson["hours_remaining"] = item.quantity;
         }
 
         await createItem.mutateAsync({

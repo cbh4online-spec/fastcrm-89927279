@@ -121,7 +121,7 @@ function OnboardingsList({ statusFilter }: { statusFilter: "active" | "archive" 
     <div className="space-y-3">
       {filtered.map((ob) => {
         const daysLeft = ob.expected_end_date ? differenceInDays(new Date(ob.expected_end_date), new Date()) : null;
-        const badge = STATUS_BADGE[ob.status] || STATUS_BADGE.pending;
+        const badge = STATUS_BADGE[ob.status] || STATUS_BADGE["pending"];
 
         return (
           <Collapsible key={ob.id} open={expandedId === ob.id} onOpenChange={(open) => setExpandedId(open ? ob.id : null)}>
@@ -136,7 +136,7 @@ function OnboardingsList({ statusFilter }: { statusFilter: "active" | "archive" 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-medium truncate">{ob.employee?.full_name || "—"}</span>
-                      <Badge variant={badge.variant} className="text-xs">{badge.label}</Badge>
+                      <Badge variant={badge!.variant} className="text-xs">{badge!.label}</Badge>
                     </div>
                     <div className="flex items-center gap-3 text-xs text-muted-foreground mt-0.5">
                       <span>{ob.employee?.job_title || ob.employee?.department || "—"}</span>
@@ -399,11 +399,11 @@ function TaskTemplatesList({ templateId }: { templateId: string }) {
   return (
     <CardContent className="border-t pt-4 space-y-3">
       {tasks?.map((t) => {
-        const meta = CATEGORY_META[t.category] || CATEGORY_META.hr;
-        const Icon = meta.icon;
+        const meta = CATEGORY_META[t.category] || CATEGORY_META["hr"];
+        const Icon = meta!.icon;
         return (
           <div key={t.id} className="flex items-center gap-3 text-sm group">
-            <Icon className={`h-4 w-4 ${meta.color} shrink-0`} />
+            <Icon className={`h-4 w-4 ${meta!.color} shrink-0`} />
             <span className="flex-1">{t.title}</span>
             <span className="text-xs text-muted-foreground">Dia {t.due_days}</span>
             <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 h-6 px-2 text-xs text-destructive"
@@ -476,7 +476,7 @@ function StartOnboardingDialog() {
     if (!employeeId || !workspaceId) return;
     const result = await buddyMatch.mutateAsync({ new_employee_id: employeeId, workspace_id: workspaceId });
     setBuddyMatches(result.matches || []);
-    if (result.matches?.length > 0) setBuddyId(result.matches[0].employee_id);
+    if (result.matches?.length > 0) setBuddyId(result.matches[0]!.employee_id);
   };
 
   const handleSubmit = () => {

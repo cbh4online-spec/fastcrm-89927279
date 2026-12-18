@@ -62,12 +62,12 @@ function offerNode(product: CommerceProduct, url: string) {
 
 export interface SchemaBuildInput {
   product: CommerceProduct;
-  ai?: Partial<ProductAICommerce> | null;
+  ai?: Partial<ProductAICommerce> | null | undefined;
   baseUrl: string;
   workspaceSlug: string;
-  organizationName?: string | null;
-  organizationUrl?: string | null;
-  breadcrumbs?: { name: string; url: string }[];
+  organizationName?: string | null | undefined;
+  organizationUrl?: string | null | undefined;
+  breadcrumbs?: { name: string; url: string }[] | undefined;
 }
 
 /** Devolve um array de nós JSON-LD (Product/Offer, Organization, Breadcrumb, FAQ). */
@@ -100,23 +100,23 @@ export function buildProductJsonLd(input: SchemaBuildInput): Record<string, unkn
   };
 
   if (schemaType === "SoftwareApplication") {
-    base.applicationCategory = ai?.ai_category || product.category || "BusinessApplication";
-    if (product.languages?.length) base.inLanguage = product.languages;
+    base["applicationCategory"] = ai?.ai_category || product.category || "BusinessApplication";
+    if (product.languages?.length) base["inLanguage"] = product.languages;
   }
   if (schemaType === "Product") {
-    if (product.category) base.category = product.category;
+    if (product.category) base["category"] = product.category;
     if (product.product_condition) {
-      base.itemCondition =
+      base["itemCondition"] =
         product.product_condition === "new"
           ? "https://schema.org/NewCondition"
           : "https://schema.org/UsedCondition";
     }
   }
   if (schemaType === "Service" && (product.brand || input.organizationName)) {
-    base.provider = { "@type": "Organization", name: product.brand || input.organizationName };
+    base["provider"] = { "@type": "Organization", name: product.brand || input.organizationName };
   }
   if (schemaType === "Course" && (product.brand || input.organizationName)) {
-    base.provider = { "@type": "Organization", name: product.brand || input.organizationName };
+    base["provider"] = { "@type": "Organization", name: product.brand || input.organizationName };
   }
 
   nodes.push(base);

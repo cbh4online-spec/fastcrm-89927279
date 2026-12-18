@@ -40,7 +40,7 @@ export function OpportunityKPICards() {
     return (
       <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3">
         {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <div key={i} className="rounded-2xl border border-border bg-card p-4 shadow-xs">
             <Skeleton className="h-4 w-20 mb-3" />
             <Skeleton className="h-7 w-16" />
           </div>
@@ -56,7 +56,7 @@ export function OpportunityKPICards() {
         return (
           <div
             key={card.title}
-            className="rounded-2xl border border-border bg-card p-4 shadow-sm flex flex-col gap-2 min-w-0"
+            className="rounded-2xl border border-border bg-card p-4 shadow-xs flex flex-col gap-2 min-w-0"
           >
             <div className="flex items-start justify-between gap-2">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-tight line-clamp-2">

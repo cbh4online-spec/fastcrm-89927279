@@ -131,10 +131,10 @@ interface ApplicationData {
   first_name: string;
   last_name: string;
   email: string;
-  phone?: string;
-  linkedin_url?: string;
-  cover_letter_url?: string;
-  cv_url?: string;
+  phone?: string | undefined;
+  linkedin_url?: string | undefined;
+  cover_letter_url?: string | undefined;
+  cv_url?: string | undefined;
 }
 
 export function useSubmitApplication() {

@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { ExternalLink, MessageCircle, Play, ChevronDown, ChevronUp, Quote, Clock, Star, ArrowRight } from "lucide-react";
@@ -70,7 +70,7 @@ function hexToHSL(hex: string) {
 
 // Dynamic Lucide icon component — lazy loads icons by name (tree-shakable)
 const iconCache = new Map<string, React.LazyExoticComponent<React.ComponentType<LucideProps>>>();
-function DynamicIcon({ name, className, style }: { name: string; className?: string; style?: React.CSSProperties }) {
+function DynamicIcon({ name, className, style }: { name: string; className?: string | undefined; style?: React.CSSProperties | undefined }) {
   // Convert PascalCase to kebab-case for dynamicIconImports lookup
   const kebab = name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([A-Z])([A-Z][a-z])/g, "$1-$2").toLowerCase() as keyof typeof dynamicIconImports;
   if (!dynamicIconImports[kebab]) return null;
@@ -158,7 +158,7 @@ function HeroBlock({ block, primaryColor, contrastColor, index }: { block: BioBl
   ];
 
   const gradientFn = GRADIENT_VARIANTS[variantIndex % GRADIENT_VARIANTS.length];
-  const gradient = gradientFn(hsl.h, hsl.s, hsl.l);
+  const gradient = gradientFn!(hsl.h, hsl.s, hsl.l);
   const iconGradient = `linear-gradient(135deg, hsl(${hsl.h}, ${Math.min(hsl.s + 10, 100)}%, ${Math.min(hsl.l + 10, 80)}%) 0%, hsl(${(hsl.h + 20) % 360}, ${hsl.s}%, ${Math.max(hsl.l - 10, 20)}%) 100%)`;
 
   const cardStyle: React.CSSProperties = {
@@ -176,12 +176,12 @@ function HeroBlock({ block, primaryColor, contrastColor, index }: { block: BioBl
   return (
     <div className="rounded-3xl p-8 pt-6 shadow-xl text-center" style={cardStyle}>
       {(() => {
-        const heroMediaType = block.content.hero_media_type || "icon";
-        const heroImage = block.content.hero_image;
+        const heroMediaType = block.content["hero_media_type"] || "icon";
+        const heroImage = block.content["hero_image"];
 
         if (heroMediaType === "avatar" && heroImage) {
           return (
-            <div className="mx-auto -mt-6 mb-5 flex h-24 w-24 items-center justify-center rounded-full backdrop-blur-sm"
+            <div className="mx-auto -mt-6 mb-5 flex h-24 w-24 items-center justify-center rounded-full backdrop-blur-xs"
               style={{ border: `3px solid ${primaryColor}30`, boxShadow: `0 0 40px 10px ${primaryColor}25` }}
             >
               <img src={heroImage} alt="Avatar" className="h-18 w-18 rounded-full object-cover shadow-2xl" style={{ boxShadow: `0 8px 30px -3px ${primaryColor}50` }} />
@@ -197,7 +197,7 @@ function HeroBlock({ block, primaryColor, contrastColor, index }: { block: BioBl
         }
         if (icon) {
           return (
-            <div className="mx-auto -mt-6 mb-5 flex h-24 w-24 items-center justify-center rounded-full backdrop-blur-sm"
+            <div className="mx-auto -mt-6 mb-5 flex h-24 w-24 items-center justify-center rounded-full backdrop-blur-xs"
               style={{ border: `3px solid ${primaryColor}30`, boxShadow: `0 0 40px 10px ${primaryColor}25` }}
             >
               <div className="flex h-16 w-16 items-center justify-center rounded-full shadow-2xl"
@@ -290,7 +290,7 @@ function TextBlock({ block }: { block: BioBlock }) {
   const sizeClass = size === "lg" ? "text-lg" : size === "sm" ? "text-sm" : "text-base";
   const isLong = (text?.length || 0) > 100;
   return (
-    <div className={isLong ? "rounded-2xl p-5 backdrop-blur-sm" : ""} style={isLong ? { backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.08)" } : undefined}>
+    <div className={isLong ? "rounded-2xl p-5 backdrop-blur-xs" : ""} style={isLong ? { backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.08)" } : undefined}>
       <p className={`${sizeClass} text-white/90 leading-relaxed`} style={{ textAlign: align }}>
         {text}
       </p>
@@ -340,8 +340,8 @@ function SocialBlock({ block, primaryColor }: { block: BioBlock; primaryColor: s
   ];
 
   platformDefs.forEach(p => { if (content[p.key]) socialMap[p.key] = content[p.key]; });
-  if (Array.isArray(content.links)) {
-    content.links.forEach((link: any) => {
+  if (Array.isArray(content["links"])) {
+    content["links"].forEach((link: any) => {
       if (link.platform && link.url) socialMap[link.platform] = link.url;
     });
   }
@@ -350,12 +350,12 @@ function SocialBlock({ block, primaryColor }: { block: BioBlock; primaryColor: s
 
   return (
     <div>
-      {content.title && <p className="text-white/50 text-xs text-center mb-4 font-semibold uppercase tracking-wider">{content.title}</p>}
+      {content["title"] && <p className="text-white/50 text-xs text-center mb-4 font-semibold uppercase tracking-wider">{content["title"]}</p>}
       <div className="flex items-center justify-center gap-3 py-2">
         {socials.map((s) => (
           <a
             key={s.key}
-            href={socialMap[s.key].startsWith("http") ? socialMap[s.key] : s.prefix + socialMap[s.key]}
+            href={socialMap[s.key]!.startsWith("http") ? socialMap[s.key] : s.prefix + socialMap[s.key]}
             target="_blank"
             rel="noopener noreferrer"
             className="group relative w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110"
@@ -372,7 +372,7 @@ function SocialBlock({ block, primaryColor }: { block: BioBlock; primaryColor: s
 }
 
 function DividerBlock({ block, primaryColor }: { block: BioBlock; primaryColor: string }) {
-  const style = block.content.style || "line";
+  const style = block.content["style"] || "line";
   if (style === "space") return <div className="h-6" />;
   if (style === "dots") return <div className="flex justify-center gap-2 py-3">{[0,1,2].map(i => <div key={i} className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: primaryColor + "50" }} />)}</div>;
   return <hr className="border-t border-white/10 my-2" />;
@@ -395,19 +395,19 @@ function VideoBlock({ block }: { block: BioBlock }) {
 
 function FAQBlock({ block, primaryColor }: { block: BioBlock; primaryColor: string }) {
   const content = block.content;
-  const items = content.items || (content.question ? [{ question: content.question, answer: content.answer }] : []);
+  const items = content["items"] || (content["question"] ? [{ question: content["question"], answer: content["answer"] }] : []);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   return (
     <div className="space-y-2.5 w-full">
       {items.map((item: any, i: number) => (
-        <div key={i} className="rounded-2xl overflow-hidden backdrop-blur-sm transition-all duration-300" style={{ backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
+        <div key={i} className="rounded-2xl overflow-hidden backdrop-blur-xs transition-all duration-300" style={{ backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
           <button
             className="w-full flex items-center justify-between px-5 py-4 text-left text-white font-semibold text-sm"
             onClick={() => setOpenIndex(openIndex === i ? null : i)}
           >
             <span>{item.question}</span>
             <ChevronDown 
-              className="w-4 h-4 flex-shrink-0 transition-transform duration-300" 
+              className="w-4 h-4 shrink-0 transition-transform duration-300" 
               style={{ color: primaryColor, transform: openIndex === i ? "rotate(180deg)" : "rotate(0deg)" }}
             />
           </button>
@@ -425,13 +425,13 @@ function FAQBlock({ block, primaryColor }: { block: BioBlock; primaryColor: stri
 
 function TestimonialsBlock({ block, primaryColor }: { block: BioBlock; primaryColor: string }) {
   const content = block.content;
-  const items = content.items || (content.text ? [{ text: content.text, author: content.author }] : []);
+  const items = content["items"] || (content["text"] ? [{ text: content["text"], author: content["author"] }] : []);
   return (
     <div className="space-y-3 w-full">
       {items.map((item: any, i: number) => {
         const initials = (item.author || "C").split(" ").map((w: string) => w[0]).join("").substring(0, 2).toUpperCase();
         return (
-          <div key={i} className="rounded-2xl p-5 backdrop-blur-sm transition-all duration-300 hover:scale-[1.01]" style={{ backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
+          <div key={i} className="rounded-2xl p-5 backdrop-blur-xs transition-all duration-300 hover:scale-[1.01]" style={{ backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
             {/* Stars */}
             <div className="flex gap-0.5 mb-3">
               {[1, 2, 3, 4, 5].map((s) => (
@@ -481,7 +481,7 @@ function CountdownBlock({ block, primaryColor, contrastColor }: { block: BioBloc
       {label && <p className="text-white/80 text-sm mb-3 font-medium">{label}</p>}
       <div className="flex justify-center gap-3">
         {(["days", "hours", "minutes", "seconds"] as const).map((unit) => (
-          <div key={unit} className="rounded-2xl px-4 py-3 min-w-[65px] backdrop-blur-sm" style={{ backgroundColor: primaryColor + "25", border: `1px solid ${primaryColor}20` }}>
+          <div key={unit} className="rounded-2xl px-4 py-3 min-w-[65px] backdrop-blur-xs" style={{ backgroundColor: primaryColor + "25", border: `1px solid ${primaryColor}20` }}>
             <div className="text-2xl font-bold text-white">{timeLeft[unit]}</div>
             <div className="text-[10px] text-white/50 uppercase font-medium">{unit === "days" ? "Dias" : unit === "hours" ? "Hrs" : unit === "minutes" ? "Min" : "Seg"}</div>
           </div>
@@ -496,7 +496,7 @@ function FeatureBlock({ block, primaryColor }: { block: BioBlock; primaryColor: 
   const featureDescription = description || subtitle;
   const hsl = hexToHSL(primaryColor);
   return (
-    <div className="w-full rounded-2xl p-6 backdrop-blur-sm" style={{ backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
+    <div className="w-full rounded-2xl p-6 backdrop-blur-xs" style={{ backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
       {(title || icon) && (
         <div className="flex items-center gap-3 mb-4">
           {icon && (
@@ -520,7 +520,7 @@ function FeatureBlock({ block, primaryColor }: { block: BioBlock; primaryColor: 
         <ul className="space-y-2.5">
           {items.map((item: any, i: number) => (
             <li key={i} className="flex items-start gap-2.5 text-white/80 text-sm">
-              <Star className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: primaryColor }} />
+              <Star className="w-4 h-4 mt-0.5 shrink-0" style={{ color: primaryColor }} />
               <span>{typeof item === "string" ? item : item.text}</span>
             </li>
           ))}
@@ -550,13 +550,13 @@ function FormBlock({ block, page, primaryColor, contrastColor }: { block: BioBlo
         device: /Mobile|Android/i.test(navigator.userAgent) ? "mobile" : "desktop",
       } as any);
 
-      if (formData.email || formData.phone) {
+      if (formData["email"] || formData["phone"]) {
         await supabase.from("contacts").insert({
           workspace_id: page.workspace_id,
-          first_name: formData.name?.split(" ")[0] || "",
-          last_name: formData.name?.split(" ").slice(1).join(" ") || "",
-          email: formData.email || null,
-          phone: formData.phone || null,
+          first_name: formData["name"]?.split(" ")[0] || "",
+          last_name: formData["name"]?.split(" ").slice(1).join(" ") || "",
+          email: formData["email"] || null,
+          phone: formData["phone"] || null,
           source: "bio_page",
           notes: `Via Bio: ${page.name}`,
         } as any);
@@ -573,7 +573,7 @@ function FormBlock({ block, page, primaryColor, contrastColor }: { block: BioBlo
 
   if (submitted) {
     return (
-      <div className="text-center py-6 px-4 rounded-2xl backdrop-blur-sm" style={{ backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
+      <div className="text-center py-6 px-4 rounded-2xl backdrop-blur-xs" style={{ backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
         <p className="text-white font-semibold">{success_message}</p>
       </div>
     );
@@ -582,7 +582,7 @@ function FormBlock({ block, page, primaryColor, contrastColor }: { block: BioBlo
   const fieldLabels: Record<string, string> = { name: "Nome", email: "Email", phone: "Telefone", message: "Mensagem" };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full rounded-2xl p-6 space-y-3 backdrop-blur-sm" style={{ backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
+    <form onSubmit={handleSubmit} className="w-full rounded-2xl p-6 space-y-3 backdrop-blur-xs" style={{ backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
       {title && <h3 className="text-white font-bold text-center mb-3">{title}</h3>}
       {fields.map((field: string) => (
         <input
@@ -592,7 +592,7 @@ function FormBlock({ block, page, primaryColor, contrastColor }: { block: BioBlo
           required={field === "email" || field === "name"}
           value={formData[field] || ""}
           onChange={(e) => setFormData((d) => ({ ...d, [field]: e.target.value }))}
-          className="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-white/40 border border-white/10 focus:border-white/30 focus:outline-none text-sm transition-colors"
+          className="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-white/40 border border-white/10 focus:border-white/30 focus:outline-hidden text-sm transition-colors"
         />
       ))}
       <button
@@ -650,7 +650,7 @@ export default function PublicBioPage() {
       const { data: pageData, error: pageError } = await supabase
         .from("bio_pages")
         .select("*")
-        .eq("workspace_id", workspace.id)
+        .eq("workspace_id", workspace.id!)
         .eq("slug", pageSlug)
         .eq("status", "live")
         .maybeSingle();
@@ -676,9 +676,9 @@ export default function PublicBioPage() {
   const bgStyle = useMemo(() => {
     const bg = page?.background_style;
     if (!bg) return { background: `linear-gradient(135deg, #0f0f23 0%, ${primaryColor}22 50%, #0f0f23 100%)` };
-    if (bg.type === "gradient" && bg.value) return { background: bg.value };
-    if (bg.type === "color" && bg.value) return { backgroundColor: bg.value };
-    if (bg.type === "image" && bg.value) return { backgroundImage: `url(${bg.value})`, backgroundSize: "cover", backgroundPosition: "center" };
+    if (bg["type"] === "gradient" && bg["value"]) return { background: bg["value"] };
+    if (bg["type"] === "color" && bg["value"]) return { backgroundColor: bg["value"] };
+    if (bg["type"] === "image" && bg["value"]) return { backgroundImage: `url(${bg["value"]})`, backgroundSize: "cover", backgroundPosition: "center" };
     return { background: `linear-gradient(135deg, #0f0f23 0%, ${primaryColor}22 50%, #0f0f23 100%)` };
   }, [page?.background_style, primaryColor]);
 

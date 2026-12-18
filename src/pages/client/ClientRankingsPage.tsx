@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { useClientAuth } from "@/hooks/client-portal/useClientAuth";
 import { useProductRankings, RankingPeriod } from "@/hooks/client-portal/useProductRankings";
@@ -83,7 +83,7 @@ export default function ClientRankingsPage() {
         ) : (
           <div className="space-y-3">
             {rankings.map((ranking, index) => (
-              <Card key={ranking.product_id} className="hover:shadow-sm transition-shadow">
+              <Card key={ranking.product_id} className="hover:shadow-xs transition-shadow">
                 <CardContent className="flex items-center gap-4 py-4">
                   {/* Rank */}
                   <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center shrink-0">

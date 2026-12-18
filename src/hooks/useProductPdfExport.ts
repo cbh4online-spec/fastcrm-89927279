@@ -6,9 +6,9 @@ import type { Product, ProductImage } from "@/types/product";
 interface WorkspaceInfo {
   id: string;
   name: string;
-  email?: string | null;
-  phone?: string | null;
-  website?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  website?: string | null | undefined;
 }
 
 interface UseProductPdfExportReturn {
@@ -67,7 +67,7 @@ export function useProductPdfExport(): UseProductPdfExportReturn {
       const successColor = [34, 197, 94];
 
       // Header with workspace name
-      pdf.setFillColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+      pdf.setFillColor(primaryColor[0]!, primaryColor[1]!, primaryColor[2]!);
       pdf.rect(0, 0, pageWidth, 25, "F");
       
       pdf.setTextColor(255, 255, 255);
@@ -78,7 +78,7 @@ export function useProductPdfExport(): UseProductPdfExportReturn {
       yPosition = 35;
 
       // Product Name
-      pdf.setTextColor(textColor[0], textColor[1], textColor[2]);
+      pdf.setTextColor(textColor[0]!, textColor[1]!, textColor[2]!);
       pdf.setFontSize(24);
       pdf.setFont("helvetica", "bold");
       
@@ -91,7 +91,7 @@ export function useProductPdfExport(): UseProductPdfExportReturn {
         pdf.setFillColor(229, 231, 235);
         pdf.roundedRect(margin, yPosition - 5, pdf.getTextWidth(product.category) + 8, 8, 2, 2, "F");
         pdf.setFontSize(10);
-        pdf.setTextColor(textColor[0], textColor[1], textColor[2]);
+        pdf.setTextColor(textColor[0]!, textColor[1]!, textColor[2]!);
         pdf.text(product.category, margin + 4, yPosition);
         yPosition += 10;
       }
@@ -99,7 +99,7 @@ export function useProductPdfExport(): UseProductPdfExportReturn {
       // Price
       if (product.base_price > 0) {
         pdf.setFontSize(20);
-        pdf.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+        pdf.setTextColor(primaryColor[0]!, primaryColor[1]!, primaryColor[2]!);
         pdf.setFont("helvetica", "bold");
         pdf.text(formatCurrency(product.base_price, product.currency), margin, yPosition + 5);
         yPosition += 15;
@@ -110,7 +110,7 @@ export function useProductPdfExport(): UseProductPdfExportReturn {
       // Product Image (first image if available)
       if (images.length > 0) {
         try {
-          const img = await loadImage(images[0].url);
+          const img = await loadImage(images[0]!.url);
           const imgMaxWidth = contentWidth;
           const imgMaxHeight = 60;
           
@@ -133,7 +133,7 @@ export function useProductPdfExport(): UseProductPdfExportReturn {
 
       // Short Description
       if (product.short_description) {
-        pdf.setTextColor(mutedColor[0], mutedColor[1], mutedColor[2]);
+        pdf.setTextColor(mutedColor[0]!, mutedColor[1]!, mutedColor[2]!);
         pdf.setFontSize(12);
         pdf.setFont("helvetica", "normal");
         const descLines = pdf.splitTextToSize(product.short_description, contentWidth);
@@ -143,7 +143,7 @@ export function useProductPdfExport(): UseProductPdfExportReturn {
 
       // Commercial Description
       if (product.commercial_description) {
-        pdf.setTextColor(textColor[0], textColor[1], textColor[2]);
+        pdf.setTextColor(textColor[0]!, textColor[1]!, textColor[2]!);
         pdf.setFontSize(14);
         pdf.setFont("helvetica", "bold");
         pdf.text("Descrição", margin, yPosition);
@@ -151,7 +151,7 @@ export function useProductPdfExport(): UseProductPdfExportReturn {
 
         pdf.setFontSize(11);
         pdf.setFont("helvetica", "normal");
-        pdf.setTextColor(mutedColor[0], mutedColor[1], mutedColor[2]);
+        pdf.setTextColor(mutedColor[0]!, mutedColor[1]!, mutedColor[2]!);
         const commercialLines = pdf.splitTextToSize(product.commercial_description, contentWidth);
         
         // Check if we need a new page
@@ -173,7 +173,7 @@ export function useProductPdfExport(): UseProductPdfExportReturn {
           yPosition = margin;
         }
 
-        pdf.setTextColor(textColor[0], textColor[1], textColor[2]);
+        pdf.setTextColor(textColor[0]!, textColor[1]!, textColor[2]!);
         pdf.setFontSize(14);
         pdf.setFont("helvetica", "bold");
         pdf.text("Benefícios", margin, yPosition);
@@ -190,11 +190,11 @@ export function useProductPdfExport(): UseProductPdfExportReturn {
           }
 
           // Checkmark
-          pdf.setTextColor(successColor[0], successColor[1], successColor[2]);
+          pdf.setTextColor(successColor[0]!, successColor[1]!, successColor[2]!);
           pdf.text("✓", margin, yPosition);
           
           // Benefit text
-          pdf.setTextColor(textColor[0], textColor[1], textColor[2]);
+          pdf.setTextColor(textColor[0]!, textColor[1]!, textColor[2]!);
           const benefitLines = pdf.splitTextToSize(benefit, contentWidth - 10);
           pdf.text(benefitLines, margin + 8, yPosition);
           yPosition += benefitLines.length * 5 + 3;
@@ -217,14 +217,14 @@ export function useProductPdfExport(): UseProductPdfExportReturn {
         
         pdf.roundedRect(margin, yPosition, contentWidth, boxHeight, 3, 3, "F");
         
-        pdf.setTextColor(textColor[0], textColor[1], textColor[2]);
+        pdf.setTextColor(textColor[0]!, textColor[1]!, textColor[2]!);
         pdf.setFontSize(12);
         pdf.setFont("helvetica", "bold");
         pdf.text("Condições", margin + 8, yPosition + 8);
         
         pdf.setFontSize(10);
         pdf.setFont("helvetica", "normal");
-        pdf.setTextColor(mutedColor[0], mutedColor[1], mutedColor[2]);
+        pdf.setTextColor(mutedColor[0]!, mutedColor[1]!, mutedColor[2]!);
         pdf.text(conditionsLines, margin + 8, yPosition + 16);
         
         yPosition += boxHeight + 10;
@@ -235,7 +235,7 @@ export function useProductPdfExport(): UseProductPdfExportReturn {
       pdf.setDrawColor(229, 231, 235);
       pdf.line(margin, footerY - 5, pageWidth - margin, footerY - 5);
       
-      pdf.setTextColor(mutedColor[0], mutedColor[1], mutedColor[2]);
+      pdf.setTextColor(mutedColor[0]!, mutedColor[1]!, mutedColor[2]!);
       pdf.setFontSize(9);
       pdf.setFont("helvetica", "normal");
       

@@ -23,14 +23,14 @@ interface Props {
   cart: any;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  workspaceSlug?: string;
+  workspaceSlug?: string | undefined;
 }
 
 export function StoreAbandonedCartDetail({ cart, open, onOpenChange, workspaceSlug }: Props) {
   if (!cart) return null;
 
   const items = (cart.items || []) as any[];
-  const status = recoveryStatusLabels[cart.recovery_status] || recoveryStatusLabels.abandoned;
+  const status = recoveryStatusLabels[cart.recovery_status] || recoveryStatusLabels["abandoned"];
 
   const recoveryUrl = cart.recovery_token && workspaceSlug
     ? `${window.location.origin}/store/${workspaceSlug}/recover/${cart.recovery_token}`
@@ -56,7 +56,7 @@ export function StoreAbandonedCartDetail({ cart, open, onOpenChange, workspaceSl
         <div className="space-y-5">
           {/* Status */}
           <div className="flex items-center gap-2">
-            <Badge variant={status.variant}>{status.label}</Badge>
+            <Badge variant={status!.variant}>{status!.label}</Badge>
             {cart.recovery_attempts > 0 && (
               <Badge variant="outline" className="text-xs">{cart.recovery_attempts} tentativa(s)</Badge>
             )}
@@ -152,7 +152,7 @@ export function StoreAbandonedCartDetail({ cart, open, onOpenChange, workspaceSl
             <div className="space-y-2">
               <h4 className="text-sm font-semibold text-muted-foreground">Link de Recuperação</h4>
               <div className="flex gap-2">
-                <code className="flex-1 text-xs bg-muted px-3 py-2 rounded break-all">{recoveryUrl}</code>
+                <code className="flex-1 text-xs bg-muted px-3 py-2 rounded-xs break-all">{recoveryUrl}</code>
                 <Button variant="outline" size="icon" onClick={copyRecoveryLink}>
                   <Copy className="h-4 w-4" />
                 </Button>

@@ -15,7 +15,7 @@ export interface ConversationContact {
   phone: string | null;
   company: string | null;
   /** Empresa a que o contacto está ligado (contacts.company_id); só vem na consulta de uma conversa. */
-  linked_company?: { id: string; name: string } | null;
+  linked_company?: { id: string; name: string } | null | undefined;
 }
 
 export interface ConversationCompany {
@@ -30,7 +30,7 @@ export interface ConversationLead {
   phone: string | null;
   status: string;
   /** Empresa escrita na ficha do lead; só vem na consulta de uma conversa. */
-  company_name?: string | null;
+  company_name?: string | null | undefined;
 }
 
 export interface ConversationOpportunity {
@@ -54,45 +54,45 @@ export interface Conversation {
   last_message_at: string | null;
   last_message_preview: string | null;
   /** Etiquetas da conversa escolhidas pela equipa. */
-  user_tags?: string[] | null;
+  user_tags?: string[] | null | undefined;
   /** Adiamento (ver src/lib/inbox/snooze.ts); só existem depois da migração 20261207130000. */
-  snoozed_until?: string | null;
-  snoozed_at?: string | null;
-  last_message_direction?: string | null;
+  snoozed_until?: string | null | undefined;
+  snoozed_at?: string | null | undefined;
+  last_message_direction?: string | null | undefined;
   created_at: string;
   updated_at: string;
-  lead?: ConversationLead | null;
-  contact?: ConversationContact | null;
-  company?: ConversationCompany | null;
-  opportunities?: ConversationOpportunity[];
+  lead?: ConversationLead | null | undefined;
+  contact?: ConversationContact | null | undefined;
+  company?: ConversationCompany | null | undefined;
+  opportunities?: ConversationOpportunity[] | undefined;
   /** Resolved by phone normalization when conversation has no linked lead/contact/company */
   resolved_contact?: {
     type: "lead" | "contact" | "company";
     id: string;
     name: string;
-    matched_phone?: string | null;
+    matched_phone?: string | null | undefined;
     /** True when multiple records share the same normalized phone — auto-link is skipped. */
-    ambiguous?: boolean;
-    candidates_count?: number;
-  } | null;
+    ambiguous?: boolean | undefined;
+    candidates_count?: number | undefined;
+  } | null | undefined;
   // AI Classification fields
-  ai_priority?: "high" | "medium" | "low" | null;
-  ai_intent?: "support" | "sales" | "question" | "follow_up" | "complaint" | "other" | null;
-  ai_sentiment?: "positive" | "neutral" | "negative" | null;
-  ai_classification_at?: string | null;
-  user_priority?: "high" | "medium" | "low" | null;
-  user_intent?: "support" | "sales" | "question" | "follow_up" | "complaint" | "other" | null;
-  classification_confirmed?: boolean;
-  classification_confirmed_at?: string | null;
-  classification_confirmed_by?: string | null;
+  ai_priority?: "high" | "medium" | "low" | null | undefined;
+  ai_intent?: "support" | "sales" | "question" | "follow_up" | "complaint" | "other" | null | undefined;
+  ai_sentiment?: "positive" | "neutral" | "negative" | null | undefined;
+  ai_classification_at?: string | null | undefined;
+  user_priority?: "high" | "medium" | "low" | null | undefined;
+  user_intent?: "support" | "sales" | "question" | "follow_up" | "complaint" | "other" | null | undefined;
+  classification_confirmed?: boolean | undefined;
+  classification_confirmed_at?: string | null | undefined;
+  classification_confirmed_by?: string | null | undefined;
 }
 
 export interface ConversationFilters {
-  status?: ConversationStatus;
-  channel?: ConversationChannel;
-  assigned_to?: string;
-  unread_only?: boolean;
-  lastMessageDirection?: "inbound" | "outbound";
+  status?: ConversationStatus | undefined;
+  channel?: ConversationChannel | undefined;
+  assigned_to?: string | undefined;
+  unread_only?: boolean | undefined;
+  lastMessageDirection?: "inbound" | "outbound" | undefined;
 }
 
 export function useConversations(filters?: ConversationFilters) {
@@ -208,7 +208,7 @@ export function useConversations(filters?: ConversationFilters) {
             if (!opportunitiesMap[opp.lead_id]) {
               opportunitiesMap[opp.lead_id] = [];
             }
-            opportunitiesMap[opp.lead_id].push({
+            opportunitiesMap[opp.lead_id]!.push({
               id: opp.id,
               title: opp.title,
               status: opp.status,
@@ -312,10 +312,10 @@ export function useLinkConversationLead() {
   const { workspaceClient } = useWorkspaceInstance();
 
   return useMutation({
-    mutationFn: async ({ conversationId, leadId, contactId }: { conversationId: string; leadId?: string; contactId?: string }) => {
+    mutationFn: async ({ conversationId, leadId, contactId }: { conversationId: string; leadId?: string | undefined; contactId?: string | undefined }) => {
       if (!leadId && !contactId) throw new Error("Falta a ficha a ligar");
       const { error } = await workspaceClient.from("conversations")
-        .update(leadId ? { lead_id: leadId } : { contact_id: contactId })
+        .update((leadId ? { lead_id: leadId } : { contact_id: contactId }) as never)
         .eq("id", conversationId);
       if (error) throw error;
       return conversationId;
@@ -333,7 +333,7 @@ export function useAssignConversation() {
   const { workspaceClient } = useWorkspaceInstance();
 
   return useMutation({
-    mutationFn: async ({ conversationId, assignTo, previousAssignedTo }: { conversationId: string; assignTo: string | null; previousAssignedTo?: string | null }) => {
+    mutationFn: async ({ conversationId, assignTo, previousAssignedTo }: { conversationId: string; assignTo: string | null; previousAssignedTo?: string | null | undefined }) => {
       const { data, error } = await workspaceClient
         .from("conversations")
         .update({ assigned_to: assignTo })
@@ -379,7 +379,7 @@ export function useUpdateConversationStatus() {
   const { workspaceClient } = useWorkspaceInstance();
 
   return useMutation({
-    mutationFn: async ({ conversationId, status, previousStatus }: { conversationId: string; status: ConversationStatus; previousStatus?: ConversationStatus }) => {
+    mutationFn: async ({ conversationId, status, previousStatus }: { conversationId: string; status: ConversationStatus; previousStatus?: ConversationStatus | undefined }) => {
       const { data, error } = await workspaceClient
         .from("conversations")
         .update({ status })
@@ -536,16 +536,16 @@ export function useUpdateConversationPriority() {
       intent,
     }: { 
       conversationId: string; 
-      priority?: "high" | "medium" | "low" | null;
-      intent?: "support" | "sales" | "question" | "follow_up" | "complaint" | "other" | null;
+      priority?: "high" | "medium" | "low" | null | undefined;
+      intent?: "support" | "sales" | "question" | "follow_up" | "complaint" | "other" | null | undefined;
     }) => {
       const updates: Record<string, unknown> = {};
-      if (priority !== undefined) updates.user_priority = priority;
-      if (intent !== undefined) updates.user_intent = intent;
+      if (priority !== undefined) updates["user_priority"] = priority;
+      if (intent !== undefined) updates["user_intent"] = intent;
 
       const { data, error } = await workspaceClient
         .from("conversations")
-        .update(updates)
+        .update(updates as never)
         .eq("id", conversationId)
         .select()
         .single();

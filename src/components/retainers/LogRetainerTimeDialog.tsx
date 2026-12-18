@@ -13,9 +13,9 @@ function minutesToInput(m: number) { return `${Math.floor(m / 60)}:${String(m % 
 
 export function LogRetainerTimeDialog({ open, onOpenChange, retainer, projects, tickets, entry }: {
   open: boolean; onOpenChange: (o: boolean) => void; retainer: ServiceRetainer;
-  projects: { id: string; title: string }[]; tickets: { id: string; subject: string; ticket_number?: string | null }[];
+  projects: { id: string; title: string }[]; tickets: { id: string; subject: string; ticket_number?: string | null | undefined }[];
   /** Quando presente, o diálogo corrige este registo em vez de criar um novo. */
-  entry?: RetainerEntry | null;
+  entry?: RetainerEntry | null | undefined;
 }) {
   const log = useLogRetainerTime();
   const update = useUpdateRetainerEntry();

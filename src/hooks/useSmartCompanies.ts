@@ -61,15 +61,15 @@ export interface SmartCompany {
 }
 
 export interface SmartCompaniesFilters {
-  search?: string;
-  temperature?: EntityTemperature | "all";
-  industry?: string | "all";
-  smartFilter?: SmartFilterType;
-  companyType?: CompanyType | "all";
-  sortBy?: string;
-  page?: number;
-  pageSize?: number;
-  archiveState?: "active" | "archived" | "all";
+  search?: string | undefined;
+  temperature?: EntityTemperature | "all" | undefined;
+  industry?: string | "all" | undefined;
+  smartFilter?: SmartFilterType | undefined;
+  companyType?: CompanyType | "all" | undefined;
+  sortBy?: string | undefined;
+  page?: number | undefined;
+  pageSize?: number | undefined;
+  archiveState?: "active" | "archived" | "all" | undefined;
 }
 
 export interface CompaniesKPIs {

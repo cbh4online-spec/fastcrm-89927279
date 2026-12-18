@@ -3,9 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 
 interface Filters {
-  moduleId?: string;
-  status?: string;
-  limit?: number;
+  moduleId?: string | undefined;
+  status?: string | undefined;
+  limit?: number | undefined;
 }
 
 export function useSystemFunctionRuns(filters: Filters = {}) {

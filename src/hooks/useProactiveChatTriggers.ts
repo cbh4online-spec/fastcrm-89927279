@@ -4,13 +4,13 @@ export interface ProactiveRule {
   trigger_type: "score_gte" | "time_on_page" | "scroll_pct" | "exit_intent" | "inactivity";
   value: number;
   message: string;
-  enabled?: boolean;
+  enabled?: boolean | undefined;
 }
 
 interface UseProactiveChatTriggersOptions {
   rules: ProactiveRule[];
-  getVisitorScore?: () => number;
-  enabled?: boolean;
+  getVisitorScore?: (() => number) | undefined;
+  enabled?: boolean | undefined;
 }
 
 export function useProactiveChatTriggers({ rules, getVisitorScore, enabled = true }: UseProactiveChatTriggersOptions) {

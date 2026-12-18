@@ -44,7 +44,7 @@ const sequenceColumns = "id,workspace_id,name,description,is_active,archived_at"
 const stepColumns = "id,workspace_id,sequence_id,position,channel,title_template,description_template,delay_days,due_time,priority,message_subject,message_body,send_mode,whatsapp_template_name,whatsapp_template_language";
 
 export class SequenceSaveError extends Error {
-  constructor(public cause: unknown, public draft: SequenceDraft) { super(sequenceErrorMessage(cause, true)); }
+  constructor(public override cause: unknown, public draft: SequenceDraft) { super(sequenceErrorMessage(cause, true)); }
 }
 
 export function useTaskSequences() {
@@ -163,7 +163,7 @@ export function useTaskSequencesData() {
   });
 }
 
-export interface StopTaskSequenceInput { relatedType: string; relatedId: string; sequenceId: string; sequenceName: string; silent?: boolean }
+export interface StopTaskSequenceInput { relatedType: string; relatedId: string; sequenceId: string; sequenceName: string; silent?: boolean | undefined }
 
 /** Única mutação para parar uma sequência num registo (RPC `task_sequence_stop`, nunca com sequência NULL). */
 export function useStopTaskSequence() {

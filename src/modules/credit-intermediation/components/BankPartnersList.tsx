@@ -154,10 +154,10 @@ export function BankPartnersList() {
         {[1, 2, 3].map(i => (
           <Card key={i} className="animate-pulse">
             <CardHeader>
-              <div className="h-5 bg-muted rounded w-32" />
+              <div className="h-5 bg-muted rounded-xs w-32" />
             </CardHeader>
             <CardContent>
-              <div className="h-4 bg-muted rounded w-24" />
+              <div className="h-4 bg-muted rounded-xs w-24" />
             </CardContent>
           </Card>
         ))}

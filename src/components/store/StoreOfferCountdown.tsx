@@ -4,7 +4,7 @@ import { Clock, Flame } from "lucide-react";
 
 interface StoreOfferCountdownProps {
   endsAt: string; // ISO date string
-  label?: string;
+  label?: string | undefined;
 }
 
 export function StoreOfferCountdown({ endsAt, label = "Oferta termina em" }: StoreOfferCountdownProps) {
@@ -33,7 +33,7 @@ export function StoreOfferCountdown({ endsAt, label = "Oferta termina em" }: Sto
           : "bg-primary/5 border border-primary/20"
       }`}
     >
-      <div className={`flex-shrink-0 ${isUrgent ? "text-destructive" : "text-primary"}`}>
+      <div className={`shrink-0 ${isUrgent ? "text-destructive" : "text-primary"}`}>
         {isUrgent ? (
           <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ repeat: Infinity, duration: 1.5 }}>
             <Flame className="h-5 w-5" />

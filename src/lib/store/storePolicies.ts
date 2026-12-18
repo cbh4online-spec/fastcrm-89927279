@@ -58,21 +58,21 @@ export function safeHttpUrl(v: string | null | undefined): string | null {
 
 export function parseStorePolicies(raw: unknown): StorePolicies {
   const o = obj(raw);
-  const contact = obj(o.contact);
-  const returns = obj(o.returns);
-  const ral = obj(o.ral);
-  const email = text(contact.email, MAX_POLICY_SHORT);
+  const contact = obj(o["contact"]);
+  const returns = obj(o["returns"]);
+  const ral = obj(o["ral"]);
+  const email = text(contact["email"], MAX_POLICY_SHORT);
   return {
-    contact: { email: email && isPlausibleEmail(email) ? email : null, phone: text(contact.phone, 40) },
+    contact: { email: email && isPlausibleEmail(email) ? email : null, phone: text(contact["phone"], 40) },
     returns: {
-      text: text(returns.text, MAX_POLICY_TEXT),
-      address: text(returns.address, MAX_POLICY_SHORT),
-      costs: text(returns.costs, MAX_POLICY_SHORT),
+      text: text(returns["text"], MAX_POLICY_TEXT),
+      address: text(returns["address"], MAX_POLICY_SHORT),
+      costs: text(returns["costs"], MAX_POLICY_SHORT),
     },
-    warranty: { text: text(obj(o.warranty).text, MAX_POLICY_TEXT) },
-    delivery_terms: { text: text(obj(o.delivery_terms).text, MAX_POLICY_TEXT) },
-    assembly_terms: { text: text(obj(o.assembly_terms).text, MAX_POLICY_TEXT) },
-    ral: { name: text(ral.name, MAX_POLICY_SHORT), website: safeHttpUrl(text(ral.website, MAX_POLICY_SHORT)) },
+    warranty: { text: text(obj(o["warranty"])["text"], MAX_POLICY_TEXT) },
+    delivery_terms: { text: text(obj(o["delivery_terms"])["text"], MAX_POLICY_TEXT) },
+    assembly_terms: { text: text(obj(o["assembly_terms"])["text"], MAX_POLICY_TEXT) },
+    ral: { name: text(ral["name"], MAX_POLICY_SHORT), website: safeHttpUrl(text(ral["website"], MAX_POLICY_SHORT)) },
   };
 }
 
@@ -88,9 +88,9 @@ export function storePoliciesPayload(p: StorePolicies): Record<string, unknown> 
 }
 
 export interface SellerFacts {
-  seller_legal_name?: string | null;
-  seller_tax_id?: string | null;
-  seller_address?: string | null;
+  seller_legal_name?: string | null | undefined;
+  seller_tax_id?: string | null | undefined;
+  seller_address?: string | null | undefined;
 }
 
 export interface LegalChecklistItem {
@@ -105,7 +105,7 @@ export interface LegalChecklistItem {
  * O que a loja ainda não indicou. Não é aconselhamento jurídico: só confirma se o campo existe.
  * @param opts.hasAssembly a loja tem um serviço de montagem configurado.
  */
-export function storeLegalChecklist(seller: SellerFacts, policies: StorePolicies, opts: { hasAssembly?: boolean } = {}): LegalChecklistItem[] {
+export function storeLegalChecklist(seller: SellerFacts, policies: StorePolicies, opts: { hasAssembly?: boolean | undefined } = {}): LegalChecklistItem[] {
   const has = (v: string | null | undefined) => !!(v && v.trim());
   const items: LegalChecklistItem[] = [
     { key: "seller_legal_name", label: "Nome legal do vendedor", done: has(seller.seller_legal_name), required: true },

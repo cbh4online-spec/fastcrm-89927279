@@ -37,13 +37,13 @@ export interface OutreachValidation {
   legal_basis: string | null;
   consent_source: string | null;
   consent_recorded_at: string | null;
-  recipient_category?: "individual" | "corporate" | null;
-  relationship_kind?: "new" | "existing_customer" | null;
-  analogous_offer_confirmed?: boolean;
-  optout_at_collection_confirmed?: boolean;
-  generic_corporate_address_confirmed?: boolean;
-  dgc_checked_at?: string | null;
-  dgc_list_reference?: string | null;
+  recipient_category?: "individual" | "corporate" | null | undefined;
+  relationship_kind?: "new" | "existing_customer" | null | undefined;
+  analogous_offer_confirmed?: boolean | undefined;
+  optout_at_collection_confirmed?: boolean | undefined;
+  generic_corporate_address_confirmed?: boolean | undefined;
+  dgc_checked_at?: string | null | undefined;
+  dgc_list_reference?: string | null | undefined;
   allowed_channels: string[];
   notes: string | null;
   validated_by: string | null;
@@ -95,6 +95,6 @@ export interface OutreachCheck {
   id: string;
   label: string;
   passed: boolean;
-  detail?: string;
+  detail?: string | undefined;
   blocking: boolean;
 }

@@ -53,7 +53,7 @@ export interface NBALog {
 
 // ─── Hooks ───
 
-export function useNextBestActions(filters?: { status?: string; entity_type?: string; urgency?: string }) {
+export function useNextBestActions(filters?: { status?: string | undefined; entity_type?: string | undefined; urgency?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const wid = currentWorkspace?.id;
   const queryClient = useQueryClient();

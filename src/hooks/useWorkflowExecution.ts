@@ -13,11 +13,11 @@ import { toast } from 'sonner';
 import type { WorkflowExecution, TriggerType } from '@/types/workflows';
 
 interface TriggerWorkflowOptions {
-  entityType?: string;
-  entityId?: string;
-  recommendationId?: string;
-  inputData?: Record<string, unknown>;
-  triggerType?: TriggerType;
+  entityType?: string | undefined;
+  entityId?: string | undefined;
+  recommendationId?: string | undefined;
+  inputData?: Record<string, unknown> | undefined;
+  triggerType?: TriggerType | undefined;
 }
 
 export function useWorkflowExecution() {

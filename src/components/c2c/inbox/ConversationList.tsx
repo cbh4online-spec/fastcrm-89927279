@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Search, MessageCircle, Plus, ShoppingBag } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 import type { C2CConversation } from "@/hooks/useC2CMessages";
@@ -118,7 +118,7 @@ export function ConversationList({ conversations, isLoading, selectedKey, onSele
               >
                 <div className="flex gap-2.5">
                   {/* Thumbnail */}
-                  <div className="w-11 h-11 rounded-lg bg-muted/50 overflow-hidden flex-shrink-0">
+                  <div className="w-11 h-11 rounded-lg bg-muted/50 overflow-hidden shrink-0">
                     {conv.listing_photo ? (
                       <img src={conv.listing_photo} alt="" className="w-full h-full object-cover" />
                     ) : (
@@ -131,7 +131,7 @@ export function ConversationList({ conversations, isLoading, selectedKey, onSele
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
                       <p className="text-sm font-medium truncate text-foreground">{conv.listing_title}</p>
-                      <div className="flex items-center gap-1 flex-shrink-0">
+                      <div className="flex items-center gap-1 shrink-0">
                         {conv.unread_count > 0 && (
                           <Badge className="text-[10px] px-1.5 py-0 min-w-[18px] h-[18px] flex items-center justify-center bg-primary text-primary-foreground">
                             {conv.unread_count}

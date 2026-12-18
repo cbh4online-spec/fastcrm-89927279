@@ -27,7 +27,7 @@ export interface ShippingZoneConfig {
    * Uma zona com códigos postais tem prioridade sobre a zona sem códigos do mesmo país
    * (ex.: «Madeira e Açores» 9000-9999 e «Portugal Continental» sem códigos).
    */
-  postal_codes?: string[] | null;
+  postal_codes?: string[] | null | undefined;
 }
 
 /**
@@ -53,11 +53,11 @@ export const SHIPPING_AVAILABILITY_MODES: readonly ShippingAvailabilityMode[] = 
  * O método só é oferecido quando TODAS as linhas enviadas do carrinho cumprem as regras.
  */
 export interface ShippingAppliesTo {
-  availability_modes?: ShippingAvailabilityMode[] | null;
+  availability_modes?: ShippingAvailabilityMode[] | null | undefined;
   /** products.product_type (ex.: physical). */
-  product_types?: string[] | null;
+  product_types?: string[] | null | undefined;
   /** products.store_category_id. */
-  category_ids?: string[] | null;
+  category_ids?: string[] | null | undefined;
 }
 
 export interface ShippingMethodConfig {
@@ -67,13 +67,13 @@ export interface ShippingMethodConfig {
   base_price: number;
   free_shipping_threshold: number | null;
   estimated_delivery: string | null;
-  sort_order?: number | null;
-  description?: string | null;
-  service_type?: ShippingServiceType | string | null;
-  applies_to?: ShippingAppliesTo | null;
+  sort_order?: number | null | undefined;
+  description?: string | null | undefined;
+  service_type?: ShippingServiceType | string | null | undefined;
+  applies_to?: ShippingAppliesTo | null | undefined;
   /** Só montagem: preços por categoria { by_category: { id: preço } } (migração 0252). */
   assembly_pricing?: unknown;
-  shipping_zones?: ShippingZoneConfig[] | null;
+  shipping_zones?: ShippingZoneConfig[] | null | undefined;
 }
 
 export interface ShippingCartLine {
@@ -87,9 +87,9 @@ export interface ShippingCartLine {
   /** false para subscrições/serviços recorrentes, que não são enviados. */
   requiresShipping: boolean;
   /** Disponibilidade da linha (produto + escolhas); ausente = em stock / regra antiga. */
-  availabilityMode?: string | null;
-  productType?: string | null;
-  categoryId?: string | null;
+  availabilityMode?: string | null | undefined;
+  productType?: string | null | undefined;
+  categoryId?: string | null | undefined;
 }
 
 export interface ShippingOption {
@@ -103,7 +103,7 @@ export interface ShippingOption {
   /** transport ou pickup (a montagem nunca é uma opção de entrega). */
   serviceType: "transport" | "pickup";
   /** Recolha: local/indicações configurados no método (description). */
-  details?: string | null;
+  details?: string | null | undefined;
 }
 
 export type ShippingIssue =
@@ -125,9 +125,9 @@ export interface ShippingQuote {
   /** Países servidos por pelo menos um método ativo (para o seletor de destino). */
   servedCountries: string[];
   /** Países onde os portes dependem do código postal (o checkout pede-o). */
-  postalCodeCountries?: string[];
+  postalCodeCountries?: string[] | undefined;
   /** Código postal usado no cálculo (null se não foi preciso ou não foi dado). */
-  postalCode?: string | null;
+  postalCode?: string | null | undefined;
 }
 
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
@@ -182,7 +182,7 @@ export function priceForWeight(rules: ShippingWeightRule[], weightKg: number): n
     .sort((a, b) => a.max - b.max);
   if (valid.length === 0) return null;
   const first = valid[0];
-  if (weightKg < (Number.isFinite(first.min) ? first.min : 0)) return null;
+  if (weightKg < (Number.isFinite(first!.min) ? first!.min : 0)) return null;
   for (const r of valid) {
     if (weightKg <= r.max) return r.price;
   }
@@ -210,9 +210,9 @@ export function postalCodeMatches(postal: string, entry: string): boolean {
   const digits = normPostalCode(postal);
   if (!digits) return false;
   const range = String(entry || "").trim().match(/^(\d+)\s*-\s*(\d+)$/);
-  if (range && range[1].length === range[2].length) {
-    const head = digits.slice(0, range[1].length);
-    if (head.length < range[1].length) return false;
+  if (range && range[1]!.length === range[2]!.length) {
+    const head = digits.slice(0, range[1]!.length);
+    if (head.length < range[1]!.length) return false;
     const n = Number(head);
     return n >= Number(range[1]) && n <= Number(range[2]);
   }
@@ -236,7 +236,7 @@ function findZone(
   const forCountry = zones.filter((z) => (z.countries || []).map(normCountry).includes(country));
   if (forCountry.length === 0) return { status: "not_served" };
   const byPostal = forCountry.filter((z) => zonePostalCodes(z).length > 0);
-  if (byPostal.length === 0) return { status: "ok", zone: forCountry[0] };
+  if (byPostal.length === 0) return { status: "ok", zone: forCountry[0]! };
   if (!normPostalCode(postalCode)) return { status: "needs_postal" };
   const hit = byPostal.find((z) => zonePostalCodes(z).some((e) => postalCodeMatches(String(postalCode), e)));
   if (hit) return { status: "ok", zone: hit };
@@ -325,9 +325,9 @@ const cleanList = (v: unknown): string[] =>
 export function parseAppliesTo(raw: unknown): { availabilityModes: string[]; productTypes: string[]; categoryIds: string[] } {
   const o = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   return {
-    availabilityModes: cleanList(o.availability_modes).filter((m) => (SHIPPING_AVAILABILITY_MODES as readonly string[]).includes(m)),
-    productTypes: cleanList(o.product_types),
-    categoryIds: cleanList(o.category_ids),
+    availabilityModes: cleanList(o["availability_modes"]).filter((m) => (SHIPPING_AVAILABILITY_MODES as readonly string[]).includes(m)),
+    productTypes: cleanList(o["product_types"]),
+    categoryIds: cleanList(o["category_ids"]),
   };
 }
 
@@ -354,7 +354,7 @@ export function quoteStoreShipping(params: {
   lines: ShippingCartLine[];
   country: string | null | undefined;
   /** Código postal de entrega (só é preciso quando o país tem zonas por código postal). */
-  postalCode?: string | null;
+  postalCode?: string | null | undefined;
   subtotalForFreeShipping: number;
 }): ShippingQuote {
   const active = params.methods
@@ -509,12 +509,12 @@ export function describeShippingIssue(issue: ShippingIssue): string {
 export interface ShippingSetupProduct {
   id: string;
   name: string;
-  weight?: number | null;
-  weight_gross?: number | null;
-  billing_type?: string | null;
-  availabilityMode?: string | null;
-  productType?: string | null;
-  categoryId?: string | null;
+  weight?: number | null | undefined;
+  weight_gross?: number | null | undefined;
+  billing_type?: string | null | undefined;
+  availabilityMode?: string | null | undefined;
+  productType?: string | null | undefined;
+  categoryId?: string | null | undefined;
 }
 
 export type ShippingSetupSeverity = "error" | "warning" | "info";
@@ -534,8 +534,8 @@ export interface ShippingSetupWarning {
     | "products_without_method";
   severity: ShippingSetupSeverity;
   message: string;
-  methodId?: string;
-  products?: Array<{ id: string; name: string }>;
+  methodId?: string | undefined;
+  products?: Array<{ id: string; name: string }> | undefined;
 }
 
 const listNames = (items: Array<{ name: string }>, max = 5) =>
@@ -659,7 +659,7 @@ export function shippingSetupWarnings(methods: ShippingMethodConfig[], products:
 export function shippingPostalCheck(
   quoted: unknown,
   actual: unknown,
-): { quoted_postal_code?: string; postal_code_mismatch?: boolean } {
+): { quoted_postal_code?: string | undefined; postal_code_mismatch?: boolean | undefined } {
   const q = typeof quoted === "string" ? quoted.trim() : "";
   if (!normPostalCode(q)) return {};
   const a = typeof actual === "string" ? actual : "";

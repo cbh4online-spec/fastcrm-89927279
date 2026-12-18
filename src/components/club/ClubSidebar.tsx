@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { useFastClubMembership } from "@/hooks/useFastClubMembership";
 import {
@@ -30,8 +30,8 @@ interface NavItem {
 interface NavSection {
   label: string;
   items: NavItem[];
-  collapsible?: boolean;
-  premium?: boolean;
+  collapsible?: boolean | undefined;
+  premium?: boolean | undefined;
 }
 
 const publicSections: NavSection[] = [

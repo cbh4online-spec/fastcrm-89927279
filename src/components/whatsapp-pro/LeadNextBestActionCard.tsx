@@ -136,7 +136,7 @@ export function LeadNextBestActionCard({ leadId }: Props) {
               <Badge variant="secondary">
                 {NEXT_BEST_ACTION_LABELS[action.action_type as NextBestActionKind] ?? action.action_type}
               </Badge>
-              <Badge className={URGENCY_TONE[action.urgency] ?? URGENCY_TONE.low} variant="outline">
+              <Badge className={URGENCY_TONE[action.urgency] ?? URGENCY_TONE["low"]} variant="outline">
                 Urgência: {action.urgency}
               </Badge>
               <Badge variant="outline">Prioridade {action.priority_score}</Badge>

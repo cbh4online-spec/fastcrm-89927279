@@ -92,7 +92,7 @@ function downloadCsv(summary: SyncSummary, startedAt?: string) {
 }
 
 /** Resumo de uma corrida da sincronização diária, no histórico do feed. */
-export function SupplierFeedLogSummary({ summary, startedAt }: { summary: SyncSummary; startedAt?: string }) {
+export function SupplierFeedLogSummary({ summary, startedAt }: { summary: SyncSummary; startedAt?: string | undefined }) {
   const [open, setOpen] = useState(false);
   const d = summary.details;
   return (

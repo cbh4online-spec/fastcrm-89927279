@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -74,10 +74,10 @@ export default function StoreBusinessPage() {
       setStatus("sent");
       return;
     }
-    type ErrorBody = { fields?: Record<string, string>; error?: string } | null | undefined;
+    type ErrorBody = { fields?: Record<string, string> | undefined; error?: string | undefined } | null | undefined;
     let body = res as ErrorBody;
     try {
-      const ctx = (error as { context?: { json?: () => Promise<unknown> } } | null)?.context;
+      const ctx = (error as { context?: { json?: (() => Promise<unknown>) | undefined } | undefined } | null)?.context;
       body = ((await ctx?.json?.()) as ErrorBody) ?? body;
     } catch {
       /* resposta sem JSON */

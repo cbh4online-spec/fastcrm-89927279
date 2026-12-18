@@ -83,7 +83,7 @@ export function LeadRoutingConfig() {
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2].map((i) => (
-              <div key={i} className="h-16 bg-muted/50 rounded animate-pulse" />
+              <div key={i} className="h-16 bg-muted/50 rounded-xs animate-pulse" />
             ))}
           </div>
         ) : !rules || rules.length === 0 ? (
@@ -191,7 +191,7 @@ export function LeadRoutingConfig() {
               <div>
                 <Label>Título da tarefa</Label>
                 <Input
-                  value={(form.action_config.title as string) || ""}
+                  value={(form.action_config["title"] as string) || ""}
                   onChange={(e) =>
                     setForm({ ...form, action_config: { ...form.action_config, title: e.target.value } })
                   }
@@ -203,7 +203,7 @@ export function LeadRoutingConfig() {
               <div>
                 <Label>Tag</Label>
                 <Input
-                  value={(form.action_config.tag as string) || ""}
+                  value={(form.action_config["tag"] as string) || ""}
                   onChange={(e) =>
                     setForm({ ...form, action_config: { ...form.action_config, tag: e.target.value } })
                   }

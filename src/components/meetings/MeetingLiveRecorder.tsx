@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 interface Props {
   meetingId: string;
   workspaceId: string | undefined;
-  onRecordingComplete?: (recordingId: string) => void;
+  onRecordingComplete?: ((recordingId: string) => void) | undefined;
 }
 
 export function MeetingLiveRecorder({ meetingId, workspaceId, onRecordingComplete }: Props) {

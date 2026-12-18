@@ -22,8 +22,8 @@ import { triggerNoCreditsDialog } from "@/hooks/useNoCreditsDialog";
 interface Candidate {
   url: string;
   source_url: string;
-  source_title?: string;
-  origin?: string;
+  source_title?: string | undefined;
+  origin?: string | undefined;
 }
 
 const MIN_IMAGE_PX = 200;
@@ -111,7 +111,7 @@ export function ProductImageWebSearchDialog({
 
   /** Atualiza o saldo depois de um débito e sinaliza saldo esgotado. */
   const handleCredits = useCallback(
-    (data: { code?: string; error?: string; credits_consumed?: number } | null) => {
+    (data: { code?: string | undefined; error?: string | undefined; credits_consumed?: number | undefined } | null) => {
       if (data?.credits_consumed) {
         queryClient.invalidateQueries({ queryKey: ["credit-wallet", currentWorkspace?.id] });
         queryClient.invalidateQueries({ queryKey: ["credit-ledger", currentWorkspace?.id] });
@@ -220,7 +220,7 @@ export function ProductImageWebSearchDialog({
           headers: { "X-Workspace-Id": currentWorkspace.id },
         });
         if (error) {
-          const details = await (error as { context?: { text?: () => Promise<string> } })
+          const details = await (error as { context?: { text?: (() => Promise<string>) | undefined } | undefined })
             .context?.text?.()
             .catch(() => undefined);
           console.error("product-images-import-url falhou:", details ?? error.message);
@@ -420,7 +420,7 @@ export function ProductImageWebSearchDialog({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="absolute bottom-1 left-1 right-1 flex items-center gap-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded truncate opacity-0 group-hover:opacity-100"
+                          className="absolute bottom-1 left-1 right-1 flex items-center gap-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded-xs truncate opacity-0 group-hover:opacity-100"
                           title={c.source_url}
                         >
                           <ExternalLink className="h-2.5 w-2.5 shrink-0" />

@@ -40,11 +40,11 @@ function StatusBadge({ status }: { status: string }) {
     failed: { label: "Falhou", cls: "bg-destructive hover:bg-destructive", icon: AlertTriangle },
     cancelled: { label: "Cancelada", cls: "bg-muted text-muted-foreground hover:bg-muted", icon: X },
   };
-  const m = map[status] ?? map.pending;
-  const Icon = m.icon;
+  const m = map[status] ?? map["pending"];
+  const Icon = m!.icon;
   return (
-    <Badge className={`text-[10px] gap-1 ${m.cls}`}>
-      <Icon className="h-3 w-3" /> {m.label}
+    <Badge className={`text-[10px] gap-1 ${m!.cls}`}>
+      <Icon className="h-3 w-3" /> {m!.label}
     </Badge>
   );
 }

@@ -37,8 +37,8 @@ interface CrmTableViewProps {
   visibleColumns: string[];
   onRowClick: (id: string) => void;
   onDeleteContact: (id: string) => Promise<void>;
-  onDeleteContacts?: (ids: string[]) => Promise<void>;
-  onAddTagsToContacts?: (ids: string[], tags: string[]) => Promise<void>;
+  onDeleteContacts?: ((ids: string[]) => Promise<void>) | undefined;
+  onAddTagsToContacts?: ((ids: string[], tags: string[]) => Promise<void>) | undefined;
 }
 
 const DEFAULT_PAGE_SIZE = 25;

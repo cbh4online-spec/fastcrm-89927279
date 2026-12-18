@@ -1,0 +1,4180 @@
+{
+ "functions": [
+  {
+   "name": "account-brief-api-gateway",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-compare-accounts",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-compute-score",
+   "classification": "unknown",
+   "signal": "no call site in src/; mentioned by 1 edge-function file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-corporate-lookup",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-crawl-site",
+   "classification": "unknown",
+   "signal": "no call site in src/; mentioned by 1 edge-function file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-detect-site-changes",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-diff-runs",
+   "classification": "unknown",
+   "signal": "no call site in src/; mentioned by 1 edge-function file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-discover-pages",
+   "classification": "unknown",
+   "signal": "no call site in src/; mentioned by 1 edge-function file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-enqueue-job",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-extract-structured",
+   "classification": "unknown",
+   "signal": "no call site in src/; mentioned by 1 edge-function file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-generate-brief",
+   "classification": "unknown",
+   "signal": "no call site in src/; mentioned by 1 edge-function file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-link-company",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-link-lead",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-refresh-account",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/account-brief-watchlist-scheduler/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-reprocess-url",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-smoke-test",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-watchlist-scheduler",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-webhooks",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "account-brief-worker",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "activate-c2c-seller-invite",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "activate-client-invite",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "admin-assign-credits",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "admin-module-margin",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "admin-user-action",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "admin-user-management",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "admin-workspace-action",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "affiliate-register-conversion",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "affiliate-track-click",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "agent-coaching-insights-generate",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-agent-client",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-agent-lifecycle",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-agent-opportunity",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-agent-orchestrator",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/ai-agent-processor/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-agent-processor",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/ai-agent-scheduler/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-agent-scheduler",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-analyze-entity",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-analyze-lead",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-auto-tags",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-autofill-field",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-automation-explainer",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-automation-suggestions",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-batch-estimate-weights",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-c2c-listing-assistant",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-cart-recommendations",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-catalog-suggest",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-category-suggest",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-command-orchestrator",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-commerce-autofill",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-commerce-bulk-worker",
+   "classification": "cron target",
+   "signal": "called from SQL: drizzle/migrations/0259_ai_commerce_bulk_server.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-commerce-gate",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-contextual-automation",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-copilot",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-credit-analysis",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-dashboard-insights",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-diagnostic-assistant",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-employee-executor",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-entity-insights",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-entity-tags",
+   "classification": "internal-only",
+   "signal": "called from 5 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-extract-specs",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-field-suggestions",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-flow-execute",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-followup-draft",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-funnel-builder",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-funnel-content",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-gate",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-generate-automation",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-generate-b2b-banner",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-generate-b2b-banner-image",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-growth-insights",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-inbox-actions",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-inbox-reply",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/_shared/autopilot-drafts.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-kpi-analysis",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-market-price-research",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-member-priorities",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-memory-embedder",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-memory-manager",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-onboarding-setup",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-opportunity-coach",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-persona-chat",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-persona-generate",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-pipeline-risk",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-pricing-optimizer",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-product-assistant",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/ai-commerce-bulk-worker/index.ts (+12 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-product-playbook",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-proposal-assistant",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-protocol-recommendations",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-revenue-engine",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-router",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 2 src/ file(s); returns text/event-stream",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-shipping-suggest",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-store-offers",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-suggest-b2b-checkout",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-template-copilot",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-transcript-analyze",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/meeting-transcribe/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-translate-email",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-usage-stats",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-weekly-strategy",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "analyze-entity-linkedin",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "analyze-linkedin",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "analyze-social-complete",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "analyze-social-hybrid",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "analyze-social-manual",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "apply-field-permission-defaults",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ask-fastcrm",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "auth-email-hook",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "auto-followup-scheduler",
+   "classification": "cron target",
+   "signal": "scheduled-job name",
+   "outcome": "left"
+  },
+  {
+   "name": "auto-price-monitor",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "auto-route-conversation",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/_shared/whatsapp-autopilot.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "automation-execute-rule",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20260506162906_78dc71f0-64cc-4faf-bde6-49e4cd1fcc0d.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "automation-intelligence",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "automation-run-scheduled-checks",
+   "classification": "cron target",
+   "signal": "scheduled-job name",
+   "outcome": "left"
+  },
+  {
+   "name": "b2b-catalog-reindex",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "b2b-plan-create",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "b2b-plan-generate-invoice",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "b2b-plan-generate-order",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "b2b-plan-notify-cycle",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "b2b-plan-schedule-run",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "b2b-send-lifecycle-email",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/order-note-notify/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "barcode-external-lookup",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "barcode-lookup",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "batch-generate-prospecting-messages",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "bgi-insights",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "billing-assistant",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "billing-integration-recheck",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "billing-integration-save",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "billing-integration-test",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "billing-stripe-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "billing-sync-cron",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "billing-sync-plan-to-stripe",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "bio-ai-builder",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "bio-generate-image",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "bio-seo-copy",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "bio-smart-link",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "bio-whatsapp-copy",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "booking-router",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "bot-transfer",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "builder-ai",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 5 src/ file(s); returns text/event-stream",
+   "outcome": "left"
+  },
+  {
+   "name": "builder-ai-image",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "builder-domain-verify",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "builder-import-url",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 1 src/ file(s); returns text/html",
+   "outcome": "left"
+  },
+  {
+   "name": "builder-serve",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "builder-site-clone",
+   "classification": "Deno-only dependency",
+   "signal": "uses EdgeRuntime.waitUntil; 1 src/ files call it",
+   "outcome": "left"
+  },
+  {
+   "name": "builder-site-discover",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "bundle-checkout",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "c2c-send-notification",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "c2c-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "calculate-conversation-priority",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20260213125207_5812f6a7-9181-43ce-bd59-544586e8d4a5.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "calculate-pipeline-metrics",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "calculate-shipping",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "chat-widget",
+   "classification": "unknown",
+   "signal": "called from outside src/: public/widget.js",
+   "outcome": "left"
+  },
+  {
+   "name": "check-birthdays",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "check-renewals",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "check-subscription",
+   "classification": "internal-only",
+   "signal": "called from 4 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "checkout-apply-dynamic-discount",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "checkout-compute-analytics",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "checkout-create-session",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "checkout-process-upsell",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "checkout-track-abandoned",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "classify-conversation",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/system-run-smoke-tests/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "claude-chat",
+   "classification": "Deno-only dependency",
+   "signal": "uses https://deno.land/std@0.168.0/encoding/base64.ts; 2 src/ files call it",
+   "outcome": "left"
+  },
+  {
+   "name": "cloudtalk-ai-summary",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/cloudtalk-webhook/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "cloudtalk-manage",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "cloudtalk-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "collections-auto-executor",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "collections-dispatch-action",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/collections-auto-executor/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "collections-import-apply",
+   "classification": "Deno-only dependency",
+   "signal": "uses EdgeRuntime.waitUntil; 1 src/ files call it",
+   "outcome": "left"
+  },
+  {
+   "name": "commerce-api",
+   "classification": "unknown",
+   "signal": "called from outside src/: docs/ai-commerce.md",
+   "outcome": "left"
+  },
+  {
+   "name": "commerce-track",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "communication-analyze-service-quality",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "communication-create-appointment",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/mcp/index.ts (+2 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "community-ai-category",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "community-ai-suggest-title",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "company-enrich",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "company-insights",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "compare-prices",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-campaign-attribution",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-conversation-signals",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/email-webhook/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-deal-probability",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/compute-revenue-flight-control/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-deal-score",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-drift",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-impact",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/process-jobs/index.ts (+2 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-lead-behavior-signals",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-metrics",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-product-analytics",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-revenue-flight-control",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-revenue-forecast",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-strategic-decisions",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "contact-enrich",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "contact-insights",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "context-ai-assist",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "conversation-intelligence",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "conversation-quality-review",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/automation-execute-rule/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "conversation-summary",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "conversation-summary-generator",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "cost-guard-record",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "cost-guard-summary",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "cp-cohort-phases",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-boost-credit-checkout",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-c2c-boost-checkout",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-c2c-checkout",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-checkout",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-client-auth-user",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-demo-lead",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-payment-link",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-public-lead",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-renewal-payment-link",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-sponsor-checkout",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-store-checkout",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-video-meeting",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-workspace-member",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "csv-url-fetch",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "customer-portal",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "customer-success-generate-health-score",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "customer-success-generate-qbr",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "customer-success-generate-summary",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "daily-revenue-brief",
+   "classification": "cron target",
+   "signal": "scheduled-job name",
+   "outcome": "left"
+  },
+  {
+   "name": "deal-intelligence",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/intelligence-panel/index.ts (+2 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "deal-intelligence-ai",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "detect-abandoned-carts",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "detect-lead-duplicates",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "document-intelligence-process",
+   "classification": "Deno-only dependency",
+   "signal": "uses jsr:@std/encoding@1/base64; 1 src/ files call it",
+   "outcome": "left"
+  },
+  {
+   "name": "ebook-ai-assist",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ebook-completion-notify",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "ebook-generate",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "ebook-lead-capture",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ebook-lead-welcome",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "elevenlabs-proposal-token",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "elevenlabs-tts",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "email-ab-selector",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "email-ai-rewrite",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "email-builder-test-send",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "email-campaign-wizard",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 1 src/ file(s); returns text/event-stream",
+   "outcome": "left"
+  },
+  {
+   "name": "email-click-tracker",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "email-connect",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "email-disconnect",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "email-dynamic-segments",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "email-fetch",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "email-fetch-scheduler",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20260605131410_3cf3d1fc-9f4b-4e27-b2c8-bac33d133837.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "email-fetch-zoho",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "email-optimal-send-time",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "email-queue-processor",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "email-reengagement-ai",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "email-send",
+   "classification": "Deno-only dependency",
+   "signal": "uses Deno.connect; 3 src/ files call it",
+   "outcome": "left"
+  },
+  {
+   "name": "email-suppression-handler",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "email-trigger-processor",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "email-update",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "email-validate-list",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "email-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "enrich-company-data",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "enrich-instagram-profile",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/contact-enrich/index.ts (+2 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "ensi-meta-leads",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "evaluate-metric-alerts",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "event-reminder-cron",
+   "classification": "cron target",
+   "signal": "scheduled-job name",
+   "outcome": "left"
+  },
+  {
+   "name": "event-rsvp-respond",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/send-event-invite/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "executive-generate-summary",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "extension-check",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "extension-provisioner",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "extract-contact-from-messages",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20260227183632_048326bf-947d-47fe-ab34-abc573fddbe2.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "fastclub-application-processor",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "fastcrm-copilot-chat",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "fastcrm-whatsapp-extension-api",
+   "classification": "unknown",
+   "signal": "called from outside src/: extensions/fastcrm-whatsapp-pro/lib/oauth-config.js",
+   "outcome": "left"
+  },
+  {
+   "name": "fastmatch-score",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "figma-extract",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "firecrawl-company-enrich",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "firecrawl-competitor-track",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "firecrawl-market-search",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "firecrawl-search",
+   "classification": "internal-only",
+   "signal": "called from 4 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "firecrawl-url-import",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "flow-engine",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/ai-inbox-reply/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "funnel-ai-insights",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "funnel-ai-strategist",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "funnel-lead-capture",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "funnel-nurture-processor",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-blueprint",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-bot-comments",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-community-banner",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-dynamic-template-context",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-executive-brief",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-fastcrm-proposal",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-flow-ai",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-form-schema",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-keyword-ideas",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-livekit-token",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-objective-plan",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-offer-suggestions",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-pipeline",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-product-embeddings",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-proposal-copy",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-proposal-from-prompt",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-prospecting-message",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/batch-generate-prospecting-messages/index.ts (+2 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-renewal-invoice",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-seo-content",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-sitemap",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 1 src/ file(s); returns application/xml",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-smart-form",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-template",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-vertical-template",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-marketplace-config",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "google-calendar-sync",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/google-calendar-webhook/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "google-calendar-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "google-local-search",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "google-places-enrich",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/contact-enrich/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "google-workspace-disconnect",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "google-workspace-oauth-callback",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "google-workspace-oauth-start",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "gsc-cron-check-issues",
+   "classification": "cron target",
+   "signal": "checks x-cron-secret",
+   "outcome": "left"
+  },
+  {
+   "name": "gsc-cron-submit-sitemaps",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20260514072546_c81d0082-35cf-4d2f-9d80-32c6394daeea.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "gsc-dashboard",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "handle-email-suppression",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "handle-email-unsubscribe",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/marketing-send-campaign/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-absence-approve",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-attendance-anomalies",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-buddy-match-ai",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-candidate-score-ai",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-clock-action",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-clock-qr",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-cv-parse-ai",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-employee-create",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-face-verify",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-job-ai-assist",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-leave-request-approve",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-leave-request-create",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-onboarding-start",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-portal-auto-import",
+   "classification": "cron target",
+   "signal": "checks x-cron-secret",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-review-ai-suggest-rating",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-review-create-cycle",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-seed-defaults",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-talent-search",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "human-handover",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/ai-employee-executor/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "ifthenpay-callback",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "ifthenpay-create-payment",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "imoconnect-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "implementation-analyze-project-risk",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "implementation-create-from-onboarding",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "implementation-generate-handover-summary",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "inbox-resolve-contacts",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ingest-product-signal",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "instagram-ai-analyze",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "instagram-api-proxy",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "instagram-auth-url",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "instagram-extract-control",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "instagram-extract-start",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "instagram-extract-worker",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/instagram-extract-control/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "instagram-oauth-callback",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "instagram-oauth-start",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "instagram-send-message",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "instagram-token-refresh",
+   "classification": "cron target",
+   "signal": "called from SQL: drizzle/migrations/0016_schedule_instagram_token_refresh.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "instagram-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "intelligence-panel",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "invoice-pay-public",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "invoice-whatsapp-optin-precheck",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "invoicexpress-proxy",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/opportunity-adjudicate/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "invoicexpress-push-document",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "invoicexpress-sync-document-state",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "invoicexpress-sync-invoices",
+   "classification": "cron target",
+   "signal": "checks x-cron-secret",
+   "outcome": "left"
+  },
+  {
+   "name": "kb-ai-search",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "kernel-compute-decisions",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/kernel-process-events/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "kernel-compute-drift",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "kernel-compute-impact",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/kernel-process-events/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "kernel-diagnostics",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "kernel-emit-event",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "kernel-execute-action",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/kernel-process-event/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "kernel-execute-ai-operator",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/kernel-run-actions/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "kernel-ingest-event",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/_shared/storeOrderPaid.ts (+2 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "kernel-process-event",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/kernel-emit-event/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "kernel-process-events",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "kernel-replay-events",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "kernel-run-actions",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "knowledge-document-process",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/document-intelligence-process/index.ts (+2 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "knowledge-document-trigger",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "knowledge-embedding",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/b2b-catalog-reindex/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "knowledge-process",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 1 src/ file(s); returns text/html",
+   "outcome": "left"
+  },
+  {
+   "name": "knowledge-query",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/ai-employee-executor/index.ts (+2 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "knowledge-semantic-search",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/ai-persona-chat/index.ts (+2 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "landing-generate-images",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "landing-page-copy",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "length-log-event",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "lookup-company-nif",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/contact-enrich/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "lookup-postal-code-pt",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "marketing-ai-copilot",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "marketing-campaign-insights",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "marketing-footer-ai",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "marketing-mcp",
+   "classification": "MCP server",
+   "signal": "MCP handler (name / mcp imports)",
+   "outcome": "left"
+  },
+  {
+   "name": "marketing-send-campaign",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20261206190000_marketing_campaign_scheduling.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "marketing-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "marketplace-attribute-sale",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/c2c-webhook/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "marketplace-manage-payout",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "marketplace-payout-execute",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 1 src/ file(s); returns text/csv",
+   "outcome": "left"
+  },
+  {
+   "name": "marketplace-process-payouts",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "marketplace-track-click",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "mcp",
+   "classification": "MCP server",
+   "signal": "MCP handler (name / mcp imports)",
+   "outcome": "left"
+  },
+  {
+   "name": "meeting-transcribe",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "merge-leads",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-ads-sync",
+   "classification": "cron target",
+   "signal": "called from SQL: drizzle/migrations/0207_meta_ads_sync.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-asset-sync",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-data-deletion",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/_shared/metaLeadAds/signedRequest.test.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-health-check",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-lead-ads-manage",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-lead-ads-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-lead-processor",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-leads-reconcile",
+   "classification": "cron target",
+   "signal": "called from SQL: drizzle/migrations/0171_meta_leads_health.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-messages-send",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-messenger-send",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-oauth-callback",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-oauth-start",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-social-publish",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20261206180000_meta_social_publishing.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-webhook-hub",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "module-check-credits",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "module-checkout",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "module-consume-credits",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "module-context-bridge",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "module-purchase-credits",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "module-sso-generate-token",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "module-sso-validate-token",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "module-subscribe",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "module-usage-stats",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "multi-pipeline-intelligence",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "mux-livestream",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "mymia-crm-auto-sync",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20260924175829_c7b01e36-4198-412b-b851-7748350e16a2.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "mymia-crm-pull",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/mymia-crm-auto-sync/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "mymia-crm-sync",
+   "classification": "unknown",
+   "signal": "called from outside src/: docs/mymia-world-envio-crm.md",
+   "outcome": "left"
+  },
+  {
+   "name": "og-proxy",
+   "classification": "unknown",
+   "signal": "called from outside src/: cloudflare-worker-og-rewrite.js",
+   "outcome": "left"
+  },
+  {
+   "name": "onboarding-generate-summary",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "opportunity-adjudicate",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 1 src/ file(s); returns application/pdf",
+   "outcome": "left"
+  },
+  {
+   "name": "order-note-notify",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "order-note-ocr-parse",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 1 src/ file(s); returns application/pdf",
+   "outcome": "left"
+  },
+  {
+   "name": "order-note-submit",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "outreach-zapi-send",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "outreach-zapi-status",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "outreach-zapi-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "parallel-dispatch",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "partner-cart-recovery",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20260501150352_3386d10f-1bd3-428c-8d83-25274145cd10.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "pharliss-catalogo",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "pitch-share-get",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "pitch-share-start-view",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "pitch-share-track",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "plan-request-upgrade",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "portal-accept-proposal",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "portal-load-onboarding",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/portals-smoke-test/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "portal-load-proposal",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/portals-smoke-test/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "portal-submit-checklist",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "portals-smoke-test",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "predict-optimal-length",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "preview-transactional-email",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "pricing-ai-assistant",
+   "classification": "internal-only",
+   "signal": "called from 4 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-action-execution",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-communication-attribution",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/stripe-webhook/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "process-control-tower",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-email-queue",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "process-form-submission",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-jobs",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "process-ledger-chains",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-next-best-actions",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-objective-plan",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-optimization-recommendations",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "process-portfolio-allocation",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-product-alerts",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-refund",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-store-recovery",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/process-action-execution/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "process-strategy-layer",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-workspace-engine",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-workspace-memory",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-workspace-missions",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "procurement-create-po-from-request",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "procurement-needs-create-pos",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "procurement-needs-recompute",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20260303172233_18cff6df-70e0-48ed-b9f9-180eb6edc1c5.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "procurement-receive-items",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "procurement-suggest-suppliers",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "procurement-sync-on-receive",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "product-ai-improve",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "product-embedding",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/product-ai-improve/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "product-enrich-worker",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "product-image-search",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 3 src/ file(s); returns text/html",
+   "outcome": "left"
+  },
+  {
+   "name": "product-images-import-url",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "product-images-presign",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "product-ocr-extract",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 1 src/ file(s); returns application/pdf",
+   "outcome": "left"
+  },
+  {
+   "name": "product-ocr-generate-content",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "product-publish",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "product-quick-create",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "product-relations-bulk",
+   "classification": "cron target",
+   "signal": "called from SQL: drizzle/migrations/0270_product_relations_bulk.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "product-semantic-search",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "product-stock-adjust",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "productivity-coach",
+   "classification": "internal-only",
+   "signal": "called from 4 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "professional-prospecting-analyze",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "professional-prospecting-search",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "project-from-won-proposal",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "proposal-checkout",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "proposal-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "prospecting-bio-contact",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 1 src/ file(s); returns text/html",
+   "outcome": "left"
+  },
+  {
+   "name": "prospecting-outreach-processor",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "public-booking",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "rag-index-outcome",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rag-search",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "recalculate-objective-progress",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "recommendation-feedback",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "recording-upload",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "refine-blueprint",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "renewal-alert-email",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/stripe-renewal-webhook/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "renewals-ai-suggestions",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "renewals-health-score",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "renewals-scheduler",
+   "classification": "cron target",
+   "signal": "scheduled-job name",
+   "outcome": "left"
+  },
+  {
+   "name": "replenishment-convert-to-cart",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "replenishment-generate-suggestions",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "replenishment-send-email",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "replenishment-send-whatsapp",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "resend-domains",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "resolve-product-price",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "response-quality-score",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-analyze",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/rfq-recommend-award/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-award-and-create-pos",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-award-confirm",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-award-convert-to-pos",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-create-from-needs",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-deadline-reminder",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-generate-pdf",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 1 src/ file(s); returns application/pdf",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-get-supplier-quote-sheet",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-quote-apply",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-quote-ocr-parse",
+   "classification": "Deno-only dependency",
+   "signal": "uses https://deno.land/std@0.224.0/encoding/base64.ts; 1 src/ files call it",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-quote-update-match",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-recommend-award",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-send",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-submit-quote",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-submit-quote-sheet",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-supplier-portal-token",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "rfq-upsert-quote-sheet",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "robots-txt",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "route-agent-task",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "run-forecast-simulation",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "run-revenue-scenario",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "saft-analyze",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "saft-export",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 1 src/ file(s); returns application/xml",
+   "outcome": "left"
+  },
+  {
+   "name": "saft-import",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "score-leads-icp",
+   "classification": "cron target",
+   "signal": "called from SQL: drizzle/migrations/0100_migration.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "sdr-message-generator",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "sdr-orchestrator",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "sdr-sequence-executor",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "sdr-stats-aggregator",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "security-extract-request",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-account-statement",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-c2c-seller-email",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-c2c-seller-invite",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-client-invitation",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-community-invite",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-event-invite",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-order-status-notification",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-tracking-notification",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-transactional-email",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/event-reminder-cron/index.ts (+5 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-workspace-invite",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "seo-track",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "sitemap-dynamic",
+   "classification": "unknown",
+   "signal": "called from outside src/: cloudflare-worker-og-rewrite.js",
+   "outcome": "left"
+  },
+  {
+   "name": "sj-copilot",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "sj-course-recommendations",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "sj-daily-automation",
+   "classification": "cron target",
+   "signal": "scheduled-job name",
+   "outcome": "left"
+  },
+  {
+   "name": "social-media-analysis",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "stock-ai-filter",
+   "classification": "Deno-only dependency",
+   "signal": "uses https://deno.land/x/xhr@0.1.0/mod.ts; 1 src/ files call it",
+   "outcome": "left"
+  },
+  {
+   "name": "store-abandoned-cart-detector",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "store-ai-advisor",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "store-business-quote",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "store-capi-event",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "store-capture-lead",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "store-cart-abandonment",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "store-cart-recovery",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "store-classify-visitor",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "store-facebook-feed",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "store-ifthenpay-status",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "store-indexnow",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "store-page-meta",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "store-product-feed",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "store-public-files",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "store-recover-cart",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "store-shipping-quote",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "store-sitemap",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "store-traffic-check",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "store-visual-search",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "store-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "strategic-intelligence-brief",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "stripe-credits-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "stripe-renewal-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "stripe-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "structure-log-event",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "structure-predict-best",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "structure-recompute-stats",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "submit-marketing-lead",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "subscription-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "suggest-labor-estimate",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "suggest-products-for-entity",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "suggest-proposal-products",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "suggest-related-products",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "supervisor-agent-check",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "supplier-feed-daily-sync",
+   "classification": "cron target",
+   "signal": "called from SQL: drizzle/migrations/0269_supplier_feed_daily_sync.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "supplier-feed-sync",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "supplier-image-snapshot",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "supplier-import-commit",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "supplier-import-commit-v2",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "supplier-import-parse",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "supplier-import-parse-v2",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "supplier-import-validate",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "supplier-import-validate-v2",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "supplier-stock-sync",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "supplier-web-search",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "support-create-from-conversation",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "support-reply-whatsapp",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "support-triage-ticket",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "sync-stripe-renewals",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "system-log-function-run",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "system-module-health",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "system-run-smoke-tests",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "task-reminders-digest",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20261206161000_task_reminders_server.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "telegram-poll",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "telegram-send",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20260323152941_00a6e359-b0c4-44b1-a359-30207c83d026.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "template-compose-message",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "template-generate-predictive-copy",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "template-log-event",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "template-predict-best-variant",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "template-recompute-stats",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "test-stripe-connection",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ticket-ai-reply",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "track-product-share",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "trigger-dispatch",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "trigger-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "twilio-send-sms",
+   "classification": "Deno-only dependency",
+   "signal": "uses https://deno.land/x/zod@v3.23.8/mod.ts; 2 src/ files call it",
+   "outcome": "left"
+  },
+  {
+   "name": "twilio-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "validate-email",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "verify-boost-credit-purchase",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "verify-credit-purchase",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "verify-marketplace-domain",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "vertical-ai-insights",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "vertical-landing-submit",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "video-auth-url",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "video-oauth-callback",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "vision-ai-copilot",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "vision-duo-invite",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "vision-generate-image",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-analyze-call",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/voice-transcribe-call/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-assign-queue-call",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-click-to-call",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-complete-callback",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-fetch-recording",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-ivr-event",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-log-call",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-missed-call-recovery",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-provider-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-recording-upload",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-route-inbound-call",
+   "classification": "unknown",
+   "signal": "no call site in src/; name mentioned in 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-sync-call-status",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-test-provider",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false): URL may be called from outside; 1 src/ files also call it",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-transcribe-call",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/voice-recording-upload/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "voicehub-smoke-test",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "wascript-manage",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "wascript-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "web-search-enrich",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-analyze-audio-transcript",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-attachment-upload",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-auth-url",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-birthday-greetings",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-consent-public",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-consent-record",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-conversation-ai-analyze",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-engine-recommend",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-meta-templates",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-oauth-callback",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-pro-bot-dispatch",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-pro-campaign-dispatch",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-pro-health-monitor",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20260510212235_5620737d-989c-41ba-993b-0dda7ec435f8.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-pro-optout-detect",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-pro-recurring-tick",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-pro-scheduled-dispatch",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-pro-send",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/mcp/index.ts (+13 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-pro-sequence-dispatch",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-pro-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-rewrite-reply",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-send-message",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/replenishment-send-whatsapp/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-send-scheduled-reminders",
+   "classification": "cron target",
+   "signal": "platform scheduler job",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-send-tracking",
+   "classification": "cron target",
+   "signal": "called from SQL: supabase/migrations/20260511090238_e1ada0e5-1222-466b-9ea6-b9267237b965.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-simulate-inbound",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-test-provider",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-transcribe-audio",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/automation-execute-rule/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-translate-message",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-zapi-call",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-zapi-configure-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-zapi-connect",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-zapi-disconnect",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-zapi-move-instance",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-zapi-send",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/store-cart-recovery/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-zapi-status",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-zapi-sync-communities",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-zapi-sync-groups",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-zapi-test-send",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-zapi-webhook",
+   "classification": "webhook receiver",
+   "signal": "webhook/callback name or signature check",
+   "outcome": "left"
+  },
+  {
+   "name": "widget-send-message",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "widget-start-session",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "workflow-processor",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/trigger-webhook/index.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "workflow-trigger",
+   "classification": "unknown",
+   "signal": "called by other edge functions by URL: supabase/functions/workflow-trigger-from-ai/index.ts (+1 src/ files)",
+   "outcome": "left"
+  },
+  {
+   "name": "workflow-trigger-from-ai",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "workspace-health-check",
+   "classification": "unknown",
+   "signal": "public endpoint (verify_jwt = false), no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "workspace-lifecycle-check",
+   "classification": "unknown",
+   "signal": "no call site in src/",
+   "outcome": "left"
+  },
+  {
+   "name": "workspace-member-password",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  }
+ ]
+}

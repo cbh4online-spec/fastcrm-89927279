@@ -24,7 +24,7 @@ interface Props {
 export function CreateRenewalItemDialog({ contractId, open, onOpenChange }: Props) {
   const createItem = useCreateRenewalItem();
   const { currentWorkspace } = useWorkspace();
-  const [form, setForm] = useState<Partial<CreateRenewalItemInput> & { product_id?: string }>({
+  const [form, setForm] = useState<Partial<CreateRenewalItemInput> & { product_id?: string | undefined }>({
     item_type: "subscription",
     pricing_model: "fixed",
     renewal_interval: "yearly",
@@ -91,11 +91,11 @@ export function CreateRenewalItemDialog({ contractId, open, onOpenChange }: Prop
 
     const meta: Record<string, unknown> = {};
     if (form.item_type === "hours_pack") {
-      meta.hours_included = form.qty || 0;
-      meta.hours_remaining = form.qty || 0;
+      meta["hours_included"] = form.qty || 0;
+      meta["hours_remaining"] = form.qty || 0;
     }
     if (form.product_id) {
-      meta.product_id = form.product_id;
+      meta["product_id"] = form.product_id;
     }
 
     createItem.mutate(

@@ -73,7 +73,7 @@ export function EnrichmentProcessorProvider({ children }: { children: React.Reac
     const total = targetLeads.length;
     let successCount = 0;
 
-    setBatchProgress({ done: 0, total, current: targetLeads[0].name });
+    setBatchProgress({ done: 0, total, current: targetLeads[0]!.name });
 
     for (let i = 0; i < total; i++) {
       if (stopRef.current) {
@@ -82,13 +82,13 @@ export function EnrichmentProcessorProvider({ children }: { children: React.Reac
       }
 
       const lead = targetLeads[i];
-      setBatchProgress({ done: i, total, current: lead.name });
+      setBatchProgress({ done: i, total, current: lead!.name });
 
       try {
-        await enrichLead.mutateAsync(lead);
+        await enrichLead.mutateAsync(lead!);
         successCount++;
       } catch (e) {
-        console.warn(`[ENRICHER-BG] Failed: ${lead.name}`, (e as Error).message);
+        console.warn(`[ENRICHER-BG] Failed: ${lead!.name}`, (e as Error).message);
       }
     }
 

@@ -45,7 +45,7 @@ interface TaskListProps {
   onDelete: (taskId: string) => void;
   onEdit: (task: Task) => void;
   /** Nome do registo (lead) mostrado na confirmação de «Parar sequência». */
-  recordName?: string;
+  recordName?: string | undefined;
 }
 
 function formatDueDate(dueAt: string | null, status: TaskStatus): { label: string; isOverdue: boolean; isToday: boolean } {
@@ -194,7 +194,7 @@ export function TaskList({
                     <div
                       key={task.id}
                       className={cn(
-                        "p-3 rounded-lg border bg-card transition-all hover:shadow-sm",
+                        "p-3 rounded-lg border bg-card transition-all hover:shadow-xs",
                         task.status === 'done' && "opacity-60",
                         isOverdue && "border-red-500/30 bg-red-500/5"
                       )}

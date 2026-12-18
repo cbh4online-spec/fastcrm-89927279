@@ -21,28 +21,28 @@ export type HRWorkSession = {
   clock_in_lat: number | null;
   clock_in_lng: number | null;
   clock_in_location_name: string | null;
-  hr_employees?: { full_name: string; avatar_url: string | null; department: string | null };
+  hr_employees?: { full_name: string; avatar_url: string | null; department: string | null } | undefined;
 };
 
 type ClockActionResponse = {
-  success?: boolean;
-  fallback?: boolean;
-  error?: string;
-  error_code?: string;
-  recorded_at?: string;
+  success?: boolean | undefined;
+  fallback?: boolean | undefined;
+  error?: string | undefined;
+  error_code?: string | undefined;
+  recorded_at?: string | undefined;
   overtime_alert?: {
     exceeded: boolean;
     overtime_minutes: number;
     max_daily_minutes: number;
     worked_minutes: number;
-  } | null;
-  employee_name?: string | null;
-  session_action?: string | null;
+  } | null | undefined;
+  employee_name?: string | null | undefined;
+  session_action?: string | null | undefined;
   geofence_alert?: {
     outside: boolean;
-    distance_meters?: number;
-    nearest_zone?: string;
-  } | null;
+    distance_meters?: number | undefined;
+    nearest_zone?: string | undefined;
+  } | null | undefined;
 };
 
 const CLOCK_ACTION_BUSINESS_ERROR_CODES = new Set([
@@ -128,11 +128,11 @@ export function useClockAction() {
     mutationFn: async (payload: {
       employee_id: string;
       entry_type: "clock_in" | "clock_out" | "break_start" | "break_end";
-      method?: "qr" | "manual" | "app";
-      location_lat?: number;
-      location_lng?: number;
-      location_name?: string;
-      notes?: string;
+      method?: "qr" | "manual" | "app" | undefined;
+      location_lat?: number | undefined;
+      location_lng?: number | undefined;
+      location_name?: string | undefined;
+      notes?: string | undefined;
     }) => {
       const res = await supabase.functions.invoke<ClockActionResponse>("hr-clock-action", {
         body: { ...payload, workspace_id: wsId },

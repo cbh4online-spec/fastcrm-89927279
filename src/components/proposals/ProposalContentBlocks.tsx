@@ -27,7 +27,7 @@ import type { ContentBlock } from "@/types/proposal";
 interface ProposalContentBlocksProps {
   blocks: ContentBlock[];
   onChange: (blocks: ContentBlock[]) => void;
-  variables?: Record<string, string>;
+  variables?: Record<string, string> | undefined;
 }
 
 const blockTypes = [
@@ -78,10 +78,7 @@ export function ProposalContentBlocks({
 
     const newBlocks = [...blocks];
     const swapIndex = direction === "up" ? index - 1 : index + 1;
-    [newBlocks[index], newBlocks[swapIndex]] = [
-      newBlocks[swapIndex],
-      newBlocks[index],
-    ];
+    [newBlocks[index], newBlocks[swapIndex]] = [newBlocks[swapIndex]!, newBlocks[index]!];
     onChange(newBlocks.map((b, i) => ({ ...b, order: i })));
   };
 
@@ -249,12 +246,12 @@ function BlockContentEditor({
         <div className="space-y-3">
           <Input
             placeholder="Título (opcional)"
-            value={(content.title as string) || ""}
+            value={(content["title"] as string) || ""}
             onChange={(e) => onUpdate({ ...content, title: e.target.value })}
           />
           <Textarea
             placeholder="Conteúdo do texto... Use {{variavel}} para dados dinâmicos"
-            value={(content.body as string) || ""}
+            value={(content["body"] as string) || ""}
             onChange={(e) => onUpdate({ ...content, body: e.target.value })}
             rows={4}
           />
@@ -266,17 +263,17 @@ function BlockContentEditor({
         <div className="space-y-3">
           <Input
             placeholder="URL da imagem"
-            value={(content.url as string) || ""}
+            value={(content["url"] as string) || ""}
             onChange={(e) => onUpdate({ ...content, url: e.target.value })}
           />
           <Input
             placeholder="Texto alternativo"
-            value={(content.alt as string) || ""}
+            value={(content["alt"] as string) || ""}
             onChange={(e) => onUpdate({ ...content, alt: e.target.value })}
           />
           <Input
             placeholder="Legenda (opcional)"
-            value={(content.caption as string) || ""}
+            value={(content["caption"] as string) || ""}
             onChange={(e) => onUpdate({ ...content, caption: e.target.value })}
           />
         </div>
@@ -287,12 +284,12 @@ function BlockContentEditor({
         <div className="space-y-3">
           <Input
             placeholder="Título da oferta"
-            value={(content.title as string) || ""}
+            value={(content["title"] as string) || ""}
             onChange={(e) => onUpdate({ ...content, title: e.target.value })}
           />
           <Textarea
             placeholder="Descrição da oferta"
-            value={(content.description as string) || ""}
+            value={(content["description"] as string) || ""}
             onChange={(e) =>
               onUpdate({ ...content, description: e.target.value })
             }
@@ -300,11 +297,11 @@ function BlockContentEditor({
           />
           <Input
             placeholder="Preço (ex: R$ 1.500 ou {{opportunity.value}})"
-            value={(content.price as string) || ""}
+            value={(content["price"] as string) || ""}
             onChange={(e) => onUpdate({ ...content, price: e.target.value })}
           />
           <FeaturesEditor
-            features={(content.features as string[]) || []}
+            features={(content["features"] as string[]) || []}
             onChange={(features) => onUpdate({ ...content, features })}
           />
         </div>
@@ -315,15 +312,15 @@ function BlockContentEditor({
         <div className="space-y-3">
           <Input
             placeholder="Título da seção"
-            value={(content.title as string) || ""}
+            value={(content["title"] as string) || ""}
             onChange={(e) => onUpdate({ ...content, title: e.target.value })}
           />
           <TestimonialsEditor
             items={
-              (content.items as Array<{
+              (content["items"] as Array<{
                 author: string;
                 text: string;
-                role?: string;
+                role?: string | undefined;
               }>) || []
             }
             onChange={(items) => onUpdate({ ...content, items })}
@@ -336,12 +333,12 @@ function BlockContentEditor({
         <div className="space-y-3">
           <Input
             placeholder="Título da seção"
-            value={(content.title as string) || ""}
+            value={(content["title"] as string) || ""}
             onChange={(e) => onUpdate({ ...content, title: e.target.value })}
           />
           <FAQEditor
             items={
-              (content.items as Array<{ question: string; answer: string }>) ||
+              (content["items"] as Array<{ question: string; answer: string }>) ||
               []
             }
             onChange={(items) => onUpdate({ ...content, items })}
@@ -355,7 +352,7 @@ function BlockContentEditor({
           {["line", "dots", "space"].map((style) => (
             <Button
               key={style}
-              variant={content.style === style ? "default" : "outline"}
+              variant={content["style"] === style ? "default" : "outline"}
               size="sm"
               onClick={() => onUpdate({ style })}
             >
@@ -370,14 +367,14 @@ function BlockContentEditor({
         <div className="space-y-3">
           <Input
             placeholder="Texto do botão"
-            value={(content.text as string) || ""}
+            value={(content["text"] as string) || ""}
             onChange={(e) => onUpdate({ ...content, text: e.target.value })}
           />
           <div className="flex gap-2">
             {["primary", "secondary", "outline"].map((style) => (
               <Button
                 key={style}
-                variant={content.style === style ? "default" : "outline"}
+                variant={content["style"] === style ? "default" : "outline"}
                 size="sm"
                 onClick={() => onUpdate({ ...content, style })}
               >
@@ -455,9 +452,9 @@ function TestimonialsEditor({
   items,
   onChange,
 }: {
-  items: Array<{ author: string; text: string; role?: string }>;
+  items: Array<{ author: string; text: string; role?: string | undefined }>;
   onChange: (
-    items: Array<{ author: string; text: string; role?: string }>
+    items: Array<{ author: string; text: string; role?: string | undefined }>
   ) => void;
 }) {
   const addItem = () => {

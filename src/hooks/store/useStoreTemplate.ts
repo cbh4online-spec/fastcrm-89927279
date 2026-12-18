@@ -82,7 +82,7 @@ export function usePublishStoreTemplate(workspaceId: string | undefined) {
 }
 
 export function publishErrorMessage(error: unknown): string {
-  const e = error as { code?: string; message?: string } | null;
+  const e = error as { code?: string | undefined; message?: string | undefined } | null;
   if (e?.code === "40001") return "A configuração publicada mudou entretanto. Recarregue a página e confirme de novo.";
   if (e?.code === "42501") return "Não tem permissão para publicar o template desta loja.";
   if (e?.code === "P0002") return "Guarde primeiro um rascunho.";

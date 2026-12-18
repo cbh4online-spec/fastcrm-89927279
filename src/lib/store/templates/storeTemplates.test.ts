@@ -66,8 +66,8 @@ describe("parseTemplateConfig", () => {
     });
     expect(c.benefits).toHaveLength(LIMITS.benefits);
     expect(c.benefits[0]).toEqual({ icon: "truck", text: "Entrega em Lisboa" });
-    expect(c.benefits[1].icon).toBe("sparkles");
-    expect(c.benefits[2].text).toHaveLength(LIMITS.benefitText);
+    expect(c.benefits[1]!.icon).toBe("sparkles");
+    expect(c.benefits[2]!.text).toHaveLength(LIMITS.benefitText);
   });
 
   it("ids de categorias: só UUID, sem duplicados, limitados", () => {
@@ -148,7 +148,7 @@ describe("pré-visualização", () => {
     expect(resolveStorefrontConfig({ published, preview: { enabled: true } })).toMatchObject({ isPreview: false });
     const pv = resolveStorefrontConfig({ published, draft, preview: { enabled: true } });
     expect(pv).toMatchObject({ isPreview: true });
-    expect(pv.config.benefits[0].text).toBe("Rascunho");
+    expect(pv.config.benefits[0]!.text).toBe("Rascunho");
     const asClassic = resolveStorefrontConfig({ published, draft, preview: { enabled: true, template: "classic" } });
     expect(asClassic.config.template).toBe("classic");
     expect(resolveStorefrontConfig({ published: null, preview: { enabled: false } }).config.template).toBe("classic");

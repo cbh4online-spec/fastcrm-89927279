@@ -125,8 +125,8 @@ export function CategoryDropRow({
   children,
 }: {
   id: string;
-  className?: string;
-  onClick?: () => void;
+  className?: string | undefined;
+  onClick?: (() => void) | undefined;
   children: ReactNode;
 }) {
   const { setNodeRef } = useDroppable({ id });
@@ -160,7 +160,7 @@ export function CategoryDragHandle({ id, name }: { id: string; name: string }) {
       {...listeners}
       aria-label={`Arrastar «${name}»`}
       onClick={(e) => e.stopPropagation()}
-      className="flex h-8 w-8 touch-none items-center justify-center rounded text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-grab active:cursor-grabbing"
+      className="flex h-8 w-8 touch-none items-center justify-center rounded-xs text-muted-foreground hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring cursor-grab active:cursor-grabbing"
     >
       <GripVertical className="h-4 w-4" />
     </button>

@@ -18,7 +18,7 @@ export type SocialPublishingPage = {
 };
 export type SocialPublishingStatus = { manager: boolean; oauth: SocialPublishingOAuth | null; pages: SocialPublishingPage[] };
 export type SocialPageChoice = { id: string; name: string | null; igUsername: string | null; linkedHere: boolean; linkedElsewhere: boolean };
-export type SocialConnectResult = { ok: boolean; results: { id: string; name: string | null; ok: boolean; message?: string }[] };
+export type SocialConnectResult = { ok: boolean; results: { id: string; name: string | null; ok: boolean; message?: string | undefined }[] };
 
 export type SocialPostStatus = "draft" | "scheduled" | "publishing" | "published" | "partial" | "failed" | "cancelled";
 export type SocialNetworkStatus = "pending" | "published" | "failed";
@@ -51,15 +51,15 @@ export type SocialPost = {
 };
 
 export type SaveSocialPostInput = {
-  id?: string;
+  id?: string | undefined;
   pageId: string;
   targets: SocialTarget[];
   caption: string;
-  linkUrl?: string | null;
+  linkUrl?: string | null | undefined;
   media: SocialMediaItem[];
   mode: SocialPostMode;
   /** Instante ISO (UTC); obrigatório com `mode: "schedule"`. */
-  scheduledAt?: string | null;
+  scheduledAt?: string | null | undefined;
 };
 
 async function callPublish<T>(body: Record<string, unknown>): Promise<T> {
@@ -67,7 +67,7 @@ async function callPublish<T>(body: Record<string, unknown>): Promise<T> {
   if (error) {
     let message = "Não foi possível falar com a Meta. Tente de novo dentro de momentos.";
     try {
-      const context = (error as { context?: Response }).context;
+      const context = (error as { context?: Response | undefined }).context;
       const parsed = context ? await context.json() : null;
       if (parsed?.message) message = parsed.message;
     } catch {
@@ -118,7 +118,7 @@ export function readSocialPublishingReturn(params: URLSearchParams, workspaceId:
   const code = params.get("code");
   const denied = params.get("error");
   if (!code && !denied) return null;
-  let saved: { state?: string; workspaceId?: string; at?: number } = {};
+  let saved: { state?: string | undefined; workspaceId?: string | undefined; at?: number | undefined } = {};
   try {
     saved = JSON.parse(localStorage.getItem(OAUTH_STATE_KEY) ?? "{}");
     localStorage.removeItem(OAUTH_STATE_KEY);
@@ -176,7 +176,7 @@ export function useSocialPublishingActions() {
   return {
     oauth: (code: string, redirectUri: string) =>
       callPublish<{ ticket: string }>({ action: "oauth", workspaceId: ws, code, redirectUri }),
-    listPages: (ticket: string) => callPublish<{ pages: SocialPageChoice[]; notice?: string }>({ action: "list_pages", workspaceId: ws, ticket }),
+    listPages: (ticket: string) => callPublish<{ pages: SocialPageChoice[]; notice?: string | undefined }>({ action: "list_pages", workspaceId: ws, ticket }),
     connectPages: useMutation({
       mutationFn: (input: { ticket: string; pageIds: string[] }) =>
         callPublish<SocialConnectResult>({ action: "connect_pages", workspaceId: ws, ...input }),

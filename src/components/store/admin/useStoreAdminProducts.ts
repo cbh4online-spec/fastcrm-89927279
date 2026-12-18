@@ -39,7 +39,7 @@ export interface ProductStoreData {
   variants_count: number;
   price_on_request: boolean;
   weight: number | null;
-  product_images?: Array<{ url: string; position: number | null; is_cover?: boolean | null; created_at?: string | null }>;
+  product_images?: Array<{ url: string; position: number | null; is_cover?: boolean | null | undefined; created_at?: string | null | undefined }> | undefined;
 }
 
 export interface PriceSuggestion {
@@ -52,15 +52,15 @@ export interface PriceSuggestion {
   reasoning: string | null;
   applied: boolean;
   created_at: string;
-  status?: string | null;
-  expires_at?: string | null;
-  refs_count?: number | null;
-  source_name?: string | null;
-  limited_by_margin?: boolean | null;
+  status?: string | null | undefined;
+  expires_at?: string | null | undefined;
+  refs_count?: number | null | undefined;
+  source_name?: string | null | undefined;
+  limited_by_margin?: boolean | null | undefined;
 }
 
 type StoreProductRow = Omit<ProductStoreData, "variants_count"> & {
-  product_variants?: Array<{ count: number }>;
+  product_variants?: Array<{ count: number }> | undefined;
 };
 
 export function useStoreAdminProducts(search: string) {
@@ -154,7 +154,7 @@ export function useStoreAdminProducts(search: string) {
     mutationFn: async (suggestion: PriceSuggestion) => {
       const { error: prodErr } = await supabase.from("products").update({ base_price: suggestion.suggested_price }).eq("id", suggestion.product_id);
       if (prodErr) throw prodErr;
-      const { error: logErr } = await supabase.from("price_optimization_logs").update({ applied: true, status: "applied", applied_at: new Date().toISOString(), applied_by: user?.id }).eq("id", suggestion.id);
+      const { error: logErr } = await supabase.from("price_optimization_logs").update({ applied: true, status: "applied", applied_at: new Date().toISOString(), applied_by: user?.id } as never).eq("id", suggestion.id);
       if (logErr) throw logErr;
     },
     onMutate: async (suggestion) => {
@@ -259,11 +259,11 @@ export function useStoreAdminProducts(search: string) {
     for (let i = 0; i < publishedProducts.length; i++) {
       setBulkProgress({ current: i + 1, total: publishedProducts.length });
       try {
-        const { data } = await supabase.functions.invoke("compare-prices", { body: { productId: publishedProducts[i].id } });
+        const { data } = await supabase.functions.invoke("compare-prices", { body: { productId: publishedProducts[i]!.id } });
         if ((data?.data?.length || 0) > 0) withRefs++; else withoutRefs++;
       } catch (err) {
         failed++;
-        console.error(`Failed to update prices for ${publishedProducts[i].name}:`, err);
+        console.error(`Failed to update prices for ${publishedProducts[i]!.name}:`, err);
       }
     }
     setBulkProgress(null);

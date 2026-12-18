@@ -10,7 +10,7 @@ interface Props {
   sales: SalesSupportData;
   onChange: (s: SalesSupportData) => void;
   onGenerate: () => void;
-  generateCost?: number;
+  generateCost?: number | undefined;
 }
 
 export function StepSalesSupport({ sales, onChange, onGenerate, generateCost = 0 }: Props) {

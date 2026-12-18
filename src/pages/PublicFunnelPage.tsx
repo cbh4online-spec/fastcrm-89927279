@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { supabase as _supabase } from "@/integrations/supabase/client";
 const supabase = _supabase as any;
@@ -18,18 +18,18 @@ interface FunnelData {
   id: string;
   name: string;
   slug: string;
-  workspace_id?: string;
-  seo_title?: string;
-  seo_description?: string;
-  og_image_url?: string;
-  canonical_url?: string;
-  noindex?: boolean;
-  consent_required?: boolean;
-  consent_text?: string;
-  consent_text_version?: string;
-  privacy_policy_url?: string;
-  marketing_opt_in_enabled?: boolean;
-  marketing_opt_in_label?: string;
+  workspace_id?: string | undefined;
+  seo_title?: string | undefined;
+  seo_description?: string | undefined;
+  og_image_url?: string | undefined;
+  canonical_url?: string | undefined;
+  noindex?: boolean | undefined;
+  consent_required?: boolean | undefined;
+  consent_text?: string | undefined;
+  consent_text_version?: string | undefined;
+  privacy_policy_url?: string | undefined;
+  marketing_opt_in_enabled?: boolean | undefined;
+  marketing_opt_in_label?: string | undefined;
 }
 
 interface FunnelStep {
@@ -41,17 +41,17 @@ interface FunnelStep {
 }
 
 interface StepContent {
-  headline?: string;
-  subheadline?: string;
-  body?: string;
-  cta_text?: string;
-  cta_url?: string;
-  cta_color?: string;
-  image_url?: string;
-  images?: string[];
-  form_fields?: FormFieldConfig[];
-  testimonials?: { id: string; name: string; role: string; quote: string; avatar_url?: string; rating: number }[];
-  video?: { url: string; autoplay: boolean; loop: boolean; muted: boolean; poster_url?: string; caption?: string };
+  headline?: string | undefined;
+  subheadline?: string | undefined;
+  body?: string | undefined;
+  cta_text?: string | undefined;
+  cta_url?: string | undefined;
+  cta_color?: string | undefined;
+  image_url?: string | undefined;
+  images?: string[] | undefined;
+  form_fields?: FormFieldConfig[] | undefined;
+  testimonials?: { id: string; name: string; role: string; quote: string; avatar_url?: string | undefined; rating: number }[] | undefined;
+  video?: { url: string; autoplay: boolean; loop: boolean; muted: boolean; poster_url?: string | undefined; caption?: string | undefined } | undefined;
 }
 
 function parseContent(content: Json | null): StepContent {
@@ -81,10 +81,10 @@ function ImageGallery({ images }: { images: string[] }) {
     <div className="relative">
       <img src={images[current]} alt="" className="w-full rounded-xl object-cover max-h-96" />
       <div className="absolute inset-0 flex items-center justify-between px-2">
-        <button onClick={() => setCurrent(i => (i - 1 + images.length) % images.length)} className="h-8 w-8 rounded-full bg-background/80 flex items-center justify-center shadow hover:bg-background transition">
+        <button onClick={() => setCurrent(i => (i - 1 + images.length) % images.length)} className="h-8 w-8 rounded-full bg-background/80 flex items-center justify-center shadow-sm hover:bg-background transition">
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <button onClick={() => setCurrent(i => (i + 1) % images.length)} className="h-8 w-8 rounded-full bg-background/80 flex items-center justify-center shadow hover:bg-background transition">
+        <button onClick={() => setCurrent(i => (i + 1) % images.length)} className="h-8 w-8 rounded-full bg-background/80 flex items-center justify-center shadow-sm hover:bg-background transition">
           <ChevronRight className="h-4 w-4" />
         </button>
       </div>
@@ -154,14 +154,14 @@ export default function PublicFunnelPage() {
     const content = parseContent(step.content);
     const utms = new URLSearchParams(window.location.search);
 
-    const consentGiven = !!(formData.__consent || formData.consent);
-    const marketingOptIn = !!(formData.__marketing_opt_in || formData.marketing_opt_in);
+    const consentGiven = !!(formData["__consent"] || formData["consent"]);
+    const marketingOptIn = !!(formData["__marketing_opt_in"] || formData["marketing_opt_in"]);
 
     // Clean internal fields
     const cleanData = { ...formData };
-    delete cleanData.__consent;
-    delete cleanData.__marketing_opt_in;
-    delete cleanData.__hp;
+    delete cleanData["__consent"];
+    delete cleanData["__marketing_opt_in"];
+    delete cleanData["__hp"];
 
     const submissionId = crypto.randomUUID();
 
@@ -285,17 +285,17 @@ export default function PublicFunnelPage() {
   }
 
   const step = steps[currentStepIndex];
-  const content = parseContent(step.content);
+  const content = parseContent(step!.content);
   const isLast = currentStepIndex >= steps.length - 1;
   const isFirst = currentStepIndex === 0;
-  const hasForm = (step.step_type === "optin" || step.step_type === "application" || step.step_type === "squeeze") && content.form_fields && content.form_fields.length > 0;
+  const hasForm = (step!.step_type === "optin" || step!.step_type === "application" || step!.step_type === "squeeze") && content.form_fields && content.form_fields.length > 0;
   const stepImages = getImages(content);
 
   // Step types with dedicated renderers
   const DEDICATED_TYPES = ["thankyou", "countdown", "booking", "upsell", "downsell", "bridge"];
 
   const seoTitle = funnel.seo_title || funnel.name;
-  const seoDescription = funnel.seo_description || `${funnel.name} — ${step.name}`;
+  const seoDescription = funnel.seo_description || `${funnel.name} — ${step!.name}`;
 
   return (
     <div className="min-h-screen bg-background">
@@ -325,29 +325,29 @@ export default function PublicFunnelPage() {
         </div>
 
         <div className="flex items-center gap-2 mb-6">
-          <span className="text-2xl">{STEP_TYPE_ICONS[step.step_type] || "📄"}</span>
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{step.name}</span>
+          <span className="text-2xl">{STEP_TYPE_ICONS[step!.step_type] || "📄"}</span>
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{step!.name}</span>
         </div>
 
         {/* Dedicated step-type renderers */}
-        {step.step_type === "thankyou" ? (
-          <ThankYouRenderer content={content} onComplete={() => { tracking.markStepCompleted(step.id); tracking.trackFunnelCompleted(); }} onCtaClick={(l) => tracking.trackCtaClicked(step.id, l)} />
-        ) : step.step_type === "countdown" ? (
-          <CountdownRenderer content={content} onCtaClick={(l) => tracking.trackCtaClicked(step.id, l)} />
-        ) : step.step_type === "booking" ? (
-          <BookingRenderer content={content} onCtaClick={(l) => tracking.trackCtaClicked(step.id, l)} />
-        ) : step.step_type === "upsell" ? (
-          <UpsellRenderer content={content} onCtaClick={(l) => { tracking.trackCtaClicked(step.id, l); tracking.markStepCompleted(step.id); if (!isLast) setCurrentStepIndex(i => i + 1); }} />
-        ) : step.step_type === "downsell" ? (
-          <DownsellRenderer content={content} onCtaClick={(l) => { tracking.trackCtaClicked(step.id, l); tracking.markStepCompleted(step.id); if (!isLast) setCurrentStepIndex(i => i + 1); }} />
-        ) : step.step_type === "bridge" ? (
-          <BridgeRenderer content={content} onCtaClick={(l) => tracking.trackCtaClicked(step.id, l)} />
+        {step!.step_type === "thankyou" ? (
+          <ThankYouRenderer content={content} onComplete={() => { tracking.markStepCompleted(step!.id); tracking.trackFunnelCompleted(); }} onCtaClick={(l) => tracking.trackCtaClicked(step!.id, l)} />
+        ) : step!.step_type === "countdown" ? (
+          <CountdownRenderer content={content} onCtaClick={(l) => tracking.trackCtaClicked(step!.id, l)} />
+        ) : step!.step_type === "booking" ? (
+          <BookingRenderer content={content} onCtaClick={(l) => tracking.trackCtaClicked(step!.id, l)} />
+        ) : step!.step_type === "upsell" ? (
+          <UpsellRenderer content={content} onCtaClick={(l) => { tracking.trackCtaClicked(step!.id, l); tracking.markStepCompleted(step!.id); if (!isLast) setCurrentStepIndex(i => i + 1); }} />
+        ) : step!.step_type === "downsell" ? (
+          <DownsellRenderer content={content} onCtaClick={(l) => { tracking.trackCtaClicked(step!.id, l); tracking.markStepCompleted(step!.id); if (!isLast) setCurrentStepIndex(i => i + 1); }} />
+        ) : step!.step_type === "bridge" ? (
+          <BridgeRenderer content={content} onCtaClick={(l) => tracking.trackCtaClicked(step!.id, l)} />
         ) : (
         <div className="space-y-6">
           {content.headline ? (
             <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">{content.headline}</h1>
           ) : (
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">{step.name}</h1>
+            <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">{step!.name}</h1>
           )}
 
           {content.subheadline && <p className="text-lg text-muted-foreground">{content.subheadline}</p>}
@@ -359,7 +359,7 @@ export default function PublicFunnelPage() {
           )}
 
           {/* Testimonials */}
-          {step.step_type === "testimonials" && content.testimonials && content.testimonials.length > 0 && (
+          {step!.step_type === "testimonials" && content.testimonials && content.testimonials.length > 0 && (
             <div className="space-y-4">
               {content.testimonials.map((t) => (
                 <div key={t.id} className="border rounded-xl p-5 bg-muted/20 space-y-3">
@@ -388,7 +388,7 @@ export default function PublicFunnelPage() {
           )}
 
           {/* Video */}
-          {(step.step_type === "video" || step.step_type === "webinar") && content.video?.url && (
+          {(step!.step_type === "video" || step!.step_type === "webinar") && content.video?.url && (
             <div className="space-y-3">
               {content.video.caption && (
                 <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -425,7 +425,7 @@ export default function PublicFunnelPage() {
               marketingOptInEnabled={funnel.marketing_opt_in_enabled}
               marketingOptInLabel={funnel.marketing_opt_in_label}
               onSubmit={handleFormSubmit}
-              onFormStarted={() => tracking.trackFormStarted(step.id)}
+              onFormStarted={() => tracking.trackFormStarted(step!.id)}
               submitted={formSubmitted}
             />
           )}
@@ -438,25 +438,25 @@ export default function PublicFunnelPage() {
         </div>
         )}
 
-        {!hasForm && !DEDICATED_TYPES.includes(step.step_type) && (
+        {!hasForm && !DEDICATED_TYPES.includes(step!.step_type) && (
           <div className="flex items-center justify-between mt-12">
             {!isFirst ? (
-              <Button variant="ghost" onClick={() => { tracking.markStepCompleted(step.id); tracking.trackStepCompleted(step.id); setCurrentStepIndex(i => i - 1); }}>
+              <Button variant="ghost" onClick={() => { tracking.markStepCompleted(step!.id); tracking.trackStepCompleted(step!.id); setCurrentStepIndex(i => i - 1); }}>
                 <ChevronLeft className="h-4 w-4 mr-1" /> Anterior
               </Button>
             ) : <div />}
             {content.cta_url ? (
-              <Button asChild size="lg" onClick={() => tracking.trackCtaClicked(step.id, content.cta_text)}>
+              <Button asChild size="lg" onClick={() => tracking.trackCtaClicked(step!.id, content.cta_text)}>
                 <a href={content.cta_url} target="_blank" rel="noopener noreferrer">
                   {content.cta_text || "Continuar"} <ArrowRight className="h-4 w-4 ml-2" />
                 </a>
               </Button>
             ) : !isLast ? (
-              <Button size="lg" onClick={() => { tracking.trackCtaClicked(step.id, content.cta_text); tracking.markStepCompleted(step.id); tracking.trackStepCompleted(step.id); setCurrentStepIndex(i => i + 1); }}>
+              <Button size="lg" onClick={() => { tracking.trackCtaClicked(step!.id, content.cta_text); tracking.markStepCompleted(step!.id); tracking.trackStepCompleted(step!.id); setCurrentStepIndex(i => i + 1); }}>
                 {content.cta_text || "Continuar"} <ArrowRight className="h-4 w-4 ml-2" />
               </Button>
             ) : (
-              <Button size="lg" onClick={() => { tracking.markStepCompleted(step.id); tracking.trackFunnelCompleted(); }} disabled={!content.cta_text}>
+              <Button size="lg" onClick={() => { tracking.markStepCompleted(step!.id); tracking.trackFunnelCompleted(); }} disabled={!content.cta_text}>
                 {content.cta_text || "Concluído ✅"}
               </Button>
             )}

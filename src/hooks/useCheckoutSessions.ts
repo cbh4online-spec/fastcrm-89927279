@@ -4,7 +4,7 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 
 const sb = supabase as any;
 
-export function useCheckoutSessions(filters?: { status?: string; funnelId?: string }) {
+export function useCheckoutSessions(filters?: { status?: string | undefined; funnelId?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const wid = currentWorkspace?.id;
 

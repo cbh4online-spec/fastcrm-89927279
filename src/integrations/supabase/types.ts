@@ -110764,7 +110764,9 @@ export type Database = {
       widget_conversations: {
         Row: {
           created_at: string
+          human_takeover_at: string | null
           id: string
+          inbox_conversation_id: string | null
           last_message_at: string | null
           lead_id: string | null
           session_id: string | null
@@ -110781,7 +110783,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          human_takeover_at?: string | null
           id?: string
+          inbox_conversation_id?: string | null
           last_message_at?: string | null
           lead_id?: string | null
           session_id?: string | null
@@ -110797,7 +110801,9 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          human_takeover_at?: string | null
           id?: string
+          inbox_conversation_id?: string | null
           last_message_at?: string | null
           lead_id?: string | null
           session_id?: string | null
@@ -110812,6 +110818,20 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "widget_conversations_inbox_conversation_id_fkey"
+            columns: ["inbox_conversation_id"]
+            isOneToOne: false
+            referencedRelation: "communication_conversations_unified"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "widget_conversations_inbox_conversation_id_fkey"
+            columns: ["inbox_conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "widget_conversations_lead_id_fkey"
             columns: ["lead_id"]

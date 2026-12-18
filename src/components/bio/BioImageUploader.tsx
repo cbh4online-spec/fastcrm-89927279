@@ -17,9 +17,9 @@ const AI_MESSAGES = [
 
 interface BioImageUploaderProps {
   workspaceId: string;
-  currentImage?: string;
+  currentImage?: string | undefined;
   onImageSelected: (url: string) => void;
-  label?: string;
+  label?: string | undefined;
 }
 
 export function BioImageUploader({ workspaceId, currentImage, onImageSelected, label = "Escolher Imagem" }: BioImageUploaderProps) {

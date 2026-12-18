@@ -57,8 +57,8 @@ export function PipelinePreviewCard({ pipeline, onBack, onCreated }: PipelinePre
       for (let i = 0; i < stages.length; i++) {
         const stage = stages[i];
         await createStageMutation.mutateAsync({
-          name: stage.name,
-          color: stage.color,
+          name: stage!.name,
+          color: stage!.color,
           position: i,
         });
       }
@@ -122,7 +122,7 @@ export function PipelinePreviewCard({ pipeline, onBack, onCreated }: PipelinePre
               className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors group"
             >
               <div
-                className="w-4 h-4 rounded-full flex-shrink-0"
+                className="w-4 h-4 rounded-full shrink-0"
                 style={{ backgroundColor: stage.color }}
               />
               <div className="flex-1 min-w-0">

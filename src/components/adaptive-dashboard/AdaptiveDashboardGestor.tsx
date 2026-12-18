@@ -6,7 +6,7 @@ import { AlertBannerList } from "./AlertBanner";
 import { BenchmarkCard } from "./BenchmarkCard";
 import { ArrowRight, TrendingUp, TrendingDown, Phone, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import type { AdaptiveLayoutConfig } from "@/contexts/AdaptiveDashboardContext";
 import {
   mockMetrics,

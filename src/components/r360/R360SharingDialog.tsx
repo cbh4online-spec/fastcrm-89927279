@@ -95,7 +95,7 @@ export function R360SharingDialog() {
                     {LEVELS.map((l) => <SelectItem key={l.value} value={String(l.value)}>{l.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-muted-foreground">{LEVELS[level].help}</p>
+                <p className="text-xs text-muted-foreground">{LEVELS[level]!.help}</p>
               </div>
 
               {level === 3 && (

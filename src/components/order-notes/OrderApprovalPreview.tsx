@@ -28,7 +28,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 interface OrderApprovalPreviewProps {
   order: OrderNote | null;
@@ -141,10 +141,10 @@ export function OrderApprovalPreview({
                       <img
                         src={item.product_image_url}
                         alt={item.product_name}
-                        className="w-12 h-12 rounded object-cover"
+                        className="w-12 h-12 rounded-xs object-cover"
                       />
                     ) : (
-                      <div className="w-12 h-12 rounded bg-muted flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-xs bg-muted flex items-center justify-center">
                         <Package className="h-5 w-5 text-muted-foreground" />
                       </div>
                     )}

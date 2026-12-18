@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { Minus, Plus, Trash2, ShoppingBag, Package } from "lucide-react";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { useStoreVat } from "@/contexts/StoreVatContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { StoreCartUpsell } from "@/components/store/StoreCartUpsell";
 import { StoreCartComplements } from "@/components/store/StoreCartComplements";
 import { StoreCartStockGuard } from "@/components/store/StoreCartStockGuard";
@@ -45,7 +45,7 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
     if (hasBlockingIssue) {
       toast.error(
         optionIssues.length > 0
-          ? optionIssues[0].message
+          ? optionIssues[0]!.message
           : "Há artigos indisponíveis no carrinho. Escolha uma alternativa para continuar.",
       );
       return;
@@ -89,7 +89,7 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
                     transition={{ duration: 0.25 }}
                     className="flex gap-3"
                   >
-                    <div className="h-20 w-20 rounded-xl overflow-hidden bg-muted flex-shrink-0">
+                    <div className="h-20 w-20 rounded-xl overflow-hidden bg-muted shrink-0">
                       {item.image ? (
                         <img
                           src={item.image}

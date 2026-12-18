@@ -75,7 +75,7 @@ export function TaskKanbanView({ tasks, onToggleStatus, onEdit }: TaskKanbanView
                 <div
                   key={task.id}
                   onClick={() => onEdit(task)}
-                  className="p-2.5 rounded-md bg-card border shadow-sm cursor-pointer hover:shadow-md transition-shadow"
+                  className="p-2.5 rounded-md bg-card border shadow-xs cursor-pointer hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-start gap-2">
                     <Checkbox

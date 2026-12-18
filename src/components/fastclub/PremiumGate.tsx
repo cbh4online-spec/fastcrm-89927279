@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 
 interface PremiumGateProps {
   children: ReactNode;
-  featureLabel?: string;
-  className?: string;
+  featureLabel?: string | undefined;
+  className?: string | undefined;
 }
 
 export function PremiumGate({ children, featureLabel, className }: PremiumGateProps) {
@@ -24,7 +24,7 @@ export function PremiumGate({ children, featureLabel, className }: PremiumGatePr
         {children}
       </div>
       <div className="absolute inset-0 flex items-center justify-center">
-        <Card className="max-w-md w-full border-border/60 bg-card/95 backdrop-blur-sm shadow-xl">
+        <Card className="max-w-md w-full border-border/60 bg-card/95 backdrop-blur-xs shadow-xl">
           <CardContent className="p-8 text-center space-y-5">
             <div className="inline-flex p-4 rounded-2xl bg-muted">
               <Shield className="w-8 h-8 text-muted-foreground" />

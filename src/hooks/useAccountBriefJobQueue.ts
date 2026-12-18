@@ -43,7 +43,7 @@ export function useAccountBriefJobQueue() {
 
   const enqueueJob = useMutation({
     mutationFn: async ({ accountId, jobType, priority = 5 }: {
-      accountId: string; jobType: string; priority?: number;
+      accountId: string; jobType: string; priority?: number | undefined;
     }) => {
       if (!workspaceId) throw new Error("No workspace");
       const { data, error } = await supabase

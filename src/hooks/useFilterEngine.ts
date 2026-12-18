@@ -15,7 +15,7 @@ export interface FilterableField {
   slug: string;
   name: string;
   field_type: string;
-  options?: Record<string, unknown> | null;
+  options?: Record<string, unknown> | null | undefined;
 }
 
 const OPERATORS_BY_TYPE: Record<string, { value: string; label: string }[]> = {
@@ -92,7 +92,7 @@ const OPERATORS_BY_TYPE: Record<string, { value: string; label: string }[]> = {
 };
 
 export function getOperatorsForFieldType(fieldType: string) {
-  return OPERATORS_BY_TYPE[fieldType] || OPERATORS_BY_TYPE.text;
+  return OPERATORS_BY_TYPE[fieldType] || OPERATORS_BY_TYPE["text"];
 }
 
 export function operatorNeedsValue(operator: string): boolean {

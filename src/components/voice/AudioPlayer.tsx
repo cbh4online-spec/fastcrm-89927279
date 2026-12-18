@@ -6,12 +6,12 @@ import type { AudioPlayerState } from "@/types/voice";
 
 interface AudioPlayerProps {
   audioUrl: string;
-  title?: string;
-  duration?: number;
-  compact?: boolean;
-  autoPlay?: boolean;
-  onPlay?: () => void;
-  onEnd?: () => void;
+  title?: string | undefined;
+  duration?: number | undefined;
+  compact?: boolean | undefined;
+  autoPlay?: boolean | undefined;
+  onPlay?: (() => void) | undefined;
+  onEnd?: (() => void) | undefined;
 }
 
 export function AudioPlayer({
@@ -92,8 +92,8 @@ export function AudioPlayer({
   const handleSeek = (values: number[]) => {
     const audio = audioRef.current;
     if (!audio) return;
-    audio.currentTime = values[0];
-    setCurrentTime(values[0]);
+    audio.currentTime = values[0]!;
+    setCurrentTime(values[0]!);
   };
 
   const toggleMute = () => {
@@ -107,8 +107,8 @@ export function AudioPlayer({
     const audio = audioRef.current;
     if (!audio) return;
     const vol = values[0];
-    audio.volume = vol;
-    setVolume(vol);
+    audio.volume = vol!;
+    setVolume(vol!);
     setIsMuted(vol === 0);
   };
 
@@ -149,7 +149,7 @@ export function AudioPlayer({
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 flex-shrink-0"
+          className="h-8 w-8 shrink-0"
           onClick={togglePlay}
         >
           {state === "loading" ? (

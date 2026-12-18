@@ -38,7 +38,7 @@ interface ProductVariantsTabProps {
   productId: string;
   workspaceId: string;
   basePrice: number;
-  currency?: string;
+  currency?: string | undefined;
 }
 
 const variantSchema = z.object({
@@ -312,7 +312,7 @@ export function ProductVariantsTab({
                 placeholder="ex: 50ml, Vermelho, M"
                 maxLength={120}
               />
-              {errors.name && <p className="text-xs text-destructive mt-1">{errors.name}</p>}
+              {errors["name"] && <p className="text-xs text-destructive mt-1">{errors["name"]}</p>}
             </div>
 
             <div>
@@ -324,7 +324,7 @@ export function ProductVariantsTab({
                 placeholder="único por workspace (opcional)"
                 maxLength={80}
               />
-              {errors.sku && <p className="text-xs text-destructive mt-1">{errors.sku}</p>}
+              {errors["sku"] && <p className="text-xs text-destructive mt-1">{errors["sku"]}</p>}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -342,8 +342,8 @@ export function ProductVariantsTab({
                 <p className="text-[10px] text-muted-foreground mt-1">
                   Vazio = usa preço base do produto.
                 </p>
-                {errors.price_override && (
-                  <p className="text-xs text-destructive mt-1">{errors.price_override}</p>
+                {errors["price_override"] && (
+                  <p className="text-xs text-destructive mt-1">{errors["price_override"]}</p>
                 )}
               </div>
               <div>
@@ -357,8 +357,8 @@ export function ProductVariantsTab({
                   onChange={(e) => setForm({ ...form, stock_quantity: e.target.value })}
                   disabled={!form.track_stock}
                 />
-                {errors.stock_quantity && (
-                  <p className="text-xs text-destructive mt-1">{errors.stock_quantity}</p>
+                {errors["stock_quantity"] && (
+                  <p className="text-xs text-destructive mt-1">{errors["stock_quantity"]}</p>
                 )}
               </div>
             </div>

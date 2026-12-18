@@ -43,7 +43,7 @@ export function useFunnelTracking(ctx: TrackingContext | null) {
     async (
       event_type: string,
       step_id?: string,
-      extra?: { event_value?: string; metadata?: Record<string, unknown> }
+      extra?: { event_value?: string | undefined; metadata?: Record<string, unknown> | undefined }
     ) => {
       if (!ctx) return;
       const utms = getUTMs();

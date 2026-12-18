@@ -140,7 +140,7 @@ export function ContextAttachmentsTab({ blockId }: Props) {
             )}
           >
             <div className={cn(
-              "h-8 w-8 rounded flex items-center justify-center flex-shrink-0",
+              "h-8 w-8 rounded-xs flex items-center justify-center shrink-0",
               a.attachment_type === 'url' ? "bg-primary/10 text-primary" : "bg-gold/10 text-gold"
             )}>
               {a.attachment_type === 'url' ? <Link2 className="h-4 w-4" /> : <FileText className="h-4 w-4" />}

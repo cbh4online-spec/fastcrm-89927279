@@ -38,7 +38,7 @@ import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useCannedShortcut } from "@/hooks/useCannedShortcut";
 import { useAuth } from "@/contexts/AuthContext";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Settings2 } from "lucide-react";
 import { VoiceNoteRecorder } from "./VoiceNoteRecorder";
 import { ConversationSendProductButton } from "./ConversationSendProductButton";
@@ -56,20 +56,20 @@ import { WA_ATTACHMENT_ACCEPT, WA_ATTACHMENT_MAX_FILES } from "../../../supabase
 interface AIMessageComposerProps {
   conversationId: string;
   messages: Message[];
-  leadData?: LeadData;
-  opportunityData?: OpportunityData;
+  leadData?: LeadData | undefined;
+  opportunityData?: OpportunityData | undefined;
   channel: string;
   templateContext: VariableContext;
   /** Devolve false (ou lança erro) quando a mensagem não foi enviada, para o rascunho ser mantido. */
   onSend: (message: string) => Promise<boolean | void>;
-  onSendAndResolve?: (message: string) => Promise<boolean | void>;
+  onSendAndResolve?: ((message: string) => Promise<boolean | void>) | undefined;
   /** Agendar a saída da mensagem (só texto). Devolve true quando ficou agendada. */
-  onSchedule?: (message: string, scheduledAtIso: string) => Promise<boolean>;
+  onSchedule?: ((message: string, scheduledAtIso: string) => Promise<boolean>) | undefined;
   /** Mensagem a que se está a responder (citada por cima da caixa de escrita). */
-  replyTo?: { author: string; preview: string } | null;
-  onCancelReply?: () => void;
-  isSending?: boolean;
-  disabled?: boolean;
+  replyTo?: { author: string; preview: string } | null | undefined;
+  onCancelReply?: (() => void) | undefined;
+  isSending?: boolean | undefined;
+  disabled?: boolean | undefined;
 }
 
 export interface AIMessageComposerRef {
@@ -383,7 +383,7 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
         empathetic: "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300",
         professional: "bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300",
       };
-      return colors[tone] || colors.professional;
+      return colors[tone] || colors["professional"];
     };
 
     const getChannelLabel = (ch: string) => {
@@ -603,7 +603,7 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
 
         {/* AI Suggestions Panel */}
         {showAIPanel && (
-          <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-3 flex-shrink overflow-y-auto max-h-48">
+          <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-3 shrink overflow-y-auto max-h-48">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-primary" />

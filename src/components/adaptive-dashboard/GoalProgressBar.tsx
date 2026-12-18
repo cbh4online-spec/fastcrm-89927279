@@ -20,8 +20,8 @@ function formatGoalValue(value: number, format: string): string {
 
 interface GoalProgressBarProps {
   goal: AdaptiveGoal;
-  textSizeClass?: string;
-  className?: string;
+  textSizeClass?: string | undefined;
+  className?: string | undefined;
 }
 
 export function GoalProgressBar({ goal, textSizeClass = 'text-base', className }: GoalProgressBarProps) {
@@ -85,7 +85,7 @@ export function GoalProgressBar({ goal, textSizeClass = 'text-base', className }
 
 interface GoalProgressListProps {
   goals: AdaptiveGoal[];
-  textSizeClass?: string;
+  textSizeClass?: string | undefined;
 }
 
 export function GoalProgressList({ goals, textSizeClass }: GoalProgressListProps) {

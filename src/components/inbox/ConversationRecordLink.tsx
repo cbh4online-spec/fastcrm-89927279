@@ -91,7 +91,7 @@ export function ConversationRecordLink({ conversationId, personName }: { convers
                 className="w-full text-left rounded-md px-2 py-1.5 hover:bg-muted disabled:opacity-50">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-medium truncate">{match.name}</span>
-                  <span className="text-[10px] text-muted-foreground flex-shrink-0">{match.kind === "lead" ? "Lead" : "Contacto"}</span>
+                  <span className="text-[10px] text-muted-foreground shrink-0">{match.kind === "lead" ? "Lead" : "Contacto"}</span>
                 </div>
                 {match.detail && <div className="text-xs text-muted-foreground truncate">{match.detail}</div>}
               </button>

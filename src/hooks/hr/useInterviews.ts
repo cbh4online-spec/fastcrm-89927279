@@ -28,11 +28,11 @@ export type Interview = {
     first_name: string;
     last_name: string;
     email: string;
-  };
+  } | undefined;
   job_posting?: {
     id: string;
     title: string;
-  } | null;
+  } | null | undefined;
 };
 
 export function useInterviews(candidateId?: string) {

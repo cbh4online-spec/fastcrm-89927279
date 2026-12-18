@@ -111,7 +111,7 @@ export function useCreateVerticalTrackingEvent() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { template_id: string; pixel_id: string; access_token?: string; tracking_level?: string; events_tracked?: string[] }) => {
+    mutationFn: async (input: { template_id: string; pixel_id: string; access_token?: string | undefined; tracking_level?: string | undefined; events_tracked?: string[] | undefined }) => {
       const { data, error } = await (supabase as any)
         .from("vertical_tracking_events")
         .insert({ ...input, workspace_id: currentWorkspace!.id })

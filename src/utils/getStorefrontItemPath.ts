@@ -1,7 +1,7 @@
 type StorefrontNavigableItem = {
   id: string;
-  store_slug?: string | null;
-  _isC2C?: boolean | null;
+  store_slug?: string | null | undefined;
+  _isC2C?: boolean | null | undefined;
 };
 
 export function getStorefrontItemPath(workspaceSlug: string, item: StorefrontNavigableItem) {

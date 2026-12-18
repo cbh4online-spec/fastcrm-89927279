@@ -58,17 +58,17 @@ export const AGENT_ROLES = [
 
 export interface CreateBotData {
   name: string;
-  description?: string;
+  description?: string | undefined;
   type: BotType;
-  channel?: string;
-  ai_profile_id?: string;
-  knowledge_base_ids?: string[];
-  system_prompt?: string;
-  guided_config?: Record<string, unknown>;
-  settings?: Partial<Bot["settings"]>;
-  role?: string;
-  team_id?: string;
-  specialization?: string;
+  channel?: string | undefined;
+  ai_profile_id?: string | undefined;
+  knowledge_base_ids?: string[] | undefined;
+  system_prompt?: string | undefined;
+  guided_config?: Record<string, unknown> | undefined;
+  settings?: Partial<Bot["settings"]> | undefined;
+  role?: string | undefined;
+  team_id?: string | undefined;
+  specialization?: string | undefined;
 }
 
 export function useBots() {

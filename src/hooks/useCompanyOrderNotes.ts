@@ -41,7 +41,7 @@ export function useCompanyOrderNotes(companyId: string | undefined) {
         .limit(20);
 
       if (ordersError) throw ordersError;
-      return orders as Array<Partial<OrderNote> & { client_user?: { id: string; name: string } }>;
+      return orders as Array<Partial<OrderNote> & { client_user?: { id: string; name: string } | undefined }>;
     },
     enabled: !!companyId,
   });

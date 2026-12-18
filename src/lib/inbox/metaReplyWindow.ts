@@ -44,7 +44,7 @@ export function latestInboundByConversation(
 
 /** Estado de cada canal Meta no «Nova Mensagem», a partir das Páginas ligadas em Meta → Formulários. */
 export function metaChannelStatus(
-  pages: Array<{ is_active: boolean; messaging_enabled?: boolean; instagram_username?: string | null }> | undefined,
+  pages: Array<{ is_active: boolean; messaging_enabled?: boolean | undefined; instagram_username?: string | null | undefined }> | undefined,
   legacyInstagramActive = false,
 ): { messenger: boolean; instagram: boolean } {
   const messagingPages = (pages ?? []).filter((p) => p.is_active && p.messaging_enabled);

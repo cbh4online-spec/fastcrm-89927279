@@ -5,7 +5,7 @@ import { useStoreCompare } from "@/contexts/StoreCompareContext";
 import { Star, Check, X, Package, ShoppingBag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStoreCart } from "@/contexts/StoreCartContext";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
@@ -19,7 +19,7 @@ import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 interface StoreCompareModalProps {
   workspaceSlug: string;
   tierPricing?: any;
-  reviewStats?: Map<string, { sum: number; count: number }>;
+  reviewStats?: Map<string, { sum: number; count: number }> | undefined;
 }
 
 export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: StoreCompareModalProps) {
@@ -69,7 +69,7 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
   });
 
   // Merge: base rows + legacy specs + structured specs
-  const comparisonRows: { label: string; values: (string | null)[]; group?: string }[] = [
+  const comparisonRows: { label: string; values: (string | null)[]; group?: string | undefined }[] = [
     {
       label: "Preço",
       values: items.map((p) => `€${p.base_price.toFixed(2)}`),
@@ -307,7 +307,7 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
                       <ul className="space-y-1">
                         {product.benefits.map((b, i) => (
                           <li key={i} className="flex items-start gap-1.5 text-xs text-muted-foreground">
-                            <Check className="h-3.5 w-3.5 text-primary flex-shrink-0 mt-0.5" />
+                            <Check className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
                             {b}
                           </li>
                         ))}

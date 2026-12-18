@@ -15,22 +15,22 @@ export interface CartItem {
   price: number;
   currency: string;
   quantity: number;
-  image?: string;
-  sku?: string;
+  image?: string | undefined;
+  sku?: string | undefined;
   /** Escolhas do cliente (Material, Tecido, Tamanho). Ausente em carrinhos antigos. */
-  options?: SelectedStoreOption[];
+  options?: SelectedStoreOption[] | undefined;
   /**
    * Identificador da linha: o produto, ou produto + escolhas. Linhas guardadas
    * antes desta versão não o têm e usam o productId (ver lineIdOf).
    */
-  lineId?: string;
+  lineId?: string | undefined;
   /**
    * Prazo quando o produto é «Por encomenda» no momento em que foi adicionado
    * (só para mostrar; o carrinho e o checkout confirmam com o produto atual).
    */
-  madeToOrderLeadTime?: string;
+  madeToOrderLeadTime?: string | undefined;
   /** Texto de prazo mostrado quando o artigo foi adicionado (até o carrinho reler os dados atuais). */
-  availabilityDetail?: string;
+  availabilityDetail?: string | undefined;
 }
 
 /** Identificador estável de uma linha do carrinho (compatível com carrinhos antigos). */

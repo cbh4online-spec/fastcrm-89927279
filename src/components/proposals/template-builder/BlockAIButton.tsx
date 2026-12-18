@@ -6,7 +6,7 @@ interface BlockAIButtonProps {
   templateName: string;
   templateDescription: string;
   onGenerated: (content: Record<string, unknown>) => void;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
   onGenerateRequest: (blockType: ContentBlock["type"], blockId: string) => void;
 }
 

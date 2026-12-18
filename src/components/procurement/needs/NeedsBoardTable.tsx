@@ -18,7 +18,7 @@ interface NeedsBoardTableProps {
   onViewDetail: (need: ProcurementNeed) => void;
   onIgnore: (id: string) => void;
   onCreatePO: (id: string) => void;
-  onChooseSupplier?: (needId: string, supplierId: string, unitPrice: number) => void;
+  onChooseSupplier?: ((needId: string, supplierId: string, unitPrice: number) => void) | undefined;
 }
 
 const STATUS_BADGES: Record<string, { variant: "default" | "secondary" | "destructive" | "outline"; label: string }> = {
@@ -55,7 +55,7 @@ function SourceBadges({ sources }: { sources: any[] }) {
   );
 }
 
-function SupplierPopover({ need, onChoose }: { need: ProcurementNeed; onChoose?: (needId: string, supplierId: string, unitPrice: number) => void }) {
+function SupplierPopover({ need, onChoose }: { need: ProcurementNeed; onChoose?: ((needId: string, supplierId: string, unitPrice: number) => void) | undefined }) {
   const ranking: any[] = need.suggestion_json?.ranking || [];
 
   if (!ranking.length) {
@@ -167,7 +167,7 @@ export function NeedsBoardTable({
         </TableHeader>
         <TableBody>
           {needs.map((need) => {
-            const statusConfig = STATUS_BADGES[need.status] || STATUS_BADGES.open;
+            const statusConfig = STATUS_BADGES[need.status] || STATUS_BADGES["open"];
             return (
               <TableRow key={need.id} className={selectedIds.includes(need.id) ? "bg-muted/30" : ""}>
                 <TableCell>
@@ -203,7 +203,7 @@ export function NeedsBoardTable({
                   <SupplierPopover need={need} onChoose={onChooseSupplier} />
                 </TableCell>
                 <TableCell>
-                  <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>
+                  <Badge variant={statusConfig!.variant}>{statusConfig!.label}</Badge>
                 </TableCell>
                 <TableCell>
                   <DropdownMenu>

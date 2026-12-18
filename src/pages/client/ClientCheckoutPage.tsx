@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { useClientAuth } from "@/hooks/client-portal/useClientAuth";
 import { useClientOrders } from "@/hooks/client-portal/useClientOrders";
@@ -19,7 +19,7 @@ import {
   CheckCircle,
   ArrowLeft
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 export default function ClientCheckoutPage() {
   const navigate = useNavigate();
@@ -110,13 +110,13 @@ export default function ClientCheckoutPage() {
         await addItemToOrder({
           order_note_id: order.id,
           workspace_id: clientUser.workspace_id,
-          product_id: item.product_id,
-          product_name: item.product_name,
-          product_sku: item.product_sku || undefined,
-          product_image_url: item.product_image_url || undefined,
-          quantity: item.quantity,
-          unit_price_net: item.unit_price_net,
-          vat_rate: item.vat_rate,
+          product_id: item!.product_id,
+          product_name: item!.product_name,
+          product_sku: item!.product_sku || undefined,
+          product_image_url: item!.product_image_url || undefined,
+          quantity: item!.quantity,
+          unit_price_net: item!.unit_price_net,
+          vat_rate: item!.vat_rate,
           position: i,
         });
       }

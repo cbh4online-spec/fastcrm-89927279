@@ -19,7 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SendProductByWhatsAppButton } from "@/components/whatsapp-pro/SendProductByWhatsAppButton";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface ProductRow {
   id: string;
@@ -42,8 +42,8 @@ interface ShareRow {
   conversation_id: string | null;
   status: string;
   sent_at: string;
-  product?: { id: string; name: string; base_price: number | null } | null;
-  contact?: { id: string; name: string | null; phone: string | null } | null;
+  product?: { id: string; name: string; base_price: number | null } | null | undefined;
+  contact?: { id: string; name: string | null; phone: string | null } | null | undefined;
 }
 
 function getPrimaryImage(p: ProductRow): string | null {
@@ -230,7 +230,7 @@ export default function WhatsAppCatalogPage() {
                           key={p.id}
                           className="border rounded-lg p-3 flex gap-3 hover:border-primary/50 transition-colors"
                         >
-                          <div className="w-16 h-16 rounded bg-[hsl(var(--muted))] overflow-hidden shrink-0 flex items-center justify-center">
+                          <div className="w-16 h-16 rounded-xs bg-[hsl(var(--muted))] overflow-hidden shrink-0 flex items-center justify-center">
                             {img ? (
                               <img src={img} alt={p.name} className="w-full h-full object-cover" loading="lazy" />
                             ) : (

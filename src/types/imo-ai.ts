@@ -13,7 +13,7 @@ export interface MarketSignal {
   description: string
   evidence: string
   strength: SignalStrength
-  sector?: string
+  sector?: string | undefined
   confidence: number
 }
 
@@ -43,9 +43,9 @@ export interface IMOMarketInsight {
   peak_months: string[]
   low_months: string[]
   untapped_segments: UntappedSegment[]
-  market_summary?: string
-  key_findings?: string[]
-  tokens_used?: number
+  market_summary?: string | undefined
+  key_findings?: string[] | undefined
+  tokens_used?: number | undefined
   generated_at: string
   expires_at: string
   is_stale: boolean
@@ -61,7 +61,7 @@ export interface GrowthOpportunity {
   time_to_impact_days: number
   evidence: string
   specific_actions: string[]
-  target_segment?: string
+  target_segment?: string | undefined
 }
 
 export interface ChannelAnalysis {
@@ -112,10 +112,10 @@ export interface IMOGrowthInsight {
   quick_wins: QuickWin[]
   roadmap_90d: RoadmapItem[]
   growth_score: number
-  growth_score_delta?: number
-  growth_summary?: string
-  top_priority?: string
-  tokens_used?: number
+  growth_score_delta?: number | undefined
+  growth_summary?: string | undefined
+  top_priority?: string | undefined
+  tokens_used?: number | undefined
   generated_at: string
   expires_at: string
   is_stale: boolean

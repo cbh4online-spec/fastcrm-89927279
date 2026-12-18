@@ -28,12 +28,12 @@ export function useSJCrmIntegration() {
     }: {
       profile: SJProfile;
       additionalData?: {
-        company?: string;
-        company_id?: string;
-        job_title?: string;
-        tags?: string[];
-        notes?: string;
-      };
+        company?: string | undefined;
+        company_id?: string | undefined;
+        job_title?: string | undefined;
+        tags?: string[] | undefined;
+        notes?: string | undefined;
+      } | undefined;
     }) => {
       if (!currentWorkspace || !user) throw new Error("Not authenticated");
       if (profile.contact_id) throw new Error("Profile already linked to contact");
@@ -171,10 +171,10 @@ export function useSJCrmIntegration() {
       enrollmentId: string;
       courseId: string;
       courseName: string;
-      contactId?: string;
-      companyId?: string;
-      value?: number;
-      billingType?: string;
+      contactId?: string | undefined;
+      companyId?: string | undefined;
+      value?: number | undefined;
+      billingType?: string | undefined;
     }) => {
       if (!currentWorkspace || !user) throw new Error("Not authenticated");
 
@@ -214,7 +214,7 @@ export function useSJCrmIntegration() {
       try {
         await supabase
           .from("sj_enrollments")
-          .update({ opportunity_id: opportunity.id } as Record<string, unknown>)
+          .update(({ opportunity_id: opportunity.id } as Record<string, unknown>) as never)
           .eq("id", enrollmentId);
       } catch (e) {
         console.warn("Could not link opportunity to enrollment:", e);

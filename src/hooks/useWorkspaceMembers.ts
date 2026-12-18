@@ -11,9 +11,9 @@ export interface WorkspaceMember {
   profile?: {
     full_name: string | null;
     email: string | null;
-    phone?: string | null;
+    phone?: string | null | undefined;
     avatar_url: string | null;
-  } | null;
+  } | null | undefined;
 }
 
 export function useWorkspaceMembers() {

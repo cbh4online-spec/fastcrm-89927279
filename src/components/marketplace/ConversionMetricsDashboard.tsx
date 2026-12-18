@@ -33,10 +33,10 @@ export function ConversionMetricsDashboard() {
           {[...Array(4)].map((_, i) => (
             <Card key={i} className="animate-pulse">
               <CardHeader className="pb-2">
-                <div className="h-4 w-24 bg-muted rounded" />
+                <div className="h-4 w-24 bg-muted rounded-xs" />
               </CardHeader>
               <CardContent>
-                <div className="h-8 w-16 bg-muted rounded" />
+                <div className="h-8 w-16 bg-muted rounded-xs" />
               </CardContent>
             </Card>
           ))}

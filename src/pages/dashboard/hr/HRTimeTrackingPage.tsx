@@ -173,7 +173,7 @@ export default function HRTimeTrackingPage() {
                         </TableCell>
                       </TableRow>
                     ) : anomalies.map((a) => {
-                      const config = anomalyTypeConfig[a.anomaly_type] || anomalyTypeConfig.open_session;
+                      const config = (anomalyTypeConfig as Record<string, (typeof anomalyTypeConfig)[keyof typeof anomalyTypeConfig]>)[a.anomaly_type] || anomalyTypeConfig.open_session;
                       const Icon = config.icon;
                       return (
                         <TableRow key={a.id} className={a.resolved ? "opacity-60" : ""}>

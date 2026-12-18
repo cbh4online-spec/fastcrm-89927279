@@ -252,7 +252,7 @@ export function MobileProductsView(props: MobileProductsViewProps) {
                 }}
                 className="w-full flex items-center gap-3 px-2 py-3 border-b border-border text-left active:bg-muted"
               >
-                <div className="h-10 w-10 rounded bg-muted shrink-0 overflow-hidden flex items-center justify-center">
+                <div className="h-10 w-10 rounded-xs bg-muted shrink-0 overflow-hidden flex items-center justify-center">
                   {Array.isArray((p as any).images) && (p as any).images[0]
                     ? <img src={(p as any).images[0]} alt="" className="h-full w-full object-cover" />
                     : <Package className="h-4 w-4 text-muted-foreground" />}

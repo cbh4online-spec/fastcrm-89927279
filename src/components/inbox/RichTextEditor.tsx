@@ -28,12 +28,12 @@ export interface RichTextEditorRef {
 }
 
 interface RichTextEditorProps {
-  placeholder?: string;
-  disabled?: boolean;
-  onEnterSend?: () => void;
-  onUpdate?: (html: string) => void;
-  onFocusChange?: (focused: boolean) => void;
-  className?: string;
+  placeholder?: string | undefined;
+  disabled?: boolean | undefined;
+  onEnterSend?: (() => void) | undefined;
+  onUpdate?: ((html: string) => void) | undefined;
+  onFocusChange?: ((focused: boolean) => void) | undefined;
+  className?: string | undefined;
 }
 
 export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>(
@@ -55,7 +55,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
       editorProps: {
         attributes: {
           class: cn(
-            'prose prose-sm max-w-none focus:outline-none min-h-[32px] max-h-[120px] overflow-y-auto py-1.5 px-0',
+            'prose prose-sm max-w-none focus:outline-hidden min-h-[32px] max-h-[120px] overflow-y-auto py-1.5 px-0',
             'text-foreground placeholder:text-muted-foreground',
             '[&_p]:m-0 [&_ul]:my-1 [&_ol]:my-1 [&_li]:my-0',
           ),
@@ -110,7 +110,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
       title,
     }: {
       onClick: () => void;
-      active?: boolean;
+      active?: boolean | undefined;
       children: React.ReactNode;
       title: string;
     }) => (
@@ -118,7 +118,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
         type="button"
         variant="ghost"
         size="icon"
-        className={cn('h-6 w-6 rounded', active && 'bg-accent text-accent-foreground')}
+        className={cn('h-6 w-6 rounded-xs', active && 'bg-accent text-accent-foreground')}
         onMouseDown={(e) => e.preventDefault()}
         onClick={onClick}
         title={title}

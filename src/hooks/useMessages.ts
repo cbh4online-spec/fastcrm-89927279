@@ -14,11 +14,11 @@ export type MessageDirection = "inbound" | "outbound";
 export interface MessageAttachment {
   type: "image" | "file" | "audio" | "video" | "link";
   url: string | null;
-  name?: string;
-  size?: number;
-  mime?: string;
+  name?: string | undefined;
+  size?: number | undefined;
+  mime?: string | undefined;
   /** Cópia guardada no bucket privado `inbox-media` (abre-se por endereço assinado). */
-  storage_path?: string;
+  storage_path?: string | undefined;
 }
 
 export interface Message {
@@ -126,11 +126,11 @@ export function useSendMessage() {
     }: {
       conversationId: string;
       content: string;
-      attachments?: MessageAttachment[];
-      isAutomated?: boolean;
-      skipSafetyCheck?: boolean;
+      attachments?: MessageAttachment[] | undefined;
+      isAutomated?: boolean | undefined;
+      skipSafetyCheck?: boolean | undefined;
       /** messageId da Z-API da mensagem a citar (WhatsApp). */
-      replyToMessageId?: string | null;
+      replyToMessageId?: string | null | undefined;
     }) => {
       if (!currentWorkspace || !user) throw new Error("Not authenticated");
 
@@ -157,7 +157,7 @@ export function useSendMessage() {
       const lead = pickOne<Party>(conversation.lead);
 
       // Messenger e Instagram de uma Página ligada em Meta → Formulários: a função envia e guarda a mensagem.
-      if (["messenger", "instagram"].includes(conversation.channel) && channelMeta?.source === "meta_page") {
+      if (["messenger", "instagram"].includes(conversation.channel) && channelMeta?.["source"] === "meta_page") {
         const { data, error } = await mainClient.functions.invoke("meta-messages-send", {
           body: { conversationId, message: content },
         });
@@ -189,7 +189,7 @@ export function useSendMessage() {
         const isGroup = (channelMeta as any)?.is_group === true;
         const groupId = (channelMeta as any)?.group_id as string | undefined;
         const recipientPhone =
-          (channelMeta?.phone as string) ||
+          (channelMeta?.["phone"] as string) ||
           (lead as any)?.phone ||
           (!isGroup ? conversation.external_thread_id : "") ||
           "";
@@ -244,10 +244,10 @@ export function useSendMessage() {
       }
 
       // For SMS via Twilio (source = "twilio" in channel_metadata)
-      const isTwilioConversation = conversation.channel === "sms" && channelMeta?.source === "twilio";
+      const isTwilioConversation = conversation.channel === "sms" && channelMeta?.["source"] === "twilio";
       if (isTwilioConversation) {
         const recipientPhone =
-          (channelMeta?.phone as string) ||
+          (channelMeta?.["phone"] as string) ||
           (lead as any)?.phone ||
           "";
 
@@ -324,7 +324,7 @@ export function useSendMessage() {
           delivered_at: new Date().toISOString(),
           read_at: null,
           created_at: new Date().toISOString(),
-        } as Message;
+        } as unknown as Message;
       }
 
       // For Email, use the email-send edge function with SMTP
@@ -348,15 +348,15 @@ export function useSendMessage() {
         const recipientEmail =
           lead?.email ||
           contactParty?.email ||
-          (channelMeta?.recipient_email as string | undefined) ||
-          (channelMeta?.from_email as string | undefined);
+          (channelMeta?.["recipient_email"] as string | undefined) ||
+          (channelMeta?.["from_email"] as string | undefined);
         
         if (!recipientEmail) {
           throw new Error("Não foi possível determinar o email de destino");
         }
 
         // Get subject from channel_metadata
-        const subject = (channelMeta?.subject as string) || "Re: Conversa";
+        const subject = (channelMeta?.["subject"] as string) || "Re: Conversa";
 
         // Get last inbound message for threading
         const { data: lastInbound } = await workspaceClient

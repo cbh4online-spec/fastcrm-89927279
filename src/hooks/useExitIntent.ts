@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 
-export function useExitIntent(options?: { threshold?: number; cooldownMs?: number }) {
+export function useExitIntent(options?: { threshold?: number | undefined; cooldownMs?: number | undefined }) {
   const [triggered, setTriggered] = useState(false);
   const threshold = options?.threshold ?? 10;
   const cooldownMs = options?.cooldownMs ?? 60000;

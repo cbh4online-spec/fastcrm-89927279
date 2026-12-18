@@ -17,14 +17,14 @@ export function useUpdateContactScores() {
     }: {
       contactId: string;
       scores: {
-        icp_fit_score?: number;
-        engagement_score?: number;
-        pare_score?: number;
+        icp_fit_score?: number | undefined;
+        engagement_score?: number | undefined;
+        pare_score?: number | undefined;
       };
     }) => {
       const { error } = await workspaceClient
         .from("contacts")
-        .update({ ...scores, updated_by: user?.id })
+        .update({ ...scores, updated_by: user?.id } as never)
         .eq("id", contactId);
 
       if (error) throw error;

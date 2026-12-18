@@ -70,41 +70,41 @@ interface BatchSKUImportDialogProps {
 interface SKUResult {
   sku: string;
   status: "pending" | "processing" | "success" | "error";
-  rawRow?: Record<string, string>;
+  rawRow?: Record<string, string> | undefined;
   data?: {
-    name?: string;
-    commercialName?: string;
-    technicalName?: string;
-    description?: string;
-    commercialDescription?: string;
-    shortDescription?: string;
-    category?: string;
-    subcategory?: string;
-    brand?: string;
-    suggestedPrice?: number;
-    costPrice?: number;
-    recommendedPrice?: number;
-    barcode?: string;
-    weight?: string;
-    imageUrl?: string;
-    imageUrls?: string[];
-    stock?: number;
-    model?: string;
-    specifications?: Record<string, string>;
-    priceRange?: { min: number; max: number };
-    color?: string;
-    material?: string;
-    warranty?: string;
-    dimensions?: string;
-    relatedProducts?: string;
+    name?: string | undefined;
+    commercialName?: string | undefined;
+    technicalName?: string | undefined;
+    description?: string | undefined;
+    commercialDescription?: string | undefined;
+    shortDescription?: string | undefined;
+    category?: string | undefined;
+    subcategory?: string | undefined;
+    brand?: string | undefined;
+    suggestedPrice?: number | undefined;
+    costPrice?: number | undefined;
+    recommendedPrice?: number | undefined;
+    barcode?: string | undefined;
+    weight?: string | undefined;
+    imageUrl?: string | undefined;
+    imageUrls?: string[] | undefined;
+    stock?: number | undefined;
+    model?: string | undefined;
+    specifications?: Record<string, string> | undefined;
+    priceRange?: { min: number; max: number } | undefined;
+    color?: string | undefined;
+    material?: string | undefined;
+    warranty?: string | undefined;
+    dimensions?: string | undefined;
+    relatedProducts?: string | undefined;
     /** Atributos do fornecedor tal como chegaram (JSON ou colunas «Atributo»), interpretados na criação. */
-    supplierAttributes?: Record<string, unknown>;
-  };
-  error?: string;
-  selected?: boolean;
-  editedName?: string;
-  editedPrice?: string;
-  suspicious?: boolean;
+    supplierAttributes?: Record<string, unknown> | undefined;
+  } | undefined;
+  error?: string | undefined;
+  selected?: boolean | undefined;
+  editedName?: string | undefined;
+  editedPrice?: string | undefined;
+  suspicious?: boolean | undefined;
 }
 
 const SKU_STOP_WORDS = new Set([
@@ -144,8 +144,8 @@ interface CreationSummary {
   updatedCount: number;
   errorCount: number;
   failedSkus: { sku: string; error: string }[];
-  lastCreatedProductId?: string;
-  lastCreatedProductName?: string;
+  lastCreatedProductId?: string | undefined;
+  lastCreatedProductName?: string | undefined;
 }
 
 // System fields products can be mapped to
@@ -303,7 +303,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
 
     for (const [index, h] of headers.entries()) {
       const match = AUTO_MAP_PATTERNS.find(([regex, field]) => regex.test(h) && !usedFields.has(field));
-      let mapped = match?.[1] ?? suggestImageField(h, rows.slice(0, 5).map(row => row[index])) ?? "ignore";
+      let mapped = match?.[1] ?? suggestImageField(h, rows.slice(0, 5).map(row => row[index]) as never) ?? "ignore";
       if (match) usedFields.add(mapped);
       if (mapped === "ignore" && KNOWN_ATTRIBUTE_KEYS.has(normalizeAttributeKey(h))) mapped = "attribute";
       mapping[h] = mapped;
@@ -357,7 +357,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
     const reader = new FileReader();
     reader.onload = (event) => {
       const text = event.target?.result as string;
-      const delimiter = detectDelimiter(text.split(/[\r\n]/, 1)[0]);
+      const delimiter = detectDelimiter(text.split(/[\r\n]/, 1)[0]!);
       const [headers, ...rows] = Papa.parse<string[]>(text, {
         delimiter, skipEmptyLines: "greedy", transform: value => value.trim(),
       }).data;
@@ -374,15 +374,15 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
     const lines = manualInput.split(/[\r\n]+/).filter(Boolean);
     if (lines.length === 0) { toast.error("Nenhum SKU válido encontrado"); return; }
 
-    const delimiter = detectDelimiter(lines[0]);
+    const delimiter = detectDelimiter(lines[0]!);
     const [headers, ...rows] = Papa.parse<string[]>(manualInput, {
       delimiter, skipEmptyLines: "greedy", transform: value => value.trim(),
     }).data;
 
-    if (headers?.length > 1) {
+    if ((headers?.length ?? 0) > 1) {
       if (rows.length > 0) {
-        toast.success(`${rows.length} linhas · ${headers.length} colunas`);
-        goToMapping(headers, rows, rows.length);
+        toast.success(`${rows.length} linhas · ${headers!.length} colunas`);
+        goToMapping(headers!, rows, rows.length);
         return;
       }
     }
@@ -393,8 +393,8 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
       .filter(s => s && s.length >= 3);
     const uniqueByNormalized = new Map<string, string>();
     for (const sku of skus) {
-      const key = sku.toLowerCase();
-      if (!uniqueByNormalized.has(key)) uniqueByNormalized.set(key, sku);
+      const key = sku!.toLowerCase();
+      if (!uniqueByNormalized.has(key)) uniqueByNormalized.set(key, sku!);
     }
     const unique = [...uniqueByNormalized.values()];
     if (unique.length === 0) { toast.error("Nenhum SKU válido encontrado"); return; }
@@ -521,7 +521,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
       const results = await Promise.allSettled(
         batchIndices.map(async (idx) => {
           const { data, error } = await supabase.functions.invoke("ai-product-assistant", {
-            body: { mode: "sku-search", sku: items[idx].sku },
+            body: { mode: "sku-search", sku: items[idx]!.sku },
           });
           if (error) throw error;
           return { idx, data };
@@ -533,16 +533,16 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
           if (result.status === "fulfilled") {
             const { idx, data } = result.value;
             if (data.success && data.data?.found) {
-              const original = next[idx].data;
+              const original = next[idx]!.data;
               const enriched = Object.fromEntries(Object.entries(data.data).filter(([, v]) => v !== undefined && v !== null && v !== ""));
               const images = original?.imageUrls?.length ? { imageUrl: original.imageUrl, imageUrls: original.imageUrls } : {};
-              next[idx] = { ...next[idx], status: "success", data: { ...original, ...enriched, ...images }, selected: true };
+              next[idx] = { ...next[idx], status: "success", data: { ...original, ...enriched, ...images }, selected: true } as never;
             } else {
-              next[idx] = { ...next[idx], status: "error", error: "Produto não encontrado pela IA — usa os dados do ficheiro", selected: !next[idx].suspicious };
+              next[idx] = { ...next[idx], status: "error", error: "Produto não encontrado pela IA — usa os dados do ficheiro", selected: !next[idx]!.suspicious } as never;
             }
           } else {
             const idx = batchIndices[results.indexOf(result)];
-            next[idx] = { ...next[idx], status: "error", error: result.reason?.message || "Erro desconhecido", selected: !next[idx].suspicious };
+            next[idx!] = { ...next[idx!], status: "error", error: result.reason?.message || "Erro desconhecido", selected: !next[idx!]!.suspicious } as never;
           }
         }
         return next;
@@ -1002,7 +1002,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
               {/* Mapping table — spreadsheet-like */}
               <div className="flex-1 overflow-auto border rounded-md min-h-0">
                 <Table>
-                  <TableHeader className="sticky top-0 z-10 bg-muted/90 backdrop-blur-sm">
+                  <TableHeader className="sticky top-0 z-10 bg-muted/90 backdrop-blur-xs">
                     <TableRow className="hover:bg-transparent">
                       <TableHead className="w-12 text-center px-2 text-[10px] sticky left-0 bg-muted/90 z-20">Incluir</TableHead>
                       <TableHead className="min-w-[160px] text-xs px-2 sticky left-12 bg-muted/90 z-20">Coluna CSV</TableHead>
@@ -1144,7 +1144,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
                             {csvHeaders.map(h => (
                               <label
                                 key={`csv-${h}`}
-                                className="flex items-center gap-2 py-1 px-1 rounded hover:bg-muted/50 cursor-pointer text-sm"
+                                className="flex items-center gap-2 py-1 px-1 rounded-xs hover:bg-muted/50 cursor-pointer text-sm"
                               >
                                 <Checkbox
                                   checked={visibleCsvCols.has(h)}
@@ -1168,7 +1168,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
                         {SYSTEM_COLUMNS.map(sc => (
                           <label
                             key={sc.key}
-                            className="flex items-center gap-2 py-1 px-1 rounded hover:bg-muted/50 cursor-pointer text-sm"
+                            className="flex items-center gap-2 py-1 px-1 rounded-xs hover:bg-muted/50 cursor-pointer text-sm"
                           >
                             <Checkbox
                               checked={visibleSysCols.has(sc.key)}
@@ -1191,7 +1191,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
 
               <div className="flex-1 overflow-auto border rounded-md min-h-0">
                 <Table>
-                  <TableHeader className="sticky top-0 z-10 bg-muted/90 backdrop-blur-sm">
+                  <TableHeader className="sticky top-0 z-10 bg-muted/90 backdrop-blur-xs">
                     <TableRow className="hover:bg-transparent">
                       <TableHead className="w-9 text-center px-1 sticky left-0 bg-muted/90 z-20">
                         <Checkbox

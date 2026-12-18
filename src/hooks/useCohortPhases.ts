@@ -20,12 +20,12 @@ export interface CohortPhase {
 export interface CohortPhaseInput {
   phase_order: number;
   title: string;
-  location?: string | null;
+  location?: string | null | undefined;
   start_date: string;
   end_date: string;
-  start_time?: string | null;
-  end_time?: string | null;
-  notes?: string | null;
+  start_time?: string | null | undefined;
+  end_time?: string | null | undefined;
+  notes?: string | null | undefined;
 }
 
 export function useCohortPhases(cohortId: string | undefined) {

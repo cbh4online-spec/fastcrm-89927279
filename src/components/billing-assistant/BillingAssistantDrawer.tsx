@@ -34,8 +34,8 @@ import { cn } from "@/lib/utils";
 interface BillingAssistantDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  opportunityId?: string;
-  subscriptionId?: string;
+  opportunityId?: string | undefined;
+  subscriptionId?: string | undefined;
 }
 
 export function BillingAssistantDrawer({
@@ -126,7 +126,7 @@ export function BillingAssistantDrawer({
         )}
       >
         <div className={cn(
-          "flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center",
+          "shrink-0 w-8 h-8 rounded-full flex items-center justify-center",
           isAssistant ? "bg-primary text-primary-foreground" : "bg-secondary"
         )}>
           {isAssistant ? <Bot className="h-4 w-4" /> : <MessageSquare className="h-4 w-4" />}

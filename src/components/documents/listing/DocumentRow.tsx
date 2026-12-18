@@ -3,28 +3,28 @@ import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
 
 interface DocumentRowProps {
-  selected?: boolean;
-  onSelectedChange?: (checked: boolean) => void;
-  statusBadge?: ReactNode;
+  selected?: boolean | undefined;
+  onSelectedChange?: ((checked: boolean) => void) | undefined;
+  statusBadge?: ReactNode | undefined;
   /** Número do documento (ex.: FAC4/182). */
   number: string;
   /** Subtítulo curto (ex.: FATURA, NOTA DE ENCOMENDA, PROPOSTA). */
-  subtitle?: string;
+  subtitle?: string | undefined;
   /** Nome do cliente. */
   clientName: string;
   /** Linha extra opcional sob o cliente (ex.: NIF, email). */
-  clientSubtitle?: string;
+  clientSubtitle?: string | undefined;
   /** Datas de emissão / vencimento. */
-  issueDate?: string;
-  dueDate?: string;
-  dueDateTone?: "default" | "overdue";
+  issueDate?: string | undefined;
+  dueDate?: string | undefined;
+  dueDateTone?: "default" | "overdue" | undefined;
   /** Total principal e secundário (s/IVA). */
   totalPrimary: string;
-  totalSecondary?: string;
+  totalSecondary?: string | undefined;
   /** Ação à direita (ícone ou menu). */
-  action?: ReactNode;
-  onClick?: () => void;
-  className?: string;
+  action?: ReactNode | undefined;
+  onClick?: (() => void) | undefined;
+  className?: string | undefined;
 }
 
 export function DocumentRow({
@@ -51,7 +51,7 @@ export function DocumentRow({
       role={onClick ? "button" : undefined}
       onClick={onClick}
       className={cn(
-        "flex flex-col gap-2 rounded-xl border border-border bg-card p-3 shadow-sm md:hidden",
+        "flex flex-col gap-2 rounded-xl border border-border bg-card p-3 shadow-xs md:hidden",
         onClick && "cursor-pointer active:border-primary/40",
         className
       )}
@@ -107,7 +107,7 @@ export function DocumentRow({
       role={onClick ? "button" : undefined}
       onClick={onClick}
       className={cn(
-        "hidden md:grid grid-cols-[auto_auto_minmax(120px,160px)_minmax(0,1fr)_auto_auto_auto] items-center gap-4 rounded-xl border border-border bg-card px-4 py-3 shadow-sm transition-colors",
+        "hidden md:grid grid-cols-[auto_auto_minmax(120px,160px)_minmax(0,1fr)_auto_auto_auto] items-center gap-4 rounded-xl border border-border bg-card px-4 py-3 shadow-xs transition-colors",
         onClick && "cursor-pointer hover:border-primary/40 hover:shadow-md",
         className
       )}

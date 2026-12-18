@@ -16,7 +16,7 @@ import {
 interface UseAIInsightsOptions {
   entityId: string;
   entityType: 'lead' | 'contact' | 'company';
-  autoFetch?: boolean;
+  autoFetch?: boolean | undefined;
 }
 
 export function useAIInsights({ entityId, entityType, autoFetch = true }: UseAIInsightsOptions) {

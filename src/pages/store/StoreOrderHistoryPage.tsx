@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreCartDrawer } from "@/components/store/StoreCartDrawer";
@@ -78,7 +78,7 @@ export default function StoreOrderHistoryPage() {
                     </div>
                     <div className="flex gap-2 overflow-x-auto">
                       {items.slice(0, 4).map((item: any, i: number) => (
-                        <div key={i} className="h-16 w-16 rounded-lg overflow-hidden bg-muted flex-shrink-0 border">
+                        <div key={i} className="h-16 w-16 rounded-lg overflow-hidden bg-muted shrink-0 border">
                           {item.image ? (
                             <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
                           ) : (
@@ -89,7 +89,7 @@ export default function StoreOrderHistoryPage() {
                         </div>
                       ))}
                       {items.length > 4 && (
-                        <div className="h-16 w-16 rounded-lg bg-muted flex items-center justify-center text-sm text-muted-foreground flex-shrink-0 border">
+                        <div className="h-16 w-16 rounded-lg bg-muted flex items-center justify-center text-sm text-muted-foreground shrink-0 border">
                           +{items.length - 4}
                         </div>
                       )}

@@ -11,7 +11,7 @@ const STATUS: Record<MarketSourceCheck["status"], { label: string; variant: "sec
 const ORDER: Record<MarketSourceCheck["status"], number> = { accepted: 0, unverified: 1, rejected: 2 };
 
 /** Lista as páginas analisadas pelo servidor e o motivo de cada decisão, para revisão humana. */
-export function MarketSourceChecks({ checks }: { checks?: MarketSourceCheck[] }) {
+export function MarketSourceChecks({ checks }: { checks?: MarketSourceCheck[] | undefined }) {
   if (!checks?.length) {
     return <p className="text-[11px] text-muted-foreground">Nenhuma página analisada.</p>;
   }
@@ -19,7 +19,7 @@ export function MarketSourceChecks({ checks }: { checks?: MarketSourceCheck[] })
   return (
     <ul className="space-y-1">
       {sorted.map((c, i) => (
-        <li key={`${c.url}-${i}`} className="flex items-start gap-2 text-[11px] rounded bg-muted/30 px-2 py-1">
+        <li key={`${c.url}-${i}`} className="flex items-start gap-2 text-[11px] rounded-xs bg-muted/30 px-2 py-1">
           <Badge variant={STATUS[c.status].variant} className="text-[9px] px-1 shrink-0">
             {STATUS[c.status].label}
           </Badge>

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Package } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
@@ -17,9 +17,9 @@ interface StoreRelatedProductsProps {
   workspaceId: string;
   workspaceSlug: string;
   /** Preço do produto principal — usado para ordenar up-sell vs down-sell. */
-  sourcePrice?: number | null;
+  sourcePrice?: number | null | undefined;
   /** Produto principal disponível? Se não, prioriza alternativas (nunca perder a venda). */
-  sourceAvailable?: boolean;
+  sourceAvailable?: boolean | undefined;
 }
 
 export function StoreRelatedProducts({ productId, categoryId, workspaceId, workspaceSlug, sourcePrice = null, sourceAvailable = true }: StoreRelatedProductsProps) {
@@ -122,7 +122,7 @@ export function StoreRelatedProducts({ productId, categoryId, workspaceId, works
               <Link
                 key={p.id}
                 to={`/store/${workspaceSlug}/product/${(p as any).store_slug || p.id}`}
-                className="flex-shrink-0 w-40 group"
+                className="shrink-0 w-40 group"
               >
                 <div className="h-40 w-40 rounded-lg overflow-hidden bg-muted border transition-shadow group-hover:shadow-md">
                   {img ? (

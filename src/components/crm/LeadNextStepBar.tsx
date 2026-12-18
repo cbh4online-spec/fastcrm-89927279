@@ -141,7 +141,7 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
       if (fx.askWhen) {
         setAskNext(false);
         setAskWhen(fx.askWhen);
-        setCustomWhen(toDateTimeLocalValue(whenOptions(new Date())[0].at));
+        setCustomWhen(toDateTimeLocalValue(whenOptions(new Date())[0]!.at));
         toast.success(outcome === "no_answer" ? "Registado. Quando quer voltar a tentar?" : "Registado. Quando quer voltar a ligar?");
       } else if (fx.followUp) {
         const f = await createFollowUp(fx.followUp);

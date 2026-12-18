@@ -18,9 +18,9 @@ export interface RetainerEntry {
   parentId: string;
   parentLabel: string;
   /** Estado da aprovação pelo cliente no portal */
-  approval?: ClientApprovalStatus;
-  clientNote?: string | null;
-  taskLabel?: string | null;
+  approval?: ClientApprovalStatus | undefined;
+  clientNote?: string | null | undefined;
+  taskLabel?: string | null | undefined;
 }
 
 export type ClientApprovalStatus = "submitted" | "pending_client" | "approved" | "disputed";
@@ -110,7 +110,7 @@ export function parseDurationInput(raw: string): number | null {
  * (mês ≥ mês de início e, se houver fim, mês ≤ mês de fim). monthKey = "YYYY-MM".
  */
 export function isRetainerBillableMonth(
-  r: { status: string; start_date: string; end_date?: string | null },
+  r: { status: string; start_date: string; end_date?: string | null | undefined },
   monthKey: string,
 ): boolean {
   if (r.status !== "active") return false;

@@ -110,7 +110,7 @@ export function DuplicateRulesDialog({ open, onOpenChange, groups, executionsByR
 
                     <ul className="divide-y">
                       {group.rules.map((rule) => {
-                        const state = (rule as unknown as { state?: string }).state ?? "—";
+                        const state = (rule as unknown as { state?: string | undefined }).state ?? "—";
                         const execs = executionsByRule[rule.id] ?? 0;
                         const isKeep = rule.id === group.keepId;
                         return (

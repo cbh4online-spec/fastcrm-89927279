@@ -62,8 +62,8 @@ export function getDiscountPercent(product: any): number {
 }
 
 interface ClientContext {
-  reviewStats?: Map<string, { sum: number; count: number }>;
-  salesCounts?: Map<string, number>;
+  reviewStats?: Map<string, { sum: number; count: number }> | undefined;
+  salesCounts?: Map<string, number> | undefined;
 }
 
 function ratingOf(id: string, ctx: ClientContext) {

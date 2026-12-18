@@ -7,13 +7,13 @@ import { countsAsBilledRevenue } from "@/hooks/useWorkspaceFinancials";
 
 export interface MetricInvoice {
   status: string | null;
-  document_type?: string | null;
+  document_type?: string | null | undefined;
   issue_date: string | null;
-  total?: number | string | null;
-  subtotal?: number | string | null;
-  tax_amount?: number | string | null;
-  tax_rate?: number | string | null;
-  amount_paid?: number | string | null;
+  total?: number | string | null | undefined;
+  subtotal?: number | string | null | undefined;
+  tax_amount?: number | string | null | undefined;
+  tax_rate?: number | string | null | undefined;
+  amount_paid?: number | string | null | undefined;
 }
 
 const ISSUED_STATUSES = new Set(["sent", "partially_paid", "paid", "overdue"]);

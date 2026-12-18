@@ -1,6 +1,6 @@
 import { Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
@@ -10,17 +10,17 @@ interface StoreQuickBuyButtonProps {
     name: string;
     price: number;
     currency: string;
-    image?: string;
-    sku?: string;
+    image?: string | undefined;
+    sku?: string | undefined;
   };
   workspaceSlug: string;
-  disabled?: boolean;
-  quantity?: number;
-  variant?: "default" | "outline" | "ghost";
-  size?: "default" | "sm" | "lg" | "icon";
-  className?: string;
+  disabled?: boolean | undefined;
+  quantity?: number | undefined;
+  variant?: "default" | "outline" | "ghost" | undefined;
+  size?: "default" | "sm" | "lg" | "icon" | undefined;
+  className?: string | undefined;
   /** Compact mode for product cards */
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 export function StoreQuickBuyButton({
@@ -60,7 +60,7 @@ export function StoreQuickBuyButton({
       <Button
         size="icon"
         variant="secondary"
-        className="h-9 w-9 rounded-full shadow-lg backdrop-blur-sm bg-background/80 hover:bg-primary hover:text-primary-foreground transition-all duration-200 active:scale-90"
+        className="h-9 w-9 rounded-full shadow-lg backdrop-blur-xs bg-background/80 hover:bg-primary hover:text-primary-foreground transition-all duration-200 active:scale-90"
         onClick={handleBuyNow}
         disabled={disabled}
         title={STORE_ADD_TO_CART_LABEL}

@@ -1,6 +1,6 @@
 import { useMemo, useState, useCallback, useEffect } from "react";
 import { ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { getLookbookTemplate } from "./templates";
 import { getLookbookTheme, lookbookThemeStyle } from "./themes";
@@ -10,7 +10,7 @@ interface LookbookRendererProps {
   pages: PartnerCatalogPageWithItems[];
   onAddToCart: (item: PartnerCatalogPageItem) => void;
   /** Mostra link para o catálogo grid clássico */
-  gridFallbackUrl?: string;
+  gridFallbackUrl?: string | undefined;
 }
 
 export function LookbookRenderer({ pages, onAddToCart, gridFallbackUrl }: LookbookRendererProps) {
@@ -54,7 +54,7 @@ export function LookbookRenderer({ pages, onAddToCart, gridFallbackUrl }: Lookbo
 
   return (
     <div
-      className="rounded-2xl overflow-hidden shadow-sm border"
+      className="rounded-2xl overflow-hidden shadow-xs border"
       style={{
         ...lookbookThemeStyle(theme),
         backgroundColor: current.background_color || `hsl(var(--lb-bg))`,

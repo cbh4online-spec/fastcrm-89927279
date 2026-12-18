@@ -15,8 +15,8 @@ const BAND_LABEL: Record<string, string> = {
 
 interface Props {
   readiness: ReadinessResult;
-  onFix?: (code: string, target: "product" | "ai" | "feed") => void;
-  compact?: boolean;
+  onFix?: ((code: string, target: "product" | "ai" | "feed") => void) | undefined;
+  compact?: boolean | undefined;
 }
 
 export function ReadinessScoreCard({ readiness, onFix, compact }: Props) {

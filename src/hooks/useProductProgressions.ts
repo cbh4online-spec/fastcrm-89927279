@@ -63,14 +63,14 @@ export function useCreateProductProgression() {
     mutationFn: async (input: {
       fromProductId: string;
       toProductId: string;
-      progressionName?: string;
-      timingDays?: number;
-      timingWindowStart?: number;
-      timingWindowEnd?: number;
-      suggestedMessage?: string;
-      recommendedAction?: ProgressionAction;
-      confidenceScore?: number;
-      isAiSuggested?: boolean;
+      progressionName?: string | undefined;
+      timingDays?: number | undefined;
+      timingWindowStart?: number | undefined;
+      timingWindowEnd?: number | undefined;
+      suggestedMessage?: string | undefined;
+      recommendedAction?: ProgressionAction | undefined;
+      confidenceScore?: number | undefined;
+      isAiSuggested?: boolean | undefined;
     }) => {
       if (!currentWorkspace?.id) {
         throw new Error("Workspace não encontrado");
@@ -84,7 +84,7 @@ export function useCreateProductProgression() {
         .order("position", { ascending: false })
         .limit(1);
 
-      const position = existing && existing.length > 0 ? existing[0].position + 1 : 0;
+      const position = existing && existing.length > 0 ? existing[0]!.position + 1 : 0;
 
       const { data, error } = await supabase
         .from("product_progressions")
@@ -101,7 +101,7 @@ export function useCreateProductProgression() {
           confidence_score: input.confidenceScore || 80,
           is_ai_suggested: input.isAiSuggested || false,
           position,
-        })
+        } as never)
         .select()
         .single();
 
@@ -126,31 +126,31 @@ export function useUpdateProductProgression() {
     mutationFn: async (input: {
       id: string;
       fromProductId: string;
-      progressionName?: string;
-      timingDays?: number | null;
-      timingWindowStart?: number | null;
-      timingWindowEnd?: number | null;
-      suggestedMessage?: string | null;
-      recommendedAction?: ProgressionAction | null;
-      confidenceScore?: number | null;
-      isActive?: boolean;
+      progressionName?: string | undefined;
+      timingDays?: number | null | undefined;
+      timingWindowStart?: number | null | undefined;
+      timingWindowEnd?: number | null | undefined;
+      suggestedMessage?: string | null | undefined;
+      recommendedAction?: ProgressionAction | null | undefined;
+      confidenceScore?: number | null | undefined;
+      isActive?: boolean | undefined;
     }) => {
       const updateData: Record<string, any> = {
         updated_at: new Date().toISOString(),
       };
 
-      if (input.progressionName !== undefined) updateData.progression_name = input.progressionName;
-      if (input.timingDays !== undefined) updateData.timing_days = input.timingDays;
-      if (input.timingWindowStart !== undefined) updateData.timing_window_start = input.timingWindowStart;
-      if (input.timingWindowEnd !== undefined) updateData.timing_window_end = input.timingWindowEnd;
-      if (input.suggestedMessage !== undefined) updateData.suggested_message = input.suggestedMessage;
-      if (input.recommendedAction !== undefined) updateData.recommended_action = input.recommendedAction;
-      if (input.confidenceScore !== undefined) updateData.confidence_score = input.confidenceScore;
-      if (input.isActive !== undefined) updateData.is_active = input.isActive;
+      if (input.progressionName !== undefined) updateData["progression_name"] = input.progressionName;
+      if (input.timingDays !== undefined) updateData["timing_days"] = input.timingDays;
+      if (input.timingWindowStart !== undefined) updateData["timing_window_start"] = input.timingWindowStart;
+      if (input.timingWindowEnd !== undefined) updateData["timing_window_end"] = input.timingWindowEnd;
+      if (input.suggestedMessage !== undefined) updateData["suggested_message"] = input.suggestedMessage;
+      if (input.recommendedAction !== undefined) updateData["recommended_action"] = input.recommendedAction;
+      if (input.confidenceScore !== undefined) updateData["confidence_score"] = input.confidenceScore;
+      if (input.isActive !== undefined) updateData["is_active"] = input.isActive;
 
       const { data, error } = await supabase
         .from("product_progressions")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", input.id)
         .select()
         .single();

@@ -10,17 +10,17 @@ import { normalizeWhatsAppNumber, type WhatsAppCallEntityType } from "@/hooks/us
 import type { LeadMessageVars, MessageSuggestion } from "@/lib/leads/firstContactMessages";
 
 interface Props {
-  phone?: string | null;
+  phone?: string | null | undefined;
   entityType: WhatsAppCallEntityType;
   entityId: string;
-  entityName?: string | null;
-  companyName?: string | null;
-  variant?: "default" | "outline" | "ghost" | "secondary";
-  size?: "default" | "sm" | "icon";
-  label?: string;
-  className?: string;
-  suggestions?: MessageSuggestion[];
-  templateVars?: Partial<LeadMessageVars>;
+  entityName?: string | null | undefined;
+  companyName?: string | null | undefined;
+  variant?: "default" | "outline" | "ghost" | "secondary" | undefined;
+  size?: "default" | "sm" | "icon" | undefined;
+  label?: string | undefined;
+  className?: string | undefined;
+  suggestions?: MessageSuggestion[] | undefined;
+  templateVars?: Partial<LeadMessageVars> | undefined;
 }
 
 export function WhatsAppMessageButton({

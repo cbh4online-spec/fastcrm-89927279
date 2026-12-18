@@ -35,5 +35,5 @@ export function nextConversationId(ids: string[], selectedId: string | null, dir
   const idx = ids.indexOf(selectedId);
   if (idx === -1) return null;
   const next = idx + dir;
-  return next >= 0 && next < ids.length ? ids[next] : null;
+  return next >= 0 && next < ids.length ? ids[next]! : null;
 }

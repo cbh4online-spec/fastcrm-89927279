@@ -30,7 +30,7 @@ export function useResponseQualityScore() {
     }: {
       workspaceId: string;
       responseText: string;
-      context?: string;
+      context?: string | undefined;
     }): Promise<ResponseQualityResult> => {
       const { data, error } = await supabase.functions.invoke("response-quality-score", {
         body: { workspaceId, responseText, context },

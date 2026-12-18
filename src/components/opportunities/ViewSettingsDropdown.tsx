@@ -22,10 +22,10 @@ import { EmojiIconPicker } from "./EmojiIconPicker";
 
 interface ViewSettingsDropdownProps {
   activeView: SavedView | null;
-  onRename?: (id: string, newName: string, icon?: string | null) => void;
-  onDuplicate?: (view: SavedView) => void;
-  onSetDefault?: (id: string) => void;
-  onDelete?: (id: string) => void;
+  onRename?: ((id: string, newName: string, icon?: string | null) => void) | undefined;
+  onDuplicate?: ((view: SavedView) => void) | undefined;
+  onSetDefault?: ((id: string) => void) | undefined;
+  onDelete?: ((id: string) => void) | undefined;
 }
 
 export function ViewSettingsDropdown({

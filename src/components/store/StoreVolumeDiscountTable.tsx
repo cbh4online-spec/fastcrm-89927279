@@ -12,7 +12,7 @@ interface StoreVolumeDiscountTableProps {
   basePrice: number;
   rules: VolumeRule[];
   currentQty: number;
-  currency?: string;
+  currency?: string | undefined;
 }
 
 export function StoreVolumeDiscountTable({

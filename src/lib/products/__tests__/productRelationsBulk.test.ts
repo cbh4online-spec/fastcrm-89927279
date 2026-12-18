@@ -44,9 +44,9 @@ describe("planSupplierRelations", () => {
     expect(plan.stats.pairs_new).toBe(2);
     expect(plan.stats.pairs_target_missing).toBe(1);
     const byTarget = Object.fromEntries(plan.relations.map((r) => [r.target_product_id, r]));
-    expect(byTarget.siren.relation_type).toBe("compatible");
-    expect(byTarget.siren.evidence.join(" ")).toContain("Ficha Visiotech");
-    expect(byTarget.fibra.relation_type).toBe("related");
+    expect(byTarget["siren"]!.relation_type).toBe("compatible");
+    expect(byTarget["siren"]!.evidence.join(" ")).toContain("Ficha Visiotech");
+    expect(byTarget["fibra"]!.relation_type).toBe("related");
   });
 
   it("preserva pares existentes de qualquer tipo/estado (manuais e rejeitados incluídos)", () => {
@@ -137,7 +137,7 @@ describe("validateAISuggestions", () => {
       suggestions: [{ target_id: "siren", relation_type: "compatible", justification: "funciona com o hub" }],
     });
     expect(res.accepted).toHaveLength(0);
-    expect(res.rejected[0].reason).toMatch(/documentação/);
+    expect(res.rejected[0]!.reason).toMatch(/documentação/);
 
     const documented = rankCandidates(hub, all, { limit: 10, sourceDocText: "Compatível com a sirene AJ-HOMESIREN-W." });
     const ok = validateAISuggestions({
@@ -145,8 +145,8 @@ describe("validateAISuggestions", () => {
       suggestions: [{ target_id: "siren", relation_type: "compatible", justification: "A ficha refere a sirene" }],
     });
     expect(ok.accepted).toHaveLength(1);
-    expect(ok.accepted[0].evidence.join(" ")).toContain("Ficha:");
-    expect(ok.accepted[0].confidence).toBe("high");
+    expect(ok.accepted[0]!.evidence.join(" ")).toContain("Ficha:");
+    expect(ok.accepted[0]!.confidence).toBe("high");
   });
 
   it("rejeita ids inventados, pares existentes e upgrade mais barato", () => {

@@ -40,7 +40,7 @@ export type PortalWorkerListing = {
   published_at: string | null;
   expires_at: string | null;
   created_at: string;
-  portal_workers?: { first_name: string; last_name: string; photo_url: string | null; location: string | null; skills: string[]; experience_years: number; sector: string | null };
+  portal_workers?: { first_name: string; last_name: string; photo_url: string | null; location: string | null; skills: string[]; experience_years: number; sector: string | null } | undefined;
 };
 
 export function useMyPortalWorker(workspaceId: string | undefined) {
@@ -71,14 +71,14 @@ export function useRegisterPortalWorker() {
       last_name: string;
       email: string;
       password: string;
-      phone?: string;
-      location?: string;
-      sector?: string;
-      skills?: string[];
-      experience_years?: number;
-      education?: string;
-      bio?: string;
-      linkedin_url?: string;
+      phone?: string | undefined;
+      location?: string | undefined;
+      sector?: string | undefined;
+      skills?: string[] | undefined;
+      experience_years?: number | undefined;
+      education?: string | undefined;
+      bio?: string | undefined;
+      linkedin_url?: string | undefined;
     }) => {
       const { data: authData, error: authErr } = await supabase.auth.signUp({
         email: params.email,
@@ -140,11 +140,11 @@ export function useCreateWorkerListing() {
       workspace_id: string;
       title: string;
       description: string;
-      employment_type?: string;
-      remote_option?: string;
-      desired_location?: string;
-      desired_salary_range?: string;
-      is_immediate?: boolean;
+      employment_type?: string | undefined;
+      remote_option?: string | undefined;
+      desired_location?: string | undefined;
+      desired_salary_range?: string | undefined;
+      is_immediate?: boolean | undefined;
     }) => {
       const { error } = await (supabase as any)
         .from("portal_worker_listings")

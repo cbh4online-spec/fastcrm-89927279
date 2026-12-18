@@ -30,11 +30,11 @@ interface BulkActionsBarProps {
   onDelete: () => Promise<void>;
   onExport: () => void;
   onAddTags: (tags: string[]) => Promise<void>;
-  onBulkEdit?: (changes: Record<string, unknown>) => Promise<void>;
-  availableTags?: string[];
-  editableFields?: BulkEditField[];
+  onBulkEdit?: ((changes: Record<string, unknown>) => Promise<void>) | undefined;
+  availableTags?: string[] | undefined;
+  editableFields?: BulkEditField[] | undefined;
   /** Só desenhado quando passado (lista de leads). */
-  onStartSequence?: () => void;
+  onStartSequence?: (() => void) | undefined;
 }
 
 export function BulkActionsBar({

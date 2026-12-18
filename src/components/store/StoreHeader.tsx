@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag, Search, X, Heart, ClipboardList, User, ChevronDown, Grid3X3, TrendingUp, ArrowRight, Star, Users, Gift, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -29,13 +29,13 @@ import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 import { StoreThemeToggle } from "@/components/store/theme/StoreThemeToggle";
 
 interface StoreHeaderProps {
-  storeName?: string;
-  logoUrl?: string;
-  onSearch?: (query: string) => void;
+  storeName?: string | undefined;
+  logoUrl?: string | undefined;
+  onSearch?: ((query: string) => void) | undefined;
   workspaceSlug: string;
-  categories?: StoreCategory[];
-  onSelectCategory?: (id?: string) => void;
-  products?: StoreProduct[];
+  categories?: StoreCategory[] | undefined;
+  onSelectCategory?: ((id?: string) => void) | undefined;
+  products?: StoreProduct[] | undefined;
 }
 
 export function StoreHeader({ storeName: storeNameProp, logoUrl: logoUrlProp, onSearch, workspaceSlug, categories = [], onSelectCategory, products = [] }: StoreHeaderProps) {
@@ -84,7 +84,7 @@ export function StoreHeader({ storeName: storeNameProp, logoUrl: logoUrlProp, on
             className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
           >
             {logoUrl && (
-              <img src={logoUrl} alt={storeName} className="h-8 sm:h-10 w-auto max-w-[100px] sm:max-w-[160px] object-contain rounded" />
+              <img src={logoUrl} alt={storeName} className="h-8 sm:h-10 w-auto max-w-[100px] sm:max-w-[160px] object-contain rounded-xs" />
             )}
             {!logoUrl && (
               <span className="text-lg sm:text-xl font-bold tracking-tight">{storeName}</span>
@@ -109,7 +109,7 @@ export function StoreHeader({ storeName: storeNameProp, logoUrl: logoUrlProp, on
                           onMouseEnter={() => setHoveredCategoryId(null)}
                           className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm hover:bg-muted transition-colors text-left w-full"
                         >
-                          <Grid3X3 className="h-4 w-4 text-primary flex-shrink-0" />
+                          <Grid3X3 className="h-4 w-4 text-primary shrink-0" />
                           <span className="font-medium">Todos os Produtos</span>
                           <span className="ml-auto text-xs text-muted-foreground">{Math.max(totalProducts, products.length)}</span>
                         </button>
@@ -123,9 +123,9 @@ export function StoreHeader({ storeName: storeNameProp, logoUrl: logoUrlProp, on
                             }`}
                           >
                             {cat.image_url ? (
-                              <img src={cat.image_url} alt={cat.name} className="h-6 w-6 rounded object-cover flex-shrink-0" />
+                              <img src={cat.image_url} alt={cat.name} className="h-6 w-6 rounded-xs object-cover shrink-0" />
                             ) : (
-                              <div className="h-6 w-6 rounded bg-primary/10 flex items-center justify-center flex-shrink-0">
+                              <div className="h-6 w-6 rounded-xs bg-primary/10 flex items-center justify-center shrink-0">
                                 <span className="text-xs font-bold text-primary">{cat.name.charAt(0)}</span>
                               </div>
                             )}
@@ -167,7 +167,7 @@ export function StoreHeader({ storeName: storeNameProp, logoUrl: logoUrlProp, on
                                 </div>
                               )}
                               {suggestedProduct.store_featured && (
-                                <span className="absolute top-1.5 left-1.5 bg-primary text-primary-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded">
+                                <span className="absolute top-1.5 left-1.5 bg-primary text-primary-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded-xs">
                                   Destaque
                                 </span>
                               )}

@@ -16,28 +16,28 @@ import { addHours, addDays } from "date-fns";
 export interface SJTriggerContext {
   profileId: string;
   profileName: string;
-  profileEmail?: string;
-  profileStage?: string;
-  enrollmentId?: string;
-  courseName?: string;
-  interests?: string[];
-  dropoutRisk?: string;
+  profileEmail?: string | undefined;
+  profileStage?: string | undefined;
+  enrollmentId?: string | undefined;
+  courseName?: string | undefined;
+  interests?: string[] | undefined;
+  dropoutRisk?: string | undefined;
   previousValue?: unknown;
   newValue?: unknown;
   workspaceId: string;
   // Phase 4 additions
-  lifecycleStage?: string;
-  studentScore?: number;
-  totalCoursesCompleted?: number;
-  lastCourseCompletedAt?: string;
-  activationPotential?: string;
+  lifecycleStage?: string | undefined;
+  studentScore?: number | undefined;
+  totalCoursesCompleted?: number | undefined;
+  lastCourseCompletedAt?: string | undefined;
+  activationPotential?: string | undefined;
 }
 
 export interface SJActionResult {
   type: SJActionType;
   success: boolean;
-  result?: Record<string, unknown>;
-  error?: string;
+  result?: Record<string, unknown> | undefined;
+  error?: string | undefined;
 }
 
 /**
@@ -258,12 +258,12 @@ export class SJAutomationEngine {
     config: Record<string, unknown>,
     context: SJTriggerContext
   ): Promise<SJActionResult> {
-    const title = this.replaceVariables(config.title as string, context);
+    const title = this.replaceVariables(config["title"] as string, context);
     const description = this.replaceVariables(
-      (config.description as string) || "",
+      (config["description"] as string) || "",
       context
     );
-    const dueDays = (config.dueDays as number) || 3;
+    const dueDays = (config["dueDays"] as number) || 3;
 
     const { error } = await this.client.from("sj_tasks").insert({
       workspace_id: this.workspaceId,
@@ -272,7 +272,7 @@ export class SJAutomationEngine {
       title,
       description,
       due_date: addDays(new Date(), dueDays).toISOString(),
-      priority: (config.priority as string) || "medium",
+      priority: (config["priority"] as string) || "medium",
       status: "pending",
     });
 
@@ -292,7 +292,7 @@ export class SJAutomationEngine {
     config: Record<string, unknown>,
     context: SJTriggerContext
   ): Promise<SJActionResult> {
-    const newRisk = config.newRisk as string;
+    const newRisk = config["newRisk"] as string;
 
     const { error } = await this.client
       .from("sj_profiles")
@@ -315,14 +315,14 @@ export class SJAutomationEngine {
     config: Record<string, unknown>,
     context: SJTriggerContext
   ): Promise<SJActionResult> {
-    const message = this.replaceVariables(config.message as string, context);
+    const message = this.replaceVariables(config["message"] as string, context);
 
     const { error } = await this.client.from("sj_touchpoints").insert({
       workspace_id: this.workspaceId,
       profile_id: context.profileId,
       enrollment_id: context.enrollmentId,
-      touchpoint_type: (config.type as string) || "note",
-      outcome: config.outcome as string,
+      touchpoint_type: (config["type"] as string) || "note",
+      outcome: config["outcome"] as string,
       message_preview: message,
       created_by: "system",
     });
@@ -343,9 +343,9 @@ export class SJAutomationEngine {
     config: Record<string, unknown>,
     context: SJTriggerContext
   ): Promise<SJActionResult> {
-    const hoursFromNow = (config.hoursFromNow as number) || 48;
+    const hoursFromNow = (config["hoursFromNow"] as number) || 48;
     const reason = this.replaceVariables(
-      (config.reason as string) || "",
+      (config["reason"] as string) || "",
       context
     );
 
@@ -375,15 +375,15 @@ export class SJAutomationEngine {
     config: Record<string, unknown>,
     context: SJTriggerContext
   ): Promise<SJActionResult> {
-    const message = this.replaceVariables(config.message as string, context);
+    const message = this.replaceVariables(config["message"] as string, context);
 
     const { error } = await this.client.from("sj_ai_suggestions").insert({
       workspace_id: this.workspaceId,
       profile_id: context.profileId,
       enrollment_id: context.enrollmentId,
-      suggestion_type: config.suggestionType as string,
+      suggestion_type: config["suggestionType"] as string,
       message,
-      priority: (config.priority as string) || "medium",
+      priority: (config["priority"] as string) || "medium",
       status: "pending",
     });
 
@@ -392,7 +392,7 @@ export class SJAutomationEngine {
     return {
       type: "create_ai_suggestion",
       success: true,
-      result: { suggestionType: config.suggestionType, message },
+      result: { suggestionType: config["suggestionType"], message },
     };
   }
 
@@ -403,8 +403,8 @@ export class SJAutomationEngine {
     config: Record<string, unknown>,
     context: SJTriggerContext
   ): Promise<SJActionResult> {
-    const newStage = config.newStage as string;
-    const onlyIfCurrentStage = config.onlyIfCurrentStage as string | undefined;
+    const newStage = config["newStage"] as string;
+    const onlyIfCurrentStage = config["onlyIfCurrentStage"] as string | undefined;
 
     // Check current stage if needed
     if (onlyIfCurrentStage && context.profileStage !== onlyIfCurrentStage) {
@@ -436,7 +436,7 @@ export class SJAutomationEngine {
     config: Record<string, unknown>,
     context: SJTriggerContext
   ): Promise<SJActionResult> {
-    const content = this.replaceVariables(config.content as string, context);
+    const content = this.replaceVariables(config["content"] as string, context);
 
     const { error } = await this.client.from("sj_touchpoints").insert({
       workspace_id: this.workspaceId,
@@ -508,7 +508,7 @@ export class SJAutomationEngine {
     config: Record<string, unknown>,
     context: SJTriggerContext
   ): Promise<SJActionResult> {
-    const newStage = config.newStage as string;
+    const newStage = config["newStage"] as string;
 
     const { error } = await this.client
       .from("sj_profiles")
@@ -531,7 +531,7 @@ export class SJAutomationEngine {
     config: Record<string, unknown>,
     context: SJTriggerContext
   ): Promise<SJActionResult> {
-    const newPotential = config.newPotential as string;
+    const newPotential = config["newPotential"] as string;
 
     const { error } = await this.client
       .from("sj_profiles")
@@ -554,8 +554,8 @@ export class SJAutomationEngine {
     config: Record<string, unknown>,
     context: SJTriggerContext
   ): Promise<SJActionResult> {
-    const title = this.replaceVariables(config.title as string, context);
-    const message = this.replaceVariables(config.message as string, context);
+    const title = this.replaceVariables(config["title"] as string, context);
+    const message = this.replaceVariables(config["message"] as string, context);
 
     // Create an AI suggestion as notification (can be expanded to push notifications)
     const { error } = await this.client.from("sj_ai_suggestions").insert({
@@ -583,9 +583,9 @@ export class SJAutomationEngine {
     config: Record<string, unknown>,
     context: SJTriggerContext
   ): Promise<SJActionResult> {
-    const messageType = config.messageType as string;
-    const channel = config.channel as string;
-    const template = config.template as string;
+    const messageType = config["messageType"] as string;
+    const channel = config["channel"] as string;
+    const template = config["template"] as string;
 
     const { error } = await this.client.from("sj_ai_suggestions").insert({
       workspace_id: this.workspaceId,
@@ -613,8 +613,8 @@ export class SJAutomationEngine {
     config: Record<string, unknown>,
     context: SJTriggerContext
   ): Promise<SJActionResult> {
-    const delayDays = (config.delayDays as number) || 7;
-    const priority = (config.priority as string) || "high";
+    const delayDays = (config["delayDays"] as number) || 7;
+    const priority = (config["priority"] as string) || "high";
 
     // Create an AI suggestion to recalculate recommendations
     const { error } = await this.client.from("sj_ai_suggestions").insert({

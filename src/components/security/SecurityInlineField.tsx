@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 interface Props {
   label: string;
   value: unknown;
-  fieldType?: string;
-  options?: string[];
+  fieldType?: string | undefined;
+  options?: string[] | undefined;
   onSave: (value: unknown) => void;
-  placeholder?: string;
-  className?: string;
+  placeholder?: string | undefined;
+  className?: string | undefined;
 }
 
 export function SecurityInlineField({ label, value, fieldType = "text", options, onSave, placeholder = "—", className }: Props) {

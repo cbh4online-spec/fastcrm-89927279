@@ -5,9 +5,9 @@ import { Loader2, Package, ExternalLink } from "lucide-react";
 interface Props {
   productId: string;
   /** Texto livre da mensagem (caption do envio). */
-  caption?: string | null;
+  caption?: string | null | undefined;
   /** Metadata armazenada na mensagem (product_link, product_image, ...). */
-  metadata?: Record<string, unknown> | null;
+  metadata?: Record<string, unknown> | null | undefined;
 }
 
 /**
@@ -29,17 +29,17 @@ export function WhatsAppProductMessageCard({ productId, caption, metadata }: Pro
     staleTime: 5 * 60 * 1000,
   });
 
-  const fallbackName = (metadata?.product_name as string | undefined) ?? "Produto";
-  const fallbackLink = metadata?.product_link as string | undefined;
-  const fallbackImage = metadata?.product_image as string | undefined;
+  const fallbackName = (metadata?.["product_name"] as string | undefined) ?? "Produto";
+  const fallbackLink = metadata?.["product_link"] as string | undefined;
+  const fallbackImage = metadata?.["product_image"] as string | undefined;
   const name = product?.name ?? fallbackName;
-  const price = product?.base_price ?? (metadata?.product_price as number | undefined);
+  const price = product?.base_price ?? (metadata?.["product_price"] as number | undefined);
   const image = product?.images?.[0] ?? fallbackImage ?? null;
   const link = fallbackLink ?? (product?.sheet_slug ? `/produto/${product.sheet_slug}` : null);
   const description = product?.short_description ?? null;
 
   return (
-    <div className="rounded-lg border bg-background overflow-hidden max-w-xs shadow-sm">
+    <div className="rounded-lg border bg-background overflow-hidden max-w-xs shadow-xs">
       {image && (
         <div className="aspect-video bg-muted overflow-hidden">
           <img src={image} alt={name} className="w-full h-full object-cover" loading="lazy" />

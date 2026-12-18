@@ -23,22 +23,22 @@ export interface CommunicationTemplate {
   channel: TemplateChannel;
   language: string;
   journeyContexts: JourneyContext[];
-  subject?: string;
+  subject?: string | undefined;
   body: string;
-  bodyHtml?: string;
+  bodyHtml?: string | undefined;
   tone: TemplateTone;
   structureType: TemplateStructure;
-  cta?: string;
+  cta?: string | undefined;
   isActive: boolean;
   usageCount: number;
   conversionCount: number;
-  responseRate?: number;
+  responseRate?: number | undefined;
   isDynamic: boolean;
   dynamicRules: Record<string, unknown>;
-  dynamicSchema?: Record<string, unknown>;
-  allowedChannels?: string[];
-  defaultTone?: string;
-  status?: string;
+  dynamicSchema?: Record<string, unknown> | undefined;
+  allowedChannels?: string[] | undefined;
+  defaultTone?: string | undefined;
+  status?: string | undefined;
   personalizationLevel: PersonalizationLevel;
   structureFamilies: string[];
   brandConstraints: Record<string, unknown>;
@@ -57,7 +57,7 @@ export interface TemplateUsageLog {
   entityId: string;
   channel: TemplateChannel;
   usedBy: string;
-  automationId?: string;
+  automationId?: string | undefined;
   responseReceived: boolean;
   converted: boolean;
   usedAt: string;
@@ -198,6 +198,6 @@ export function getPreviewVariables(): Record<string, string> {
     return acc;
   }, {} as Record<string, string>);
   // Ensure aliases are also populated
-  vars.workspace_name = vars.workspace_name || vars.empresa_nome || 'Minha Empresa';
+  vars["workspace_name"] = vars["workspace_name"] || vars["empresa_nome"] || 'Minha Empresa';
   return vars;
 }

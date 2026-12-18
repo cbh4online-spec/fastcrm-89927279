@@ -27,7 +27,7 @@ export function TemplatePreviewDialog({
   template: StoreTemplateKey;
   /** Caminho da loja na mesma origem, ex.: /store/minha-loja */
   storePath: string;
-  hasUnsavedChanges?: boolean;
+  hasUnsavedChanges?: boolean | undefined;
 }) {
   const [device, setDevice] = useState<PreviewDevice>("desktop");
   const url = buildPreviewUrl(storePath, template);
@@ -56,7 +56,7 @@ export function TemplatePreviewDialog({
                   role="radio"
                   aria-checked={selected}
                   onClick={() => setDevice(d)}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
                     selected ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -80,7 +80,7 @@ export function TemplatePreviewDialog({
             src={url}
             data-device={device}
             style={{ width: device === "desktop" ? "100%" : size.width, maxWidth: size.width, height: "100%", minHeight: 480 }}
-            className="rounded-md border bg-background shadow-sm"
+            className="rounded-md border bg-background shadow-xs"
           />
         </div>
       </DialogContent>

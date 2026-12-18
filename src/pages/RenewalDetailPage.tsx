@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -124,8 +124,8 @@ export default function RenewalDetailPage() {
     const today = new Date().toISOString().split("T")[0];
     const activeDiscounts = discounts.filter(d => {
       if (!d.is_active) return false;
-      if (d.start_date > today) return false;
-      if (d.end_date && d.end_date < today) return false;
+      if (d.start_date > today!) return false;
+      if (d.end_date && d.end_date < today!) return false;
       if (d.max_cycles && d.cycles_used >= d.max_cycles) return false;
       return true;
     });
@@ -528,9 +528,9 @@ export default function RenewalDetailPage() {
                             <TableCell>
                               <div>
                                 <p className="font-medium">{item.name}</p>
-                                {item.item_type === "hours_pack" && meta.hours_remaining !== undefined && (
+                                {item.item_type === "hours_pack" && meta["hours_remaining"] !== undefined && (
                                   <p className="text-xs text-muted-foreground">
-                                    {Number(meta.hours_remaining).toFixed(1)}h restantes de {Number(meta.hours_included || 0)}h
+                                    {Number(meta["hours_remaining"]).toFixed(1)}h restantes de {Number(meta["hours_included"] || 0)}h
                                   </p>
                                 )}
                               </div>

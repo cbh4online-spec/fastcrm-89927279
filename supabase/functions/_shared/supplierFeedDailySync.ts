@@ -20,12 +20,12 @@ export const VAT_RATE = 0.23
 
 export interface FeedColumns {
   sku: string
-  cost?: string
-  stock?: string
-  ean?: string
-  shortDescription?: string
-  image?: string
-  brand?: string
+  cost?: string | undefined
+  stock?: string | undefined
+  ean?: string | undefined
+  shortDescription?: string | undefined
+  image?: string | undefined
+  brand?: string | undefined
 }
 
 export interface FeedItem {
@@ -53,14 +53,14 @@ export interface CatalogProduct {
   stock_quantity: number | null
   stock_reserved: number | null
   /** Preço fixado à mão: a sincronização nunca lhe mexe. */
-  auto_price_excluded?: boolean | null
+  auto_price_excluded?: boolean | null | undefined
 }
 
 export interface ProductChange {
   id: string
-  direct_cost?: number
-  base_price?: number
-  stock_status?: CatalogStockStatus
+  direct_cost?: number | undefined
+  base_price?: number | undefined
+  stock_status?: CatalogStockStatus | undefined
 }
 
 export const skuKey = (sku: string | null | undefined): string => (sku ?? '').trim().toUpperCase()
@@ -72,15 +72,15 @@ export const skuKey = (sku: string | null | undefined): string => (sku ?? '').tr
 export function resolveFeedColumns(mapping: Record<string, string> | null | undefined, headers: string[]): FeedColumns | null {
   const has = (h: string | undefined) => !!h && headers.includes(h)
   const m = mapping ?? {}
-  if (has(m.sku)) {
+  if (has(m["sku"])) {
     return {
-      sku: m.sku,
-      cost: has(m.cost_price) ? m.cost_price : undefined,
-      stock: has(m.stock) ? m.stock : undefined,
-      ean: has(m.barcode) ? m.barcode : has(m.ean) ? m.ean : undefined,
-      shortDescription: has(m.description) ? m.description : undefined,
-      image: has(m.image) ? m.image : has(m.image_url) ? m.image_url : undefined,
-      brand: has(m.brand) ? m.brand : undefined,
+      sku: m["sku"]!,
+      cost: has(m["cost_price"]) ? m["cost_price"] : undefined,
+      stock: has(m["stock"]) ? m["stock"] : undefined,
+      ean: has(m["barcode"]) ? m["barcode"] : has(m["ean"]) ? m["ean"] : undefined,
+      shortDescription: has(m["description"]) ? m["description"] : undefined,
+      image: has(m["image"]) ? m["image"] : has(m["image_url"]) ? m["image_url"] : undefined,
+      brand: has(m["brand"]) ? m["brand"] : undefined,
     }
   }
   if (has('name') && has('precio_neto_compra')) {
@@ -162,7 +162,7 @@ export function toFeedItem(row: Record<string, string>, cols: FeedColumns): Feed
  * O «Completar fichas» trata depois do nome comercial.
  */
 export function draftProductName(item: FeedItem): string {
-  const first = (item.shortDescription ?? '').split(/\s+-\s+/)[0].trim()
+  const first = (item.shortDescription ?? '').split(/\s+-\s+/)[0]!.trim()
   if (first.length < 4) return item.sku
   return first.length > 120 ? `${first.slice(0, 117).trimEnd()}…` : first
 }
@@ -185,9 +185,9 @@ export function targetStockStatus(level: StockLevel, product: CatalogProduct): C
 
 export interface PlannedChange {
   change: ProductChange | null
-  stock?: { from: CatalogStockStatus | null; to: CatalogStockStatus }
-  cost?: { from: number | null; to: number }
-  price?: { from: number | null; to: number; reason: 'sem_preco' | 'abaixo_do_custo' | 'margem_minima' }
+  stock?: { from: CatalogStockStatus | null; to: CatalogStockStatus } | undefined
+  cost?: { from: number | null; to: number } | undefined
+  price?: { from: number | null; to: number; reason: 'sem_preco' | 'abaixo_do_custo' | 'margem_minima' } | undefined
 }
 
 /** O que muda num produto do catálogo com a linha do feed. */
@@ -236,11 +236,11 @@ export function planLeftFeed(product: CatalogProduct): ProductChange | null {
 
 export interface SummaryLine {
   sku: string
-  name?: string | null
-  from?: string | number | null
-  to?: string | number | null
-  note?: string
-  published?: boolean
+  name?: string | null | undefined
+  from?: string | number | null | undefined
+  to?: string | number | null | undefined
+  note?: string | undefined
+  published?: boolean | undefined
 }
 
 export interface SyncSummary {

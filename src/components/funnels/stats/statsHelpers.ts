@@ -7,19 +7,19 @@ export interface StatsEvent {
   id: string;
   event_type: string;
   created_at: string;
-  utm_source?: string | null;
-  utm_medium?: string | null;
-  utm_campaign?: string | null;
-  referrer?: string | null;
-  device_type?: string | null;
-  country?: string | null;
-  city?: string | null;
-  page_section?: string | null;
-  session_id?: string | null;
-  contact_id?: string | null;
-  contact_name?: string | null;
-  contact_email?: string | null;
-  time_on_section_ms?: number | null;
+  utm_source?: string | null | undefined;
+  utm_medium?: string | null | undefined;
+  utm_campaign?: string | null | undefined;
+  referrer?: string | null | undefined;
+  device_type?: string | null | undefined;
+  country?: string | null | undefined;
+  city?: string | null | undefined;
+  page_section?: string | null | undefined;
+  session_id?: string | null | undefined;
+  contact_id?: string | null | undefined;
+  contact_name?: string | null | undefined;
+  contact_email?: string | null | undefined;
+  time_on_section_ms?: number | null | undefined;
 }
 
 export interface StatsSummary {
@@ -177,8 +177,8 @@ export function computeBounceRateTrend(events: StatsEvent[]): KPITrend {
 
   const firstViews = sorted.slice(0, mid).length;
   const secondViews = sorted.slice(mid).length;
-  const firstSubs = subs.filter(s => s.created_at <= sorted[mid - 1].created_at).length;
-  const secondSubs = subs.filter(s => s.created_at > sorted[mid - 1].created_at).length;
+  const firstSubs = subs.filter(s => s.created_at <= sorted[mid - 1]!.created_at).length;
+  const secondSubs = subs.filter(s => s.created_at > sorted[mid - 1]!.created_at).length;
 
   const firstBounce = firstViews > 0 ? ((firstViews - firstSubs) / firstViews) * 100 : 0;
   const secondBounce = secondViews > 0 ? ((secondViews - secondSubs) / secondViews) * 100 : 0;
@@ -198,8 +198,8 @@ export function computeTrendData(events: StatsEvent[]): TrendPoint[] {
   if (viewEvents.length === 0) return [];
 
   const sorted = [...viewEvents].sort((a, b) => a.created_at.localeCompare(b.created_at));
-  const minDate = parseISO(sorted[0].created_at);
-  const maxDate = parseISO(sorted[sorted.length - 1].created_at);
+  const minDate = parseISO(sorted[0]!.created_at);
+  const maxDate = parseISO(sorted[sorted.length - 1]!.created_at);
   const days = eachDayOfInterval({ start: startOfDay(minDate), end: startOfDay(maxDate) });
 
   return days.map(day => {
@@ -220,7 +220,7 @@ export function computeSourceBreakdown(events: StatsEvent[]): SourceData[] {
   const sources: Record<string, { views: number; submissions: number }> = {};
   for (const e of events) {
     const src = e.utm_source || e.referrer || "directo";
-    const label = src.replace(/^https?:\/\//, "").split("/")[0].substring(0, 30);
+    const label = src.replace(/^https?:\/\//, "").split("/")[0]!.substring(0, 30);
     if (!sources[label]) sources[label] = { views: 0, submissions: 0 };
     if (e.event_type === "view") sources[label].views++;
     else if (e.event_type === "form_submit") sources[label].submissions++;
@@ -315,13 +315,13 @@ export function computeSectionHeatmap(
   let worstIdx = -1;
   let worstDrop = 0;
   for (let i = 1; i < data.length; i++) {
-    if (data[i - 1].views > 0) {
-      const drop = Math.round((1 - data[i].views / data[i - 1].views) * 100);
-      data[i].dropOff = drop > 0 ? drop : null;
+    if (data[i - 1]!.views > 0) {
+      const drop = Math.round((1 - data[i]!.views / data[i - 1]!.views) * 100);
+      data[i]!.dropOff = drop > 0 ? drop : null;
       if (drop > worstDrop) { worstDrop = drop; worstIdx = i; }
     }
   }
-  if (worstIdx >= 0) data[worstIdx].isWorst = true;
+  if (worstIdx >= 0) data[worstIdx]!.isWorst = true;
 
   // Generate recommendations for problem sections
   for (const sec of data) {

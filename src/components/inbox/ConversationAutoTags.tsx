@@ -34,7 +34,7 @@ import { Conversation } from "@/hooks/useConversations";
 interface ConversationAutoTagsProps {
   conversation: Conversation;
   messages: Message[];
-  className?: string;
+  className?: string | undefined;
 }
 
 const tagColors: Record<string, string> = {
@@ -208,8 +208,8 @@ export function ConversationAutoTags({
                 </div>
 
                 {reasoning && (
-                  <div className="flex items-start gap-2 p-2 bg-muted/50 rounded text-xs">
-                    <Info className="w-3 h-3 mt-0.5 flex-shrink-0 text-muted-foreground" />
+                  <div className="flex items-start gap-2 p-2 bg-muted/50 rounded-xs text-xs">
+                    <Info className="w-3 h-3 mt-0.5 shrink-0 text-muted-foreground" />
                     <p className="text-muted-foreground">{reasoning}</p>
                   </div>
                 )}

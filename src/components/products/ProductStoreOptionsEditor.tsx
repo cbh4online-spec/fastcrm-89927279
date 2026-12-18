@@ -39,7 +39,7 @@ interface ValueDraft {
 
 interface GroupDraft {
   key: number;
-  id?: string;
+  id?: string | undefined;
   kind: StoreOptionKind;
   label: string;
   required: boolean;

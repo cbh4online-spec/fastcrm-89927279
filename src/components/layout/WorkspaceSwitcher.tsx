@@ -25,7 +25,7 @@ import { toast } from "sonner";
 import { WorkspaceLogo } from "@/components/workspace/WorkspaceLogo";
 
 interface WorkspaceSwitcherProps {
-  collapsed?: boolean;
+  collapsed?: boolean | undefined;
 }
 
 export function WorkspaceSwitcher({ collapsed }: WorkspaceSwitcherProps) {
@@ -87,7 +87,7 @@ export function WorkspaceSwitcher({ collapsed }: WorkspaceSwitcherProps) {
     >
       <div className="flex items-center gap-3 min-w-0">
         {workspace.isAgencyManaged ? (
-          <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center shrink-0">
             <Shield className="w-4 h-4 text-amber-500" />
           </div>
         ) : (
@@ -105,7 +105,7 @@ export function WorkspaceSwitcher({ collapsed }: WorkspaceSwitcherProps) {
         </div>
       </div>
       {currentWorkspace?.id === workspace.id && (
-        <Check className="w-4 h-4 text-primary flex-shrink-0" />
+        <Check className="w-4 h-4 text-primary shrink-0" />
       )}
     </DropdownMenuItem>
   );
@@ -120,7 +120,7 @@ export function WorkspaceSwitcher({ collapsed }: WorkspaceSwitcherProps) {
               className="w-full justify-center h-auto py-2 px-0 hover:bg-muted"
             >
               {currentWorkspace?.isAgencyManaged ? (
-                <div className="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center shrink-0">
                   <Shield className="w-4 h-4 text-amber-500" />
                 </div>
               ) : (
@@ -139,7 +139,7 @@ export function WorkspaceSwitcher({ collapsed }: WorkspaceSwitcherProps) {
             >
               <div className="flex items-center gap-3 min-w-0">
                 {currentWorkspace?.isAgencyManaged ? (
-                  <div className="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center shrink-0">
                     <Shield className="w-4 h-4 text-amber-500" />
                   </div>
                 ) : (
@@ -166,7 +166,7 @@ export function WorkspaceSwitcher({ collapsed }: WorkspaceSwitcherProps) {
                   </p>
                 </div>
               </div>
-              <ChevronDown className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+              <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
             </Button>
           )}
         </DropdownMenuTrigger>

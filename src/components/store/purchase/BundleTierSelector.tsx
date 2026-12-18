@@ -18,7 +18,7 @@ interface BundleTierSelectorProps {
   productId: string;
   workspaceId: string;
   currentProduct: TierProduct | null;
-  onSelectionChange?: (tier: PurchaseTier | null) => void;
+  onSelectionChange?: ((tier: PurchaseTier | null) => void) | undefined;
 }
 
 function imageOf(p: TierProduct) {
@@ -88,7 +88,7 @@ export function BundleTierSelector({
               onClick={() => setSelectedId(t.id)}
               aria-pressed={active}
               className={cn(
-                "relative rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "relative rounded-xl border p-3 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 active ? "border-primary bg-primary/[0.04]" : "hover:border-muted-foreground/40",
               )}
             >
@@ -171,7 +171,7 @@ export function BundleTierSelector({
           className="mt-3 h-auto min-h-11 w-full gap-2 whitespace-normal rounded-xl px-3 py-2 text-sm leading-tight"
           onClick={addSelection}
         >
-          <ShoppingBag className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+          <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="min-w-0">{STORE_ADD_TO_CART_LABEL}</span>
         </Button>
         {shippingCost !== null && (

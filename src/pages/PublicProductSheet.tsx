@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -128,7 +128,7 @@ export default function PublicProductSheet() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
       {/* Header */}
-      <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-10">
+      <header className="border-b bg-background/80 backdrop-blur-xs sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Package className="h-6 w-6 text-primary" />
@@ -190,7 +190,7 @@ export default function PublicProductSheet() {
                       <button
                         key={img.id}
                         onClick={() => setCurrentImageIndex(idx)}
-                        className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
+                        className={`shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
                           idx === currentImageIndex
                             ? "border-primary"
                             : "border-transparent opacity-70 hover:opacity-100"
@@ -267,7 +267,7 @@ export default function PublicProductSheet() {
                 <ul className="space-y-2">
                   {benefits.map((benefit: string, idx: number) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                      <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
                       <span>{benefit}</span>
                     </li>
                   ))}

@@ -26,11 +26,11 @@ interface CheckoutSummaryCardProps {
   giftCardAmount: number;
   effectiveShippingCost: number;
   /** Montagem escolhida (linha à parte; o servidor recalcula). */
-  assemblyAmount?: number;
-  selectedCttOptionName?: string;
+  assemblyAmount?: number | undefined;
+  selectedCttOptionName?: string | undefined;
   finalTotal: number;
   /** Produto → texto de prazo atual (null enquanto carrega). */
-  deliveryDetails?: Record<string, string> | null;
+  deliveryDetails?: Record<string, string> | null | undefined;
 }
 
 export function CheckoutSummaryCard({
@@ -56,7 +56,7 @@ export function CheckoutSummaryCard({
   deliveryDetails,
 }: CheckoutSummaryCardProps) {
   return (
-    <div className="rounded-xl border bg-card p-5 shadow-sm space-y-4 sticky top-24">
+    <div className="rounded-xl border bg-card p-5 shadow-xs space-y-4 sticky top-24">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h2 className="font-semibold flex items-center gap-2">
@@ -72,7 +72,7 @@ export function CheckoutSummaryCard({
       <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
         {items.map((item) => (
           <div key={lineIdOf(item)} className="flex gap-3 group">
-            <div className="h-16 w-16 rounded-lg bg-muted overflow-hidden flex-shrink-0 border border-border/50">
+            <div className="h-16 w-16 rounded-lg bg-muted overflow-hidden shrink-0 border border-border/50">
               {item.image ? (
                 <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
               ) : (

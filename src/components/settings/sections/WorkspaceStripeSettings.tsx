@@ -31,11 +31,11 @@ interface SecretInputProps {
   value: string;
   onChange: (v: string) => void;
   testMode: boolean;
-  configured?: boolean;
-  hint?: string | null;
+  configured?: boolean | undefined;
+  hint?: string | null | undefined;
   placeholder: string;
-  secret?: boolean;
-  help?: string;
+  secret?: boolean | undefined;
+  help?: string | undefined;
 }
 
 function StripeField({ id, label, kind, value, onChange, testMode, configured, hint, placeholder, secret = true, help }: SecretInputProps) {
@@ -87,7 +87,7 @@ function CopyableUrl({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex items-center gap-2">
-      <code className="flex-1 p-2 bg-muted rounded text-xs break-all">{url}</code>
+      <code className="flex-1 p-2 bg-muted rounded-xs text-xs break-all">{url}</code>
       <Button
         type="button"
         variant="outline"

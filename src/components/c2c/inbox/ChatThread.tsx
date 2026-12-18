@@ -20,7 +20,7 @@ interface ChatThreadProps {
   onMakeOffer: () => void;
   onRespondOffer: (offerId: string, action: "accepted" | "rejected") => void;
   onUpdateStatus: (status: "reserved" | "sold") => void;
-  isSending?: boolean;
+  isSending?: boolean | undefined;
 }
 
 export function ChatThread({
@@ -133,7 +133,7 @@ export function ChatThread({
     <div className="flex flex-col h-full glass-premium rounded-xl overflow-hidden">
       {/* Header */}
       <div className="flex items-center gap-3 p-3 border-b border-border/50">
-        <div className="w-9 h-9 rounded-lg bg-muted/50 overflow-hidden flex-shrink-0">
+        <div className="w-9 h-9 rounded-lg bg-muted/50 overflow-hidden shrink-0">
           {conversation.listing_photo ? (
             <img src={conversation.listing_photo} alt="" className="w-full h-full object-cover" />
           ) : (
@@ -180,7 +180,7 @@ export function ChatThread({
 
           const isOwn = msg.sender_id === user?.id;
           const meta = (msg.metadata || {}) as Record<string, unknown>;
-          const imageUrl = meta.image_url as string | undefined;
+          const imageUrl = meta["image_url"] as string | undefined;
           const isImage = msg.message_type === "image" && imageUrl;
 
           return (
@@ -253,17 +253,17 @@ export function ChatThread({
         {/* Quick actions */}
         <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
           {canMakeOffer && (
-            <Button size="sm" variant="outline" className="text-[11px] h-7 px-2.5 flex-shrink-0" onClick={onMakeOffer}>
+            <Button size="sm" variant="outline" className="text-[11px] h-7 px-2.5 shrink-0" onClick={onMakeOffer}>
               <HandCoins className="h-3 w-3 mr-1" /> Fazer proposta
             </Button>
           )}
           {canReserve && (
-            <Button size="sm" variant="outline" className="text-[11px] h-7 px-2.5 flex-shrink-0" onClick={() => onUpdateStatus("reserved")}>
+            <Button size="sm" variant="outline" className="text-[11px] h-7 px-2.5 shrink-0" onClick={() => onUpdateStatus("reserved")}>
               <Lock className="h-3 w-3 mr-1" /> Reservar
             </Button>
           )}
           {canSell && (
-            <Button size="sm" variant="outline" className="text-[11px] h-7 px-2.5 flex-shrink-0" onClick={() => onUpdateStatus("sold")}>
+            <Button size="sm" variant="outline" className="text-[11px] h-7 px-2.5 shrink-0" onClick={() => onUpdateStatus("sold")}>
               <Tag className="h-3 w-3 mr-1" /> Vendido
             </Button>
           )}
@@ -279,7 +279,7 @@ export function ChatThread({
           <Button
             size="icon"
             variant="ghost"
-            className="flex-shrink-0 h-9 w-9"
+            className="shrink-0 h-9 w-9"
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading || isSending}
           >
@@ -297,7 +297,7 @@ export function ChatThread({
             size="icon"
             onClick={handleSend}
             disabled={(isSending || isUploading) || (!text.trim() && !pendingFile)}
-            className="flex-shrink-0"
+            className="shrink-0"
           >
             {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           </Button>

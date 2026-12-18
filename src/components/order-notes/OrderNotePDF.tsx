@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 interface OrderNotePDFProps {
   order: OrderNote;
-  workspaceName?: string;
+  workspaceName?: string | undefined;
 }
 
 export function OrderNotePDF({ order, workspaceName }: OrderNotePDFProps) {

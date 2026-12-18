@@ -6,8 +6,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMemo } from "react";
 
 interface ReviewsListProps {
-  sellerId?: string;
-  listingId?: string;
+  sellerId?: string | undefined;
+  listingId?: string | undefined;
 }
 
 export function ReviewsList({ sellerId, listingId }: ReviewsListProps) {

@@ -19,9 +19,9 @@ interface StoreReviewsSectionProps {
 
 function StarRating({ rating, onRate, interactive = false, size = "md" }: {
   rating: number;
-  onRate?: (r: number) => void;
-  interactive?: boolean;
-  size?: "sm" | "md";
+  onRate?: ((r: number) => void) | undefined;
+  interactive?: boolean | undefined;
+  size?: "sm" | "md" | undefined;
 }) {
   const sizeClass = size === "sm" ? "h-4 w-4" : "h-5 w-5";
   return (

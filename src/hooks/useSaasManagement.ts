@@ -101,7 +101,7 @@ export function useSaasManagement() {
           is_dismissed: true, 
           dismissed_at: new Date().toISOString(),
           dismissed_by: (await supabase.auth.getUser()).data.user?.id,
-        })
+        } as never)
         .eq("id", alertId);
 
       if (error) throw error;

@@ -12,13 +12,13 @@ export const SENDER_DOMAIN_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0
 export const SENDER_PREFIX_RE = /^[a-z0-9._-]{1,40}$/;
 const CUSTOM = '__custom__';
 
-interface ResendDomain { name: string; status: string; region?: string }
+interface ResendDomain { name: string; status: string; region?: string | undefined }
 
 interface Props {
   domain: string;
   prefix: string;
   customDomains: string[];
-  onChange: (v: { domain?: string; prefix?: string; customDomains?: string[] }) => void;
+  onChange: (v: { domain?: string | undefined; prefix?: string | undefined; customDomains?: string[] | undefined }) => void;
 }
 
 export function SenderDomainSettings({ domain, prefix, customDomains, onChange }: Props) {
@@ -27,7 +27,7 @@ export function SenderDomainSettings({ domain, prefix, customDomains, onChange }
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke('resend-domains');
       if (error) throw error;
-      return data as { domains: ResendDomain[]; restricted: boolean; error?: string };
+      return data as { domains: ResendDomain[]; restricted: boolean; error?: string | undefined };
     },
     staleTime: 5 * 60_000,
     retry: false,

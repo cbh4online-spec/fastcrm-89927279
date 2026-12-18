@@ -22,7 +22,7 @@ export const CRITICAL_FIELD_LABELS: Record<string, string> = {
 interface CriticalFieldsWarningProps {
   entityType: string;
   fieldsBeingUpdated: string[];
-  className?: string;
+  className?: string | undefined;
 }
 
 export function CriticalFieldsWarning({
@@ -86,8 +86,8 @@ interface LoopDetectionWarningProps {
   loopDetails?: {
     triggerField: string;
     actionField: string;
-  };
-  className?: string;
+  } | undefined;
+  className?: string | undefined;
 }
 
 export function LoopDetectionWarning({
@@ -109,14 +109,14 @@ export function LoopDetectionWarning({
           <ul className="text-sm mt-2 space-y-1 list-disc list-inside">
             <li>
               O gatilho é ativado quando{" "}
-              <code className="px-1 py-0.5 rounded bg-muted">
+              <code className="px-1 py-0.5 rounded-xs bg-muted">
                 {loopDetails.triggerField}
               </code>{" "}
               muda
             </li>
             <li>
               Uma ação modifica{" "}
-              <code className="px-1 py-0.5 rounded bg-muted">
+              <code className="px-1 py-0.5 rounded-xs bg-muted">
                 {loopDetails.actionField}
               </code>
             </li>

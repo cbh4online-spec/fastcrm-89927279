@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Lock, Loader2, Info } from "lucide-react";
 import { CheckoutShippingSection } from "./CheckoutShippingSection";
@@ -33,27 +33,27 @@ interface CheckoutPaymentStepProps {
   onSelectShipping: (id: string) => void;
   shippingCountry: string;
   servedCountries: string[];
-  postalCodeRequired?: boolean;
-  shippingPostalCode?: string;
-  onPostalCodeChange?: (postalCode: string) => void;
-  addressRequired?: boolean;
-  shippingAddress?: CheckoutShippingAddress;
-  onAddressChange?: (field: keyof CheckoutShippingAddress, value: string) => void;
-  addressErrors?: ShippingAddressField[];
+  postalCodeRequired?: boolean | undefined;
+  shippingPostalCode?: string | undefined;
+  onPostalCodeChange?: ((postalCode: string) => void) | undefined;
+  addressRequired?: boolean | undefined;
+  shippingAddress?: CheckoutShippingAddress | undefined;
+  onAddressChange?: ((field: keyof CheckoutShippingAddress, value: string) => void) | undefined;
+  addressErrors?: ShippingAddressField[] | undefined;
   onCountryChange: (country: string) => void;
   // Montagem opcional
-  assemblyOffers?: StoreAssemblyOffer[];
-  selectedAssemblyIds?: string[];
-  onToggleAssembly?: (productId: string, checked: boolean) => void;
+  assemblyOffers?: StoreAssemblyOffer[] | undefined;
+  selectedAssemblyIds?: string[] | undefined;
+  onToggleAssembly?: ((productId: string, checked: boolean) => void) | undefined;
   // Payment methods
   enabledPaymentMethods: Record<string, boolean>;
   selectedPaymentMethod: PaymentMethodType;
   onSelectPaymentMethod: (method: PaymentMethodType) => void;
   // Legal consent
-  acceptTerms?: boolean;
-  onAcceptTermsChange?: (v: boolean) => void;
+  acceptTerms?: boolean | undefined;
+  onAcceptTermsChange?: ((v: boolean) => void) | undefined;
   /** Slug público da loja, para abrir as Condições de Venda da própria loja. */
-  storeSlug?: string;
+  storeSlug?: string | undefined;
 }
 
 export function CheckoutPaymentStep({
@@ -144,7 +144,7 @@ export function CheckoutPaymentStep({
       {/* Legal consent (DL 24/2014) */}
       <div className="space-y-3">
         <div className="flex items-start gap-2 rounded-lg border p-3 bg-muted/20">
-          <Info className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+          <Info className="h-4 w-4 text-primary mt-0.5 shrink-0" />
           <p className="text-xs text-muted-foreground leading-relaxed">
             Tem o direito de desistir da compra no prazo de <strong>14 dias</strong> sem necessidade de indicar motivo,
             nos termos do Decreto-Lei n.º 24/2014. O prazo começa a contar a partir da receção do bem.
@@ -159,9 +159,9 @@ export function CheckoutPaymentStep({
             autoComplete="off"
             checked={acceptTerms}
             onChange={(e) => onAcceptTermsChange?.(e.target.checked)}
-            aria-invalid={!!fieldErrors.acceptTerms}
-            aria-describedby={fieldErrors.acceptTerms ? "accept-terms-error" : undefined}
-            className="accent-primary mt-1 flex-shrink-0 h-4 w-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            aria-invalid={!!fieldErrors["acceptTerms"]}
+            aria-describedby={fieldErrors["acceptTerms"] ? "accept-terms-error" : undefined}
+            className="accent-primary mt-1 shrink-0 h-4 w-4 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           />
           <span className="text-xs text-muted-foreground leading-relaxed">
             Li e aceito os{" "}
@@ -175,8 +175,8 @@ export function CheckoutPaymentStep({
             . Confirmo que fui informado(a) do direito de livre resolução (14 dias).
           </span>
         </label>
-        {fieldErrors.acceptTerms && (
-          <p id="accept-terms-error" className="text-xs text-destructive">{fieldErrors.acceptTerms}</p>
+        {fieldErrors["acceptTerms"] && (
+          <p id="accept-terms-error" className="text-xs text-destructive">{fieldErrors["acceptTerms"]}</p>
         )}
       </div>
 

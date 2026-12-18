@@ -24,8 +24,8 @@ export interface StepForUpdate {
 }
 
 export interface StepPatch {
-  send_mode?: "manual" | "automatic";
-  message_body?: string;
+  send_mode?: "manual" | "automatic" | undefined;
+  message_body?: string | undefined;
 }
 
 export type StepValidation =
@@ -35,7 +35,7 @@ export type StepValidation =
 /** Variáveis {{...}} usadas num texto, sem repetições. */
 export function messageVariables(body: string): string[] {
   const found = new Set<string>();
-  for (const match of body.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)) found.add(match[1]);
+  for (const match of body.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)) found.add(match[1]!);
   return [...found];
 }
 
@@ -96,18 +96,18 @@ export const autoLimitsSchema = {
 };
 
 /** Só os campos indicados; erro quando nada foi pedido. */
-export function buildLimitsPatch(input: { auto_daily_limit?: number; auto_min_gap_seconds?: number }):
+export function buildLimitsPatch(input: { auto_daily_limit?: number | undefined; auto_min_gap_seconds?: number | undefined }):
   | { ok: true; values: Record<string, number> }
   | { ok: false; reason: string } {
   const values: Record<string, number> = {};
-  if (input.auto_daily_limit !== undefined) values.auto_daily_limit = input.auto_daily_limit;
-  if (input.auto_min_gap_seconds !== undefined) values.auto_min_gap_seconds = input.auto_min_gap_seconds;
+  if (input.auto_daily_limit !== undefined) values["auto_daily_limit"] = input.auto_daily_limit;
+  if (input.auto_min_gap_seconds !== undefined) values["auto_min_gap_seconds"] = input.auto_min_gap_seconds;
   if (!Object.keys(values).length) return { ok: false, reason: "Indique auto_daily_limit, auto_min_gap_seconds ou os dois." };
   return { ok: true, values };
 }
 
 /** O registo já existia (chave única), por código Postgres 23505 ou pela mensagem. */
-export function isUniqueViolation(error: { code?: string; message?: string } | null | undefined): boolean {
+export function isUniqueViolation(error: { code?: string | undefined; message?: string | undefined } | null | undefined): boolean {
   if (!error) return false;
   return error.code === "23505" || /duplicate key|unique constraint/i.test(error.message ?? "");
 }

@@ -52,27 +52,27 @@ export interface Contact {
 
 export interface CreateContactData {
   name: string;
-  email?: string;
-  phone?: string;
-  company?: string;
-  company_id?: string;
-  is_primary_contact?: boolean;
-  job_title?: string;
-  notes?: string;
-  tags?: string[];
-  tax_id?: string;
-  client_number?: string;
-  linkedin_url?: string;
-  facebook_url?: string;
-  instagram_url?: string;
-  twitter_url?: string;
-  address?: string;
-  address_number?: string;
-  address_floor?: string;
-  postal_code?: string;
-  city?: string;
-  region?: string;
-  country?: string;
+  email?: string | undefined;
+  phone?: string | undefined;
+  company?: string | undefined;
+  company_id?: string | undefined;
+  is_primary_contact?: boolean | undefined;
+  job_title?: string | undefined;
+  notes?: string | undefined;
+  tags?: string[] | undefined;
+  tax_id?: string | undefined;
+  client_number?: string | undefined;
+  linkedin_url?: string | undefined;
+  facebook_url?: string | undefined;
+  instagram_url?: string | undefined;
+  twitter_url?: string | undefined;
+  address?: string | undefined;
+  address_number?: string | undefined;
+  address_floor?: string | undefined;
+  postal_code?: string | undefined;
+  city?: string | undefined;
+  region?: string | undefined;
+  country?: string | undefined;
 }
 
 export interface UpdateContactData extends Partial<CreateContactData> {
@@ -81,7 +81,7 @@ export interface UpdateContactData extends Partial<CreateContactData> {
 
 export type ContactsArchiveState = "active" | "archived" | "all";
 
-export function useContacts(options?: { archiveState?: ContactsArchiveState }) {
+export function useContacts(options?: { archiveState?: ContactsArchiveState | undefined }) {
   const archiveState = options?.archiveState ?? "active";
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
@@ -245,7 +245,7 @@ export function useContacts(options?: { archiveState?: ContactsArchiveState }) {
 
       const { data: contact, error } = await workspaceClient
         .from("contacts")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();
@@ -298,7 +298,7 @@ export function useContacts(options?: { archiveState?: ContactsArchiveState }) {
       // Soft delete
       const { error } = await workspaceClient
         .from("contacts")
-        .update({ deleted_at: new Date().toISOString(), updated_by: user?.id })
+        .update({ deleted_at: new Date().toISOString(), updated_by: user?.id } as never)
         .eq("id", id);
 
       if (error) throw error;
@@ -328,7 +328,7 @@ export function useContacts(options?: { archiveState?: ContactsArchiveState }) {
     mutationFn: async (id: string) => {
       const { error } = await workspaceClient
         .from("contacts")
-        .update({ deleted_at: null, updated_by: user?.id })
+        .update({ deleted_at: null, updated_by: user?.id } as never)
         .eq("id", id);
 
       if (error) throw error;
@@ -360,7 +360,7 @@ export function useContacts(options?: { archiveState?: ContactsArchiveState }) {
       // Soft delete bulk
       const { error } = await workspaceClient
         .from("contacts")
-        .update({ deleted_at: new Date().toISOString(), updated_by: user?.id })
+        .update({ deleted_at: new Date().toISOString(), updated_by: user?.id } as never)
         .in("id", ids);
 
       if (error) throw error;
@@ -375,7 +375,7 @@ export function useContacts(options?: { archiveState?: ContactsArchiveState }) {
           workspace_id: currentWorkspace.id,
           type: 'CONTACT.BULK_DELETED',
           entity_kind: 'contact',
-          entity_id: ids[0],
+          entity_id: ids[0]!,
           source_module: 'crm-contacts',
           payload: { count: ids.length },
         });
@@ -424,7 +424,7 @@ export function useContacts(options?: { archiveState?: ContactsArchiveState }) {
     mutationFn: async ({ ids, changes }: { ids: string[]; changes: Record<string, unknown> }) => {
       const { error } = await workspaceClient
         .from("contacts")
-        .update(changes)
+        .update(changes as never)
         .in("id", ids);
 
       if (error) throw error;
@@ -439,7 +439,7 @@ export function useContacts(options?: { archiveState?: ContactsArchiveState }) {
           workspace_id: currentWorkspace.id,
           type: 'CONTACT.BULK_UPDATED',
           entity_kind: 'contact',
-          entity_id: variables.ids[0],
+          entity_id: variables.ids[0]!,
           source_module: 'crm-contacts',
           payload: { count: variables.ids.length, fields_changed: Object.keys(variables.changes) },
         });

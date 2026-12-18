@@ -13,10 +13,10 @@ class LeadDetailErrorBoundary extends React.Component<
   static getDerivedStateFromError(error: Error) {
     return { hasError: true, error };
   }
-  componentDidCatch(error: Error, info: React.ErrorInfo) {
+  override componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error("[LeadDetail] ErrorBoundary caught:", error.message, error.stack, info.componentStack);
   }
-  render() {
+  override render() {
     if (this.state.hasError) {
       return (
         <div className="p-6">

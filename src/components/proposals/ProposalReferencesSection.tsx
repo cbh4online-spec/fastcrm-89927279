@@ -24,29 +24,29 @@ export interface ProjectReference {
   id: string;
   title: string;
   description: string;
-  imageUrl?: string;
+  imageUrl?: string | undefined;
 }
 
 export interface Testimonial {
   quote: string;
   author: string;
   company: string;
-  role?: string;
+  role?: string | undefined;
 }
 
 export interface ReferencesData {
   projects: ProjectReference[];
   testimonial: Testimonial;
   certifications: string[];
-  isAIGenerated?: boolean;
+  isAIGenerated?: boolean | undefined;
 }
 
 interface ProposalReferencesSectionProps {
   data: ReferencesData;
   onChange: (data: ReferencesData) => void;
-  disabled?: boolean;
-  onGenerateWithAI?: () => void;
-  isGenerating?: boolean;
+  disabled?: boolean | undefined;
+  onGenerateWithAI?: (() => void) | undefined;
+  isGenerating?: boolean | undefined;
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 9);

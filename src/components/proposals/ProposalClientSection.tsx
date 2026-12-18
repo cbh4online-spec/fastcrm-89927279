@@ -14,7 +14,7 @@ interface ClientData {
   clientType: ClientType;
   contactId: string | null;
   companyId: string | null;
-  leadId?: string | null;
+  leadId?: string | null | undefined;
   billingName: string;
   billingNif: string;
   billingAddress: string;
@@ -23,7 +23,7 @@ interface ClientData {
 interface ProposalClientSectionProps {
   data: ClientData;
   onChange: (data: ClientData) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function ProposalClientSection({
@@ -52,7 +52,7 @@ export function ProposalClientSection({
 
   const handleClientSelect = (
     id: string | null,
-    client: { name: string; email?: string | null; tax_id?: string | null; address?: string | null } | null
+    client: { name: string; email?: string | null | undefined; tax_id?: string | null | undefined; address?: string | null | undefined } | null
   ) => {
     if (data.clientType === "lead") {
       onChange({

@@ -11,7 +11,7 @@ interface Props {
   data: BusinessContext | null;
   blocks: BlockStatus[];
   globalScore: number;
-  workspaceName?: string;
+  workspaceName?: string | undefined;
 }
 
 const PRIMARY: [number, number, number] = [99, 60, 255];

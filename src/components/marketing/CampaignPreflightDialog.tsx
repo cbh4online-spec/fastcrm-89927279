@@ -9,8 +9,8 @@ import type { MarketingCampaign } from '@/types/marketing';
 
 interface CampaignPreflightDialogProps {
   campaign: MarketingCampaign;
-  onMarkReady?: () => void;
-  isUpdating?: boolean;
+  onMarkReady?: (() => void) | undefined;
+  isUpdating?: boolean | undefined;
 }
 
 export function CampaignPreflightDialog({ campaign, onMarkReady, isUpdating }: CampaignPreflightDialogProps) {

@@ -115,7 +115,7 @@ function StatCard({
   icon: React.ElementType;
   label: string;
   value: string;
-  sub?: string;
+  sub?: string | undefined;
   variant: "primary" | "success" | "warning" | "danger";
 }) {
   const styles = {
@@ -273,7 +273,7 @@ export default function RevenueRadarPage() {
                       key={lead.id}
                       className="flex items-center gap-2.5 py-1.5 px-2 rounded-md hover:bg-muted/40 transition-colors"
                     >
-                      <Flame className="h-3.5 w-3.5 text-chart-4 flex-shrink-0" />
+                      <Flame className="h-3.5 w-3.5 text-chart-4 shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium truncate">{lead.name}</p>
                       </div>
@@ -314,7 +314,7 @@ export default function RevenueRadarPage() {
                       key={c.id}
                       className="flex items-center gap-2.5 py-1.5 px-2 rounded-md hover:bg-muted/40 transition-colors"
                     >
-                      <UserMinus className="h-3.5 w-3.5 text-destructive flex-shrink-0" />
+                      <UserMinus className="h-3.5 w-3.5 text-destructive shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium truncate">{c.name ?? c.email}</p>
                         <p className="text-[10px] text-muted-foreground">

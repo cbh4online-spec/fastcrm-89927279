@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, Link } from "@/lib/router-compat";
 import { usePublicWorkspace } from "@/hooks/hr/usePublicJobs";
 import { useMyPortalCompany, useMyPortalJobs, useCreatePortalJob, type PortalJobPosting } from "@/hooks/hr/usePortalCompany";
 import { useMyPortalWorker } from "@/hooks/hr/usePortalWorker";
@@ -154,8 +154,8 @@ export default function PortalDashboardPage() {
         ) : (
           <div className="space-y-3">
             {jobs.map(job => {
-              const cfg = STATUS_CONFIG[job.status] || STATUS_CONFIG.pending;
-              const Icon = cfg.icon;
+              const cfg = STATUS_CONFIG[job.status] || STATUS_CONFIG["pending"];
+              const Icon = cfg!.icon;
               return (
                 <Card key={job.id}>
                   <CardContent className="p-5 flex items-center gap-4">
@@ -167,8 +167,8 @@ export default function PortalDashboardPage() {
                         {job.employment_type && <Badge variant="outline" className="text-xs">{job.employment_type}</Badge>}
                       </div>
                     </div>
-                    <Badge variant={cfg.variant} className="shrink-0">
-                      <Icon className="h-3 w-3 mr-1" />{cfg.label}
+                    <Badge variant={cfg!.variant} className="shrink-0">
+                      <Icon className="h-3 w-3 mr-1" />{cfg!.label}
                     </Badge>
                   </CardContent>
                 </Card>

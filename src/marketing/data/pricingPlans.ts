@@ -22,7 +22,7 @@ export interface MarketingPricingPlan {
   highlight: boolean;
   ctaLabel: string;
   ctaHref: string;
-  badge?: string;
+  badge?: string | undefined;
 }
 
 export interface MarketingPricingPack {
@@ -43,14 +43,14 @@ export interface PricingConfigRow {
   price_yearly: number | null;
   features: unknown;
   metadata: unknown;
-  is_highlighted?: boolean | null;
+  is_highlighted?: boolean | null | undefined;
 }
 
 /** 1826 → «1 826 €». O pt-PT do Intl não agrupa números de 4 algarismos. */
 export function formatEuro(value: number): string {
   const rounded = Number.isInteger(value) ? String(value) : value.toFixed(2).replace(".", ",");
   const [int, dec] = rounded.split(",");
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const grouped = int!.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   return `${grouped}${dec ? `,${dec}` : ""} €`;
 }
 
@@ -82,7 +82,7 @@ export function planFromPricingConfig(row: PricingConfigRow): MarketingPricingPl
   const users = parseIncludedUsers(allFeatures);
   const features = allFeatures.filter((f) => !/utilizador(?:es)?\s+inclu[ií]dos?/i.test(f));
   const name = planDisplayName(row.name);
-  const meta = (row.metadata ?? {}) as { badge?: string | null };
+  const meta = (row.metadata ?? {}) as { badge?: string | null | undefined };
   const highlight = Boolean(row.is_highlighted) || meta.badge === "mostPopular";
   const usersLine = users
     ? `${users.included} ${users.included === 1 ? "utilizador incluído" : "utilizadores incluídos"}` +
@@ -119,7 +119,7 @@ const PLAN_LABELS: Record<string, string> = { starter: "Start", growth: "Grow", 
 export function packFromPricingConfig(row: PricingConfigRow): MarketingPricingPack | null {
   if (row.config_type !== "bundle" || row.price_monthly == null) return null;
   const label = PACK_LABELS[row.config_key];
-  const required = ((row.metadata ?? {}) as { requiredPlan?: string }).requiredPlan;
+  const required = ((row.metadata ?? {}) as { requiredPlan?: string | undefined }).requiredPlan;
   return {
     key: row.config_key,
     name: label?.name ?? row.name,

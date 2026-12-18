@@ -131,7 +131,7 @@ export function MCPProvidersPanel({ workspaceId }: MCPProvidersPanelProps) {
                 </TableHeader>
                 <TableBody>
                   {providers.map((p) => {
-                    const st = STATUS_MAP[p.connection_status] || STATUS_MAP.unknown;
+                    const st = (STATUS_MAP[p.connection_status] || STATUS_MAP["unknown"])!;
                     return (
                       <TableRow key={p.id}>
                         <TableCell className="font-medium">
@@ -151,8 +151,8 @@ export function MCPProvidersPanel({ workspaceId }: MCPProvidersPanelProps) {
                         </TableCell>
                         <TableCell>
                           <span className="inline-flex items-center gap-1.5">
-                            <st.icon className={`h-4 w-4 ${st.dotClass}`} />
-                            <span className="text-sm">{st.label}</span>
+                            <st.icon className={`h-4 w-4 ${st!.dotClass}`} />
+                            <span className="text-sm">{st!.label}</span>
                           </span>
                         </TableCell>
                         <TableCell>
@@ -222,7 +222,7 @@ export function MCPProvidersPanel({ workspaceId }: MCPProvidersPanelProps) {
           {providers?.some((p) => p.last_error) && (
             <div className="mt-4 space-y-2">
               {providers.filter((p) => p.last_error).map((p) => (
-                <div key={p.id} className="text-xs p-2 rounded bg-destructive/10 text-destructive">
+                <div key={p.id} className="text-xs p-2 rounded-xs bg-destructive/10 text-destructive">
                   <strong>{p.provider_name}:</strong> {p.last_error}
                 </div>
               ))}

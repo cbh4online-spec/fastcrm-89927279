@@ -72,7 +72,7 @@ const ICON_MAP: Record<string, React.ElementType> = {
 };
 
 interface Props {
-  onEditRule?: (ruleId: string) => void;
+  onEditRule?: ((ruleId: string) => void) | undefined;
 }
 
 export function AutomationTemplatesPanel({ onEditRule }: Props) {

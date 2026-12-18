@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 interface EbookInlineToolbarProps {
   position: { top: number; left: number };
   onCommand: (command: string, value?: string) => void;
-  onAIRewrite?: () => void;
+  onAIRewrite?: (() => void) | undefined;
 }
 
 const COLORS = [
@@ -128,7 +128,7 @@ export function EbookInlineToolbar({ position, onCommand, onAIRewrite }: EbookIn
             {COLORS.map((color) => (
               <button
                 key={color}
-                className="w-6 h-6 rounded border border-border hover:scale-110 transition-transform"
+                className="w-6 h-6 rounded-xs border border-border hover:scale-110 transition-transform"
                 style={{ backgroundColor: color }}
                 onClick={() => onCommand('foreColor', color)}
               />

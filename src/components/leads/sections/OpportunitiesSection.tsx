@@ -60,7 +60,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { Opportunity, OpportunityStatus } from "@/hooks/useOpportunities";
 
@@ -89,7 +89,7 @@ function useLeadOpportunities(leadId: string) {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return data as (Opportunity & { stage?: { id: string; name: string; color: string; position: number } })[];
+      return data as (Opportunity & { stage?: { id: string; name: string; color: string; position: number } | undefined })[];
     },
     enabled: !!currentWorkspace && !!leadId,
   });
@@ -107,8 +107,8 @@ function useCreateLeadOpportunity() {
       title: string;
       value: number;
       stage_id: string;
-      expected_close_date?: string;
-      notes?: string;
+      expected_close_date?: string | undefined;
+      notes?: string | undefined;
     }) => {
       if (!currentWorkspace || !user) throw new Error("Not authenticated");
 
@@ -148,19 +148,19 @@ function useUpdateLeadOpportunity() {
     mutationFn: async (input: {
       id: string;
       lead_id: string;
-      title?: string;
-      value?: number;
-      stage_id?: string;
-      status?: OpportunityStatus;
-      expected_close_date?: string | null;
-      notes?: string | null;
-      lost_reason?: string | null;
+      title?: string | undefined;
+      value?: number | undefined;
+      stage_id?: string | undefined;
+      status?: OpportunityStatus | undefined;
+      expected_close_date?: string | null | undefined;
+      notes?: string | null | undefined;
+      lost_reason?: string | null | undefined;
     }) => {
       const { id, lead_id, ...updates } = input;
 
       const { data, error } = await workspaceClient
         .from("opportunities")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();

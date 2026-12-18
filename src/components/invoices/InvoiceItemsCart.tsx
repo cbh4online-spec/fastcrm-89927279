@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 export interface InvoiceCartItem {
   id: string;
-  product_id?: string;
+  product_id?: string | undefined;
   name: string;
   description: string;
   quantity: number;
@@ -74,7 +74,7 @@ interface InvoiceItemsCartProps {
   onRemoveItem: (id: string) => void;
   onClear: () => void;
   /** When provided, shows an editable "line total (VAT incl.)" field. */
-  onUpdateLineTotal?: (id: string, lineTotalGross: number) => void;
+  onUpdateLineTotal?: ((id: string, lineTotalGross: number) => void) | undefined;
 }
 
 export function InvoiceItemsCart({

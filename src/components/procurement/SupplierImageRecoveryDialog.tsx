@@ -325,7 +325,7 @@ export function SupplierImageRecoveryDialog({ feed, open, onOpenChange }: Props)
             )}
             {preview?.samples?.[0] && mapping.cover_column && (
               <p className="truncate text-xs text-muted-foreground">
-                Exemplo: {mapping.reference_columns.map(c => preview.samples[0][c]).filter(Boolean).join(" · ")} → {preview.samples[0][mapping.cover_column]}
+                Exemplo: {mapping.reference_columns.map(c => preview.samples[0]![c]).filter(Boolean).join(" · ")} → {preview.samples[0][mapping.cover_column]}
               </p>
             )}
           </div>
@@ -350,7 +350,7 @@ export function SupplierImageRecoveryDialog({ feed, open, onOpenChange }: Props)
               <span>{nf.format(summary.planned_covers)} capas e {nf.format(summary.planned_gallery)} imagens de galeria a importar.</span>
               {Object.entries(summary.by_field).map(([key, n]) => {
                 const [field, kind] = key.split(":");
-                return <Badge key={key} variant="secondary">{MATCH_FIELD_LABELS[field] ?? field}{kind === "compact" ? " (sem separadores)" : ""}: {nf.format(n)}</Badge>;
+                return <Badge key={key} variant="secondary">{MATCH_FIELD_LABELS[field!] ?? field}{kind === "compact" ? " (sem separadores)" : ""}: {nf.format(n)}</Badge>;
               })}
             </div>
 
@@ -380,8 +380,8 @@ export function SupplierImageRecoveryDialog({ feed, open, onOpenChange }: Props)
                   {sample.map((item, index) => (
                     <div key={index} className="flex items-center gap-3 p-2 text-sm">
                       {item.cover_url
-                        ? <img src={item.cover_url} alt="" loading="lazy" className="h-10 w-10 rounded object-contain bg-muted" />
-                        : <div className="h-10 w-10 rounded bg-muted" />}
+                        ? <img src={item.cover_url} alt="" loading="lazy" className="h-10 w-10 rounded-xs object-contain bg-muted" />
+                        : <div className="h-10 w-10 rounded-xs bg-muted" />}
                       <div className="min-w-0 flex-1">
                         <p className="truncate">{item.product_name ?? "Produto"}</p>
                         <p className="truncate text-xs text-muted-foreground">
@@ -401,7 +401,7 @@ export function SupplierImageRecoveryDialog({ feed, open, onOpenChange }: Props)
                 <Download className="mr-1 h-3.5 w-3.5" /> Registo completo
               </Button>
               <Button size="sm" variant="outline" onClick={() => void exportReport(["no_match", "ambiguous"], "sem-correspondencia")}>
-                <Download className="mr-1 h-3.5 w-3.5" /> {RECOVERY_STATUS_LABELS.no_match} e ambíguos
+                <Download className="mr-1 h-3.5 w-3.5" /> {RECOVERY_STATUS_LABELS["no_match"]} e ambíguos
               </Button>
               {summary.failed > 0 && (
                 <Button size="sm" variant="outline" onClick={() => void exportReport(["failed"], "falhas")}>
@@ -467,7 +467,7 @@ export function SupplierImageRecoveryDialog({ feed, open, onOpenChange }: Props)
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: number; tone?: "good" | "warn" }) {
+function Stat({ label, value, tone }: { label: string; value: number; tone?: "good" | "warn" | undefined }) {
   const color = tone === "good" ? "text-emerald-600" : tone === "warn" ? "text-amber-600" : "";
   return (
     <div className="rounded-md border p-2">

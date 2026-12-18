@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ListTodo, Loader2, Pause, Play, Square, Workflow } from "lucide-react";
 import { toast } from "sonner";
@@ -21,7 +21,7 @@ import { StartTaskSequenceDialog } from "./StartTaskSequenceDialog";
 import { EditTaskDialog } from "./EditTaskDialog";
 
 /** Lead-only sidebar extension. Includes its task block so Sequence follows Tasks on both layouts. */
-export function LeadSequenceSection({ lead }: { lead: { id: string; name: string; assigned_to?: string | null } }) {
+export function LeadSequenceSection({ lead }: { lead: { id: string; name: string; assigned_to?: string | null | undefined } }) {
   const { currentWorkspace } = useWorkspace();
   const { user } = useAuth();
   const canManage = useCapability("workspace.manage");
@@ -124,7 +124,7 @@ export function LeadSequenceSection({ lead }: { lead: { id: string; name: string
       </Collapsible>
     </section>
     <StartTaskSequenceDialog open={startOpen} onOpenChange={setStartOpen} leads={[lead]} />
-    <EditTaskDialog task={editTask} open={Boolean(editTask)} onOpenChange={open => { if (!open) setEditTask(null); }} onSave={async (id, updates) => { try { await updateTask.mutateAsync({ id, ...updates }); toast.success("Tarefa atualizada."); } catch { toast.error("Não foi possível atualizar a tarefa."); } }} onDelete={async id => { try { await deleteTask.mutateAsync(id); toast.success("Tarefa eliminada."); } catch { toast.error("Não foi possível eliminar a tarefa."); } }} />
+    <EditTaskDialog task={editTask} open={Boolean(editTask)} onOpenChange={open => { if (!open) setEditTask(null); }} onSave={async (id, updates) => { try { await updateTask.mutateAsync({ id, ...updates } as never); toast.success("Tarefa atualizada."); } catch { toast.error("Não foi possível atualizar a tarefa."); } }} onDelete={async id => { try { await deleteTask.mutateAsync(id); toast.success("Tarefa eliminada."); } catch { toast.error("Não foi possível eliminar a tarefa."); } }} />
     <AlertDialog open={stopOpen} onOpenChange={open => { if (!busy) setStopOpen(open); }}><AlertDialogContent className="w-[calc(100vw-2rem)] sm:max-w-md"><AlertDialogHeader><AlertDialogTitle>Parar a sequência para esta lead?</AlertDialogTitle><AlertDialogDescription>Não será possível retomá-la.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={busy} className="min-h-11">Cancelar</AlertDialogCancel><AlertDialogAction disabled={busy} onClick={confirmStop} className="min-h-11">Parar</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </>;
 }

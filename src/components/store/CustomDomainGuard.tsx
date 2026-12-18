@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { customDomainCandidates, isCustomDomainPathAllowed, isPlatformHost } from "@/lib/store/storeHost";
 
@@ -29,7 +29,7 @@ export function CustomDomainGuard({ children }: { children: ReactNode }) {
           .not("store_slug", "is", null)
           .limit(1)
           .maybeSingle();
-        const row = data as { store_slug?: string | null; workspace_id?: string | null } | null;
+        const row = data as { store_slug?: string | null | undefined; workspace_id?: string | null | undefined } | null;
         if (!cancelled) {
           setStore(row?.store_slug && row.workspace_id ? { slug: row.store_slug, workspaceId: row.workspace_id } : null);
         }

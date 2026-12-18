@@ -79,7 +79,7 @@ export default function C2CLoyaltyProgram() {
   const lifetime = loyalty?.lifetime_points || 0;
   const currentTier = TIERS.slice().reverse().find(t => lifetime >= t.minPoints) || TIERS[0];
   const nextTier = TIERS.find(t => t.minPoints > lifetime);
-  const progress = nextTier ? ((lifetime - currentTier.minPoints) / (nextTier.minPoints - currentTier.minPoints)) * 100 : 100;
+  const progress = nextTier ? ((lifetime - currentTier!.minPoints) / (nextTier.minPoints - currentTier!.minPoints)) * 100 : 100;
 
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
@@ -87,13 +87,13 @@ export default function C2CLoyaltyProgram() {
 
       {/* Tier Card */}
       <Card className="overflow-hidden">
-        <div className={`p-6 ${currentTier.bg}`}>
+        <div className={`p-6 ${currentTier!.bg}`}>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">{t('loyaltyCurrentTier')}</p>
-              <h2 className={`text-3xl font-bold capitalize ${currentTier.color}`}>
+              <h2 className={`text-3xl font-bold capitalize ${currentTier!.color}`}>
                 <Trophy className="h-7 w-7 inline mr-2" />
-                {t(`loyaltyTier${currentTier.name.charAt(0).toUpperCase() + currentTier.name.slice(1)}`)}
+                {t(`loyaltyTier${currentTier!.name.charAt(0).toUpperCase() + currentTier!.name.slice(1)}`)}
               </h2>
             </div>
             <div className="text-right">

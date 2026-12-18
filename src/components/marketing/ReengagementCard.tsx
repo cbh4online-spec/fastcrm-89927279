@@ -7,7 +7,7 @@ import { useReengagementAI } from '@/hooks/useReengagementAI';
 import { Brain, Users, Loader2, Sparkles, ArrowRight, Eye } from 'lucide-react';
 
 interface Props {
-  onCampaignCreated?: (campaignId: string) => void;
+  onCampaignCreated?: ((campaignId: string) => void) | undefined;
 }
 
 export function ReengagementCard({ onCampaignCreated }: Props) {
@@ -91,7 +91,7 @@ export function ReengagementCard({ onCampaignCreated }: Props) {
               <div className="space-y-2">
                 <p className="text-sm font-medium">Exemplos de assuntos gerados:</p>
                 {previewSubjects.map((ps, i) => (
-                  <div key={i} className="p-2 bg-background rounded border text-sm">
+                  <div key={i} className="p-2 bg-background rounded-xs border text-sm">
                     <p className="font-medium">{ps.subject}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">{ps.preview_text}</p>
                     <p className="text-[10px] text-muted-foreground">Para: {ps.email}</p>

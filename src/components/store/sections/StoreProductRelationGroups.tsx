@@ -7,7 +7,7 @@
  * - Gama superior (up-sell, com a diferença de investimento)
  * - Opções mais acessíveis / equivalentes (down-sell, para nunca perder a venda)
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Package, Plus, ArrowUpRight, PiggyBank, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,8 +33,8 @@ interface GroupProps {
   items: StoreRelationItem[];
   workspaceSlug: string;
   /** Mostra a diferença de preço face ao produto atual. */
-  showDelta?: boolean;
-  allowAddToCart?: boolean;
+  showDelta?: boolean | undefined;
+  allowAddToCart?: boolean | undefined;
 }
 
 function RelationCard({
@@ -45,8 +45,8 @@ function RelationCard({
 }: {
   item: StoreRelationItem;
   workspaceSlug: string;
-  showDelta?: boolean;
-  allowAddToCart?: boolean;
+  showDelta?: boolean | undefined;
+  allowAddToCart?: boolean | undefined;
 }) {
   const { addItem } = useStoreCart();
 
@@ -65,7 +65,7 @@ function RelationCard({
   const delta = item.priceDelta;
 
   return (
-    <div className="flex w-48 flex-shrink-0 flex-col rounded-xl border p-3">
+    <div className="flex w-48 shrink-0 flex-col rounded-xl border p-3">
       <Link
         to={`/store/${workspaceSlug}/product/${item.slug || item.id}`}
         className="group block"
@@ -175,7 +175,7 @@ interface StoreProductRelationGroupsProps {
   upgrades: StoreRelationItem[];
   alternatives: StoreRelationItem[];
   /** Produto principal indisponível → alternativas em primeiro lugar. */
-  sourceAvailable?: boolean;
+  sourceAvailable?: boolean | undefined;
 }
 
 export function StoreProductRelationGroups({

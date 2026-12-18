@@ -11,9 +11,9 @@ interface Props {
   result: BarcodeLookupResult | null;
   barcode: string;
   isLoading: boolean;
-  onAddQty?: (productId: string) => void;
-  onOpenProduct?: (productId: string) => void;
-  onQuickCreate?: (barcode: string) => void;
+  onAddQty?: ((productId: string) => void) | undefined;
+  onOpenProduct?: ((productId: string) => void) | undefined;
+  onQuickCreate?: ((barcode: string) => void) | undefined;
 }
 
 export const BarcodeResultPanel = React.forwardRef<HTMLDivElement, Props>(function BarcodeResultPanel(

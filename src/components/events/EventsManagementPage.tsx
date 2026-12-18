@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useEvents } from "@/hooks/useEvents";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Plus, CalendarDays, Search, LayoutGrid, List, X } from "lucide-react";
 import { CreateEventDialog } from "./CreateEventDialog";
 import { EventStatsBar } from "./EventStatsBar";

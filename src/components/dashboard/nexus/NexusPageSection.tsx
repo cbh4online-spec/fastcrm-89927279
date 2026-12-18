@@ -3,13 +3,13 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface NexusPageSectionProps {
-  title?: string;
-  subtitle?: string;
-  actions?: ReactNode;
+  title?: string | undefined;
+  subtitle?: string | undefined;
+  actions?: ReactNode | undefined;
   children: ReactNode;
-  className?: string;
-  noPadding?: boolean;
-  glass?: boolean;
+  className?: string | undefined;
+  noPadding?: boolean | undefined;
+  glass?: boolean | undefined;
 }
 
 export function NexusPageSection({
@@ -25,7 +25,7 @@ export function NexusPageSection({
     <Card
       className={cn(
         "transition-all duration-300",
-        glass && "bg-card/80 backdrop-blur-sm border-border/50 hover:shadow-lg hover:shadow-black/5",
+        glass && "bg-card/80 backdrop-blur-xs border-border/50 hover:shadow-lg hover:shadow-black/5",
         !noPadding && "p-5",
         className
       )}
@@ -46,9 +46,9 @@ export function NexusPageSection({
 
 interface NexusGridProps {
   children: ReactNode;
-  cols?: 1 | 2 | 3 | 4 | 5 | 6;
-  gap?: "sm" | "md" | "lg";
-  className?: string;
+  cols?: 1 | 2 | 3 | 4 | 5 | 6 | undefined;
+  gap?: "sm" | "md" | "lg" | undefined;
+  className?: string | undefined;
 }
 
 const colsMap = {
@@ -82,11 +82,11 @@ export function NexusGrid({
 interface NexusStatCardProps {
   label: string;
   value: string | number;
-  icon?: ReactNode;
-  trend?: number;
-  trendLabel?: string;
-  accentColor?: "primary" | "emerald" | "violet" | "amber" | "rose";
-  onClick?: () => void;
+  icon?: ReactNode | undefined;
+  trend?: number | undefined;
+  trendLabel?: string | undefined;
+  accentColor?: "primary" | "emerald" | "violet" | "amber" | "rose" | undefined;
+  onClick?: (() => void) | undefined;
 }
 
 const accentColorMap = {
@@ -110,7 +110,7 @@ export function NexusStatCard({
     <div
       onClick={onClick}
       className={cn(
-        "p-4 rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm",
+        "p-4 rounded-xl border border-border/50 bg-card/50 backdrop-blur-xs",
         "transition-all duration-200 hover:bg-card hover:border-border",
         onClick && "cursor-pointer"
       )}

@@ -10,11 +10,11 @@ export interface IfthenpayPublicPayment {
   method: "multibanco" | "mbway" | string;
   status: string;
   amount: number;
-  currency?: string;
-  entity?: string | null;
-  reference?: string | null;
-  phone_hint?: string;
-  expires_at?: string | null;
+  currency?: string | undefined;
+  entity?: string | null | undefined;
+  reference?: string | null | undefined;
+  phone_hint?: string | undefined;
+  expires_at?: string | null | undefined;
 }
 
 export interface IfthenpayCheckoutState {
@@ -52,7 +52,7 @@ function formatExpiry(iso: string | null | undefined): string | null {
 interface Props {
   state: IfthenpayCheckoutState;
   /** Intervalo do pedido de estado (ms); 0 desliga (testes). */
-  pollMs?: number;
+  pollMs?: number | undefined;
 }
 
 export function CheckoutIfthenpayPayment({ state, pollMs }: Props) {
@@ -67,7 +67,7 @@ export function CheckoutIfthenpayPayment({ state, pollMs }: Props) {
         body: { orderId: state.orderId, token: state.statusToken },
       });
       if (error) throw error;
-      return data as { orderStatus?: string; payment?: IfthenpayPublicPayment | null };
+      return data as { orderStatus?: string | undefined; payment?: IfthenpayPublicPayment | null | undefined };
     },
     enabled: interval > 0 && !stopped,
     refetchInterval: interval > 0 && !stopped ? interval : false,

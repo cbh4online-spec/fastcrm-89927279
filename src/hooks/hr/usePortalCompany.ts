@@ -34,7 +34,7 @@ export type PortalJobPosting = {
   published_at: string | null;
   expires_at: string | null;
   created_at: string;
-  portal_companies?: { name: string; logo_url: string | null };
+  portal_companies?: { name: string; logo_url: string | null } | undefined;
 };
 
 export function useMyPortalCompany(workspaceId: string | undefined) {
@@ -65,11 +65,11 @@ export function useRegisterPortalCompany() {
       name: string;
       email: string;
       password: string;
-      phone?: string;
-      website?: string;
-      nif?: string;
-      sector?: string;
-      location?: string;
+      phone?: string | undefined;
+      website?: string | undefined;
+      nif?: string | undefined;
+      sector?: string | undefined;
+      location?: string | undefined;
     }) => {
       // Sign up user
       const { data: authData, error: authErr } = await supabase.auth.signUp({
@@ -130,11 +130,11 @@ export function useCreatePortalJob() {
       workspace_id: string;
       title: string;
       description: string;
-      location?: string;
-      employment_type?: string;
-      remote_option?: string;
-      salary_range?: string;
-      contact_email?: string;
+      location?: string | undefined;
+      employment_type?: string | undefined;
+      remote_option?: string | undefined;
+      salary_range?: string | undefined;
+      contact_email?: string | undefined;
     }) => {
       const { error } = await (supabase as any)
         .from("portal_job_postings")

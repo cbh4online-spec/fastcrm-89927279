@@ -6,13 +6,13 @@ import { safeZapiUrl } from "../../../supabase/functions/_shared/zapiMessageCont
 
 export type InboxAttachmentData = {
   type: string;
-  url?: string | null;
-  name?: string;
-  mime?: string;
-  mimeType?: string;
-  size?: number;
-  storage_path?: string;
-  ptt?: boolean;
+  url?: string | null | undefined;
+  name?: string | undefined;
+  mime?: string | undefined;
+  mimeType?: string | undefined;
+  size?: number | undefined;
+  storage_path?: string | undefined;
+  ptt?: boolean | undefined;
 };
 
 const INBOX_MEDIA_BUCKET = "inbox-media";

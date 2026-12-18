@@ -72,7 +72,7 @@ export function ShippingMethodsManager() {
 
   const handleSaveMethod = () => {
     if (!editingMethod?.name?.trim()) return;
-    saveMethod.mutate(editingMethod as Partial<ShippingMethod> & { id?: string }, {
+    saveMethod.mutate(editingMethod as Partial<ShippingMethod> & { id?: string | undefined }, {
       onSuccess: () => setEditingMethod(null),
     });
   };
@@ -80,7 +80,7 @@ export function ShippingMethodsManager() {
   const handleSaveZone = () => {
     if (!editingZone?.zone?.name?.trim()) return;
     saveZone.mutate(
-      { ...editingZone.zone, shipping_method_id: editingZone.methodId } as Partial<ShippingZone> & { shipping_method_id: string; id?: string },
+      { ...editingZone.zone, shipping_method_id: editingZone.methodId } as Partial<ShippingZone> & { shipping_method_id: string; id?: string | undefined },
       { onSuccess: () => setEditingZone(null) }
     );
   };
@@ -97,7 +97,7 @@ export function ShippingMethodsManager() {
   const addWeightRule = () => {
     if (!editingZone) return;
     const rules = editingZone.zone.weight_rules || [];
-    const lastMax = rules.length > 0 ? rules[rules.length - 1].max_weight : 0;
+    const lastMax = rules.length > 0 ? rules[rules.length - 1]!.max_weight : 0;
     setEditingZone({
       ...editingZone,
       zone: {
@@ -110,7 +110,7 @@ export function ShippingMethodsManager() {
   const updateWeightRule = (index: number, field: string, value: number) => {
     if (!editingZone) return;
     const rules = [...(editingZone.zone.weight_rules || [])];
-    rules[index] = { ...rules[index], [field]: value };
+    rules[index] = { ...rules[index], [field]: value } as never;
     setEditingZone({ ...editingZone, zone: { ...editingZone.zone, weight_rules: rules } });
   };
 

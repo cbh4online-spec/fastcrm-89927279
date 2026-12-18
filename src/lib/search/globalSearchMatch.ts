@@ -5,9 +5,9 @@ import { matchesPhoneDigits, onlyDigits, phoneQueryDigits } from "./phoneSearch"
  * "913 428 951", "+351 913 428 951" e "00351913428951" encontram "+351913428951".
  */
 export interface SearchFields {
-  text?: Array<string | null | undefined>;
-  phones?: Array<string | null | undefined>;
-  taxIds?: Array<string | null | undefined>;
+  text?: Array<string | null | undefined> | undefined;
+  phones?: Array<string | null | undefined> | undefined;
+  taxIds?: Array<string | null | undefined> | undefined;
 }
 
 export function matchesGlobalSearch(rawQuery: string, fields: SearchFields): boolean {

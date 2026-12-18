@@ -9,14 +9,14 @@ import { isValidYmd } from "./taskDue";
 
 export interface SequenceTaskLike {
   id: string;
-  sequence_id?: string | null;
-  sequence_step_id?: string | null;
-  sequence_stopped_at?: string | null;
-  related_type?: string;
-  related_id?: string;
+  sequence_id?: string | null | undefined;
+  sequence_step_id?: string | null | undefined;
+  sequence_stopped_at?: string | null | undefined;
+  related_type?: string | undefined;
+  related_id?: string | undefined;
 }
-export interface SequenceInfo { id: string; name: string; is_active?: boolean | null; archived_at?: string | null }
-export interface SequenceStepInfo { id: string; sequence_id: string; position: number; delay_days: number; due_time: string | null; title_template?: string }
+export interface SequenceInfo { id: string; name: string; is_active?: boolean | null | undefined; archived_at?: string | null | undefined }
+export interface SequenceStepInfo { id: string; sequence_id: string; position: number; delay_days: number; due_time: string | null; title_template?: string | undefined }
 export interface SequencesSnapshot { sequences: SequenceInfo[]; steps: SequenceStepInfo[] }
 export interface SuccessorTask { id: string; title: string; due_at: string | null }
 
@@ -68,7 +68,7 @@ export function sequenceCompletionNotice(input: {
   task: SequenceTaskLike;
   data: SequencesSnapshot | undefined | null;
   successor: SuccessorTask | null;
-  readFailed?: boolean;
+  readFailed?: boolean | undefined;
 }): CompletionNotice {
   const { task, data, successor } = input;
   if (input.readFailed) return { kind: "read_failed", text: "Tarefa concluída. Não foi possível confirmar a próxima tarefa." };
@@ -83,12 +83,12 @@ export function sequenceCompletionNotice(input: {
 }
 
 /** Sequência em curso numa tarefa pendente (pode ser parada). */
-export function isRunningSequenceTask(task: SequenceTaskLike & { status?: string | null }): boolean {
+export function isRunningSequenceTask(task: SequenceTaskLike & { status?: string | null | undefined }): boolean {
   return Boolean(task.sequence_id) && !task.sequence_stopped_at && (task.status ?? "pending") === "pending";
 }
 
 /** Uma entrada por sequência em curso, a partir das tarefas pendentes do registo (a mais antiga por sequência). */
-export function runningSequencesFromTasks<T extends SequenceTaskLike & { status?: string | null; due_at?: string | null }>(tasks: T[]): T[] {
+export function runningSequencesFromTasks<T extends SequenceTaskLike & { status?: string | null | undefined; due_at?: string | null | undefined }>(tasks: T[]): T[] {
   const bySequence = new Map<string, T>();
   for (const task of tasks) {
     if (!isRunningSequenceTask(task)) continue;
@@ -121,7 +121,7 @@ export function isTimeInWindow(time: string): boolean {
 export function lisbonWallTimeToIso(ymd: string, time: string): string {
   const [y, m, d] = ymd.split("-").map(Number);
   const [hh, mm] = time.split(":").map(Number);
-  const guess = Date.UTC(y, m - 1, d, hh, mm);
+  const guess = Date.UTC(y!, m! - 1, d, hh, mm);
   const offsetAt = (ms: number) => {
     const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Lisbon", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms));
     const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
@@ -140,7 +140,7 @@ export function chunk<T>(items: T[], size: number): T[][] {
 
 /** Erro de permissão devolvido pela base de dados. */
 export function isPermissionError(error: unknown): boolean {
-  const e = error as { code?: string; message?: string } | null;
+  const e = error as { code?: string | undefined; message?: string | undefined } | null;
   return e?.code === "42501" || /permission|permiss|not allowed|forbidden/i.test(e?.message ?? "");
 }
 
@@ -179,7 +179,7 @@ export function isFutureSequenceStart(ymd: string, time: string, now = new Date(
 }
 
 /** Render real data only; never invent a proposed appointment from a task deadline. */
-export function renderTaskSequenceMessage(template: string, lead: { name?: string | null; email?: string | null; company_name?: string | null }, proposedTime?: string | null) {
+export function renderTaskSequenceMessage(template: string, lead: { name?: string | null | undefined; email?: string | null | undefined; company_name?: string | null | undefined }, proposedTime?: string | null) {
   const name = lead.name?.trim() ?? "";
   const values: Record<string, string> = { nome: name || "[nome em falta]", primeiro_nome: name.split(/\s+/)[0] || "[primeiro nome em falta]", horario_proposto: proposedTime?.trim() || "[horário proposto em falta]", email: lead.email?.trim() || "[email em falta]", empresa: lead.company_name?.trim() || "[empresa em falta]" };
   return template.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (token, variable: string) => values[variable] ?? token);
@@ -194,7 +194,7 @@ export function parseSequenceDateInput(text: string): string {
   return isValidYmd(ymd) ? ymd : "";
 }
 
-export function canConfirmSequenceMessage(input: { taskStatus: string; enrollmentStatus: string; sendMode: string; logStatus: string; stopped?: boolean }) {
+export function canConfirmSequenceMessage(input: { taskStatus: string; enrollmentStatus: string; sendMode: string; logStatus: string; stopped?: boolean | undefined }) {
   return input.taskStatus === "pending" && input.enrollmentStatus === "active" && !input.stopped && input.sendMode === "manual" && ["scheduled", "task_created", "sent"].includes(input.logStatus);
 }
 
@@ -226,7 +226,7 @@ export async function announceSequenceCompletion(params: {
 
 /** Mensagem para uma alteração de tarefa recusada: a base só permite uma tarefa pendente por sequência e registo. */
 export function taskUpdateErrorMessage(error: unknown): string {
-  const e = error as { code?: string; message?: string } | null;
+  const e = error as { code?: string | undefined; message?: string | undefined } | null;
   return e?.code === "23505" && /pending task of this sequence/.test(e.message ?? "")
     ? "Não é possível reabrir: esta sequência já tem um passo pendente para este registo."
     : "Erro ao atualizar tarefa";

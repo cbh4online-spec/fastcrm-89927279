@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { StoreHeader } from "@/components/store/StoreHeader";
@@ -60,7 +60,7 @@ export default function StoreLoyaltyPage() {
       </Helmet>
 
       <div className="min-h-screen bg-background">
-        <StoreHeader workspaceSlug={wsSlug} storeName={storeSettings?.store_name} logoUrl={storeSettings?.logo_url || undefined} />
+        <StoreHeader workspaceSlug={wsSlug} storeName={storeSettings?.store_name!} logoUrl={storeSettings?.logo_url || undefined} />
         <StoreCartDrawer workspaceSlug={wsSlug} />
 
         <div className="container mx-auto px-4 py-8 max-w-3xl">

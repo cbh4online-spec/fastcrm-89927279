@@ -21,14 +21,14 @@ import {
 import { useCompanyInsights } from "@/hooks/useCompanyEnrichment";
 import { Company } from "@/hooks/useCompanies";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface CompanyInsightsPanelProps {
   company: Company;
-  onCreateOpportunity?: (productId?: string, productName?: string) => void;
-  onCreateTask?: () => void;
-  onSendTemplate?: () => void;
-  onGenerateProposal?: () => void;
+  onCreateOpportunity?: ((productId?: string, productName?: string) => void) | undefined;
+  onCreateTask?: (() => void) | undefined;
+  onSendTemplate?: (() => void) | undefined;
+  onGenerateProposal?: (() => void) | undefined;
 }
 
 interface ProductRecommendation {
@@ -46,18 +46,18 @@ interface CompanyInsight {
     type: "opportunity" | "task" | "template" | "proposal" | "product_suggestion";
     label: string;
     priority: "high" | "medium" | "low";
-    productId?: string;
-    productName?: string;
-    reasoning?: string;
+    productId?: string | undefined;
+    productName?: string | undefined;
+    reasoning?: string | undefined;
   }>;
-  productRecommendations?: ProductRecommendation[];
+  productRecommendations?: ProductRecommendation[] | undefined;
   warnings: Array<{
     type: "missing_contact" | "no_website" | "duplicate" | "stale_data";
     message: string;
   }>;
 }
 
-function ScoreRing({ score, size = "large" }: { score: number; size?: "small" | "large" }) {
+function ScoreRing({ score, size = "large" }: { score: number; size?: "small" | "large" | undefined }) {
   const radius = size === "small" ? 20 : 40;
   const strokeWidth = size === "small" ? 4 : 8;
   const viewBox = size === "small" ? "0 0 50 50" : "0 0 100 100";

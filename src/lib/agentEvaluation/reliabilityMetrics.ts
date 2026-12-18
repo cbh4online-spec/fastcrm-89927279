@@ -17,8 +17,8 @@ import type {
 
 export interface MetricsInput {
   testRuns: TestRun[];
-  productionExecutions?: ProductionExecution[];
-  userFeedback?: UserFeedback[];
+  productionExecutions?: ProductionExecution[] | undefined;
+  userFeedback?: UserFeedback[] | undefined;
 }
 
 export interface ProductionExecution {
@@ -28,10 +28,10 @@ export interface ProductionExecution {
   timestamp: string;
   success: boolean;
   latencyMs: number;
-  tokensUsed?: number;
-  confidenceLevel?: string;
-  error?: string;
-  recommendationAccepted?: boolean;
+  tokensUsed?: number | undefined;
+  confidenceLevel?: string | undefined;
+  error?: string | undefined;
+  recommendationAccepted?: boolean | undefined;
 }
 
 export interface UserFeedback {
@@ -204,7 +204,7 @@ function calculateQualityMetrics(results: SingleRunResult[]): QualityMetrics {
     if (result.output?.confidenceLevel) {
       confidenceValues.push(parseConfidence(result.output.confidenceLevel));
     }
-    if (result.output?.rawOutput?.reasoningTrace) {
+    if (result.output?.rawOutput?.["reasoningTrace"]) {
       reasoningPresent++;
     }
   }
@@ -265,7 +265,7 @@ function calculateConsistencyMetrics(testRuns: TestRun[]): ConsistencyMetrics {
       // Compare each pair
       for (let i = 0; i < outputs.length - 1; i++) {
         for (let j = i + 1; j < outputs.length; j++) {
-          totalSimilarity += calculateSimilarity(outputs[i], outputs[j]);
+          totalSimilarity += calculateSimilarity(outputs[i]!, outputs[j]!);
           comparisons++;
         }
       }
@@ -475,7 +475,7 @@ function calculateLatencyScore(avgLatencyMs: number): number {
 function percentile(sortedValues: number[], p: number): number {
   if (sortedValues.length === 0) return 0;
   const index = Math.ceil(p * sortedValues.length) - 1;
-  return sortedValues[Math.max(0, Math.min(index, sortedValues.length - 1))];
+  return sortedValues[Math.max(0, Math.min(index, sortedValues.length - 1))]!;
 }
 
 function parseConfidence(value: unknown): number {

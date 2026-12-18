@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface FavoritesListProps {
-  onProductClick?: (productId: string) => void;
+  onProductClick?: ((productId: string) => void) | undefined;
 }
 
 export function FavoritesList({ onProductClick }: FavoritesListProps) {
@@ -94,7 +94,7 @@ export function FavoritesList({ onProductClick }: FavoritesListProps) {
             <CardContent className="p-4">
               <div className="flex gap-4">
                 {/* Product Image */}
-                <div className="w-20 h-20 rounded-lg bg-muted overflow-hidden flex-shrink-0">
+                <div className="w-20 h-20 rounded-lg bg-muted overflow-hidden shrink-0">
                   {imageUrl ? (
                     <img
                       src={imageUrl}

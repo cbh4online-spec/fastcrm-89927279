@@ -6,7 +6,7 @@ import { type SequenceStep } from '@/hooks/useEmailSequences';
 
 interface SequenceFlowViewProps {
   steps: SequenceStep[];
-  exitConditions?: { type: string; label?: string }[];
+  exitConditions?: { type: string; label?: string | undefined }[] | undefined;
 }
 
 export function SequenceFlowView({ steps, exitConditions = [] }: SequenceFlowViewProps) {

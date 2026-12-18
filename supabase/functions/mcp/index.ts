@@ -3,17 +3,17 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.25.1";
 
 // src/lib/mcp/tools/list-workspaces.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool } from "npm:@lovable.dev/mcp-js@0.25.1";
 
 // src/lib/mcp/supabaseClient.ts
 import { createClient } from "npm:@supabase/supabase-js@^2.90.1";
 function supabaseForUser(ctx) {
   return createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY,
+    process.env["SUPABASE_URL"],
+    process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"],
     {
       global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
       auth: { persistSession: false, autoRefreshToken: false }
@@ -53,7 +53,7 @@ var list_workspaces_default = defineTool({
 });
 
 // src/lib/mcp/tools/search-contacts.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z } from "npm:zod@^3.25.76";
 var search_contacts_default = defineTool2({
   name: "search_contacts",
@@ -80,7 +80,7 @@ var search_contacts_default = defineTool2({
 });
 
 // src/lib/mcp/tools/search-companies.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z2 } from "npm:zod@^3.25.76";
 var search_companies_default = defineTool3({
   name: "search_companies",
@@ -107,7 +107,7 @@ var search_companies_default = defineTool3({
 });
 
 // src/lib/mcp/tools/list-leads.ts
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z3 } from "npm:zod@^3.25.76";
 var list_leads_default = defineTool4({
   name: "list_leads",
@@ -155,7 +155,7 @@ var list_leads_default = defineTool4({
 });
 
 // src/lib/mcp/tools/create-lead.ts
-import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z4 } from "npm:zod@^3.25.76";
 var create_lead_default = defineTool5({
   name: "create_lead",
@@ -190,7 +190,7 @@ var create_lead_default = defineTool5({
 });
 
 // src/lib/mcp/tools/list-opportunities.ts
-import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z5 } from "npm:zod@^3.25.76";
 var list_opportunities_default = defineTool6({
   name: "list_opportunities",
@@ -214,7 +214,7 @@ var list_opportunities_default = defineTool6({
 });
 
 // src/lib/mcp/tools/list-invoices.ts
-import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z6 } from "npm:zod@^3.25.76";
 var list_invoices_default = defineTool7({
   name: "list_invoices",
@@ -250,7 +250,7 @@ var list_invoices_default = defineTool7({
 });
 
 // src/lib/mcp/tools/create-task.ts
-import { defineTool as defineTool8 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool8 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z7 } from "npm:zod@^3.25.76";
 var create_task_default = defineTool8({
   name: "create_task",
@@ -286,7 +286,7 @@ var create_task_default = defineTool8({
 });
 
 // src/lib/mcp/tools/add-lead-tag.ts
-import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z8 } from "npm:zod@^3.25.76";
 
 // src/lib/mcp/safeRead.ts
@@ -359,7 +359,7 @@ var add_lead_tag_default = defineTool9({
 });
 
 // src/lib/mcp/tools/get-whatsapp-conversation.ts
-import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z10 } from "npm:zod@^3.25.76";
 
 // supabase/functions/_shared/zapiMessageContent.ts
@@ -383,40 +383,40 @@ function extractZapiContent(p, referencedText) {
     return r;
   };
   const media = (kind2, m, label) => {
-    r.mediaUrl = safeZapiUrl(m[`${kind2}Url`] ?? m.url ?? m.thumbnailUrl);
-    r.mimeType = text(m.mimeType) || { image: "image/jpeg", sticker: "image/webp", audio: "audio/ogg", video: "video/mp4" }[kind2] || "application/octet-stream";
-    r.fileName = text(m.fileName) || null;
-    if (r.mediaUrl) r.attachments.push({ type: kind2, url: r.mediaUrl, mime: r.mimeType, name: r.fileName ?? label, ptt: m.ptt === true, thumbnail_url: safeZapiUrl(m.thumbnailUrl) });
-    r.details = { ...r.details, view_once: m.viewOnce === true || p.viewOnce === true, ptt: m.ptt === true, download_error: text(m.downloadError) || null };
-    return finish(text(m.caption) || text(m.title) || r.fileName || `[${label}]`, kind2);
+    r.mediaUrl = safeZapiUrl(m[`${kind2}Url`] ?? m["url"] ?? m["thumbnailUrl"]);
+    r.mimeType = text(m["mimeType"]) || { image: "image/jpeg", sticker: "image/webp", audio: "audio/ogg", video: "video/mp4" }[kind2] || "application/octet-stream";
+    r.fileName = text(m["fileName"]) || null;
+    if (r.mediaUrl) r.attachments.push({ type: kind2, url: r.mediaUrl, mime: r.mimeType, name: r.fileName ?? label, ptt: m["ptt"] === true, thumbnail_url: safeZapiUrl(m["thumbnailUrl"]) });
+    r.details = { ...r.details, view_once: m["viewOnce"] === true || p["viewOnce"] === true, ptt: m["ptt"] === true, download_error: text(m["downloadError"]) || null };
+    return finish(text(m["caption"]) || text(m["title"]) || r.fileName || `[${label}]`, kind2);
   };
-  if (p.isEdit === true) r.details.edited = true;
-  if (p.messageExpirationSeconds) r.details.expiration_seconds = p.messageExpirationSeconds;
-  if (p.notification === "REVOKE" || p.deleted === true || p.revoke) return finish("Mensagem apagada", "revoked");
-  if (p.reaction) {
-    const a = obj(p.reaction), ref = obj(a.referencedMessage);
-    r.details.reference_message_id = text(ref.messageId);
-    r.details.reaction_by = text(a.reactionBy);
-    const quote = referencedText || text(ref.text) || text(ref.message);
-    return finish(`${text(a.value) ? `Reagiu ${text(a.value)}` : "Removeu a rea\xE7\xE3o"} a ${quote ? `\xAB${quote}\xBB` : `uma mensagem${text(ref.messageId) ? ` (${text(ref.messageId)})` : ""}`}`, "reaction");
+  if (p["isEdit"] === true) r.details["edited"] = true;
+  if (p["messageExpirationSeconds"]) r.details["expiration_seconds"] = p["messageExpirationSeconds"];
+  if (p["notification"] === "REVOKE" || p["deleted"] === true || p["revoke"]) return finish("Mensagem apagada", "revoked");
+  if (p["reaction"]) {
+    const a = obj(p["reaction"]), ref = obj(a["referencedMessage"]);
+    r.details["reference_message_id"] = text(ref["messageId"]);
+    r.details["reaction_by"] = text(a["reactionBy"]);
+    const quote = referencedText || text(ref["text"]) || text(ref["message"]);
+    return finish(`${text(a["value"]) ? `Reagiu ${text(a["value"])}` : "Removeu a rea\xE7\xE3o"} a ${quote ? `\xAB${quote}\xBB` : `uma mensagem${text(ref["messageId"]) ? ` (${text(ref["messageId"])})` : ""}`}`, "reaction");
   }
-  if (p.poll) {
-    const poll = obj(p.poll);
-    r.details.poll = poll;
-    return finish(join([text(poll.question) || "Sondagem", ...list(poll.options).map((x) => {
-      const o = obj(x), votes = o.votes ?? o.votesCount ?? o.voteCount;
-      return `\u2022 ${text(o.name) || text(o.text) || text(x)}${typeof votes === "number" ? ` \u2014 ${votes} votos` : Array.isArray(votes) ? ` \u2014 ${votes.length} votos` : ""}`;
+  if (p["poll"]) {
+    const poll = obj(p["poll"]);
+    r.details["poll"] = poll;
+    return finish(join([text(poll["question"]) || "Sondagem", ...list(poll["options"]).map((x) => {
+      const o = obj(x), votes = o["votes"] ?? o["votesCount"] ?? o["voteCount"];
+      return `\u2022 ${text(o["name"]) || text(o["text"]) || text(x)}${typeof votes === "number" ? ` \u2014 ${votes} votos` : Array.isArray(votes) ? ` \u2014 ${votes.length} votos` : ""}`;
     })]), "poll");
   }
-  if (p.pollVote) {
-    const vote = obj(p.pollVote);
-    r.details.reference_message_id = text(vote.pollMessageId);
-    r.details.poll_vote = vote;
-    return finish(join([`Votou na sondagem${referencedText ? ` \xAB${referencedText.split("\n")[0]}\xBB` : ""}:`, ...list(vote.options).map((x) => `\u2022 ${text(obj(x).name) || text(x)}`)]), "poll_vote");
+  if (p["pollVote"]) {
+    const vote = obj(p["pollVote"]);
+    r.details["reference_message_id"] = text(vote["pollMessageId"]);
+    r.details["poll_vote"] = vote;
+    return finish(join([`Votou na sondagem${referencedText ? ` \xAB${referencedText.split("\n")[0]}\xBB` : ""}:`, ...list(vote["options"]).map((x) => `\u2022 ${text(obj(x)["name"]) || text(x)}`)]), "poll_vote");
   }
-  if (p.notification) {
-    const code = text(p.notification), params = list(p.notificationParameters).map(text).filter(Boolean);
-    const who = params.join(", ") || text(p.senderName) || text(p.participantPhone) || "Participante";
+  if (p["notification"]) {
+    const code = text(p["notification"]), params = list(p["notificationParameters"]).map(text).filter(Boolean);
+    const who = params.join(", ") || text(p["senderName"]) || text(p["participantPhone"]) || "Participante";
     const labels = {
       GROUP_PARTICIPANT_ADD: `${who} entrou no grupo`,
       GROUP_PARTICIPANT_LEAVE: `${who} saiu do grupo`,
@@ -437,98 +437,98 @@ function extractZapiContent(p, referencedText) {
       CALL_MISSED_VIDEO: "Videochamada n\xE3o atendida",
       CALL_ACCEPTED: "Chamada aceite",
       CALL_STARTED: "Chamada iniciada",
-      PROFILE_NAME_UPDATED: `Nome atualizado: ${text(p.profileName)}`,
+      PROFILE_NAME_UPDATED: `Nome atualizado: ${text(p["profileName"])}`,
       PROFILE_PICTURE_UPDATED: "Fotografia atualizada"
     };
-    r.details.notification = code;
+    r.details["notification"] = code;
     return finish(labels[code] || `Notifica\xE7\xE3o ${code}${params.length ? `: ${params.join(", ")}` : ""}`, "system");
   }
-  if (p.waitingMessage === true) return finish("A aguardar o conte\xFAdo da mensagem no WhatsApp", "waiting");
+  if (p["waitingMessage"] === true) return finish("A aguardar o conte\xFAdo da mensagem no WhatsApp", "waiting");
   for (const [kind2, label] of [["image", "Imagem"], ["audio", "\xC1udio"], ["video", "V\xEDdeo"], ["document", "Documento"], ["sticker", "Sticker"]]) {
     if (p[kind2]) return media(kind2, obj(p[kind2]), label);
   }
-  if (p.ptt) return media("audio", { ...obj(p.ptt), ptt: true }, "\xC1udio");
-  if (p.text) {
-    const t = obj(p.text);
-    const url = safeZapiUrl(t.url);
+  if (p["ptt"]) return media("audio", { ...obj(p["ptt"]), ptt: true }, "\xC1udio");
+  if (p["text"]) {
+    const t = obj(p["text"]);
+    const url = safeZapiUrl(t["url"]);
     if (url) {
-      r.attachments.push({ type: "link", url, name: text(t.title) || url, thumbnail_url: safeZapiUrl(t.thumbnailUrl) });
-      const thumb = safeZapiUrl(t.thumbnailUrl);
-      if (thumb) r.attachments.push({ type: "image", url: thumb, name: text(t.title) || "Pr\xE9-visualiza\xE7\xE3o" });
+      r.attachments.push({ type: "link", url, name: text(t["title"]) || url, thumbnail_url: safeZapiUrl(t["thumbnailUrl"]) });
+      const thumb = safeZapiUrl(t["thumbnailUrl"]);
+      if (thumb) r.attachments.push({ type: "image", url: thumb, name: text(t["title"]) || "Pr\xE9-visualiza\xE7\xE3o" });
     }
-    return finish(join([typeof p.text === "string" ? p.text : t.message, t.title, t.description, url && !text(t.message).includes(url) ? url : ""]), "text");
+    return finish(join([typeof p["text"] === "string" ? p["text"] : t["message"], t["title"], t["description"], url && !text(t["message"]).includes(url) ? url : ""]), "text");
   }
-  if (p.contact || p.contacts) {
-    const contacts = p.contact ? [p.contact] : list(p.contacts);
+  if (p["contact"] || p["contacts"]) {
+    const contacts = p["contact"] ? [p["contact"]] : list(p["contacts"]);
     return finish(contacts.map((x) => {
       const c = obj(x);
-      const phones = list(c.phones).map(text);
-      if (!phones.length) phones.push(...(text(c.vCard).match(/TEL[^:]*:([^\n]+)/g) || []).map((v) => v.slice(v.indexOf(":") + 1)));
-      return join([`Contacto: ${text(c.displayName) || text(c.name) || "Sem nome"}`, ...phones]);
+      const phones = list(c["phones"]).map(text);
+      if (!phones.length) phones.push(...(text(c["vCard"]).match(/TEL[^:]*:([^\n]+)/g) || []).map((v) => v.slice(v.indexOf(":") + 1)));
+      return join([`Contacto: ${text(c["displayName"]) || text(c["name"]) || "Sem nome"}`, ...phones]);
     }).join("\n\n"), "contact");
   }
-  if (p.location) {
-    const l = obj(p.location), lat = l.latitude, lon = l.longitude;
-    const url = safeZapiUrl(l.url) || (typeof lat === "number" && typeof lon === "number" && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? `https://www.google.com/maps?q=${encodeURIComponent(`${lat},${lon}`)}` : null);
+  if (p["location"]) {
+    const l = obj(p["location"]), lat = l["latitude"], lon = l["longitude"];
+    const url = safeZapiUrl(l["url"]) || (typeof lat === "number" && typeof lon === "number" && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? `https://www.google.com/maps?q=${encodeURIComponent(`${lat},${lon}`)}` : null);
     if (url) r.attachments.push({ type: "link", url, name: "Abrir localiza\xE7\xE3o" });
-    return finish(join(["Localiza\xE7\xE3o", l.name, l.address, typeof lat === "number" && typeof lon === "number" ? `${lat}, ${lon}` : "", url]), "location");
+    return finish(join(["Localiza\xE7\xE3o", l["name"], l["address"], typeof lat === "number" && typeof lon === "number" ? `${lat}, ${lon}` : "", url]), "location");
   }
-  if (p.buttonsResponseMessage || p.listResponseMessage) {
-    const b = obj(p.buttonsResponseMessage ?? p.listResponseMessage);
-    return finish(join([b.message, b.title]) || text(b.selectedRowId ?? b.buttonId ?? b.selectedButtonId), p.buttonsResponseMessage ? "button_reply" : "list_reply");
+  if (p["buttonsResponseMessage"] || p["listResponseMessage"]) {
+    const b = obj(p["buttonsResponseMessage"] ?? p["listResponseMessage"]);
+    return finish(join([b["message"], b["title"]]) || text(b["selectedRowId"] ?? b["buttonId"] ?? b["selectedButtonId"]), p["buttonsResponseMessage"] ? "button_reply" : "list_reply");
   }
-  if (p.buttonsMessage || p.listMessage || p.hydratedTemplate || p.carouselMessage) {
-    const b = obj(p.buttonsMessage ?? p.listMessage ?? p.hydratedTemplate ?? p.carouselMessage);
-    const choices = [...list(b.buttons), ...list(b.hydratedButtons), ...list(b.sections).flatMap((x) => list(obj(x).rows))];
+  if (p["buttonsMessage"] || p["listMessage"] || p["hydratedTemplate"] || p["carouselMessage"]) {
+    const b = obj(p["buttonsMessage"] ?? p["listMessage"] ?? p["hydratedTemplate"] ?? p["carouselMessage"]);
+    const choices = [...list(b["buttons"]), ...list(b["hydratedButtons"]), ...list(b["sections"]).flatMap((x) => list(obj(x)["rows"]))];
     const choiceText = choices.map((x) => {
-      const o = obj(x), btn = obj(o.urlButton ?? o.quickReplyButton ?? o.buttonText);
-      return join([btn.displayText, o.title, o.description, safeZapiUrl(btn.url)]);
+      const o = obj(x), btn = obj(o["urlButton"] ?? o["quickReplyButton"] ?? o["buttonText"]);
+      return join([btn["displayText"], o["title"], o["description"], safeZapiUrl(btn["url"])]);
     });
-    const header = obj(b.header);
+    const header = obj(b["header"]);
     for (const kind2 of ["image", "video", "document"]) if (header[kind2]) media(kind2, obj(header[kind2]), kind2);
-    if (b.imageUrl || b.videoUrl) media(b.imageUrl ? "image" : "video", b, "Multim\xE9dia");
-    return finish(join([b.title, b.message, b.text, b.footer, ...choiceText, ...list(b.cards).map((x) => join([obj(x).title, obj(x).message]))]), "interactive");
+    if (b["imageUrl"] || b["videoUrl"]) media(b["imageUrl"] ? "image" : "video", b, "Multim\xE9dia");
+    return finish(join([b["title"], b["message"], b["text"], b["footer"], ...choiceText, ...list(b["cards"]).map((x) => join([obj(x)["title"], obj(x)["message"]]))]), "interactive");
   }
-  if (p.event) {
-    const e = obj(p.event);
-    const timestamp = typeof e.scheduleTime === "number" ? new Date(e.scheduleTime * 1e3) : null;
+  if (p["event"]) {
+    const e = obj(p["event"]);
+    const timestamp = typeof e["scheduleTime"] === "number" ? new Date(e["scheduleTime"] * 1e3) : null;
     const date = timestamp && Number.isFinite(timestamp.getTime()) ? timestamp.toISOString() : "";
-    return finish(join([`${e.canceled === true ? "Evento cancelado" : "Evento"}: ${text(e.name)}`, e.description, date, safeZapiUrl(e.joinLink)]), "event");
+    return finish(join([`${e["canceled"] === true ? "Evento cancelado" : "Evento"}: ${text(e["name"])}`, e["description"], date, safeZapiUrl(e["joinLink"])]), "event");
   }
-  if (p.eventResponse) {
-    const e = obj(p.eventResponse);
-    return finish(`Resposta ao evento: ${{ GOING: "Vai participar", NOT_GOING: "N\xE3o vai participar", MAYBE: "Talvez" }[text(e.response)] || text(e.response)}`, "event_response");
+  if (p["eventResponse"]) {
+    const e = obj(p["eventResponse"]);
+    return finish(`Resposta ao evento: ${{ GOING: "Vai participar", NOT_GOING: "N\xE3o vai participar", MAYBE: "Talvez" }[text(e["response"])] || text(e["response"])}`, "event_response");
   }
-  if (p.pinMessage) return finish(obj(p.pinMessage).action === "unpin" ? "Mensagem desafixada" : "Mensagem fixada", "system");
-  if (p.product) {
-    const x = obj(p.product);
-    media("image", { imageUrl: x.productImage }, "Produto");
-    return finish(join([x.title, x.description, x.price, x.currencyCode, safeZapiUrl(x.url)]), "catalog_product");
+  if (p["pinMessage"]) return finish(obj(p["pinMessage"])["action"] === "unpin" ? "Mensagem desafixada" : "Mensagem fixada", "system");
+  if (p["product"]) {
+    const x = obj(p["product"]);
+    media("image", { imageUrl: x["productImage"] }, "Produto");
+    return finish(join([x["title"], x["description"], x["price"], x["currencyCode"], safeZapiUrl(x["url"])]), "catalog_product");
   }
-  if (p.order) {
-    const x = obj(p.order);
-    return finish(join(["Pedido", x.orderTitle, x.message, ...list(x.products).map((v) => `${text(obj(v).quantity)} \xD7 ${text(obj(v).name)}`)]), "order");
+  if (p["order"]) {
+    const x = obj(p["order"]);
+    return finish(join(["Pedido", x["orderTitle"], x["message"], ...list(x["products"]).map((v) => `${text(obj(v)["quantity"])} \xD7 ${text(obj(v)["name"])}`)]), "order");
   }
-  if (p.viewOnce === true) return finish("Mensagem de visualiza\xE7\xE3o \xFAnica \u2014 conte\xFAdo n\xE3o disponibilizado pela Z-API", "view_once");
+  if (p["viewOnce"] === true) return finish("Mensagem de visualiza\xE7\xE3o \xFAnica \u2014 conte\xFAdo n\xE3o disponibilizado pela Z-API", "view_once");
   const common = /* @__PURE__ */ new Set(["messageId", "referenceMessageId", "senderName", "participantPhone", "participantLid", "momment", "messageTimestamp", "isEdit", "messageExpirationSeconds", "type", "phone", "fromMe", "instanceId", "chatName", "status", "isGroup", "connectedPhone", "senderLid", "senderPhoto", "photo", "broadcast", "isStatusReply", "isNewsletter", "chatLid", "fromApi", "expiresAt", "externalAdReply", "forwarded"]);
-  const kind = text(p.messageType) || Object.keys(p).filter((k) => !common.has(k) && p[k] != null && p[k] !== false).join(", ") || "tipo n\xE3o identificado";
+  const kind = text(p["messageType"]) || Object.keys(p).filter((k) => !common.has(k) && p[k] != null && p[k] !== false).join(", ") || "tipo n\xE3o identificado";
   return finish(`Mensagem n\xE3o suportada (${kind})`, "unknown");
 }
 function readableZapiMessage(m) {
-  const meta = obj(m.metadata), raw = obj(meta.zapi_content_payload);
-  if (Object.keys(raw).length) return extractZapiContent(raw, text(meta.zapi_reference_text) || void 0);
+  const meta = obj(m.metadata), raw = obj(meta["zapi_content_payload"]);
+  if (Object.keys(raw).length) return extractZapiContent(raw, text(meta["zapi_reference_text"]) || void 0);
   const attachments = list(m.attachments).map(obj);
   if (!attachments.length && safeZapiUrl(m.media_url) && ["image", "audio", "video", "document"].includes(m.message_type || "")) {
     attachments.push({ type: m.message_type, url: safeZapiUrl(m.media_url) });
   }
-  const type = text(meta.zapi_content_type) || (m.message_type && m.message_type !== "text" ? m.message_type : text(attachments[0]?.type)) || "text";
+  const type = text(meta["zapi_content_type"]) || (m.message_type && m.message_type !== "text" ? m.message_type : text(attachments[0]?.["type"])) || "text";
   const unsupported = /mensagem não suportada/i.test(m.content || "");
   return {
     content: unsupported ? "Mensagem n\xE3o suportada (tipo desconhecido \u2014 conte\xFAdo original n\xE3o guardado)" : m.content || "",
     messageType: unsupported ? "unknown" : type,
-    mediaUrl: safeZapiUrl(m.media_url ?? attachments[0]?.url),
-    mimeType: text(attachments[0]?.mime ?? attachments[0]?.mimeType) || null,
-    fileName: text(attachments[0]?.name) || null,
+    mediaUrl: safeZapiUrl(m.media_url ?? attachments[0]?.["url"]),
+    mimeType: text(attachments[0]?.["mime"] ?? attachments[0]?.["mimeType"]) || null,
+    fileName: text(attachments[0]?.["name"]) || null,
     attachments,
     details: {}
   };
@@ -566,7 +566,7 @@ function createSupabaseWhatsAppGateway(supabase, userId) {
       return (convs ?? []).map((c) => ({
         id: c.id,
         externalThreadId: c.external_thread_id,
-        isGroup: c.channel_metadata?.is_group === true || c.channel_metadata?.is_group === "true"
+        isGroup: c.channel_metadata?.["is_group"] === true || c.channel_metadata?.["is_group"] === "true"
       }));
     },
     async getContact(workspaceId, contactId) {
@@ -954,7 +954,7 @@ var get_whatsapp_conversation_default = defineTool10({
 });
 
 // src/lib/mcp/tools/get-pipeline-summary.ts
-import { defineTool as defineTool11 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool11 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z11 } from "npm:zod@^3.25.76";
 var get_pipeline_summary_default = defineTool11({
   name: "get_pipeline_summary",
@@ -995,7 +995,7 @@ var get_pipeline_summary_default = defineTool11({
 });
 
 // src/lib/mcp/tools/list-my-open-tasks.ts
-import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z13 } from "npm:zod@^3.25.76";
 
 // src/lib/mcp/taskSequenceHelpers.ts
@@ -1038,7 +1038,7 @@ function mapEnrollmentResult(value) {
   const row = value && typeof value === "object" && !Array.isArray(value) ? value : {};
   const count = (v) => typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : 0;
   const ids = (v) => Array.isArray(v) ? v.filter((id) => typeof id === "string") : [];
-  return { created: count(row.created), skipped: count(row.skipped), created_task_ids: ids(row.created_task_ids), skipped_related_ids: ids(row.skipped_related_ids) };
+  return { created: count(row["created"]), skipped: count(row["skipped"]), created_task_ids: ids(row["created_task_ids"]), skipped_related_ids: ids(row["skipped_related_ids"]) };
 }
 function nextTaskOffset(total, offset, count) {
   return count > 0 && offset + count < total ? offset + count : null;
@@ -1126,7 +1126,7 @@ var list_my_open_tasks_default = defineTool12({
 });
 
 // src/lib/mcp/tools/search-public-catalog.ts
-import { defineTool as defineTool13 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool13 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z14 } from "npm:zod@^3.25.76";
 var search_public_catalog_default = defineTool13({
   name: "search_public_catalog",
@@ -1167,7 +1167,7 @@ var search_public_catalog_default = defineTool13({
 });
 
 // src/lib/mcp/tools/list-task-sequences.ts
-import { defineTool as defineTool14 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool14 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z15 } from "npm:zod@^3.25.76";
 var list_task_sequences_default = defineTool14({
   name: "list_task_sequences",
@@ -1201,7 +1201,7 @@ var list_task_sequences_default = defineTool14({
 });
 
 // src/lib/mcp/tools/enroll-in-task-sequence.ts
-import { defineTool as defineTool15 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool15 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z16 } from "npm:zod@^3.25.76";
 var enroll_in_task_sequence_default = defineTool15({
   name: "enroll_in_task_sequence",
@@ -1238,7 +1238,7 @@ var enroll_in_task_sequence_default = defineTool15({
 });
 
 // src/lib/mcp/tools/complete-task.ts
-import { defineTool as defineTool16 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool16 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z17 } from "npm:zod@^3.25.76";
 var complete_task_default = defineTool16({
   name: "complete_task",
@@ -1286,7 +1286,7 @@ var complete_task_default = defineTool16({
 });
 
 // src/lib/mcp/tools/stop-task-sequence.ts
-import { defineTool as defineTool17 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool17 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z18 } from "npm:zod@^3.25.76";
 var stop_task_sequence_default = defineTool17({
   name: "stop_task_sequence",
@@ -1321,7 +1321,7 @@ var stop_task_sequence_default = defineTool17({
 });
 
 // src/lib/mcp/tools/list-whatsapp-groups.ts
-import { defineTool as defineTool18 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool18 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z19 } from "npm:zod@^3.25.76";
 var list_whatsapp_groups_default = defineTool18({
   name: "list_whatsapp_groups",
@@ -1366,10 +1366,10 @@ var list_whatsapp_groups_default = defineTool18({
           base().order("sent_at", { ascending: false }).limit(1)
         ]);
         groups.push({
-          group_id: String(meta.group_id ?? c.external_thread_id),
-          name: typeof meta.group_name === "string" ? meta.group_name : null,
-          community_id: byKey.get(keyOf(meta.group_id ?? c.external_thread_id))?.community_id ?? null,
-          is_announcement_group: byKey.get(keyOf(meta.group_id ?? c.external_thread_id))?.is_announcement ?? false,
+          group_id: String(meta["group_id"] ?? c.external_thread_id),
+          name: typeof meta["group_name"] === "string" ? meta["group_name"] : null,
+          community_id: byKey.get(keyOf(meta["group_id"] ?? c.external_thread_id))?.community_id ?? null,
+          is_announcement_group: byKey.get(keyOf(meta["group_id"] ?? c.external_thread_id))?.is_announcement ?? false,
           message_count: first.count ?? 0,
           first_message_at: first.data?.[0]?.sent_at ?? null,
           last_message_at: last.data?.[0]?.sent_at ?? c.last_message_at ?? null
@@ -1384,7 +1384,7 @@ var list_whatsapp_groups_default = defineTool18({
 });
 
 // src/lib/mcp/tools/list-whatsapp-communities.ts
-import { defineTool as defineTool19 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool19 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z20 } from "npm:zod@^3.25.76";
 var list_whatsapp_communities_default = defineTool19({
   name: "list_whatsapp_communities",
@@ -1445,7 +1445,7 @@ var list_whatsapp_communities_default = defineTool19({
 });
 
 // src/lib/mcp/tools/get-whatsapp-group-messages.ts
-import { defineTool as defineTool20 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool20 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z21 } from "npm:zod@^3.25.76";
 var get_whatsapp_group_messages_default = defineTool20({
   name: "get_whatsapp_group_messages",
@@ -1486,8 +1486,8 @@ var get_whatsapp_group_messages_default = defineTool20({
           message_id: typeof m.external_message_id === "string" && m.external_message_id ? m.external_message_id : null,
           sent_at: m.sent_at,
           direction: m.direction,
-          sender_name: typeof meta2.participant_name === "string" ? meta2.participant_name : null,
-          sender_phone: typeof meta2.participant_phone === "string" ? meta2.participant_phone : null,
+          sender_name: typeof meta2["participant_name"] === "string" ? meta2["participant_name"] : null,
+          sender_phone: typeof meta2["participant_phone"] === "string" ? meta2["participant_phone"] : null,
           type: readable.messageType,
           text: readable.content,
           media_url: readable.mediaUrl,
@@ -1501,7 +1501,7 @@ var get_whatsapp_group_messages_default = defineTool20({
       ok = true;
       return jsonResult({
         group_id,
-        name: typeof meta.group_name === "string" ? meta.group_name : null,
+        name: typeof meta["group_name"] === "string" ? meta["group_name"] : null,
         total,
         next_offset: next < total && messages.length > 0 ? next : null,
         messages
@@ -1513,7 +1513,7 @@ var get_whatsapp_group_messages_default = defineTool20({
 });
 
 // src/lib/mcp/tools/update-task-sequence-step.ts
-import { defineTool as defineTool21 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool21 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z23 } from "npm:zod@^3.25.76";
 
 // src/lib/mcp/sequenceAutomation.ts
@@ -1563,8 +1563,8 @@ var autoLimitsSchema = {
 };
 function buildLimitsPatch(input) {
   const values = {};
-  if (input.auto_daily_limit !== void 0) values.auto_daily_limit = input.auto_daily_limit;
-  if (input.auto_min_gap_seconds !== void 0) values.auto_min_gap_seconds = input.auto_min_gap_seconds;
+  if (input.auto_daily_limit !== void 0) values["auto_daily_limit"] = input.auto_daily_limit;
+  if (input.auto_min_gap_seconds !== void 0) values["auto_min_gap_seconds"] = input.auto_min_gap_seconds;
   if (!Object.keys(values).length) return { ok: false, reason: "Indique auto_daily_limit, auto_min_gap_seconds ou os dois." };
   return { ok: true, values };
 }
@@ -1617,7 +1617,7 @@ var update_task_sequence_step_default = defineTool21({
 });
 
 // src/lib/mcp/tools/set-whatsapp-auto-limits.ts
-import { defineTool as defineTool22 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool22 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z24 } from "npm:zod@^3.25.76";
 var set_whatsapp_auto_limits_default = defineTool22({
   name: "set_whatsapp_auto_limits",
@@ -1660,7 +1660,7 @@ var set_whatsapp_auto_limits_default = defineTool22({
 });
 
 // src/lib/mcp/tools/register-whatsapp-optout.ts
-import { defineTool as defineTool23 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool23 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z25 } from "npm:zod@^3.25.76";
 var register_whatsapp_optout_default = defineTool23({
   name: "register_whatsapp_optout",
@@ -1727,7 +1727,7 @@ var register_whatsapp_optout_default = defineTool23({
 });
 
 // src/lib/mcp/tools/queue-whatsapp-message.ts
-import { defineTool as defineTool24 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool24 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z26 } from "npm:zod@^3.25.76";
 
 // src/lib/whatsapp/phoneVariants.ts
@@ -1782,9 +1782,9 @@ function lisbonParts(at) {
   }
   const pad = (n) => String(n).padStart(2, "0");
   return {
-    ymd: `${p.year}-${pad(p.month)}-${pad(p.day)}`,
-    minutes: p.hour * 60 + p.minute,
-    wallMs: Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second)
+    ymd: `${p["year"]}-${pad(p["month"])}-${pad(p["day"])}`,
+    minutes: p["hour"] * 60 + p["minute"],
+    wallMs: Date.UTC(p["year"], p["month"] - 1, p["day"], p["hour"], p["minute"], p["second"])
   };
 }
 function queueLisbonDay(at) {
@@ -1864,7 +1864,7 @@ function waitingMinutes(lastMessageAt, now) {
 }
 
 // src/lib/mcp/whatsapp/queueService.ts
-var isPendingInQueue = (row) => row.status === "pending" && !(row.metadata && typeof row.metadata.browser_state === "string");
+var isPendingInQueue = (row) => row.status === "pending" && !(row.metadata && typeof row.metadata["browser_state"] === "string");
 async function queueWhatsAppMessage(gateway, store, params, now = /* @__PURE__ */ new Date()) {
   const workspaceId = params.workspace_id;
   const { role, isSuperAdmin } = await gateway.getMembership(workspaceId);
@@ -2028,15 +2028,15 @@ async function queueWhatsAppMessage(gateway, store, params, now = /* @__PURE__ *
 }
 function publicQueuedRow(row) {
   const meta = row.metadata ?? {};
-  const state = typeof meta.browser_state === "string" ? meta.browser_state : null;
+  const state = typeof meta["browser_state"] === "string" ? meta["browser_state"] : null;
   const isGroup = row.target_type === "group";
-  const groupName = typeof meta.group_name === "string" ? meta.group_name : typeof meta.entity_name === "string" ? meta.entity_name : null;
+  const groupName = typeof meta["group_name"] === "string" ? meta["group_name"] : typeof meta["entity_name"] === "string" ? meta["entity_name"] : null;
   return {
     id: row.id,
     ...isGroup ? { target_type: "group", group_id: row.group_id ?? row.to_phone, group_name: groupName } : row.target_type ? { target_type: row.target_type } : {},
     ...row.reply_to_message_id ? { reply_to_message_id: row.reply_to_message_id } : {},
     phone: isGroup ? null : row.to_phone,
-    name: typeof meta.entity_name === "string" ? meta.entity_name : null,
+    name: typeof meta["entity_name"] === "string" ? meta["entity_name"] : null,
     lead_id: row.lead_id,
     contact_id: row.contact_id,
     message: row.body,
@@ -2044,7 +2044,7 @@ function publicQueuedRow(row) {
     status: state === "sending" ? "sending" : row.status,
     sent_at: row.sent_at,
     error: row.last_error,
-    task_id: typeof meta.task_id === "string" ? meta.task_id : null
+    task_id: typeof meta["task_id"] === "string" ? meta["task_id"] : null
   };
 }
 var QUEUE_COLUMNS = "id,to_phone,body,scheduled_at,status,sent_at,last_error,lead_id,contact_id,metadata,target_type,group_id,reply_to_message_id";
@@ -2125,7 +2125,7 @@ var queue_whatsapp_message_default = defineTool24({
 });
 
 // src/lib/mcp/tools/list-queued-whatsapp-messages.ts
-import { defineTool as defineTool25 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool25 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z27 } from "npm:zod@^3.25.76";
 var list_queued_whatsapp_messages_default = defineTool25({
   name: "list_queued_whatsapp_messages",
@@ -2168,7 +2168,7 @@ var list_queued_whatsapp_messages_default = defineTool25({
 });
 
 // src/lib/mcp/tools/cancel-queued-whatsapp-message.ts
-import { defineTool as defineTool26 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool26 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z28 } from "npm:zod@^3.25.76";
 var cancel_queued_whatsapp_message_default = defineTool26({
   name: "cancel_queued_whatsapp_message",
@@ -2210,7 +2210,7 @@ var cancel_queued_whatsapp_message_default = defineTool26({
 });
 
 // src/lib/mcp/tools/list-whatsapp-awaiting-reply.ts
-import { defineTool as defineTool27 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool27 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z29 } from "npm:zod@^3.25.76";
 var list_whatsapp_awaiting_reply_default = defineTool27({
   name: "list_whatsapp_awaiting_reply",
@@ -2269,7 +2269,7 @@ var list_whatsapp_awaiting_reply_default = defineTool27({
 });
 
 // src/lib/mcp/tools/list-calendar-events.ts
-import { defineTool as defineTool28 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool28 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z30 } from "npm:zod@^3.25.76";
 
 // src/lib/mcp/appointments.ts
@@ -2352,7 +2352,7 @@ var list_calendar_events_default = defineTool28({
 });
 
 // src/lib/mcp/tools/create-appointment.ts
-import { defineTool as defineTool29 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool29 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z31 } from "npm:zod@^3.25.76";
 var create_appointment_default = defineTool29({
   name: "create_appointment",
@@ -2455,7 +2455,7 @@ var create_appointment_default = defineTool29({
 });
 
 // src/lib/mcp/tools/record-lead-outcome.ts
-import { defineTool as defineTool30 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool30 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z32 } from "npm:zod@^3.25.76";
 
 // src/lib/leads/nextStep.ts
@@ -2542,7 +2542,7 @@ var record_lead_outcome_default = defineTool30({
 });
 
 // src/lib/mcp/tools/archive-leads.ts
-import { defineTool as defineTool31 } from "npm:@lovable.dev/mcp-js@0.25.0";
+import { defineTool as defineTool31 } from "npm:@lovable.dev/mcp-js@0.25.1";
 import { z as z33 } from "npm:zod@^3.25.76";
 var archive_leads_default = defineTool31({
   name: "archive_leads",
@@ -2639,5 +2639,5 @@ var mcp_default = defineMcp({
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.25.0/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.25.1/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));

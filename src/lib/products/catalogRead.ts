@@ -2,9 +2,9 @@ import type { Product } from '@/types/product';
 import { normalizeSearchTerm } from '@/lib/search/normalize';
 
 export interface CatalogFilters {
-  status?: string; productType?: string; category?: string; billingType?: string;
-  storePublished?: boolean; searchWords?: string[]; sortBy?: string; sortDirection?: 'asc' | 'desc';
-  smart?: string; tag?: string; quick?: string;
+  status?: string | undefined; productType?: string | undefined; category?: string | undefined; billingType?: string | undefined;
+  storePublished?: boolean | undefined; searchWords?: string[] | undefined; sortBy?: string | undefined; sortDirection?: 'asc' | 'desc' | undefined;
+  smart?: string | undefined; tag?: string | undefined; quick?: string | undefined;
 }
 export interface CatalogPage { items: Product[]; total: number }
 export interface CatalogStats {
@@ -22,7 +22,7 @@ export function catalogSearchWords(raw: string): string[] {
   return normalizeSearchTerm(raw).replace(/[,()*\\]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 8);
 }
 export function hydrateCatalogImages(product: Product): Product {
-  const inline = (product as Product & { product_images?: { url: string }[] }).product_images;
+  const inline = (product as Product & { product_images?: { url: string }[] | undefined }).product_images;
   return (!product.images?.length && inline?.length)
     ? { ...product, images: inline.map(i => i.url).filter(Boolean) } : product;
 }

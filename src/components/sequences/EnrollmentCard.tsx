@@ -15,7 +15,7 @@ import { useUpdateEnrollment, useRemoveEnrollment, type SequenceEnrollment } fro
 import { EnrollmentTimeline } from './EnrollmentTimeline';
 
 interface EnrollmentCardProps {
-  enrollment: SequenceEnrollment & { contactName?: string; contactEmail?: string };
+  enrollment: SequenceEnrollment & { contactName?: string | undefined; contactEmail?: string | undefined };
   totalSteps: number;
 }
 
@@ -31,7 +31,7 @@ export function EnrollmentCard({ enrollment, totalSteps }: EnrollmentCardProps) 
   const updateEnrollment = useUpdateEnrollment();
   const removeEnrollment = useRemoveEnrollment();
 
-  const config = statusConfig[enrollment.status] || statusConfig.active;
+  const config = statusConfig[enrollment.status] || statusConfig["active"];
   const progress = totalSteps > 0 ? (enrollment.currentStep / totalSteps) * 100 : 0;
 
   const handlePause = () => {
@@ -76,8 +76,8 @@ export function EnrollmentCard({ enrollment, totalSteps }: EnrollmentCardProps) 
           </div>
 
           <div className="flex items-center gap-1">
-            <Badge variant={config.variant} className="text-[10px]">
-              {config.label}
+            <Badge variant={config!.variant} className="text-[10px]">
+              {config!.label}
             </Badge>
 
             {enrollment.status === 'active' && (

@@ -48,14 +48,14 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 
 interface Props {
   messages: Message[];
-  leadData?: LeadData;
-  opportunityData?: OpportunityData;
-  channel?: string;
-  lastMessageAt?: string;
-  conversationId?: string;
-  onCreateOpportunity?: () => void;
-  onScheduleFollowup?: () => void;
-  onInsertReply?: (text: string) => void;
+  leadData?: LeadData | undefined;
+  opportunityData?: OpportunityData | undefined;
+  channel?: string | undefined;
+  lastMessageAt?: string | undefined;
+  conversationId?: string | undefined;
+  onCreateOpportunity?: (() => void) | undefined;
+  onScheduleFollowup?: (() => void) | undefined;
+  onInsertReply?: ((text: string) => void) | undefined;
 }
 
 const intentLevelConfig = {
@@ -199,7 +199,7 @@ export function ConversationIntelligencePanel({
                         key={i}
                         className="flex items-start gap-2 p-2 bg-amber-500/10 rounded-lg border border-amber-500/20"
                       >
-                        <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                         <p className="text-xs text-amber-700">{alert}</p>
                       </div>
                     ))}
@@ -278,12 +278,12 @@ export function ConversationIntelligencePanel({
 
                 {/* Buying Intent Details */}
                 <Collapsible
-                  open={expandedSections.intent}
+                  open={expandedSections["intent"]}
                   onOpenChange={() => toggleSection("intent")}
                 >
                   <CollapsibleTrigger className="flex items-center justify-between w-full p-2 bg-muted/50 rounded-lg hover:bg-muted transition-colors">
                     <span className="text-xs font-medium">Sinais de Compra</span>
-                    {expandedSections.intent ? (
+                    {expandedSections["intent"] ? (
                       <ChevronDown className="w-4 h-4" />
                     ) : (
                       <ChevronRight className="w-4 h-4" />
@@ -300,7 +300,7 @@ export function ConversationIntelligencePanel({
                           key={i}
                           className="flex items-start gap-2 text-xs pl-2"
                         >
-                          <TrendingUp className="w-3 h-3 text-green-500 mt-0.5 flex-shrink-0" />
+                          <TrendingUp className="w-3 h-3 text-green-500 mt-0.5 shrink-0" />
                           <span>{signal}</span>
                         </div>
                       ))
@@ -311,14 +311,14 @@ export function ConversationIntelligencePanel({
                 {/* Objections */}
                 {intelligence.objections.detected && (
                   <Collapsible
-                    open={expandedSections.objections}
+                    open={expandedSections["objections"]}
                     onOpenChange={() => toggleSection("objections")}
                   >
                     <CollapsibleTrigger className="flex items-center justify-between w-full p-2 bg-red-50 dark:bg-red-900/20 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors">
                       <span className="text-xs font-medium text-red-700 dark:text-red-400">
                         Objeções Detetadas
                       </span>
-                      {expandedSections.objections ? (
+                      {expandedSections["objections"] ? (
                         <ChevronDown className="w-4 h-4 text-red-600" />
                       ) : (
                         <ChevronRight className="w-4 h-4 text-red-600" />
@@ -341,14 +341,14 @@ export function ConversationIntelligencePanel({
 
                 {/* Suggested Next Step */}
                 <Collapsible
-                  open={expandedSections.nextStep}
+                  open={expandedSections["nextStep"]}
                   onOpenChange={() => toggleSection("nextStep")}
                 >
                   <CollapsibleTrigger className="flex items-center justify-between w-full p-2 bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors">
                     <span className="text-xs font-medium text-primary">
                       Próximo Passo Sugerido
                     </span>
-                    {expandedSections.nextStep ? (
+                    {expandedSections["nextStep"] ? (
                       <ChevronDown className="w-4 h-4 text-primary" />
                     ) : (
                       <ChevronRight className="w-4 h-4 text-primary" />
@@ -369,7 +369,7 @@ export function ConversationIntelligencePanel({
                         <p className="text-xs text-muted-foreground">
                           Sugestão de mensagem:
                         </p>
-                        <div className="p-2 bg-background rounded border text-xs">
+                        <div className="p-2 bg-background rounded-xs border text-xs">
                           {intelligence.suggestedNextStep.microcopy}
                         </div>
                         <div className="flex gap-1">

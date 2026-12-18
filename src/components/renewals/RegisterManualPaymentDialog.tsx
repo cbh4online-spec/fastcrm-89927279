@@ -103,7 +103,7 @@ export function RegisterManualPaymentDialog({
         p_create_invoice: createInvoice,
       });
       if (error) throw new Error(error.message || "Não foi possível registar o pagamento.");
-      const result = (data ?? {}) as { invoice_number?: string | null; duplicate?: boolean };
+      const result = (data ?? {}) as { invoice_number?: string | null | undefined; duplicate?: boolean | undefined };
       ["renewal-contract", "renewal-contracts", "renewal-payment-events", "renewal-invoices", "renewal-events", "renewal-items"]
         .forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
       toast.success(result.duplicate ? "Este pagamento já estava registado." : "Pagamento registado.", {

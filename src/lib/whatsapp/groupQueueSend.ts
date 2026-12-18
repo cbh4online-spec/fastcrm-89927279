@@ -5,8 +5,8 @@ export interface QueuedGroupRow {
   id: string;
   body: string;
   conversation_id: string | null;
-  group_id?: string | null;
-  reply_to_message_id?: string | null;
+  group_id?: string | null | undefined;
+  reply_to_message_id?: string | null | undefined;
 }
 
 /** Corpo do pedido a `whatsapp-pro-send` para uma linha de grupo (texto, com citação opcional). */
@@ -39,7 +39,7 @@ export async function sendQueuedGroupMessage(row: QueuedGroupRow, workspaceId: s
   if (error) {
     let detail: { error?: unknown; details?: unknown } | null = null;
     try {
-      detail = (await (error as { context?: Response }).context?.clone().json()) ?? null;
+      detail = (await (error as { context?: Response | undefined }).context?.clone().json()) ?? null;
     } catch {
       /* corpo sem JSON */
     }

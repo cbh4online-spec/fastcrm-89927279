@@ -1,4 +1,4 @@
-export type ClientRef = { companyId?: string | null; contactId?: string | null; name?: string | null };
+export type ClientRef = { companyId?: string | null | undefined; contactId?: string | null | undefined; name?: string | null | undefined };
 
 /** Lista de faturas filtrada pelo nome do cliente (e opcionalmente pela situação). */
 export function clientInvoicesHref(name: string | null | undefined, due?: "paid" | "not_due" | "overdue"): string {

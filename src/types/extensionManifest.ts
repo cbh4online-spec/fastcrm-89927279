@@ -41,13 +41,13 @@ export interface ExtensionSettingsPageDef {
 }
 
 export interface ExtensionManifest {
-  objects?: ExtensionObjectDef[];
-  fields?: ExtensionFieldDef[];
-  views?: ExtensionViewDef[];
-  automations?: ExtensionAutomationDef[];
-  intelligence?: ExtensionIntelligenceDef[];
-  settings_pages?: ExtensionSettingsPageDef[];
-  feature_flags?: string[];
+  objects?: ExtensionObjectDef[] | undefined;
+  fields?: ExtensionFieldDef[] | undefined;
+  views?: ExtensionViewDef[] | undefined;
+  automations?: ExtensionAutomationDef[] | undefined;
+  intelligence?: ExtensionIntelligenceDef[] | undefined;
+  settings_pages?: ExtensionSettingsPageDef[] | undefined;
+  feature_flags?: string[] | undefined;
 }
 
 export interface ModuleWithManifest {

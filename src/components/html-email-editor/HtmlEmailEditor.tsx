@@ -19,7 +19,7 @@ import type { EditableElement, ElementUpdate } from './types';
 
 interface HtmlEmailEditorProps {
   htmlContent: string;
-  campaignName?: string;
+  campaignName?: string | undefined;
   onSave: (html: string) => void;
   onCancel: () => void;
 }
@@ -55,7 +55,7 @@ export function HtmlEmailEditor({ htmlContent, campaignName, onSave, onCancel }:
     if (historyIndexRef.current <= 0) return;
     historyIndexRef.current--;
     const html = historyRef.current[historyIndexRef.current];
-    setCurrentHtml(html);
+    setCurrentHtml(html!);
     setSelectedElement(null);
     setCanUndo(historyIndexRef.current > 0);
     setCanRedo(true);
@@ -65,7 +65,7 @@ export function HtmlEmailEditor({ htmlContent, campaignName, onSave, onCancel }:
     if (historyIndexRef.current >= historyRef.current.length - 1) return;
     historyIndexRef.current++;
     const html = historyRef.current[historyIndexRef.current];
-    setCurrentHtml(html);
+    setCurrentHtml(html!);
     setSelectedElement(null);
     setCanUndo(true);
     setCanRedo(historyIndexRef.current < historyRef.current.length - 1);
@@ -89,7 +89,7 @@ export function HtmlEmailEditor({ htmlContent, campaignName, onSave, onCancel }:
   }, [handleUndo, handleRedo]);
 
   // Auto-save timer
-  const autoSaveRef = useRef<ReturnType<typeof setInterval>>();
+  const autoSaveRef = useRef<ReturnType<typeof setInterval>>(undefined);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -263,7 +263,7 @@ export function HtmlEmailEditor({ htmlContent, campaignName, onSave, onCancel }:
             htmlContent={currentHtml}
             previewMode={previewMode}
             isPreviewOnly={isPreviewOnly}
-            iframeRef={iframeRef}
+            iframeRef={iframeRef as never}
             selectedElementId={selectedElement?.id ?? null}
             onElementSelect={handleElementSelect}
             onElementDeselect={handleElementDeselect}

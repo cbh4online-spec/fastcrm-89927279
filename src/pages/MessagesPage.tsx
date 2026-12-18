@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Helmet } from "react-helmet-async";
 import {
@@ -60,7 +60,7 @@ function highlight(text: string, tokens: string[]) {
   const parts = text.split(pattern);
   return parts.map((p, i) =>
     pattern.test(p) ? (
-      <mark key={i} className="bg-primary/20 text-foreground rounded px-0.5">
+      <mark key={i} className="bg-primary/20 text-foreground rounded-xs px-0.5">
         {p}
       </mark>
     ) : (
@@ -158,7 +158,7 @@ function ConversationRow({
   conv: ConversationListItem;
   active: boolean;
   onClick: () => void;
-  meId?: string;
+  meId?: string | undefined;
 }) {
   const other = conv.conv_type === "dm" ? conv.members.find((m) => m.user_id !== meId) : null;
   const Icon =
@@ -218,7 +218,7 @@ function ConversationRow({
   );
 }
 
-function ConversationThread({ conv, onBack }: { conv: ConversationListItem; onBack?: () => void }) {
+function ConversationThread({ conv, onBack }: { conv: ConversationListItem; onBack?: (() => void) | undefined }) {
   const { user } = useAuth();
   const { data: messages = [], isLoading } = useMessages(conv.id);
   const sendMsg = useSendMessage();
@@ -437,7 +437,8 @@ function NewConversationButton({
     } catch (e: any) {
       toast.error(e.message || "Erro ao criar grupo");
     }
-  };
+    return undefined;
+};
 
   const handleBroadcast = async () => {
     if (!broadcastBody.trim()) return toast.error("Mensagem vazia");
@@ -448,7 +449,8 @@ function NewConversationButton({
     } catch (e: any) {
       toast.error(e.message || "Erro ao enviar anúncio");
     }
-  };
+    return undefined;
+};
 
   const toggleMember = (id: string) => {
     setGroupMembers((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -546,7 +548,7 @@ function NewConversationButton({
                             if (active && el) el.scrollIntoView({ block: "nearest" });
                           }}
                           className={cn(
-                            "w-full flex items-start gap-3 p-2 rounded text-left transition-colors",
+                            "w-full flex items-start gap-3 p-2 rounded-xs text-left transition-colors",
                             active ? "bg-accent" : "hover:bg-muted",
                           )}
                         >
@@ -616,7 +618,7 @@ function NewConversationButton({
             </div>
             <div className="space-y-1.5">
               <Label>Membros</Label>
-              <ScrollArea className="max-h-48 border rounded p-2">
+              <ScrollArea className="max-h-48 border rounded-xs p-2">
                 {teammates.length === 0 ? (
                   <p className="text-xs text-muted-foreground p-2">Sem membros disponíveis.</p>
                 ) : (
@@ -642,7 +644,7 @@ function NewConversationButton({
 
           {isSuperAdmin && (
             <TabsContent value="broadcast" className="mt-4 space-y-3">
-              <div className="rounded border border-amber-500/30 bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-400">
+              <div className="rounded-xs border border-amber-500/30 bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-400">
                 ⚠️ Esta mensagem aparece como pop-up em todos os utilizadores autenticados.
               </div>
               <div className="space-y-1.5">

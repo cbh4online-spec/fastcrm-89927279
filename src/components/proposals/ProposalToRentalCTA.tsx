@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Truck } from "lucide-react";
 import { toast } from "sonner";
@@ -11,10 +11,10 @@ export interface ProposalToRentalCTAProps {
     name: string;
     quantity: number;
     unit_price: number;
-    cost_price?: number | null;
-    description?: string;
-    product_id?: string | null;
-  }>;
+    cost_price?: number | null | undefined;
+    description?: string | undefined;
+    product_id?: string | null | undefined;
+  }> | undefined;
 }
 
 export const RENTAL_PREFILL_KEY = "rental:prefillFromProposal";

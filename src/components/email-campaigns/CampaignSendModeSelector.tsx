@@ -9,10 +9,10 @@ import { Clock, Zap, Timer, Brain, AlertTriangle } from 'lucide-react';
 interface CampaignSendModeSelectorProps {
   campaignId: string;
   value: string;
-  batchSize?: number;
-  batchIntervalMinutes?: number;
-  recipientCount?: number;
-  onChange: (mode: string, config: { batch_size?: number; batch_interval_minutes?: number }) => void;
+  batchSize?: number | undefined;
+  batchIntervalMinutes?: number | undefined;
+  recipientCount?: number | undefined;
+  onChange: (mode: string, config: { batch_size?: number | undefined; batch_interval_minutes?: number | undefined }) => void;
 }
 
 export function CampaignSendModeSelector({

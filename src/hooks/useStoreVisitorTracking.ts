@@ -35,7 +35,7 @@ function getDeviceType(): string {
   return "desktop";
 }
 
-function getUTMParams(): { utm_source?: string; utm_medium?: string; utm_campaign?: string } {
+function getUTMParams(): { utm_source?: string | undefined; utm_medium?: string | undefined; utm_campaign?: string | undefined } {
   const params = new URLSearchParams(window.location.search);
   return {
     utm_source: params.get("utm_source") || undefined,
@@ -59,7 +59,7 @@ function getScrollDepthPercent(): number {
 interface UseStoreVisitorTrackingOptions {
   workspaceId: string | undefined;
   currentPage: string;
-  productId?: string;
+  productId?: string | undefined;
 }
 
 export function useStoreVisitorTracking({ workspaceId, currentPage, productId }: UseStoreVisitorTrackingOptions) {
@@ -70,8 +70,8 @@ export function useStoreVisitorTracking({ workspaceId, currentPage, productId }:
   const pagesHistory = useRef<string[]>([]);
   const maxScrollDepth = useRef(0);
   const classifyTriggered = useRef(false);
-  const heartbeatRef = useRef<ReturnType<typeof setInterval>>();
-  const scrollThrottleRef = useRef<ReturnType<typeof setTimeout>>();
+  const heartbeatRef = useRef<ReturnType<typeof setInterval>>(undefined);
+  const scrollThrottleRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { trackEvent, getScore } = useVisitorScoreTracker(workspaceId);
 
   const upsertSession = useCallback(async (extraFields: Record<string, any> = {}) => {
@@ -152,13 +152,13 @@ export function useStoreVisitorTracking({ workspaceId, currentPage, productId }:
 
     const initFields: Record<string, any> = {};
     if (isFirstPage) {
-      initFields.first_page = currentPage;
-      initFields.referrer = document.referrer || null;
-      initFields.device_type = getDeviceType();
-      initFields.started_at = new Date().toISOString();
-      if (utmParams.utm_source) initFields.utm_source = utmParams.utm_source;
-      if (utmParams.utm_medium) initFields.utm_medium = utmParams.utm_medium;
-      if (utmParams.utm_campaign) initFields.utm_campaign = utmParams.utm_campaign;
+      initFields["first_page"] = currentPage;
+      initFields["referrer"] = document.referrer || null;
+      initFields["device_type"] = getDeviceType();
+      initFields["started_at"] = new Date().toISOString();
+      if (utmParams.utm_source) initFields["utm_source"] = utmParams.utm_source;
+      if (utmParams.utm_medium) initFields["utm_medium"] = utmParams.utm_medium;
+      if (utmParams.utm_campaign) initFields["utm_campaign"] = utmParams.utm_campaign;
     }
 
     upsertSession(initFields);
@@ -186,7 +186,7 @@ export function useStoreVisitorTracking({ workspaceId, currentPage, productId }:
 
       if (scrollThrottleRef.current) return;
       scrollThrottleRef.current = setTimeout(() => {
-        scrollThrottleRef.current = undefined;
+        scrollThrottleRef.current = undefined!;
       }, SCROLL_THROTTLE_MS);
     };
 

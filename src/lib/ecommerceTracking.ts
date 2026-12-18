@@ -51,7 +51,7 @@ async function fireCAPI(
   eventName: string,
   eventId: string,
   params: Record<string, unknown>,
-  userData?: { email?: string; phone?: string },
+  userData?: { email?: string | undefined; phone?: string | undefined },
 ) {
   if (typeof window === "undefined") return;
   const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
@@ -60,10 +60,10 @@ async function fireCAPI(
   // Hash PII fields as required by Meta CAPI — never send plain text
   const hashedUserData: Record<string, string> = {};
   if (userData?.email) {
-    hashedUserData.em = await hashSHA256(userData.email);
+    hashedUserData["em"] = await hashSHA256(userData.email);
   }
   if (userData?.phone) {
-    hashedUserData.ph = await hashSHA256(userData.phone);
+    hashedUserData["ph"] = await hashSHA256(userData.phone);
   }
 
   const url = `https://${projectId}.supabase.co/functions/v1/store-capi-event`;
@@ -90,12 +90,12 @@ export interface EcommerceItem {
   item_name: string;
   price: number;
   quantity: number;
-  currency?: string;
-  item_brand?: string;
-  item_category?: string;
-  item_variant?: string;
-  sku?: string;
-  image?: string;
+  currency?: string | undefined;
+  item_brand?: string | undefined;
+  item_category?: string | undefined;
+  item_variant?: string | undefined;
+  sku?: string | undefined;
+  image?: string | undefined;
 }
 
 /* ────────── Events ────────── */
@@ -188,7 +188,7 @@ export function trackPurchase(
   items: EcommerceItem[],
   value: number,
   currency = "EUR",
-  userData?: { email?: string; phone?: string },
+  userData?: { email?: string | undefined; phone?: string | undefined },
 ) {
   const eventId = generateEventId();
 

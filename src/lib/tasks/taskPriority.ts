@@ -8,7 +8,7 @@ import { taskDueHasTime, taskDueYmd, type TaskDueLike } from "./taskDue";
 export type TaskPriorityValue = "high" | "medium" | "low";
 
 export interface TaskOrderLike extends TaskDueLike {
-  priority?: string | null;
+  priority?: string | null | undefined;
 }
 
 const RANK: Record<TaskPriorityValue, number> = { high: 0, medium: 1, low: 2 };

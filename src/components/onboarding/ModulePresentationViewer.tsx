@@ -13,17 +13,17 @@ import type { ModuleOnboardingSlide, QuizQuestion } from "@/hooks/useModuleOnboa
 interface Props {
   moduleName: string;
   slides: ModuleOnboardingSlide[];
-  quiz?: QuizQuestion[];
-  minScorePercent?: number;
-  xpReward?: number;
-  allowLiveMode?: boolean;
-  onComplete: (payload: { slidesViewed: number; totalSlides: number; durationSeconds: number; skipped?: boolean }) => Promise<void> | void;
-  onSubmitQuiz?: (answers: number[]) => Promise<any>;
-  onClose?: () => void;
-  reviewMode?: boolean;
-  isSuperAdmin?: boolean;
-  isSubmitting?: boolean;
-  isQuizSubmitting?: boolean;
+  quiz?: QuizQuestion[] | undefined;
+  minScorePercent?: number | undefined;
+  xpReward?: number | undefined;
+  allowLiveMode?: boolean | undefined;
+  onComplete: (payload: { slidesViewed: number; totalSlides: number; durationSeconds: number; skipped?: boolean | undefined }) => Promise<void> | void;
+  onSubmitQuiz?: ((answers: number[]) => Promise<any>) | undefined;
+  onClose?: (() => void) | undefined;
+  reviewMode?: boolean | undefined;
+  isSuperAdmin?: boolean | undefined;
+  isSubmitting?: boolean | undefined;
+  isQuizSubmitting?: boolean | undefined;
 }
 
 type Phase = "slides" | "quiz" | "done";
@@ -147,7 +147,7 @@ export function ModulePresentationViewer({
   // ===================== QUIZ PHASE =====================
   if (phase === "quiz" && onSubmitQuiz) {
     return (
-      <div className={cn("fixed inset-0 z-[100] flex flex-col", liveMode ? "bg-background" : "bg-background/95 backdrop-blur-sm")}>
+      <div className={cn("fixed inset-0 z-[100] flex flex-col", liveMode ? "bg-background" : "bg-background/95 backdrop-blur-xs")}>
         <CoBrandedHeader
           moduleName={moduleName}
           subtitle="Quiz final"
@@ -182,7 +182,7 @@ export function ModulePresentationViewer({
 
   // ===================== SLIDES PHASE =====================
   return (
-    <div className={cn("fixed inset-0 z-[100] flex flex-col", liveMode ? "bg-background" : "bg-background/95 backdrop-blur-sm")}>
+    <div className={cn("fixed inset-0 z-[100] flex flex-col", liveMode ? "bg-background" : "bg-background/95 backdrop-blur-xs")}>
       <CoBrandedHeader
         moduleName={moduleName}
         subtitle={liveMode ? "Apresentação ao vivo" : reviewMode ? "Guia do módulo" : "Bem-vindo"}
@@ -249,7 +249,7 @@ export function ModulePresentationViewer({
             <ul className="space-y-2.5">
               {slide.bullets.map((b, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <CheckCircle2 className={cn("text-primary mt-0.5 flex-shrink-0", liveMode ? "w-6 h-6" : "w-5 h-5")} />
+                  <CheckCircle2 className={cn("text-primary mt-0.5 shrink-0", liveMode ? "w-6 h-6" : "w-5 h-5")} />
                   <span className={cn("text-foreground", liveMode ? "text-lg" : "")}>{b}</span>
                 </li>
               ))}
@@ -307,10 +307,10 @@ function CoBrandedHeader({
 }: {
   moduleName: string;
   subtitle: string;
-  workspaceName?: string;
-  workspaceLogo?: string | null;
+  workspaceName?: string | undefined;
+  workspaceLogo?: string | null | undefined;
   liveMode: boolean;
-  right?: React.ReactNode;
+  right?: React.ReactNode | undefined;
 }) {
   return (
     <div className={cn("flex items-center justify-between px-6 py-4 border-b border-border", liveMode ? "bg-card" : "")}>
@@ -327,9 +327,9 @@ function CoBrandedHeader({
             {/* Workspace brand */}
             <div className="flex items-center gap-2">
               {workspaceLogo ? (
-                <img src={workspaceLogo} alt={workspaceName} className="h-7 w-7 rounded object-cover" />
+                <img src={workspaceLogo} alt={workspaceName} className="h-7 w-7 rounded-xs object-cover" />
               ) : (
-                <div className="h-7 w-7 rounded bg-primary/10 text-primary text-xs font-semibold flex items-center justify-center">
+                <div className="h-7 w-7 rounded-xs bg-primary/10 text-primary text-xs font-semibold flex items-center justify-center">
                   {workspaceName.slice(0, 2).toUpperCase()}
                 </div>
               )}

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 
 interface TemplatePreviewProps {
   type: TemplateType;
-  subject?: string;
+  subject?: string | undefined;
   content: string;
   richContent?: any;
   device: 'desktop' | 'mobile';
@@ -40,7 +40,7 @@ export function TemplatePreview({
     .replace(/\{\{company\.name\}\}/g, 'Empresa ABC');
 
   const renderEmailPreview = () => (
-    <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
+    <div className="bg-white rounded-lg shadow-xs border overflow-hidden">
       <div className="bg-muted px-4 py-3 border-b">
         <div className="flex items-center gap-2 text-sm">
           <span className="text-muted-foreground">Para:</span>
@@ -59,7 +59,7 @@ export function TemplatePreview({
 
   const renderWhatsAppPreview = () => (
     <div className="bg-[#e5ddd5] rounded-lg p-4 min-h-[300px]">
-      <div className="bg-white rounded-lg p-3 shadow-sm max-w-[80%] ml-auto">
+      <div className="bg-white rounded-lg p-3 shadow-xs max-w-[80%] ml-auto">
         <p className="text-sm whitespace-pre-wrap">
           {previewContent || <span className="text-muted-foreground italic">Conteúdo vazio</span>}
         </p>
@@ -89,7 +89,7 @@ export function TemplatePreview({
   );
 
   const renderProposalPreview = () => (
-    <div className="bg-white rounded-lg shadow-sm border p-6">
+    <div className="bg-white rounded-lg shadow-xs border p-6">
       <div className="border-b pb-4 mb-4">
         <h2 className="text-xl font-bold">Proposta Comercial</h2>
         <p className="text-sm text-muted-foreground">Para: Empresa ABC</p>
@@ -111,7 +111,7 @@ export function TemplatePreview({
                     key={block.id}
                     src={block.content.url}
                     alt={block.content.alt}
-                    className="max-w-full rounded"
+                    className="max-w-full rounded-xs"
                   />
                 ) : null;
               case 'button':
@@ -128,7 +128,7 @@ export function TemplatePreview({
                 return (
                   <div key={block.id} className="grid grid-cols-2 gap-4">
                     {block.content.columns.map((col: any, idx: number) => (
-                      <div key={idx} className="p-3 bg-muted rounded">
+                      <div key={idx} className="p-3 bg-muted rounded-xs">
                         {col.text}
                       </div>
                     ))}

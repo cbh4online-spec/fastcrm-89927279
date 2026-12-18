@@ -43,7 +43,7 @@ interface CommunicationTemplate {
 }
 
 interface SequenceStep {
-  id?: string;
+  id?: string | undefined;
   step_order: number;
   channel: 'email' | 'whatsapp' | 'sms' | 'wait' | 'condition';
   action_type: 'send' | 'wait' | 'condition' | 'split';
@@ -226,7 +226,7 @@ export function MultichannelSequenceBuilder() {
 
   const updateStep = (index: number, updates: Partial<SequenceStep>) => {
     const updated = [...steps];
-    updated[index] = { ...updated[index], ...updates };
+    updated[index] = { ...updated[index], ...updates } as never;
     setSteps(updated);
   };
 
@@ -383,7 +383,7 @@ export function MultichannelSequenceBuilder() {
                                           .map((tpl) => (
                                             <button
                                               key={tpl.id}
-                                              className="w-full text-left px-3 py-2 text-sm rounded hover:bg-muted transition-colors"
+                                              className="w-full text-left px-3 py-2 text-sm rounded-xs hover:bg-muted transition-colors"
                                               onClick={() => {
                                                 updateStep(idx, {
                                                   subject: tpl.subject || step.subject,

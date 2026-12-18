@@ -1,4 +1,4 @@
-import { Outlet } from "react-router-dom";
+import { Outlet } from "@/lib/router-compat";
 import { HeaderV2 } from "@/components/landing-fastcrm-v2/HeaderV2";
 import { FooterV2 } from "@/components/landing-fastcrm-v2/Sections3";
 

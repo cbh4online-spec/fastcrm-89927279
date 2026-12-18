@@ -224,7 +224,7 @@ export function SuppressionManagement() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {format(new Date(s.created_at), 'dd/MM/yyyy HH:mm')}
+                    {format(new Date(s.created_at!), 'dd/MM/yyyy HH:mm')}
                   </TableCell>
                   <TableCell>
                     {s.reason === 'manual' && (

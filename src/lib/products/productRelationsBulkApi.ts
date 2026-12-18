@@ -9,9 +9,9 @@ const db = supabase as any;
 export type RelationRunKind = "supplier_feed" | "ai";
 
 export interface RelationRunScope {
-  category_ids?: string[];
-  published_only?: boolean;
-  reanalyse?: boolean;
+  category_ids?: string[] | undefined;
+  published_only?: boolean | undefined;
+  reanalyse?: boolean | undefined;
 }
 
 export interface RelationRun {
@@ -38,11 +38,11 @@ export interface RelationRun {
 }
 
 export interface ReviewFilters {
-  source?: string;
-  relation_type?: string;
-  validation_status?: string;
-  category_ids?: string[];
-  run_id?: string;
+  source?: string | undefined;
+  relation_type?: string | undefined;
+  validation_status?: string | undefined;
+  category_ids?: string[] | undefined;
+  run_id?: string | undefined;
 }
 
 export interface ReviewRow {
@@ -88,8 +88,8 @@ export function startRelationRun(input: {
   workspaceId: string;
   kind: RelationRunKind;
   dryRun: boolean;
-  feedId?: string | null;
-  incremental?: boolean;
+  feedId?: string | null | undefined;
+  incremental?: boolean | undefined;
   scope: RelationRunScope;
 }): Promise<{ run_id: string }> {
   return invoke({
@@ -154,12 +154,12 @@ export async function fetchReviewPage(workspaceId: string, filters: ReviewFilter
 }
 
 /** Aprova ou rejeita relações pendentes por ids ou por filtro (só gestores; nunca toca nas já validadas). */
-export async function reviewRelations(workspaceId: string, action: "approve" | "reject", target: { ids?: string[]; filters?: ReviewFilters }): Promise<number> {
+export async function reviewRelations(workspaceId: string, action: "approve" | "reject", target: { ids?: string[] | undefined; filters?: ReviewFilters | undefined }): Promise<number> {
   const filters: Record<string, unknown> = {};
-  if (target.filters?.source) filters.source = target.filters.source;
-  if (target.filters?.relation_type) filters.relation_type = target.filters.relation_type;
-  if (target.filters?.run_id) filters.run_id = target.filters.run_id;
-  if (target.filters?.category_ids?.length) filters.category_ids = target.filters.category_ids;
+  if (target.filters?.source) filters["source"] = target.filters.source;
+  if (target.filters?.relation_type) filters["relation_type"] = target.filters.relation_type;
+  if (target.filters?.run_id) filters["run_id"] = target.filters.run_id;
+  if (target.filters?.category_ids?.length) filters["category_ids"] = target.filters.category_ids;
   const { data, error } = await db.rpc("product_relations_review", {
     p_workspace: workspaceId,
     p_action: action,
@@ -171,7 +171,7 @@ export async function reviewRelations(workspaceId: string, action: "approve" | "
 }
 
 /** Ids da categoria e de todas as descendentes (para filtrar pela árvore da loja). */
-export function categoryDescendants(categories: { id: string; parent_id?: string | null }[], ids: string[]): string[] {
+export function categoryDescendants(categories: { id: string; parent_id?: string | null | undefined }[], ids: string[]): string[] {
   const children = new Map<string, string[]>();
   for (const c of categories) {
     if (!c.parent_id) continue;

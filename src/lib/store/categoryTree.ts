@@ -57,7 +57,7 @@ export function rootOf(nodes: CategoryNode[], id: string): string {
  */
 export function countByVisibleRoot(
   nodes: CategoryNode[],
-  products: { store_category_id: string | null; workspace_id?: string }[],
+  products: { store_category_id: string | null; workspace_id?: string | undefined }[],
   workspaceId: string,
 ): Record<string, number> {
   const scoped = nodes.filter((n) => n.workspace_id === workspaceId);
@@ -84,7 +84,7 @@ export function visibleRoots<T extends CategoryNode>(nodes: T[], workspaceId: st
  * A publicação do produto nunca é afetada.
  */
 export function publicCategoryLabel(
-  product: { category?: string | null; store_category_id?: string | null },
+  product: { category?: string | null | undefined; store_category_id?: string | null | undefined },
   visible: Set<string> | undefined,
 ): string | null {
   const text = product.category?.trim() || null;
@@ -102,7 +102,7 @@ export interface CategoryStoreStatus {
   /** Aparece mesmo na loja (a própria e todas as de cima visíveis e ativas). */
   effective: boolean;
   /** Primeira categoria acima que a esconde (oculta ou inativa), se houver. */
-  blockedBy?: { name: string; reason: "hidden" | "inactive" };
+  blockedBy?: { name: string; reason: "hidden" | "inactive" } | undefined;
 }
 
 /**
@@ -110,12 +110,12 @@ export interface CategoryStoreStatus {
  * Só lê: não altera is_active nem a publicação dos produtos.
  */
 export function categoryStoreStatus(
-  nodes: Array<CategoryNode & { is_active?: boolean | null }>,
+  nodes: Array<CategoryNode & { is_active?: boolean | null | undefined }>,
   workspaceId: string,
 ): Map<string, CategoryStoreStatus> {
   const scoped = nodes.filter((n) => n.workspace_id === workspaceId);
   const byId = new Map(scoped.map((n) => [n.id, n]));
-  const visible = visibleCategoryIds(scoped, workspaceId);
+  const visible = visibleCategoryIds(scoped as never, workspaceId);
   const out = new Map<string, CategoryStoreStatus>();
   for (const n of scoped) {
     const names = [n.name.trim()];

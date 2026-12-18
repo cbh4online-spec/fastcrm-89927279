@@ -6,8 +6,8 @@ import { pt } from "date-fns/locale";
 interface GoalProgressSparklineProps {
   data: { date: string; value: number }[];
   targetValue: number;
-  color?: string;
-  height?: number;
+  color?: string | undefined;
+  height?: number | undefined;
 }
 
 export const GoalProgressSparkline = forwardRef<HTMLDivElement, GoalProgressSparklineProps>(

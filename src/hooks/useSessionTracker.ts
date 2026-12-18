@@ -13,8 +13,8 @@ export function useSessionTracker() {
   const activeSecondsRef = useRef(0);
   const idleSecondsRef = useRef(0);
   const pageViewsRef = useRef(0);
-  const intervalRef = useRef<ReturnType<typeof setInterval>>();
-  const tickRef = useRef<ReturnType<typeof setInterval>>();
+  const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined);
+  const tickRef = useRef<ReturnType<typeof setInterval>>(undefined);
 
   useEffect(() => {
     if (!user?.id || !currentWorkspace?.id) return;
@@ -56,7 +56,7 @@ export function useSessionTracker() {
           .select("id, active_seconds, idle_seconds, total_seconds, page_views")
           .eq("workspace_id", currentWorkspace.id)
           .eq("user_id", user.id)
-          .eq("date", today)
+          .eq("date", today!)
           .maybeSingle();
 
         if (existing) {
@@ -80,7 +80,7 @@ export function useSessionTracker() {
             total_seconds: active + idle,
             page_views: pv,
             last_activity_at: new Date().toISOString(),
-          });
+          } as never);
         }
 
         // Reset counters after successful sync

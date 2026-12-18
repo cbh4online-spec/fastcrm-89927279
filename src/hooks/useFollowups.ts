@@ -40,12 +40,12 @@ export interface FollowupSuggestion {
   triggerType: FollowupTriggerType;
   message: string;
   context?: {
-    proposalTitle?: string;
-    proposalValue?: number;
-    proposalViewCount?: number;
-    temperatureScore?: number;
-  };
-  existingFollowup?: ConversationFollowup;
+    proposalTitle?: string | undefined;
+    proposalValue?: number | undefined;
+    proposalViewCount?: number | undefined;
+    temperatureScore?: number | undefined;
+  } | undefined;
+  existingFollowup?: ConversationFollowup | undefined;
 }
 
 export interface FollowupDraft {
@@ -160,12 +160,12 @@ export function useGenerateFollowupDraft() {
       context: {
         triggerType: FollowupTriggerType;
         hoursSinceLastMessage: number;
-        proposalTitle?: string;
-        proposalValue?: number;
-        proposalViewCount?: number;
-        temperatureScore?: number;
-        leadName?: string;
-        leadEmail?: string;
+        proposalTitle?: string | undefined;
+        proposalValue?: number | undefined;
+        proposalViewCount?: number | undefined;
+        temperatureScore?: number | undefined;
+        leadName?: string | undefined;
+        leadEmail?: string | undefined;
         channel: string;
       }
     ): Promise<FollowupDraft | null> => {
@@ -295,10 +295,10 @@ export function useCreateFollowup() {
       templateId,
     }: {
       conversationId: string;
-      leadId?: string | null;
+      leadId?: string | null | undefined;
       hoursSinceReply: number;
-      preparedMessage?: string;
-      templateId?: string;
+      preparedMessage?: string | undefined;
+      templateId?: string | undefined;
     }) => {
       if (!currentWorkspace) throw new Error("No workspace");
 

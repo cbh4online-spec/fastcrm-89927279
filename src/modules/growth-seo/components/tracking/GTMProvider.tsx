@@ -3,21 +3,21 @@ import { useConsent } from '../../hooks/useConsent';
 
 interface GTMProviderProps {
   children: ReactNode;
-  containerId?: string;
+  containerId?: string | undefined;
 }
 
 // Extend Window interface for tracking scripts
 declare global {
   interface Window {
     dataLayer: Record<string, unknown>[];
-    fbq: ((...args: unknown[]) => void) & {
-      callMethod?: (...args: unknown[]) => void;
+    fbq?: ((...args: unknown[]) => void) & {
+      callMethod?: ((...args: unknown[]) => void) | undefined;
       queue: unknown[];
       push: (...args: unknown[]) => void;
       loaded: boolean;
       version: string;
     };
-    _fbq?: typeof window.fbq;
+    _fbq?: typeof window.fbq | undefined;
   }
 }
 
@@ -121,7 +121,7 @@ export function initializeMetaPixel(pixelId: string, hasConsent: boolean) {
     } else {
       n.queue.push(args);
     }
-  } as typeof window.fbq;
+  } as NonNullable<Window["fbq"]>;
   
   n.push = n;
   n.loaded = true;
@@ -137,11 +137,11 @@ export function initializeMetaPixel(pixelId: string, hasConsent: boolean) {
   script.src = 'https://connect.facebook.net/en_US/fbevents.js';
   
   const firstScript = document.getElementsByTagName('script')[0];
-  firstScript.parentNode?.insertBefore(script, firstScript);
+  firstScript!.parentNode?.insertBefore(script, firstScript!);
   
   // Initialize pixel and track PageView
-  window.fbq('init', pixelId);
-  window.fbq('track', 'PageView');
+  n('init', pixelId);
+  n('track', 'PageView');
 }
 
 export function initializeClarity(projectId: string, hasConsent: boolean) {

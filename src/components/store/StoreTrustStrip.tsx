@@ -8,9 +8,9 @@ import {
 
 interface StoreTrustStripProps {
   workspaceId: string;
-  className?: string;
+  className?: string | undefined;
   /** Configuração da loja; usa defaults quando omitida. */
-  config?: ProductPageConfig;
+  config?: ProductPageConfig | undefined;
 }
 
 /**
@@ -78,7 +78,7 @@ export function StoreTrustStrip({
     <ul className={`grid gap-3 sm:grid-cols-2 ${className || ""}`}>
       {items.map((item) => (
         <li key={item.title} className="flex items-start gap-3 rounded-xl border bg-card/50 p-3">
-          <item.icon className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
+          <item.icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <div className="min-w-0">
             <p className="text-sm font-medium">{item.title}</p>
             <p className="text-xs text-muted-foreground">{item.text}</p>

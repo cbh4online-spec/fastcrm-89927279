@@ -26,33 +26,33 @@ export interface LandingPage {
   created_by: string;
   created_at: string;
   updated_at: string;
-  page_type?: "builder" | "custom_html" | null;
-  custom_html?: string | null;
-  custom_html_updated_at?: string | null;
+  page_type?: "builder" | "custom_html" | null | undefined;
+  custom_html?: string | null | undefined;
+  custom_html_updated_at?: string | null | undefined;
 }
 
 export interface CreateLandingPageInput {
   title: string;
   slug: string;
-  headline?: string;
-  subheadline?: string;
+  headline?: string | undefined;
+  subheadline?: string | undefined;
 }
 
 export interface UpdateLandingPageInput {
-  title?: string;
-  slug?: string;
-  headline?: string;
-  subheadline?: string;
-  cta_text?: string;
-  cta_color?: string;
-  hero_image_url?: string;
-  features?: Json;
-  testimonials?: Json;
-  form_enabled?: boolean;
-  form_title?: string;
-  form_fields?: Json;
-  custom_css?: string;
-  is_published?: boolean;
+  title?: string | undefined;
+  slug?: string | undefined;
+  headline?: string | undefined;
+  subheadline?: string | undefined;
+  cta_text?: string | undefined;
+  cta_color?: string | undefined;
+  hero_image_url?: string | undefined;
+  features?: Json | undefined;
+  testimonials?: Json | undefined;
+  form_enabled?: boolean | undefined;
+  form_title?: string | undefined;
+  form_fields?: Json | undefined;
+  custom_css?: string | undefined;
+  is_published?: boolean | undefined;
 }
 
 export function useLandingPages() {
@@ -115,7 +115,7 @@ export function useCreateLandingPage() {
           ...input,
           workspace_id: currentWorkspace.id,
           created_by: userData.user.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -154,12 +154,12 @@ export function useUpdateLandingPage() {
       const updateData: Record<string, unknown> = { ...input };
       
       if (input.is_published === true) {
-        updateData.published_at = new Date().toISOString();
+        updateData["published_at"] = new Date().toISOString();
       }
 
       const { data, error } = await supabase
         .from("landing_pages")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();

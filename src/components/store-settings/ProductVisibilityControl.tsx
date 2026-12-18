@@ -9,7 +9,7 @@ import { useUpdateProductVisibility } from "@/hooks/useStoreConditionalOffers";
 interface ProductVisibilityControlProps {
   productId: string;
   currentVisibility: string;
-  storeSlug?: string;
+  storeSlug?: string | undefined;
 }
 
 const visibilityConfig = {

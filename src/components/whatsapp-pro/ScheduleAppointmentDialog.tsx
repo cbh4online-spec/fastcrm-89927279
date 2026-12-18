@@ -68,20 +68,20 @@ function rememberCalendar(workspaceId: string | null, calendarId: string | null)
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  conversationId?: string | null;
-  contactId?: string | null;
-  contactName?: string | null;
-  contactPhone?: string | null;
-  leadId?: string | null;
-  opportunityId?: string | null;
+  conversationId?: string | null | undefined;
+  contactId?: string | null | undefined;
+  contactName?: string | null | undefined;
+  contactPhone?: string | null | undefined;
+  leadId?: string | null | undefined;
+  opportunityId?: string | null | undefined;
   prefill?: {
-    type?: AppointmentType;
-    title?: string;
-    description?: string;
-    notes?: string;
-    suggestedReply?: string;
-  };
-  onCreated?: () => void;
+    type?: AppointmentType | undefined;
+    title?: string | undefined;
+    description?: string | undefined;
+    notes?: string | undefined;
+    suggestedReply?: string | undefined;
+  } | undefined;
+  onCreated?: (() => void) | undefined;
 }
 
 const TYPE_OPTIONS: { value: AppointmentType; label: string }[] = [
@@ -285,7 +285,7 @@ export function ScheduleAppointmentDialog({
           conversationId: conversationId ?? null,
           source: "appointment_confirmation",
         });
-        const appointmentId = (result as { appointment?: { id?: string } } | null)?.appointment?.id;
+        const appointmentId = (result as { appointment?: { id?: string | undefined } | undefined } | null)?.appointment?.id;
         if (appointmentId) {
           await supabase
             .from("calendar_events" as never)

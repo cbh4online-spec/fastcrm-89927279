@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { Facebook, Loader2, Unplug } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";

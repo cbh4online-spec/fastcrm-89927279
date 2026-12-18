@@ -58,11 +58,11 @@ export interface WorkflowStepResult {
   stepType: WorkflowStepType;
   status: StepExecutionStatus;
   startedAt: string;
-  completedAt?: string;
+  completedAt?: string | undefined;
   durationMs: number;
-  output?: Record<string, unknown>;
-  error?: string;
-  skippedReason?: string;
+  output?: Record<string, unknown> | undefined;
+  error?: string | undefined;
+  skippedReason?: string | undefined;
 }
 
 // Checkpoint state for resume capability
@@ -83,13 +83,13 @@ export function validateWorkflowExecutePayload(payload: unknown): payload is Wor
   
   const p = payload as Record<string, unknown>;
   
-  if (p.jobType !== 'workflow-execute') return false;
-  if (!p.workspaceId || typeof p.workspaceId !== 'string') return false;
-  if (!p.inputData || typeof p.inputData !== 'object') return false;
+  if (p["jobType"] !== 'workflow-execute') return false;
+  if (!p["workspaceId"] || typeof p["workspaceId"] !== 'string') return false;
+  if (!p["inputData"] || typeof p["inputData"] !== 'object') return false;
   
-  const inputData = p.inputData as Record<string, unknown>;
-  if (!inputData.workflowCode || typeof inputData.workflowCode !== 'string') return false;
-  if (!inputData.triggerType) return false;
+  const inputData = p["inputData"] as Record<string, unknown>;
+  if (!inputData["workflowCode"] || typeof inputData["workflowCode"] !== 'string') return false;
+  if (!inputData["triggerType"]) return false;
   
   return true;
 }
@@ -182,7 +182,7 @@ export function isRetryableStepError(error: Error | string): boolean {
  * Calculate wait duration for wait steps
  */
 export function calculateWaitDuration(
-  waitConfig: { hours?: number; minutes?: number; seconds?: number; until?: string }
+  waitConfig: { hours?: number | undefined; minutes?: number | undefined; seconds?: number | undefined; until?: string | undefined }
 ): number {
   if (waitConfig.until) {
     const targetTime = new Date(waitConfig.until).getTime();

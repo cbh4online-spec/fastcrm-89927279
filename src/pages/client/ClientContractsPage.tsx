@@ -1,7 +1,7 @@
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { useClientPermissions } from "@/hooks/client-portal/useClientPermissions";
 import { useClientContracts } from "@/hooks/client-portal/useClientContracts";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -87,7 +87,7 @@ export default function ClientContractsPage() {
         ) : (
           <div className="grid gap-4">
             {contracts.map((contract) => {
-              const statusCfg = STATUS_MAP[contract.status] ?? STATUS_MAP.active;
+              const statusCfg = STATUS_MAP[contract.status] ?? STATUS_MAP["active"];
               const daysLeft = contract.end_date
                 ? differenceInDays(new Date(contract.end_date), new Date())
                 : null;
@@ -107,8 +107,8 @@ export default function ClientContractsPage() {
                             <Badge variant="outline" className="text-xs">
                               {TYPE_MAP[contract.contract_type] ?? contract.contract_type}
                             </Badge>
-                            <Badge variant="secondary" className={statusCfg.className}>
-                              {statusCfg.label}
+                            <Badge variant="secondary" className={statusCfg!.className}>
+                              {statusCfg!.label}
                             </Badge>
                             {isExpiringSoon && (
                               <Badge variant="secondary" className="bg-amber-100 text-amber-800">

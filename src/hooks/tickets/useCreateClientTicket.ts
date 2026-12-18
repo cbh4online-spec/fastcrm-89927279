@@ -4,14 +4,14 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 
 interface CreateTicketInput {
   subject: string;
-  description?: string;
+  description?: string | undefined;
   type: string;
   priority: string;
-  client_user_id?: string;
-  company_id?: string;
-  assigned_to?: string;
-  tags?: string[];
-  source?: string;
+  client_user_id?: string | undefined;
+  company_id?: string | undefined;
+  assigned_to?: string | undefined;
+  tags?: string[] | undefined;
+  source?: string | undefined;
 }
 
 export function useCreateClientTicket() {

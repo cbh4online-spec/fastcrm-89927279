@@ -24,8 +24,8 @@ import {
   checkIntegrationHealth,
 } from "@/lib/integrationRules";
 interface Props {
-  className?: string;
-  compact?: boolean;
+  className?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 const REQUIREMENT_ICONS: Record<string, typeof Shield> = {
@@ -125,7 +125,7 @@ export function IntegrationStatusPanel({ className, compact = false }: Props) {
                 className="flex items-start gap-3 p-2 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
               >
                 <div className={cn(
-                  "p-1.5 rounded-full flex-shrink-0",
+                  "p-1.5 rounded-full shrink-0",
                   check?.passed ? "bg-green-500/10 text-green-600" : "bg-yellow-500/10 text-yellow-600"
                 )}>
                   <Icon className="w-4 h-4" />
@@ -151,9 +151,9 @@ export function IntegrationStatusPanel({ className, compact = false }: Props) {
                   </p>
                 </div>
                 {check?.passed ? (
-                  <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-green-500 shrink-0" />
                 ) : (
-                  <AlertTriangle className="w-4 h-4 text-yellow-500 flex-shrink-0" />
+                  <AlertTriangle className="w-4 h-4 text-yellow-500 shrink-0" />
                 )}
               </div>
             );
@@ -164,7 +164,7 @@ export function IntegrationStatusPanel({ className, compact = false }: Props) {
 
         {/* Summary */}
         <div className="flex items-start gap-2 p-3 rounded-lg bg-primary/5 border border-primary/10">
-          <Info className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+          <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
           <div className="text-xs text-muted-foreground space-y-1">
             <p>
               <strong>Inbox:</strong> Ponto de entrada único para todas as conversas.

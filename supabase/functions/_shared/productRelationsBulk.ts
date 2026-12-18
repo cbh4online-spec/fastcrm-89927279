@@ -106,7 +106,7 @@ export function findDocumentedMention(text: string | null | undefined, sku: stri
     const nextAfter = hay[at + key.length + 1] ?? " ";
     // Um hífen seguido de letra/dígito continua a referência (ex.: «-B», «-G3»).
     const continues = SKU_CHAR.test(after) || (after === "-" && SKU_CHAR.test(nextAfter));
-    if (!SKU_CHAR.test(before) && before !== "-" && !continues) {
+    if (!SKU_CHAR.test(before!) && before !== "-" && !continues) {
       const start = Math.max(0, at - 60);
       const end = Math.min(text.length, at + key.length + 60);
       return `${start > 0 ? "…" : ""}${text.slice(start, end).trim()}${end < text.length ? "…" : ""}`;
@@ -131,10 +131,10 @@ export function stableHash(value: string): string {
 export interface CatalogRef {
   id: string;
   sku: string | null;
-  name?: string | null;
-  status?: string | null;
-  price?: number | null;
-  categoryId?: string | null;
+  name?: string | null | undefined;
+  status?: string | null | undefined;
+  price?: number | null | undefined;
+  categoryId?: string | null | undefined;
 }
 
 /** Produtos que podem receber relações (rascunhos incluídos; arquivados nunca). */
@@ -159,8 +159,8 @@ export interface ExistingRelation {
   source_product_id: string;
   target_product_id: string;
   relation_type: string;
-  source?: string | null;
-  validation_status?: string | null;
+  source?: string | null | undefined;
+  validation_status?: string | null | undefined;
 }
 
 export const pairKey = (sourceId: string, targetId: string) => `${sourceId}>${targetId}`;
@@ -241,9 +241,9 @@ export interface SupplierPlanInput {
   existing: ExistingRelation[];
   supplierName: string;
   /** Hash por SKU da última sincronização; SKUs com o mesmo hash não são reprocessados. */
-  previousHashes?: Map<string, string> | null;
+  previousHashes?: Map<string, string> | null | undefined;
   /** Só estes produtos de origem (seleção por categoria); null = catálogo completo. */
-  scopeProductIds?: Set<string> | null;
+  scopeProductIds?: Set<string> | null | undefined;
 }
 
 export function emptySupplierStats(): SupplierPlanStats {
@@ -357,7 +357,7 @@ export interface AICatalogProduct {
   brand: string | null;
   categoryId: string | null;
   rootCategoryId: string | null;
-  categoryName?: string | null;
+  categoryName?: string | null | undefined;
   price: number | null;
   status: string | null;
   stockStatus: string | null;
@@ -418,12 +418,12 @@ function isAvailable(p: AICatalogProduct): boolean {
 
 export interface RankContext {
   /** Ligações do fornecedor (nos dois sentidos) a partir deste produto. */
-  supplierLinks?: Set<string>;
+  supplierLinks?: Set<string> | undefined;
   /** Nº de faturas em que o produto foi vendido com cada outro (dados reais). */
-  cooccurrence?: Map<string, number>;
+  cooccurrence?: Map<string, number> | undefined;
   /** Texto da ficha do produto de origem (especificações + descrição), sem HTML. */
-  sourceDocText?: string;
-  limit?: number;
+  sourceDocText?: string | undefined;
+  limit?: number | undefined;
 }
 
 /**
@@ -535,8 +535,8 @@ export function validateAISuggestions(input: {
   suggestions: AISuggestionRaw[];
   existingPairs: Set<string>;
   /** Ficha de cada candidato (para documentação no sentido inverso), opcional. */
-  targetDocText?: Map<string, string>;
-  max?: number;
+  targetDocText?: Map<string, string> | undefined;
+  max?: number | undefined;
 }): AIValidationResult {
   const byId = new Map(input.candidates.map((c) => [c.product.id, c]));
   const accepted: ValidatedAISuggestion[] = [];

@@ -3,10 +3,10 @@ import { AlertTriangle, CheckCircle, AlertOctagon, Shield } from 'lucide-react';
 
 interface Props {
   severity: string;
-  score?: number;
-  staleDays?: number;
-  compact?: boolean;
-  className?: string;
+  score?: number | undefined;
+  staleDays?: number | undefined;
+  compact?: boolean | undefined;
+  className?: string | undefined;
 }
 
 const config = {
@@ -22,7 +22,7 @@ export function ContextDriftBadge({ severity, score, staleDays, compact, classNa
 
   if (compact) {
     return (
-      <span className={cn('inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold border', c.bg, c.text, c.border, className)}>
+      <span className={cn('inline-flex items-center gap-1 px-1.5 py-0.5 rounded-xs text-[10px] font-bold border', c.bg, c.text, c.border, className)}>
         <Icon className="h-3 w-3" />
         {c.label}
       </span>

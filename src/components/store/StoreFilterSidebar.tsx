@@ -24,18 +24,18 @@ import { cn } from "@/lib/utils";
 import type { StoreCategory } from "@/hooks/useStoreProducts";
 
 export interface StoreFilters {
-  categoryId?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  inStock?: boolean;
-  condition?: string;
+  categoryId?: string | undefined;
+  minPrice?: number | undefined;
+  maxPrice?: number | undefined;
+  inStock?: boolean | undefined;
+  condition?: string | undefined;
   /** Marcas derivadas das especificações do produto. */
-  brands?: string[];
+  brands?: string[] | undefined;
   /** Apenas produtos com promoção ativa. */
-  onlyPromo?: boolean;
+  onlyPromo?: boolean | undefined;
   /** Avaliação mínima (1–5). */
-  minRating?: number;
-  sortBy?: "price_asc" | "price_desc" | "name" | "newest" | "best_sellers" | "rating" | "discount";
+  minRating?: number | undefined;
+  sortBy?: "price_asc" | "price_desc" | "name" | "newest" | "best_sellers" | "rating" | "discount" | undefined;
 }
 
 interface StoreFilterSidebarProps {
@@ -43,13 +43,13 @@ interface StoreFilterSidebarProps {
   filters: StoreFilters;
   onFiltersChange: (filters: StoreFilters) => void;
   totalProducts: number;
-  maxProductPrice?: number;
+  maxProductPrice?: number | undefined;
   /** Marcas disponíveis no catálogo carregado. */
-  brandFacets?: { value: string; count: number }[];
+  brandFacets?: { value: string; count: number }[] | undefined;
 }
 
 
-function FilterSection({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+function FilterSection({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean | undefined }) {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
@@ -160,7 +160,7 @@ export function FilterContent({ categories, filters, onFiltersChange, maxProduct
         <div className="px-1 pt-2 space-y-4">
           <Slider
             value={priceRange}
-            onValueChange={([min, max]) => onFiltersChange({ ...filters, minPrice: min || undefined, maxPrice: max >= maxProductPrice ? undefined : max })}
+            onValueChange={([min, max]) => onFiltersChange({ ...filters, minPrice: min || undefined, maxPrice: max! >= maxProductPrice ? undefined : max })}
             max={maxProductPrice}
             min={0}
             step={1}
@@ -168,7 +168,7 @@ export function FilterContent({ categories, filters, onFiltersChange, maxProduct
           />
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span>€{priceRange[0]}</span>
-            <span>€{priceRange[1] >= maxProductPrice ? `${maxProductPrice}+` : priceRange[1]}</span>
+            <span>€{priceRange[1]! >= maxProductPrice ? `${maxProductPrice}+` : priceRange[1]}</span>
           </div>
           <div className="flex flex-wrap gap-1.5 pt-1">
             {QUICK_PRICE_RANGES.map((r) => {
@@ -308,7 +308,7 @@ export function StoreFilterSidebar(props: StoreFilterSidebarProps) {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden lg:block w-64 flex-shrink-0">
+      <aside className="hidden lg:block w-64 shrink-0">
         <div className="sticky top-36 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-foreground flex items-center gap-2">

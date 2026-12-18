@@ -62,7 +62,7 @@ async function writeProductPageConfig(workspaceId: string, config: Record<string
 export function mergeProductPageSave(stored: Record<string, unknown>, config: ProductPageConfig): Record<string, unknown> {
   const { store_theme: _ignored, ...rest } = config;
   const merged: Record<string, unknown> = { ...stored, ...rest };
-  if (stored.store_theme !== undefined) merged.store_theme = stored.store_theme;
+  if (stored["store_theme"] !== undefined) merged["store_theme"] = stored["store_theme"];
   return merged;
 }
 

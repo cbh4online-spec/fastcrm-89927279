@@ -243,8 +243,8 @@ export default function FastClubApplicationsPage() {
                 </TableHeader>
                 <TableBody>
                   {filtered.map((app) => {
-                    const statusConf = STATUS_CONFIG[app.status] || STATUS_CONFIG.pending;
-                    const StatusIcon = statusConf.icon;
+                    const statusConf = STATUS_CONFIG[app.status] || STATUS_CONFIG["pending"];
+                    const StatusIcon = statusConf!.icon;
 
                     return (
                       <TableRow key={app.id}>
@@ -279,10 +279,10 @@ export default function FastClubApplicationsPage() {
                         <TableCell>
                           <Badge
                             variant="outline"
-                            className={`text-xs gap-1 ${statusConf.color}`}
+                            className={`text-xs gap-1 ${statusConf!.color}`}
                           >
                             <StatusIcon className="h-3 w-3" />
-                            {statusConf.label}
+                            {statusConf!.label}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground">

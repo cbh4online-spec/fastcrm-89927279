@@ -14,10 +14,10 @@ interface StoreStockLevelProps {
    */
   product: AvailabilityFacts;
   /** Predefinição da loja do produto (useStoreAvailabilityDefault); sem ela, só a definição do produto. */
-  storeDefault?: StoreAvailabilityDefault;
+  storeDefault?: StoreAvailabilityDefault | undefined;
   /** Mostrar a legenda ao lado dos blocos */
-  showLabel?: boolean;
-  className?: string;
+  showLabel?: boolean | undefined;
+  className?: string | undefined;
 }
 
 const FILLED: Record<AvailabilityLevel, number> = {

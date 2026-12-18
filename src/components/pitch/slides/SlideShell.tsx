@@ -3,8 +3,8 @@ import { cn } from '@/lib/utils';
 
 interface SlideShellProps {
   children: ReactNode;
-  variant?: 'light' | 'dark' | 'accent';
-  className?: string;
+  variant?: 'light' | 'dark' | 'accent' | undefined;
+  className?: string | undefined;
 }
 
 const variantStyles: Record<NonNullable<SlideShellProps['variant']>, string> = {
@@ -28,7 +28,7 @@ export function SlideShell({ children, variant = 'light', className }: SlideShel
   );
 }
 
-export function SlideHeader({ eyebrow, title, subtitle, dark }: { eyebrow?: string; title: string; subtitle?: string; dark?: boolean }) {
+export function SlideHeader({ eyebrow, title, subtitle, dark }: { eyebrow?: string | undefined; title: string; subtitle?: string | undefined; dark?: boolean | undefined }) {
   return (
     <div className="mb-12">
       {eyebrow && (
@@ -53,7 +53,7 @@ export function SlideHeader({ eyebrow, title, subtitle, dark }: { eyebrow?: stri
   );
 }
 
-export function SlideFooter({ pageNumber, total, label, dark }: { pageNumber: number; total: number; label?: string; dark?: boolean }) {
+export function SlideFooter({ pageNumber, total, label, dark }: { pageNumber: number; total: number; label?: string | undefined; dark?: boolean | undefined }) {
   return (
     <div
       className={cn(

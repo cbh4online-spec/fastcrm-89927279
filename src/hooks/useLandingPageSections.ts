@@ -22,12 +22,12 @@ export function useLandingPageSections(pageId: string | undefined) {
 export function useUpdateSection() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, content, section_name }: { id: string; content: Record<string, unknown>; section_name?: string }) => {
+    mutationFn: async ({ id, content, section_name }: { id: string; content: Record<string, unknown>; section_name?: string | undefined }) => {
       const updates: Record<string, unknown> = { content };
-      if (section_name !== undefined) updates.section_name = section_name;
+      if (section_name !== undefined) updates["section_name"] = section_name;
       const { error } = await supabase
         .from("landing_page_sections")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id);
       if (error) throw error;
     },

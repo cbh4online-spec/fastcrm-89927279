@@ -26,7 +26,7 @@ import { AlertCircle, CalendarClock, ExternalLink, Loader2, Send } from "lucide-
 import { Input } from "@/components/ui/input";
 import { useCancelScheduledMessage, useScheduleWhatsAppMessage, useScheduledWhatsAppMessages } from "@/hooks/useWhatsAppScheduled";
 import { BROWSER_DISPATCH, defaultScheduleSlot, describeScheduleSlot, lisbonDateTimeToIso, validateScheduleSlot } from "@/lib/whatsapp/scheduledSend";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { OBJECTION_REPLIES, fillObjectionReply } from "@/lib/prospecting/objectionReplies";
 import { composeMessageWithLink } from "@/lib/prospecting/outreachMedia";
@@ -48,35 +48,35 @@ import { useWhatsAppProviderInstance, useWhatsAppProTemplates } from "@/hooks/us
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  phone?: string | null;
+  phone?: string | null | undefined;
   entityType: WhatsAppCallEntityType;
   entityId: string;
-  entityName?: string | null;
-  companyName?: string | null;
+  entityName?: string | null | undefined;
+  companyName?: string | null | undefined;
   /** Texto pré-preenchido ao abrir (ex.: follow-up de prospeção). */
-  initialMessage?: string | null;
+  initialMessage?: string | null | undefined;
   /**
    * Chamado só depois de envio confirmado: resposta de sucesso do fornecedor ou
    * clique explícito em «Já enviei» no envio assistido. É aguardado.
    */
-  onSent?: (info: { message: string; channel: WhatsAppSendChannel; linkIncluded: boolean }) => void | Promise<void>;
+  onSent?: ((info: { message: string; channel: WhatsAppSendChannel; linkIncluded: boolean }) => void | Promise<void>) | undefined;
   /**
    * Ligação congelada (ex.: vídeo partilhado) que tem de constar no texto final.
    * É recomposta exatamente uma vez antes de abrir/enviar e antes de confirmar,
    * mesmo que um template ou resposta rápida tenha substituído o texto.
    */
-  requiredLink?: string | null;
+  requiredLink?: string | null | undefined;
   /**
    * Só envio assistido («Abrir no WhatsApp» + «Já enviei»). Usado na prospeção:
    * os canais diretos não validam consentimento/oposição de marketing no servidor.
    */
-  assistedOnly?: boolean;
+  assistedOnly?: boolean | undefined;
   /** Aviso sobre conteúdo partilhado (ex.: vídeo enviado só como ligação). */
-  mediaNotice?: string | null;
+  mediaNotice?: string | null | undefined;
   /** Mensagens sugeridas (ex.: primeiro contacto a uma lead), aplicadas com um clique e editáveis. */
-  suggestions?: MessageSuggestion[];
+  suggestions?: MessageSuggestion[] | undefined;
   /** Variáveis extra para os templates do workspace: {{pedido}}, {{formulario}}. */
-  templateVars?: Partial<LeadMessageVars>;
+  templateVars?: Partial<LeadMessageVars> | undefined;
 }
 
 type DeliveryPhase = "compose" | "opened" | "provider_sent";
@@ -567,7 +567,7 @@ function ChannelOption({
   value: WhatsAppSendChannel;
   title: string;
   hint: string;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }) {
   return (
     <label

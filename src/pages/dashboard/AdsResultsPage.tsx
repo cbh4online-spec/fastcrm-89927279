@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, Euro, Loader2, Megaphone, Plus, Target, Trash2, TrendingUp, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,7 +26,7 @@ import {
 import { type AdsLeadRow, useAdSpend, useAdsResults, useAdsResultsLeads, useDeleteAdSpend, useSaveAdSpend } from "@/hooks/useAdsResults";
 import { MetaAdAccountsCard } from "@/components/meta/MetaAdAccountsCard";
 
-function Kpi({ icon: Icon, label, value, hint }: { icon: React.ElementType; label: string; value: string; hint?: string }) {
+function Kpi({ icon: Icon, label, value, hint }: { icon: React.ElementType; label: string; value: string; hint?: string | undefined }) {
   return (
     <Card>
       <CardContent className="p-4">

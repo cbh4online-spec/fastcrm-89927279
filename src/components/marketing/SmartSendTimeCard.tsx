@@ -35,12 +35,12 @@ export function SmartSendTimeCard() {
 
       events?.forEach(e => {
         const h = new Date(e.occurred_at).getHours();
-        hours[h].opens++;
+        hours[h]!.opens++;
       });
 
       clicks?.forEach(c => {
-        const h = new Date(c.clicked_at).getHours();
-        hours[h].clicks++;
+        const h = new Date(c.clicked_at!).getHours();
+        hours[h]!.clicks++;
       });
 
       return hours.map(h => ({
@@ -55,7 +55,7 @@ export function SmartSendTimeCard() {
 
   const hasData = hourlyData.some(h => h.engagement > 0);
   const bestHour = hasData
-    ? hourlyData.reduce((best, curr) => curr.engagement > best.engagement ? curr : best, hourlyData[0])
+    ? hourlyData.reduce((best, curr) => curr.engagement > best!.engagement ? curr : best, hourlyData[0])
     : null;
 
   return (

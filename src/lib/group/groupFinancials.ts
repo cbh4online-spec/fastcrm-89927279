@@ -21,10 +21,10 @@ export interface GroupInvoice {
   amount_paid: number | string | null;
   issue_date: string;
   currency: string | null;
-  invoice_number?: string | null;
-  atcud?: string | null;
-  saft_atcud?: string | null;
-  saft_hash?: string | null;
+  invoice_number?: string | null | undefined;
+  atcud?: string | null | undefined;
+  saft_atcud?: string | null | undefined;
+  saft_hash?: string | null | undefined;
 }
 
 export interface GroupWorkspaceRow {
@@ -130,7 +130,7 @@ export function invoiceFiscalKey(
  */
 export function dedupeGroupInvoices(
   invoices: GroupInvoice[],
-  options: { workspaceNames: Record<string, string>; issuerTaxIds?: Record<string, string | null | undefined>; deprioritizeWorkspaceId?: string | null },
+  options: { workspaceNames: Record<string, string>; issuerTaxIds?: Record<string, string | null | undefined> | undefined; deprioritizeWorkspaceId?: string | null | undefined },
 ): { invoices: GroupInvoice[]; copies: number; net: number; pairs: string[] } {
   const byKey = new Map<string, GroupInvoice[]>();
   for (const inv of invoices) {
@@ -146,9 +146,9 @@ export function dedupeGroupInvoices(
   let net = 0;
   const pairs = new Set<string>();
   for (const list of byKey.values()) {
-    if (list.length === 1) { kept.push(list[0]); continue; }
+    if (list.length === 1) { kept.push(list[0]!); continue; }
     const sorted = [...list].sort((a, b) => (rank(a) < rank(b) ? -1 : 1));
-    kept.push(sorted[0]);
+    kept.push(sorted[0]!);
     for (const extra of sorted.slice(1)) {
       copies += 1;
       if (isCountableInvoice({ id: extra.id, status: extra.status, document_type: extra.document_type, client_name: extra.client_name, total: extra.total })) {
@@ -164,13 +164,13 @@ export function dedupeGroupInvoices(
 export interface GroupFinancialsOptions {
   workspaceNames: Record<string, string>;
   /** NIF dos workspaces incluídos, para reconhecer faturação entre empresas do grupo. */
-  groupTaxIds?: (string | null | undefined)[];
+  groupTaxIds?: (string | null | undefined)[] | undefined;
   /** Quando verdadeiro, a faturação entre empresas do grupo não entra nas somas. */
-  excludeInternal?: boolean;
+  excludeInternal?: boolean | undefined;
   /** NIF de cada workspace (emitente), para reconhecer a mesma fatura em workspaces da mesma empresa. */
-  issuerTaxIds?: Record<string, string | null | undefined>;
+  issuerTaxIds?: Record<string, string | null | undefined> | undefined;
   /** Workspace que consolida: numa fatura repetida, fica a cópia do outro workspace. */
-  deprioritizeWorkspaceId?: string | null;
+  deprioritizeWorkspaceId?: string | null | undefined;
 }
 
 export function computeGroupFinancials(allInvoices: GroupInvoice[], options: GroupFinancialsOptions): GroupFinancials {
@@ -248,7 +248,7 @@ export function computeGroupFinancials(allInvoices: GroupInvoice[], options: Gro
         share: totalNet > 0 ? (w?.net ?? 0) / totalNet : 0,
       };
     })
-    .sort((a, b) => b.net - a.net || a.name.localeCompare(b.name));
+    .sort((a, b) => b.net - a.net || a.name!.localeCompare(b.name!)) as never;
 
   const clients: GroupClientRow[] = Array.from(clientMap.values())
     .map(({ wsNet, ...c }) => ({

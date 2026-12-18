@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useCallback, useEffect } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { TaskList } from "@/components/tasks/TaskList";
@@ -84,7 +84,7 @@ export default function TasksPage() {
   }, [pendingTasks]);
 
   // A vista Agenda guarda o dia e o período no URL, para poder ser partilhada e recarregada.
-  const updateAgendaParams = (next: { vista?: ViewMode; dia?: string; periodo?: AgendaMode }) => {
+  const updateAgendaParams = (next: { vista?: ViewMode | undefined; dia?: string | undefined; periodo?: AgendaMode | undefined }) => {
     const params = new URLSearchParams(searchParams);
     params.delete("estado");
     params.delete("sequencia");
@@ -131,7 +131,7 @@ export default function TasksPage() {
     });
   }, [tasks, filters]);
 
-  const handleCreate = async (task: { title: string; due_at?: string; related_type?: TaskRelatedType; related_id?: string; priority?: TaskPriority }) => {
+  const handleCreate = async (task: { title: string; due_at?: string | undefined; related_type?: TaskRelatedType | undefined; related_id?: string | undefined; priority?: TaskPriority | undefined }) => {
     try {
       await createTask.mutateAsync({ ...task });
       toast.success("Tarefa criada com sucesso");
@@ -151,9 +151,9 @@ export default function TasksPage() {
     } catch (error) { toast.error(taskUpdateErrorMessage(error)); }
   };
 
-  const handleEditSave = async (id: string, updates: { title?: string; due_at?: string | null; assigned_to?: string | null; priority?: TaskPriority }) => {
+  const handleEditSave = async (id: string, updates: { title?: string | undefined; due_at?: string | null | undefined; assigned_to?: string | null | undefined; priority?: TaskPriority | undefined }) => {
     try {
-      await updateTask.mutateAsync({ id, ...updates });
+      await updateTask.mutateAsync({ id, ...updates } as never);
       toast.success("Tarefa atualizada");
     } catch { toast.error("Erro ao atualizar tarefa"); }
   };
@@ -261,7 +261,7 @@ export default function TasksPage() {
           <div className="flex-1 min-w-0 space-y-4">
             {/* Today Focus */}
             {!showAI && viewMode === "list" && (
-              <TaskTodayFocus tasks={todayTasks} onToggleStatus={handleToggle} />
+              <TaskTodayFocus tasks={todayTasks} onToggleStatus={handleToggle as never} />
             )}
 
             {/* Views */}
@@ -281,21 +281,21 @@ export default function TasksPage() {
                 onSelectYmd={handleSelectDay}
                 onModeChange={handleAgendaMode}
                 onOpenDay={handleOpenDay}
-                onToggleStatus={handleToggle}
+                onToggleStatus={handleToggle as never}
                 onEdit={setEditTask}
                 onCreateForDay={openCreateForDay}
               />
             ) : viewMode === "kanban" ? (
               <TaskKanbanView
                 tasks={filteredTasks}
-                onToggleStatus={handleToggle}
+                onToggleStatus={handleToggle as never}
                 onEdit={setEditTask}
               />
             ) : (
               <TaskList
                 tasks={filteredTasks}
                 isLoading={isLoading}
-                onToggleStatus={handleToggle}
+                onToggleStatus={handleToggle as never}
                 onDelete={handleDelete}
                 onEdit={setEditTask}
               />

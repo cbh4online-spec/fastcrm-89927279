@@ -26,7 +26,7 @@ export function StoreCompareBar() {
                 return (
                   <div
                     key={product.id}
-                    className="flex items-center gap-2 bg-muted/50 rounded-lg px-3 py-2 flex-shrink-0"
+                    className="flex items-center gap-2 bg-muted/50 rounded-lg px-3 py-2 shrink-0"
                   >
                     {imageUrl ? (
                       <img
@@ -43,7 +43,7 @@ export function StoreCompareBar() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 flex-shrink-0"
+                      className="h-6 w-6 shrink-0"
                       onClick={() => removeItem(product.id)}
                     >
                       <X className="h-3.5 w-3.5" />
@@ -56,7 +56,7 @@ export function StoreCompareBar() {
               {Array.from({ length: 3 - items.length }).map((_, i) => (
                 <div
                   key={`empty-${i}`}
-                  className="w-[160px] h-14 rounded-lg border-2 border-dashed border-muted-foreground/20 flex items-center justify-center flex-shrink-0"
+                  className="w-[160px] h-14 rounded-lg border-2 border-dashed border-muted-foreground/20 flex items-center justify-center shrink-0"
                 >
                   <span className="text-xs text-muted-foreground">
                     + Adicionar
@@ -66,7 +66,7 @@ export function StoreCompareBar() {
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <Button
                 variant="ghost"
                 size="sm"

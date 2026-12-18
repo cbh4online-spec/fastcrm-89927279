@@ -3,9 +3,9 @@ import { round6 } from "@/lib/invoices/reverseTotals";
 import { DEFAULT_VAT_RATE } from "@/utils/productPricing";
 
 export interface ProductLineInput {
-  base_price?: number | null;
-  tax_included?: boolean | null;
-  tax_rate_estimate_pct?: number | null;
+  base_price?: number | null | undefined;
+  tax_included?: boolean | null | undefined;
+  tax_rate_estimate_pct?: number | null | undefined;
 }
 
 export interface ProductLineResult {

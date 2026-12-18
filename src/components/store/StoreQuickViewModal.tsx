@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ShoppingBag, Minus, Plus, ExternalLink, Star, Check, MessageSquareText } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 
 import { productHasStoreOptions } from "@/lib/store/productOptions";
 import { useStoreAvailabilityDisplay } from "@/hooks/useStoreAvailability";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
@@ -23,7 +23,7 @@ interface StoreQuickViewModalProps {
   product: StoreProduct;
   workspaceSlug: string;
   tierPricing?: any;
-  reviewStats?: Map<string, { sum: number; count: number }>;
+  reviewStats?: Map<string, { sum: number; count: number }> | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -102,7 +102,7 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
               />
             </div>
             {isOutOfStock && (
-              <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
+              <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-xs">
                 <Badge variant="secondary" className="text-sm font-medium px-4 py-1">{availability.label}</Badge>
               </div>
             )}
@@ -159,7 +159,7 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
               <ul className="space-y-1">
                 {product.benefits.slice(0, 3).map((b, i) => (
                   <li key={i} className="flex items-start gap-1.5 text-xs text-muted-foreground">
-                    <Check className="h-3.5 w-3.5 text-primary mt-0.5 flex-shrink-0" />
+                    <Check className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
                     {b}
                   </li>
                 ))}

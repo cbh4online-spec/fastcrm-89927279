@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,7 +22,7 @@ function EarningsCalculator() {
   const [planIdx, setPlanIdx] = useState(1);
   const commission = 0.2;
   const plan = PLANS[planIdx];
-  const monthly = referrals * plan.price * commission;
+  const monthly = referrals * plan!.price * commission;
   const yearly = monthly * 12;
 
   return (
@@ -95,7 +95,7 @@ export default function AffiliatePublicPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Nav */}
-      <nav className="border-b border-border/50 bg-background/80 backdrop-blur-sm sticky top-0 z-50">
+      <nav className="border-b border-border/50 bg-background/80 backdrop-blur-xs sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link to="/" className="text-xl font-bold text-foreground">Fast<span className="text-primary">CRM</span></Link>
           <div className="flex items-center gap-3">

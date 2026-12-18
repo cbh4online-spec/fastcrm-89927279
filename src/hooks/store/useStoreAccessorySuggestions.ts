@@ -11,13 +11,13 @@ import {
 } from "@/lib/store/accessoryRecommendations";
 
 interface Params {
-  productId?: string;
-  workspaceId?: string;
-  name?: string | null;
-  category?: string | null;
-  subcategory?: string | null;
-  price?: number | null;
-  enabled?: boolean;
+  productId?: string | undefined;
+  workspaceId?: string | undefined;
+  name?: string | null | undefined;
+  category?: string | null | undefined;
+  subcategory?: string | null | undefined;
+  price?: number | null | undefined;
+  enabled?: boolean | undefined;
 }
 
 export function useStoreAccessorySuggestions({
@@ -76,7 +76,7 @@ export function useStoreAccessorySuggestions({
           currency: p.currency,
           image: p.images?.[imgIdx] || p.images?.[0] || null,
           category: p.category,
-          subcategory: (p as { subcategory?: string | null }).subcategory ?? null,
+          subcategory: (p as { subcategory?: string | null | undefined }).subcategory ?? null,
           stockStatus: p.stock_status,
           context: [p.short_description || "", contextById.get(p.id) || ""].join(" "),
         };

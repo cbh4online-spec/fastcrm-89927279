@@ -34,9 +34,9 @@ function MentionInput({
   value: string;
   onChange: (v: string) => void;
   onMentionAdd: (userId: string) => void;
-  placeholder?: string;
-  className?: string;
-  autoFocus?: boolean;
+  placeholder?: string | undefined;
+  className?: string | undefined;
+  autoFocus?: boolean | undefined;
 }) {
   const { t } = useTranslation("crm");
   const { data: members = [] } = useWorkspaceMembers();
@@ -176,7 +176,7 @@ function CommentItem({
   currentUserId: string;
   onReply: (id: string) => void;
   onDelete: (id: string) => void;
-  isReply?: boolean;
+  isReply?: boolean | undefined;
 }) {
   const { t } = useTranslation("crm");
   const initials = (comment.profile?.full_name || "U").charAt(0).toUpperCase();

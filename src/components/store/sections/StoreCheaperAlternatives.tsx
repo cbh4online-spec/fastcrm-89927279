@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Package } from "lucide-react";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
@@ -11,7 +11,7 @@ interface StoreCheaperAlternativesProps {
   workspaceSlug: string;
   currentPrice: number;
   /** Versão compacta em lista, para usar dentro do painel de compra. */
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 /** Alternativas mais baratas da mesma categoria (partilhado com o painel de compra). */
@@ -85,7 +85,7 @@ export function StoreCheaperAlternatives({
               to={`/store/${workspaceSlug}/product/${(p as any).store_slug || p.id}`}
               className="flex items-center gap-3 rounded-xl border p-2 transition-colors hover:bg-muted/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <span className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-lg border bg-muted">
+              <span className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border bg-muted">
                 {img ? (
                   <img src={img} alt="" loading="lazy" className="h-full w-full object-cover" />
                 ) : (

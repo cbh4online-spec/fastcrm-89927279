@@ -23,7 +23,7 @@ beforeAll(async () => {
 interface PriceModel {
   base_price: number;          // NET
   compare_at_price: number | null;
-  effective_price?: number | null;
+  effective_price?: number | null | undefined;
   vatRate: number;
 }
 

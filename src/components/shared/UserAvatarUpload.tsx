@@ -16,11 +16,11 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 interface UserAvatarUploadProps {
-  currentAvatarUrl?: string | null;
+  currentAvatarUrl?: string | null | undefined;
   userName: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
-  className?: string;
-  onAvatarChange?: (url: string | null) => void;
+  size?: 'sm' | 'md' | 'lg' | 'xl' | undefined;
+  className?: string | undefined;
+  onAvatarChange?: ((url: string | null) => void) | undefined;
 }
 
 const sizeClasses = {

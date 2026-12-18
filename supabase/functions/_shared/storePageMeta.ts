@@ -20,31 +20,31 @@ import { isCustomDomainPathAllowed } from "./storeHost.ts";
 import { STORE_PRIVATE_PATHS, storePublicBase, type PublicFilesStore } from "./storePublicFiles.ts";
 
 export interface PageMetaStore extends PublicFilesStore {
-  logo_url?: string | null;
-  banner_url?: string | null;
+  logo_url?: string | null | undefined;
+  banner_url?: string | null | undefined;
 }
 
 export interface PageMetaProduct extends AvailabilityFacts {
   id: string;
   name: string | null;
   store_slug: string | null;
-  short_description?: string | null;
-  seo_title?: string | null;
-  seo_description?: string | null;
+  short_description?: string | null | undefined;
+  seo_title?: string | null | undefined;
+  seo_description?: string | null | undefined;
   /** Descrição curta do AI Commerce (só quando ativo), usada como a ficha a usa. */
-  ai_short_description?: string | null;
-  base_price?: number | string | null;
-  currency?: string | null;
-  price_on_request?: boolean | null;
-  images?: string[] | null;
-  primary_image_index?: number | null;
-  sku?: string | null;
-  mpn?: string | null;
-  brand?: string | null;
-  gtin?: string | null;
-  barcode?: string | null;
-  schema_type?: string | null;
-  canonical_url?: string | null;
+  ai_short_description?: string | null | undefined;
+  base_price?: number | string | null | undefined;
+  currency?: string | null | undefined;
+  price_on_request?: boolean | null | undefined;
+  images?: string[] | null | undefined;
+  primary_image_index?: number | null | undefined;
+  sku?: string | null | undefined;
+  mpn?: string | null | undefined;
+  brand?: string | null | undefined;
+  gtin?: string | null | undefined;
+  barcode?: string | null | undefined;
+  schema_type?: string | null | undefined;
+  canonical_url?: string | null | undefined;
 }
 
 export type StorePageRoute =
@@ -105,7 +105,7 @@ export function parseStorePagePath(pathname: string, store: PageMetaStore): Stor
   if (rest[0] === "product" && rest[1]) return { kind: "product", ref: decodeSegment(rest[1]) };
   const tail = `${rest.join("/")}/`;
   const isPrivate = STORE_PRIVATE_PATHS.some((p) => tail.startsWith(p.endsWith("/") ? p : `${p}/`));
-  return isPrivate ? { kind: "private", path } : { kind: "page", path, section: rest[0] };
+  return isPrivate ? { kind: "private", path } : { kind: "page", path, section: rest[0]! };
 }
 
 function imageMeta(url: string, width: string, height: string, alt: string | null): StorePageMeta["image"] {
@@ -261,7 +261,7 @@ export function buildProductPageMeta(store: PageMetaStore, product: PageMetaProd
 }
 
 function imageType(url: string): string {
-  const path = url.split("?")[0].toLowerCase();
+  const path = url.split("?")[0]!.toLowerCase();
   return path.endsWith(".png") ? "image/png" : path.endsWith(".webp") ? "image/webp" : "image/jpeg";
 }
 

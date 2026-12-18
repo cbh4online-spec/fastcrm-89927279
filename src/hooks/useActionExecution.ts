@@ -31,14 +31,14 @@ export interface ActionExecution {
 export interface ExecuteActionParams {
   action_type: string;
   title: string;
-  description?: string;
-  payload?: Record<string, unknown>;
-  source_type?: string;
-  source_id?: string;
-  entity_type?: string;
-  entity_id?: string;
-  execution_mode?: string;
-  correlation_id?: string;
+  description?: string | undefined;
+  payload?: Record<string, unknown> | undefined;
+  source_type?: string | undefined;
+  source_id?: string | undefined;
+  entity_type?: string | undefined;
+  entity_id?: string | undefined;
+  execution_mode?: string | undefined;
+  correlation_id?: string | undefined;
 }
 
 export function useExecuteAction() {
@@ -94,9 +94,9 @@ export function useActionExecutions(filters?: Record<string, string>) {
         .order('created_at', { ascending: false })
         .limit(50);
 
-      if (filters?.status) query = query.eq('status', filters.status);
-      if (filters?.source_type) query = query.eq('source_type', filters.source_type);
-      if (filters?.action_type) query = query.eq('action_type', filters.action_type);
+      if (filters?.["status"]) query = query.eq('status', filters["status"]);
+      if (filters?.["source_type"]) query = query.eq('source_type', filters["source_type"]);
+      if (filters?.["action_type"]) query = query.eq('action_type', filters["action_type"]);
 
       const { data, error } = await query;
       if (error) throw error;
@@ -215,7 +215,7 @@ export function useRejectAction() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ approvalId, notes }: { approvalId: string; notes?: string }) => {
+    mutationFn: async ({ approvalId, notes }: { approvalId: string; notes?: string | undefined }) => {
       if (!currentWorkspace?.id || !user?.id) throw new Error('No context');
 
       await supabase

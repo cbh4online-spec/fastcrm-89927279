@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { AIProviderSettings } from "./AIProviderSettings";
 import { SettingsSection, SettingsItem } from "../SettingsSection";
 import { Button } from "@/components/ui/button";
@@ -28,8 +28,8 @@ import { LeadRoutingConfig } from "@/components/plg/LeadRoutingConfig";
 import { RecommendationConfigPanel } from "./RecommendationConfigPanel";
 
 interface AutomationAISettingsProps {
-  searchQuery?: string;
-  matchedSections?: Set<string>;
+  searchQuery?: string | undefined;
+  matchedSections?: Set<string> | undefined;
 }
 
 export function AutomationAISettings({ searchQuery = "", matchedSections }: AutomationAISettingsProps) {

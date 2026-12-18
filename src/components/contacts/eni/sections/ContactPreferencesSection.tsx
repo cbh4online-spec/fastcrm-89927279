@@ -9,7 +9,7 @@ import { format } from "date-fns";
 interface ContactPreferencesSectionProps {
   contact: ENIContact;
   onFieldChange: (field: keyof ENIContact, value: unknown) => void;
-  editable?: boolean;
+  editable?: boolean | undefined;
 }
 
 export function ContactPreferencesSection({ contact, onFieldChange, editable = true }: ContactPreferencesSectionProps) {
@@ -38,7 +38,7 @@ export function ContactPreferencesSection({ contact, onFieldChange, editable = t
             <div className="flex items-center gap-2">
               <Mail className="h-3.5 w-3.5 text-muted-foreground" />
               <Switch
-                checked={!!prefs.email}
+                checked={!!prefs["email"]}
                 onCheckedChange={() => togglePref('email')}
                 disabled={!editable}
               />
@@ -47,7 +47,7 @@ export function ContactPreferencesSection({ contact, onFieldChange, editable = t
             <div className="flex items-center gap-2">
               <Phone className="h-3.5 w-3.5 text-muted-foreground" />
               <Switch
-                checked={!!prefs.phone}
+                checked={!!prefs["phone"]}
                 onCheckedChange={() => togglePref('phone')}
                 disabled={!editable}
               />
@@ -56,7 +56,7 @@ export function ContactPreferencesSection({ contact, onFieldChange, editable = t
             <div className="flex items-center gap-2">
               <MessageSquare className="h-3.5 w-3.5 text-muted-foreground" />
               <Switch
-                checked={!!prefs.whatsapp}
+                checked={!!prefs["whatsapp"]}
                 onCheckedChange={() => togglePref('whatsapp')}
                 disabled={!editable}
               />

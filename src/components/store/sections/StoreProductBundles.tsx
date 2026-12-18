@@ -137,7 +137,7 @@ export function StoreProductBundles({ productId, workspaceId }: StoreProductBund
                 const img = p.images?.[idx] || p.images?.[0];
                 return (
                   <li key={p.id} className="flex items-center gap-3 text-sm">
-                    <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-lg border bg-muted">
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border bg-muted">
                       {img ? (
                         <img src={img} alt={p.name} className="h-full w-full object-cover" loading="lazy" />
                       ) : (

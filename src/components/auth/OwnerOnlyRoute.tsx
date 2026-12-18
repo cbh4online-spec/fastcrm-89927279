@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { isOwnerWorkspace } from "@/config/ownerOnlyRoutes";
 import { Lock } from "lucide-react";
@@ -7,7 +7,7 @@ import { Lock } from "lucide-react";
 interface OwnerOnlyRouteProps {
   children: ReactNode;
   /** Quando true, redireciona para /dashboard em vez de mostrar mensagem */
-  redirect?: boolean;
+  redirect?: boolean | undefined;
 }
 
 /**

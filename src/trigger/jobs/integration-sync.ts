@@ -104,8 +104,8 @@ export interface SyncDetails {
   itemsSynced: number;
   itemsFailed: number;
   itemsSkipped: number;
-  lastSyncedId?: string;
-  cursor?: string;
+  lastSyncedId?: string | undefined;
+  cursor?: string | undefined;
   hasMore: boolean;
 }
 
@@ -117,21 +117,21 @@ export function validateIntegrationSyncPayload(payload: unknown): payload is Int
   
   const p = payload as Record<string, unknown>;
   
-  if (p.jobType !== 'integration-sync') return false;
-  if (!p.workspaceId || typeof p.workspaceId !== 'string') return false;
-  if (!p.inputData || typeof p.inputData !== 'object') return false;
+  if (p["jobType"] !== 'integration-sync') return false;
+  if (!p["workspaceId"] || typeof p["workspaceId"] !== 'string') return false;
+  if (!p["inputData"] || typeof p["inputData"] !== 'object') return false;
   
-  const inputData = p.inputData as Record<string, unknown>;
+  const inputData = p["inputData"] as Record<string, unknown>;
   
   // Validate integration type
   const validTypes = Object.keys(INTEGRATION_CONFIGS);
-  if (!inputData.integrationType || !validTypes.includes(inputData.integrationType as string)) {
+  if (!inputData["integrationType"] || !validTypes.includes(inputData["integrationType"] as string)) {
     return false;
   }
   
   // Validate operation for the integration type
-  const config = INTEGRATION_CONFIGS[inputData.integrationType as IntegrationType];
-  if (!inputData.operation || !config.supportedOperations.includes(inputData.operation as IntegrationOperation)) {
+  const config = INTEGRATION_CONFIGS[inputData["integrationType"] as IntegrationType];
+  if (!inputData["operation"] || !config.supportedOperations.includes(inputData["operation"] as IntegrationOperation)) {
     return false;
   }
   
@@ -278,7 +278,7 @@ export function buildWebhookSignature(
  */
 export function parseWebhookTimestamp(signatureHeader: string): number | null {
   const match = signatureHeader.match(/t=(\d+)/);
-  return match ? parseInt(match[1], 10) : null;
+  return match ? parseInt(match[1]!, 10) : null;
 }
 
 /**

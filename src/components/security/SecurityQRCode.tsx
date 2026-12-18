@@ -10,13 +10,13 @@ interface Props {
   entityType: "site" | "system" | "device";
   entityId: string;
   label: string;
-  sublabel?: string;
+  sublabel?: string | undefined;
   /** Base URL for the QR code */
-  baseUrl?: string;
+  baseUrl?: string | undefined;
   /** Size variant */
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | undefined;
   /** Show inline (card) or just button that opens dialog */
-  inline?: boolean;
+  inline?: boolean | undefined;
 }
 
 function getEntityPath(entityType: string, entityId: string) {
@@ -135,7 +135,7 @@ export function SecurityQRCode({ entityType, entityId, label, sublabel, baseUrl,
           <div className="flex flex-col items-center gap-4" ref={printRef}>
             <div className="qr-card" style={{ textAlign: "center" }}>
               <div className="mb-3">
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground bg-muted px-2 py-0.5 rounded">
+                <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground bg-muted px-2 py-0.5 rounded-xs">
                   {entityLabels[entityType]}
                 </span>
               </div>
@@ -160,7 +160,7 @@ export function SecurityQRCode({ entityType, entityId, label, sublabel, baseUrl,
 }
 
 /** Batch QR code generator for printing multiple labels */
-export function SecurityQRBatchPrint({ items, entityType }: { items: { id: string; label: string; sublabel?: string }[]; entityType: "site" | "system" | "device" }) {
+export function SecurityQRBatchPrint({ items, entityType }: { items: { id: string; label: string; sublabel?: string | undefined }[]; entityType: "site" | "system" | "device" }) {
   const entityLabels: Record<string, string> = { site: "Local", system: "Sistema", device: "Dispositivo" };
 
   const handleBatchPrint = () => {

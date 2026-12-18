@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import {
   CommandDialog,
@@ -16,8 +16,8 @@ import { useSavedViews, SavedView } from "@/hooks/useSavedViews";
 interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSelectView?: (view: SavedView) => void;
-  onCreateDeal?: () => void;
+  onSelectView?: ((view: SavedView) => void) | undefined;
+  onCreateDeal?: (() => void) | undefined;
 }
 
 const NAV_ITEMS = [

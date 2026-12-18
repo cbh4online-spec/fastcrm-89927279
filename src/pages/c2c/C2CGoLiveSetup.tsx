@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -232,7 +232,7 @@ export default function C2CGoLiveSetup() {
                 {/* Live preview badge */}
                 {cameraOn && (
                   <div className="absolute top-4 left-4">
-                    <Badge className="bg-red-600/80 text-white border-0 gap-1.5 backdrop-blur-sm">
+                    <Badge className="bg-red-600/80 text-white border-0 gap-1.5 backdrop-blur-xs">
                       <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
                       PRÉ-VISUALIZAÇÃO
                     </Badge>
@@ -242,7 +242,7 @@ export default function C2CGoLiveSetup() {
                 {/* Title overlay preview */}
                 {cameraOn && title && (
                   <div className="absolute bottom-4 left-4 right-4">
-                    <div className="bg-black/60 backdrop-blur-sm rounded-lg px-4 py-2">
+                    <div className="bg-black/60 backdrop-blur-xs rounded-lg px-4 py-2">
                       <p className="text-white font-semibold text-sm truncate">{title}</p>
                       {category && (
                         <p className="text-white/60 text-xs">{category}</p>
@@ -327,10 +327,10 @@ export default function C2CGoLiveSetup() {
                             <img
                               src={listing.photos[0]}
                               alt={listing.title}
-                              className="w-10 h-10 rounded object-cover"
+                              className="w-10 h-10 rounded-xs object-cover"
                             />
                           ) : (
-                            <div className="w-10 h-10 rounded bg-muted flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xs bg-muted flex items-center justify-center">
                               <ImageIcon className="h-4 w-4 text-muted-foreground" />
                             </div>
                           )}

@@ -85,7 +85,7 @@ export function useMarkGoal() {
   const wsId = currentWorkspace?.id;
 
   return useMutation({
-    mutationFn: async ({ goalKey, source = "manual" }: { goalKey: string; source?: "manual" | "auto" | "admin" }) => {
+    mutationFn: async ({ goalKey, source = "manual" }: { goalKey: string; source?: "manual" | "auto" | "admin" | undefined }) => {
       if (!wsId) throw new Error("No workspace");
       const { error } = await supabase.rpc("mark_activation_goal" as any, {
         _workspace_id: wsId,

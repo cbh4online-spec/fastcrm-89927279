@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Package, Clock } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import type { RecentlyViewedItem } from "@/hooks/useRecentlyViewed";
@@ -7,7 +7,7 @@ import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 interface StoreRecentlyViewedProps {
   items: RecentlyViewedItem[];
   workspaceSlug: string;
-  currentProductId?: string;
+  currentProductId?: string | undefined;
 }
 
 export function StoreRecentlyViewed({ items, workspaceSlug, currentProductId }: StoreRecentlyViewedProps) {
@@ -26,7 +26,7 @@ export function StoreRecentlyViewed({ items, workspaceSlug, currentProductId }: 
             <Link
               key={item.id}
               to={`/store/${workspaceSlug}/product/${item.id}`}
-              className="flex-shrink-0 w-36 group"
+              className="shrink-0 w-36 group"
             >
               <div className="h-36 w-36 rounded-xl overflow-hidden bg-muted border transition-shadow group-hover:shadow-md">
                 {item.image ? (

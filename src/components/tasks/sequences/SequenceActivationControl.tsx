@@ -7,10 +7,10 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { isSequenceStepInvalid, sequenceDisplayState, type SequenceMessageStep } from "@/lib/tasks/taskSequenceEditor";
 
 interface Props {
-  sequence: { name: string; is_active?: boolean | null; archived_at?: string | null };
+  sequence: { name: string; is_active?: boolean | null | undefined; archived_at?: string | null | undefined };
   steps: SequenceMessageStep[];
   enrolled: number;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   onChange: (active: boolean) => void;
 }
 export function SequenceActivationControl({ sequence, steps, enrolled, disabled, onChange }: Props) {

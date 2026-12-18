@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -66,7 +66,7 @@ export default function PublicInvoicePayPage() {
   });
 
   const payMutation = useMutation({
-    mutationFn: async (input: { method: MethodId; mbway_phone?: string }) => {
+    mutationFn: async (input: { method: MethodId; mbway_phone?: string | undefined }) => {
       const supabaseUrl = (import.meta as any).env.VITE_SUPABASE_URL;
       const r = await fetch(`${supabaseUrl}/functions/v1/invoice-pay-public`, {
         method: "POST",

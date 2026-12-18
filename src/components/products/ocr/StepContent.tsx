@@ -10,7 +10,7 @@ interface Props {
   content: ProductContentData;
   onChange: (c: ProductContentData) => void;
   onGenerate: () => void;
-  generateCost?: number;
+  generateCost?: number | undefined;
 }
 
 export function StepContent({ content, onChange, onGenerate, generateCost = 0 }: Props) {

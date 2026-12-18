@@ -23,7 +23,7 @@ export interface Urgency {
 export interface DropOffRisk {
   level: "high" | "medium" | "low";
   factors: string[];
-  daysInactive?: number;
+  daysInactive?: number | undefined;
 }
 
 export interface SuggestedNextStep {
@@ -43,19 +43,19 @@ export interface ConversationIntelligence {
 }
 
 export interface LeadData {
-  name?: string;
-  email?: string;
-  phone?: string;
-  status?: string;
-  source?: string;
-  tags?: string[];
+  name?: string | undefined;
+  email?: string | undefined;
+  phone?: string | undefined;
+  status?: string | undefined;
+  source?: string | undefined;
+  tags?: string[] | undefined;
 }
 
 export interface OpportunityData {
-  title?: string;
-  value?: number;
-  stage?: string;
-  status?: string;
+  title?: string | undefined;
+  value?: number | undefined;
+  stage?: string | undefined;
+  status?: string | undefined;
 }
 
 export function useConversationIntelligence() {

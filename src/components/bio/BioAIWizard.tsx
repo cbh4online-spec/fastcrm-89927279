@@ -333,7 +333,7 @@ export function BioAIWizard({ open, onOpenChange, onPageCreated }: BioAIWizardPr
     },
   ];
 
-  const LoadingIcon = LOADING_MESSAGES[loadingMsg].icon;
+  const LoadingIcon = LOADING_MESSAGES[loadingMsg]!.icon;
 
   return (
     <Dialog
@@ -378,9 +378,9 @@ export function BioAIWizard({ open, onOpenChange, onPageCreated }: BioAIWizardPr
                   exit="exit"
                   transition={{ duration: 0.25, ease: "easeInOut" }}
                 >
-                  <h3 className="text-xl font-bold mb-1">{stepsConfig[step].title}</h3>
-                  <p className="text-sm text-muted-foreground mb-5">{stepsConfig[step].subtitle}</p>
-                  {stepsConfig[step].content}
+                  <h3 className="text-xl font-bold mb-1">{stepsConfig[step]!.title}</h3>
+                  <p className="text-sm text-muted-foreground mb-5">{stepsConfig[step]!.subtitle}</p>
+                  {stepsConfig[step]!.content}
                 </motion.div>
               </AnimatePresence>
             </div>
@@ -448,7 +448,7 @@ export function BioAIWizard({ open, onOpenChange, onPageCreated }: BioAIWizardPr
                   transition={{ duration: 0.3 }}
                   className="text-sm text-muted-foreground"
                 >
-                  {LOADING_MESSAGES[loadingMsg].text}
+                  {LOADING_MESSAGES[loadingMsg]!.text}
                 </motion.p>
               </AnimatePresence>
             </div>

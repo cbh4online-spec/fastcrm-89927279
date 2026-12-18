@@ -6,7 +6,7 @@ const ENSI_FORM_ID = "29967420322844561";
 
 type EnsiContactCardProps = {
   contactId: string;
-  workspaceId?: string;
+  workspaceId?: string | undefined;
 };
 
 export function EnsiContactCard({ contactId, workspaceId }: EnsiContactCardProps) {

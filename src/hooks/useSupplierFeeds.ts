@@ -39,8 +39,8 @@ export interface SupplierFeedLog {
   started_at: string;
   completed_at: string | null;
   /** Resumo da sincronização diária (supplier-feed-daily-sync); null nas sincronizações antigas. */
-  summary?: SyncSummary | null;
-  trigger?: string | null;
+  summary?: SyncSummary | null | undefined;
+  trigger?: string | null | undefined;
 }
 
 export interface FeedSyncSummary {

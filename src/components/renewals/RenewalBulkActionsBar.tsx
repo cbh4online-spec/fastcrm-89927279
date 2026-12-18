@@ -32,14 +32,14 @@ export interface SyncStripeResult {
   synced: number;
   failed: number;
   auto_linked: number;
-  not_linked?: { reason: string }[];
+  not_linked?: { reason: string }[] | undefined;
   /** Novos subscritores do Stripe que passaram a ter contrato no FastCRM. */
-  imported?: number;
-  import_skipped?: { reason: string }[];
-  import_pending?: number;
-  import_state?: string;
-  contacts_created?: number;
-  companies_created?: number;
+  imported?: number | undefined;
+  import_skipped?: { reason: string }[] | undefined;
+  import_pending?: number | undefined;
+  import_state?: string | undefined;
+  contacts_created?: number | undefined;
+  companies_created?: number | undefined;
   results: any[];
 }
 
@@ -162,7 +162,7 @@ export function RenewalBulkActionsBar({ selectedIds, onClear }: Props) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card px-4 py-2.5 shadow-sm">
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card px-4 py-2.5 shadow-xs">
         <span className="text-sm font-semibold text-foreground">
           {n} {n === 1 ? "contrato selecionado" : "contratos selecionados"}
         </span>

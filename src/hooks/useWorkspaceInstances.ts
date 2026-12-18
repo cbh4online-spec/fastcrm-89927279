@@ -16,7 +16,7 @@ export interface WorkspaceInstance {
   workspaces?: {
     name: string;
     slug: string;
-  };
+  } | undefined;
 }
 
 export function useWorkspaceInstances() {
@@ -43,8 +43,8 @@ export function useWorkspaceInstances() {
       workspace_id: string;
       supabase_url: string;
       supabase_anon_key: string;
-      status?: WorkspaceStatus;
-      metadata?: Record<string, unknown>;
+      status?: WorkspaceStatus | undefined;
+      metadata?: Record<string, unknown> | undefined;
     }) => {
       const { data, error } = await supabase
         .from("workspace_instances")
@@ -54,7 +54,7 @@ export function useWorkspaceInstances() {
           supabase_anon_key: instance.supabase_anon_key,
           status: instance.status,
           metadata: instance.metadata as unknown as Record<string, never>,
-        })
+        } as never)
         .select()
         .single();
 
@@ -80,15 +80,15 @@ export function useWorkspaceInstances() {
       metadata,
     }: Partial<WorkspaceInstance> & { id: string }) => {
       const updateData: Record<string, unknown> = {};
-      if (workspace_id !== undefined) updateData.workspace_id = workspace_id;
-      if (supabase_url !== undefined) updateData.supabase_url = supabase_url;
-      if (supabase_anon_key !== undefined) updateData.supabase_anon_key = supabase_anon_key;
-      if (status !== undefined) updateData.status = status;
-      if (metadata !== undefined) updateData.metadata = metadata;
+      if (workspace_id !== undefined) updateData["workspace_id"] = workspace_id;
+      if (supabase_url !== undefined) updateData["supabase_url"] = supabase_url;
+      if (supabase_anon_key !== undefined) updateData["supabase_anon_key"] = supabase_anon_key;
+      if (status !== undefined) updateData["status"] = status;
+      if (metadata !== undefined) updateData["metadata"] = metadata;
 
       const { data, error } = await supabase
         .from("workspace_instances")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();

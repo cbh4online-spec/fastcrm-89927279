@@ -1,5 +1,5 @@
 import { lazy, useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { customDomainCandidates, isPlatformHost } from "@/lib/store/storeHost";
 
@@ -28,7 +28,7 @@ export default function HostAwareHome() {
           .not("store_slug", "is", null)
           .limit(1)
           .maybeSingle();
-        if (!cancelled) setStoreSlug((data as { store_slug?: string | null } | null)?.store_slug || null);
+        if (!cancelled) setStoreSlug((data as { store_slug?: string | null | undefined } | null)?.store_slug || null);
       } catch {
         if (!cancelled) setStoreSlug(null);
       }

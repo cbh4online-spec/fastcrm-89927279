@@ -8,7 +8,7 @@ interface StoreStickyAddToCartProps {
   name: string;
   price: number;
   currency: string;
-  image?: string;
+  image?: string | undefined;
   isOutOfStock: boolean;
   onAddToCart: () => void;
   /** Ref to the original add-to-cart button to track visibility */
@@ -30,7 +30,7 @@ export function StoreStickyAddToCart({
     if (!el) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => setVisible(!entry.isIntersecting),
+      ([entry]) => setVisible(!entry!.isIntersecting),
       { threshold: 0 }
     );
     observer.observe(el);
@@ -45,13 +45,13 @@ export function StoreStickyAddToCart({
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: -60, opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed top-16 left-0 right-0 z-40 border-b bg-background/95 backdrop-blur-lg shadow-sm"
+          className="fixed top-16 left-0 right-0 z-40 border-b bg-background/95 backdrop-blur-lg shadow-xs"
         >
           <div className="container mx-auto px-4 py-2.5 flex items-center gap-3">
             {image ? (
-              <img src={image} alt={name} className="h-10 w-10 rounded-lg object-cover border flex-shrink-0" />
+              <img src={image} alt={name} className="h-10 w-10 rounded-lg object-cover border shrink-0" />
             ) : (
-              <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+              <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center shrink-0">
                 <Package className="h-5 w-5 text-muted-foreground/30" />
               </div>
             )}
@@ -61,7 +61,7 @@ export function StoreStickyAddToCart({
             </div>
             <Button
               size="sm"
-              className="gap-2 flex-shrink-0"
+              className="gap-2 shrink-0"
               onClick={onAddToCart}
               disabled={isOutOfStock}
             >

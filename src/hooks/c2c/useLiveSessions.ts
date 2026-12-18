@@ -4,15 +4,15 @@ import { useEffect, useRef } from "react";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type LiveSession = Tables<"live_sessions"> & {
-  seller_name?: string;
-  seller_avatar?: string;
+  seller_name?: string | undefined;
+  seller_avatar?: string | undefined;
 };
 
 export type LiveProduct = Tables<"live_products">;
 export type LiveOrder = Tables<"live_orders">;
 export type LiveChatMessage = Tables<"live_chat_messages"> & {
-  user_name?: string;
-  user_avatar?: string;
+  user_name?: string | undefined;
+  user_avatar?: string | undefined;
 };
 
 // ─── Live Sessions ───
@@ -118,9 +118,9 @@ export function useCreateLiveSession() {
     mutationFn: async (input: {
       workspace_id: string;
       title: string;
-      description?: string;
-      type?: string;
-      thumbnail_url?: string;
+      description?: string | undefined;
+      type?: string | undefined;
+      thumbnail_url?: string | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Não autenticado");
@@ -212,10 +212,10 @@ export function useLiveProducts(sessionId?: string) {
 export function useAddLiveProduct() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { live_session_id: string; product_id: string; order_index?: number }) => {
+    mutationFn: async (input: { live_session_id: string; product_id: string; order_index?: number | undefined }) => {
       const { error } = await supabase
         .from("live_products")
-        .insert(input);
+        .insert(input as never);
       if (error) throw error;
     },
     onSuccess: (_, vars) => {

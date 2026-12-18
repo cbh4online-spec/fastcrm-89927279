@@ -20,8 +20,8 @@ export function useModuleInstall() {
       return data as {
         allowed: boolean;
         action: string;
-        currentPlan?: string;
-        requiredPlan?: string;
+        currentPlan?: string | undefined;
+        requiredPlan?: string | undefined;
         module: { id: string; slug: string; name: string; pricing_model: string; price_eur: number };
       };
     },
@@ -29,7 +29,7 @@ export function useModuleInstall() {
 
   // Install module (handles free/included/monthly)
   const installModule = useMutation({
-    mutationFn: async (input: string | { moduleId: string; billing?: "monthly" | "one_time" }) => {
+    mutationFn: async (input: string | { moduleId: string; billing?: "monthly" | "one_time" | undefined }) => {
       if (!workspaceId) throw new Error("Workspace não encontrado");
       const { moduleId, billing = "monthly" } = typeof input === "string" ? { moduleId: input } : input;
       const { data, error } = await supabase.functions.invoke("module-checkout", {
@@ -37,7 +37,7 @@ export function useModuleInstall() {
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      return data as { success?: boolean; url?: string; action?: string; message?: string };
+      return data as { success?: boolean | undefined; url?: string | undefined; action?: string | undefined; message?: string | undefined };
     },
     onSuccess: (data) => {
       if (data.url) {

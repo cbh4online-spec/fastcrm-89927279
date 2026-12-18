@@ -52,7 +52,7 @@ export function useSiteClone() {
           body: { url, includeSubdomains },
         });
         if (error) throw error;
-        const payload = data as DiscoverResult & { error?: string };
+        const payload = data as DiscoverResult & { error?: string | undefined };
         if (payload?.error) throw new Error(payload.error);
         setDiscovery(payload);
         return payload;
@@ -71,10 +71,10 @@ export function useSiteClone() {
     async (params: {
       sourceUrl: string;
       pages: string[];
-      name?: string;
-      keepScripts?: boolean;
-      includeSubdomains?: boolean;
-      designTokens?: Record<string, unknown>;
+      name?: string | undefined;
+      keepScripts?: boolean | undefined;
+      includeSubdomains?: boolean | undefined;
+      designTokens?: Record<string, unknown> | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Workspace não selecionado");
       setError(null);
@@ -103,7 +103,7 @@ export function useSiteClone() {
           headers: { "x-correlation-id": correlationId },
         });
         if (error) throw error;
-        const payload = data as { site_id?: string; asset_id?: string; pages_total?: number; error?: string };
+        const payload = data as { site_id?: string | undefined; asset_id?: string | undefined; pages_total?: number | undefined; error?: string | undefined };
         if (payload?.error) throw new Error(payload.error);
         if (!payload.site_id) throw new Error("Resposta inválida");
         setSiteId(payload.site_id);
@@ -130,12 +130,12 @@ export function useSiteClone() {
         (payload) => {
           const row = payload.new as Record<string, unknown>;
           setProgress({
-            pages_total: Number(row.pages_total ?? 0),
-            pages_done: Number(row.pages_done ?? 0),
-            pages_failed: Number(row.pages_failed ?? 0),
-            status: String(row.status ?? "cloning"),
+            pages_total: Number(row["pages_total"] ?? 0),
+            pages_done: Number(row["pages_done"] ?? 0),
+            pages_failed: Number(row["pages_failed"] ?? 0),
+            status: String(row["status"] ?? "cloning"),
           });
-          if (row.status === "completed" || row.status === "failed") {
+          if (row["status"] === "completed" || row["status"] === "failed") {
             setCloning(false);
           }
         },

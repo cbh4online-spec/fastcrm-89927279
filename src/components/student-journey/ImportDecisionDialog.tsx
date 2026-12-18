@@ -25,7 +25,7 @@ interface Props {
 export function ImportDecisionDialog({ open, onOpenChange, workspaceId, cohortId, batch, row, preview, onSaved }: Props) {
   const okContacts = acceptableContacts(preview);
   const blocked = preview.contacts.filter((c) => !okContacts.includes(c));
-  const [contact, setContact] = useState<string>(preview.resolution?.contact ?? (okContacts.length === 1 ? okContacts[0].id : preview.contacts.length ? "" : "new"));
+  const [contact, setContact] = useState<string>(preview.resolution?.contact ?? (okContacts.length === 1 ? okContacts[0]!.id : preview.contacts.length ? "" : "new"));
   const [profile, setProfile] = useState<string>(preview.resolution?.profile ?? "");
   const [legacy, setLegacy] = useState<string>(preview.resolution?.legacy ?? "");
   const [reason, setReason] = useState("");
@@ -45,7 +45,7 @@ export function ImportDecisionDialog({ open, onOpenChange, workspaceId, cohortId
       _decision: { contact, profile, cohort_id: cohortId, legacy: needsLegacy ? legacy || null : null }, _reason: reason.trim(),
     });
     setBusy(false);
-    if (error) { toast.error(error.message.replace(/^Decisão recusada: /, "Recusado: ").replace(/(conflict:\w+|[a-z_]+_[a-z_]+)$/, (m) => reasonLabel(m))); return; }
+    if (error) { toast.error(error.message.replace(/^Decisão recusada: /, "Recusado: ").replace(/(conflict:\w+|[a-z_]+_[a-z_]+)$/, (m: any) => reasonLabel(m))); return; }
     toast.success("Decisão registada."); onSaved();
   }
 

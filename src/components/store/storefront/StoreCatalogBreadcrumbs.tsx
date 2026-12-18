@@ -1,13 +1,13 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { ChevronRight } from "lucide-react";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 
 interface StoreCatalogBreadcrumbsProps {
   wsSlug: string;
-  storeName?: string;
-  categoryName?: string | null;
-  search?: string;
+  storeName?: string | undefined;
+  categoryName?: string | null | undefined;
+  search?: string | undefined;
 }
 
 export function StoreCatalogBreadcrumbs({

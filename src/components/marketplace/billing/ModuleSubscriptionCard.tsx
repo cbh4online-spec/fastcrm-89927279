@@ -7,12 +7,12 @@ import { ModuleSubscriptionInfo } from "@/hooks/useModuleBilling";
 
 interface ModuleSubscriptionCardProps {
   subscription: ModuleSubscriptionInfo | null;
-  moduleName?: string;
-  modulePrice?: number;
-  isLoading?: boolean;
-  onSubscribe?: () => void;
-  onManage?: () => void;
-  className?: string;
+  moduleName?: string | undefined;
+  modulePrice?: number | undefined;
+  isLoading?: boolean | undefined;
+  onSubscribe?: (() => void) | undefined;
+  onManage?: (() => void) | undefined;
+  className?: string | undefined;
 }
 
 export function ModuleSubscriptionCard({

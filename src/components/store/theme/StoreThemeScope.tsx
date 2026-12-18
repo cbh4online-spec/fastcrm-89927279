@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Outlet, useParams } from "react-router-dom";
+import { Outlet, useParams } from "@/lib/router-compat";
 import { useTheme } from "next-themes";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { useProductPageConfig } from "@/hooks/store/useProductPageConfig";

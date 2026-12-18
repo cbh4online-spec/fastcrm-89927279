@@ -15,21 +15,21 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface StoreCatalogSectionProps {
-  totalCount?: number;
+  totalCount?: number | undefined;
   products: any[];
   allProducts: any[];
   categories: any[];
   filters: StoreFilters;
   onFiltersChange: (filters: StoreFilters) => void;
   search: string;
-  onClearSearch?: () => void;
+  onClearSearch?: (() => void) | undefined;
   isLoading: boolean;
   isFiltering: boolean;
   showHero: boolean;
   wsSlug: string;
   wsId: string;
-  storeName?: string;
-  brandFacets?: { value: string; count: number }[];
+  storeName?: string | undefined;
+  brandFacets?: { value: string; count: number }[] | undefined;
   tierPricing: any;
   reviewStats: any;
   salesCounts: any;

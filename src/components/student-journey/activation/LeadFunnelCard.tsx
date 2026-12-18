@@ -12,13 +12,13 @@ import {
   ChevronRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import type { LeadFunnelItem } from "@/types/sjActivation";
 import { LIFECYCLE_STAGE_CONFIG } from "@/types/studentJourney";
 
 interface LeadFunnelCardProps {
   leads: LeadFunnelItem[];
-  maxItems?: number;
+  maxItems?: number | undefined;
 }
 
 const FUNNEL_STAGE_CONFIG = {

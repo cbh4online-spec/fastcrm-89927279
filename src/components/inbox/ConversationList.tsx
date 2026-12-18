@@ -173,19 +173,19 @@ type SimplifiedTab = "requires_response" | "follow_up" | "active" | "resolved";
 interface ConversationListProps {
   selectedId: string | null;
   onSelect: (id: string) => void;
-  defaultChannel?: ConversationChannel | null;
-  categoryFilter?: InboxCategory;
-  channelFilter?: ConversationChannel;
+  defaultChannel?: ConversationChannel | null | undefined;
+  categoryFilter?: InboxCategory | undefined;
+  channelFilter?: ConversationChannel | undefined;
   /**
    * Quando existe, o filtro de canal é controlado por quem usa a lista (a Caixa de Entrada guarda-o
    * no endereço): os botões chamam esta função em vez de mudarem um estado interno.
    */
-  onChannelChange?: (channel: ConversationChannel | "all") => void;
-  activeView?: string | null;
-  density?: "normal" | "compact";
-  onToggleDensity?: () => void;
-  wrapMode?: "truncate" | "wrap";
-  onToggleWrapMode?: () => void;
+  onChannelChange?: ((channel: ConversationChannel | "all") => void) | undefined;
+  activeView?: string | null | undefined;
+  density?: "normal" | "compact" | undefined;
+  onToggleDensity?: (() => void) | undefined;
+  wrapMode?: "truncate" | "wrap" | undefined;
+  onToggleWrapMode?: (() => void) | undefined;
 }
 
 export function ConversationList({
@@ -602,7 +602,7 @@ export function ConversationList({
   // Channel pills to show
   const channelPills = useMemo(() => {
     const pills: { id: ConversationChannel | "all"; label: string; icon: React.ElementType; count: number }[] = [
-      { id: "all", label: "Todos", icon: Layers, count: channelCounts.all || 0 },
+      { id: "all", label: "Todos", icon: Layers, count: channelCounts["all"] || 0 },
     ];
     const activeId = effectiveChannelFilter ?? "all";
     for (const ch of INBOX_CHANNELS) {
@@ -652,7 +652,7 @@ export function ConversationList({
                   className={cn(
                     "flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-medium whitespace-nowrap transition-all border",
                     isActive
-                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      ? "bg-primary text-primary-foreground border-primary shadow-xs"
                       : "bg-muted/50 text-muted-foreground border-transparent hover:bg-muted hover:text-foreground"
                   )}
                 >
@@ -976,7 +976,7 @@ export function ConversationList({
                         )}
 
                         {/* Avatar with channel icon overlay */}
-                        <div className="relative flex-shrink-0">
+                        <div className="relative shrink-0">
                           <Avatar className={density === "compact" ? "h-7 w-7" : "h-10 w-10"}>
                             <AvatarImage src={avatarUrl} />
                             <AvatarFallback className={cn("font-medium bg-muted", density === "compact" ? "text-[10px]" : "text-xs")}>
@@ -1033,7 +1033,7 @@ export function ConversationList({
                                   <Badge
                                     variant="outline"
                                     className={cn(
-                                      "h-4 px-1 text-[9px] font-medium flex-shrink-0 uppercase tracking-wide",
+                                      "h-4 px-1 text-[9px] font-medium shrink-0 uppercase tracking-wide",
                                       conv.resolved_contact.ambiguous
                                         ? "border-destructive/50 text-destructive"
                                         : conv.resolved_contact.type === "contact"
@@ -1061,29 +1061,29 @@ export function ConversationList({
                             {urgent && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <AlertTriangle className="w-3.5 h-3.5 text-destructive flex-shrink-0" />
+                                  <AlertTriangle className="w-3.5 h-3.5 text-destructive shrink-0" />
                                 </TooltipTrigger>
                                 <TooltipContent><p>Sem resposta há mais de 48h</p></TooltipContent>
                               </Tooltip>
                             )}
-                            {isPinned && <Pin className="w-3 h-3 text-primary/60 flex-shrink-0" />}
+                            {isPinned && <Pin className="w-3 h-3 text-primary/60 shrink-0" />}
                             {density !== "compact" && messageCount > 0 && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <Badge variant="secondary" className="h-4 px-1 text-[9px] font-medium flex-shrink-0">
+                                  <Badge variant="secondary" className="h-4 px-1 text-[9px] font-medium shrink-0">
                                     {messageCount}
                                   </Badge>
                                 </TooltipTrigger>
                                 <TooltipContent><p>{messageCount} mensagens trocadas</p></TooltipContent>
                               </Tooltip>
                             )}
-                            <div className="ml-auto flex items-center gap-1 flex-shrink-0">
+                            <div className="ml-auto flex items-center gap-1 shrink-0">
                               {/* Hover Quick Actions */}
                               <div className="hidden group-hover:flex items-center gap-0.5 animate-in fade-in-0 duration-150">
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <button
-                                      className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-primary transition-colors"
+                                      className="p-1 rounded-xs hover:bg-muted text-muted-foreground hover:text-primary transition-colors"
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         onSelect(conv.id);
@@ -1098,7 +1098,7 @@ export function ConversationList({
                                   <Tooltip>
                                     <TooltipTrigger asChild>
                                       <button
-                                        className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-primary transition-colors"
+                                        className="p-1 rounded-xs hover:bg-muted text-muted-foreground hover:text-primary transition-colors"
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           markRead.mutate(conv.id, {
@@ -1115,7 +1115,7 @@ export function ConversationList({
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <button
-                                      className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                                      className="p-1 rounded-xs hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         updateStatus.mutate({ conversationId: conv.id, status: "archived" });
@@ -1131,7 +1131,7 @@ export function ConversationList({
                                   <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                       <button
-                                        className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-amber-500 transition-colors"
+                                        className="p-1 rounded-xs hover:bg-muted text-muted-foreground hover:text-amber-500 transition-colors"
                                         onClick={(e) => e.stopPropagation()}
                                         aria-label="Adiar conversa"
                                         title="Adiar"
@@ -1156,7 +1156,7 @@ export function ConversationList({
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <button
-                                      className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-primary transition-colors"
+                                      className="p-1 rounded-xs hover:bg-muted text-muted-foreground hover:text-primary transition-colors"
                                       onClick={(e) => togglePin(conv.id, e)}
                                     >
                                       {isPinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
@@ -1170,7 +1170,7 @@ export function ConversationList({
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <span className={cn(
-                                      "text-[11px] flex-shrink-0 whitespace-nowrap group-hover:hidden",
+                                      "text-[11px] shrink-0 whitespace-nowrap group-hover:hidden",
                                       hasUnread ? "text-primary font-semibold" : "text-muted-foreground"
                                     )}>
                                       {formatSmartTime(conv.last_message_at)}
@@ -1188,7 +1188,7 @@ export function ConversationList({
                           {/* Email subject line */}
                           {density !== "compact" && emailSubject && (
                             <p className="text-[11px] font-medium text-foreground/70 truncate mt-0.5 flex items-center gap-1">
-                              <Mail className="w-3 h-3 flex-shrink-0" />
+                              <Mail className="w-3 h-3 shrink-0" />
                               {emailSubject}
                             </p>
                           )}
@@ -1200,9 +1200,9 @@ export function ConversationList({
                           )}>
                             {density !== "compact" && (
                               isOutbound ? (
-                                <ArrowUpRight className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+                                <ArrowUpRight className="w-3 h-3 text-muted-foreground shrink-0" />
                               ) : (
-                                <ArrowDownLeft className="w-3 h-3 text-primary/60 flex-shrink-0" />
+                                <ArrowDownLeft className="w-3 h-3 text-primary/60 shrink-0" />
                               )
                             )}
                             <p className={cn(
@@ -1218,7 +1218,7 @@ export function ConversationList({
                                 : (conv.last_message_preview || "Sem mensagens")}
                             </p>
                             {isOutbound && (
-                              <span className="flex-shrink-0">
+                              <span className="shrink-0">
                                 {(conv as any).last_message_read_at ? (
                                   <CheckCheck className="w-3.5 h-3.5 text-green-500" />
                                 ) : (conv as any).last_message_delivered_at ? (
@@ -1229,7 +1229,7 @@ export function ConversationList({
                               </span>
                             )}
                             {hasUnread && (
-                              <Badge variant="default" className="h-4 min-w-4 px-1 text-[9px] font-bold flex-shrink-0 rounded-full">
+                              <Badge variant="default" className="h-4 min-w-4 px-1 text-[9px] font-bold shrink-0 rounded-full">
                                 {conv.unread_count}
                               </Badge>
                             )}
@@ -1240,7 +1240,7 @@ export function ConversationList({
                                 <Badge
                                   key={tag}
                                   variant="outline"
-                                  className="h-4 max-w-[110px] flex-shrink-0 truncate px-1.5 text-[9px] font-normal"
+                                  className="h-4 max-w-[110px] shrink-0 truncate px-1.5 text-[9px] font-normal"
                                   title={tag}
                                 >
                                   {tag}

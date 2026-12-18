@@ -67,7 +67,7 @@ export interface ManagerStats {
   totalOpportunities: number;
   wonOpportunities: number;
   workload: ManagerWorkload;
-  profile?: ManagerProfile;
+  profile?: ManagerProfile | undefined;
 }
 
 export interface UnassignedCounts {
@@ -77,7 +77,7 @@ export interface UnassignedCounts {
   opportunities: number;
   total: number;
   /** Universo autorizado (RLS) por entidade, para calcular cobertura. */
-  totals?: { leads: number; contacts: number; companies: number; opportunities: number };
+  totals?: { leads: number; contacts: number; companies: number; opportunities: number } | undefined;
 }
 
 export interface ModuleHealth {
@@ -328,7 +328,7 @@ export function useUpsertManagerProfile() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async (profile: { user_id: string; segments: string[]; territories: string[]; client_types: string[]; is_active?: boolean }) => {
+    mutationFn: async (profile: { user_id: string; segments: string[]; territories: string[]; client_types: string[]; is_active?: boolean | undefined }) => {
       if (!currentWorkspace) throw new Error("No workspace");
       const payload = {
         workspace_id: currentWorkspace.id,

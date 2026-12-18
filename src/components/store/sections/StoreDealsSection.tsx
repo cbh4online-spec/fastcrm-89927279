@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Flame, Package } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
@@ -64,7 +64,7 @@ export function StoreDealsSection({ products, workspaceSlug }: StoreDealsSection
                 <Link
                   key={p.id}
                   to={`/store/${workspaceSlug}/product/${(p as any).store_slug || p.id}`}
-                  className="flex-shrink-0 w-44 group"
+                  className="shrink-0 w-44 group"
                 >
                   <div className="relative h-44 w-44 rounded-xl overflow-hidden bg-muted border transition-shadow group-hover:shadow-md">
                     {img ? (

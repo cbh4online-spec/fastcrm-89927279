@@ -30,7 +30,7 @@ export function useCreatePromise() {
       caseId: string;
       promised_amount: number;
       promised_date: string;
-      notes?: string;
+      notes?: string | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data: { user } } = await supabase.auth.getUser();

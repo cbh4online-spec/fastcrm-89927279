@@ -16,11 +16,11 @@ interface Advice {
   description: string;
   action: string;
   priority: 'high' | 'medium' | 'low';
-  onAction?: () => void;
+  onAction?: (() => void) | undefined;
 }
 
 interface CampaignAdvisorBannerProps {
-  onCreateCampaign?: () => void;
+  onCreateCampaign?: (() => void) | undefined;
 }
 
 export function CampaignAdvisorBanner({ onCreateCampaign }: CampaignAdvisorBannerProps) {
@@ -88,7 +88,7 @@ export function CampaignAdvisorBanner({ onCreateCampaign }: CampaignAdvisorBanne
 
   // No campaigns recently
   if (sentCampaigns.length > 0) {
-    const lastSent = new Date(sentCampaigns[0].createdAt);
+    const lastSent = new Date(sentCampaigns[0]!.createdAt);
     const daysSince = differenceInDays(new Date(), lastSent);
     if (daysSince > 14) {
       advices.push({

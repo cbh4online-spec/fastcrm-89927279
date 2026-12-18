@@ -8,7 +8,7 @@ import { FounderBadge } from "./FounderBadge";
 import { VerifiedBadge } from "./VerifiedBadge";
 import { ReputationReviewDialog } from "./ReputationReviewDialog";
 import { useConnectionReviews } from "@/hooks/useFastMatchReviews";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 
@@ -21,22 +21,22 @@ interface ConnectionProfile {
   is_verified: boolean;
   is_founder: boolean;
   founder_expiry_date: string | null;
-  bio?: string | null;
-  services_offered?: string[] | null;
-  services_needed?: string[] | null;
-  ticket_range?: string | null;
-  website_url?: string | null;
-  linkedin_url?: string | null;
-  target_audience?: string | null;
+  bio?: string | null | undefined;
+  services_offered?: string[] | null | undefined;
+  services_needed?: string[] | null | undefined;
+  ticket_range?: string | null | undefined;
+  website_url?: string | null | undefined;
+  linkedin_url?: string | null | undefined;
+  target_audience?: string | null | undefined;
 }
 
 interface ConnectionCardProps {
   connectionId: string;
   profile: ConnectionProfile;
   unlockedAt: string;
-  crmOpportunityId?: string | null;
-  crmContactId?: string | null;
-  crmCompanyId?: string | null;
+  crmOpportunityId?: string | null | undefined;
+  crmContactId?: string | null | undefined;
+  crmCompanyId?: string | null | undefined;
 }
 
 export function ConnectionCard({
@@ -110,13 +110,13 @@ export function ConnectionCard({
                 )}
                 {profile.target_audience && (
                   <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <Briefcase className="w-3.5 h-3.5 flex-shrink-0" />
+                    <Briefcase className="w-3.5 h-3.5 shrink-0" />
                     <span>Público-alvo: {profile.target_audience}</span>
                   </div>
                 )}
                 {profile.ticket_range && (
                   <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <Globe className="w-3.5 h-3.5 flex-shrink-0" />
+                    <Globe className="w-3.5 h-3.5 shrink-0" />
                     <span>Ticket: {profile.ticket_range}</span>
                   </div>
                 )}

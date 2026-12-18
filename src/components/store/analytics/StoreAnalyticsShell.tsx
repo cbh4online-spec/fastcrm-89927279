@@ -25,7 +25,7 @@ import { AbandonedCartsPanel } from "@/components/store/dashboard/AbandonedCarts
 
 export function StoreAnalyticsShell() {
   const [period, setPeriod] = useState(30);
-  const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({});
+  const [customRange, setCustomRange] = useState<{ from?: Date | undefined; to?: Date | undefined }>({});
   const [isCustom, setIsCustom] = useState(false);
 
   const effectiveDays = isCustom && customRange.from && customRange.to

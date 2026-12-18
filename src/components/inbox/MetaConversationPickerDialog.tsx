@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Facebook, Instagram, Loader2, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -35,12 +35,12 @@ const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? v[0] ?? nul
 
 function rowName(row: Row): string {
   const meta = row.channel_metadata ?? {};
-  const username = typeof meta.instagram_username === "string" ? `@${meta.instagram_username}` : null;
+  const username = typeof meta["instagram_username"] === "string" ? `@${meta["instagram_username"]}` : null;
   return (
     one(row.contact)?.name ||
     one(row.lead)?.name ||
-    (typeof meta.from_name === "string" ? meta.from_name : null) ||
-    (typeof meta.contact_name === "string" ? meta.contact_name : null) ||
+    (typeof meta["from_name"] === "string" ? meta["from_name"] : null) ||
+    (typeof meta["contact_name"] === "string" ? meta["contact_name"] : null) ||
     username ||
     "Sem nome"
   );
@@ -59,7 +59,7 @@ export function MetaConversationPickerDialog({
   channel: MetaPickerChannel | null;
   connected: boolean;
   onOpenChange: (open: boolean) => void;
-  onPick?: (conversationId: string) => void;
+  onPick?: ((conversationId: string) => void) | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();

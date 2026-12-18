@@ -27,8 +27,8 @@ import { FeedType, PostType, ChecklistItem, useInternalFeed } from '@/hooks/useI
 interface CreatePostModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  defaultFeedType?: FeedType;
-  defaultPostType?: PostType;
+  defaultFeedType?: FeedType | undefined;
+  defaultPostType?: PostType | undefined;
 }
 
 const POST_TYPES: { type: PostType; label: string; icon: React.ElementType; description: string }[] = [

@@ -14,7 +14,7 @@ export function Slide06CRM({ tokens, pageNumber, total }: { tokens: PitchTokens;
           <div className="space-y-6">
             {bullets.map((b, i) => (
               <div key={i} className="flex items-start gap-4">
-                <CheckCircle2 className="w-9 h-9 mt-1 flex-shrink-0" style={{ color: '#0E7490' }} />
+                <CheckCircle2 className="w-9 h-9 mt-1 shrink-0" style={{ color: '#0E7490' }} />
                 <div className="text-[#0F172A]" style={{ fontSize: 28 }}>{b}</div>
               </div>
             ))}

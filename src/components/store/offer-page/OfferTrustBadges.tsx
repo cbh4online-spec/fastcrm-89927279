@@ -4,7 +4,7 @@ import type { TrustBadge } from "./offerPageTypes";
 
 interface Props {
   badges: TrustBadge[];
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 function pickIcon(name: string): LucideIcon {

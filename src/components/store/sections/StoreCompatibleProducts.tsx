@@ -79,7 +79,7 @@ export function StoreCompatibleProducts({ productId, workspaceId, workspaceSlug 
             const imgIdx = p.primary_image_index ?? 0;
             const img = p.images?.[imgIdx] || p.images?.[0];
             return (
-              <div key={p.id} className="flex-shrink-0 w-44 group">
+              <div key={p.id} className="shrink-0 w-44 group">
                 <div className="h-44 w-44 rounded-lg overflow-hidden bg-muted border transition-shadow group-hover:shadow-md relative">
                   {img ? (
                     <img src={img} alt={p.name} className="h-full w-full object-cover transition-transform group-hover:scale-105" />

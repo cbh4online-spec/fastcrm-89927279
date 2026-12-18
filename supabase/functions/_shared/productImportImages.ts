@@ -25,6 +25,7 @@ function detailsList(value: unknown): unknown[] | undefined {
   if (value && typeof value === "object" && "details" in value && Array.isArray(value.details)) {
     return value.details;
   }
+  return undefined;
 }
 
 /** Prefer a direct cover, even when the JSON column precedes it in the file. */
@@ -78,12 +79,13 @@ export function suggestImageField(header: string, samples: string[]): ImageField
     || /^(capa|cover|coverurl)$/.test(key)) return "image_url";
   // A supplier may use its own label. Never mistake a product page or a PDF for the cover.
   if (looksLikePhoto && !/logo|brand|marca|icon|thumb|manual|datasheet/.test(key)) return "image_url";
+  return undefined;
 }
 
 /** Old feeds only had one image mapping. Recover its matching sibling, never an unrelated link. */
 export function feedImageUrls(row: Record<string, string>, mapping: Record<string, string>): string[] {
-  const main = mapping.image_url ? row[mapping.image_url] : undefined;
-  const extra = mapping.image_details ? row[mapping.image_details] : undefined;
+  const main = mapping["image_url"] ? row[mapping["image_url"]] : undefined;
+  const extra = mapping["image_details"] ? row[mapping["image_details"]] : undefined;
   const selected = parseProductImages([main], [extra]);
   // New configurations explicitly store "" when the user has left the detail field off.
   if (!selected.length || !main || "image_details" in mapping) return selected;
@@ -93,13 +95,13 @@ export function feedImageUrls(row: Record<string, string>, mapping: Record<strin
   const folder = directory.pathname.split("/").filter(Boolean).pop();
   if (!folder) return selected;
   const isMatchingCover = (url: string) => new URL(url).pathname.split("/").pop()?.replace(/\.[^.]+$/, "") === folder;
-  if (!fromDetails && !isMatchingCover(selected[0])) return selected;
+  if (!fromDetails && !isMatchingCover(selected[0]!)) return selected;
   const mapped = new Set(Object.values(mapping));
   for (const [column, value] of Object.entries(row)) {
     if (!value || mapped.has(column) || isJson(value) === fromDetails) continue;
     if (fromDetails && suggestImageField(column, [value]) !== "image_url") continue;
     const siblings = parseProductImages([value]);
-    if (fromDetails && (siblings.length !== 1 || !isMatchingCover(siblings[0]))) continue;
+    if (fromDetails && (siblings.length !== 1 || !isMatchingCover(siblings[0]!))) continue;
     if (siblings.length && siblings.every(url => new URL(".", url).href === directory.href)) {
       return parseProductImages([main, value]);
     }
@@ -109,9 +111,9 @@ export function feedImageUrls(row: Record<string, string>, mapping: Record<strin
 
 type GalleryProduct = {
   id: string;
-  images?: string[] | null;
-  primary_image_index?: number | null;
-  product_images?: { url: string; position: number | null }[] | null;
+  images?: string[] | null | undefined;
+  primary_image_index?: number | null | undefined;
+  product_images?: { url: string; position: number | null }[] | null | undefined;
 };
 
 /** Append without replacing a curated cover or changing existing positions. */

@@ -57,7 +57,7 @@ export function TicketKanban({ tickets, onTicketClick }: TicketKanbanProps) {
   return (
     <div className="flex gap-4 overflow-x-auto pb-4">
       {columns.map((col) => (
-        <div key={col.status} className="min-w-[280px] w-[280px] flex-shrink-0">
+        <div key={col.status} className="min-w-[280px] w-[280px] shrink-0">
           <div className="flex items-center gap-2 mb-3">
             <h3 className="text-sm font-semibold text-foreground">{col.label}</h3>
             <Badge variant="secondary" className="text-xs">{col.items.length}</Badge>

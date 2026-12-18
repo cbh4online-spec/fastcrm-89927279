@@ -25,7 +25,7 @@ export function useCheckoutForm({ wsId, wsSlug, items, subtotal }: UseCheckoutFo
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const captureLead = useCallback(
-    async (data: { name: string; phone: string; email?: string }) => {
+    async (data: { name: string; phone: string; email?: string | undefined }) => {
       try {
         const { data: result, error } = await supabase.functions.invoke("store-capture-lead", {
           body: {
@@ -122,7 +122,7 @@ export function useCheckoutForm({ wsId, wsSlug, items, subtotal }: UseCheckoutFo
       return false;
     }
     setFieldErrors((prev) => {
-      if (!prev.acceptTerms) return prev;
+      if (!prev["acceptTerms"]) return prev;
       const { acceptTerms: _ignored, ...rest } = prev;
       return rest;
     });

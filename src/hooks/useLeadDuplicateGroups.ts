@@ -42,15 +42,15 @@ function calculateSimilarity(str1: string, str2: string): number {
       else if (j > 0) {
         let newValue = costs[j - 1];
         if (shorter.charAt(i - 1) !== longer.charAt(j - 1)) {
-          newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+          newValue = Math.min(Math.min(newValue!, lastValue), costs[j]!) + 1;
         }
         costs[j - 1] = lastValue;
-        lastValue = newValue;
+        lastValue = newValue!;
       }
     }
     if (i > 0) costs[longer.length] = lastValue;
   }
-  return (longer.length - costs[longer.length]) / longer.length;
+  return (longer.length - costs[longer.length]!) / longer.length;
 }
 
 async function fetchLeadRelations(leadIds: string[]): Promise<Map<string, LeadWithRelations["relatedCounts"]>> {
@@ -68,7 +68,7 @@ async function fetchLeadRelations(leadIds: string[]): Promise<Map<string, LeadWi
   return counts;
 }
 
-export function useLeadDuplicateGroups(options?: { enabled?: boolean }) {
+export function useLeadDuplicateGroups(options?: { enabled?: boolean | undefined }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({
@@ -132,17 +132,17 @@ export function useLeadDuplicateGroups(options?: { enabled?: boolean }) {
       for (let i = 0; i < leads.length; i++) {
         for (let j = i + 1; j < leads.length; j++) {
           const c1 = leads[i], c2 = leads[j];
-          const pairKey = [c1.id, c2.id].sort().join("_");
+          const pairKey = [c1!.id, c2!.id].sort().join("_");
           if (processedPairs.has(pairKey)) continue;
-          if (c1.name && c2.name) {
-            const similarity = calculateSimilarity(c1.name, c2.name);
+          if (c1!.name && c2!.name) {
+            const similarity = calculateSimilarity(c1!.name, c2!.name);
             if (similarity >= 0.85) {
-              const existing = Array.from(groups.values()).find(g => g.matchType === "name_similarity" && g.leads.some(l => l.id === c1.id || l.id === c2.id));
+              const existing = Array.from(groups.values()).find(g => g.matchType === "name_similarity" && g.leads.some(l => l.id === c1!.id || l.id === c2!.id));
               if (existing) {
-                if (!existing.leads.find(l => l.id === c1.id)) existing.leads.push(c1 as Lead);
-                if (!existing.leads.find(l => l.id === c2.id)) existing.leads.push(c2 as Lead);
+                if (!existing.leads.find(l => l.id === c1!.id)) existing.leads.push(c1 as Lead);
+                if (!existing.leads.find(l => l.id === c2!.id)) existing.leads.push(c2 as Lead);
               } else {
-                groups.set(`name_${c1.id}_${c2.id}`, { matchType: "name_similarity", matchValue: c1.name, leads: [c1 as Lead, c2 as Lead], similarity });
+                groups.set(`name_${c1!.id}_${c2!.id}`, { matchType: "name_similarity", matchValue: c1!.name, leads: [c1 as Lead, c2 as Lead], similarity });
               }
               processedPairs.add(pairKey);
             }

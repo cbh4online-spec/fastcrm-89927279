@@ -16,12 +16,12 @@ export interface PhaseDraft {
   end_date: string;
   start_time: string; // HH:mm
   end_time: string;
-  notes?: string;
+  notes?: string | undefined;
 }
 
 export interface PhaseValidationIssue {
   uid: string;
-  field?: keyof PhaseDraft;
+  field?: keyof PhaseDraft | undefined;
   message: string;
 }
 
@@ -29,8 +29,8 @@ interface PhasesEditorProps {
   phases: PhaseDraft[];
   onChange: (next: PhaseDraft[]) => void;
   /** Permite ocultar a label principal se já existe contexto */
-  hideHeader?: boolean;
-  className?: string;
+  hideHeader?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function newEmptyPhase(order: number): PhaseDraft {
@@ -105,11 +105,11 @@ export function validatePhases(phases: PhaseDraft[]): PhaseValidationIssue[] {
   for (let i = 1; i < sortable.length; i++) {
     const prev = sortable[i - 1];
     const cur = sortable[i];
-    if (cur.from <= prev.to) {
+    if (cur!.from <= prev!.to) {
       issues.push({
-        uid: cur.uid,
+        uid: cur!.uid,
         field: "start_date",
-        message: `Sobrepõe-se a outra fase (${prev.from} → ${prev.to})`,
+        message: `Sobrepõe-se a outra fase (${prev!.from} → ${prev!.to})`,
       });
     }
   }
@@ -157,7 +157,7 @@ export function PhasesEditor({ phases, onChange, hideHeader, className }: Phases
     const target = idx + dir;
     if (target < 0 || target >= phases.length) return;
     const next = [...phases];
-    [next[idx], next[target]] = [next[target], next[idx]];
+    [next[idx], next[target]] = [next[target]!, next[idx]!];
     onChange(next);
   };
 

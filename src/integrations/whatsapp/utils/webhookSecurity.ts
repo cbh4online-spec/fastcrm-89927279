@@ -4,16 +4,16 @@
  * manter simetria de imports entre cliente e contratos partilhados.
  */
 export interface WebhookValidationConfig {
-  webhookToken?: string | null;
-  signatureHeader?: string | null;
+  webhookToken?: string | null | undefined;
+  signatureHeader?: string | null | undefined;
 }
 
 export function buildWebhookUrl(opts: {
   supabaseUrl: string;
   provider: string;
   workspaceId: string;
-  instanceId?: string | null;
-  webhookToken?: string | null;
+  instanceId?: string | null | undefined;
+  webhookToken?: string | null | undefined;
 }): string {
   const u = new URL(`${opts.supabaseUrl}/functions/v1/whatsapp-pro-webhook`);
   u.searchParams.set("provider", opts.provider);

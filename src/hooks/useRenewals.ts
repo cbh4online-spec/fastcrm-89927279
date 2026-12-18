@@ -7,7 +7,7 @@ import type { RenewalContract, RenewalItem, CreateRenewalContractInput, CreateRe
 
 // ---- Contracts ----
 
-export function useRenewalContracts(filters?: { status?: string; ownerUserId?: string; daysAhead?: number }) {
+export function useRenewalContracts(filters?: { status?: string | undefined; ownerUserId?: string | undefined; daysAhead?: number | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
 

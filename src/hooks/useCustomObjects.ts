@@ -53,14 +53,14 @@ export function useCreateCustomObject() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (input: { name: string; slug: string; description?: string; icon?: string; color?: string }) => {
+    mutationFn: async (input: { name: string; slug: string; description?: string | undefined; icon?: string | undefined; color?: string | undefined }) => {
       if (!currentWorkspace) throw new Error("No workspace");
       const { data, error } = await (supabase
         .from("custom_objects")
         .insert({
           workspace_id: currentWorkspace.id,
           ...input,
-        }) as any)
+        } as never) as any)
         .select()
         .single();
       if (error) throw error;

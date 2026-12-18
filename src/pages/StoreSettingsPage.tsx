@@ -194,7 +194,7 @@ export default function StoreSettingsPage() {
       </Helmet>
       <DashboardLayout>
         <div className="mx-auto w-full max-w-5xl px-4 pb-10 sm:px-6">
-          <div className="sticky top-0 z-20 -mx-4 mb-6 border-b bg-background/95 px-4 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:-mx-6 sm:px-6">
+          <div className="sticky top-0 z-20 -mx-4 mb-6 border-b bg-background/95 px-4 py-4 backdrop-blur-sm supports-[backdrop-filter]:bg-background/75 sm:-mx-6 sm:px-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight sm:text-2xl">

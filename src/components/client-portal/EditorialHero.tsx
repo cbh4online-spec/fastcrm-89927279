@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Sparkles, GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -6,17 +6,17 @@ import { cn } from "@/lib/utils";
 export interface EditorialHeroCTA {
   label: string;
   to: string;
-  icon?: "sparkles" | "graduation" | "arrow";
-  variant?: "primary" | "outline";
+  icon?: "sparkles" | "graduation" | "arrow" | undefined;
+  variant?: "primary" | "outline" | undefined;
 }
 
 interface EditorialHeroProps {
-  eyebrow?: string;
+  eyebrow?: string | undefined;
   title: string;
-  description?: string;
-  primaryCta?: EditorialHeroCTA;
-  secondaryCta?: EditorialHeroCTA;
-  className?: string;
+  description?: string | undefined;
+  primaryCta?: EditorialHeroCTA | undefined;
+  secondaryCta?: EditorialHeroCTA | undefined;
+  className?: string | undefined;
 }
 
 const ICONS = {
@@ -106,7 +106,7 @@ export function EditorialHero({
 
         {/* Visual side panel */}
         <div className="hidden lg:flex flex-col gap-3" aria-hidden>
-          <div className="rounded-2xl border border-[hsl(var(--editorial-border))]/50 bg-[hsl(var(--editorial-cream))]/80 backdrop-blur p-5">
+          <div className="rounded-2xl border border-[hsl(var(--editorial-border))]/50 bg-[hsl(var(--editorial-cream))]/80 backdrop-blur-sm p-5">
             <div className="flex items-center gap-3 mb-2">
               <Sparkles className="h-4 w-4 text-[hsl(var(--editorial-accent))]" />
               <span className="text-xs uppercase tracking-wider text-[hsl(var(--editorial-ink))]/60">

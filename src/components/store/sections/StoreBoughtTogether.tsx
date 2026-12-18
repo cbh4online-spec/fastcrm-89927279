@@ -127,7 +127,7 @@ export function StoreBoughtTogether({ productId, categoryId, workspaceId, curren
           const isChecked = selected.has(p.id);
           return (
             <div key={p.id} className="flex items-center gap-3">
-              {i > 0 && <Plus className="h-5 w-5 text-muted-foreground flex-shrink-0" />}
+              {i > 0 && <Plus className="h-5 w-5 text-muted-foreground shrink-0" />}
               <label className="w-28 space-y-1.5 text-center cursor-pointer group">
                 <div className={`relative h-28 w-28 rounded-lg overflow-hidden bg-muted border mx-auto transition-all ${isChecked ? "ring-2 ring-primary border-primary" : "opacity-60"}`}>
                   {img ? (

@@ -32,12 +32,12 @@ import { useUserRole } from "@/hooks/useUserRole";
 interface WidgetProps {
   settings: Record<string, unknown>;
   kpis: ReturnType<typeof useEntityKPIs>["data"];
-  insights?: ReturnType<typeof useEntityAIInsights>["data"];
+  insights?: ReturnType<typeof useEntityAIInsights>["data"] | undefined;
 }
 
 // Individual widget components
 function MessagesWidget({ settings, kpis }: WidgetProps) {
-  const timeWindow = (settings.timeWindow as number) || 30;
+  const timeWindow = (settings["timeWindow"] as number) || 30;
   return (
     <KPICard
       label={`Mensagens (${timeWindow}d)`}
@@ -105,7 +105,7 @@ function OpportunitiesWidget({ kpis }: WidgetProps) {
 }
 
 function MeetingsWidget({ settings, kpis }: WidgetProps) {
-  const timeWindow = (settings.timeWindow as number) || 30;
+  const timeWindow = (settings["timeWindow"] as number) || 30;
   return (
     <KPICard
       label={`Reuniões (${timeWindow}d)`}
@@ -188,9 +188,9 @@ function AIInsightsWidget({ insights }: WidgetProps) {
 
             {insights.nextAction && (
               <div className="flex items-center gap-2 p-2 rounded-md bg-primary/10 text-primary">
-                <Lightbulb className="w-4 h-4 flex-shrink-0" />
+                <Lightbulb className="w-4 h-4 shrink-0" />
                 <span className="text-sm font-medium">{insights.nextAction}</span>
-                <ArrowRight className="w-3.5 h-3.5 ml-auto flex-shrink-0" />
+                <ArrowRight className="w-3.5 h-3.5 ml-auto shrink-0" />
               </div>
             )}
 
@@ -220,9 +220,9 @@ interface KPICardProps {
   label: string;
   value: string | number;
   icon: React.ReactNode;
-  iconColor?: string;
-  subValue?: string;
-  highlight?: boolean;
+  iconColor?: string | undefined;
+  subValue?: string | undefined;
+  highlight?: boolean | undefined;
 }
 
 function KPICard({ label, value, icon, iconColor, subValue, highlight }: KPICardProps) {
@@ -263,13 +263,13 @@ interface CustomizableKPIDashboardProps {
   entityId: string | undefined;
   entityData: {
     name: string;
-    status?: string;
-    source?: string;
-    tags?: string[];
-    notes?: string;
+    status?: string | undefined;
+    source?: string | undefined;
+    tags?: string[] | undefined;
+    notes?: string | undefined;
   } | null;
-  onCustomizeClick?: () => void;
-  showCustomizeButton?: boolean;
+  onCustomizeClick?: (() => void) | undefined;
+  showCustomizeButton?: boolean | undefined;
 }
 
 export function CustomizableKPIDashboard({

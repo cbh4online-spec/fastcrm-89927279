@@ -22,9 +22,9 @@ export interface StoreShippingOption {
   zoneName: string | null;
   freeShippingApplied: boolean;
   /** transport (até à morada) ou pickup (recolha). Respostas antigas não o trazem. */
-  serviceType?: "transport" | "pickup";
+  serviceType?: "transport" | "pickup" | undefined;
   /** Recolha: local/indicações configurados pela loja. */
-  details?: string | null;
+  details?: string | null | undefined;
 }
 
 /** Montagem opcional de um produto (store-shipping-quote). unitPrice null = «Montagem sob orçamento». */
@@ -53,8 +53,8 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
     code: string;
     discount_type: string;
     discount_value: number;
-    max_discount_amount?: number | null;
-    category_ids?: string[] | null;
+    max_discount_amount?: number | null | undefined;
+    category_ids?: string[] | null | undefined;
   } | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
 

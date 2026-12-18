@@ -44,8 +44,8 @@ describe('parsePriceBreakdown', () => {
     const bd = parsePriceBreakdown('€19/mês + 0,9% por venda');
     expect(bd.monthlyEur).toBe(19);
     expect(bd.segments).toHaveLength(2);
-    expect(bd.segments[1].amountEur).toBe(0);
-    expect(bd.segments[1].kind).toBe('variable');
+    expect(bd.segments[1]!.amountEur).toBe(0);
+    expect(bd.segments[1]!.kind).toBe('variable');
   });
 
   it('devolve breakdown vazio para input indefinido', () => {

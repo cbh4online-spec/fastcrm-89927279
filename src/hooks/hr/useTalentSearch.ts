@@ -22,7 +22,7 @@ export interface TalentResult {
   created_at: string;
 }
 
-export function useTalentResults(filters?: { search_type?: string; status?: string }) {
+export function useTalentResults(filters?: { search_type?: string | undefined; status?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const wsId = currentWorkspace?.id;
 
@@ -57,7 +57,7 @@ export function usePortalImport() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ portal_slug, keywords }: { portal_slug: string; keywords?: string }) => {
+    mutationFn: async ({ portal_slug, keywords }: { portal_slug: string; keywords?: string | undefined }) => {
       if (!wsId) throw new Error("Sem workspace");
 
       const { data, error } = await supabase.functions.invoke("hr-talent-search", {
@@ -91,9 +91,9 @@ export function useSearchTalent() {
   return useMutation({
     mutationFn: async ({ search_type, query, location, rss_url }: {
       search_type: string;
-      query?: string;
-      location?: string;
-      rss_url?: string;
+      query?: string | undefined;
+      location?: string | undefined;
+      rss_url?: string | undefined;
     }) => {
       if (!wsId) throw new Error("Sem workspace");
 
@@ -145,10 +145,10 @@ export function useImportTalentResult() {
       const ed = result.extracted_data || {};
 
       if (importAs === "candidate") {
-        const nameParts = (ed.name || result.title || "Desconhecido").split(" ");
+        const nameParts = (ed["name"] || result.title || "Desconhecido").split(" ");
         const firstName = nameParts[0] || "Desconhecido";
         const lastName = nameParts.slice(1).join(" ") || "";
-        const email = ed.email && ed.email !== "---@---" ? ed.email : `imported-${Date.now()}@talent-search.local`;
+        const email = ed["email"] && ed["email"] !== "---@---" ? ed["email"] : `imported-${Date.now()}@talent-search.local`;
 
         const { data: cand, error: candErr } = await supabase
           .from("hr_candidates" as any)
@@ -157,11 +157,11 @@ export function useImportTalentResult() {
             first_name: firstName,
             last_name: lastName,
             email,
-            phone: ed.phone || "",
-            linkedin_url: ed.linkedin_url || result.source_url || "",
+            phone: ed["phone"] || "",
+            linkedin_url: ed["linkedin_url"] || result.source_url || "",
             source: `talent-search:${result.source_platform || "web"}`,
             stage: "new",
-            location: result.location || ed.location || "",
+            location: result.location || ed["location"] || "",
           })
           .select("id")
           .single();
@@ -180,10 +180,10 @@ export function useImportTalentResult() {
           .from("hr_job_postings" as any)
           .insert({
             workspace_id: wsId,
-            title: ed.job_title || result.title || "Vaga importada",
+            title: ed["job_title"] || result.title || "Vaga importada",
             description: result.description || "",
             location: result.location || "",
-            employment_type: ed.employment_type || "full_time",
+            employment_type: ed["employment_type"] || "full_time",
             status: "draft",
           })
           .select("id")

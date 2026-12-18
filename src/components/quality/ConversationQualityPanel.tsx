@@ -14,9 +14,9 @@ import {
 import { toast } from "sonner";
 
 interface Props {
-  conversationId?: string;
-  ticketId?: string;
-  agentId?: string | null;
+  conversationId?: string | undefined;
+  ticketId?: string | undefined;
+  agentId?: string | null | undefined;
 }
 
 export function ConversationQualityPanel({ conversationId, ticketId, agentId }: Props) {
@@ -112,7 +112,7 @@ function QualityReviewCard({
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {subscores.map(([label, val]) => (
-          <div key={label} className="rounded border p-2">
+          <div key={label} className="rounded-xs border p-2">
             <div className="text-[10px] text-muted-foreground">{label}</div>
             <div className="text-sm font-semibold">{val ?? "—"}</div>
             <Progress value={val ?? 0} className="h-1 mt-1" />
@@ -123,7 +123,7 @@ function QualityReviewCard({
       {review.strengths?.length > 0 && (
         <Section icon={<TrendingUp className="h-4 w-4 text-emerald-600" />} title="Pontos fortes">
           {review.strengths.slice(0, showAll ? undefined : 3).map((s, i) => (
-            <div key={i} className="rounded border p-2 text-sm">
+            <div key={i} className="rounded-xs border p-2 text-sm">
               <div className="font-medium">{s.title}</div>
               <div className="text-xs text-muted-foreground">{s.description}</div>
             </div>
@@ -134,11 +134,11 @@ function QualityReviewCard({
       {review.improvement_points?.length > 0 && (
         <Section icon={<Target className="h-4 w-4 text-amber-600" />} title="Pontos a melhorar">
           {review.improvement_points.slice(0, showAll ? undefined : 3).map((p, i) => (
-            <div key={i} className="rounded border p-2 text-sm space-y-1">
+            <div key={i} className="rounded-xs border p-2 text-sm space-y-1">
               <div className="font-medium">{p.title}</div>
               <div className="text-xs text-muted-foreground">{p.description}</div>
               {p.suggestion && (
-                <div className="text-xs bg-muted p-1.5 rounded">💡 {p.suggestion}</div>
+                <div className="text-xs bg-muted p-1.5 rounded-xs">💡 {p.suggestion}</div>
               )}
             </div>
           ))}
@@ -148,7 +148,7 @@ function QualityReviewCard({
       {review.objections_detected?.length > 0 && (
         <Section icon={<AlertTriangle className="h-4 w-4 text-rose-600" />} title="Objeções detetadas">
           {review.objections_detected.map((o, i) => (
-            <div key={i} className="rounded border p-2 text-sm space-y-1">
+            <div key={i} className="rounded-xs border p-2 text-sm space-y-1">
               <div className="flex items-center justify-between">
                 <Badge variant="outline">{o.objection_type}</Badge>
                 <Badge variant={o.was_handled ? "default" : "destructive"} className="text-[10px]">
@@ -156,7 +156,7 @@ function QualityReviewCard({
                 </Badge>
               </div>
               <div className="text-xs text-muted-foreground italic">"{o.customer_signal}"</div>
-              {o.better_response && <div className="text-xs bg-muted p-1.5 rounded">💬 {o.better_response}</div>}
+              {o.better_response && <div className="text-xs bg-muted p-1.5 rounded-xs">💬 {o.better_response}</div>}
               <Button
                 size="sm"
                 variant="ghost"
@@ -196,7 +196,7 @@ function QualityReviewCard({
       )}
 
       {review.coaching_note && (
-        <div className="rounded border-l-4 border-primary bg-muted/30 p-3 text-sm">
+        <div className="rounded-xs border-l-4 border-primary bg-muted/30 p-3 text-sm">
           <div className="text-xs font-semibold mb-1">Nota de coaching</div>
           {review.coaching_note}
         </div>

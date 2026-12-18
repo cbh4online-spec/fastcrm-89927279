@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -100,7 +100,7 @@ export function ActivationWizard({ open, onOpenChange }: Props) {
     }
   };
 
-  const StepIcon = STEPS[step - 1].icon;
+  const StepIcon = STEPS[step - 1]!.icon;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -115,7 +115,7 @@ export function ActivationWizard({ open, onOpenChange }: Props) {
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   Passo {step} de {STEPS.length}
                 </p>
-                <h2 className="text-xl font-semibold">{STEPS[step - 1].title}</h2>
+                <h2 className="text-xl font-semibold">{STEPS[step - 1]!.title}</h2>
               </div>
             </div>
             <Button variant="ghost" size="sm" onClick={skip}>

@@ -6,15 +6,15 @@ export interface ContactCampaignInteraction {
   campaignName: string;
   campaignSubject: string;
   status: string;
-  sentAt?: string;
-  deliveredAt?: string;
-  openedAt?: string;
-  clickedAt?: string;
-  bouncedAt?: string;
+  sentAt?: string | undefined;
+  deliveredAt?: string | undefined;
+  openedAt?: string | undefined;
+  clickedAt?: string | undefined;
+  bouncedAt?: string | undefined;
   events: Array<{
     eventType: string;
     occurredAt: string;
-    linkUrl?: string;
+    linkUrl?: string | undefined;
   }>;
 }
 
@@ -59,9 +59,9 @@ export function useContactCampaignHistory(contactId?: string, leadId?: string) {
       // Group events by campaign
       const eventsByCampaign = new Map<string, typeof events>();
       (events || []).forEach(e => {
-        const existing = eventsByCampaign.get(e.campaign_id) || [];
+        const existing = eventsByCampaign.get(e.campaign_id!) || [];
         existing.push(e);
-        eventsByCampaign.set(e.campaign_id, existing);
+        eventsByCampaign.set(e.campaign_id!, existing);
       });
 
       // Build interactions
@@ -85,7 +85,7 @@ export function useContactCampaignHistory(contactId?: string, leadId?: string) {
             linkUrl: e.link_url,
           })),
         };
-      });
+      }) as never;
 
       return interactions;
     },

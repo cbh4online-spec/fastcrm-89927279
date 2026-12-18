@@ -126,7 +126,7 @@ export function useExecutiveSettings(workspaceId: string | undefined) {
     mutationFn: async (settings: Record<string, any>) => {
       const { error } = await supabase
         .from("executive_mode_settings")
-        .upsert({ workspace_id: workspaceId, ...settings, updated_at: new Date().toISOString() }, { onConflict: "workspace_id" });
+        .upsert({ workspace_id: workspaceId!, ...settings, updated_at: new Date().toISOString() }, { onConflict: "workspace_id" });
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["executive-settings", workspaceId] }),

@@ -5,9 +5,9 @@ import { emitKernelEvent } from "@/lib/kernelEmitter";
 import { toast } from "sonner";
 
 interface WorkspaceBranding {
-  logo_url?: string | null;
-  primary_color?: string;
-  secondary_color?: string;
+  logo_url?: string | null | undefined;
+  primary_color?: string | undefined;
+  secondary_color?: string | undefined;
 }
 
 interface WorkspaceInfo {
@@ -130,7 +130,7 @@ export function useWorkspaceSettings() {
           logo_url: branding.logo_url,
           primary_color: branding.primary_color,
           secondary_color: branding.secondary_color,
-        })
+        } as never)
         .eq("id", currentWorkspace.id);
 
       if (error) throw error;

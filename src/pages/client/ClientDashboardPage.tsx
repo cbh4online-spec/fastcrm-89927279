@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { EditorialPageHeader } from "@/components/client-portal/EditorialPageHeader";
 import { useClientAuth } from "@/hooks/client-portal/useClientAuth";
@@ -88,7 +88,7 @@ export default function ClientDashboardPage() {
 
   const recentOrders = orders.slice(0, 5);
 
-  const alerts: { type: "warning" | "info"; message: string; link?: string }[] = [];
+  const alerts: { type: "warning" | "info"; message: string; link?: string | undefined }[] = [];
   if (pendingCount > 0 && canApprove) {
     alerts.push({ type: "warning", message: `${pendingCount} aprovação(ões) pendente(s)`, link: "/client/approvals" });
   }

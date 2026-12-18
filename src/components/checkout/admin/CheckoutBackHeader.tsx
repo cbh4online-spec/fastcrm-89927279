@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,10 +14,10 @@ export interface CheckoutBackHeaderProps {
   /** Título da página atual (último nível do breadcrumb). */
   title: string;
   /** Nível intermédio opcional, ex.: Funis de Checkout. */
-  parent?: { label: string; to: string };
+  parent?: { label: string; to: string } | undefined;
   /** Destino do botão de regresso. Por omissão, o menu principal do FastCRM. */
-  backTo?: string;
-  backLabel?: string;
+  backTo?: string | undefined;
+  backLabel?: string | undefined;
 }
 
 /**

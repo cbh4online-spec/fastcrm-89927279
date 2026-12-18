@@ -17,15 +17,15 @@ export type StorePublicFile = (typeof STORE_PUBLIC_FILES)[number];
 export interface PublicFilesStore {
   workspace_id: string;
   store_name: string | null;
-  store_description?: string | null;
+  store_description?: string | null | undefined;
   store_slug: string | null;
   custom_domain: string | null;
-  prices_include_vat?: boolean | null;
-  vat_rate?: number | string | null;
-  seller_legal_name?: string | null;
-  seller_tax_id?: string | null;
-  seller_address?: string | null;
-  delivery_business_days?: number | null;
+  prices_include_vat?: boolean | null | undefined;
+  vat_rate?: number | string | null | undefined;
+  seller_legal_name?: string | null | undefined;
+  seller_tax_id?: string | null | undefined;
+  seller_address?: string | null | undefined;
+  delivery_business_days?: number | null | undefined;
   /** store_settings.store_policies (contacto, devoluções, entregas, garantia). */
   store_policies?: unknown;
   /** store_settings.business_page ({ enabled }) — página «Empresas». */
@@ -38,13 +38,13 @@ export interface PublicFilesCategory {
   workspace_id: string;
   parent_id: string | null;
   name: string | null;
-  position?: number | null;
+  position?: number | null | undefined;
   store_visible: boolean | null;
-  is_active?: boolean | null;
+  is_active?: boolean | null | undefined;
 }
 
 export interface PublicFilesProduct extends SitemapProduct, AvailabilityFacts {
-  store_category_id?: string | null;
+  store_category_id?: string | null | undefined;
 }
 
 export interface PublicFilesCategoryLink {
@@ -114,7 +114,7 @@ export function storeCategoryLinks(
 ): PublicFilesCategoryLink[] {
   const base = storePublicBase(store);
   if (!base) return [];
-  const visible = visibleCategoryIds(categories, store.workspace_id);
+  const visible = visibleCategoryIds(categories as never, store.workspace_id);
   const byId = new Map(categories.map((c) => [c.id, c]));
   const latest = new Map<string, string | null>();
   for (const p of listed) {
@@ -173,9 +173,9 @@ export function buildStoreLlmsTxt(
   const base = storePublicBase(store);
   if (!base) return null;
   const policies = obj(store.store_policies);
-  const contact = obj(policies.contact);
-  const returns = obj(policies.returns);
-  const hasBusinessPage = obj(store.business_page).enabled === true;
+  const contact = obj(policies["contact"]);
+  const returns = obj(policies["returns"]);
+  const hasBusinessPage = obj(store.business_page)["enabled"] === true;
   const listed = listedStoreProducts(store, products);
   const mainCategories = storeCategoryLinks(store, categories, listed).filter((c) => c.isRoot);
 
@@ -205,13 +205,13 @@ export function buildStoreLlmsTxt(
         : `- Preços: os preços apresentados não incluem IVA (acresce IVA à taxa de ${rate}%).`,
     );
   }
-  const delivery = line(obj(policies.delivery_terms).text);
+  const delivery = line(obj(policies["delivery_terms"])["text"]);
   if (delivery) facts.push(`- Entregas e portes: ${delivery}`);
-  const returnsText = [line(returns.text), line(returns.costs)].filter(Boolean).join(" ");
+  const returnsText = [line(returns["text"]), line(returns["costs"])].filter(Boolean).join(" ");
   if (returnsText) facts.push(`- Devoluções: ${returnsText}`);
-  const warranty = line(obj(policies.warranty).text);
+  const warranty = line(obj(policies["warranty"])["text"]);
   if (warranty) facts.push(`- Garantia: ${warranty}`);
-  const contactParts = [line(contact.email), line(contact.phone)].filter(Boolean);
+  const contactParts = [line(contact["email"]), line(contact["phone"])].filter(Boolean);
   if (contactParts.length) facts.push(`- Contacto: ${contactParts.join(" · ")}`);
   out.push(...facts, "");
 

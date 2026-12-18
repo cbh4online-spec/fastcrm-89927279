@@ -27,9 +27,9 @@ export type FlowNodeConfig =
 export interface MessageNodeConfig {
   type: 'message';
   content: string;
-  delay_seconds?: number;
-  use_ai?: boolean;
-  ai_prompt?: string;
+  delay_seconds?: number | undefined;
+  use_ai?: boolean | undefined;
+  ai_prompt?: string | undefined;
 }
 
 export interface ConditionNodeConfig {
@@ -51,20 +51,20 @@ export interface CollectInputNodeConfig {
   type: 'collect_input';
   prompt: string;
   variable_name: string;
-  validation?: 'email' | 'phone' | 'text' | 'number';
+  validation?: 'email' | 'phone' | 'text' | 'number' | undefined;
   next_node_id: string;
 }
 
 export interface EndNodeConfig {
   type: 'end';
-  closing_message?: string;
+  closing_message?: string | undefined;
 }
 
 export interface FlowEdge {
   id: string;
   from_node_id: string;
   to_node_id: string;
-  label?: string;
+  label?: string | undefined;
 }
 
 export interface FlowDefinition {
@@ -77,18 +77,18 @@ export interface VibeProfileFull {
   id: string;
   workspace_id: string;
   name: string;
-  description?: string | null;
+  description?: string | null | undefined;
   tone: VibeProfileTone;
   formality_level: number;
   response_length: ResponseLength;
   emoji_usage: EmojiUsage;
   language: string;
-  vocabulary_notes?: string | null;
-  avoid_phrases?: string[] | null;
-  preferred_phrases?: string[] | null;
-  greeting_template?: string | null;
-  closing_template?: string | null;
-  system_prompt_fragment?: string | null;
+  vocabulary_notes?: string | null | undefined;
+  avoid_phrases?: string[] | null | undefined;
+  preferred_phrases?: string[] | null | undefined;
+  greeting_template?: string | null | undefined;
+  closing_template?: string | null | undefined;
+  system_prompt_fragment?: string | null | undefined;
   is_default: boolean;
   status: 'active' | 'archived';
   created_at: string;
@@ -99,29 +99,29 @@ export interface AIPersona {
   id: string;
   workspace_id: string;
   name: string;
-  slug?: string | null;
-  description?: string | null;
-  avatar_url?: string | null;
-  role?: PersonaRole | null;
-  expertise_domain?: string | null;
-  backstory?: string | null;
-  vibe_profile_id?: string | null;
-  vibe_profile?: VibeProfileFull | null;
-  knowledge_base_ids?: string[] | null;
+  slug?: string | null | undefined;
+  description?: string | null | undefined;
+  avatar_url?: string | null | undefined;
+  role?: PersonaRole | null | undefined;
+  expertise_domain?: string | null | undefined;
+  backstory?: string | null | undefined;
+  vibe_profile_id?: string | null | undefined;
+  vibe_profile?: VibeProfileFull | null | undefined;
+  knowledge_base_ids?: string[] | null | undefined;
   max_response_tokens: number;
   temperature: number;
-  fallback_message?: string | null;
-  compiled_system_prompt?: string | null;
+  fallback_message?: string | null | undefined;
+  compiled_system_prompt?: string | null | undefined;
   active_in_inbox: boolean;
   active_in_copilot: boolean;
   active_in_b2b_portal: boolean;
-  is_default?: boolean;
-  is_active?: boolean;
-  status?: PersonaStatus;
-  persona_type?: string;
-  tone_of_voice?: string;
-  system_prompt?: string | null;
-  created_by?: string;
+  is_default?: boolean | undefined;
+  is_active?: boolean | undefined;
+  status?: PersonaStatus | undefined;
+  persona_type?: string | undefined;
+  tone_of_voice?: string | undefined;
+  system_prompt?: string | null | undefined;
+  created_by?: string | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -129,17 +129,17 @@ export interface AIPersona {
 export interface AIAgentFlow {
   id: string;
   workspace_id: string;
-  persona_id?: string | null;
-  persona?: Pick<AIPersona, 'id' | 'name' | 'avatar_url'> | null;
+  persona_id?: string | null | undefined;
+  persona?: Pick<AIPersona, 'id' | 'name' | 'avatar_url'> | null | undefined;
   name: string;
-  description?: string | null;
-  trigger_type?: AgentTriggerType;
-  trigger_config?: Record<string, unknown>;
-  flow_definition?: FlowDefinition;
+  description?: string | null | undefined;
+  trigger_type?: AgentTriggerType | undefined;
+  trigger_config?: Record<string, unknown> | undefined;
+  flow_definition?: FlowDefinition | undefined;
   total_executions: number;
   completed_executions: number;
-  avg_completion_rate?: number | null;
-  status?: AgentStatus;
+  avg_completion_rate?: number | null | undefined;
+  status?: AgentStatus | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -148,10 +148,10 @@ export interface AIAgentSession {
   id: string;
   workspace_id: string;
   agent_id: string;
-  conversation_id?: string | null;
-  contact_id?: string | null;
-  lead_id?: string | null;
-  current_node_id?: string | null;
+  conversation_id?: string | null | undefined;
+  contact_id?: string | null | undefined;
+  lead_id?: string | null | undefined;
+  current_node_id?: string | null | undefined;
   context: Record<string, unknown>;
   history: Array<{
     node_id: string;
@@ -160,8 +160,8 @@ export interface AIAgentSession {
     timestamp: string;
   }>;
   status: SessionStatus;
-  error_message?: string | null;
-  completed_at?: string | null;
+  error_message?: string | null | undefined;
+  completed_at?: string | null | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -169,10 +169,10 @@ export interface AIAgentSession {
 export interface PersonaChatMessage {
   role: 'user' | 'assistant';
   content: string;
-  timestamp?: string;
+  timestamp?: string | undefined;
 }
 
 export interface PersonaChatResponse {
   message: string;
-  tokens_used?: number;
+  tokens_used?: number | undefined;
 }

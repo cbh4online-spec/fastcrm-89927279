@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 
 interface StoreProductDescriptionProps {
   description: string;
-  maxCollapsedLength?: number;
+  maxCollapsedLength?: number | undefined;
 }
 
 /**

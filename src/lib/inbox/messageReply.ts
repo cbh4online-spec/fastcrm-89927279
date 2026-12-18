@@ -18,7 +18,7 @@ export function replyPreviewText(content: string | null | undefined): string {
 
 /** Só se pode citar uma mensagem que tenha o identificador do WhatsApp. */
 export function replyTargetFromMessage(
-  message: { external_message_id?: string | null; content?: string | null },
+  message: { external_message_id?: string | null | undefined; content?: string | null | undefined },
   author: string,
 ): ReplyTarget | null {
   const externalId = (message.external_message_id ?? "").trim();
@@ -30,10 +30,10 @@ export function replyTargetFromMessage(
 export function quotedReferenceId(metadata: unknown): string | null {
   const meta = (metadata ?? null) as Record<string, unknown> | null;
   if (!meta) return null;
-  const own = typeof meta.reply_to_message_id === "string" ? meta.reply_to_message_id.trim() : "";
+  const own = typeof meta["reply_to_message_id"] === "string" ? meta["reply_to_message_id"].trim() : "";
   if (own) return own;
-  const details = (meta.zapi_details ?? null) as Record<string, unknown> | null;
-  const ref = details && typeof details.reference_message_id === "string" ? details.reference_message_id.trim() : "";
+  const details = (meta["zapi_details"] ?? null) as Record<string, unknown> | null;
+  const ref = details && typeof details["reference_message_id"] === "string" ? details["reference_message_id"].trim() : "";
   return ref || null;
 }
 

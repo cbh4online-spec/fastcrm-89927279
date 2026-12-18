@@ -16,13 +16,13 @@ export interface StopSequenceTarget {
   relatedId: string;
   sequenceId: string;
   sequenceName: string;
-  recordName?: string | null;
+  recordName?: string | null | undefined;
 }
 
 interface Props {
   target: StopSequenceTarget | null;
   onOpenChange: (open: boolean) => void;
-  onStopped?: () => void;
+  onStopped?: (() => void) | undefined;
 }
 
 /** Confirmação «Parar sequência», partilhada pela Lista, pelo diálogo de edição e pela lead. */

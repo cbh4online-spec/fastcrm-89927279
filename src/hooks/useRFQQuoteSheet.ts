@@ -21,7 +21,7 @@ export interface QuoteSheetRow {
   supplier_ref: string;
   status: string;
   has_existing_quote: boolean;
-  excluded?: boolean;
+  excluded?: boolean | undefined;
 }
 
 export interface QuoteSheetData {

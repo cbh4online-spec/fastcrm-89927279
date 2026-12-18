@@ -33,7 +33,7 @@ interface MCPWorkflowBinding {
     provider_name: string;
     provider_key: string;
     is_enabled: boolean;
-  };
+  } | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -48,7 +48,7 @@ export interface MCPImportRecord {
   status: string;
   error_message: string | null;
   normalized_payload_json: Record<string, unknown>;
-  imported_payload_json?: Record<string, unknown>;
+  imported_payload_json?: Record<string, unknown> | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -58,7 +58,7 @@ export interface NormalizedPayload {
   sections: Array<{
     section_type: string;
     section_name: string;
-    node_id?: string;
+    node_id?: string | undefined;
     order: number;
     layout: Record<string, unknown>;
     content_placeholders: string[];
@@ -69,7 +69,7 @@ export interface NormalizedPayload {
     token_references: Record<string, string>;
   }>;
   tokens: { colors: Record<string, string>; typography: Record<string, unknown> };
-  components: Array<{ name: string; node_id?: string; variants: string[] }>;
+  components: Array<{ name: string; node_id?: string | undefined; variants: string[] }>;
   metadata: {
     section_count: number;
     component_count: number;
@@ -108,9 +108,9 @@ export function useCreateMCPProvider(workspaceId: string | undefined) {
       provider_key: string;
       provider_name: string;
       server_url: string;
-      auth_type?: string;
-      credentials?: string;
-      provider_type?: string;
+      auth_type?: string | undefined;
+      credentials?: string | undefined;
+      provider_type?: string | undefined;
     }) => invokeMarketingMCP({ action: "create_provider", workspace_id: workspaceId, ...payload }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["marketing-mcp-providers", workspaceId] });
@@ -125,12 +125,12 @@ export function useUpdateMCPProvider(workspaceId: string | undefined) {
   return useMutation({
     mutationFn: (payload: {
       provider_id: string;
-      provider_name?: string;
-      server_url?: string;
-      auth_type?: string;
-      credentials?: string;
-      is_default_for_pages?: boolean;
-      is_default_for_funnels?: boolean;
+      provider_name?: string | undefined;
+      server_url?: string | undefined;
+      auth_type?: string | undefined;
+      credentials?: string | undefined;
+      is_default_for_pages?: boolean | undefined;
+      is_default_for_funnels?: boolean | undefined;
     }) => invokeMarketingMCP({ action: "update_provider", workspace_id: workspaceId, ...payload }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["marketing-mcp-providers", workspaceId] });
@@ -279,7 +279,7 @@ export function useImportFromMCP(workspaceId: string | undefined) {
 export function useGeneratePageFromMCP(workspaceId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (payload: { import_id: string; title?: string; slug?: string }) =>
+    mutationFn: (payload: { import_id: string; title?: string | undefined; slug?: string | undefined }) =>
       invokeMarketingMCP({ action: "generate_page", workspace_id: workspaceId, ...payload }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["landing-pages"] });
@@ -292,7 +292,7 @@ export function useGeneratePageFromMCP(workspaceId: string | undefined) {
 export function useGenerateFunnelFromMCP(workspaceId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (payload: { import_id: string; name?: string; slug?: string }) =>
+    mutationFn: (payload: { import_id: string; name?: string | undefined; slug?: string | undefined }) =>
       invokeMarketingMCP({ action: "generate_funnel", workspace_id: workspaceId, ...payload }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["funnels"] });

@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import type { RentalContract, RentalStatus } from "../types";
 
-export function useRentalContracts(filters?: { status?: RentalStatus; search?: string }) {
+export function useRentalContracts(filters?: { status?: RentalStatus | undefined; search?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const wid = currentWorkspace?.id;
 

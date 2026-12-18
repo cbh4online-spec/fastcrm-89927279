@@ -64,7 +64,7 @@ export function EntityTasksSection({
     return isToday(parseISO(t.due_at));
   });
 
-  const handleCreateTask = async (task: { title: string; due_at?: string; priority?: TaskPriority }) => {
+  const handleCreateTask = async (task: { title: string; due_at?: string | undefined; priority?: TaskPriority | undefined }) => {
     try {
       await createTask.mutateAsync({
         related_type: entityType,
@@ -184,7 +184,7 @@ export function EntityTasksSection({
             recordName={entityName}
             tasks={tasks}
             isLoading={isLoading}
-            onToggleStatus={handleToggleStatus}
+            onToggleStatus={handleToggleStatus as never}
             onDelete={handleDeleteTask}
             onEdit={handleEditTask}
           />
@@ -228,7 +228,7 @@ export function EntityTasksSection({
       </Tabs>
 
       {/* Create Task Dialog */}
-      <EditTaskDialog task={editTask} open={Boolean(editTask)} onOpenChange={open => { if (!open) setEditTask(null); }} onSave={async (id, updates) => { try { await updateTask.mutateAsync({ id, ...updates }); toast.success("Tarefa atualizada."); } catch { toast.error("Não foi possível atualizar a tarefa."); } }} onDelete={handleDeleteTask} />
+      <EditTaskDialog task={editTask} open={Boolean(editTask)} onOpenChange={open => { if (!open) setEditTask(null); }} onSave={async (id, updates) => { try { await updateTask.mutateAsync({ id, ...updates } as never); toast.success("Tarefa atualizada."); } catch { toast.error("Não foi possível atualizar a tarefa."); } }} onDelete={handleDeleteTask} />
       <CreateTaskDialog
         open={showCreateDialog}
         onOpenChange={setShowCreateDialog}

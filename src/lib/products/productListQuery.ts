@@ -13,14 +13,14 @@ import { applySearchNormWords } from "@/lib/search/searchNorm";
 export type ProductSortBy = "name" | "base_price" | "updated_at";
 
 export interface ProductListFilters {
-  status?: string;
-  productType?: string;
-  category?: string;
-  billingType?: string;
-  storePublished?: boolean;
-  search?: string;
-  sortBy?: ProductSortBy | string;
-  sortDirection?: "asc" | "desc";
+  status?: string | undefined;
+  productType?: string | undefined;
+  category?: string | undefined;
+  billingType?: string | undefined;
+  storePublished?: boolean | undefined;
+  search?: string | undefined;
+  sortBy?: ProductSortBy | string | undefined;
+  sortDirection?: "asc" | "desc" | undefined;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -35,7 +35,7 @@ export function legacySearchOrGroup(search: string): string {
 export interface ApplyFiltersContext {
   workspaceId: string;
   /** Palavras de `search_norm` (ou null para o filtro antigo). */
-  searchNormWords?: string[] | null;
+  searchNormWords?: string[] | null | undefined;
 }
 
 /** Isolamento por workspace, filtros e pesquisa. NÃO aplica ordenação nem paginação. */
@@ -68,9 +68,9 @@ export function applyProductSort(query: AnyQuery, filters: ProductListFilters): 
 }
 
 /** Hidrata `images` a partir do join `product_images` quando a coluna está vazia. */
-export function hydrateImages<T extends { images?: string[] | null }>(rows: T[]): T[] {
+export function hydrateImages<T extends { images?: string[] | null | undefined }>(rows: T[]): T[] {
   for (const row of rows) {
-    const inline = (row as unknown as { product_images?: Array<{ url: string }> }).product_images;
+    const inline = (row as unknown as { product_images?: Array<{ url: string }> | undefined }).product_images;
     if ((!row.images || row.images.length === 0) && Array.isArray(inline) && inline.length > 0) {
       row.images = inline.map((i) => i.url).filter(Boolean);
     }

@@ -5,8 +5,8 @@ import type { MarketingCampaign } from '@/types/marketing';
 
 interface Props {
   campaign: MarketingCampaign;
-  abTestActive?: boolean;
-  triggersActive?: boolean;
+  abTestActive?: boolean | undefined;
+  triggersActive?: boolean | undefined;
 }
 
 export function CampaignCardBadges({ campaign, abTestActive, triggersActive }: Props) {

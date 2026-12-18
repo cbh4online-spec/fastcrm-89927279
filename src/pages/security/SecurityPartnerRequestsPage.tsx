@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useSecurityPartnerRequests } from "@/hooks/security/useSecurityPartnerRequests";
 import { useSecurityPartners } from "@/hooks/security/useSecurityPartners";
 import { Plus, ClipboardList, ArrowRight, Users, UserPlus, Search, Sparkles, CheckCircle, AlertTriangle, Clock, XCircle } from "lucide-react";
@@ -60,7 +60,7 @@ export default function SecurityPartnerRequestsPage() {
   const filtered = useMemo(() => {
     let result = requests;
     if (statusFilter !== "all") {
-      result = result.filter((r) => r.extraction_status === statusFilter);
+      result = result.filter((r: any) => r.extraction_status === statusFilter);
     }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -156,7 +156,7 @@ export default function SecurityPartnerRequestsPage() {
               </Card>
             ) : (
               <div className="space-y-2">
-                {filtered.map((req) => {
+                {filtered.map((req: any) => {
                   const StatusIcon = STATUS_ICONS[req.extraction_status] || Clock;
                   const payload = req.parsed_payload_json as any;
                   const isConverted = !!(req as any).linked_security_lead_id;
@@ -178,7 +178,7 @@ export default function SecurityPartnerRequestsPage() {
                               </Badge>
                               <Badge className={`text-xs border ${STATUS_COLORS[req.extraction_status] || ""}`} variant="outline">
                                 <StatusIcon className="h-3 w-3 mr-1" />
-                                {t(`status${req.extraction_status.charAt(0).toUpperCase() + req.extraction_status.slice(1).replace(/_([a-z])/g, (_, l: string) => l.toUpperCase())}` as any) || req.extraction_status}
+                                {t(`status${req.extraction_status.charAt(0).toUpperCase() + req.extraction_status.slice(1).replace(/_([a-z])/g, (_: any, l: string) => l.toUpperCase())}` as any) || req.extraction_status}
                               </Badge>
                               {req.extraction_confidence != null && Number(req.extraction_confidence) > 0 && (
                                 <Badge variant="outline" className="text-xs">
@@ -197,7 +197,7 @@ export default function SecurityPartnerRequestsPage() {
                               {req.raw_text?.slice(0, 100)}...
                             </p>
                           </div>
-                          <div className="flex items-center gap-3 flex-shrink-0">
+                          <div className="flex items-center gap-3 shrink-0">
                             <span className="text-xs text-muted-foreground whitespace-nowrap">
                               {format(new Date(req.created_at), "dd/MM HH:mm")}
                             </span>
@@ -227,7 +227,7 @@ export default function SecurityPartnerRequestsPage() {
               </Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {partners.map((partner) => (
+                {partners.map((partner: any) => (
                   <Card key={partner.id}>
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between">
@@ -266,7 +266,7 @@ export default function SecurityPartnerRequestsPage() {
   );
 }
 
-function KpiCard({ label, value, icon: Icon, highlight }: { label: string; value: number; icon: any; highlight?: boolean }) {
+function KpiCard({ label, value, icon: Icon, highlight }: { label: string; value: number; icon: any; highlight?: boolean | undefined }) {
   return (
     <Card className={highlight ? "border-destructive/30" : ""}>
       <CardContent className="p-3 text-center">

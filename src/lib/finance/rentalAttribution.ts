@@ -13,12 +13,12 @@ export interface RentalInfo {
 export interface AttributableInvoice {
   id: string;
   status: string | null;
-  document_type?: string | null;
+  document_type?: string | null | undefined;
   client_name: string | null;
-  company_id?: string | null;
-  contact_id?: string | null;
+  company_id?: string | null | undefined;
+  contact_id?: string | null | undefined;
   total: number | string | null;
-  rental_contract_id?: string | null;
+  rental_contract_id?: string | null | undefined;
 }
 
 export interface ClientAttribution {
@@ -27,8 +27,8 @@ export interface ClientAttribution {
   total: number;
   count: number;
   viaFinanciers: string[];
-  companyId?: string | null;
-  contactId?: string | null;
+  companyId?: string | null | undefined;
+  contactId?: string | null | undefined;
 }
 
 const COUNTABLE_STATUSES = new Set(["sent", "paid", "partially_paid", "overdue"]);

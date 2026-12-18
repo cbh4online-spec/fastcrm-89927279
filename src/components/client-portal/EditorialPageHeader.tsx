@@ -3,15 +3,15 @@ import { EditorialBreadcrumbs, type BreadcrumbItem } from "./EditorialBreadcrumb
 
 interface EditorialPageHeaderProps {
   /** Breadcrumbs acima do eyebrow (opcional) */
-  breadcrumbs?: BreadcrumbItem[];
+  breadcrumbs?: BreadcrumbItem[] | undefined;
   /** Pequeno texto em maiúsculas acima do título (eyebrow) */
-  eyebrow?: string;
+  eyebrow?: string | undefined;
   /** Título principal (serif editorial) */
   title: string;
   /** Subtítulo / descrição abaixo do título — pode incluir badges */
-  subtitle?: ReactNode;
+  subtitle?: ReactNode | undefined;
   /** Ações alinhadas à direita (botões pill) */
-  actions?: ReactNode;
+  actions?: ReactNode | undefined;
 }
 
 /**
@@ -47,7 +47,7 @@ export function EditorialPageHeader({
           )}
         </div>
         {actions && (
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {actions}
           </div>
         )}

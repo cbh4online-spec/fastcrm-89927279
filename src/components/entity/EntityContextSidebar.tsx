@@ -25,9 +25,9 @@ import { useWorkspaceInstance } from '@/contexts/WorkspaceInstanceContext';
 interface EntityContextSidebarProps {
   entityType: EntityType;
   entity: Entity;
-  bestChannel?: string;
-  bestTime?: string;
-  lastActivityAt?: Date;
+  bestChannel?: string | undefined;
+  bestTime?: string | undefined;
+  lastActivityAt?: Date | undefined;
 }
 
 const TEMPERATURE_CONFIG = {
@@ -106,7 +106,7 @@ export function EntityContextSidebar({
   const status = (entity as any).status;
 
   return (
-    <div className="w-72 border-l bg-muted/30 flex-shrink-0 overflow-auto">
+    <div className="w-72 border-l bg-muted/30 shrink-0 overflow-auto">
       <div className="p-4 space-y-4">
         {/* Status & Temperature Card */}
         <Card>

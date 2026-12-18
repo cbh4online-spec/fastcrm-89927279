@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { getIconByName, INDUSTRY_ICONS } from "@/lib/icons";
 
@@ -42,7 +42,7 @@ const ICON_PRESETS = INDUSTRY_ICONS.flatMap(c => c.icons);
 interface CreateObjectWizardProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onComplete?: (objectName: string, fields: FieldDef[]) => void;
+  onComplete?: ((objectName: string, fields: FieldDef[]) => void) | undefined;
 }
 
 export function CreateObjectWizard({ open, onOpenChange, onComplete }: CreateObjectWizardProps) {
@@ -75,7 +75,7 @@ export function CreateObjectWizard({ open, onOpenChange, onComplete }: CreateObj
   const removeField = (i: number) => setFields(fields.filter((_, idx) => idx !== i));
   const updateField = (i: number, key: keyof FieldDef, value: string) => {
     const updated = [...fields];
-    updated[i] = { ...updated[i], [key]: value };
+    updated[i] = { ...updated[i], [key]: value } as never;
     setFields(updated);
   };
 

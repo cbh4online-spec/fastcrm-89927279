@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "@/lib/router-compat";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreCartDrawer } from "@/components/store/StoreCartDrawer";
 import { StoreCouponBanner } from "@/components/store/sections/StoreCouponBanner";
@@ -230,7 +230,7 @@ export default function StorePage() {
               reviewStats={reviewStats}
               salesCounts={salesCounts}
               recentlyViewed={recentlyViewed}
-              sentinelRef={sentinelRef}
+              sentinelRef={sentinelRef as never}
               hasNextPage={!!hasNextPage}
               isFetchingNextPage={isFetchingNextPage}
               fetchNextPage={fetchNextPage}

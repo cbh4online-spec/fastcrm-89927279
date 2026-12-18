@@ -9,7 +9,7 @@
  * `buildStoreNavTree`, que aplica a regra única de visibilidade.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import {
   ChevronDown,
   Clock,
@@ -70,7 +70,7 @@ function useCategoryHref() {
   return (id: string) => `?${withCategoryParam(params, id).toString()}`;
 }
 
-export function FurnitureBenefitsBar({ config, primaryColor }: { config: StoreTemplateConfig; primaryColor?: string | null }) {
+export function FurnitureBenefitsBar({ config, primaryColor }: { config: StoreTemplateConfig; primaryColor?: string | null | undefined }) {
   if (!isSectionVisible(config, "benefits") || config.benefits.length === 0) return null;
   const bg = primaryColor || "#1f2937";
   const fg = readableTextColor(bg);
@@ -96,7 +96,7 @@ export function FurnitureRoomNav({
   selectedCategoryId,
 }: {
   rooms: NavNode[];
-  selectedCategoryId?: string;
+  selectedCategoryId?: string | undefined;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const href = useCategoryHref();
@@ -134,7 +134,7 @@ export function FurnitureRoomNav({
                   aria-expanded={open === room.id}
                   aria-controls={panelId}
                   onClick={() => setOpen((cur) => (cur === room.id ? null : room.id))}
-                  className={`flex items-center gap-1 border-b-2 px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`flex items-center gap-1 border-b-2 px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
                     active || open === room.id ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -145,7 +145,7 @@ export function FurnitureRoomNav({
                 <Link
                   to={href(room.id)}
                   aria-current={active ? "page" : undefined}
-                  className={`block border-b-2 px-3 py-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`block border-b-2 px-3 py-3 text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
                     active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -157,7 +157,7 @@ export function FurnitureRoomNav({
         })}
       </ul>
       {openRoom && (
-        <div id={`${baseId}-${openRoom.id}`} className="border-t bg-background shadow-sm">
+        <div id={`${baseId}-${openRoom.id}`} className="border-t bg-background shadow-xs">
           <div className="container mx-auto px-4 py-4">
             <Link
               to={href(openRoom.id)}
@@ -209,9 +209,9 @@ function FurnitureHero({
   primaryColor,
 }: {
   storeName: string;
-  description?: string | null;
-  bannerUrl?: string | null;
-  primaryColor?: string | null;
+  description?: string | null | undefined;
+  bannerUrl?: string | null | undefined;
+  primaryColor?: string | null | undefined;
 }) {
   const bg = primaryColor || "#1f2937";
   const fg = bannerUrl ? "#ffffff" : readableTextColor(bg);
@@ -234,7 +234,7 @@ function FurnitureHero({
           {description && <p className="mt-3 text-sm opacity-90 sm:text-base">{description}</p>}
           <a
             href="#catalogo"
-            className="light mt-6 inline-flex items-center rounded-full bg-white px-5 py-2.5 text-sm font-medium text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
+            className="light mt-6 inline-flex items-center rounded-full bg-white px-5 py-2.5 text-sm font-medium text-gray-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
           >
             Ver produtos
           </a>
@@ -257,7 +257,7 @@ function FurniturePopularCategories({ nodes }: { nodes: NavNode[] }) {
           <li key={n.id}>
             <Link
               to={href(n.id)}
-              className="group flex flex-col items-center gap-2 rounded-xl p-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group flex flex-col items-center gap-2 rounded-xl p-2 text-center focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-muted">
                 {n.imageUrl ? (
@@ -289,10 +289,10 @@ function ProductRow({
   id: string;
   title: string;
   products: StoreProduct[];
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
   wsSlug: string;
-  tierPricing?: StoreTierPricing | null;
-  seeAllHref?: string;
+  tierPricing?: StoreTierPricing | null | undefined;
+  seeAllHref?: string | undefined;
 }) {
   if (!isLoading && products.length === 0) return null;
   return (
@@ -337,7 +337,7 @@ function CategoryProductsRow({
   node: NavNode;
   title: string;
   wsSlug: string;
-  tierPricing?: StoreTierPricing | null;
+  tierPricing?: StoreTierPricing | null | undefined;
 }) {
   const href = useCategoryHref();
   const { data = [], isLoading } = useStoreProducts({ workspaceId, categoryId: node.id, limit: LIMITS.productsPerSection });
@@ -360,11 +360,11 @@ export interface FurnitureHomeProps {
   workspaceId: string;
   wsSlug: string;
   storeName: string;
-  storeDescription?: string | null;
-  bannerUrl?: string | null;
-  primaryColor?: string | null;
+  storeDescription?: string | null | undefined;
+  bannerUrl?: string | null | undefined;
+  primaryColor?: string | null | undefined;
   featuredProducts: StoreProduct[];
-  tierPricing?: StoreTierPricing | null;
+  tierPricing?: StoreTierPricing | null | undefined;
 }
 
 /** Secções da página inicial, pela ordem e visibilidade configuradas. */

@@ -57,7 +57,7 @@ const SUPPORTED_LIST = "JPEG, PNG, MP4, 3GP ou PDF";
 /** Extensão do nome do ficheiro, em minúsculas, sem o ponto. */
 export function fileExtension(name: string | null | undefined): string {
   const m = String(name ?? "").toLowerCase().match(/\.([a-z0-9]{1,8})$/);
-  return m ? m[1] : "";
+  return m ? m[1]! : "";
 }
 
 /** Nome seguro para mostrar e enviar: sem pastas, sem caracteres de controlo, até 120 caracteres. */
@@ -81,14 +81,14 @@ export function ruleForExtension(ext: string): WaAttachmentRule | null {
  */
 export function checkDeclaredAttachment(input: {
   fileName: string;
-  mimeType?: string | null;
+  mimeType?: string | null | undefined;
   size: number;
 }): WaCheck<{ rule: WaAttachmentRule }> {
   const rule = ruleForExtension(fileExtension(input.fileName));
   if (!rule) {
     return { ok: false, code: "ATTACHMENT_UNSUPPORTED_TYPE", message: `Formato não suportado. Use ${SUPPORTED_LIST}.` };
   }
-  const declared = (input.mimeType ?? "").toLowerCase().split(";")[0].trim();
+  const declared = (input.mimeType ?? "").toLowerCase().split(";")[0]!.trim();
   if (declared && declared !== "application/octet-stream" && declared !== rule.mime) {
     return { ok: false, code: "ATTACHMENT_TYPE_MISMATCH", message: "O tipo do ficheiro não corresponde à extensão." };
   }
@@ -138,7 +138,7 @@ const PATH_RE = new RegExp(`^(${UUID})/whatsapp-out/\\d{4}/\\d{2}/${UUID}\\.(jpg
 export function isWorkspaceAttachmentPath(workspaceId: string, path: unknown): path is string {
   if (typeof path !== "string" || typeof workspaceId !== "string") return false;
   const m = path.match(PATH_RE);
-  return !!m && m[1].toLowerCase() === workspaceId.toLowerCase();
+  return !!m && m[1]!.toLowerCase() === workspaceId.toLowerCase();
 }
 
 export interface PreparedAttachment {
@@ -155,7 +155,7 @@ export interface PreparedAttachment {
  * igual ao da extensão. `download` lê o ficheiro do bucket privado.
  */
 export async function prepareOutgoingAttachment(
-  input: { workspaceId: string; storagePath: unknown; fileName?: string | null },
+  input: { workspaceId: string; storagePath: unknown; fileName?: string | null | undefined },
   deps: { download: (path: string) => Promise<{ size: number; head: Uint8Array } | null> },
 ): Promise<WaCheck<{ attachment: PreparedAttachment }>> {
   if (!isWorkspaceAttachmentPath(input.workspaceId, input.storagePath)) {

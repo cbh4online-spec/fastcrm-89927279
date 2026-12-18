@@ -16,10 +16,10 @@ export interface AppointmentWhatsAppInput {
   userId: string | null;
   phone: string;
   message: string;
-  contactId?: string | null;
-  leadId?: string | null;
-  contactName?: string | null;
-  conversationId?: string | null;
+  contactId?: string | null | undefined;
+  leadId?: string | null | undefined;
+  contactName?: string | null | undefined;
+  conversationId?: string | null | undefined;
   /** `appointment_confirmation` ou `appointment_reminder`. */
   source: string;
 }

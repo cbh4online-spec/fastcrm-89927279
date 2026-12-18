@@ -56,10 +56,10 @@ export interface AvailabilityFacts {
   metadata?: unknown;
   /** Lista leve: metadata->store_availability. */
   store_availability?: unknown;
-  stock_status?: string | null;
-  track_stock?: boolean | null;
-  stock_quantity?: number | null;
-  stock_reserved?: number | null;
+  stock_status?: string | null | undefined;
+  track_stock?: boolean | null | undefined;
+  stock_quantity?: number | null | undefined;
+  stock_reserved?: number | null | undefined;
 }
 
 function isMode(v: unknown): v is StoreAvailabilityMode {
@@ -80,10 +80,10 @@ export function cleanLeadTime(v: unknown): string | null {
 export function parseStoreAvailability(raw: unknown): StoreAvailabilitySetting | null {
   if (!raw || typeof raw !== "object") return null;
   const obj = raw as Record<string, unknown>;
-  if (!isMode(obj.mode)) return null;
+  if (!isMode(obj["mode"])) return null;
   return {
-    mode: obj.mode,
-    leadTime: isLeadTimeMode(obj.mode) ? cleanLeadTime(obj.lead_time) : null,
+    mode: obj["mode"],
+    leadTime: isLeadTimeMode(obj["mode"]) ? cleanLeadTime(obj["lead_time"]) : null,
   };
 }
 
@@ -103,9 +103,9 @@ export function parseStoreAvailabilityDefault(
   sellerDeliveryBusinessDays?: unknown,
 ): StoreAvailabilityDefault {
   const cfg = productPageConfig && typeof productPageConfig === "object" ? (productPageConfig as Record<string, unknown>) : {};
-  const def = parseStoreAvailability(cfg.availability_default);
+  const def = parseStoreAvailability(cfg["availability_default"]);
   const leadTimes: Partial<Record<StoreLeadTimeMode, string>> = {};
-  const rawTimes = cfg.lead_times && typeof cfg.lead_times === "object" ? (cfg.lead_times as Record<string, unknown>) : {};
+  const rawTimes = cfg["lead_times"] && typeof cfg["lead_times"] === "object" ? (cfg["lead_times"] as Record<string, unknown>) : {};
   for (const m of STORE_LEAD_TIME_MODES) {
     const t = cleanLeadTime(rawTimes[m]);
     if (t) leadTimes[m] = t;
@@ -151,21 +151,21 @@ export function storeAvailabilityOf(p: AvailabilityFacts | null | undefined): St
     return parseStoreAvailability(p.store_availability);
   }
   const meta = p.metadata && typeof p.metadata === "object" ? (p.metadata as Record<string, unknown>) : null;
-  return parseStoreAvailability(meta?.store_availability);
+  return parseStoreAvailability(meta?.["store_availability"]);
 }
 
 /** Devolve o metadata com a disponibilidade (null = remover e voltar à regra anterior). */
 export function withStoreAvailability(
   metadata: unknown,
-  setting: { mode: StoreAvailabilityMode; leadTime?: string | null } | null,
+  setting: { mode: StoreAvailabilityMode; leadTime?: string | null | undefined } | null,
 ): Record<string, unknown> {
   const base = metadata && typeof metadata === "object" ? { ...(metadata as Record<string, unknown>) } : {};
   if (!setting || !isMode(setting.mode)) {
-    delete base.store_availability;
+    delete base["store_availability"];
     return base;
   }
   const lead = isLeadTimeMode(setting.mode) ? cleanLeadTime(setting.leadTime) : null;
-  base.store_availability = lead ? { mode: setting.mode, lead_time: lead } : { mode: setting.mode };
+  base["store_availability"] = lead ? { mode: setting.mode, lead_time: lead } : { mode: setting.mode };
   return base;
 }
 
@@ -344,7 +344,7 @@ export function schemaAvailability(display: Pick<StoreAvailabilityDisplay, "leve
 }
 
 /** Texto de prazo de uma linha de encomenda guardada (store_orders.items); "" em encomendas antigas sem dados. */
-export function orderLineLeadTimeText(line: { fulfilment?: string; lead_time?: string | null; lead_time_missing?: boolean }): string {
+export function orderLineLeadTimeText(line: { fulfilment?: string | undefined; lead_time?: string | null | undefined; lead_time_missing?: boolean | undefined }): string {
   if (line.fulfilment === "made_to_order") return madeToOrderDetail(line.lead_time);
   if (line.fulfilment === "quick_delivery") return quickDeliveryDetail(line.lead_time);
   if (line.lead_time || line.lead_time_missing) return inStockDetail(line.lead_time);

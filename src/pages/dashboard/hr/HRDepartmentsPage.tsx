@@ -70,9 +70,9 @@ export default function HRDepartmentsPage() {
       head_id: values.head_id,
     };
     if (editId) {
-      updateDept.mutate({ id: editId, ...payload });
+      updateDept.mutate({ id: editId, ...payload } as never);
     } else {
-      createDept.mutate(payload);
+      createDept.mutate(payload as never);
     }
     setDialogOpen(false);
   };

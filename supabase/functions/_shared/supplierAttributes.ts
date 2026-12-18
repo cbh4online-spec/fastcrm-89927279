@@ -63,13 +63,13 @@ export function normalizeAttributeKey(key: string): string {
 }
 
 function specTarget(id: keyof typeof CANONICAL_SPECS & string): AttributeTarget {
-  return { kind: "spec", id, label: CANONICAL_SPECS[id].label };
+  return { kind: "spec", id, label: CANONICAL_SPECS[id]!.label };
 }
 
 function aliasesFor(...ids: string[]): Record<string, AttributeTarget> {
   const out: Record<string, AttributeTarget> = {};
   for (const id of ids) {
-    for (const alias of CANONICAL_SPECS[id].aliases) out[normalizeAttributeKey(alias)] = specTarget(id);
+    for (const alias of CANONICAL_SPECS[id]!.aliases) out[normalizeAttributeKey(alias)] = specTarget(id);
   }
   return out;
 }
@@ -403,17 +403,17 @@ export function applyImportPrecedence(
 
   if ("specifications" in out) {
     const current = asRecord(existing.specifications);
-    const merged = fillMissingSpecs(current, asRecord(out.specifications));
-    if (JSON.stringify(merged) === JSON.stringify(current)) delete out.specifications;
-    else out.specifications = merged;
+    const merged = fillMissingSpecs(current, asRecord(out["specifications"]));
+    if (JSON.stringify(merged) === JSON.stringify(current)) delete out["specifications"];
+    else out["specifications"] = merged;
   }
 
   if ("metadata" in out) {
     const current = asRecord(existing.metadata);
-    const incoming = { ...asRecord(out.metadata) };
+    const incoming = { ...asRecord(out["metadata"]) };
     if (Array.isArray(incoming[ADDITIONAL_SPEC_KEYS_FIELD])) {
       // União com as chaves adicionais anteriores, só as que continuam nas especificações.
-      const specs = asRecord(out.specifications ?? existing.specifications);
+      const specs = asRecord(out["specifications"] ?? existing.specifications);
       // Cada rótulo é resolvido para a chave que ficou nas especificações (ex.: «Frecuencia radio»
       // → "frecuencia_radio" já existente), para a classificação não se perder.
       const byNormalized = new Map(Object.keys(specs).map((k) => [normalizeAttributeKey(k), k]));
@@ -425,8 +425,8 @@ export function applyImportPrecedence(
       incoming[ADDITIONAL_SPEC_KEYS_FIELD] = [...keys];
     }
     const merged = { ...current, ...incoming };
-    if (JSON.stringify(merged) === JSON.stringify(current)) delete out.metadata;
-    else out.metadata = merged;
+    if (JSON.stringify(merged) === JSON.stringify(current)) delete out["metadata"];
+    else out["metadata"] = merged;
   }
 
   for (const field of fillOnly) {

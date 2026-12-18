@@ -40,15 +40,15 @@ const statusColors: Record<ExecutionStatus, string> = {
 };
 
 interface TemplateActionDetails {
-  template_id?: string;
-  template_name?: string;
-  channel?: string;
-  rendered_content?: string;
-  rendered_subject?: string;
-  missing_variables?: string[];
-  on_missing_fields?: string;
-  skipped?: boolean;
-  task_created?: boolean;
+  template_id?: string | undefined;
+  template_name?: string | undefined;
+  channel?: string | undefined;
+  rendered_content?: string | undefined;
+  rendered_subject?: string | undefined;
+  missing_variables?: string[] | undefined;
+  on_missing_fields?: string | undefined;
+  skipped?: boolean | undefined;
+  task_created?: boolean | undefined;
 }
 
 function LogDetailsRow({ log }: { log: any }) {
@@ -162,7 +162,7 @@ function LogDetailsRow({ log }: { log: any }) {
                       )}
 
                       {details?.rendered_content && (
-                        <div className="p-2 bg-muted/50 rounded text-sm whitespace-pre-wrap max-h-[150px] overflow-y-auto">
+                        <div className="p-2 bg-muted/50 rounded-xs text-sm whitespace-pre-wrap max-h-[150px] overflow-y-auto">
                           {details.rendered_content}
                         </div>
                       )}
@@ -182,7 +182,7 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   ruleId: string | null;
-  ruleName?: string;
+  ruleName?: string | undefined;
 }
 
 export function AutomationLogsDialog({ open, onOpenChange, ruleId, ruleName }: Props) {

@@ -18,11 +18,11 @@ export interface SourceVerdict {
   /** Motivo legível (pt-PT) da aceitação ou rejeição, para revisão humana. */
   reason: string;
   /** PVP lido nos dados estruturados da página (só quando foi possível lê-lo). */
-  price?: number;
-  vat_included?: boolean | null;
+  price?: number | undefined;
+  vat_included?: boolean | null | undefined;
   /** Nome do artigo declarado pela loja. */
-  product_name?: string;
-  matched_by?: "sku" | "barcode" | "name";
+  product_name?: string | undefined;
+  matched_by?: "sku" | "barcode" | "name" | undefined;
 }
 
 export interface ReferenceTarget {
@@ -30,7 +30,7 @@ export interface ReferenceTarget {
   barcode: string | null;
   productName: string;
   /** Domínios da nossa própria loja configurados no workspace (store_settings.custom_domain). */
-  ownHosts?: string[];
+  ownHosts?: string[] | undefined;
 }
 
 // ── Domínios que nunca são lojas a considerar ────────────────────────────────
@@ -162,7 +162,7 @@ function jsonLdNodes(html: string): Node[] {
   };
   for (const b of blocks) {
     try {
-      visit(JSON.parse(b[1].trim()));
+      visit(JSON.parse(b[1]!.trim()));
     } catch {
       // bloco inválido: ignorar
     }
@@ -223,7 +223,7 @@ type OfferRead =
 function minQuantity(q: unknown): number {
   for (const item of asArray(q)) {
     if (!item || typeof item !== "object") continue;
-    const n = Number((item as Node).minValue ?? (item as Node).value);
+    const n = Number((item as Node)["minValue"] ?? (item as Node)["value"]);
     if (Number.isFinite(n) && n > 1) return n;
   }
   return 1;
@@ -231,9 +231,9 @@ function minQuantity(q: unknown): number {
 
 /** Falso quando a oferta declara uma validade já terminada ou ainda por começar. */
 function isCurrentlyValid(node: Node, now = Date.now()): boolean {
-  const until = Date.parse(String(node.priceValidUntil ?? node.validThrough ?? ""));
+  const until = Date.parse(String(node["priceValidUntil"] ?? node["validThrough"] ?? ""));
   if (Number.isFinite(until) && until + 86_400_000 < now) return false;
-  const from = Date.parse(String(node.validFrom ?? ""));
+  const from = Date.parse(String(node["validFrom"] ?? ""));
   if (Number.isFinite(from) && from > now) return false;
   return true;
 }
@@ -245,10 +245,10 @@ const USED_CONDITION = /(Used|Refurbished|Damaged)Condition/i;
  * e preços ou indicações de IVA contraditórios. A indicação de IVA só conta quando acompanha o mesmo valor.
  */
 export function readOffer(product: Node): OfferRead {
-  if (USED_CONDITION.test(String(product.itemCondition ?? ""))) {
+  if (USED_CONDITION.test(String(product["itemCondition"] ?? ""))) {
     return { ok: false, reason: "artigo usado ou recondicionado" };
   }
-  const offers = asArray(product.offers).filter((o): o is Node => !!o && typeof o === "object");
+  const offers = asArray(product["offers"]).filter((o): o is Node => !!o && typeof o === "object");
   if (!offers.length) return { ok: false, reason: "a página não declara nenhuma oferta de venda" };
 
   const prices = new Set<number>();
@@ -260,54 +260,54 @@ export function readOffer(product: Node): OfferRead {
     if (types.includes("AggregateOffer")) {
       return { ok: false, reason: "oferta agregada de vários vendedores ou variantes (não é um preço único verificável)" };
     }
-    if (USED_CONDITION.test(String(offer.itemCondition ?? ""))) {
+    if (USED_CONDITION.test(String(offer["itemCondition"] ?? ""))) {
       return { ok: false, reason: "artigo usado ou recondicionado" };
     }
-    if (/Discontinued/i.test(String(offer.availability ?? ""))) {
+    if (/Discontinued/i.test(String(offer["availability"] ?? ""))) {
       return { ok: false, reason: "artigo descontinuado nesta loja (preço possivelmente desatualizado)" };
     }
 
     // Todos os valores de venda declarados nesta oferta (o próprio preço e cada especificação que não seja de tabela).
     // Preços só para compras mínimas de várias unidades não são comparáveis com o preço de um artigo.
-    if (/LeaseOut|Repair|Maintain|ProvideService/i.test(String(offer.businessFunction ?? ""))) {
+    if (/LeaseOut|Repair|Maintain|ProvideService/i.test(String(offer["businessFunction"] ?? ""))) {
       return { ok: false, reason: "aluguer ou serviço, não venda do artigo" };
     }
     if (!isCurrentlyValid(offer)) {
       return { ok: false, reason: "preço fora do período de validade declarado pela loja" };
     }
-    if (minQuantity(offer.eligibleQuantity) > 1) {
+    if (minQuantity(offer["eligibleQuantity"]) > 1) {
       return { ok: false, reason: "preço só para compras de várias unidades" };
     }
     const amounts: Array<{ price: number; currency: string | null; vat: boolean | null }> = [];
-    const offerCurrency = typeof offer.priceCurrency === "string" ? offer.priceCurrency : null;
-    const offerVat = typeof offer.valueAddedTaxIncluded === "boolean" ? offer.valueAddedTaxIncluded : null;
-    const offerPrice = parsePrice(offer.price);
+    const offerCurrency = typeof offer["priceCurrency"] === "string" ? offer["priceCurrency"] : null;
+    const offerVat = typeof offer["valueAddedTaxIncluded"] === "boolean" ? offer["valueAddedTaxIncluded"] : null;
+    const offerPrice = parsePrice(offer["price"]);
     if (offerPrice != null) amounts.push({ price: offerPrice, currency: offerCurrency, vat: offerVat });
 
-    for (const spec of asArray(offer.priceSpecification)) {
+    for (const spec of asArray(offer["priceSpecification"])) {
       if (!spec || typeof spec !== "object") continue;
       const sp = spec as Node;
-      if (sp.billingDuration != null || sp.billingIncrement != null || sp.billingStart != null) {
+      if (sp["billingDuration"] != null || sp["billingIncrement"] != null || sp["billingStart"] != null) {
         return { ok: false, reason: "preço periódico (aluguer ou subscrição), não preço de compra" };
       }
       if (!isCurrentlyValid(sp)) {
         return { ok: false, reason: "preço fora do período de validade declarado pela loja" };
       }
-      if (minQuantity(sp.eligibleQuantity) > 1 || minQuantity(sp.referenceQuantity) > 1) {
+      if (minQuantity(sp["eligibleQuantity"]) > 1 || minQuantity(sp["referenceQuantity"]) > 1) {
         return { ok: false, reason: "preço por várias unidades, não por artigo" };
       }
-      if (LIST_PRICE_TYPES.test(String(sp.priceType ?? ""))) continue; // preço de tabela / riscado
-      const specPrice = parsePrice(sp.price);
+      if (LIST_PRICE_TYPES.test(String(sp["priceType"] ?? ""))) continue; // preço de tabela / riscado
+      const specPrice = parsePrice(sp["price"]);
       if (specPrice == null) {
-        if (sp.minPrice != null || sp.maxPrice != null) {
+        if (sp["minPrice"] != null || sp["maxPrice"] != null) {
           return { ok: false, reason: "intervalo de preços (mínimo/máximo)" };
         }
         continue;
       }
       amounts.push({
         price: specPrice,
-        currency: typeof sp.priceCurrency === "string" ? sp.priceCurrency : offerCurrency,
-        vat: typeof sp.valueAddedTaxIncluded === "boolean" ? sp.valueAddedTaxIncluded : offerVat,
+        currency: typeof sp["priceCurrency"] === "string" ? sp["priceCurrency"] : offerCurrency,
+        vat: typeof sp["valueAddedTaxIncluded"] === "boolean" ? sp["valueAddedTaxIncluded"] : offerVat,
       });
     }
 
@@ -320,7 +320,7 @@ export function readOffer(product: Node): OfferRead {
       if (x.currency.toUpperCase() !== "EUR") return { ok: false, reason: `preço em ${x.currency.toUpperCase()}, não em euros` };
       if (x.vat != null) vatFlags.add(x.vat);
     }
-    prices.add(amounts[0].price);
+    prices.add(amounts[0]!.price);
   }
 
   if (prices.size > 1) {
@@ -329,7 +329,7 @@ export function readOffer(product: Node): OfferRead {
   if (vatFlags.size > 1) {
     return { ok: false, reason: "os dados estruturados indicam o mesmo preço com e sem IVA" };
   }
-  return { ok: true, price: [...prices][0], vatFromData: vatFlags.size ? [...vatFlags][0] : null };
+  return { ok: true, price: [...prices][0]!, vatFromData: (vatFlags.size ? [...vatFlags][0] : null)! };
 }
 
 // ── IVA ──────────────────────────────────────────────────────────────────────
@@ -350,7 +350,7 @@ const ANY_PRICE = /\d+[.,]\d{2}(?!\d)|\d+\s*€/g;
 /** Trechos de texto junto de cada ocorrência do preço, cortados no preço vizinho seguinte/anterior. */
 function priceContexts(text: string, price: number): string[] {
   const [intPart, cents] = price.toFixed(2).split(".");
-  const intRe = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, "[.\\s ]?");
+  const intRe = intPart!.replace(/\B(?=(\d{3})+(?!\d))/g, "[.\\s ]?");
   const patterns = [`(?<![\\d.,])${intRe}[.,]${cents}(?!\\d)`];
   if (cents === "00") patterns.push(`(?<![\\d.,])${intRe}(?=\\s*€)`);
   const re = new RegExp(patterns.join("|"), "g");
@@ -397,7 +397,7 @@ const USED_NAME = /(\busad[oa]\b|\bused\b|pre[\s-]?owned|second[\s-]?hand|\bocas
 const ACCESSORY = /(\bpara\b|\bcompat[ií]vel\b|\bcompatible\b|\bfor\b|\bsuporte\b|\bacess[oó]rio|\baccessor|\bbracket\b|\bcapa\b|\bcover\b|\bholder\b|\bmount\b)/i;
 
 function nameOf(node: Node): string {
-  return typeof node.name === "string" ? node.name.slice(0, 200) : "";
+  return typeof node["name"] === "string" ? node["name"].slice(0, 200) : "";
 }
 
 // ── Avaliação de uma página ─────────────────────────────────────────────────
@@ -452,7 +452,7 @@ export function evaluateSourcePage(url: string, html: string, target: ReferenceT
   }
 
   const first = matches[0];
-  const productName = nameOf(first.p);
+  const productName = nameOf(first!.p);
 
   if (matches.some((m) => typesOf(m.p).includes("ProductGroup"))) {
     return { ...base, status: "rejected", reason: "página de produto com variantes", product_name: productName };
@@ -475,7 +475,7 @@ export function evaluateSourcePage(url: string, html: string, target: ReferenceT
 
   const reads = matches.map((m) => readOffer(m.p));
   const failed = reads.find((r): r is { ok: false; reason: string } => !r.ok);
-  if (failed) return { ...base, status: "rejected", reason: failed.reason, product_name: productName, matched_by: first.by };
+  if (failed) return { ...base, status: "rejected", reason: failed.reason, product_name: productName, matched_by: first!.by };
   const okReads = reads as Array<{ ok: true; price: number; vatFromData: boolean | null }>;
   if (new Set(okReads.map((r) => r.price)).size > 1) {
     return { ...base, status: "rejected", reason: "dados estruturados ambíguos: vários preços para a mesma referência", product_name: productName };
@@ -486,11 +486,11 @@ export function evaluateSourcePage(url: string, html: string, target: ReferenceT
   if (vatDeclared.size > 1) {
     return { ...base, status: "rejected", reason: "dados estruturados ambíguos: o mesmo preço aparece com e sem IVA", product_name: productName };
   }
-  const price = okReads[0].price;
+  const price = okReads[0]!.price;
   const vatFromData = vatDeclared.size ? [...vatDeclared][0] : null;
-  const vat = checkVat(vatFromData, text, price);
+  const vat = checkVat(vatFromData!, text, price);
   const matchedLabel =
-    first.by === "sku" ? "SKU/MPN exato nos dados do produto" : first.by === "barcode" ? "código de barras exato" : "referência exata no nome do produto";
+    first!.by === "sku" ? "SKU/MPN exato nos dados do produto" : first!.by === "barcode" ? "código de barras exato" : "referência exata no nome do produto";
 
   if (vat.included === true) {
     return {
@@ -500,11 +500,11 @@ export function evaluateSourcePage(url: string, html: string, target: ReferenceT
       price,
       vat_included: true,
       product_name: productName,
-      matched_by: first.by,
+      matched_by: first!.by,
     };
   }
   if (vat.included === false) {
-    return { ...base, status: "rejected", reason: `${vat.reason} (não é PVP)`, price, vat_included: false, product_name: productName, matched_by: first.by };
+    return { ...base, status: "rejected", reason: `${vat.reason} (não é PVP)`, price, vat_included: false, product_name: productName, matched_by: first!.by };
   }
   return {
     ...base,
@@ -513,7 +513,7 @@ export function evaluateSourcePage(url: string, html: string, target: ReferenceT
     price,
     vat_included: null,
     product_name: productName,
-    matched_by: first.by,
+    matched_by: first!.by,
   };
 }
 
@@ -529,7 +529,7 @@ export interface MarketDecisionInput {
   costPrice: number | null;
   vatRate: number;
   minMarginPct: number;
-  minSources?: number;
+  minSources?: number | undefined;
 }
 
 export interface MarketDecision {
@@ -537,14 +537,14 @@ export interface MarketDecision {
   verdicts: SourceVerdict[];
   accepted: SourceVerdict[];
   summary: string;
-  market?: { min: number; max: number; avg: number };
+  market?: { min: number; max: number; avg: number } | undefined;
   suggestion?: {
     gross: number;
     net: number;
     marginPct: number | null;
     marginBlocked: boolean;
     rule: string;
-  };
+  } | undefined;
 }
 
 /** Plataformas onde cada subdomínio é uma loja independente. */
@@ -567,7 +567,7 @@ export function storeKey(host: string): string {
 function median(values: number[]): number {
   const s = [...values].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  return s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -591,7 +591,7 @@ export function decideMarketPrice(input: MarketDecisionInput): MarketDecision {
     if (list.length < 2) continue;
     const distinct = new Set(list.map((v) => v.price));
     list.slice(1).forEach((v) => reject(v, distinct.size > 1 ? "loja com preços diferentes em páginas diferentes" : "outra página da mesma loja"));
-    if (distinct.size > 1) reject(list[0], "loja com preços diferentes em páginas diferentes");
+    if (distinct.size > 1) reject(list[0]!, "loja com preços diferentes em páginas diferentes");
   }
 
   // Coerência com o custo (protege contra artigos errados que passem os filtros).
@@ -632,7 +632,7 @@ export function decideMarketPrice(input: MarketDecisionInput): MarketDecision {
 
   const toNet = (gross: number) => round2(gross / (1 + input.vatRate / 100));
   const toGross = (net: number) => round2(net * (1 + input.vatRate / 100));
-  const undercutGross = round2(min * UNDERCUT_FACTOR);
+  const undercutGross = round2(min! * UNDERCUT_FACTOR);
   const undercutNet = toNet(undercutGross);
   const floorNet = input.costPrice ? Math.ceil((input.costPrice / (1 - input.minMarginPct / 100)) * 100) / 100 : null;
   const marginBlocked = !!(floorNet && undercutNet < floorNet);
@@ -641,7 +641,7 @@ export function decideMarketPrice(input: MarketDecisionInput): MarketDecision {
   const marginPct = input.costPrice ? Math.round(((net - input.costPrice) / net) * 1000) / 10 : null;
 
   const summary =
-    `${accepted.length} lojas com preço confirmado (PVP c/ IVA): mín. ${min.toFixed(2)} €, máx. ${max.toFixed(2)} €.` +
+    `${accepted.length} lojas com preço confirmado (PVP c/ IVA): mín. ${min!.toFixed(2)} €, máx. ${max!.toFixed(2)} €.` +
     (marginBlocked
       ? ` Ficar 1% abaixo da mais barata violaria a margem mínima de ${input.minMarginPct}%; a sugestão foi travada em ${gross.toFixed(2)} € c/ IVA.`
       : ` Sugestão: 1% abaixo da mais barata = ${gross.toFixed(2)} € c/ IVA.`);
@@ -651,7 +651,7 @@ export function decideMarketPrice(input: MarketDecisionInput): MarketDecision {
     verdicts,
     accepted,
     summary,
-    market: { min, max, avg },
+    market: { min: min!, max: max!, avg },
     suggestion: {
       gross,
       net,

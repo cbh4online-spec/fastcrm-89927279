@@ -4,24 +4,24 @@ export interface BlueprintCustomField {
   name: string;
   type: 'text' | 'textarea' | 'number' | 'currency' | 'date' | 'datetime' | 'boolean' | 'select' | 'multiselect' | 'email' | 'phone' | 'url';
   required: boolean;
-  options?: { label: string; value: string }[];
-  sourceFieldId?: string;
-  mappingRule?: string;
+  options?: { label: string; value: string }[] | undefined;
+  sourceFieldId?: string | undefined;
+  mappingRule?: string | undefined;
 }
 
 export interface BlueprintSection {
   id: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   fields: string[];
-  collapsed?: boolean;
+  collapsed?: boolean | undefined;
 }
 
 export interface BlueprintPipelineStage {
   name: string;
   color: string;
   position: number;
-  description?: string;
+  description?: string | undefined;
 }
 
 export interface BlueprintAutomation {
@@ -42,19 +42,19 @@ export interface CrmBlueprint {
   id: string;
   version: number;
   name: string;
-  description?: string;
+  description?: string | undefined;
   entityType: 'lead' | 'contact' | 'opportunity';
   customFields: BlueprintCustomField[];
   sections: BlueprintSection[];
-  pipelineStages?: BlueprintPipelineStage[];
+  pipelineStages?: BlueprintPipelineStage[] | undefined;
   automations: BlueprintAutomation[];
   dedupeRules: BlueprintDedupeRule[];
-  mappingRules: { sourceField: string; targetField: string; transform?: string }[];
-  sourceFormSchema?: FormSchema;
+  mappingRules: { sourceField: string; targetField: string; transform?: string | undefined }[];
+  sourceFormSchema?: FormSchema | undefined;
   metadata: {
     createdAt: string;
     updatedAt: string;
-    createdBy?: string;
+    createdBy?: string | undefined;
     status: 'draft' | 'active' | 'archived';
   };
 }
@@ -63,20 +63,20 @@ export interface BlueprintClarifyingQuestion {
   id: string;
   question: string;
   type: 'single' | 'multiple' | 'text';
-  options?: { label: string; value: string }[];
-  answer?: string | string[];
+  options?: { label: string; value: string }[] | undefined;
+  answer?: string | string[] | undefined;
 }
 
 export interface BlueprintGenerationRequest {
-  formSchema?: FormSchema;
-  naturalLanguageDescription?: string;
-  clarifyingAnswers?: Record<string, string | string[]>;
+  formSchema?: FormSchema | undefined;
+  naturalLanguageDescription?: string | undefined;
+  clarifyingAnswers?: Record<string, string | string[]> | undefined;
 }
 
 export interface BlueprintGenerationResponse {
   needsClarification: boolean;
-  questions?: BlueprintClarifyingQuestion[];
-  blueprint?: CrmBlueprint;
-  confidence?: number;
-  explanation?: string;
+  questions?: BlueprintClarifyingQuestion[] | undefined;
+  blueprint?: CrmBlueprint | undefined;
+  confidence?: number | undefined;
+  explanation?: string | undefined;
 }

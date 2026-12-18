@@ -10,9 +10,9 @@ import { useAuth } from "@/contexts/AuthContext";
 
 interface Props {
   conversationId: string;
-  currentAssigneeId?: string | null;
-  variant?: "icon" | "button";
-  size?: "sm" | "default";
+  currentAssigneeId?: string | null | undefined;
+  variant?: "icon" | "button" | undefined;
+  size?: "sm" | "default" | undefined;
 }
 
 function workloadBadge(status: string) {

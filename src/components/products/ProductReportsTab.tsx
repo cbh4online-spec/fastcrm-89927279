@@ -161,7 +161,7 @@ export function ProductReportsTab() {
   );
 }
 
-function KPICard({ title, value, icon, variant }: { title: string; value: string | number; icon: React.ReactNode; variant?: "warning" }) {
+function KPICard({ title, value, icon, variant }: { title: string; value: string | number; icon: React.ReactNode; variant?: "warning" | undefined }) {
   return (
     <Card className={variant === "warning" ? "border-amber-500/30" : ""}>
       <CardContent className="pt-4 pb-3">
@@ -183,5 +183,5 @@ function flattenTrends(trends: Array<{ product_id: string; name: string; trend: 
       months.get(point.month)![t.name] = point.avg_price;
     }
   }
-  return Array.from(months.values()).sort((a, b) => a.month.localeCompare(b.month));
+  return Array.from(months.values()).sort((a, b) => a["month"].localeCompare(b["month"]));
 }

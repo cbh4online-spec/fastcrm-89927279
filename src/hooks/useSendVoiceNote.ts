@@ -8,7 +8,7 @@ interface SendVoiceNotePayload {
   conversationId: string;
   channel: string;
   recording: VoiceRecording;
-  phone?: string;
+  phone?: string | undefined;
 }
 
 function extFromMime(mime: string): string {

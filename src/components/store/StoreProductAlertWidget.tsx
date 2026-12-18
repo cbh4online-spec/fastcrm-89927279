@@ -206,7 +206,7 @@ export function StoreProductAlertWidget({
             />
             <Button
               size="sm"
-              className="h-9 gap-1.5 flex-shrink-0"
+              className="h-9 gap-1.5 shrink-0"
               onClick={handleSubmit}
               disabled={!email.trim() || createAlert.isPending}
             >

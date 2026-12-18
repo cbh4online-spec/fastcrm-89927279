@@ -1,6 +1,6 @@
 import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { GraduationCap, Plus, Search } from "lucide-react";
@@ -21,12 +21,12 @@ const db = supabase as any;
 const eur = (n: number) => new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(n || 0);
 const fmt = (d?: string | null) => (d ? new Intl.DateTimeFormat("pt-PT", { day: "2-digit", month: "short", timeZone: "Europe/Lisbon" }).format(new Date(d)) : "—");
 
-type Stage = { id: string; name: string; position: number; color: string; probability: number; config: { stage_code?: string } };
+type Stage = { id: string; name: string; position: number; color: string; probability: number; config: { stage_code?: string | undefined } };
 type Opp = {
   id: string; title: string; value: number; stage_id: string; status: string; source: string | null; campaign: string | null;
   contact_id: string | null; sj_course_id: string | null; sj_cohort_id: string | null; sj_enrollment_id: string | null;
   last_contact_at: string | null; next_action: string | null; next_action_at: string | null; lost_reason: string | null;
-  contact?: { name: string } | null;
+  contact?: { name: string } | null | undefined;
 };
 
 export default function SJAdmissions() {
@@ -86,7 +86,7 @@ export default function SJAdmissions() {
   const invalidate = () => qc.invalidateQueries({ queryKey: ["sj-admissions-opps", ws] });
 
   const save = useMutation({
-    mutationFn: async (o: Partial<Opp> & { id?: string }) => {
+    mutationFn: async (o: Partial<Opp> & { id?: string | undefined }) => {
       const code = codeOf(o.stage_id!);
       const err = validateStageMove(code, o.lost_reason);
       if (err) throw new Error(err);
@@ -168,7 +168,7 @@ export default function SJAdmissions() {
                   {items.length === 0 && <p className="px-1 py-4 text-center text-xs text-muted-foreground">Sem oportunidades</p>}
                   {items.map((o) => (
                     <button key={o.id} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", o.id)} onClick={() => setEditing(o)}
-                      className="w-full rounded-xl border bg-background p-3 text-left hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                      className="w-full rounded-xl border bg-background p-3 text-left hover:border-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
                       <p className="text-sm font-medium truncate">{o.contact?.name || o.title}</p>
                       <p className="text-xs text-muted-foreground truncate">{courseName(o.sj_course_id) || "Curso por definir"}</p>
                       <div className="mt-2 flex items-center justify-between text-xs">
@@ -194,7 +194,7 @@ export default function SJAdmissions() {
           onClose={() => { setCreating(false); setEditing(null); }}
           onSave={(o) => save.mutate(o)}
           onConvert={(id, cohort) => convert.mutate({ id, cohort })}
-          canConvert={(o) => !!o.id && allowsEnrollment(codeOf(o.stage_id))}
+          canConvert={(o) => !!o.id && allowsEnrollment(codeOf(o.stage_id!))}
         />
       )}
     </div>

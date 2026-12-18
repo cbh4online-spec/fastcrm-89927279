@@ -131,16 +131,16 @@ export function parseExitPopupConfig(raw: unknown, legacyEnabled?: unknown): Exi
   const obj = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const d = DEFAULT_EXIT_POPUP;
   const enabled =
-    typeof obj.enabled === "boolean" ? obj.enabled : typeof legacyEnabled === "boolean" ? legacyEnabled : d.enabled;
+    typeof obj["enabled"] === "boolean" ? obj["enabled"] : typeof legacyEnabled === "boolean" ? legacyEnabled : d.enabled;
   return {
     enabled,
-    trigger: obj.trigger === "delay" ? "delay" : "exit_intent",
-    delay_seconds: clampInt(obj.delay_seconds, EXIT_POPUP_LIMITS.delayMin, EXIT_POPUP_LIMITS.delayMax, d.delay_seconds),
-    pages: obj.pages === "home_and_products" ? "home_and_products" : "home",
-    headline: cleanText(obj.headline, EXIT_POPUP_LIMITS.headlineMax, d.headline) || d.headline,
-    message: cleanText(obj.message, EXIT_POPUP_LIMITS.messageMax, d.message),
-    discount_code: cleanText(obj.discount_code, EXIT_POPUP_LIMITS.codeMax, "").toUpperCase().replace(/\s/g, ""),
-    frequency_days: clampInt(obj.frequency_days, 0, EXIT_POPUP_LIMITS.frequencyMax, d.frequency_days),
+    trigger: obj["trigger"] === "delay" ? "delay" : "exit_intent",
+    delay_seconds: clampInt(obj["delay_seconds"], EXIT_POPUP_LIMITS.delayMin, EXIT_POPUP_LIMITS.delayMax, d.delay_seconds),
+    pages: obj["pages"] === "home_and_products" ? "home_and_products" : "home",
+    headline: cleanText(obj["headline"], EXIT_POPUP_LIMITS.headlineMax, d.headline) || d.headline,
+    message: cleanText(obj["message"], EXIT_POPUP_LIMITS.messageMax, d.message),
+    discount_code: cleanText(obj["discount_code"], EXIT_POPUP_LIMITS.codeMax, "").toUpperCase().replace(/\s/g, ""),
+    frequency_days: clampInt(obj["frequency_days"], 0, EXIT_POPUP_LIMITS.frequencyMax, d.frequency_days),
   };
 }
 
@@ -206,9 +206,9 @@ export function parseProductPageConfig(raw: unknown): ProductPageConfig {
     qa_allow_questions: bool("qa_allow_questions"),
     purchase_modes_enabled: bool("purchase_modes_enabled"),
     seller_contact_enabled: bool("seller_contact_enabled"),
-    exit_popup: parseExitPopupConfig(obj.exit_popup, obj.exit_popup_enabled),
-    availability_default: parseAvailabilityDefaultConfig(obj.availability_default),
-    lead_times: parseLeadTimesConfig(obj.lead_times, obj.availability_default),
-    store_theme: parseStoreThemeConfig(obj.store_theme),
+    exit_popup: parseExitPopupConfig(obj["exit_popup"], obj["exit_popup_enabled"]),
+    availability_default: parseAvailabilityDefaultConfig(obj["availability_default"]),
+    lead_times: parseLeadTimesConfig(obj["lead_times"], obj["availability_default"]),
+    store_theme: parseStoreThemeConfig(obj["store_theme"]),
   };
 }

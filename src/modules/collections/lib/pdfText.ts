@@ -16,10 +16,10 @@ export async function extractPdfText(file: File | Blob): Promise<string> {
     // Group items by approximate Y position to reconstruct lines.
     const lines = new Map<number, { x: number; str: string }[]>();
     for (const it of content.items as Array<{ str: string; transform: number[] }>) {
-      const y = Math.round(it.transform[5]);
+      const y = Math.round(it.transform[5]!);
       const x = it.transform[4];
       if (!lines.has(y)) lines.set(y, []);
-      lines.get(y)!.push({ x, str: it.str });
+      lines.get(y)!.push({ x: x!, str: it.str });
     }
     const sortedY = [...lines.keys()].sort((a, b) => b - a);
     for (const y of sortedY) {

@@ -53,7 +53,7 @@ export function StoreCartUpsell({ workspaceSlug }: StoreCartUpsellProps) {
           const img = p.images?.[imgIdx] || p.images?.[0];
           return (
             <div key={p.id} className="flex items-center gap-3 rounded-lg border p-2">
-              <div className="h-12 w-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
+              <div className="h-12 w-12 rounded-md overflow-hidden bg-muted shrink-0">
                 {img ? (
                   <img src={img} alt={p.name} className="h-full w-full object-cover" />
                 ) : (
@@ -69,7 +69,7 @@ export function StoreCartUpsell({ workspaceSlug }: StoreCartUpsellProps) {
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 flex-shrink-0"
+                className="h-8 w-8 shrink-0"
                 onClick={() =>
                   addItem({
                     productId: p.id,

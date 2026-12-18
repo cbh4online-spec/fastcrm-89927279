@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AlertTriangle, Clock, Inbox, Loader2, Shuffle, UserX } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -28,7 +28,7 @@ function waitingFor(iso: string): string {
 }
 
 function Kpi({ icon: Icon, label, value, hint, tone }: {
-  icon: React.ElementType; label: string; value: string; hint?: string; tone?: "warn" | "ok";
+  icon: React.ElementType; label: string; value: string; hint?: string | undefined; tone?: "warn" | "ok" | undefined;
 }) {
   return (
     <Card>

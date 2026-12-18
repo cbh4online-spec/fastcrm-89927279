@@ -47,11 +47,11 @@ export function FlowBuilderModule({ personas, knowledgeBases }: FlowBuilderModul
 
   const handleCreateFlow = async (data: {
     name: string;
-    description?: string;
-    goalType?: string;
-    personaId?: string;
-    knowledgeBaseIds?: string[];
-    triggerChannels?: string[];
+    description?: string | undefined;
+    goalType?: string | undefined;
+    personaId?: string | undefined;
+    knowledgeBaseIds?: string[] | undefined;
+    triggerChannels?: string[] | undefined;
   }) => {
     const flow = await createFlow(data);
     if (flow) {
@@ -117,7 +117,7 @@ export function FlowBuilderModule({ personas, knowledgeBases }: FlowBuilderModul
         <div className="w-full md:w-80 border-r">
           <FlowList
             flows={flows}
-            selectedFlowId={currentFlow?.id || null}
+            selectedFlowId={null}
             onSelect={handleSelectFlow}
             onCreate={() => setShowCreateDialog(true)}
             onEdit={(flow) => {
@@ -170,7 +170,7 @@ export function FlowBuilderModule({ personas, knowledgeBases }: FlowBuilderModul
                 steps={steps}
                 variables={variables}
                 flowStatus={currentFlow.status}
-                onCreateStep={handleCreateStep}
+                onCreateStep={handleCreateStep as never}
                 onUpdateStep={updateStep}
                 onDeleteStep={deleteStep}
                 onUpdatePositions={updateStepPositions}

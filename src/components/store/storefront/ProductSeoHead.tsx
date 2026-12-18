@@ -5,10 +5,10 @@ import { useStripPlatformSeo } from "./useStripPlatformSeo";
 
 interface ProductSeoImage {
   url: string;
-  alt_text?: string | null;
-  seo_filename?: string | null;
-  title?: string | null;
-  caption?: string | null;
+  alt_text?: string | null | undefined;
+  seo_filename?: string | null | undefined;
+  title?: string | null | undefined;
+  caption?: string | null | undefined;
 }
 
 interface ProductSeoHeadProps {
@@ -19,30 +19,30 @@ interface ProductSeoHeadProps {
     sku: string | null;
     currency: string;
     base_price: number;
-    category?: string | null;
-    brand?: string | null;
+    category?: string | null | undefined;
+    brand?: string | null | undefined;
   };
   storeName: string;
   wsSlug: string;
-  pricing: { price: number; isDiscounted?: boolean } | null;
+  pricing: { price: number; isDiscounted?: boolean | undefined } | null;
   reviewAvg: number;
   reviewCount: number;
   images: string[];
   primaryIndex: number;
   isOutOfStock: boolean;
   /** Disponibilidade do produto: «Por encomenda» publica MadeToOrder, «Indisponível» Discontinued. */
-  availabilityLevel?: AvailabilityLevel;
+  availabilityLevel?: AvailabilityLevel | undefined;
   /** Rich image metadata for SEO */
-  productImages?: ProductSeoImage[];
+  productImages?: ProductSeoImage[] | undefined;
   /** Perguntas frequentes reais da ficha (AI Commerce) — geram rich snippets FAQPage. */
-  faq?: { question: string; answer: string }[];
+  faq?: { question: string; answer: string }[] | undefined;
   /** Conteúdo AI Commerce usado como reforço (nunca substitui texto próprio) */
   aiSeo?: {
-    title?: string | null;
-    description?: string | null;
-    schemaType?: string | null;
-    canonicalUrl?: string | null;
-  } | null;
+    title?: string | null | undefined;
+    description?: string | null | undefined;
+    schemaType?: string | null | undefined;
+    canonicalUrl?: string | null | undefined;
+  } | null | undefined;
 }
 
 const ALLOWED_SCHEMA_TYPES = ["Product", "SoftwareApplication", "Service", "Course"];

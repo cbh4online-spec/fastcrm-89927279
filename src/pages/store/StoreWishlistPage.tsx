@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreCartDrawer } from "@/components/store/StoreCartDrawer";
@@ -25,7 +25,7 @@ export default function StoreWishlistPage() {
     enabled: !!wsSlug,
   });
 
-  const { data: wishlistItems = [], isLoading } = useStoreWishlist(workspace?.id);
+  const { data: wishlistItems = [], isLoading } = useStoreWishlist(workspace?.id!);
 
   // Load product details for wishlist items
   const productIds = wishlistItems.map((w) => w.product_id);
@@ -78,7 +78,7 @@ export default function StoreWishlistPage() {
                 const isOut = p.stock_status === "out_of_stock";
                 return (
                   <div key={p.id} className="border rounded-xl p-4 flex gap-4">
-                    <Link to={`/store/${wsSlug}/product/${(p as any).store_slug || p.id}`} className="flex-shrink-0">
+                    <Link to={`/store/${wsSlug}/product/${(p as any).store_slug || p.id}`} className="shrink-0">
                       <div className="h-24 w-24 rounded-lg overflow-hidden bg-muted">
                         {img ? (
                           <img src={img} alt={p.name} className="h-full w-full object-cover" />

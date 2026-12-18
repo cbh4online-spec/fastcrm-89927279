@@ -47,7 +47,7 @@ export function buildStorePaymentMethods(
 
 /** Espelha `ifthenpayReadyFor` do servidor, mas a partir do estado das chaves (o browser nunca as lê). */
 export function ifthenpayStoreReadiness(
-  settings: { is_active?: boolean | null; enabled_methods?: string[] | null } | null | undefined,
+  settings: { is_active?: boolean | null | undefined; enabled_methods?: string[] | null | undefined } | null | undefined,
   credentials: PaymentCredentialsStatus | null | undefined,
 ): Record<IfthenpayStoreMethod, boolean> {
   const ready = (method: IfthenpayStoreMethod) => {

@@ -60,14 +60,14 @@ export function BlueprintPreview({ blueprint }: BlueprintPreviewProps) {
               {blueprint.customFields.map((field, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-2 p-2 border rounded text-sm"
+                  className="flex items-center gap-2 p-2 border rounded-xs text-sm"
                 >
                   <span className="font-medium truncate flex-1">{field.name}</span>
                   <Badge variant="outline" className="text-xs">
                     {field.type}
                   </Badge>
                   {field.required && (
-                    <Star className="h-3 w-3 text-amber-500 flex-shrink-0" />
+                    <Star className="h-3 w-3 text-amber-500 shrink-0" />
                   )}
                 </div>
               ))}
@@ -130,7 +130,7 @@ export function BlueprintPreview({ blueprint }: BlueprintPreviewProps) {
                         {stage.name}
                       </div>
                       {index < blueprint.pipelineStages!.length - 1 && (
-                        <ArrowRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                        <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
                       )}
                     </div>
                   ))}
@@ -187,7 +187,7 @@ export function BlueprintPreview({ blueprint }: BlueprintPreviewProps) {
                   .map((rule, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-2 border rounded"
+                      className="flex items-center justify-between p-2 border rounded-xs"
                     >
                       <div className="flex items-center gap-2">
                         <Badge variant="outline" className="text-xs">

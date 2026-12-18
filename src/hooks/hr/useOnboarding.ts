@@ -12,7 +12,7 @@ export interface OnboardingTemplate {
   is_default: boolean;
   is_active: boolean;
   created_at: string;
-  task_templates?: OnboardingTaskTemplate[];
+  task_templates?: OnboardingTaskTemplate[] | undefined;
 }
 
 export interface OnboardingTaskTemplate {
@@ -41,8 +41,8 @@ export interface Onboarding {
   progress: number;
   notes: string | null;
   created_at: string;
-  employee?: { id: string; full_name: string; department: string | null; job_title: string | null; avatar_url: string | null };
-  buddy?: { id: string; full_name: string; avatar_url: string | null } | null;
+  employee?: { id: string; full_name: string; department: string | null; job_title: string | null; avatar_url: string | null } | undefined;
+  buddy?: { id: string; full_name: string; avatar_url: string | null } | null | undefined;
 }
 
 export interface OnboardingTask {
@@ -77,8 +77,8 @@ export interface OnboardingFeedback {
 export interface BuddyMatch {
   employee_id: string;
   employee_name: string;
-  department?: string;
-  job_title?: string;
+  department?: string | undefined;
+  job_title?: string | undefined;
   score: number;
   reasoning: string;
 }
@@ -178,11 +178,11 @@ export function useOnboardingTemplates() {
   });
 
   const createTemplate = useMutation({
-    mutationFn: async (values: { name: string; description?: string }) => {
+    mutationFn: async (values: { name: string; description?: string | undefined }) => {
       if (!workspaceId) throw new Error("Workspace não encontrado");
       const { data, error } = await supabase
         .from("hr_onboarding_templates")
-        .insert({ workspace_id: workspaceId, ...values })
+        .insert({ workspace_id: workspaceId, ...values } as never)
         .select()
         .single();
       if (error) throw error;
@@ -196,8 +196,8 @@ export function useOnboardingTemplates() {
   });
 
   const updateTemplate = useMutation({
-    mutationFn: async ({ id, ...values }: { id: string; name?: string; description?: string; is_active?: boolean }) => {
-      const { error } = await supabase.from("hr_onboarding_templates").update(values).eq("id", id);
+    mutationFn: async ({ id, ...values }: { id: string; name?: string | undefined; description?: string | undefined; is_active?: boolean | undefined }) => {
+      const { error } = await supabase.from("hr_onboarding_templates").update(values as never).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -281,8 +281,8 @@ export function useStartOnboarding() {
     mutationFn: async (params: {
       employee_id: string;
       template_id: string;
-      buddy_id?: string;
-      start_date?: string;
+      buddy_id?: string | undefined;
+      start_date?: string | undefined;
       workspace_id: string;
     }) => {
       const { data, error } = await supabase.functions.invoke("hr-onboarding-start", {
@@ -308,7 +308,7 @@ export function useBuddyMatch() {
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      return data as { matches: BuddyMatch[]; fallback?: boolean };
+      return data as { matches: BuddyMatch[]; fallback?: boolean | undefined };
     },
     onError: (e) => toast.error(`Erro no buddy match: ${e.message}`),
   });
@@ -345,16 +345,16 @@ export function useSubmitOnboardingFeedback() {
       ...values
     }: {
       feedbackId: string;
-      employee_rating?: number;
-      employee_comments?: string;
-      manager_rating?: number;
-      manager_comments?: string;
-      buddy_rating?: number;
-      buddy_comments?: string;
+      employee_rating?: number | undefined;
+      employee_comments?: string | undefined;
+      manager_rating?: number | undefined;
+      manager_comments?: string | undefined;
+      buddy_rating?: number | undefined;
+      buddy_comments?: string | undefined;
     }) => {
       const { error } = await supabase
         .from("hr_onboarding_feedback")
-        .update({ ...values, submitted_at: new Date().toISOString() })
+        .update({ ...values, submitted_at: new Date().toISOString() } as never)
         .eq("id", feedbackId);
       if (error) throw error;
     },

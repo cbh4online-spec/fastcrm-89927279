@@ -9,7 +9,7 @@ interface ProductsPaginationProps {
   currentPage: number;
   totalPages: number;
   pageSize: number;
-  totalItems?: number;
+  totalItems?: number | undefined;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 }

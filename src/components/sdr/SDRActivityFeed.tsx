@@ -99,8 +99,8 @@ export function SDRActivityFeed() {
             <AnimatePresence initial={false}>
               <div className="space-y-2">
                 {events.map((event) => {
-                  const cfg = statusConfig[event.status] || statusConfig.enrolled;
-                  const Icon = cfg.icon;
+                  const cfg = statusConfig[event.status] || statusConfig["enrolled"];
+                  const Icon = cfg!.icon;
                   return (
                     <motion.div
                       key={event.id + event.status}
@@ -110,14 +110,14 @@ export function SDRActivityFeed() {
                       transition={{ duration: 0.2 }}
                       className="flex items-start gap-3 py-2 border-b border-border/50 last:border-0"
                     >
-                      <div className={`mt-0.5 ${cfg.color}`}>
+                      <div className={`mt-0.5 ${cfg!.color}`}>
                         <Icon className="h-4 w-4" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm truncate">
                           <span className="font-medium">{event.prospect_name || event.prospect_email || "Prospect"}</span>
                           {" "}
-                          <span className="text-muted-foreground">{cfg.label.toLowerCase()}</span>
+                          <span className="text-muted-foreground">{cfg!.label.toLowerCase()}</span>
                         </p>
                         <div className="flex items-center gap-2 mt-0.5">
                           {event.channel && (

@@ -2,9 +2,9 @@ export interface TableViewState {
   visibleColumns: string[];
   columnOrder: string[];
   filters: Record<string, unknown>;
-  activeFilterId?: string;
-  sortValue?: string;
-  searchValue?: string;
+  activeFilterId?: string | undefined;
+  sortValue?: string | undefined;
+  searchValue?: string | undefined;
 }
 
 export interface SavedTableView extends TableViewState {

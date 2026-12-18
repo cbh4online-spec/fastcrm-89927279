@@ -9,8 +9,8 @@ import {
 interface Props {
   pause: LeadContactPauseFields | null | undefined;
   /** Mostrar a nota «Pausa levantada» (só na ficha). */
-  showLifted?: boolean;
-  className?: string;
+  showLifted?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function ContactPauseBanner({ pause, showLifted = false, className }: Props) {

@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,9 +21,9 @@ import { cn } from "@/lib/utils";
 interface LinkedCompanyCardProps {
   companyId: string | null | undefined;
   contactId: string;
-  onUnlink?: () => void;
-  onLink?: () => void;
-  className?: string;
+  onUnlink?: (() => void) | undefined;
+  onLink?: (() => void) | undefined;
+  className?: string | undefined;
 }
 
 interface Company {
@@ -190,7 +190,7 @@ export function LinkedCompanyCard({
         <div className="space-y-2 text-sm">
           {company.tax_id && (
             <div className="flex items-center gap-2 text-muted-foreground">
-              <span className="text-xs font-medium bg-muted px-1.5 py-0.5 rounded">NIF</span>
+              <span className="text-xs font-medium bg-muted px-1.5 py-0.5 rounded-xs">NIF</span>
               <span>{company.tax_id}</span>
             </div>
           )}

@@ -1,5 +1,5 @@
 import { useMemo, forwardRef } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { useProductCatalogBySlug, usePublicCatalogItems } from "@/hooks/useProductCatalogs";
 import { CatalogFlipbookPage, CatalogCoverPage, CatalogBackPage } from "@/components/catalog/CatalogFlipbookPage";
 import HTMLFlipBook from "react-pageflip";
@@ -50,10 +50,10 @@ export default function StoreCatalogViewPage() {
     <div
       className="min-h-screen flex items-center justify-center bg-slate-950 p-4"
       style={{
-        "--ebook-primary": styleTokens.primaryColor || "#1a1a2e",
-        "--ebook-secondary": styleTokens.secondaryColor || "#16213e",
-        "--ebook-accent": styleTokens.accentColor || "#e94560",
-        "--ebook-bg": styleTokens.backgroundColor || "#ffffff",
+        "--ebook-primary": styleTokens["primaryColor"] || "#1a1a2e",
+        "--ebook-secondary": styleTokens["secondaryColor"] || "#16213e",
+        "--ebook-accent": styleTokens["accentColor"] || "#e94560",
+        "--ebook-bg": styleTokens["backgroundColor"] || "#ffffff",
       } as React.CSSProperties}
     >
       {/* @ts-ignore */}

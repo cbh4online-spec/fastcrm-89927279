@@ -15,13 +15,13 @@ export interface AIMessageAudit {
     excerpt: string;
   }>;
   intent: {
-    label?: string;
-    confidence?: number;
+    label?: string | undefined;
+    confidence?: number | undefined;
   };
   model_meta: {
-    model?: string;
-    tokens?: number;
-    latency_ms?: number | null;
+    model?: string | undefined;
+    tokens?: number | undefined;
+    latency_ms?: number | null | undefined;
   };
   memory_context: Array<{
     id: string;
@@ -30,8 +30,8 @@ export interface AIMessageAudit {
     category: string | null;
   }>;
   detected_intent: {
-    intent?: string;
-    confidence?: number;
+    intent?: string | undefined;
+    confidence?: number | undefined;
   };
   created_at: string;
 }

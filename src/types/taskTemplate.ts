@@ -21,7 +21,7 @@ export interface TaskTemplate {
   defaultDueDays: number;
   suggestedTitle: string;
   contextTriggers: string[];
-  aiPrompt?: string;
+  aiPrompt?: string | undefined;
 }
 
 export const TASK_CATEGORY_LABELS: Record<TaskCategory, string> = {

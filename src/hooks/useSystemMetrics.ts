@@ -38,7 +38,7 @@ export function useSystemMetrics(days = 30) {
     enabled: !!workspaceId,
   });
 
-  const latestHealthScore = metrics?.length ? metrics[metrics.length - 1].health_score : null;
+  const latestHealthScore = metrics?.length ? metrics[metrics.length - 1]!.health_score : null;
 
   return { metrics, isLoading, latestHealthScore };
 }

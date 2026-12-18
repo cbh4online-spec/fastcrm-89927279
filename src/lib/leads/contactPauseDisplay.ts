@@ -1,10 +1,10 @@
 /** Apresentação da pausa de contacto de uma lead (só leitura; a regra vive no servidor). */
 export interface LeadContactPauseFields {
-  contact_paused?: boolean | null;
-  contact_paused_reason?: string | null;
-  contact_paused_at?: string | null;
-  contact_pause_hard?: boolean | null;
-  contact_pause_lifted_at?: string | null;
+  contact_paused?: boolean | null | undefined;
+  contact_paused_reason?: string | null | undefined;
+  contact_paused_at?: string | null | undefined;
+  contact_pause_hard?: boolean | null | undefined;
+  contact_pause_lifted_at?: string | null | undefined;
 }
 
 export type ContactPauseState = "none" | "soft" | "hard" | "lifted";

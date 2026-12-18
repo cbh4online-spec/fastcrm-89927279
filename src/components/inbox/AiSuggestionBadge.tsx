@@ -9,9 +9,9 @@ import { Bot, Sparkles, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface AiSuggestionBadgeProps {
-  type?: "suggestion" | "draft" | "classification" | "summary";
-  showTooltip?: boolean;
-  className?: string;
+  type?: "suggestion" | "draft" | "classification" | "summary" | undefined;
+  showTooltip?: boolean | undefined;
+  className?: string | undefined;
 }
 
 const badgeConfig = {
@@ -88,7 +88,7 @@ export function AiSuggestionBadge({
 // Microcopy component for auto-assigned elements
 interface AiAutoAssignedMicrocopyProps {
   type: "tags" | "classification" | "summary" | "followup";
-  className?: string;
+  className?: string | undefined;
 }
 
 export function AiAutoAssignedMicrocopy({

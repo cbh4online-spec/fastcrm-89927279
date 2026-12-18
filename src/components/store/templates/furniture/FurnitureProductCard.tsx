@@ -4,7 +4,7 @@
  * (mesmo cálculo do cartão clássico, com IVA/tarifa B2B), «Preço sob consulta» e
  * a disponibilidade do produto (Esgotado, Indisponível, Por encomenda). Não mostra avaliações, dimensões, descontos nem condições comerciais.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Package } from "lucide-react";
 import { getStorePrice, type StoreTierPricing } from "@/hooks/useStoreTierPricing";
 import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStoreProducts";
@@ -31,7 +31,7 @@ export function FurnitureProductCard({
 }: {
   product: StoreProduct;
   workspaceSlug: string;
-  tierPricing?: StoreTierPricing | null;
+  tierPricing?: StoreTierPricing | null | undefined;
 }) {
   const href = getStorefrontItemPath(workspaceSlug, product as never);
   const categoryLabel = publicCategoryLabel(product, usePublicCategoryVisibility(product.workspace_id));
@@ -49,7 +49,7 @@ export function FurnitureProductCard({
   return (
     <Link
       to={href}
-      className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="group block rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
         {image ? (

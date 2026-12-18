@@ -27,12 +27,12 @@ interface Props {
     negativeMargin: number;
     lowMargin: number;
     noImage: number;
-    pendingUpdate?: number;
+    pendingUpdate?: number | undefined;
   };
-  activeFilterId?: string;
+  activeFilterId?: string | undefined;
   onFilterSelect: (filterId: string) => void;
   /** Quando false, oculta KPIs/chips/gráficos de custo e margem (ex.: agentes). */
-  canViewCostMargin?: boolean;
+  canViewCostMargin?: boolean | undefined;
 }
 
 const CHART_COLORS = [
@@ -49,9 +49,9 @@ const CHART_COLORS = [
 interface KpiTileProps {
   label: string;
   value: string | number;
-  hint?: string;
+  hint?: string | undefined;
   icon: React.ReactNode;
-  tone?: "neutral" | "success" | "warning" | "danger";
+  tone?: "neutral" | "success" | "warning" | "danger" | undefined;
 }
 
 function KpiTile({ label, value, hint, icon, tone = "neutral" }: KpiTileProps) {

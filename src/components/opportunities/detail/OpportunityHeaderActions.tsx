@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -34,18 +34,18 @@ import { AdjudicateDialog } from "@/components/opportunities/AdjudicateDialog";
 interface OpportunityHeaderActionsProps {
   opportunityId: string;
   title: string;
-  isFavorite?: boolean;
-  onToggleFavorite?: () => void;
-  onDelete?: () => Promise<void>;
-  contactEmail?: string;
-  contactName?: string;
-  contactId?: string;
-  companyId?: string;
-  contactEntityType?: 'contact' | 'lead';
-  stageName?: string;
-  companyName?: string;
-  currency?: string;
-  isWon?: boolean;
+  isFavorite?: boolean | undefined;
+  onToggleFavorite?: (() => void) | undefined;
+  onDelete?: (() => Promise<void>) | undefined;
+  contactEmail?: string | undefined;
+  contactName?: string | undefined;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
+  contactEntityType?: 'contact' | 'lead' | undefined;
+  stageName?: string | undefined;
+  companyName?: string | undefined;
+  currency?: string | undefined;
+  isWon?: boolean | undefined;
 }
 
 export function OpportunityHeaderActions({ opportunityId, title, isFavorite, onToggleFavorite, onDelete, contactEmail, contactName, contactId, companyId, contactEntityType, stageName, companyName, currency, isWon }: OpportunityHeaderActionsProps) {

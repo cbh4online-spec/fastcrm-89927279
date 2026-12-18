@@ -25,9 +25,9 @@ function FunnelRow({ stages, label }: { stages: FunnelStage[]; label: string }) 
                 <span className="text-xs font-medium truncate">{stage.name}</span>
                 <span className="text-xs text-muted-foreground ml-1">{stage.count}</span>
               </div>
-              <div className="h-8 rounded bg-muted overflow-hidden">
+              <div className="h-8 rounded-xs bg-muted overflow-hidden">
                 <div
-                  className="h-full rounded transition-all duration-500"
+                  className="h-full rounded-xs transition-all duration-500"
                   style={{
                     width: `${Math.max((stage.count / maxCount) * 100, 4)}%`,
                     backgroundColor: stage.color,

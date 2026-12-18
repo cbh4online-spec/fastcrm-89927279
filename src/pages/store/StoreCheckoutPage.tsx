@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, Link, useSearchParams } from "react-router-dom";
+import { useParams, Link, useSearchParams } from "@/lib/router-compat";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import { Helmet } from "react-helmet-async";
 import { StoreHeader } from "@/components/store/StoreHeader";
@@ -99,7 +99,7 @@ export default function StoreCheckoutPage() {
       return;
     }
     if ((fresh.data.optionIssues ?? []).length > 0) {
-      toast.error(fresh.data.optionIssues[0].message);
+      toast.error(fresh.data.optionIssues[0]!.message);
       return;
     }
 

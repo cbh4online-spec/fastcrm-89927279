@@ -107,8 +107,8 @@ export function MetaLeadsTable() {
                 )}
                 {filteredLeads.map((lead: any) => {
                   const norm = lead.normalized_payload_json || {};
-                  const status = statusConfig[lead.processing_status] || statusConfig.pending;
-                  const StatusIcon = status.icon;
+                  const status = statusConfig[lead.processing_status] || statusConfig["pending"];
+                  const StatusIcon = status!.icon;
 
                   return (
                     <tr key={lead.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
@@ -127,8 +127,8 @@ export function MetaLeadsTable() {
                       <td className="p-3 text-sm text-muted-foreground">{lead.campaign_id || "—"}</td>
                       <td className="p-3">
                         <div className="flex items-center gap-1.5">
-                          <StatusIcon className={`w-4 h-4 ${status.color} ${lead.processing_status === "processing" ? "animate-spin" : ""}`} />
-                          <span className="text-xs font-medium">{status.label}</span>
+                          <StatusIcon className={`w-4 h-4 ${status!.color} ${lead.processing_status === "processing" ? "animate-spin" : ""}`} />
+                          <span className="text-xs font-medium">{status!.label}</span>
                         </div>
                         {lead.error_message && (
                           <p className="text-xs text-destructive mt-0.5 truncate max-w-[200px]">

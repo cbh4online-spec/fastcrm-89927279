@@ -48,7 +48,7 @@ export function useScheduleInvoiceWhatsApp() {
       body: string;
       scheduledAt: Date;
       shareUrl: string;
-      title?: string | null;
+      title?: string | null | undefined;
       recurrence: RecurrenceMode;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");

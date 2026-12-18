@@ -8,7 +8,7 @@ interface Props {
   trigger: AutomationTrigger;
   conditions: Condition[];
   actions: Action[];
-  showFullSummary?: boolean;
+  showFullSummary?: boolean | undefined;
 }
 
 export function AutomationPlainLanguageCard({ 

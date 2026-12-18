@@ -8,13 +8,13 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ExternalLink, MessageSquare } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface ConnectionUnlockedDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   companyName: string;
-  opportunityId?: string | null;
+  opportunityId?: string | null | undefined;
 }
 
 export function ConnectionUnlockedDialog({ open, onOpenChange, companyName, opportunityId }: ConnectionUnlockedDialogProps) {

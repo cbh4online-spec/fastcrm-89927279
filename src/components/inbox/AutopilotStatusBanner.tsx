@@ -35,14 +35,14 @@ interface AutopilotLog {
   id: string;
   timestamp: Date;
   action: "response_generated" | "response_sent" | "sleeping" | "reactivated" | "limit_reached" | "human_detected";
-  conversationId?: string;
-  message?: string;
+  conversationId?: string | undefined;
+  message?: string | undefined;
   status: "success" | "pending" | "error";
 }
 
 interface AutopilotStatusBannerProps {
-  conversationId?: string;
-  compact?: boolean;
+  conversationId?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 export function AutopilotStatusBanner({ conversationId, compact = false }: AutopilotStatusBannerProps) {
@@ -187,7 +187,7 @@ export function AutopilotStatusBanner({ conversationId, compact = false }: Autop
         {isActive && logs.length > 0 && (
           <Badge variant="secondary" className="text-xs">
             <Clock className="w-3 h-3 mr-1" />
-            {formatDistanceToNow(logs[0].timestamp, { addSuffix: true, locale: pt })}
+            {formatDistanceToNow(logs[0]!.timestamp, { addSuffix: true, locale: pt })}
           </Badge>
         )}
       </div>
@@ -277,7 +277,7 @@ export function AutopilotStatusBanner({ conversationId, compact = false }: Autop
                       className="flex items-start gap-2 p-2 rounded-md hover:bg-muted/50 text-xs"
                     >
                       <div className={cn(
-                        "mt-0.5 p-1 rounded",
+                        "mt-0.5 p-1 rounded-xs",
                         log.status === "success" && "bg-green-500/10 text-green-600",
                         log.status === "pending" && "bg-amber-500/10 text-amber-600",
                         log.status === "error" && "bg-red-500/10 text-red-600"

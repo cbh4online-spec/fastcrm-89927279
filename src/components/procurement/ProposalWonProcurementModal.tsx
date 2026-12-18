@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/components/ui/button";
 import { useCreateProjectFromProposal } from "@/hooks/useProcurementProjects";
 import { Loader2, Package, ArrowRight } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface ProposalWonProcurementModalProps {
   open: boolean;

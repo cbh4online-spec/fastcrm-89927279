@@ -26,7 +26,7 @@ interface ConflictPolicyStepProps {
   onBack: () => void;
 }
 
-const POLICY_OPTIONS: { id: ConflictPolicy; label: string; description: string; icon: React.ElementType; badge?: string }[] = [
+const POLICY_OPTIONS: { id: ConflictPolicy; label: string; description: string; icon: React.ElementType; badge?: string | undefined }[] = [
   {
     id: 'fill_empty',
     label: 'Só preencher vazios',
@@ -154,7 +154,7 @@ export function ConflictPolicyStep({
                 return (
                   <div
                     key={item.field}
-                    className={`flex items-center gap-2 p-2 rounded border cursor-pointer transition-colors ${
+                    className={`flex items-center gap-2 p-2 rounded-xs border cursor-pointer transition-colors ${
                       isChecked ? 'bg-primary/10 border-primary/30' : 'hover:bg-muted'
                     }`}
                     onClick={() => handleCriticalFieldToggle(item.field)}

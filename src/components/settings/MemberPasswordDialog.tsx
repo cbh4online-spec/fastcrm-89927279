@@ -10,8 +10,8 @@ import { toast } from "sonner";
 interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  workspaceId?: string;
-  member: { user_id: string; profile?: { full_name?: string | null; email?: string | null } | null } | null;
+  workspaceId?: string | undefined;
+  member: { user_id: string; profile?: { full_name?: string | null | undefined; email?: string | null | undefined } | null | undefined } | null;
 }
 
 export function MemberPasswordDialog({ open, onOpenChange, workspaceId, member }: Props) {
@@ -34,7 +34,8 @@ export function MemberPasswordDialog({ open, onOpenChange, workspaceId, member }
     if (msg) return toast.error(msg);
     toast.success(action === "set_password" ? "Palavra-passe alterada" : "Email de reposição enviado");
     setPw(""); setConfirm(""); onOpenChange(false);
-  };
+    return undefined;
+};
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { setPw(""); setConfirm(""); } onOpenChange(o); }}>

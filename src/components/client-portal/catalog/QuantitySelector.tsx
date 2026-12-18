@@ -8,11 +8,11 @@ import { cn } from "@/lib/utils";
 interface QuantitySelectorProps {
   value: number;
   onChange: (value: number) => void;
-  minOrderQuantity?: number;
-  orderMultiple?: number;
-  packSize?: number;
-  disabled?: boolean;
-  className?: string;
+  minOrderQuantity?: number | undefined;
+  orderMultiple?: number | undefined;
+  packSize?: number | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function QuantitySelector({

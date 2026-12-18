@@ -25,7 +25,7 @@ export function resolveStorePaymentProvider(paymentMethods: unknown, method: str
   const pm = (paymentMethods && typeof paymentMethods === "object" ? paymentMethods : {}) as Record<string, unknown>;
   if (method === "stripe_card" || !method) return { ok: true, provider: "stripe" };
   if (method === "bank_transfer") {
-    return pm.bank_transfer === true ? { ok: true, provider: "manual" } : { ok: false, error: "Transferência bancária indisponível nesta loja" };
+    return pm["bank_transfer"] === true ? { ok: true, provider: "manual" } : { ok: false, error: "Transferência bancária indisponível nesta loja" };
   }
   if (method !== "mbway" && method !== "multibanco") return { ok: false, error: "Método de pagamento inválido" };
   const label = method === "mbway" ? "MB WAY" : "Multibanco";
@@ -58,7 +58,7 @@ export function parseIfthenpayExpiryDate(v: unknown): Date | null {
 export function paymentExpiry(
   method: IfthenpayStoreMethod,
   now: Date,
-  opts: { expiryDays?: number | null; providerExpiry?: unknown } = {},
+  opts: { expiryDays?: number | null | undefined; providerExpiry?: unknown } = {},
 ): Date {
   if (method === "mbway") return new Date(now.getTime() + MBWAY_WINDOW_MINUTES * 60_000);
   const parsed = parseIfthenpayExpiryDate(opts.providerExpiry);
@@ -82,11 +82,11 @@ export function makeIfthenpayOrderId(random: () => number = Math.random, now = D
 }
 
 export interface IfthenpayKeys {
-  mb_key?: string | null;
-  mbway_key?: string | null;
-  enabled_methods?: string[] | null;
-  is_active?: boolean | null;
-  expiry_days?: number | null;
+  mb_key?: string | null | undefined;
+  mbway_key?: string | null | undefined;
+  enabled_methods?: string[] | null | undefined;
+  is_active?: boolean | null | undefined;
+  expiry_days?: number | null | undefined;
 }
 
 /** A loja só pode usar a Ifthenpay para um método se a conta estiver ativa, com o método ligado e a chave. */
@@ -100,9 +100,9 @@ export function ifthenpayReadyFor(settings: IfthenpayKeys | null | undefined, me
 
 export interface IfthenpayRequestResult {
   ok: boolean;
-  error?: string;
+  error?: string | undefined;
   /** Colunas para ifthenpay_payments (sem segredos). */
-  row?: Record<string, unknown>;
+  row?: Record<string, unknown> | undefined;
   providerExpiry?: unknown;
 }
 
@@ -120,7 +120,7 @@ export async function requestIfthenpayPayment(
   fetchFn: FetchLike,
   method: IfthenpayStoreMethod,
   settings: IfthenpayKeys,
-  input: { orderId: string; amount: number; description: string; phone?: string | null; email?: string | null },
+  input: { orderId: string; amount: number; description: string; phone?: string | null | undefined; email?: string | null | undefined },
 ): Promise<IfthenpayRequestResult> {
   const amount = input.amount.toFixed(2);
   const description = input.description.slice(0, 100);
@@ -183,11 +183,11 @@ export function publicPaymentView(p: {
   method: string;
   status: string;
   amount: number;
-  currency?: string | null;
-  mb_entidade?: string | null;
-  mb_referencia?: string | null;
-  mbway_phone?: string | null;
-  expires_at?: string | null;
+  currency?: string | null | undefined;
+  mb_entidade?: string | null | undefined;
+  mb_referencia?: string | null | undefined;
+  mbway_phone?: string | null | undefined;
+  expires_at?: string | null | undefined;
 }) {
   return {
     method: p.method,

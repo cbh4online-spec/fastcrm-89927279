@@ -8,7 +8,7 @@ import { TrialStatus } from "@/hooks/useModuleTrial";
 interface TrialUsageCounterProps {
   status: TrialStatus | null;
   onUpgrade: () => void;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function TrialUsageCounter({ status, onUpgrade, className }: TrialUsageCounterProps) {

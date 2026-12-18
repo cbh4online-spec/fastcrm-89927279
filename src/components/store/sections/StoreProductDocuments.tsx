@@ -51,8 +51,8 @@ export function StoreProductDocuments({ productId }: StoreProductDocumentsProps)
       <h2 className="text-xl font-semibold mb-4">Documentação</h2>
       <div className="grid gap-2">
         {documents.map((doc: any) => {
-          const config = docTypeConfig[doc.type] || docTypeConfig.other;
-          const Icon = config.icon;
+          const config = docTypeConfig[doc.type] || docTypeConfig["other"];
+          const Icon = config!.icon;
           return (
             <a
               key={doc.id}
@@ -61,14 +61,14 @@ export function StoreProductDocuments({ productId }: StoreProductDocumentsProps)
               rel="noopener noreferrer"
               className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors group"
             >
-              <Icon className="h-5 w-5 text-primary flex-shrink-0" />
+              <Icon className="h-5 w-5 text-primary shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">
                   {doc.name}
                 </p>
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                    {config.label}
+                    {config!.label}
                   </Badge>
                   {doc.language && (
                     <Badge variant="secondary" className="text-[10px] px-1.5 py-0">

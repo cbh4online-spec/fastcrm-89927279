@@ -48,12 +48,12 @@ export interface MetricDefinition {
   contexts: MetricContext[];
   unit: "number" | "currency" | "percentage" | "time" | "days" | "hours";
   precision: number;
-  higherIsBetter?: boolean;
-  thresholds?: MetricThreshold;
+  higherIsBetter?: boolean | undefined;
+  thresholds?: MetricThreshold | undefined;
   requiredPermission: PermissionLevel;
   version: string;
   lastModified: string;
-  industryRelevance?: string[];
+  industryRelevance?: string[] | undefined;
 }
 
 export interface MetricContext {
@@ -64,9 +64,9 @@ export interface MetricContext {
 }
 
 export interface MetricThreshold {
-  warning?: number;
-  critical?: number;
-  excellent?: number;
+  warning?: number | undefined;
+  critical?: number | undefined;
+  excellent?: number | undefined;
 }
 
 // ============================================
@@ -77,12 +77,12 @@ export interface ComputedMetric {
   metricId: string;
   value: number;
   formattedValue: string;
-  trend?: TrendInfo;
-  comparison?: ComparisonInfo;
+  trend?: TrendInfo | undefined;
+  comparison?: ComparisonInfo | undefined;
   confidence: number;
   computedAt: string;
   dataCompleteness: number; // 0-100%
-  warnings?: MetricWarning[];
+  warnings?: MetricWarning[] | undefined;
 }
 
 export interface TrendInfo {
@@ -172,7 +172,7 @@ export interface ConsistencyCheckItem {
   checkName: string;
   passed: boolean;
   message: string;
-  affectedMetrics?: string[];
+  affectedMetrics?: string[] | undefined;
 }
 
 // ============================================
@@ -193,7 +193,7 @@ export interface MetricsSnapshot {
   metrics: Record<string, ComputedMetric>;
   forecasts: ForecastResult[];
   consistency: ConsistencyCheck;
-  aiExplanations?: Record<string, string>;
+  aiExplanations?: Record<string, string> | undefined;
 }
 
 // ============================================
@@ -204,7 +204,7 @@ export interface AIMetricExplanation {
   metricId: string;
   explanation: string;
   factors: string[];
-  suggestion?: string;
+  suggestion?: string | undefined;
   sourceMetrics: string[];
   confidence: number;
   generatedAt: string;
