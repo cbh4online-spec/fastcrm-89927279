@@ -97,11 +97,24 @@ const GOOGLE_CATEGORY_RULES: Array<[RegExp, string]> = [
 /**
  * A categoria da loja manda: só quando o produto não tem categoria se olha para o nome,
  * porque nomes de acessórios citam muitas vezes o equipamento a que se destinam.
+ * Sem regra que coincida: null (o feed omite o campo), para não classificar mal lojas de
+ * outros ramos; ver defaultGoogleCategoryForStore para a categoria geral de lojas de segurança.
  */
-export function googleProductCategory(category: string | null | undefined, name: string | null | undefined): string {
+export function googleProductCategory(category: string | null | undefined, name: string | null | undefined): string | null {
   const text = String(category ?? "").trim() || String(name ?? "").trim();
   for (const [re, path] of GOOGLE_CATEGORY_RULES) if (re.test(text)) return path;
-  return SECURITY;
+  return null;
+}
+
+/**
+ * Categoria geral para os produtos sem regra: só numa loja em que a maioria dos produtos
+ * caiu numa regra de segurança/eletrónica (ex.: suportes, racks e software de uma loja de
+ * videovigilância). Nas outras lojas fica sem categoria.
+ */
+export function defaultGoogleCategoryForStore(products: Array<Pick<FeedProduct, "category" | "name">>): string | null {
+  if (products.length === 0) return null;
+  const matched = products.filter((p) => googleProductCategory(p.category, p.name) !== null).length;
+  return matched / products.length >= 0.5 ? SECURITY : null;
 }
 
 export function isOutOfStock(p: FeedProduct): boolean {
@@ -178,6 +191,7 @@ export function buildProductFeedXml(params: {
 
   // Loja que esconde produtos sem stock: também ficam fora do feed.
   const listed = settings.hide_out_of_stock ? products.filter((p) => !isOutOfStock(p)) : products;
+  const defaultGoogleCategory = defaultGoogleCategoryForStore(listed);
 
   // O Meta e o Google exigem ids únicos: um SKU repetido em vários produtos passa a usar o id interno.
   const skuCount = new Map<string, number>();
@@ -202,6 +216,7 @@ export function buildProductFeedXml(params: {
     const category = categoryFor(p);
     const weight = feedWeightKg(p);
     const shipping = feedShippingPt(shippingMethods, p, Number(price));
+    const googleCategory = googleProductCategory(p.category, p.name) ?? defaultGoogleCategory;
     return [
       "    <item>",
       `      <g:id>${escXml(feedId(p))}</g:id>`,
@@ -217,7 +232,7 @@ export function buildProductFeedXml(params: {
       mpn ? `      <g:mpn>${escXml(mpn)}</g:mpn>` : "",
       gtin ? `      <g:gtin>${escXml(gtin)}</g:gtin>` : "",
       identifierExists ? "" : "      <g:identifier_exists>no</g:identifier_exists>",
-      `      <g:google_product_category>${escXml(googleProductCategory(p.category, p.name))}</g:google_product_category>`,
+      googleCategory ? `      <g:google_product_category>${escXml(googleCategory)}</g:google_product_category>` : "",
       category ? `      <g:product_type>${escXml(category)}</g:product_type>` : "",
       weight !== null ? `      <g:shipping_weight>${weight} kg</g:shipping_weight>` : "",
       shipping

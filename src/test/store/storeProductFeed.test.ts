@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildProductFeedXml,
+  defaultGoogleCategoryForStore,
   feedShippingPt,
   googleProductCategory,
   isValidGtin,
@@ -91,7 +92,17 @@ describe("storeProductFeed", () => {
     expect(googleProductCategory(null, "Detetor de movimento MotionProtect")).toBe(
       "Home & Garden > Business & Home Security > Security System Sensors",
     );
-    expect(googleProductCategory("Acessórios", "Suporte de parede")).toBe("Home & Garden > Business & Home Security");
+    expect(googleProductCategory("Acessórios", "Suporte de parede")).toBeNull();
+    expect(googleProductCategory("Camas", "Cama Estofada Concept")).toBeNull();
+  });
+
+  it("categoria geral de segurança só em lojas de segurança", () => {
+    const seguranca = [{ category: "Câmaras dome", name: "" }, { category: "Sirenes", name: "" }, { category: "Racks", name: "" }];
+    expect(defaultGoogleCategoryForStore(seguranca)).toBe("Home & Garden > Business & Home Security");
+    const moveis = [{ category: "Camas", name: "" }, { category: "Sofás", name: "" }, { category: "Monitores", name: "" }];
+    expect(defaultGoogleCategoryForStore(moveis)).toBeNull();
+    const { xml } = build([{ ...base, category: "Camas", name: "Cama" }]);
+    expect(xml).not.toContain("google_product_category");
   });
 
   it("portes do Continente com o mesmo motor do checkout", () => {
