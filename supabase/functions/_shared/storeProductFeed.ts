@@ -1,0 +1,227 @@
+// Feed de produtos da loja (RSS 2.0 formato Google Merchant), partilhado por
+// store-facebook-feed (Meta) e store-product-feed (Google Merchant Center).
+//
+// Uma só leitura e um só formato: os dois canais recebem os mesmos produtos
+// (os que a loja online mostra) e os mesmos campos. Funções puras testadas em
+// src/test/store/storeProductFeed.test.ts; sem dependências, corre em Deno e no Node.
+import { storeFeedPrice } from "./storeFeedPrice.ts";
+import { visibleCategoryIds } from "./storeCategoryVisibility.ts";
+import { lineUnitWeightKg, priceMethod, methodServiceType, type ShippingMethodConfig } from "./storeShipping.ts";
+
+export const DEFAULT_STORE_DOMAIN = "fastcrm.metodopare.ai";
+/** Código postal de referência do Continente para o preço dos portes no feed. */
+export const FEED_REFERENCE_POSTAL_CODE = "1000-001";
+
+export const PRODUCT_FEED_FIELDS =
+  "id, name, short_description, commercial_description, base_price, currency, sku, mpn, brand, gtin, barcode, category, images, primary_image_index, stock_status, stock_quantity, track_stock, product_condition, store_slug, store_category_id, weight, weight_gross";
+
+export interface FeedStoreSettings {
+  workspace_id: string;
+  store_name: string | null;
+  store_description?: string | null;
+  custom_domain: string | null;
+  hide_out_of_stock: boolean | null;
+}
+
+export interface FeedProduct {
+  id: string;
+  name: string | null;
+  short_description?: string | null;
+  commercial_description?: string | null;
+  base_price: number | string;
+  currency?: string | null;
+  sku?: string | null;
+  mpn?: string | null;
+  brand?: string | null;
+  gtin?: string | null;
+  barcode?: string | null;
+  category?: string | null;
+  images?: unknown;
+  primary_image_index?: number | null;
+  stock_status?: string | null;
+  stock_quantity?: number | null;
+  track_stock?: boolean | null;
+  product_condition?: string | null;
+  store_slug?: string | null;
+  store_category_id?: string | null;
+  weight?: number | null;
+  weight_gross?: number | null;
+}
+
+export const escXml = (s: unknown) =>
+  String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** GTIN-8/12/13/14 com dígito de controlo certo. Códigos internos ou mal copiados ficam de fora. */
+export function isValidGtin(raw: string | null | undefined): boolean {
+  const s = String(raw ?? "").trim();
+  if (!/^\d+$/.test(s) || ![8, 12, 13, 14].includes(s.length)) return false;
+  if (/^0+$/.test(s)) return false;
+  const digits = s.split("").map(Number);
+  const check = digits.pop()!;
+  const sum = digits.reverse().reduce((acc, d, i) => acc + d * (i % 2 === 0 ? 3 : 1), 0);
+  return (10 - (sum % 10)) % 10 === check;
+}
+
+/** Marca escrita sempre da mesma forma (HIKVISION e Hikvision contam como a mesma). */
+export function normalizeBrand(raw: string | null | undefined): string {
+  const s = String(raw ?? "").trim().replace(/\s+/g, " ");
+  if (!s) return "";
+  if (s.length > 3 && s === s.toUpperCase() && /[A-Z]/.test(s)) {
+    return s.charAt(0) + s.slice(1).toLowerCase();
+  }
+  return s;
+}
+
+const SECURITY = "Home & Garden > Business & Home Security";
+/**
+ * Categoria Google (taxonomia oficial, caminho em inglês) a partir da categoria da loja e do nome.
+ * A primeira regra que coincidir ganha; sem coincidência fica a categoria geral de segurança.
+ */
+const GOOGLE_CATEGORY_RULES: Array<[RegExp, string]> = [
+  [/\bcabos?\b|conector|cablagem/i, "Electronics > Electronics Accessories > Cables"],
+  [/bateria|pilha|powerbank|carregador/i, "Electronics > Electronics Accessories > Power > Batteries"],
+  [/fonte[s]? de alimenta|\bups\b|energia|proteç(ão|ões) elétrica/i, "Electronics > Electronics Accessories > Power"],
+  [/disco|\bssd\b|memória|memorias|cartões de memória/i, "Electronics > Electronics Accessories > Computer Components > Storage Devices"],
+  [/switch|router|rede|fibra|\bsfp\b|pontos? de acesso|wi-fi e extensores|extensores wi-fi/i, "Electronics > Networking"],
+  [/fechadura|cilindro|eletroíman|cofre/i, "Hardware > Locks & Keys"],
+  [/fumo|incêndio|incendio|calor|monóxido|monoxido|\bgás\b|\bgas\b|inunda/i, "Home & Garden > Flood, Fire & Gas Safety"],
+  [/videoporteiro|intercomunicador|interfone|campainha|porteiro|placas de rua|botoneira/i, "Electronics > Communications > Intercoms"],
+  [/gravador|\bnvr\b|\bdvr\b|\bxvr\b|monitor/i, `${SECURITY} > Security Monitors & Recorders`],
+  [/câmara|camara|câmera|camera|bullet|dome|turret|ptz|videovigil/i, "Cameras & Optics > Cameras > Surveillance Cameras"],
+  [/detetor|detector|sensor|movimento|contactos? de porta|abertura|magnético|magnetico|\bpir\b|barreira|perimetral/i, `${SECURITY} > Security System Sensors`],
+  [/alarme|central de alarme|centrais de alarme|sirene|teclados e comandos|keypad|keyfob|intrusão/i, `${SECURITY} > Home Alarm Systems`],
+];
+
+/**
+ * A categoria da loja manda: só quando o produto não tem categoria se olha para o nome,
+ * porque nomes de acessórios citam muitas vezes o equipamento a que se destinam.
+ */
+export function googleProductCategory(category: string | null | undefined, name: string | null | undefined): string {
+  const text = String(category ?? "").trim() || String(name ?? "").trim();
+  for (const [re, path] of GOOGLE_CATEGORY_RULES) if (re.test(text)) return path;
+  return SECURITY;
+}
+
+export function isOutOfStock(p: FeedProduct): boolean {
+  return p.stock_status === "out_of_stock" || (!!p.track_stock && Number(p.stock_quantity ?? 0) <= 0 && p.stock_status !== "available");
+}
+
+/**
+ * Portes para Portugal Continental com a mesma regra do checkout: método de transporte mais barato
+ * para o código postal de referência, pelo peso da ficha; grátis a partir do limiar do método.
+ * Sem peso ou sem tarifa: null (o feed omite e o Merchant Center usa as definições da conta).
+ */
+export function feedShippingPt(
+  methods: ShippingMethodConfig[],
+  product: Pick<FeedProduct, "weight" | "weight_gross">,
+  grossPrice: number,
+): { price: number; service: string } | null {
+  const weightKg = lineUnitWeightKg({ weightGrossKg: product.weight_gross ?? null, weightKg: product.weight ?? null });
+  let best: { price: number; service: string } | null = null;
+  for (const m of methods) {
+    if (!m.is_active || methodServiceType(m) !== "transport") continue;
+    const threshold = m.free_shipping_threshold === null || m.free_shipping_threshold === undefined ? null : Number(m.free_shipping_threshold);
+    let price: number | null = null;
+    if (threshold !== null && Number.isFinite(threshold) && threshold > 0 && grossPrice >= threshold) {
+      price = 0;
+    } else if (weightKg !== null) {
+      const r = priceMethod(m, "PT", weightKg, FEED_REFERENCE_POSTAL_CODE);
+      if (r.status === "ok") price = r.price;
+    }
+    if (price === null) continue;
+    if (!best || price < best.price) best = { price, service: m.name };
+  }
+  return best;
+}
+
+export function feedWeightKg(p: Pick<FeedProduct, "weight" | "weight_gross">): number | null {
+  return lineUnitWeightKg({ weightGrossKg: p.weight_gross ?? null, weightKg: p.weight ?? null });
+}
+
+export interface FeedCategoryRow {
+  id: string;
+  workspace_id: string;
+  parent_id: string | null;
+  store_visible: boolean | null;
+  is_active?: boolean | null;
+}
+
+export function buildProductFeedXml(params: {
+  slug: string;
+  settings: FeedStoreSettings;
+  products: FeedProduct[];
+  categories: FeedCategoryRow[];
+  shippingMethods: ShippingMethodConfig[];
+  channelDescription?: string;
+}): { xml: string; itemCount: number } {
+  const { slug, settings, products, categories, shippingMethods } = params;
+  const domain = (settings.custom_domain || DEFAULT_STORE_DOMAIN).replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase();
+  const storeUrl = `https://${domain}/store/${slug}`;
+
+  // Categoria oculta da loja online (ou por baixo de uma oculta) não vai para o feed como product_type
+  const visibleCats = visibleCategoryIds(categories, settings.workspace_id);
+  const categoryFor = (p: FeedProduct): string | null =>
+    !p.category ? null : !p.store_category_id || visibleCats.has(p.store_category_id) ? p.category : null;
+
+  // Loja que esconde produtos sem stock: também ficam fora do feed.
+  const listed = settings.hide_out_of_stock ? products.filter((p) => !isOutOfStock(p)) : products;
+
+  // O Meta e o Google exigem ids únicos: um SKU repetido em vários produtos passa a usar o id interno.
+  const skuCount = new Map<string, number>();
+  for (const p of listed) if (p.sku) skuCount.set(p.sku, (skuCount.get(p.sku) ?? 0) + 1);
+  const feedId = (p: FeedProduct) => (p.sku && skuCount.get(p.sku) === 1 ? p.sku : p.id);
+
+  const items = listed.map((p) => {
+    const imgs: string[] = Array.isArray(p.images) ? (p.images as unknown[]).filter((u): u is string => typeof u === "string" && !!u) : [];
+    const main = imgs[p.primary_image_index ?? 0] || imgs[0] || "";
+    const extra = imgs.filter((u) => u !== main).slice(0, 10);
+    // Igual à página pública e ao checkout B2C; nunca soma IVA duas vezes.
+    const price = storeFeedPrice(Number(p.base_price));
+    const out = isOutOfStock(p);
+    const condition = p.product_condition === "used" ? "used" : p.product_condition === "refurbished" ? "refurbished" : "new";
+    const desc = String(p.short_description || p.commercial_description || p.name || "").replace(/<[^>]*>/g, "").slice(0, 5000);
+    const gtinRaw = String(p.gtin || p.barcode || "").trim();
+    const gtin = isValidGtin(gtinRaw) ? gtinRaw : "";
+    // Sem marca na ficha fica sem marca: o nome da loja não é o fabricante.
+    const brand = normalizeBrand(p.brand);
+    const mpn = String(p.mpn || p.sku || "").trim();
+    const identifierExists = !!gtin || (!!brand && !!mpn);
+    const category = categoryFor(p);
+    const weight = feedWeightKg(p);
+    const shipping = feedShippingPt(shippingMethods, p, Number(price));
+    return [
+      "    <item>",
+      `      <g:id>${escXml(feedId(p))}</g:id>`,
+      `      <g:title>${escXml(String(p.name || "").slice(0, 150))}</g:title>`,
+      `      <g:description>${escXml(desc)}</g:description>`,
+      `      <g:link>${escXml(`${storeUrl}/product/${p.store_slug || p.id}`)}</g:link>`,
+      `      <g:image_link>${escXml(main)}</g:image_link>`,
+      ...extra.map((u) => `      <g:additional_image_link>${escXml(u)}</g:additional_image_link>`),
+      `      <g:price>${price} ${escXml(p.currency || "EUR")}</g:price>`,
+      `      <g:availability>${out ? "out of stock" : "in stock"}</g:availability>`,
+      `      <g:condition>${condition}</g:condition>`,
+      brand ? `      <g:brand>${escXml(brand)}</g:brand>` : "",
+      mpn ? `      <g:mpn>${escXml(mpn)}</g:mpn>` : "",
+      gtin ? `      <g:gtin>${escXml(gtin)}</g:gtin>` : "",
+      identifierExists ? "" : "      <g:identifier_exists>no</g:identifier_exists>",
+      `      <g:google_product_category>${escXml(googleProductCategory(p.category, p.name))}</g:google_product_category>`,
+      category ? `      <g:product_type>${escXml(category)}</g:product_type>` : "",
+      weight !== null ? `      <g:shipping_weight>${weight} kg</g:shipping_weight>` : "",
+      shipping
+        ? `      <g:shipping><g:country>PT</g:country><g:service>${escXml(shipping.service)}</g:service><g:price>${shipping.price.toFixed(2)} EUR</g:price></g:shipping>`
+        : "",
+      "    </item>",
+    ].filter(Boolean).join("\n");
+  });
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>${escXml(settings.store_name || "Loja")}</title>
+    <link>${escXml(storeUrl)}</link>
+    <description>${escXml(params.channelDescription || settings.store_description || "Catálogo de produtos")}</description>
+${items.join("\n")}
+  </channel>
+</rss>`;
+  return { xml, itemCount: items.length };
+}

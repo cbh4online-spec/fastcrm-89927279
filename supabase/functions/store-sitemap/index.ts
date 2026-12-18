@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { storeBaseUrl } from "../_shared/storeSitemap.ts";
+import { isOutOfStock } from "../_shared/storeProductFeed.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -22,27 +24,37 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Resolve workspace
-    const { data: ws } = await supabase
-      .from("workspaces")
-      .select("id")
-      .eq("slug", workspaceSlug)
-      .single();
+    // A loja é identificada pelo slug da loja (store_settings), não pelo slug do workspace.
+    const { data: store } = await supabase
+      .from("store_settings")
+      .select("workspace_id, store_slug, custom_domain, hide_out_of_stock")
+      .eq("store_slug", workspaceSlug)
+      .maybeSingle();
 
-    if (!ws) {
-      return new Response("Workspace not found", { status: 404, headers: corsHeaders });
+    if (!store) {
+      return new Response("Store not found", { status: 404, headers: corsHeaders });
     }
 
-    // Get published products
-    const { data: products } = await supabase
-      .from("products")
-      .select("id, store_slug, updated_at")
-      .eq("workspace_id", ws.id)
-      .eq("store_published", true)
-      .order("updated_at", { ascending: false })
-      .limit(1000);
+    // Produtos publicados; sem stock ficam fora quando a loja os esconde.
+    // A API devolve no máximo 1000 linhas por pedido: ler por páginas.
+    const rows: any[] = [];
+    for (let from = 0; from < 50000; from += 1000) {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id, store_slug, updated_at, stock_status, stock_quantity, track_stock")
+        .eq("workspace_id", store.workspace_id)
+        .eq("store_published", true)
+        .eq("status", "active")
+        .order("updated_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, from + 999);
+      if (error) throw error;
+      rows.push(...(data ?? []));
+      if (!data || data.length < 1000) break;
+    }
+    const products = store.hide_out_of_stock ? rows.filter((p: any) => !isOutOfStock(p)) : rows;
 
-    const baseUrl = url.searchParams.get("base_url") || "https://fastcrm.lovable.app";
+    const baseUrl = storeBaseUrl(store, url.searchParams.get("base_url") || "https://fastcrm.metodopare.ai");
     const storeBase = `${baseUrl}/store/${workspaceSlug}`;
     const now = new Date().toISOString().split("T")[0];
 
