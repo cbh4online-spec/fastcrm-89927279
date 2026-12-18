@@ -14,6 +14,7 @@ import {
   storeAvailabilityDisplay,
   type AvailabilityFacts,
 } from "./storeAvailability.ts";
+import { formatStoreTitle } from "./storeDisplayTitle.ts";
 import { storeFeedPrice } from "./storeFeedPrice.ts";
 import { isCustomDomainPathAllowed } from "./storeHost.ts";
 import { STORE_PRIVATE_PATHS, storePublicBase, type PublicFilesStore } from "./storePublicFiles.ts";
@@ -28,7 +29,10 @@ export interface PageMetaProduct extends AvailabilityFacts {
   name: string | null;
   store_slug: string | null;
   short_description?: string | null;
+  seo_title?: string | null;
   seo_description?: string | null;
+  /** Descrição curta do AI Commerce (só quando ativo), usada como a ficha a usa. */
+  ai_short_description?: string | null;
   base_price?: number | string | null;
   currency?: string | null;
   price_on_request?: boolean | null;
@@ -177,14 +181,22 @@ export function buildMissingProductMeta(store: PageMetaStore, ref: string): Stor
 /** Ficha de produto: mesmos dados que a página mostra depois de carregar. */
 export function buildProductPageMeta(store: PageMetaStore, product: PageMetaProduct): StorePageMeta | null {
   const base = storePublicBase(store);
-  const name = line(product.name);
+  const name = formatStoreTitle(line(product.name));
   if (!base || !name) return null;
   const storeName = line(store.store_name);
+  // Título próprio da ficha, sempre com o nome da loja.
+  const seoTitle = line(product.seo_title);
+  const title = !seoTitle
+    ? `${name} | ${storeName}`
+    : seoTitle.toLowerCase().includes(storeName.toLowerCase())
+      ? seoTitle
+      : `${seoTitle} | ${storeName}`;
   const defaultCanonical = `${base.storeUrl}/product/${encodeURIComponent(line(product.store_slug) || product.id)}`;
   // Só aceita o canonical da ficha se apontar para esta própria loja.
   const ownCanonical = line(product.canonical_url);
   const canonical = ownCanonical.startsWith(`${base.storeUrl}/`) ? ownCanonical : defaultCanonical;
-  const description = line(product.short_description) || line(product.seo_description) || name;
+  const description =
+    line(product.short_description) || line(product.seo_description) || line(product.ai_short_description) || name;
   const images = (Array.isArray(product.images) ? product.images : []).filter(
     (u): u is string => typeof u === "string" && u.length > 0,
   );
@@ -235,7 +247,7 @@ export function buildProductPageMeta(store: PageMetaStore, product: PageMetaProd
   });
 
   return {
-    title: `${name} | ${storeName}`,
+    title,
     description,
     canonical,
     robots: isComplete ? null : "noindex,follow",

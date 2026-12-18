@@ -40,7 +40,7 @@ const json = (body: unknown, status: number, cache = "no-store") =>
   });
 
 const PRODUCT_COLUMNS =
-  "id, name, store_slug, short_description, seo_description, base_price, currency, price_on_request, images, primary_image_index, sku, mpn, brand, gtin, barcode, schema_type, canonical_url, metadata, stock_status, track_stock, stock_quantity, stock_reserved";
+  "id, name, store_slug, short_description, seo_title, seo_description, base_price, currency, price_on_request, images, primary_image_index, sku, mpn, brand, gtin, barcode, schema_type, canonical_url, metadata, stock_status, track_stock, stock_quantity, stock_reserved";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -77,17 +77,35 @@ Deno.serve(async (req) => {
     if (route.kind === "product") {
       // Lida como visitante anónimo, com os mesmos filtros da ficha na loja.
       const pub = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
-      const { data, error } = await pub
-        .from("products")
-        .select(PRODUCT_COLUMNS)
-        .eq("workspace_id", store.workspace_id)
-        .eq("store_published", true)
-        .eq("ai_commerce_gate_blocked", false)
-        .eq("status", "active")
-        .eq(UUID_RE.test(route.ref) ? "id" : "store_slug", route.ref)
-        .limit(1);
+      const lookup = () =>
+        pub
+          .from("products")
+          .select(PRODUCT_COLUMNS)
+          .eq("workspace_id", store.workspace_id)
+          .eq("store_published", true)
+          .eq("ai_commerce_gate_blocked", false)
+          .eq("status", "active");
+      const isId = UUID_RE.test(route.ref);
+      const { data, error } = await lookup().eq(isId ? "id" : "store_slug", route.ref).limit(1);
       if (error) throw error;
-      const product = (data?.[0] ?? null) as PageMetaProduct | null;
+      let product = (data?.[0] ?? null) as PageMetaProduct | null;
+      // Links antigos/truncados: como na loja, só vale se o prefixo der exatamente uma ficha.
+      if (!product && !isId && route.ref.length >= 8) {
+        const prefix = route.ref.replace(/[\\%_]/g, (c) => `\\${c}`);
+        const { data: matches, error: prefixError } = await lookup().like("store_slug", `${prefix}%`).limit(2);
+        if (prefixError) throw prefixError;
+        if (matches?.length === 1) product = matches[0] as PageMetaProduct;
+      }
+      if (product && !product.short_description?.trim() && !product.seo_description?.trim()) {
+        // Sem descrição própria, a ficha usa a descrição curta do AI Commerce (se estiver ativo).
+        const { data: ai } = await pub
+          .from("product_ai_commerce")
+          .select("ai_short_description")
+          .eq("product_id", product.id)
+          .eq("ai_commerce_enabled", true)
+          .limit(1);
+        product = { ...product, ai_short_description: ai?.[0]?.ai_short_description ?? null };
+      }
       meta = product ? buildProductPageMeta(store, product) : buildMissingProductMeta(store, route.ref);
     } else {
       let visibleCategory: { id: string; name: string } | null = null;

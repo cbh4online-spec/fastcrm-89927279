@@ -50,7 +50,7 @@ const PLATFORM_HEAD_TAGS = [
 async function storeFile(request, url, file) {
   try {
     const target = `${FUNCTIONS_URL}/store-public-files?host=${encodeURIComponent(url.hostname)}&file=${file}`;
-    const res = await fetch(target, { cf: { cacheTtl: 3600, cacheEverything: true } });
+    const res = await fetch(target, { cf: { cacheTtlByStatus: { "200-299": 3600, "404": 600, "500-599": 0 }, cacheEverything: true } });
     if (res.ok) {
       return new Response(request.method === "HEAD" ? null : res.body, {
         status: 200,
@@ -74,7 +74,7 @@ async function pageMeta(url) {
     const target =
       `${FUNCTIONS_URL}/store-page-meta?host=${encodeURIComponent(url.hostname)}&path=${encodeURIComponent(url.pathname)}` +
       (UUID_RE.test(category) ? `&category=${category}` : "");
-    const res = await fetch(target, { cf: { cacheTtl: 600, cacheEverything: true } });
+    const res = await fetch(target, { cf: { cacheTtlByStatus: { "200-299": 600, "404": 600, "500-599": 0 }, cacheEverything: true } });
     if (!res.ok) return null;
     const data = await res.json();
     return data && typeof data.head === "string" && data.head ? data : null;

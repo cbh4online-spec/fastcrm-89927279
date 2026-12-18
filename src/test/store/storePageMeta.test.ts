@@ -147,4 +147,22 @@ describe("metadados das páginas da loja com domínio próprio", () => {
     expect(head.match(/<\/script>/g)!.length).toBe(jsonLdOf(head).length);
     expect(renderStorePageBody(meta)).toContain("<h1>Kit &quot;Pro&quot; &lt;b&gt;</h1>");
   });
+
+  it("usa o título e a descrição que a ficha usa (título próprio, descrição do AI Commerce, nome arrumado)", () => {
+    const own = buildProductPageMeta(store, { ...product, seo_title: "Câmara IP X-Security 5MP TIOC" })!;
+    expect(own.title).toBe("Câmara IP X-Security 5MP TIOC | Vigia Total");
+    expect(buildProductPageMeta(store, { ...product, seo_title: "Câmara 5MP — Vigia Total" })!.title).toBe("Câmara 5MP — Vigia Total");
+
+    const ai = buildProductPageMeta(store, {
+      ...product,
+      short_description: null,
+      ai_short_description: "Câmara IP bullet de 5 MP com dissuasão ativa e áudio bidirecional.",
+    })!;
+    expect(ai.robots).toBeNull();
+    expect(ai.description).toContain("dissuasão ativa");
+    expect(ai.jsonLd.some((j) => j["@type"] === "Product")).toBe(true);
+
+    const tidy = buildProductPageMeta(store, { ...product, name: "Detector de movimento Ajax -" })!;
+    expect(tidy.ogTitle).toBe("Detetor de movimento Ajax");
+  });
 });
