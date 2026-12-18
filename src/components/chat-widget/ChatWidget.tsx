@@ -111,6 +111,39 @@ export function ChatWidget({ widgetId, supabaseUrl }: ChatWidgetProps) {
     }
   }, [isOpen, conversationId, config]);
 
+  // Respostas da equipa escritas na Caixa de entrada: verificadas a cada 5 s com o chat aberto.
+  const messagesRef = useRef<Message[]>([]);
+  messagesRef.current = messages;
+  useEffect(() => {
+    if (!isOpen || !conversationId) return;
+    const poll = async () => {
+      const local = /^(temp|error|proactive)_/;
+      const since = messagesRef.current
+        .filter((m) => !local.test(String(m.id)) && m.created_at)
+        .reduce<string | null>((last, m) => (!last || m.created_at > last ? m.created_at : last), null);
+      try {
+        const response = await fetch(`${supabaseUrl}/functions/v1/chat-widget`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "poll", widgetId, visitorId: visitorId.current, conversationId, since }),
+        });
+        if (!response.ok) return;
+        const data: { messages?: Message[] } = await response.json();
+        const incoming = data.messages ?? [];
+        if (!incoming.length) return;
+        setMessages((prev) => {
+          const known = new Set(prev.map((m) => m.id));
+          const fresh = incoming.filter((m) => !known.has(m.id));
+          return fresh.length ? [...prev, ...fresh] : prev;
+        });
+      } catch {
+        // tenta de novo no próximo ciclo
+      }
+    };
+    const timer = setInterval(poll, 5000);
+    return () => clearInterval(timer);
+  }, [isOpen, conversationId, widgetId, supabaseUrl]);
+
   const fetchConfig = async () => {
     setIsLoading(true);
     try {

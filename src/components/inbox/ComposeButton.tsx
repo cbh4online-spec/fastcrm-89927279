@@ -35,6 +35,12 @@ import { toast } from "sonner";
 import { QuickWhatsAppZapiDialog } from "./QuickWhatsAppZapiDialog";
 import { QuickTwilioSMSDialog } from "./QuickTwilioSMSDialog";
 import { useWhatsAppZapiConnection } from "@/hooks/useWhatsAppZapiConnection";
+import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { useMetaLeadAdsStatus } from "@/hooks/useMetaLeadAds";
+import { useInstagramConnection } from "@/hooks/useInstagramConnection";
+import { metaChannelStatus } from "@/lib/inbox/metaReplyWindow";
+import { MetaConversationPickerDialog, type MetaPickerChannel } from "./MetaConversationPickerDialog";
 
 interface RecipientSuggestion {
   id: string;
@@ -468,6 +474,9 @@ export function ComposeButton({ className, variant = "default", onConversationSt
   const [showEmailCompose, setShowEmailCompose] = useState(false);
   const [showEvolutionWhatsApp, setShowEvolutionWhatsApp] = useState(false);
   const [showTwilioSMS, setShowTwilioSMS] = useState(false);
+  const [metaPicker, setMetaPicker] = useState<MetaPickerChannel | null>(null);
+  const navigate = useNavigate();
+  const { currentWorkspace } = useWorkspace();
 
   // Check connection status
   const { data: emailConnections } = useEmailConnections();
@@ -477,6 +486,27 @@ export function ComposeButton({ className, variant = "default", onConversationSt
   const hasEmailConnection = emailConnections?.some(c => c.is_active);
   const hasTwilioSMS = twilioConnection?.is_active;
   const hasWhatsAppZapi = whatsappZapiConnection?.status === "connected";
+
+  // Instagram e Messenger: Páginas ligadas em Meta → Formulários com mensagens ativas
+  // (e a ligação direta antiga ao Instagram, enquanto existir).
+  const { data: metaStatus } = useMetaLeadAdsStatus();
+  const { data: instagramConnection } = useInstagramConnection();
+  const metaChannels = metaChannelStatus(metaStatus?.pages, !!instagramConnection?.is_active);
+
+  // Chat do site: há pelo menos um widget ativo neste workspace.
+  const { data: hasActiveWidget } = useQuery({
+    queryKey: ["compose-website-widget", currentWorkspace?.id],
+    enabled: !!currentWorkspace?.id,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("widget_configurations")
+        .select("id", { count: "exact", head: true })
+        .eq("workspace_id", currentWorkspace!.id)
+        .eq("is_active", true);
+      return (count ?? 0) > 0;
+    },
+  });
 
   const channels = [
     { 
@@ -501,8 +531,7 @@ export function ComposeButton({ className, variant = "default", onConversationSt
       icon: Instagram, 
       color: "text-pink-500 bg-pink-500/10", 
       available: true,
-      // O envio de novas DMs de Instagram dependia do GoHighLevel (removido).
-      configured: false,
+      configured: metaChannels.instagram,
     },
     { 
       id: "facebook", 
@@ -510,7 +539,7 @@ export function ComposeButton({ className, variant = "default", onConversationSt
       icon: Facebook, 
       color: "text-indigo-500 bg-indigo-500/10", 
       available: true,
-      configured: false,
+      configured: metaChannels.messenger,
     },
     { 
       id: "sms", 
@@ -525,8 +554,8 @@ export function ComposeButton({ className, variant = "default", onConversationSt
       label: "Website Chat", 
       icon: Globe, 
       color: "text-cyan-500 bg-cyan-500/10", 
-      available: false,
-      configured: false,
+      available: true,
+      configured: !!hasActiveWidget,
     },
   ];
 
@@ -546,8 +575,19 @@ export function ComposeButton({ className, variant = "default", onConversationSt
         }
         break;
       case "facebook":
+        setMetaPicker("messenger");
+        break;
       case "instagram":
-        toast.info("Ainda não é possível iniciar novas conversas por este canal.");
+        setMetaPicker("instagram");
+        break;
+      case "webchat":
+        // O chat do site é sempre começado pelo visitante; as conversas entram na Caixa de entrada.
+        toast.info(
+          hasActiveWidget
+            ? "O chat do site começa quando um visitante escreve. As conversas aparecem aqui, no filtro «Chat do site»."
+            : "Ative o widget de chat do site para receber conversas aqui.",
+        );
+        if (!hasActiveWidget) navigate("/dashboard/ai-assistants?tab=widget");
         break;
     }
   };
@@ -613,6 +653,12 @@ export function ComposeButton({ className, variant = "default", onConversationSt
           open={showTwilioSMS}
           onOpenChange={setShowTwilioSMS}
         />
+        <MetaConversationPickerDialog
+          channel={metaPicker}
+          connected={metaPicker === "instagram" ? metaChannels.instagram : metaChannels.messenger}
+          onOpenChange={(open) => { if (!open) setMetaPicker(null); }}
+          onPick={onConversationStarted}
+        />
       </>
     );
   }
@@ -653,6 +699,12 @@ export function ComposeButton({ className, variant = "default", onConversationSt
       <QuickTwilioSMSDialog
         open={showTwilioSMS}
         onOpenChange={setShowTwilioSMS}
+      />
+      <MetaConversationPickerDialog
+        channel={metaPicker}
+        connected={metaPicker === "instagram" ? metaChannels.instagram : metaChannels.messenger}
+        onOpenChange={(open) => { if (!open) setMetaPicker(null); }}
+        onPick={onConversationStarted}
       />
     </>
   );
