@@ -83,7 +83,7 @@ export default function LeadsScreen() {
         </View>
       ) : null}
       {waiting ? <RowsSkeleton rows={7} /> : null}
-      {!waiting && first.failed && !firstData ? <LoadFailed what="as leads" onRetry={first.reload} /> : null}
+      {!waiting && first.failed && !firstData ? <LoadFailed what="as leads" onRetry={first.reload} offline={first.offline} /> : null}
       {firstData && leads.length === 0 ? (
         <Quiet line={search ? `Nenhuma lead corresponde a «${search}».` : "Ainda não há leads neste espaço de trabalho."} />
       ) : null}

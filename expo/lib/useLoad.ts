@@ -1,10 +1,15 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 
+import { expireSession } from "./session";
+import { isOfflineFailure, isUnauthorizedFailure } from "./session-messages";
+
 export interface LoadState<T> {
   data: T | null;
   loading: boolean;
   failed: boolean;
+  /** A falha foi por falta de ligação à internet. */
+  offline: boolean;
   refreshing: boolean;
   reload: () => void;
   refresh: () => void;
@@ -15,6 +20,7 @@ export function useLoad<T>(load: (() => Promise<T>) | null, key: string): LoadSt
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(load !== null);
   const [failed, setFailed] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const loadedKey = useRef<string | null>(null);
   const run = useRef(0);
@@ -38,8 +44,13 @@ export function useLoad<T>(load: (() => Promise<T>) | null, key: string): LoadSt
           setData(value);
           loadedKey.current = key;
         })
-        .catch(() => {
+        .catch((error: unknown) => {
           if (run.current !== id) return;
+          if (isUnauthorizedFailure(error)) {
+            void expireSession();
+            return;
+          }
+          setOffline(isOfflineFailure(error));
           // Uma atualização silenciosa que falha mantém o que já estava no ecrã.
           if (mode !== "silent") setFailed(true);
         })
@@ -62,6 +73,7 @@ export function useLoad<T>(load: (() => Promise<T>) | null, key: string): LoadSt
     data: loadedKey.current === key || !loading ? data : null,
     loading,
     failed,
+    offline,
     refreshing,
     reload: () => start("initial"),
     refresh: () => start("pull"),

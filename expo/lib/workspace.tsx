@@ -2,7 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { listWorkspaces, type ListWorkspacesOutput } from "./api.gen";
-import { useAppSession } from "./session";
+import { expireSession, useAppSession } from "./session";
+import { isOfflineFailure, isUnauthorizedFailure } from "./session-messages";
 
 type Workspace = ListWorkspacesOutput["workspaces"][number];
 
@@ -11,6 +12,7 @@ interface WorkspaceState {
   current: Workspace | null;
   loading: boolean;
   failed: boolean;
+  offline: boolean;
   select: (id: string) => void;
   reload: () => void;
 }
@@ -22,6 +24,7 @@ const WorkspaceContext = createContext<WorkspaceState>({
   current: null,
   loading: false,
   failed: false,
+  offline: false,
   select: () => {},
   reload: () => {},
 });
@@ -34,6 +37,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -41,6 +45,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       setWorkspaces([]);
       setSelectedId(null);
       setFailed(false);
+      // Ao sair, o espaço escolhido deixa de ficar guardado: a próxima conta pode ser outra.
+      if (session.status === "signedOut") void AsyncStorage.removeItem(STORAGE_KEY);
       return;
     }
     let cancelled = false;
@@ -52,8 +58,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         setWorkspaces(result.workspaces);
         setSelectedId(stored);
       })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        if (isUnauthorizedFailure(error)) {
+          void expireSession();
+          return;
+        }
+        setOffline(isOfflineFailure(error));
+        setFailed(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -61,7 +73,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [signedIn, attempt]);
+  }, [signedIn, session.status, session.userId, attempt]);
 
   const select = useCallback((id: string) => {
     setSelectedId(id);
@@ -70,8 +82,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<WorkspaceState>(() => {
     const current = workspaces.find((workspace) => workspace.id === selectedId) ?? workspaces[0] ?? null;
-    return { workspaces, current, loading, failed, select, reload: () => setAttempt((n) => n + 1) };
-  }, [workspaces, selectedId, loading, failed, select]);
+    return { workspaces, current, loading, failed, offline, select, reload: () => setAttempt((n) => n + 1) };
+  }, [workspaces, selectedId, loading, failed, offline, select]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 }

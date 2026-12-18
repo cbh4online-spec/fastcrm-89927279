@@ -29,8 +29,8 @@ export default function TodayScreen() {
       <ScreenTitle title="Hoje" kicker={todayHeading()} />
       {session.status === "signedOut" ? <SignedOut line="Entre para ver o que tem para tratar hoje." /> : null}
       {waiting ? <RowsSkeleton /> : null}
-      {!waiting && workspace.failed ? <LoadFailed what="os seus espaços de trabalho" onRetry={workspace.reload} /> : null}
-      {!waiting && today.failed && !data ? <LoadFailed what="o dia de hoje" onRetry={today.reload} /> : null}
+      {!waiting && workspace.failed ? <LoadFailed what="os seus espaços de trabalho" onRetry={workspace.reload} offline={workspace.offline} /> : null}
+      {!waiting && today.failed && !data ? <LoadFailed what="o dia de hoje" onRetry={today.reload} offline={today.offline} /> : null}
       {!waiting && session.status === "signedIn" && !workspace.failed && !workspace.current ? (
         <Quiet line="A sua conta ainda não pertence a nenhum espaço de trabalho." />
       ) : null}

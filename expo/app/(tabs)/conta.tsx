@@ -1,4 +1,6 @@
+import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
 import { ScreenTitle, SectionTitle } from "@/components/crm/ScreenTitle";
@@ -19,6 +21,18 @@ export default function AccountScreen() {
   const colors = useThemeColors();
   const session = useAppSession();
   const workspace = useWorkspace();
+  const [leaving, setLeaving] = useState(false);
+
+  const leave = async () => {
+    if (leaving) return;
+    setLeaving(true);
+    try {
+      await signOut();
+      router.push("/entrar");
+    } finally {
+      setLeaving(false);
+    }
+  };
 
   return (
     <ScrollView
@@ -39,7 +53,7 @@ export default function AccountScreen() {
           <View className="pt-group">
             <SectionTitle title="Espaço de trabalho" />
             {workspace.loading ? <RowsSkeleton rows={2} /> : null}
-            {workspace.failed ? <LoadFailed what="os seus espaços de trabalho" onRetry={workspace.reload} /> : null}
+            {workspace.failed ? <LoadFailed what="os seus espaços de trabalho" onRetry={workspace.reload} offline={workspace.offline} /> : null}
             {!workspace.loading && !workspace.failed && workspace.workspaces.length === 0 ? (
               <Quiet line="A sua conta ainda não pertence a nenhum espaço de trabalho." />
             ) : null}
@@ -73,8 +87,8 @@ export default function AccountScreen() {
           </View>
 
           <View className="px-margin pt-pause">
-            <Button variant="tinted" onPress={() => void signOut()}>
-              Terminar sessão
+            <Button variant="tinted" disabled={leaving} accessibilityState={{ disabled: leaving, busy: leaving }} onPress={() => void leave()}>
+              {leaving ? "A terminar…" : "Terminar sessão"}
             </Button>
           </View>
         </View>

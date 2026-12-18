@@ -34,7 +34,7 @@ export default function TasksScreen() {
       <ScreenTitle title="Tarefas" />
       {session.status === "signedOut" ? <SignedOut line="Entre para ver as suas tarefas por prazo." /> : null}
       {waiting ? <RowsSkeleton rows={7} /> : null}
-      {!waiting && tasks.failed && !tasks.data ? <LoadFailed what="as suas tarefas" onRetry={tasks.reload} /> : null}
+      {!waiting && tasks.failed && !tasks.data ? <LoadFailed what="as suas tarefas" onRetry={tasks.reload} offline={tasks.offline} /> : null}
       {tasks.data && sections.length === 0 ? <Quiet line="Não tem tarefas pendentes." /> : null}
     </View>
   );

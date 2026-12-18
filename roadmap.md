@@ -179,6 +179,7 @@
 
 ## App móvel FastCRM (iPhone e Android) (pedido 2026-12-18)
 - [x] Estrutura da app em `expo/`: separadores Hoje, Leads, Tarefas e Conta, ecrã Entrar, tema da marca, e as leituras no servidor (`src/routes/api/public/mobile.*`).
-- [ ] Ligar a entrada com a conta FastCRM (instalar a ligação de sessão com a skill supabase-auth-expo assim que `expo/integrations/supabase/client.ts` existir, trocar `expo/lib/session.ts` para a usar) e testar as leituras com uma conta real — o ficheiro de ligação só é criado no início da próxima mensagem.
+- [x] Ligar a entrada com a conta FastCRM: sessão guardada cifrada e renovada sozinha, escolha do espaço de trabalho, sair, mensagens em português (dados errados, sem ligação, sessão expirada). Verificado: leituras recusam pedidos sem sessão, uma conta de fora não recebe dados de um espaço alheio, entrada/sair/reabrir no Quick view.
+- [ ] Confirmar com uma conta que pertença a um espaço de trabalho que Hoje, Leads e Tarefas mostram o mesmo que a versão web — depende de o dono indicar a conta de teste (a conta do dono do projeto não pertence a nenhum espaço).
 - [ ] Depois da entrada: abrir uma lead/tarefa, concluir tarefas, marcar lead como vista, e eliminação de conta dentro da app (exigência da App Store).
 

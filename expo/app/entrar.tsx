@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { readable } from "@/lib/layout";
-import { signIn, signInAvailable } from "@/lib/session";
+import { SignInError, signIn, signInAvailable, useSessionNotice } from "@/lib/session";
 import { space, useThemeColors } from "@/lib/theme";
 
 export default function SignInScreen() {
@@ -18,6 +18,7 @@ export default function SignInScreen() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const notice = useSessionNotice();
 
   const ready = signInAvailable && email.trim().length > 3 && password.length > 0 && !busy;
 
@@ -27,9 +28,12 @@ export default function SignInScreen() {
     setProblem(null);
     try {
       await signIn(email.trim().toLowerCase(), password);
-      router.back();
-    } catch {
-      setProblem("Não foi possível entrar. Confirme o email e a palavra-passe.");
+      if (router.canGoBack()) router.back();
+      else router.replace("/");
+    } catch (error) {
+      setProblem(
+        error instanceof SignInError ? error.message : "Não foi possível entrar. Tente de novo dentro de momentos.",
+      );
     } finally {
       setBusy(false);
     }
@@ -87,7 +91,11 @@ export default function SignInScreen() {
             returnKeyType="go"
             onSubmitEditing={() => void submit()}
           />
-          {problem ? <Text className="text-[15px] leading-[20px] text-destructive">{problem}</Text> : null}
+          {problem || notice ? (
+            <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-destructive">
+              {problem ?? notice}
+            </Text>
+          ) : null}
           {!signInAvailable ? (
             <Text className="text-[15px] leading-[20px] text-muted-foreground">
               A entrada com a conta FastCRM ainda não está ativa nesta versão da app.

@@ -3,11 +3,19 @@ import { View } from "react-native";
 
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { useSessionNotice } from "@/lib/session";
+import { OFFLINE_MESSAGE } from "@/lib/session-messages";
 
 /** Sem sessão: diz o que vai aparecer aqui e leva à entrada. */
 export function SignedOut({ line }: { line: string }) {
+  const notice = useSessionNotice();
   return (
     <View className="gap-inset px-margin pt-group">
+      {notice ? (
+        <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-destructive">
+          {notice}
+        </Text>
+      ) : null}
       <Text className="text-[22px] font-semibold leading-[28px] text-foreground">{line}</Text>
       <Text className="text-[15px] leading-[20px] text-muted-foreground">
         A app usa a mesma conta e os mesmos dados do FastCRM no computador.
@@ -32,10 +40,11 @@ export function RowsSkeleton({ rows = 5 }: { rows?: number }) {
   );
 }
 
-export function LoadFailed({ what, onRetry }: { what: string; onRetry: () => void }) {
+export function LoadFailed({ what, onRetry, offline }: { what: string; onRetry: () => void; offline?: boolean }) {
   return (
     <View className="gap-item px-margin pt-group">
       <Text className="text-[17px] leading-[22px] text-foreground">Não foi possível carregar {what}.</Text>
+      {offline ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{OFFLINE_MESSAGE}</Text> : null}
       <Button variant="tinted" className="self-start" onPress={onRetry}>
         Tentar de novo
       </Button>
