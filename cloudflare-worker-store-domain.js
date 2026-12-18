@@ -1,0 +1,126 @@
+/**
+ * Cloudflare Worker — loja com domínio próprio (ex.: vigiatotal.com)
+ *
+ * 1) /llms.txt, /robots.txt e /sitemap.xml passam a ser os dessa loja (função store-public-files).
+ * 2) Nas páginas da loja (raiz e /store/...), o HTML que chega antes do JavaScript leva o título,
+ *    a descrição, og:*, canonical e JSON-LD da loja ou da ficha (função store-page-meta), em vez dos
+ *    da plataforma. Vale para todos os pedidos (robôs e visitantes): a página é a mesma, só o <head>
+ *    e o resumo para quem não corre JavaScript mudam.
+ *
+ * Se uma função falhar ou o domínio não for de nenhuma loja, serve-se a resposta do alojamento sem alterações.
+ *
+ * NÃO associar a fastcrm.metodopare.ai: esse domínio continua como está.
+ *
+ * CONFIGURAÇÃO (uma vez por domínio de loja):
+ * 1. O domínio tem de estar no Cloudflare com o registo em modo «Proxied» (nuvem laranja)
+ *    e ligado ao projeto no Lovable com a opção «Uses Cloudflare or similar proxy».
+ * 2. Workers & Pages → criar Worker → colar este código → Deploy.
+ * 3. Settings → Domains & Routes → adicionar as rotas (o «*» inicial cobre o domínio e o www):
+ *      *vigiatotal.com/
+ *      *vigiatotal.com/store/*
+ *      *vigiatotal.com/llms.txt
+ *      *vigiatotal.com/robots.txt
+ *      *vigiatotal.com/sitemap.xml
+ *
+ * VERIFICAR:
+ *   curl -s https://vigiatotal.com/llms.txt | head -1        → "# Vigia Total"
+ *   curl -s https://vigiatotal.com/robots.txt | grep Sitemap → "Sitemap: https://vigiatotal.com/sitemap.xml"
+ *   curl -s https://vigiatotal.com/store/ajax | grep -o "<title>[^<]*"   → "<title>Vigia Total"
+ *   curl -s -A "facebookexternalhit/1.1" https://vigiatotal.com/store/ajax/product/<slug> | grep -o 'og:title" content="[^"]*'
+ */
+
+const FUNCTIONS_URL = "https://eumnfkccyvlyoyjchiwe.supabase.co/functions/v1";
+const FILES = { "/llms.txt": "llms.txt", "/robots.txt": "robots.txt", "/sitemap.xml": "sitemap.xml" };
+const TYPES = { "llms.txt": "text/plain; charset=utf-8", "robots.txt": "text/plain; charset=utf-8", "sitemap.xml": "application/xml; charset=utf-8" };
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Etiquetas da plataforma retiradas do <head> antes de entrarem as da loja.
+const PLATFORM_HEAD_TAGS = [
+  "title",
+  'meta[name="description"]',
+  'meta[name="keywords"]',
+  'meta[name="author"]',
+  'meta[name="robots"]',
+  'meta[property^="og:"]',
+  'meta[name^="twitter:"]',
+  'link[rel="canonical"]',
+  'script[type="application/ld+json"]',
+].join(", ");
+
+async function storeFile(request, url, file) {
+  try {
+    const target = `${FUNCTIONS_URL}/store-public-files?host=${encodeURIComponent(url.hostname)}&file=${file}`;
+    const res = await fetch(target, { cf: { cacheTtl: 3600, cacheEverything: true } });
+    if (res.ok) {
+      return new Response(request.method === "HEAD" ? null : res.body, {
+        status: 200,
+        headers: {
+          // O tipo é fixado aqui: o endereço da função devolve sempre text/plain.
+          "Content-Type": TYPES[file],
+          "Cache-Control": "public, max-age=3600",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
+  } catch (_) {
+    // segue para o alojamento
+  }
+  return fetch(request);
+}
+
+async function pageMeta(url) {
+  try {
+    const category = url.searchParams.get("category") || "";
+    const target =
+      `${FUNCTIONS_URL}/store-page-meta?host=${encodeURIComponent(url.hostname)}&path=${encodeURIComponent(url.pathname)}` +
+      (UUID_RE.test(category) ? `&category=${category}` : "");
+    const res = await fetch(target, { cf: { cacheTtl: 600, cacheEverything: true } });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data && typeof data.head === "string" && data.head ? data : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function storePage(request, url) {
+  const [origin, meta] = await Promise.all([fetch(request), pageMeta(url)]);
+  const type = origin.headers.get("content-type") || "";
+  if (!meta || origin.status !== 200 || !type.includes("text/html")) return origin;
+
+  const rewritten = new HTMLRewriter()
+    .on(PLATFORM_HEAD_TAGS, { element: (el) => el.remove() })
+    .on('meta[name="apple-mobile-web-app-title"]', {
+      element: (el) => {
+        if (meta.siteName) el.setAttribute("content", String(meta.siteName));
+      },
+    })
+    .on("head", { element: (el) => el.append(`\n${meta.head}\n`, { html: true }) })
+    // Resumo para quem não corre JavaScript (o React substitui-o ao arrancar).
+    .on('div#root > div[aria-hidden="true"]', {
+      element: (el) => {
+        if (typeof meta.body === "string") el.setInnerContent(meta.body, { html: true });
+      },
+    })
+    .transform(origin);
+
+  const headers = new Headers(rewritten.headers);
+  // O conteúdo mudou: os validadores do alojamento já não o descrevem.
+  headers.delete("etag");
+  headers.delete("last-modified");
+  headers.delete("content-length");
+  return new Response(rewritten.body, { status: 200, headers });
+}
+
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+    const isRead = request.method === "GET" || request.method === "HEAD";
+    const file = FILES[url.pathname];
+    if (file && isRead) return storeFile(request, url, file);
+    if (request.method === "GET" && (url.pathname === "/" || url.pathname.startsWith("/store/"))) {
+      return storePage(request, url);
+    }
+    return fetch(request);
+  },
+};

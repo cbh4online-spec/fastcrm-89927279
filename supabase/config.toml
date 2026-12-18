@@ -235,3 +235,6 @@ verify_jwt = false
 
 [functions.store-public-files]
 verify_jwt = false
+
+[functions.store-page-meta]
+verify_jwt = false

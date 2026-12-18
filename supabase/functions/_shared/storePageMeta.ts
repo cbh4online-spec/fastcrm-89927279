@@ -1,0 +1,298 @@
+/**
+ * Metadados (título, descrição, canonical, og:*, JSON-LD) das páginas de UMA loja com domínio próprio,
+ * para o HTML que chega antes do JavaScript.
+ *
+ * Mesmas regras da loja depois de carregar (ProductSeoHead / StoreSeoHead): título «Nome | Loja»,
+ * JSON-LD Product só em fichas completas, disponibilidade pelas regras de storeAvailability e preço
+ * igual ao do feed (storeFeedPrice). Nada é inventado e nenhum texto da plataforma entra aqui.
+ * Servido por store-page-meta; src/lib/store/storePageMeta.ts reexporta para os testes.
+ * Sem dependências externas: corre em Deno e no browser.
+ */
+import {
+  parseStoreAvailabilityDefault,
+  schemaAvailability,
+  storeAvailabilityDisplay,
+  type AvailabilityFacts,
+} from "./storeAvailability.ts";
+import { storeFeedPrice } from "./storeFeedPrice.ts";
+import { isCustomDomainPathAllowed } from "./storeHost.ts";
+import { STORE_PRIVATE_PATHS, storePublicBase, type PublicFilesStore } from "./storePublicFiles.ts";
+
+export interface PageMetaStore extends PublicFilesStore {
+  logo_url?: string | null;
+  banner_url?: string | null;
+}
+
+export interface PageMetaProduct extends AvailabilityFacts {
+  id: string;
+  name: string | null;
+  store_slug: string | null;
+  short_description?: string | null;
+  seo_description?: string | null;
+  base_price?: number | string | null;
+  currency?: string | null;
+  price_on_request?: boolean | null;
+  images?: string[] | null;
+  primary_image_index?: number | null;
+  sku?: string | null;
+  mpn?: string | null;
+  brand?: string | null;
+  gtin?: string | null;
+  barcode?: string | null;
+  schema_type?: string | null;
+  canonical_url?: string | null;
+}
+
+export type StorePageRoute =
+  | { kind: "store" }
+  | { kind: "product"; ref: string }
+  /** Outra página pública da loja (condições, empresas, páginas legais). */
+  | { kind: "page"; path: string; section: string }
+  /** Checkout e área de cliente: nunca indexar. */
+  | { kind: "private"; path: string };
+
+export interface StorePageMeta {
+  title: string;
+  description: string;
+  canonical: string;
+  /** Valor de <meta name="robots">; null = indexável. */
+  robots: string | null;
+  siteName: string;
+  ogTitle: string;
+  ogType: "website" | "product";
+  image: { url: string; width: string; height: string; alt: string | null } | null;
+  /** Etiquetas extra de produto (product:price:amount, …). */
+  properties: [string, string][];
+  jsonLd: Record<string, unknown>[];
+}
+
+const ALLOWED_SCHEMA_TYPES = ["Product", "SoftwareApplication", "Service", "Course"];
+const SECTION_TITLES: Record<string, string> = { terms: "Condições de venda", empresas: "Empresas" };
+const STORE_FALLBACK_DESCRIPTION = "Explore os nossos produtos e serviços";
+
+function line(v: unknown): string {
+  return typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+}
+
+function decodeSegment(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
+/**
+ * Que página da loja é este caminho; null quando o caminho não é desta loja
+ * (no domínio próprio só abrem a raiz, as páginas da loja e as páginas legais).
+ */
+export function parseStorePagePath(pathname: string, store: PageMetaStore): StorePageRoute | null {
+  const slug = line(store.store_slug);
+  const path = ((pathname || "/").split(/[?#]/)[0] || "/").replace(/\/+$/, "") || "/";
+  if (!slug || !isCustomDomainPathAllowed(path, slug, store.workspace_id)) return null;
+  if (path === "/") return { kind: "store" };
+  if (!path.startsWith("/store/")) return { kind: "page", path, section: path.slice(1) };
+  const rest = path.split("/").slice(3);
+  if (rest.length === 0) return { kind: "store" };
+  if (rest[0] === "product" && rest[1]) return { kind: "product", ref: decodeSegment(rest[1]) };
+  const tail = `${rest.join("/")}/`;
+  const isPrivate = STORE_PRIVATE_PATHS.some((p) => tail.startsWith(p.endsWith("/") ? p : `${p}/`));
+  return isPrivate ? { kind: "private", path } : { kind: "page", path, section: rest[0] };
+}
+
+function imageMeta(url: string, width: string, height: string, alt: string | null): StorePageMeta["image"] {
+  return { url, width, height, alt };
+}
+
+function storeImage(store: PageMetaStore): StorePageMeta["image"] {
+  const banner = line(store.banner_url);
+  const logo = line(store.logo_url);
+  if (banner) return imageMeta(banner, "1200", "630", null);
+  return logo ? imageMeta(logo, "800", "800", null) : null;
+}
+
+/** Página da loja (raiz, catálogo, categoria visível, outras páginas públicas, checkout). */
+export function buildStorePageMeta(
+  store: PageMetaStore,
+  route: Exclude<StorePageRoute, { kind: "product" }>,
+  category?: { id: string; name: string } | null,
+): StorePageMeta | null {
+  const base = storePublicBase(store);
+  if (!base) return null;
+  const storeName = line(store.store_name);
+  const description = line(store.store_description) || STORE_FALLBACK_DESCRIPTION;
+  const categoryName = route.kind === "store" && category ? line(category.name) : "";
+  const sectionTitle = route.kind === "page" ? SECTION_TITLES[route.section] : "";
+  const canonical =
+    route.kind === "store"
+      ? categoryName
+        ? `${base.storeUrl}?category=${encodeURIComponent(category!.id)}`
+        : base.storeUrl
+      : `${base.origin}${route.path}`;
+  const title = categoryName ? `${categoryName} | ${storeName}` : sectionTitle ? `${sectionTitle} | ${storeName}` : storeName;
+  const logo = line(store.logo_url);
+  return {
+    title,
+    description,
+    canonical,
+    robots: route.kind === "private" ? "noindex,nofollow" : null,
+    siteName: storeName,
+    ogTitle: title,
+    ogType: "website",
+    image: storeImage(store),
+    properties: [],
+    jsonLd:
+      route.kind === "store"
+        ? [
+            {
+              "@context": "https://schema.org",
+              "@type": "Store",
+              name: storeName,
+              description: line(store.store_description),
+              url: base.storeUrl,
+              ...(logo ? { logo } : {}),
+            },
+          ]
+        : [],
+  };
+}
+
+/** Ficha que não existe (ou já não está publicada): página da loja, sem indexar. */
+export function buildMissingProductMeta(store: PageMetaStore, ref: string): StorePageMeta | null {
+  const base = storePublicBase(store);
+  const meta = buildStorePageMeta(store, { kind: "store" });
+  if (!base || !meta) return null;
+  return {
+    ...meta,
+    canonical: `${base.storeUrl}/product/${encodeURIComponent(ref)}`,
+    robots: "noindex,follow",
+    jsonLd: [],
+  };
+}
+
+/** Ficha de produto: mesmos dados que a página mostra depois de carregar. */
+export function buildProductPageMeta(store: PageMetaStore, product: PageMetaProduct): StorePageMeta | null {
+  const base = storePublicBase(store);
+  const name = line(product.name);
+  if (!base || !name) return null;
+  const storeName = line(store.store_name);
+  const defaultCanonical = `${base.storeUrl}/product/${encodeURIComponent(line(product.store_slug) || product.id)}`;
+  // Só aceita o canonical da ficha se apontar para esta própria loja.
+  const ownCanonical = line(product.canonical_url);
+  const canonical = ownCanonical.startsWith(`${base.storeUrl}/`) ? ownCanonical : defaultCanonical;
+  const description = line(product.short_description) || line(product.seo_description) || name;
+  const images = (Array.isArray(product.images) ? product.images : []).filter(
+    (u): u is string => typeof u === "string" && u.length > 0,
+  );
+  const primary = images[typeof product.primary_image_index === "number" ? product.primary_image_index : 0] || images[0] || "";
+  // Fichas incompletas (sem descrição própria ou sem imagem) não são indexadas nem levam dados de produto.
+  const isComplete = description !== name && description.length >= 40 && !!primary;
+
+  const basePrice = Number(product.base_price);
+  const hasPrice = product.price_on_request !== true && Number.isFinite(basePrice) && basePrice > 0;
+  const price = hasPrice ? storeFeedPrice(basePrice) : null;
+  const currency = line(product.currency) || "EUR";
+  const brand = line(product.brand);
+  const sku = line(product.sku);
+  const mpn = line(product.mpn);
+  const gtin = line(product.gtin) || line(product.barcode);
+  const availability = schemaAvailability(
+    storeAvailabilityDisplay(product, parseStoreAvailabilityDefault(store.product_page_config, store.delivery_business_days)),
+  );
+  const schemaType = ALLOWED_SCHEMA_TYPES.includes(line(product.schema_type)) ? line(product.schema_type) : "Product";
+
+  const properties: [string, string][] = [];
+  if (price) properties.push(["product:price:amount", price], ["product:price:currency", currency]);
+  if (brand) properties.push(["product:brand", brand]);
+  if (sku) properties.push(["product:retailer_item_id", sku]);
+
+  const jsonLd: Record<string, unknown>[] = [];
+  if (isComplete && price) {
+    jsonLd.push({
+      "@context": "https://schema.org",
+      "@type": schemaType,
+      name,
+      description,
+      image: images,
+      ...(sku ? { sku } : {}),
+      ...(mpn ? { mpn } : {}),
+      ...(gtin ? { gtin } : {}),
+      ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
+      offers: { "@type": "Offer", price, priceCurrency: currency, availability, url: canonical },
+    });
+  }
+  jsonLd.push({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: storeName, item: base.storeUrl },
+      { "@type": "ListItem", position: 2, name, item: canonical },
+    ],
+  });
+
+  return {
+    title: `${name} | ${storeName}`,
+    description,
+    canonical,
+    robots: isComplete ? null : "noindex,follow",
+    siteName: storeName,
+    ogTitle: name,
+    ogType: "product",
+    image: primary ? imageMeta(primary, "800", "800", description) : null,
+    properties,
+    jsonLd,
+  };
+}
+
+function imageType(url: string): string {
+  const path = url.split("?")[0].toLowerCase();
+  return path.endsWith(".png") ? "image/png" : path.endsWith(".webp") ? "image/webp" : "image/jpeg";
+}
+
+/** Etiquetas a pôr no <head> (as da plataforma são retiradas por quem serve a página). */
+export function renderStorePageHead(meta: StorePageMeta): string {
+  const tag = (attr: "name" | "property", key: string, content: string) =>
+    `<meta ${attr}="${escapeHtml(key)}" content="${escapeHtml(content)}"/>`;
+  const out = [
+    `<title>${escapeHtml(meta.title)}</title>`,
+    tag("name", "description", meta.description),
+    ...(meta.robots ? [tag("name", "robots", meta.robots)] : []),
+    `<link rel="canonical" href="${escapeHtml(meta.canonical)}"/>`,
+    tag("property", "og:title", meta.ogTitle),
+    tag("property", "og:description", meta.description),
+    tag("property", "og:type", meta.ogType),
+    tag("property", "og:url", meta.canonical),
+    tag("property", "og:site_name", meta.siteName),
+    tag("property", "og:locale", "pt_PT"),
+  ];
+  if (meta.image) {
+    out.push(
+      tag("property", "og:image", meta.image.url),
+      tag("property", "og:image:width", meta.image.width),
+      tag("property", "og:image:height", meta.image.height),
+      tag("property", "og:image:type", imageType(meta.image.url)),
+    );
+    if (meta.image.alt) out.push(tag("property", "og:image:alt", meta.image.alt));
+  }
+  out.push(...meta.properties.map(([key, content]) => tag("property", key, content)));
+  out.push(
+    tag("name", "twitter:card", "summary_large_image"),
+    tag("name", "twitter:title", meta.ogTitle),
+    tag("name", "twitter:description", meta.description),
+  );
+  if (meta.image) out.push(tag("name", "twitter:image", meta.image.url));
+  // «<» escapado para o JSON nunca fechar a etiqueta <script>.
+  out.push(
+    ...meta.jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`),
+  );
+  return out.join("\n");
+}
+
+/** Texto visível a quem não corre JavaScript (substitui o resumo da plataforma dentro de #root). */
+export function renderStorePageBody(meta: StorePageMeta): string {
+  return `<h1>${escapeHtml(meta.ogTitle)}</h1><p>${escapeHtml(meta.description)}</p><p><a href="${escapeHtml(meta.canonical)}">${escapeHtml(meta.siteName)}</a></p>`;
+}
