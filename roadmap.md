@@ -176,3 +176,9 @@
 ## Verificação de subscrição — timeout (2026-12-15)
 - [x] Limitar esperas externas e impedir verificações simultâneas, sem alterar regras comerciais.
 - [x] 18 testes aprovados: limites, fallback, períodos expirados, acesso, isolamento e recuperação; apenas check-subscription implantada. Ajax real: 200 em 1,6 s, plano ativo preservado, lista e paginação sem ecrã em branco, um pedido. Compilação OK; avisos WebSocket e recursos 404/406 da prévia fora deste âmbito; site não publicado.
+
+## App móvel FastCRM (iPhone e Android) (pedido 2026-12-18)
+- [x] Estrutura da app em `expo/`: separadores Hoje, Leads, Tarefas e Conta, ecrã Entrar, tema da marca, e as leituras no servidor (`src/routes/api/public/mobile.*`).
+- [ ] Ligar a entrada com a conta FastCRM (instalar a ligação de sessão com a skill supabase-auth-expo assim que `expo/integrations/supabase/client.ts` existir, trocar `expo/lib/session.ts` para a usar) e testar as leituras com uma conta real — o ficheiro de ligação só é criado no início da próxima mensagem.
+- [ ] Depois da entrada: abrir uma lead/tarefa, concluir tarefas, marcar lead como vista, e eliminação de conta dentro da app (exigência da App Store).
+

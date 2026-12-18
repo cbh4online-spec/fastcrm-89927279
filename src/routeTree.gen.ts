@@ -79,6 +79,7 @@ import { Route as MarketingContactoIndexRouteImport } from './routes/_marketing/
 import { Route as MarketingFuncionalidadesIndexRouteImport } from './routes/_marketing/funcionalidades/index'
 import { Route as MarketingPrecosIndexRouteImport } from './routes/_marketing/precos/index'
 import { Route as MarketingSobreIndexRouteImport } from './routes/_marketing/sobre/index'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as BShortCodeIndexRouteImport } from './routes/b/$shortCode/index'
 import { Route as BookSlugIndexRouteImport } from './routes/book/$slug/index'
 import { Route as BuilderIdIndexRouteImport } from './routes/builder/$id/index'
@@ -313,7 +314,6 @@ import { Route as CrmSuperAdminV2BugsIndexRouteImport } from './routes/_crm/supe
 import { Route as CrmSuperAdminV2FeaturesIndexRouteImport } from './routes/_crm/super-admin-v2/features/index'
 import { Route as CrmSuperAdminV2IncidentsIndexRouteImport } from './routes/_crm/super-admin-v2/incidents/index'
 import { Route as CrmSuperAdminV2LimitsIndexRouteImport } from './routes/_crm/super-admin-v2/limits/index'
-import { Route as CrmSuperAdminV2LogsIndexRouteImport } from './routes/_crm/super-admin-v2/logs/index'
 import { Route as CrmSuperAdminV2ModerationIndexRouteImport } from './routes/_crm/super-admin-v2/moderation/index'
 import { Route as CrmSuperAdminV2PaymentsIndexRouteImport } from './routes/_crm/super-admin-v2/payments/index'
 import { Route as CrmSuperAdminV2PermissionsIndexRouteImport } from './routes/_crm/super-admin-v2/permissions/index'
@@ -329,6 +329,10 @@ import { Route as CrmTemplatesSlugIndexRouteImport } from './routes/_crm/templat
 import { Route as CrmToolsSlugIndexRouteImport } from './routes/_crm/tools/$slug/index'
 import { Route as CrmToolsKeywordIdeasIndexRouteImport } from './routes/_crm/tools/keyword-ideas/index'
 import { Route as MarketingFuncionalidadesSlugIndexRouteImport } from './routes/_marketing/funcionalidades/$slug/index'
+import { Route as ApiPublicMobileLeadsRouteImport } from './routes/api/public/mobile.leads'
+import { Route as ApiPublicMobileTasksRouteImport } from './routes/api/public/mobile.tasks'
+import { Route as ApiPublicMobileTodayRouteImport } from './routes/api/public/mobile.today'
+import { Route as ApiPublicMobileWorkspacesRouteImport } from './routes/api/public/mobile.workspaces'
 import { Route as BioWorkspaceSlugPageSlugIndexRouteImport } from './routes/bio/$workspaceSlug/$pageSlug/index'
 import { Route as CareersWorkspaceSlugJobSlugIndexRouteImport } from './routes/careers/$workspaceSlug/$jobSlug/index'
 import { Route as CareersWorkspaceSlugDashboardIndexRouteImport } from './routes/careers/$workspaceSlug/dashboard/index'
@@ -1064,6 +1068,11 @@ const MarketingSobreIndexRoute = MarketingSobreIndexRouteImport.update({
   id: '/sobre/',
   path: '/sobre/',
   getParentRoute: () => MarketingRouteRoute,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const BShortCodeIndexRoute = BShortCodeIndexRouteImport.update({
   id: '/b/$shortCode/',
@@ -2384,12 +2393,6 @@ const CrmSuperAdminV2LimitsIndexRoute =
     path: '/super-admin-v2/limits/',
     getParentRoute: () => CrmRouteRoute,
   } as any)
-const CrmSuperAdminV2LogsIndexRoute =
-  CrmSuperAdminV2LogsIndexRouteImport.update({
-    id: '/super-admin-v2/logs/',
-    path: '/super-admin-v2/logs/',
-    getParentRoute: () => CrmRouteRoute,
-  } as any)
 const CrmSuperAdminV2ModerationIndexRoute =
   CrmSuperAdminV2ModerationIndexRouteImport.update({
     id: '/super-admin-v2/moderation/',
@@ -2477,6 +2480,27 @@ const MarketingFuncionalidadesSlugIndexRoute =
     id: '/funcionalidades/$slug/',
     path: '/funcionalidades/$slug/',
     getParentRoute: () => MarketingRouteRoute,
+  } as any)
+const ApiPublicMobileLeadsRoute = ApiPublicMobileLeadsRouteImport.update({
+  id: '/api/public/mobile/leads',
+  path: '/api/public/mobile/leads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMobileTasksRoute = ApiPublicMobileTasksRouteImport.update({
+  id: '/api/public/mobile/tasks',
+  path: '/api/public/mobile/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMobileTodayRoute = ApiPublicMobileTodayRouteImport.update({
+  id: '/api/public/mobile/today',
+  path: '/api/public/mobile/today',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMobileWorkspacesRoute =
+  ApiPublicMobileWorkspacesRouteImport.update({
+    id: '/api/public/mobile/workspaces',
+    path: '/api/public/mobile/workspaces',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const BioWorkspaceSlugPageSlugIndexRoute =
   BioWorkspaceSlugPageSlugIndexRouteImport.update({
@@ -4798,6 +4822,7 @@ export interface FileRoutesByFullPath {
   '/metodo-pare/': typeof MetodoPareIndexRoute
   '/partner/': typeof PartnerIndexRoute
   '/super-admin-v2/$': typeof CrmSuperAdminV2SplatRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/c2c/$workspaceSlug/$': typeof C2cWorkspaceSlugSplatRoute
   '/$slug/': typeof CrmSlugIndexRoute
   '/affiliates/': typeof CrmAffiliatesIndexRoute
@@ -4885,6 +4910,10 @@ export interface FileRoutesByFullPath {
   '/dashboard/b2b/funnel': typeof CrmDashboardB2bFunnelRoute
   '/dashboard/b2b/promotions': typeof CrmDashboardB2bPromotionsRoute
   '/dashboard/fastclub/$': typeof CrmDashboardFastclubSplatRoute
+  '/api/public/mobile/leads': typeof ApiPublicMobileLeadsRoute
+  '/api/public/mobile/tasks': typeof ApiPublicMobileTasksRoute
+  '/api/public/mobile/today': typeof ApiPublicMobileTodayRoute
+  '/api/public/mobile/workspaces': typeof ApiPublicMobileWorkspacesRoute
   '/$workspaceSlug/book/$slug/': typeof WorkspaceSlugBookSlugIndexRoute
   '/admin/billing-plans/': typeof CrmAdminBillingPlansIndexRoute
   '/admin/generate-landing-images/': typeof CrmAdminGenerateLandingImagesIndexRoute
@@ -5075,7 +5104,6 @@ export interface FileRoutesByFullPath {
   '/super-admin-v2/features/': typeof CrmSuperAdminV2FeaturesIndexRoute
   '/super-admin-v2/incidents/': typeof CrmSuperAdminV2IncidentsIndexRoute
   '/super-admin-v2/limits/': typeof CrmSuperAdminV2LimitsIndexRoute
-  '/super-admin-v2/logs/': typeof CrmSuperAdminV2LogsIndexRoute
   '/super-admin-v2/moderation/': typeof CrmSuperAdminV2ModerationIndexRoute
   '/super-admin-v2/payments/': typeof CrmSuperAdminV2PaymentsIndexRoute
   '/super-admin-v2/permissions/': typeof CrmSuperAdminV2PermissionsIndexRoute
@@ -5497,6 +5525,7 @@ export interface FileRoutesByTo {
   '/marketplace': typeof MarketplaceIndexRoute
   '/metodo-pare': typeof MetodoPareIndexRoute
   '/super-admin-v2/$': typeof CrmSuperAdminV2SplatRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/c2c/$workspaceSlug/$': typeof C2cWorkspaceSlugSplatRoute
   '/$slug': typeof CrmSlugIndexRoute
   '/affiliates': typeof CrmAffiliatesIndexRoute
@@ -5584,6 +5613,10 @@ export interface FileRoutesByTo {
   '/dashboard/b2b/funnel': typeof CrmDashboardB2bFunnelRoute
   '/dashboard/b2b/promotions': typeof CrmDashboardB2bPromotionsRoute
   '/dashboard/fastclub/$': typeof CrmDashboardFastclubSplatRoute
+  '/api/public/mobile/leads': typeof ApiPublicMobileLeadsRoute
+  '/api/public/mobile/tasks': typeof ApiPublicMobileTasksRoute
+  '/api/public/mobile/today': typeof ApiPublicMobileTodayRoute
+  '/api/public/mobile/workspaces': typeof ApiPublicMobileWorkspacesRoute
   '/$workspaceSlug/book/$slug': typeof WorkspaceSlugBookSlugIndexRoute
   '/admin/billing-plans': typeof CrmAdminBillingPlansIndexRoute
   '/admin/generate-landing-images': typeof CrmAdminGenerateLandingImagesIndexRoute
@@ -5774,7 +5807,6 @@ export interface FileRoutesByTo {
   '/super-admin-v2/features': typeof CrmSuperAdminV2FeaturesIndexRoute
   '/super-admin-v2/incidents': typeof CrmSuperAdminV2IncidentsIndexRoute
   '/super-admin-v2/limits': typeof CrmSuperAdminV2LimitsIndexRoute
-  '/super-admin-v2/logs': typeof CrmSuperAdminV2LogsIndexRoute
   '/super-admin-v2/moderation': typeof CrmSuperAdminV2ModerationIndexRoute
   '/super-admin-v2/payments': typeof CrmSuperAdminV2PaymentsIndexRoute
   '/super-admin-v2/permissions': typeof CrmSuperAdminV2PermissionsIndexRoute
@@ -6205,6 +6237,7 @@ export interface FileRoutesById {
   '/partner/': typeof PartnerIndexRoute
   '/partner/_protected/_content': typeof PartnerProtectedContentRouteRouteWithChildren
   '/_crm/super-admin-v2/$': typeof CrmSuperAdminV2SplatRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/c2c/$workspaceSlug/$': typeof C2cWorkspaceSlugSplatRoute
   '/_crm/$slug/': typeof CrmSlugIndexRoute
   '/_crm/affiliates/': typeof CrmAffiliatesIndexRoute
@@ -6292,6 +6325,10 @@ export interface FileRoutesById {
   '/_crm/dashboard/b2b/funnel': typeof CrmDashboardB2bFunnelRoute
   '/_crm/dashboard/b2b/promotions': typeof CrmDashboardB2bPromotionsRoute
   '/_crm/dashboard/fastclub/$': typeof CrmDashboardFastclubSplatRoute
+  '/api/public/mobile/leads': typeof ApiPublicMobileLeadsRoute
+  '/api/public/mobile/tasks': typeof ApiPublicMobileTasksRoute
+  '/api/public/mobile/today': typeof ApiPublicMobileTodayRoute
+  '/api/public/mobile/workspaces': typeof ApiPublicMobileWorkspacesRoute
   '/$workspaceSlug/book/$slug/': typeof WorkspaceSlugBookSlugIndexRoute
   '/_crm/admin/billing-plans/': typeof CrmAdminBillingPlansIndexRoute
   '/_crm/admin/generate-landing-images/': typeof CrmAdminGenerateLandingImagesIndexRoute
@@ -6482,7 +6519,6 @@ export interface FileRoutesById {
   '/_crm/super-admin-v2/features/': typeof CrmSuperAdminV2FeaturesIndexRoute
   '/_crm/super-admin-v2/incidents/': typeof CrmSuperAdminV2IncidentsIndexRoute
   '/_crm/super-admin-v2/limits/': typeof CrmSuperAdminV2LimitsIndexRoute
-  '/_crm/super-admin-v2/logs/': typeof CrmSuperAdminV2LogsIndexRoute
   '/_crm/super-admin-v2/moderation/': typeof CrmSuperAdminV2ModerationIndexRoute
   '/_crm/super-admin-v2/payments/': typeof CrmSuperAdminV2PaymentsIndexRoute
   '/_crm/super-admin-v2/permissions/': typeof CrmSuperAdminV2PermissionsIndexRoute
@@ -6910,6 +6946,7 @@ export interface FileRouteTypes {
     | '/metodo-pare/'
     | '/partner/'
     | '/super-admin-v2/$'
+    | '/api/public/version'
     | '/c2c/$workspaceSlug/$'
     | '/$slug/'
     | '/affiliates/'
@@ -6997,6 +7034,10 @@ export interface FileRouteTypes {
     | '/dashboard/b2b/funnel'
     | '/dashboard/b2b/promotions'
     | '/dashboard/fastclub/$'
+    | '/api/public/mobile/leads'
+    | '/api/public/mobile/tasks'
+    | '/api/public/mobile/today'
+    | '/api/public/mobile/workspaces'
     | '/$workspaceSlug/book/$slug/'
     | '/admin/billing-plans/'
     | '/admin/generate-landing-images/'
@@ -7187,7 +7228,6 @@ export interface FileRouteTypes {
     | '/super-admin-v2/features/'
     | '/super-admin-v2/incidents/'
     | '/super-admin-v2/limits/'
-    | '/super-admin-v2/logs/'
     | '/super-admin-v2/moderation/'
     | '/super-admin-v2/payments/'
     | '/super-admin-v2/permissions/'
@@ -7609,6 +7649,7 @@ export interface FileRouteTypes {
     | '/marketplace'
     | '/metodo-pare'
     | '/super-admin-v2/$'
+    | '/api/public/version'
     | '/c2c/$workspaceSlug/$'
     | '/$slug'
     | '/affiliates'
@@ -7696,6 +7737,10 @@ export interface FileRouteTypes {
     | '/dashboard/b2b/funnel'
     | '/dashboard/b2b/promotions'
     | '/dashboard/fastclub/$'
+    | '/api/public/mobile/leads'
+    | '/api/public/mobile/tasks'
+    | '/api/public/mobile/today'
+    | '/api/public/mobile/workspaces'
     | '/$workspaceSlug/book/$slug'
     | '/admin/billing-plans'
     | '/admin/generate-landing-images'
@@ -7886,7 +7931,6 @@ export interface FileRouteTypes {
     | '/super-admin-v2/features'
     | '/super-admin-v2/incidents'
     | '/super-admin-v2/limits'
-    | '/super-admin-v2/logs'
     | '/super-admin-v2/moderation'
     | '/super-admin-v2/payments'
     | '/super-admin-v2/permissions'
@@ -8316,6 +8360,7 @@ export interface FileRouteTypes {
     | '/partner/'
     | '/partner/_protected/_content'
     | '/_crm/super-admin-v2/$'
+    | '/api/public/version'
     | '/c2c/$workspaceSlug/$'
     | '/_crm/$slug/'
     | '/_crm/affiliates/'
@@ -8403,6 +8448,10 @@ export interface FileRouteTypes {
     | '/_crm/dashboard/b2b/funnel'
     | '/_crm/dashboard/b2b/promotions'
     | '/_crm/dashboard/fastclub/$'
+    | '/api/public/mobile/leads'
+    | '/api/public/mobile/tasks'
+    | '/api/public/mobile/today'
+    | '/api/public/mobile/workspaces'
     | '/$workspaceSlug/book/$slug/'
     | '/_crm/admin/billing-plans/'
     | '/_crm/admin/generate-landing-images/'
@@ -8593,7 +8642,6 @@ export interface FileRouteTypes {
     | '/_crm/super-admin-v2/features/'
     | '/_crm/super-admin-v2/incidents/'
     | '/_crm/super-admin-v2/limits/'
-    | '/_crm/super-admin-v2/logs/'
     | '/_crm/super-admin-v2/moderation/'
     | '/_crm/super-admin-v2/payments/'
     | '/_crm/super-admin-v2/permissions/'
@@ -9015,6 +9063,7 @@ export interface RootRouteChildren {
   InstallIndexRoute: typeof InstallIndexRoute
   MarketplaceIndexRoute: typeof MarketplaceIndexRoute
   MetodoPareIndexRoute: typeof MetodoPareIndexRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   C2cWorkspaceSlugSplatRoute: typeof C2cWorkspaceSlugSplatRoute
   BShortCodeIndexRoute: typeof BShortCodeIndexRoute
   BookSlugIndexRoute: typeof BookSlugIndexRoute
@@ -9031,6 +9080,10 @@ export interface RootRouteChildren {
   PSlugIndexRoute: typeof PSlugIndexRoute
   SupplierPortalTokenIndexRoute: typeof SupplierPortalTokenIndexRoute
   TicketTokenIndexRoute: typeof TicketTokenIndexRoute
+  ApiPublicMobileLeadsRoute: typeof ApiPublicMobileLeadsRoute
+  ApiPublicMobileTasksRoute: typeof ApiPublicMobileTasksRoute
+  ApiPublicMobileTodayRoute: typeof ApiPublicMobileTodayRoute
+  ApiPublicMobileWorkspacesRoute: typeof ApiPublicMobileWorkspacesRoute
   WorkspaceSlugBookSlugIndexRoute: typeof WorkspaceSlugBookSlugIndexRoute
   BioWorkspaceSlugPageSlugIndexRoute: typeof BioWorkspaceSlugPageSlugIndexRoute
   CareersWorkspaceSlugJobSlugIndexRoute: typeof CareersWorkspaceSlugJobSlugIndexRoute
@@ -9557,6 +9610,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/sobre/'
       preLoaderRoute: typeof MarketingSobreIndexRouteImport
       parentRoute: typeof MarketingRouteRoute
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/b/$shortCode/': {
       id: '/b/$shortCode/'
@@ -11196,13 +11256,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CrmSuperAdminV2LimitsIndexRouteImport
       parentRoute: typeof CrmRouteRoute
     }
-    '/_crm/super-admin-v2/logs/': {
-      id: '/_crm/super-admin-v2/logs/'
-      path: '/super-admin-v2/logs'
-      fullPath: '/super-admin-v2/logs/'
-      preLoaderRoute: typeof CrmSuperAdminV2LogsIndexRouteImport
-      parentRoute: typeof CrmRouteRoute
-    }
     '/_crm/super-admin-v2/moderation/': {
       id: '/_crm/super-admin-v2/moderation/'
       path: '/super-admin-v2/moderation'
@@ -11307,6 +11360,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/funcionalidades/$slug/'
       preLoaderRoute: typeof MarketingFuncionalidadesSlugIndexRouteImport
       parentRoute: typeof MarketingRouteRoute
+    }
+    '/api/public/mobile/leads': {
+      id: '/api/public/mobile/leads'
+      path: '/api/public/mobile/leads'
+      fullPath: '/api/public/mobile/leads'
+      preLoaderRoute: typeof ApiPublicMobileLeadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mobile/tasks': {
+      id: '/api/public/mobile/tasks'
+      path: '/api/public/mobile/tasks'
+      fullPath: '/api/public/mobile/tasks'
+      preLoaderRoute: typeof ApiPublicMobileTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mobile/today': {
+      id: '/api/public/mobile/today'
+      path: '/api/public/mobile/today'
+      fullPath: '/api/public/mobile/today'
+      preLoaderRoute: typeof ApiPublicMobileTodayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mobile/workspaces': {
+      id: '/api/public/mobile/workspaces'
+      path: '/api/public/mobile/workspaces'
+      fullPath: '/api/public/mobile/workspaces'
+      preLoaderRoute: typeof ApiPublicMobileWorkspacesRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/bio/$workspaceSlug/$pageSlug/': {
       id: '/bio/$workspaceSlug/$pageSlug/'
@@ -14241,7 +14322,6 @@ interface CrmRouteRouteChildren {
   CrmSuperAdminV2FeaturesIndexRoute: typeof CrmSuperAdminV2FeaturesIndexRoute
   CrmSuperAdminV2IncidentsIndexRoute: typeof CrmSuperAdminV2IncidentsIndexRoute
   CrmSuperAdminV2LimitsIndexRoute: typeof CrmSuperAdminV2LimitsIndexRoute
-  CrmSuperAdminV2LogsIndexRoute: typeof CrmSuperAdminV2LogsIndexRoute
   CrmSuperAdminV2ModerationIndexRoute: typeof CrmSuperAdminV2ModerationIndexRoute
   CrmSuperAdminV2PaymentsIndexRoute: typeof CrmSuperAdminV2PaymentsIndexRoute
   CrmSuperAdminV2PermissionsIndexRoute: typeof CrmSuperAdminV2PermissionsIndexRoute
@@ -14792,7 +14872,6 @@ const CrmRouteRouteChildren: CrmRouteRouteChildren = {
   CrmSuperAdminV2FeaturesIndexRoute: CrmSuperAdminV2FeaturesIndexRoute,
   CrmSuperAdminV2IncidentsIndexRoute: CrmSuperAdminV2IncidentsIndexRoute,
   CrmSuperAdminV2LimitsIndexRoute: CrmSuperAdminV2LimitsIndexRoute,
-  CrmSuperAdminV2LogsIndexRoute: CrmSuperAdminV2LogsIndexRoute,
   CrmSuperAdminV2ModerationIndexRoute: CrmSuperAdminV2ModerationIndexRoute,
   CrmSuperAdminV2PaymentsIndexRoute: CrmSuperAdminV2PaymentsIndexRoute,
   CrmSuperAdminV2PermissionsIndexRoute: CrmSuperAdminV2PermissionsIndexRoute,
@@ -15609,6 +15688,7 @@ const rootRouteChildren: RootRouteChildren = {
   InstallIndexRoute: InstallIndexRoute,
   MarketplaceIndexRoute: MarketplaceIndexRoute,
   MetodoPareIndexRoute: MetodoPareIndexRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   C2cWorkspaceSlugSplatRoute: C2cWorkspaceSlugSplatRoute,
   BShortCodeIndexRoute: BShortCodeIndexRoute,
   BookSlugIndexRoute: BookSlugIndexRoute,
@@ -15625,6 +15705,10 @@ const rootRouteChildren: RootRouteChildren = {
   PSlugIndexRoute: PSlugIndexRoute,
   SupplierPortalTokenIndexRoute: SupplierPortalTokenIndexRoute,
   TicketTokenIndexRoute: TicketTokenIndexRoute,
+  ApiPublicMobileLeadsRoute: ApiPublicMobileLeadsRoute,
+  ApiPublicMobileTasksRoute: ApiPublicMobileTasksRoute,
+  ApiPublicMobileTodayRoute: ApiPublicMobileTodayRoute,
+  ApiPublicMobileWorkspacesRoute: ApiPublicMobileWorkspacesRoute,
   WorkspaceSlugBookSlugIndexRoute: WorkspaceSlugBookSlugIndexRoute,
   BioWorkspaceSlugPageSlugIndexRoute: BioWorkspaceSlugPageSlugIndexRoute,
   CareersWorkspaceSlugJobSlugIndexRoute: CareersWorkspaceSlugJobSlugIndexRoute,

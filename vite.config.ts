@@ -10,6 +10,8 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 
+import { apiContractPlugin } from "./scripts/api-contract";
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
@@ -18,7 +20,8 @@ export default defineConfig({
   },
   vite: {
     // Keeps supabase/functions/mcp/index.ts generated from src/lib/mcp (the MCP server stays an edge function).
-    plugins: [mcpPlugin()],
+    // apiContractPlugin gera o cliente da app móvel (expo/lib/api.gen.ts) a partir de src/routes/api/public.
+    plugins: [mcpPlugin(), apiContractPlugin()],
     build: {
       // The app has thousands of modules. Calculating gzip sizes for every chunk
       // can exhaust the memory available in Lovable's production builder.
