@@ -18,6 +18,7 @@
 - Hot-table SELECT policies use `workspace_id IN (SELECT get_user_workspace_ids()) OR (SELECT is_super_admin(auth.uid()))` instead of per-row `is_workspace_member(...)`, because the per-row call made PHARLISS invoice reads take ~4.6 s instead of ~10 ms.
 - Dashboard invoice cards read all rows via paginated `useDashboardInvoices` (not `useInvoices`), because the API caps a single response at 1000 rows.
 - Public Meta store feed prices must match the public B2C base price without an extra tax multiplier, because the storefront and checkout charge that catalogue price.
+- Store product feeds (`store-facebook-feed` for Meta, `store-product-feed` for Google Merchant) are read and rendered only by `supabase/functions/_shared/storeProductFeed.ts` (anon read of published products, GTIN only with a valid check digit, never the store name as brand, `google_product_category` from the store category, Continente shipping from the checkout rules), so both channels list the same items with the same fields.
 - Bulk sent-profile conversion uses `importSentProfile` after the outreach gate without prospecting follow-up scheduling, because conversion deliberately ends prospecting and cancels its pending queue.
 - FastMatch reputation is maintained by atomic review triggers with a protected rating sum/count; never aggregate RLS-filtered reviews or write reputation from the client.
 - EventMap reads only the admin-authorized `read_event_catalog` projection, falling back to the active live Kernel registry when the legacy catalogue is empty, without exposing payload schemas.

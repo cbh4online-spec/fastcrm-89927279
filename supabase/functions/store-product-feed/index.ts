@@ -1,111 +1,87 @@
+// Feed público de produtos (RSS/XML) para o Google Merchant Center.
+// Uso: GET /functions/v1/store-product-feed?slug=<store_slug>
+// Só expõe produtos publicados na loja (dados já públicos na loja online).
+// Os produtos são lidos com a chave pública (anon), por isso as mesmas regras RLS da loja
+// aplicam-se ao feed: se a loja esconde os produtos sem stock, o feed também os omite.
+// Leitura e formato partilhados com store-facebook-feed em _shared/storeProductFeed.ts.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-const corsHeaders = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
+import { buildProductFeedXml, PRODUCT_FEED_FIELDS } from "../_shared/storeProductFeed.ts";
+import { loadShippingMethods } from "../_shared/storeShippingData.ts";
+import { loadStoreAvailabilityDefault } from "../_shared/store-pricing.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 
-function escapeXml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
+const json = (body: unknown, status: number) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
-  const url = new URL(req.url);
-  const slug = url.searchParams.get("slug");
-  if (!slug) {
-    return new Response(JSON.stringify({ error: "slug required" }), {
-      status: 400,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
+  const slug = new URL(req.url).searchParams.get("slug")?.trim();
+  if (!slug || !/^[a-z0-9-]{1,80}$/i.test(slug)) return json({ error: "slug required" }, 400);
 
   const sb = createClient(SUPABASE_URL, SERVICE_KEY);
-
-  // Resolve workspace
+  // Leitura dos produtos como visitante anónimo: o feed mostra exatamente o que a loja mostra.
+  const pub = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
   const { data: settings } = await sb
     .from("store_settings")
-    .select("workspace_id, store_name, store_description, custom_domain")
+    .select("workspace_id, store_name, store_description, custom_domain, hide_out_of_stock")
     .eq("store_slug", slug)
-    .single();
+    .maybeSingle();
+  if (!settings) return json({ error: "store not found" }, 404);
 
-  if (!settings) {
-    return new Response(JSON.stringify({ error: "store not found" }), {
-      status: 404,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+  const products: any[] = [];
+  for (let from = 0; from < 20000; from += 1000) {
+    const { data, error } = await pub
+      .from("products")
+      .select(PRODUCT_FEED_FIELDS)
+      .eq("workspace_id", settings.workspace_id)
+      .eq("store_published", true)
+      .eq("status", "active")
+      .gt("base_price", 0)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, from + 999);
+    if (error) {
+      console.error("[store-product-feed]", error.message);
+      return json({ error: "feed_unavailable" }, 500);
+    }
+    products.push(...(data ?? []));
+    if (!data || data.length < 1000) break;
   }
 
-  const wsId = settings.workspace_id;
-  const storeName = settings.store_name || "Loja";
-  const storeDesc = settings.store_description || "";
-  const domain = settings.custom_domain || `${SUPABASE_URL.replace("https://", "").split(".")[0]}.lovable.app`;
-  const storeUrl = `https://${domain}/store/${slug}`;
+  const { data: cats } = await sb
+    .from("product_categories")
+    .select("id, workspace_id, parent_id, store_visible, is_active")
+    .eq("workspace_id", settings.workspace_id);
 
-  // Fetch products
-  const { data: products } = await sb
-    .from("products")
-    .select("id, name, description, base_price, currency, sku, brand, category:categories(name), images:product_images(image_url, alt_text, seo_filename, position), stock_status, condition, gtin, specifications")
-    .eq("workspace_id", wsId)
-    .eq("is_active", true)
-    .order("created_at", { ascending: false })
-    .limit(5000);
+  // Portes no feed: mesmas regras do checkout. Falha a ler = feed sem portes (o Merchant Center usa os da conta).
+  let shippingMethods: any[] = [];
+  try {
+    shippingMethods = await loadShippingMethods(sb, settings.workspace_id);
+  } catch (e) {
+    console.error("[store-product-feed] shipping", (e as Error).message);
+  }
 
-  const items = (products || []).map((p: any) => {
-    const imgSorted = (p.images || []).sort((a: any, b: any) => (a.position || 0) - (b.position || 0));
-    const mainImg = imgSorted[0]?.image_url || "";
-    const additionalImgs = imgSorted.slice(1, 10).map((i: any) => i.image_url);
-    const availability = p.stock_status === "out_of_stock" ? "out of stock" : "in stock";
-    const condition = p.condition === "used" ? "used" : p.condition === "refurbished" ? "refurbished" : "new";
-    const categoryName = p.category?.name || "";
-    const price = `${Number(p.base_price || 0).toFixed(2)} ${p.currency || "EUR"}`;
-    const link = `${storeUrl}/p/${p.id}`;
-    const desc = (p.description || p.name || "").replace(/<[^>]*>/g, "").slice(0, 5000);
+  const storeAvailabilityDefault = await loadStoreAvailabilityDefault(sb, settings.workspace_id);
 
-    let xml = `    <item>
-      <g:id>${escapeXml(p.id)}</g:id>
-      <g:title>${escapeXml((p.name || "").slice(0, 150))}</g:title>
-      <g:description>${escapeXml(desc)}</g:description>
-      <g:link>${escapeXml(link)}</g:link>
-      <g:image_link>${escapeXml(mainImg)}</g:image_link>
-`;
-    for (const addImg of additionalImgs) {
-      xml += `      <g:additional_image_link>${escapeXml(addImg)}</g:additional_image_link>\n`;
-    }
-    xml += `      <g:price>${escapeXml(price)}</g:price>
-      <g:availability>${availability}</g:availability>
-      <g:condition>${condition}</g:condition>
-`;
-    if (p.brand) xml += `      <g:brand>${escapeXml(p.brand)}</g:brand>\n`;
-    if (p.sku) xml += `      <g:mpn>${escapeXml(p.sku)}</g:mpn>\n`;
-    if (p.gtin) xml += `      <g:gtin>${escapeXml(p.gtin)}</g:gtin>\n`;
-    if (categoryName) xml += `      <g:product_type>${escapeXml(categoryName)}</g:product_type>\n`;
-    xml += `    </item>`;
-    return xml;
+  const { xml } = buildProductFeedXml({
+    slug,
+    settings,
+    products,
+    categories: cats ?? [],
+    shippingMethods,
+    storeAvailabilityDefault,
   });
 
-  const feed = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
-  <channel>
-    <title>${escapeXml(storeName)}</title>
-    <link>${escapeXml(storeUrl)}</link>
-    <description>${escapeXml(storeDesc)}</description>
-${items.join("\n")}
-  </channel>
-</rss>`;
-
-  return new Response(feed, {
-    headers: {
-      ...corsHeaders,
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
-    },
+  return new Response(xml, {
+    headers: { ...corsHeaders, "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });
 });
