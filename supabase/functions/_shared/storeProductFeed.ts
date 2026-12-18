@@ -6,14 +6,14 @@
 // src/test/store/storeProductFeed.test.ts; sem dependências, corre em Deno e no Node.
 import { storeFeedPrice } from "./storeFeedPrice.ts";
 import { visibleCategoryIds } from "./storeCategoryVisibility.ts";
-import { lineUnitWeightKg, priceMethod, methodServiceType, type ShippingMethodConfig } from "./storeShipping.ts";
+import { lineUnitWeightKg, quoteStoreShipping, type ShippingMethodConfig } from "./storeShipping.ts";
 
 export const DEFAULT_STORE_DOMAIN = "fastcrm.metodopare.ai";
 /** Código postal de referência do Continente para o preço dos portes no feed. */
 export const FEED_REFERENCE_POSTAL_CODE = "1000-001";
 
 export const PRODUCT_FEED_FIELDS =
-  "id, name, short_description, commercial_description, base_price, currency, sku, mpn, brand, gtin, barcode, category, images, primary_image_index, stock_status, stock_quantity, track_stock, product_condition, store_slug, store_category_id, weight, weight_gross";
+  "id, name, short_description, commercial_description, base_price, currency, sku, mpn, brand, gtin, barcode, category, images, primary_image_index, stock_status, stock_quantity, track_stock, product_condition, store_slug, store_category_id, weight, weight_gross, product_type, billing_type";
 
 export interface FeedStoreSettings {
   workspace_id: string;
@@ -46,6 +46,8 @@ export interface FeedProduct {
   store_category_id?: string | null;
   weight?: number | null;
   weight_gross?: number | null;
+  product_type?: string | null;
+  billing_type?: string | null;
 }
 
 export const escXml = (s: unknown) =>
@@ -107,31 +109,42 @@ export function isOutOfStock(p: FeedProduct): boolean {
 }
 
 /**
- * Portes para Portugal Continental com a mesma regra do checkout: método de transporte mais barato
- * para o código postal de referência, pelo peso da ficha; grátis a partir do limiar do método.
- * Sem peso ou sem tarifa: null (o feed omite e o Merchant Center usa as definições da conta).
+ * Portes para Portugal Continental calculados pelo mesmo motor do checkout (quoteStoreShipping):
+ * uma unidade do produto, código postal de referência do Continente e o preço do produto como
+ * subtotal. Assim aplicam-se as mesmas regras de métodos por categoria/tipo, zonas, escalões de
+ * peso e portes grátis. Fica a opção de transporte mais barata; sem opção (peso em falta, sem
+ * tarifa, produto não enviado): null, e o Merchant Center usa as definições da conta.
  */
 export function feedShippingPt(
   methods: ShippingMethodConfig[],
-  product: Pick<FeedProduct, "weight" | "weight_gross">,
+  product: Pick<FeedProduct, "id" | "name" | "weight" | "weight_gross" | "product_type" | "billing_type" | "store_category_id">,
   grossPrice: number,
 ): { price: number; service: string } | null {
-  const weightKg = lineUnitWeightKg({ weightGrossKg: product.weight_gross ?? null, weightKg: product.weight ?? null });
-  let best: { price: number; service: string } | null = null;
-  for (const m of methods) {
-    if (!m.is_active || methodServiceType(m) !== "transport") continue;
-    const threshold = m.free_shipping_threshold === null || m.free_shipping_threshold === undefined ? null : Number(m.free_shipping_threshold);
-    let price: number | null = null;
-    if (threshold !== null && Number.isFinite(threshold) && threshold > 0 && grossPrice >= threshold) {
-      price = 0;
-    } else if (weightKg !== null) {
-      const r = priceMethod(m, "PT", weightKg, FEED_REFERENCE_POSTAL_CODE);
-      if (r.status === "ok") price = r.price;
-    }
-    if (price === null) continue;
-    if (!best || price < best.price) best = { price, service: m.name };
-  }
-  return best;
+  const requiresShipping = !["recurring", "subscription"].includes(String(product.billing_type || "").toLowerCase());
+  const quote = quoteStoreShipping({
+    methods,
+    lines: [
+      {
+        productId: product.id,
+        name: String(product.name || ""),
+        quantity: 1,
+        weightGrossKg: product.weight_gross ?? null,
+        weightKg: product.weight ?? null,
+        requiresShipping,
+        // O feed só lista produtos em stock (a loja esconde os esgotados).
+        availabilityMode: null,
+        productType: product.product_type ?? null,
+        categoryId: product.store_category_id ?? null,
+      },
+    ],
+    country: "PT",
+    postalCode: FEED_REFERENCE_POSTAL_CODE,
+    subtotalForFreeShipping: grossPrice,
+  });
+  const transport = quote.options.filter((o) => o.serviceType === "transport");
+  if (transport.length === 0) return null;
+  const best = transport.reduce((a, b) => (b.price < a.price ? b : a));
+  return { price: best.price, service: best.name };
 }
 
 export function feedWeightKg(p: Pick<FeedProduct, "weight" | "weight_gross">): number | null {

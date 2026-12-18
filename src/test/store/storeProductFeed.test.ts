@@ -94,12 +94,33 @@ describe("storeProductFeed", () => {
     expect(googleProductCategory("Acessórios", "Suporte de parede")).toBe("Home & Garden > Business & Home Security");
   });
 
-  it("portes do Continente pelo peso e grátis a partir do limiar", () => {
-    expect(feedShippingPt([continente, ilhas], { weight: 0.4 }, 50)).toEqual({ price: 9.35, service: "Envio Portugal Continental" });
-    expect(feedShippingPt([continente, ilhas], { weight: 3 }, 50)?.price).toBe(14.05);
-    expect(feedShippingPt([continente, ilhas], { weight: null }, 150)).toEqual({ price: 0, service: "Envio Portugal Continental" });
-    expect(feedShippingPt([continente, ilhas], { weight: null }, 50)).toBeNull();
-    expect(feedShippingPt([continente], { weight: 40 }, 50)).toBeNull();
+  it("portes do Continente com o mesmo motor do checkout", () => {
+    const p = { id: "p", name: "X" };
+    expect(feedShippingPt([continente, ilhas], { ...p, weight: 0.4 }, 50)).toEqual({ price: 9.35, service: "Envio Portugal Continental" });
+    expect(feedShippingPt([continente, ilhas], { ...p, weight: 3 }, 50)?.price).toBe(14.05);
+    expect(feedShippingPt([continente, ilhas], { ...p, weight: 0.4 }, 150)).toEqual({ price: 0, service: "Envio Portugal Continental" });
+    // Como no checkout: sem peso não há tarifa, mesmo acima do limiar.
+    expect(feedShippingPt([continente, ilhas], { ...p, weight: null }, 150)).toBeNull();
+    expect(feedShippingPt([continente], { ...p, weight: 40 }, 50)).toBeNull();
+  });
+
+  it("um método só das ilhas com portes grátis não conta para o Continente", () => {
+    const ilhasGratis = { ...ilhas, free_shipping_threshold: 100 };
+    expect(feedShippingPt([ilhasGratis], { id: "p", name: "X", weight: 0.4 }, 150)).toBeNull();
+    expect(feedShippingPt([continente, { ...ilhasGratis, free_shipping_threshold: 10 }], { id: "p", name: "X", weight: 3 }, 50)?.price).toBe(14.05);
+  });
+
+  it("respeita os métodos restritos a outras categorias", () => {
+    const soCamaras: ShippingMethodConfig = {
+      ...continente,
+      id: "m3",
+      name: "Barato só câmaras",
+      applies_to: { category_ids: ["cat-camaras"] },
+      shipping_zones: [{ ...continente.shipping_zones![0], weight_rules: [{ min_weight: 0, max_weight: 2, price: 1 }] }],
+    };
+    const p = { id: "p", name: "X", weight: 0.4 };
+    expect(feedShippingPt([continente, soCamaras], { ...p, store_category_id: "cat-alarmes" }, 50)?.price).toBe(9.35);
+    expect(feedShippingPt([continente, soCamaras], { ...p, store_category_id: "cat-camaras" }, 50)?.price).toBe(1);
   });
 
   it("gera o item com os campos exigidos pelo Google e pelo Meta", () => {
