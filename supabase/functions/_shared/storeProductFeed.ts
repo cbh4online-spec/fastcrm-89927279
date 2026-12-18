@@ -7,13 +7,14 @@
 import { storeFeedPrice } from "./storeFeedPrice.ts";
 import { visibleCategoryIds } from "./storeCategoryVisibility.ts";
 import { lineUnitWeightKg, quoteStoreShipping, type ShippingMethodConfig } from "./storeShipping.ts";
+import { effectiveStoreAvailability, type StoreAvailabilityDefault } from "./storeAvailability.ts";
 
 export const DEFAULT_STORE_DOMAIN = "fastcrm.metodopare.ai";
 /** Código postal de referência do Continente para o preço dos portes no feed. */
 export const FEED_REFERENCE_POSTAL_CODE = "1000-001";
 
 export const PRODUCT_FEED_FIELDS =
-  "id, name, short_description, commercial_description, base_price, currency, sku, mpn, brand, gtin, barcode, category, images, primary_image_index, stock_status, stock_quantity, track_stock, product_condition, store_slug, store_category_id, weight, weight_gross, product_type, billing_type";
+  "id, name, short_description, commercial_description, base_price, currency, sku, mpn, brand, gtin, barcode, category, images, primary_image_index, stock_status, stock_quantity, track_stock, product_condition, store_slug, store_category_id, weight, weight_gross, product_type, billing_type, store_availability:metadata->store_availability";
 
 export interface FeedStoreSettings {
   workspace_id: string;
@@ -48,6 +49,8 @@ export interface FeedProduct {
   weight_gross?: number | null;
   product_type?: string | null;
   billing_type?: string | null;
+  /** metadata->store_availability (estado de disponibilidade da ficha: em stock, entrega rápida, por encomenda). */
+  store_availability?: unknown;
 }
 
 export const escXml = (s: unknown) =>
@@ -84,7 +87,7 @@ const GOOGLE_CATEGORY_RULES: Array<[RegExp, string]> = [
   [/bateria|pilha|powerbank|carregador/i, "Electronics > Electronics Accessories > Power > Batteries"],
   [/fonte[s]? de alimenta|\bups\b|energia|proteç(ão|ões) elétrica/i, "Electronics > Electronics Accessories > Power"],
   [/disco|\bssd\b|memória|memorias|cartões de memória/i, "Electronics > Electronics Accessories > Computer Components > Storage Devices"],
-  [/switch|router|rede|fibra|\bsfp\b|pontos? de acesso|wi-fi e extensores|extensores wi-fi/i, "Electronics > Networking"],
+  [/switch|router|\brede\b|fibra|\bsfp\b|pontos? de acesso|wi-fi e extensores|extensores wi-fi/i, "Electronics > Networking"],
   [/fechadura|cilindro|eletroíman|cofre/i, "Hardware > Locks & Keys"],
   [/fumo|incêndio|incendio|calor|monóxido|monoxido|\bgás\b|\bgas\b|inunda/i, "Home & Garden > Flood, Fire & Gas Safety"],
   [/videoporteiro|intercomunicador|interfone|campainha|porteiro|placas de rua|botoneira/i, "Electronics > Communications > Intercoms"],
@@ -130,8 +133,9 @@ export function isOutOfStock(p: FeedProduct): boolean {
  */
 export function feedShippingPt(
   methods: ShippingMethodConfig[],
-  product: Pick<FeedProduct, "id" | "name" | "weight" | "weight_gross" | "product_type" | "billing_type" | "store_category_id">,
+  product: Pick<FeedProduct, "id" | "name" | "weight" | "weight_gross" | "product_type" | "billing_type" | "store_category_id" | "store_availability">,
   grossPrice: number,
+  storeAvailabilityDefault: StoreAvailabilityDefault = null,
 ): { price: number; service: string } | null {
   const requiresShipping = !["recurring", "subscription"].includes(String(product.billing_type || "").toLowerCase());
   const quote = quoteStoreShipping({
@@ -144,8 +148,8 @@ export function feedShippingPt(
         weightGrossKg: product.weight_gross ?? null,
         weightKg: product.weight ?? null,
         requiresShipping,
-        // O feed só lista produtos em stock (a loja esconde os esgotados).
-        availabilityMode: null,
+        // Mesmo estado que a página e o checkout: o da ficha, senão o predefinido da loja.
+        availabilityMode: effectiveStoreAvailability({ store_availability: product.store_availability ?? null }, storeAvailabilityDefault)?.mode ?? null,
         productType: product.product_type ?? null,
         categoryId: product.store_category_id ?? null,
       },
@@ -178,6 +182,7 @@ export function buildProductFeedXml(params: {
   products: FeedProduct[];
   categories: FeedCategoryRow[];
   shippingMethods: ShippingMethodConfig[];
+  storeAvailabilityDefault?: StoreAvailabilityDefault;
   channelDescription?: string;
 }): { xml: string; itemCount: number } {
   const { slug, settings, products, categories, shippingMethods } = params;
@@ -215,7 +220,7 @@ export function buildProductFeedXml(params: {
     const identifierExists = !!gtin || (!!brand && !!mpn);
     const category = categoryFor(p);
     const weight = feedWeightKg(p);
-    const shipping = feedShippingPt(shippingMethods, p, Number(price));
+    const shipping = feedShippingPt(shippingMethods, p, Number(price), params.storeAvailabilityDefault ?? null);
     const googleCategory = googleProductCategory(p.category, p.name) ?? defaultGoogleCategory;
     return [
       "    <item>",

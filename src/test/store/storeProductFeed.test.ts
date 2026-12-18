@@ -94,6 +94,10 @@ describe("storeProductFeed", () => {
     );
     expect(googleProductCategory("Acessórios", "Suporte de parede")).toBeNull();
     expect(googleProductCategory("Camas", "Cama Estofada Concept")).toBeNull();
+    expect(googleProductCategory("Suportes de parede", "Suporte")).toBeNull();
+    expect(googleProductCategory(null, "Suporte de parede para DS-2CD2143G2-I")).toBeNull();
+    expect(googleProductCategory("Cabos de rede", "")).toBe("Electronics > Electronics Accessories > Cables");
+    expect(googleProductCategory("Equipamento de rede", "")).toBe("Electronics > Networking");
   });
 
   it("categoria geral de segurança só em lojas de segurança", () => {
@@ -132,6 +136,23 @@ describe("storeProductFeed", () => {
     const p = { id: "p", name: "X", weight: 0.4 };
     expect(feedShippingPt([continente, soCamaras], { ...p, store_category_id: "cat-alarmes" }, 50)?.price).toBe(9.35);
     expect(feedShippingPt([continente, soCamaras], { ...p, store_category_id: "cat-camaras" }, 50)?.price).toBe(1);
+  });
+
+  it("usa a disponibilidade da ficha para escolher o método, como o checkout", () => {
+    const soStock: ShippingMethodConfig = {
+      ...continente,
+      id: "m4",
+      name: "Barato só em stock",
+      applies_to: { availability_modes: ["in_stock"] },
+      shipping_zones: [{ ...continente.shipping_zones![0], weight_rules: [{ min_weight: 0, max_weight: 2, price: 1 }] }],
+    };
+    const porEncomenda: ShippingMethodConfig = { ...continente, id: "m5", name: "Por encomenda", applies_to: { availability_modes: ["made_to_order"] } };
+    const p = { id: "p", name: "X", weight: 0.4 };
+    expect(feedShippingPt([soStock, porEncomenda], p, 50)?.price).toBe(1);
+    expect(feedShippingPt([soStock, porEncomenda], { ...p, store_availability: { mode: "made_to_order" } }, 50)).toEqual({
+      price: 9.35,
+      service: "Por encomenda",
+    });
   });
 
   it("gera o item com os campos exigidos pelo Google e pelo Meta", () => {

@@ -7,6 +7,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { buildProductFeedXml, PRODUCT_FEED_FIELDS } from "../_shared/storeProductFeed.ts";
 import { loadShippingMethods } from "../_shared/storeShippingData.ts";
+import { loadStoreAvailabilityDefault } from "../_shared/store-pricing.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -69,12 +70,15 @@ Deno.serve(async (req) => {
     console.error("[store-facebook-feed] shipping", (e as Error).message);
   }
 
+  const storeAvailabilityDefault = await loadStoreAvailabilityDefault(sb, settings.workspace_id);
+
   const { xml } = buildProductFeedXml({
     slug,
     settings,
     products,
     categories: cats ?? [],
     shippingMethods,
+    storeAvailabilityDefault,
     channelDescription: "Catálogo de produtos",
   });
 
