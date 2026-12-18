@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ssrPageStub } from "@/lib/ssr-page-stub";
 import { lazy } from "react";
 
-const HelpdeskKnowledgeBase = lazy(() => import("@/pages/dashboard/helpdesk/HelpdeskKnowledgeBase"));
+const HelpdeskKnowledgeBase = lazy(() => (import.meta.env.SSR ? (ssrPageStub as never) : import("@/pages/dashboard/helpdesk/HelpdeskKnowledgeBase")));
 
 function RouteComponent() {
   return (

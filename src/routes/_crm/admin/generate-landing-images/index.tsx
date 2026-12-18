@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ssrPageStub } from "@/lib/ssr-page-stub";
 import { lazy } from "react";
 
-const GenerateLandingImages = lazy(() => import("@/pages/GenerateLandingImages"));
+const GenerateLandingImages = lazy(() => (import.meta.env.SSR ? (ssrPageStub as never) : import("@/pages/GenerateLandingImages")));
 
 function RouteComponent() {
   return (

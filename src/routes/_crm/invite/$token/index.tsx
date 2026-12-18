@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ssrPageStub } from "@/lib/ssr-page-stub";
 import { lazy } from "react";
 
-const AcceptWorkspaceInvite = lazy(() => import("@/pages/AcceptWorkspaceInvite"));
+const AcceptWorkspaceInvite = lazy(() => (import.meta.env.SSR ? (ssrPageStub as never) : import("@/pages/AcceptWorkspaceInvite")));
 
 function RouteComponent() {
   return (

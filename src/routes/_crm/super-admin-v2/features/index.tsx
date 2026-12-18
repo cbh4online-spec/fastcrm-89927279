@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ssrPageStub } from "@/lib/ssr-page-stub";
 import { RequireSuperAdmin } from "@/components/backoffice-v2/RequireSuperAdmin";
 import { lazy } from "react";
 
-const BackofficeFeaturesV2 = lazy(() => import("@/pages/backoffice-v2/BackofficeSectionsV2").then((m) => ({ default: m.BackofficeFeaturesV2 })));
+const BackofficeFeaturesV2 = lazy(() => (import.meta.env.SSR ? (ssrPageStub as never) : import("@/pages/backoffice-v2/BackofficeSectionsV2").then((m) => ({ default: m.BackofficeFeaturesV2 }))));
 
 function RouteComponent() {
   return (

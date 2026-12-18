@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ssrPageStub } from "@/lib/ssr-page-stub";
 import { lazy } from "react";
 
-const WhatsAppContactsImportPage = lazy(() => import("@/pages/WhatsAppContactsImportPage"));
+const WhatsAppContactsImportPage = lazy(() => (import.meta.env.SSR ? (ssrPageStub as never) : import("@/pages/WhatsAppContactsImportPage")));
 
 function RouteComponent() {
   return (

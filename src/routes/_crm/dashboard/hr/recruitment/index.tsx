@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ssrPageStub } from "@/lib/ssr-page-stub";
 import { CapabilityGuard } from "@/components/guards/CapabilityGuard";
 import { lazy } from "react";
 
 // Recruitment pages
-const RecruitmentDashboardPage = lazy(() => import("@/pages/dashboard/hr/recruitment/RecruitmentDashboardPage"));
+const RecruitmentDashboardPage = lazy(() => (import.meta.env.SSR ? (ssrPageStub as never) : import("@/pages/dashboard/hr/recruitment/RecruitmentDashboardPage")));
 
 function RouteComponent() {
   return (

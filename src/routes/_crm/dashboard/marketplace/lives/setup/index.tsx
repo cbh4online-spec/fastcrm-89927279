@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ssrPageStub } from "@/lib/ssr-page-stub";
 import { lazy } from "react";
 
-const C2CGoLiveSetup = lazy(() => import("@/pages/c2c/C2CGoLiveSetup"));
+const C2CGoLiveSetup = lazy(() => (import.meta.env.SSR ? (ssrPageStub as never) : import("@/pages/c2c/C2CGoLiveSetup")));
 
 function RouteComponent() {
   return (
