@@ -1,0 +1,32 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "FastCRM: Leads e Tarefas",
+        "subtitle": "Vendas, contactos e agenda",
+        "description": "Saiba logo de manhã o que precisa da sua atenção.\n\nO FastCRM junta no telemóvel o essencial do seu dia de vendas: o ecrã Hoje mostra o que está por tratar e as leads novas que acabaram de chegar.\n\nConsulte as suas leads num só lugar, sem andar à procura em folhas de cálculo ou mensagens soltas.\n\nOrganize o trabalho na área de tarefas, para que nenhum seguimento fique esquecido.\n\nEntre com a sua conta e aceda ao seu espaço de trabalho em qualquer momento. A aplicação pode enviar notificações para o manter a par do que importa.\n\nMenos tempo a organizar, mais tempo a fechar negócios.",
+        "keywords": [
+          "crm",
+          "clientes",
+          "pipeline",
+          "negócios",
+          "equipa",
+          "follow-up",
+          "prospeção",
+          "comercial"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "FastCRM: Leads e Tarefas",
+        "shortDescription": "CRM para gerir leads novas e tarefas do dia, direto no telemóvel.",
+        "fullDescription": "O FastCRM é uma aplicação de CRM pensada para quem vende e precisa de acompanhar contactos sem complicações. Abra a aplicação e veja logo o que importa no ecrã Hoje.\n\nO ecrã inicial resume o que está por tratar e destaca as leads novas, para que a sua equipa comercial possa reagir depressa e não deixe oportunidades arrefecer.\n\nNa secção de leads, consulta num só lugar os contactos que está a acompanhar. Já não precisa de recorrer a folhas de cálculo ou notas dispersas para saber quem contactar a seguir.\n\nA secção de tarefas ajuda a organizar o seguimento de cada oportunidade. Assim, cada ação fica registada e visível quando precisar dela.\n\nA área da conta mostra com que utilizador iniciou sessão e dá acesso ao seu espaço de trabalho. A entrada é feita com a sua conta pessoal, de forma simples e segura. A aplicação pode ainda enviar notificações para o manter informado.\n\nPrincipais funcionalidades:\n- Resumo diário com tudo o que está por tratar\n- Destaque para leads novas\n- Lista de leads sempre à mão\n- Gestão de tarefas de vendas\n- Acesso ao espaço de trabalho com início de sessão\n\nDescarregue e comece a organizar o seu dia comercial com mais clareza."
+      }
+    }
+  }
+}
