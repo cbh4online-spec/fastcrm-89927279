@@ -1,4 +1,8 @@
 
+## Ficheiros públicos da loja no domínio próprio (pedido 2026-12-18)
+- [x] Gerar llms.txt, robots.txt e sitemap.xml a partir das definições da loja; função `store-public-files` publicada e testes vitest.
+- [ ] Pôr o vigiatotal.com atrás do Cloudflare (proxy) e associar o Worker `cloudflare-worker-store-files.js` às 6 rotas — depende de o dono criar a conta/zona no Cloudflare e mudar os nameservers; ajudar passo a passo.
+
 - [x] Corrigir violação de `entity_activities_activity_type_check` (tipo `message_sent` no registo de mensagens WhatsApp) — constraint alargada na migration 0005.
 
 ## Telefone da ligação Z-API (2026-12-14)

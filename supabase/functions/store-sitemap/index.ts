@@ -44,13 +44,11 @@ Deno.serve(async (req) => {
 
     const baseUrl = url.searchParams.get("base_url") || "https://fastcrm.lovable.app";
     const storeBase = `${baseUrl}/store/${workspaceSlug}`;
-    const now = new Date().toISOString().split("T")[0];
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>${storeBase}</loc>
-    <lastmod>${now}</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -62,11 +60,11 @@ Deno.serve(async (req) => {
 
     if (products) {
       for (const p of products) {
-        const lastmod = p.updated_at ? p.updated_at.split("T")[0] : now;
+        // Só a data real da ficha; sem ela, o <lastmod> é omitido.
+        const lastmod = p.updated_at ? `\n    <lastmod>${p.updated_at.split("T")[0]}</lastmod>` : "";
         xml += `
   <url>
-    <loc>${storeBase}/product/${p.store_slug || p.id}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <loc>${storeBase}/product/${p.store_slug || p.id}</loc>${lastmod}
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`;

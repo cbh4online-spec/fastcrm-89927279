@@ -29,7 +29,6 @@ describe("storeSitemap", () => {
         { id: "p3", workspace_id: "w2", name: "Curta", store_slug: null, short_description: "curta", images: ["b.jpg"] },
       ],
       "https://fastcrm.metodopare.ai",
-      "2026-12-10",
     );
     expect(entries.map((e) => e.loc)).toEqual([
       "https://fastcrm.metodopare.ai/store/ajax",

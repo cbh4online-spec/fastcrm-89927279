@@ -232,3 +232,6 @@ verify_jwt = false
 
 [functions.product-relations-bulk]
 verify_jwt = false
+
+[functions.store-public-files]
+verify_jwt = false
