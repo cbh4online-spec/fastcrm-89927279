@@ -162,7 +162,7 @@ const channelLabels: Partial<Record<ConversationChannel | "all", string>> = {
   sms: "SMS",
   phone: "Telefone",
   live_chat: "Chat",
-  web_widget: "Widget",
+  web_widget: "Chat do site",
   other: "Outros",
   ghl: "GHL",
   webchat: "Webchat",

@@ -179,16 +179,52 @@
     }
   }
 
+  // Respostas da equipa escritas na Caixa de entrada do FastCRM (verificadas a cada 5 s com o chat aberto).
+  var pollTimer = null;
+  function lastServerMessageAt() {
+    var last = null;
+    for (var i = 0; i < state.messages.length; i++) {
+      var m = state.messages[i];
+      if (m && m.id && String(m.id).indexOf('temp_') !== 0 && String(m.id).indexOf('error_') !== 0 && m.created_at) {
+        if (!last || m.created_at > last) last = m.created_at;
+      }
+    }
+    return last;
+  }
+  async function pollMessages() {
+    if (!state.isOpen || !state.conversationId || state.isSending) return;
+    try {
+      var data = await apiCall('poll', { conversationId: state.conversationId, since: lastServerMessageAt() });
+      var added = false;
+      (data.messages || []).forEach(function(msg) {
+        var exists = state.messages.some(function(m) { return m.id === msg.id; });
+        if (!exists) { state.messages.push(msg); added = true; }
+      });
+      if (added) { render(); scrollToBottom(); }
+    } catch (err) {
+      // tenta de novo no próximo ciclo
+    }
+  }
+  function startPolling() {
+    if (pollTimer) return;
+    pollTimer = setInterval(pollMessages, 5000);
+  }
+  function stopPolling() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
   function openWidget() {
     state.isOpen = true;
     render();
     if (!state.conversationId) {
       initConversation();
     }
+    startPolling();
   }
 
   function closeWidget() {
     state.isOpen = false;
+    stopPolling();
     render();
   }
 

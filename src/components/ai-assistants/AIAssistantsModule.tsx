@@ -48,7 +48,11 @@ const pageTabs = [
 ];
 
 export function AIAssistantsModule() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("agents");
+  // `?tab=widget` abre logo o separador (ligação do «Nova Mensagem» → Website Chat).
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => {
+    const tab = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tab") : null;
+    return tab === "widget" ? "widget" : "agents";
+  });
   const [searchValue, setSearchValue] = useState("");
   const [isRefreshing, setIsRefreshing] = useState(false);
 
