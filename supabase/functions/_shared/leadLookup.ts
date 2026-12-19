@@ -45,3 +45,21 @@ export async function findExistingLead(
     return { lead: null, error: (e as Error).message };
   }
 }
+
+/** Só recupera recusas da regra ativa neste workspace; outros erros mantêm-se. */
+export async function recoverLeadFromPhoneConflict(
+  admin: any,
+  workspaceId: string,
+  error: { code?: string | null; details?: string | null } | null | undefined,
+): Promise<{ id: string; name: string } | null> {
+  const id = existingLeadIdFromPhoneConflict(error);
+  if (!id) return null;
+  const { data, error: lookupError } = await admin.from("leads")
+    .select("id, name")
+    .eq("workspace_id", workspaceId)
+    .eq("id", id)
+    .is("archived_at", null)
+    .maybeSingle();
+  if (lookupError) throw new Error("Não foi possível associar o pedido à lead existente.");
+  return data ?? null;
+}

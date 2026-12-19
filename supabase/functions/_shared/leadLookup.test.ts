@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { existingLeadIdFromPhoneConflict, findExistingLead, whatsappDigitsToPhone } from "./leadLookup.ts";
+import { existingLeadIdFromPhoneConflict, findExistingLead, recoverLeadFromPhoneConflict, whatsappDigitsToPhone } from "./leadLookup.ts";
 
 Deno.test("número do WhatsApp passa a formato internacional", () => {
   assertEquals(whatsappDigitsToPhone("351912345678"), "+351912345678");
@@ -44,4 +44,24 @@ Deno.test("sem email nem telefone não consulta; falha de leitura não lança", 
   assertEquals(await findExistingLead(admin, "ws", {}), { lead: null, error: null });
   assertEquals(called, 0);
   assertEquals(await findExistingLead(admin, "ws", { phone: "912345678" }), { lead: null, error: "boom" });
+});
+
+Deno.test("formulários recuperam a lead recusada apenas no mesmo workspace e ativa", async () => {
+  const id = "8bf6e30f-e9fe-4c61-b782-6e4363b6e3d6";
+  const calls: unknown[] = [];
+  const query = {
+    select: (value: string) => { calls.push(["select", value]); return query; },
+    eq: (key: string, value: string) => { calls.push(["eq", key, value]); return query; },
+    is: (key: string, value: null) => { calls.push(["is", key, value]); return query; },
+    maybeSingle: () => Promise.resolve({ data: { id, name: "Ana" }, error: null }),
+  };
+  const admin = { from: (table: string) => { calls.push(["from", table]); return query; } };
+  assertEquals(await recoverLeadFromPhoneConflict(admin, "ws", { code: "23505", details: `existing_lead_id=${id}` }), { id, name: "Ana" });
+  assertEquals(calls, [["from", "leads"], ["select", "id, name"], ["eq", "workspace_id", "ws"], ["eq", "id", id], ["is", "archived_at", null]]);
+});
+
+Deno.test("sem recusa específica não consulta nem muda criação noutros workspaces", async () => {
+  const admin = { from: () => { throw new Error("não deve consultar"); } };
+  assertEquals(await recoverLeadFromPhoneConflict(admin, "ws", null), null);
+  assertEquals(await recoverLeadFromPhoneConflict(admin, "ws", { code: "23505", details: "email already exists" }), null);
 });

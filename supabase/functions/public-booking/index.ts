@@ -469,7 +469,9 @@ async function handleSaveLead(supabase: any, body: any, headers: Record<string, 
   }
 
   return new Response(
-    JSON.stringify({ success: true, lead_id: lead.id, existing_match: existingMatch }),
+    // A ligação à ficha CRM fica apenas no servidor; nunca revelar a identidade
+    // de quem já tem este telefone/email a um visitante sem sessão.
+    JSON.stringify({ success: true, lead_id: lead.id }),
     { status: 200, headers: { ...headers, "Content-Type": "application/json" } }
   );
 }

@@ -198,6 +198,7 @@
 ## Leads com o mesmo telefone — myMYA Hub (pedido 2026-12-19)
 - [x] Impedir novos duplicados: regra na base de dados (só myMYA Hub), página de marcação e WhatsApp Z-API procuram a lead pelo telefone em qualquer formato; sincronização myMIA segue leads fundidas.
 - [x] Fusão dos grupos seguros aplicada em 4 lotes: 397 grupos, 400 leads arquivadas por fusão, leads ativas 10 630 → 10 230; registo em `lead_merge_log` (desfazer com `lead_merge_undo`).
+- [x] Revisão independente tratada: marcação não revela a ficha CRM; formulários recuperam recusas por telefone; fusão/reversão não propaga edições para outros workspaces; inscrição ativa numa secundária impede fusão. 13 testes aprovados com dados isolados; nenhuma fusão real repetida. Mensagem genérica duplicada removida da criação manual (compilação verificada; ecrã não retestado).
 - [ ] 58 grupos (119 leads) «a rever» em `lead_duplicate_review` e no ficheiro «leads-mesmo-telefone-a-rever-mymya-hub.csv» — aguarda decisão do dono.
 - [ ] Sincronização PHARLISS → myMYA Hub ainda compara o telefone de forma exata: quando o formato difere, a regra nova recusa a cópia em vez de a ligar à lead existente — aguarda decisão do dono (fora do âmbito pedido).
 - [ ] Contactos e empresas com o mesmo telefone (fica para depois, por decisão do dono); o WhatsApp continua a criar lead quando o número só existe num contacto.

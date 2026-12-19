@@ -290,6 +290,9 @@ export function CreateLeadDialog({ open, onOpenChange }: CreateLeadDialogProps) 
     } catch (error: any) {
       if (error?.message === "DUPLICATE_EMAIL") {
         toast.error("Já existe um lead com este email neste workspace.");
+      } else if (error?.message?.startsWith("DUPLICATE_PHONE:")) {
+        // useCreateLead já mostra a mensagem específica de telefone repetido.
+        return;
       } else {
         toast.error("Erro ao criar lead");
       }

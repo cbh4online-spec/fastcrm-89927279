@@ -1,5 +1,6 @@
 import { logAIUsage } from '../_shared/ai-instrumentation.ts';
 import { createClient } from "@supabase/supabase-js";
+import { recoverLeadFromPhoneConflict } from "../_shared/leadLookup.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -97,7 +98,7 @@ async function enrichFromEmail(email: string): Promise<Record<string, unknown>> 
   };
 }
 
-async function generateAISummary(data: Record<string, unknown>, score: number, temperature: string): Promise<{ summary: string; nextAction: string }> {
+async function generateAISummary(data: Record<string, unknown>, score: number, temperature: string, workspaceId: string): Promise<{ summary: string; nextAction: string }> {
   try {
     const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
@@ -129,7 +130,7 @@ Responde APENAS com JSON: {"summary": "1-2 frases sobre o lead", "nextAction": "
     // Log AI usage (fire-and-forget)
     try {
       logAIUsage({
-        workspace_id: workspace_id,
+        workspace_id: workspaceId,
         feature: "process-form-submission",
         model: "google/gemini-2.5-flash-lite",
         tokens_input: aiData?.usage?.prompt_tokens ?? 0,
@@ -300,7 +301,7 @@ Deno.serve(async (req) => {
     console.log(`[FORMS] Score: ${score}, Temperature: ${temperature}`);
 
     // Generate AI summary
-    const { summary, nextAction } = await generateAISummary(data, score, temperature);
+    const { summary, nextAction } = await generateAISummary(data, score, temperature, workspaceId);
 
     // Create submission record
     const { data: submission, error: submissionError } = await supabase
@@ -325,6 +326,7 @@ Deno.serve(async (req) => {
 
     // Execute automations
     let leadId = null;
+    let publicLeadId = null;
     let contactId = null;
     let companyId = null;
     let opportunityId = null;
@@ -332,7 +334,7 @@ Deno.serve(async (req) => {
     // Create lead if configured
     if (automationConfig.createLead) {
       const enrichedCompany = enrichedData.company as { name?: string } | undefined;
-      const { data: lead } = await supabase
+      const { data: createdLead, error: leadError } = await supabase
         .from('leads')
         .insert({
           workspace_id: workspaceId,
@@ -350,8 +352,12 @@ Deno.serve(async (req) => {
         .select()
         .single();
 
+      const lead = createdLead ?? await recoverLeadFromPhoneConflict(supabase, workspaceId, leadError);
+      if (leadError && !lead) throw new Error("Não foi possível criar ou associar a lead do formulário.");
       if (lead) {
         leadId = lead.id;
+        // A ficha existente é ligada internamente, não identificada ao visitante.
+        publicLeadId = createdLead ? lead.id : null;
         console.log(`[FORMS] Lead created: ${leadId}`);
         // Emit LEAD.CREATED_FROM_FORM kernel event server-side
         emitKernelEventServerSide({
@@ -443,7 +449,7 @@ Deno.serve(async (req) => {
           temperature,
           summary,
           nextAction,
-          leadId,
+          leadId: publicLeadId,
           contactId,
           opportunityId,
         },
