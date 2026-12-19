@@ -1,7 +1,8 @@
 import { Link, useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
-import { useStoreAvailabilityDisplay } from "@/hooks/useStoreAvailability";
+import { useStoreAvailabilityDisplay, useStoreQuoteAboveAmount } from "@/hooks/useStoreAvailability";
+import { requiresQuote } from "@/lib/store/purchaseRules";
 import { motion } from "framer-motion";
 import { Package, ShoppingBag, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,9 @@ export function StoreProductListRow({
   const isOutOfStock = !availability.purchasable;
   const isPriceOnRequest = !!product.price_on_request;
   const { price, isDiscounted } = getStorePrice(product.base_price, product.id, tierPricing, product);
+  // Acima do valor definido pela loja, o produto vende-se por proposta, pedida na ficha.
+  const quoteAboveAmount = useStoreQuoteAboveAmount(product.workspace_id);
+  const quoteOnly = !isPriceOnRequest && requiresQuote(price, quoteAboveAmount);
   const stats = reviewStats?.get(product.id);
   const rating = stats && stats.count > 0 ? stats.sum / stats.count : null;
   const sold = salesCounts?.get(product.id) || 0;
@@ -110,6 +114,11 @@ export function StoreProductListRow({
               size="sm"
               className="gap-1.5 rounded-full"
               onClick={() => {
+                if (quoteOnly) {
+                  toast.info("Este produto é vendido por proposta. Peça-a na ficha do produto.");
+                  navigate(href);
+                  return;
+                }
                 // Material/Tecido/Tamanho escolhem-se na ficha, antes do carrinho
                 if (needsOptions) {
                   toast.info("Escolha as opções do produto antes de adicionar ao carrinho.");

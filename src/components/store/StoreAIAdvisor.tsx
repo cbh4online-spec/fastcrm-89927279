@@ -285,7 +285,7 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
                       {(productContext
                         ? [
                             "Este produto serve para o meu caso?",
-                            "O que mais preciso para o instalar?",
+                            "O que mais preciso para o usar?",
                             "Há alternativa mais económica?",
                           ]
                         : [

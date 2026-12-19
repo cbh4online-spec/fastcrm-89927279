@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
       const pub = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
       const lookup = () =>
         pub
-          .from("products")
+          .from("public_store_products")
           .select(PRODUCT_COLUMNS)
           .eq("workspace_id", store.workspace_id)
           .eq("store_published", true)

@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
   const products: any[] = [];
   for (let from = 0; from < 20000; from += 1000) {
     const { data, error } = await pub
-      .from("products")
+      .from("public_store_products")
       .select(PRODUCT_FEED_FIELDS)
       .eq("workspace_id", settings.workspace_id)
       .eq("store_published", true)

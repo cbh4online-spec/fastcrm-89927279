@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState } from "react";
 import { validateGiftCard } from "@/hooks/useStoreGiftCards";
 import { Input } from "@/components/ui/input";
@@ -39,7 +40,7 @@ export function StoreGiftCardBalance({ workspaceId, onApply, appliedGiftCard, on
         <div className="flex items-center gap-2">
           <Gift className="h-4 w-4 text-purple-600" />
           <span className="text-sm font-medium text-purple-700 dark:text-purple-400 font-mono">{appliedGiftCard.code}</span>
-          <span className="text-xs text-purple-600">Saldo: €{appliedGiftCard.current_balance.toFixed(2)}</span>
+          <span className="text-xs text-purple-600">Saldo: {formatStorePrice(appliedGiftCard.current_balance)}</span>
         </div>
         <Button variant="ghost" size="icon" className="h-6 w-6" onClick={onRemove}>
           <X className="h-3 w-3" />

@@ -1,3 +1,4 @@
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 /**
  * Sugestões de acessórios para a ficha pública de produto.
  * Lê apenas o catálogo publicado do workspace e o conteúdo AI Commerce ativo.
@@ -34,8 +35,7 @@ export function useStoreAccessorySuggestions({
     enabled: enabled && !!productId && !!workspaceId,
     staleTime: 5 * 60 * 1000,
     queryFn: async (): Promise<AccessorySuggestion[]> => {
-      const { data: products, error } = await supabase
-        .from("products")
+      const { data: products, error } = await publicStoreProducts()
         .select(
           "id, name, store_slug, sku, base_price, currency, images, primary_image_index, category, subcategory, stock_status, short_description",
         )

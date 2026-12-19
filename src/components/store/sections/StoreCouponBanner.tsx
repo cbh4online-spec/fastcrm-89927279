@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Tag, X, Clock, Copy, Check } from "lucide-react";
@@ -48,7 +49,7 @@ function CouponSlide({ coupon, onDismiss }: { coupon: PublicCoupon; onDismiss: (
 
   const discountLabel = coupon.discount_type === "percentage"
     ? `${coupon.discount_value}% OFF`
-    : `€${coupon.discount_value.toFixed(2)} OFF`;
+    : `${formatStorePrice(coupon.discount_value)} OFF`;
 
   const handleCopy = async () => {
     try {
@@ -76,7 +77,7 @@ function CouponSlide({ coupon, onDismiss }: { coupon: PublicCoupon; onDismiss: (
         </button>
         {coupon.min_order_amount > 0 && (
           <span className="text-xs opacity-80">
-            (mín. €{coupon.min_order_amount.toFixed(2)})
+            (mín. {formatStorePrice(coupon.min_order_amount)})
           </span>
         )}
         {coupon.valid_until && (

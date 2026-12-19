@@ -1,3 +1,5 @@
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useStoreCart } from "@/contexts/StoreCartContext";
@@ -31,8 +33,7 @@ export function StoreCompatibleProducts({ productId, workspaceId, workspaceSlug 
       if (!relations?.length) return [];
 
       const targetIds = relations.map((r: any) => r.target_product_id);
-      const { data: prods } = await supabase
-        .from("products")
+      const { data: prods } = await publicStoreProducts()
         .select("id, name, base_price, currency, images, primary_image_index, sku, category")
         .in("id", targetIds)
         .eq("store_published", true)
@@ -100,7 +101,7 @@ export function StoreCompatibleProducts({ productId, workspaceId, workspaceSlug 
                 <div className="mt-2 space-y-0.5">
                   <p className="text-sm font-medium line-clamp-2 group-hover:text-primary transition-colors">{p.name}</p>
                   {p.reason && <p className="text-xs text-muted-foreground">{p.reason}</p>}
-                  <p className="text-sm font-bold text-primary">€{p.base_price.toFixed(2)} <StoreVatLabel /></p>
+                  <p className="text-sm font-bold text-primary">{formatStorePrice(p.base_price)} <StoreVatLabel /></p>
                 </div>
               </div>
             );

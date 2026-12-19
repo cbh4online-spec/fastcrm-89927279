@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
@@ -146,7 +147,7 @@ export default function StoreRecoverCartPage() {
                         <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
                       </div>
                     </div>
-                    <p className="text-sm font-semibold whitespace-nowrap">€{(item.price * item.quantity).toFixed(2)}</p>
+                    <p className="text-sm font-semibold whitespace-nowrap">{formatStorePrice((item.price * item.quantity))}</p>
                   </div>
                 ))}
               </div>
@@ -167,7 +168,7 @@ export default function StoreRecoverCartPage() {
               {/* Subtotal */}
               <div className="flex justify-between border-t pt-3">
                 <span className="text-sm text-muted-foreground">Subtotal</span>
-                <span className="text-lg font-bold">€{subtotal.toFixed(2)}</span>
+                <span className="text-lg font-bold">{formatStorePrice(subtotal)}</span>
               </div>
 
               {/* Restore button */}

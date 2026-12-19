@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -5,7 +6,6 @@ import { Helmet } from "react-helmet-async";
 import { Package, Truck, CheckCircle2, Clock, ExternalLink, CreditCard } from "lucide-react";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
-import { formatMoney } from "@/lib/money";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -210,7 +210,7 @@ export default function StoreOrderTrackingPage() {
                     <p className="text-sm font-medium line-clamp-1">{item.name}</p>
                     <p className="text-xs text-muted-foreground">Qtd: {item.quantity}</p>
                   </div>
-                  <p className="text-sm font-medium">€{formatMoney((item.unit_price || item.price) * item.quantity)}</p>
+                  <p className="text-sm font-medium">{formatStorePrice((item.unit_price || item.price) * item.quantity)}</p>
                 </div>
               ))}
             </div>
@@ -220,30 +220,30 @@ export default function StoreOrderTrackingPage() {
             <div className="space-y-1 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span>€{formatMoney(order.subtotal)}</span>
+                <span>{formatStorePrice(order.subtotal)}</span>
               </div>
               {(order.discount_amount ?? 0) > 0 && (
                 <div className="flex justify-between text-green-600">
                   <span>Desconto</span>
-                  <span>-€{formatMoney(order.discount_amount)}</span>
+                  <span>-{formatStorePrice(order.discount_amount)}</span>
                 </div>
               )}
               {(order.shipping_cost ?? 0) > 0 && (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Envio</span>
-                  <span>€{formatMoney(order.shipping_cost)}</span>
+                  <span>{formatStorePrice(order.shipping_cost)}</span>
                 </div>
               )}
               {(Array.isArray((order as any).assembly_lines) ? ((order as any).assembly_lines as Array<{ product_id: string; name: string; total: number }>) : []).map((a) => (
                 <div key={a.product_id} className="flex justify-between">
                   <span className="text-muted-foreground">Montagem — {a.name}</span>
-                  <span>€{formatMoney(Number(a.total))}</span>
+                  <span>{formatStorePrice(Number(a.total))}</span>
                 </div>
               ))}
               <Separator />
               <div className="flex justify-between font-semibold text-base pt-1">
                 <span>Total</span>
-                <span className="text-primary">€{formatMoney(order.total)}</span>
+                <span className="text-primary">{formatStorePrice(order.total)}</span>
               </div>
             </div>
           </div>

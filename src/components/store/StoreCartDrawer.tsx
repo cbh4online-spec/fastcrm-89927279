@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,6 @@ import { lineIdOf } from "@/stores/useStoreCartStore";
 import { formatStoreOptions } from "@/lib/store/productOptions";
 import { lineDeliveryDetail, useStoreCartOffers } from "@/hooks/useStoreCartOffers";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
-import { formatMoney } from "@/lib/money";
 import { toast } from "sonner";
 
 interface StoreCartDrawerProps {
@@ -112,7 +112,7 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
                         return detail ? <p className="text-xs font-medium text-primary mt-0.5">{detail}</p> : null;
                       })()}
                       <p className="text-sm font-semibold text-primary mt-1">
-                        €{formatMoney(item.price * item.quantity)}
+                        {formatStorePrice(item.price * item.quantity)}
                       </p>
                       <div className="flex items-center gap-2 mt-2">
                         <div className="flex items-center border rounded-lg overflow-hidden">
@@ -176,17 +176,17 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
                 <span className="text-muted-foreground">
                   Subtotal {isB2B ? "(s/ IVA)" : ""}
                 </span>
-                <span className="text-lg font-bold">€{formatMoney(subtotal)}</span>
+                <span className="text-lg font-bold">{formatStorePrice(subtotal)}</span>
               </div>
               {isB2B && (
                 <>
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground">IVA ({vatRate}%)</span>
-                    <span>€{formatMoney(vatAmount)}</span>
+                    <span>{formatStorePrice(vatAmount)}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground font-medium">Total c/ IVA</span>
-                    <span className="text-xl font-bold">€{formatMoney(totalWithVat)}</span>
+                    <span className="text-xl font-bold">{formatStorePrice(totalWithVat)}</span>
                   </div>
                 </>
               )}

@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -162,7 +163,7 @@ export function CheckoutShippingSection({
                 </div>
               </div>
               <span className="text-sm font-medium">
-                {option.price === 0 ? "Grátis" : `€${option.price.toFixed(2)}`}
+                {option.price === 0 ? "Grátis" : `${formatStorePrice(option.price)}`}
               </span>
             </div>
           ))}

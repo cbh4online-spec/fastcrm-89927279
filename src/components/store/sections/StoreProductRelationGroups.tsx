@@ -7,6 +7,7 @@
  * - Gama superior (up-sell, com a diferença de investimento)
  * - Opções mais acessíveis / equivalentes (down-sell, para nunca perder a venda)
  */
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Link } from "@/lib/router-compat";
 import { Package, Plus, ArrowUpRight, PiggyBank, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,6 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 import { useStoreCart } from "@/contexts/StoreCartContext";
-import { formatMoney } from "@/lib/money";
 import { toast } from "sonner";
 import type { StoreRelationItem } from "@/hooks/store/useStoreProductRelations";
 import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
@@ -99,7 +99,7 @@ function RelationCard({
       </div>
 
       <div className="mt-1.5">
-        <span className="text-sm font-semibold text-primary">€{formatMoney(item.price)}</span>{" "}
+        <span className="text-sm font-semibold text-primary">{formatStorePrice(item.price)}</span>{" "}
         <StoreVatLabel className="text-[10px]" />
       </div>
 
@@ -107,12 +107,12 @@ function RelationCard({
         <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
           {delta > 0 ? (
             <>
-              <ArrowUpRight className="h-3 w-3" />+€{formatMoney(delta)} face a este produto
+              <ArrowUpRight className="h-3 w-3" />+{formatStorePrice(delta)} face a este produto
             </>
           ) : (
             <>
               <PiggyBank className="h-3 w-3" />
-              Poupa €{formatMoney(Math.abs(delta))}
+              Poupa {formatStorePrice(Math.abs(delta))}
             </>
           )}
         </p>

@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useEffect } from "react";
 import { Link } from "@/lib/router-compat";
 import { Flame, Package } from "lucide-react";
@@ -81,7 +82,7 @@ export function StoreDealsSection({ products, workspaceSlug }: StoreDealsSection
                   </div>
                   <div className="mt-2 space-y-0.5">
                     <p className="text-sm font-medium line-clamp-2 group-hover:text-primary transition-colors">{p.name}</p>
-                    <p className="text-sm font-bold text-primary">€{p.base_price.toFixed(2)} <StoreVatLabel /></p>
+                    <p className="text-sm font-bold text-primary">{formatStorePrice(p.base_price)} <StoreVatLabel /></p>
                   </div>
                 </Link>
               );

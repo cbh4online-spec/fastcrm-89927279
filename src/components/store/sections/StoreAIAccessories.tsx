@@ -2,6 +2,7 @@
  * Bloco de acessórios recomendados (cross-sell) na ficha pública de produto.
  * Os itens vêm do catálogo real; preço, moeda e stock nunca são estimados.
  */
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Link } from "@/lib/router-compat";
 import { Package, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -49,7 +50,7 @@ export function StoreAIAccessories({
         Acessórios recomendados
       </h2>
       <p className="text-sm text-muted-foreground mb-6">
-        Complementos do catálogo para instalar e usar este produto.
+        Complementos do catálogo para usar com este produto.
       </p>
 
       <ScrollArea className="w-full">
@@ -80,7 +81,7 @@ export function StoreAIAccessories({
               </Link>
               <p className="mt-1 text-[11px] text-muted-foreground">{item.reason}</p>
               <p className="mt-1 text-sm font-bold text-primary">
-                €{(item.price || 0).toFixed(2)} <StoreVatLabel />
+                {formatStorePrice((item.price || 0))} <StoreVatLabel />
               </p>
               <Button
                 size="sm"

@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -82,7 +83,7 @@ export function StoreHeroSection({ storeName, storeDescription, bannerUrl, featu
                 {featuredProduct && (
                   <div className="light absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-xs rounded-xl p-3 shadow-lg">
                     <p className="text-sm font-semibold text-foreground truncate">{featuredProduct.name}</p>
-                    <p className="text-primary text-lg font-bold">€{featuredProduct.base_price.toFixed(2)} <StoreVatLabel /></p>
+                    <p className="text-primary text-lg font-bold">{formatStorePrice(featuredProduct.base_price)} <StoreVatLabel /></p>
                   </div>
                 )}
               </div>

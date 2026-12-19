@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Truck, RotateCcw, ShieldCheck, Headset } from "lucide-react";
@@ -58,7 +59,7 @@ export function StoreTrustStrip({
     // O checkout calcula portes pela tabela de envio e não aplica este limiar;
     // só prometer portes grátis quando o checkout os aplicar de facto.
     config.trust_free_shipping && threshold && CHECKOUT_APPLIES_FREE_SHIPPING
-      ? { icon: Truck, title: "Portes grátis", text: `Em compras acima de €${threshold.toFixed(2)}` }
+      ? { icon: Truck, title: "Portes grátis", text: `Em compras acima de ${formatStorePrice(threshold)}` }
       : null,
     config.trust_returns
       ? { icon: RotateCcw, title: "Devoluções", text: config.trust_returns_text }

@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import type { ReactNode } from "react";
 import { Check, Lock, ShoppingBag, Tag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -49,7 +50,7 @@ export function PurchaseModeChooser({
         </div>
         <p className="font-semibold">Compra direta</p>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-2xl font-bold text-primary">
-          <span>€{price.toFixed(2)}</span> <StoreVatLabel />
+          <span>{formatStorePrice(price)}</span> <StoreVatLabel />
         </p>
         <ul className="mt-3 space-y-1.5">
           {directBullets.map((b) => (
@@ -79,7 +80,7 @@ export function PurchaseModeChooser({
           </div>
           <p className="font-semibold">Fazer uma oferta</p>
           <p className="mt-1 text-2xl font-bold text-muted-foreground line-through">
-            €{price.toFixed(2)}
+            {formatStorePrice(price)}
           </p>
           <ul className="mt-3 space-y-1.5">
             {offerBullets.map((b) => (

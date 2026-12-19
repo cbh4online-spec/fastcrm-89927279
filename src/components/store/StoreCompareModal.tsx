@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -72,7 +73,7 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
   const comparisonRows: { label: string; values: (string | null)[]; group?: string | undefined }[] = [
     {
       label: "Preço",
-      values: items.map((p) => `€${p.base_price.toFixed(2)}`),
+      values: items.map((p) => `${formatStorePrice(p.base_price)}`),
     },
     {
       label: "Categoria",
@@ -177,7 +178,7 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
                           {product.name}
                         </Link>
                         <p className="text-lg font-bold text-primary">
-                          €{product.base_price.toFixed(2)}
+                          {formatStorePrice(product.base_price)}
                         </p>
                         <div className="flex gap-2 justify-center">
                           <Button

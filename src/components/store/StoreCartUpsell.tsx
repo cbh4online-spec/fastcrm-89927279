@@ -1,3 +1,5 @@
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useStoreCart } from "@/contexts/StoreCartContext";
@@ -23,8 +25,7 @@ export function StoreCartUpsell({ workspaceSlug }: StoreCartUpsellProps) {
         .single();
       if (!ws) return [];
 
-      let query = supabase
-        .from("products")
+      let query = publicStoreProducts()
         .select("id, name, base_price, currency, images, primary_image_index, sku, store_featured")
         .eq("workspace_id", ws.id)
         .eq("store_published", true)
@@ -64,7 +65,7 @@ export function StoreCartUpsell({ workspaceSlug }: StoreCartUpsellProps) {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium line-clamp-1">{p.name}</p>
-                <p className="text-xs font-semibold text-primary">€{p.base_price.toFixed(2)}</p>
+                <p className="text-xs font-semibold text-primary">{formatStorePrice(p.base_price)}</p>
               </div>
               <Button
                 variant="outline"

@@ -15,6 +15,7 @@ import {
   type AvailabilityFacts,
 } from "./storeAvailability.ts";
 import { formatStoreTitle } from "./storeDisplayTitle.ts";
+import { storeProductPageDescription, storeProductPageTitle } from "./storeSeoTitle.ts";
 import { storeFeedPrice } from "./storeFeedPrice.ts";
 import { isCustomDomainPathAllowed } from "./storeHost.ts";
 import { STORE_PRIVATE_PATHS, storePublicBase, type PublicFilesStore } from "./storePublicFiles.ts";
@@ -186,17 +187,13 @@ export function buildProductPageMeta(store: PageMetaStore, product: PageMetaProd
   const storeName = line(store.store_name);
   // Título próprio da ficha, sempre com o nome da loja.
   const seoTitle = line(product.seo_title);
-  const title = !seoTitle
-    ? `${name} | ${storeName}`
-    : seoTitle.toLowerCase().includes(storeName.toLowerCase())
-      ? seoTitle
-      : `${seoTitle} | ${storeName}`;
+  const title = storeProductPageTitle(name, seoTitle, storeName);
   const defaultCanonical = `${base.storeUrl}/product/${encodeURIComponent(line(product.store_slug) || product.id)}`;
   // Só aceita o canonical da ficha se apontar para esta própria loja.
   const ownCanonical = line(product.canonical_url);
   const canonical = ownCanonical.startsWith(`${base.storeUrl}/`) ? ownCanonical : defaultCanonical;
   const description =
-    line(product.short_description) || line(product.seo_description) || line(product.ai_short_description) || name;
+    storeProductPageDescription(product.seo_description, product.short_description, product.ai_short_description) || name;
   const images = (Array.isArray(product.images) ? product.images : []).filter(
     (u): u is string => typeof u === "string" && u.length > 0,
   );
@@ -252,7 +249,7 @@ export function buildProductPageMeta(store: PageMetaStore, product: PageMetaProd
     canonical,
     robots: isComplete ? null : "noindex,follow",
     siteName: storeName,
-    ogTitle: name,
+    ogTitle: seoTitle ? title : name,
     ogType: "product",
     image: primary ? imageMeta(primary, "800", "800", description) : null,
     properties,

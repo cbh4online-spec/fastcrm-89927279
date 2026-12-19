@@ -7248,6 +7248,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "ai_commerce_bulk_claims_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "ai_commerce_bulk_claims_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -7491,6 +7498,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_commerce_events_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -10597,6 +10611,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "b2b_subscription_plan_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       b2b_subscription_plans: {
@@ -12673,6 +12694,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bot_comment_jobs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -21946,6 +21974,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "client_entitlements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "client_entitlements_proposal_id_fkey"
             columns: ["proposal_id"]
             isOneToOne: false
@@ -22052,6 +22087,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_favorite_protocol_overrides_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -22236,6 +22278,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_favorites_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
         ]
@@ -22466,6 +22515,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_product_rankings_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -27724,6 +27780,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "composite_product_substitutes_original_product_id_fkey"
+            columns: ["original_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "composite_product_substitutes_substitute_product_id_fkey"
             columns: ["substitute_product_id"]
             isOneToOne: false
@@ -27763,6 +27826,13 @@ export type Database = {
             columns: ["substitute_product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "composite_product_substitutes_substitute_product_id_fkey"
+            columns: ["substitute_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -27970,6 +28040,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consumption_logs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -28482,6 +28559,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -35867,6 +35951,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "demand_forecast_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "demand_forecast_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -39055,6 +39146,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipment_units_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
         ]
@@ -44200,6 +44298,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "group_broadcasts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "group_broadcasts_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -44423,6 +44528,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_messages_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -51495,6 +51607,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "inventory_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "inventory_movements_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
@@ -51638,6 +51757,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
         ]
@@ -57610,6 +57736,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "live_orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       live_products: {
@@ -57686,6 +57819,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
         ]
@@ -61831,6 +61971,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -67219,6 +67366,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "order_note_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "order_note_items_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -68166,6 +68320,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "partner_bundle_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       partner_bundles: {
@@ -68427,6 +68588,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_catalog_page_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
         ]
@@ -69127,6 +69295,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "partner_order_items_parent_product_id_fkey"
+            columns: ["parent_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "partner_order_items_partner_order_id_fkey"
             columns: ["partner_order_id"]
             isOneToOne: false
@@ -69521,6 +69696,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_quantity_breaks_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -73314,6 +73496,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "price_list_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "price_list_items_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -73534,6 +73723,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "price_optimization_logs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "price_optimization_logs_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -73690,6 +73886,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_rules_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -73922,6 +74125,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_table_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
         ]
@@ -74247,6 +74457,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "procurement_needs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "procurement_needs_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -74382,6 +74599,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "procurement_project_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -74615,6 +74839,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_ai_commerce_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_ai_commerce_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -74714,6 +74945,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -74854,6 +75092,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_bundle_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
         ]
@@ -75007,6 +75252,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_catalog_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
         ]
@@ -75301,6 +75553,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_changelog_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_changelog_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -75415,6 +75674,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_components_component_product_id_fkey"
+            columns: ["component_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_components_parent_product_id_fkey"
             columns: ["parent_product_id"]
             isOneToOne: false
@@ -75454,6 +75720,13 @@ export type Database = {
             columns: ["parent_product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_components_parent_product_id_fkey"
+            columns: ["parent_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -75609,6 +75882,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "product_content_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       product_content_sections: {
@@ -75699,6 +75979,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_content_sections_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -75843,6 +76130,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "product_creation_idempotency_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       product_cross_sells: {
@@ -75921,6 +76215,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_cross_sells_source_product_id_fkey"
+            columns: ["source_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_cross_sells_target_product_id_fkey"
             columns: ["target_product_id"]
             isOneToOne: false
@@ -75960,6 +76261,13 @@ export type Database = {
             columns: ["target_product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_cross_sells_target_product_id_fkey"
+            columns: ["target_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -76080,6 +76388,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_cycles_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_cycles_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -76188,6 +76503,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_deliverables_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -76317,6 +76639,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_documents_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -76485,6 +76814,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_enrichment_proposals_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_enrichment_proposals_run_id_fkey"
             columns: ["run_id"]
             isOneToOne: false
@@ -76625,6 +76961,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_enrichment_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_enrichment_queue_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -76754,6 +77097,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_enrichment_runs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -76937,6 +77287,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_external_prices_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_external_prices_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -77072,6 +77429,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_field_sources_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -77219,6 +77583,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_images_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -77324,6 +77695,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_inventory_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -77461,6 +77839,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_kit_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
         ]
@@ -77644,6 +78029,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_market_research_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_market_research_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -77790,6 +78182,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "product_ocr_documents_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       product_price_history: {
@@ -77877,6 +78276,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_price_history_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -77994,6 +78400,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_pricing_rules_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -78126,6 +78539,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_progressions_from_product_id_fkey"
+            columns: ["from_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_progressions_to_product_id_fkey"
             columns: ["to_product_id"]
             isOneToOne: false
@@ -78165,6 +78585,13 @@ export type Database = {
             columns: ["to_product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_progressions_to_product_id_fkey"
+            columns: ["to_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -78379,6 +78806,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_qa_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_qa_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -78565,6 +78999,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_recommendations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_recommendations_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -78709,6 +79150,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_relation_run_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -78947,6 +79395,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_relations_source_product_id_fkey"
+            columns: ["source_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_relations_target_product_id_fkey"
             columns: ["target_product_id"]
             isOneToOne: false
@@ -78986,6 +79441,13 @@ export type Database = {
             columns: ["target_product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_relations_target_product_id_fkey"
+            columns: ["target_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -79139,6 +79601,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: true
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_sales_support_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
         ]
@@ -79368,6 +79837,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_spec_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_spec_attributes_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -79567,6 +80043,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_stock_movements_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
@@ -79667,6 +80150,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_tags_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -79775,6 +80265,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_tier_prices_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -80069,6 +80566,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "product_validation_tasks_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       product_variants: {
@@ -80162,6 +80666,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -80945,6 +81456,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "products_parent_product_id_fkey"
+            columns: ["parent_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "products_source_product_id_fkey"
             columns: ["source_product_id"]
             isOneToOne: false
@@ -80984,6 +81502,13 @@ export type Database = {
             columns: ["source_product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_source_product_id_fkey"
+            columns: ["source_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -81834,6 +82359,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "proposal_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "proposal_items_proposal_id_fkey"
             columns: ["proposal_id"]
             isOneToOne: false
@@ -82596,6 +83128,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "protocol_kit_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       protocol_kits: {
@@ -82713,6 +83252,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "protocol_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -82920,6 +83466,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -83139,6 +83692,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_request_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -84920,6 +85480,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "renewal_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "renewal_items_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -85318,6 +85885,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rental_contract_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
         ]
@@ -85721,6 +86295,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "return_request_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -86821,6 +87402,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rfq_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -92982,6 +93570,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "stock_alerts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "stock_alerts_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -93084,6 +93679,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_allocations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -94894,6 +95496,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "store_offers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "store_offers_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -95332,6 +95941,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "store_page_views_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "store_page_views_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -95446,6 +96062,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "store_price_requests_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "store_price_requests_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -95551,6 +96174,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_product_alerts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -95975,6 +96605,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -96752,6 +97389,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_wishlist_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -97600,6 +98244,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "subscriptions_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -98173,6 +98824,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_image_recovery_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
         ]
@@ -98775,6 +99433,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "supplier_price_import_rows_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "supplier_price_import_rows_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
@@ -99039,6 +99704,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "supplier_product_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "supplier_product_aliases_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
@@ -99257,6 +99929,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
             referencedColumns: ["id"]
           },
           {
@@ -109123,6 +109802,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "whatsapp_product_shares_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "whatsapp_product_shares_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -115894,6 +116580,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "invoice_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "invoices_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
@@ -116355,6 +117048,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "products_parent_product_id_fkey"
+            columns: ["parent_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "products_stock_location_id_fkey"
             columns: ["stock_location_id"]
             isOneToOne: false
@@ -116713,6 +117413,20 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "invoice_items_product_id_fkey"
+            columns: ["product_a"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_items_product_id_fkey"
+            columns: ["product_b"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "invoices_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -116768,6 +117482,377 @@ export type Database = {
         }
         ComputedFields: never
         Relationships: [
+          {
+            foreignKeyName: "products_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "products_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      public_store_products: {
+        Row: {
+          activation_fee: number | null
+          ai_commerce_gate_blocked: boolean | null
+          allow_backorder: boolean | null
+          barcode: string | null
+          base_price: number | null
+          benefits: string[] | null
+          billing_frequency: string | null
+          billing_type: string | null
+          brand: string | null
+          brand_logo_url: string | null
+          canonical_url: string | null
+          category: string | null
+          commercial_description: string | null
+          commercial_name: string | null
+          compare_at_price: number | null
+          conditions: string | null
+          created_at: string | null
+          currency: string | null
+          delivery_mode: string | null
+          demo_video_url: string | null
+          features: string[] | null
+          gtin: string | null
+          height_cm: number | null
+          id: string | null
+          images: string[] | null
+          length_cm: number | null
+          line: string | null
+          lowest_price_30d: number | null
+          main_benefits: string[] | null
+          manufacturer: string | null
+          metadata: Json | null
+          min_order_quantity: number | null
+          model: string | null
+          mpn: string | null
+          name: string | null
+          order_multiple: number | null
+          origin_country: string | null
+          pack_size: number | null
+          package_type: string | null
+          parent_product_id: string | null
+          price_on_request: boolean | null
+          primary_image_index: number | null
+          problem_solved: string | null
+          product_condition: string | null
+          product_type: string | null
+          promo_end_at: string | null
+          promo_label: string | null
+          promo_start_at: string | null
+          recurring_fee: number | null
+          saft_product_code: string | null
+          schema_type: string | null
+          seo_description: string | null
+          seo_title: string | null
+          setup_fee: number | null
+          short_description: string | null
+          sku: string | null
+          specifications: Json | null
+          status: string | null
+          stock_quantity: number | null
+          stock_reserved: number | null
+          stock_status: Database["public"]["Enums"]["stock_status"] | null
+          store_category_id: string | null
+          store_featured: boolean | null
+          store_published: boolean | null
+          store_slug: string | null
+          store_sort_order: number | null
+          store_visibility: string | null
+          subcategory: string | null
+          tags: string[] | null
+          target_audience: string | null
+          tax_class: string | null
+          tax_included: boolean | null
+          tax_rate_estimate_pct: number | null
+          total_units: number | null
+          track_stock: boolean | null
+          unit_name: string | null
+          unit_of_sale: string | null
+          updated_at: string | null
+          use_cases: string[] | null
+          variant_attributes: Json | null
+          variant_label: string | null
+          views_count: number | null
+          volume_text: string | null
+          volume_unit: string | null
+          volume_value: number | null
+          warranty_months: number | null
+          warranty_type: string | null
+          weight: number | null
+          weight_gross: number | null
+          weight_net: number | null
+          width_cm: number | null
+          workspace_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          activation_fee?: number | null
+          ai_commerce_gate_blocked?: boolean | null
+          allow_backorder?: boolean | null
+          barcode?: string | null
+          base_price?: number | null
+          benefits?: string[] | null
+          billing_frequency?: string | null
+          billing_type?: string | null
+          brand?: string | null
+          brand_logo_url?: string | null
+          canonical_url?: string | null
+          category?: string | null
+          commercial_description?: string | null
+          commercial_name?: string | null
+          compare_at_price?: number | null
+          conditions?: string | null
+          created_at?: string | null
+          currency?: string | null
+          delivery_mode?: string | null
+          demo_video_url?: string | null
+          features?: string[] | null
+          gtin?: string | null
+          height_cm?: number | null
+          id?: string | null
+          images?: string[] | null
+          length_cm?: number | null
+          line?: string | null
+          lowest_price_30d?: number | null
+          main_benefits?: string[] | null
+          manufacturer?: string | null
+          metadata?: Json | null
+          min_order_quantity?: number | null
+          model?: string | null
+          mpn?: string | null
+          name?: string | null
+          order_multiple?: number | null
+          origin_country?: string | null
+          pack_size?: number | null
+          package_type?: string | null
+          parent_product_id?: string | null
+          price_on_request?: boolean | null
+          primary_image_index?: number | null
+          problem_solved?: string | null
+          product_condition?: string | null
+          product_type?: string | null
+          promo_end_at?: string | null
+          promo_label?: string | null
+          promo_start_at?: string | null
+          recurring_fee?: number | null
+          saft_product_code?: string | null
+          schema_type?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          setup_fee?: number | null
+          short_description?: string | null
+          sku?: string | null
+          specifications?: Json | null
+          status?: string | null
+          stock_quantity?: number | null
+          stock_reserved?: number | null
+          stock_status?: Database["public"]["Enums"]["stock_status"] | null
+          store_category_id?: string | null
+          store_featured?: boolean | null
+          store_published?: boolean | null
+          store_slug?: string | null
+          store_sort_order?: number | null
+          store_visibility?: string | null
+          subcategory?: string | null
+          tags?: string[] | null
+          target_audience?: string | null
+          tax_class?: string | null
+          tax_included?: boolean | null
+          tax_rate_estimate_pct?: number | null
+          total_units?: number | null
+          track_stock?: boolean | null
+          unit_name?: string | null
+          unit_of_sale?: string | null
+          updated_at?: string | null
+          use_cases?: string[] | null
+          variant_attributes?: Json | null
+          variant_label?: string | null
+          views_count?: number | null
+          volume_text?: string | null
+          volume_unit?: string | null
+          volume_value?: number | null
+          warranty_months?: number | null
+          warranty_type?: string | null
+          weight?: number | null
+          weight_gross?: number | null
+          weight_net?: number | null
+          width_cm?: number | null
+          workspace_id?: string | null
+        }
+        Update: {
+          activation_fee?: number | null
+          ai_commerce_gate_blocked?: boolean | null
+          allow_backorder?: boolean | null
+          barcode?: string | null
+          base_price?: number | null
+          benefits?: string[] | null
+          billing_frequency?: string | null
+          billing_type?: string | null
+          brand?: string | null
+          brand_logo_url?: string | null
+          canonical_url?: string | null
+          category?: string | null
+          commercial_description?: string | null
+          commercial_name?: string | null
+          compare_at_price?: number | null
+          conditions?: string | null
+          created_at?: string | null
+          currency?: string | null
+          delivery_mode?: string | null
+          demo_video_url?: string | null
+          features?: string[] | null
+          gtin?: string | null
+          height_cm?: number | null
+          id?: string | null
+          images?: string[] | null
+          length_cm?: number | null
+          line?: string | null
+          lowest_price_30d?: number | null
+          main_benefits?: string[] | null
+          manufacturer?: string | null
+          metadata?: Json | null
+          min_order_quantity?: number | null
+          model?: string | null
+          mpn?: string | null
+          name?: string | null
+          order_multiple?: number | null
+          origin_country?: string | null
+          pack_size?: number | null
+          package_type?: string | null
+          parent_product_id?: string | null
+          price_on_request?: boolean | null
+          primary_image_index?: number | null
+          problem_solved?: string | null
+          product_condition?: string | null
+          product_type?: string | null
+          promo_end_at?: string | null
+          promo_label?: string | null
+          promo_start_at?: string | null
+          recurring_fee?: number | null
+          saft_product_code?: string | null
+          schema_type?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          setup_fee?: number | null
+          short_description?: string | null
+          sku?: string | null
+          specifications?: Json | null
+          status?: string | null
+          stock_quantity?: number | null
+          stock_reserved?: number | null
+          stock_status?: Database["public"]["Enums"]["stock_status"] | null
+          store_category_id?: string | null
+          store_featured?: boolean | null
+          store_published?: boolean | null
+          store_slug?: string | null
+          store_sort_order?: number | null
+          store_visibility?: string | null
+          subcategory?: string | null
+          tags?: string[] | null
+          target_audience?: string | null
+          tax_class?: string | null
+          tax_included?: boolean | null
+          tax_rate_estimate_pct?: number | null
+          total_units?: number | null
+          track_stock?: boolean | null
+          unit_name?: string | null
+          unit_of_sale?: string | null
+          updated_at?: string | null
+          use_cases?: string[] | null
+          variant_attributes?: Json | null
+          variant_label?: string | null
+          views_count?: number | null
+          volume_text?: string | null
+          volume_unit?: string | null
+          volume_value?: number | null
+          warranty_months?: number | null
+          warranty_type?: string | null
+          weight?: number | null
+          weight_gross?: number | null
+          weight_net?: number | null
+          width_cm?: number | null
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_parent_product_id_fkey"
+            columns: ["parent_product_id"]
+            isOneToOne: false
+            referencedRelation: "partner_b2b_catalog_grouped"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_parent_product_id_fkey"
+            columns: ["parent_product_id"]
+            isOneToOne: false
+            referencedRelation: "product_b2b_content"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "products_parent_product_id_fkey"
+            columns: ["parent_product_id"]
+            isOneToOne: false
+            referencedRelation: "product_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_parent_product_id_fkey"
+            columns: ["parent_product_id"]
+            isOneToOne: false
+            referencedRelation: "product_category_link_review"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "products_parent_product_id_fkey"
+            columns: ["parent_product_id"]
+            isOneToOne: false
+            referencedRelation: "product_usage_stats"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "products_parent_product_id_fkey"
+            columns: ["parent_product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_parent_product_id_fkey"
+            columns: ["parent_product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_store_category_id_fkey"
+            columns: ["store_category_id"]
+            isOneToOne: false
+            referencedRelation: "product_categories"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "products_workspace_id_fkey"
             columns: ["workspace_id"]
@@ -120360,6 +121445,13 @@ export type Database = {
       search_public_store_product_ids_by_tag: {
         Args: { p_term: string; p_workspace_id: string }
         Returns: string[]
+      }
+      search_public_store_products: {
+        Args: { p_limit?: number; p_term: string; p_workspace_id: string }
+        Returns: {
+          product_id: string
+          rank: number
+        }[]
       }
       seed_communication_templates_for_workspace: {
         Args: { p_created_by: string; p_workspace_id: string }

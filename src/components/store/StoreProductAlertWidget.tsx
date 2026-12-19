@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Bell, BellOff, TrendingDown, Package, Mail, Check } from "lucide-react";
@@ -102,7 +103,7 @@ export function StoreProductAlertWidget({
                   <Check className="h-3.5 w-3.5 text-primary" />
                   <span className="text-muted-foreground">
                     Alerta de preço ativo
-                    {priceAlertObj.target_price ? ` (≤ €${priceAlertObj.target_price.toFixed(2)})` : ""}
+                    {priceAlertObj.target_price ? ` (≤ ${formatStorePrice(priceAlertObj.target_price)})` : ""}
                   </span>
                 </div>
                 <Button
@@ -176,13 +177,13 @@ export function StoreProductAlertWidget({
               <Input
                 type="number"
                 step="0.01"
-                placeholder={`Atual: €${currentPrice.toFixed(2)}`}
+                placeholder={`Atual: ${formatStorePrice(currentPrice)}`}
                 value={targetPrice}
                 onChange={(e) => setTargetPrice(e.target.value)}
                 className="h-9"
               />
               <p className="text-[11px] text-muted-foreground">
-                Será notificado quando o preço baixar{targetPrice ? ` para €${Number(targetPrice).toFixed(2)} ou menos` : ""}
+                Será notificado quando o preço baixar{targetPrice ? ` para ${formatStorePrice(Number(targetPrice))} ou menos` : ""}
               </p>
             </div>
           </TabsContent>

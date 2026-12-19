@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "@/lib/router-compat";
 import { motion, AnimatePresence } from "framer-motion";
@@ -119,7 +120,7 @@ export function StoreHeroCarousel({ products, workspaceSlug, storeName, storeDes
               )}
               <div className="flex items-center gap-4 pt-2">
                 <span className="text-2xl md:text-3xl font-bold text-primary">
-                  €{activeProduct!.base_price.toFixed(2)} <StoreVatLabel className="text-xs text-muted-foreground" />
+                  {formatStorePrice(activeProduct!.base_price)} <StoreVatLabel className="text-xs text-muted-foreground" />
                 </span>
                 <Button asChild size="lg" className="gap-2 font-semibold shadow-lg hover:shadow-xl transition-all rounded-full px-8">
                   <Link to={`/store/${workspaceSlug}/product/${(activeProduct as any).store_slug || activeProduct!.id}`}>

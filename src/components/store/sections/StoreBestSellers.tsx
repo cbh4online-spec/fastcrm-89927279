@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { TrendingUp, Package } from "lucide-react";
@@ -99,7 +100,7 @@ export function StoreBestSellers({ products, salesCounts, workspaceSlug }: Store
                           {product.name}
                         </p>
                         <div className="flex items-center justify-between">
-                          <span className="text-sm font-bold text-primary">€{product.base_price.toFixed(2)} <StoreVatLabel /></span>
+                          <span className="text-sm font-bold text-primary">{formatStorePrice(product.base_price)} <StoreVatLabel /></span>
                           <span className="text-[10px] text-muted-foreground">
                             {sales >= 500 ? "500+" : sales >= 100 ? "100+" : `${sales}+`} vendidos
                           </span>

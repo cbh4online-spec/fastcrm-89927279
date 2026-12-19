@@ -107,7 +107,7 @@ export function useStorePurchaseTiers(params: {
 
       const productIds = [...new Set((items || []).map((i: any) => i.product_id))];
       const { data: products, error: pErr } = await (supabase as any)
-        .from("products")
+        .from("public_store_products")
         .select("id, name, base_price, currency, images, primary_image_index, sku")
         .in("id", productIds)
         .eq("store_published", true)

@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useEffect, useMemo, useState } from "react";
 import { Package, ShoppingBag, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -126,9 +127,9 @@ export function BundleTierSelector({
                   );
                 })}
               </div>
-              <p className="mt-2 text-sm font-bold">€{t.itemsTotal.toFixed(2)}</p>
+              <p className="mt-2 text-sm font-bold">{formatStorePrice(t.itemsTotal)}</p>
               {t.discount > 0 && (
-                <p className="text-[10px] text-destructive">Poupa €{t.discount.toFixed(2)}</p>
+                <p className="text-[10px] text-destructive">Poupa {formatStorePrice(t.discount)}</p>
               )}
             </button>
           );
@@ -144,7 +145,7 @@ export function BundleTierSelector({
                 {p.name}
               </span>
               <span className="text-xs text-muted-foreground">
-                €{(p.base_price * p.quantity).toFixed(2)}
+                {formatStorePrice((p.base_price * p.quantity))}
               </span>
             </li>
           ))}
@@ -152,18 +153,18 @@ export function BundleTierSelector({
         <div className="mt-3 space-y-1 border-t pt-2 text-xs text-muted-foreground">
           <div className="flex justify-between">
             <span>Itens ({selected.products.reduce((s, p) => s + p.quantity, 0)})</span>
-            <span>€{selected.itemsTotal.toFixed(2)}</span>
+            <span>{formatStorePrice(selected.itemsTotal)}</span>
           </div>
           {shippingCost !== null && (
             <div className="flex justify-between">
               <span>Portes</span>
-              <span>{shippingCost === 0 ? "Grátis" : `€${shippingCost.toFixed(2)}`}</span>
+              <span>{shippingCost === 0 ? "Grátis" : `${formatStorePrice(shippingCost)}`}</span>
             </div>
           )}
           <div className="flex justify-between pt-1 text-base font-bold text-foreground">
             <span>Total</span>
             <span>
-              €{total.toFixed(2)} <StoreVatLabel />
+              {formatStorePrice(total)} <StoreVatLabel />
             </span>
           </div>
         </div>

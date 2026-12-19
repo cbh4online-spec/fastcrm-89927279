@@ -1,9 +1,9 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Package } from "lucide-react";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
-import { formatMoney } from "@/lib/money";
 import type { CartComplement } from "@/hooks/useStoreCartOffers";
 
 const RELATION_LABEL: Record<string, string> = {
@@ -65,7 +65,7 @@ export function StoreCartComplements({
               )}
               <div className="mt-0.5 flex items-center gap-2">
                 <span className="text-xs font-semibold text-primary">
-                  €{formatMoney(product.price)}
+                  {formatStorePrice(product.price)}
                 </span>
                 <StoreVatLabel className="text-[10px]" />
                 <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">

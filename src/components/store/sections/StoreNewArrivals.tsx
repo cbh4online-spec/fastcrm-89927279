@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useRef, useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
@@ -129,7 +130,7 @@ export function StoreNewArrivals({ products, workspaceSlug }: StoreNewArrivalsPr
                       {product.name}
                     </p>
                     <span className="block text-base font-bold text-primary">
-                      €{product.base_price.toFixed(2)} <StoreVatLabel />
+                      {formatStorePrice(product.base_price)} <StoreVatLabel />
                     </span>
                   </div>
                 </div>

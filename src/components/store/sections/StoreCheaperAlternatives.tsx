@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,7 +29,7 @@ export function useStoreCheaperAlternatives(params: {
     staleTime: 60_000,
     queryFn: async () => {
       const { data, error } = await (supabase as any)
-        .from("products")
+        .from("public_store_products")
         .select("id, store_slug, name, base_price, currency, images, primary_image_index")
         .eq("workspace_id", workspaceId)
         .eq("store_category_id", categoryId)
@@ -94,7 +95,7 @@ export function StoreCheaperAlternatives({
               </span>
               <span className="min-w-0 flex-1 truncate text-xs font-medium">{p.name}</span>
               <span className="text-right">
-                <span className="block text-sm font-semibold">€{Number(p.base_price).toFixed(2)}</span>
+                <span className="block text-sm font-semibold">{formatStorePrice(Number(p.base_price))}</span>
                 {pct > 0 && <span className="block text-[10px] text-destructive">-{pct}%</span>}
               </span>
             </Link>
@@ -139,9 +140,9 @@ export function StoreCheaperAlternatives({
               </div>
               <p className="line-clamp-2 text-sm font-medium">{p.name}</p>
               <p className="mt-1 text-sm font-semibold text-primary">
-                €{Number(p.base_price).toFixed(2)} <StoreVatLabel />
+                {formatStorePrice(Number(p.base_price))} <StoreVatLabel />
               </p>
-              <p className="text-xs text-muted-foreground">Menos €{saving.toFixed(2)}</p>
+              <p className="text-xs text-muted-foreground">Menos {formatStorePrice(saving)}</p>
             </Link>
           );
         })}

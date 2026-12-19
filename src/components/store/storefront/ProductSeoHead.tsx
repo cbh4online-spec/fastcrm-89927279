@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import { schemaAvailability, type AvailabilityLevel } from "@/lib/store/storeAvailability";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
+import { storeProductPageDescription, storeProductPageTitle } from "@/lib/store/storeSeoTitle";
 import { useStripPlatformSeo } from "./useStripPlatformSeo";
 
 interface ProductSeoImage {
@@ -40,6 +41,8 @@ interface ProductSeoHeadProps {
   aiSeo?: {
     title?: string | null | undefined;
     description?: string | null | undefined;
+    /** Descrição SEO escrita na ficha do produto (tem prioridade sobre a descrição curta). */
+    seoDescription?: string | null | undefined;
     schemaType?: string | null | undefined;
     canonicalUrl?: string | null | undefined;
   } | null | undefined;
@@ -57,8 +60,12 @@ export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg,
   const price = (pricing?.price ?? product.base_price).toFixed(2);
   const currency = product.currency || "EUR";
   const schemaType = ALLOWED_SCHEMA_TYPES.includes(aiSeo?.schemaType || "") ? aiSeo!.schemaType! : "Product";
-  const description = product.short_description || aiSeo?.description?.trim() || product.name;
-  const metaTitle = aiSeo?.title?.trim() || `${product.name} | ${storeName}`;
+  // Título e descrição SEO do produto têm prioridade; a mesma regra serve o HTML antes do JavaScript.
+  const description = storeProductPageDescription(aiSeo?.seoDescription, product.short_description, aiSeo?.description, product.name);
+  const seoTitle = aiSeo?.title?.trim() || "";
+  const metaTitle = storeProductPageTitle(product.name, seoTitle, storeName);
+  /** Título para partilha: o título SEO quando existe, senão o nome do produto. */
+  const shareTitle = seoTitle ? metaTitle : product.name;
   const primaryImage = images[primaryIndex] || images[0];
 
   // Fichas incompletas (sem descrição própria ou sem imagem) não devem ser
@@ -156,12 +163,12 @@ export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg,
 
   return (
     <Helmet>
-      <title>{product.name} | {storeName}</title>
+      <title>{metaTitle}</title>
       <meta name="description" content={description} />
       {!isComplete && <meta name="robots" content="noindex,follow" />}
       <link rel="canonical" href={canonical} />
 
-      <meta property="og:title" content={product.name} />
+      <meta property="og:title" content={shareTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content="product" />
       <meta property="og:url" content={canonical} />
@@ -177,7 +184,7 @@ export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg,
       {product.category && <meta property="product:category" content={product.category} />}
       {product.sku && <meta property="product:retailer_item_id" content={product.sku} />}
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={product.name} />
+      <meta name="twitter:title" content={shareTitle} />
       <meta name="twitter:description" content={description} />
       {primaryImage && <meta name="twitter:image" content={primaryImage} />}
       {primaryImage && <meta name="twitter:image:alt" content={primaryAlt} />}

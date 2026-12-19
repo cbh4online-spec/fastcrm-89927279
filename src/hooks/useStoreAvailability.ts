@@ -1,3 +1,4 @@
+import { parseQuoteAboveAmount } from "@/lib/store/purchaseRules";
 import { useMemo } from "react";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 import {
@@ -24,6 +25,16 @@ export function useStoreAvailabilityDefaultState(workspaceId: string | null | un
   const sellerDays = row?.delivery_business_days;
   const storeDefault = useMemo(() => parseStoreAvailabilityDefault(config, sellerDays), [config, sellerDays]);
   return { storeDefault, isLoading: !!workspaceId && isLoading };
+}
+
+/** Valor a partir do qual a loja só vende por proposta (product_page_config.quote_above_amount); null = sem limite. */
+export function useStoreQuoteAboveAmount(workspaceId: string | null | undefined): number | null {
+  const { data } = usePublicStoreSettings(workspaceId || "");
+  const config = (data as { product_page_config?: unknown } | null | undefined)?.product_page_config;
+  return useMemo(
+    () => parseQuoteAboveAmount((config as Record<string, unknown> | null | undefined)?.["quote_above_amount"]),
+    [config],
+  );
 }
 
 export function useStoreAvailabilityDefault(workspaceId: string | null | undefined): StoreAvailabilityDefault {

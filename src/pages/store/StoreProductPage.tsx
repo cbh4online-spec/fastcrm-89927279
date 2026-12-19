@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useParams, Link, useNavigate } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { ProductSeoHead } from "@/components/store/storefront/ProductSeoHead";
@@ -130,6 +131,7 @@ import { trackViewItem, trackAddToCart } from "@/lib/ecommerceTracking";
 import { parseOfferPageConfig } from "@/components/store/offer-page/offerPageTypes";
 import { StoreSmartOfferPage } from "@/components/store/offer-page/StoreSmartOfferPage";
 import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
+import { isNonPhysicalProduct, requiresQuote, STORE_REQUEST_QUOTE_LABEL } from "@/lib/store/purchaseRules";
 
 // Spec icon mapping
 const SPEC_ICON_MAP: Record<string, LucideIcon> = {
@@ -317,6 +319,9 @@ export default function StoreProductPage() {
   const isOutOfStock = !availability?.purchasable;
   const isPriceOnRequest = !!product?.price_on_request;
   const pricing = product ? getStorePrice(product.base_price, product.id, tierPricing, product) : null;
+  // Licenças e produtos digitais não têm entrega física; acima do valor da loja vende-se por proposta.
+  const noPhysicalDelivery = isNonPhysicalProduct(product?.product_type);
+  const quoteOnly = !isPriceOnRequest && !!product && requiresQuote(pricing?.price ?? product.base_price, pageConfig.quote_above_amount);
   const optionsDelta = optionCheck.priceDelta;
   /** Preço unitário mostrado e posto no carrinho: preço da loja + acréscimos das escolhas. */
   const unitPrice = product ? roundMoney((pricing?.price ?? product.base_price) + optionsDelta) : 0;
@@ -480,7 +485,8 @@ export default function StoreProductPage() {
         product={{ ...product, category: categoryLabel }}
         aiSeo={{
           title: (product as any).seo_title,
-          description: (product as any).seo_description || aiContent?.ai_short_description,
+          seoDescription: (product as any).seo_description,
+          description: aiContent?.ai_short_description,
           schemaType: (product as any).schema_type,
           canonicalUrl: (product as any).canonical_url,
         }}
@@ -504,7 +510,7 @@ export default function StoreProductPage() {
         <StoreVisitorTracker workspaceId={(product as any).workspace_id} currentPage={`/store/${wsSlug}/product/${productSlug}`} productId={product.id} />
 
         {/* Sticky Add to Cart bar — hidden for price on request */}
-        {!isPriceOnRequest && (
+        {!isPriceOnRequest && !quoteOnly && (
           <StoreStickyAddToCart
             name={product.name}
             price={pricing?.price ?? product.base_price}
@@ -684,14 +690,14 @@ export default function StoreProductPage() {
                 <div className="xl:hidden">
                   <div className="flex items-baseline gap-2">
                      <span className="text-3xl font-bold text-primary">
-                       €{unitPrice.toFixed(2)}
+                       {formatStorePrice(unitPrice)}
                      </span>
                      <StoreVatLabel />
                     {pricing?.isDiscounted && !pricing?.isPromo && (
-                      <span className="text-lg text-muted-foreground line-through">€{product.base_price.toFixed(2)}</span>
+                      <span className="text-lg text-muted-foreground line-through">{formatStorePrice(product.base_price)}</span>
                     )}
                     {pricing?.isPromo && pricing.lowestPrice30d && (
-                      <span className="text-lg text-muted-foreground line-through">€{pricing.lowestPrice30d.toFixed(2)}</span>
+                      <span className="text-lg text-muted-foreground line-through">{formatStorePrice(pricing.lowestPrice30d)}</span>
                     )}
                     {pricing?.isPromo && (pricing.savingsPercent ?? 0) > 0 && (
                       <Badge className="bg-destructive/10 text-destructive border-0">-{pricing.savingsPercent}%</Badge>
@@ -707,7 +713,7 @@ export default function StoreProductPage() {
                   )}
                   {pricing?.isPromo && pricing.lowestPrice30d && (
                     <p className="text-[10px] text-muted-foreground mt-1">
-                      Preço mais baixo nos últimos 30 dias: €{pricing.lowestPrice30d.toFixed(2)}
+                      Preço mais baixo nos últimos 30 dias: {formatStorePrice(pricing.lowestPrice30d)}
                     </p>
                   )}
                   {pricing?.discountLabel && !pricing?.isPromo && (
@@ -784,14 +790,14 @@ export default function StoreProductPage() {
                   <div className="hidden xl:block">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                        <span className="text-3xl font-bold text-primary break-words" data-testid="store-product-unit-price">
-                         €{unitPrice.toFixed(2)}
+                         {formatStorePrice(unitPrice)}
                        </span>
                        <StoreVatLabel />
                       {pricing?.isDiscounted && !pricing?.isPromo && (
-                        <span className="text-lg text-muted-foreground line-through">€{product.base_price.toFixed(2)}</span>
+                        <span className="text-lg text-muted-foreground line-through">{formatStorePrice(product.base_price)}</span>
                       )}
                       {pricing?.isPromo && pricing.lowestPrice30d && (
-                        <span className="text-lg text-muted-foreground line-through">€{pricing.lowestPrice30d.toFixed(2)}</span>
+                        <span className="text-lg text-muted-foreground line-through">{formatStorePrice(pricing.lowestPrice30d)}</span>
                       )}
                       {pricing?.isPromo && (pricing.savingsPercent ?? 0) > 0 && (
                         <Badge className="bg-destructive/10 text-destructive border-0">-{pricing.savingsPercent}%</Badge>
@@ -807,7 +813,7 @@ export default function StoreProductPage() {
                     )}
                     {pricing?.isPromo && pricing.lowestPrice30d && (
                       <p className="text-[10px] text-muted-foreground mt-1">
-                        Preço mais baixo nos últimos 30 dias: €{pricing.lowestPrice30d.toFixed(2)}
+                        Preço mais baixo nos últimos 30 dias: {formatStorePrice(pricing.lowestPrice30d)}
                       </p>
                     )}
                     {pricing?.discountLabel && !pricing?.isPromo && (
@@ -855,7 +861,7 @@ export default function StoreProductPage() {
 
 
                 {/* Prazo: do produto ou da loja; sem prazo configurado mostra «prazo a confirmar» (nunca uma data calculada) */}
-                {!isPriceOnRequest && availability?.detail && (
+                {!isPriceOnRequest && !noPhysicalDelivery && availability?.detail && (
                   <div className="flex items-center gap-2 text-sm bg-muted/50 rounded-xl p-3">
                     <Truck className="h-4 w-4 text-primary shrink-0" />
                     <span className="text-muted-foreground">
@@ -868,12 +874,22 @@ export default function StoreProductPage() {
 
                 {/* Quantity + Add to Cart OR Price Request */}
                 <div className="space-y-3">
-                  {isPriceOnRequest ? (
+                  {isPriceOnRequest || quoteOnly ? (
                     <>
                       <StorePriceRequestDialog
                         productId={product.id}
                         productName={product.name}
                         workspaceId={(product as any).workspace_id}
+                        {...(quoteOnly
+                          ? {
+                              trigger: (
+                                <Button className="w-full h-12 gap-2 rounded-xl text-base" data-testid="store-request-quote">
+                                  <MessageSquareText className="h-5 w-5" aria-hidden="true" />
+                                  {STORE_REQUEST_QUOTE_LABEL}
+                                </Button>
+                              ),
+                            }
+                          : {})}
                       />
                       <Button
                         variant="outline"
@@ -954,7 +970,7 @@ export default function StoreProductPage() {
                         storeName={storeName}
                         contactEmail={storeSettings?.notification_email}
                         directBullets={[
-                          availability?.detail,
+                          noPhysicalDelivery ? null : availability?.detail,
                           pageConfig.trust_returns_text,
                           "Pagamento seguro",
                         ].filter((b): b is string => !!b)}
@@ -1012,7 +1028,7 @@ export default function StoreProductPage() {
                     <Truck className="h-3.5 w-3.5 text-primary" />
                     <span>
                       {/* O prazo aparece na linha de disponibilidade (produto ou loja); aqui só os portes */}
-                      Portes calculados no checkout
+                      {noPhysicalDelivery ? "Entrega digital, sem portes" : "Portes calculados no checkout"}
                     </span>
                   </div>
                   <div className="h-3 w-px bg-border" />
@@ -1070,7 +1086,10 @@ export default function StoreProductPage() {
 
             {/* 5. Faixa de confiança */}
             {pageConfig.trust_enabled && (
-              <StoreTrustStrip workspaceId={(product as any).workspace_id} config={pageConfig} />
+              <StoreTrustStrip
+                workspaceId={(product as any).workspace_id}
+                config={noPhysicalDelivery ? { ...pageConfig, trust_delivery: false, trust_free_shipping: false } : pageConfig}
+              />
             )}
           </motion.div>
           </div>
@@ -1196,7 +1215,7 @@ export default function StoreProductPage() {
         />
 
         {/* Mobile Conversion Bar — hidden for price on request */}
-        {!isPriceOnRequest && (
+        {!isPriceOnRequest && !quoteOnly && (
           <StoreMobileConversionBar
             product={{
               id: product.id,

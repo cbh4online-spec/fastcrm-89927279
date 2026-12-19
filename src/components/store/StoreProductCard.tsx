@@ -1,3 +1,5 @@
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useCallback } from "react";
 import { Link } from "@/lib/router-compat";
 import { MessageSquareText } from "lucide-react";
@@ -8,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useStoreCart } from "@/contexts/StoreCartContext";
-import { supabase } from "@/integrations/supabase/client";
 import { getStorePrice } from "@/hooks/useStoreTierPricing";
 import { StoreProductBadges } from "@/components/store/StoreProductBadges";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
@@ -22,7 +23,8 @@ import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStore
 import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 import { StoreStockLevel } from "@/components/store/StoreStockLevel";
-import { useStoreAvailabilityDefault, useStoreAvailabilityDisplay } from "@/hooks/useStoreAvailability";
+import { useStoreAvailabilityDefault, useStoreAvailabilityDisplay, useStoreQuoteAboveAmount } from "@/hooks/useStoreAvailability";
+import { requiresQuote } from "@/lib/store/purchaseRules";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
 import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
@@ -61,8 +63,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
     queryClient.prefetchQuery({
       queryKey: ["store-product", product.id, productWorkspaceId || ""],
       queryFn: async () => {
-        let query = (supabase
-          .from("products") as any)
+        let query = (publicStoreProducts() as any)
           .select("*")
           .eq("id", product.id)
           .eq("store_published", true)
@@ -113,6 +114,9 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
   const soldLabel = soldCount >= 500 ? "500+" : soldCount >= 100 ? "100+" : soldCount >= 50 ? "50+" : soldCount >= 10 ? `${soldCount}+` : null;
 
   const canAddToCart = !isPriceOnRequest && availability.purchasable;
+  // Acima do valor definido pela loja, o produto vende-se por proposta, pedida na ficha.
+  const quoteAboveAmount = useStoreQuoteAboveAmount(product.workspace_id);
+  const quoteOnly = !isPriceOnRequest && requiresQuote(effectivePrice, quoteAboveAmount);
 
   const navigate = useNavigate();
   const needsOptions = productHasStoreOptions(product as any);
@@ -121,6 +125,11 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
     e.preventDefault();
     e.stopPropagation();
     if (!canAddToCart) return;
+    if (quoteOnly) {
+      toast.info("Este produto é vendido por proposta. Peça-a na ficha do produto.");
+      navigate(productHref);
+      return;
+    }
     // Material/Tecido/Tamanho escolhem-se na ficha, antes do carrinho
     if (needsOptions) {
       toast.info("Escolha as opções do produto antes de adicionar ao carrinho.");
@@ -378,12 +387,12 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
               <>
                 <div className="flex items-baseline gap-2 pt-2 mt-auto">
                   <span className="text-base sm:text-lg font-bold text-primary">
-                    €{effectivePrice.toFixed(2)}
+                    {formatStorePrice(effectivePrice)}
                   </span>
                   <StoreVatLabel />
                   {isDiscounted && !pricing.isPromo && (
                     <>
-                      <span className="text-sm text-muted-foreground line-through">€{product.base_price.toFixed(2)}</span>
+                      <span className="text-sm text-muted-foreground line-through">{formatStorePrice(product.base_price)}</span>
                       {savingsPercent > 0 && (
                         <Badge className="text-[10px] px-1.5 py-0 bg-destructive/10 text-destructive border-0">
                           <Flame className="h-2.5 w-2.5 mr-0.5" />
@@ -393,7 +402,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                     </>
                   )}
                   {pricing.isPromo && pricing.lowestPrice30d && (
-                    <span className="text-sm text-muted-foreground line-through">€{pricing.lowestPrice30d.toFixed(2)}</span>
+                    <span className="text-sm text-muted-foreground line-through">{formatStorePrice(pricing.lowestPrice30d)}</span>
                   )}
                   {pricing.isPromo && savingsPercent > 0 && (
                     <Badge className="text-[10px] px-1.5 py-0 bg-destructive/10 text-destructive border-0">
@@ -407,7 +416,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                 </div>
                 {pricing.isPromo && pricing.lowestPrice30d && (
                   <p className="text-[9px] text-muted-foreground mt-0.5">
-                    Preço mais baixo últimos 30 dias: €{pricing.lowestPrice30d.toFixed(2)}
+                    Preço mais baixo últimos 30 dias: {formatStorePrice(pricing.lowestPrice30d)}
                   </p>
                 )}
                 {discountLabel && !pricing.isPromo && (

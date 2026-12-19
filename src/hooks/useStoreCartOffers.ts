@@ -1,3 +1,4 @@
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -197,8 +198,7 @@ export function useStoreCartOffers(
       const cartIds = items.map((i) => i.productId);
 
       // 1. Estado real dos artigos no carrinho.
-      const { data: cartProducts, error: cartError } = await supabase
-        .from("products")
+      const { data: cartProducts, error: cartError } = await publicStoreProducts()
         .select(PRODUCT_FIELDS)
         .eq("workspace_id", workspaceId!)
         .in("id", cartIds);
@@ -227,8 +227,7 @@ export function useStoreCartOffers(
 
       let targetById = new Map<string, RawProduct>();
       if (targetIds.length > 0) {
-        const { data: targets } = await supabase
-          .from("products")
+        const { data: targets } = await publicStoreProducts()
           .select(PRODUCT_FIELDS)
           .in("id", targetIds)
           .eq("store_published", true)

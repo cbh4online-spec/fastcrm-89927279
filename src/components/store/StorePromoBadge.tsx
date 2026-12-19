@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Badge } from "@/components/ui/badge";
 import { Flame, Clock } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -83,7 +84,7 @@ export function StorePromoBadge({ promoLabel, promoEndAt, savingsPercent, lowest
         )}
       </div>
       <p className="text-[10px] text-muted-foreground">
-        Preço mais baixo nos últimos 30 dias: €{lowestPrice30d.toFixed(2)}
+        Preço mais baixo nos últimos 30 dias: {formatStorePrice(lowestPrice30d)}
         <span className="ml-1 opacity-70">(Diretiva Omnibus)</span>
       </p>
     </div>

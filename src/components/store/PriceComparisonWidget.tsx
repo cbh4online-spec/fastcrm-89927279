@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Link } from "@/lib/router-compat";
 import { usePriceComparison, useExternalPrices } from "@/hooks/usePriceComparison";
 import { Badge } from "@/components/ui/badge";
@@ -80,7 +81,7 @@ export function PriceComparisonWidget({
                     <p className="text-xs truncate">{p.name}</p>
                   </div>
                   <span className={`text-sm font-bold ${isCheaper ? "text-green-600" : "text-foreground"}`}>
-                    €{p.base_price.toFixed(2)} <StoreVatLabel />
+                    {formatStorePrice(p.base_price)} <StoreVatLabel />
                   </span>
                   {isCheaper && (
                     <Badge variant="secondary" className="text-[10px] px-1 py-0">
@@ -110,14 +111,14 @@ export function PriceComparisonWidget({
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium truncate">{ep.storeLabel}</p>
                 </div>
-                <span className="text-sm font-bold text-foreground">€{ep.price.toFixed(2)}</span>
+                <span className="text-sm font-bold text-foreground">{formatStorePrice(ep.price)}</span>
                 <ExternalLink className="h-3 w-3 text-muted-foreground" />
               </a>
             ))}
           </div>
           {savings !== null && savings > 0 && (
             <p className="text-xs text-green-600 font-medium">
-              Poupa €{savings.toFixed(2)}
+              Poupa {formatStorePrice(savings)}
               {savingsPct ? ` (${savingsPct}%)` : ""} face à loja mais barata listada
             </p>
           )}

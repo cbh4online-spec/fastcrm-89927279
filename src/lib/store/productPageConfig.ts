@@ -12,6 +12,7 @@ import {
   type StoreAvailabilityMode,
   type StoreLeadTimeMode,
 } from "@/lib/store/storeAvailability";
+import { parseQuoteAboveAmount } from "@/lib/store/purchaseRules";
 import { DEFAULT_STORE_THEME, parseStoreThemeConfig, type StoreThemeConfig } from "@/lib/store/storeTheme";
 
 /** Estado predefinido da loja (aplicado aos produtos sem estado próprio). */
@@ -90,6 +91,8 @@ export interface ProductPageConfig {
   lead_times: StoreLeadTimesConfig;
   /** Tema claro/escuro da loja (independente do CRM). Por omissão: claro, sem escolha do visitante. */
   store_theme: StoreThemeConfig;
+  /** Preço (com as regras da loja) a partir do qual o botão de compra passa a «Pedir proposta»; null = nunca. */
+  quote_above_amount: number | null;
 }
 
 export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
@@ -113,6 +116,7 @@ export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
   availability_default: null,
   lead_times: {},
   store_theme: DEFAULT_STORE_THEME,
+  quote_above_amount: null,
 };
 
 function clampInt(v: unknown, min: number, max: number, fallback: number): number {
@@ -210,5 +214,6 @@ export function parseProductPageConfig(raw: unknown): ProductPageConfig {
     availability_default: parseAvailabilityDefaultConfig(obj["availability_default"]),
     lead_times: parseLeadTimesConfig(obj["lead_times"], obj["availability_default"]),
     store_theme: parseStoreThemeConfig(obj["store_theme"]),
+    quote_above_amount: parseQuoteAboveAmount(obj["quote_above_amount"]),
   };
 }

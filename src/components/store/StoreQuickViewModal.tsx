@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { ShoppingBag, Minus, Plus, ExternalLink, Star, Check, MessageSquareText } from "lucide-react";
@@ -14,7 +15,8 @@ import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 
 import { productHasStoreOptions } from "@/lib/store/productOptions";
-import { useStoreAvailabilityDisplay } from "@/hooks/useStoreAvailability";
+import { useStoreAvailabilityDisplay, useStoreQuoteAboveAmount } from "@/hooks/useStoreAvailability";
+import { requiresQuote } from "@/lib/store/purchaseRules";
 import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
@@ -40,6 +42,9 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
   const isPriceOnRequest = !!product.price_on_request;
   const pricing = getStorePrice(product.base_price, product.id, tierPricing, product);
   const { price: effectivePrice, isDiscounted, discountLabel } = pricing;
+  // Acima do valor definido pela loja, o produto vende-se por proposta, pedida na ficha.
+  const quoteAboveAmount = useStoreQuoteAboveAmount(product.workspace_id);
+  const quoteOnly = !isPriceOnRequest && requiresQuote(effectivePrice, quoteAboveAmount);
   const productHref = getStorefrontItemPath(workspaceSlug, product as any);
 
   const reviewData = reviewStats?.get(product.id);
@@ -136,10 +141,10 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
             ) : (
               <>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-primary">€{effectivePrice.toFixed(2)}</span>
+                  <span className="text-2xl font-bold text-primary">{formatStorePrice(effectivePrice)}</span>
                   <StoreVatLabel />
                   {isDiscounted && (
-                    <span className="text-sm text-muted-foreground line-through">€{product.base_price.toFixed(2)}</span>
+                    <span className="text-sm text-muted-foreground line-through">{formatStorePrice(product.base_price)}</span>
                   )}
                   {product.billing_type === "recurring" && (
                     <span className="text-xs text-muted-foreground">/mês</span>
@@ -170,11 +175,11 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
               {availability.detail && (
                 <p className="text-sm font-medium text-foreground">{availability.detail}</p>
               )}
-              {isPriceOnRequest ? (
+              {isPriceOnRequest || quoteOnly ? (
                 <Button variant="outline" className="w-full gap-2" asChild>
                   <Link to={productHref}>
                     <ExternalLink className="h-4 w-4" />
-                    Ver Detalhes e Pedir Preço
+                    {quoteOnly ? "Ver detalhes e pedir proposta" : "Ver Detalhes e Pedir Preço"}
                   </Link>
                 </Button>
               ) : (

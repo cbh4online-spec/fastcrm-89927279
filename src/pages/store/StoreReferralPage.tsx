@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useParams, Link } from "@/lib/router-compat";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import { Helmet } from "react-helmet-async";
@@ -109,7 +110,7 @@ export default function StoreReferralPage() {
                         {settings.referee_discount_percent
                           ? `O amigo ganha ${settings.referee_discount_percent}% de desconto`
                           : settings.referee_discount_amount
-                          ? `O amigo ganha €${Number(settings.referee_discount_amount).toFixed(2)} de desconto`
+                          ? `O amigo ganha ${formatStorePrice(Number(settings.referee_discount_amount))} de desconto`
                           : "O amigo faz a primeira compra"}
                       </p>
                     </div>

@@ -184,3 +184,9 @@
 - [ ] Depois da entrada: abrir uma lead/tarefa, concluir tarefas, marcar lead como vista, e eliminação de conta dentro da app (exigência da App Store).
 - [ ] Ligar a conta App Store Connect ao projeto (envio para o TestFlight) — o cartão de ligação foi fechado sem ligar em 2026-12-19; aguarda que o dono conclua a ligação.
 
+## Ficha pública da loja (pedido 2026-12-19)
+- [x] Vista pública `public_store_products` sem custos; montra, pesquisa, carrinho, feeds, sitemap e metadados leem dela (4 funções publicadas).
+- [ ] Fechar a leitura direta de `products` por visitantes (hoje `select=direct_cost` com a chave pública ainda responde): só depois de publicar o site, porque a versão no ar lê a tabela e o cartão de produto pede todos os campos. Depois: tirar também o acesso a contas com sessão que não são membros (portal de cliente, parceiros e fichas partilhadas ainda leem a tabela).
+- [x] Título/descrição SEO da ficha, preços em formato português, texto sem «instalar», pesquisa por palavras, barra fixa só depois do botão principal.
+- [x] Licenças/digitais sem portes nem prazo; «Pedir proposta» acima de um valor por loja (Loja → definições da ficha). Por fazer: o checkout ainda não recusa esses produtos; as licenças Hillstone estão marcadas como produto físico.
+- [ ] Na pré-visualização (modo de desenvolvimento) nenhuma página muda o título nem escreve as etiquetas do cabeçalho (o arranque duplo do React retira-as); confirmar numa versão construída antes de publicar.

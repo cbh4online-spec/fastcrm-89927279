@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { motion, AnimatePresence } from "framer-motion";
+import { useScrolledPast } from "@/hooks/store/useScrolledPast";
 import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
@@ -26,18 +27,8 @@ export function StoreMobileConversionBar({
   triggerRef,
   onAddToCart,
 }: StoreMobileConversionBarProps) {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = triggerRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(!entry!.isIntersecting),
-      { threshold: 0 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [triggerRef]);
+  // Só aparece depois de o botão principal ter saído do ecrã por cima.
+  const visible = useScrolledPast(triggerRef);
 
   const handleAdd = () => {
     if (isOutOfStock) return;
@@ -57,7 +48,7 @@ export function StoreMobileConversionBar({
           <div className="safe-area-bottom px-4 py-3 flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <p className="text-xs text-muted-foreground truncate">{product.name}</p>
-              <p className="text-lg font-bold text-primary">€{product.price.toFixed(2)}</p>
+              <p className="text-lg font-bold text-primary">{formatStorePrice(product.price)}</p>
             </div>
             <Button
               size="lg"

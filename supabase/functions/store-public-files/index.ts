@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
       const pub = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
       for (let from = 0; from < MAX_PRODUCTS; from += PAGE) {
         const { data, error } = await pub
-          .from("products")
+          .from("public_store_products")
           .select(
             "id, workspace_id, name, store_slug, short_description, images, updated_at, stock_status, track_stock, stock_quantity, stock_reserved, store_category_id, store_availability:metadata->store_availability",
           )

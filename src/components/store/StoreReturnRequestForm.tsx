@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -153,7 +154,7 @@ export function StoreReturnRequestForm({
                     />
                     <Package className="h-4 w-4 text-muted-foreground" />
                     <span className="flex-1 text-sm">{item.name} × {item.quantity}</span>
-                    <span className="text-sm text-muted-foreground">€{(item.unit_price * item.quantity).toFixed(2)}</span>
+                    <span className="text-sm text-muted-foreground">{formatStorePrice((item.unit_price * item.quantity))}</span>
                   </label>
                 ))}
               </div>

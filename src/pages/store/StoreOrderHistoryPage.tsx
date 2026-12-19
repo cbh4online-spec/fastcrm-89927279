@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useParams, Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { StoreHeader } from "@/components/store/StoreHeader";
@@ -72,7 +73,7 @@ export default function StoreOrderHistoryPage() {
                       <div className="flex items-center gap-3">
                         <Badge variant={status.variant}>{status.label}</Badge>
                         <span className="text-lg font-bold text-primary">
-                          €{Number(order.total).toFixed(2)}
+                          {formatStorePrice(Number(order.total))}
                         </span>
                       </div>
                     </div>

@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Link } from "@/lib/router-compat";
 import { Package, Clock } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
@@ -39,7 +40,7 @@ export function StoreRecentlyViewed({ items, workspaceSlug, currentProductId }: 
               </div>
               <div className="mt-2 space-y-0.5">
                 <p className="text-sm font-medium line-clamp-2 group-hover:text-primary transition-colors">{item.name}</p>
-                <p className="text-sm font-bold text-primary">€{item.price.toFixed(2)} <StoreVatLabel /></p>
+                <p className="text-sm font-bold text-primary">{formatStorePrice(item.price)} <StoreVatLabel /></p>
               </div>
             </Link>
           ))}

@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState } from "react";
 import { useParams, Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
@@ -96,7 +97,7 @@ export default function StoreLoyaltyPage() {
                       <div className="text-right">
                         <p className="text-sm text-muted-foreground">Equivale a</p>
                         <p className="text-2xl font-bold text-primary">
-                          {(balance * valuePerPoint).toFixed(2)}€
+                          {formatStorePrice(balance * valuePerPoint)}
                         </p>
                       </div>
                     </div>
@@ -113,7 +114,7 @@ export default function StoreLoyaltyPage() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <p className="text-sm text-muted-foreground">
-                      Troque os seus pontos por um cupão de desconto. Mínimo: <strong>{minRedeem} pontos</strong> ({(minRedeem * valuePerPoint).toFixed(2)}€).
+                      Troque os seus pontos por um cupão de desconto. Mínimo: <strong>{minRedeem} pontos</strong> ({formatStorePrice(minRedeem * valuePerPoint)}).
                     </p>
                     <div className="flex gap-2">
                       <div className="flex-1 space-y-1">
@@ -139,7 +140,7 @@ export default function StoreLoyaltyPage() {
                     </div>
                     {redeemAmount && parseInt(redeemAmount) > 0 && (
                       <p className="text-xs text-muted-foreground">
-                        Receberá um cupão de <strong>{(parseInt(redeemAmount) * valuePerPoint).toFixed(2)}€</strong>
+                        Receberá um cupão de <strong>{formatStorePrice(parseInt(redeemAmount) * valuePerPoint)}</strong>
                       </p>
                     )}
                     {!canRedeem && balance > 0 && (

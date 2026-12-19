@@ -1,3 +1,4 @@
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -125,8 +126,7 @@ export function useStoreProductRelations(params: {
         new Set(approved.map((r: RawProduct) => r["target_product_id"] as string)),
       );
 
-      const { data: targets } = await supabase
-        .from("products")
+      const { data: targets } = await publicStoreProducts()
         .select(PRODUCT_FIELDS)
         .in("id", targetIds)
         .eq("store_published", true)

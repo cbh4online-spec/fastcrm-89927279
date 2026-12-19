@@ -1,10 +1,10 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, Package, Repeat2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
-import { formatMoney } from "@/lib/money";
 import type { CartUnavailableItem } from "@/hooks/useStoreCartOffers";
 import { lineIdOf } from "@/stores/useStoreCartStore";
 
@@ -98,7 +98,7 @@ export function StoreCartStockGuard({ unavailable, onResolved }: StoreCartStockG
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-1 text-xs font-medium">{alt.name}</p>
                       <div className="mt-0.5 flex items-center gap-2">
-                        <span className="text-xs font-semibold text-primary">€{formatMoney(alt.price)}</span>
+                        <span className="text-xs font-semibold text-primary">{formatStorePrice(alt.price)}</span>
                         <StoreVatLabel className="text-[10px]" />
                         {alt.intent === "downsell" && (
                           <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">

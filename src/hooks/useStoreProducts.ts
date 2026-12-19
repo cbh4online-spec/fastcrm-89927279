@@ -1,3 +1,4 @@
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 import { formatStoreTitle } from "@/lib/store/displayTitle";
 import { findStoreProductIdsByTag } from "@/hooks/store/useStoreProductTags";
 import { sortRecommended, type RankableProduct } from "@/lib/store/recommendedRank";
@@ -85,6 +86,33 @@ interface UseStoreProductsOptions {
 
 type VariantSearchMatch = { product_id: string; sku: string | null };
 
+/**
+ * Pesquisa da loja: cada palavra (2+ letras) tem de aparecer no nome, SKU, código de barras,
+ * descrição curta, etiquetas ou SKU de variante, em qualquer ordem e sem distinguir acentos.
+ * Devolve os IDs por relevância (SKU exato primeiro). `null` = pesquisa indisponível, e a
+ * loja volta ao filtro por frase inteira em vez de ficar sem resultados.
+ */
+async function searchStoreProductIds(workspaceId: string | undefined, term: string): Promise<string[] | null> {
+  if (!workspaceId || !term) return null;
+  try {
+    const { data, error } = await (supabase as any).rpc("search_public_store_products", {
+      p_workspace_id: workspaceId,
+      p_term: term,
+    });
+    if (error || !Array.isArray(data)) return null;
+    return (data as Array<{ product_id?: unknown }>)
+      .map((row) => row.product_id)
+      .filter((id): id is string => typeof id === "string");
+  } catch {
+    return null;
+  }
+}
+
+function sortBySearchRank<T extends { id: string }>(rows: T[], rankedIds: string[]): T[] {
+  const position = new Map(rankedIds.map((id, index) => [id, index]));
+  return [...rows].sort((a, b) => (position.get(a.id) ?? Infinity) - (position.get(b.id) ?? Infinity));
+}
+
 async function findVariantReferences(workspaceId: string | undefined, search?: string): Promise<VariantSearchMatch[]> {
   const normalizedSearch = normalizeStorefrontSearchTerm(search);
   if (!workspaceId || !normalizedSearch) return [];
@@ -155,9 +183,12 @@ export function useStoreProducts({ workspaceId, categoryId, category, search, fe
     queryFn: async () => {
       const normalizedSearch = normalizeStorefrontSearchTerm(search);
       const variantMatches = await findVariantReferences(workspaceId, normalizedSearch);
-      const tagMatchIds = await findStoreProductIdsByTag(workspaceId, normalizedSearch);
-      let query = supabase
-        .from("products")
+      const rankedIds = normalizedSearch ? await searchStoreProductIds(workspaceId, normalizedSearch) : null;
+      if (rankedIds && rankedIds.length === 0) return [];
+      const tagMatchIds = rankedIds ? [] : await findStoreProductIdsByTag(workspaceId, normalizedSearch);
+      // Com pesquisa e sem ordenação escolhida, a ordem é a relevância (SKU exato primeiro).
+      const byRelevance = !!rankedIds && !sortBy;
+      let query = publicStoreProducts()
         .select(STORE_LIST_SELECT)
         .eq("workspace_id", workspaceId!)
         .eq("store_published", true)
@@ -170,7 +201,9 @@ export function useStoreProducts({ workspaceId, categoryId, category, search, fe
         query = query.eq("category", category);
       }
 
-      if (normalizedSearch) {
+      if (rankedIds) {
+        query = query.in("id", rankedIds);
+      } else if (normalizedSearch) {
         query = query.or(buildStorefrontProductSearchFilter(normalizedSearch, [...new Set([...variantMatches.map((match) => match.product_id), ...tagMatchIds])]));
       }
 
@@ -196,11 +229,16 @@ export function useStoreProducts({ workspaceId, categoryId, category, search, fe
         query = query.order("store_sort_order", { ascending: true }).order("name", { ascending: true });
       }
 
-      if (limit) query = query.limit(limit);
+      if (limit && !byRelevance) query = query.limit(limit);
 
       const { data, error } = await query;
       if (error) throw error;
-      return withDisplayTitles(addMatchedReferences((data || []) as unknown as StoreProduct[], normalizedSearch, variantMatches));
+      let rows = (data || []) as unknown as StoreProduct[];
+      if (byRelevance) {
+        rows = sortBySearchRank(rows, rankedIds);
+        if (limit) rows = rows.slice(0, limit);
+      }
+      return withDisplayTitles(addMatchedReferences(rows, normalizedSearch, variantMatches));
     },
     enabled: !!workspaceId,
   });
@@ -229,12 +267,12 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
     queryFn: async ({ pageParam = 0 }) => {
       const normalizedSearch = normalizeStorefrontSearchTerm(search);
       const variantMatches = await findVariantReferences(workspaceId, normalizedSearch);
-      // Etiquetas: a pesquisa da loja também encontra produtos pela etiqueta.
-      const tagMatchIds = await findStoreProductIdsByTag(workspaceId, normalizedSearch);
+      const rankedIds = normalizedSearch ? await searchStoreProductIds(workspaceId, normalizedSearch) : null;
+      // Etiquetas: só no filtro antigo (a pesquisa nova já as inclui).
+      const tagMatchIds = rankedIds ? [] : await findStoreProductIdsByTag(workspaceId, normalizedSearch);
       const categoryIds = categoryId ? await resolveCategoryFilterIds(workspaceId!, categoryId) : null;
       const base = (select: string, withCount = false) => {
-        let q = supabase
-          .from("products")
+        let q = publicStoreProducts()
           .select(select, withCount ? { count: "exact" } : undefined)
           .eq("workspace_id", workspaceId!)
           .eq("store_published", true)
@@ -242,7 +280,8 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
           .eq("status", "active");
         if (categoryIds) q = q.in("store_category_id", categoryIds);
         else if (category) q = q.eq("category", category);
-        if (normalizedSearch) q = q.or(buildStorefrontProductSearchFilter(normalizedSearch, [...new Set([...variantMatches.map((m) => m.product_id), ...tagMatchIds])]));
+        if (rankedIds) q = q.in("id", rankedIds);
+        else if (normalizedSearch) q = q.or(buildStorefrontProductSearchFilter(normalizedSearch, [...new Set([...variantMatches.map((m) => m.product_id), ...tagMatchIds])]));
         if (featured) q = q.eq("store_featured", true);
         if (minPrice !== undefined) q = q.gte("base_price", minPrice);
         if (maxPrice !== undefined) q = q.lte("base_price", maxPrice);
@@ -261,7 +300,8 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
         return index.order("id", { ascending: true });
       });
       let ordered = idx;
-      if (!sortBy) ordered = sortRecommended(ordered);
+      // Com pesquisa, a ordem por omissão é a relevância; sem pesquisa, «Recomendados».
+      if (!sortBy) ordered = rankedIds ? sortBySearchRank(ordered, rankedIds) : sortRecommended(ordered);
 
       const from = pageParam * PAGE_SIZE;
       const pageIds = ordered.slice(from, from + PAGE_SIZE).map((p) => p.id);
@@ -296,8 +336,7 @@ function useStoreFacetRows<T>(workspaceId: string | undefined, select: (rows: Fa
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const { rows } = await fetchAllRows<FacetRow & { id: string }>((withCount) =>
-        supabase
-          .from("products")
+        publicStoreProducts()
           .select("id, store_category_id, brand, workspace_id", withCount ? { count: "exact" } : undefined)
           .eq("workspace_id", workspaceId!)
           .eq("store_published", true)
@@ -334,8 +373,7 @@ export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId
     queryFn: async () => {
       if (!productIdOrSlug || !workspaceId) return null;
 
-      let query = supabase
-        .from("products")
+      let query = publicStoreProducts()
         .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url")
         .eq("store_published", true)
         .eq("ai_commerce_gate_blocked", false)
@@ -355,8 +393,7 @@ export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId
 
       // Fallback: links antigos/truncados — resolve por prefixo do slug
       if (!UUID_RE.test(productIdOrSlug) && productIdOrSlug.length >= 8) {
-        let fallback = supabase
-          .from("products")
+        let fallback = publicStoreProducts()
           .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url")
           .eq("store_published", true)
         .eq("ai_commerce_gate_blocked", false)

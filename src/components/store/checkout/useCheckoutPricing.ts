@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useMemo, useState, useEffect } from "react";
 import { isValidPtPostalCode } from "@/lib/store/storeShipping";
 import { supabase } from "@/integrations/supabase/client";
@@ -108,7 +109,7 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
       if (data.max_uses && (data.used_count ?? 0) >= data.max_uses) { toast.error("Cupão esgotado"); return; }
       if (data.valid_until && new Date(data.valid_until) < new Date()) { toast.error("Cupão expirado"); return; }
       if (data.min_order_amount && subtotal < data.min_order_amount) {
-        toast.error(`Encomenda mínima de €${Number(data.min_order_amount).toFixed(2)}`);
+        toast.error(`Encomenda mínima de ${formatStorePrice(Number(data.min_order_amount))}`);
         return;
       }
 

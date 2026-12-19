@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { Search, X, Clock, ArrowRight } from "lucide-react";
@@ -191,7 +192,7 @@ export function StoreSearchAutocomplete({ workspaceSlug, onSearch, onClose }: St
                              Ref. {product.matched_reference || product.sku}
                            </p>
                          )}
-                        <p className="text-xs text-muted-foreground">€{product.base_price.toFixed(2)} <StoreVatLabel /></p>
+                        <p className="text-xs text-muted-foreground">{formatStorePrice(product.base_price)} <StoreVatLabel /></p>
                       </div>
                       <ArrowRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     </button>

@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { motion, AnimatePresence } from "framer-motion";
+import { useScrolledPast } from "@/hooks/store/useScrolledPast";
 import { ShoppingBag, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
@@ -23,19 +24,8 @@ export function StoreStickyAddToCart({
   onAddToCart,
   triggerRef,
 }: StoreStickyAddToCartProps) {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = triggerRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(!entry!.isIntersecting),
-      { threshold: 0 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [triggerRef]);
+  // Só aparece depois de o botão principal ter saído do ecrã por cima.
+  const visible = useScrolledPast(triggerRef);
 
   return (
     <AnimatePresence>
@@ -45,7 +35,7 @@ export function StoreStickyAddToCart({
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: -60, opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed top-16 left-0 right-0 z-40 border-b bg-background/95 backdrop-blur-lg shadow-xs"
+          className="fixed top-16 left-0 right-0 z-40 hidden lg:block border-b bg-background/95 backdrop-blur-lg shadow-xs"
         >
           <div className="container mx-auto px-4 py-2.5 flex items-center gap-3">
             {image ? (
@@ -57,7 +47,7 @@ export function StoreStickyAddToCart({
             )}
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">{name}</p>
-              <p className="text-sm font-bold text-primary">€{price.toFixed(2)}</p>
+              <p className="text-sm font-bold text-primary">{formatStorePrice(price)}</p>
             </div>
             <Button
               size="sm"

@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Copy, Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -42,7 +43,7 @@ export function CheckoutBankTransferInfo({ bankDetails, orderTotal, orderNumber 
         {bankDetails.bic_swift && (
           <Row label="BIC/SWIFT" value={bankDetails.bic_swift} onCopy={copyToClipboard} mono />
         )}
-        <Row label="Montante" value={`€${orderTotal}`} />
+        <Row label="Montante" value={formatStorePrice(orderTotal)} />
         {orderNumber && (
           <Row label="Referência" value={orderNumber} onCopy={copyToClipboard} mono />
         )}
