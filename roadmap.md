@@ -182,4 +182,5 @@
 - [x] Ligar a entrada com a conta FastCRM: sessão guardada cifrada e renovada sozinha, escolha do espaço de trabalho, sair, mensagens em português (dados errados, sem ligação, sessão expirada). Verificado: leituras recusam pedidos sem sessão, uma conta de fora não recebe dados de um espaço alheio, entrada/sair/reabrir no Quick view.
 - [x] Confirmado com a conta `jorge.cardoso@digital4ads.pt` (9 espaços) no Quick view: Hoje, Leads e Tarefas do espaço METODOPARE iguais aos dados do FastCRM. Causa do 404 em `/api/public/*` na pré-visualização: a construção falhava porque a parte de servidor tinha 67,1 MB (limite 64 MiB); as rotas passaram a deixar o código das páginas fora do servidor (`src/lib/ssr-page-stub.ts`), que ficou com 9,4 MB. Uma rota nova tem de usar o mesmo padrão.
 - [ ] Depois da entrada: abrir uma lead/tarefa, concluir tarefas, marcar lead como vista, e eliminação de conta dentro da app (exigência da App Store).
+- [ ] Ligar a conta App Store Connect ao projeto (envio para o TestFlight) — o cartão de ligação foi fechado sem ligar em 2026-12-19; aguarda que o dono conclua a ligação.
 
