@@ -95,7 +95,10 @@ export interface ConversationFilters {
   lastMessageDirection?: "inbound" | "outbound" | undefined;
 }
 
-export function useConversations(filters?: ConversationFilters) {
+/** Primeiras conversas pedidas à parte, para a lista aparecer antes da leitura completa. */
+export const CONVERSATIONS_FIRST_PAGE = 40;
+
+export function useConversations(filters?: ConversationFilters, options?: { fastFirstPage?: boolean }) {
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
   const queryClient = useQueryClient();
@@ -143,9 +146,7 @@ export function useConversations(filters?: ConversationFilters) {
     };
   }, [currentWorkspace?.id, queryClient]);
 
-  return useQuery({
-    queryKey: ["conversations", currentWorkspace?.id, filters],
-    queryFn: async () => {
+  const fetchList = async (firstPageOnly: boolean) => {
       if (!currentWorkspace) return [];
 
       let query = workspaceClient
@@ -184,6 +185,8 @@ export function useConversations(filters?: ConversationFilters) {
       if (filters?.lastMessageDirection) {
         query = query.eq("last_message_direction", filters.lastMessageDirection);
       }
+
+      if (firstPageOnly) query = query.limit(CONVERSATIONS_FIRST_PAGE);
 
       const { data: convData, error: convError } = await query;
       if (convError) throw convError;
@@ -252,7 +255,8 @@ export function useConversations(filters?: ConversationFilters) {
           !!c.external_thread_id,
       );
 
-      if (needsResolution) {
+      // A primeira página não dispara o resolvedor: a leitura completa decide com tudo carregado.
+      if (needsResolution && !firstPageOnly) {
         const wsId = currentWorkspace.id;
         const dedupKey = `__inbox_resolve_${wsId}`;
         const w = window as unknown as Record<string, number>;
@@ -272,9 +276,36 @@ export function useConversations(filters?: ConversationFilters) {
       }
 
       return conversationsWithOpps as Conversation[];
-    },
+  };
+
+  const fullQuery = useQuery({
+    queryKey: ["conversations", currentWorkspace?.id, filters],
+    queryFn: () => fetchList(false),
     enabled: !!currentWorkspace,
   });
+
+  // Leitura pequena e rápida, só enquanto a completa ainda não chegou. A chave fica fora de
+  // ["conversations", …] para as atualizações em tempo real não a repetirem.
+  const firstPageQuery = useQuery({
+    queryKey: ["conversations-first-page", currentWorkspace?.id, filters],
+    queryFn: () => fetchList(true),
+    enabled: !!currentWorkspace && !!options?.fastFirstPage && fullQuery.data === undefined && !fullQuery.isError,
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+  });
+
+  const isPartial = !!options?.fastFirstPage && fullQuery.data === undefined && firstPageQuery.data !== undefined;
+  return {
+    data: isPartial ? firstPageQuery.data : fullQuery.data,
+    isLoading: fullQuery.isLoading && !isPartial,
+    /** Verdadeiro enquanto só as primeiras conversas chegaram. */
+    isPartial,
+    error: fullQuery.error,
+    isError: fullQuery.isError,
+    isFetching: fullQuery.isFetching,
+    refetch: fullQuery.refetch,
+  };
 }
 
 export function useConversation(id: string | undefined) {

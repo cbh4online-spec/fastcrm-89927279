@@ -170,6 +170,9 @@ const channelLabels: Partial<Record<ConversationChannel | "all", string>> = {
 
 type SimplifiedTab = "requires_response" | "follow_up" | "active" | "resolved";
 
+/** Linhas desenhadas de cada vez na lista de conversas. */
+const RENDER_STEP = 40;
+
 interface ConversationListProps {
   selectedId: string | null;
   onSelect: (id: string) => void;
@@ -367,12 +370,12 @@ export function ConversationList({
     if (mapped) setActiveTab(mapped);
   }, [categoryFilter]);
 
-  const { data: conversations, isLoading } = useConversations({
+  const { data: conversations, isLoading, isPartial } = useConversations({
     status: getStatusFromCategory(),
     // Com filtro controlado, o canal vem só de channelFilter (o endereço já foi passado para lá).
     channel: effectiveChannelFilter || (onChannelChange ? undefined : defaultChannel) || undefined,
     lastMessageDirection: categoryFilter === "sent" ? "outbound" : undefined,
-  });
+  }, { fastFirstPage: true });
   const deleteConversations = useDeleteConversations();
 
   // Contagens dos botões: exatas, no servidor, com os mesmos filtros de estado da lista
@@ -503,6 +506,29 @@ export function ConversationList({
     });
     return filtered;
   }, [tabFilteredConversations, pinnedIds]);
+
+  // Só as linhas perto do ecrã são desenhadas; as seguintes entram ao fazer scroll.
+  // A conversa aberta fica sempre incluída, para continuar destacada.
+  const [renderCount, setRenderCount] = useState(RENDER_STEP);
+  const renderSentinelRef = useRef<HTMLDivElement | null>(null);
+  const visibleConversations = useMemo(() => {
+    const selectedIndex = selectedId ? processedConversations.findIndex((c) => c.id === selectedId) : -1;
+    return processedConversations.slice(0, Math.max(renderCount, selectedIndex + 1));
+  }, [processedConversations, renderCount, selectedId]);
+  const hasMoreToRender = visibleConversations.length < processedConversations.length;
+  useEffect(() => {
+    const node = renderSentinelRef.current;
+    if (!node || !hasMoreToRender) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setRenderCount((n) => n + RENDER_STEP);
+      },
+      { rootMargin: "600px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMoreToRender, visibleConversations.length]);
+
   const { data: pauseById } = useLeadsContactPause((processedConversations ?? []).map((c: any) => c.lead?.id ?? c.lead_id));
 
   const toggleSelect = (id: string, e: React.MouseEvent) => {
@@ -741,7 +767,7 @@ export function ConversationList({
           {/* Conversation count + controls */}
           <div className="flex items-center justify-between">
             <span className="text-[11px] text-muted-foreground">
-              {processedConversations.length} conversa(s)
+              {isPartial || isLoading ? "A carregar conversas…" : `${processedConversations.length} conversa(s)`}
             </span>
             <div className="flex items-center gap-1">
               {(tagOptions.length > 0 || tagFilter.length > 0) && (
@@ -913,7 +939,7 @@ export function ConversationList({
             </div>
           ) : (
             <div className="divide-y divide-border/50">
-              {processedConversations.map((conv, idx) => {
+              {visibleConversations.map((conv, idx) => {
                 const ChannelIcon = channelIcons[conv.channel];
                 const groupName = groupDisplayName(conv as any);
                 const groupKey = groupName ? conversationGroupKey(conv as any) : null;
@@ -1259,6 +1285,7 @@ export function ConversationList({
                   </div>
                 );
               })}
+              {hasMoreToRender && <div ref={renderSentinelRef} className="h-px" aria-hidden="true" />}
             </div>
           )}
         </ScrollArea>

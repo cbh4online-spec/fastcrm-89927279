@@ -1,0 +1,2 @@
+# Inbox rules
+- The inbox list (`ConversationList`) paints from a small first-page read (`useConversations(filters, { fastFirstPage: true })`, key `conversations-first-page`, off once the full read arrives) and draws rows in steps of `RENDER_STEP` on scroll, always including the open conversation, because the full 1000-row read and render delayed the first conversations by seconds; counts and bulk actions keep using the full list.
