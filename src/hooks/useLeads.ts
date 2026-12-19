@@ -287,6 +287,10 @@ export function useCreateLead() {
         .single();
 
       if (error) {
+        // Regra da base de dados: o telefone já pertence a uma lead ativa deste workspace.
+        if (error.code === "23505" && (error.message || "").includes("lead ativa com este telefone")) {
+          throw new Error(`DUPLICATE_PHONE:${error.message}`);
+        }
         if (error.code === "23505" && (error.message || "").includes("email")) {
           throw new Error("DUPLICATE_EMAIL");
         }
@@ -331,6 +335,8 @@ export function useCreateLead() {
       console.error("Error creating lead:", error);
       if (error.message === "DUPLICATE_EMAIL") {
         toast.error("Já existe um lead com este email neste workspace.");
+      } else if (error.message.startsWith("DUPLICATE_PHONE:")) {
+        toast.error(error.message.slice("DUPLICATE_PHONE:".length));
       }
     },
   });

@@ -56233,6 +56233,57 @@ export type Database = {
         }
         Relationships: []
       }
+      lead_dedupe_settings: {
+        Row: {
+          created_at: string
+          phone_dedupe_enabled: boolean
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          phone_dedupe_enabled?: boolean
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          phone_dedupe_enabled?: boolean
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_dedupe_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_dedupe_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "lead_dedupe_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_dedupe_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lead_duplicate_group_items: {
         Row: {
           created_at: string
@@ -56332,6 +56383,151 @@ export type Database = {
           },
           {
             foreignKeyName: "lead_duplicate_groups_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_duplicate_review: {
+        Row: {
+          decided_at: string | null
+          decided_by: string | null
+          decision: string | null
+          decision_notes: string | null
+          generated_at: string
+          id: string
+          lead_count: number
+          lead_ids: string[]
+          leads: NonNullable<Json>
+          norm_phone: string
+          phone: string | null
+          reason: string
+          resolved_at: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string | null
+          decision_notes?: string | null
+          generated_at?: string
+          id?: string
+          lead_count?: number
+          lead_ids?: string[]
+          leads?: NonNullable<Json>
+          norm_phone: string
+          phone?: string | null
+          reason: string
+          resolved_at?: string | null
+          workspace_id: string
+        }
+        Update: {
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string | null
+          decision_notes?: string | null
+          generated_at?: string
+          id?: string
+          lead_count?: number
+          lead_ids?: string[]
+          leads?: NonNullable<Json>
+          norm_phone?: string
+          phone?: string | null
+          reason?: string
+          resolved_at?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_duplicate_review_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_duplicate_review_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "lead_duplicate_review_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_duplicate_review_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_duplicate_skips: {
+        Row: {
+          attempted: NonNullable<Json>
+          created_at: string
+          existing_lead_id: string | null
+          id: string
+          norm_phone: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempted?: NonNullable<Json>
+          created_at?: string
+          existing_lead_id?: string | null
+          id?: string
+          norm_phone: string
+          workspace_id: string
+        }
+        Update: {
+          attempted?: NonNullable<Json>
+          created_at?: string
+          existing_lead_id?: string | null
+          id?: string
+          norm_phone?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_duplicate_skips_existing_lead_id_fkey"
+            columns: ["existing_lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_duplicate_skips_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_duplicate_skips_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "lead_duplicate_skips_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_duplicate_skips_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces_public"
@@ -56684,6 +56880,135 @@ export type Database = {
           },
         ]
       }
+      lead_merge_log: {
+        Row: {
+          batch_id: string
+          details: NonNullable<Json>
+          id: string
+          merged_at: string
+          moved: NonNullable<Json>
+          norm_phone: string
+          principal_before: NonNullable<Json>
+          principal_lead_id: string
+          secondary_before: NonNullable<Json>
+          secondary_lead_id: string
+          undone_at: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id: string
+          details?: NonNullable<Json>
+          id?: string
+          merged_at?: string
+          moved?: NonNullable<Json>
+          norm_phone: string
+          principal_before?: NonNullable<Json>
+          principal_lead_id: string
+          secondary_before?: NonNullable<Json>
+          secondary_lead_id: string
+          undone_at?: string | null
+          workspace_id: string
+        }
+        Update: {
+          batch_id?: string
+          details?: NonNullable<Json>
+          id?: string
+          merged_at?: string
+          moved?: NonNullable<Json>
+          norm_phone?: string
+          principal_before?: NonNullable<Json>
+          principal_lead_id?: string
+          secondary_before?: NonNullable<Json>
+          secondary_lead_id?: string
+          undone_at?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_merge_log_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_merge_log_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "lead_merge_log_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_merge_log_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_merge_runs: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          result: NonNullable<Json>
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          result?: NonNullable<Json>
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          result?: NonNullable<Json>
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_merge_runs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_merge_runs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "lead_merge_runs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_merge_runs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lead_qualification_rules: {
         Row: {
           actions: NonNullable<Json>
@@ -56970,6 +57295,7 @@ export type Database = {
           legal_nature: string | null
           linkedin_url: string | null
           longitude: number | null
+          merged_into_lead_id: string | null
           name: string
           nif_country: string | null
           notes: string | null
@@ -57112,6 +57438,7 @@ export type Database = {
           legal_nature?: string | null
           linkedin_url?: string | null
           longitude?: number | null
+          merged_into_lead_id?: string | null
           name: string
           nif_country?: string | null
           notes?: string | null
@@ -57253,6 +57580,7 @@ export type Database = {
           legal_nature?: string | null
           linkedin_url?: string | null
           longitude?: number | null
+          merged_into_lead_id?: string | null
           name?: string
           nif_country?: string | null
           notes?: string | null
@@ -57296,6 +57624,13 @@ export type Database = {
           youtube_url?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "leads_merged_into_lead_id_fkey"
+            columns: ["merged_into_lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "leads_prospecting_profile_id_fkey"
             columns: ["prospecting_profile_id"]
@@ -118646,6 +118981,20 @@ export type Database = {
         }
         Returns: Json
       }
+      _lead_merge_apply: {
+        Args: {
+          p_batch: string
+          p_norm_phone: string
+          p_principal: string
+          p_secondaries: string[]
+          p_workspace: string
+        }
+        Returns: Json
+      }
+      _lead_merge_require_privileged: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       _product_enrichment_apply: {
         Args: {
           _actor: string
@@ -120332,8 +120681,40 @@ export type Database = {
         Args: { p_campaign: string; p_form: string }
         Returns: string
       }
+      lead_dedupe_classify: {
+        Args: { p_workspace: string }
+        Returns: {
+          group_class: string
+          is_principal: boolean
+          lead_count: number
+          lead_id: string
+          norm_phone: string
+          review_reason: string
+        }[]
+      }
+      lead_dedupe_name_generic: { Args: { p_name: string }; Returns: boolean }
+      lead_dedupe_name_norm: { Args: { p_name: string }; Returns: string }
+      lead_dedupe_names_safe: { Args: { p_names: string[] }; Returns: boolean }
+      lead_dedupe_selftest: { Args: { p_workspace: string }; Returns: Json }
+      lead_duplicate_review_refresh: {
+        Args: { p_workspace: string }
+        Returns: number
+      }
+      lead_find_existing: {
+        Args: { p_email: string; p_phone: string; p_workspace: string }
+        Returns: {
+          id: string
+          matched_by: string
+          name: string
+        }[]
+      }
       lead_is_arrival_source: { Args: { p_source: string }; Returns: boolean }
       lead_is_inbound_request: { Args: { p_source: string }; Returns: boolean }
+      lead_merge_safe_groups: {
+        Args: { p_dry_run: boolean; p_limit: number; p_workspace: string }
+        Returns: Json
+      }
+      lead_merge_undo: { Args: { p_log_id: string }; Returns: Json }
       lead_possible_duplicates: { Args: { p_lead: string }; Returns: Json }
       lead_register_first_contact: {
         Args: { p_at: string; p_lead: string; p_workspace: string }

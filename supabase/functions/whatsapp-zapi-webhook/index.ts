@@ -12,6 +12,7 @@ import { resolveZapiTargetWorkspace } from '../_shared/zapiSharedInstanceRouting
 import { parseZapiChatIdentity, zapiContactName } from '../_shared/zapiChatIdentity.ts';
 import { resolveZapiInstancePhone } from '../_shared/zapiInstancePhone.ts';
 import { extractZapiContent, zapiContentPayload, zapiDatabaseType, ZAPI_CONTENT_VERSION } from '../_shared/zapiMessageContent.ts';
+import { existingLeadIdFromPhoneConflict, findExistingLead, whatsappDigitsToPhone } from '../_shared/leadLookup.ts';
 
 
 function jsonRes(body: Record<string, unknown>, status = 200) {
@@ -274,13 +275,21 @@ Deno.serve(async (req) => {
     // Find or create lead (only for DMs from unknown numbers, never for groups)
     let leadId: string | null = null;
     if (!isGroup && direction === 'inbound' && senderPhone) {
-      const { data: existingLead } = await admin
-        .from('leads')
-        .select('id')
-        .eq('workspace_id', targetWorkspaceId)
-        .or(`phone.eq.${senderPhone},phone.eq.+${senderPhone}`)
-        .limit(1)
-        .maybeSingle();
+      // Telefone normalizado: encontra a lead mesmo que o número esteja gravado
+      // com espaços, sem indicativo ou com 00 (e segue leads fundidas até à principal).
+      const found = await findExistingLead(admin, targetWorkspaceId, { phone: whatsappDigitsToPhone(senderPhone) });
+      if (found.error) console.warn(`[zapi-webhook] lead lookup failed: ${found.error}`);
+      let existingLead: { id: string } | null = found.lead;
+      if (!existingLead) {
+        const { data } = await admin
+          .from('leads')
+          .select('id')
+          .eq('workspace_id', targetWorkspaceId)
+          .or(`phone.eq.${senderPhone},phone.eq.+${senderPhone}`)
+          .limit(1)
+          .maybeSingle();
+        existingLead = data ?? null;
+      }
 
       if (existingLead) {
         leadId = existingLead.id;
@@ -299,6 +308,9 @@ Deno.serve(async (req) => {
         if (!leadErr) {
           leadId = newLead.id;
           console.log(`[zapi-webhook] LEAD_CREATED id=${leadId} phone=${senderPhone}`);
+        } else {
+          // A base de dados recusou por o telefone já pertencer a uma lead ativa: usa essa.
+          leadId = existingLeadIdFromPhoneConflict(leadErr);
         }
       }
     }

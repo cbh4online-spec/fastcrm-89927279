@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { fetchGoogleBusy, overlapsBusy, type BusyInterval } from "../_shared/googleBusy.ts";
+import { existingLeadIdFromPhoneConflict, findExistingLead } from "../_shared/leadLookup.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -367,13 +368,20 @@ async function handleSaveLead(supabase: any, body: any, headers: Record<string, 
   const trimmedEmail = guest_email.trim().toLowerCase();
   let existingMatch: { type: string; name: string; id: string } | null = null;
 
-  const { data: existingLead } = await supabase
-    .from("leads")
-    .select("id, name")
-    .eq("workspace_id", page.workspace_id)
-    .ilike("email", trimmedEmail)
-    .limit(1)
-    .maybeSingle();
+  // Lead existente por email ou por telefone em qualquer formato (segue leads fundidas).
+  const found = await findExistingLead(supabase, page.workspace_id, { email: trimmedEmail, phone: guest_phone });
+  if (found.error) console.warn("[BOOKING] lead lookup failed:", found.error);
+  let existingLead: { id: string; name: string } | null = found.lead;
+  if (!existingLead) {
+    const { data } = await supabase
+      .from("leads")
+      .select("id, name")
+      .eq("workspace_id", page.workspace_id)
+      .ilike("email", trimmedEmail)
+      .limit(1)
+      .maybeSingle();
+    existingLead = data ?? null;
+  }
 
   if (existingLead) {
     existingMatch = { type: "lead", name: existingLead.name, id: existingLead.id };
@@ -418,13 +426,23 @@ async function handleSaveLead(supabase: any, body: any, headers: Record<string, 
 
     if (newLeadErr) {
       if (newLeadErr.code === "23505" || newLeadErr.message?.includes("unique")) {
-        const { data: dupLead } = await supabase
-          .from("leads")
-          .select("id, name")
-          .eq("workspace_id", page.workspace_id)
-          .ilike("email", trimmedEmail)
-          .limit(1)
-          .maybeSingle();
+        // Telefone já pertence a uma lead ativa (regra da base de dados) ou email repetido.
+        const phoneOwnerId = existingLeadIdFromPhoneConflict(newLeadErr);
+        let dupLead: { id: string; name: string } | null = null;
+        if (phoneOwnerId) {
+          const { data } = await supabase.from("leads").select("id, name").eq("id", phoneOwnerId).maybeSingle();
+          dupLead = data ?? null;
+        }
+        if (!dupLead) {
+          const { data } = await supabase
+            .from("leads")
+            .select("id, name")
+            .eq("workspace_id", page.workspace_id)
+            .ilike("email", trimmedEmail)
+            .limit(1)
+            .maybeSingle();
+          dupLead = data ?? null;
+        }
         if (dupLead) {
           existingMatch = { type: "lead", name: dupLead.name, id: dupLead.id };
         }
@@ -555,13 +573,18 @@ async function handleConfirmBooking(supabase: any, body: any, headers: Record<st
   // Fallback: search by email if not resolved from booking_lead
   if (!crmLeadId && !crmContactId && guest_email) {
     const trimmedEmail = guest_email.trim().toLowerCase();
-    const { data: existingLead } = await supabase
-      .from("leads")
-      .select("id")
-      .eq("workspace_id", page.workspace_id)
-      .ilike("email", trimmedEmail)
-      .limit(1)
-      .maybeSingle();
+    const found = await findExistingLead(supabase, page.workspace_id, { email: trimmedEmail, phone: guest_phone });
+    let existingLead: { id: string } | null = found.lead;
+    if (!existingLead) {
+      const { data } = await supabase
+        .from("leads")
+        .select("id")
+        .eq("workspace_id", page.workspace_id)
+        .ilike("email", trimmedEmail)
+        .limit(1)
+        .maybeSingle();
+      existingLead = data ?? null;
+    }
 
     if (existingLead) {
       crmLeadId = existingLead.id;
