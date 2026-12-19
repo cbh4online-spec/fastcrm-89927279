@@ -18,6 +18,11 @@ import {
 } from "lucide-react";
 import { useProductPdfExport } from "@/hooks/useProductPdfExport";
 
+// Só campos de montra: um visitante sem sessão não pode ler custos nem margens,
+// por isso pedir "*" falha no servidor.
+const PUBLIC_SHEET_FIELDS =
+  "id, workspace_id, name, base_price, currency, category, short_description, commercial_description, benefits, conditions, images, primary_image_index, sku, sheet_slug, sheet_published, workspace:workspaces(id, name)" as const;
+
 export default function PublicProductSheet() {
   const { slug } = useParams<{ slug: string }>();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -33,7 +38,7 @@ export default function PublicProductSheet() {
       // Try by sheet_slug first (published products)
       const { data: bySlug } = await supabase
         .from("products")
-        .select(`*, workspace:workspaces(id, name)`)
+        .select(PUBLIC_SHEET_FIELDS)
         .eq("sheet_slug", slug)
         .eq("sheet_published", true)
         .maybeSingle();
@@ -44,7 +49,7 @@ export default function PublicProductSheet() {
       if (isUuid) {
         const { data: byId, error: idError } = await supabase
           .from("products")
-          .select(`*, workspace:workspaces(id, name)`)
+          .select(PUBLIC_SHEET_FIELDS)
           .eq("id", slug)
           .maybeSingle();
 

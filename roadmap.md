@@ -186,7 +186,9 @@
 
 ## Ficha pública da loja (pedido 2026-12-19)
 - [x] Vista pública `public_store_products` sem custos; montra, pesquisa, carrinho, feeds, sitemap e metadados leem dela (4 funções publicadas).
-- [ ] Fechar a leitura direta de `products` por visitantes (hoje `select=direct_cost` com a chave pública ainda responde): só depois de publicar o site, porque a versão no ar lê a tabela e o cartão de produto pede todos os campos. Depois: tirar também o acesso a contas com sessão que não são membros (portal de cliente, parceiros e fichas partilhadas ainda leem a tabela).
+- [x] Leitura direta de `products` por visitantes fechada em 2026-12-19 (antes de publicar, a pedido): sem sessão só respondem as colunas de montra; `select=direct_cost` e `select=*` dão erro de permissão; catálogo interno, estatísticas e catálogo de parceiros fechados a visitantes.
+- [ ] Publicar o site: até lá, as páginas da loja no ar que pedem todos os campos dos produtos não carregam (aguarda o dono).
+- [ ] Tirar o acesso aos custos a contas com sessão que não são membros da loja (portal de cliente, parceiros e fichas partilhadas ainda leem a tabela) — aguarda decisão do dono.
 - [x] Título/descrição SEO da ficha, preços em formato português, texto sem «instalar», pesquisa por palavras, barra fixa só depois do botão principal.
 - [x] Correções da revisão verificadas: rótulos de proposta nos cartões/listas, pesquisa completa (2 096 resultados; sugestões limitadas a 150) e carrinho digital sem prazos. 11 testes passam; botão e tipo digital simulados apenas no navegador, sem alterar produtos ou definições reais.
 - Avisos adicionais observados no teste: fidelização tenta ler o slug `ajax` como UUID; leitura pública de perguntas/respostas (`product_qa`) sem permissão; registo de visita devolve 400. Não alterados nesta revisão.
