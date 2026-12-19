@@ -5,7 +5,7 @@ import { sortRecommended, type RankableProduct } from "@/lib/store/recommendedRa
 import { useMemo } from "react";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchAllRows } from "@/lib/supabase/fetchAllRows";
+import { fetchAllRows, chunk } from "@/lib/supabase/fetchAllRows";
 import { descendantIds, countByVisibleRoot, visibleRoots, visibleCategoryIds, type CategoryNode } from "@/lib/store/categoryTree";
 import {
   buildStorefrontProductSearchFilter,
@@ -95,11 +95,14 @@ type VariantSearchMatch = { product_id: string; sku: string | null };
 async function searchStoreProductIds(workspaceId: string | undefined, term: string): Promise<string[] | null> {
   if (!workspaceId || !term) return null;
   try {
-    const { data, error } = await (supabase as any).rpc("search_public_store_products", {
-      p_workspace_id: workspaceId,
-      p_term: term,
-    });
-    if (error || !Array.isArray(data)) return null;
+    const { rows: data } = await fetchAllRows<{ product_id: string }>((withCount) =>
+      (supabase as any).rpc("search_public_store_products", {
+        p_workspace_id: workspaceId,
+        p_term: term,
+        p_limit: null,
+      }, withCount ? { count: "exact" } : undefined),
+      { key: (row) => row.product_id },
+    );
     return (data as Array<{ product_id?: unknown }>)
       .map((row) => row.product_id)
       .filter((id): id is string => typeof id === "string");
@@ -188,21 +191,23 @@ export function useStoreProducts({ workspaceId, categoryId, category, search, fe
       const tagMatchIds = rankedIds ? [] : await findStoreProductIdsByTag(workspaceId, normalizedSearch);
       // Com pesquisa e sem ordenação escolhida, a ordem é a relevância (SKU exato primeiro).
       const byRelevance = !!rankedIds && !sortBy;
+      const categoryIds = categoryId ? await resolveCategoryFilterIds(workspaceId!, categoryId) : null;
+      const buildQuery = (ids: string[] | null, withCount = false) => {
       let query = publicStoreProducts()
-        .select(STORE_LIST_SELECT)
+        .select(STORE_LIST_SELECT, withCount ? { count: "exact" } : undefined)
         .eq("workspace_id", workspaceId!)
         .eq("store_published", true)
         .eq("ai_commerce_gate_blocked", false)
         .eq("status", "active");
 
-      if (categoryId) {
-        query = query.in("store_category_id", await resolveCategoryFilterIds(workspaceId!, categoryId));
+      if (categoryIds) {
+        query = query.in("store_category_id", categoryIds);
       } else if (category) {
         query = query.eq("category", category);
       }
 
-      if (rankedIds) {
-        query = query.in("id", rankedIds);
+      if (ids) {
+        query = query.in("id", ids);
       } else if (normalizedSearch) {
         query = query.or(buildStorefrontProductSearchFilter(normalizedSearch, [...new Set([...variantMatches.map((match) => match.product_id), ...tagMatchIds])]));
       }
@@ -229,15 +234,25 @@ export function useStoreProducts({ workspaceId, categoryId, category, search, fe
         query = query.order("store_sort_order", { ascending: true }).order("name", { ascending: true });
       }
 
-      if (limit && !byRelevance) query = query.limit(limit);
-
-      const { data, error } = await query;
-      if (error) throw error;
-      let rows = (data || []) as unknown as StoreProduct[];
+      return query.order("id", { ascending: true });
+      };
+      let rows: StoreProduct[] = [];
+      for (const ids of rankedIds ? chunk(rankedIds, 100) : [null]) {
+        const result = await fetchAllRows<StoreProduct>((withCount) => buildQuery(ids, withCount));
+        rows.push(...result.rows);
+      }
       if (byRelevance) {
         rows = sortBySearchRank(rows, rankedIds);
-        if (limit) rows = rows.slice(0, limit);
+      } else if (rankedIds) {
+        rows.sort((a, b) => {
+          const delta = sortBy === "price_asc" ? a.base_price - b.base_price
+            : sortBy === "price_desc" ? b.base_price - a.base_price
+            : sortBy === "newest" ? (b.created_at ?? "").localeCompare(a.created_at ?? "")
+            : (a.store_sort_order ?? Infinity) - (b.store_sort_order ?? Infinity);
+          return (Number.isNaN(delta) ? 0 : delta) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
+        });
       }
+      if (limit) rows = rows.slice(0, limit);
       return withDisplayTitles(addMatchedReferences(rows, normalizedSearch, variantMatches));
     },
     enabled: !!workspaceId,
@@ -280,8 +295,7 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
           .eq("status", "active");
         if (categoryIds) q = q.in("store_category_id", categoryIds);
         else if (category) q = q.eq("category", category);
-        if (rankedIds) q = q.in("id", rankedIds);
-        else if (normalizedSearch) q = q.or(buildStorefrontProductSearchFilter(normalizedSearch, [...new Set([...variantMatches.map((m) => m.product_id), ...tagMatchIds])]));
+        if (!rankedIds && normalizedSearch) q = q.or(buildStorefrontProductSearchFilter(normalizedSearch, [...new Set([...variantMatches.map((m) => m.product_id), ...tagMatchIds])]));
         if (featured) q = q.eq("store_featured", true);
         if (minPrice !== undefined) q = q.gte("base_price", minPrice);
         if (maxPrice !== undefined) q = q.lte("base_price", maxPrice);
@@ -299,7 +313,8 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
         else index = index.order("name", { ascending: true });
         return index.order("id", { ascending: true });
       });
-      let ordered = idx;
+      const matchingIds = rankedIds ? new Set(rankedIds) : null;
+      let ordered = matchingIds ? idx.filter((p) => matchingIds.has(p.id)) : idx;
       // Com pesquisa, a ordem por omissão é a relevância; sem pesquisa, «Recomendados».
       if (!sortBy) ordered = rankedIds ? sortBySearchRank(ordered, rankedIds) : sortRecommended(ordered);
 

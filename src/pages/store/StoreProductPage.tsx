@@ -394,8 +394,8 @@ export default function StoreProductPage() {
         image: product.images?.[primaryIndex] || product.images?.[0],
         sku: product.sku || undefined,
         options: validation.options.length > 0 ? validation.options : undefined,
-        madeToOrderLeadTime: availability?.madeToOrder ? availability.leadTime ?? undefined : undefined,
-        availabilityDetail: availability?.detail ?? undefined,
+        madeToOrderLeadTime: !noPhysicalDelivery && availability?.madeToOrder ? availability.leadTime ?? undefined : undefined,
+        availabilityDetail: !noPhysicalDelivery ? availability?.detail ?? undefined : undefined,
       },
       quantity
     );

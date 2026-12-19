@@ -1919,6 +1919,13 @@
       "when": 1797651886251,
       "tag": "0273_public_store_products_view_and_search",
       "breakpoints": true
+    },
+    {
+      "idx": 274,
+      "version": "7",
+      "when": 1797653862214,
+      "tag": "0274_public_store_search_complete_results",
+      "breakpoints": true
     }
   ]
 }

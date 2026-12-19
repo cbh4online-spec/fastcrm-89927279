@@ -1,4 +1,5 @@
 import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
+import { isNonPhysicalProduct } from "@/lib/store/purchaseRules";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -74,7 +75,7 @@ const COMPLEMENT_TYPES: RelationType[] = ["accessory", "required", "bundle", "co
 const SUBSTITUTE_TYPES: RelationType[] = ["alternative", "compatible", "upgrade"];
 
 const PRODUCT_FIELDS =
-  "id, name, store_slug, base_price, currency, images, primary_image_index, sku, status, store_published, stock_status, track_stock, stock_quantity, stock_reserved, metadata";
+  "id, name, product_type, store_slug, base_price, currency, images, primary_image_index, sku, status, store_published, stock_status, track_stock, stock_quantity, stock_reserved, metadata";
 
 type RawProduct = Record<string, any>;
 
@@ -327,8 +328,10 @@ export function useStoreCartOffers(
 
         if (published && stock?.ok) {
           const key = lineIdOf(item);
-          if (stock.madeToOrder) madeToOrder[key] = stock.leadTime ?? "";
-          deliveryDetails[key] = leadTimeDetail(stock.mode, stock.leadTime);
+          if (!isNonPhysicalProduct(product?.["product_type"])) {
+            if (stock.madeToOrder) madeToOrder[key] = stock.leadTime ?? "";
+            deliveryDetails[key] = leadTimeDetail(stock.mode, stock.leadTime);
+          }
           continue;
         }
 

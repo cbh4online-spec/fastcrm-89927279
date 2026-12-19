@@ -2,9 +2,9 @@ import { Link, useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
 import { useStoreAvailabilityDisplay, useStoreQuoteAboveAmount } from "@/hooks/useStoreAvailability";
-import { requiresQuote } from "@/lib/store/purchaseRules";
+import { requiresQuote, STORE_REQUEST_QUOTE_LABEL } from "@/lib/store/purchaseRules";
 import { motion } from "framer-motion";
-import { Package, ShoppingBag, Star } from "lucide-react";
+import { MessageSquareText, Package, ShoppingBag, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useStoreCart } from "@/contexts/StoreCartContext";
@@ -135,8 +135,8 @@ export function StoreProductListRow({
                 });
               }}
             >
-              <ShoppingBag className="h-3.5 w-3.5" />
-              {STORE_ADD_TO_CART_LABEL}
+              {quoteOnly ? <MessageSquareText className="h-3.5 w-3.5" /> : <ShoppingBag className="h-3.5 w-3.5" />}
+              {quoteOnly ? STORE_REQUEST_QUOTE_LABEL : STORE_ADD_TO_CART_LABEL}
             </Button>
           )}
         </div>

@@ -24,7 +24,7 @@ import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 import { StoreStockLevel } from "@/components/store/StoreStockLevel";
 import { useStoreAvailabilityDefault, useStoreAvailabilityDisplay, useStoreQuoteAboveAmount } from "@/hooks/useStoreAvailability";
-import { requiresQuote } from "@/lib/store/purchaseRules";
+import { requiresQuote, STORE_REQUEST_QUOTE_LABEL } from "@/lib/store/purchaseRules";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
 import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
@@ -313,10 +313,10 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                     className="h-10 w-10 rounded-full shadow-lg transition-transform duration-200 active:scale-90"
                     onClick={handleAddToCart}
                     disabled={!canAddToCart}
-                    aria-label={STORE_ADD_TO_CART_LABEL}
-                    title={STORE_ADD_TO_CART_LABEL}
+                    aria-label={quoteOnly ? STORE_REQUEST_QUOTE_LABEL : STORE_ADD_TO_CART_LABEL}
+                    title={quoteOnly ? STORE_REQUEST_QUOTE_LABEL : STORE_ADD_TO_CART_LABEL}
                   >
-                    <ShoppingBag className="h-4 w-4" />
+                    {quoteOnly ? <MessageSquareText className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
                   </Button>
                 </>
               )}
