@@ -113,7 +113,7 @@ export default function StorePage() {
     () => findMenuCategory(categories, filters.categoryId)?.category,
     [categories, filters.categoryId],
   );
-  const { data: attributeFacets = [] } = useStoreAttributeFacets(
+  const { data: attributeFacets = [], isLoading: attributeFacetsLoading } = useStoreAttributeFacets(
     wsId,
     filters.categoryId,
     selectedCategory?.product_count,
@@ -350,6 +350,7 @@ export default function StorePage() {
               brandFacets={brandFacets}
               attributeFacets={attributeFacets}
               attributeHint={attributeHint}
+              attributeFacetsLoading={attributeFacetsLoading}
               totalCount={catalogTotal}
 
               isLoading={isLoading}

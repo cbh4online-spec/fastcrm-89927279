@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Sheet,
@@ -54,6 +55,8 @@ interface StoreFilterSidebarProps {
   attributeFacets?: AttributeFacet[] | undefined;
   /** Aviso quando a categoria é grande demais para ler as características. */
   attributeHint?: string | null | undefined;
+  /** A ler as características da categoria: mostra um esqueleto no lugar dos filtros. */
+  attributeFacetsLoading?: boolean | undefined;
 }
 
 
@@ -258,6 +261,7 @@ export function FilterContent({
   brandFacets = [],
   attributeFacets = [],
   attributeHint,
+  attributeFacetsLoading = false,
 }: Omit<StoreFilterSidebarProps, "totalProducts">) {
   const priceRange = [filters.minPrice ?? 0, filters.maxPrice ?? maxProductPrice];
   const activeCount = countActiveFilters(filters);
@@ -302,6 +306,22 @@ export function FilterContent({
           />
         </div>
       ))}
+
+      {attributeFacetsLoading && attributeFacets.length === 0 && (
+        <div role="status" aria-label="A carregar filtros">
+          {[0, 1].map((i) => (
+            <div key={i}>
+              <Separator />
+              <div className="space-y-2.5 py-3" aria-hidden="true">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-3.5 w-36" />
+                <Skeleton className="h-3.5 w-28" />
+                <Skeleton className="h-3.5 w-32" />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {attributeHint && (
         <>

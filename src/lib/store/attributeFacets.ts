@@ -135,9 +135,15 @@ export function normalizeColor(raw: string): string | null {
 export function normalizeMicroSd(raw: string): string | null {
   if (/n[ãa]o disp/i.test(raw)) return "Sem cartão";
   const m = raw.match(/(\d+)\s*(gb|tb)/i);
-  return m && /sd/i.test(raw)
-    ? `MicroSD até ${m[1]} ${m[2]!.toUpperCase()}`
-    : null;
+  if (!m || !/sd/i.test(raw)) return null;
+  let amount = Number(m[1]);
+  let unit = m[2]!.toUpperCase();
+  // «1024 GB» e «1 TB» são a mesma capacidade: um só valor no filtro.
+  if (unit === "GB" && amount >= 1024 && amount % 1024 === 0) {
+    amount = amount / 1024;
+    unit = "TB";
+  }
+  return `MicroSD até ${amount} ${unit}`;
 }
 
 /** Só aceita o valor se for curto e sem números soltos de texto livre (para listas fechadas). */
@@ -319,6 +325,26 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
     normalize: normalizeColor,
   },
 ];
+
+/**
+ * Chaves de `specifications` que os filtros leem, para pedir ao servidor só essas:
+ * `keys` = chaves de topo; `specKeys` = chaves dentro do JSON `specs` do fornecedor
+ * (fontes «specs:chave», sem o prefixo). Derivado de STORE_ATTRIBUTES: não manter listas à parte.
+ */
+export function attributeSourceKeys(attributes: AttributeDef[] = STORE_ATTRIBUTES): {
+  keys: string[];
+  specKeys: string[];
+} {
+  const keys = new Set<string>();
+  const specKeys = new Set<string>();
+  for (const attr of attributes) {
+    for (const src of attr.sources) {
+      if (src.startsWith("specs:")) specKeys.add(src.slice(6));
+      else keys.add(src);
+    }
+  }
+  return { keys: [...keys], specKeys: [...specKeys] };
+}
 
 const ATTR_BY_ID = new Map(STORE_ATTRIBUTES.map((a) => [a.id, a]));
 

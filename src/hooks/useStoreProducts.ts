@@ -26,6 +26,7 @@ import {
 } from "@/lib/store/templates/homeProductLists";
 import {
   attributeFiltersKey,
+  attributeSourceKeys,
   buildAttributeFacets,
   hasAttributeFilters,
   matchesAttributeFilters,
@@ -432,13 +433,16 @@ export function useStoreBrandFacets(workspaceId?: string, categoryId?: string) {
   return { data, isLoading: rowsQ.isLoading || (!!categoryId && treeQ.isLoading) };
 }
 
-/** Acima disto (produtos na categoria) não se leem as especificações: pede-se uma subcategoria. */
-export const ATTRIBUTE_FACETS_MAX_PRODUCTS = 1000;
+/** Acima disto (produtos na categoria) não se leem as características: pede-se uma subcategoria. */
+export const ATTRIBUTE_FACETS_MAX_PRODUCTS = 5000;
+/** Limite da leitura antiga (especificações completas), usada só se a leitura leve falhar. */
+const ATTRIBUTE_FACETS_FALLBACK_MAX_PRODUCTS = 1000;
 
 /**
  * Filtros por característica da categoria escolhida (Cor, Resolução, Lente…),
  * calculados a partir das especificações públicas dos produtos dessa categoria.
- * Só lê quando a categoria tem até ATTRIBUTE_FACETS_MAX_PRODUCTS produtos.
+ * Lê pela função `get_public_store_product_attributes`, que devolve só as chaves usadas
+ * nos filtros (em blocos de 1.000 linhas), até ATTRIBUTE_FACETS_MAX_PRODUCTS produtos.
  */
 export function useStoreAttributeFacets(
   workspaceId: string | undefined,
@@ -453,17 +457,32 @@ export function useStoreAttributeFacets(
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const ids = await resolveCategoryFilterIds(workspaceId!, categoryId!);
-      const { rows } = await fetchAllRows<{ id: string; specifications: unknown }>((withCount) =>
-        publicStoreProducts()
-          .select("id, specifications", withCount ? { count: "exact" } : undefined)
-          .eq("workspace_id", workspaceId!)
-          .eq("store_published", true)
-          .eq("ai_commerce_gate_blocked", false)
-          .eq("status", "active")
-          .in("store_category_id", ids)
-          .order("id", { ascending: true }),
-      );
-      return buildAttributeFacets(rows);
+      const { keys, specKeys } = attributeSourceKeys();
+      try {
+        const { rows } = await fetchAllRows<{ id: string; attrs: unknown }>((withCount) =>
+          supabase.rpc(
+            "get_public_store_product_attributes",
+            { p_workspace_id: workspaceId!, p_category_ids: ids, p_keys: keys, p_spec_keys: specKeys },
+            withCount ? { count: "exact" } : undefined,
+          ),
+        );
+        // `attrs` tem o formato de `specifications`, só com as chaves pedidas.
+        return buildAttributeFacets(rows.map((r) => ({ specifications: r.attrs })));
+      } catch (error) {
+        // Função indisponível (ex.: base de dados ainda sem ela): leitura antiga, só em categorias pequenas.
+        if ((productCount ?? 0) > ATTRIBUTE_FACETS_FALLBACK_MAX_PRODUCTS) throw error;
+        const { rows } = await fetchAllRows<{ id: string; specifications: unknown }>((withCount) =>
+          publicStoreProducts()
+            .select("id, specifications", withCount ? { count: "exact" } : undefined)
+            .eq("workspace_id", workspaceId!)
+            .eq("store_published", true)
+            .eq("ai_commerce_gate_blocked", false)
+            .eq("status", "active")
+            .in("store_category_id", ids)
+            .order("id", { ascending: true }),
+        );
+        return buildAttributeFacets(rows);
+      }
     },
   });
 }

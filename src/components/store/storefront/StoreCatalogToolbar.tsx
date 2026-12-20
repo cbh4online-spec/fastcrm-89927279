@@ -28,6 +28,7 @@ interface StoreCatalogToolbarProps {
   brandFacets: { value: string; count: number }[];
   attributeFacets?: AttributeFacet[] | undefined;
   attributeHint?: string | null | undefined;
+  attributeFacetsLoading?: boolean | undefined;
   maxProductPrice: number;
   viewMode: CatalogViewMode;
   onViewModeChange: (mode: CatalogViewMode) => void;
@@ -54,6 +55,7 @@ export function StoreCatalogToolbar({
   brandFacets,
   attributeFacets,
   attributeHint,
+  attributeFacetsLoading,
   maxProductPrice,
   viewMode,
   onViewModeChange,
@@ -94,6 +96,7 @@ export function StoreCatalogToolbar({
                 brandFacets={brandFacets}
                 attributeFacets={attributeFacets}
                 attributeHint={attributeHint}
+                attributeFacetsLoading={attributeFacetsLoading}
               />
             </div>
           </SheetContent>

@@ -36,6 +36,7 @@ interface StoreCatalogSectionProps {
   /** Filtros por característica da categoria escolhida. */
   attributeFacets?: AttributeFacet[] | undefined;
   attributeHint?: string | null | undefined;
+  attributeFacetsLoading?: boolean | undefined;
   tierPricing: any;
   reviewStats: any;
   salesCounts: any;
@@ -63,6 +64,7 @@ export function StoreCatalogSection({
   brandFacets = [],
   attributeFacets = [],
   attributeHint,
+  attributeFacetsLoading,
   totalCount,
   tierPricing,
   reviewStats,
@@ -114,6 +116,7 @@ export function StoreCatalogSection({
               brandFacets={brandFacets}
               attributeFacets={attributeFacets}
               attributeHint={attributeHint}
+              attributeFacetsLoading={attributeFacetsLoading}
             />
           )}
 
@@ -126,6 +129,7 @@ export function StoreCatalogSection({
               brandFacets={brandFacets}
               attributeFacets={attributeFacets}
               attributeHint={attributeHint}
+              attributeFacetsLoading={attributeFacetsLoading}
               maxProductPrice={maxPrice}
               viewMode={viewMode}
               onViewModeChange={setViewMode}
