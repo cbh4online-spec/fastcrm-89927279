@@ -3,7 +3,12 @@
  * Complementam os filtros suportados pela consulta ao servidor.
  */
 import type { StoreFilters } from "@/components/store/StoreFilterSidebar";
-import { attributeLabel, type AttributeFacet } from "@/lib/store/attributeFacets";
+import {
+  attributeLabel,
+  formatAttributeRange,
+  parseRangeFilterValue,
+  type AttributeFacet,
+} from "@/lib/store/attributeFacets";
 import { brandKey } from "@/lib/store/brandFacets";
 import { findMenuCategory, type MenuCategory } from "@/lib/store/categoryTree";
 
@@ -170,7 +175,10 @@ export function buildFilterChips(
   for (const [id, values] of Object.entries(filters.attributes || {})) {
     const facet = attributeFacets.find((f) => f.id === id);
     for (const key of values) {
-      const valueLabel = facet?.values.find((v) => v.key === key)?.label || key;
+      const range = parseRangeFilterValue(key);
+      const valueLabel = range
+        ? formatAttributeRange(id, range)
+        : facet?.values.find((v) => v.key === key)?.label || key;
       chips.push({
         key: `attr:${id}:${key}`,
         label: `${facet?.label || attributeLabel(id)}: ${valueLabel}`,

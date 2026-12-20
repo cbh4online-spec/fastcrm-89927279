@@ -2,9 +2,21 @@ import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { withAttributeValues, type AttributeFacet } from "@/lib/store/attributeFacets";
+import {
+  formatAttributeRange,
+  parseRangeFilterValue,
+  withAttributeValues,
+  type AttributeFacet,
+} from "@/lib/store/attributeFacets";
+
+/** Intervalo escolhido numa barra, para o botão («2,8 – 12 mm»). */
+function rangeSummary(id: string, selected: string[]): string {
+  const range = selected.map(parseRangeFilterValue).find(Boolean);
+  return range ? formatAttributeRange(id, range) : String(selected.length);
+}
 import type { StoreFilters } from "@/components/store/StoreFilterSidebar";
 import { AttributeValueOptions } from "./AttributeValueOptions";
+import { AttributeRangeOptions } from "./AttributeRangeOptions";
 
 /** Características com botão próprio; as restantes ficam em «Mais filtros». */
 export const ATTRIBUTE_BAR_VISIBLE = 4;
@@ -70,22 +82,40 @@ export function StoreAttributeFilterBar({
                   className={cn(PILL, selected.length ? PILL_ACTIVE : PILL_IDLE)}
                 >
                   {facet.label}
-                  {selected.length > 0 && <span aria-hidden="true">· {selected.length}</span>}
+                  {selected.length > 0 && (
+                    <span aria-hidden="true">
+                      ·{" "}
+                      {facet.kind === "range"
+                        ? rangeSummary(facet.id, selected)
+                        : selected.length}
+                    </span>
+                  )}
                   {selected.length > 0 && (
                     <span className="sr-only">
-                      , {selected.length} {selected.length === 1 ? "valor escolhido" : "valores escolhidos"}
+                      ,{" "}
+                      {facet.kind === "range"
+                        ? `intervalo ${rangeSummary(facet.id, selected)}`
+                        : `${selected.length} ${selected.length === 1 ? "valor escolhido" : "valores escolhidos"}`}
                     </span>
                   )}
                   <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
                 </button>
               </PopoverTrigger>
               <PopoverContent align="start" className="w-64 p-3" aria-label={`Filtrar por ${facet.label}`}>
-                <AttributeValueOptions
-                  values={facet.values}
-                  selected={selected}
-                  onChange={(values) => setValues(facet.id, values)}
-                  className="max-h-72 overflow-y-auto pr-1"
-                />
+                {facet.kind === "range" ? (
+                  <AttributeRangeOptions
+                    facet={facet}
+                    selected={selected}
+                    onChange={(values) => setValues(facet.id, values)}
+                  />
+                ) : (
+                  <AttributeValueOptions
+                    values={facet.values}
+                    selected={selected}
+                    onChange={(values) => setValues(facet.id, values)}
+                    className="max-h-72 overflow-y-auto pr-1"
+                  />
+                )}
                 {selected.length > 0 && (
                   <button
                     type="button"

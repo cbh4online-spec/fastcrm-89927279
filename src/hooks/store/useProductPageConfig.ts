@@ -7,6 +7,10 @@ import {
   type ProductPageConfig,
 } from "@/lib/store/productPageConfig";
 import { parseStoreThemeConfig, type StoreThemeConfig } from "@/lib/store/storeTheme";
+import {
+  parseAttributeFilterModes,
+  type AttributeFilterModes,
+} from "@/lib/store/attributeFacets";
 
 const sb = supabase as any;
 
@@ -60,10 +64,29 @@ async function writeProductPageConfig(workspaceId: string, config: Record<string
  * guardado (é editado noutro separador, em Branding) e campos que este formulário não conhece.
  */
 export function mergeProductPageSave(stored: Record<string, unknown>, config: ProductPageConfig): Record<string, unknown> {
-  const { store_theme: _ignored, ...rest } = config;
+  const {
+    store_theme: _theme,
+    attribute_filter_modes: _modes,
+    ...rest
+  } = config;
   const merged: Record<string, unknown> = { ...stored, ...rest };
-  if (stored["store_theme"] !== undefined) merged["store_theme"] = stored["store_theme"];
+  // Editados noutros separadores (Branding e Filtros): ficam como estão guardados.
+  for (const key of ["store_theme", "attribute_filter_modes"] as const) {
+    if (stored[key] !== undefined) merged[key] = stored[key];
+    else delete merged[key];
+  }
   return merged;
+}
+
+/** Junta só o tipo de cada filtro do catálogo ao JSON atual, sem tocar no resto. */
+export function mergeAttributeFilterModesSave(
+  stored: Record<string, unknown>,
+  modes: AttributeFilterModes,
+): Record<string, unknown> {
+  return {
+    ...stored,
+    attribute_filter_modes: parseAttributeFilterModes(modes),
+  };
 }
 
 /** Junta só o tema ao JSON atual, sem tocar no resto das definições da ficha. */
@@ -108,6 +131,31 @@ export function useUpdateStoreTheme(workspaceId?: string) {
       qc.invalidateQueries({ queryKey: ["product-page-config", workspaceId] });
       qc.invalidateQueries({ queryKey: ["store-settings"] });
       toast.success("Tema da loja guardado");
+    },
+    onError: (error: Error) => {
+      toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));
+    },
+  });
+}
+
+/** Guarda o tipo de cada filtro do catálogo desta loja (caixas, barra ou escondido). */
+export function useUpdateAttributeFilterModes(workspaceId?: string) {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (modes: AttributeFilterModes) => {
+      if (!workspaceId) throw new Error("Workspace não definido");
+      const stored = await readStoredProductPageConfig(workspaceId);
+      await writeProductPageConfig(
+        workspaceId,
+        mergeAttributeFilterModesSave(stored, modes),
+      );
+      return modes;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["product-page-config", workspaceId] });
+      qc.invalidateQueries({ queryKey: ["store-settings"] });
+      toast.success("Filtros do catálogo guardados");
     },
     onError: (error: Error) => {
       toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));

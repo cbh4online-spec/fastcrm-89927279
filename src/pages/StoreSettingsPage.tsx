@@ -5,7 +5,20 @@ import { useStoreSettings, useUpsertStoreSettings } from "@/hooks/useStoreSettin
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Store, Palette, Bell, Save, Loader2, Truck, TrendingUp, ShoppingBag, CreditCard, FileText, Scale } from "lucide-react";
+import {
+  Store,
+  Palette,
+  Bell,
+  Save,
+  Loader2,
+  Truck,
+  TrendingUp,
+  ShoppingBag,
+  CreditCard,
+  FileText,
+  Scale,
+  SlidersHorizontal,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { StoreShareCard } from "@/components/store-settings/StoreShareCard";
@@ -22,6 +35,7 @@ import { useShippingMethods } from "@/hooks/useShippingMethods";
 import { validateSeller, sellerPayload, type SellerForm } from "@/lib/store/sellerInfo";
 import { StoreThemeSettingsCard } from "@/components/store/settings/StoreThemeSettingsCard";
 import { StoreProductPageSettings } from "@/components/store/settings/StoreProductPageSettings";
+import { StoreCatalogFilterSettings } from "@/components/store/settings/StoreCatalogFilterSettings";
 import { StoreBusinessPageSettings } from "@/components/store/settings/StoreBusinessPageSettings";
 
 export default function StoreSettingsPage() {
@@ -227,6 +241,12 @@ export default function StoreSettingsPage() {
                   <TabsTrigger value="growth" className="shrink-0 gap-1.5 whitespace-nowrap"><TrendingUp className="h-4 w-4" /> Crescimento</TabsTrigger>
                   <TabsTrigger value="marketplace" className="shrink-0 gap-1.5 whitespace-nowrap"><ShoppingBag className="h-4 w-4" /> Marketplace</TabsTrigger>
                   <TabsTrigger value="product-page" className="shrink-0 gap-1.5 whitespace-nowrap"><FileText className="h-4 w-4" /> Ficha de Produto</TabsTrigger>
+                  <TabsTrigger
+                    value="catalog-filters"
+                    className="shrink-0 gap-1.5 whitespace-nowrap"
+                  >
+                    <SlidersHorizontal className="h-4 w-4" /> Filtros
+                  </TabsTrigger>
                 </TabsList>
               </div>
 
@@ -279,6 +299,10 @@ export default function StoreSettingsPage() {
             <TabsContent value="product-page" className="mt-4">
               <StoreProductPageSettings />
             </TabsContent>
+
+              <TabsContent value="catalog-filters" className="mt-4">
+                <StoreCatalogFilterSettings />
+              </TabsContent>
             </Tabs>
           </div>
         </div>

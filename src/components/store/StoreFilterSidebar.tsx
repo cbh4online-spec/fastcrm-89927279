@@ -26,6 +26,7 @@ import type { StoreCategory } from "@/hooks/useStoreProducts";
 import { findMenuCategory } from "@/lib/store/categoryTree";
 import { withAttributeValues, type AttributeFacet, type AttributeFilters } from "@/lib/store/attributeFacets";
 import { AttributeValueOptions } from "@/components/store/storefront/AttributeValueOptions";
+import { AttributeRangeOptions } from "@/components/store/storefront/AttributeRangeOptions";
 
 export interface StoreFilters {
   categoryId?: string | undefined;
@@ -236,6 +237,20 @@ function AttributeFacetSection({
   defaultOpen: boolean;
 }) {
   const [showAll, setShowAll] = useState(false);
+  if (facet.kind === "range") {
+    return (
+      <FilterSection
+        title={facet.label}
+        defaultOpen={defaultOpen || selected.length > 0}
+      >
+        <AttributeRangeOptions
+          facet={facet}
+          selected={selected}
+          onChange={onChange}
+        />
+      </FilterSection>
+    );
+  }
   const hidden = facet.values.length - ATTRIBUTE_VISIBLE_VALUES;
   // Os escolhidos ficam sempre visíveis, mesmo quando a lista está encolhida.
   const values = showAll || hidden <= 0
