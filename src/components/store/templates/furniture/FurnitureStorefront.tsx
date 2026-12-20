@@ -1,5 +1,8 @@
 /**
- * Template «Casa & Mobiliário» da loja pública.
+ * Templates com secções da loja pública («Casa & Mobiliário», «Tecnologia & Segurança»,
+ * «Promoções primeiro», «Essencial»): todos usam estas peças, cada um com as suas secções.
+ *
+ * Origem: template «Casa & Mobiliário».
  *
  * - Faixa de benefícios (texto escrito pelo workspace; nada por omissão).
  * - Navegação por divisões (categorias de topo) com subcategorias.
@@ -22,7 +25,14 @@ import {
   Truck,
   type LucideIcon,
 } from "lucide-react";
-import { useStoreCategoryTreeWithCounts, useStoreProducts, type StoreProduct } from "@/hooks/useStoreProducts";
+import {
+  useStoreCategoryTreeWithCounts,
+  useStoreHomeProducts,
+  useStoreProducts,
+  type StoreHomeListKind,
+  type StoreProduct,
+} from "@/hooks/useStoreProducts";
+import type { BrandFacet } from "@/lib/store/brandFacets";
 import { withCategoryParam } from "@/lib/store/categoryUrlParam";
 import {
   buildStoreNavTree,
@@ -94,9 +104,12 @@ export function FurnitureBenefitsBar({ config, primaryColor }: { config: StoreTe
 export function FurnitureRoomNav({
   rooms,
   selectedCategoryId,
+  label = "Divisões",
 }: {
   rooms: NavNode[];
   selectedCategoryId?: string | undefined;
+  /** Nome acessível da navegação («Divisões» no mobiliário, «Categorias» nos outros). */
+  label?: string | undefined;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const href = useCategoryHref();
@@ -107,7 +120,8 @@ export function FurnitureRoomNav({
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
     const onClick = (e: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) setOpen(null);
+      if (navRef.current && !navRef.current.contains(e.target as Node))
+        setOpen(null);
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onClick);
@@ -121,10 +135,12 @@ export function FurnitureRoomNav({
   const openRoom = rooms.find((r) => r.id === open);
 
   return (
-    <nav ref={navRef} aria-label="Divisões" className="border-b bg-background">
+    <nav ref={navRef} aria-label={label} className="border-b bg-background">
       <ul className="container mx-auto flex gap-1 overflow-x-auto px-4 [scrollbar-width:none]">
         {rooms.map((room) => {
-          const active = selectedCategoryId === room.id || room.children.some((c) => c.id === selectedCategoryId);
+          const active =
+            selectedCategoryId === room.id ||
+            room.children.some((c) => c.id === selectedCategoryId);
           const panelId = `${baseId}-${room.id}`;
           return (
             <li key={room.id} className="shrink-0">
@@ -133,20 +149,29 @@ export function FurnitureRoomNav({
                   type="button"
                   aria-expanded={open === room.id}
                   aria-controls={panelId}
-                  onClick={() => setOpen((cur) => (cur === room.id ? null : room.id))}
+                  onClick={() =>
+                    setOpen((cur) => (cur === room.id ? null : room.id))
+                  }
                   className={`flex items-center gap-1 border-b-2 px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
-                    active || open === room.id ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+                    active || open === room.id
+                      ? "border-foreground text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {room.name}
-                  <ChevronDown className={`h-4 w-4 transition-transform ${open === room.id ? "rotate-180" : ""}`} aria-hidden="true" />
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${open === room.id ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
                 </button>
               ) : (
                 <Link
                   to={href(room.id)}
                   aria-current={active ? "page" : undefined}
                   className={`block border-b-2 px-3 py-3 text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
-                    active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+                    active
+                      ? "border-foreground text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {room.name}
@@ -157,7 +182,10 @@ export function FurnitureRoomNav({
         })}
       </ul>
       {openRoom && (
-        <div id={`${baseId}-${openRoom.id}`} className="border-t bg-background shadow-xs">
+        <div
+          id={`${baseId}-${openRoom.id}`}
+          className="border-t bg-background shadow-xs"
+        >
           <div className="container mx-auto px-4 py-4">
             <Link
               to={href(openRoom.id)}
@@ -172,7 +200,9 @@ export function FurnitureRoomNav({
                   <Link
                     to={href(sub.id)}
                     onClick={() => setOpen(null)}
-                    aria-current={selectedCategoryId === sub.id ? "page" : undefined}
+                    aria-current={
+                      selectedCategoryId === sub.id ? "page" : undefined
+                    }
                     className="text-sm font-medium hover:underline"
                   >
                     {sub.name}
@@ -285,7 +315,9 @@ function ProductRow({
   wsSlug,
   tierPricing,
   seeAllHref,
+  showPromo,
 }: {
+  showPromo?: boolean | undefined;
   id: string;
   title: string;
   products: StoreProduct[];
@@ -302,7 +334,10 @@ function ProductRow({
           {title}
         </h2>
         {seeAllHref && (
-          <Link to={seeAllHref} className="shrink-0 text-sm font-medium underline-offset-4 hover:underline">
+          <Link
+            to={seeAllHref}
+            className="shrink-0 text-sm font-medium underline-offset-4 hover:underline"
+          >
             Ver tudo<span className="sr-only"> em {title}</span>
           </Link>
         )}
@@ -310,14 +345,22 @@ function ProductRow({
       {isLoading ? (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4" aria-busy="true">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="aspect-[4/5] animate-pulse rounded-xl bg-muted" />
+            <div
+              key={i}
+              className="aspect-[4/5] animate-pulse rounded-xl bg-muted"
+            />
           ))}
         </div>
       ) : (
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {products.slice(0, LIMITS.productsPerSection).map((p) => (
             <li key={p.id}>
-              <FurnitureProductCard product={p} workspaceSlug={wsSlug} tierPricing={tierPricing} />
+              <FurnitureProductCard
+                product={p}
+                workspaceSlug={wsSlug}
+                tierPricing={tierPricing}
+                showPromo={showPromo}
+              />
             </li>
           ))}
         </ul>
@@ -354,6 +397,88 @@ function CategoryProductsRow({
   );
 }
 
+function HomeListRow({
+  workspaceId,
+  kind,
+  title,
+  salesCounts,
+  wsSlug,
+  tierPricing,
+}: {
+  workspaceId: string;
+  kind: StoreHomeListKind;
+  title: string;
+  salesCounts?: Map<string, number> | null | undefined;
+  wsSlug: string;
+  tierPricing?: StoreTierPricing | null | undefined;
+}) {
+  const { data = [], isLoading } = useStoreHomeProducts(
+    workspaceId,
+    kind,
+    salesCounts,
+  );
+  return (
+    <ProductRow
+      id={`home-${kind}`}
+      title={title}
+      products={data}
+      isLoading={
+        isLoading &&
+        data.length === 0 &&
+        (kind !== "best_sellers" || !!salesCounts?.size)
+      }
+      wsSlug={wsSlug}
+      tierPricing={tierPricing}
+      showPromo={kind === "on_sale"}
+    />
+  );
+}
+
+/** Quantas marcas aparecem na faixa «Marcas». */
+export const HOME_BRANDS_MAX = 12;
+
+export function HomeBrands({
+  brands,
+  onSelectBrand,
+}: {
+  brands: BrandFacet[];
+  onSelectBrand?: ((brand: string) => void) | undefined;
+}) {
+  const top = [...brands]
+    .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, "pt"))
+    .slice(0, HOME_BRANDS_MAX);
+  if (top.length < 2 || !onSelectBrand) return null;
+  return (
+    <section
+      aria-labelledby="home-brands-title"
+      className="container mx-auto px-4 pt-10"
+    >
+      <h2
+        id="home-brands-title"
+        className="mb-4 text-lg font-semibold sm:text-xl"
+      >
+        Marcas
+      </h2>
+      <ul className="flex flex-wrap gap-2">
+        {top.map((b) => (
+          <li key={b.value}>
+            <button
+              type="button"
+              onClick={() => onSelectBrand(b.value)}
+              className="rounded-full border bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {b.value}
+              <span className="ml-1.5 text-xs text-muted-foreground">
+                ({b.count})
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export interface FurnitureHomeProps {
   config: StoreTemplateConfig;
   layout: ResolvedFurnitureLayout | null;
@@ -365,7 +490,19 @@ export interface FurnitureHomeProps {
   primaryColor?: string | null | undefined;
   featuredProducts: StoreProduct[];
   tierPricing?: StoreTierPricing | null | undefined;
+  /** Unidades vendidas por produto (encomendas pagas), para «Mais vendidos». */
+  salesCounts?: Map<string, number> | null | undefined;
+  /** Marcas do catálogo publicado, para «Marcas». */
+  brandFacets?: BrandFacet[] | undefined;
+  /** Abre o catálogo filtrado por uma marca. */
+  onSelectBrand?: ((brand: string) => void) | undefined;
 }
+
+const HOME_LIST_TITLES: Record<StoreHomeListKind, string> = {
+  best_sellers: "Mais vendidos",
+  on_sale: "Promoções",
+  new_arrivals: "Novidades",
+};
 
 /** Secções da página inicial, pela ordem e visibilidade configuradas. */
 export function FurnitureHome(props: FurnitureHomeProps) {
@@ -386,7 +523,9 @@ export function FurnitureHome(props: FurnitureHomeProps) {
               />
             );
           case "popular_categories":
-            return layout ? <FurniturePopularCategories key={id} nodes={layout.popular} /> : null;
+            return layout ? (
+              <FurniturePopularCategories key={id} nodes={layout.popular} />
+            ) : null;
           case "category_products":
             return layout ? (
               <div key={id}>
@@ -411,6 +550,28 @@ export function FurnitureHome(props: FurnitureHomeProps) {
                 products={props.featuredProducts}
                 wsSlug={props.wsSlug}
                 tierPricing={props.tierPricing}
+              />
+            );
+          case "best_sellers":
+          case "on_sale":
+          case "new_arrivals":
+            return (
+              <HomeListRow
+                key={id}
+                workspaceId={props.workspaceId}
+                kind={id}
+                title={HOME_LIST_TITLES[id]}
+                salesCounts={props.salesCounts}
+                wsSlug={props.wsSlug}
+                tierPricing={props.tierPricing}
+              />
+            );
+          case "brands":
+            return (
+              <HomeBrands
+                key={id}
+                brands={props.brandFacets ?? []}
+                onSelectBrand={props.onSelectBrand}
               />
             );
           default:

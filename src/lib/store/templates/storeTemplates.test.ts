@@ -10,6 +10,7 @@ import {
   publishSummary,
   readPreviewRequest,
   readableTextColor,
+  sectionLabel,
   resolveStorefrontConfig,
   setSectionVisible,
   switchTemplate,
@@ -214,5 +215,100 @@ describe("página de produto (productLayout)", () => {
     expect(readPreviewRequest(new URLSearchParams("template_preview=draft&product_layout=x"))).toEqual({ enabled: true });
     const published = parseTemplateConfig({ productLayout: "tabs" });
     expect(resolveStorefrontConfig({ published, draft: null, preview: { enabled: true, productLayout: "stacked" } }).config.productLayout).toBe("stacked");
+  });
+});
+
+describe("templates Tecnologia & Segurança, Promoções primeiro e Essencial", () => {
+  it("cada um tem as suas secções pela ordem por omissão, com o topo sempre primeiro", () => {
+    expect(defaultTemplateConfig("tech").sections.map((s) => s.id)).toEqual([
+      "benefits",
+      "rooms_nav",
+      "hero",
+      "popular_categories",
+      "best_sellers",
+      "on_sale",
+      "category_products",
+      "brands",
+      "new_arrivals",
+    ]);
+    expect(
+      defaultTemplateConfig("deals")
+        .sections.map((s) => s.id)
+        .slice(0, 3),
+    ).toEqual(["benefits", "rooms_nav", "on_sale"]);
+    // Essencial: sem menu extra nem faixas por categoria
+    const essential = defaultTemplateConfig("essential").sections.map(
+      (s) => s.id,
+    );
+    expect(essential).not.toContain("rooms_nav");
+    expect(essential).not.toContain("category_products");
+    expect(essential.slice(0, 3)).toEqual([
+      "benefits",
+      "hero",
+      "featured_products",
+    ]);
+  });
+
+  it("o «Casa & Mobiliário» publicado não ganha secções novas (a loja publicada não muda)", () => {
+    const c = parseTemplateConfig({ template: "furniture" });
+    expect(c.sections.map((s) => s.id)).toEqual([
+      "benefits",
+      "rooms_nav",
+      "hero",
+      "popular_categories",
+      "category_products",
+      "featured_products",
+    ]);
+  });
+
+  it("secções de outro template são descartadas ao normalizar", () => {
+    const c = parseTemplateConfig({
+      template: "essential",
+      sections: [
+        { id: "brands", visible: true },
+        { id: "rooms_nav", visible: true },
+      ],
+    });
+    expect(
+      c.sections.some((s) => s.id === "brands" || s.id === "rooms_nav"),
+    ).toBe(false);
+  });
+
+  it("mudar de template mantém o conteúdo escrito e a página de produto", () => {
+    const base = parseTemplateConfig({
+      template: "furniture",
+      benefits: [{ icon: "truck", text: "Envio em 24 h" }],
+      popular: [U(1)],
+      productLayout: "tabs",
+    });
+    const tech = switchTemplate(base, "tech");
+    expect(tech.template).toBe("tech");
+    expect(tech.benefits).toEqual(base.benefits);
+    expect(tech.popular).toEqual([U(1)]);
+    expect(tech.productLayout).toBe("tabs");
+    expect(tech.sections.every((s) => s.visible)).toBe(true);
+  });
+
+  it("textos: o mobiliário fala em divisões, os outros em categorias", () => {
+    expect(sectionLabel("furniture", "rooms_nav").label).toBe(
+      "Navegação por divisões",
+    );
+    expect(sectionLabel("tech", "rooms_nav").label).toBe("Menu de categorias");
+    expect(sectionLabel("deals", "category_products").label).toBe(
+      "Produtos por categoria",
+    );
+    expect(sectionLabel("tech", "best_sellers").label).toBe("Mais vendidos");
+  });
+
+  it("publicar um template novo aparece no resumo", () => {
+    const row = {
+      draft: defaultTemplateConfig("tech"),
+      published: defaultTemplateConfig("classic"),
+      published_at: "2026-12-20T00:00:00Z",
+    };
+    expect(publishState(row).hasUnpublishedChanges).toBe(true);
+    expect(publishSummary(row)[0]).toBe(
+      "O template ativo passa de «Clássico» para «Tecnologia & Segurança».",
+    );
   });
 });
