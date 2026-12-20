@@ -9,6 +9,7 @@ import { emitKernelEvent } from "@/lib/kernelEmitter";
 import { supabase } from "@/integrations/supabase/client";
 import { generateRequestId } from "@/lib/requestId";
 import { LEADS_SELECT_COLUMNS } from "@/hooks/constants/selectColumns";
+import { LeadPhoneConflictError, parseLeadPhoneConflict } from "@/lib/leads/sharedPhone";
 
 export type LeadType = "person" | "company";
 export type LeadStatus = "new" | "in_progress" | "completed";
@@ -228,19 +229,20 @@ export function useLead(id: string | undefined) {
   });
 }
 
-export function useCreateLead() {
+/** Criação de lead; `sharedPhoneReason` só se usa no «Criar mesmo assim» da criação manual. */
+export type CreateLeadMutationInput = CreateLeadInput & { sharedPhoneReason?: string | undefined };
+
+export function useCreateLead(options?: { silentPhoneConflict?: boolean | undefined }) {
   const queryClient = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (input: CreateLeadInput) => {
+    mutationFn: async (input: CreateLeadMutationInput) => {
       if (!currentWorkspace || !user) throw new Error("Not authenticated");
 
-      const { data, error } = await workspaceClient
-        .from("leads")
-        .insert({
+      const payload = {
           workspace_id: currentWorkspace.id,
           created_by: user.id,
           lead_type: input.lead_type || "person",
@@ -282,15 +284,20 @@ export function useCreateLead() {
           about: input.about || null,
           activity_description: input.activity_description || null,
           racius_url: input.racius_url || null,
-        })
-        .select()
-        .single();
+      };
+
+      // «Criar mesmo assim (outra pessoa com o mesmo telefone)»: só com motivo e só
+      // pela função que confirma a sessão do utilizador e regista o motivo.
+      const { data, error } = input.sharedPhoneReason
+        ? await workspaceClient
+            .rpc("lead_create_shared_phone", { p_lead: payload, p_reason: input.sharedPhoneReason })
+            .single()
+        : await workspaceClient.from("leads").insert(payload).select().single();
 
       if (error) {
         // Regra da base de dados: o telefone já pertence a uma lead ativa deste workspace.
-        if (error.code === "23505" && (error.message || "").includes("lead ativa com este telefone")) {
-          throw new Error(`DUPLICATE_PHONE:${error.message}`);
-        }
+        const conflict = parseLeadPhoneConflict(error);
+        if (conflict) throw new LeadPhoneConflictError(conflict, error.message);
         if (error.code === "23505" && (error.message || "").includes("email")) {
           throw new Error("DUPLICATE_EMAIL");
         }
@@ -336,6 +343,7 @@ export function useCreateLead() {
       if (error.message === "DUPLICATE_EMAIL") {
         toast.error("Já existe um lead com este email neste workspace.");
       } else if (error.message.startsWith("DUPLICATE_PHONE:")) {
+        if (options?.silentPhoneConflict) return;
         toast.error(error.message.slice("DUPLICATE_PHONE:".length));
       }
     },

@@ -63,3 +63,37 @@ export async function recoverLeadFromPhoneConflict(
   if (lookupError) throw new Error("Não foi possível associar o pedido à lead existente.");
   return data ?? null;
 }
+
+/**
+ * Contacto ativo com este telefone em qualquer formato (RPC `contact_find_by_phone`,
+ * que só responde nos workspaces com a regra de telefone ligada). Nunca lança.
+ */
+export async function findExistingContact(
+  admin: any,
+  workspaceId: string,
+  phone: string | null | undefined,
+): Promise<{ contact: { id: string; name: string | null } | null; error: string | null }> {
+  const value = phone?.trim() || null;
+  if (!value) return { contact: null, error: null };
+  try {
+    const { data, error } = await admin.rpc("contact_find_by_phone", { p_workspace: workspaceId, p_phone: value });
+    if (error) return { contact: null, error: error.message ?? "lookup_failed" };
+    const row = Array.isArray(data) ? data[0] : data;
+    return { contact: row?.id ? { id: row.id, name: row.name ?? null } : null, error: null };
+  } catch (e) {
+    return { contact: null, error: (e as Error).message };
+  }
+}
+
+/**
+ * A quem liga uma mensagem de entrada do WhatsApp: o contacto tem prioridade e
+ * nunca se cria lead quando ele existe; a lead existente fica ligada na mesma.
+ */
+export function resolveInboundWhatsAppParty(
+  contact: { id: string } | null,
+  lead: { id: string } | null,
+): { contactId: string | null; leadId: string | null; createLead: boolean } {
+  if (contact) return { contactId: contact.id, leadId: lead?.id ?? null, createLead: false };
+  if (lead) return { contactId: null, leadId: lead.id, createLead: false };
+  return { contactId: null, leadId: null, createLead: true };
+}

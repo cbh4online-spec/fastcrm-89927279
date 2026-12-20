@@ -1,5 +1,5 @@
 import { normalizeTaxIdInput, isPortugueseNifCandidate, toPortugueseNif, TAX_ID_MAX_LENGTH } from "@/utils/nif";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { PhoneInput } from "@/components/ui/PhoneInput";
 import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";
 import { useForm } from "react-hook-form";
@@ -44,7 +44,13 @@ import { toast } from "sonner";
 import { CustomFieldsFormCreate, CustomFieldsFormCreateRef } from "@/components/custom-fields/CustomFieldsForm";
 import { OptionalFieldsSection } from "@/components/crm/shared/OptionalFieldsSection";
 import { DuplicateWarningCard, type DuplicateWarningItem } from "@/components/crm/shared/DuplicateWarningCard";
-import { User, Building2, Search, Loader2, Link2, MapPin } from "lucide-react";
+import { User, Building2, Search, Loader2, Link2, MapPin, Phone, ArrowRight } from "lucide-react";
+import {
+  LeadPhoneConflictError,
+  SHARED_PHONE_REASON_MAX,
+  sharedPhoneReasonError,
+  type LeadPhoneConflict,
+} from "@/lib/leads/sharedPhone";
 
 const leadSchema = z.object({
   lead_type: z.enum(["person", "company"]).default("person"),
@@ -117,12 +123,17 @@ interface CreateLeadDialogProps {
 
 export function CreateLeadDialog({ open, onOpenChange }: CreateLeadDialogProps) {
   const navigate = useNavigate();
-  const createLead = useCreateLead();
+  const createLead = useCreateLead({ silentPhoneConflict: true });
   const customFieldsRef = useRef<CustomFieldsFormCreateRef>(null);
   const { trackLeadCreated } = useCRMAnalytics();
   const [nifData, setNifData] = useState<NifEnrichmentState>(emptyEnrichment);
   const [optionalsOpen, setOptionalsOpen] = useState(false);
   const [dismissedDuplicates, setDismissedDuplicates] = useState(false);
+  // Telefone já usado por outra lead ativa: mostra a existente e, só com motivo, deixa criar.
+  const [phoneConflict, setPhoneConflict] = useState<LeadPhoneConflict | null>(null);
+  const [sharedFormOpen, setSharedFormOpen] = useState(false);
+  const [sharedReason, setSharedReason] = useState("");
+  const [sharedReasonError, setSharedReasonError] = useState<string | null>(null);
 
   const { lookup, isLoading: isNifSearching } = useNifLookup({
     showToasts: true,
@@ -187,6 +198,14 @@ export function CreateLeadDialog({ open, onOpenChange }: CreateLeadDialogProps) 
   const watchedEmail = form.watch("email");
   const watchedPhone = form.watch("phone");
 
+  // O aviso refere-se ao telefone submetido: se mudar, deixa de valer.
+  useEffect(() => {
+    setPhoneConflict(null);
+    setSharedFormOpen(false);
+    setSharedReason("");
+    setSharedReasonError(null);
+  }, [watchedPhone]);
+
   const { data: duplicates = [] } = useLeadDuplicateCheck(
     watchedName,
     watchedEmail,
@@ -221,7 +240,16 @@ export function CreateLeadDialog({ open, onOpenChange }: CreateLeadDialogProps) 
 
   const hasNifData = nifData.cae_codes.length > 0 || !!nifData.legal_nature || !!nifData.about || !!nifData.region;
 
-  const onSubmit = async (values: LeadFormValues) => {
+  const onSubmit = (values: LeadFormValues) => submitLead(values);
+
+  const confirmSharedPhone = () => {
+    const problem = sharedPhoneReasonError(sharedReason);
+    setSharedReasonError(problem);
+    if (problem) return;
+    void form.handleSubmit((values) => submitLead(values, sharedReason.replace(/\s+/g, " ").trim()))();
+  };
+
+  const submitLead = async (values: LeadFormValues, sharedPhoneReason?: string) => {
     if (hasBlockingDuplicate) {
       toast.error("Já existe uma lead com este email neste workspace");
       return;
@@ -269,6 +297,7 @@ export function CreateLeadDialog({ open, onOpenChange }: CreateLeadDialogProps) 
         about: nifData.about || undefined,
         activity_description: nifData.activity_description || undefined,
         racius_url: nifData.racius_url || undefined,
+        ...(sharedPhoneReason ? { sharedPhoneReason } : {}),
       });
 
       if (result?.id && customFieldsRef.current) {
@@ -286,13 +315,19 @@ export function CreateLeadDialog({ open, onOpenChange }: CreateLeadDialogProps) 
       setNifData(emptyEnrichment);
       setOptionalsOpen(false);
       setDismissedDuplicates(false);
+      setPhoneConflict(null);
+      setSharedFormOpen(false);
+      setSharedReason("");
       onOpenChange(false);
     } catch (error: any) {
       if (error?.message === "DUPLICATE_EMAIL") {
         toast.error("Já existe um lead com este email neste workspace.");
-      } else if (error?.message?.startsWith("DUPLICATE_PHONE:")) {
-        // useCreateLead já mostra a mensagem específica de telefone repetido.
+      } else if (error instanceof LeadPhoneConflictError) {
+        // Mostra a lead existente no formulário em vez de um aviso passageiro.
+        setPhoneConflict(error.conflict);
         return;
+      } else if (sharedPhoneReason) {
+        toast.error(error?.message || "Não foi possível criar a lead com este telefone.");
       } else {
         toast.error("Erro ao criar lead");
       }
@@ -404,6 +439,74 @@ export function CreateLeadDialog({ open, onOpenChange }: CreateLeadDialogProps) 
                 }}
                 onContinue={() => setDismissedDuplicates(true)}
               />
+            )}
+
+            {/* Telefone já usado por outra lead ativa */}
+            {phoneConflict && (
+              <Card role="alert" className="border-amber-500/50 bg-amber-50/50 p-3 dark:bg-amber-950/20">
+                <div className="flex items-start gap-2">
+                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
+                      Já existe uma lead ativa com este telefone
+                    </p>
+                    <p className="truncate text-sm">{phoneConflict.existingName || "Lead sem nome"}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {phoneConflict.existingLeadId && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => {
+                            onOpenChange(false);
+                            navigate(`/dashboard/leads/${phoneConflict.existingLeadId}`);
+                          }}
+                        >
+                          Abrir lead existente
+                          <ArrowRight className="ml-1 h-3 w-3" />
+                        </Button>
+                      )}
+                      {!sharedFormOpen && (
+                        <Button type="button" size="sm" variant="outline" onClick={() => setSharedFormOpen(true)}>
+                          Criar mesmo assim (outra pessoa com o mesmo telefone)
+                        </Button>
+                      )}
+                    </div>
+                    {sharedFormOpen && (
+                      <div className="space-y-2 pt-1">
+                        <Label htmlFor="shared-phone-reason">Motivo (fica registado na lead)</Label>
+                        <Textarea
+                          id="shared-phone-reason"
+                          value={sharedReason}
+                          maxLength={SHARED_PHONE_REASON_MAX}
+                          rows={2}
+                          placeholder="Ex.: colega do mesmo salão, usa o telefone da empresa"
+                          aria-invalid={!!sharedReasonError}
+                          aria-describedby={sharedReasonError ? "shared-phone-reason-error" : undefined}
+                          onChange={(e) => {
+                            setSharedReason(e.target.value);
+                            if (sharedReasonError) setSharedReasonError(null);
+                          }}
+                        />
+                        {sharedReasonError && (
+                          <p id="shared-phone-reason-error" className="text-sm text-destructive">
+                            {sharedReasonError}
+                          </p>
+                        )}
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={createLead.isPending}
+                          onClick={confirmSharedPhone}
+                        >
+                          {createLead.isPending && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
+                          Criar outra lead com este telefone
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </Card>
             )}
 
             {/* Campos opcionais */}

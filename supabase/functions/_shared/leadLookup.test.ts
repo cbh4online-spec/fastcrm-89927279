@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { existingLeadIdFromPhoneConflict, findExistingLead, recoverLeadFromPhoneConflict, whatsappDigitsToPhone } from "./leadLookup.ts";
+import { existingLeadIdFromPhoneConflict, findExistingContact, findExistingLead, resolveInboundWhatsAppParty, recoverLeadFromPhoneConflict, whatsappDigitsToPhone } from "./leadLookup.ts";
 
 Deno.test("número do WhatsApp passa a formato internacional", () => {
   assertEquals(whatsappDigitsToPhone("351912345678"), "+351912345678");
@@ -64,4 +64,27 @@ Deno.test("sem recusa específica não consulta nem muda criação noutros works
   const admin = { from: () => { throw new Error("não deve consultar"); } };
   assertEquals(await recoverLeadFromPhoneConflict(admin, "ws", null), null);
   assertEquals(await recoverLeadFromPhoneConflict(admin, "ws", { code: "23505", details: "email already exists" }), null);
+});
+
+Deno.test("número que só existe como contacto liga ao contacto e não cria lead", () => {
+  assertEquals(resolveInboundWhatsAppParty({ id: "c1" }, null), { contactId: "c1", leadId: null, createLead: false });
+});
+
+Deno.test("com lead e contacto prefere o contacto e mantém a lead ligada", () => {
+  assertEquals(resolveInboundWhatsAppParty({ id: "c1" }, { id: "l1" }), { contactId: "c1", leadId: "l1", createLead: false });
+});
+
+Deno.test("só lead usa a lead; sem ninguém cria lead", () => {
+  assertEquals(resolveInboundWhatsAppParty(null, { id: "l1" }), { contactId: null, leadId: "l1", createLead: false });
+  assertEquals(resolveInboundWhatsAppParty(null, null), { contactId: null, leadId: null, createLead: true });
+});
+
+Deno.test("procura de contacto passa o telefone à base de dados e nunca lança", async () => {
+  const calls: unknown[] = [];
+  const admin = { rpc: (name: string, args: unknown) => { calls.push([name, args]); return Promise.resolve({ data: [{ id: "c1", name: "Ana" }], error: null }); } };
+  assertEquals(await findExistingContact(admin, "ws", " +351 912 345 678 "), { contact: { id: "c1", name: "Ana" }, error: null });
+  assertEquals(calls, [["contact_find_by_phone", { p_workspace: "ws", p_phone: "+351 912 345 678" }]]);
+  assertEquals(await findExistingContact(admin, "ws", ""), { contact: null, error: null });
+  const failing = { rpc: () => Promise.reject(new Error("down")) };
+  assertEquals(await findExistingContact(failing, "ws", "912345678"), { contact: null, error: "down" });
 });

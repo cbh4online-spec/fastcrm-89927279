@@ -57325,6 +57325,10 @@ export type Database = {
           search_norm: string | null
           seen_at: string | null
           services: string[] | null
+          shared_phone: boolean
+          shared_phone_confirmed_at: string | null
+          shared_phone_confirmed_by: string | null
+          shared_phone_reason: string | null
           source: string | null
           stale_alerted_at: string | null
           status: string
@@ -57468,6 +57472,10 @@ export type Database = {
           search_norm?: never
           seen_at?: string | null
           services?: string[] | null
+          shared_phone?: boolean
+          shared_phone_confirmed_at?: string | null
+          shared_phone_confirmed_by?: string | null
+          shared_phone_reason?: string | null
           source?: string | null
           stale_alerted_at?: string | null
           status?: string
@@ -57610,6 +57618,10 @@ export type Database = {
           search_norm?: never
           seen_at?: string | null
           services?: string[] | null
+          shared_phone?: boolean
+          shared_phone_confirmed_at?: string | null
+          shared_phone_confirmed_by?: string | null
+          shared_phone_reason?: string | null
           source?: string | null
           stale_alerted_at?: string | null
           status?: string
@@ -119600,6 +119612,13 @@ export type Database = {
         }
         Returns: Json
       }
+      contact_find_by_phone: {
+        Args: { p_phone: string; p_workspace: string }
+        Returns: {
+          id: string
+          name: string
+        }[]
+      }
       contact_pause_kind_from_tags: {
         Args: { p_tags: string[] }
         Returns: string
@@ -119699,6 +119718,32 @@ export type Database = {
       }
       create_workspace_with_owner: {
         Args: { p_name: string; p_slug?: string }
+        Returns: Json
+      }
+      crm_sync_lead_apply: {
+        Args: {
+          p_buyer: string
+          p_label: string
+          p_src: Omit<
+            Database["public"]["Tables"]["leads"]["Row"],
+            Database["public"]["Tables"]["leads"]["ComputedFields"]
+          >
+          p_tgt: string
+        }
+        Returns: string
+      }
+      crm_sync_lead_resolve: {
+        Args: {
+          p_buyer: string
+          p_src: Omit<
+            Database["public"]["Tables"]["leads"]["Row"],
+            Database["public"]["Tables"]["leads"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      crm_sync_reprocess_unlinked_leads: {
+        Args: { p_buyer: string; p_dry_run?: boolean }
         Returns: Json
       }
       decrement_partner_variant_stock: {
@@ -120680,6 +120725,161 @@ export type Database = {
       lead_course_label: {
         Args: { p_campaign: string; p_form: string }
         Returns: string
+      }
+      lead_create_shared_phone: {
+        Args: { p_lead: Json; p_reason: string }
+        Returns: {
+          about: string | null
+          activity_description: string | null
+          address: string | null
+          address_floor: string | null
+          address_number: string | null
+          ai_analyzed_at: string | null
+          ai_insight: string | null
+          ai_lead_type: string | null
+          ai_next_action: string | null
+          ai_next_action_type: string | null
+          ai_temperature: string | null
+          annual_revenue: number | null
+          archive_reason: string | null
+          archived_at: string | null
+          archived_by: string | null
+          assigned_to: string | null
+          automation_active: boolean | null
+          avatar_url: string | null
+          awaiting_open: boolean
+          billing_preferences: Json | null
+          birth_date: string | null
+          block_reason: string | null
+          blocked_at: string | null
+          blocked_by: string | null
+          business_category: string | null
+          business_hours: Json | null
+          cae_codes: string[] | null
+          cae_description: string | null
+          call_worthy: boolean | null
+          capital_social: string | null
+          city: string | null
+          company_name: string | null
+          company_status: string | null
+          confidence_score: number | null
+          contact_pause_hard: boolean
+          contact_pause_lifted_at: string | null
+          contact_paused: boolean
+          contact_paused_at: string | null
+          contact_paused_by: string | null
+          contact_paused_reason: string | null
+          contact_person: string | null
+          contact_person_role: string | null
+          conversion_probability: number | null
+          country: string | null
+          county: string | null
+          created_at: string
+          created_by: string | null
+          device_brand: string | null
+          device_model: string | null
+          email: string | null
+          email_verified: boolean | null
+          engagement_score: number | null
+          enrichment_queued_at: string | null
+          estimated_value: number | null
+          external_code: string | null
+          external_email: string | null
+          external_instagram_id: string | null
+          external_username: string | null
+          external_whatsapp_id: string | null
+          facebook_url: string | null
+          fax: string | null
+          first_contacted_at: string | null
+          founding_date: string | null
+          ghl_contact_id: string | null
+          ghl_synced_at: string | null
+          google_place_id: string | null
+          icp_fit_score: number | null
+          icp_reasons: Json | null
+          icp_score_status: string | null
+          icp_scored_at: string | null
+          icp_summary: string | null
+          id: string
+          industry: string | null
+          inferred_profession: string | null
+          inferred_specialty: string | null
+          inferred_type: string | null
+          inferred_workplace: string | null
+          instagram_bio: string | null
+          instagram_category: string | null
+          instagram_enriched_at: string | null
+          instagram_external_url: string | null
+          instagram_followers_count: number | null
+          instagram_following_count: number | null
+          instagram_is_business: boolean | null
+          instagram_is_verified: boolean | null
+          instagram_posts_count: number | null
+          instagram_url: string | null
+          is_blocked: boolean
+          is_final_consumer: boolean | null
+          last_contact_at: string | null
+          latitude: number | null
+          lead_score: number | null
+          lead_score_explanation: string | null
+          lead_score_factors: Json | null
+          lead_type: string
+          legal_nature: string | null
+          linkedin_url: string | null
+          longitude: number | null
+          merged_into_lead_id: string | null
+          name: string
+          nif_country: string | null
+          notes: string | null
+          number_of_employees: string | null
+          origin_ad: string | null
+          origin_adset: string | null
+          origin_campaign: string | null
+          origin_course: string | null
+          origin_form: string | null
+          origin_platform: string | null
+          pare_score: number | null
+          parish: string | null
+          phone: string | null
+          photos: string[] | null
+          pinterest_url: string | null
+          postal_code: string | null
+          preferred_contact_email: string | null
+          preferred_contact_name: string | null
+          preferred_contact_phone: string | null
+          price_level: number | null
+          prospecting_profile_id: string | null
+          racius_url: string | null
+          rating: number | null
+          region: string | null
+          reviews: Json | null
+          reviews_count: number | null
+          search_norm: string | null
+          seen_at: string | null
+          services: string[] | null
+          shared_phone: boolean
+          shared_phone_confirmed_at: string | null
+          shared_phone_confirmed_by: string | null
+          shared_phone_reason: string | null
+          source: string | null
+          stale_alerted_at: string | null
+          status: string
+          tags: string[] | null
+          tax_id: string | null
+          tiktok_url: string | null
+          twitter_url: string | null
+          updated_at: string
+          website: string | null
+          whatsapp_url: string | null
+          workspace_id: string
+          youtube_url: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "leads"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       lead_dedupe_classify: {
         Args: { p_workspace: string }

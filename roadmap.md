@@ -200,5 +200,7 @@
 - [x] Fusão dos grupos seguros aplicada em 4 lotes: 397 grupos, 400 leads arquivadas por fusão, leads ativas 10 630 → 10 230; registo em `lead_merge_log` (desfazer com `lead_merge_undo`).
 - [x] Revisão independente tratada: marcação não revela a ficha CRM; formulários recuperam recusas por telefone; fusão/reversão não propaga edições para outros workspaces; inscrição ativa numa secundária impede fusão. 13 testes aprovados com dados isolados; nenhuma fusão real repetida. Mensagem genérica duplicada removida da criação manual (compilação verificada; ecrã não retestado).
 - [ ] 58 grupos (119 leads) «a rever» em `lead_duplicate_review` e no ficheiro «leads-mesmo-telefone-a-rever-mymya-hub.csv» — aguarda decisão do dono.
-- [ ] Sincronização PHARLISS → myMYA Hub ainda compara o telefone de forma exata: quando o formato difere, a regra nova recusa a cópia em vez de a ligar à lead existente — aguarda decisão do dono (fora do âmbito pedido).
-- [ ] Contactos e empresas com o mesmo telefone (fica para depois, por decisão do dono); o WhatsApp continua a criar lead quando o número só existe num contacto.
+- [x] Sincronização PHARLISS → myMYA Hub liga à lead existente pelo telefone em qualquer formato (2026-12-20). Cópias recusadas desde a regra de 19/12: 0 (as 1 344 leads PHARLISS estão ligadas); reprocessamento corrido em simulação e a sério: 0 pendentes.
+- [x] WhatsApp: número que já é contacto liga a conversa ao contacto e não cria lead (2026-12-20; função publicada). Testado com as regras reais numa base isolada, não com uma mensagem real.
+- [x] Telefone partilhado: «Abrir lead existente» e «Criar mesmo assim» com motivo na criação manual (2026-12-20). Regras testadas numa base isolada; o ecrã não foi testado no navegador com sessão e só fica no ar depois de publicar.
+- [ ] Contactos e empresas duplicados pelo telefone (fusão) — fica para depois, por decisão do dono.
