@@ -94,6 +94,7 @@ beforeAll(async () => {
     "contact_find_by_phone"]) {
     await db.exec(definition("drizzle/migrations/0280_lead_shared_phone_sync_contacts.sql", name));
   }
+  await db.exec(definition("drizzle/migrations/0281_lead_sync_reprocess_workspace_isolation.sql", "crm_sync_reprocess_unlinked_leads"));
   await db.exec(`
     CREATE TRIGGER a_leads_phone_dedupe_reset BEFORE INSERT ON leads FOR EACH STATEMENT EXECUTE FUNCTION leads_phone_dedupe_reset();
     CREATE TRIGGER a_leads_phone_dedupe BEFORE INSERT ON leads FOR EACH ROW EXECUTE FUNCTION leads_phone_dedupe();
@@ -165,6 +166,26 @@ describe("criação manual com telefone repetido", () => {
 });
 
 describe("sincronização entre workspaces pelo telefone normalizado", () => {
+  it("reprocessar isola inserções e atualizações ao comprador e restaura a sincronização normal", async () => {
+    await db.exec("UPDATE workspace_supply_links SET active = false");
+    await db.query(`INSERT INTO leads (workspace_id, name, phone, email) VALUES
+      ($1, 'Ana Silva', '912345678', 'ana@example.test'), ($1, 'Carla Nunes', '934000999', NULL)`, [supplier]);
+    await db.exec("UPDATE workspace_supply_links SET active = true");
+    await db.query(`INSERT INTO workspace_supply_links VALUES
+      ('00000000-0000-4000-8000-0000000000e2', $1, $2, 'Hub', true, true)`, [hub, other]);
+    await db.query("SELECT set_config('fastcrm.merge_skip_crm_sync_workspace', $1, true)", [supplier]);
+    await db.query("SELECT crm_sync_reprocess_unlinked_leads($1, true)", [hub]);
+    expect((await db.query<{ value: string }>("SELECT current_setting('fastcrm.merge_skip_crm_sync_workspace') AS value")).rows[0]?.value).toBe(supplier);
+    await db.query("SELECT crm_sync_reprocess_unlinked_leads($1, false)", [hub]);
+    expect(await count("leads", `workspace_id='${hub}'`)).toBe(2);
+    expect(await count("leads", `id='${ana}' AND email='ana@example.test'`)).toBe(1);
+    expect(await count("leads", `workspace_id='${other}'`)).toBe(0);
+    expect(await count("workspace_record_links", "link_id='00000000-0000-4000-8000-0000000000e2'")).toBe(0);
+    expect((await db.query<{ value: string }>("SELECT current_setting('fastcrm.merge_skip_crm_sync_workspace') AS value")).rows[0]?.value).toBe(supplier);
+    await db.query("UPDATE leads SET name='Ana Silva editada' WHERE id=$1", [ana]);
+    expect(await count("leads", `workspace_id='${other}' AND name='Ana Silva editada'`)).toBe(1);
+  });
+
   it("lead de origem com o telefone noutro formato liga à existente e só preenche vazios", async () => {
     const src = await db.query<{ id: string }>(
       "INSERT INTO leads (workspace_id, name, phone, email) VALUES ($1, 'Ana S.', '912 345 678', 'ana@example.test') RETURNING id", [supplier]);
