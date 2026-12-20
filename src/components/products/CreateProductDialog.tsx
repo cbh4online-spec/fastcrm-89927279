@@ -100,6 +100,7 @@ interface ProductFormDraft {
   isTrackable: boolean;
   productImages: string[];
   specifications: Record<string, string>;
+  packageContents?: string;
   demoVideoUrl: string;
   laborHours: number;
   laborHourlyRate: number | null;
@@ -265,7 +266,7 @@ export function CreateProductDialog({
   const saveDraft = useCallback(() => {
     if (isEditing) return;
     
-    const hasContent = name || sku || basePrice || shortDescription || category;
+    const hasContent = name || sku || basePrice || shortDescription || category || packageContentsText;
     if (!hasContent) return;
     
     const now = Date.now();
@@ -291,6 +292,7 @@ export function CreateProductDialog({
       isTrackable,
       productImages,
       specifications,
+      packageContents: packageContentsText,
       demoVideoUrl,
       laborHours,
       laborHourlyRate,
@@ -307,7 +309,7 @@ export function CreateProductDialog({
     shortDescription, sku, directCost, operationalCost, commissionDefault,
     taxRateEstimate, targetMargin, bundlePriceMode, consumptionModel,
     includedQuantity, recommendedFrequency, typicalDurationDays, isTrackable, 
-    productImages, specifications, demoVideoUrl, laborHours, laborHourlyRate,
+    productImages, specifications, packageContentsText, demoVideoUrl, laborHours, laborHourlyRate,
     laborIncludedInPrice, laborNotes, skuFoundImages
   ]);
 
@@ -421,6 +423,7 @@ export function CreateProductDialog({
             setProductImages(draft.productImages || []);
             // Restore new fields
             setSpecifications(draft.specifications || {});
+            setPackageContentsText(draft.packageContents || "");
             setDemoVideoUrl(draft.demoVideoUrl || "");
             setLaborHours(draft.laborHours || 0);
             setLaborHourlyRate(draft.laborHourlyRate || null);
