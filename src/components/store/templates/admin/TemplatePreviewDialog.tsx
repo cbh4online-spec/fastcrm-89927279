@@ -2,7 +2,13 @@ import { useState } from "react";
 import { Monitor, Smartphone, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { buildPreviewUrl, getTemplate, type StoreTemplateKey } from "@/lib/store/templates/storeTemplates";
+import {
+  buildPreviewUrl,
+  getProductLayout,
+  getTemplate,
+  type ProductLayout,
+  type StoreTemplateKey,
+} from "@/lib/store/templates/storeTemplates";
 
 export type PreviewDevice = "desktop" | "mobile";
 
@@ -21,6 +27,8 @@ export function TemplatePreviewDialog({
   template,
   storePath,
   hasUnsavedChanges,
+  productLayout,
+  productPath,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -28,11 +36,16 @@ export function TemplatePreviewDialog({
   /** Caminho da loja na mesma origem, ex.: /store/minha-loja */
   storePath: string;
   hasUnsavedChanges?: boolean | undefined;
+  /** Pré-visualizar a página de produto com esta arrumação (em vez da página inicial). */
+  productLayout?: ProductLayout | undefined;
+  /** Caminho de um produto publicado da loja, ex.: /store/minha-loja/product/camara-x */
+  productPath?: string | undefined;
 }) {
   const [device, setDevice] = useState<PreviewDevice>("desktop");
-  const url = buildPreviewUrl(storePath, template);
+  const isProductPreview = !!productLayout && !!productPath;
+  const url = isProductPreview ? buildPreviewUrl(productPath, undefined, productLayout) : buildPreviewUrl(storePath, template);
   const size = PREVIEW_DEVICE_SIZE[device];
-  const name = getTemplate(template).name;
+  const name = isProductPreview ? getProductLayout(productLayout).name : getTemplate(template).name;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -40,7 +53,9 @@ export function TemplatePreviewDialog({
         <DialogHeader>
           <DialogTitle>Pré-visualizar «{name}»</DialogTitle>
           <DialogDescription>
-            Mostra a sua loja com os seus produtos e categorias. Nada é publicado.
+            {isProductPreview
+              ? "Mostra a página de um produto publicado da sua loja. Nada é publicado."
+              : "Mostra a sua loja com os seus produtos e categorias. Nada é publicado."}
             {hasUnsavedChanges && " As alterações por guardar não aparecem: guarde o rascunho primeiro."}
           </DialogDescription>
         </DialogHeader>
@@ -76,7 +91,7 @@ export function TemplatePreviewDialog({
         <div className="flex min-h-0 flex-1 items-start justify-center overflow-auto rounded-lg bg-muted p-3">
           <iframe
             key={`${device}-${url}`}
-            title={`Pré-visualização do template ${name} em ${size.label.toLowerCase()}`}
+            title={`Pré-visualização ${isProductPreview ? "da página de produto" : "do template"} ${name} em ${size.label.toLowerCase()}`}
             src={url}
             data-device={device}
             style={{ width: device === "desktop" ? "100%" : size.width, maxWidth: size.width, height: "100%", minHeight: 480 }}

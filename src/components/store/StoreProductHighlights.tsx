@@ -1,4 +1,5 @@
 import { Check, Sparkles } from "lucide-react";
+import { PRODUCT_HIGHLIGHTS_MAX, resolveProductHighlights } from "@/lib/store/productHighlights";
 
 interface StoreProductHighlightsProps {
   benefits?: string[] | undefined;
@@ -15,32 +16,9 @@ export function StoreProductHighlights({
   benefits,
   shortDescription,
   specs,
-  maxItems = 5,
+  maxItems = PRODUCT_HIGHLIGHTS_MAX,
 }: StoreProductHighlightsProps) {
-  const highlights: string[] = [];
-
-  // 1. Usar benefits existentes (prioridade máxima)
-  if (benefits && benefits.length > 0) {
-    highlights.push(...benefits.slice(0, maxItems));
-  }
-
-  // 2. Se não há benefits suficientes, extrair de specs-chave
-  if (highlights.length < maxItems && specs) {
-    const priorityKeys = ["marca", "brand", "proteção", "protection", "ip", "connectivity", "conectividade", "resolution", "resolução"];
-    for (const key of priorityKeys) {
-      if (highlights.length >= maxItems) break;
-      const val = specs[key] || specs[key.toLowerCase()];
-      if (val && val.trim()) {
-        const label = key.charAt(0).toUpperCase() + key.slice(1);
-        highlights.push(`${label}: ${val}`);
-      }
-    }
-  }
-
-  // 3. Fallback: usar short_description como ponto único
-  if (highlights.length === 0 && shortDescription) {
-    highlights.push(shortDescription);
-  }
+  const highlights = resolveProductHighlights({ benefits, shortDescription, specs, maxItems });
 
   if (highlights.length === 0) return null;
 

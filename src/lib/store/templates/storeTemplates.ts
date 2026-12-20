@@ -38,6 +38,46 @@ export interface ProductSectionSetting {
   title?: string | undefined;
 }
 
+/**
+ * Arrumação da página de produto (independente do template da página inicial):
+ *  - "stacked": a ficha de sempre, com os blocos empilhados;
+ *  - "tabs": «Técnico (separadores)» — pontos-chave junto ao título e a informação em separadores.
+ */
+export const PRODUCT_LAYOUTS = ["stacked", "tabs"] as const;
+export type ProductLayout = (typeof PRODUCT_LAYOUTS)[number];
+export const DEFAULT_PRODUCT_LAYOUT: ProductLayout = "stacked";
+
+export function isProductLayout(v: unknown): v is ProductLayout {
+  return typeof v === "string" && (PRODUCT_LAYOUTS as readonly string[]).includes(v);
+}
+
+export interface ProductLayoutDefinition {
+  key: ProductLayout;
+  name: string;
+  description: string;
+  highlights: string[];
+}
+
+export const PRODUCT_LAYOUT_OPTIONS: ProductLayoutDefinition[] = [
+  {
+    key: "stacked",
+    name: "Clássico (empilhado)",
+    description: "A página de produto atual: destaques, descrição, especificações e documentos uns por baixo dos outros.",
+    highlights: ["Igual à ficha atual"],
+  },
+  {
+    key: "tabs",
+    name: "Técnico (separadores)",
+    description:
+      "Para produtos técnicos: pontos-chave junto ao título e a informação arrumada em separadores (Descrição, Especificações, Conteúdo da embalagem, Documentos).",
+    highlights: ["Página mais curta", "Separadores com ligação direta", "Acordeão no telemóvel"],
+  },
+];
+
+export function getProductLayout(key: unknown): ProductLayoutDefinition {
+  return (PRODUCT_LAYOUT_OPTIONS.find((o) => o.key === key) ?? PRODUCT_LAYOUT_OPTIONS[0])!;
+}
+
 export interface StoreTemplateConfig {
   version: 1;
   template: StoreTemplateKey;
@@ -50,6 +90,8 @@ export interface StoreTemplateConfig {
   popular: string[];
   /** Secções de produtos por divisão/categoria. Vazio = as primeiras divisões. */
   productSections: ProductSectionSetting[];
+  /** Arrumação da página de produto. Configurações antigas (sem o campo) = "stacked". */
+  productLayout: ProductLayout;
 }
 
 export const LIMITS = {
@@ -129,6 +171,7 @@ export function defaultTemplateConfig(template: StoreTemplateKey = DEFAULT_TEMPL
     rooms: [],
     popular: [],
     productSections: [],
+    productLayout: DEFAULT_PRODUCT_LAYOUT,
   };
 }
 
@@ -204,6 +247,7 @@ export function parseTemplateConfig(raw: unknown): StoreTemplateConfig {
     rooms: uniqueIds(obj["rooms"], LIMITS.rooms),
     popular: uniqueIds(obj["popular"], LIMITS.popular),
     productSections,
+    productLayout: isProductLayout(obj["productLayout"]) ? obj["productLayout"] : DEFAULT_PRODUCT_LAYOUT,
   };
 }
 
@@ -278,6 +322,12 @@ export function publishSummary(row: TemplateRowState | null | undefined): string
   } else {
     lines.push(`Mantém o template «${getTemplate(draft.template).name}» com as alterações do rascunho.`);
   }
+  const activeLayout = (state.hasPublished ? parseTemplateConfig(row?.published) : defaultTemplateConfig()).productLayout;
+  if (activeLayout !== draft.productLayout) {
+    lines.push(
+      `A página de produto passa de «${getProductLayout(activeLayout).name}» para «${getProductLayout(draft.productLayout).name}».`,
+    );
+  }
   if (state.hasPublished) lines.push("A configuração publicada atual é substituída. Pode voltar a publicar outra versão quando quiser.");
   else lines.push("É a primeira publicação de um template nesta loja.");
   return lines;
@@ -286,23 +336,31 @@ export function publishSummary(row: TemplateRowState | null | undefined): string
 /** Parâmetros de pré-visualização no endereço da loja (`?template_preview=draft&template=…`). */
 export const PREVIEW_PARAM = "template_preview";
 export const PREVIEW_TEMPLATE_PARAM = "template";
+export const PREVIEW_PRODUCT_LAYOUT_PARAM = "product_layout";
 
-export function buildPreviewUrl(storePath: string, template?: StoreTemplateKey): string {
+export function buildPreviewUrl(storePath: string, template?: StoreTemplateKey, productLayout?: ProductLayout): string {
   const base = storePath.replace(/\/$/, "");
   const params = new URLSearchParams({ [PREVIEW_PARAM]: "draft" });
   if (template) params.set(PREVIEW_TEMPLATE_PARAM, template);
+  if (productLayout) params.set(PREVIEW_PRODUCT_LAYOUT_PARAM, productLayout);
   return `${base}?${params.toString()}`;
 }
 
 export interface PreviewRequest {
   enabled: boolean;
   template?: StoreTemplateKey | undefined;
+  productLayout?: ProductLayout | undefined;
 }
 
 export function readPreviewRequest(params: URLSearchParams): PreviewRequest {
   if (params.get(PREVIEW_PARAM) !== "draft") return { enabled: false };
   const t = params.get(PREVIEW_TEMPLATE_PARAM);
-  return isTemplateKey(t) ? { enabled: true, template: t } : { enabled: true };
+  const l = params.get(PREVIEW_PRODUCT_LAYOUT_PARAM);
+  return {
+    enabled: true,
+    ...(isTemplateKey(t) ? { template: t } : {}),
+    ...(isProductLayout(l) ? { productLayout: l } : {}),
+  };
 }
 
 /**
@@ -317,7 +375,8 @@ export function resolveStorefrontConfig(input: {
 }): { config: StoreTemplateConfig; isPreview: boolean } {
   if (input.preview.enabled && input.draft !== undefined) {
     const base = parseTemplateConfig(input.draft ?? input.published ?? null);
-    const config = input.preview.template ? switchTemplate(base, input.preview.template) : base;
+    const switched = input.preview.template ? switchTemplate(base, input.preview.template) : base;
+    const config = input.preview.productLayout ? { ...switched, productLayout: input.preview.productLayout } : switched;
     return { config, isPreview: true };
   }
   return { config: input.published ? parseTemplateConfig(input.published) : defaultTemplateConfig(), isPreview: false };

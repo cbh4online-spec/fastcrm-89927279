@@ -361,6 +361,7 @@ export function useUpdateProduct() {
       if (input.is_trackable !== undefined) updateData["is_trackable"] = input.is_trackable;
       // Technical specifications
       if (input.specifications !== undefined) updateData["specifications"] = input.specifications;
+      if (input.package_contents !== undefined) updateData["package_contents"] = input.package_contents;
       // Demo video
       if (input.demo_video_url !== undefined) updateData["demo_video_url"] = input.demo_video_url;
       // Labor fields
@@ -533,7 +534,7 @@ export function useCreateProductsBatch() {
           const variants = [...new Set(batch.flatMap(s => [s, s.toUpperCase(), s.toLowerCase()]))];
           const { data } = await supabase
             .from("products")
-            .select("id, sku, specifications, metadata, brand, category, subcategory")
+            .select("id, sku, specifications, metadata, brand, category, subcategory, package_contents")
             .eq("workspace_id", workspaceId)
             .in("sku", variants);
           if (data) {

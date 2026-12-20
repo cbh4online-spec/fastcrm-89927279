@@ -1,5 +1,6 @@
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
-import { useParams, Link, useNavigate } from "@/lib/router-compat";
+import { useParams, Link, useNavigate, useSearchParams } from "@/lib/router-compat";
+import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { ProductSeoHead } from "@/components/store/storefront/ProductSeoHead";
 import { AICommerceProductExtras } from "@/components/ai-commerce/AICommerceProductExtras";
@@ -64,7 +65,12 @@ import { StoreRelatedProducts } from "@/components/store/sections/StoreRelatedPr
 import { StoreCompatibleProducts } from "@/components/store/sections/StoreCompatibleProducts";
 import { StoreProductRelationGroups } from "@/components/store/sections/StoreProductRelationGroups";
 import { useStoreProductRelations } from "@/hooks/store/useStoreProductRelations";
-import { StoreProductDocuments } from "@/components/store/sections/StoreProductDocuments";
+import { StoreProductDocuments, useStoreProductDocuments } from "@/components/store/sections/StoreProductDocuments";
+import { StoreProductTabs } from "@/components/store/sections/StoreProductTabs";
+import { readPreviewRequest } from "@/lib/store/templates/storeTemplates";
+import { useStorefrontTemplate } from "@/hooks/store/useStoreTemplate";
+import { resolveProductHighlights } from "@/lib/store/productHighlights";
+import { cleanPackageContents } from "@/lib/store/productTabs";
 import { StoreTrustStrip } from "@/components/store/StoreTrustStrip";
 import { StoreDecisionNudge } from "@/components/store/StoreDecisionNudge";
 import { StoreProductSections } from "@/components/store/sections/StoreProductSections";
@@ -272,6 +278,12 @@ export default function StoreProductPage() {
   const categoryVisibility = usePublicCategoryVisibility((product as any)?.workspace_id || resolvedWsId);
   const categoryLabel = product ? publicCategoryLabel(product as any, categoryVisibility) : null;
   const productSlug = (product as any)?.store_slug || product?.id;
+  // Arrumação da página de produto (Templates da loja): publicada, ou o rascunho em pré-visualização (membros).
+  const [searchParams] = useSearchParams();
+  const previewRequest = useMemo(() => readPreviewRequest(searchParams), [searchParams]);
+  const storefrontTemplate = useStorefrontTemplate(resolvedWsId, previewRequest);
+  const useTabsLayout = storefrontTemplate.config.productLayout === "tabs";
+  const { data: productDocuments = [] } = useStoreProductDocuments(product?.id);
   // Conteúdo estruturado do AI Commerce (preenche lacunas da ficha)
   const { data: aiContent } = useStoreProductAICommerce(product?.id);
 
@@ -280,7 +292,8 @@ export default function StoreProductPage() {
     if (!product || !wsSlug) return;
     const slug = (product as any).store_slug;
     if (slug && productId !== slug) {
-      navigate(`/store/${wsSlug}/product/${slug}`, { replace: true });
+      // Mantém a pesquisa e o separador pedido (#tab=…) ao trocar o identificador pelo endereço legível.
+      navigate(`/store/${wsSlug}/product/${slug}${window.location.search}${window.location.hash}`, { replace: true });
     }
   }, [product?.id, (product as any)?.store_slug, wsSlug, productId]);
   const { addItem } = useStoreCart();
@@ -409,7 +422,7 @@ export default function StoreProductPage() {
     });
   };
 
-  if (isResolving || isProductLoading) {
+  if (isResolving || isProductLoading || (!!resolvedWsId && storefrontTemplate.isLoading)) {
     return (
       <div className="min-h-screen bg-background">
         <StoreHeader workspaceSlug={wsSlug} />
@@ -477,6 +490,14 @@ export default function StoreProductPage() {
   const primaryIndex = product.primary_image_index ?? 0;
   const currentImage = images[selectedImage];
   const storeContent = resolveStoreProductContent(product, aiContent);
+  // Modo «Técnico (separadores)»: pontos-chave junto ao título, com os mesmos textos de «Sobre este produto».
+  const keyPoints = useTabsLayout
+    ? resolveProductHighlights({ benefits: storeContent.highlights, shortDescription: storeContent.shortDescription, specs })
+    : [];
+  // A descrição curta já aparece por baixo: não a repetir como ponto único.
+  const showKeyPoints =
+    keyPoints.length > 0 && !(keyPoints.length === 1 && keyPoints[0] === (product.short_description || "").trim());
+  const packageContents = cleanPackageContents((product as { package_contents?: unknown }).package_contents);
 
   return (
     <StoreVatProvider pricesIncludeVat={storeSettings?.prices_include_vat ?? true} vatRate={storeSettings?.vat_rate ?? 23} isB2B={tierPricing?.isB2B ?? false}>
@@ -502,7 +523,17 @@ export default function StoreProductPage() {
         faq={storeContent.faq}
       />
 
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-background" data-product-layout={useTabsLayout ? "tabs" : "stacked"}>
+        {storefrontTemplate.isPreview && (
+          <>
+            <Helmet>
+              <meta name="robots" content="noindex, nofollow" />
+            </Helmet>
+            <div role="status" className="bg-amber-100 px-4 py-2 text-center text-xs font-medium text-amber-950 sm:text-sm">
+              Pré-visualização do rascunho: os clientes continuam a ver a versão publicada.
+            </div>
+          </>
+        )}
         <StoreHeader workspaceSlug={wsSlug} />
         <StoreCartDrawer workspaceSlug={wsSlug} />
         <StoreProductViewTracker productId={product.id} workspaceId={(product as any).workspace_id} />
@@ -561,7 +592,7 @@ export default function StoreProductPage() {
               className="min-w-0"
             >
 
-              <div className="flex flex-col lg:flex-row-reverse gap-3">
+              <div className={cn("flex flex-col gap-3", !useTabsLayout && "lg:flex-row-reverse")}>
                 {/* Main image */}
                 <div className="flex-1">
                   {showVideo && hasVideo ? (
@@ -590,7 +621,13 @@ export default function StoreProductPage() {
 
                 {/* Thumbnails — vertical on lg, horizontal on mobile */}
                 {(images.length > 1 || hasVideo) && (
-                  <div className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-y-auto lg:max-h-[500px] pb-1 lg:pb-0 lg:pr-1">
+                  <div
+                    className={cn(
+                      "flex gap-2 overflow-x-auto pb-1",
+                      // Modo separadores: miniaturas por baixo da imagem também em computador
+                      !useTabsLayout && "lg:flex-col lg:overflow-y-auto lg:max-h-[500px] lg:pb-0 lg:pr-1",
+                    )}
+                  >
                     {hasVideo && (
                       <button
                         onClick={() => { setShowVideo(true); }}
@@ -650,6 +687,17 @@ export default function StoreProductPage() {
                     <strong>Caixa vazia.</strong> Este artigo é apenas a caixa (carcaça), sem o equipamento
                     eletrónico. Referência do equipamento: {housingBaseSku(product.sku!)}.
                   </div>
+                )}
+
+                {useTabsLayout && showKeyPoints && (
+                  <ul className="mt-4 space-y-1.5" data-testid="store-product-key-points" aria-label="Pontos-chave">
+                    {keyPoints.map((point, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm">
+                        <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 break-words text-foreground">{point}</span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
 
                 {/* Stars + review count + social proof */}
@@ -730,7 +778,7 @@ export default function StoreProductPage() {
                 </p>
               )}
 
-              {product.benefits && product.benefits.length > 0 && (
+              {!useTabsLayout && product.benefits && product.benefits.length > 0 && (
                 <ul className="space-y-1.5">
                   {product.benefits.slice(0, 5).map((b, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
@@ -1052,6 +1100,16 @@ export default function StoreProductPage() {
             transition={{ delay: 0.3 }}
             className="min-w-0 space-y-8 md:col-span-2 xl:col-span-2 xl:col-start-1 xl:row-start-2"
           >
+            {useTabsLayout ? (
+              <StoreProductTabs
+                content={storeContent}
+                specs={specs}
+                additionalSpecs={additionalSpecs}
+                packageContents={packageContents}
+                documents={productDocuments}
+              />
+            ) : (
+            <>
             {/* 1. Highlights */}
             <StoreProductHighlights
               benefits={storeContent.highlights}
@@ -1074,12 +1132,14 @@ export default function StoreProductPage() {
             {Object.keys(additionalSpecs).length > 0 && (
               <StoreProductSpecs specs={additionalSpecs} title="Especificações adicionais" />
             )}
+            </>
+            )}
 
             {/* 4. Secções estruturadas publicadas (com âncoras) */}
             {pageConfig.sections_enabled && <StoreProductSections productId={product.id} />}
 
-            {/* 4b. Perguntas frequentes (AI Commerce) */}
-            <StoreProductAIFaq content={storeContent} />
+            {/* 4b. Perguntas frequentes (AI Commerce) — no modo separadores vivem em «Descrição» */}
+            {!useTabsLayout && <StoreProductAIFaq content={storeContent} />}
 
             {/* 4c. Etiquetas do produto: cada uma abre a pesquisa da loja */}
             <StoreProductTags productId={product.id} storeSlug={wsSlug} />
@@ -1099,7 +1159,7 @@ export default function StoreProductPage() {
 
           {/* Price Comparison & History */}
           <div className="mt-12 grid md:grid-cols-2 gap-8 empty:hidden [&:has(>div:empty:only-child)]:hidden">
-            <div className="border rounded-xl p-5 empty:hidden empty:border-0 empty:p-0">
+            <div className="min-w-0 border rounded-xl p-5 empty:hidden empty:border-0 empty:p-0">
               <PriceComparisonWidget
                 productId={product.id}
                 productName={product.name}
@@ -1110,7 +1170,7 @@ export default function StoreProductPage() {
                 currency={product.currency}
               />
             </div>
-            <div className="border rounded-xl p-5 empty:hidden empty:border-0 empty:p-0">
+            <div className="min-w-0 border rounded-xl p-5 empty:hidden empty:border-0 empty:p-0">
               <PriceHistoryChart
                 productId={product.id}
                 currentPrice={pricing?.price ?? product.base_price}
@@ -1119,8 +1179,8 @@ export default function StoreProductPage() {
             </div>
           </div>
 
-          {/* Product Documents */}
-          <StoreProductDocuments productId={product.id} />
+          {/* Product Documents — no modo separadores vivem no separador «Documentos» */}
+          {!useTabsLayout && <StoreProductDocuments productId={product.id} />}
 
           {/* Reviews */}
           <StoreReviewsSection productId={product.id} workspaceId={(product as any).workspace_id} />

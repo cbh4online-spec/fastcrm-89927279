@@ -81409,6 +81409,7 @@ export type Database = {
           order_multiple: number | null
           origin_country: string | null
           pack_size: number | null
+          package_contents: string[] | null
           package_type: string | null
           parent_product_id: string | null
           partner_notes: string | null
@@ -81583,6 +81584,7 @@ export type Database = {
           order_multiple?: number | null
           origin_country?: string | null
           pack_size?: number | null
+          package_contents?: string[] | null
           package_type?: string | null
           parent_product_id?: string | null
           partner_notes?: string | null
@@ -81754,6 +81756,7 @@ export type Database = {
           order_multiple?: number | null
           origin_country?: string | null
           pack_size?: number | null
+          package_contents?: string[] | null
           package_type?: string | null
           parent_product_id?: string | null
           partner_notes?: string | null
@@ -117980,6 +117983,7 @@ export type Database = {
           order_multiple: number | null
           origin_country: string | null
           pack_size: number | null
+          package_contents: string[] | null
           package_type: string | null
           parent_product_id: string | null
           price_on_request: boolean | null
@@ -118075,6 +118079,7 @@ export type Database = {
           order_multiple?: number | null
           origin_country?: string | null
           pack_size?: number | null
+          package_contents?: string[] | null
           package_type?: string | null
           parent_product_id?: string | null
           price_on_request?: boolean | null
@@ -118169,6 +118174,7 @@ export type Database = {
           order_multiple?: number | null
           origin_country?: string | null
           pack_size?: number | null
+          package_contents?: string[] | null
           package_type?: string | null
           parent_product_id?: string | null
           price_on_request?: boolean | null

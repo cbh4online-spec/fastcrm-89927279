@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { parsePackageContents } from "@/lib/products/supplierAttributes";
 import {
   Select,
   SelectContent,
@@ -159,6 +160,8 @@ export function CreateProductDialog({
   const [skuFoundImages, setSkuFoundImages] = useState<string[]>([]);
   const [specifications, setSpecifications] = useState<Record<string, string>>({});
   const [suggestedSpecs, setSuggestedSpecs] = useState<Record<string, string>>({});
+  // Conteúdo da embalagem: um item por linha (products.package_contents)
+  const [packageContentsText, setPackageContentsText] = useState("");
   const [isSpecsAutoFilled, setIsSpecsAutoFilled] = useState(false);
   const [demoVideoUrl, setDemoVideoUrl] = useState("");
   const [hasDraft, setHasDraft] = useState(false);
@@ -357,6 +360,7 @@ export function CreateProductDialog({
       );
       // Technical specifications
       setSpecifications(product.specifications || {});
+      setPackageContentsText((product.package_contents ?? []).join("\n"));
       setIsSpecsAutoFilled(false);
       // Demo video
       setDemoVideoUrl(product.demo_video_url || "");
@@ -514,6 +518,7 @@ export function CreateProductDialog({
     setProductImages([]);
     setSkuFoundImages([]);
     setSpecifications({});
+    setPackageContentsText("");
     setDemoVideoUrl("");
     setIsSpecsAutoFilled(false);
     // Reset labor
@@ -560,6 +565,11 @@ export function CreateProductDialog({
       images: productImages.length > 0 ? productImages : undefined,
       specifications: Object.keys(specifications).length > 0 ? specifications : undefined,
       demo_video_url: demoVideoUrl || undefined,
+      // Lista limpa (sem HTML nem repetidos); numa edição, lista vazia limpa o campo
+      package_contents: (() => {
+        const list = parsePackageContents(packageContentsText);
+        return list.length > 0 ? list : isEditing ? null : undefined;
+      })(),
       direct_cost: directCost ? parseFloat(directCost) : undefined,
       direct_cost_mode: directCostMode,
       operational_cost: operationalCost ? parseFloat(operationalCost) : undefined,
@@ -1570,6 +1580,21 @@ export function CreateProductDialog({
                 isAutoFilled={isSpecsAutoFilled}
                 suggestedSpecs={suggestedSpecs}
               />
+
+              <div className="space-y-2">
+                <Label htmlFor="packageContents">Conteúdo da embalagem</Label>
+                <Textarea
+                  id="packageContents"
+                  value={packageContentsText}
+                  onChange={(e) => setPackageContentsText(e.target.value)}
+                  rows={4}
+                  placeholder={"1 × Câmara\n1 × Suporte de parede\n1 × Guia rápido"}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Um item por linha. Aparece na loja no separador «Conteúdo da embalagem» do modelo de página de
+                  produto «Técnico (separadores)».
+                </p>
+              </div>
             </TabsContent>
 
 

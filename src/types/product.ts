@@ -65,6 +65,8 @@ export interface Product {
   is_trackable: boolean | null;
   // Technical specifications
   specifications: Record<string, string> | null;
+  /** Conteúdo da embalagem: um item por posição, texto simples. */
+  package_contents?: string[] | null | undefined;
   // Demo video
   demo_video_url: string | null;
   // Labor/service time tracking
@@ -186,6 +188,8 @@ export interface CreateProductInput {
   is_trackable?: boolean | undefined;
   // Technical specifications
   specifications?: Record<string, string> | undefined;
+  /** Conteúdo da embalagem; null limpa o campo numa edição. */
+  package_contents?: string[] | null | undefined;
   // Demo video
   demo_video_url?: string | undefined;
   // Labor/service time tracking

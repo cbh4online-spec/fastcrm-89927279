@@ -5,6 +5,7 @@ import {
   defaultTemplateConfig,
   moveSection,
   parseTemplateConfig,
+  sameConfig,
   publishState,
   publishSummary,
   readPreviewRequest,
@@ -161,5 +162,57 @@ describe("readableTextColor", () => {
     expect(readableTextColor("#111827")).toBe("#ffffff");
     expect(readableTextColor("#f59e0b")).toBe("#000000");
     expect(readableTextColor("inválida")).toBe("#ffffff");
+  });
+});
+
+describe("página de produto (productLayout)", () => {
+  it("configuração antiga, sem o campo → \"stacked\" (ficha atual)", () => {
+    const old = { version: 1, template: "furniture", sections: [], benefits: [], rooms: [], popular: [], productSections: [] };
+    expect(parseTemplateConfig(old).productLayout).toBe("stacked");
+    expect(parseTemplateConfig(null).productLayout).toBe("stacked");
+    expect(defaultTemplateConfig().productLayout).toBe("stacked");
+  });
+
+  it("valor inválido → \"stacked\"", () => {
+    for (const v of ["grid", "TABS", "", 1, true, null, ["tabs"], { key: "tabs" }]) {
+      expect(parseTemplateConfig({ productLayout: v }).productLayout).toBe("stacked");
+    }
+  });
+
+  it("\"tabs\" é aceite e mantém-se ao mudar de template", () => {
+    const c = parseTemplateConfig({ template: "classic", productLayout: "tabs" });
+    expect(c.productLayout).toBe("tabs");
+    expect(switchTemplate(c, "furniture").productLayout).toBe("tabs");
+  });
+
+  it("mudar só a página de produto conta como alteração por publicar e aparece no resumo", () => {
+    const published = parseTemplateConfig({ template: "classic" });
+    const draft = { ...published, productLayout: "tabs" as const };
+    expect(sameConfig(draft, published)).toBe(false);
+    const row = { draft, published, published_at: "2026-12-01T10:00:00Z" };
+    expect(publishState(row).hasUnpublishedChanges).toBe(true);
+    expect(publishSummary(row).join(" ")).toContain("«Clássico (empilhado)» para «Técnico (separadores)»");
+  });
+
+  it("loja pública só usa a versão publicada; o rascunho só na pré-visualização", () => {
+    const published = parseTemplateConfig({ template: "classic" });
+    const draft = { ...published, productLayout: "tabs" as const };
+    expect(resolveStorefrontConfig({ published, preview: { enabled: false } }).config.productLayout).toBe("stacked");
+    expect(resolveStorefrontConfig({ published, draft, preview: { enabled: false } }).config.productLayout).toBe("stacked");
+    const preview = resolveStorefrontConfig({ published, draft, preview: { enabled: true } });
+    expect(preview.isPreview).toBe(true);
+    expect(preview.config.productLayout).toBe("tabs");
+    // Pré-visualização pedida sem acesso ao rascunho (draft undefined) → versão publicada
+    expect(resolveStorefrontConfig({ published, preview: { enabled: true, productLayout: "tabs" } }).config.productLayout).toBe("stacked");
+  });
+
+  it("o endereço de pré-visualização pode pedir uma arrumação concreta", () => {
+    const url = buildPreviewUrl("/store/loja/product/camara-x", undefined, "tabs");
+    expect(url).toBe("/store/loja/product/camara-x?template_preview=draft&product_layout=tabs");
+    const req = readPreviewRequest(new URLSearchParams(url.split("?")[1]));
+    expect(req).toEqual({ enabled: true, productLayout: "tabs" });
+    expect(readPreviewRequest(new URLSearchParams("template_preview=draft&product_layout=x"))).toEqual({ enabled: true });
+    const published = parseTemplateConfig({ productLayout: "tabs" });
+    expect(resolveStorefrontConfig({ published, draft: null, preview: { enabled: true, productLayout: "stacked" } }).config.productLayout).toBe("stacked");
   });
 });

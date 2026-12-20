@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Papa from "papaparse";
 import { parseProductImages, suggestImageField } from "../../../supabase/functions/_shared/productImportImages";
 import {
@@ -59,6 +59,8 @@ import {
   normalizeAttributeKey,
   normalizeSupplierAttributes,
   parseAttributesPayload,
+  parsePackageContents,
+  findPackageContentsHeader,
   type SupplierFormat,
 } from "@/lib/products/supplierAttributes";
 
@@ -97,6 +99,8 @@ interface SKUResult {
     warranty?: string | undefined;
     dimensions?: string | undefined;
     relatedProducts?: string | undefined;
+    /** Conteúdo da embalagem: itens já limpos (sem HTML). */
+    packageContents?: string[] | undefined;
     /** Atributos do fornecedor tal como chegaram (JSON ou colunas «Atributo»), interpretados na criação. */
     supplierAttributes?: Record<string, unknown> | undefined;
   } | undefined;
@@ -169,6 +173,7 @@ const SYSTEM_FIELDS = [
   { key: "model", label: "Modelo" },
   { key: "specifications", label: "Características / Specs" },
   { key: "related_products", label: "Produtos relacionados" },
+  { key: "package_contents", label: "Conteúdo da embalagem" },
   { key: "dimensions", label: "Dimensões" },
   { key: "color", label: "Cor" },
   { key: "material", label: "Material" },
@@ -204,6 +209,7 @@ const AUTO_MAP_PATTERNS: [RegExp, string][] = [
   [/^(spec|specs|specifications|características|caracteristicas|features)$/i, "specifications"],
   [/^(attributes|atributos|atributos.?fornecedor|supplier.?attributes)$/i, "attributes"],
   [/^(related|relacionados|accessories|acessórios|complementos)$/i, "related_products"],
+  [/^(package.?contents?|conte[uú]do.?(da.?)?embalagem|in.?the.?box|what.?s.?in.?the.?box|contenido.?(del.?)?paquete)$/i, "package_contents"],
   [/^(dimensions|dimensões|dimensoes|medidas|size|tamanho)$/i, "dimensions"],
   [/^(color|colour|cor|couleur)$/i, "color"],
   [/^(material|materia|materiau)$/i, "material"],
@@ -278,6 +284,20 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
   const [allRows, setAllRows] = useState<string[][]>([]);
   // Mapeamento explícito dos atributos por fornecedor (nunca adivinhado pelos nomes das colunas)
   const [supplierFormat, setSupplierFormat] = useState<SupplierFormat>("generic");
+
+  // Formato do fornecedor escolhido → a coluna que traz o conteúdo da embalagem (ex.: «content»
+  // na Visiotech) fica mapeada, se o utilizador ainda não lhe deu outro destino.
+  useEffect(() => {
+    const header = findPackageContentsHeader(allCsvHeaders, supplierFormat);
+    if (!header) return;
+    const current = columnMapping[header];
+    if (current && current !== "ignore" && current !== "extra") return;
+    if (Object.values(columnMapping).includes("package_contents")) return;
+    setColumnMapping((prev) => ({ ...prev, [header]: "package_contents" }));
+    setColumnIncluded((prev) => ({ ...prev, [header]: true }));
+    // Só reage à escolha do formato ou a um ficheiro novo; não desfaz escolhas do utilizador.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supplierFormat, allCsvHeaders]);
 
   const createProduct = useCreateProduct();
   const createProductsBatch = useCreateProductsBatch();
@@ -475,6 +495,11 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
             case "model": itemData.model = stripHtmlToText(val); break;
             case "specifications": itemData.specifications = { specs: stripHtmlToText(val) }; break;
             case "related_products": itemData.relatedProducts = val; break;
+            case "package_contents": {
+              const contents = parsePackageContents(val);
+              if (contents.length > 0) itemData.packageContents = contents;
+              break;
+            }
             case "dimensions": itemData.dimensions = val; break;
             case "color": itemData.color = val; break;
             case "material": itemData.material = val; break;
@@ -688,7 +713,8 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
 
       // Categoria e marca vindas dos atributos seguem os seus próprios campos; num produto
       // existente só preenchem quando estão vazios.
-      const fillOnly: string[] = ["brand"];
+      // Conteúdo da embalagem: num produto existente só preenche quando está vazio.
+      const fillOnly: string[] = ["brand", "package_contents"];
       let category = d?.category;
       if (!category && normalized?.category) { category = normalized.category; fillOnly.push("category"); }
       let subcategory = d?.subcategory;
@@ -710,6 +736,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
         direct_cost: d?.costPrice || undefined,
         barcode: d?.barcode || undefined,
         specifications: Object.keys(specs).length > 0 ? specs : undefined,
+        package_contents: d?.packageContents?.length ? d.packageContents : undefined,
         metadata,
         import_fill_only: fillOnly,
         product_type: "physical" as const,

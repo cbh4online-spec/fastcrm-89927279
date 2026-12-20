@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 import {
   parseTemplateConfig,
   resolveStorefrontConfig,
@@ -36,6 +37,32 @@ export function useStoreTemplateAdmin(workspaceId: string | undefined) {
         .maybeSingle();
       if (error) throw error;
       return (data as StoreTemplateRow | null) ?? null;
+    },
+  });
+}
+
+/**
+ * Backoffice: um produto publicado da loja (slug ou id) para pré-visualizar a página de produto.
+ * null = a loja ainda não tem produtos publicados.
+ */
+export function useStoreTemplateSampleProduct(workspaceId: string | undefined) {
+  return useQuery({
+    queryKey: ["store-template-sample-product", workspaceId],
+    enabled: !!workspaceId,
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<string | null> => {
+      const { data, error } = await publicStoreProducts()
+        .select("id, store_slug")
+        .eq("workspace_id", workspaceId!)
+        .eq("store_published", true)
+        .eq("status", "active")
+        .eq("ai_commerce_gate_blocked", false)
+        .order("store_featured", { ascending: false, nullsFirst: false })
+        .order("id")
+        .limit(1);
+      if (error) throw error;
+      const row = data?.[0] as { id: string; store_slug: string | null } | undefined;
+      return row ? row.store_slug || row.id : null;
     },
   });
 }

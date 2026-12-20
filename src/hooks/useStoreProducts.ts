@@ -64,6 +64,8 @@ export interface StoreProduct {
   store_category_id: string | null;
   specifications: Record<string, string> | null;
   demo_video_url: string | null;
+  /** Conteúdo da embalagem (só na ficha do produto). */
+  package_contents?: string[] | null | undefined;
   price_on_request?: boolean | undefined;
   // Promotion fields (Omnibus Directive)
   compare_at_price?: number | null | undefined;
@@ -468,7 +470,7 @@ export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId
       if (!productIdOrSlug || !workspaceId) return null;
 
       let query = publicStoreProducts()
-        .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url")
+        .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents")
         .eq("store_published", true)
         .eq("ai_commerce_gate_blocked", false)
         .eq("status", "active");
@@ -488,7 +490,7 @@ export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId
       // Fallback: links antigos/truncados — resolve por prefixo do slug
       if (!UUID_RE.test(productIdOrSlug) && productIdOrSlug.length >= 8) {
         let fallback = publicStoreProducts()
-          .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url")
+          .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents")
           .eq("store_published", true)
         .eq("ai_commerce_gate_blocked", false)
           .eq("status", "active")
