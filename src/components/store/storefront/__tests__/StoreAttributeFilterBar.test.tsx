@@ -131,4 +131,20 @@ describe("barra lateral com categoria escolhida", () => {
     expect(screen.getByRole("button", { name: "Ver mais (2)" })).toBeInTheDocument();
     expect(screen.queryByRole("checkbox", { name: /Resolução 6/ })).toBeNull();
   });
+
+  it("repõe as secções e «Ver mais» ao trocar de categoria sem carregamento intermédio", async () => {
+    const user = userEvent.setup();
+    const props = { categories, onFiltersChange: vi.fn(), attributeFacets: FACETS };
+    const { rerender } = render(<FilterContent {...props} filters={{ categoryId: "bullet" }} />);
+    await user.click(screen.getByRole("button", { name: "Ver mais (2)" }));
+    await user.click(screen.getByRole("button", { name: /^Cor$/ }));
+    expect(screen.getByRole("button", { name: "Ver menos" })).toBeInTheDocument();
+    rerender(<FilterContent {...props} filters={{ categoryId: "dome" }} />);
+    expect(screen.getByRole("button", { name: /^Cor$/ })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Ver mais (2)" })).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: /Resolução 6/ })).toBeNull();
+    rerender(<FilterContent {...props} filters={{ categoryId: "bullet" }} />);
+    expect(screen.getByRole("button", { name: /^Resolução$/ })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: /^Cor$/ })).toHaveAttribute("aria-expanded", "false");
+  });
 });

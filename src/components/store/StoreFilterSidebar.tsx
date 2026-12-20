@@ -302,7 +302,7 @@ export function FilterContent({
       </FilterSection>
 
       {attributeFacets.map((facet, index) => (
-        <div key={facet.id}>
+        <div key={`${filters.categoryId}:${facet.id}`}>
           <Separator />
           <AttributeFacetSection
             facet={facet}
