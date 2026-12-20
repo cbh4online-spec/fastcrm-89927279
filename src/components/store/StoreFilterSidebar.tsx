@@ -19,9 +19,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SlidersHorizontal, X, ChevronDown } from "lucide-react";
+import { SlidersHorizontal, X, ChevronDown, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { StoreCategory } from "@/hooks/useStoreProducts";
+import { findMenuCategory } from "@/lib/store/categoryTree";
+import type { AttributeFacet, AttributeFilters } from "@/lib/store/attributeFacets";
 
 export interface StoreFilters {
   categoryId?: string | undefined;
@@ -35,6 +37,8 @@ export interface StoreFilters {
   onlyPromo?: boolean | undefined;
   /** Avaliação mínima (1–5). */
   minRating?: number | undefined;
+  /** Características (id → valores escolhidos), da categoria escolhida. */
+  attributes?: AttributeFilters | undefined;
   sortBy?: "price_asc" | "price_desc" | "name" | "newest" | "best_sellers" | "rating" | "discount" | undefined;
 }
 
@@ -44,8 +48,12 @@ interface StoreFilterSidebarProps {
   onFiltersChange: (filters: StoreFilters) => void;
   totalProducts: number;
   maxProductPrice?: number | undefined;
-  /** Marcas disponíveis no catálogo carregado. */
+  /** Marcas disponíveis (na categoria escolhida, ou em todo o catálogo). */
   brandFacets?: { value: string; count: number }[] | undefined;
+  /** Filtros por característica da categoria escolhida. */
+  attributeFacets?: AttributeFacet[] | undefined;
+  /** Aviso quando a categoria é grande demais para ler as características. */
+  attributeHint?: string | null | undefined;
 }
 
 
@@ -103,10 +111,154 @@ export function countActiveFilters(filters: StoreFilters) {
     filters.onlyPromo,
     filters.minRating,
     ...(filters.brands || []),
+    ...Object.values(filters.attributes || {}).flat(),
   ].filter(Boolean).length;
 }
 
-export function FilterContent({ categories, filters, onFiltersChange, maxProductPrice = 500, brandFacets = [] }: Omit<StoreFilterSidebarProps, "totalProducts">) {
+const CATEGORY_ROW =
+  "flex w-full items-center justify-between gap-2 text-left text-sm py-1.5 px-2 rounded-md transition-colors";
+
+/** Lista de categorias em árvore: abre a categoria escolhida (e as de cima) e mostra as subcategorias. */
+function CategoryTreeList({
+  categories,
+  selectedId,
+  onSelect,
+}: {
+  categories: StoreCategory[];
+  selectedId: string | undefined;
+  onSelect: (id: string | undefined) => void;
+}) {
+  const path = findMenuCategory(categories, selectedId)?.path.map((c) => c.id) || [];
+  const [opened, setOpened] = useState<Set<string>>(new Set());
+  const isOpen = (id: string) => path.includes(id) || opened.has(id);
+  const toggle = (id: string) =>
+    setOpened((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const renderLevel = (list: StoreCategory[], depth: number) =>
+    list.map((cat) => {
+      const hasChildren = !!cat.children?.length;
+      const open = hasChildren && isOpen(cat.id);
+      const selected = selectedId === cat.id;
+      return (
+        <div key={cat.id}>
+          <div className="flex items-center" style={{ paddingLeft: depth * 12 }}>
+            <button
+              type="button"
+              className={cn(
+                CATEGORY_ROW,
+                selected
+                  ? "bg-primary/10 text-primary font-medium"
+                  : path.includes(cat.id)
+                    ? "text-foreground font-medium hover:bg-muted"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted",
+              )}
+              aria-current={selected ? "true" : undefined}
+              onClick={() => onSelect(cat.id)}
+            >
+              <span className="min-w-0 truncate">{cat.name}</span>
+              {typeof cat.product_count === "number" && (
+                <span className="shrink-0 text-[11px] text-muted-foreground/70">{cat.product_count}</span>
+              )}
+            </button>
+            {hasChildren && (
+              <button
+                type="button"
+                aria-label={open ? `Fechar subcategorias de ${cat.name}` : `Ver subcategorias de ${cat.name}`}
+                aria-expanded={open}
+                className="ml-0.5 shrink-0 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                onClick={() => toggle(cat.id)}
+              >
+                <ChevronRight className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-90")} />
+              </button>
+            )}
+          </div>
+          {open && <div className="mt-0.5 space-y-0.5">{renderLevel(cat.children!, depth + 1)}</div>}
+        </div>
+      );
+    });
+
+  return (
+    <div className="space-y-0.5">
+      <button
+        type="button"
+        className={cn(
+          CATEGORY_ROW,
+          !selectedId ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:text-foreground hover:bg-muted",
+        )}
+        onClick={() => onSelect(undefined)}
+      >
+        Todas as categorias
+      </button>
+      {renderLevel(categories, 0)}
+    </div>
+  );
+}
+
+const ATTRIBUTE_VISIBLE_VALUES = 8;
+
+function AttributeFacetSection({
+  facet,
+  selected,
+  onChange,
+}: {
+  facet: AttributeFacet;
+  selected: string[];
+  onChange: (values: string[]) => void;
+}) {
+  const [showAll, setShowAll] = useState(false);
+  const hidden = facet.values.length - ATTRIBUTE_VISIBLE_VALUES;
+  // Os escolhidos ficam sempre visíveis, mesmo quando a lista está encolhida.
+  const values = showAll || hidden <= 1
+    ? facet.values
+    : facet.values.filter((v, i) => i < ATTRIBUTE_VISIBLE_VALUES || selected.includes(v.key));
+  return (
+    <FilterSection title={facet.label} defaultOpen={selected.length > 0 || facet.values.length <= 12}>
+      <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+        {values.map((v) => {
+          const checked = selected.includes(v.key);
+          return (
+            <label key={v.key} className="flex items-center justify-between gap-2 cursor-pointer py-0.5">
+              <span className="flex items-center gap-2 min-w-0">
+                <Checkbox
+                  checked={checked}
+                  onCheckedChange={(on) =>
+                    onChange(on === true ? [...selected, v.key] : selected.filter((x) => x !== v.key))
+                  }
+                />
+                <span className="text-sm text-muted-foreground truncate">{v.label}</span>
+              </span>
+              <span className="text-[11px] text-muted-foreground/70">{v.count}</span>
+            </label>
+          );
+        })}
+      </div>
+      {hidden > 1 && (
+        <button
+          type="button"
+          className="mt-1 text-xs font-medium text-primary hover:underline"
+          onClick={() => setShowAll((v) => !v)}
+        >
+          {showAll ? "Ver menos" : `Ver mais (${hidden})`}
+        </button>
+      )}
+    </FilterSection>
+  );
+}
+
+export function FilterContent({
+  categories,
+  filters,
+  onFiltersChange,
+  maxProductPrice = 500,
+  brandFacets = [],
+  attributeFacets = [],
+  attributeHint,
+}: Omit<StoreFilterSidebarProps, "totalProducts">) {
   const priceRange = [filters.minPrice ?? 0, filters.maxPrice ?? maxProductPrice];
   const activeCount = countActiveFilters(filters);
 
@@ -129,30 +281,34 @@ export function FilterContent({ categories, filters, onFiltersChange, maxProduct
       )}
 
       <FilterSection title="Categorias">
-        <div className="space-y-2">
-          <button
-            className={cn(
-              "block w-full text-left text-sm py-1.5 px-2 rounded-md transition-colors",
-              !filters.categoryId ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            )}
-            onClick={() => onFiltersChange({ ...filters, categoryId: undefined })}
-          >
-            Todas as categorias
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              className={cn(
-                "block w-full text-left text-sm py-1.5 px-2 rounded-md transition-colors",
-                filters.categoryId === cat.id ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              )}
-              onClick={() => onFiltersChange({ ...filters, categoryId: cat.id })}
-            >
-              {cat.name}
-            </button>
-          ))}
-        </div>
+        <CategoryTreeList
+          categories={categories}
+          selectedId={filters.categoryId}
+          onSelect={(id) => onFiltersChange({ ...filters, categoryId: id })}
+        />
       </FilterSection>
+
+      {attributeFacets.map((facet) => (
+        <div key={facet.id}>
+          <Separator />
+          <AttributeFacetSection
+            facet={facet}
+            selected={filters.attributes?.[facet.id] || []}
+            onChange={(values) => {
+              const next = { ...(filters.attributes || {}), [facet.id]: values };
+              if (!values.length) delete next[facet.id];
+              onFiltersChange({ ...filters, attributes: Object.keys(next).length ? next : undefined });
+            }}
+          />
+        </div>
+      ))}
+
+      {attributeHint && (
+        <>
+          <Separator />
+          <p className="py-3 text-xs text-muted-foreground">{attributeHint}</p>
+        </>
+      )}
 
       <Separator />
 
@@ -309,7 +465,7 @@ export function StoreFilterSidebar(props: StoreFilterSidebarProps) {
     <>
       {/* Desktop sidebar */}
       <aside className="hidden lg:block w-64 shrink-0">
-        <div className="sticky top-36 space-y-4">
+        <div className="sticky top-36 max-h-[calc(100vh-10rem)] space-y-4 overflow-y-auto pr-1">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-foreground flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4" />

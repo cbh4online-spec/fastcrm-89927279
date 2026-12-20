@@ -51,6 +51,13 @@ export function StoreHeader({ storeName: storeNameProp, logoUrl: logoUrlProp, on
   const [searchOpen, setSearchOpen] = useState(false);
   const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
 
+  // Subcategorias da categoria sob o rato (coluna da direita do menu)
+  const hoveredCategory = useMemo(
+    () => (hoveredCategoryId ? categories.find((c) => c.id === hoveredCategoryId) || null : null),
+    [hoveredCategoryId, categories],
+  );
+  const hoveredSubcategories = hoveredCategory?.children || [];
+
   // Find a suggested product for the hovered category
   const suggestedProduct = useMemo(() => {
     if (!hoveredCategoryId || products.length === 0) return null;
@@ -101,7 +108,7 @@ export function StoreHeader({ storeName: storeNameProp, logoUrl: logoUrlProp, on
                     Categorias
                   </NavigationMenuTrigger>
                   <NavigationMenuContent>
-                    <div className="flex w-[500px]">
+                    <div className="flex w-[640px] max-w-[calc(100vw-2rem)]">
                       {/* Left column: Category list */}
                       <div className="flex-1 p-4 space-y-1 border-r">
                         <button
@@ -147,9 +154,34 @@ export function StoreHeader({ storeName: storeNameProp, logoUrl: logoUrlProp, on
                         </button>
                       </div>
 
-                      {/* Right column: Suggested product */}
-                      <div className="w-[200px] p-4 flex flex-col items-center justify-center">
-                        {suggestedProduct ? (
+                      {/* Right column: subcategorias da categoria sob o rato, ou produto sugerido */}
+                      <div className={`p-4 flex flex-col ${hoveredSubcategories.length ? "w-[300px] justify-start" : "w-[200px] items-center justify-center"}`}>
+                        {hoveredCategory && hoveredSubcategories.length > 0 ? (
+                          <div className="space-y-0.5 max-h-[420px] overflow-y-auto">
+                            <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                              {hoveredCategory.name}
+                            </p>
+                            {hoveredSubcategories.map((sub) => (
+                              <button
+                                key={sub.id}
+                                type="button"
+                                onClick={() => onSelectCategory(sub.id)}
+                                className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted transition-colors"
+                              >
+                                <span className="min-w-0 truncate">{sub.name}</span>
+                                <span className="shrink-0 text-xs text-muted-foreground">{sub.product_count}</span>
+                              </button>
+                            ))}
+                            <button
+                              type="button"
+                              onClick={() => onSelectCategory(hoveredCategory.id)}
+                              className="flex items-center gap-1 px-2 pt-2 text-xs font-medium text-primary hover:underline"
+                            >
+                              Ver tudo em {hoveredCategory.name}
+                              <ArrowRight className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ) : suggestedProduct ? (
                           <Link
                             to={`/store/${workspaceSlug}/product/${(suggestedProduct as any).store_slug || suggestedProduct.id}`}
                             className="group text-center space-y-2"

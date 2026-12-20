@@ -15,6 +15,7 @@ import {
   countActiveFilters,
   type StoreFilters,
 } from "@/components/store/StoreFilterSidebar";
+import type { AttributeFacet } from "@/lib/store/attributeFacets";
 
 export type CatalogViewMode = "grid" | "list";
 export type CatalogDensity = "comfortable" | "compact";
@@ -25,6 +26,8 @@ interface StoreCatalogToolbarProps {
   onFiltersChange: (filters: StoreFilters) => void;
   categories: any[];
   brandFacets: { value: string; count: number }[];
+  attributeFacets?: AttributeFacet[] | undefined;
+  attributeHint?: string | null | undefined;
   maxProductPrice: number;
   viewMode: CatalogViewMode;
   onViewModeChange: (mode: CatalogViewMode) => void;
@@ -49,6 +52,8 @@ export function StoreCatalogToolbar({
   onFiltersChange,
   categories,
   brandFacets,
+  attributeFacets,
+  attributeHint,
   maxProductPrice,
   viewMode,
   onViewModeChange,
@@ -87,6 +92,8 @@ export function StoreCatalogToolbar({
                 onFiltersChange={onFiltersChange}
                 maxProductPrice={maxProductPrice}
                 brandFacets={brandFacets}
+                attributeFacets={attributeFacets}
+                attributeHint={attributeHint}
               />
             </div>
           </SheetContent>
