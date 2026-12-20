@@ -3,6 +3,9 @@ import {
   buildAttributeFacets,
   extractProductAttributes,
   attributeSourceKeys,
+  countAttributeFacets,
+  countFacetValues,
+  prepareFacetRows,
   matchesAttributeFilters,
   normalizeMicroSd,
   STORE_ATTRIBUTES,
@@ -136,5 +139,74 @@ describe("attributeFacets", () => {
     ];
     expect(buildAttributeFacets(reduced)).toEqual(buildAttributeFacets(full));
     expect(buildAttributeFacets(full).map((f) => f.id)).toEqual(["resolucao", "cor"]);
+  });
+
+  describe("contagens dependentes", () => {
+    const cam = (res: string, lens: string, brand = "Hikvision", base_price = 100) => ({
+      specifications: { Resolução: res, Lente: lens },
+      brand,
+      base_price,
+    });
+    const products = [cam("8 MP", "2.8 mm"), cam("8 MP", "4 mm", "Dahua", 300), cam("4 MP", "2.8 mm", "HIKVISION", 50)];
+    const rows = prepareFacetRows(products);
+    const facets = buildAttributeFacets([...products, ...products]).map((f) => ({
+      ...f,
+      values: f.values.map((v) => ({ ...v, count: v.count / 2 })),
+    }));
+    const byLabel = (list: ReturnType<typeof countAttributeFacets>, id: string) =>
+      Object.fromEntries(list.find((f) => f.id === id)!.values.map((v) => [v.label, v.count]));
+
+    it("Resolução = 8 MP: a Lente conta só as de 8 MP e a Resolução mantém as outras resoluções", () => {
+      const counted = countAttributeFacets(facets, rows, { attributes: { resolucao: ["8 mp"] } });
+      expect(byLabel(counted, "lente")).toEqual({ "2.8 mm": 1, "4 mm": 1 });
+      expect(byLabel(counted, "resolucao")).toEqual({ "4 MP": 1, "8 MP": 2 });
+    });
+
+    it("sem filtros dá as contagens iniciais e mantém valores e ordem", () => {
+      const counted = countAttributeFacets(facets, rows, {});
+      expect(counted).toEqual(facets);
+    });
+
+    it("valor sem produtos fica com 0 (não desaparece)", () => {
+      const counted = countAttributeFacets(facets, rows, { attributes: { resolucao: ["4 mp"] } });
+      expect(byLabel(counted, "lente")).toEqual({ "2.8 mm": 1, "4 mm": 0 });
+    });
+
+    it("dois filtros: cada um conta com o outro aplicado", () => {
+      const counted = countAttributeFacets(facets, rows, {
+        attributes: { resolucao: ["8 mp"], lente: ["4 mm"] },
+      });
+      expect(byLabel(counted, "resolucao")).toEqual({ "4 MP": 0, "8 MP": 1 });
+      expect(byLabel(counted, "lente")).toEqual({ "2.8 mm": 1, "4 mm": 1 });
+    });
+
+    it("marca e preço restringem as características; características e preço restringem as marcas", () => {
+      // grafias da mesma marca contam juntas
+      expect(countFacetValues(rows, {}).brands).toEqual(new Map([["hikvision", 2], ["dahua", 1]]));
+      const byBrand = countAttributeFacets(facets, rows, { brands: ["Hikvision"] });
+      expect(byLabel(byBrand, "resolucao")).toEqual({ "4 MP": 1, "8 MP": 1 });
+      expect(byLabel(byBrand, "lente")).toEqual({ "2.8 mm": 2, "4 mm": 0 });
+      // a marca escolhida não se restringe a si própria
+      expect(countFacetValues(rows, { brands: ["Hikvision"] }).brands).toEqual(
+        new Map([["hikvision", 2], ["dahua", 1]]),
+      );
+      expect(countFacetValues(rows, { attributes: { lente: ["4 mm"] } }).brands).toEqual(new Map([["dahua", 1]]));
+      const byPrice = countFacetValues(rows, { minPrice: 60, maxPrice: 300 });
+      expect(byPrice.brands).toEqual(new Map([["hikvision", 1], ["dahua", 1]]));
+      expect(byPrice.attributes.get("resolucao")).toEqual(new Map([["8 mp", 2]]));
+    });
+
+    it("2.400 produtos contam-se em menos de 50 ms", () => {
+      const many = prepareFacetRows(
+        Array.from({ length: 2400 }, (_, i) =>
+          cam(`${(i % 6) + 2} MP`, `${(i % 4) + 2}.8 mm`, `Marca ${i % 20}`, i),
+        ),
+      );
+      const selection = { attributes: { resolucao: ["4 mp", "8 mp"], lente: ["2.8 mm"] }, brands: ["Marca 3"], minPrice: 10 };
+      countFacetValues(many, selection); // aquece
+      const t = performance.now();
+      countFacetValues(many, selection);
+      expect(performance.now() - t).toBeLessThan(50);
+    });
   });
 });

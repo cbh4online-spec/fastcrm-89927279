@@ -28,6 +28,8 @@ import {
   attributeFiltersKey,
   attributeSourceKeys,
   buildAttributeFacets,
+  prepareFacetRows,
+  type FacetCountRow,
   hasAttributeFilters,
   matchesAttributeFilters,
   type AttributeFacet,
@@ -444,6 +446,13 @@ const ATTRIBUTE_FACETS_FALLBACK_MAX_PRODUCTS = 1000;
  * Lê pela função `get_public_store_product_attributes`, que devolve só as chaves usadas
  * nos filtros (em blocos de 1.000 linhas), até ATTRIBUTE_FACETS_MAX_PRODUCTS produtos.
  */
+export interface StoreAttributeFacetData {
+  /** Características e valores da categoria, com as contagens de todos os produtos. */
+  facets: AttributeFacet[];
+  /** Linhas leves (características, marca, preço) para recalcular contagens no browser. */
+  rows: FacetCountRow[];
+}
+
 export function useStoreAttributeFacets(
   workspaceId: string | undefined,
   categoryId: string | undefined,
@@ -451,7 +460,7 @@ export function useStoreAttributeFacets(
 ) {
   const enabled =
     !!workspaceId && !!categoryId && productCount !== undefined && productCount > 0 && productCount <= ATTRIBUTE_FACETS_MAX_PRODUCTS;
-  return useQuery<AttributeFacet[]>({
+  return useQuery<StoreAttributeFacetData>({
     queryKey: ["store-attribute-facets", workspaceId, categoryId],
     enabled,
     staleTime: 5 * 60 * 1000,
@@ -459,7 +468,7 @@ export function useStoreAttributeFacets(
       const ids = await resolveCategoryFilterIds(workspaceId!, categoryId!);
       const { keys, specKeys } = attributeSourceKeys();
       try {
-        const { rows } = await fetchAllRows<{ id: string; attrs: unknown }>((withCount) =>
+        const { rows } = await fetchAllRows<{ id: string; brand: string | null; base_price: number | null; attrs: unknown }>((withCount) =>
           supabase.rpc(
             "get_public_store_product_attributes",
             { p_workspace_id: workspaceId!, p_category_ids: ids, p_keys: keys, p_spec_keys: specKeys },
@@ -467,13 +476,14 @@ export function useStoreAttributeFacets(
           ),
         );
         // `attrs` tem o formato de `specifications`, só com as chaves pedidas.
-        return buildAttributeFacets(rows.map((r) => ({ specifications: r.attrs })));
+        const light = rows.map((r) => ({ specifications: r.attrs, brand: r.brand, base_price: r.base_price }));
+        return { facets: buildAttributeFacets(light), rows: prepareFacetRows(light) };
       } catch (error) {
         // Função indisponível (ex.: base de dados ainda sem ela): leitura antiga, só em categorias pequenas.
         if ((productCount ?? 0) > ATTRIBUTE_FACETS_FALLBACK_MAX_PRODUCTS) throw error;
-        const { rows } = await fetchAllRows<{ id: string; specifications: unknown }>((withCount) =>
+        const { rows } = await fetchAllRows<{ id: string; specifications: unknown; brand: string | null; base_price: number | null }>((withCount) =>
           publicStoreProducts()
-            .select("id, specifications", withCount ? { count: "exact" } : undefined)
+            .select("id, specifications, brand, base_price", withCount ? { count: "exact" } : undefined)
             .eq("workspace_id", workspaceId!)
             .eq("store_published", true)
             .eq("ai_commerce_gate_blocked", false)
@@ -481,7 +491,7 @@ export function useStoreAttributeFacets(
             .in("store_category_id", ids)
             .order("id", { ascending: true }),
         );
-        return buildAttributeFacets(rows);
+        return { facets: buildAttributeFacets(rows), rows: prepareFacetRows(rows) };
       }
     },
   });

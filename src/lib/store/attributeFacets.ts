@@ -11,6 +11,8 @@
  * restringem (E).
  */
 
+import { brandKey } from "./brandFacets";
+
 export interface AttributeDef {
   id: string;
   label: string;
@@ -521,6 +523,127 @@ export function matchesAttributeFilters(
     if (!v || !wanted.includes(v.key)) return false;
   }
   return true;
+}
+
+/** Linha leve de um produto para contar filtros: característica → chave do valor, marca e preço. */
+export interface FacetCountRow {
+  attrs: Map<string, string>;
+  brandKey: string;
+  price: number | null;
+}
+
+/** Prepara as linhas uma vez (ao ler a categoria), para as contagens não repetirem a leitura das especificações. */
+export function prepareFacetRows(
+  rows: {
+    specifications?: unknown;
+    brand?: string | null | undefined;
+    base_price?: number | null | undefined;
+  }[],
+): FacetCountRow[] {
+  return rows.map((r) => {
+    const attrs = new Map<string, string>();
+    for (const [id, v] of extractProductAttributes(r.specifications))
+      attrs.set(id, v.key);
+    return {
+      attrs,
+      brandKey: brandKey(r.brand),
+      price: typeof r.base_price === "number" ? r.base_price : null,
+    };
+  });
+}
+
+/** Filtros escolhidos que restringem as contagens. */
+export interface FacetSelection {
+  attributes?: AttributeFilters | undefined;
+  /** Marcas escolhidas (nomes mostrados; comparadas por `brandKey`). */
+  brands?: string[] | undefined;
+  minPrice?: number | undefined;
+  maxPrice?: number | undefined;
+}
+
+export interface FacetValueCounts {
+  /** id da característica → chave do valor → n.º de produtos. */
+  attributes: Map<string, Map<string, number>>;
+  /** `brandKey` → n.º de produtos. */
+  brands: Map<string, number>;
+}
+
+const BRAND_DIMENSION = "\u0000brand";
+
+/**
+ * Contagens dependentes: cada valor conta os produtos que cumprem todos os OUTROS filtros
+ * ativos (outras características, marca e preço). O filtro que se está a contar não se
+ * restringe a si próprio, para se poderem juntar valores (OU dentro do mesmo filtro).
+ * Uma passagem pelas linhas: produto que falha 0 filtros conta em todos; que falha 1
+ * conta só nesse; que falha 2 ou mais não conta.
+ */
+export function countFacetValues(
+  rows: FacetCountRow[],
+  selection: FacetSelection = {},
+): FacetValueCounts {
+  const active = Object.entries(selection.attributes || {})
+    .filter(([, wanted]) => wanted.length > 0)
+    .map(([id, wanted]) => [id, new Set(wanted)] as const);
+  const brands = selection.brands?.length
+    ? new Set(selection.brands.map((b) => brandKey(b)))
+    : null;
+  const { minPrice, maxPrice } = selection;
+  const out: FacetValueCounts = { attributes: new Map(), brands: new Map() };
+
+  for (const row of rows) {
+    if (minPrice !== undefined && (row.price === null || row.price < minPrice))
+      continue;
+    if (maxPrice !== undefined && (row.price === null || row.price > maxPrice))
+      continue;
+    let failed: string | null = null;
+    let failures = 0;
+    for (const [id, wanted] of active) {
+      const v = row.attrs.get(id);
+      if (v === undefined || !wanted.has(v)) {
+        failed = id;
+        if (++failures > 1) break;
+      }
+    }
+    if (failures > 1) continue;
+    if (brands && !brands.has(row.brandKey)) {
+      if (failures > 0) continue;
+      failed = BRAND_DIMENSION;
+    }
+    if (failed === null || failed === BRAND_DIMENSION) {
+      if (row.brandKey)
+        out.brands.set(row.brandKey, (out.brands.get(row.brandKey) || 0) + 1);
+    }
+    if (failed === BRAND_DIMENSION) continue;
+    for (const [id, key] of row.attrs) {
+      if (failed !== null && failed !== id) continue;
+      let values = out.attributes.get(id);
+      if (!values) out.attributes.set(id, (values = new Map()));
+      values.set(key, (values.get(key) || 0) + 1);
+    }
+  }
+  return out;
+}
+
+/**
+ * As mesmas características e valores, pela mesma ordem (a lista de filtros não salta),
+ * com as contagens recalculadas para os filtros escolhidos. Valores sem produtos ficam com 0.
+ */
+export function countAttributeFacets(
+  facets: AttributeFacet[],
+  rows: FacetCountRow[],
+  selection: FacetSelection = {},
+  counts: FacetValueCounts = countFacetValues(rows, selection),
+): AttributeFacet[] {
+  return facets.map((facet) => {
+    const values = counts.attributes.get(facet.id);
+    return {
+      ...facet,
+      values: facet.values.map((v) => ({
+        ...v,
+        count: values?.get(v.key) || 0,
+      })),
+    };
+  });
 }
 
 export function attributeLabel(id: string): string {

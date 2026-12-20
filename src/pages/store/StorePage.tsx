@@ -34,7 +34,8 @@ import {
   useStoreAttributeFacets,
   ATTRIBUTE_FACETS_MAX_PRODUCTS,
 } from "@/hooks/useStoreProducts";
-import { expandBrandVariants } from "@/lib/store/brandFacets";
+import { brandKey, expandBrandVariants, type BrandFacet } from "@/lib/store/brandFacets";
+import { countAttributeFacets, countFacetValues } from "@/lib/store/attributeFacets";
 import { findMenuCategory } from "@/lib/store/categoryTree";
 import { useStoreTierPricing } from "@/hooks/useStoreTierPricing";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
@@ -58,6 +59,8 @@ import {
   FurnitureRoomNav,
   useFurnitureLayout,
 } from "@/components/store/templates/furniture/FurnitureStorefront";
+
+const NO_BRAND_FACETS: BrandFacet[] = [];
 
 export default function StorePage() {
   const { workspaceSlug } = useParams<{ workspaceSlug: string }>();
@@ -105,7 +108,7 @@ export default function StorePage() {
   } = useResolveStoreWorkspace(workspaceSlug);
 
   const { data: categories = [] } = useStoreCategories(wsId);
-  const { data: brandFacets = [] } = useStoreBrandFacets(
+  const { data: categoryBrandFacets = NO_BRAND_FACETS } = useStoreBrandFacets(
     wsId,
     filters.categoryId,
   );
@@ -113,11 +116,43 @@ export default function StorePage() {
     () => findMenuCategory(categories, filters.categoryId)?.category,
     [categories, filters.categoryId],
   );
-  const { data: attributeFacets = [], isLoading: attributeFacetsLoading } = useStoreAttributeFacets(
+  const { data: attributeData, isLoading: attributeFacetsLoading } = useStoreAttributeFacets(
     wsId,
     filters.categoryId,
     selectedCategory?.product_count,
   );
+  // Contagens dependentes: cada filtro conta os produtos que cumprem os outros filtros
+  // escolhidos (características, marca e preço), em memória, sem novos pedidos.
+  const { attributeFacets, brandFacets } = useMemo(() => {
+    if (!attributeData)
+      return { attributeFacets: [], brandFacets: categoryBrandFacets };
+    const selection = {
+      attributes: filters.attributes,
+      brands: filters.brands,
+      minPrice: filters.minPrice,
+      maxPrice: filters.maxPrice,
+    };
+    const counts = countFacetValues(attributeData.rows, selection);
+    return {
+      attributeFacets: countAttributeFacets(
+        attributeData.facets,
+        attributeData.rows,
+        selection,
+        counts,
+      ),
+      brandFacets: categoryBrandFacets.map((b) => ({
+        ...b,
+        count: counts.brands.get(brandKey(b.value)) || 0,
+      })),
+    };
+  }, [
+    attributeData,
+    categoryBrandFacets,
+    filters.attributes,
+    filters.brands,
+    filters.minPrice,
+    filters.maxPrice,
+  ]);
   const attributeHint =
     selectedCategory &&
     (selectedCategory.product_count ?? 0) > ATTRIBUTE_FACETS_MAX_PRODUCTS &&
@@ -125,8 +160,8 @@ export default function StorePage() {
       ? "Escolha uma subcategoria para ver filtros por características (resolução, lente, cor…)."
       : null;
   const brandVariants = useMemo(
-    () => expandBrandVariants(filters.brands, brandFacets),
-    [filters.brands, brandFacets],
+    () => expandBrandVariants(filters.brands, categoryBrandFacets),
+    [filters.brands, categoryBrandFacets],
   );
 
   const {

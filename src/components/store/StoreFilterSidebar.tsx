@@ -224,11 +224,20 @@ function AttributeFacetSection({
       <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
         {values.map((v) => {
           const checked = selected.includes(v.key);
+          // Sem produtos com os outros filtros escolhidos: visível mas desativado (um escolhido pode sempre desmarcar-se).
+          const disabled = v.count === 0 && !checked;
           return (
-            <label key={v.key} className="flex items-center justify-between gap-2 cursor-pointer py-0.5">
+            <label
+              key={v.key}
+              className={cn(
+                "flex items-center justify-between gap-2 py-0.5",
+                disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+              )}
+            >
               <span className="flex items-center gap-2 min-w-0">
                 <Checkbox
                   checked={checked}
+                  disabled={disabled}
                   onCheckedChange={(on) =>
                     onChange(on === true ? [...selected, v.key] : selected.filter((x) => x !== v.key))
                   }
@@ -423,11 +432,19 @@ export function FilterContent({
             <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
               {brandFacets.map((b) => {
                 const checked = (filters.brands || []).includes(b.value);
+                const disabled = b.count === 0 && !checked;
                 return (
-                  <label key={b.value} className="flex items-center justify-between gap-2 cursor-pointer py-0.5">
+                  <label
+                    key={b.value}
+                    className={cn(
+                      "flex items-center justify-between gap-2 py-0.5",
+                      disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+                    )}
+                  >
                     <span className="flex items-center gap-2">
                       <Checkbox
                         checked={checked}
+                        disabled={disabled}
                         onCheckedChange={(v) => {
                           const current = filters.brands || [];
                           const next = v === true ? [...current, b.value] : current.filter((x) => x !== b.value);
