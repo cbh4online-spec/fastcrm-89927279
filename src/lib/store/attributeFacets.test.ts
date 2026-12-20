@@ -19,6 +19,7 @@ import {
   parseRangeFilterValue,
   numericInterval,
   formatAttributeRange,
+  countInRange,
   type AttributeFilterModes,
 } from "./attributeFacets";
 
@@ -263,8 +264,20 @@ describe("attributeFacets", () => {
       });
       expect(byId["alcance"]).toMatchObject({
         kind: "range",
-        range: { min: 20, max: 50, unit: "m" },
+        range: { min: 20, max: 50, unit: "m", stops: [20, 30, 50] },
       });
+      // a varifocal põe as duas pontas nos pontos da barra
+      expect(byId["lente"]!.range!.stops).toEqual([2.8, 4, 6, 12]);
+    });
+
+    it("um valor isolado (36 MP) não cria zona vazia: a barra pára só nos valores que existem", () => {
+      const res = (r: string) => ({ specifications: { Resolução: r } });
+      const facet = buildAttributeFacets([
+        ...["2 MP", "4 MP", "4 MP", "8 MP", "16 MP", "36 MP"].map(res),
+      ]).find((f) => f.id === "resolucao")!;
+      expect(facet.range!.stops).toEqual([2, 4, 8, 16, 36]);
+      expect(countInRange(facet.range!.options, { min: 31 })).toBe(1);
+      expect(countInRange(facet.range!.options, { min: 4, max: 8 })).toBe(3);
     });
 
     it("a loja pode escolher caixas ou esconder; barra só onde há número", () => {
@@ -342,6 +355,11 @@ describe("attributeFacets", () => {
       // com marca escolhida, a barra conta só essa marca
       const byBrand = countAttributeFacets(facets, rows, { brands: ["Dahua"] });
       expect(byBrand.find((f) => f.id === "alcance")!.range!.count).toBe(4);
+      // contagem ao vivo: a própria barra não se restringe; as outras sim (só 4–8 MP)
+      const alcance = counted.find((f) => f.id === "alcance")!.range!;
+      expect(countInRange(alcance.options, {})).toBe(6);
+      expect(countInRange(alcance.options, { min: 40 })).toBe(2);
+      expect(countInRange(res.range!.options, {})).toBe(8);
     });
   });
 });

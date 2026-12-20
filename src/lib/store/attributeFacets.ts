@@ -393,9 +393,50 @@ export interface AttributeFacet {
    * para a barra não saltar) e `count` = produtos dentro do intervalo escolhido que cumprem
    * os outros filtros.
    */
-  range?:
-    | { min: number; max: number; unit: string; step: number; count: number }
-    | undefined;
+  range?: AttributeRange | undefined;
+}
+
+/** Barra de intervalo de uma característica numérica. */
+export interface AttributeRange {
+  min: number;
+  max: number;
+  unit: string;
+  step: number;
+  /** Produtos dentro do intervalo escolhido que cumprem os outros filtros. */
+  count: number;
+  /**
+   * Pontos onde a barra pára: os números que existem na categoria (pontas incluídas),
+   * por ordem. A barra salta de valor real em valor real, para não haver zonas vazias
+   * (ex.: 2–16 MP e um único de 36 MP não deixam metade da barra sem produtos).
+   */
+  stops: number[];
+  /** Intervalos dos produtos que cumprem os outros filtros, com quantos há de cada (contagem ao vivo). */
+  options: { lo: number; hi: number; count: number }[];
+}
+
+/** Produtos de `options` que tocam no intervalo [min, max] (sem limites = todos). */
+export function countInRange(
+  options: AttributeRange["options"],
+  range: { min?: number | undefined; max?: number | undefined },
+): number {
+  let n = 0;
+  for (const o of options) {
+    if (range.min !== undefined && o.hi < range.min) continue;
+    if (range.max !== undefined && o.lo > range.max) continue;
+    n += o.count;
+  }
+  return n;
+}
+
+function rangeOptions(
+  values: Iterable<[string, number]>,
+): AttributeRange["options"] {
+  const out: AttributeRange["options"] = [];
+  for (const [key, count] of values) {
+    const iv = numericInterval(key);
+    if (iv && count > 0) out.push({ lo: iv[0], hi: iv[1], count });
+  }
+  return out;
 }
 
 /** Tipo efetivo de uma característica nesta loja (barra só onde há número). */
@@ -645,17 +686,16 @@ export function buildAttributeFacets(
     if (!values || (covered.get(attr.id) || 0) < minCover) continue;
     if (mode === "range") {
       // Barra: basta haver números diferentes (sem limite de valores distintos).
-      let min = Infinity;
-      let max = -Infinity;
-      let withNumber = 0;
-      for (const [key, v] of values) {
-        const iv = numericInterval(key);
-        if (!iv) continue;
-        withNumber += v.count;
-        min = Math.min(min, iv[0]);
-        max = Math.max(max, iv[1]);
-      }
-      if (withNumber < minCover || !(max > min)) continue;
+      const options = rangeOptions(
+        Array.from(values, ([key, v]) => [key, v.count] as [string, number]),
+      );
+      const withNumber = options.reduce((n, o) => n + o.count, 0);
+      const stops = [...new Set(options.flatMap((o) => [o.lo, o.hi]))].sort(
+        (a, b) => a - b,
+      );
+      const min = stops[0] ?? 0;
+      const max = stops[stops.length - 1] ?? 0;
+      if (withNumber < minCover || stops.length < 2) continue;
       facets.push({
         id: attr.id,
         label: attr.label,
@@ -667,6 +707,8 @@ export function buildAttributeFacets(
           unit: attr.numeric!.unit,
           step: attr.numeric!.step,
           count: withNumber,
+          stops,
+          options,
         },
       });
       continue;
@@ -752,8 +794,6 @@ export interface FacetSelection {
 export interface FacetValueCounts {
   /** id da característica → chave do valor → n.º de produtos. */
   attributes: Map<string, Map<string, number>>;
-  /** Produtos que cumprem todos os filtros (incluindo a barra), por característica que têm. */
-  matching: Map<string, number>;
   /** `brandKey` → n.º de produtos. */
   brands: Map<string, number>;
 }
@@ -780,7 +820,6 @@ export function countFacetValues(
   const { minPrice, maxPrice } = selection;
   const out: FacetValueCounts = {
     attributes: new Map(),
-    matching: new Map(),
     brands: new Map(),
   };
 
@@ -808,9 +847,6 @@ export function countFacetValues(
         out.brands.set(row.brandKey, (out.brands.get(row.brandKey) || 0) + 1);
     }
     if (failed === BRAND_DIMENSION) continue;
-    if (failed === null)
-      for (const id of row.attrs.keys())
-        out.matching.set(id, (out.matching.get(id) || 0) + 1);
     for (const [id, key] of row.attrs) {
       if (failed !== null && failed !== id) continue;
       let values = out.attributes.get(id);
@@ -832,11 +868,22 @@ export function countAttributeFacets(
   counts: FacetValueCounts = countFacetValues(rows, selection),
 ): AttributeFacet[] {
   return facets.map((facet) => {
-    if (facet.kind === "range" && facet.range)
+    if (facet.kind === "range" && facet.range) {
+      // Produtos que cumprem os OUTROS filtros (a barra não se restringe a si própria),
+      // para a barra contar ao vivo enquanto se arrasta.
+      const options = rangeOptions(counts.attributes.get(facet.id) || []);
+      const chosen = (selection.attributes?.[facet.id] || [])
+        .map(parseRangeFilterValue)
+        .find(Boolean);
       return {
         ...facet,
-        range: { ...facet.range, count: counts.matching.get(facet.id) || 0 },
+        range: {
+          ...facet.range,
+          options,
+          count: countInRange(options, chosen || {}),
+        },
       };
+    }
     const values = counts.attributes.get(facet.id);
     return {
       ...facet,

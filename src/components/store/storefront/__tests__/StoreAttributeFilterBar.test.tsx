@@ -155,7 +155,20 @@ describe("barra de intervalo (lente, resolução, alcance)", () => {
     label: "Lente",
     kind: "range",
     values: [],
-    range: { min: 2.8, max: 12, unit: "mm", step: 0.1, count: 7 },
+    range: {
+      min: 2.8,
+      max: 12,
+      unit: "mm",
+      step: 0.1,
+      count: 7,
+      stops: [2.8, 4, 6, 12],
+      options: [
+        { lo: 2.8, hi: 2.8, count: 3 },
+        { lo: 4, hi: 4, count: 4 },
+        { lo: 6, hi: 6, count: 3 },
+        { lo: 12, hi: 12, count: 2 },
+      ],
+    },
   };
 
   it("o botão mostra o intervalo escolhido e o menu mostra a barra com os limites", async () => {
@@ -167,7 +180,24 @@ describe("barra de intervalo (lente, resolução, alcance)", () => {
     expect(within(dialog).getAllByRole("slider")).toHaveLength(2);
     expect(within(dialog).getByText("4 mm")).toBeInTheDocument();
     expect(within(dialog).getByText("6 mm")).toBeInTheDocument();
+    // ao vivo: 4 mm (4) + 6 mm (3)
     expect(within(dialog).getByText("7 produtos")).toBeInTheDocument();
+  });
+
+  it("a barra salta só entre valores reais e avisa quando o intervalo fica vazio", async () => {
+    const empty: AttributeFacet = {
+      ...lens,
+      range: { ...lens.range!, options: [{ lo: 2.8, hi: 2.8, count: 3 }] },
+    };
+    bar({ categoryId: "c1", attributes: { lente: ["range:4:"] } }, [empty]);
+    await userEvent.click(screen.getByRole("button", { name: /Lente/ }));
+    const dialog = await screen.findByRole("dialog");
+    const [minThumb] = within(dialog).getAllByRole("slider");
+    expect(minThumb).toHaveAttribute("aria-valuemax", "3");
+    expect(minThumb).toHaveAttribute("aria-valuetext", "4 mm");
+    expect(
+      within(dialog).getByText("Nenhum produto neste intervalo"),
+    ).toBeInTheDocument();
   });
 
   it("no painel lateral aparece como barra, com «Limpar» a repor", async () => {
