@@ -294,5 +294,8 @@
     "vite": "8.1.7",
     "vitest": "^4.1.12"
   },
-  "version": "0.0.0"
+  "version": "0.0.0",
+  "patchedDependencies": {
+    "react-helmet-async@2.0.5": "patches/react-helmet-async@2.0.5.patch"
+  }
 }

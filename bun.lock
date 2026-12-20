@@ -281,6 +281,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "react-helmet-async@2.0.5": "patches/react-helmet-async@2.0.5.patch",
+  },
   "overrides": {
     "cross-spawn": "7.1.2",
     "rolldown": "1.2.1",
