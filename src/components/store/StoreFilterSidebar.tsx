@@ -20,11 +20,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SlidersHorizontal, X, ChevronDown, ChevronRight } from "lucide-react";
+import { SlidersHorizontal, X, ChevronDown, ChevronRight, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { StoreCategory } from "@/hooks/useStoreProducts";
 import { findMenuCategory } from "@/lib/store/categoryTree";
-import type { AttributeFacet, AttributeFilters } from "@/lib/store/attributeFacets";
+import { withAttributeValues, type AttributeFacet, type AttributeFilters } from "@/lib/store/attributeFacets";
+import { AttributeValueOptions } from "@/components/store/storefront/AttributeValueOptions";
 
 export interface StoreFilters {
   categoryId?: string | undefined;
@@ -66,6 +67,8 @@ function FilterSection({ title, children, defaultOpen = true }: { title: string;
   return (
     <div>
       <button
+        type="button"
+        aria-expanded={open}
         onClick={() => setOpen(!open)}
         className="flex items-center justify-between w-full py-2 text-sm font-semibold text-foreground hover:text-primary transition-colors"
       >
@@ -121,7 +124,11 @@ export function countActiveFilters(filters: StoreFilters) {
 const CATEGORY_ROW =
   "flex w-full items-center justify-between gap-2 text-left text-sm py-1.5 px-2 rounded-md transition-colors";
 
-/** Lista de categorias em árvore: abre a categoria escolhida (e as de cima) e mostra as subcategorias. */
+/**
+ * Lista de categorias em árvore. Sem categoria escolhida mostra todas as principais;
+ * com uma escolhida mostra só «Todas as categorias» (voltar), a principal escolhida e
+ * as suas subcategorias, para os filtros por características ficarem à vista.
+ */
 function CategoryTreeList({
   categories,
   selectedId,
@@ -132,6 +139,7 @@ function CategoryTreeList({
   onSelect: (id: string | undefined) => void;
 }) {
   const path = findMenuCategory(categories, selectedId)?.path.map((c) => c.id) || [];
+  const root = categories.find((c) => c.id === path[0]);
   const [opened, setOpened] = useState<Set<string>>(new Set());
   const isOpen = (id: string) => path.includes(id) || opened.has(id);
   const toggle = (id: string) =>
@@ -154,6 +162,8 @@ function CategoryTreeList({
               type="button"
               className={cn(
                 CATEGORY_ROW,
+                // Categoria escolhida: linhas mais juntas no computador, para os filtros caberem no ecrã.
+                root && "lg:py-1",
                 selected
                   ? "bg-primary/10 text-primary font-medium"
                   : path.includes(cat.id)
@@ -195,61 +205,51 @@ function CategoryTreeList({
         )}
         onClick={() => onSelect(undefined)}
       >
-        Todas as categorias
+        {root ? (
+          <span className="flex min-w-0 items-center gap-1.5">
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            Todas as categorias
+          </span>
+        ) : (
+          "Todas as categorias"
+        )}
       </button>
-      {renderLevel(categories, 0)}
+      {renderLevel(root ? [root] : categories, 0)}
     </div>
   );
 }
 
-const ATTRIBUTE_VISIBLE_VALUES = 8;
+/** Valores à vista por característica; com mais do que isto aparece «Ver mais». */
+const ATTRIBUTE_VISIBLE_VALUES = 6;
+/** Características abertas à partida (as restantes abrem com um clique ou quando têm escolhas). */
+const ATTRIBUTE_OPEN_SECTIONS = 3;
 
 function AttributeFacetSection({
   facet,
   selected,
   onChange,
+  defaultOpen,
 }: {
   facet: AttributeFacet;
   selected: string[];
   onChange: (values: string[]) => void;
+  defaultOpen: boolean;
 }) {
   const [showAll, setShowAll] = useState(false);
   const hidden = facet.values.length - ATTRIBUTE_VISIBLE_VALUES;
   // Os escolhidos ficam sempre visíveis, mesmo quando a lista está encolhida.
-  const values = showAll || hidden <= 1
+  const values = showAll || hidden <= 0
     ? facet.values
     : facet.values.filter((v, i) => i < ATTRIBUTE_VISIBLE_VALUES || selected.includes(v.key));
   return (
-    <FilterSection title={facet.label} defaultOpen={selected.length > 0 || facet.values.length <= 12}>
-      <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
-        {values.map((v) => {
-          const checked = selected.includes(v.key);
-          // Sem produtos com os outros filtros escolhidos: visível mas desativado (um escolhido pode sempre desmarcar-se).
-          const disabled = v.count === 0 && !checked;
-          return (
-            <label
-              key={v.key}
-              className={cn(
-                "flex items-center justify-between gap-2 py-0.5",
-                disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
-              )}
-            >
-              <span className="flex items-center gap-2 min-w-0">
-                <Checkbox
-                  checked={checked}
-                  disabled={disabled}
-                  onCheckedChange={(on) =>
-                    onChange(on === true ? [...selected, v.key] : selected.filter((x) => x !== v.key))
-                  }
-                />
-                <span className="text-sm text-muted-foreground truncate">{v.label}</span>
-              </span>
-              <span className="text-[11px] text-muted-foreground/70">{v.count}</span>
-            </label>
-          );
-        })}
-      </div>
-      {hidden > 1 && (
+    <FilterSection title={facet.label} defaultOpen={defaultOpen || selected.length > 0}>
+      <AttributeValueOptions
+        values={values}
+        selected={selected}
+        onChange={onChange}
+        className="max-h-72 overflow-y-auto pr-1"
+      />
+      {hidden > 0 && (
         <button
           type="button"
           className="mt-1 text-xs font-medium text-primary hover:underline"
@@ -301,17 +301,16 @@ export function FilterContent({
         />
       </FilterSection>
 
-      {attributeFacets.map((facet) => (
+      {attributeFacets.map((facet, index) => (
         <div key={facet.id}>
           <Separator />
           <AttributeFacetSection
             facet={facet}
             selected={filters.attributes?.[facet.id] || []}
-            onChange={(values) => {
-              const next = { ...(filters.attributes || {}), [facet.id]: values };
-              if (!values.length) delete next[facet.id];
-              onFiltersChange({ ...filters, attributes: Object.keys(next).length ? next : undefined });
-            }}
+            defaultOpen={index < ATTRIBUTE_OPEN_SECTIONS}
+            onChange={(values) =>
+              onFiltersChange({ ...filters, attributes: withAttributeValues(filters.attributes, facet.id, values) })
+            }
           />
         </div>
       ))}

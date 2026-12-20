@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { findMenuCategory } from "@/lib/store/categoryTree";
 import type { AttributeFacet } from "@/lib/store/attributeFacets";
 import { StoreSubcategoryChips } from "./StoreSubcategoryChips";
+import { StoreAttributeFilterBar } from "./StoreAttributeFilterBar";
 
 interface StoreCatalogSectionProps {
   totalCount?: number | undefined;
@@ -79,6 +80,7 @@ export function StoreCatalogSection({
   const displayTotal = totalCount ?? products.length;
   const [viewMode, setViewMode] = useState<CatalogViewMode>("grid");
   const [density, setDensity] = useState<CatalogDensity>("comfortable");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const maxPrice = useMemo(() => {
     if (allProducts.length === 0) return 500;
@@ -131,6 +133,8 @@ export function StoreCatalogSection({
               attributeHint={attributeHint}
               attributeFacetsLoading={attributeFacetsLoading}
               maxProductPrice={maxPrice}
+              filtersOpen={filtersOpen}
+              onFiltersOpenChange={setFiltersOpen}
               viewMode={viewMode}
               onViewModeChange={setViewMode}
               density={density}
@@ -142,6 +146,17 @@ export function StoreCatalogSection({
                 category={categoryHit.category}
                 parent={categoryHit.path.length > 1 ? categoryHit.path[categoryHit.path.length - 2] : undefined}
                 onSelect={(id) => onFiltersChange({ ...filters, categoryId: id })}
+              />
+            )}
+
+            {filters.categoryId && (
+              <StoreAttributeFilterBar
+                facets={attributeFacets}
+                loading={attributeFacetsLoading}
+                filters={filters}
+                onFiltersChange={onFiltersChange}
+                onOpenAllFilters={() => setFiltersOpen(true)}
+                allFiltersOpen={filtersOpen}
               />
             )}
 

@@ -672,3 +672,12 @@ export function attributeFiltersKey(
     .map((id) => `${id}=${[...c[id]!].sort().join(",")}`)
     .join("|");
 }
+
+/** Filtros com os valores de uma característica trocados (lista vazia = característica retirada). */
+export function withAttributeValues(
+  filters: AttributeFilters | undefined,
+  id: string,
+  values: string[],
+): AttributeFilters | undefined {
+  return compactAttributeFilters({ ...(filters || {}), [id]: values });
+}
