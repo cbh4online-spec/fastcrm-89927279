@@ -211,6 +211,7 @@
 - [x] Custos por omissão das categorias fechados a visitantes sem sessão (0286); a loja continua a ler as categorias.
 - [x] Loja: perguntas e respostas voltam a carregar, o contador de visitas usa a coluna certa e a saída da página grava-se pela função de registo. Verificado no navegador; por publicar.
 - [x] Funções `mcp`, `create-public-lead`, `process-form-submission` e `public-booking` reimplantadas com o código atual.
-- [ ] Preços dos planos (`20261207120000`): por aplicar, aguarda decisão do dono (muda preços e exige sincronizar com o Stripe).
-- [ ] Custos nas linhas de propostas publicadas: a página pública já só pede campos de apresentação; fechar a leitura na base depois de publicar (aguarda resposta do dono).
+- [x] Preços dos planos (`20261207120000`): aplicados a 2026-12-20 (Start/Grow/Pro, pack + utilizador, 14 dias de teste).
+- [ ] Sincronizar Start, Grow e Pro com o Stripe (super admin, no painel dos planos): até lá ninguém consegue subscrever estes planos.
+- [x] Custos nas linhas de propostas publicadas: leitura sem sessão fechada na base a 2026-12-20; as propostas públicas no ar só voltam a mostrar as linhas depois de publicar o site.
 - [ ] Aviso por corrigir: a fidelização da loja lê o slug `ajax` como identificador (400).
