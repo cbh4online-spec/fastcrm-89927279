@@ -27,7 +27,6 @@ import {
 import {
   attributeFiltersKey,
   attributeSourceKeys,
-  buildAttributeFacets,
   prepareFacetRows,
   type FacetCountRow,
   hasAttributeFilters,
@@ -447,8 +446,12 @@ const ATTRIBUTE_FACETS_FALLBACK_MAX_PRODUCTS = 1000;
  * nos filtros (em blocos de 1.000 linhas), até ATTRIBUTE_FACETS_MAX_PRODUCTS produtos.
  */
 export interface StoreAttributeFacetData {
-  /** Características e valores da categoria, com as contagens de todos os produtos. */
-  facets: AttributeFacet[];
+  /**
+   * Especificações reduzidas (só as chaves dos filtros) de cada produto da categoria,
+   * para montar as características com o tipo de filtro escolhido pela loja
+   * (`buildAttributeFacets(source, modes)`) sem voltar a pedir ao servidor.
+   */
+  source: { specifications?: unknown }[];
   /** Linhas leves (características, marca, preço) para recalcular contagens no browser. */
   rows: FacetCountRow[];
 }
@@ -477,7 +480,7 @@ export function useStoreAttributeFacets(
         );
         // `attrs` tem o formato de `specifications`, só com as chaves pedidas.
         const light = rows.map((r) => ({ specifications: r.attrs, brand: r.brand, base_price: r.base_price }));
-        return { facets: buildAttributeFacets(light), rows: prepareFacetRows(light) };
+        return { source: light, rows: prepareFacetRows(light) };
       } catch (error) {
         // Função indisponível (ex.: base de dados ainda sem ela): leitura antiga, só em categorias pequenas.
         if ((productCount ?? 0) > ATTRIBUTE_FACETS_FALLBACK_MAX_PRODUCTS) throw error;
@@ -491,7 +494,7 @@ export function useStoreAttributeFacets(
             .in("store_category_id", ids)
             .order("id", { ascending: true }),
         );
-        return { facets: buildAttributeFacets(rows), rows: prepareFacetRows(rows) };
+        return { source: rows, rows: prepareFacetRows(rows) };
       }
     },
   });

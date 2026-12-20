@@ -14,7 +14,18 @@ import {
   normalizeLens,
   normalizeResolution,
   parseSupplierSpecs,
+  parseAttributeFilterModes,
+  rangeFilterValue,
+  parseRangeFilterValue,
+  numericInterval,
+  formatAttributeRange,
+  type AttributeFilterModes,
 } from "./attributeFacets";
+
+/** Todas as características como caixas de seleção (o comportamento anterior às barras). */
+const LISTS: AttributeFilterModes = Object.fromEntries(
+  STORE_ATTRIBUTES.map((a) => [a.id, "list"]),
+);
 
 const visiotech = (o: Record<string, string>) => ({
   specs: JSON.stringify(o).replace(/"/g, '""'),
@@ -62,12 +73,13 @@ describe("attributeFacets", () => {
       })),
       { specifications: { Alimentação: "12 V" } },
     ];
-    const facets = buildAttributeFacets(rows);
+    const facets = buildAttributeFacets(rows, LISTS);
     expect(facets.map((f) => f.id)).toEqual(["lente", "cor"]);
     expect(facets[0]!.values).toEqual([
       { key: "2.8 mm", label: "2.8 mm", count: 4 },
       { key: "4 mm", label: "4 mm", count: 3 },
     ]);
+    expect(facets[0]!.kind).toBe("list");
   });
 
   it("esconde características com valores todos diferentes", () => {
@@ -138,6 +150,9 @@ describe("attributeFacets", () => {
       { specifications: { Cor: "Preto", specs: { "resolucion-maxima": "8 Megapixel" } } },
     ];
     expect(buildAttributeFacets(reduced)).toEqual(buildAttributeFacets(full));
+    expect(buildAttributeFacets(reduced, LISTS)).toEqual(
+      buildAttributeFacets(full, LISTS),
+    );
     expect(buildAttributeFacets(full).map((f) => f.id)).toEqual(["resolucao", "cor"]);
   });
 
@@ -149,7 +164,8 @@ describe("attributeFacets", () => {
     });
     const products = [cam("8 MP", "2.8 mm"), cam("8 MP", "4 mm", "Dahua", 300), cam("4 MP", "2.8 mm", "HIKVISION", 50)];
     const rows = prepareFacetRows(products);
-    const facets = buildAttributeFacets([...products, ...products]).map((f) => ({
+    const facets = buildAttributeFacets([...products, ...products], LISTS).map(
+      (f) => ({
       ...f,
       values: f.values.map((v) => ({ ...v, count: v.count / 2 })),
     }));
@@ -207,6 +223,125 @@ describe("attributeFacets", () => {
       const t = performance.now();
       countFacetValues(many, selection);
       expect(performance.now() - t).toBeLessThan(50);
+    });
+  });
+
+  describe("barras de intervalo (lente, resolução, alcance)", () => {
+    const cam = (
+      res: string,
+      lens: string,
+      ir: string,
+      brand = "Hikvision",
+      base_price = 100,
+    ) => ({
+      specifications: {
+        Resolução: res,
+        Lente: lens,
+        "Alcance Infravermelho": ir,
+      },
+      brand,
+      base_price,
+    });
+    const products = [
+      cam("2 MP", "2.8 mm", "20 m"),
+      cam("4 MP", "4 mm", "30 m", "Dahua", 200),
+      cam("8 MP", "2.8 ~ 12 mm Motorizada", "50 m"),
+      cam("4 MP", "6 mm", "30 m", "Dahua", 400),
+    ];
+
+    it("por omissão lente, resolução e alcance são barras com os limites da categoria", () => {
+      const facets = buildAttributeFacets(products);
+      const byId = Object.fromEntries(facets.map((f) => [f.id, f]));
+      expect(byId["lente"]).toMatchObject({
+        kind: "range",
+        values: [],
+        range: { min: 2.8, max: 12, unit: "mm", count: 4 },
+      });
+      expect(byId["resolucao"]).toMatchObject({
+        kind: "range",
+        range: { min: 2, max: 8, unit: "MP" },
+      });
+      expect(byId["alcance"]).toMatchObject({
+        kind: "range",
+        range: { min: 20, max: 50, unit: "m" },
+      });
+    });
+
+    it("a loja pode escolher caixas ou esconder; barra só onde há número", () => {
+      const modes = parseAttributeFilterModes({
+        lente: "list",
+        alcance: "hidden",
+        cor: "range",
+        resolucao: "range",
+        x: "list",
+      });
+      // «cor» não tem número; «resolucao: range» é o padrão e não se guarda; ids desconhecidos saem
+      expect(modes).toEqual({ lente: "list", alcance: "hidden" });
+      // repetidos para a Lente em caixas ter valores partilhados
+      const facets = buildAttributeFacets([...products, ...products], modes);
+      expect(facets.map((f) => [f.id, f.kind])).toEqual([
+        ["resolucao", "range"],
+        ["lente", "list"],
+      ]);
+    });
+
+    it("guarda o intervalo como um valor e lê-o de volta", () => {
+      expect(rangeFilterValue(2.8, 12)).toBe("range:2.8:12");
+      expect(parseRangeFilterValue("range:2.8:12")).toEqual({
+        min: 2.8,
+        max: 12,
+      });
+      expect(parseRangeFilterValue(rangeFilterValue(undefined, 30))).toEqual({
+        max: 30,
+      });
+      expect(parseRangeFilterValue("4 mm")).toBeNull();
+      expect(numericInterval("2.8–12 mm (varifocal)")).toEqual([2.8, 12]);
+      expect(numericInterval("8 mp")).toEqual([8, 8]);
+      expect(formatAttributeRange("lente", { min: 2.8, max: 6 })).toBe(
+        "2,8 – 6 mm",
+      );
+      expect(formatAttributeRange("alcance", { min: 30 })).toBe(
+        "a partir de 30 m",
+      );
+    });
+
+    it("filtra por intervalo: a varifocal serve quem pede 4–6 mm", () => {
+      const lens = (v: string) => ({ Lente: v });
+      const want = { lente: [rangeFilterValue(4, 6)] };
+      expect(matchesAttributeFilters(lens("2.8 ~ 12 mm"), want)).toBe(true);
+      expect(matchesAttributeFilters(lens("4 mm"), want)).toBe(true);
+      expect(matchesAttributeFilters(lens("2.8 mm"), want)).toBe(false);
+      expect(matchesAttributeFilters({}, want)).toBe(false);
+      expect(
+        matchesAttributeFilters(
+          { "Alcance Infravermelho": "50m" },
+          { alcance: [rangeFilterValue(30, undefined)] },
+        ),
+      ).toBe(true);
+    });
+
+    it("contagens: a barra restringe os outros filtros e conta os produtos dentro do intervalo", () => {
+      const twice = [...products, ...products];
+      const rows = prepareFacetRows(twice);
+      const facets = buildAttributeFacets(twice, { lente: "list" });
+      const selection = { attributes: { resolucao: [rangeFilterValue(4, 8)] } };
+      const counted = countAttributeFacets(facets, rows, selection);
+      const res = counted.find((f) => f.id === "resolucao")!;
+      expect(res.range).toMatchObject({ min: 2, max: 8, count: 6 });
+      const lente = Object.fromEntries(
+        counted
+          .find((f) => f.id === "lente")!
+          .values.map((v) => [v.label, v.count]),
+      );
+      expect(lente).toEqual({
+        "2.8 mm": 0,
+        "2.8–12 mm (varifocal)": 2,
+        "4 mm": 2,
+        "6 mm": 2,
+      });
+      // com marca escolhida, a barra conta só essa marca
+      const byBrand = countAttributeFacets(facets, rows, { brands: ["Dahua"] });
+      expect(byBrand.find((f) => f.id === "alcance")!.range!.count).toBe(4);
     });
   });
 });

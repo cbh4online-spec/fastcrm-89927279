@@ -35,7 +35,11 @@ import {
   ATTRIBUTE_FACETS_MAX_PRODUCTS,
 } from "@/hooks/useStoreProducts";
 import { brandKey, expandBrandVariants, type BrandFacet } from "@/lib/store/brandFacets";
-import { countAttributeFacets, countFacetValues } from "@/lib/store/attributeFacets";
+import {
+  buildAttributeFacets,
+  countAttributeFacets,
+  countFacetValues,
+} from "@/lib/store/attributeFacets";
 import { findMenuCategory } from "@/lib/store/categoryTree";
 import { useStoreTierPricing } from "@/hooks/useStoreTierPricing";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
@@ -107,6 +111,12 @@ export default function StorePage() {
     isLoading: isResolving,
   } = useResolveStoreWorkspace(workspaceSlug);
 
+  const { data: storeSettings } = usePublicStoreSettings(wsId);
+  // Definições por loja (store_settings.product_page_config): pop-up promocional e tipo de cada filtro
+  const pageConfig = useMemo(
+    () => parseProductPageConfig((storeSettings as any)?.product_page_config),
+    [storeSettings],
+  );
   const { data: categories = [] } = useStoreCategories(wsId);
   const { data: categoryBrandFacets = NO_BRAND_FACETS } = useStoreBrandFacets(
     wsId,
@@ -123,6 +133,17 @@ export default function StorePage() {
   );
   // Contagens dependentes: cada filtro conta os produtos que cumprem os outros filtros
   // escolhidos (características, marca e preço), em memória, sem novos pedidos.
+  // Características da categoria com o tipo escolhido pela loja (caixas, barra ou escondida).
+  const baseAttributeFacets = useMemo(
+    () =>
+      attributeData
+        ? buildAttributeFacets(
+            attributeData.source,
+            pageConfig.attribute_filter_modes,
+          )
+        : [],
+    [attributeData, pageConfig.attribute_filter_modes],
+  );
   const { attributeFacets, brandFacets } = useMemo(() => {
     if (!attributeData)
       return { attributeFacets: [], brandFacets: categoryBrandFacets };
@@ -135,7 +156,7 @@ export default function StorePage() {
     const counts = countFacetValues(attributeData.rows, selection);
     return {
       attributeFacets: countAttributeFacets(
-        attributeData.facets,
+        baseAttributeFacets,
         attributeData.rows,
         selection,
         counts,
@@ -147,6 +168,7 @@ export default function StorePage() {
     };
   }, [
     attributeData,
+    baseAttributeFacets,
     categoryBrandFacets,
     filters.attributes,
     filters.brands,
@@ -197,7 +219,6 @@ export default function StorePage() {
     featured: true,
   });
   const { data: tierPricing } = useStoreTierPricing(wsId);
-  const { data: storeSettings } = usePublicStoreSettings(wsId);
   const { items: recentlyViewed } = useRecentlyViewed(wsId || "");
   const { data: reviewStats } = useBatchReviewStats(wsId);
   const { data: salesCounts } = useProductSalesCount(wsId);
@@ -225,10 +246,6 @@ export default function StorePage() {
   }, [allProducts, filters, reviewStats, salesCounts]);
 
   const storeName = storeSettings?.store_name || "Loja";
-  // Definições por loja (store_settings.product_page_config): pop-up promocional
-  const pageConfig = parseProductPageConfig(
-    (storeSettings as any)?.product_page_config,
-  );
   const activeFilterCount = countActiveFilters(filters);
   const showHero = !search && activeFilterCount === 0;
   const isFiltering = !!search || activeFilterCount > 0;

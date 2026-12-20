@@ -148,3 +148,40 @@ describe("barra lateral com categoria escolhida", () => {
     expect(screen.getByRole("button", { name: /^Cor$/ })).toHaveAttribute("aria-expanded", "false");
   });
 });
+
+describe("barra de intervalo (lente, resolução, alcance)", () => {
+  const lens: AttributeFacet = {
+    id: "lente",
+    label: "Lente",
+    kind: "range",
+    values: [],
+    range: { min: 2.8, max: 12, unit: "mm", step: 0.1, count: 7 },
+  };
+
+  it("o botão mostra o intervalo escolhido e o menu mostra a barra com os limites", async () => {
+    bar({ categoryId: "c1", attributes: { lente: ["range:4:6"] } }, [lens]);
+    const button = screen.getByRole("button", { name: /Lente/ });
+    expect(button.textContent).toContain("4 – 6 mm");
+    await userEvent.click(button);
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getAllByRole("slider")).toHaveLength(2);
+    expect(within(dialog).getByText("4 mm")).toBeInTheDocument();
+    expect(within(dialog).getByText("6 mm")).toBeInTheDocument();
+    expect(within(dialog).getByText("7 produtos")).toBeInTheDocument();
+  });
+
+  it("no painel lateral aparece como barra, com «Limpar» a repor", async () => {
+    const onFiltersChange = vi.fn();
+    render(
+      <FilterContent
+        categories={[]}
+        filters={{ categoryId: "c1", attributes: { lente: ["range:4:"] } }}
+        onFiltersChange={onFiltersChange}
+        attributeFacets={[lens]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Lente" })).toBeInTheDocument();
+    expect(screen.getByText("4 mm")).toBeInTheDocument();
+    expect(screen.getByText("12 mm")).toBeInTheDocument();
+  });
+});

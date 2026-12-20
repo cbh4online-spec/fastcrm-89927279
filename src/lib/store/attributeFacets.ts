@@ -9,6 +9,11 @@
  *
  * Dentro de uma característica os valores somam (OU); entre características
  * restringem (E).
+ *
+ * Características numéricas (Lente, Resolução, Alcance…) podem aparecer como barra de
+ * intervalo, como o preço, em vez de caixas de seleção. Cada loja escolhe o tipo por
+ * característica em `store_settings.product_page_config.attribute_filter_modes`
+ * (ver `parseAttributeFilterModes`); sem escolha, vale o `defaultMode` daqui.
  */
 
 import { brandKey } from "./brandFacets";
@@ -23,7 +28,22 @@ export interface AttributeDef {
    * null = o texto não dá um valor fiável e o produto fica sem esta característica.
    */
   normalize?: ((raw: string) => string | null) | undefined;
+  /**
+   * Característica com número (lido do valor normalizado: «2.8–12 mm (varifocal)», «4 MP», «30 m»),
+   * que pode filtrar-se por intervalo. `step` = passo da barra; `unit` = unidade mostrada.
+   */
+  numeric?: { unit: string; step: number } | undefined;
+  /** Tipo de filtro quando a loja não escolheu outro (por omissão «list»). */
+  defaultMode?: AttributeFilterMode | undefined;
 }
+
+/**
+ * Como a característica aparece na loja: `list` = caixas de seleção; `range` = barra de
+ * intervalo (só características com `numeric`); `hidden` = não aparece.
+ */
+export type AttributeFilterMode = "list" | "range" | "hidden";
+/** Escolha da loja por característica (id → tipo). Ids em falta usam o `defaultMode`. */
+export type AttributeFilterModes = Partial<Record<string, AttributeFilterMode>>;
 
 function num(n: string): string {
   const v = Number(n.replace(",", "."));
@@ -170,6 +190,8 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
       "Resolução",
     ],
     normalize: normalizeResolution,
+    numeric: { unit: "MP", step: 1 },
+    defaultMode: "range",
   },
   {
     id: "uso",
@@ -182,6 +204,8 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
     label: "Lente",
     sources: ["specs:lente", "Lente"],
     normalize: normalizeLens,
+    numeric: { unit: "mm", step: 0.1 },
+    defaultMode: "range",
   },
   {
     id: "iluminacao",
@@ -199,6 +223,8 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
       "Visão Noturna",
     ],
     normalize: normalizeMeters,
+    numeric: { unit: "m", step: 1 },
+    defaultMode: "range",
   },
   {
     id: "protecao",
@@ -229,12 +255,14 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
     label: "Canais",
     sources: ["specs:canales", "Canais IP", "Canais"],
     normalize: normalizeChannels,
+    numeric: { unit: "canais", step: 1 },
   },
   {
     id: "portas",
     label: "Portas de rede",
     sources: ["Portas RJ45", "Portas Ethernet"],
     normalize: normalizePorts,
+    numeric: { unit: "portas", step: 1 },
   },
   {
     id: "armazenamento",
@@ -356,7 +384,135 @@ export type AttributeFilters = Record<string, string[]>;
 export interface AttributeFacet {
   id: string;
   label: string;
+  /** `range` = barra de intervalo (ver `range`); por omissão, caixas de seleção. */
+  kind?: "list" | "range" | undefined;
+  /** Só `list`: valores com contagens. Numa barra fica vazio. */
   values: { key: string; label: string; count: number }[];
+  /**
+   * Só `range`: limites de todos os produtos da categoria (não mudam com os outros filtros,
+   * para a barra não saltar) e `count` = produtos dentro do intervalo escolhido que cumprem
+   * os outros filtros.
+   */
+  range?:
+    | { min: number; max: number; unit: string; step: number; count: number }
+    | undefined;
+}
+
+/** Tipo efetivo de uma característica nesta loja (barra só onde há número). */
+export function attributeFilterMode(
+  attr: AttributeDef,
+  modes: AttributeFilterModes | undefined,
+): AttributeFilterMode {
+  const chosen = modes?.[attr.id] ?? attr.defaultMode ?? "list";
+  return chosen === "range" && !attr.numeric ? "list" : chosen;
+}
+
+/**
+ * Normaliza a escolha guardada pela loja: só ids conhecidos e tipos válidos,
+ * e «range» só em características numéricas. Guarda-se só o que difere do padrão.
+ */
+export function parseAttributeFilterModes(raw: unknown): AttributeFilterModes {
+  const out: AttributeFilterModes = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  const obj = raw as Record<string, unknown>;
+  for (const attr of STORE_ATTRIBUTES) {
+    const v = obj[attr.id];
+    if (v !== "list" && v !== "range" && v !== "hidden") continue;
+    if (v === "range" && !attr.numeric) continue;
+    if (v === (attr.defaultMode ?? "list")) continue;
+    out[attr.id] = v;
+  }
+  return out;
+}
+
+/**
+ * Intervalo numérico de um valor normalizado: «2.8–12 mm (varifocal)» → [2.8, 12],
+ * «4 mm» → [4, 4], «8 MP» → [8, 8]. Aceita também a chave (minúsculas).
+ */
+export function numericInterval(value: string): [number, number] | null {
+  const m = value.match(/(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?/);
+  if (!m) return null;
+  const lo = Number(m[1]);
+  const hi = m[2] !== undefined ? Number(m[2]) : lo;
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return null;
+  return lo <= hi ? [lo, hi] : [hi, lo];
+}
+
+const RANGE_PREFIX = "range:";
+
+/**
+ * Um filtro de intervalo guarda-se como um único valor da característica
+ * («range:2.8:12»; lado vazio = sem limite), para seguir pelos mesmos caminhos que as
+ * caixas de seleção (chave de cache, contagem de filtros ativos, limpar ao mudar de categoria).
+ */
+export function rangeFilterValue(
+  min: number | undefined,
+  max: number | undefined,
+): string {
+  return `${RANGE_PREFIX}${min ?? ""}:${max ?? ""}`;
+}
+
+export function parseRangeFilterValue(
+  value: string,
+): { min?: number; max?: number } | null {
+  if (!value.startsWith(RANGE_PREFIX)) return null;
+  const [a = "", b = ""] = value.slice(RANGE_PREFIX.length).split(":");
+  const min = a === "" ? undefined : Number(a);
+  const max = b === "" ? undefined : Number(b);
+  if (
+    (min !== undefined && !Number.isFinite(min)) ||
+    (max !== undefined && !Number.isFinite(max))
+  )
+    return null;
+  return {
+    ...(min !== undefined ? { min } : {}),
+    ...(max !== undefined ? { max } : {}),
+  };
+}
+
+/** O intervalo do produto toca no intervalo escolhido? (uma varifocal 2,8–12 mm serve quem pede 4–6 mm) */
+function intervalMatches(
+  key: string,
+  range: { min?: number; max?: number },
+): boolean {
+  const iv = numericInterval(key);
+  if (!iv) return false;
+  if (range.min !== undefined && iv[1] < range.min) return false;
+  if (range.max !== undefined && iv[0] > range.max) return false;
+  return true;
+}
+
+/** O valor (chave) do produto cumpre os valores escolhidos (lista ou intervalo)? */
+function valueMatches(
+  key: string,
+  wanted: readonly string[] | ReadonlySet<string>,
+): boolean {
+  for (const w of wanted) {
+    const range = parseRangeFilterValue(w);
+    if (range ? intervalMatches(key, range) : w === key) return true;
+  }
+  return false;
+}
+
+function formatNumber(n: number): string {
+  return n.toLocaleString("pt-PT", { maximumFractionDigits: 2 });
+}
+
+/** «2,8 – 12 mm», «a partir de 4 MP», «até 30 m». */
+export function formatAttributeRange(
+  id: string,
+  range: { min?: number | undefined; max?: number | undefined },
+): string {
+  const unit = ATTR_BY_ID.get(id)?.numeric?.unit;
+  const u = unit ? ` ${unit}` : "";
+  if (range.min !== undefined && range.max !== undefined)
+    return range.min === range.max
+      ? `${formatNumber(range.min)}${u}`
+      : `${formatNumber(range.min)} – ${formatNumber(range.max)}${u}`;
+  if (range.min !== undefined)
+    return `a partir de ${formatNumber(range.min)}${u}`;
+  if (range.max !== undefined) return `até ${formatNumber(range.max)}${u}`;
+  return "";
 }
 
 const MAX_VALUE_LENGTH = 120;
@@ -462,6 +618,7 @@ function naturalCompare(a: string, b: string) {
  */
 export function buildAttributeFacets(
   rows: { specifications?: unknown }[],
+  modes?: AttributeFilterModes,
 ): AttributeFacet[] {
   if (rows.length < 2) return [];
   const perAttr = new Map<
@@ -482,8 +639,38 @@ export function buildAttributeFacets(
   const minCover = Math.max(3, Math.ceil(rows.length * 0.2));
   const facets: AttributeFacet[] = [];
   for (const attr of STORE_ATTRIBUTES) {
+    const mode = attributeFilterMode(attr, modes);
+    if (mode === "hidden") continue;
     const values = perAttr.get(attr.id);
     if (!values || (covered.get(attr.id) || 0) < minCover) continue;
+    if (mode === "range") {
+      // Barra: basta haver números diferentes (sem limite de valores distintos).
+      let min = Infinity;
+      let max = -Infinity;
+      let withNumber = 0;
+      for (const [key, v] of values) {
+        const iv = numericInterval(key);
+        if (!iv) continue;
+        withNumber += v.count;
+        min = Math.min(min, iv[0]);
+        max = Math.max(max, iv[1]);
+      }
+      if (withNumber < minCover || !(max > min)) continue;
+      facets.push({
+        id: attr.id,
+        label: attr.label,
+        kind: "range",
+        values: [],
+        range: {
+          min,
+          max,
+          unit: attr.numeric!.unit,
+          step: attr.numeric!.step,
+          count: withNumber,
+        },
+      });
+      continue;
+    }
     if (values.size < 2 || values.size > MAX_DISTINCT) continue;
     // Valores soltos (1 produto cada) não ajudam a filtrar: exige que a maior parte
     // dos produtos caia em valores partilhados e pelo menos 2 desses valores.
@@ -494,6 +681,7 @@ export function buildAttributeFacets(
     facets.push({
       id: attr.id,
       label: attr.label,
+      kind: "list",
       values: Array.from(values, ([key, v]) => ({
         key,
         label: v.label,
@@ -520,7 +708,7 @@ export function matchesAttributeFilters(
   for (const [id, wanted] of Object.entries(filters!)) {
     if (!wanted.length) continue;
     const v = attrs.get(id);
-    if (!v || !wanted.includes(v.key)) return false;
+    if (!v || !valueMatches(v.key, wanted)) return false;
   }
   return true;
 }
@@ -564,6 +752,8 @@ export interface FacetSelection {
 export interface FacetValueCounts {
   /** id da característica → chave do valor → n.º de produtos. */
   attributes: Map<string, Map<string, number>>;
+  /** Produtos que cumprem todos os filtros (incluindo a barra), por característica que têm. */
+  matching: Map<string, number>;
   /** `brandKey` → n.º de produtos. */
   brands: Map<string, number>;
 }
@@ -588,7 +778,11 @@ export function countFacetValues(
     ? new Set(selection.brands.map((b) => brandKey(b)))
     : null;
   const { minPrice, maxPrice } = selection;
-  const out: FacetValueCounts = { attributes: new Map(), brands: new Map() };
+  const out: FacetValueCounts = {
+    attributes: new Map(),
+    matching: new Map(),
+    brands: new Map(),
+  };
 
   for (const row of rows) {
     if (minPrice !== undefined && (row.price === null || row.price < minPrice))
@@ -599,7 +793,7 @@ export function countFacetValues(
     let failures = 0;
     for (const [id, wanted] of active) {
       const v = row.attrs.get(id);
-      if (v === undefined || !wanted.has(v)) {
+      if (v === undefined || !valueMatches(v, wanted)) {
         failed = id;
         if (++failures > 1) break;
       }
@@ -614,6 +808,9 @@ export function countFacetValues(
         out.brands.set(row.brandKey, (out.brands.get(row.brandKey) || 0) + 1);
     }
     if (failed === BRAND_DIMENSION) continue;
+    if (failed === null)
+      for (const id of row.attrs.keys())
+        out.matching.set(id, (out.matching.get(id) || 0) + 1);
     for (const [id, key] of row.attrs) {
       if (failed !== null && failed !== id) continue;
       let values = out.attributes.get(id);
@@ -635,6 +832,11 @@ export function countAttributeFacets(
   counts: FacetValueCounts = countFacetValues(rows, selection),
 ): AttributeFacet[] {
   return facets.map((facet) => {
+    if (facet.kind === "range" && facet.range)
+      return {
+        ...facet,
+        range: { ...facet.range, count: counts.matching.get(facet.id) || 0 },
+      };
     const values = counts.attributes.get(facet.id);
     return {
       ...facet,
