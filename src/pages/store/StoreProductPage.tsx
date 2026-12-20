@@ -177,7 +177,7 @@ function useRecentViewers(productId: string | undefined) {
         .from("store_page_views" as any)
         .select("*", { count: "exact", head: true })
         .eq("product_id", productId)
-        .gte("viewed_at", since);
+        .gte("created_at", since);
       if (error) return 0;
       return count || 0;
     },

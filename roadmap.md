@@ -205,3 +205,12 @@
 - [x] WhatsApp: número que já é contacto liga a conversa ao contacto e não cria lead (2026-12-20; função publicada). Testado com as regras reais numa base isolada, não com uma mensagem real.
 - [x] Telefone partilhado: «Abrir lead existente» e «Criar mesmo assim» com motivo na criação manual (2026-12-20). Regras testadas numa base isolada; o ecrã não foi testado no navegador com sessão e só fica no ar depois de publicar.
 - [ ] Contactos e empresas duplicados pelo telefone (fusão) — fica para depois, por decisão do dono.
+
+## Correções após a auditoria da base de dados (pedido 2026-12-20)
+- [x] Alterações em falta aplicadas: marcas (0282), pesquisa sem acentos em contactos, empresas e produtos (0283, 0284) e adiar conversas (0285).
+- [x] Custos por omissão das categorias fechados a visitantes sem sessão (0286); a loja continua a ler as categorias.
+- [x] Loja: perguntas e respostas voltam a carregar, o contador de visitas usa a coluna certa e a saída da página grava-se pela função de registo. Verificado no navegador; por publicar.
+- [x] Funções `mcp`, `create-public-lead`, `process-form-submission` e `public-booking` reimplantadas com o código atual.
+- [ ] Preços dos planos (`20261207120000`): por aplicar, aguarda decisão do dono (muda preços e exige sincronizar com o Stripe).
+- [ ] Custos nas linhas de propostas publicadas: a página pública já só pede campos de apresentação; fechar a leitura na base depois de publicar (aguarda resposta do dono).
+- [ ] Aviso por corrigir: a fidelização da loja lê o slug `ajax` como identificador (400).

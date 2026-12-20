@@ -50,7 +50,8 @@ export default function PublicProposalPage() {
       // Load proposal items
       const { data: itemsData } = await supabase
         .from("proposal_items")
-        .select("*")
+        // Só colunas de apresentação: os custos da linha nunca vão para a página pública.
+        .select("id, name, description, quantity, unit_price, total_price, is_enabled, position")
         .eq("proposal_id", data.id)
         .order("position", { ascending: true });
       if (itemsData) {

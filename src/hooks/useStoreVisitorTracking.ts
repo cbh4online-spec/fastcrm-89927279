@@ -205,24 +205,31 @@ export function useStoreVisitorTracking({ workspaceId, currentPage, productId }:
       const timeOnSite = Math.floor((Date.now() - startTime.current) / 1000);
       const productsArray = Array.from(productsViewed.current);
 
-      const payload = JSON.stringify({
-        workspace_id: workspaceId,
-        session_id: sessionId.current,
-        pages_viewed: pagesCount.current,
-        products_viewed: productsArray,
-        time_on_site_seconds: timeOnSite,
-        last_activity_at: new Date().toISOString(),
-        scroll_depth_max: maxScrollDepth.current,
-        exit_page: currentPage,
-        pages_history: pagesHistory.current,
-      });
-
-      // Use sendBeacon for reliable exit tracking
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/store_visitor_sessions?on_conflict=workspace_id,session_id`;
-      navigator.sendBeacon(
-        url,
-        new Blob([payload], { type: "application/json" })
-      );
+      const consent = getConsentState();
+      // A saída grava-se pela mesma função das restantes atualizações: os visitantes
+      // não podem escrever diretamente na tabela das sessões.
+      const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      void fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/track_store_visitor_session`, {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          p_workspace_id: workspaceId,
+          p_session_id: sessionId.current,
+          p_payload: {
+            pages_viewed: pagesCount.current,
+            products_viewed: productsArray,
+            time_on_site_seconds: timeOnSite,
+            last_activity_at: new Date().toISOString(),
+            scroll_depth_max: maxScrollDepth.current,
+            exit_page: currentPage,
+            pages_history: pagesHistory.current,
+            consent_analytics: consent.analytics,
+            consent_marketing: consent.marketing,
+            gdpr_visitor_id: getGdprVisitorId(),
+          },
+        }),
+      }).catch(() => {});
     };
 
     window.addEventListener("beforeunload", handleBeforeUnload);

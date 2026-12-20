@@ -1982,6 +1982,34 @@
       "when": 1797763205820,
       "tag": "0282_product_brand_normalization",
       "breakpoints": true
+    },
+    {
+      "idx": 283,
+      "version": "7",
+      "when": 1797767713799,
+      "tag": "0283_search_norm_computed_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 284,
+      "version": "7",
+      "when": 1797767765288,
+      "tag": "0284_search_norm_nfd_parity",
+      "breakpoints": true
+    },
+    {
+      "idx": 285,
+      "version": "7",
+      "when": 1797767784645,
+      "tag": "0285_conversations_snooze",
+      "breakpoints": true
+    },
+    {
+      "idx": 286,
+      "version": "7",
+      "when": 1797767831086,
+      "tag": "0286_close_public_category_costs",
+      "breakpoints": true
     }
   ]
 }

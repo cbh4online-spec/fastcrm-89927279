@@ -36,7 +36,8 @@ export function StoreProductQA({ productId, workspaceId, allowQuestions = true }
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("product_qa")
-        .select("id, question, answer, asker_name, created_at")
+        // Sem asker_name: os visitantes não têm leitura dessa coluna e pedi-la recusa o pedido inteiro.
+        .select("id, question, answer, created_at")
         .eq("product_id", productId)
         .eq("is_approved", true)
         .order("created_at", { ascending: false })
@@ -46,7 +47,6 @@ export function StoreProductQA({ productId, workspaceId, allowQuestions = true }
         id: string;
         question: string;
         answer: string | null;
-        asker_name: string | null;
         created_at: string;
       }>;
     },

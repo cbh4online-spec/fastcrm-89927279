@@ -26162,8 +26162,9 @@ export type Database = {
           whatsapp_url: string | null
           workspace_id: string
           youtube_url: string | null
+          search_norm: string | null
         }
-        ComputedFields: never
+        ComputedFields: "search_norm"
         Insert: {
           abc_category?: string | null
           account_value_estimate?: number | null
@@ -28795,8 +28796,9 @@ export type Database = {
           whatsapp_url: string | null
           workspace_id: string
           youtube_url: string | null
+          search_norm: string | null
         }
-        ComputedFields: never
+        ComputedFields: "search_norm"
         Insert: {
           abc_category?: string | null
           activity_profile_id?: string | null
@@ -31957,6 +31959,8 @@ export type Database = {
           requires_human: boolean
           resolved_at: string | null
           sla_deadline: string | null
+          snoozed_at: string | null
+          snoozed_until: string | null
           status: string
           tags: string[]
           tags_assigned_at: string | null
@@ -32008,6 +32012,8 @@ export type Database = {
           requires_human?: boolean
           resolved_at?: string | null
           sla_deadline?: string | null
+          snoozed_at?: string | null
+          snoozed_until?: string | null
           status?: string
           tags?: string[]
           tags_assigned_at?: string | null
@@ -32058,6 +32064,8 @@ export type Database = {
           requires_human?: boolean
           resolved_at?: string | null
           sla_deadline?: string | null
+          snoozed_at?: string | null
+          snoozed_until?: string | null
           status?: string
           tags?: string[]
           tags_assigned_at?: string | null
@@ -75368,6 +75376,66 @@ export type Database = {
         }
         Relationships: []
       }
+      product_brand_aliases: {
+        Row: {
+          alias: string
+          alias_key: string | null
+          canonical: string
+          created_at: string
+          created_by: string | null
+          id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alias: string
+          alias_key?: never
+          canonical: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          workspace_id: string
+        }
+        Update: {
+          alias?: string
+          alias_key?: never
+          canonical?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_brand_aliases_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_brand_aliases_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "product_brand_aliases_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_brand_aliases_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_bundle_items: {
         Row: {
           bundle_id: string
@@ -81408,8 +81476,9 @@ export type Database = {
           width_cm: number | null
           workspace_id: string
           product_enrichment_product_values: Json | null
+          search_norm: string | null
         }
-        ComputedFields: "product_enrichment_product_values"
+        ComputedFields: "product_enrichment_product_values" | "search_norm"
         Insert: {
           activation_fee?: number | null
           ai_commerce_gate_blocked?: boolean
@@ -121240,6 +121309,32 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      product_brand_clean: { Args: { p_brand: string }; Returns: string }
+      product_brand_key: { Args: { p_brand: string }; Returns: string }
+      product_brand_preferred: {
+        Args: { p_exclude_product?: string; p_key: string; p_workspace: string }
+        Returns: string
+      }
+      product_brand_resolve: {
+        Args: {
+          p_brand: string
+          p_exclude_product?: string
+          p_workspace: string
+        }
+        Returns: string
+      }
+      product_brand_review: {
+        Args: { p_workspace: string }
+        Returns: {
+          brand_key: string
+          from_alias: boolean
+          products: number
+          products_to_change: number
+          spellings: Json
+          target: string
+        }[]
+      }
+      product_brand_unify: { Args: { p_workspace: string }; Returns: number }
       product_catalog_read: {
         Args: {
           p_can_view_cost?: boolean
@@ -122007,6 +122102,38 @@ export type Database = {
           snippet: string
         }[]
       }
+      search_norm:
+        | {
+            Args: {
+              c: Omit<
+                Database["public"]["Tables"]["companies"]["Row"],
+                Database["public"]["Tables"]["companies"]["ComputedFields"]
+              >
+            }
+            Returns: {
+              error: true
+            } & "Could not choose the best candidate function between: public.search_norm(c => contacts), public.search_norm(c => companies). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+          }
+        | {
+            Args: {
+              c: Omit<
+                Database["public"]["Tables"]["contacts"]["Row"],
+                Database["public"]["Tables"]["contacts"]["ComputedFields"]
+              >
+            }
+            Returns: {
+              error: true
+            } & "Could not choose the best candidate function between: public.search_norm(c => contacts), public.search_norm(c => companies). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+          }
+        | {
+            Args: {
+              p: Omit<
+                Database["public"]["Tables"]["products"]["Row"],
+                Database["public"]["Tables"]["products"]["ComputedFields"]
+              >
+            }
+            Returns: string
+          }
       search_product_sections: {
         Args: {
           p_limit?: number
