@@ -46,12 +46,17 @@ export function getBrandFacets(products: any[]): { value: string; count: number 
     .sort((a, b) => a.value.localeCompare(b.value, "pt"));
 }
 
-function hasActivePromo(product: any): boolean {
+export function hasActivePromo(product: any): boolean {
   const compareAt = product?.compare_at_price;
-  if (typeof compareAt !== "number" || compareAt <= (product?.base_price ?? 0)) return false;
+  if (typeof compareAt !== "number" || compareAt <= (product?.base_price ?? 0))
+    return false;
   const now = Date.now();
-  const start = product?.promo_start_at ? new Date(product.promo_start_at).getTime() : null;
-  const end = product?.promo_end_at ? new Date(product.promo_end_at).getTime() : null;
+  const start = product?.promo_start_at
+    ? new Date(product.promo_start_at).getTime()
+    : null;
+  const end = product?.promo_end_at
+    ? new Date(product.promo_end_at).getTime()
+    : null;
   if (start && now < start) return false;
   if (end && now > end) return false;
   return true;

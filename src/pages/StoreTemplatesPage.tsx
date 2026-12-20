@@ -214,29 +214,56 @@ export default function StoreTemplatesPage() {
                           </h3>
                           {isActive && (
                             <Badge className="gap-1">
-                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Ativo na loja
+                              <CheckCircle2
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />{" "}
+                              Ativo na loja
                             </Badge>
                           )}
-                          {isChosen && !isActive && <Badge variant="secondary">No rascunho</Badge>}
+                          {isChosen && !isActive && (
+                            <Badge variant="secondary">No rascunho</Badge>
+                          )}
                         </div>
-                        <p className="text-sm text-muted-foreground">{t.description}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {t.description}
+                        </p>
+                        {t.basis && (
+                          <p className="text-xs text-muted-foreground">
+                            Porquê: {t.basis}
+                          </p>
+                        )}
                         <ul className="flex flex-wrap gap-1.5">
                           {t.highlights.map((h) => (
-                            <li key={h} className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                            <li
+                              key={h}
+                              className="rounded-full bg-muted px-2 py-0.5 text-xs"
+                            >
                               {h}
                             </li>
                           ))}
                         </ul>
                         <div className="mt-auto flex flex-wrap gap-2 pt-2">
-                          <Button variant="outline" size="sm" onClick={() => setPreviewOf(t.key)} aria-label={`Pré-visualizar ${t.name}`}>
-                            <Eye className="mr-1.5 h-4 w-4" aria-hidden="true" /> Pré-visualizar
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setPreviewOf(t.key)}
+                            aria-label={`Pré-visualizar ${t.name}`}
+                          >
+                            <Eye
+                              className="mr-1.5 h-4 w-4"
+                              aria-hidden="true"
+                            />{" "}
+                            Pré-visualizar
                           </Button>
                           <Button
                             size="sm"
                             variant={isChosen ? "secondary" : "default"}
                             disabled={isChosen}
                             aria-pressed={isChosen}
-                            onClick={() => setForm((f) => switchTemplate(f, t.key))}
+                            onClick={() =>
+                              setForm((f) => switchTemplate(f, t.key))
+                            }
                           >
                             {isChosen ? "Escolhido" : "Escolher"}
                           </Button>

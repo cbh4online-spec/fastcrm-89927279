@@ -17,6 +17,14 @@ import {
 } from "@/lib/store/categoryTree";
 import { groupBrandFacets, type BrandFacet } from "@/lib/store/brandFacets";
 import {
+  HOME_LIST_CANDIDATES,
+  HOME_LIST_SIZE,
+  activePromotions,
+  bestSellerIds,
+  isListable,
+  orderByIds,
+} from "@/lib/store/templates/homeProductLists";
+import {
   attributeFiltersKey,
   buildAttributeFacets,
   hasAttributeFilters,
@@ -586,4 +594,57 @@ export function useStoreCategories(workspaceId: string) {
     isError: treeQ.isError || rowsQ.isError,
     error: treeQ.error || rowsQ.error,
   };
+}
+
+export type StoreHomeListKind = "best_sellers" | "on_sale" | "new_arrivals";
+
+/**
+ * Faixas da página inicial dos templates (Mais vendidos, Promoções, Novidades).
+ * Leituras curtas (com limite) pela vista pública; as regras de escolha vêm de
+ * `homeProductLists.ts`. Sem dados reais a lista fica vazia e a secção não aparece.
+ */
+export function useStoreHomeProducts(
+  workspaceId: string | undefined,
+  kind: StoreHomeListKind,
+  salesCounts?: Map<string, number> | null,
+) {
+  const ids = kind === "best_sellers" ? bestSellerIds(salesCounts) : [];
+  return useQuery({
+    queryKey: ["store-home-products", workspaceId, kind, ids.join(",")],
+    enabled: !!workspaceId && (kind !== "best_sellers" || ids.length > 0),
+    staleTime: 5 * 60 * 1000,
+    queryFn: async (): Promise<StoreProduct[]> => {
+      const base = () =>
+        publicStoreProducts()
+          .select(STORE_LIST_SELECT)
+          .eq("workspace_id", workspaceId!)
+          .eq("store_published", true)
+          .eq("ai_commerce_gate_blocked", false)
+          .eq("status", "active");
+      // Esgotados saem no cliente (isListable): um filtro neq no servidor também tiraria os sem estado (NULL).
+      let rows: StoreProduct[];
+      if (kind === "best_sellers") {
+        const { data, error } = await base().in("id", ids);
+        if (error) throw error;
+        rows = orderByIds((data ?? []) as unknown as StoreProduct[], ids);
+      } else if (kind === "on_sale") {
+        const { data, error } = await base()
+          .not("compare_at_price", "is", null)
+          .order("compare_at_price", { ascending: false })
+          .limit(HOME_LIST_CANDIDATES * 4);
+        if (error) throw error;
+        rows = activePromotions((data ?? []) as unknown as StoreProduct[]);
+      } else {
+        const { data, error } = await base()
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .limit(HOME_LIST_CANDIDATES);
+        if (error) throw error;
+        rows = ((data ?? []) as unknown as StoreProduct[])
+          .filter(isListable)
+          .slice(0, HOME_LIST_SIZE);
+      }
+      return withDisplayTitles(rows);
+    },
+  });
 }

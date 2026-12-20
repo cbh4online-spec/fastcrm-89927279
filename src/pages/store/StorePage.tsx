@@ -47,7 +47,10 @@ import { StoreShareButtons } from "@/components/store/StoreShareButtons";
 import { getShareUrl } from "@/utils/getShareUrl";
 import { Loader2 } from "lucide-react";
 import { Helmet } from "react-helmet-async";
-import { readPreviewRequest } from "@/lib/store/templates/storeTemplates";
+import {
+  getTemplate,
+  readPreviewRequest,
+} from "@/lib/store/templates/storeTemplates";
 import { useStorefrontTemplate } from "@/hooks/store/useStoreTemplate";
 import {
   FurnitureBenefitsBar,
@@ -61,22 +64,32 @@ export default function StorePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryParam = searchParams.get("q") || "";
   const [search, setSearch] = useState(queryParam);
-  const [otherFilters, setOtherFilters] = useState<Omit<StoreFilters, "categoryId">>({});
+  const [otherFilters, setOtherFilters] = useState<
+    Omit<StoreFilters, "categoryId">
+  >({});
   // A categoria vive no endereço (?category=) — fonte única, suporta links diretos e voltar/avançar
   const urlCategoryId = readCategoryParam(searchParams);
   const filters = useMemo<StoreFilters>(
     () => ({ ...otherFilters, categoryId: urlCategoryId }),
     [otherFilters, urlCategoryId],
   );
-  const setFilters = (update: StoreFilters | ((f: StoreFilters) => StoreFilters)) => {
+  const setFilters = (
+    update: StoreFilters | ((f: StoreFilters) => StoreFilters),
+  ) => {
     const next = typeof update === "function" ? update(filters) : update;
     const { categoryId, ...rest } = next;
     const categoryChanged = (categoryId || undefined) !== urlCategoryId;
     // Marcas e características dependem da categoria: ao mudar de categoria recomeçam,
     // para não ficar um filtro escolhido que já não aparece na lista (e zero resultados).
-    setOtherFilters(categoryChanged ? { ...rest, brands: undefined, attributes: undefined } : rest);
+    setOtherFilters(
+      categoryChanged
+        ? { ...rest, brands: undefined, attributes: undefined }
+        : rest,
+    );
     if (categoryChanged) {
-      setSearchParams((prev) => withCategoryParam(prev, categoryId), { replace: false });
+      setSearchParams((prev) => withCategoryParam(prev, categoryId), {
+        replace: false,
+      });
     }
   };
 
@@ -85,20 +98,43 @@ export default function StorePage() {
     setSearch(queryParam);
   }, [queryParam]);
 
-  const { workspaceId: wsId, slug: wsSlug, isLoading: isResolving } = useResolveStoreWorkspace(workspaceSlug);
+  const {
+    workspaceId: wsId,
+    slug: wsSlug,
+    isLoading: isResolving,
+  } = useResolveStoreWorkspace(workspaceSlug);
 
   const { data: categories = [] } = useStoreCategories(wsId);
-  const { data: brandFacets = [] } = useStoreBrandFacets(wsId, filters.categoryId);
-  const selectedCategory = useMemo(() => findMenuCategory(categories, filters.categoryId)?.category, [categories, filters.categoryId]);
-  const { data: attributeFacets = [] } = useStoreAttributeFacets(wsId, filters.categoryId, selectedCategory?.product_count);
+  const { data: brandFacets = [] } = useStoreBrandFacets(
+    wsId,
+    filters.categoryId,
+  );
+  const selectedCategory = useMemo(
+    () => findMenuCategory(categories, filters.categoryId)?.category,
+    [categories, filters.categoryId],
+  );
+  const { data: attributeFacets = [] } = useStoreAttributeFacets(
+    wsId,
+    filters.categoryId,
+    selectedCategory?.product_count,
+  );
   const attributeHint =
-    selectedCategory && (selectedCategory.product_count ?? 0) > ATTRIBUTE_FACETS_MAX_PRODUCTS && selectedCategory.children?.length
+    selectedCategory &&
+    (selectedCategory.product_count ?? 0) > ATTRIBUTE_FACETS_MAX_PRODUCTS &&
+    selectedCategory.children?.length
       ? "Escolha uma subcategoria para ver filtros por características (resolução, lente, cor…)."
       : null;
-  const brandVariants = useMemo(() => expandBrandVariants(filters.brands, brandFacets), [filters.brands, brandFacets]);
+  const brandVariants = useMemo(
+    () => expandBrandVariants(filters.brands, brandFacets),
+    [filters.brands, brandFacets],
+  );
 
   const {
-    data: infiniteData, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage,
+    data: infiniteData,
+    isLoading,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
   } = useInfiniteStoreProducts({
     workspaceId: wsId,
     categoryId: filters.categoryId,
@@ -110,11 +146,21 @@ export default function StorePage() {
     attributes: filters.attributes,
   });
 
-  const allStoreProducts = useMemo(() => infiniteData?.pages.flatMap((p) => p.items) ?? [], [infiniteData]);
+  const allStoreProducts = useMemo(
+    () => infiniteData?.pages.flatMap((p) => p.items) ?? [],
+    [infiniteData],
+  );
 
-  const sentinelRef = useInfiniteScroll({ hasNextPage: !!hasNextPage, isFetchingNextPage, fetchNextPage });
+  const sentinelRef = useInfiniteScroll({
+    hasNextPage: !!hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  });
 
-  const { data: featuredProducts = [] } = useStoreProducts({ workspaceId: wsId, featured: true });
+  const { data: featuredProducts = [] } = useStoreProducts({
+    workspaceId: wsId,
+    featured: true,
+  });
   const { data: tierPricing } = useStoreTierPricing(wsId);
   const { data: storeSettings } = usePublicStoreSettings(wsId);
   const { items: recentlyViewed } = useRecentlyViewed(wsId || "");
@@ -125,32 +171,51 @@ export default function StorePage() {
   const c2cEnabled = storeSettings?.c2c_enabled ?? false;
   const mappedC2CProducts = useC2CStorefrontProducts(wsId, c2cEnabled);
 
-  const allProducts = useMemo(() => [...allStoreProducts, ...mappedC2CProducts] as any[], [allStoreProducts, mappedC2CProducts]);
+  const allProducts = useMemo(
+    () => [...allStoreProducts, ...mappedC2CProducts] as any[],
+    [allStoreProducts, mappedC2CProducts],
+  );
 
-  const catalogTotal = (infiniteData?.pages[0]?.total ?? 0) + mappedC2CProducts.length;
+  const catalogTotal =
+    (infiniteData?.pages[0]?.total ?? 0) + mappedC2CProducts.length;
 
   // Filtros e ordenações não cobertos pela consulta ao servidor
   const products = useMemo(() => {
     const ctx = { reviewStats, salesCounts };
-    return applyClientSort(applyClientFilters(allProducts, filters, ctx), filters.sortBy, ctx);
+    return applyClientSort(
+      applyClientFilters(allProducts, filters, ctx),
+      filters.sortBy,
+      ctx,
+    );
   }, [allProducts, filters, reviewStats, salesCounts]);
 
   const storeName = storeSettings?.store_name || "Loja";
   // Definições por loja (store_settings.product_page_config): pop-up promocional
-  const pageConfig = parseProductPageConfig((storeSettings as any)?.product_page_config);
+  const pageConfig = parseProductPageConfig(
+    (storeSettings as any)?.product_page_config,
+  );
   const activeFilterCount = countActiveFilters(filters);
   const showHero = !search && activeFilterCount === 0;
   const isFiltering = !!search || activeFilterCount > 0;
-  const dealProducts = featuredProducts.filter((p) => p.stock_status !== "out_of_stock");
+  const dealProducts = featuredProducts.filter(
+    (p) => p.stock_status !== "out_of_stock",
+  );
 
   // Template da loja (Templates da loja): publicado, ou rascunho em pré-visualização (membros).
-  const previewRequest = useMemo(() => readPreviewRequest(searchParams), [searchParams]);
+  const previewRequest = useMemo(
+    () => readPreviewRequest(searchParams),
+    [searchParams],
+  );
   const storefrontTemplate = useStorefrontTemplate(wsId, previewRequest);
   const templateConfig = storefrontTemplate.config;
-  const isFurniture = templateConfig.template === "furniture";
+  // Templates com secções (Casa & Mobiliário, Tecnologia & Segurança, Promoções primeiro, Essencial).
+  const templateDef = getTemplate(templateConfig.template);
+  const isFurniture = templateDef.sections.length > 0;
   const isPreview = storefrontTemplate.isPreview;
-  const { layout: furnitureLayout } = useFurnitureLayout(templateConfig, isFurniture ? wsId : undefined);
-
+  const { layout: furnitureLayout } = useFurnitureLayout(
+    templateConfig,
+    isFurniture ? wsId : undefined,
+  );
 
   if (isResolving || (wsId && storefrontTemplate.isLoading)) {
     return (
@@ -161,10 +226,19 @@ export default function StorePage() {
   }
 
   return (
-    <StoreVatProvider pricesIncludeVat={storeSettings?.prices_include_vat ?? true} vatRate={storeSettings?.vat_rate ?? 23} isB2B={tierPricing?.isB2B ?? false}>
+    <StoreVatProvider
+      pricesIncludeVat={storeSettings?.prices_include_vat ?? true}
+      vatRate={storeSettings?.vat_rate ?? 23}
+      isB2B={tierPricing?.isB2B ?? false}
+    >
       <StoreCompareProvider>
         <>
-          <StoreSeoHead storeName={storeName} wsSlug={wsSlug} storeSettings={storeSettings} products={allProducts} />
+          <StoreSeoHead
+            storeName={storeName}
+            wsSlug={wsSlug}
+            storeSettings={storeSettings}
+            products={allProducts}
+          />
 
           <div className="min-h-screen bg-background">
             {isPreview && (
@@ -172,13 +246,27 @@ export default function StorePage() {
                 <Helmet>
                   <meta name="robots" content="noindex, nofollow" />
                 </Helmet>
-                <div role="status" className="bg-amber-100 px-4 py-2 text-center text-xs font-medium text-amber-950 sm:text-sm">
-                  Pré-visualização do rascunho: os clientes continuam a ver a versão publicada.
+                <div
+                  role="status"
+                  className="bg-amber-100 px-4 py-2 text-center text-xs font-medium text-amber-950 sm:text-sm"
+                >
+                  Pré-visualização do rascunho: os clientes continuam a ver a
+                  versão publicada.
                 </div>
               </>
             )}
-            {!isPreview && <StoreVisitorTracker workspaceId={wsId} currentPage={`/store/${wsSlug}`} />}
-            {isFurniture && <FurnitureBenefitsBar config={templateConfig} primaryColor={storeSettings?.primary_color} />}
+            {!isPreview && (
+              <StoreVisitorTracker
+                workspaceId={wsId}
+                currentPage={`/store/${wsSlug}`}
+              />
+            )}
+            {isFurniture && (
+              <FurnitureBenefitsBar
+                config={templateConfig}
+                primaryColor={storeSettings?.primary_color}
+              />
+            )}
             <StoreCouponBanner workspaceId={wsId} />
 
             <StoreHeader
@@ -187,14 +275,26 @@ export default function StorePage() {
               onSearch={setSearch}
               workspaceSlug={wsSlug}
               categories={categories}
-              onSelectCategory={(id) => setFilters((f) => ({ ...f, categoryId: id }))}
+              onSelectCategory={(id) =>
+                setFilters((f) => ({ ...f, categoryId: id }))
+              }
               products={allProducts}
             />
             <StoreCartDrawer workspaceSlug={wsSlug} />
 
-            {isFurniture && furnitureLayout && templateConfig.sections.some((s) => s.id === "rooms_nav" && s.visible) && (
-              <FurnitureRoomNav rooms={furnitureLayout.rooms} selectedCategoryId={filters.categoryId} />
-            )}
+            {isFurniture &&
+              furnitureLayout &&
+              templateConfig.sections.some(
+                (s) => s.id === "rooms_nav" && s.visible,
+              ) && (
+                <FurnitureRoomNav
+                  rooms={furnitureLayout.rooms}
+                  selectedCategoryId={filters.categoryId}
+                  label={
+                    templateDef.wording === "rooms" ? "Divisões" : "Categorias"
+                  }
+                />
+              )}
 
             {showHero && isFurniture && wsId && (
               <FurnitureHome
@@ -208,6 +308,14 @@ export default function StorePage() {
                 primaryColor={storeSettings?.primary_color}
                 featuredProducts={featuredProducts}
                 tierPricing={tierPricing}
+                salesCounts={salesCounts}
+                brandFacets={brandFacets}
+                onSelectBrand={(brand) => {
+                  setFilters((f) => ({ ...f, brands: [brand] }));
+                  document
+                    .getElementById("catalogo")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                }}
               />
             )}
 
@@ -280,7 +388,11 @@ export default function StorePage() {
                 url={getShareUrl("store", wsSlug)}
                 title={storeName}
                 description={storeSettings?.store_description || undefined}
-                image={storeSettings?.banner_url || storeSettings?.logo_url || undefined}
+                image={
+                  storeSettings?.banner_url ||
+                  storeSettings?.logo_url ||
+                  undefined
+                }
               />
             </div>
 
@@ -300,13 +412,21 @@ export default function StorePage() {
               />
             )}
             <StoreCompareBar />
-            <StoreCompareModal workspaceSlug={wsSlug} tierPricing={tierPricing} reviewStats={reviewStats} />
-
+            <StoreCompareModal
+              workspaceSlug={wsSlug}
+              tierPricing={tierPricing}
+              reviewStats={reviewStats}
+            />
 
             {/* Pop-up promocional: só nas lojas que o ativam, com as condições definidas por cada loja */}
-            {!isPreview && wsId && exitPopupAppliesTo(pageConfig.exit_popup, "home") && (
-              <StoreExitIntentPopup storeKey={wsId} config={pageConfig.exit_popup} />
-            )}
+            {!isPreview &&
+              wsId &&
+              exitPopupAppliesTo(pageConfig.exit_popup, "home") && (
+                <StoreExitIntentPopup
+                  storeKey={wsId}
+                  config={pageConfig.exit_popup}
+                />
+              )}
             <StoreCookieConsent />
           </div>
         </>

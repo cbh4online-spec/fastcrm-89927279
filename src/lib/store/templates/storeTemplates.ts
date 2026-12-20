@@ -11,12 +11,21 @@
  * Sem dependências de React nem do Supabase, para poder ser testado e reutilizado.
  */
 
-export type StoreTemplateKey = "classic" | "furniture";
+export type StoreTemplateKey =
+  "classic" | "furniture" | "tech" | "deals" | "essential";
 
 /** Secções do topo da loja (sempre no topo, só visibilidade). */
 export type TopSectionId = "benefits" | "rooms_nav";
 /** Secções da página inicial (ordem e visibilidade configuráveis). */
-export type HomeSectionId = "hero" | "popular_categories" | "category_products" | "featured_products";
+export type HomeSectionId =
+  | "hero"
+  | "popular_categories"
+  | "category_products"
+  | "featured_products"
+  | "best_sellers"
+  | "on_sale"
+  | "new_arrivals"
+  | "brands";
 export type SectionId = TopSectionId | HomeSectionId;
 
 export interface SectionSetting {
@@ -104,16 +113,77 @@ export const LIMITS = {
   productsPerSection: 8,
 } as const;
 
-export const SECTION_LABELS: Record<SectionId, { label: string; hint: string }> = {
-  benefits: { label: "Faixa de benefícios", hint: "Mensagens curtas no topo da loja, escritas por si." },
-  rooms_nav: { label: "Navegação por divisões", hint: "Divisões (categorias de topo) com as subcategorias." },
-  hero: { label: "Destaque principal", hint: "Banner, nome e descrição da loja (Definições da Loja)." },
-  popular_categories: { label: "Categorias populares", hint: "Atalhos para as categorias escolhidas." },
-  category_products: { label: "Produtos por divisão", hint: "Uma faixa de produtos por categoria escolhida." },
-  featured_products: { label: "Produtos em destaque", hint: "Produtos marcados como destaque na ficha." },
+export const SECTION_LABELS: Record<
+  SectionId,
+  { label: string; hint: string }
+> = {
+  benefits: {
+    label: "Faixa de benefícios",
+    hint: "Mensagens curtas no topo da loja, escritas por si.",
+  },
+  rooms_nav: {
+    label: "Navegação por divisões",
+    hint: "Divisões (categorias de topo) com as subcategorias.",
+  },
+  hero: {
+    label: "Destaque principal",
+    hint: "Banner, nome e descrição da loja (Definições da Loja).",
+  },
+  popular_categories: {
+    label: "Categorias populares",
+    hint: "Atalhos para as categorias escolhidas.",
+  },
+  category_products: {
+    label: "Produtos por divisão",
+    hint: "Uma faixa de produtos por categoria escolhida.",
+  },
+  featured_products: {
+    label: "Produtos em destaque",
+    hint: "Produtos marcados como destaque na ficha.",
+  },
+  best_sellers: {
+    label: "Mais vendidos",
+    hint: "Os produtos com mais unidades em encomendas pagas. Sem vendas, não aparece.",
+  },
+  on_sale: {
+    label: "Promoções",
+    hint: "Produtos com preço de promoção ativo (preço anterior na ficha). Sem promoções, não aparece.",
+  },
+  new_arrivals: {
+    label: "Novidades",
+    hint: "Os últimos produtos publicados na loja.",
+  },
+  brands: {
+    label: "Marcas",
+    hint: "As marcas com mais produtos na loja; cada uma abre o catálogo filtrado.",
+  },
 };
 
+/** Textos que mudam com o template (o mobiliário fala em «divisões», os outros em «categorias»). */
+const CATEGORY_WORDING_LABELS: Partial<
+  Record<SectionId, { label: string; hint: string }>
+> = {
+  rooms_nav: {
+    label: "Menu de categorias",
+    hint: "Categorias de topo com as subcategorias, por baixo do cabeçalho.",
+  },
+  category_products: {
+    label: "Produtos por categoria",
+    hint: "Uma faixa de produtos por categoria escolhida.",
+  },
+};
+
+export function sectionLabel(
+  template: StoreTemplateKey,
+  id: SectionId,
+): { label: string; hint: string } {
+  if (getTemplate(template).wording === "categories")
+    return CATEGORY_WORDING_LABELS[id] ?? SECTION_LABELS[id];
+  return SECTION_LABELS[id];
+}
+
 export const TOP_SECTIONS: TopSectionId[] = ["benefits", "rooms_nav"];
+/** Secções da página inicial do «Casa & Mobiliário» (não mudar: acrescentar secções mudaria lojas já publicadas). */
 export const HOME_SECTIONS: HomeSectionId[] = ["hero", "popular_categories", "category_products", "featured_products"];
 
 export function isTopSection(id: SectionId): id is TopSectionId {
@@ -126,25 +196,113 @@ export interface StoreTemplateDefinition {
   description: string;
   /** Pontos fortes mostrados no cartão. */
   highlights: string[];
-  /** Secções suportadas (vazio = layout fixo, sem configuração de secções). */
+  /**
+   * Secções suportadas, pela ordem por omissão (vazio = layout fixo, sem configuração de secções).
+   * Nunca acrescentar secções a um template existente: entrariam visíveis nas lojas já publicadas.
+   */
   sections: SectionId[];
+  /** Como se chamam as categorias de topo nos textos: «divisões» (mobiliário) ou «categorias». */
+  wording: "rooms" | "categories";
+  /** Porque é que este arranjo funciona (mostrado no cartão do template). */
+  basis?: string | undefined;
 }
 
 export const STORE_TEMPLATES: StoreTemplateDefinition[] = [
   {
     key: "classic",
     name: "Clássico",
-    description: "O aspeto atual da loja FastCRM: destaque, categorias, promoções e catálogo com filtros.",
-    highlights: ["Igual à loja atual", "Usa «Mostrar Categorias» das Definições"],
+    description:
+      "O aspeto atual da loja FastCRM: destaque, categorias, promoções e catálogo com filtros.",
+    highlights: [
+      "Igual à loja atual",
+      "Usa «Mostrar Categorias» das Definições",
+    ],
     sections: [],
+    wording: "categories",
   },
   {
     key: "furniture",
     name: "Casa & Mobiliário",
     description:
       "Para lojas de mobiliário e decoração: navegação por divisões e subcategorias, atalhos para categorias populares e faixas de produtos por divisão.",
-    highlights: ["Divisões e subcategorias", "Faixa de benefícios editável", "Produtos por divisão"],
+    highlights: [
+      "Divisões e subcategorias",
+      "Faixa de benefícios editável",
+      "Produtos por divisão",
+    ],
     sections: [...TOP_SECTIONS, ...HOME_SECTIONS],
+    wording: "rooms",
+  },
+  {
+    key: "tech",
+    name: "Tecnologia & Segurança",
+    description:
+      "Para catálogos grandes e técnicos (eletrónica, segurança, informática): menu de categorias com subcategorias, atalhos para categorias, mais vendidos, promoções, faixas por categoria e marcas.",
+    highlights: [
+      "Menu de categorias",
+      "Mais vendidos e promoções reais",
+      "Faixa de marcas",
+    ],
+    sections: [
+      "benefits",
+      "rooms_nav",
+      "hero",
+      "popular_categories",
+      "best_sellers",
+      "on_sale",
+      "category_products",
+      "brands",
+      "new_arrivals",
+    ],
+    wording: "categories",
+    basis:
+      "Arranjo das grandes lojas de eletrónica: quem chega procura por categoria ou marca, por isso o menu e os atalhos vêm primeiro e as provas (mais vendidos, promoções) logo a seguir.",
+  },
+  {
+    key: "deals",
+    name: "Promoções primeiro",
+    description:
+      "Para campanhas e épocas de descontos (Black Friday, saldos, lançamentos): abre com os produtos em promoção, depois os mais vendidos e as categorias.",
+    highlights: [
+      "Promoções no topo",
+      "Mais vendidos",
+      "Sem promoções, a secção desaparece sozinha",
+    ],
+    sections: [
+      "benefits",
+      "rooms_nav",
+      "on_sale",
+      "hero",
+      "best_sellers",
+      "popular_categories",
+      "featured_products",
+      "new_arrivals",
+    ],
+    wording: "categories",
+    basis:
+      "Arranjo usado em campanhas: o desconto é a razão da visita, por isso aparece antes de tudo. Só mostra promoções com preço anterior real na ficha.",
+  },
+  {
+    key: "essential",
+    name: "Essencial",
+    description:
+      "Para lojas com poucos produtos ou uma marca própria: destaque grande, produtos em destaque logo a seguir e poucas secções, sem menu extra.",
+    highlights: [
+      "Página curta e limpa",
+      "Produtos em destaque primeiro",
+      "Bom no telemóvel",
+    ],
+    sections: [
+      "benefits",
+      "hero",
+      "featured_products",
+      "best_sellers",
+      "popular_categories",
+      "new_arrivals",
+    ],
+    wording: "categories",
+    basis:
+      "Arranjo das lojas de marca própria: menos escolhas na primeira página e o caminho mais curto até ao produto.",
   },
 ];
 
