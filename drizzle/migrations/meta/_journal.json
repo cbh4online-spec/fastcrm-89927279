@@ -2031,6 +2031,13 @@
       "when": 1797793655964,
       "tag": "0289_product_package_contents",
       "breakpoints": true
+    },
+    {
+      "idx": 290,
+      "version": "7",
+      "when": 1797798880173,
+      "tag": "0290_store_product_attributes_rpc",
+      "breakpoints": true
     }
   ]
 }

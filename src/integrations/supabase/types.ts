@@ -120478,6 +120478,20 @@ export type Database = {
         Args: { p_workspace_id: string }
         Returns: Json
       }
+      get_public_store_product_attributes: {
+        Args: {
+          p_category_ids: string[]
+          p_keys: string[]
+          p_spec_keys: string[]
+          p_workspace_id: string
+        }
+        Returns: {
+          attrs: Json
+          base_price: number
+          brand: string
+          id: string
+        }[]
+      }
       get_public_store_template: {
         Args: { p_workspace_id: string }
         Returns: Json
@@ -122561,6 +122575,7 @@ export type Database = {
         Args: { p_order_id: string }
         Returns: string
       }
+      store_parse_supplier_specs: { Args: { p_raw: Json }; Returns: Json }
       store_product_alert_status: {
         Args: { p_email: string; p_product_id: string }
         Returns: {
