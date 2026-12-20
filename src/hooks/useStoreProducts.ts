@@ -6,7 +6,24 @@ import { useMemo } from "react";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAllRows, chunk } from "@/lib/supabase/fetchAllRows";
-import { descendantIds, countByVisibleRoot, visibleRoots, visibleCategoryIds, type CategoryNode } from "@/lib/store/categoryTree";
+import {
+  descendantIds,
+  countByVisibleRoot,
+  countByCategoryWithAncestors,
+  visibleChildren,
+  visibleRoots,
+  visibleCategoryIds,
+  type CategoryNode,
+} from "@/lib/store/categoryTree";
+import { groupBrandFacets, type BrandFacet } from "@/lib/store/brandFacets";
+import {
+  attributeFiltersKey,
+  buildAttributeFacets,
+  hasAttributeFilters,
+  matchesAttributeFilters,
+  type AttributeFacet,
+  type AttributeFilters,
+} from "@/lib/store/attributeFacets";
 import {
   buildStorefrontProductSearchFilter,
   getMatchingProductReference,
@@ -69,6 +86,9 @@ export interface StoreCategory {
   icon: string | null;
   store_visible: boolean;
   product_count?: number | undefined;
+  parent_id?: string | null | undefined;
+  /** Subcategorias visíveis com produtos (contagem inclui as de baixo). */
+  children?: StoreCategory[] | undefined;
 }
 
 interface UseStoreProductsOptions {
@@ -267,6 +287,8 @@ function withDisplayTitles<T extends { name?: string | null | undefined }>(list:
 
 export interface InfiniteStoreProductsOptions extends UseStoreProductsOptions {
   brands?: string[] | undefined;
+  /** Filtros por característica (Cor, Resolução…), aplicados ao índice completo. */
+  attributes?: AttributeFilters | undefined;
 }
 
 const FULL_SELECT = "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, barcode, saft_product_code, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, created_at, workspace_id, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, brand, store_options:metadata->store_options, store_availability:metadata->store_availability";
@@ -276,9 +298,10 @@ const FULL_SELECT = "id, store_slug, name, product_type, category, base_price, t
  * corresponde aos filtros (para contagem real e ordenação "Recomendados") e
  * depois carrega os detalhes apenas da página pedida.
  */
-export function useInfiniteStoreProducts({ workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy, brands }: InfiniteStoreProductsOptions) {
+export function useInfiniteStoreProducts({ workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy, brands, attributes }: InfiniteStoreProductsOptions) {
+  const withAttributes = hasAttributeFilters(attributes);
   return useInfiniteQuery({
-    queryKey: ["store-products-infinite", workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy, brands?.join("|") || ""],
+    queryKey: ["store-products-infinite", workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy, brands?.join("|") || "", attributeFiltersKey(attributes)],
     queryFn: async ({ pageParam = 0 }) => {
       const normalizedSearch = normalizeStorefrontSearchTerm(search);
       const variantMatches = await findVariantReferences(workspaceId, normalizedSearch);
@@ -306,7 +329,11 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
       // Índice de TODO o catálogo filtrado, lido em blocos de 1.000 (a API corta cada resposta
       // em 1.000 linhas), com ordenação estável (coluna + id) para não haver repetidos.
       const { rows: idx } = await fetchAllRows<RankableProduct>((withCount) => {
-        let index = base("id, name, base_price, created_at, store_sort_order, store_featured, stock_status", withCount);
+        // Com filtros por característica, o índice traz também as especificações (só para filtrar).
+        let index = base(
+          `id, name, base_price, created_at, store_sort_order, store_featured, stock_status${withAttributes ? ", specifications" : ""}`,
+          withCount,
+        );
         if (sortBy === "price_asc") index = index.order("base_price", { ascending: true });
         else if (sortBy === "price_desc") index = index.order("base_price", { ascending: false });
         else if (sortBy === "newest") index = index.order("created_at", { ascending: false });
@@ -315,6 +342,9 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
       });
       const matchingIds = rankedIds ? new Set(rankedIds) : null;
       let ordered = matchingIds ? idx.filter((p) => matchingIds.has(p.id)) : idx;
+      if (withAttributes) {
+        ordered = ordered.filter((p) => matchesAttributeFilters((p as { specifications?: unknown }).specifications, attributes));
+      }
       // Com pesquisa, a ordem por omissão é a relevância; sem pesquisa, «Recomendados».
       if (!sortBy) ordered = rankedIds ? sortBySearchRank(ordered, rankedIds) : sortRecommended(ordered);
 
@@ -365,18 +395,67 @@ function useStoreFacetRows<T>(workspaceId: string | undefined, select: (rows: Fa
   });
 }
 
-export function brandFacetsFromRows(rows: FacetRow[]) {
-  const map = new Map<string, number>();
-  for (const r of rows) {
-    const b = (r.brand || "").trim();
-    if (b) map.set(b, (map.get(b) || 0) + 1);
-  }
-  return Array.from(map, ([value, count]) => ({ value, count })).sort((a, b) => a.value.localeCompare(b.value, "pt"));
+/** Marcas do catálogo publicado, com grafias da mesma marca juntas («AJAX» = «Ajax»). */
+export function brandFacetsFromRows(rows: FacetRow[]): BrandFacet[] {
+  return groupBrandFacets(rows);
 }
 
-/** Marcas reais de todo o catálogo publicado (coluna brand), com contagem. */
-export function useStoreBrandFacets(workspaceId?: string) {
-  return useStoreFacetRows(workspaceId, brandFacetsFromRows);
+/**
+ * Marcas reais (coluna brand) com contagem. Com categoria escolhida, conta só os
+ * produtos dessa categoria e das subcategorias, para não oferecer marcas sem resultados.
+ */
+export function useStoreBrandFacets(workspaceId?: string, categoryId?: string) {
+  const treeQ = useQuery({
+    queryKey: ["store-category-tree-rpc", workspaceId],
+    queryFn: () => fetchPublicCategoryTree(workspaceId!),
+    enabled: !!workspaceId && !!categoryId,
+    staleTime: 5 * 60 * 1000,
+  });
+  const rowsQ = useStoreFacetRows(workspaceId, (rows) => rows);
+  const data = useMemo(() => {
+    if (!rowsQ.data) return undefined;
+    if (!categoryId) return brandFacetsFromRows(rowsQ.data);
+    if (!treeQ.data) return undefined;
+    const ids = new Set(treeQ.data.some((c) => c.id === categoryId) ? descendantIds(treeQ.data, categoryId) : [categoryId]);
+    return brandFacetsFromRows(rowsQ.data.filter((r) => r.store_category_id && ids.has(r.store_category_id)));
+  }, [rowsQ.data, treeQ.data, categoryId]);
+  return { data, isLoading: rowsQ.isLoading || (!!categoryId && treeQ.isLoading) };
+}
+
+/** Acima disto (produtos na categoria) não se leem as especificações: pede-se uma subcategoria. */
+export const ATTRIBUTE_FACETS_MAX_PRODUCTS = 1000;
+
+/**
+ * Filtros por característica da categoria escolhida (Cor, Resolução, Lente…),
+ * calculados a partir das especificações públicas dos produtos dessa categoria.
+ * Só lê quando a categoria tem até ATTRIBUTE_FACETS_MAX_PRODUCTS produtos.
+ */
+export function useStoreAttributeFacets(
+  workspaceId: string | undefined,
+  categoryId: string | undefined,
+  productCount: number | undefined,
+) {
+  const enabled =
+    !!workspaceId && !!categoryId && productCount !== undefined && productCount > 0 && productCount <= ATTRIBUTE_FACETS_MAX_PRODUCTS;
+  return useQuery<AttributeFacet[]>({
+    queryKey: ["store-attribute-facets", workspaceId, categoryId],
+    enabled,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const ids = await resolveCategoryFilterIds(workspaceId!, categoryId!);
+      const { rows } = await fetchAllRows<{ id: string; specifications: unknown }>((withCount) =>
+        publicStoreProducts()
+          .select("id, specifications", withCount ? { count: "exact" } : undefined)
+          .eq("workspace_id", workspaceId!)
+          .eq("store_published", true)
+          .eq("ai_commerce_gate_blocked", false)
+          .eq("status", "active")
+          .in("store_category_id", ids)
+          .order("id", { ascending: true }),
+      );
+      return buildAttributeFacets(rows);
+    },
+  });
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -482,16 +561,21 @@ export function useStoreCategories(workspaceId: string) {
     if (!treeQ.data || !rowsQ.data) return undefined;
     const tree = treeQ.data;
     const counts = countByVisibleRoot(tree, rowsQ.data as any[], workspaceId);
-    // Menu: só raízes visíveis com pelo menos 1 produto público (incluindo descendentes)
+    const deep = countByCategoryWithAncestors(tree, rowsQ.data as any[], workspaceId);
+    const visible = visibleCategoryIds(tree, workspaceId);
+    const toStore = (c: PublicCategoryRow & { product_count?: number; children?: unknown[] }): StoreCategory => ({
+      ...c,
+      slug: c.slug,
+      description: c.description,
+      position: c.position ?? 0,
+      is_active: true,
+      product_count: c.product_count ?? 0,
+      children: ((c.children || []) as Array<PublicCategoryRow & { product_count: number; children: unknown[] }>).map(toStore),
+    });
+    // Menu: raízes visíveis com pelo menos 1 produto público (incluindo descendentes),
+    // cada uma com as subcategorias visíveis que têm produtos.
     return visibleRoots(tree, workspaceId)
-      .map((c) => ({
-        ...c,
-        slug: c.slug,
-        description: c.description,
-        position: c.position ?? 0,
-        is_active: true,
-        product_count: counts[c.id] || 0,
-      }) as StoreCategory)
+      .map((c) => toStore({ ...c, product_count: counts[c.id] || 0, children: visibleChildren(tree, c.id, deep, visible) }))
       .filter((c) => (c.product_count || 0) > 0);
   }, [treeQ.data, rowsQ.data, workspaceId]);
   return {

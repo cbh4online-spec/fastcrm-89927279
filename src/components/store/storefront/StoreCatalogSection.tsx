@@ -13,6 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { findMenuCategory } from "@/lib/store/categoryTree";
+import type { AttributeFacet } from "@/lib/store/attributeFacets";
+import { StoreSubcategoryChips } from "./StoreSubcategoryChips";
 
 interface StoreCatalogSectionProps {
   totalCount?: number | undefined;
@@ -30,6 +33,9 @@ interface StoreCatalogSectionProps {
   wsId: string;
   storeName?: string | undefined;
   brandFacets?: { value: string; count: number }[] | undefined;
+  /** Filtros por característica da categoria escolhida. */
+  attributeFacets?: AttributeFacet[] | undefined;
+  attributeHint?: string | null | undefined;
   tierPricing: any;
   reviewStats: any;
   salesCounts: any;
@@ -55,6 +61,8 @@ export function StoreCatalogSection({
   wsId,
   storeName,
   brandFacets = [],
+  attributeFacets = [],
+  attributeHint,
   totalCount,
   tierPricing,
   reviewStats,
@@ -75,10 +83,8 @@ export function StoreCatalogSection({
     return Math.ceil(Math.max(...allProducts.map((p) => p.base_price || 0)) / 10) * 10;
   }, [allProducts]);
 
-  const categoryName = useMemo(
-    () => categories.find((c) => c.id === filters.categoryId)?.name || null,
-    [categories, filters.categoryId],
-  );
+  const categoryHit = useMemo(() => findMenuCategory(categories, filters.categoryId), [categories, filters.categoryId]);
+  const categoryName = categoryHit?.category.name || null;
 
   const gridClass =
     density === "compact"
@@ -92,6 +98,7 @@ export function StoreCatalogSection({
           wsSlug={wsSlug}
           storeName={storeName}
           categoryName={categoryName}
+          categoryPath={categoryHit?.path.map((c) => ({ id: c.id, name: c.name }))}
           search={search || undefined}
         />
 
@@ -105,6 +112,8 @@ export function StoreCatalogSection({
               totalProducts={displayTotal}
               maxProductPrice={maxPrice}
               brandFacets={brandFacets}
+              attributeFacets={attributeFacets}
+              attributeHint={attributeHint}
             />
           )}
 
@@ -115,6 +124,8 @@ export function StoreCatalogSection({
               onFiltersChange={onFiltersChange}
               categories={categories}
               brandFacets={brandFacets}
+              attributeFacets={attributeFacets}
+              attributeHint={attributeHint}
               maxProductPrice={maxPrice}
               viewMode={viewMode}
               onViewModeChange={setViewMode}
@@ -122,9 +133,18 @@ export function StoreCatalogSection({
               onDensityChange={setDensity}
             />
 
+            {categoryHit && (
+              <StoreSubcategoryChips
+                category={categoryHit.category}
+                parent={categoryHit.path.length > 1 ? categoryHit.path[categoryHit.path.length - 2] : undefined}
+                onSelect={(id) => onFiltersChange({ ...filters, categoryId: id })}
+              />
+            )}
+
             <StoreActiveFilterChips
               filters={filters}
               categories={categories}
+              attributeFacets={attributeFacets}
               onFiltersChange={onFiltersChange}
               search={search || undefined}
               onClearSearch={onClearSearch}
@@ -152,6 +172,9 @@ export function StoreCatalogSection({
               />
             ) : (
               <>
+                {categoryName && (
+                  <h2 className="text-2xl font-bold text-foreground mb-6">{categoryName}</h2>
+                )}
                 {!isFiltering && (
                   <h2 className="text-2xl font-bold text-foreground mb-6">Todo o Catálogo</h2>
                 )}

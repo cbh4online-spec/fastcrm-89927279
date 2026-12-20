@@ -2,10 +2,13 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { buildFilterChips } from "@/lib/store/catalogClientFilters";
 import type { StoreFilters } from "@/components/store/StoreFilterSidebar";
+import type { AttributeFacet } from "@/lib/store/attributeFacets";
+import type { MenuCategory } from "@/lib/store/categoryTree";
 
 interface StoreActiveFilterChipsProps {
   filters: StoreFilters;
-  categories: { id: string; name: string }[];
+  categories: MenuCategory[];
+  attributeFacets?: AttributeFacet[] | undefined;
   onFiltersChange: (filters: StoreFilters) => void;
   search?: string | undefined;
   onClearSearch?: (() => void) | undefined;
@@ -14,11 +17,12 @@ interface StoreActiveFilterChipsProps {
 export function StoreActiveFilterChips({
   filters,
   categories,
+  attributeFacets,
   onFiltersChange,
   search,
   onClearSearch,
 }: StoreActiveFilterChipsProps) {
-  const chips = buildFilterChips(filters, categories);
+  const chips = buildFilterChips(filters, categories, attributeFacets);
   const hasSearch = !!search && !!onClearSearch;
   if (chips.length === 0 && !hasSearch) return null;
 

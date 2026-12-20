@@ -26,7 +26,16 @@ import { StoreCatalogSection } from "@/components/store/storefront/StoreCatalogS
 import { StoreExitIntentPopup } from "@/components/store/StoreExitIntentPopup";
 import { exitPopupAppliesTo, parseProductPageConfig } from "@/lib/store/productPageConfig";
 import { StorePersonalizedSection } from "@/components/store/StorePersonalizedSection";
-import { useStoreProducts, useStoreCategories, useInfiniteStoreProducts, useStoreBrandFacets } from "@/hooks/useStoreProducts";
+import {
+  useStoreProducts,
+  useStoreCategories,
+  useInfiniteStoreProducts,
+  useStoreBrandFacets,
+  useStoreAttributeFacets,
+  ATTRIBUTE_FACETS_MAX_PRODUCTS,
+} from "@/hooks/useStoreProducts";
+import { expandBrandVariants } from "@/lib/store/brandFacets";
+import { findMenuCategory } from "@/lib/store/categoryTree";
 import { useStoreTierPricing } from "@/hooks/useStoreTierPricing";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
@@ -62,8 +71,11 @@ export default function StorePage() {
   const setFilters = (update: StoreFilters | ((f: StoreFilters) => StoreFilters)) => {
     const next = typeof update === "function" ? update(filters) : update;
     const { categoryId, ...rest } = next;
-    setOtherFilters(rest);
-    if ((categoryId || undefined) !== urlCategoryId) {
+    const categoryChanged = (categoryId || undefined) !== urlCategoryId;
+    // Marcas e características dependem da categoria: ao mudar de categoria recomeçam,
+    // para não ficar um filtro escolhido que já não aparece na lista (e zero resultados).
+    setOtherFilters(categoryChanged ? { ...rest, brands: undefined, attributes: undefined } : rest);
+    if (categoryChanged) {
       setSearchParams((prev) => withCategoryParam(prev, categoryId), { replace: false });
     }
   };
@@ -75,6 +87,16 @@ export default function StorePage() {
 
   const { workspaceId: wsId, slug: wsSlug, isLoading: isResolving } = useResolveStoreWorkspace(workspaceSlug);
 
+  const { data: categories = [] } = useStoreCategories(wsId);
+  const { data: brandFacets = [] } = useStoreBrandFacets(wsId, filters.categoryId);
+  const selectedCategory = useMemo(() => findMenuCategory(categories, filters.categoryId)?.category, [categories, filters.categoryId]);
+  const { data: attributeFacets = [] } = useStoreAttributeFacets(wsId, filters.categoryId, selectedCategory?.product_count);
+  const attributeHint =
+    selectedCategory && (selectedCategory.product_count ?? 0) > ATTRIBUTE_FACETS_MAX_PRODUCTS && selectedCategory.children?.length
+      ? "Escolha uma subcategoria para ver filtros por características (resolução, lente, cor…)."
+      : null;
+  const brandVariants = useMemo(() => expandBrandVariants(filters.brands, brandFacets), [filters.brands, brandFacets]);
+
   const {
     data: infiniteData, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage,
   } = useInfiniteStoreProducts({
@@ -84,7 +106,8 @@ export default function StorePage() {
     sortBy: isServerSort(filters.sortBy) ? filters.sortBy : undefined,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
-    brands: filters.brands,
+    brands: brandVariants,
+    attributes: filters.attributes,
   });
 
   const allStoreProducts = useMemo(() => infiniteData?.pages.flatMap((p) => p.items) ?? [], [infiniteData]);
@@ -92,7 +115,6 @@ export default function StorePage() {
   const sentinelRef = useInfiniteScroll({ hasNextPage: !!hasNextPage, isFetchingNextPage, fetchNextPage });
 
   const { data: featuredProducts = [] } = useStoreProducts({ workspaceId: wsId, featured: true });
-  const { data: categories = [] } = useStoreCategories(wsId);
   const { data: tierPricing } = useStoreTierPricing(wsId);
   const { data: storeSettings } = usePublicStoreSettings(wsId);
   const { items: recentlyViewed } = useRecentlyViewed(wsId || "");
@@ -105,7 +127,6 @@ export default function StorePage() {
 
   const allProducts = useMemo(() => [...allStoreProducts, ...mappedC2CProducts] as any[], [allStoreProducts, mappedC2CProducts]);
 
-  const { data: brandFacets = [] } = useStoreBrandFacets(wsId);
   const catalogTotal = (infiniteData?.pages[0]?.total ?? 0) + mappedC2CProducts.length;
 
   // Filtros e ordenações não cobertos pela consulta ao servidor
@@ -219,6 +240,8 @@ export default function StorePage() {
               onClearSearch={() => setSearch("")}
               storeName={storeName}
               brandFacets={brandFacets}
+              attributeFacets={attributeFacets}
+              attributeHint={attributeHint}
               totalCount={catalogTotal}
 
               isLoading={isLoading}

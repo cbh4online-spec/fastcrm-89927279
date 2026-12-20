@@ -1,5 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { descendantIds, countByVisibleRoot, visibleRoots, type CategoryNode } from "./categoryTree";
+import {
+  descendantIds,
+  countByVisibleRoot,
+  countByCategoryWithAncestors,
+  findMenuCategory,
+  visibleCategoryIds,
+  visibleChildren,
+  visibleRoots,
+  type CategoryNode,
+} from "./categoryTree";
 
 const W = "ws-ajax";
 const O = "ws-other";
@@ -50,5 +59,43 @@ describe("categoryTree", () => {
       { id: "b", workspace_id: W, parent_id: "a", name: "B", store_visible: true },
     ];
     expect(descendantIds(cyc, "a").sort()).toEqual(["a", "b"]);
+  });
+});
+
+describe("subcategorias da loja", () => {
+  const ws = "w1";
+  const nodes = [
+    { id: "r", workspace_id: ws, parent_id: null, name: "Videovigilância", store_visible: true, position: 0 },
+    { id: "b", workspace_id: ws, parent_id: "r", name: "Câmaras bullet", store_visible: true, position: 2 },
+    { id: "d", workspace_id: ws, parent_id: "r", name: "Câmaras dome", store_visible: true, position: 1 },
+    { id: "h", workspace_id: ws, parent_id: "r", name: "Oculta", store_visible: false, position: 3 },
+    { id: "e", workspace_id: ws, parent_id: "r", name: "Vazia", store_visible: true, position: 4 },
+  ];
+  const products = [
+    { store_category_id: "b" },
+    { store_category_id: "b" },
+    { store_category_id: "d" },
+    { store_category_id: "h" },
+    { store_category_id: "r" },
+  ];
+
+  it("conta cada produto na sua categoria e nas de cima", () => {
+    const counts = countByCategoryWithAncestors(nodes, products, ws);
+    expect(counts).toEqual({ r: 5, b: 2, d: 1, h: 1 });
+  });
+
+  it("lista só subcategorias visíveis com produtos, por posição", () => {
+    const counts = countByCategoryWithAncestors(nodes, products, ws);
+    const kids = visibleChildren(nodes, "r", counts, visibleCategoryIds(nodes, ws));
+    expect(kids.map((k) => [k.name, k.product_count])).toEqual([
+      ["Câmaras dome", 1],
+      ["Câmaras bullet", 2],
+    ]);
+  });
+
+  it("encontra uma subcategoria no menu com o caminho", () => {
+    const menu = [{ id: "r", name: "Videovigilância", children: [{ id: "d", name: "Câmaras dome" }] }];
+    expect(findMenuCategory(menu, "d")?.path.map((c) => c.name)).toEqual(["Videovigilância", "Câmaras dome"]);
+    expect(findMenuCategory(menu, "x")).toBeNull();
   });
 });
