@@ -608,7 +608,10 @@ export function useStoreHomeProducts(
   kind: StoreHomeListKind,
   salesCounts?: Map<string, number> | null,
 ) {
-  const ids = kind === "best_sellers" ? bestSellerIds(salesCounts) : [];
+  // Mais vendidos: totais públicos (get_public_store_best_sellers), porque os visitantes não leem store_orders;
+  // as contagens da página (salesCounts, só para membros) servem de recurso.
+  const publicCounts = useStorePublicBestSellers(kind === "best_sellers" ? workspaceId : undefined);
+  const ids = kind === "best_sellers" ? bestSellerIds(publicCounts.data?.size ? publicCounts.data : salesCounts) : [];
   return useQuery({
     queryKey: ["store-home-products", workspaceId, kind, ids.join(",")],
     enabled: !!workspaceId && (kind !== "best_sellers" || ids.length > 0),
@@ -628,8 +631,13 @@ export function useStoreHomeProducts(
         if (error) throw error;
         rows = orderByIds((data ?? []) as unknown as StoreProduct[], ids);
       } else if (kind === "on_sale") {
+        // Datas da promoção filtradas no servidor antes do limite: promoções passadas ou futuras
+        // não podem ocupar os candidatos e esconder as ativas.
+        const nowIso = new Date().toISOString();
         const { data, error } = await base()
           .not("compare_at_price", "is", null)
+          .or(`promo_start_at.is.null,promo_start_at.lte.${nowIso}`)
+          .or(`promo_end_at.is.null,promo_end_at.gte.${nowIso}`)
           .order("compare_at_price", { ascending: false })
           .limit(HOME_LIST_CANDIDATES * 4);
         if (error) throw error;
@@ -645,6 +653,25 @@ export function useStoreHomeProducts(
           .slice(0, HOME_LIST_SIZE);
       }
       return withDisplayTitles(rows);
+    },
+  });
+}
+
+/** Unidades vendidas por produto publicado (encomendas pagas), lidas pela função pública da loja. */
+export function useStorePublicBestSellers(workspaceId: string | undefined) {
+  return useQuery({
+    queryKey: ["store-public-best-sellers", workspaceId],
+    enabled: !!workspaceId,
+    staleTime: 10 * 60 * 1000,
+    retry: false,
+    queryFn: async (): Promise<Map<string, number>> => {
+      const { data, error } = await (supabase as any).rpc("get_public_store_best_sellers", {
+        p_workspace_id: workspaceId,
+        p_limit: HOME_LIST_CANDIDATES,
+      });
+      // Sem a função (migração por aplicar) ou com erro: sem totais públicos; a secção usa o recurso ou esconde-se.
+      if (error) return new Map();
+      return new Map(((data ?? []) as { product_id: string; units: number }[]).map((r) => [r.product_id, Number(r.units) || 0]));
     },
   });
 }
