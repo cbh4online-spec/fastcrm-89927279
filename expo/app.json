@@ -7,11 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "p3e82dfd95dc34dcea5e95df3fbacfa91",
-    "platforms": [
-      "ios",
-      "android",
-      "web"
-    ],
+    "platforms": ["ios", "android", "web"],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -32,7 +28,10 @@
       "expo-secure-store"
     ],
     "android": {
-      "package": "app.fastcrm.w8xg8k"
+      "package": "app.fastcrm.w8xg8k",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png"
+      }
     }
   }
 }
