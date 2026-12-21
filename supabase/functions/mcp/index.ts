@@ -2484,7 +2484,7 @@ function outcomeEffects(outcome, currentStatus) {
 var record_lead_outcome_default = defineTool30({
   name: "record_lead_outcome",
   title: "Registar resultado do contacto com a lead",
-  description: "Regista o resultado de um contacto com uma lead, como na faixa \xABPr\xF3ximo passo\xBB do FastCRM: guarda uma nota na ficha e ajusta o estado. \xABnot_interested\xBB para primeiro as sequ\xEAncias de tarefas da lead e passa-a a conclu\xEDda; os outros resultados passam uma lead nova a \xABem progresso\xBB. N\xE3o envia mensagens nem arquiva.",
+  description: "Regista o resultado de um contacto com uma lead, como na faixa \xABPr\xF3ximo passo\xBB do FastCRM: guarda uma nota na ficha e ajusta o estado. \xABnot_interested\xBB e \xABanswered\xBB param primeiro as sequ\xEAncias de tarefas da lead (para n\xE3o sair o resto da sequ\xEAncia); \xABnot_interested\xBB passa-a a conclu\xEDda; os outros resultados passam uma lead nova a \xABem progresso\xBB. N\xE3o envia mensagens nem arquiva.",
   inputSchema: {
     workspace_id: z32.string().uuid().describe("ID do workspace (ver list_workspaces)."),
     lead_id: z32.string().uuid().describe("ID da lead."),
@@ -2505,12 +2505,14 @@ var record_lead_outcome_default = defineTool30({
       if (lead.error) return errorResult("N\xE3o foi poss\xEDvel ler a lead.");
       if (!lead.data) return errorResult("Lead n\xE3o encontrada neste workspace.");
       let stoppedTasks = null;
-      if (outcome === "not_interested") {
+      if (outcome === "not_interested" || outcome === "answered") {
         const stop = await supabase.rpc("task_sequence_stop", { p_workspace_id: workspace_id, p_related_type: "lead", p_related_id: lead_id, p_sequence_id: null });
         if (stop.error || typeof stop.data !== "number") {
           return errorResult("N\xE3o foi poss\xEDvel parar as sequ\xEAncias desta lead (exige gestor ou respons\xE1vel pela lead). Nada foi registado.");
         }
         stoppedTasks = stop.data;
+      }
+      if (outcome === "not_interested") {
         const pause = await supabase.rpc("lead_apply_contact_pause", { p_lead_id: lead_id, p_reason: "not_interested" });
         if (pause.error) return errorResult("As sequ\xEAncias pararam, mas n\xE3o foi poss\xEDvel ativar a pausa de contacto. Nada mais foi registado.");
       }

@@ -118,8 +118,10 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
     run(async () => {
       const fx = outcomeEffects(outcome, leadStatus);
       const inSequence = Boolean(task && isRunningSequenceTask(task));
-      // «Sem interesse» numa sequência em curso: parar primeiro, para não nascer um novo passo.
-      if (inSequence && outcome === "not_interested" && task?.sequence_id) {
+      // «Sem interesse» e «Atendeu e quer avançar» numa sequência em curso: parar primeiro, para não nascer
+      // um novo passo (por exemplo a última mensagem automática) para quem já respondeu.
+      const stopsSequence = inSequence && (outcome === "not_interested" || outcome === "answered");
+      if (stopsSequence && task?.sequence_id) {
         await stopSequence.mutateAsync({ relatedType: "lead", relatedId: leadId, sequenceId: task.sequence_id, sequenceName: sequenceName(task.sequence_id), silent: true });
       }
       // «Sem interesse» ativa a pausa de contacto (para sequências e cancela a fila WhatsApp).
@@ -129,11 +131,16 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
       }
       await addNote(`Contacto: ${OUTCOME_LABEL[outcome]}${reason ? ` — ${reason}` : ""}`);
       const completed = task
-        ? await updateTask.mutateAsync({ id: task.id, status: "done", suppressSequenceNotice: inSequence && outcome === "not_interested" })
+        ? await updateTask.mutateAsync({ id: task.id, status: "done", suppressSequenceNotice: stopsSequence })
         : null;
       if (fx.newStatus) await onStatusChange(fx.newStatus);
       if (inSequence && outcome === "not_interested") {
         toast.success(`Registado. A sequência «${sequenceName(task?.sequence_id)}» foi parada.`);
+        return;
+      }
+      if (inSequence && outcome === "answered") {
+        setAskNext(true);
+        toast.success(`Registado. A sequência «${sequenceName(task?.sequence_id)}» foi parada. Escolha o próximo passo.`);
         return;
       }
       // A sequência já marcou o passo seguinte; o aviso comum informa o utilizador.
