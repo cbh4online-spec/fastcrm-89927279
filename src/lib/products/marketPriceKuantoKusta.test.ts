@@ -351,4 +351,13 @@ describe("KuantoKusta", () => {
     const k = vs.find((v) => v.host.startsWith("Kontrolsat"))!;
     expect(k.reason).toMatch(/própria loja/);
   });
+  it("rejeita fichas com variantes (ProductGroup)", () => {
+    const html = kkPage().replace(
+      '"@type":"Product"',
+      '"@type":"ProductGroup","variesBy":"color"',
+    );
+    const vs = evaluateKuantoKustaPage(KK_URL, html, TARGET, NOW);
+    expect(vs).toHaveLength(1);
+    expect(vs[0]!.reason).toMatch(/variantes/);
+  });
 });

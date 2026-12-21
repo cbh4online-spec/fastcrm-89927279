@@ -690,6 +690,9 @@ export function evaluateKuantoKustaPage(
   }
 
   const kkName = nameOf(match.p);
+  if (products.some((p) => typesOf(p).includes("ProductGroup") && identifierMatch(p, target))) {
+    return [{ ...base, status: "rejected", reason: "KuantoKusta: ficha com variantes", product_name: kkName }];
+  }
   if (USED_CONDITION.test(String(match.p["itemCondition"] ?? ""))) {
     return [{ ...base, status: "rejected", reason: "KuantoKusta: artigo usado ou recondicionado", product_name: kkName }];
   }
