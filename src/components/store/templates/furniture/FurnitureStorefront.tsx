@@ -422,11 +422,8 @@ function HomeListRow({
       id={`home-${kind}`}
       title={title}
       products={data}
-      isLoading={
-        isLoading &&
-        data.length === 0 &&
-        (kind !== "best_sellers" || !!salesCounts?.size)
-      }
+      // Consulta desligada (ex.: sem vendas) não conta como a carregar: a secção esconde-se.
+      isLoading={isLoading && data.length === 0}
       wsSlug={wsSlug}
       tierPricing={tierPricing}
       showPromo={kind === "on_sale"}
