@@ -120458,6 +120458,13 @@ export type Database = {
         Args: { p_product_id: string }
         Returns: string[]
       }
+      get_public_store_best_sellers: {
+        Args: { p_limit?: number; p_workspace_id: string }
+        Returns: {
+          product_id: string
+          units: number
+        }[]
+      }
       get_public_store_category_tree: {
         Args: { p_workspace_id: string }
         Returns: {
