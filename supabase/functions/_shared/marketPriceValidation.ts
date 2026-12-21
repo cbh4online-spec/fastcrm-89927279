@@ -23,6 +23,10 @@ export interface SourceVerdict {
   /** Nome do artigo declarado pela loja. */
   product_name?: string | undefined;
   matched_by?: "sku" | "barcode" | "name" | undefined;
+  /** Preço lido num comparador (ex. KuantoKusta) e não no site da própria loja. */
+  via?: "kuantokusta" | undefined;
+  /** Identificador da loja quando o preço vem de um comparador (nome curto normalizado, ex. «kontrolsat»). */
+  store_label?: string | undefined;
 }
 
 export interface ReferenceTarget {
@@ -517,6 +521,237 @@ export function evaluateSourcePage(url: string, html: string, target: ReferenceT
   };
 }
 
+// ── KuantoKusta (comparador de preços em Portugal) ──────────────────────────
+//
+// O KuantoKusta não é uma loja, mas cada ficha de produto lista as lojas que vendem o artigo,
+// com o preço de cada uma. A ficha é validada pelos mesmos critérios (SKU/MPN ou EAN exatos nos
+// dados estruturados) e cada loja listada passa a ser uma fonte separada.
+
+const KUANTOKUSTA_HOST = /(^|\.)kuantokusta\.pt$/i;
+/** Preços que o KuantoKusta verificou há mais do que isto não são usados. */
+export const KUANTOKUSTA_MAX_AGE_DAYS = 7;
+
+export function isKuantoKustaUrl(url: string): boolean {
+  return KUANTOKUSTA_HOST.test(hostOf(url));
+}
+
+/** Ficha de produto do KuantoKusta (https://www.kuantokusta.pt/p/<id>/<nome>). */
+export function isKuantoKustaProductUrl(url: string): boolean {
+  if (!isKuantoKustaUrl(url)) return false;
+  try {
+    return /^\/p\/\d+(\/|$)/.test(new URL(url).pathname);
+  } catch {
+    return false;
+  }
+}
+
+/** Endereço de pesquisa do KuantoKusta para uma referência. */
+export function kuantoKustaSearchUrl(query: string): string {
+  return `https://www.kuantokusta.pt/search?q=${encodeURIComponent(query)}`;
+}
+
+/** Fichas de produto listadas numa página de resultados do KuantoKusta, sem repetidos e sem parâmetros. */
+export function kuantoKustaProductLinks(html: string, limit = 5): string[] {
+  const out = new Set<string>();
+  for (const m of html.matchAll(/href=["'](?:https?:\/\/(?:www\.)?kuantokusta\.pt)?(\/p\/\d+\/[^"'?#\s]*)/gi)) {
+    out.add(`https://www.kuantokusta.pt${m[1]}`);
+    if (out.size >= limit) break;
+  }
+  return [...out];
+}
+
+/** Forma canónica de uma ficha do KuantoKusta (sem parâmetros de pesquisa), para não a ler duas vezes. */
+export function canonicalKuantoKustaUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    return `https://www.kuantokusta.pt${u.pathname.replace(/\/$/, "")}`;
+  } catch {
+    return url;
+  }
+}
+
+/** Identidade curta de uma loja (sem acentos, maiúsculas nem separadores), igual para o comparador e para o site. */
+export function storeLabel(value: string): string {
+  return normalizeRef(value.normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+}
+
+type ComparatorOffer = {
+  store: string;
+  slug: string;
+  price: number | null;
+  productName: string;
+  checkedAt: string | null;
+  /** Motivo de rejeição já apurado nos dados da oferta (estado, quantidade, validade, IVA). */
+  rejected?: string | undefined;
+};
+
+/** Número da ficha no endereço do KuantoKusta (/p/<id>/…). */
+function kuantoKustaProductId(url: string): string | null {
+  try {
+    return new URL(url).pathname.match(/^\/p\/(\d+)/)?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Lista de ofertas por loja: primeiro os dados da página (Next.js), que trazem a data de verificação,
+ * mas só a lista cujas ofertas pertencem a esta ficha (productId = número no endereço); senão o Schema.org
+ * do produto identificado, com cada oferta validada pelas mesmas regras das lojas.
+ */
+function kuantoKustaOffers(html: string, ldProduct: Node, pageUrl: string): ComparatorOffer[] {
+  const productId = kuantoKustaProductId(pageUrl);
+  // Ofertas do Schema.org validadas uma a uma, com o estado declarado no produto.
+  const ldOffers: ComparatorOffer[] = asArray(ldProduct["offers"])
+    .filter((o): o is Node => !!o && typeof o === "object" && !typesOf(o as Node).includes("AggregateOffer"))
+    .map((o) => {
+      const seller = o["seller"] && typeof o["seller"] === "object" ? (o["seller"] as Node) : {};
+      const store = String(seller["name"] ?? "").trim().slice(0, 120);
+      const base = { store, slug: store, productName: "", checkedAt: null };
+      const read = readOffer({ "@type": "Product", itemCondition: ldProduct["itemCondition"], offers: o });
+      if (!read.ok) return { ...base, price: null, rejected: read.reason };
+      if (read.vatFromData === false) {
+        return { ...base, price: read.price, rejected: "a loja declara o preço sem IVA (não é PVP)" };
+      }
+      return { ...base, price: read.price };
+    });
+  // Exclusões declaradas no Schema.org valem também para a mesma loja nos dados da página.
+  const ldRejected = new Map<string, string>();
+  for (const o of ldOffers) if (o.rejected && o.store) ldRejected.set(storeLabel(o.store), o.rejected);
+
+  const next = html.match(/<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i);
+  if (next && productId) {
+    try {
+      let found: Node[] | null = null;
+      const isOfferOfThisProduct = (o: unknown) =>
+        !!o &&
+        typeof o === "object" &&
+        "storeName" in (o as Node) &&
+        "price" in (o as Node) &&
+        String((o as Node)["productId"] ?? "") === productId;
+      const walk = (n: unknown, depth: number) => {
+        if (found || !n || typeof n !== "object" || depth > 12) return;
+        if (Array.isArray(n)) {
+          if (n.length && n.every(isOfferOfThisProduct)) {
+            found = n as Node[];
+            return;
+          }
+          n.forEach((x) => walk(x, depth + 1));
+          return;
+        }
+        for (const v of Object.values(n as Node)) walk(v, depth + 1);
+      };
+      walk(JSON.parse(next[1]!), 0);
+      if (found) {
+        return (found as Node[]).map((o) => {
+          const store = String(o["storeName"] ?? "").trim().slice(0, 120);
+          return {
+            rejected: ldRejected.get(storeLabel(store)),
+            store,
+            slug: String(o["storeSlug"] ?? store),
+            price: parsePrice(o["price"]),
+            productName: typeof o["productName"] === "string" ? o["productName"].slice(0, 200) : "",
+            checkedAt: typeof o["lastCheckedAt"] === "string" ? o["lastCheckedAt"] : null,
+          };
+        });
+      }
+    } catch {
+      // dados da página inválidos: usar o Schema.org
+    }
+  }
+  return ldOffers;
+}
+
+/**
+ * Lê uma ficha de produto do KuantoKusta e devolve uma fonte por loja listada.
+ * accepted = ficha com o SKU/MPN ou EAN exatos + loja com preço em euros verificado há menos de 7 dias.
+ * Os preços do KuantoKusta são preços de venda ao consumidor em Portugal (com IVA); os portes não contam.
+ */
+export function evaluateKuantoKustaPage(
+  url: string,
+  html: string,
+  target: ReferenceTarget,
+  now = Date.now(),
+): SourceVerdict[] {
+  const pageUrl = canonicalKuantoKustaUrl(url);
+  const base = { url: pageUrl, host: "kuantokusta.pt", via: "kuantokusta" as const };
+  const products = jsonLdNodes(html).filter(isProduct);
+  const match = products.map((p) => ({ p, by: identifierMatch(p, target) })).find((m) => !!m.by);
+
+  if (!match) {
+    const otherIds = products.flatMap((p) => identifiersOf(p).refs).slice(0, 3);
+    return [{
+      ...base,
+      status: "rejected",
+      reason: otherIds.length
+        ? `KuantoKusta: a ficha descreve outro artigo (${otherIds.join(", ")})`
+        : "KuantoKusta: a ficha não identifica o artigo pela referência ou código de barras",
+    }];
+  }
+
+  const kkName = nameOf(match.p);
+  if (products.some((p) => typesOf(p).includes("ProductGroup") && identifierMatch(p, target))) {
+    return [{ ...base, status: "rejected", reason: "KuantoKusta: ficha com variantes", product_name: kkName }];
+  }
+  if (USED_CONDITION.test(String(match.p["itemCondition"] ?? ""))) {
+    return [{ ...base, status: "rejected", reason: "KuantoKusta: artigo usado ou recondicionado", product_name: kkName }];
+  }
+  const ourName = target.productName || "";
+  if (USED_NAME.test(kkName)) {
+    return [{ ...base, status: "rejected", reason: "KuantoKusta: artigo usado ou recondicionado", product_name: kkName }];
+  }
+  if (PACK.test(kkName) && !PACK.test(ourName)) {
+    return [{ ...base, status: "rejected", reason: "KuantoKusta: pack ou lote de várias unidades", product_name: kkName }];
+  }
+
+  const offers = kuantoKustaOffers(html, match.p, pageUrl);
+  if (!offers.length) {
+    return [{ ...base, status: "rejected", reason: "KuantoKusta: a ficha não lista nenhuma loja com preço", product_name: kkName }];
+  }
+
+  const ownLabels = new Set(
+    ["vigiatotal", ...(target.ownHosts ?? []).map((h) =>
+      storeLabel(storeKey(hostOf(`https://${h.replace(/^https?:\/\//, "")}`)).split(".")[0] ?? ""),
+    )]
+      .filter(Boolean),
+  );
+  const matchedLabel = match.by === "sku" ? "SKU/MPN exato" : "código de barras exato";
+  const maxAgeMs = KUANTOKUSTA_MAX_AGE_DAYS * 86_400_000;
+
+  return offers.map((o): SourceVerdict => {
+    const label = storeLabel(o.slug || o.store);
+    const v: SourceVerdict = {
+      ...base,
+      host: `${o.store || "Loja sem nome"} (via KuantoKusta)`,
+      status: "rejected",
+      reason: "",
+      product_name: o.productName || kkName,
+      matched_by: match.by!,
+      store_label: label || undefined,
+    };
+    if (!label) return { ...v, reason: "KuantoKusta: loja sem nome" };
+    if (ownLabels.has(label)) return { ...v, reason: "é a nossa própria loja" };
+    if (o.rejected) return { ...v, price: o.price ?? undefined, reason: `KuantoKusta: ${o.rejected}` };
+    if (o.price == null) return { ...v, reason: "KuantoKusta: loja sem preço legível em euros" };
+    if (o.productName && USED_NAME.test(o.productName)) return { ...v, price: o.price, reason: "artigo usado ou recondicionado (nome na loja)" };
+    if (o.productName && PACK.test(o.productName) && !PACK.test(ourName)) {
+      return { ...v, price: o.price, reason: "pack ou lote de várias unidades (nome na loja)" };
+    }
+    const checked = o.checkedAt ? Date.parse(o.checkedAt) : NaN;
+    if (Number.isFinite(checked) && now - checked > maxAgeMs) {
+      return { ...v, price: o.price, reason: `KuantoKusta: preço verificado há mais de ${KUANTOKUSTA_MAX_AGE_DAYS} dias` };
+    }
+    const when = Number.isFinite(checked) ? `, verificado a ${new Date(checked).toISOString().slice(0, 10)}` : "";
+    return {
+      ...v,
+      status: "accepted",
+      price: o.price,
+      vat_included: true,
+      reason: `${matchedLabel} na ficha do KuantoKusta; preço desta loja listado no comparador${when}; PVP ao consumidor (c/ IVA), portes não incluídos`,
+    };
+  });
+}
+
 // ── Decisão final e preço sugerido ──────────────────────────────────────────
 
 /** Lojas diferentes com preço confirmado necessárias para sugerir um preço. */
@@ -581,13 +816,28 @@ export function decideMarketPrice(input: MarketDecisionInput): MarketDecision {
   };
 
   // Um preço por loja; outra página da mesma loja com preço diferente torna a loja ambígua.
+  // Uma loja vista no comparador e também no próprio site conta uma vez: vale o preço lido no site da loja.
+  const directByLabel = new Map<string, string>();
+  for (const v of verdicts) {
+    if (v.status !== "accepted" || v.store_label) continue;
+    const key = storeKey(v.host);
+    directByLabel.set(storeLabel(key.split(".")[0] ?? ""), key);
+  }
+  const keyOf = (v: SourceVerdict) =>
+    v.store_label ? (directByLabel.get(v.store_label) ?? `comparador:${v.store_label}`) : storeKey(v.host);
+
   const byHost = new Map<string, SourceVerdict[]>();
   for (const v of verdicts) {
     if (v.status !== "accepted") continue;
-    const key = storeKey(v.host);
+    const key = keyOf(v);
     byHost.set(key, [...(byHost.get(key) ?? []), v]);
   }
-  for (const list of byHost.values()) {
+  for (const [key, all] of byHost.entries()) {
+    let list = all;
+    if (list.some((v) => !v.store_label) && list.some((v) => v.store_label)) {
+      list.filter((v) => v.store_label).forEach((v) => reject(v, `a mesma loja já foi validada no próprio site (${key})`));
+      list = list.filter((v) => !v.store_label);
+    }
     if (list.length < 2) continue;
     const distinct = new Set(list.map((v) => v.price));
     list.slice(1).forEach((v) => reject(v, distinct.size > 1 ? "loja com preços diferentes em páginas diferentes" : "outra página da mesma loja"));

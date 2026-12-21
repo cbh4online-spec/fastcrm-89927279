@@ -2,11 +2,17 @@ import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 import {
+  canonicalKuantoKustaUrl,
   decideMarketPrice,
+  evaluateKuantoKustaPage,
   evaluateSourcePage,
   excludedHostReason,
   hostOf,
   hasUsableReference,
+  isKuantoKustaProductUrl,
+  isKuantoKustaUrl,
+  kuantoKustaProductLinks,
+  kuantoKustaSearchUrl,
   textMentionsReference,
   type ReferenceTarget,
   type SourceVerdict,
@@ -25,6 +31,9 @@ const DEFAULT_MIN_MARGIN_PCT = 15;
 
 /** Máximo de páginas lidas e validadas por artigo. */
 const MAX_PAGES_TO_VALIDATE = 10;
+
+/** Máximo de fichas do KuantoKusta lidas por artigo. */
+const MAX_KUANTOKUSTA_PAGES = 3;
 
 type Competitor = {
   name: string;
@@ -155,14 +164,86 @@ async function searchRetailPages(
   }
 }
 
+const FETCH_HEADERS = {
+  "User-Agent": "Mozilla/5.0 (compatible; FastCRM/1.0)",
+  "Accept-Language": "pt-PT,pt;q=0.9",
+};
+
+/** HTML de uma página; se o site recusar o pedido direto, tenta pelo Firecrawl (HTML original). */
+async function fetchHtmlWithFallback(url: string): Promise<{ html: string; finalUrl: string } | { error: string }> {
+  let error = "página não acessível";
+  try {
+    const resp = await fetch(url, { headers: FETCH_HEADERS, redirect: "follow", signal: AbortSignal.timeout(12000) });
+    if (resp.ok && /html/i.test(resp.headers.get("content-type") ?? "")) {
+      return { html: (await resp.text()).slice(0, 2_000_000), finalUrl: resp.url || url };
+    }
+    await resp.body?.cancel();
+    error = `página não acessível (HTTP ${resp.status})`;
+  } catch {
+    error = "página não acessível (tempo esgotado ou bloqueio)";
+  }
+  const key = Deno.env.get("FIRECRAWL_API_KEY");
+  if (!key) return { error };
+  try {
+    const resp = await firecrawlFetch("/scrape", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ url, formats: ["rawHtml"], onlyMainContent: false }),
+      signal: AbortSignal.timeout(25000),
+    });
+    const data = (await resp.json().catch(() => null)) as { data?: { rawHtml?: string }; rawHtml?: string } | null;
+    const html = String(data?.data?.rawHtml ?? data?.rawHtml ?? "");
+    if (resp.ok && html.length > 500) return { html: html.slice(0, 2_000_000), finalUrl: url };
+  } catch (err) {
+    console.warn("[MARKET-RESEARCH] firecrawl scrape error", (err as Error).message);
+  }
+  return { error };
+}
+
+/**
+ * KuantoKusta: é um comparador, não uma loja, mas lista as lojas que vendem o artigo e o preço de cada uma.
+ * Procura a ficha pela referência (e pelo código de barras), junta as fichas já encontradas na pesquisa
+ * e devolve uma fonte por loja listada, validada pelos mesmos critérios de referência exata.
+ */
+async function researchKuantoKusta(discoveredUrls: string[], target: ReferenceTarget): Promise<SourceVerdict[]> {
+  const pages = new Set(discoveredUrls.filter(isKuantoKustaProductUrl).map(canonicalKuantoKustaUrl));
+  const queries = [target.sku, target.barcode].filter((q): q is string => !!q && q.trim().length >= 4);
+  for (const q of queries) {
+    if (pages.size >= MAX_KUANTOKUSTA_PAGES) break;
+    const res = await fetchHtmlWithFallback(kuantoKustaSearchUrl(q));
+    if ("error" in res) {
+      console.warn("[MARKET-RESEARCH] kuantokusta search", res.error);
+      continue;
+    }
+    for (const link of kuantoKustaProductLinks(res.html, MAX_KUANTOKUSTA_PAGES)) pages.add(link);
+  }
+
+  const toRead = [...pages].slice(0, MAX_KUANTOKUSTA_PAGES);
+  const results = await Promise.all(
+    toRead.map(async (url): Promise<SourceVerdict[]> => {
+      const res = await fetchHtmlWithFallback(url);
+      if ("error" in res) {
+        return [{ url, host: "kuantokusta.pt", via: "kuantokusta", status: "rejected", reason: `KuantoKusta: ${res.error}` }];
+      }
+      return evaluateKuantoKustaPage(res.finalUrl, res.html, target);
+    }),
+  );
+  // Uma ficha que descreve outro artigo só interessa se nenhuma ficha corresponder.
+  const flat = results.flat();
+  const matched = flat.filter((v) => v.store_label);
+  return matched.length ? matched : flat.slice(0, 2);
+}
+
 /**
  * Lê cada página candidata e valida-a no servidor (referência, oferta, moeda, IVA).
  * Nenhuma página sem a referência exata é usada como alternativa.
+ * As páginas do KuantoKusta são tratadas à parte (researchKuantoKusta).
  */
 async function validatePages(pages: PageHit[], target: ReferenceTarget): Promise<SourceVerdict[]> {
   const verdicts: SourceVerdict[] = [];
   const candidates: PageHit[] = [];
   for (const page of pages) {
+    if (isKuantoKustaUrl(page.url)) continue;
     const excluded = excludedHostReason(page.url, target.ownHosts);
     if (excluded) {
       verdicts.push({ url: page.url, host: hostOf(page.url), status: "rejected", reason: excluded });
@@ -190,10 +271,7 @@ async function validatePages(pages: PageHit[], target: ReferenceTarget): Promise
       const base = { url: page.url, host: hostOf(page.url) };
       try {
         const resp = await fetch(page.url, {
-          headers: {
-            "User-Agent": "Mozilla/5.0 (compatible; FastCRM/1.0)",
-            "Accept-Language": "pt-PT,pt;q=0.9",
-          },
+          headers: FETCH_HEADERS,
           redirect: "follow",
           signal: AbortSignal.timeout(12000),
         });
@@ -341,7 +419,10 @@ Deno.serve(async (req) => {
     }
     const discovered = [...byUrl.values()];
 
-    if (!discovered.length) {
+    // 1b) KuantoKusta: lojas e preços listados no comparador (fichas encontradas + pesquisa própria)
+    const kuantoKustaVerdicts = await researchKuantoKusta(discovered.map((p) => p.url), target);
+
+    if (!discovered.length && !kuantoKustaVerdicts.length) {
       return json({
         success: true,
         grounded: false,
@@ -357,7 +438,7 @@ Deno.serve(async (req) => {
     }
 
     // 2) Validação no servidor de cada página: só preços comprovadamente do artigo certo
-    const verdicts = await validatePages(discovered, target);
+    const verdicts = [...(await validatePages(discovered, target)), ...kuantoKustaVerdicts];
     const decision = decideMarketPrice({ verdicts, costPrice, vatRate, minMarginPct });
     const sourceChecks = decision.verdicts;
 
