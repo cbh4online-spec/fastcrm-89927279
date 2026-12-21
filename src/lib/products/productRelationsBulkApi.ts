@@ -153,18 +153,26 @@ export async function fetchReviewPage(workspaceId: string, filters: ReviewFilter
   return { rows: (data ?? []) as ReviewRow[], total: (count ?? 0) as number };
 }
 
+/**
+ * Filtro enviado à revisão em massa. Leva sempre o estado «pendente»: o servidor só toca em
+ * pendentes e recusa um filtro vazio, por isso «todas as pendentes» tem de ir declarado.
+ */
+export function reviewFilterPayload(filters: ReviewFilters | undefined): Record<string, unknown> {
+  const out: Record<string, unknown> = { validation_status: "pending" };
+  if (filters?.source) out["source"] = filters.source;
+  if (filters?.relation_type) out["relation_type"] = filters.relation_type;
+  if (filters?.run_id) out["run_id"] = filters.run_id;
+  if (filters?.category_ids?.length) out["category_ids"] = filters.category_ids;
+  return out;
+}
+
 /** Aprova ou rejeita relações pendentes por ids ou por filtro (só gestores; nunca toca nas já validadas). */
 export async function reviewRelations(workspaceId: string, action: "approve" | "reject", target: { ids?: string[] | undefined; filters?: ReviewFilters | undefined }): Promise<number> {
-  const filters: Record<string, unknown> = {};
-  if (target.filters?.source) filters["source"] = target.filters.source;
-  if (target.filters?.relation_type) filters["relation_type"] = target.filters.relation_type;
-  if (target.filters?.run_id) filters["run_id"] = target.filters.run_id;
-  if (target.filters?.category_ids?.length) filters["category_ids"] = target.filters.category_ids;
   const { data, error } = await db.rpc("product_relations_review", {
     p_workspace: workspaceId,
     p_action: action,
     p_ids: target.ids ?? null,
-    p_filters: filters,
+    p_filters: target.ids ? {} : reviewFilterPayload(target.filters),
   });
   if (error) throw error;
   return Number(data ?? 0);
