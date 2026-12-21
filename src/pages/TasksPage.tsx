@@ -15,7 +15,8 @@ import { CreateTaskDialog } from "@/components/tasks/CreateTaskDialog";
 import { EditTaskDialog } from "@/components/tasks/EditTaskDialog";
 import { OPEN_TASK_EVENT, taskUpdateErrorMessage } from "@/lib/tasks/taskSequence";
 import { useTasks, useCreateTask, useDeleteTask, useToggleTaskStatus, useUpdateTask, Task, TaskRelatedType } from "@/hooks/useTasks";
-import { Plus, ListTodo, LayoutGrid, Sparkles, CalendarDays, ListOrdered } from "lucide-react";
+import { Plus, ListTodo, LayoutGrid, Sparkles, CalendarDays, ListOrdered, PhoneCall } from "lucide-react";
+import { CallQueueView } from "@/components/tasks/CallQueueView";
 import { useCapability } from "@/hooks/useCapability";
 import { Button } from "@/components/ui/button";
 import { TaskSequencesPanel } from "@/components/tasks/sequences/TaskSequencesPanel";
@@ -36,6 +37,7 @@ export default function TasksPage() {
   const navigate = useNavigate();
   const canManageSequences = useCapability("workspace.manage");
   const showingSequences = searchParams.get("vista") === "sequencias";
+  const showingCalls = searchParams.get("vista") === "chamadas";
   const sequenceLeaveGuard = useRef<SequenceLeaveGuard | null>(null);
   const registerLeaveGuard = useCallback((guard: SequenceLeaveGuard | null) => { sequenceLeaveGuard.current = guard; }, []);
   const [viewMode, setViewMode] = useState<ViewMode>(searchParams.get("vista") === "agenda" ? "agenda" : "list");
@@ -185,14 +187,14 @@ export default function TasksPage() {
 
   const handleTabChange = (id: string) => {
     const change = () => {
-      if (id === "sequencias") {
+      if (id === "sequencias" || id === "chamadas") {
         setShowAI(false);
         const params = new URLSearchParams(searchParams);
-        params.set("vista", "sequencias");
+        params.set("vista", id);
         setSearchParams(params);
       } else if (id === "ai") {
         setShowAI(true);
-        if (showingSequences) updateAgendaParams({ vista: "list" });
+        if (showingSequences || showingCalls) updateAgendaParams({ vista: "list" });
       } else {
         setShowAI(false);
         setViewMode(id as ViewMode);
@@ -206,7 +208,7 @@ export default function TasksPage() {
     <DashboardLayout>
       <div className="p-4 sm:p-6 space-y-4">
         {/* Overdue Banner */}
-        {!showingSequences && <TaskOverdueBanner
+        {!showingSequences && !showingCalls && <TaskOverdueBanner
           count={overdueTasks.length}
           onFocusOverdue={() => setFilters({ ...filters, dateRange: "overdue", status: "pending" })}
         />}
@@ -218,26 +220,27 @@ export default function TasksPage() {
           description="Hub de produtividade — gere, prioriza e executa"
           tabs={[
             { id: "list", label: "Lista", icon: <ListTodo className="w-4 h-4" /> },
+            { id: "chamadas", label: "Chamadas", icon: <PhoneCall className="w-4 h-4" /> },
             { id: "agenda", label: "Agenda", icon: <CalendarDays className="w-4 h-4" /> },
             { id: "kanban", label: "Kanban", icon: <LayoutGrid className="w-4 h-4" /> },
             { id: "ai", label: "Sugestões IA", icon: <Sparkles className="w-4 h-4" /> },
             ...(canManageSequences ? [{ id: "sequencias", label: "Sequências", icon: <ListOrdered className="w-4 h-4" /> }] : []),
           ]}
-          activeTab={showingSequences ? "sequencias" : showAI ? "ai" : viewMode}
+          activeTab={showingSequences ? "sequencias" : showingCalls ? "chamadas" : showAI ? "ai" : viewMode}
           onTabChange={handleTabChange}
           actions={showingSequences ? canManageSequences ? [
             { label: "Nova sequência", icon: <Plus className="h-4 w-4" />, className: "min-h-11 [&>span]:inline", onClick: () => {
               const open = () => { const params = new URLSearchParams(searchParams); params.set("sequencia", "nova"); setSearchParams(params); };
               if (sequenceLeaveGuard.current) sequenceLeaveGuard.current(open); else open();
             } },
-          ] : [] : [
+          ] : [] : showingCalls ? [] : [
             { label: "Nova Tarefa", icon: <Plus className="h-4 w-4" />, onClick: openCreate },
           ]}
         />
 
         {showingSequences ? canManageSequences ? <TaskSequencesPanel registerLeaveGuard={registerLeaveGuard} /> : (
           <section className="py-8 space-y-4"><p>Não tem permissão para gerir sequências de tarefas.</p><Button onClick={() => navigate("/dashboard/tasks")}>Voltar às tarefas</Button></section>
-        ) : <>
+        ) : showingCalls ? <CallQueueView /> : <>
 
         {/* Main layout */}
         <div className="flex gap-6">
