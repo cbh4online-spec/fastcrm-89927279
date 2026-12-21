@@ -31,6 +31,8 @@ function kkPage(
     name?: string;
     offers?: Offer[];
     withNextData?: boolean;
+    decoyOffers?: unknown[];
+    ldOffers?: unknown[];
   } = {},
 ) {
   const offers: Offer[] = opts.offers ?? [
@@ -67,19 +69,27 @@ function kkPage(
         highPrice: 257.9,
         priceCurrency: "EUR",
       },
-      ...offers.map((o) => ({
-        "@type": "Offer",
-        priceCurrency: "EUR",
-        price: o.price,
-        seller: { "@type": "Organization", name: o.storeName },
-      })),
+      ...(opts.ldOffers ??
+        offers.map((o) => ({
+          "@type": "Offer",
+          priceCurrency: "EUR",
+          price: o.price,
+          seller: { "@type": "Organization", name: o.storeName },
+        }))),
     ],
   };
   const next = {
     props: {
       pageProps: {
         basePage: {
-          product: { offers: offers.map((o) => ({ productName: "", ...o })) },
+          recommendations: opts.decoyOffers ?? [],
+          product: {
+            offers: offers.map((o) => ({
+              productName: "",
+              productId: 19738,
+              ...o,
+            })),
+          },
         },
       },
     },
@@ -213,5 +223,93 @@ describe("KuantoKusta", () => {
     )!;
     expect(kkKontrolsat.status).toBe("rejected");
     expect(kkKontrolsat.reason).toMatch(/próprio site/);
+  });
+  it("valida cada oferta do Schema.org (usado, quantidade mínima, sem IVA)", () => {
+    const seller = (name: string) => ({ "@type": "Organization", name });
+    const html = kkPage({
+      withNextData: false,
+      ldOffers: [
+        {
+          "@type": "Offer",
+          priceCurrency: "EUR",
+          price: 150,
+          itemCondition: "https://schema.org/UsedCondition",
+          seller: seller("Usados"),
+        },
+        {
+          "@type": "Offer",
+          priceCurrency: "EUR",
+          price: 160,
+          eligibleQuantity: { value: 10 },
+          seller: seller("Grosso"),
+        },
+        {
+          "@type": "Offer",
+          priceCurrency: "EUR",
+          price: 170,
+          valueAddedTaxIncluded: false,
+          seller: seller("SemIVA"),
+        },
+        {
+          "@type": "Offer",
+          priceCurrency: "EUR",
+          price: 185,
+          seller: seller("Boa"),
+        },
+      ],
+    });
+    const vs = evaluateKuantoKustaPage(KK_URL, html, TARGET, NOW);
+    expect(vs.map((v) => v.status)).toEqual([
+      "rejected",
+      "rejected",
+      "rejected",
+      "accepted",
+    ]);
+    expect(vs[0]!.reason).toMatch(/usado/);
+    expect(vs[1]!.reason).toMatch(/várias unidades/);
+    expect(vs[2]!.reason).toMatch(/sem IVA/);
+  });
+
+  it("ignora listas de ofertas de outras fichas (recomendações)", () => {
+    const html = kkPage({
+      decoyOffers: [
+        {
+          storeName: "Different SKU",
+          storeSlug: "other",
+          price: 99,
+          productId: 555,
+        },
+      ],
+    });
+    const vs = evaluateKuantoKustaPage(KK_URL, html, TARGET, NOW);
+    expect(vs.map((v) => v.host)).not.toContain(
+      "Different SKU (via KuantoKusta)",
+    );
+    expect(vs.filter((v) => v.status === "accepted")).toHaveLength(3);
+  });
+
+  it("junta lojas com acentos no nome ao próprio site", () => {
+    const kk = evaluateKuantoKustaPage(
+      KK_URL,
+      kkPage({ withNextData: false }),
+      TARGET,
+      NOW,
+    );
+    const direct: SourceVerdict = {
+      url: "https://castroelectronica.pt/aj-hub2-b",
+      host: "castroelectronica.pt",
+      status: "accepted",
+      reason: "SKU exato",
+      price: 189.9,
+    };
+    const castro = kk.find((v) => v.host.startsWith("Castro"))!;
+    const d = decideMarketPrice({
+      verdicts: [direct, castro],
+      costPrice: 120,
+      vatRate: 23,
+      minMarginPct: 15,
+    });
+    expect(d.status).toBe("not_confirmed");
+    expect(d.accepted).toHaveLength(1);
   });
 });
