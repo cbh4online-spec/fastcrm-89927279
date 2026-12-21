@@ -601,6 +601,24 @@ function kuantoKustaProductId(url: string): string | null {
  */
 function kuantoKustaOffers(html: string, ldProduct: Node, pageUrl: string): ComparatorOffer[] {
   const productId = kuantoKustaProductId(pageUrl);
+  // Ofertas do Schema.org validadas uma a uma, com o estado declarado no produto.
+  const ldOffers: ComparatorOffer[] = asArray(ldProduct["offers"])
+    .filter((o): o is Node => !!o && typeof o === "object" && !typesOf(o as Node).includes("AggregateOffer"))
+    .map((o) => {
+      const seller = o["seller"] && typeof o["seller"] === "object" ? (o["seller"] as Node) : {};
+      const store = String(seller["name"] ?? "").trim().slice(0, 120);
+      const base = { store, slug: store, productName: "", checkedAt: null };
+      const read = readOffer({ "@type": "Product", itemCondition: ldProduct["itemCondition"], offers: o });
+      if (!read.ok) return { ...base, price: null, rejected: read.reason };
+      if (read.vatFromData === false) {
+        return { ...base, price: read.price, rejected: "a loja declara o preço sem IVA (não é PVP)" };
+      }
+      return { ...base, price: read.price };
+    });
+  // Exclusões declaradas no Schema.org valem também para a mesma loja nos dados da página.
+  const ldRejected = new Map<string, string>();
+  for (const o of ldOffers) if (o.rejected && o.store) ldRejected.set(storeLabel(o.store), o.rejected);
+
   const next = html.match(/<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i);
   if (next && productId) {
     try {
@@ -628,6 +646,7 @@ function kuantoKustaOffers(html: string, ldProduct: Node, pageUrl: string): Comp
         return (found as Node[]).map((o) => {
           const store = String(o["storeName"] ?? "").trim().slice(0, 120);
           return {
+            rejected: ldRejected.get(storeLabel(store)),
             store,
             slug: String(o["storeSlug"] ?? store),
             price: parsePrice(o["price"]),
@@ -640,19 +659,7 @@ function kuantoKustaOffers(html: string, ldProduct: Node, pageUrl: string): Comp
       // dados da página inválidos: usar o Schema.org
     }
   }
-  return asArray(ldProduct["offers"])
-    .filter((o): o is Node => !!o && typeof o === "object" && !typesOf(o as Node).includes("AggregateOffer"))
-    .map((o) => {
-      const seller = o["seller"] && typeof o["seller"] === "object" ? (o["seller"] as Node) : {};
-      const store = String(seller["name"] ?? "").trim().slice(0, 120);
-      const base = { store, slug: store, productName: "", checkedAt: null };
-      const read = readOffer({ "@type": "Product", offers: o });
-      if (!read.ok) return { ...base, price: null, rejected: read.reason };
-      if (read.vatFromData === false) {
-        return { ...base, price: read.price, rejected: "a loja declara o preço sem IVA (não é PVP)" };
-      }
-      return { ...base, price: read.price };
-    });
+  return ldOffers;
 }
 
 /**
@@ -683,6 +690,9 @@ export function evaluateKuantoKustaPage(
   }
 
   const kkName = nameOf(match.p);
+  if (USED_CONDITION.test(String(match.p["itemCondition"] ?? ""))) {
+    return [{ ...base, status: "rejected", reason: "KuantoKusta: artigo usado ou recondicionado", product_name: kkName }];
+  }
   const ourName = target.productName || "";
   if (USED_NAME.test(kkName)) {
     return [{ ...base, status: "rejected", reason: "KuantoKusta: artigo usado ou recondicionado", product_name: kkName }];
@@ -697,7 +707,9 @@ export function evaluateKuantoKustaPage(
   }
 
   const ownLabels = new Set(
-    ["vigiatotal", ...(target.ownHosts ?? []).map((h) => storeLabel(hostOf(`https://${h.replace(/^https?:\/\//, "")}`).split(".")[0] ?? ""))]
+    ["vigiatotal", ...(target.ownHosts ?? []).map((h) =>
+      storeLabel(storeKey(hostOf(`https://${h.replace(/^https?:\/\//, "")}`)).split(".")[0] ?? ""),
+    )]
       .filter(Boolean),
   );
   const matchedLabel = match.by === "sku" ? "SKU/MPN exato" : "código de barras exato";

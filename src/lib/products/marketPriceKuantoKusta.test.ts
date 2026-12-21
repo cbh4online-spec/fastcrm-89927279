@@ -312,4 +312,43 @@ describe("KuantoKusta", () => {
     expect(d.status).toBe("not_confirmed");
     expect(d.accepted).toHaveLength(1);
   });
+  it("aplica as exclusões do Schema.org às ofertas dos dados da página", () => {
+    const html = kkPage({
+      ldOffers: [
+        {
+          "@type": "Offer",
+          priceCurrency: "EUR",
+          price: 184.5,
+          itemCondition: "https://schema.org/UsedCondition",
+          seller: { "@type": "Organization", name: "Kontrolsat" },
+        },
+      ],
+    });
+    const vs = evaluateKuantoKustaPage(KK_URL, html, TARGET, NOW);
+    const k = vs.find((v) => v.host.startsWith("Kontrolsat"))!;
+    expect(k.status).toBe("rejected");
+    expect(k.reason).toMatch(/usado/);
+    expect(vs.filter((v) => v.status === "accepted")).toHaveLength(2);
+  });
+
+  it("rejeita a ficha quando o produto declara estado usado", () => {
+    const html = kkPage({ withNextData: false }).replace(
+      '"gtin13":"0856963007767"',
+      '"gtin13":"0856963007767","itemCondition":"https://schema.org/UsedCondition"',
+    );
+    const vs = evaluateKuantoKustaPage(KK_URL, html, TARGET, NOW);
+    expect(vs).toHaveLength(1);
+    expect(vs[0]!.status).toBe("rejected");
+  });
+
+  it("reconhece a nossa loja num subdomínio configurado", () => {
+    const vs = evaluateKuantoKustaPage(
+      KK_URL,
+      kkPage(),
+      { ...TARGET, ownHosts: ["loja.kontrolsat.pt"] },
+      NOW,
+    );
+    const k = vs.find((v) => v.host.startsWith("Kontrolsat"))!;
+    expect(k.reason).toMatch(/própria loja/);
+  });
 });
