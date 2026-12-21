@@ -381,6 +381,8 @@ describe("características das outras categorias (energia, cabos, redes, alarmes
     expect(normalizePower("3000VA / 2700W")).toBe("2700 W");
     expect(normalizePower("De 1000 a 2000W")).toBe("1000–2000 W");
     expect(normalizePower("1,5 kW")).toBe("1500 W");
+    expect(normalizePower("500 W a 1 kW")).toBe("500–1000 W");
+    expect(normalizePower("1 a 2 kW")).toBe("1000–2000 W");
     expect(normalizePower("Até 20W")).toBeNull();
     expect(normalizePower("200 mW / +23 dBm")).toBeNull();
     expect(normalizeVoltage("12 V DC")).toBe("12 V");
@@ -498,6 +500,10 @@ describe("características das outras categorias (energia, cabos, redes, alarmes
     const bat = extractProductAttributes({ Capacidade: "10000 mAh" });
     expect(bat.get("bateria")?.label).toBe("10 Ah");
     expect(bat.has("capacidade_armazenamento")).toBe(false);
+    const fornecedor = extractProductAttributes({
+      specs: { capacidad: "7 Ah" },
+    });
+    expect(fornecedor.get("bateria")?.label).toBe("7 Ah");
   });
 
   it("o servidor aceita no máximo 100 chaves de cada tipo", () => {

@@ -228,11 +228,13 @@ export function normalizePower(raw: string): string | null {
   if (/^\s*(at[ée]|menos|mais|inferior|superior|acima)(\s|$)/i.test(raw))
     return null;
   const range = raw.match(
-    /(\d+(?:[.,]\d+)?)\s*(k?)w?\s*(?:a|at[ée]|-|–)\s*(\d+(?:[.,]\d+)?)\s*(k?)w\b/i,
+    /(\d+(?:[.,]\d+)?)\s*(k?)(w?)\s*(?:a|at[ée]|-|–)\s*(\d+(?:[.,]\d+)?)\s*(k?)w\b/i,
   );
   if (range) {
-    const lo = parseAmount(range[1]!) * (range[2] || range[4] ? 1000 : 1);
-    const hi = parseAmount(range[3]!) * (range[4] ? 1000 : 1);
+    // «1 a 2 kW»: o primeiro número herda o «k»; «500 W a 1 kW»: o W explícito fica.
+    const loKilo = range[2] || (!range[3] && range[5]);
+    const lo = parseAmount(range[1]!) * (loKilo ? 1000 : 1);
+    const hi = parseAmount(range[4]!) * (range[5] ? 1000 : 1);
     if (lo < hi) return `${fmt(lo)}–${fmt(hi)} W`;
   }
   // «3000VA / 2700W» → o último valor em W (os VA e os mW não contam)
@@ -677,7 +679,7 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
   {
     id: "capacidade_armazenamento",
     label: "Capacidade",
-    sources: ["Capacidade", "Capacidade de Armazenamento"],
+    sources: ["Capacidade", "Capacidade de Armazenamento", "specs:capacidad"],
     normalize: normalizeStorageCapacity,
     sortValue: storageCapacityOrder,
   },
@@ -765,6 +767,7 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
       "specs:capacidad-nominal",
       "Capacidade da Bateria",
       "Capacidade",
+      "specs:capacidad",
       "Bateria",
     ],
     normalize: normalizeBatteryCapacity,
