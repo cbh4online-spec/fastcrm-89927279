@@ -20,6 +20,18 @@ import {
   numericInterval,
   formatAttributeRange,
   countInRange,
+  normalizeBatteryCapacity,
+  normalizeCableCategory,
+  normalizeDetection,
+  normalizeIndoorOutdoor,
+  normalizeLength,
+  normalizeMaterial,
+  normalizeNetworkSpeed,
+  normalizePower,
+  normalizePowerSupply,
+  normalizeScreenSize,
+  normalizeStorageCapacity,
+  normalizeVoltage,
   type AttributeFilterModes,
 } from "./attributeFacets";
 
@@ -361,5 +373,136 @@ describe("attributeFacets", () => {
       expect(countInRange(alcance.options, { min: 40 })).toBe(2);
       expect(countInRange(res.range!.options, {})).toBe(8);
     });
+  });
+});
+
+describe("características das outras categorias (energia, cabos, redes, alarmes…)", () => {
+  it("normaliza números com unidade sem inventar", () => {
+    expect(normalizePower("3000VA / 2700W")).toBe("2700 W");
+    expect(normalizePower("De 1000 a 2000W")).toBe("1000–2000 W");
+    expect(normalizePower("1,5 kW")).toBe("1500 W");
+    expect(normalizePower("Até 20W")).toBeNull();
+    expect(normalizePower("200 mW / +23 dBm")).toBeNull();
+    expect(normalizeVoltage("12 V DC")).toBe("12 V");
+    expect(normalizeVoltage("DC 12V")).toBe("12 V");
+    expect(normalizeVoltage("220/230/240 V")).toBe("220–240 V");
+    expect(normalizeVoltage("200~240 Vac")).toBe("200–240 V");
+    expect(normalizeVoltage("Bivolt")).toBeNull();
+    expect(normalizeLength("305 metros")).toBe("305 m");
+    expect(normalizeLength("0,5 metros")).toBe("0.5 m");
+    expect(normalizeLength("50 cm")).toBe("0.5 m");
+    expect(normalizeBatteryCapacity("1200 mAh")).toBe("1.2 Ah");
+    expect(normalizeBatteryCapacity("7.2 Ah")).toBe("7.2 Ah");
+    expect(normalizeBatteryCapacity("5.001mAh até 10.000mAh")).toBeNull();
+    expect(normalizeScreenSize('55"')).toBe("55 polegadas");
+    expect(normalizeScreenSize('7" LCD IPS Tátil')).toBe("7 polegadas");
+    expect(normalizeStorageCapacity("1TB")).toBe("1 TB");
+    expect(normalizeStorageCapacity("10000 mAh")).toBeNull();
+  });
+
+  it("agrupa texto livre em poucos valores", () => {
+    expect(normalizeCableCategory("Cat.6")).toBe("Cat 6");
+    expect(normalizeCableCategory("6A")).toBe("Cat 6A");
+    expect(normalizeCableCategory("Acessórios")).toBeNull();
+    expect(normalizeNetworkSpeed("10/100/1000 Mbps")).toBe("1 Gbps");
+    expect(normalizeNetworkSpeed("1.25 Gbps")).toBe("1 Gbps");
+    expect(normalizeNetworkSpeed("Até 867 Mbps")).toBeNull();
+    expect(normalizeIndoorOutdoor("Exterior / Interior")).toBe(
+      "Interior e exterior",
+    );
+    expect(normalizeIndoorOutdoor("EXTERIOR")).toBe("Exterior");
+    expect(normalizeIndoorOutdoor("24/7")).toBeNull();
+    expect(normalizeMaterial("Liga de alumínio")).toBe("Alumínio");
+    expect(normalizeMaterial("Metal e Plástico")).toBe("Metal e plástico");
+    expect(normalizeMaterial("ABS")).toBe("Plástico");
+    expect(normalizePowerSupply("DC 12V / PoE (802.3af)")).toBe("12 V + PoE");
+    expect(normalizePowerSupply("AC 220 V")).toBe("230 V (rede)");
+    expect(normalizePowerSupply("1 pilha CR2032 3.0 V")).toBe("Pilhas");
+    expect(normalizeDetection("Fumo, temperatura e CO")).toBe(
+      "Fumo + Calor + CO",
+    );
+    expect(normalizeDetection("PIR (Infravermelho Passivo)")).toBe("Movimento");
+  });
+
+  it("baterias: barra de capacidade em Ah e tensão, a partir de chaves da ficha", () => {
+    const rows = [
+      {
+        specifications: {
+          "Capacidade Nominal": "7 Ah",
+          "Tensão Nominal": "12 V",
+        },
+      },
+      {
+        specifications: {
+          "Capacidade Nominal": "7.2 Ah",
+          "Tensão Nominal": "12V",
+        },
+      },
+      {
+        specifications: {
+          "Capacidade Nominal": "1200 mAh",
+          "Tensão Nominal": "3.6 V",
+        },
+      },
+      {
+        specifications: {
+          "Capacidade Nominal": "18 Ah",
+          "Tensão Nominal": "12 V",
+        },
+      },
+    ];
+    const facets = buildAttributeFacets(rows);
+    const bateria = facets.find((f) => f.id === "bateria");
+    expect(bateria?.kind).toBe("range");
+    expect(bateria?.range?.stops).toEqual([1.2, 7, 7.2, 18]);
+    const tensao = facets.find((f) => f.id === "tensao");
+    expect(tensao?.range?.stops).toEqual([3.6, 12]);
+    expect(
+      matchesAttributeFilters(rows[0]!.specifications, {
+        bateria: [rangeFilterValue(5, 10)],
+      }),
+    ).toBe(true);
+    expect(
+      matchesAttributeFilters(rows[2]!.specifications, {
+        bateria: [rangeFilterValue(5, 10)],
+      }),
+    ).toBe(false);
+  });
+
+  it("discos: capacidades por ordem de tamanho (1 TB depois de 512 GB)", () => {
+    const rows = [
+      "128 GB",
+      "512 GB",
+      "1 TB",
+      "2 TB",
+      "512 GB",
+      "1 TB",
+      "128 GB",
+    ].map((c) => ({ specifications: { Capacidade: c } }));
+    const cap = buildAttributeFacets(rows).find(
+      (f) => f.id === "capacidade_armazenamento",
+    );
+    expect(cap?.values.map((v) => v.label)).toEqual([
+      "128 GB",
+      "512 GB",
+      "1 TB",
+      "2 TB",
+    ]);
+  });
+
+  it("o mesmo campo «Capacidade» não mistura GB, Ah e litros", () => {
+    const attrs = extractProductAttributes({ Capacidade: "256 GB" });
+    expect(attrs.get("capacidade_armazenamento")?.label).toBe("256 GB");
+    expect(attrs.has("bateria")).toBe(false);
+    expect(attrs.has("volume")).toBe(false);
+    const bat = extractProductAttributes({ Capacidade: "10000 mAh" });
+    expect(bat.get("bateria")?.label).toBe("10 Ah");
+    expect(bat.has("capacidade_armazenamento")).toBe(false);
+  });
+
+  it("o servidor aceita no máximo 100 chaves de cada tipo", () => {
+    const { keys, specKeys } = attributeSourceKeys();
+    expect(keys.length).toBeLessThanOrEqual(100);
+    expect(specKeys.length).toBeLessThanOrEqual(100);
   });
 });

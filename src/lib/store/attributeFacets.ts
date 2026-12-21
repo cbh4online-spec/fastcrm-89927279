@@ -35,6 +35,8 @@ export interface AttributeDef {
   numeric?: { unit: string; step: number } | undefined;
   /** Tipo de filtro quando a loja não escolheu outro (por omissão «list»). */
   defaultMode?: AttributeFilterMode | undefined;
+  /** Ordem das caixas quando a ordem alfabética engana (ex.: «1 TB» depois de «512 GB»). */
+  sortValue?: ((label: string) => number) | undefined;
 }
 
 /**
@@ -168,6 +170,336 @@ export function normalizeMicroSd(raw: string): string | null {
   return `MicroSD até ${amount} ${unit}`;
 }
 
+/** Número em texto pt/en: «1.200» (milhares) → 1200, «7,2» → 7.2, «0.9» → 0.9. */
+function parseAmount(s: string): number {
+  if (/^\d{1,3}(?:\.\d{3})+$/.test(s)) return Number(s.replace(/\./g, ""));
+  return Number(s.replace(",", "."));
+}
+
+function fmt(n: number): string {
+  return String(Math.round(n * 1000) / 1000);
+}
+
+/** «Interior / Exterior», «Exterior e Interior», «Interno», «EXTERIOR» → «Interior e exterior», «Interior», «Exterior». */
+export function normalizeIndoorOutdoor(raw: string): string | null {
+  const s = raw.toLowerCase();
+  const inside = /interio|intern|indoor/.test(s);
+  const outside = /exterio|extern|outdoor/.test(s);
+  if (inside && outside) return "Interior e exterior";
+  if (inside) return "Interior";
+  if (outside) return "Exterior";
+  return null;
+}
+
+/** «256 GB», «1TB», «2 TB HDD» → «256 GB», «1 TB» (só armazenamento; mAh, módulos e utilizadores ficam de fora). */
+export function normalizeStorageCapacity(raw: string): string | null {
+  const m = raw.match(/(\d+(?:[.,]\d+)?)\s*(gb|tb)\b/i);
+  if (!m) return null;
+  return `${fmt(parseAmount(m[1]!))} ${m[2]!.toUpperCase()}`;
+}
+
+/** Ordem de capacidades de armazenamento (GB), para «1 TB» vir depois de «512 GB». */
+export function storageCapacityOrder(label: string): number {
+  const m = label.match(/(\d+(?:\.\d+)?)\s*(GB|TB)/i);
+  if (!m) return Number.MAX_SAFE_INTEGER;
+  return Number(m[1]) * (m[2]!.toUpperCase() === "TB" ? 1024 : 1);
+}
+
+/** «7.2 Ah», «1200 mAh», «12Ah» → «7.2 Ah», «1.2 Ah», «12 Ah». Intervalos («5.001mAh até…») ficam de fora. */
+export function normalizeBatteryCapacity(raw: string): string | null {
+  if (/(^|\s)(at[ée]|entre|menor|maior|inferior|superior)(\s|$)/i.test(raw))
+    return null;
+  const m = raw.match(/(\d+(?:[.,]\d+)*)\s*(m?)ah\b/i);
+  if (!m) return null;
+  const n = parseAmount(m[1]!) / (m[2] ? 1000 : 1);
+  return Number.isFinite(n) && n > 0 ? `${fmt(n)} Ah` : null;
+}
+
+/** Capacidade de energia (estações e baterias grandes): só valores em Wh/kWh, tal como vêm. */
+export function normalizeEnergyCapacity(raw: string): string | null {
+  return /\d\s*k?wh\b/i.test(raw) && raw.length <= 32 ? raw : null;
+}
+
+/**
+ * Potência em watts: «60 W», «3000VA / 2700W», «De 1000 a 2000W», «1,5 kW» → «60 W», «2700 W»,
+ * «1000–2000 W», «1500 W». Gamas abertas («Até 20W», «Mais de 120W») e mW ficam de fora.
+ */
+export function normalizePower(raw: string): string | null {
+  if (/^\s*(at[ée]|menos|mais|inferior|superior|acima)(\s|$)/i.test(raw))
+    return null;
+  const range = raw.match(
+    /(\d+(?:[.,]\d+)?)\s*(k?)w?\s*(?:a|at[ée]|-|–)\s*(\d+(?:[.,]\d+)?)\s*(k?)w\b/i,
+  );
+  if (range) {
+    const lo = parseAmount(range[1]!) * (range[2] || range[4] ? 1000 : 1);
+    const hi = parseAmount(range[3]!) * (range[4] ? 1000 : 1);
+    if (lo < hi) return `${fmt(lo)}–${fmt(hi)} W`;
+  }
+  // «3000VA / 2700W» → o último valor em W (os VA e os mW não contam)
+  const all = [...raw.matchAll(/(\d+(?:[.,]\d+)?)\s*(k?)w\b/gi)];
+  const last = all[all.length - 1];
+  if (!last) return null;
+  const n = parseAmount(last[1]!) * (last[2] ? 1000 : 1);
+  return n > 0 ? `${fmt(n)} W` : null;
+}
+
+/** Tensão em volts: «12 V DC», «DC 12V», «220/230/240 V», «200~240 Vac» → «12 V», «220–240 V». */
+export function normalizeVoltage(raw: string): string | null {
+  const s = raw.replace(/(\d),(\d)/g, "$1.$2");
+  // Primeiro grupo de números que acaba em V: «220/230/240 V», «12V / 24V», «200~240 Vac», «10-24V»
+  const group = s.match(
+    /(?:\d+(?:\.\d+)?\s*v?\s*(?:\/|~|-|–|\ba\b|\bou\b)\s*)*\d+(?:\.\d+)?\s*v(?:ac|dc|cc|ca)?\b/i,
+  );
+  if (!group) return null;
+  const values = (group[0].match(/\d+(?:\.\d+)?/g) || [])
+    .map(Number)
+    .filter((n) => Number.isFinite(n) && n > 0 && n <= 1000);
+  if (!values.length) return null;
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  return lo === hi ? `${fmt(lo)} V` : `${fmt(lo)}–${fmt(hi)} V`;
+}
+
+/** Comprimento em metros: «305 metros», «0,5 m», «50 cm», «2 km» → «305 m», «0.5 m», «0.5 m», «2000 m». */
+export function normalizeLength(raw: string): string | null {
+  const m = raw.match(/(\d+(?:[.,]\d+)?)\s*(km|cm|m\b|metros?)/i);
+  if (!m) return null;
+  const unit = m[2]!.toLowerCase();
+  const n =
+    parseAmount(m[1]!) * (unit === "km" ? 1000 : unit === "cm" ? 0.01 : 1);
+  return n > 0 ? `${fmt(n)} m` : null;
+}
+
+/** Alcance com intervalo: «6 a 15 metros», «3 m a 12 m», «Até 12 metros» → «6–15 m», «3–12 m», «12 m». */
+export function normalizeMetersRange(raw: string): string | null {
+  const r = raw.match(
+    /(\d+(?:[.,]\d+)?)\s*(?:m|metros?)?\s*(?:a|-|–|~)\s*(\d+(?:[.,]\d+)?)\s*(?:m\b|metros?)/i,
+  );
+  if (r) return `${num(r[1]!)}–${num(r[2]!)} m`;
+  return normalizeMeters(raw);
+}
+
+/** Tamanho do ecrã: «7"», «65 polegadas», «10.1" IPS» → «7 polegadas», «65 polegadas», «10.1 polegadas». */
+export function normalizeScreenSize(raw: string): string | null {
+  const m = raw.match(/(\d+(?:[.,]\d+)?)\s*(?:"|''|”|″|polegadas|pol\b|inch)/i);
+  if (!m) return null;
+  const n = parseAmount(m[1]!);
+  return n > 0 && n < 120 ? `${fmt(n)} polegadas` : null;
+}
+
+/** Número de cartões/utilizadores: «3.000 (MF 13.56 MHz)», «Até 1.000 cartões» → «3000 cartões». */
+export function normalizeCardCount(raw: string): string | null {
+  const m = raw.match(/(\d{1,3}(?:\.\d{3})+|\d+)/);
+  if (!m) return null;
+  const n = parseAmount(m[1]!);
+  return n >= 10 ? `${n} cartões` : null;
+}
+
+/** Velocidade de rede: «10/100/1000 Mbps», «Gigabit», «1.25 Gbps», «Até 10 Gbps» → «1 Gbps», «10 Gbps». Wi-Fi fica de fora. */
+export function normalizeNetworkSpeed(raw: string): string | null {
+  const s = raw.toLowerCase().replace(/,/g, ".");
+  let best = 0;
+  for (const m of s.matchAll(/(\d+(?:\.\d+)?)\s*(g|m)b(?:ps|\/s|it)?\b/g)) {
+    const v = Number(m[1]) * (m[2] === "g" ? 1000 : 1);
+    if (v > best) best = v;
+  }
+  for (const m of s.matchAll(/\b10\/100(\/1000)?\b/g))
+    best = Math.max(best, m[1] ? 1000 : 100);
+  if (/gigabit/.test(s)) best = Math.max(best, 1000);
+  const classes: [number, string][] = [
+    [100, "100 Mbps"],
+    [1000, "1 Gbps"],
+    [1250, "1 Gbps"],
+    [2500, "2.5 Gbps"],
+    [10000, "10 Gbps"],
+    [25000, "25 Gbps"],
+    [40000, "40 Gbps"],
+    [100000, "100 Gbps"],
+  ];
+  for (const [v, label] of classes) if (best === v) return label;
+  return null;
+}
+
+/** «Monomodo G.657.A2», «Multimodo OM4», «SMF» → «Monomodo», «Multimodo». */
+export function normalizeFiberType(raw: string): string | null {
+  const s = raw.toLowerCase();
+  if (/monomodo|single|\bsmf\b|\bos[12]\b|9\/125/.test(s)) return "Monomodo";
+  if (/multimodo|multi|\bmmf\b|\bom[1-5]\b|50\/125|62[.,]5/.test(s))
+    return "Multimodo";
+  return null;
+}
+
+/** «RJ45 Niquelado», «Duplex LC», «RP-SMA Macho», «M12 (4 pinos)» → «RJ45», «LC», «RP-SMA», «M12». */
+export function normalizeConnector(raw: string): string | null {
+  const s = raw.toLowerCase();
+  if (/rj-?45/.test(s)) return "RJ45";
+  if (/rj-?11|rj-?12/.test(s)) return "RJ11";
+  if (/\blc\b/.test(s)) return "LC";
+  if (/\bsc\b/.test(s)) return "SC";
+  if (/\bfc\b/.test(s)) return "FC";
+  if (/rp-?sma/.test(s)) return "RP-SMA";
+  if (/\bsma\b/.test(s)) return "SMA";
+  if (/\bn\s*(macho|f[eê]mea|type)|tipo n\b/.test(s)) return "N";
+  if (/usb-?c|type-?c/.test(s)) return "USB-C";
+  if (/\bm12\b/.test(s)) return "M12";
+  if (/\bbnc\b/.test(s)) return "BNC";
+  if (/hdmi/.test(s)) return "HDMI";
+  return null;
+}
+
+/** Blindagem de cabos: «U/UTP», «F/UTP (Folha de Alumínio)», «S/FTP», «UTP (Sem blindagem)». */
+export function normalizeShielding(raw: string): string | null {
+  const s = raw.toLowerCase();
+  if (/s\/ftp/.test(s)) return "S/FTP";
+  if (/f\/ftp/.test(s)) return "F/FTP";
+  if (/f\/utp/.test(s)) return "F/UTP";
+  if (/u\/ftp/.test(s)) return "U/FTP";
+  if (/u\/utp|\butp\b|sem blind/.test(s)) return "UTP (sem blindagem)";
+  if (/\bftp\b/.test(s)) return "FTP";
+  return null;
+}
+
+/** Categoria de cabo de rede: «Cat.6», «6A», «Categoria 6», «UTP Categoria 6» → «Cat 6», «Cat 6A». */
+export function normalizeCableCategory(raw: string): string | null {
+  const s = raw.trim();
+  const m =
+    s.match(/\bcat(?:egoria)?\.?\s*(5e|6a|6|7a|7|8)\b/i) ||
+    s.match(/^(5e|6a|6|7a|7|8)$/i);
+  return m ? `Cat ${m[1]!.toUpperCase()}` : null;
+}
+
+/** «8 Ω», «50 ohms», «75 Ohms (típico)», «100 ± 15 ohms» → «8 Ω», «50 Ω», «75 Ω», «100 Ω». */
+export function normalizeImpedance(raw: string): string | null {
+  const m = raw.match(/(\d+(?:[.,]\d+)?)\s*(?:±\s*\d+\s*)?(?:Ω|ohms?\b)/i);
+  return m ? `${num(m[1]!)} Ω` : null;
+}
+
+/** Frequência de rádio: «868 MHz Jeweller», «2.4 GHz e 5 GHz», «125 kHz» → «868 MHz», «2.4 GHz + 5 GHz», «125 kHz». Rede elétrica (50/60 Hz) fica de fora. */
+export function normalizeRadioFrequency(raw: string): string | null {
+  const s = raw.replace(/,/g, ".");
+  const found: string[] = [];
+  for (const m of s.matchAll(/(\d+(?:\.\d+)?)\s*(k|m|g)hz\b/gi)) {
+    const unit = m[2]!.toLowerCase();
+    let n = Number(m[1]);
+    if (unit === "m" && n >= 860 && n <= 870) n = 868;
+    const label = `${fmt(n)} ${unit === "k" ? "kHz" : unit === "m" ? "MHz" : "GHz"}`;
+    if (!found.includes(label)) found.push(label);
+    if (found.length === 2) break;
+  }
+  return found.length ? found.join(" + ") : null;
+}
+
+/** Tipo de bateria: «LiFePO4 (Lítio Ferro Fosfato)», «Polímero de Lítio», «VRLA AGM chumbo» → «LiFePO4», «Polímero de lítio», «Chumbo-ácido». */
+export function normalizeBatteryType(raw: string): string | null {
+  const s = raw.toLowerCase();
+  if (/lifepo/.test(s)) return "LiFePO4";
+  if (/pol[ií]mero|li-?po\b/.test(s)) return "Polímero de lítio";
+  if (/chumbo|\bagm\b|vrla|\bgel\b/.test(s)) return "Chumbo-ácido";
+  if (/ni-?mh/.test(s)) return "NiMH";
+  if (/alcalin/.test(s)) return "Alcalina";
+  if (/li-?ion|i[õo]es de l[ií]tio/.test(s)) return "Iões de lítio";
+  if (/l[ií]tio|li-?mno2|lithium/.test(s)) return "Lítio";
+  return null;
+}
+
+/** Alimentação: «DC 12V / PoE (802.3af)», «AC 220 V», «Pilhas», «100~240 V» → «12 V + PoE», «230 V (rede)», «Pilhas». */
+export function normalizePowerSupply(raw: string): string | null {
+  const s = raw.toLowerCase().replace(/,/g, ".");
+  const parts: string[] = [];
+  if (/\b5\s*v\b|\busb\b/.test(s)) parts.push("5 V / USB");
+  if (/\b12\s*v/.test(s) || /\bdc\s*12/.test(s)) parts.push("12 V");
+  if (/\b24\s*v/.test(s) || /\bdc\s*24/.test(s)) parts.push("24 V");
+  if (
+    /\b(100|110|200|220|230|240)\s*(v|~|-|–)/.test(s) ||
+    /\b(ac|vac)\s*(100|110|220|230)/.test(s)
+  )
+    parts.push("230 V (rede)");
+  if (/\bpoe\b/.test(s)) parts.push("PoE");
+  if (/\bpilhas?\b|\baa\b|\baaa\b|cr123|cr2032/.test(s)) parts.push("Pilhas");
+  else if (/bateria/.test(s)) parts.push("Bateria");
+  if (/solar/.test(s)) parts.push("Solar");
+  return parts.length && parts.length <= 3 ? parts.join(" + ") : null;
+}
+
+/** Material: «Liga de alumínio», «Metal e Plástico», «ABS», «Aço inoxidável» → «Alumínio», «Metal e plástico», «Plástico», «Aço inoxidável». */
+export function normalizeMaterial(raw: string): string | null {
+  const s = raw.toLowerCase();
+  const metal =
+    /metal|alum[ií]nio|a[çc]o\b|inox|zinco|ferro|lat[ãa]o|zamak/.test(s);
+  const plastic =
+    /pl[áa]stic|\babs\b|policarbonato|\bpc\b|pvc|nylon|poliamida|polipropileno/.test(
+      s,
+    );
+  if (metal && plastic) return "Metal e plástico";
+  if (/inox/.test(s)) return "Aço inoxidável";
+  if (/alum[ií]nio/.test(s)) return "Alumínio";
+  if (/a[çc]o\b/.test(s)) return "Aço";
+  if (metal) return "Metal";
+  if (plastic) return "Plástico";
+  if (/vidro/.test(s)) return "Vidro";
+  return null;
+}
+
+/** O que deteta: «Fumo, temperatura e CO», «PIR (Infravermelho Passivo)», «Contacto Magnético» → «Fumo + Calor + CO», «Movimento», «Abertura». */
+export function normalizeDetection(raw: string): string | null {
+  const s = raw.toLowerCase();
+  const parts: string[] = [];
+  if (/fumo|fotoel|[óo]tico de fumo/.test(s)) parts.push("Fumo");
+  if (/temperatura|calor|termovelo|termost[áa]tic/.test(s)) parts.push("Calor");
+  if (/\bco\b|mon[óo]xido/.test(s)) parts.push("CO");
+  if (/\bg[áa]s\b|metano|propano/.test(s)) parts.push("Gás");
+  if (/inunda|fuga de [áa]gua|[áa]gua/.test(s)) parts.push("Inundação");
+  if (/\bpir\b|movimento|infravermelho passivo|micro-?ondas/.test(s))
+    parts.push("Movimento");
+  if (/magn[ée]t|reed|abertura/.test(s)) parts.push("Abertura");
+  if (/vidro|quebra/.test(s)) parts.push("Quebra de vidro");
+  if (/vibra|choque|inclina/.test(s)) parts.push("Vibração");
+  return parts.length ? parts.join(" + ") : null;
+}
+
+/** Interface de discos e memórias: «SATA 6 Gb/s», «NVMe PCIe 4.0», «USB 3.2» → «SATA», «NVMe», «USB». */
+export function normalizeStorageInterface(raw: string): string | null {
+  const s = raw.toLowerCase();
+  if (/nvme|pcie/.test(s)) return "NVMe";
+  if (/\bsas\b/.test(s)) return "SAS";
+  if (/sata/.test(s)) return "SATA";
+  if (/^usb|usb\s*[23]/.test(s)) return "USB";
+  return null;
+}
+
+/** Formato de discos e cartões: «3.5"», «2,5 polegadas», «M.2 2280», «microSDXC» → «3,5"», «2,5"», «M.2», «microSD». */
+export function normalizeStorageFormat(raw: string): string | null {
+  const s = raw.toLowerCase();
+  if (/m\.2/.test(s)) return "M.2";
+  if (/micro\s*sd/.test(s)) return "microSD";
+  if (/\bsd(hc|xc)?\b/.test(s)) return "SD";
+  if (/\b3[.,]5\s*("|''|”|pol)/.test(s)) return '3,5"';
+  if (/\b2[.,]5\s*("|''|”|pol)/.test(s)) return '2,5"';
+  return null;
+}
+
+/** Portas PoE: «8 x 10/100 Mbps», «16 portas (máx. 200 W)», «4 Portas PoE+» → «8 portas». */
+export function normalizePoePorts(raw: string): string | null {
+  const m = raw.match(/^\s*(\d+)\s*(?:x|×|portas?)/i);
+  return m ? `${Number(m[1])} portas` : null;
+}
+
+/** Débito de firewall/rede em Gbps: «400 Mbps», «6.5 Gbps» → «0.4 Gbps», «6.5 Gbps». */
+export function normalizeThroughput(raw: string): string | null {
+  const m = raw.replace(/,/g, ".").match(/(\d+(?:\.\d+)?)\s*(g|m)bps/i);
+  if (!m) return null;
+  const n = Number(m[1]) / (m[2]!.toLowerCase() === "m" ? 1000 : 1);
+  return n > 0 ? `${fmt(n)} Gbps` : null;
+}
+
+/** Volume em litros: «0.5 Litros», «1 L», «0,75 litros» → «0.5 L», «1 L», «0.75 L». */
+export function normalizeLiters(raw: string): string | null {
+  const m = raw.match(/(\d+(?:[.,]\d+)?)\s*(?:l|litros?)\b/i);
+  if (!m) return null;
+  const n = parseAmount(m[1]!);
+  return n > 0 ? `${fmt(n)} L` : null;
+}
+
 /** Só aceita o valor se for curto e sem números soltos de texto livre (para listas fechadas). */
 function shortText(raw: string): string | null {
   return raw.length <= 32 ? raw : null;
@@ -177,8 +509,25 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
   {
     id: "tipo",
     label: "Tipo",
-    sources: ["specs:tipo", "specs:dispositivo", "specs:producto"],
+    sources: [
+      "specs:tipo",
+      "specs:dispositivo",
+      "specs:producto",
+      "Tipo",
+      "Tipo de Dispositivo",
+    ],
     normalize: shortText,
+  },
+  {
+    id: "detecao",
+    label: "Deteta",
+    sources: [
+      "specs:deteccion-de-incendio",
+      "Tipo de Sensor",
+      "Tipo de Deteção",
+      "Deteção",
+    ],
+    normalize: normalizeDetection,
   },
   {
     id: "resolucao",
@@ -196,8 +545,8 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
   {
     id: "uso",
     label: "Interior / exterior",
-    sources: ["specs:uso", "Utilização", "Uso", "Ambiente de Uso"],
-    normalize: shortText,
+    sources: ["specs:uso", "Utilização", "Uso", "Ambiente de Uso", "Aplicação"],
+    normalize: normalizeIndoorOutdoor,
   },
   {
     id: "lente",
@@ -227,6 +576,18 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
     defaultMode: "range",
   },
   {
+    id: "alcance_detecao",
+    label: "Alcance de deteção",
+    sources: [
+      "Alcance de Deteção",
+      "Alcance de Detecção",
+      "Distância de Deteção",
+    ],
+    normalize: normalizeMetersRange,
+    numeric: { unit: "m", step: 1 },
+    defaultMode: "range",
+  },
+  {
     id: "protecao",
     label: "Proteção à água e pó",
     sources: [
@@ -249,6 +610,18 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
     ],
     normalize: normalizeConnectivity,
   },
+  {
+    id: "frequencia",
+    label: "Frequência rádio",
+    sources: ["Frequência", "Frequência de Rádio", "Frequência RFID"],
+    normalize: normalizeRadioFrequency,
+  },
+  {
+    id: "alimentacao",
+    label: "Alimentação",
+    sources: ["specs:alimentacion", "Alimentação"],
+    normalize: normalizePowerSupply,
+  },
   { id: "poe", label: "PoE", sources: ["specs:poe"], normalize: shortText },
   {
     id: "canais",
@@ -265,10 +638,60 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
     numeric: { unit: "portas", step: 1 },
   },
   {
+    id: "portas_poe",
+    label: "Portas PoE",
+    sources: ["Portas PoE"],
+    normalize: normalizePoePorts,
+    numeric: { unit: "portas", step: 1 },
+  },
+  {
+    id: "orcamento_poe",
+    label: "Potência PoE total",
+    sources: ["Orçamento PoE", "Potência PoE Total", "Potência PoE"],
+    normalize: normalizePower,
+    numeric: { unit: "W", step: 1 },
+    defaultMode: "range",
+  },
+  {
+    id: "velocidade",
+    label: "Velocidade de rede",
+    sources: [
+      "Velocidade",
+      "Velocidade de Transmissão",
+      "Taxa de Transferência",
+    ],
+    normalize: normalizeNetworkSpeed,
+  },
+  {
+    id: "fibra",
+    label: "Tipo de fibra",
+    sources: ["Tipo de Fibra", "Modo de Fibra"],
+    normalize: normalizeFiberType,
+  },
+  {
     id: "armazenamento",
     label: "Cartão de memória",
     sources: ["specs:almacenamiento_interno", "Armazenamento"],
     normalize: normalizeMicroSd,
+  },
+  {
+    id: "capacidade_armazenamento",
+    label: "Capacidade",
+    sources: ["Capacidade", "Capacidade de Armazenamento"],
+    normalize: normalizeStorageCapacity,
+    sortValue: storageCapacityOrder,
+  },
+  {
+    id: "interface_armazenamento",
+    label: "Interface",
+    sources: ["Interface"],
+    normalize: normalizeStorageInterface,
+  },
+  {
+    id: "formato_armazenamento",
+    label: "Formato",
+    sources: ["Formato", "Fator de Forma"],
+    normalize: normalizeStorageFormat,
   },
   {
     id: "grau",
@@ -301,6 +724,14 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
     normalize: shortText,
   },
   {
+    id: "cartoes",
+    label: "Capacidade de cartões",
+    sources: ["Capacidade de Cartões", "Capacidade de Utilizadores"],
+    normalize: normalizeCardCount,
+    numeric: { unit: "cartões", step: 1 },
+    defaultMode: "range",
+  },
+  {
     id: "acesso",
     label: "Modo de acesso",
     sources: ["specs:modos-de-acceso"],
@@ -313,40 +744,124 @@ export const STORE_ATTRIBUTES: AttributeDef[] = [
     normalize: shortText,
   },
   {
+    id: "tamanho_ecra",
+    label: "Tamanho do ecrã",
+    sources: ["Tamanho do Ecrã", "Ecrã", "specs:pantalla", "Tamanho"],
+    normalize: normalizeScreenSize,
+    numeric: { unit: "polegadas", step: 0.1 },
+    defaultMode: "range",
+  },
+  {
     id: "montagem",
     label: "Montagem",
     sources: ["specs:montaje", "Montagem", "Formato", "specs:instalacion"],
     normalize: normalizeMounting,
   },
   {
+    id: "bateria",
+    label: "Capacidade da bateria",
+    sources: [
+      "Capacidade Nominal",
+      "specs:capacidad-nominal",
+      "Capacidade da Bateria",
+      "Capacidade",
+      "Bateria",
+    ],
+    normalize: normalizeBatteryCapacity,
+    numeric: { unit: "Ah", step: 0.1 },
+    defaultMode: "range",
+  },
+  {
+    id: "tipo_bateria",
+    label: "Tipo de bateria",
+    sources: ["Tipo de Bateria", "Química"],
+    normalize: normalizeBatteryType,
+  },
+  {
     id: "capacidade",
-    label: "Capacidade",
-    sources: ["specs:capacidad"],
-    normalize: shortText,
+    label: "Capacidade de energia",
+    sources: ["specs:capacidad", "Capacidade"],
+    normalize: normalizeEnergyCapacity,
   },
   {
     id: "potencia",
     label: "Potência",
-    sources: ["specs:potencia"],
-    normalize: shortText,
+    sources: [
+      "Potência Nominal",
+      "Potência",
+      "Potência Máxima",
+      "specs:potencia",
+    ],
+    normalize: normalizePower,
+    numeric: { unit: "W", step: 1 },
+    defaultMode: "range",
   },
   {
     id: "tensao",
-    label: "Tensão de saída",
-    sources: ["specs:tension-salida"],
-    normalize: shortText,
+    label: "Tensão",
+    sources: [
+      "Tensão de Saída",
+      "specs:tension-salida",
+      "Tensão Nominal",
+      "Tensão",
+    ],
+    normalize: normalizeVoltage,
+    numeric: { unit: "V", step: 0.1 },
+    defaultMode: "range",
+  },
+  {
+    id: "impedancia",
+    label: "Impedância",
+    sources: ["Impedância"],
+    normalize: normalizeImpedance,
   },
   {
     id: "comprimento",
     label: "Comprimento",
-    sources: ["specs:longitud"],
-    normalize: shortText,
+    sources: ["Comprimento", "specs:longitud", "Comprimento do Cabo"],
+    normalize: normalizeLength,
+    numeric: { unit: "m", step: 0.1 },
+    defaultMode: "range",
   },
   {
     id: "categoria_cabo",
     label: "Categoria do cabo",
-    sources: ["specs:categoria-velocidad"],
-    normalize: shortText,
+    sources: ["specs:categoria-velocidad", "Categoria", "Tipo de Cabo"],
+    normalize: normalizeCableCategory,
+  },
+  {
+    id: "blindagem",
+    label: "Blindagem",
+    sources: ["Blindagem", "Tipo de Cabo"],
+    normalize: normalizeShielding,
+  },
+  {
+    id: "conector",
+    label: "Conector",
+    sources: ["Conector", "Conectores", "Tipo de Conector"],
+    normalize: normalizeConnector,
+  },
+  {
+    id: "debito_firewall",
+    label: "Débito de firewall",
+    sources: ["Throughput Firewall", "Débito Firewall", "Throughput"],
+    normalize: normalizeThroughput,
+    numeric: { unit: "Gbps", step: 0.1 },
+    defaultMode: "range",
+  },
+  {
+    id: "volume",
+    label: "Capacidade (litros)",
+    sources: ["Capacidade do tanque", "Volume", "Capacidade"],
+    normalize: normalizeLiters,
+    numeric: { unit: "L", step: 0.1 },
+    defaultMode: "range",
+  },
+  {
+    id: "material",
+    label: "Material",
+    sources: ["Material", "Material da Caixa", "Materiais"],
+    normalize: normalizeMaterial,
   },
   {
     id: "cor",
@@ -728,7 +1243,12 @@ export function buildAttributeFacets(
         key,
         label: v.label,
         count: v.count,
-      })).sort((a, b) => naturalCompare(a.label, b.label)),
+      })).sort((a, b) =>
+        attr.sortValue
+          ? attr.sortValue(a.label) - attr.sortValue(b.label) ||
+            naturalCompare(a.label, b.label)
+          : naturalCompare(a.label, b.label),
+      ),
     });
   }
   return facets;
