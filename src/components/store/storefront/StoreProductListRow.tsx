@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
+import { useStoreVariantProductIds } from "@/hooks/useProductVariants";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
 import { useStoreAvailabilityDisplay, useStoreQuoteAboveAmount } from "@/hooks/useStoreAvailability";
 import { requiresQuote, STORE_REQUEST_QUOTE_LABEL } from "@/lib/store/purchaseRules";
@@ -47,7 +48,8 @@ export function StoreProductListRow({
   const rating = stats && stats.count > 0 ? stats.sum / stats.count : null;
   const sold = salesCounts?.get(product.id) || 0;
   const navigate = useNavigate();
-  const needsOptions = productHasStoreOptions(product);
+  const variantProductIds = useStoreVariantProductIds(product.workspace_id);
+  const needsOptions = productHasStoreOptions(product) || variantProductIds.has(product.id);
 
   return (
     <motion.div

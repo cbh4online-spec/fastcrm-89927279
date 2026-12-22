@@ -3,6 +3,7 @@
  * Partilhado por store-webhook (Stripe) e ifthenpay-callback. Só pode ser chamado por quem
  * ganhou a transição atómica para «paid» (exatamente 1 linha), para nunca correr duas vezes.
  */
+import { decrementVariantStock } from "./storeVariants.ts";
 import { storeEmailSender } from "./storeEmailSender.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Resend } from "./resendGateway.ts";
@@ -220,7 +221,7 @@ export async function runPaidSideEffects(
 
           // Baixa de stock atómica (sem perder decrementos em pagamentos concorrentes)
           if (order?.items) {
-            const orderItems = order.items as Array<{ product_id: string; quantity: number; fulfilment?: string }>;
+            const orderItems = order.items as Array<{ product_id: string; variant_id?: string; quantity: number; fulfilment?: string }>;
             for (const item of orderItems) {
               if (!UUID_RE.test(item.product_id || "")) continue;
               // «Por encomenda»: não há unidades físicas a retirar do stock
@@ -231,6 +232,15 @@ export async function runPaidSideEffects(
                 p_quantity: Math.floor(Number(item.quantity) || 0),
               });
               if (stockErr) logStep("Stock decrement failed", { productId: item.product_id, message: stockErr.message });
+              if (item.variant_id && UUID_RE.test(item.variant_id)) {
+                const { error: variantErr } = await decrementVariantStock(
+                  supabaseClient,
+                  workspaceId,
+                  item.variant_id,
+                  Math.floor(Number(item.quantity) || 0),
+                );
+                if (variantErr) logStep("Variant stock decrement failed", { variantId: item.variant_id, message: variantErr });
+              }
             }
             logStep("Stock decremented for tracked products");
           }

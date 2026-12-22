@@ -206,7 +206,7 @@ export function ProductVariantsTab({
             <Badge variant="secondary" className="ml-1">{list.length}</Badge>
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Cada variante tem o seu próprio SKU, stock e (opcional) preço.
+            Cada variante tem o seu próprio SKU, stock e (opcional) preço. As ativas aparecem na página do produto na loja.
           </p>
         </div>
         <Button size="sm" onClick={openCreate}>
@@ -367,7 +367,7 @@ export function ProductVariantsTab({
               <div>
                 <Label htmlFor="v-track" className="text-sm">Controlar stock</Label>
                 <p className="text-[11px] text-muted-foreground">
-                  Decrementa automaticamente em vendas.
+                  Baixa nas vendas da loja. Com 0 unidades fica indisponível, exceto em produtos «Por encomenda».
                 </p>
               </div>
               <Switch

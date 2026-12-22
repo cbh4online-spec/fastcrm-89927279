@@ -1,4 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { useQuery, useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
@@ -18,6 +19,14 @@ export interface ProductVariant {
   sort_order: number;
   created_at: string;
   updated_at: string;
+}
+
+/** A ficha interna e a loja aberta no mesmo browser mostram logo a alteração. */
+function invalidateVariants(qc: QueryClient, productId: string) {
+  qc.invalidateQueries({ queryKey: ["product-variants", productId] });
+  qc.invalidateQueries({ queryKey: ["public-product-variants", productId] });
+  qc.invalidateQueries({ queryKey: ["store-variant-product-ids"] });
+  qc.invalidateQueries({ queryKey: ["store-cart-offers"] });
 }
 
 export function useProductVariants(productId: string | undefined) {
@@ -51,7 +60,7 @@ export function useCreateVariant() {
       return data;
     },
     onSuccess: (_, vars) => {
-      qc.invalidateQueries({ queryKey: ["product-variants", vars.product_id] });
+      invalidateVariants(qc, vars.product_id);
       toast.success("Variante criada");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -72,7 +81,7 @@ export function useUpdateVariant() {
       return data;
     },
     onSuccess: (_, vars) => {
-      qc.invalidateQueries({ queryKey: ["product-variants", vars.product_id] });
+      invalidateVariants(qc, vars.product_id);
       toast.success("Variante atualizada");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -88,7 +97,7 @@ export function useDeleteVariant() {
       return product_id;
     },
     onSuccess: (productId) => {
-      qc.invalidateQueries({ queryKey: ["product-variants", productId] });
+      invalidateVariants(qc, productId);
       toast.success("Variante removida");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -105,10 +114,40 @@ export function usePublicProductVariants(productId: string | undefined) {
         .select("*")
         .eq("product_id", productId!)
         .eq("is_active", true)
-        .order("sort_order");
+        .order("sort_order")
+        .order("id");
       if (error) throw error;
       return data as ProductVariant[];
     },
     enabled: !!productId,
   });
+}
+
+/**
+ * Produtos da loja com variantes ativas: os cartões da lista enviam-nos para a ficha,
+ * onde se escolhe a variante. Uma leitura por loja, partilhada por todos os cartões.
+ */
+export function useStoreVariantProductIds(workspaceId: string | null | undefined): ReadonlySet<string> {
+  const { data } = useQuery({
+    queryKey: ["store-variant-product-ids", workspaceId],
+    queryFn: async () => {
+      const ids: string[] = [];
+      const page = 1000;
+      for (let from = 0; ; from += page) {
+        const { data: rows, error } = await supabase
+          .from("product_variants")
+          .select("product_id")
+          .eq("workspace_id", workspaceId!)
+          .eq("is_active", true)
+          .order("id")
+          .range(from, from + page - 1);
+        if (error) throw error;
+        ids.push(...(rows ?? []).map((r) => r.product_id));
+        if ((rows ?? []).length < page) return ids;
+      }
+    },
+    enabled: !!workspaceId,
+    staleTime: 60_000,
+  });
+  return useMemo(() => new Set(data ?? []), [data]);
 }

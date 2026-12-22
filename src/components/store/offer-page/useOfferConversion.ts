@@ -2,6 +2,8 @@ import { useCallback, useState } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { trackAddToCart } from "@/lib/ecommerceTracking";
+import { toast } from "sonner";
+import type { SelectedStoreOption } from "@/lib/store/productOptions";
 import { trackEvent } from "@/lib/analytics";
 import type { ConversionGoal, OfferPageConfig } from "./offerPageTypes";
 
@@ -12,6 +14,11 @@ interface UseOfferConversionArgs {
   price: number;
   quantity: number;
   variantId?: string | undefined;
+  /** Variante escolhida, no formato das escolhas do carrinho. */
+  options?: SelectedStoreOption[] | undefined;
+  variantSku?: string | null | undefined;
+  /** O produto tem variantes e nenhuma está escolhida. */
+  variantMissing?: boolean | undefined;
   selection?: Record<string, string> | undefined;
 }
 
@@ -32,7 +39,7 @@ export interface OfferConversionResult {
  * reusing existing infrastructure (cart, checkout, price-request dialog).
  */
 export function useOfferConversion(args: UseOfferConversionArgs): OfferConversionResult {
-  const { config, product, workspaceSlug, price, quantity, variantId, selection } = args;
+  const { config, product, workspaceSlug, price, quantity, variantId, options, variantSku, variantMissing, selection } = args;
   const navigate = useNavigate();
   const { addItem } = useStoreCart();
   const [quoteDialogOpen, setQuoteDialogOpen] = useState(false);
@@ -66,7 +73,8 @@ export function useOfferConversion(args: UseOfferConversionArgs): OfferConversio
         price,
         currency: product.currency,
         image: product.images?.[primaryIndex] || product.images?.[0],
-        sku: product.sku || undefined,
+        sku: variantSku || product.sku || undefined,
+        options,
       },
       quantity,
     );
@@ -79,7 +87,7 @@ export function useOfferConversion(args: UseOfferConversionArgs): OfferConversio
       sku: product.sku || undefined,
       item_variant: variantId,
     });
-  }, [addItem, price, product, quantity, variantId]);
+  }, [addItem, options, price, product, quantity, variantId, variantSku]);
 
   const execute = useCallback(() => {
     if (!product) return;
@@ -91,6 +99,15 @@ export function useOfferConversion(args: UseOfferConversionArgs): OfferConversio
     if (priceOnRequest && (config.conversionGoal === "add_to_cart" || config.conversionGoal === "buy_now")) {
       setQuoteDialogOpen(true);
       trackCta({ redirected_to: "quote" });
+      return;
+    }
+
+    const buys =
+      config.conversionGoal === "add_to_cart" ||
+      config.conversionGoal === "buy_now" ||
+      (config.conversionGoal === "enroll" && !priceOnRequest && !outOfStock && price > 0);
+    if (buys && variantMissing) {
+      toast.error("Escolha uma opção para continuar.");
       return;
     }
 
@@ -126,7 +143,7 @@ export function useOfferConversion(args: UseOfferConversionArgs): OfferConversio
         }
         break;
     }
-  }, [config.conversionGoal, doAddToCart, navigate, price, product, trackCta, workspaceSlug]);
+  }, [config.conversionGoal, doAddToCart, navigate, price, product, trackCta, variantMissing, workspaceSlug]);
 
   const requiresQuoteDialog = [
     "request_quote",
