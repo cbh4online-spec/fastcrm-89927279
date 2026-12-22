@@ -79,6 +79,7 @@ import { Route as MarketingContactoIndexRouteImport } from './routes/_marketing/
 import { Route as MarketingFuncionalidadesIndexRouteImport } from './routes/_marketing/funcionalidades/index'
 import { Route as MarketingPrecosIndexRouteImport } from './routes/_marketing/precos/index'
 import { Route as MarketingSobreIndexRouteImport } from './routes/_marketing/sobre/index'
+import { Route as ApiPublicAcademyLeadIntakeRouteImport } from './routes/api/public/academy-lead-intake'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as BShortCodeIndexRouteImport } from './routes/b/$shortCode/index'
 import { Route as BookSlugIndexRouteImport } from './routes/book/$slug/index'
@@ -1069,6 +1070,12 @@ const MarketingSobreIndexRoute = MarketingSobreIndexRouteImport.update({
   path: '/sobre/',
   getParentRoute: () => MarketingRouteRoute,
 } as any)
+const ApiPublicAcademyLeadIntakeRoute =
+  ApiPublicAcademyLeadIntakeRouteImport.update({
+    id: '/api/public/academy-lead-intake',
+    path: '/api/public/academy-lead-intake',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -4822,6 +4829,7 @@ export interface FileRoutesByFullPath {
   '/metodo-pare/': typeof MetodoPareIndexRoute
   '/partner/': typeof PartnerIndexRoute
   '/super-admin-v2/$': typeof CrmSuperAdminV2SplatRoute
+  '/api/public/academy-lead-intake': typeof ApiPublicAcademyLeadIntakeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/c2c/$workspaceSlug/$': typeof C2cWorkspaceSlugSplatRoute
   '/$slug/': typeof CrmSlugIndexRoute
@@ -5525,6 +5533,7 @@ export interface FileRoutesByTo {
   '/marketplace': typeof MarketplaceIndexRoute
   '/metodo-pare': typeof MetodoPareIndexRoute
   '/super-admin-v2/$': typeof CrmSuperAdminV2SplatRoute
+  '/api/public/academy-lead-intake': typeof ApiPublicAcademyLeadIntakeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/c2c/$workspaceSlug/$': typeof C2cWorkspaceSlugSplatRoute
   '/$slug': typeof CrmSlugIndexRoute
@@ -6237,6 +6246,7 @@ export interface FileRoutesById {
   '/partner/': typeof PartnerIndexRoute
   '/partner/_protected/_content': typeof PartnerProtectedContentRouteRouteWithChildren
   '/_crm/super-admin-v2/$': typeof CrmSuperAdminV2SplatRoute
+  '/api/public/academy-lead-intake': typeof ApiPublicAcademyLeadIntakeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/c2c/$workspaceSlug/$': typeof C2cWorkspaceSlugSplatRoute
   '/_crm/$slug/': typeof CrmSlugIndexRoute
@@ -6946,6 +6956,7 @@ export interface FileRouteTypes {
     | '/metodo-pare/'
     | '/partner/'
     | '/super-admin-v2/$'
+    | '/api/public/academy-lead-intake'
     | '/api/public/version'
     | '/c2c/$workspaceSlug/$'
     | '/$slug/'
@@ -7649,6 +7660,7 @@ export interface FileRouteTypes {
     | '/marketplace'
     | '/metodo-pare'
     | '/super-admin-v2/$'
+    | '/api/public/academy-lead-intake'
     | '/api/public/version'
     | '/c2c/$workspaceSlug/$'
     | '/$slug'
@@ -8360,6 +8372,7 @@ export interface FileRouteTypes {
     | '/partner/'
     | '/partner/_protected/_content'
     | '/_crm/super-admin-v2/$'
+    | '/api/public/academy-lead-intake'
     | '/api/public/version'
     | '/c2c/$workspaceSlug/$'
     | '/_crm/$slug/'
@@ -9063,6 +9076,7 @@ export interface RootRouteChildren {
   InstallIndexRoute: typeof InstallIndexRoute
   MarketplaceIndexRoute: typeof MarketplaceIndexRoute
   MetodoPareIndexRoute: typeof MetodoPareIndexRoute
+  ApiPublicAcademyLeadIntakeRoute: typeof ApiPublicAcademyLeadIntakeRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   C2cWorkspaceSlugSplatRoute: typeof C2cWorkspaceSlugSplatRoute
   BShortCodeIndexRoute: typeof BShortCodeIndexRoute
@@ -9610,6 +9624,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/sobre/'
       preLoaderRoute: typeof MarketingSobreIndexRouteImport
       parentRoute: typeof MarketingRouteRoute
+    }
+    '/api/public/academy-lead-intake': {
+      id: '/api/public/academy-lead-intake'
+      path: '/api/public/academy-lead-intake'
+      fullPath: '/api/public/academy-lead-intake'
+      preLoaderRoute: typeof ApiPublicAcademyLeadIntakeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/version': {
       id: '/api/public/version'
@@ -15688,6 +15709,7 @@ const rootRouteChildren: RootRouteChildren = {
   InstallIndexRoute: InstallIndexRoute,
   MarketplaceIndexRoute: MarketplaceIndexRoute,
   MetodoPareIndexRoute: MetodoPareIndexRoute,
+  ApiPublicAcademyLeadIntakeRoute: ApiPublicAcademyLeadIntakeRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   C2cWorkspaceSlugSplatRoute: C2cWorkspaceSlugSplatRoute,
   BShortCodeIndexRoute: BShortCodeIndexRoute,

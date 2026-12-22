@@ -142,6 +142,78 @@ export type Database = {
           },
         ]
       }
+      academy_intake_events: {
+        Row: {
+          contact_id: string | null
+          created_at: string
+          event: string
+          external_id: string
+          id: string
+          lead_id: string | null
+          occurred_at: string | null
+          result: Json | null
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_id?: string | null
+          created_at?: string
+          event: string
+          external_id: string
+          id?: string
+          lead_id?: string | null
+          occurred_at?: string | null
+          result?: Json | null
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          contact_id?: string | null
+          created_at?: string
+          event?: string
+          external_id?: string
+          id?: string
+          lead_id?: string | null
+          occurred_at?: string | null
+          result?: Json | null
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_intake_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academy_intake_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "academy_intake_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academy_intake_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       account_brief_account_sources: {
         Row: {
           account_id: string

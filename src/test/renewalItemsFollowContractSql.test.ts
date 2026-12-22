@@ -147,7 +147,7 @@ it("recusa movimentos e subscrições repetidas", async () => {
 it("as duas cópias da migração são iguais", () => {
   expect(
     readFileSync(
-      "drizzle/migrations/0300_renewal_items_follow_contract.sql",
+      "drizzle/migrations/0301_renewal_items_follow_contract.sql",
       "utf8",
     ),
   ).toBe(migration);

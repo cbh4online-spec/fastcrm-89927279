@@ -16,7 +16,7 @@
 ## Publicar (por esta ordem)
 
 1. Antes da migração, correr as consultas 1 a 3 de `docs/sql/renovacoes-verificar-e-recalcular.sql`.
-2. Aplicar a migração `0300_renewal_items_follow_contract`.
+2. Aplicar a migração `0301_renewal_items_follow_contract`.
 3. Implantar as funções `sync-stripe-renewals`, `stripe-renewal-webhook`, `generate-renewal-invoice`,
    `renewals-scheduler`, `renewals-health-score` e `renewal-alert-email`. Publicar o site não as implanta, e sem a
    migração a sincronização dá erro.
