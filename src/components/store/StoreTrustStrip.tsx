@@ -1,7 +1,11 @@
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { advertisedFreeShipping, methodServiceType, type ShippingAppliesTo } from "@/lib/store/storeShipping";
+import {
+  advertisedFreeShipping,
+  methodServiceType,
+  type ShippingAppliesTo,
+} from "@/lib/store/storeShipping";
 import { Truck, RotateCcw, ShieldCheck, Headset } from "lucide-react";
 import {
   DEFAULT_PRODUCT_PAGE_CONFIG,
@@ -32,7 +36,9 @@ export function StoreTrustStrip({
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("shipping_methods")
-        .select("name, base_price, estimated_delivery, free_shipping_threshold, service_type, applies_to")
+        .select(
+          "name, base_price, estimated_delivery, free_shipping_threshold, service_type, applies_to",
+        )
         .eq("workspace_id", workspaceId)
         .eq("is_active", true)
         .order("base_price", { ascending: true });
@@ -65,24 +71,45 @@ export function StoreTrustStrip({
         }
       : null,
     config.trust_returns
-      ? { icon: RotateCcw, title: "Devoluções", text: config.trust_returns_text }
+      ? {
+          icon: RotateCcw,
+          title: "Devoluções",
+          text: config.trust_returns_text,
+        }
       : null,
     config.trust_secure_payment
-      ? { icon: ShieldCheck, title: "Pagamento seguro", text: "Dados encriptados no checkout" }
+      ? {
+          icon: ShieldCheck,
+          title: "Pagamento seguro",
+          text: "Dados encriptados no checkout",
+        }
       : null,
     config.trust_support
-      ? { icon: Headset, title: "Apoio ao cliente", text: config.trust_support_text }
+      ? {
+          icon: Headset,
+          title: "Apoio ao cliente",
+          text: config.trust_support_text,
+        }
       : null,
-  ].filter(Boolean) as Array<{ icon: typeof Truck; title: string; text: string }>;
+  ].filter(Boolean) as Array<{
+    icon: typeof Truck;
+    title: string;
+    text: string;
+  }>;
 
   if (items.length === 0) return null;
-
 
   return (
     <ul className={`grid gap-3 sm:grid-cols-2 ${className || ""}`}>
       {items.map((item) => (
-        <li key={item.title} className="flex items-start gap-3 rounded-xl border bg-card/50 p-3">
-          <item.icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+        <li
+          key={item.title}
+          className="flex items-start gap-3 rounded-xl border bg-card/50 p-3"
+        >
+          <item.icon
+            className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+            aria-hidden="true"
+          />
           <div className="min-w-0">
             <p className="text-sm font-medium">{item.title}</p>
             <p className="text-xs text-muted-foreground">{item.text}</p>

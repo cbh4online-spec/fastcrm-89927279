@@ -35,7 +35,11 @@ export function BundleTierSelector({
   onSelectionChange,
 }: BundleTierSelectorProps) {
   const { addItem } = useStoreCart();
-  const { data: tiers = [] } = useStorePurchaseTiers({ productId, workspaceId, currentProduct });
+  const { data: tiers = [] } = useStorePurchaseTiers({
+    productId,
+    workspaceId,
+    currentProduct,
+  });
   const [selectedId, setSelectedId] = useState<string>("single");
 
   const selected = useMemo(
@@ -77,14 +81,15 @@ export function BundleTierSelector({
       );
     });
     toast.success(
-      selected.id === "single" ? "Produto adicionado ao carrinho" : "Conjunto adicionado ao carrinho",
+      selected.id === "single"
+        ? "Produto adicionado ao carrinho"
+        : "Conjunto adicionado ao carrinho",
     );
   };
 
   return (
     <div className="@container/tiers space-y-3">
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-2">
-
         {tiers.map((t) => {
           const active = t.id === selected.id;
           return (
@@ -95,7 +100,9 @@ export function BundleTierSelector({
               aria-pressed={active}
               className={cn(
                 "relative rounded-xl border p-3 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-                active ? "border-primary bg-primary/[0.04]" : "hover:border-muted-foreground/40",
+                active
+                  ? "border-primary bg-primary/[0.04]"
+                  : "hover:border-muted-foreground/40",
               )}
             >
               {t.badge && (
@@ -107,13 +114,16 @@ export function BundleTierSelector({
                 <span
                   className={cn(
                     "flex h-4 w-4 items-center justify-center rounded-full border text-[9px]",
-                    active && "border-primary bg-primary text-primary-foreground",
+                    active &&
+                      "border-primary bg-primary text-primary-foreground",
                   )}
                   aria-hidden="true"
                 >
                   {active ? <Check className="h-2.5 w-2.5" /> : null}
                 </span>
-                <span className="truncate text-xs font-semibold">{t.label}</span>
+                <span className="truncate text-xs font-semibold">
+                  {t.label}
+                </span>
               </div>
               <div className="mt-2 flex -space-x-1.5">
                 {t.products.slice(0, 3).map((p) => {
@@ -124,17 +134,29 @@ export function BundleTierSelector({
                       className="h-8 w-8 overflow-hidden rounded-md border bg-background"
                     >
                       {img ? (
-                        <img src={img} alt="" className="h-full w-full object-cover" loading="lazy" />
+                        <img
+                          src={img}
+                          alt=""
+                          className="h-full w-full object-cover"
+                          loading="lazy"
+                        />
                       ) : (
-                        <Package className="m-1.5 h-5 w-5 text-muted-foreground/40" aria-hidden="true" />
+                        <Package
+                          className="m-1.5 h-5 w-5 text-muted-foreground/40"
+                          aria-hidden="true"
+                        />
                       )}
                     </span>
                   );
                 })}
               </div>
-              <p className="mt-2 text-sm font-bold">{formatStorePrice(t.itemsTotal)}</p>
+              <p className="mt-2 text-sm font-bold">
+                {formatStorePrice(t.itemsTotal)}
+              </p>
               {t.discount > 0 && (
-                <p className="text-[10px] text-destructive">Poupa {formatStorePrice(t.discount)}</p>
+                <p className="text-[10px] text-destructive">
+                  Poupa {formatStorePrice(t.discount)}
+                </p>
               )}
             </button>
           );
@@ -150,20 +172,26 @@ export function BundleTierSelector({
                 {p.name}
               </span>
               <span className="text-xs text-muted-foreground">
-                {formatStorePrice((p.base_price * p.quantity))}
+                {formatStorePrice(p.base_price * p.quantity)}
               </span>
             </li>
           ))}
         </ul>
         <div className="mt-3 space-y-1 border-t pt-2 text-xs text-muted-foreground">
           <div className="flex justify-between">
-            <span>Itens ({selected.products.reduce((s, p) => s + p.quantity, 0)})</span>
+            <span>
+              Itens ({selected.products.reduce((s, p) => s + p.quantity, 0)})
+            </span>
             <span>{formatStorePrice(selected.itemsTotal)}</span>
           </div>
           {shippingCost !== null && (
             <div className="flex justify-between">
               <span>Portes (Portugal Continental)</span>
-              <span>{shippingCost === 0 ? "Grátis" : `${formatStorePrice(shippingCost)}`}</span>
+              <span>
+                {shippingCost === 0
+                  ? "Grátis"
+                  : `${formatStorePrice(shippingCost)}`}
+              </span>
             </div>
           )}
           <div className="flex justify-between pt-1 text-base font-bold text-foreground">

@@ -20,7 +20,9 @@ const zone = (over: Partial<ShippingZoneConfig> = {}): ShippingZoneConfig => ({
   postal_codes: ["1000-8999"],
   ...over,
 });
-const method = (over: Partial<ShippingMethodConfig> = {}): ShippingMethodConfig => ({
+const method = (
+  over: Partial<ShippingMethodConfig> = {},
+): ShippingMethodConfig => ({
   id: "m1",
   name: "Envio Portugal Continental",
   is_active: true,
@@ -36,13 +38,21 @@ describe("preço fixo e escalões de peso na mesma zona", () => {
   const both = method({ shipping_zones: [zone({ flat_price: 10 })] });
 
   it("o escalão tem prioridade dentro dos pesos configurados", () => {
-    expect(priceMethod(both, "PT", 1, "1000-001")).toMatchObject({ status: "ok", price: 9.35 });
+    expect(priceMethod(both, "PT", 1, "1000-001")).toMatchObject({
+      status: "ok",
+      price: 9.35,
+    });
   });
   it("fora dos escalões cobra o preço fixo em vez de o método desaparecer", () => {
-    expect(priceMethod(both, "PT", 55.2, "1000-001")).toMatchObject({ status: "ok", price: 10 });
+    expect(priceMethod(both, "PT", 55.2, "1000-001")).toMatchObject({
+      status: "ok",
+      price: 10,
+    });
   });
   it("sem preço fixo continua sem tarifa acima do último escalão", () => {
-    expect(priceMethod(method(), "PT", 31, "1000-001")).toEqual({ status: "no_rate" });
+    expect(priceMethod(method(), "PT", 31, "1000-001")).toEqual({
+      status: "no_rate",
+    });
   });
 });
 
@@ -50,7 +60,16 @@ describe("portes grátis", () => {
   const price = (subtotal: number) =>
     quoteStoreShipping({
       methods: [method()],
-      lines: [{ productId: "p", name: "P", quantity: 1, weightGrossKg: 1, weightKg: null, requiresShipping: true }],
+      lines: [
+        {
+          productId: "p",
+          name: "P",
+          quantity: 1,
+          weightGrossKg: 1,
+          weightKg: null,
+          requiresShipping: true,
+        },
+      ],
       country: "PT",
       postalCode: "1000-001",
       subtotalForFreeShipping: subtotal,
@@ -65,16 +84,31 @@ describe("portes grátis", () => {
     expect(
       advertisedFreeShipping([
         method(),
-        method({ name: "Montagem", service_type: "assembly", free_shipping_threshold: 10 }),
-        method({ name: "Só cabos", free_shipping_threshold: 20, applies_to: { category_ids: ["c"] } }),
+        method({
+          name: "Montagem",
+          service_type: "assembly",
+          free_shipping_threshold: 10,
+        }),
+        method({
+          name: "Só cabos",
+          free_shipping_threshold: 20,
+          applies_to: { category_ids: ["c"] },
+        }),
         method({ name: "Ilhas", free_shipping_threshold: null }),
       ]),
     ).toEqual({ threshold: 100, methodName: "Envio Portugal Continental" });
-    expect(advertisedFreeShipping([method({ free_shipping_threshold: 0 })])).toBeNull();
+    expect(
+      advertisedFreeShipping([method({ free_shipping_threshold: 0 })]),
+    ).toBeNull();
   });
 });
 
 it("cheapestTransport ignora a recolha", () => {
-  expect(cheapestTransport([{ price: 0, serviceType: "pickup" }, { price: 9.35, serviceType: "transport" }])?.price).toBe(9.35);
+  expect(
+    cheapestTransport([
+      { price: 0, serviceType: "pickup" },
+      { price: 9.35, serviceType: "transport" },
+    ])?.price,
+  ).toBe(9.35);
   expect(cheapestTransport([])).toBeNull();
 });
