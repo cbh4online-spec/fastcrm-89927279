@@ -121,7 +121,7 @@ export interface RampInfo { limit: number; nextLimit: number; canRaise: boolean;
  * O servidor volta a validar tudo (`whatsapp_send_ramp_raise`). `null` sem subida em curso.
  */
 export function rampInfo(h: Pick<SendHealthOk, "ramp_limit" | "ramp_next_raise_at" | "new_daily_limit" | "started_7d" | "replied_7d" | "paused">, now: Date = new Date()): RampInfo | null {
-  if (typeof h.ramp_limit !== "number") return null;
+  if (typeof h.ramp_limit !== "number" || h.ramp_limit >= h.new_daily_limit) return null;
   const nextLimit = Math.min(h.ramp_limit + RAMP_STEP, h.new_daily_limit);
   const rate = responseRate(h.started_7d, h.replied_7d);
   const due = !h.ramp_next_raise_at || new Date(h.ramp_next_raise_at).getTime() <= now.getTime();
@@ -137,6 +137,12 @@ export function rampInfo(h: Pick<SendHealthOk, "ramp_limit" | "ramp_next_raise_a
 }
 
 export const isRiskyNewLimit = (limit: number): boolean => limit > NEW_LIMIT_RISK_ABOVE;
+
+/** Only an indefinite restriction/automatic pause has already recorded the recovery requirement. */
+export function restrictionAlreadyRecorded(h: Pick<SendStatusOk, "paused" | "paused_indefinitely" | "pause_source">): boolean {
+  return h.paused && h.paused_indefinitely && typeof h.pause_source === "string"
+    && (h.pause_source === "restriction" || h.pause_source.startsWith("auto_"));
+}
 
 export interface LimitsInput { newDailyLimit: number; newMinGapMinutes: number; coldGapDays: number; followupDailyLimit: number }
 /** Valida os limites antes de os enviar (o servidor volta a validar). Devolve o erro ou `null`. */

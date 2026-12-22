@@ -2094,6 +2094,13 @@
       "when": 1797942782443,
       "tag": "0298_sequence_step_variants",
       "breakpoints": true
+    },
+    {
+      "idx": 299,
+      "version": "7",
+      "when": 1797944192503,
+      "tag": "0299_whatsapp_pause_review_safety",
+      "breakpoints": true
     }
   ]
 }

@@ -19,7 +19,7 @@ import {
   usePauseWhatsAppSends, useRaiseWhatsAppRamp, useResumeWhatsAppSends, useUpdateWhatsAppSendLimits, useWhatsAppSendHealth,
 } from "@/hooks/useWhatsAppSendControl";
 import {
-  effectiveNewLimit, formatLisbon, isRiskyNewLimit, rampInfo, LIMIT_RANGES, PAUSE_DURATIONS, pauseSummary, pauseUntil, RECOVERY_STEPS, responseRate,
+  effectiveNewLimit, formatLisbon, isRiskyNewLimit, rampInfo, restrictionAlreadyRecorded, LIMIT_RANGES, PAUSE_DURATIONS, pauseSummary, pauseUntil, RECOVERY_STEPS, responseRate,
   SEND_CONTROL_ENFORCED, validateLimits, type PauseDuration, type SendHealthOk,
 } from "@/lib/whatsapp/sendControl";
 
@@ -167,7 +167,7 @@ export function WhatsAppNumberHealthPanel() {
       </CardContent>
 
       <PauseDialog open={pauseOpen} onOpenChange={setPauseOpen} />
-      <RestrictedDialog open={restrictedOpen} onOpenChange={setRestrictedOpen} alreadyPaused={data.paused && data.paused_indefinitely} />
+      <RestrictedDialog open={restrictedOpen} onOpenChange={setRestrictedOpen} alreadyPaused={restrictionAlreadyRecorded(data)} />
       {limitsOpen && <LimitsDialog open onOpenChange={setLimitsOpen} health={data} />}
       <AlertDialog open={raiseOpen} onOpenChange={setRaiseOpen}>
         <AlertDialogContent>

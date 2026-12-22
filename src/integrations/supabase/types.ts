@@ -110096,6 +110096,7 @@ export type Database = {
       }
       whatsapp_optouts: {
         Row: {
+          auto_pause_signal: boolean
           created_at: string
           id: string
           phone: string
@@ -110105,6 +110106,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          auto_pause_signal?: boolean
           created_at?: string
           id?: string
           phone: string
@@ -110113,6 +110115,7 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          auto_pause_signal?: boolean
           created_at?: string
           id?: string
           phone?: string

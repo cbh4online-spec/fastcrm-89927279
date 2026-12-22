@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isRiskyNewLimit, nextFreeSlot, parseSendHealth, parseSendPreview, pauseSummary, pauseUntil, previewLine,
-  effectiveNewLimit, rampInfo, responseRate, validateLimits,
+  effectiveNewLimit, rampInfo, restrictionAlreadyRecorded, responseRate, validateLimits,
 } from "./sendControl";
 
 const ok = {
@@ -25,6 +25,13 @@ describe("leitura do estado", () => {
 
 describe("pausa", () => {
   const now = new Date("2026-12-22T11:00:00Z");
+  it("uma pausa manual não dispensa registar a restrição", () => {
+    const paused = { paused: true, paused_indefinitely: true };
+    expect(restrictionAlreadyRecorded({ ...paused, pause_source: "manual" })).toBe(false);
+    expect(restrictionAlreadyRecorded({ ...paused, pause_source: "restriction" })).toBe(true);
+    expect(restrictionAlreadyRecorded({ ...paused, pause_source: "auto_no_delivery" })).toBe(true);
+    expect(restrictionAlreadyRecorded({ ...paused, paused_indefinitely: false, pause_source: "restriction" })).toBe(false);
+  });
   it("24 horas, 3 dias, 7 dias ou até retomar", () => {
     expect(pauseUntil("24h", now)).toBe("2026-12-23T11:00:00.000Z");
     expect(pauseUntil("3d", now)).toBe("2026-12-25T11:00:00.000Z");
@@ -110,5 +117,7 @@ describe("subida gradual", () => {
 
   it("nunca propõe mais do que o limite definido", () => {
     expect(rampInfo({ ...base, ramp_limit: 15, new_daily_limit: 18 }, now)?.nextLimit).toBe(18);
+    expect(rampInfo({ ...base, ramp_limit: 15, new_daily_limit: 15 }, now)).toBeNull();
+    expect(rampInfo({ ...base, ramp_limit: 15, new_daily_limit: 10 }, now)).toBeNull();
   });
 });
