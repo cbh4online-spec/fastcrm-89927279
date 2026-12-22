@@ -7,18 +7,28 @@ import { Label } from "@/components/ui/label";
 import { Bell, Loader2, Save } from "lucide-react";
 import { useUpdateRenewalContract } from "@/hooks/useRenewals";
 import { toast } from "sonner";
+import type { RenewalAlertPreferences } from "@/types/renewal";
 
-interface AlertSettings {
+type AlertSettings = RenewalAlertPreferences & {
   thresholds: number[];
   notify_user: boolean;
   notify_client: boolean;
-}
+};
 
 const DEFAULT_SETTINGS: AlertSettings = {
   thresholds: [30, 15, 7, 1],
   notify_user: true,
   notify_client: false,
 };
+
+// Há contratos importados só com parte das definições: o que falta usa os valores por omissão, e os campos
+// que não aparecem neste cartão são mantidos ao guardar.
+const complete = (saved: RenewalAlertPreferences | null): AlertSettings => ({
+  ...saved,
+  thresholds: saved?.thresholds ?? DEFAULT_SETTINGS.thresholds,
+  notify_user: saved?.notify_user ?? DEFAULT_SETTINGS.notify_user,
+  notify_client: saved?.notify_client ?? DEFAULT_SETTINGS.notify_client,
+});
 
 const THRESHOLD_OPTIONS = [
   { value: 30, label: "30 dias antes" },
@@ -30,16 +40,18 @@ const THRESHOLD_OPTIONS = [
 
 interface RenewalAlertSettingsProps {
   contractId: string;
-  alertSettings: AlertSettings | null;
+  alertSettings: RenewalAlertPreferences | null;
 }
 
 export function RenewalAlertSettings({ contractId, alertSettings }: RenewalAlertSettingsProps) {
-  const [settings, setSettings] = useState<AlertSettings>(alertSettings || DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<AlertSettings>(() =>
+    complete(alertSettings),
+  );
   const updateContract = useUpdateRenewalContract();
   const [hasChanges, setHasChanges] = useState(false);
 
   useEffect(() => {
-    setSettings(alertSettings || DEFAULT_SETTINGS);
+    setSettings(complete(alertSettings));
     setHasChanges(false);
   }, [alertSettings]);
 
@@ -55,12 +67,11 @@ export function RenewalAlertSettings({ contractId, alertSettings }: RenewalAlert
     updateContract.mutate(
       { id: contractId, alert_settings: settings } as any,
       {
-        onSuccess: () => {
-          setHasChanges(false);
-          toast.success("Configuração de alertas guardada");
-        },
-      }
-    );
+      onSuccess: () => {
+        setHasChanges(false);
+        toast.success("Configuração de alertas guardada");
+      },
+    });
   };
 
   return (
@@ -90,7 +101,9 @@ export function RenewalAlertSettings({ contractId, alertSettings }: RenewalAlert
         <div className="space-y-3 pt-2 border-t">
           <Label className="text-xs text-muted-foreground">Destinatários:</Label>
           <div className="flex items-center justify-between">
-            <Label htmlFor="notify-user" className="text-sm">Notificar utilizador (owner)</Label>
+            <Label htmlFor="notify-user" className="text-sm">
+              Notificar responsável
+            </Label>
             <Switch
               id="notify-user"
               checked={settings.notify_user}
@@ -109,7 +122,11 @@ export function RenewalAlertSettings({ contractId, alertSettings }: RenewalAlert
 
         {hasChanges && (
           <Button size="sm" onClick={handleSave} disabled={updateContract.isPending} className="w-full">
-            {updateContract.isPending ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-2 h-3.5 w-3.5" />}
+            {updateContract.isPending ? (
+              <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Save className="mr-2 h-3.5 w-3.5" />
+            )}
             Guardar Alertas
           </Button>
         )}

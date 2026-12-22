@@ -3,6 +3,7 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { invalidateRenewals } from "@/lib/renewals/stripeSync";
 import type { RenewalContract, RenewalItem, CreateRenewalContractInput, CreateRenewalItemInput } from "@/types/renewal";
 
 // ---- Contracts ----
@@ -86,7 +87,8 @@ export function useCreateRenewalContract() {
         contract_id: data.id,
         event_type: "created" as any,
         payload_json: { source_type: input.source_type || "manual" },
-      }]);
+        },
+      ]);
 
       return data;
     },
@@ -121,6 +123,7 @@ export function useUpdateRenewalContract() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["renewal-contracts"] });
+      queryClient.invalidateQueries({ queryKey: ["renewal-alerts"] });
       queryClient.invalidateQueries({ queryKey: ["renewal-contract", data.id] });
       toast.success("Contrato atualizado");
     },
@@ -172,6 +175,7 @@ export function useCreateRenewalItem() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["renewal-items", data.contract_id] });
       queryClient.invalidateQueries({ queryKey: ["renewal-contracts"] });
+      queryClient.invalidateQueries({ queryKey: ["renewal-alerts"] });
       toast.success("Item adicionado");
     },
     onError: () => toast.error("Erro ao adicionar item"),
@@ -200,6 +204,7 @@ export function useUpdateRenewalItem() {
       queryClient.invalidateQueries({ queryKey: ["renewal-items", data.contract_id] });
       queryClient.invalidateQueries({ queryKey: ["renewal-contract"] });
       queryClient.invalidateQueries({ queryKey: ["renewal-contracts"] });
+      queryClient.invalidateQueries({ queryKey: ["renewal-alerts"] });
       toast.success("Item atualizado");
     },
     onError: () => toast.error("Erro ao atualizar item"),
@@ -226,6 +231,7 @@ export function useDeleteRenewalItem() {
       queryClient.invalidateQueries({ queryKey: ["renewal-items", data.contractId] });
       queryClient.invalidateQueries({ queryKey: ["renewal-contract"] });
       queryClient.invalidateQueries({ queryKey: ["renewal-contracts"] });
+      queryClient.invalidateQueries({ queryKey: ["renewal-alerts"] });
       toast.success("Item removido");
     },
     onError: () => toast.error("Erro ao remover item"),
@@ -239,32 +245,56 @@ export function useConfirmRenewal() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (contractId: string) => {
+    mutationFn: async ({
+      contractId,
+      nextRenewalDate,
+    }: {
+      contractId: string;
+      nextRenewalDate?: string | undefined;
+    }) => {
       if (!currentWorkspace) throw new Error("Workspace not available");
 
       const { data, error } = await supabase.functions.invoke("generate-renewal-invoice", {
-        body: { contract_id: contractId, workspace_id: currentWorkspace.id },
-      });
+          body: {
+            contract_id: contractId,
+            workspace_id: currentWorkspace.id,
+            ...(nextRenewalDate ? { next_renewal_date: nextRenewalDate } : {}),
+          },
+        },
+      );
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      return data as { success: boolean; invoice_id: string; invoice_number: string; total: number; next_renewal_date: string };
+      return data as {
+        success: boolean;
+        invoice_id: string;
+        invoice_number: string;
+        total: number;
+        currency?: string;
+        next_renewal_date: string;
+      };
     },
-    onSuccess: (data, contractId) => {
-      queryClient.invalidateQueries({ queryKey: ["renewal-contracts"] });
-      queryClient.invalidateQueries({ queryKey: ["renewal-contract", contractId] });
-      queryClient.invalidateQueries({ queryKey: ["renewal-events", contractId] });
-      queryClient.invalidateQueries({ queryKey: ["invoices"] });
-      toast.success(`Renovação confirmada — Fatura ${data.invoice_number} criada`, {
+    onSuccess: (data) => {
+      invalidateRenewals(queryClient);
+      const total = new Intl.NumberFormat("pt-PT", {
+        style: "currency",
+        currency: data.currency || "EUR",
+      }).format(data.total);
+      toast.success(
+        `Renovação confirmada: fatura ${data.invoice_number} de ${total}`,
+        {
         action: {
           label: "Ver Faturas",
           onClick: () => window.location.assign("/dashboard/invoices"),
         },
-      });
+        },
+      );
     },
     onError: (e) => {
       console.error("[useConfirmRenewal]", e);
-      toast.error("Erro ao confirmar renovação");
+      toast.error("Não foi possível confirmar a renovação", {
+        description: e instanceof Error ? e.message : undefined,
+      });
     },
   });
 }

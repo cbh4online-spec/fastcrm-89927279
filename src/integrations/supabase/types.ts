@@ -142,6 +142,78 @@ export type Database = {
           },
         ]
       }
+      academy_intake_events: {
+        Row: {
+          contact_id: string | null
+          created_at: string
+          event: string
+          external_id: string
+          id: string
+          lead_id: string | null
+          occurred_at: string | null
+          result: Json | null
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_id?: string | null
+          created_at?: string
+          event: string
+          external_id: string
+          id?: string
+          lead_id?: string | null
+          occurred_at?: string | null
+          result?: Json | null
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          contact_id?: string | null
+          created_at?: string
+          event?: string
+          external_id?: string
+          id?: string
+          lead_id?: string | null
+          occurred_at?: string | null
+          result?: Json | null
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_intake_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academy_intake_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "academy_intake_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academy_intake_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       account_brief_account_sources: {
         Row: {
           account_id: string
@@ -85529,6 +85601,7 @@ export type Database = {
           start_date: string
           status: Database["public"]["Enums"]["renewal_contract_status"]
           stripe_customer_id: string | null
+          stripe_state: Json | null
           stripe_subscription_id: string | null
           total_mrr: number
           updated_at: string
@@ -85558,6 +85631,7 @@ export type Database = {
           start_date?: string
           status?: Database["public"]["Enums"]["renewal_contract_status"]
           stripe_customer_id?: string | null
+          stripe_state?: Json | null
           stripe_subscription_id?: string | null
           total_mrr?: number
           updated_at?: string
@@ -85586,6 +85660,7 @@ export type Database = {
           start_date?: string
           status?: Database["public"]["Enums"]["renewal_contract_status"]
           stripe_customer_id?: string | null
+          stripe_state?: Json | null
           stripe_subscription_id?: string | null
           total_mrr?: number
           updated_at?: string
@@ -86196,6 +86271,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      renewal_webhook_events: {
+        Row: {
+          event_type: string
+          last_error: string | null
+          processed_at: string | null
+          received_at: string
+          stripe_event_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_type: string
+          last_error?: string | null
+          processed_at?: string | null
+          received_at?: string
+          stripe_event_id: string
+        }
+        Update: {
+          event_type?: string
+          last_error?: string | null
+          processed_at?: string | null
+          received_at?: string
+          stripe_event_id?: string
+        }
+        Relationships: []
       }
       rental_contract_events: {
         Row: {
@@ -122084,6 +122184,24 @@ export type Database = {
           p_workspace_id: string
         }
         Returns: boolean
+      }
+      renewal_apply_period: {
+        Args: {
+          p_contract_id: string
+          p_next_renewal_date: string
+          p_paid: boolean
+        }
+        Returns: number
+      }
+      renewal_interval_months: {
+        Args: {
+          p_interval: Database["public"]["Enums"]["renewal_interval_type"]
+        }
+        Returns: number
+      }
+      renewal_recalculate_contract_value: {
+        Args: { p_contract_id: string }
+        Returns: undefined
       }
       renewal_register_manual_payment: {
         Args: {

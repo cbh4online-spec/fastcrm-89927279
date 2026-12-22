@@ -2101,6 +2101,20 @@
       "when": 1797944192503,
       "tag": "0299_whatsapp_pause_review_safety",
       "breakpoints": true
+    },
+    {
+      "idx": 300,
+      "version": "7",
+      "when": 1797952950674,
+      "tag": "0300_academy_intake_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 301,
+      "version": "7",
+      "when": 1797953200000,
+      "tag": "0301_renewal_items_follow_contract",
+      "breakpoints": true
     }
   ]
 }

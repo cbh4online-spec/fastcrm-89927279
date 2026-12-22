@@ -230,3 +230,14 @@
 - [ ] Página de definições corta o conteúdo à direita (já acontecia antes do painel; vê-se pior no telemóvel).
 - [ ] A sequência «Pharliss — primeiro contacto» tem os passos de WhatsApp em modo manual desde 22/12 às 11h13 (alterado pelo assistente do dono): reativar a sequência não volta a enviar sozinho.
 - [ ] Decidir se as 3 mensagens pendentes na fila do assistente também ficam paradas.
+
+## Renovações e Stripe (22/12/2026)
+- [x] Itens acompanham a data do contrato, valor conta itens em atraso, sincronização única com o Stripe, avisos do Stripe sem cancelamentos nem emails, alertas só de contratos ativos (migração 0301, aplicada a 22/12/2026).
+- [ ] Publicar pela ordem de `docs/renovacoes-stripe.md`: migração, funções, site, sincronizar, corrigir valores.
+- [ ] Tarefa diária das renovações com agendamento confirmado e chave de avisos própria por workspace.
+
+## Leads da myMIA Academy no myMYA Hub (pedido 2026-12-22)
+- [x] Recetor `/api/public/academy-lead-intake` (assinatura, validação, etiquetas, repetição, consentimento) com 25 testes.
+- [ ] Preencher o segredo `ACADEMY_INTAKE_SECRET` aqui e na myMIA Academy (depende do dono).
+- [ ] Publicar o site para o endereço existir em fastcrm.metodopare.ai (depende do dono).
+- [ ] Testar um pedido real assinado depois do segredo e da publicação.
