@@ -45,7 +45,8 @@ export function CustomDomainGuard({ children }: { children: ReactNode }) {
     };
   }, [hostname, platform]);
 
-  if (platform) return <PlatformStoreRedirect>{children}</PlatformStoreRedirect>;
+  if (platform)
+    return <PlatformStoreRedirect>{children}</PlatformStoreRedirect>;
   if (store === undefined) return null;
   if (store && !isCustomDomainPathAllowed(pathname, store.slug, store.workspaceId)) {
     return <Navigate to={`/store/${store.slug}`} replace />;
