@@ -10,6 +10,7 @@
  * (`storeMetaPixel`, com consentimento); fora delas vão para o pixel do FastCRM.
  */
 import { safeRandomId } from "@/lib/browser/safeBrowser";
+import { readStoreConsent } from "@/lib/store/storeConsent";
 import {
   isStoreLocation,
   trackStoreMetaEvent,
@@ -27,6 +28,7 @@ const inStore = () =>
 function pushGA4(eventName: string, params: Record<string, unknown>) {
   if (typeof window === "undefined") return;
   if (inStore()) {
+    if (readStoreConsent()?.analytics !== true) return;
     // A loja não carrega o Tag Manager do FastCRM: o evento vai direto ao GA4, se foi aceite.
     const w = window as unknown as {
       __fcGALoaded?: boolean;

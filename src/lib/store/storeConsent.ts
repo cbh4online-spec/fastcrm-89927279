@@ -11,10 +11,22 @@ export interface StoreConsent {
   marketing: boolean;
 }
 
+/**
+ * Cada loja guarda a sua resposta: no domínio do FastCRM há várias lojas e aceitar numa não vale
+ * para outra. Fora de /store/* é a resposta do site do FastCRM. O script do GA4 em `__root.tsx`
+ * lê a mesma chave.
+ */
+export function storeConsentKey(pathname = window.location.pathname): string {
+  const slug = /^\/store\/([^/]+)/.exec(pathname)?.[1];
+  return slug ? `${CONSENT_KEY}:${slug}` : CONSENT_KEY;
+}
+
 /** null = o visitante ainda não respondeu. */
 export function readStoreConsent(): StoreConsent | null {
   try {
-    const parsed = JSON.parse(safeStorageGet("local", CONSENT_KEY) ?? "null");
+    const parsed = JSON.parse(
+      safeStorageGet("local", storeConsentKey()) ?? "null",
+    );
     return parsed && typeof parsed === "object"
       ? (parsed as StoreConsent)
       : null;
@@ -54,7 +66,7 @@ function clearRefusedIdentifiers(consent: StoreConsent): void {
 
 /** Guarda a escolha e avisa quem depende dela, sem ser preciso recarregar a página. */
 export function writeStoreConsent(consent: StoreConsent): void {
-  safeStorageSet("local", CONSENT_KEY, JSON.stringify(consent));
+  safeStorageSet("local", storeConsentKey(), JSON.stringify(consent));
   clearRefusedIdentifiers(consent);
   window.dispatchEvent(
     new CustomEvent<StoreConsent>(CONSENT_EVENT, { detail: consent }),

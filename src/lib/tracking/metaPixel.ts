@@ -5,6 +5,7 @@
 type Fbq = NonNullable<Window["fbq"]> & { disablePushState?: boolean };
 
 const initialised = new Set<string>();
+let revoked = false;
 
 function ensureFbq(): Fbq {
   if (window.fbq) return window.fbq as Fbq;
@@ -31,11 +32,28 @@ function ensureFbq(): Fbq {
 /** Chamar só com consentimento de marketing. */
 export function initMetaPixel(pixelId: string): void {
   const fbq = ensureFbq();
+  if (revoked) {
+    revoked = false;
+    fbq("consent", "grant");
+  }
   if (initialised.has(pixelId)) return;
   initialised.add(pixelId);
   // Só os eventos que enviamos: nada de cliques nem de textos da página recolhidos sozinhos.
   fbq("set", "autoConfig", false, pixelId);
   fbq("init", pixelId);
+}
+
+/** O consentimento foi retirado: apaga o que o script ainda não enviou e suspende o pixel. */
+export function revokeMetaPixel(): void {
+  const fbq = window.fbq;
+  if (!initialised.size || typeof fbq !== "function") return;
+  if (Array.isArray(fbq.queue))
+    fbq.queue = (fbq.queue as unknown[][]).filter(
+      ([command]) => command !== "trackSingle",
+    );
+  if (revoked) return;
+  revoked = true;
+  fbq("consent", "revoke");
 }
 
 /** Não faz nada enquanto este pixel não tiver sido iniciado. */

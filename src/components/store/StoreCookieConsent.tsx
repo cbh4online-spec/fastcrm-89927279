@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { Link } from "@/lib/router-compat";
+import { Link, useLocation } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Cookie } from "lucide-react";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
 import { EMPTY_STORE_POLICIES, storeLegalLinks } from "@/lib/store/storePolicies";
-import { onOpenStoreCookiePreferences, readStoreConsent, writeStoreConsent, type StoreConsent } from "@/lib/store/storeConsent";
+import { onOpenStoreCookiePreferences, readStoreConsent, storeConsentKey, writeStoreConsent, type StoreConsent } from "@/lib/store/storeConsent";
 
 function storeConsent(state: StoreConsent) {
   writeStoreConsent(state);
@@ -23,13 +23,14 @@ export function StoreCookieConsent({ storeSlug }: { storeSlug?: string | undefin
   const { workspaceId } = useResolveStoreWorkspace(storeSlug);
   const { data: policyData } = usePublicStorePolicies(storeSlug ? workspaceId : null);
   const legalLinks = storeLegalLinks(storeSlug, policyData?.policies ?? EMPTY_STORE_POLICIES);
+  const consentKey = storeConsentKey(useLocation().pathname);
   const [visible, setVisible] = useState(false);
   const [showCustom, setShowCustom] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
 
   useEffect(() => {
-    if (!readStoreConsent()) setVisible(true);
+    setVisible(!readStoreConsent());
     // «Gerir cookies»: reabre o aviso com a escolha atual para a poder mudar ou retirar.
     return onOpenStoreCookiePreferences(() => {
       const current = readStoreConsent();
@@ -38,7 +39,7 @@ export function StoreCookieConsent({ storeSlug }: { storeSlug?: string | undefin
       setShowCustom(true);
       setVisible(true);
     });
-  }, []);
+  }, [consentKey]);
 
   const handleAcceptAll = () => {
     storeConsent({ value: "accepted", analytics: true, marketing: true });
