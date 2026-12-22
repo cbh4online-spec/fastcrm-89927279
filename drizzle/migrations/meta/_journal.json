@@ -2115,6 +2115,13 @@
       "when": 1797953200000,
       "tag": "0301_renewal_items_follow_contract",
       "breakpoints": true
+    },
+    {
+      "idx": 302,
+      "version": "7",
+      "when": 1797959390970,
+      "tag": "0302_store_meta_tracking",
+      "breakpoints": true
     }
   ]
 }

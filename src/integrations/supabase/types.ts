@@ -95814,6 +95814,54 @@ export type Database = {
           },
         ]
       }
+      store_meta_credentials: {
+        Row: {
+          capi_token: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          capi_token: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          capi_token?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_meta_credentials_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_meta_credentials_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "store_meta_credentials_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_meta_credentials_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_offer_redemptions: {
         Row: {
           ai_offer_id: string | null
@@ -96132,6 +96180,79 @@ export type Database = {
           },
           {
             foreignKeyName: "store_order_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_order_meta_signals: {
+        Row: {
+          created_at: string
+          error: string | null
+          fbc: string | null
+          fbp: string | null
+          order_id: string
+          sent_at: string | null
+          source_url: string | null
+          user_agent: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error?: string | null
+          fbc?: string | null
+          fbp?: string | null
+          order_id: string
+          sent_at?: string | null
+          source_url?: string | null
+          user_agent?: string | null
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          fbc?: string | null
+          fbp?: string | null
+          order_id?: string
+          sent_at?: string | null
+          source_url?: string | null
+          user_agent?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_order_meta_signals_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "store_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_order_meta_signals_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_order_meta_signals_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "store_order_meta_signals_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_order_meta_signals_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces_public"
@@ -120799,6 +120920,14 @@ export type Database = {
         Returns: string
       }
       get_source_priority: { Args: { source_type: string }; Returns: number }
+      get_store_meta_tracking: {
+        Args: { p_workspace_id: string }
+        Returns: Json
+      }
+      get_store_order_purchase_signal: {
+        Args: { p_order_id: string }
+        Returns: Json
+      }
       get_table_details: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -122529,6 +122658,14 @@ export type Database = {
       set_default_vibe_profile: {
         Args: { p_profile_id: string; p_workspace_id: string }
         Returns: undefined
+      }
+      set_store_meta_tracking: {
+        Args: {
+          p_capi_token?: string
+          p_pixel_id: string
+          p_workspace_id: string
+        }
+        Returns: Json
       }
       set_store_visitor_score: {
         Args: { p_score: number; p_session_id: string; p_workspace_id: string }
