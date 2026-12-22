@@ -9,6 +9,9 @@
 // configurada. Quando falta um dado (peso, destino, zona ou escalão de peso),
 // a função devolve o que falta em vez de inventar um valor.
 
+/** Código postal do Continente usado quando ainda não se conhece a morada (feeds, ficha de produto). */
+export const REFERENCE_POSTAL_CODE_PT = "1000-001";
+
 export interface ShippingWeightRule {
   min_weight: number;
   max_weight: number;
@@ -256,8 +259,8 @@ export function methodNeedsPostalCode(method: ShippingMethodConfig, country: str
  * - Método sem zonas ativas: preço base para qualquer destino (como diz a
  *   página de definições: «Sem zonas — será usado o preço base»).
  * - Método com zonas: só serve os países dessas zonas. Na zona, os escalões de
- *   peso têm prioridade; sem escalões usa o preço fixo da zona; sem nenhum dos
- *   dois usa o preço base do método.
+ *   peso têm prioridade; sem escalões, ou com um peso fora deles, usa o preço
+ *   fixo da zona; sem escalões nem preço fixo usa o preço base do método.
  */
 export function priceMethod(
   method: ShippingMethodConfig,
@@ -271,11 +274,13 @@ export function priceMethod(
   if (found.status !== "ok") return { status: "not_served" };
   const zone = found.zone;
   const rules = zone.weight_rules || [];
+  const hasFlatPrice = zone.flat_price !== null && zone.flat_price !== undefined;
   if (rules.length > 0) {
     const p = priceForWeight(rules, weightKg);
-    return p === null ? { status: "no_rate" } : { status: "ok", price: p, zoneName: zone.name };
+    if (p !== null) return { status: "ok", price: p, zoneName: zone.name };
+    if (!hasFlatPrice) return { status: "no_rate" };
   }
-  if (zone.flat_price !== null && zone.flat_price !== undefined) {
+  if (hasFlatPrice) {
     return { status: "ok", price: Number(zone.flat_price), zoneName: zone.name };
   }
   return { status: "ok", price: Number(method.base_price) || 0, zoneName: zone.name };
@@ -384,7 +389,7 @@ export function quoteStoreShipping(params: {
 
   const freeFor = (m: ShippingMethodConfig, price: number) => {
     const threshold = m.free_shipping_threshold === null || m.free_shipping_threshold === undefined ? null : Number(m.free_shipping_threshold);
-    const free = threshold !== null && threshold > 0 && params.subtotalForFreeShipping >= threshold;
+    const free = threshold !== null && threshold > 0 && round2(params.subtotalForFreeShipping) >= threshold;
     return { price: free ? 0 : round2(price), freeShippingApplied: free && price > 0 };
   };
 
@@ -480,6 +485,30 @@ export function quoteStoreShipping(params: {
     base.issues.push({ code: "no_rate_for_weight", country, totalWeightKg: totalWeightKg ?? 0, methods: noRate });
   }
   return base;
+}
+
+/** Opção de transporte mais barata (a recolha não conta). */
+export function cheapestTransport<T extends { price: number; serviceType?: string | undefined }>(options: T[]): T | null {
+  const transport = options.filter((o) => o.serviceType !== "pickup");
+  return transport.length === 0 ? null : transport.reduce((a, b) => (b.price < a.price ? b : a));
+}
+
+/**
+ * Portes grátis a anunciar na loja: o limiar mais baixo dos métodos de transporte ativos que
+ * servem todos os produtos. Devolve o método porque o limiar só vale para ele (ex.: Continente).
+ */
+export function advertisedFreeShipping(
+  methods: Array<Pick<ShippingMethodConfig, "name" | "free_shipping_threshold" | "service_type" | "applies_to">>,
+): { threshold: number; methodName: string } | null {
+  let best: { threshold: number; methodName: string } | null = null;
+  for (const m of methods) {
+    const threshold = Number(m.free_shipping_threshold);
+    if (methodServiceType(m) !== "transport" || !(threshold > 0)) continue;
+    const r = parseAppliesTo(m.applies_to);
+    if (r.availabilityModes.length + r.productTypes.length + r.categoryIds.length > 0) continue;
+    if (!best || threshold < best.threshold) best = { threshold, methodName: m.name.trim() };
+  }
+  return best;
 }
 
 /** Texto para o cliente da loja, em português de Portugal. */
