@@ -36,6 +36,11 @@ import { useCategoryAIAssistant } from "@/hooks/useCategoryAIAssistant";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { CostInput, type CostMode, type CostBase } from "./CostInput";
+import { CategoryPageContentFields } from "./CategoryPageContentFields";
+import {
+  parseCategoryFaq,
+  type CategoryFaqItem,
+} from "@/lib/store/storeCategoryContent";
 import { TrendingUp, AlertTriangle } from "lucide-react";
 import {
   AlertDialog,
@@ -110,6 +115,10 @@ export function CategoryDialog({ open, onOpenChange, category, defaultParentId =
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [appliedSuggestions, setAppliedSuggestions] = useState<Set<string>>(new Set());
 
+  // --- Texto e perguntas da página da categoria na loja ---
+  const [pageContent, setPageContent] = useState("");
+  const [pageFaq, setPageFaq] = useState<CategoryFaqItem[]>([]);
+
   // --- Cost defaults state ---
   const [directCost, setDirectCost] = useState<CostState>(emptyCost("value"));
   const [opCost, setOpCost] = useState<CostState>(emptyCost("value", "price"));
@@ -146,6 +155,8 @@ export function CategoryDialog({ open, onOpenChange, category, defaultParentId =
         variant_display_mode: (category as any).variant_display_mode ?? "grouped",
       });
       setPreviewImage(category.image_url || null);
+      setPageContent(category.page_content ?? "");
+      setPageFaq(parseCategoryFaq(category.page_faq));
       setDirectCost({
         value: category.default_direct_cost?.toString() ?? "",
         mode: (category.default_direct_cost_mode as CostMode) ?? "value",
@@ -180,6 +191,8 @@ export function CategoryDialog({ open, onOpenChange, category, defaultParentId =
         variant_display_mode: "grouped",
       });
       setPreviewImage(null);
+      setPageContent("");
+      setPageFaq([]);
       setTheme("");
       setAppliedSuggestions(new Set());
       setDirectCost(emptyCost("value"));
@@ -216,10 +229,16 @@ export function CategoryDialog({ open, onOpenChange, category, defaultParentId =
   const onSubmit = async (data: CategoryFormData) => {
     try {
       const costDefaults = buildCostDefaults();
+      const faq = parseCategoryFaq(pageFaq);
+      const pageFields = {
+        page_content: pageContent.trim() || null,
+        page_faq: faq.length ? faq : null,
+      };
       if (isEditing && category) {
         await updateCategory.mutateAsync({
           id: category.id,
           ...data,
+          ...pageFields,
           ...costDefaults,
         });
       } else {
@@ -232,6 +251,7 @@ export function CategoryDialog({ open, onOpenChange, category, defaultParentId =
           store_visible: data.store_visible,
           parent_id: data.parent_id,
           variant_display_mode: data.variant_display_mode,
+          ...pageFields,
           ...costDefaults,
         });
       }
@@ -756,6 +776,13 @@ export function CategoryDialog({ open, onOpenChange, category, defaultParentId =
                 />
               </div>
             </div>
+
+            <CategoryPageContentFields
+              content={pageContent}
+              onContentChange={setPageContent}
+              faq={pageFaq}
+              onFaqChange={setPageFaq}
+            />
 
             {/* ===== Custos por defeito ===== */}
             <Card className="p-4 space-y-4 border-dashed">

@@ -76,6 +76,8 @@ import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { useC2CStorefrontProducts } from "@/hooks/useC2CStorefrontProducts";
 import { StoreShareButtons } from "@/components/store/StoreShareButtons";
 import { getShareUrl } from "@/utils/getShareUrl";
+import { useStoreCategoryContent } from "@/hooks/store/useStoreCategoryContent";
+import { StoreCategoryContent } from "@/components/store/storefront/StoreCategoryContent";
 import { Loader2 } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import {
@@ -272,8 +274,14 @@ export default function StorePage() {
     [infiniteData],
   );
 
+  // Texto da categoria no fim da lista: nessas páginas os produtos seguintes abrem no botão
+  // «Carregar mais», senão o carregamento automático empurrava sempre o texto para baixo.
+  const { data: categoryContent, isLoading: categoryContentLoading } =
+    useStoreCategoryContent(wsId, selectedCategory?.id);
+  const showCategoryContent = !!categoryContent && !search;
   const sentinelRef = useInfiniteScroll({
-    hasNextPage: !!hasNextPage,
+    hasNextPage:
+      !!hasNextPage && !showCategoryContent && !categoryContentLoading,
     isFetchingNextPage,
     fetchNextPage,
   });
@@ -531,6 +539,13 @@ export default function StorePage() {
               isFetchingNextPage={isFetchingNextPage}
               fetchNextPage={fetchNextPage}
             />
+
+            {showCategoryContent && selectedCategory && (
+              <StoreCategoryContent
+                content={categoryContent}
+                categoryName={selectedCategory.name}
+              />
+            )}
 
             {/* Personalized Recommendations */}
             {showHero && recentlyViewed.length > 0 && (

@@ -8,6 +8,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
+import { parseCategoryContent } from "../_shared/storeCategoryContent.ts";
 import { descendantCategoryIds, storeCategoryPath, storeCategorySlugs } from "../_shared/storeCategoryPath.ts";
 import { customDomainCandidates, isPlatformHost } from "../_shared/storeHost.ts";
 import { listedStoreProducts, type PublicFilesProduct } from "../_shared/storePublicFiles.ts";
@@ -73,6 +74,29 @@ async function loadCategories(admin: any, workspaceId: string): Promise<PageMeta
   }
   categoryCache.set(workspaceId, { at: Date.now(), rows });
   return rows;
+}
+
+/** Texto e perguntas da categoria. São um extra: se a leitura falhar, a página sai sem eles. */
+// deno-lint-ignore no-explicit-any
+async function loadCategoryContent(admin: any, workspaceId: string, categoryId: string) {
+  const { data, error } = await admin
+    .from("product_categories")
+    .select("page_content, page_faq")
+    .eq("workspace_id", workspaceId)
+    .eq("id", categoryId)
+    .maybeSingle();
+  if (error) console.error("[store-page-meta] texto da categoria", categoryId, error.message);
+  return data ? parseCategoryContent(data.page_content, data.page_faq) : null;
+}
+
+/** Categoria com as fichas e o texto próprios. */
+// deno-lint-ignore no-explicit-any
+async function categoryMeta(admin: any, store: PageMetaStore, categories: PageMetaCategory[], id: string) {
+  const [products, content] = await Promise.all([
+    loadCategoryProducts(store, categories, id),
+    loadCategoryContent(admin, store.workspace_id, id),
+  ]);
+  return buildCategoryPageMeta(store, categories, id, products, content);
 }
 
 /** Primeiras fichas à venda da categoria e das de baixo, com as regras do sitemap. */
@@ -167,14 +191,14 @@ Deno.serve(async (req) => {
       const categories = await loadCategories(admin, store.workspace_id);
       const id = findCategoryIdBySlug(store, categories, route.slug);
       meta = id
-        ? buildCategoryPageMeta(store, categories, id, await loadCategoryProducts(store, categories, id))
+        ? await categoryMeta(admin, store, categories, id)
         : buildMissingCategoryMeta(store, route.slug);
     } else {
       const categories = route.kind === "store" ? await loadCategories(admin, store.workspace_id) : [];
       // Endereço antigo (?category=<id>): a página é a da categoria, no endereço novo.
       const slug = category ? storeCategorySlugs(categories, store.workspace_id).get(category) : undefined;
       if (category && slug) {
-        meta = buildCategoryPageMeta(store, categories, category, await loadCategoryProducts(store, categories, category));
+        meta = await categoryMeta(admin, store, categories, category);
         redirect = storeCategoryPath(store.store_slug ?? "", slug);
       } else {
         meta = buildStorePageMeta(store, route, categories);

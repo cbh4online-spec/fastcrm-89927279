@@ -16,6 +16,7 @@ import {
 } from "./storeAvailability.ts";
 import { parseFaviconUrl } from "./storeFavicon.ts";
 import { formatStoreTitle } from "./storeDisplayTitle.ts";
+import type { CategoryContent, CategoryInline } from "./storeCategoryContent.ts";
 import { categoryTrail, STORE_CATEGORY_SEGMENT, storeCategoryPath, storeCategorySlugs, type CategoryPathNode } from "./storeCategoryPath.ts";
 import {
   storeCategoryPageDescription,
@@ -96,6 +97,8 @@ export interface StorePageMeta {
   heading?: string | undefined;
   /** Links que a página também mostra (categorias, produtos), para quem não corre JavaScript. */
   links?: PageMetaLink[] | undefined;
+  /** Texto e perguntas da categoria, iguais aos da página. */
+  content?: CategoryContent | null | undefined;
   /** 404 = a página não existe; ausente = 200. */
   status?: 404 | undefined;
 }
@@ -195,6 +198,7 @@ export function buildCategoryPageMeta(
   categories: PageMetaCategory[],
   categoryId: string,
   products: Array<{ id: string; name: string | null; store_slug: string | null }>,
+  content: CategoryContent | null = null,
 ): StorePageMeta | null {
   const base = storePublicBase(store);
   const home = buildStorePageMeta(store, { kind: "store" });
@@ -221,6 +225,7 @@ export function buildCategoryPageMeta(
     robots: products.length ? null : "noindex,follow",
     jsonLd: [breadcrumb([{ name: storeName, url: base.storeUrl }, ...trail])],
     links: [...trail.slice(0, -1), ...subcategories.map(nav.link), ...productLinks],
+    ...(content ? { content } : {}),
   };
 }
 
@@ -431,8 +436,20 @@ export function renderStorePageHead(meta: StorePageMeta): string {
   return out.join("\n");
 }
 
+function renderInline(parts: CategoryInline[]): string {
+  return parts
+    .map((p) => (p.href ? `<a href="${escapeHtml(p.href)}">${escapeHtml(p.text)}</a>` : escapeHtml(p.text)))
+    .join("");
+}
+
+function renderCategoryContent(content: CategoryContent): string {
+  const text = content.blocks.map((b) => (b.type === "heading" ? `<h2>${renderInline(b.parts)}</h2>` : `<p>${renderInline(b.parts)}</p>`));
+  const faq = content.faq.map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${renderInline(f.answer)}</p>`);
+  return [...text, ...(faq.length ? ["<h2>Perguntas frequentes</h2>", ...faq] : [])].join("");
+}
+
 /** Texto visível a quem não corre JavaScript (substitui o resumo da plataforma dentro de #root). */
 export function renderStorePageBody(meta: StorePageMeta): string {
   const links = (meta.links || []).map((l) => `<li><a href="${escapeHtml(l.url)}">${escapeHtml(l.name)}</a></li>`).join("");
-  return `<h1>${escapeHtml(meta.heading || meta.ogTitle)}</h1><p>${escapeHtml(meta.description)}</p>${links ? `<ul>${links}</ul>` : ""}<p><a href="${escapeHtml(meta.canonical)}">${escapeHtml(meta.siteName)}</a></p>`;
+  return `<h1>${escapeHtml(meta.heading || meta.ogTitle)}</h1><p>${escapeHtml(meta.description)}</p>${links ? `<ul>${links}</ul>` : ""}${meta.content ? renderCategoryContent(meta.content) : ""}<p><a href="${escapeHtml(meta.canonical)}">${escapeHtml(meta.siteName)}</a></p>`;
 }
