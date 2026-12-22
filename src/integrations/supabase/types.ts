@@ -75940,6 +75940,8 @@ export type Database = {
           image_url: string | null
           is_active: boolean | null
           name: string
+          page_content: string | null
+          page_faq: Json | null
           parent_id: string | null
           position: number | null
           slug: string | null
@@ -75970,6 +75972,8 @@ export type Database = {
           image_url?: string | null
           is_active?: boolean | null
           name: string
+          page_content?: string | null
+          page_faq?: Json | null
           parent_id?: string | null
           position?: number | null
           slug?: string | null
@@ -75999,6 +76003,8 @@ export type Database = {
           image_url?: string | null
           is_active?: boolean | null
           name?: string
+          page_content?: string | null
+          page_faq?: Json | null
           parent_id?: string | null
           position?: number | null
           slug?: string | null

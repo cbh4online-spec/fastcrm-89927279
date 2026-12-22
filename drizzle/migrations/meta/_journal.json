@@ -2129,6 +2129,13 @@
       "when": 1797969134810,
       "tag": "0303_games_intake_events",
       "breakpoints": true
+    },
+    {
+      "idx": 304,
+      "version": "7",
+      "when": 1797973270050,
+      "tag": "0304_category_page_content",
+      "breakpoints": true
     }
   ]
 }
