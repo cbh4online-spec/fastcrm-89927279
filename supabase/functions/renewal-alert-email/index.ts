@@ -24,6 +24,20 @@ serve(async (req) => {
       });
     }
 
+    // Esta função escreve a clientes: só o servidor ou um membro do workspace a podem chamar.
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    if (token !== supabaseServiceKey) {
+      const { data: userData } = token ? await supabase.auth.getUser(token) : { data: null };
+      const { data: member } = userData?.user
+        ? await supabase.from("workspace_members").select("id").eq("workspace_id", workspace_id).eq("user_id", userData.user.id).maybeSingle()
+        : { data: null };
+      if (!member) {
+        return new Response(JSON.stringify({ error: "Não autorizado" }), {
+          status: userData?.user ? 403 : 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     const today = new Date().toISOString().split("T")[0];
     const recipientTypes = recipients === "both" ? ["user", "client"] : [recipients || "user"];
 

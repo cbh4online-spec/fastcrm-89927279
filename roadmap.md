@@ -230,3 +230,8 @@
 - [ ] Página de definições corta o conteúdo à direita (já acontecia antes do painel; vê-se pior no telemóvel).
 - [ ] A sequência «Pharliss — primeiro contacto» tem os passos de WhatsApp em modo manual desde 22/12 às 11h13 (alterado pelo assistente do dono): reativar a sequência não volta a enviar sozinho.
 - [ ] Decidir se as 3 mensagens pendentes na fila do assistente também ficam paradas.
+
+## Renovações e Stripe (22/12/2026)
+- [x] Itens acompanham a data do contrato, valor conta itens em atraso, sincronização única com o Stripe, avisos do Stripe sem cancelamentos nem emails, alertas só de contratos ativos (migração 0300, por aplicar).
+- [ ] Publicar pela ordem de `docs/renovacoes-stripe.md`: migração, funções, site, sincronizar, corrigir valores.
+- [ ] Tarefa diária das renovações com agendamento confirmado e chave de avisos própria por workspace.

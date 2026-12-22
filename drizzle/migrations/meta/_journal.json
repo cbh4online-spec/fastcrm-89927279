@@ -2101,6 +2101,13 @@
       "when": 1797944192503,
       "tag": "0299_whatsapp_pause_review_safety",
       "breakpoints": true
+    },
+    {
+      "idx": 300,
+      "version": "7",
+      "when": 1797951046943,
+      "tag": "0300_renewal_items_follow_contract",
+      "breakpoints": true
     }
   ]
 }
