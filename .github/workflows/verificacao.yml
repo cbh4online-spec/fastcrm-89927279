@@ -50,7 +50,7 @@ jobs:
       - name: Verificação de tipos
         env:
           NODE_OPTIONS: --max-old-space-size=6144
-        run: bunx tsc -p tsconfig.app.json --noEmit
+        run: bunx tsc -p tsconfig.json --noEmit
       - name: Lint existente do repositório
         run: bun run lint
         continue-on-error: true

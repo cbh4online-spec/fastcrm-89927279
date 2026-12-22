@@ -219,6 +219,7 @@ describe("Template Casa & Mobiliário (loja pública)", () => {
             },
           ],
           productSections: [],
+          slides: [],
         }}
         workspaceId={WS}
         wsSlug="loja-a"
@@ -285,7 +286,7 @@ describe("Template Casa & Mobiliário (loja pública)", () => {
     await wrap(
       <FurnitureHome
         config={defaultTemplateConfig("tech")}
-        layout={{ rooms: [], popular: [], productSections: [] }}
+        layout={{ rooms: [], popular: [], productSections: [], slides: [] }}
         workspaceId={WS}
         wsSlug="loja-a"
         storeName="Vigia"

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2, EyeOff } from "lucide-react";
 import { IXCard } from "@/components/entity/ix/IXCard";
 import { Button } from "@/components/ui/button";
@@ -11,12 +11,14 @@ import {
   LIMITS,
   sectionLabel,
   getTemplate,
+  isSectionVisible,
   isTopSection,
   moveSection,
   setSectionVisible,
   type BenefitIcon,
   type StoreTemplateConfig,
 } from "@/lib/store/templates/storeTemplates";
+import { SlidesEditor } from "./SlidesEditor";
 import type { NavNode } from "@/lib/store/templates/storeNavigation";
 
 const ICON_LABEL: Record<BenefitIcon, string> = {
@@ -123,13 +125,16 @@ export function TemplateConfigEditor({
   onChange,
   tree,
   hidden,
+  onUploadSlideImage,
 }: {
   config: StoreTemplateConfig;
-  onChange: (next: StoreTemplateConfig) => void;
+  onChange: Dispatch<SetStateAction<StoreTemplateConfig>>;
   /** Árvore visível na loja (sem filtro de produtos). */
   tree: NavNode[];
   /** Ids escolhidos que hoje não aparecem na loja. */
   hidden: Set<string>;
+  /** Guarda a imagem de um slide e devolve o endereço público. */
+  onUploadSlideImage: (file: File) => Promise<string>;
 }) {
   const template = getTemplate(config.template);
   const options = useMemo(() => categoryOptions(tree), [tree]);
@@ -255,6 +260,18 @@ export function TemplateConfigEditor({
           </div>
         </div>
       </IXCard>
+
+      {template.sections.includes("hero") && (
+        <SlidesEditor
+          slides={config.slides}
+          onChange={(update) =>
+            onChange((c) => ({ ...c, slides: update(c.slides) }))
+          }
+          categories={options}
+          heroVisible={isSectionVisible(config, "hero")}
+          onUploadImage={onUploadSlideImage}
+        />
+      )}
 
       {template.sections.includes("benefits") && (
         <IXCard

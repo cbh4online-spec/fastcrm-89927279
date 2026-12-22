@@ -27,6 +27,7 @@ import {
   type StoreTemplateConfig,
   type StoreTemplateKey,
 } from "@/lib/store/templates/storeTemplates";
+import { uploadStoreSlideImage } from "@/lib/store/templates/uploadSlideImage";
 import { buildStoreNavTree, hiddenSelections } from "@/lib/store/templates/storeNavigation";
 import { IXCard } from "@/components/entity/ix/IXCard";
 import { Button } from "@/components/ui/button";
@@ -172,7 +173,11 @@ export default function StoreTemplatesPage() {
                   <Eye className="h-4 w-4" aria-hidden="true" /> Pré-visualizar
                 </Button>
                 <Button variant="outline" onClick={doSave} disabled={!dirty || save.isPending} className="gap-1.5">
-                  {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" aria-hidden="true" />}
+                  {save.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4" aria-hidden="true" />
+                  )}
                   Guardar rascunho
                 </Button>
                 <Button onClick={() => setConfirmPublish(true)} disabled={!canPublish || publish.isPending} className="gap-1.5">
@@ -365,10 +370,17 @@ export default function StoreTemplatesPage() {
               )}
             </div>
             <p className="text-sm text-muted-foreground">
-              Logótipo, banner, cores, nome e descrição vêm das Definições da Loja. Só aparecem categorias com «Mostrar na loja
+              Os slides criam-se aqui. Logótipo, banner, cores, nome e descrição
+              vêm das Definições da Loja. Só aparecem categorias com «Mostrar na
               online» ligado (e cuja categoria superior também está visível).
             </p>
-            <TemplateConfigEditor config={form} onChange={setForm} tree={navTree} hidden={hidden} />
+            <TemplateConfigEditor
+              config={form}
+              onChange={setForm}
+              tree={navTree}
+              hidden={hidden}
+              onUploadSlideImage={(file) => uploadStoreSlideImage(wsId, file)}
+            />
           </section>
         </div>
 

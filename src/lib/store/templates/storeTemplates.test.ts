@@ -10,6 +10,7 @@ import {
   publishSummary,
   readPreviewRequest,
   readableTextColor,
+  safeSlideUrl,
   sectionLabel,
   resolveStorefrontConfig,
   setSectionVisible,
@@ -310,5 +311,77 @@ describe("templates Tecnologia & Segurança, Promoções primeiro e Essencial", 
     expect(publishSummary(row)[0]).toBe(
       "O template ativo passa de «Clássico» para «Tecnologia & Segurança».",
     );
+  });
+});
+
+describe("slides da página inicial", () => {
+  it("configurações antigas (sem o campo) ficam sem slides e iguais", () => {
+    expect(parseTemplateConfig({ template: "tech" }).slides).toEqual([]);
+    expect(
+      sameConfig({ template: "tech" }, { template: "tech", slides: [] }),
+    ).toBe(true);
+  });
+
+  it("guarda só slides com imagem ou título, até ao limite", () => {
+    const c = parseTemplateConfig({
+      template: "tech",
+      slides: [
+        { text: "sem imagem nem título" },
+        null,
+        { imageUrl: "https://x.pt/a.jpg" },
+        ...Array.from({ length: 20 }, (_, i) => ({ title: `  Slide   ${i} ` })),
+      ],
+    });
+    expect(c.slides).toHaveLength(LIMITS.slides);
+    expect(c.slides[0]!.imageUrl).toBe("https://x.pt/a.jpg");
+    expect(c.slides[1]!.title).toBe("Slide 0");
+  });
+
+  it("só com imagem de telemóvel, usa-a nos dois tamanhos", () => {
+    const [s] = parseTemplateConfig({
+      template: "tech",
+      slides: [{ mobileImageUrl: "https://x.pt/m.jpg" }],
+    }).slides;
+    expect(s!.imageUrl).toBe("https://x.pt/m.jpg");
+  });
+
+  it("recusa endereços perigosos e ligações inválidas", () => {
+    for (const bad of [
+      "javascript:alert(1)",
+      "//outro.pt",
+      "/\\outro.pt",
+      "data:text/html,x",
+      "www.x.pt",
+      "https://",
+      " ",
+    ])
+      expect(safeSlideUrl(bad)).toBe("");
+    expect(safeSlideUrl(" https://vigiatotal.com/p?a=1 ")).toBe(
+      "https://vigiatotal.com/p?a=1",
+    );
+    expect(safeSlideUrl("/store/ajax")).toBe("/store/ajax");
+    const { slides } = parseTemplateConfig({
+      template: "tech",
+      slides: [
+        { title: "a", linkType: "url", linkValue: "javascript:alert(1)" },
+        { title: "b", linkType: "category", linkValue: "nao-e-id" },
+        { title: "c", linkType: "category", linkValue: U(1) },
+        { title: "d", linkType: "catalog", linkValue: "lixo" },
+      ],
+    });
+    expect(slides.map((s) => [s.linkType, s.linkValue])).toEqual([
+      ["none", ""],
+      ["none", ""],
+      ["category", U(1)],
+      ["catalog", ""],
+    ]);
+  });
+
+  it("mudar de template mantém os slides", () => {
+    const c = parseTemplateConfig({
+      template: "tech",
+      slides: [{ title: "Natal" }],
+    });
+    expect(switchTemplate(c, "deals").slides[0]!.title).toBe("Natal");
   });
 });
