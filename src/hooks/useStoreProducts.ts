@@ -711,7 +711,22 @@ export function useStoreAttributeFacets(
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Aceita o UUID do produto (legado) ou o slug público (store_slug). */
+const STORE_PRODUCT_COLUMNS =
+  "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents, brand, mpn, gtin, barcode";
+
+/** Endereço atual de um produto a partir de um endereço anterior; null quando não há. */
+async function currentStoreSlug(
+  workspaceId: string,
+  slug: string,
+): Promise<string | null> {
+  const { data, error } = await (supabase as any).rpc(
+    "resolve_product_store_slug",
+    { p_workspace_id: workspaceId, p_slug: slug },
+  );
+  return !error && typeof data === "string" && data ? data : null;
+}
+
+/** Aceita o UUID do produto (legado), o slug público (store_slug) ou um slug anterior. */
 export function useStoreProduct(
   productIdOrSlug: string | undefined,
   workspaceId?: string,
@@ -721,49 +736,42 @@ export function useStoreProduct(
     queryFn: async () => {
       if (!productIdOrSlug || !workspaceId) return null;
 
-      let query = publicStoreProducts()
-        .select(
-          "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents, brand, mpn, gtin, barcode",
-        )
-        .eq("store_published", true)
-        .eq("ai_commerce_gate_blocked", false)
-        .eq("status", "active");
-
-      query = UUID_RE.test(productIdOrSlug)
-        ? query.eq("id", productIdOrSlug)
-        : query.eq("store_slug", productIdOrSlug);
-
-      query = query.eq("workspace_id", workspaceId);
-
-      const { data, error } = await query.maybeSingle();
-
-      if (error) throw error;
-      if (data)
-        return withDisplayTitles([data as any])[0] as StoreProduct & {
-          workspace_id: string;
-        };
-
-      // Fallback: links antigos/truncados — resolve por prefixo do slug
-      if (!UUID_RE.test(productIdOrSlug) && productIdOrSlug.length >= 8) {
-        let fallback = publicStoreProducts()
-          .select(
-            "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents, brand, mpn, gtin, barcode",
-          )
+      const lookup = () =>
+        publicStoreProducts()
+          .select(STORE_PRODUCT_COLUMNS)
           .eq("store_published", true)
           .eq("ai_commerce_gate_blocked", false)
           .eq("status", "active")
+          .eq("workspace_id", workspaceId);
+      const display = (row: unknown) =>
+        withDisplayTitles([row as any])[0] as StoreProduct & {
+          workspace_id: string;
+        };
+
+      const isId = UUID_RE.test(productIdOrSlug);
+      const { data, error } = await lookup()
+        .eq(isId ? "id" : "store_slug", productIdOrSlug)
+        .maybeSingle();
+      if (error) throw error;
+      if (data) return display(data);
+      if (isId) return null;
+
+      const current = await currentStoreSlug(workspaceId, productIdOrSlug);
+      if (current) {
+        const { data: moved, error: movedError } = await lookup()
+          .eq("store_slug", current)
+          .maybeSingle();
+        if (movedError) throw movedError;
+        if (moved) return display(moved);
+      }
+
+      // Fallback: links antigos/truncados — resolve por prefixo do slug
+      if (productIdOrSlug.length >= 8) {
+        const { data: matches, error: fbError } = await lookup()
           .like("store_slug", `${productIdOrSlug}%`)
           .limit(2);
-
-        fallback = fallback.eq("workspace_id", workspaceId);
-
-        const { data: matches, error: fbError } = await fallback;
         if (fbError) throw fbError;
-        if (matches && matches.length === 1) {
-          return withDisplayTitles([matches[0] as any])[0] as StoreProduct & {
-            workspace_id: string;
-          };
-        }
+        if (matches && matches.length === 1) return display(matches[0]);
       }
 
       return null;
