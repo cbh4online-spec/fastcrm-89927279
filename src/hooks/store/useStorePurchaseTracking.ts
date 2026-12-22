@@ -16,7 +16,12 @@ interface PurchaseSignal {
   paid: boolean;
   value?: number;
   currency?: string;
-  contents?: Array<{ id: string; quantity: number; item_price: number }>;
+  contents?: Array<{
+    id: string;
+    product_id: string;
+    quantity: number;
+    item_price: number;
+  }>;
 }
 
 const POLL_MS = 5_000;
@@ -54,7 +59,9 @@ export function useStorePurchaseTracking(orderId: string | undefined): void {
     trackPurchase(
       orderId,
       (data.contents ?? []).map((c) => ({
-        item_id: c.id,
+        // O GA4 usa o id do produto, como nos outros eventos; a Meta usa o do catálogo.
+        item_id: c.product_id,
+        sku: c.id,
         item_name: "",
         price: Number(c.item_price),
         quantity: Number(c.quantity),

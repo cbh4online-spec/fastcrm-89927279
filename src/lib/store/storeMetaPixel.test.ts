@@ -193,6 +193,22 @@ describe("pixel da Meta por loja", () => {
     expect(catalogSkuOf({ sku: "ANTIGO" })).toBe("ANTIGO");
   });
 
+  it("o GA4 só recebe eventos com consentimento de análise e carrega se ainda não estiver", async () => {
+    const m = await load();
+    const gtag = vi.fn();
+    const w = window as unknown as Record<string, unknown>;
+    w["gtag"] = gtag;
+    w["__fcLoadGA"] = () => {
+      w["__fcGALoaded"] = true;
+    };
+    m.trackViewItem(item);
+    expect(w["__fcGALoaded"]).toBeUndefined();
+    m.writeStoreConsent({ value: "custom", analytics: true, marketing: false });
+    m.trackViewItem(item);
+    expect(gtag).toHaveBeenCalledTimes(1);
+    for (const k of ["gtag", "__fcLoadGA", "__fcGALoaded"]) delete w[k];
+  });
+
   it("fora da loja nada vai para o pixel da loja", async () => {
     const m = await load();
     m.writeStoreConsent(consent(true));
