@@ -230,3 +230,9 @@
 - [ ] Página de definições corta o conteúdo à direita (já acontecia antes do painel; vê-se pior no telemóvel).
 - [ ] A sequência «Pharliss — primeiro contacto» tem os passos de WhatsApp em modo manual desde 22/12 às 11h13 (alterado pelo assistente do dono): reativar a sequência não volta a enviar sozinho.
 - [ ] Decidir se as 3 mensagens pendentes na fila do assistente também ficam paradas.
+
+## Leads da myMIA Academy no myMYA Hub (pedido 2026-12-22)
+- [x] Recetor `/api/public/academy-lead-intake` (assinatura, validação, etiquetas, repetição, consentimento) com 25 testes.
+- [ ] Preencher o segredo `ACADEMY_INTAKE_SECRET` aqui e na myMIA Academy (depende do dono).
+- [ ] Publicar o site para o endereço existir em fastcrm.metodopare.ai (depende do dono).
+- [ ] Testar um pedido real assinado depois do segredo e da publicação.
