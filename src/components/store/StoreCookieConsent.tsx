@@ -1,8 +1,15 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
-import { Cookie, X } from "lucide-react";
+import { Cookie } from "lucide-react";
+import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
+import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
 import {
+  EMPTY_STORE_POLICIES,
+  storeLegalLinks,
+} from "@/lib/store/storePolicies";
+import {
+  onOpenStoreCookiePreferences,
   readStoreConsent,
   storeConsentKey,
   writeStoreConsent,
@@ -14,9 +21,28 @@ function storeConsent(state: StoreConsent) {
   if (state.analytics) {
     (window as unknown as { __fcLoadGA?: (() => void) | undefined }).__fcLoadGA?.();
   }
+  // Se o Google Analytics já estava carregado, passa a respeitar a nova escolha sem recarregar a página.
+  (
+    window as unknown as { gtag?: ((...args: unknown[]) => void) | undefined }
+  ).gtag?.("consent", "update", {
+    analytics_storage: state.analytics ? "granted" : "denied",
+  });
 }
 
-export function StoreCookieConsent() {
+/** `storeSlug`: loja que mostra o aviso; sem ela (página da plataforma) as ligações são as da plataforma. */
+export function StoreCookieConsent({
+  storeSlug,
+}: {
+  storeSlug?: string | undefined;
+}) {
+  const { workspaceId } = useResolveStoreWorkspace(storeSlug);
+  const { data: policyData } = usePublicStorePolicies(
+    storeSlug ? workspaceId : null,
+  );
+  const legalLinks = storeLegalLinks(
+    storeSlug,
+    policyData?.policies ?? EMPTY_STORE_POLICIES,
+  );
   const consentKey = storeConsentKey(useLocation().pathname);
   const [visible, setVisible] = useState(false);
   const [showCustom, setShowCustom] = useState(false);
@@ -25,6 +51,14 @@ export function StoreCookieConsent() {
 
   useEffect(() => {
     setVisible(!readStoreConsent());
+    // «Gerir cookies»: reabre o aviso com a escolha atual para a poder mudar ou retirar.
+    return onOpenStoreCookiePreferences(() => {
+      const current = readStoreConsent();
+      setAnalytics(current?.analytics ?? false);
+      setMarketing(current?.marketing ?? false);
+      setShowCustom(true);
+      setVisible(true);
+    });
   }, [consentKey]);
 
   const handleAcceptAll = () => {
@@ -55,14 +89,20 @@ export function StoreCookieConsent() {
                 Utilizamos cookies
               </p>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Este site utiliza cookies essenciais para o seu funcionamento e cookies opcionais para
-                análise e marketing. Pode aceitar todos, rejeitar os opcionais ou personalizar as suas
-                preferências. Consulte a nossa{" "}
-                <Link to="/cookies" className="underline hover:text-foreground">
+                Este site utiliza cookies essenciais para o seu funcionamento e
+                cookies opcionais para análise e marketing. Pode aceitar todos,
+                rejeitar os opcionais ou personalizar as suas Consulte a nossa{" "}
+                <Link
+                  to={legalLinks.cookies}
+                  className="underline hover:text-foreground"
+                >
                   Política de Cookies
                 </Link>{" "}
                 e{" "}
-                <Link to="/privacy" className="underline hover:text-foreground">
+                <Link
+                  to={legalLinks.privacy}
+                  className="underline hover:text-foreground"
+                >
                   Política de Privacidade
                 </Link>
                 .

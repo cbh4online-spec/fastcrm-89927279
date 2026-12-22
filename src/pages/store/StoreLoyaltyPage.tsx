@@ -5,6 +5,7 @@ import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreFooter } from "@/components/store/StoreFooter";
+import { StoreCookieConsent } from "@/components/store/StoreCookieConsent";
 import { StoreCartDrawer } from "@/components/store/StoreCartDrawer";
 import {
   useLoyaltyBalance,
@@ -210,6 +211,7 @@ export default function StoreLoyaltyPage() {
         </div>
 
         <StoreFooter workspaceSlug={wsSlug} storeName={storeSettings?.store_name || "Loja"} footerText={storeSettings?.footer_text} />
+        <StoreCookieConsent storeSlug={wsSlug} />
       </div>
     </>
   );

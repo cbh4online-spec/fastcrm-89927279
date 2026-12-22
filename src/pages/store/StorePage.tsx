@@ -480,7 +480,7 @@ export default function StorePage() {
                   config={pageConfig.exit_popup}
                 />
               )}
-            <StoreCookieConsent />
+            <StoreCookieConsent storeSlug={wsSlug} />
           </div>
         </>
       </StoreCompareProvider>

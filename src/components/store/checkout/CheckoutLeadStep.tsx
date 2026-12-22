@@ -1,3 +1,4 @@
+import { Link } from "@/lib/router-compat";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -9,9 +10,18 @@ interface CheckoutLeadStepProps {
   isStep1Valid: () => boolean;
   onFieldChange: (field: string, value: string) => void;
   onSubmit: (e: React.FormEvent) => void;
+  /** Política de privacidade da loja (ou da plataforma, se a loja não tiver a sua). */
+  privacyHref?: string | undefined;
 }
 
-export function CheckoutLeadStep({ formData, fieldErrors, isStep1Valid, onFieldChange, onSubmit }: CheckoutLeadStepProps) {
+export function CheckoutLeadStep({
+  formData,
+  fieldErrors,
+  isStep1Valid,
+  onFieldChange,
+  onSubmit,
+  privacyHref = "/privacy",
+}: CheckoutLeadStepProps) {
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <div className="rounded-xl border bg-card p-6 shadow-xs space-y-5">
@@ -116,6 +126,18 @@ export function CheckoutLeadStep({ formData, fieldErrors, isStep1Valid, onFieldC
         Continuar
         <ChevronRight className="h-5 w-5" />
       </Button>
+      <p className="text-center text-xs text-muted-foreground">
+        Ao continuar, guardamos estes contactos e o carrinho para tratar da
+        encomenda, mesmo que não a conclua. Saiba mais na{" "}
+        <Link
+          to={privacyHref}
+          target="_blank"
+          className="underline hover:text-foreground"
+        >
+          Política de Privacidade
+        </Link>
+        .
+      </p>
     </form>
   );
 }

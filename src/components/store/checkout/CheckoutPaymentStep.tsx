@@ -56,6 +56,8 @@ interface CheckoutPaymentStepProps {
   onAcceptTermsChange?: ((v: boolean) => void) | undefined;
   /** Slug público da loja, para abrir as Condições de Venda da própria loja. */
   storeSlug?: string | undefined;
+  /** Política de privacidade da loja (ou da plataforma, se a loja não tiver a sua). */
+  privacyHref?: string | undefined;
 }
 
 export function CheckoutPaymentStep({
@@ -94,6 +96,7 @@ export function CheckoutPaymentStep({
   acceptTerms = false,
   onAcceptTermsChange,
   storeSlug,
+  privacyHref = "/privacy",
 }: CheckoutPaymentStepProps) {
   const buttonLabel = BUTTON_LABELS[selectedPaymentMethod] || "Pagar";
 
@@ -173,7 +176,11 @@ export function CheckoutPaymentStep({
               Termos e Condições
             </Link>{" "}
             e a{" "}
-            <Link to="/privacy" target="_blank" className="underline text-primary hover:text-primary/80">
+            <Link
+              to={privacyHref}
+              target="_blank"
+              className="underline text-primary hover:text-primary/80"
+            >
               Política de Privacidade
             </Link>
             . Confirmo que fui informado(a) do direito de livre resolução (14 dias).

@@ -1,3 +1,8 @@
+import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
+import {
+  EMPTY_STORE_POLICIES,
+  storeLegalLinks,
+} from "@/lib/store/storePolicies";
 import { useState } from "react";
 import { useParams, Link, useSearchParams } from "@/lib/router-compat";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
@@ -52,6 +57,11 @@ export default function StoreCheckoutPage() {
 
   const form = useCheckoutForm({ wsId, wsSlug, items, subtotal });
   const offers = useStoreCartOffers(wsId, items, { limit: 3 });
+  const { data: policyData } = usePublicStorePolicies(wsId);
+  const privacyHref = storeLegalLinks(
+    wsSlug,
+    policyData?.policies ?? EMPTY_STORE_POLICIES,
+  ).privacy;
   const pricing = useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmail: form.formData.email });
   const [addressErrors, setAddressErrors] = useState<ShippingAddressField[]>([]);
   // Envio até à morada (não recolha): a morada completa é pedida aqui e não no pagamento.
@@ -372,9 +382,11 @@ export default function StoreCheckoutPage() {
                   isStep1Valid={form.isStep1Valid}
                   onFieldChange={form.updateField}
                   onSubmit={form.handleStep1Continue}
+                  privacyHref={privacyHref}
                 />
               ) : (
                 <CheckoutPaymentStep
+                  privacyHref={privacyHref}
                   formData={form.formData}
                   fieldErrors={termsError ? { ...form.fieldErrors, acceptTerms: termsError } : form.fieldErrors}
                   isProcessing={form.isProcessing}

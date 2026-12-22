@@ -9,6 +9,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useStoreBusinessPage } from "@/hooks/store/useStoreBusinessPage";
+import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
+import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
+import {
+  EMPTY_STORE_POLICIES,
+  storeLegalLinks,
+} from "@/lib/store/storePolicies";
 import { useStripPlatformSeo } from "@/components/store/storefront/useStripPlatformSeo";
 
 type FieldErrors = Record<string, string>;
@@ -24,6 +30,12 @@ export default function StoreBusinessPage() {
   useStripPlatformSeo();
   const { workspaceSlug } = useParams<{ workspaceSlug: string }>();
   const { data, isLoading } = useStoreBusinessPage(workspaceSlug);
+  const { workspaceId } = useResolveStoreWorkspace(workspaceSlug);
+  const { data: policyData } = usePublicStorePolicies(workspaceId);
+  const legalLinks = storeLegalLinks(
+    workspaceSlug,
+    policyData?.policies ?? EMPTY_STORE_POLICIES,
+  );
   const [form, setForm] = useState(EMPTY);
   const [needs, setNeeds] = useState<string[]>([]);
   const [consent, setConsent] = useState(false);
@@ -238,7 +250,7 @@ export default function StoreBusinessPage() {
                 <Checkbox checked={consent} onCheckedChange={(on) => setConsent(on === true)} className="mt-0.5" />
                 <span>
                   Aceito que {storeName} use estes dados para responder ao meu pedido de orçamento, nos termos da{" "}
-                  <Link to="/privacy" className="underline">política de privacidade</Link>. *
+                  <Link to={legalLinks.privacy} className="underline">política de privacidade</Link>. *
                 </span>
               </label>
               {fieldError("consent")}

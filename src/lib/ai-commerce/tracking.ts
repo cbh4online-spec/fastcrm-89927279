@@ -3,10 +3,10 @@
  * motores de IA) e registra eventos do funil em `ai_commerce_events`.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { storeAnalyticsAllowed } from "@/lib/store/storeConsent";
 
 const ATTRIBUTION_KEY = "ai_commerce_attribution";
 const SESSION_KEY = "store_view_session_id";
-const CONSENT_KEY = "gdpr_consent";
 
 export type CommerceChannel =
   | "chatgpt"
@@ -90,17 +90,6 @@ export function resolveChannel(params: {
   return { channel: "direct", isAi: false };
 }
 
-function analyticsAllowed(): boolean {
-  try {
-    const raw = localStorage.getItem(CONSENT_KEY);
-    if (!raw) return true; // ainda não foi pedido consentimento
-    const consent = JSON.parse(raw);
-    return consent?.hasConsented ? !!consent.analytics : true;
-  } catch {
-    return true;
-  }
-}
-
 const FIRST_TOUCH_KEY = "ai_commerce_first_touch";
 
 function readJson<T>(store: Storage | null, key: string): T | null {
@@ -128,7 +117,7 @@ function writeJson(store: Storage | null, key: string, value: unknown): void {
  * - `last touch` fica em sessionStorage e é atualizado sempre que há novo sinal.
  */
 export function captureAttribution(): CommerceAttribution | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined" || !storeAnalyticsAllowed()) return null;
   const params = new URLSearchParams(window.location.search);
   const utmSource = params.get("utm_source");
   const utmMedium = params.get("utm_medium");
@@ -257,11 +246,15 @@ export interface TrackCommerceEventInput {
  */
 export async function trackCommerceEvent(input: TrackCommerceEventInput): Promise<void> {
   if (!input.workspaceId) return;
-  if (!analyticsAllowed()) return;
+  const allowed = storeAnalyticsAllowed();
+  // Sem consentimento só segue o registo da própria encomenda (validado no servidor), sem sessão nem origem.
+  if (!allowed && !input.orderId) return;
 
-  const attribution = getAttribution() ?? captureAttribution();
-  const first = getFirstTouch();
-  const sessionId = currentSessionId();
+  const attribution = allowed
+    ? (getAttribution() ?? captureAttribution())
+    : null;
+  const first = allowed ? getFirstTouch() : null;
+  const sessionId = allowed ? currentSessionId() : null;
 
   // Eventos de receita/estado: validados no servidor.
   if (!CLIENT_ALLOWED_EVENTS.includes(input.eventType)) {
@@ -274,7 +267,7 @@ export async function trackCommerceEvent(input: TrackCommerceEventInput): Promis
           product_id: input.productId ?? null,
           variant_id: input.variantId ?? null,
           session_id: sessionId,
-          attribution: attributionPayload(),
+          attribution: allowed ? attributionPayload() : {},
         },
       });
     } catch {
@@ -282,6 +275,7 @@ export async function trackCommerceEvent(input: TrackCommerceEventInput): Promis
     }
     return;
   }
+  if (!allowed) return;
 
   try {
     await supabase.from("ai_commerce_events").insert({
