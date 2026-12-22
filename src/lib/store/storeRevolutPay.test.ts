@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { revolutPaySupportsCurrency } from "./storeRevolutPay";
+import { revolutPayAvailable } from "./storeRevolutPay";
 import {
   buildStorePaymentMethods,
   enabledStorePaymentMethods,
@@ -27,9 +27,18 @@ describe("Revolut Pay na loja", () => {
     expect(publicPaymentLabels(saved)).toContain("Revolut Pay");
   });
 
-  it("só é oferecido nas moedas que a Stripe aceita", () => {
-    expect(revolutPaySupportsCurrency("eur")).toBe(true);
-    expect(revolutPaySupportsCurrency(null)).toBe(true);
-    expect(revolutPaySupportsCurrency("USD")).toBe(false);
+  it("só é oferecido nas moedas de uma conta Stripe da UE", () => {
+    const available = (currency: string | null) =>
+      revolutPayAvailable({ currency, recurring: false });
+    expect(available("eur")).toBe(true);
+    expect(available(null)).toBe(true);
+    expect(available("GBP")).toBe(false);
+    expect(available("USD")).toBe(false);
+  });
+
+  it("não é oferecido em subscrições", () => {
+    expect(revolutPayAvailable({ currency: "EUR", recurring: true })).toBe(
+      false,
+    );
   });
 });

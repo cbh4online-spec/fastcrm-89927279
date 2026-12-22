@@ -16,7 +16,7 @@ import {
   type IfthenpayStoreMethod,
 } from "../_shared/storeIfthenpay.ts";
 import { isRecurringBilling, klarnaProblem } from "../_shared/storeKlarna.ts";
-import { revolutPaySupportsCurrency } from "../_shared/storeRevolutPay.ts";
+import { revolutPayAvailable } from "../_shared/storeRevolutPay.ts";
 import { buildIfthenpayPaymentEmail } from "../_shared/storeIfthenpayEmail.ts";
 import { Resend } from "../_shared/resendGateway.ts";
 import Stripe from "stripe";
@@ -435,8 +435,8 @@ Deno.serve(async (req) => {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    if (paymentMethod === "revolut_pay" && !revolutPaySupportsCurrency(currency)) {
-      return new Response(JSON.stringify({ error: "O Revolut Pay não aceita a moeda desta encomenda" }), {
+    if (paymentMethod === "revolut_pay" && !revolutPayAvailable({ currency, recurring: hasRecurringProduct })) {
+      return new Response(JSON.stringify({ error: "O Revolut Pay não está disponível para esta encomenda" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
