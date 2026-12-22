@@ -18,6 +18,11 @@ import {
   type AttributeFilterModes,
 } from "@/lib/store/attributeFacets";
 import { DEFAULT_STORE_THEME, parseStoreThemeConfig, type StoreThemeConfig } from "@/lib/store/storeTheme";
+import {
+  DEFAULT_WHATSAPP_BUTTON,
+  parseWhatsAppButtonConfig,
+  type WhatsAppButtonConfig,
+} from "@/lib/store/whatsappButton";
 
 /** Estado predefinido da loja (aplicado aos produtos sem estado próprio). */
 export interface StoreAvailabilityDefaultConfig {
@@ -102,6 +107,8 @@ export interface ProductPageConfig {
    * Guarda só o que difere do padrão de `STORE_ATTRIBUTES`; vazio = padrão.
    */
   attribute_filter_modes: AttributeFilterModes;
+  /** Botão flutuante do WhatsApp na loja pública (desligado por omissão). */
+  whatsapp_button: WhatsAppButtonConfig;
 }
 
 export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
@@ -127,6 +134,7 @@ export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
   store_theme: DEFAULT_STORE_THEME,
   quote_above_amount: null,
   attribute_filter_modes: {},
+  whatsapp_button: DEFAULT_WHATSAPP_BUTTON,
 };
 
 function clampInt(v: unknown, min: number, max: number, fallback: number): number {
@@ -228,5 +236,6 @@ export function parseProductPageConfig(raw: unknown): ProductPageConfig {
     attribute_filter_modes: parseAttributeFilterModes(
       obj["attribute_filter_modes"],
     ),
+    whatsapp_button: parseWhatsAppButtonConfig(obj["whatsapp_button"]),
   };
 }

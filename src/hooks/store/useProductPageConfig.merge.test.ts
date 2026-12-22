@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   mergeAttributeFilterModesSave,
   mergeProductPageSave,
+  mergeWhatsAppButtonSave,
 } from "./useProductPageConfig";
 import { DEFAULT_PRODUCT_PAGE_CONFIG } from "@/lib/store/productPageConfig";
 
@@ -23,6 +24,13 @@ describe("guardar definições da loja sem pisar outros separadores", () => {
       "attribute_filter_modes" in
         mergeProductPageSave({}, DEFAULT_PRODUCT_PAGE_CONFIG),
     ).toBe(false);
+  });
+
+  it("a ficha de produto mantém o botão do WhatsApp, e o botão não toca no resto", () => {
+    const button = { enabled: true, phone: "+351912345678", message: "Olá", position: "left" as const };
+    const stored = mergeWhatsAppButtonSave({ trust_enabled: false }, button);
+    expect(stored).toEqual({ trust_enabled: false, whatsapp_button: button });
+    expect(mergeProductPageSave(stored, DEFAULT_PRODUCT_PAGE_CONFIG)["whatsapp_button"]).toEqual(button);
   });
 
   it("o separador Filtros guarda só o que difere do padrão e não toca no resto", () => {

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Plus, Pencil, Trash2, Layers, Loader2 } from "lucide-react";
 import { useProductVariants, useCreateVariant, useUpdateVariant, useDeleteVariant, ProductVariant } from "@/hooks/useProductVariants";
+import { toast } from "sonner";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { ProductStoreOptionsEditor } from "./ProductStoreOptionsEditor";
 import { ProductStoreAvailabilityEditor } from "./ProductStoreAvailabilityEditor";
@@ -68,6 +69,12 @@ export function ProductVariantsManager({ productId }: Props) {
   };
 
   const handleSave = async () => {
+    // «Lapela» como nome do atributo e valor vazio: a loja não teria nada para mostrar
+    const emptyAttribute = Object.entries(attributes).find(([, value]) => !value.trim());
+    if (emptyAttribute) {
+      toast.error(`Preencha o valor de «${emptyAttribute[0]}» ou remova esse atributo.`);
+      return;
+    }
     const payload = {
       product_id: productId,
       workspace_id: currentWorkspace!.id,
@@ -127,6 +134,10 @@ export function ProductVariantsManager({ productId }: Props) {
         </div>
       </CardHeader>
       <CardContent>
+        <p className="mb-3 text-xs text-muted-foreground">
+          As variantes ativas aparecem na página do produto na loja e o cliente escolhe uma antes de adicionar ao
+          carrinho. Crie uma por escolha (ex.: «Azul», «Cinza»).
+        </p>
         {isLoading ? (
           <div className="flex justify-center py-6">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -202,6 +213,9 @@ export function ProductVariantsManager({ productId }: Props) {
               <div className="space-y-2">
                 <Label>Quantidade em stock</Label>
                 <Input type="number" value={stockQty} onChange={(e) => setStockQty(e.target.value)} />
+                <p className="text-[11px] text-muted-foreground">
+                  Com 0 unidades, a variante aparece indisponível na loja, exceto em produtos «Por encomenda».
+                </p>
               </div>
             )}
             <div className="flex items-center justify-between">
