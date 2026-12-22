@@ -61,6 +61,7 @@ describe("pixel da Meta por loja", () => {
   it("não carrega nem envia nada antes da resposta e mede a página atual depois do sim", async () => {
     const m = await load();
     m.trackStorePageView();
+    m.trackStorePageView();
     m.trackViewItem(item);
     m.setStoreMetaTarget({ workspaceId: WS, pixelId: PIXEL });
     expect(window.fbq).toBeUndefined();

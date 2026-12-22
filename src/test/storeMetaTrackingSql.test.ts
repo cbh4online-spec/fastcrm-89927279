@@ -47,7 +47,7 @@ describe("medição da Meta por loja (SQL)", () => {
         ('${orderId(3)}', '${ws}', 'delivered', 50, 'EUR', now() - interval '3 days', '[]', 'x@y.pt');
     `);
     const migration = readFileSync(
-      "drizzle/migrations/0300_store_meta_tracking.sql",
+      "drizzle/migrations/0302_store_meta_tracking.sql",
       "utf8",
     );
     await db.exec(migration);

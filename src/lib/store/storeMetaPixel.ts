@@ -103,8 +103,14 @@ function relayToServer(
 /** Páginas pessoais (encomenda, descarregamentos, carrinho recuperado): o endereço não sai da loja. */
 const PRIVATE_PATH = /^\/store\/[^/]+\/(order|orders|downloads|recover)(\/|$)/;
 
+let lastPageView = "";
+
 export function trackStorePageView(): void {
-  if (PRIVATE_PATH.test(window.location.pathname)) return;
+  const { pathname } = window.location;
+  // Voltar a montar a página não é uma visita nova.
+  if (pathname === lastPageView) return;
+  lastPageView = pathname;
+  if (PRIVATE_PATH.test(pathname)) return;
   whenAllowed(() => trackMetaPixel(target!.pixelId, "PageView"));
 }
 
