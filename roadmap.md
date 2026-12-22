@@ -220,5 +220,9 @@
 - [x] Prompt 1, diagnóstico dos envios: relatório nos Ficheiros (`whatsapp-restricao/`). A Z-API dá o número como desligado desde as 08h35 de 22/12.
 - [x] Sequência «Pharliss — primeiro contacto» desligada a pedido do dono (22/12, 11h05); reativar em Tarefas → Sequências quando o número recuperar.
 - [x] Prompt 2, limite único por número (2026-12-22, migrações 0292–0294): política e registo por número, reserva atómica, leitura para membros e alterações só por administradores. Ainda não ligado a nenhum envio (é o prompt 4).
-- [ ] Prompts 3 a 5 (ecrã, ligação de todos os envios, validação): depois do prompt 2.
+- [x] Prompt 3, painel «Saúde do número», pausa, faixas e linha no diálogo de envio (2026-12-22, migração 0295). Verificado no navegador com a conta do dono; por publicar.
+- [ ] Prompt 4, ligar todos os envios à reserva (e pôr `SEND_CONTROL_ENFORCED` a verdadeiro): espera indicação do dono.
+- [ ] Prompt 5, validação de ponta a ponta: depois do prompt 4.
+- [ ] Página de definições corta o conteúdo à direita (já acontecia antes do painel; vê-se pior no telemóvel).
+- [ ] A sequência «Pharliss — primeiro contacto» tem os passos de WhatsApp em modo manual desde 22/12 às 11h13 (alterado pelo assistente do dono): reativar a sequência não volta a enviar sozinho.
 - [ ] Decidir se as 3 mensagens pendentes na fila do assistente também ficam paradas.
