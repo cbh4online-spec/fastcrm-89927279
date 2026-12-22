@@ -91,7 +91,7 @@ export function StoreHeader({ storeName: storeNameProp, logoUrl: logoUrlProp, on
             className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
           >
             {logoUrl && (
-              <img src={logoUrl} alt={storeName} className="h-8 sm:h-10 w-auto max-w-[100px] sm:max-w-[160px] object-contain rounded-xs" />
+              <img src={logoUrl} alt={storeName} className="h-10 sm:h-12 w-auto max-w-[120px] sm:max-w-[200px] object-contain rounded-xs" />
             )}
             {!logoUrl && (
               <span className="text-lg sm:text-xl font-bold tracking-tight">{storeName}</span>
