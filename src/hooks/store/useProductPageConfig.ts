@@ -6,13 +6,19 @@ import {
   parseProductPageConfig,
   type ProductPageConfig,
 } from "@/lib/store/productPageConfig";
-import { parseStoreThemeConfig, type StoreThemeConfig } from "@/lib/store/storeTheme";
+import {
+  parseStoreThemeConfig,
+  type StoreThemeConfig,
+} from "@/lib/store/storeTheme";
 import {
   parseAttributeFilterModes,
   type AttributeFilterModes,
 } from "@/lib/store/attributeFacets";
 import { parseFaviconUrl } from "@/lib/store/storeFavicon";
-import { parseWhatsAppButtonConfig, type WhatsAppButtonConfig } from "@/lib/store/whatsappButton";
+import {
+  parseWhatsAppButtonConfig,
+  type WhatsAppButtonConfig,
+} from "@/lib/store/whatsappButton";
 
 const sb = supabase as any;
 
@@ -36,7 +42,9 @@ export function useProductPageConfig(workspaceId?: string) {
 }
 
 /** Lê o JSON guardado desta loja (só a linha do próprio workspace). */
-async function readStoredProductPageConfig(workspaceId: string): Promise<Record<string, unknown>> {
+async function readStoredProductPageConfig(
+  workspaceId: string,
+): Promise<Record<string, unknown>> {
   const { data, error } = await sb
     .from("store_settings")
     .select("product_page_config")
@@ -47,17 +55,18 @@ async function readStoredProductPageConfig(workspaceId: string): Promise<Record<
   return raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
 }
 
-async function writeProductPageConfig(workspaceId: string, config: Record<string, unknown>) {
-  const { error } = await sb
-    .from("store_settings")
-    .upsert(
-      {
-        workspace_id: workspaceId,
-        product_page_config: config,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "workspace_id" }
-    );
+async function writeProductPageConfig(
+  workspaceId: string,
+  config: Record<string, unknown>,
+) {
+  const { error } = await sb.from("store_settings").upsert(
+    {
+      workspace_id: workspaceId,
+      product_page_config: config,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "workspace_id" },
+  );
   if (error) throw error;
 }
 
@@ -65,7 +74,10 @@ async function writeProductPageConfig(workspaceId: string, config: Record<string
  * Junta o que o formulário da ficha guarda com o JSON atual, mantendo o tema da loja
  * guardado (é editado noutro separador, em Branding) e campos que este formulário não conhece.
  */
-export function mergeProductPageSave(stored: Record<string, unknown>, config: ProductPageConfig): Record<string, unknown> {
+export function mergeProductPageSave(
+  stored: Record<string, unknown>,
+  config: ProductPageConfig,
+): Record<string, unknown> {
   const {
     store_theme: _theme,
     attribute_filter_modes: _modes,
@@ -75,7 +87,12 @@ export function mergeProductPageSave(stored: Record<string, unknown>, config: Pr
   } = config;
   const merged: Record<string, unknown> = { ...stored, ...rest };
   // Editados noutros separadores (Branding, Filtros e Geral): ficam como estão guardados.
-  for (const key of ["store_theme", "attribute_filter_modes", "whatsapp_button", "favicon_url"] as const) {
+  for (const key of [
+    "store_theme",
+    "attribute_filter_modes",
+    "whatsapp_button",
+    "favicon_url",
+  ] as const) {
     if (stored[key] !== undefined) merged[key] = stored[key];
     else delete merged[key];
   }
@@ -94,17 +111,26 @@ export function mergeAttributeFilterModesSave(
 }
 
 /** Junta só o tema ao JSON atual, sem tocar no resto das definições da ficha. */
-export function mergeStoreThemeSave(stored: Record<string, unknown>, theme: StoreThemeConfig): Record<string, unknown> {
+export function mergeStoreThemeSave(
+  stored: Record<string, unknown>,
+  theme: StoreThemeConfig,
+): Record<string, unknown> {
   return { ...stored, store_theme: parseStoreThemeConfig(theme) };
 }
 
 /** Junta só o botão do WhatsApp ao JSON atual, sem tocar no resto. */
-export function mergeWhatsAppButtonSave(stored: Record<string, unknown>, button: WhatsAppButtonConfig): Record<string, unknown> {
+export function mergeWhatsAppButtonSave(
+  stored: Record<string, unknown>,
+  button: WhatsAppButtonConfig,
+): Record<string, unknown> {
   return { ...stored, whatsapp_button: parseWhatsAppButtonConfig(button) };
 }
 
 /** Junta só o ícone do separador ao JSON atual, sem tocar no resto (vazio = ícone da plataforma). */
-export function mergeStoreFaviconSave(stored: Record<string, unknown>, url: string): Record<string, unknown> {
+export function mergeStoreFaviconSave(
+  stored: Record<string, unknown>,
+  url: string,
+): Record<string, unknown> {
   return { ...stored, favicon_url: parseFaviconUrl(url) };
 }
 
@@ -116,7 +142,10 @@ export function useUpdateProductPageConfig(workspaceId?: string) {
     mutationFn: async (config: ProductPageConfig) => {
       if (!workspaceId) throw new Error("Workspace não definido");
       const stored = await readStoredProductPageConfig(workspaceId);
-      await writeProductPageConfig(workspaceId, mergeProductPageSave(stored, config));
+      await writeProductPageConfig(
+        workspaceId,
+        mergeProductPageSave(stored, config),
+      );
       return config;
     },
     onSuccess: () => {
@@ -138,7 +167,10 @@ export function useUpdateStoreTheme(workspaceId?: string) {
     mutationFn: async (theme: StoreThemeConfig) => {
       if (!workspaceId) throw new Error("Workspace não definido");
       const stored = await readStoredProductPageConfig(workspaceId);
-      await writeProductPageConfig(workspaceId, mergeStoreThemeSave(stored, theme));
+      await writeProductPageConfig(
+        workspaceId,
+        mergeStoreThemeSave(stored, theme),
+      );
       return theme;
     },
     onSuccess: () => {
@@ -185,7 +217,10 @@ export function useUpdateWhatsAppButton(workspaceId?: string) {
     mutationFn: async (button: WhatsAppButtonConfig) => {
       if (!workspaceId) throw new Error("Workspace não definido");
       const stored = await readStoredProductPageConfig(workspaceId);
-      await writeProductPageConfig(workspaceId, mergeWhatsAppButtonSave(stored, button));
+      await writeProductPageConfig(
+        workspaceId,
+        mergeWhatsAppButtonSave(stored, button),
+      );
       return button;
     },
     onSuccess: () => {
@@ -211,18 +246,25 @@ export function useUpdateStoreFavicon(workspaceId?: string) {
         // Nome novo em cada envio: os browsers guardam o favicon em cache pelo endereço.
         const path = `${workspaceId}/favicon-${Date.now()}.png`;
         const bucket = supabase.storage.from("store-assets");
-        const { error } = await bucket.upload(path, icon, { contentType: "image/png" });
+        const { error } = await bucket.upload(path, icon, {
+          contentType: "image/png",
+        });
         if (error) throw error;
         url = bucket.getPublicUrl(path).data.publicUrl;
       }
       const stored = await readStoredProductPageConfig(workspaceId);
-      await writeProductPageConfig(workspaceId, mergeStoreFaviconSave(stored, url));
+      await writeProductPageConfig(
+        workspaceId,
+        mergeStoreFaviconSave(stored, url),
+      );
       return url;
     },
     onSuccess: async (url) => {
       qc.invalidateQueries({ queryKey: ["store-settings"] });
       toast.success(url ? "Ícone da loja guardado" : "Ícone da loja removido");
-      await qc.invalidateQueries({ queryKey: ["product-page-config", workspaceId] });
+      await qc.invalidateQueries({
+        queryKey: ["product-page-config", workspaceId],
+      });
     },
     onError: (error: Error) => {
       toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));

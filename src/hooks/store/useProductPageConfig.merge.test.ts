@@ -28,17 +28,28 @@ describe("guardar definições da loja sem pisar outros separadores", () => {
   });
 
   it("a ficha de produto mantém o botão do WhatsApp, e o botão não toca no resto", () => {
-    const button = { enabled: true, phone: "+351912345678", message: "Olá", position: "left" as const };
+    const button = {
+      enabled: true,
+      phone: "+351912345678",
+      message: "Olá",
+      position: "left" as const,
+    };
     const stored = mergeWhatsAppButtonSave({ trust_enabled: false }, button);
     expect(stored).toEqual({ trust_enabled: false, whatsapp_button: button });
-    expect(mergeProductPageSave(stored, DEFAULT_PRODUCT_PAGE_CONFIG)["whatsapp_button"]).toEqual(button);
+    expect(
+      mergeProductPageSave(stored, DEFAULT_PRODUCT_PAGE_CONFIG)[
+        "whatsapp_button"
+      ],
+    ).toEqual(button);
   });
 
   it("a ficha de produto mantém o ícone da loja, e o ícone não toca no resto", () => {
     const url = "https://exemplo.pt/favicon-1.png";
     const stored = mergeStoreFaviconSave({ trust_enabled: false }, url);
     expect(stored).toEqual({ trust_enabled: false, favicon_url: url });
-    expect(mergeProductPageSave(stored, DEFAULT_PRODUCT_PAGE_CONFIG)["favicon_url"]).toBe(url);
+    expect(
+      mergeProductPageSave(stored, DEFAULT_PRODUCT_PAGE_CONFIG)["favicon_url"],
+    ).toBe(url);
     expect(mergeStoreFaviconSave(stored, "")["favicon_url"]).toBe("");
   });
 

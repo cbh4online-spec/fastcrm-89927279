@@ -272,7 +272,7 @@ export default function StoreSettingsPage() {
                 isGeneratingBanner={isGeneratingBanner}
                 isSuggestingColors={isSuggestingColors}
               />
-              <StoreFaviconSettings storeName={form.store_name} />
+                <StoreFaviconSettings storeName={form.store_name} />
               <StoreThemeSettingsCard />
             </TabsContent>
 
