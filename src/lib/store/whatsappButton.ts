@@ -1,6 +1,6 @@
 /**
- * Botão do WhatsApp da loja pública, por loja (store_settings.product_page_config.whatsapp_button).
- * Desligado por omissão; o número é sempre o que a loja escreveu, nunca um valor fixo no código.
+ * Botões de ajuda da loja pública (assistente «Precisa de ajuda?» e WhatsApp), por loja (store_settings.product_page_config.whatsapp_button).
+ * Por omissão só o assistente aparece; o número é sempre o que a loja escreveu, nunca um valor fixo no código.
  */
 export type WhatsAppButtonPosition = "left" | "right";
 
@@ -11,6 +11,27 @@ export interface WhatsAppButtonConfig {
   /** Mensagem que o cliente encontra já escrita. */
   message: string;
   position: WhatsAppButtonPosition;
+  /** Mostrar o assistente de IA («Precisa de ajuda?»); true quando a loja nunca escolheu. */
+  show_advisor: boolean;
+}
+
+/** Escolha apresentada nas definições da loja. */
+export type StoreHelpChoice = "advisor" | "whatsapp" | "both" | "none";
+
+export function helpChoiceOf(
+  config: Pick<WhatsAppButtonConfig, "enabled" | "show_advisor">,
+): StoreHelpChoice {
+  if (config.enabled) return config.show_advisor ? "both" : "whatsapp";
+  return config.show_advisor ? "advisor" : "none";
+}
+
+export function helpChoiceFlags(
+  choice: StoreHelpChoice,
+): Pick<WhatsAppButtonConfig, "enabled" | "show_advisor"> {
+  return {
+    enabled: choice === "whatsapp" || choice === "both",
+    show_advisor: choice === "advisor" || choice === "both",
+  };
 }
 
 export const WHATSAPP_MESSAGE_MAX = 300;
@@ -20,6 +41,7 @@ export const DEFAULT_WHATSAPP_BUTTON: WhatsAppButtonConfig = {
   phone: "",
   message: "Olá! Gostava de receber mais informações.",
   position: "right",
+  show_advisor: true,
 };
 
 export function parseWhatsAppButtonConfig(raw: unknown): WhatsAppButtonConfig {
@@ -35,6 +57,7 @@ export function parseWhatsAppButtonConfig(raw: unknown): WhatsAppButtonConfig {
         ? obj["message"].trim().slice(0, WHATSAPP_MESSAGE_MAX)
         : DEFAULT_WHATSAPP_BUTTON.message,
     position: obj["position"] === "left" ? "left" : "right",
+    show_advisor: obj["show_advisor"] !== false,
   };
 }
 

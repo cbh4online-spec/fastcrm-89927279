@@ -226,7 +226,7 @@ export function useUpdateWhatsAppButton(workspaceId?: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["product-page-config", workspaceId] });
       qc.invalidateQueries({ queryKey: ["store-settings"] });
-      toast.success("Botão do WhatsApp guardado");
+      toast.success("Botões de ajuda guardados");
     },
     onError: (error: Error) => {
       toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));

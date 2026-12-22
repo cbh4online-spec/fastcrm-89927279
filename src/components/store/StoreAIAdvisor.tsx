@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useStoreCartSafe } from "@/contexts/StoreCartContext";
 import { toast } from "sonner";
+import { useProductPageConfig } from "@/hooks/store/useProductPageConfig";
 import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreAIAdvisorProps {
@@ -52,6 +53,8 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
   const [messageCount, setMessageCount] = useState(0);
   const [addedIds, setAddedIds] = useState<string[]>([]);
   const cart = useStoreCartSafe();
+  const { data: pageConfig, isPlaceholderData } =
+    useProductPageConfig(workspaceId);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const storageKey = `store-advisor-lead:${workspaceId}`;
@@ -197,6 +200,10 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
       setIsLoading(false);
     }
   };
+
+  // A loja escolhe os botões de ajuda; espera pela escolha para o assistente não aparecer e desaparecer.
+  if (isPlaceholderData || pageConfig?.whatsapp_button.show_advisor === false)
+    return null;
 
   return (
     <>

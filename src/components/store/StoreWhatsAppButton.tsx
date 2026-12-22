@@ -36,7 +36,10 @@ export function StoreWhatsAppButton({ workspaceId, product }: Props) {
         "fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:h-14 sm:w-14 print:hidden",
         config.position === "left"
           ? "left-3 sm:left-6 lg:bottom-6"
-          : "right-3 sm:right-6 lg:bottom-24",
+          : cn(
+              "right-3 sm:right-6",
+              config.show_advisor ? "lg:bottom-24" : "lg:bottom-6",
+            ),
       )}
     >
       <svg

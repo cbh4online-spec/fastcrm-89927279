@@ -21,8 +21,8 @@ describe("definições do botão do WhatsApp", () => {
 
   it("não deixa ligar sem número válido e guarda o número em formato internacional", () => {
     render(<StoreWhatsAppButtonSettings />);
-    const saveButton = screen.getByRole("button", { name: /guardar botão/i });
-    fireEvent.click(screen.getByRole("switch"));
+    const saveButton = screen.getByRole("button", { name: /guardar botões/i });
+    fireEvent.click(screen.getByRole("radio", { name: /^WhatsApp/ }));
     expect(saveButton).toHaveProperty("disabled", true);
 
     const phone = screen.getByLabelText("Número do WhatsApp");
@@ -32,7 +32,11 @@ describe("definições do botão do WhatsApp", () => {
     fireEvent.change(phone, { target: { value: "912 345 678" } });
     fireEvent.click(saveButton);
     expect(mutate).toHaveBeenCalledWith(
-      expect.objectContaining({ enabled: true, phone: "+351912345678" }),
+      expect.objectContaining({
+        enabled: true,
+        show_advisor: false,
+        phone: "+351912345678",
+      }),
     );
   });
 });
