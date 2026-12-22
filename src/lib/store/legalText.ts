@@ -41,11 +41,16 @@ export interface LegalTextPart {
 /** Separa endereços https e emails para poderem ser ligações (nunca outros esquemas). */
 export function linkifyLegalText(text: string): LegalTextPart[] {
   const parts: LegalTextPart[] = [];
-  const pattern = /https?:\/\/[^\s<>"]*[^\s<>".,;:!?)»]|[^\s@<>()«»,;:]+@[^\s@<>()«»,;:]+\.[a-z]{2,}/gi;
+  const pattern =
+    /https?:\/\/[^\s<>"]*[^\s<>".,;:!?)»]|[^\s@<>()«»,;:]+@[^\s@<>()«»,;:]+\.[a-z]{2,}/gi;
   let end = 0;
   for (const m of text.matchAll(pattern)) {
-    if (m.index > end) parts.push({ text: text.slice(end, m.index), href: null });
-    parts.push({ text: m[0], href: /^https?:/i.test(m[0]) ? m[0] : `mailto:${m[0]}` });
+    if (m.index > end)
+      parts.push({ text: text.slice(end, m.index), href: null });
+    parts.push({
+      text: m[0],
+      href: /^https?:/i.test(m[0]) ? m[0] : `mailto:${m[0]}`,
+    });
     end = m.index + m[0].length;
   }
   if (end < text.length) parts.push({ text: text.slice(end), href: null });

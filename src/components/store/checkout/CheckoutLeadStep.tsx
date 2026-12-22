@@ -14,7 +14,14 @@ interface CheckoutLeadStepProps {
   privacyHref?: string | undefined;
 }
 
-export function CheckoutLeadStep({ formData, fieldErrors, isStep1Valid, onFieldChange, onSubmit, privacyHref = "/privacy" }: CheckoutLeadStepProps) {
+export function CheckoutLeadStep({
+  formData,
+  fieldErrors,
+  isStep1Valid,
+  onFieldChange,
+  onSubmit,
+  privacyHref = "/privacy",
+}: CheckoutLeadStepProps) {
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <div className="rounded-xl border bg-card p-6 shadow-xs space-y-5">
@@ -120,8 +127,16 @@ export function CheckoutLeadStep({ formData, fieldErrors, isStep1Valid, onFieldC
         <ChevronRight className="h-5 w-5" />
       </Button>
       <p className="text-center text-xs text-muted-foreground">
-        Ao continuar, guardamos estes contactos e o carrinho para tratar da encomenda, mesmo que não a conclua. Saiba mais na{" "}
-        <Link to={privacyHref} target="_blank" className="underline hover:text-foreground">Política de Privacidade</Link>.
+        Ao continuar, guardamos estes contactos e o carrinho para tratar da
+        encomenda, mesmo que não a conclua. Saiba mais na{" "}
+        <Link
+          to={privacyHref}
+          target="_blank"
+          className="underline hover:text-foreground"
+        >
+          Política de Privacidade
+        </Link>
+        .
       </p>
     </form>
   );

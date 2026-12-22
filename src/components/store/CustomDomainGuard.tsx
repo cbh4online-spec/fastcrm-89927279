@@ -58,11 +58,23 @@ export function CustomDomainGuard({ children }: { children: ReactNode }) {
 const LEGAL_PATHS = new Set(["/privacy", "/cookies", "/gdpr"]);
 
 /** No domínio da loja, /privacy, /cookies e /gdpr abrem as páginas da loja, quando ela as tem. */
-function StoreLegalRedirect({ store, children }: { store: NonNullable<CustomDomainStore>; children: ReactNode }) {
+function StoreLegalRedirect({
+  store,
+  children,
+}: {
+  store: NonNullable<CustomDomainStore>;
+  children: ReactNode;
+}) {
   const { pathname } = useLocation();
   const { data } = usePublicStorePolicies(store.workspaceId);
   if (!data) return null;
   const links = storeLegalLinks(store.slug, data.policies);
-  const target = pathname.startsWith("/cookies") ? links.cookies : links.privacy;
-  return target.startsWith("/store/") ? <Navigate to={target} replace /> : <>{children}</>;
+  const target = pathname.startsWith("/cookies")
+    ? links.cookies
+    : links.privacy;
+  return target.startsWith("/store/") ? (
+    <Navigate to={target} replace />
+  ) : (
+    <>{children}</>
+  );
 }

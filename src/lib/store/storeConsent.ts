@@ -52,7 +52,11 @@ function clearRefusedIdentifiers(consent: StoreConsent): void {
     const domains = labels.map((_, i) => labels.slice(i).join("."));
     for (const cookie of document.cookie.split(";")) {
       const name = cookie.split("=")[0]!.trim();
-      if (!refused.some((r) => name === r || (r === "_ga" && name.startsWith("_ga_"))))
+      if (
+        !refused.some(
+          (r) => name === r || (r === "_ga" && name.startsWith("_ga_")),
+        )
+      )
         continue;
       const expired = `${name}=; Max-Age=0; path=/`;
       document.cookie = expired;

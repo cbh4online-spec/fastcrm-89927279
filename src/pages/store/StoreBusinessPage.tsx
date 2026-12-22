@@ -11,7 +11,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useStoreBusinessPage } from "@/hooks/store/useStoreBusinessPage";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
-import { EMPTY_STORE_POLICIES, storeLegalLinks } from "@/lib/store/storePolicies";
+import {
+  EMPTY_STORE_POLICIES,
+  storeLegalLinks,
+} from "@/lib/store/storePolicies";
 import { useStripPlatformSeo } from "@/components/store/storefront/useStripPlatformSeo";
 
 type FieldErrors = Record<string, string>;
@@ -29,7 +32,10 @@ export default function StoreBusinessPage() {
   const { data, isLoading } = useStoreBusinessPage(workspaceSlug);
   const { workspaceId } = useResolveStoreWorkspace(workspaceSlug);
   const { data: policyData } = usePublicStorePolicies(workspaceId);
-  const legalLinks = storeLegalLinks(workspaceSlug, policyData?.policies ?? EMPTY_STORE_POLICIES);
+  const legalLinks = storeLegalLinks(
+    workspaceSlug,
+    policyData?.policies ?? EMPTY_STORE_POLICIES,
+  );
   const [form, setForm] = useState(EMPTY);
   const [needs, setNeeds] = useState<string[]>([]);
   const [consent, setConsent] = useState(false);

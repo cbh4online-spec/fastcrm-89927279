@@ -250,7 +250,9 @@ export async function trackCommerceEvent(input: TrackCommerceEventInput): Promis
   // Sem consentimento só segue o registo da própria encomenda (validado no servidor), sem sessão nem origem.
   if (!allowed && !input.orderId) return;
 
-  const attribution = allowed ? (getAttribution() ?? captureAttribution()) : null;
+  const attribution = allowed
+    ? (getAttribution() ?? captureAttribution())
+    : null;
   const first = allowed ? getFirstTouch() : null;
   const sessionId = allowed ? currentSessionId() : null;
 

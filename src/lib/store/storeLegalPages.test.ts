@@ -36,25 +36,41 @@ describe("páginas legais da loja", () => {
   });
 
   it("guarda e lê os textos sem perder as outras condições", () => {
-    const raw = { contact: { email: "loja@exemplo.pt" }, privacy: { text: " P ", updated_at: "2026-12-22" } };
+    const raw = {
+      contact: { email: "loja@exemplo.pt" },
+      privacy: { text: " P ", updated_at: "2026-12-22" },
+    };
     const payload = storePoliciesPayload(parseStorePolicies(raw));
     expect(payload).toEqual({
       contact: { email: "loja@exemplo.pt" },
       privacy: { text: "P", updated_at: "2026-12-22" },
     });
-    expect(parseStorePolicies({ privacy: { text: "", updated_at: "2026-12-22" } }).privacy.updated_at).toBeNull();
+    expect(
+      parseStorePolicies({ privacy: { text: "", updated_at: "2026-12-22" } })
+        .privacy.updated_at,
+    ).toBeNull();
   });
 
   it("só muda a data da página cujo texto mudou", () => {
-    const next = stampLegalPages(withPages, { ...withPages, cookies: { ...withPages.cookies, text: "Novo" } }, "2027-01-05");
+    const next = stampLegalPages(
+      withPages,
+      { ...withPages, cookies: { ...withPages.cookies, text: "Novo" } },
+      "2027-01-05",
+    );
     expect(next.privacy.updated_at).toBe("2026-12-22");
     expect(next.cookies).toEqual({ text: "Novo", updated_at: "2027-01-05" });
-    const cleared = stampLegalPages(withPages, { ...withPages, privacy: { text: " ", updated_at: "2026-12-22" } }, "2027-01-05");
+    const cleared = stampLegalPages(
+      withPages,
+      { ...withPages, privacy: { text: " ", updated_at: "2026-12-22" } },
+      "2027-01-05",
+    );
     expect(cleared.privacy).toEqual({ text: null, updated_at: null });
   });
 
   it("lê títulos, listas e parágrafos", () => {
-    expect(parseLegalText("Intro\nsegue\n\n## Título\n- um\n- dois\n\nFim")).toEqual([
+    expect(
+      parseLegalText("Intro\nsegue\n\n## Título\n- um\n- dois\n\nFim"),
+    ).toEqual([
       { type: "paragraph", text: "Intro\nsegue" },
       { type: "heading", text: "Título" },
       { type: "list", items: ["um", "dois"] },
@@ -63,14 +79,20 @@ describe("páginas legais da loja", () => {
   });
 
   it("só cria ligações https e de email, sem apanhar a pontuação", () => {
-    expect(linkifyLegalText("Escreva para loja@vigiatotal.com. Veja https://www.cnpd.pt/.")).toEqual([
+    expect(
+      linkifyLegalText(
+        "Escreva para loja@vigiatotal.com. Veja https://www.cnpd.pt/.",
+      ),
+    ).toEqual([
       { text: "Escreva para ", href: null },
       { text: "loja@vigiatotal.com", href: "mailto:loja@vigiatotal.com" },
       { text: ". Veja ", href: null },
       { text: "https://www.cnpd.pt/", href: "https://www.cnpd.pt/" },
       { text: ".", href: null },
     ]);
-    expect(linkifyLegalText("javascript:alert(1)")).toEqual([{ text: "javascript:alert(1)", href: null }]);
+    expect(linkifyLegalText("javascript:alert(1)")).toEqual([
+      { text: "javascript:alert(1)", href: null },
+    ]);
   });
 });
 
@@ -79,7 +101,11 @@ describe("consentimento de cookies da loja", () => {
 
   it("não mede sem resposta nem depois de recusar", () => {
     expect(storeAnalyticsAllowed()).toBe(false);
-    writeStoreConsent({ value: "rejected", analytics: false, marketing: false });
+    writeStoreConsent({
+      value: "rejected",
+      analytics: false,
+      marketing: false,
+    });
     expect(storeAnalyticsAllowed()).toBe(false);
     writeStoreConsent({ value: "accepted", analytics: true, marketing: true });
     expect(storeAnalyticsAllowed()).toBe(true);

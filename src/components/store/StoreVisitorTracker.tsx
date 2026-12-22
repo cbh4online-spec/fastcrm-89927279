@@ -9,7 +9,9 @@ interface StoreVisitorTrackerProps {
 
 /** Mede a visita só depois de o visitante aceitar as estatísticas no aviso de cookies. */
 export function StoreVisitorTracker(props: StoreVisitorTrackerProps) {
-  return useStoreAnalyticsAllowed() ? <ActiveVisitorTracker {...props} /> : null;
+  return useStoreAnalyticsAllowed() ? (
+    <ActiveVisitorTracker {...props} />
+  ) : null;
 }
 
 function ActiveVisitorTracker({ workspaceId, currentPage, productId }: StoreVisitorTrackerProps) {

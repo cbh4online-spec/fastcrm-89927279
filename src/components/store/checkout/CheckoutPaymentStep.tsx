@@ -172,7 +172,11 @@ export function CheckoutPaymentStep({
               Termos e Condições
             </Link>{" "}
             e a{" "}
-            <Link to={privacyHref} target="_blank" className="underline text-primary hover:text-primary/80">
+            <Link
+              to={privacyHref}
+              target="_blank"
+              className="underline text-primary hover:text-primary/80"
+            >
               Política de Privacidade
             </Link>
             . Confirmo que fui informado(a) do direito de livre resolução (14 dias).
