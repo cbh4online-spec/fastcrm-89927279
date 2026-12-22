@@ -10,6 +10,8 @@
   diferentes). Só o servidor escreve. Os preços nunca são alterados sozinhos.
 - `total_mrr` é o valor por período do contrato, com descontos. Itens em atraso contam; itens com outra
   periodicidade são convertidos.
+- Os preços dos itens já incluem IVA (decisão de 22 dez 2026): «Confirmar renovação» cobra o preço do item e separa os
+  23 % dentro desse valor.
 
 ## Publicar (por esta ordem)
 
@@ -32,5 +34,4 @@ Um segredo serve uma conta Stripe: workspaces com conta própria dependem, por a
 
 ## Por decidir
 
-- Os preços dos itens incluem IVA? «Confirmar renovação» soma 23 % ao preço do item (15 € passam a 18,45 €).
 - «Confirmar renovação» fatura os itens ao preço de tabela, sem aplicar os descontos do contrato.

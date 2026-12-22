@@ -43,7 +43,7 @@ export function RenewalConfirmDialogs({
   const text = {
     renew: {
       title: "Confirmar a renovação?",
-      body: "É criada uma fatura por pagar com os itens deste período, com IVA a 23 %, e a data de renovação avança.",
+      body: "É criada uma fatura por pagar com os itens deste período, com o IVA de 23 % já incluído nos preços, e a data de renovação avança.",
       button: "Confirmar renovação",
     },
     paused: {

@@ -36,3 +36,37 @@ export function itemsDue<T extends PeriodItem>(items: T[], contractInterval: str
     return [{ item, next: addMonths(item.next_renewal_date, months * n) }];
   });
 }
+
+const taxOf = (netCents: number, rate: number) => Math.round((netCents * rate) / 100);
+
+/**
+ * Linhas de fatura para preços que já incluem IVA. O total da fatura é recalculado na base de dados
+ * (líquido + IVA - desconto), por isso o líquido é escolhido para dar exatamente a soma dos preços.
+ * Nos poucos valores sem líquido exato, sobra 1 cêntimo, que sai como desconto de arredondamento.
+ */
+export function linesWithVatIncluded(items: { qty?: unknown; unit_price?: unknown }[], rate = 23) {
+  const lines = items.map((i) => {
+    const quantity = Number(i.qty) || 1;
+    const gross = Math.round(quantity * (Number(i.unit_price) || 0) * 100);
+    return { quantity, gross, net: Math.round(gross / (1 + rate / 100)) };
+  });
+  const gross = lines.reduce((s, l) => s + l.gross, 0);
+  let net = Math.floor(gross / (1 + rate / 100)) - 1;
+  while (net + taxOf(net, rate) < gross) net++;
+  // O acerto dos cêntimos fica na linha de maior valor
+  const biggest = lines.reduce<(typeof lines)[number] | undefined>((a, b) => (a && a.gross >= b.gross ? a : b), undefined);
+  if (biggest) biggest.net += net - lines.reduce((s, l) => s + l.net, 0);
+  const tax = taxOf(net, rate);
+  return {
+    lines: lines.map((l) => ({
+      quantity: l.quantity,
+      unit_price: Math.round(l.net / l.quantity) / 100,
+      tax_rate: rate,
+      total: l.net / 100,
+    })),
+    subtotal: net / 100,
+    tax: tax / 100,
+    discount: (net + tax - gross) / 100,
+    total: gross / 100,
+  };
+}

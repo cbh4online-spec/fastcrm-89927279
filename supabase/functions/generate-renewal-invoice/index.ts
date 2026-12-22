@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
-import { itemsDue, nextPeriodDate } from "../_shared/renewalPeriod.ts";
+import { itemsDue, linesWithVatIncluded, nextPeriodDate } from "../_shared/renewalPeriod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -88,7 +88,9 @@ serve(async (req) => {
     if (itemsErr) throw itemsErr;
     const due = itemsDue(allItems || [], contract.renewal_interval, dueDay, nextDate);
     const items = due.map((d) => d.item);
-    const itemsTotal = items.reduce((sum: number, i: any) => sum + (Number(i.qty) || 1) * (Number(i.unit_price) || 0), 0);
+    // Os preços dos itens das renovações já incluem IVA: o cliente paga o preço do item.
+    const amounts = linesWithVatIncluded(items);
+    const itemsTotal = amounts.total;
     if (itemsTotal <= 0) {
       return refuse("Este contrato não tem valor. Adicione ou corrija os itens antes de confirmar.");
     }
@@ -143,10 +145,10 @@ serve(async (req) => {
       paid_at: null,
       issue_date: issueDate,
       due_date: dueDate.toISOString().split("T")[0],
-      subtotal: itemsTotal,
+      subtotal: amounts.subtotal,
       tax_rate: 23,
-      tax_amount: 0,
-      discount_amount: 0,
+      tax_amount: amounts.tax,
+      discount_amount: amounts.discount,
       total: itemsTotal,
       amount_paid: 0,
       currency: contract.currency || "EUR",
@@ -164,11 +166,8 @@ serve(async (req) => {
     const { error: linesErr } = await db.from("invoice_items").insert(items.map((item: any, idx: number) => ({
       invoice_id: newInvoice.id,
       description: item.name,
-      quantity: Number(item.qty) || 1,
-      unit_price: Number(item.unit_price) || 0,
+      ...amounts.lines[idx],
       discount_percent: 0,
-      tax_rate: 23,
-      total: (Number(item.qty) || 1) * (Number(item.unit_price) || 0),
       product_id: item.product_id,
       position: idx + 1,
     })));

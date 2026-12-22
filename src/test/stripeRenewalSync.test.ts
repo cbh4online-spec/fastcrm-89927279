@@ -12,6 +12,7 @@ import { handleRenewalEvent } from "../../supabase/functions/_shared/stripeRenew
 import {
   addMonths,
   itemsDue,
+  linesWithVatIncluded,
   nextPeriodDate,
 } from "../../supabase/functions/_shared/renewalPeriod";
 import { fakeSupabase } from "./helpers/fakeSupabase";
@@ -553,6 +554,26 @@ describe("renovação confirmada à mão", () => {
       "2027-02-01",
     );
     expect(nextPeriodDate("monthly", "2026-12-12", "2026-12-01")).toBeNull();
+  });
+  it("preços com IVA incluído: a fatura fica pelo preço do item, ao cêntimo", () => {
+    expect(linesWithVatIncluded([{ qty: 1, unit_price: 15 }])).toMatchObject({
+      subtotal: 12.2,
+      tax: 2.81,
+      total: 15,
+    });
+    for (let price = 1; price <= 20000; price += 7) {
+      const items = [
+        { qty: 1, unit_price: price / 100 },
+        { qty: 3, unit_price: 9.99 },
+      ];
+      const a = linesWithVatIncluded(items);
+      const net = Math.round(a.lines.reduce((s, l) => s + l.total, 0) * 100);
+      // As mesmas contas que a base de dados faz com as linhas
+      const total =
+        net + Math.round((net * 23) / 100) - Math.round(a.discount * 100);
+      expect(total).toBe(price + 2997);
+      expect(a.discount).toBeLessThanOrEqual(0.01);
+    }
   });
   it("um item anual só entra no mês em que vence", () => {
     const items = [
