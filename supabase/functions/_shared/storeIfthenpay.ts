@@ -3,7 +3,7 @@
  * Regras puras + chamadas à API com fetch injetável (testáveis em Vitest).
  */
 
-export type StorePaymentMethod = "stripe_card" | "mbway" | "multibanco" | "bank_transfer";
+export type StorePaymentMethod = "stripe_card" | "mbway" | "multibanco" | "klarna" | "bank_transfer";
 export type StorePaymentProvider = "stripe" | "ifthenpay" | "manual";
 export type IfthenpayStoreMethod = "mbway" | "multibanco";
 
@@ -26,6 +26,9 @@ export function resolveStorePaymentProvider(paymentMethods: unknown, method: str
   if (method === "stripe_card" || !method) return { ok: true, provider: "stripe" };
   if (method === "bank_transfer") {
     return pm["bank_transfer"] === true ? { ok: true, provider: "manual" } : { ok: false, error: "Transferência bancária indisponível nesta loja" };
+  }
+  if (method === "klarna") {
+    return pm["klarna"] === true ? { ok: true, provider: "stripe" } : { ok: false, error: "Klarna indisponível nesta loja" };
   }
   if (method !== "mbway" && method !== "multibanco") return { ok: false, error: "Método de pagamento inválido" };
   const label = method === "mbway" ? "MB WAY" : "Multibanco";
@@ -203,7 +206,13 @@ export function publicPaymentView(p: {
 /** Métodos visíveis no checkout (browser): aceita o formato antigo (booleano) e o novo `{ enabled, provider }`. */
 export function enabledStorePaymentMethods(paymentMethods: unknown): Record<StorePaymentMethod, boolean> {
   const m = (method: StorePaymentMethod) => resolveStorePaymentProvider(paymentMethods, method).ok;
-  return { stripe_card: true, mbway: m("mbway"), multibanco: m("multibanco"), bank_transfer: m("bank_transfer") };
+  return {
+    stripe_card: true,
+    mbway: m("mbway"),
+    multibanco: m("multibanco"),
+    klarna: m("klarna"),
+    bank_transfer: m("bank_transfer"),
+  };
 }
 
 /** Fornecedor configurado para MB WAY / Multibanco (para o ecrã de definições). */
