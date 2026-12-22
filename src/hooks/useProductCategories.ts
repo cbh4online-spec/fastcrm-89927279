@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
+import type { CategoryFaqItem } from "@/lib/store/storeCategoryContent";
 
 export type CostMode = "value" | "percent";
 export type CostBase = "price" | "direct_cost";
@@ -36,6 +37,9 @@ export interface ProductCategory extends CategoryCostDefaults {
   slug: string | null;
   store_visible: boolean;
   variant_display_mode: VariantDisplayMode;
+  /** Texto e perguntas mostrados no fim da página da categoria na loja. */
+  page_content?: string | null | undefined;
+  page_faq?: unknown;
   /** Categoria-mãe (null = categoria de topo). */
   parent_id?: string | null | undefined;
   created_at: string;
@@ -52,6 +56,8 @@ export interface CreateProductCategoryInput extends CategoryCostDefaults {
   store_visible?: boolean | undefined;
   slug?: string | undefined;
   variant_display_mode?: VariantDisplayMode | undefined;
+  page_content?: string | null | undefined;
+  page_faq?: CategoryFaqItem[] | null | undefined;
   /** Categoria superior (null = categoria de topo). */
   parent_id?: string | null | undefined;
 }
