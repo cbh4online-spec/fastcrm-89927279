@@ -173,7 +173,11 @@ export default function StoreTemplatesPage() {
                   <Eye className="h-4 w-4" aria-hidden="true" /> Pré-visualizar
                 </Button>
                 <Button variant="outline" onClick={doSave} disabled={!dirty || save.isPending} className="gap-1.5">
-                  {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" aria-hidden="true" />}
+                  {save.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4" aria-hidden="true" />
+                  )}
                   Guardar rascunho
                 </Button>
                 <Button onClick={() => setConfirmPublish(true)} disabled={!canPublish || publish.isPending} className="gap-1.5">
