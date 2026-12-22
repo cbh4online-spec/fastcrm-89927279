@@ -219,6 +219,6 @@
 ## Restrição do número de WhatsApp (pedido 2026-12-22)
 - [x] Prompt 1, diagnóstico dos envios: relatório nos Ficheiros (`whatsapp-restricao/`). A Z-API dá o número como desligado desde as 08h35 de 22/12.
 - [x] Sequência «Pharliss — primeiro contacto» desligada a pedido do dono (22/12, 11h05); reativar em Tarefas → Sequências quando o número recuperar.
-- [ ] Prompt 2, limite único por número (dados e regras de acesso): espera indicação do dono.
+- [x] Prompt 2, limite único por número (2026-12-22, migrações 0292–0294): política e registo por número, reserva atómica, leitura para membros e alterações só por administradores. Ainda não ligado a nenhum envio (é o prompt 4).
 - [ ] Prompts 3 a 5 (ecrã, ligação de todos os envios, validação): depois do prompt 2.
 - [ ] Decidir se as 3 mensagens pendentes na fila do assistente também ficam paradas.
