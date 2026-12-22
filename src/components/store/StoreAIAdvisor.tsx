@@ -53,7 +53,8 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
   const [messageCount, setMessageCount] = useState(0);
   const [addedIds, setAddedIds] = useState<string[]>([]);
   const cart = useStoreCartSafe();
-  const { data: pageConfig, isPlaceholderData } = useProductPageConfig(workspaceId);
+  const { data: pageConfig, isPlaceholderData } =
+    useProductPageConfig(workspaceId);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const storageKey = `store-advisor-lead:${workspaceId}`;
@@ -201,7 +202,8 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
   };
 
   // A loja escolhe os botões de ajuda; espera pela escolha para o assistente não aparecer e desaparecer.
-  if (isPlaceholderData || pageConfig?.whatsapp_button.show_advisor === false) return null;
+  if (isPlaceholderData || pageConfig?.whatsapp_button.show_advisor === false)
+    return null;
 
   return (
     <>
