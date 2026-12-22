@@ -1,5 +1,6 @@
 import { Link } from "@/lib/router-compat";
 import { ArrowUp, Shield, CreditCard, Truck, Heart, ClipboardList, Lock, RotateCcw, BadgeCheck, Star, Users, ExternalLink, BookOpen, Scale } from "lucide-react";
+import { StorePaymentMarks } from "@/components/store/StorePaymentMarks";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
@@ -90,12 +91,7 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
       <div className="border-b">
         <div className="container mx-auto px-4 py-4 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
           <span className="font-medium text-foreground/70">Métodos de pagamento:</span>
-          <div className="flex items-center gap-3">
-            <span className="px-2.5 py-1 rounded-xs bg-background border text-[11px] font-semibold tracking-wider">VISA</span>
-            <span className="px-2.5 py-1 rounded-xs bg-background border text-[11px] font-semibold tracking-wider">MASTERCARD</span>
-            <span className="px-2.5 py-1 rounded-xs bg-background border text-[11px] font-semibold tracking-wider">MB WAY</span>
-            <span className="px-2.5 py-1 rounded-xs bg-background border text-[11px] font-semibold tracking-wider">MULTIBANCO</span>
-          </div>
+          <StorePaymentMarks paymentMethods={st["payment_methods"]} />
           <span className="flex items-center gap-1 text-muted-foreground">
             <Lock className="h-3 w-3" /> SSL Seguro
           </span>

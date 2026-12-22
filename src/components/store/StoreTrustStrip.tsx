@@ -1,4 +1,6 @@
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
+import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
+import { publicPaymentLabels } from "@/lib/store/storePaymentMethods";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -29,6 +31,7 @@ export function StoreTrustStrip({
   className,
   config = DEFAULT_PRODUCT_PAGE_CONFIG,
 }: StoreTrustStripProps) {
+  const { data: settings } = usePublicStoreSettings(workspaceId);
   const { data: shipping } = useQuery({
     queryKey: ["store-trust-shipping", workspaceId],
     enabled: !!workspaceId,
@@ -81,7 +84,7 @@ export function StoreTrustStrip({
       ? {
           icon: ShieldCheck,
           title: "Pagamento seguro",
-          text: "Dados encriptados no checkout",
+          text: publicPaymentLabels(settings?.payment_methods).join(", "),
         }
       : null,
     config.trust_support

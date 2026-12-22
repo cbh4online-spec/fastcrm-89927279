@@ -23,6 +23,10 @@ export interface StoreSettings {
   facebook_pixel_id?: string | null | undefined;
   prices_include_vat: boolean;
   vat_rate: number;
+  /** Lido só por `enabledStorePaymentMethods`/`publicPaymentLabels`. */
+  payment_methods?: unknown;
+  seller_legal_name?: string | null | undefined;
+  seller_tax_id?: string | null | undefined;
   c2c_enabled: boolean;
   c2c_seller_approval_required: boolean;
   c2c_listing_moderation_required: boolean;

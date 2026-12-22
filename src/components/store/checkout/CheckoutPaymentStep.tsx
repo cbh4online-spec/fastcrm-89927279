@@ -11,6 +11,7 @@ const BUTTON_LABELS: Record<PaymentMethodType, string> = {
   stripe_card: "Pagar com Cartão",
   mbway: "Pagar com MB Way",
   multibanco: "Pagar com Multibanco",
+  klarna: "Pagar com Klarna",
   bank_transfer: "Confirmar Encomenda",
 };
 
@@ -49,6 +50,7 @@ interface CheckoutPaymentStepProps {
   enabledPaymentMethods: Record<string, boolean>;
   selectedPaymentMethod: PaymentMethodType;
   onSelectPaymentMethod: (method: PaymentMethodType) => void;
+  klarnaNote?: string | null | undefined;
   // Legal consent
   acceptTerms?: boolean | undefined;
   onAcceptTermsChange?: ((v: boolean) => void) | undefined;
@@ -90,6 +92,7 @@ export function CheckoutPaymentStep({
   enabledPaymentMethods,
   selectedPaymentMethod,
   onSelectPaymentMethod,
+  klarnaNote,
   acceptTerms = false,
   onAcceptTermsChange,
   storeSlug,
@@ -142,6 +145,7 @@ export function CheckoutPaymentStep({
         enabledMethods={enabledPaymentMethods}
         selected={selectedPaymentMethod}
         onSelect={onSelectPaymentMethod}
+        klarnaNote={klarnaNote}
       />
 
       {/* Legal consent (DL 24/2014) */}
