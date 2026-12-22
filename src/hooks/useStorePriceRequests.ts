@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { trackLead } from "@/lib/ecommerceTracking";
 
 interface CreatePriceRequestInput {
   workspace_id: string;
@@ -31,6 +32,7 @@ export function useCreateStorePriceRequest() {
       return data;
     },
     onSuccess: () => {
+      trackLead("Pedido de preço");
       toast.success("Pedido de preço enviado com sucesso!");
     },
     onError: () => {

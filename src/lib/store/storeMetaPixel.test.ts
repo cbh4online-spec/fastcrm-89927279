@@ -217,4 +217,31 @@ describe("pixel da Meta por loja", () => {
     m.trackViewItem(item);
     expect(tracked()).toEqual([]);
   });
+
+  it("cada disparo leva um id próprio, incluindo a visita, a pesquisa e o pedido", async () => {
+    const m = await load();
+    m.writeStoreConsent(consent(true));
+    m.setStoreMetaTarget({ workspaceId: WS, pixelId: PIXEL });
+    m.trackStorePageView();
+    m.trackSearch(" hub ");
+    m.trackSearch("hub");
+    m.trackSearch("");
+    m.trackLead("Pedido de orçamento");
+    m.trackAddToCart(item);
+    expect(tracked().map((c) => c[1])).toEqual([
+      "PageView",
+      "Search",
+      "Lead",
+      "AddToCart",
+    ]);
+    const events = calls().filter((c) => c[0] === "trackSingle");
+    expect(events[1]![3]).toEqual({ search_string: "hub" });
+    const ids = events.map((c) => (c[4] as { eventID: string }).eventID);
+    expect(ids.every(Boolean)).toBe(true);
+    expect(new Set(ids).size).toBe(4);
+    // O servidor só aceita os eventos de produto.
+    expect(
+      fetchMock.mock.calls.map((c) => JSON.parse(c[1].body).event_name),
+    ).toEqual(["AddToCart"]);
+  });
 });

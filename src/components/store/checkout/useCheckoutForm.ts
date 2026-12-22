@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useMemo } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { safeRandomId } from "@/lib/browser/safeBrowser";
 import { supabase } from "@/integrations/supabase/client";
 import { parsePhoneNumber } from "libphonenumber-js";
@@ -24,6 +24,25 @@ export function useCheckoutForm({ wsId, wsSlug, items, subtotal }: UseCheckoutFo
 
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", taxId: "", company: "" });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  // Uma vez por entrada no checkout, assim que o carrinho e a loja estão carregados.
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || !wsId || items.length === 0) return;
+    checkoutTracked.current = true;
+    trackBeginCheckout(
+      items.map((i) => ({
+        item_id: i.productId,
+        item_name: i.name,
+        price: i.price,
+        quantity: i.quantity,
+        currency: i.currency,
+        sku: catalogSkuOf(i),
+      })),
+      subtotal,
+      items[0]?.currency || "EUR",
+    );
+  }, [wsId, items, subtotal]);
 
   const captureLead = useCallback(
     async (data: { name: string; phone: string; email?: string | undefined }) => {
@@ -83,19 +102,6 @@ export function useCheckoutForm({ wsId, wsSlug, items, subtotal }: UseCheckoutFo
 
     captureLead({ name: formData.name, phone: formData.phone, email: formData.email || undefined });
     trackEvent("begin_checkout", { workspaceSlug: wsSlug, subtotal, itemCount: items.length });
-    // GA4 + Meta Pixel standard event
-    trackBeginCheckout(
-      items.map((i) => ({
-        item_id: i.productId,
-        item_name: i.name,
-        price: i.price,
-        quantity: i.quantity,
-        currency: i.currency,
-        sku: catalogSkuOf(i),
-      })),
-      subtotal,
-      items[0]?.currency || "EUR",
-    );
     setStep(2);
   };
 

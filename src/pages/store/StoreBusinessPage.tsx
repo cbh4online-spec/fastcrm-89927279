@@ -3,6 +3,7 @@ import { Link, useParams } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { trackLead } from "@/lib/ecommerceTracking";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -84,6 +85,7 @@ export default function StoreBusinessPage() {
     });
     if (!error && res?.success) {
       setStatus("sent");
+      trackLead("Pedido de orçamento");
       return;
     }
     type ErrorBody = { fields?: Record<string, string> | undefined; error?: string | undefined } | null | undefined;

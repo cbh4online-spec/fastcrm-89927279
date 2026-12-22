@@ -2,6 +2,7 @@
  * Pixel da Meta de cada loja (`store_settings.facebook_pixel_id`). Só mede com consentimento de
  * marketing dado no aviso de cookies da loja; nunca usa o pixel do FastCRM nem o de outra loja.
  */
+import { safeRandomId } from "@/lib/browser/safeBrowser";
 import { isPlatformHost } from "@/lib/store/storeHost";
 import {
   onStoreConsentChange,
@@ -120,15 +121,17 @@ export function trackStorePageView(): void {
   if (pathname === lastPageView) return;
   lastPageView = pathname;
   if (PRIVATE_PATH.test(pathname)) return;
-  whenAllowed(() => trackMetaPixel(target!.pixelId, "PageView"));
+  whenAllowed(() =>
+    trackMetaPixel(target!.pixelId, "PageView", {}, safeRandomId()),
+  );
 }
 
 export function trackStoreMetaEvent(
   eventName: string,
   params: Record<string, unknown>,
   eventId: string,
-  /** A compra é enviada pelo servidor quando o pagamento é confirmado, por isso não se repete daqui. */
-  relay = true,
+  /** Repetir no servidor (`store-capi-event`), só para os eventos que ele aceita. */
+  relay: boolean,
 ): void {
   whenAllowed(() => {
     trackMetaPixel(target!.pixelId, eventName, params, eventId);

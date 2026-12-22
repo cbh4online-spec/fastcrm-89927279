@@ -5,6 +5,7 @@
  * - add_to_cart / AddToCart
  * - begin_checkout / InitiateCheckout
  * - purchase / Purchase
+ * - search / Search, generate_lead / Lead
  *
  * Nas páginas de uma loja os eventos da Meta vão só para o pixel dessa loja
  * (`storeMetaPixel`, com consentimento); fora delas vão para o pixel do FastCRM.
@@ -44,6 +45,9 @@ function pushGA4(eventName: string, params: Record<string, unknown>) {
   window.dataLayer.push({ event: eventName, ecommerce: params });
 }
 
+/** Eventos que `store-capi-event` aceita. A compra é enviada pelo servidor quando é paga. */
+const RELAYED = new Set(["ViewContent", "AddToCart", "InitiateCheckout"]);
+
 function fireMeta(
   eventName: string,
   params: Record<string, unknown>,
@@ -51,7 +55,7 @@ function fireMeta(
 ) {
   if (typeof window === "undefined") return;
   if (inStore())
-    trackStoreMetaEvent(eventName, params, eventId, eventName !== "Purchase");
+    trackStoreMetaEvent(eventName, params, eventId, RELAYED.has(eventName));
   else trackMetaPixel(PLATFORM_META_PIXEL_ID, eventName, params, eventId);
 }
 
@@ -151,4 +155,22 @@ export function trackPurchase(
     metaItems(items, value, currency),
     `purchase_${transactionId}`,
   );
+}
+
+let lastSearch = "";
+
+/** Pesquisa feita na loja. Voltar a montar a lista com o mesmo termo não é outra pesquisa. */
+export function trackSearch(term: string) {
+  const query = term.trim();
+  if (query === lastSearch) return;
+  lastSearch = query;
+  if (!query) return;
+  pushGA4("search", { search_term: query });
+  fireMeta("Search", { search_string: query });
+}
+
+/** Pedido de orçamento ou de contacto recebido pelo servidor. Nunca leva dados da pessoa. */
+export function trackLead(contentName: string) {
+  pushGA4("generate_lead", { lead_source: contentName });
+  fireMeta("Lead", { content_name: contentName });
 }
