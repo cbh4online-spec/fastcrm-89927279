@@ -256,7 +256,7 @@ export function StoreSmartOfferPage({ config, product, workspaceSlug }: Props) {
 
         <StoreFooter workspaceSlug={workspaceSlug} storeName={storeSettings?.store_name!} />
         <StoreCartDrawer workspaceSlug={workspaceSlug} />
-        <StoreCookieConsent />
+        <StoreCookieConsent storeSlug={workspaceSlug} />
 
         {/* Mobile sticky CTA */}
         <OfferStickyCTA

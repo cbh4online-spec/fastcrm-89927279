@@ -1,4 +1,5 @@
 import { useStoreVisitorTracking } from "@/hooks/useStoreVisitorTracking";
+import { useStoreAnalyticsAllowed } from "@/lib/store/storeConsent";
 
 interface StoreVisitorTrackerProps {
   workspaceId: string | undefined;
@@ -6,7 +7,12 @@ interface StoreVisitorTrackerProps {
   productId?: string | undefined;
 }
 
-export function StoreVisitorTracker({ workspaceId, currentPage, productId }: StoreVisitorTrackerProps) {
+/** Mede a visita só depois de o visitante aceitar as estatísticas no aviso de cookies. */
+export function StoreVisitorTracker(props: StoreVisitorTrackerProps) {
+  return useStoreAnalyticsAllowed() ? <ActiveVisitorTracker {...props} /> : null;
+}
+
+function ActiveVisitorTracker({ workspaceId, currentPage, productId }: StoreVisitorTrackerProps) {
   const { trackEvent, getScore } = useStoreVisitorTracking({ workspaceId, currentPage, productId });
 
   // Expose trackEvent and getScore on window for cross-component access (e.g. ChatWidget proactive triggers)

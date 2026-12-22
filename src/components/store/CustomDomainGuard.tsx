@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, useLocation } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
+import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
+import { storeLegalLinks } from "@/lib/store/storePolicies";
 import { customDomainCandidates, isCustomDomainPathAllowed, isPlatformHost } from "@/lib/store/storeHost";
 
 type CustomDomainStore = { slug: string; workspaceId: string } | null;
@@ -47,5 +49,20 @@ export function CustomDomainGuard({ children }: { children: ReactNode }) {
   if (store && !isCustomDomainPathAllowed(pathname, store.slug, store.workspaceId)) {
     return <Navigate to={`/store/${store.slug}`} replace />;
   }
+  if (store && LEGAL_PATHS.has(pathname.replace(/\/+$/, ""))) {
+    return <StoreLegalRedirect store={store}>{children}</StoreLegalRedirect>;
+  }
   return <>{children}</>;
+}
+
+const LEGAL_PATHS = new Set(["/privacy", "/cookies", "/gdpr"]);
+
+/** No domínio da loja, /privacy, /cookies e /gdpr abrem as páginas da loja, quando ela as tem. */
+function StoreLegalRedirect({ store, children }: { store: NonNullable<CustomDomainStore>; children: ReactNode }) {
+  const { pathname } = useLocation();
+  const { data } = usePublicStorePolicies(store.workspaceId);
+  if (!data) return null;
+  const links = storeLegalLinks(store.slug, data.policies);
+  const target = pathname.startsWith("/cookies") ? links.cookies : links.privacy;
+  return target.startsWith("/store/") ? <Navigate to={target} replace /> : <>{children}</>;
 }

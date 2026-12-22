@@ -75,7 +75,7 @@ export interface StorePageMeta {
 }
 
 const ALLOWED_SCHEMA_TYPES = ["Product", "SoftwareApplication", "Service", "Course"];
-const SECTION_TITLES: Record<string, string> = { terms: "Condições de venda", empresas: "Empresas" };
+const SECTION_TITLES: Record<string, string> = { terms: "Condições de venda", privacy: "Política de privacidade", cookies: "Política de cookies", empresas: "Empresas" };
 const STORE_FALLBACK_DESCRIPTION = "Explore os nossos produtos e serviços";
 
 function line(v: unknown): string {
