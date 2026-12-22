@@ -85601,6 +85601,7 @@ export type Database = {
           start_date: string
           status: Database["public"]["Enums"]["renewal_contract_status"]
           stripe_customer_id: string | null
+          stripe_state: Json | null
           stripe_subscription_id: string | null
           total_mrr: number
           updated_at: string
@@ -85630,6 +85631,7 @@ export type Database = {
           start_date?: string
           status?: Database["public"]["Enums"]["renewal_contract_status"]
           stripe_customer_id?: string | null
+          stripe_state?: Json | null
           stripe_subscription_id?: string | null
           total_mrr?: number
           updated_at?: string
@@ -85658,6 +85660,7 @@ export type Database = {
           start_date?: string
           status?: Database["public"]["Enums"]["renewal_contract_status"]
           stripe_customer_id?: string | null
+          stripe_state?: Json | null
           stripe_subscription_id?: string | null
           total_mrr?: number
           updated_at?: string

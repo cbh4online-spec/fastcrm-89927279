@@ -2108,6 +2108,13 @@
       "when": 1797952950674,
       "tag": "0300_academy_intake_events",
       "breakpoints": true
+    },
+    {
+      "idx": 301,
+      "version": "7",
+      "when": 1797953200000,
+      "tag": "0301_renewal_items_follow_contract",
+      "breakpoints": true
     }
   ]
 }
