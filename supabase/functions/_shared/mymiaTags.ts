@@ -80,8 +80,8 @@ export function buildExistingLeadPatch(
   incoming: MymiaIncomingFields,
   defaultTags: string[],
   receivedTags: string[],
-): Record<string, unknown> {
-  const patch: Record<string, unknown> = {};
+): Partial<MymiaExistingLead> {
+  const patch: Partial<MymiaExistingLead> = {};
   for (const field of ["name", "email", "phone", "company_name"] as const) {
     if (incoming[field] && !lead[field]?.trim()) patch[field] = incoming[field];
   }

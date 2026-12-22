@@ -277,10 +277,9 @@ Deno.serve(async (req) => {
         if (current) {
           const patch = buildExistingLeadPatch(current, fields, defaultTags, receivedTags);
           if (Object.keys(patch).length > 0) {
-            patch.updated_at = new Date().toISOString();
             ({ error: upErr } = await admin
               .from("leads")
-              .update(patch)
+              .update({ ...patch, updated_at: new Date().toISOString() })
               .eq("workspace_id", workspace_id)
               .eq("id", leadId));
           }
