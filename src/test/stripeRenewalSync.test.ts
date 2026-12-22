@@ -116,11 +116,11 @@ function setup({
       rpc: (name, a, t) => {
         if (name !== "renewal_apply_period")
           return { error: { message: "função desconhecida" } };
-        t.renewal_contracts!.find(
-          (c) => c.id === a.p_contract_id,
+        t.renewal_contracts.find(
+          (c: any) => c.id === a.p_contract_id,
         )!.next_renewal_date = a.p_next_renewal_date;
         if (a.p_paid)
-          t.renewal_items!.forEach((i) =>
+          t.renewal_items.forEach((i: any) =>
             Object.assign(i, {
               status: "active",
               next_renewal_date: a.p_next_renewal_date,
@@ -256,7 +256,7 @@ describe("sincronização de um contrato", () => {
     };
     expect(await t.run()).toMatchObject({ paid: true, payments_added: 1 });
     expect(
-      t.db.tables.renewal_payment_events!.map((e) => e.event_type),
+      t.db.tables.renewal_payment_events!.map((e: any) => e.event_type),
     ).toEqual(["payment_failed", "payment_succeeded"]);
   });
 

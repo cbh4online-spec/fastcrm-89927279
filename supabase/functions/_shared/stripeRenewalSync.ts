@@ -178,7 +178,7 @@ export async function syncStripeContract({ db, stripe, workspaceId, contractId, 
   const diff = compareWithStripe(sub, contract, items);
   const cancelAt = mapped.cancelScheduledAt === "period_end" && periodEnd ? new Date(periodEnd * 1000).toISOString() : mapped.cancelScheduledAt;
 
-  const alertSettings: Record<string, unknown> = { ...DEFAULT_ALERT_SETTINGS, ...(contract.alert_settings || {}) };
+  const alertSettings: { stripe_cancel_at?: string; [key: string]: unknown } = { ...DEFAULT_ALERT_SETTINGS, ...(contract.alert_settings || {}) };
   if (cancelAt) alertSettings.stripe_cancel_at = cancelAt; else delete alertSettings.stripe_cancel_at;
 
   must(await db.from("renewal_contracts").update({

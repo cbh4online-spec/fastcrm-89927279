@@ -9,10 +9,11 @@ import { useUpdateRenewalContract } from "@/hooks/useRenewals";
 import { toast } from "sonner";
 import type { RenewalAlertPreferences } from "@/types/renewal";
 
-type AlertSettings = Required<
-  Pick<RenewalAlertPreferences, "thresholds" | "notify_user" | "notify_client">
-> &
-  RenewalAlertPreferences;
+type AlertSettings = RenewalAlertPreferences & {
+  thresholds: number[];
+  notify_user: boolean;
+  notify_client: boolean;
+};
 
 const DEFAULT_SETTINGS: AlertSettings = {
   thresholds: [30, 15, 7, 1],

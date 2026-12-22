@@ -37,8 +37,8 @@ export function describeRenewalEvent(
     return {
       title: "Pedido de pagamento enviado",
       detail: [
-        METHOD[p["method"]] ?? p["method"],
-        CHANNEL[p["channel"]] ?? p["channel"],
+        METHOD[String(p["method"])] ?? p["method"],
+        CHANNEL[String(p["channel"])] ?? p["channel"],
         money(p["amount"]),
       ]
         .filter(Boolean)
@@ -64,7 +64,7 @@ export function describeRenewalEvent(
       `${p["remaining"]}h de ${p["included"]}h`,
     p["recipient_type"] &&
       `email ao ${p["recipient_type"] === "client" ? "cliente" : "responsável"}`,
-    SOURCE[p["source"] ?? p["source_type"]],
+    SOURCE[String(p["source"] ?? p["source_type"])],
   ]
     .filter(Boolean)
     .join(" · ");

@@ -1,26 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- dados de teste sem tipos gerados */
 /** Supabase em memória, só com o que as funções partilhadas das renovações usam. */
-type Row = Record<string, any>;
+type Row = any;
 interface Options {
   /** Colunas que não se podem repetir, por tabela (como os índices únicos da base de dados). */
   unique?: Record<string, string[][]>;
   rpc?: (
     name: string,
     args: Row,
-    tables: Record<string, Row[]>,
+    tables: any,
   ) => { data?: unknown; error?: { message: string } | null };
 }
 
-export function fakeSupabase(
-  tables: Record<string, Row[]>,
-  { unique = {}, rpc }: Options = {},
-) {
+export function fakeSupabase(tables: any, { unique = {}, rpc }: Options = {}) {
   let seq = 0;
   /** Tabelas onde a próxima escrita falha, para testar erros. */
   const failWrites = new Set<string>();
 
   const from = (table: string) => {
-    const rows = (tables[table] ??= []);
+    const rows: Row[] = (tables[table] ??= []);
     const filters: ((r: Row) => boolean)[] = [];
     let op: "select" | "insert" | "update" | "delete" = "select";
     let payload: Row[] = [];
