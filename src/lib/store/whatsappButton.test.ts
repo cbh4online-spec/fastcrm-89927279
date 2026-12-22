@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_WHATSAPP_BUTTON,
+  helpChoiceFlags,
+  helpChoiceOf,
   parseWhatsAppButtonConfig,
   whatsAppButtonUrl,
 } from "./whatsappButton";
@@ -43,5 +45,17 @@ describe("botão do WhatsApp da loja", () => {
     expect(new URL(url!).searchParams.get("text")).toBe(
       "Olá & bom dia\n\nProduto: Hub 2 (ref. AJ-HUB2-B)\nhttps://loja.pt/p/hub-2",
     );
+  });
+
+  it("sem escolha guardada mantém o assistente, e cada escolha lê-se como foi guardada", () => {
+    expect(helpChoiceOf(parseWhatsAppButtonConfig(undefined))).toBe("advisor");
+    expect(helpChoiceOf(parseWhatsAppButtonConfig({ enabled: true }))).toBe(
+      "both",
+    );
+    for (const choice of ["advisor", "whatsapp", "both", "none"] as const) {
+      expect(
+        helpChoiceOf(parseWhatsAppButtonConfig(helpChoiceFlags(choice))),
+      ).toBe(choice);
+    }
   });
 });

@@ -33,6 +33,7 @@ describe("guardar definições da loja sem pisar outros separadores", () => {
       phone: "+351912345678",
       message: "Olá",
       position: "left" as const,
+      show_advisor: false,
     };
     const stored = mergeWhatsAppButtonSave({ trust_enabled: false }, button);
     expect(stored).toEqual({ trust_enabled: false, whatsapp_button: button });
