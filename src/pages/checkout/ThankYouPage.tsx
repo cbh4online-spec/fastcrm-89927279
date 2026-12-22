@@ -39,7 +39,6 @@ export default function ThankYouPage() {
       })),
       session.total_value || 0,
       session.currency || "EUR",
-      { email: session.customer_email },
     );
   }, [session]);
 

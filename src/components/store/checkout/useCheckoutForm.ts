@@ -90,6 +90,7 @@ export function useCheckoutForm({ wsId, wsSlug, items, subtotal }: UseCheckoutFo
         price: i.price,
         quantity: i.quantity,
         currency: i.currency,
+        sku: i.catalogSku || i.sku,
       })),
       subtotal,
       items[0]?.currency || "EUR",

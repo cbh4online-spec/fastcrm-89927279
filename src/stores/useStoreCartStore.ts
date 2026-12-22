@@ -17,6 +17,8 @@ export interface CartItem {
   quantity: number;
   image?: string | undefined;
   sku?: string | undefined;
+  /** SKU do produto quando a linha é de uma variante (`sku` é então o da variante): id no catálogo da Meta. */
+  catalogSku?: string | undefined;
   /** Escolhas do cliente (Material, Tecido, Tamanho). Ausente em carrinhos antigos. */
   options?: SelectedStoreOption[] | undefined;
   /**
@@ -161,7 +163,7 @@ function createCartStore(wsSlug: string) {
               price: item.price,
               quantity,
               currency: item.currency,
-              sku: item.sku,
+              sku: item.catalogSku || item.sku,
             });
             return { items: newItems, isOpen: true, ...derived };
           });

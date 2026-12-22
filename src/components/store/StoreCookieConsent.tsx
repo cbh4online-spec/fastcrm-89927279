@@ -2,33 +2,14 @@ import { useState, useEffect } from "react";
 import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Cookie, X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import {
+  readStoreConsent,
+  writeStoreConsent,
+  type StoreConsent,
+} from "@/lib/store/storeConsent";
 
-const CONSENT_KEY = "store_cookie_consent";
-
-type ConsentValue = "accepted" | "rejected" | "custom";
-
-interface ConsentState {
-  value: ConsentValue;
-  analytics: boolean;
-  marketing: boolean;
-}
-
-function getStoredConsent(): ConsentState | null {
-  try {
-    const raw = localStorage.getItem(CONSENT_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-function storeConsent(state: ConsentState) {
-  try {
-    localStorage.setItem(CONSENT_KEY, JSON.stringify(state));
-  } catch {
-    /* armazenamento indisponível */
-  }
+function storeConsent(state: StoreConsent) {
+  writeStoreConsent(state);
   if (state.analytics) {
     (window as unknown as { __fcLoadGA?: (() => void) | undefined }).__fcLoadGA?.();
   }
@@ -41,7 +22,7 @@ export function StoreCookieConsent() {
   const [marketing, setMarketing] = useState(false);
 
   useEffect(() => {
-    const stored = getStoredConsent();
+    const stored = readStoreConsent();
     if (!stored) {
       setVisible(true);
     }

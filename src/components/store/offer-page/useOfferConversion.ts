@@ -1,7 +1,6 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { useStoreCart } from "@/contexts/StoreCartContext";
-import { trackAddToCart } from "@/lib/ecommerceTracking";
 import { toast } from "sonner";
 import type { SelectedStoreOption } from "@/lib/store/productOptions";
 import { trackEvent } from "@/lib/analytics";
@@ -66,6 +65,7 @@ export function useOfferConversion(args: UseOfferConversionArgs): OfferConversio
   const doAddToCart = useCallback(() => {
     if (!product) return;
     const primaryIndex = product.primary_image_index ?? 0;
+    // O carrinho regista o add_to_cart / AddToCart.
     addItem(
       {
         productId: product.id,
@@ -74,20 +74,12 @@ export function useOfferConversion(args: UseOfferConversionArgs): OfferConversio
         currency: product.currency,
         image: product.images?.[primaryIndex] || product.images?.[0],
         sku: variantSku || product.sku || undefined,
+        catalogSku: product.sku || undefined,
         options,
       },
       quantity,
     );
-    trackAddToCart({
-      item_id: product.id,
-      item_name: product.name,
-      price,
-      quantity,
-      currency: product.currency,
-      sku: product.sku || undefined,
-      item_variant: variantId,
-    });
-  }, [addItem, options, price, product, quantity, variantId, variantSku]);
+  }, [addItem, options, price, product, quantity, variantSku]);
 
   const execute = useCallback(() => {
     if (!product) return;
