@@ -19,7 +19,7 @@ export default function StoreSuccessPage() {
 
   useEffect(() => {
     trackEvent("purchase_success_page_view", { workspaceSlug: wsSlug, orderId });
-  }, []);
+  }, [wsSlug, orderId]);
 
   const { data: order } = useQuery({
     queryKey: ["success-order", orderId],
