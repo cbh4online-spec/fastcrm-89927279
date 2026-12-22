@@ -414,9 +414,18 @@ export function useStoreCartOffers(
         }
       }
 
-      const hasRecurring = Array.from(cartById.values()).some((p) => isRecurringBilling(p["billing_type"]));
+      const hasRecurring = Array.from(cartById.values()).some((p) =>
+        isRecurringBilling(p["billing_type"]),
+      );
 
-      return { complements: complements.slice(0, limit), unavailable, optionIssues, hasRecurring, madeToOrder, deliveryDetails };
+      return {
+        complements: complements.slice(0, limit),
+        unavailable,
+        optionIssues,
+        hasRecurring,
+        madeToOrder,
+        deliveryDetails,
+      };
     },
   });
 
