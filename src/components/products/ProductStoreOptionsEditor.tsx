@@ -207,7 +207,8 @@ export function ProductStoreOptionsEditor({ productId }: Props) {
         </CardTitle>
         <CardDescription>
           O cliente escolhe estas opções na ficha antes de adicionar ao carrinho; a escolha e o acréscimo ficam na
-          encomenda. O preço final é recalculado no servidor. As opções não mexem no stock.
+          encomenda. O preço final é recalculado no servidor. As opções não mexem no stock;
+          para escolhas com stock ou referência próprios, use as Variantes.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

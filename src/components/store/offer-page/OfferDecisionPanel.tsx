@@ -3,6 +3,9 @@ import { OfferOptionStep } from "./OfferOptionStep";
 import type { OfferPageConfig } from "./offerPageTypes";
 import { usePublicProductVariants, type ProductVariant } from "@/hooks/useProductVariants";
 import { Button } from "@/components/ui/button";
+import { useStoreAvailabilityDefault } from "@/hooks/useStoreAvailability";
+import { variantAvailable } from "@/lib/store/productVariants";
+import { effectiveStoreAvailability } from "@/lib/store/storeAvailability";
 import { cn } from "@/lib/utils";
 
 export interface OfferSelectionState {
@@ -27,6 +30,9 @@ interface Props {
 export function OfferDecisionPanel({ config, product, selection, onChange }: Props) {
   const { data: variants = [] } = usePublicProductVariants(product?.id);
   const hasVariants = variants.length > 0;
+  // «Por encomenda» não depende de stock: a variante continua à venda com stock 0
+  const storeDefault = useStoreAvailabilityDefault(product?.workspace_id);
+  const ignoresStock = effectiveStoreAvailability(product, storeDefault)?.mode === "made_to_order";
 
   // Determine which steps this preset renders and only number visible ones.
   const steps: React.ReactNode[] = [];
@@ -39,6 +45,7 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             key="variant"
             step={steps.length + 1}
             variants={variants}
+            ignoresStock={ignoresStock}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -84,6 +91,7 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             step={steps.length + 1}
             title="Escolha a edição"
             variants={variants}
+            ignoresStock={ignoresStock}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -144,6 +152,7 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             step={steps.length + 1}
             title="Tipo de solução"
             variants={variants}
+            ignoresStock={ignoresStock}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -158,6 +167,7 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             key="variant"
             step={steps.length + 1}
             variants={variants}
+            ignoresStock={ignoresStock}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -180,6 +190,7 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             key="variant"
             step={steps.length + 1}
             variants={variants}
+            ignoresStock={ignoresStock}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -208,19 +219,21 @@ function VariantSelector({
   value,
   onChange,
   title = "Escolha a opção",
+  ignoresStock = false,
 }: {
   step: number;
   variants: ProductVariant[];
   value?: string | undefined;
   onChange: (v: string) => void;
   title?: string | undefined;
+  ignoresStock?: boolean | undefined;
 }) {
   return (
     <OfferOptionStep step={step} title={title}>
       <div className="flex flex-wrap gap-2">
         {variants.map((v) => {
           const active = value === v.id;
-          const oos = v.track_stock && v.stock_quantity - v.stock_reserved <= 0;
+          const oos = !ignoresStock && variantAvailable(v) === 0;
           return (
             <button
               key={v.id}

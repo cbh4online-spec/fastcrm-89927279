@@ -25,6 +25,7 @@ import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 import { StoreStockLevel } from "@/components/store/StoreStockLevel";
 import { useStoreAvailabilityDefault, useStoreAvailabilityDisplay, useStoreQuoteAboveAmount } from "@/hooks/useStoreAvailability";
 import { requiresQuote, STORE_REQUEST_QUOTE_LABEL } from "@/lib/store/purchaseRules";
+import { useStoreVariantProductIds } from "@/hooks/useProductVariants";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
 import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
@@ -119,7 +120,8 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
   const quoteOnly = !isPriceOnRequest && requiresQuote(effectivePrice, quoteAboveAmount);
 
   const navigate = useNavigate();
-  const needsOptions = productHasStoreOptions(product as any);
+  const variantProductIds = useStoreVariantProductIds(product.workspace_id);
+  const needsOptions = productHasStoreOptions(product as any) || variantProductIds.has(product.id);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();

@@ -133,6 +133,8 @@ import {
 import { useState, useRef, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
+import { usePublicProductVariants } from "@/hooks/useProductVariants";
+import { selectedVariant, withVariantOptions } from "@/lib/store/productVariants";
 import { trackViewItem, trackAddToCart } from "@/lib/ecommerceTracking";
 import { parseOfferPageConfig } from "@/components/store/offer-page/offerPageTypes";
 import { StoreSmartOfferPage } from "@/components/store/offer-page/StoreSmartOfferPage";
@@ -306,7 +308,9 @@ export default function StoreProductPage() {
   const pageConfig = parseProductPageConfig((storeSettings as any)?.product_page_config);
   // Escolhas do produto (Material, Tecido, Tamanho) configuradas na ficha — products.metadata.store_options
   const productMetadata = (product as any)?.metadata;
-  const optionGroups = useMemo(() => parseStoreOptions(productMetadata), [productMetadata]);
+  const configuredOptionGroups = useMemo(() => parseStoreOptions(productMetadata), [productMetadata]);
+  // Variantes ativas da ficha: mais uma escolha obrigatória, com o preço e o stock de cada uma
+  const { data: productVariants, isLoading: variantsLoading } = usePublicProductVariants(product?.id);
   const [optionSelection, setOptionSelection] = useState<OptionSelection>({});
   const [showOptionErrors, setShowOptionErrors] = useState(false);
   const optionsRef = useRef<HTMLDivElement>(null);
@@ -317,6 +321,10 @@ export default function StoreProductPage() {
   const storeName = storeSettings?.store_name || "Loja";
   // Disponibilidade por produto (Em stock / Por encomenda / Indisponível) — products.metadata.store_availability
   const storeAvailabilityDefault = useStoreAvailabilityDefault((product as any)?.workspace_id);
+  const optionGroups = useMemo(
+    () => (product ? parseStoreOptions(withVariantOptions(product as any, productVariants, storeAvailabilityDefault).metadata) : []),
+    [product, productVariants, storeAvailabilityDefault],
+  );
   // Escolha atual: acréscimo ao preço e disponibilidade própria do valor escolhido (o servidor recalcula no checkout)
   const optionCheck = useMemo(
     () => validateStoreOptionSelection(optionGroups, optionSelection),
@@ -390,6 +398,10 @@ export default function StoreProductPage() {
 
   const handleAddToCart = () => {
     if (!product || isOutOfStock) return;
+    if (variantsLoading) {
+      toast.info("A carregar as opções do produto. Tente de novo dentro de momentos.");
+      return;
+    }
     const validation = validateStoreOptionSelection(optionGroups, optionSelection);
     if (!validation.ok) {
       setShowOptionErrors(true);
@@ -405,7 +417,7 @@ export default function StoreProductPage() {
         price: unitPrice,
         currency: product.currency,
         image: product.images?.[primaryIndex] || product.images?.[0],
-        sku: product.sku || undefined,
+        sku: selectedVariant(productVariants, validation.options)?.sku || product.sku || undefined,
         options: validation.options.length > 0 ? validation.options : undefined,
         madeToOrderLeadTime: !noPhysicalDelivery && availability?.madeToOrder ? availability.leadTime ?? undefined : undefined,
         availabilityDetail: !noPhysicalDelivery ? availability?.detail ?? undefined : undefined,
@@ -473,9 +485,9 @@ export default function StoreProductPage() {
   }
 
   // Smart Offer Page — new engine (backoffice-configurable via products.metadata.offer_page).
-  // Produtos com escolhas usam sempre a ficha normal, onde as opções são escolhidas antes do carrinho.
+  // Produtos com opções configuradas usam sempre a ficha normal; as variantes escolhem-se também na página de oferta.
   const offerConfig = parseOfferPageConfig((product as any).metadata);
-  if (offerConfig && optionGroups.length === 0) {
+  if (offerConfig && configuredOptionGroups.length === 0) {
     return <StoreSmartOfferPage config={offerConfig} product={product} workspaceSlug={wsSlug} />;
   }
 
