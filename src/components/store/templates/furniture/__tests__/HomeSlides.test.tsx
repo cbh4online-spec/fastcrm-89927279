@@ -1,8 +1,13 @@
+import type { AnchorHTMLAttributes } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("@/lib/router-compat", () => ({
-  Link: ({ to, children, ...rest }: any) => (
+  Link: ({
+    to,
+    children,
+    ...rest
+  }: AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }) => (
     <a href={to} {...rest}>
       {children}
     </a>
