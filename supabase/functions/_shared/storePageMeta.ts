@@ -14,6 +14,7 @@ import {
   storeAvailabilityDisplay,
   type AvailabilityFacts,
 } from "./storeAvailability.ts";
+import { parseFaviconUrl } from "./storeFavicon.ts";
 import { formatStoreTitle } from "./storeDisplayTitle.ts";
 import { storeProductPageDescription, storeProductPageTitle } from "./storeSeoTitle.ts";
 import { storeFeedPrice } from "./storeFeedPrice.ts";
@@ -63,6 +64,8 @@ export interface StorePageMeta {
   /** Valor de <meta name="robots">; null = indexável. */
   robots: string | null;
   siteName: string;
+  /** Ícone do separador desta loja; vazio = fica o da plataforma. */
+  favicon: string;
   ogTitle: string;
   ogType: "website" | "product";
   image: { url: string; width: string; height: string; alt: string | null } | null;
@@ -120,6 +123,11 @@ function storeImage(store: PageMetaStore): StorePageMeta["image"] {
   return logo ? imageMeta(logo, "800", "800", null) : null;
 }
 
+function storeFavicon(store: PageMetaStore): string {
+  const config = store.product_page_config;
+  return parseFaviconUrl(config && typeof config === "object" ? (config as Record<string, unknown>)["favicon_url"] : "");
+}
+
 /** Página da loja (raiz, catálogo, categoria visível, outras páginas públicas, checkout). */
 export function buildStorePageMeta(
   store: PageMetaStore,
@@ -146,6 +154,7 @@ export function buildStorePageMeta(
     canonical,
     robots: route.kind === "private" ? "noindex,nofollow" : null,
     siteName: storeName,
+    favicon: storeFavicon(store),
     ogTitle: title,
     ogType: "website",
     image: storeImage(store),
@@ -249,6 +258,7 @@ export function buildProductPageMeta(store: PageMetaStore, product: PageMetaProd
     canonical,
     robots: isComplete ? null : "noindex,follow",
     siteName: storeName,
+    favicon: storeFavicon(store),
     ogTitle: seoTitle ? title : name,
     ogType: "product",
     image: primary ? imageMeta(primary, "800", "800", description) : null,
@@ -271,6 +281,10 @@ export function renderStorePageHead(meta: StorePageMeta): string {
     tag("name", "description", meta.description),
     ...(meta.robots ? [tag("name", "robots", meta.robots)] : []),
     `<link rel="canonical" href="${escapeHtml(meta.canonical)}"/>`,
+    // Quem serve a página só retira os ícones da plataforma quando estes vêm aqui.
+    ...(meta.favicon
+      ? ["icon", "apple-touch-icon"].map((rel) => `<link rel="${rel}" href="${escapeHtml(meta.favicon)}"/>`)
+      : []),
     tag("property", "og:title", meta.ogTitle),
     tag("property", "og:description", meta.description),
     tag("property", "og:type", meta.ogType),

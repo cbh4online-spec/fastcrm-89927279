@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Outlet, useLocation, useParams } from "@/lib/router-compat";
 import { useTheme } from "next-themes";
+import { StoreFavicon } from "@/components/store/StoreFavicon";
 import { StoreWhatsAppButton } from "@/components/store/StoreWhatsAppButton";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { useProductPageConfig } from "@/hooks/store/useProductPageConfig";
@@ -113,6 +114,7 @@ export function StoreThemeLayout() {
 
   return (
     <StoreThemeProvider workspaceId={workspaceId || ""} config={config} configReady={configReady}>
+      <StoreFavicon url={data?.favicon_url ?? ""} />
       <Outlet />
       {/* Na ficha de produto é a própria página que o mostra, com o produto na mensagem. */}
       {!pathname.includes("/product/") && <StoreWhatsAppButton workspaceId={workspaceId || undefined} />}
