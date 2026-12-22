@@ -6,7 +6,8 @@ import worker from "../../../cloudflare-worker-store-domain.js";
 class FakeRewriter {
   private added = "";
   on(selector: string, handler: { element: (el: unknown) => void }) {
-    if (selector === "head") handler.element({ append: (html: string) => (this.added = html) });
+    if (selector === "head")
+      handler.element({ append: (html: string) => (this.added = html) });
     return this;
   }
   transform(res: Response) {
@@ -22,21 +23,35 @@ function setup(meta: { status: number; body: unknown }) {
     calls.push(url);
     return url.includes("/functions/v1/")
       ? new Response(JSON.stringify(meta.body), { status: meta.status })
-      : new Response("<html>origem</html>", { headers: { "content-type": "text/html" } });
+      : new Response("<html>origem</html>", {
+          headers: { "content-type": "text/html" },
+        });
   });
   return calls;
 }
 const open = (path: string, accept = "text/html"): Promise<Response> =>
-  worker.fetch(new Request(`https://vigiatotal.com${path}`, { headers: { accept } }));
+  worker.fetch(
+    new Request(`https://vigiatotal.com${path}`, { headers: { accept } }),
+  );
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Worker do domínio da loja", () => {
   it("passa o endereço antigo da categoria para o novo com 301", async () => {
-    setup({ status: 200, body: { head: "<title>x</title>", redirect: "/store/ajax/categoria/alarmes" } });
-    const res = await open("/store/ajax?category=1d208cbe-3285-45d0-8d9e-7d2bd6e9b2d6&utm_source=meta");
+    setup({
+      status: 200,
+      body: {
+        head: "<title>x</title>",
+        redirect: "/store/ajax/categoria/alarmes",
+      },
+    });
+    const res = await open(
+      "/store/ajax?category=1d208cbe-3285-45d0-8d9e-7d2bd6e9b2d6&utm_source=meta",
+    );
     expect(res.status).toBe(301);
-    expect(res.headers.get("location")).toBe("https://vigiatotal.com/store/ajax/categoria/alarmes?utm_source=meta");
+    expect(res.headers.get("location")).toBe(
+      "https://vigiatotal.com/store/ajax/categoria/alarmes?utm_source=meta",
+    );
   });
   it("responde 404 quando a ficha não existe e 200 quando existe", async () => {
     setup({ status: 200, body: { head: "<title>x</title>", status: 404 } });
@@ -51,7 +66,10 @@ describe("Worker do domínio da loja", () => {
     expect(await res.text()).toContain("noindex");
   });
   it("se a função falhar ou o domínio não for de uma loja, serve a página do alojamento", async () => {
-    for (const meta of [{ status: 503, body: {} }, { status: 404, body: { error: "store not found" } }]) {
+    for (const meta of [
+      { status: 503, body: {} },
+      { status: 404, body: { error: "store not found" } },
+    ]) {
       setup(meta);
       const res = await open("/store/ajax");
       expect(res.status).toBe(200);
@@ -59,7 +77,13 @@ describe("Worker do domínio da loja", () => {
     }
   });
   it("não mexe em ficheiros, API nem pedidos que não são páginas", async () => {
-    for (const [path, accept] of [["/assets/a.js", "*/*"], ["/favicon.ico", "text/html"], ["/api/x", "text/html"], ["/~oauth", "text/html"], ["/dados", "application/json"]] as const) {
+    for (const [path, accept] of [
+      ["/assets/a.js", "*/*"],
+      ["/favicon.ico", "text/html"],
+      ["/api/x", "text/html"],
+      ["/~oauth", "text/html"],
+      ["/dados", "application/json"],
+    ] as const) {
       const calls = setup({ status: 404, body: { error: "not a store page" } });
       expect((await open(path, accept)).status).toBe(200);
       expect(calls.some((c) => c.includes("/functions/v1/"))).toBe(false);

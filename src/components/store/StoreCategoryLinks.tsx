@@ -1,4 +1,10 @@
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  type ReactNode,
+} from "react";
 import { useSearchParams } from "@/lib/router-compat";
 import { storeCategoryHref } from "@/lib/store/categoryUrlParam";
 
@@ -11,9 +17,17 @@ interface CategoryLinks {
 const CategoryLinksContext = createContext<CategoryLinks | null>(null);
 
 /** Dá às ligações de categoria da página o endereço próprio (/store/<loja>/categoria/<nome>). */
-export function StoreCategoryLinksProvider({ wsSlug, slugs, children }: CategoryLinks & { children: ReactNode }) {
+export function StoreCategoryLinksProvider({
+  wsSlug,
+  slugs,
+  children,
+}: CategoryLinks & { children: ReactNode }) {
   const value = useMemo(() => ({ wsSlug, slugs }), [wsSlug, slugs]);
-  return <CategoryLinksContext.Provider value={value}>{children}</CategoryLinksContext.Provider>;
+  return (
+    <CategoryLinksContext.Provider value={value}>
+      {children}
+    </CategoryLinksContext.Provider>
+  );
 }
 
 /**
@@ -25,7 +39,8 @@ export function useStoreCategoryHref(): (categoryId: string) => string {
   const links = useContext(CategoryLinksContext);
   const [params] = useSearchParams();
   return useCallback(
-    (categoryId: string) => storeCategoryHref(links?.wsSlug, links?.slugs, params, categoryId),
+    (categoryId: string) =>
+      storeCategoryHref(links?.wsSlug, links?.slugs, params, categoryId),
     [links, params],
   );
 }

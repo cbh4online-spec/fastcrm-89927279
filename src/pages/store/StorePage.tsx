@@ -1,5 +1,11 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "@/lib/router-compat";
+import {
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "@/lib/router-compat";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreCartDrawer } from "@/components/store/StoreCartDrawer";
 import { StoreCouponBanner } from "@/components/store/sections/StoreCouponBanner";
@@ -11,13 +17,20 @@ import { StoreCompareBar } from "@/components/store/StoreCompareBar";
 import { StoreCompareModal } from "@/components/store/StoreCompareModal";
 import { StoreCompareProvider } from "@/contexts/StoreCompareContext";
 import { StoreVatProvider } from "@/contexts/StoreVatContext";
-import { countActiveFilters, type StoreFilters } from "@/components/store/StoreFilterSidebar";
+import {
+  countActiveFilters,
+  type StoreFilters,
+} from "@/components/store/StoreFilterSidebar";
 import {
   applyClientFilters,
   applyClientSort,
   isServerSort,
 } from "@/lib/store/catalogClientFilters";
-import { readCategoryParam, storeCategoryHref, withCategoryParam } from "@/lib/store/categoryUrlParam";
+import {
+  readCategoryParam,
+  storeCategoryHref,
+  withCategoryParam,
+} from "@/lib/store/categoryUrlParam";
 import { shouldShowCategoryCards } from "@/lib/store/storefrontSections";
 
 import { StoreCategoryLinksProvider } from "@/components/store/StoreCategoryLinks";
@@ -25,7 +38,10 @@ import { StoreSeoHead } from "@/components/store/storefront/StoreSeoHead";
 import { StoreHeroSections } from "@/components/store/storefront/StoreHeroSections";
 import { StoreCatalogSection } from "@/components/store/storefront/StoreCatalogSection";
 import { StoreExitIntentPopup } from "@/components/store/StoreExitIntentPopup";
-import { exitPopupAppliesTo, parseProductPageConfig } from "@/lib/store/productPageConfig";
+import {
+  exitPopupAppliesTo,
+  parseProductPageConfig,
+} from "@/lib/store/productPageConfig";
 import { StorePersonalizedSection } from "@/components/store/StorePersonalizedSection";
 import {
   useStoreProducts,
@@ -36,7 +52,11 @@ import {
   useStoreAttributeFacets,
   ATTRIBUTE_FACETS_MAX_PRODUCTS,
 } from "@/hooks/useStoreProducts";
-import { brandKey, expandBrandVariants, type BrandFacet } from "@/lib/store/brandFacets";
+import {
+  brandKey,
+  expandBrandVariants,
+  type BrandFacet,
+} from "@/lib/store/brandFacets";
 import {
   buildAttributeFacets,
   countAttributeFacets,
@@ -47,7 +67,10 @@ import { findMenuCategory } from "@/lib/store/categoryTree";
 import { useStoreTierPricing } from "@/hooks/useStoreTierPricing";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
-import { useBatchReviewStats, useProductSalesCount } from "@/hooks/useProductSalesCount";
+import {
+  useBatchReviewStats,
+  useProductSalesCount,
+} from "@/hooks/useProductSalesCount";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { useC2CStorefrontProducts } from "@/hooks/useC2CStorefrontProducts";
@@ -76,7 +99,10 @@ interface CarriedState {
 }
 
 export default function StorePage() {
-  const { workspaceSlug, categorySlug } = useParams<{ workspaceSlug: string; categorySlug?: string }>();
+  const { workspaceSlug, categorySlug } = useParams<{
+    workspaceSlug: string;
+    categorySlug?: string;
+  }>();
   const navigate = useNavigate();
   const carried = useLocation().state as CarriedState | null;
   const {
@@ -88,7 +114,9 @@ export default function StorePage() {
   const categorySlugs = useStoreCategorySlugs(wsId);
   const [searchParams] = useSearchParams();
   const queryParam = searchParams.get("q") || "";
-  const [search, setSearch] = useState(queryParam || carried?.storeSearch || "");
+  const [search, setSearch] = useState(
+    queryParam || carried?.storeSearch || "",
+  );
   const [otherFilters, setOtherFilters] = useState<
     Omit<StoreFilters, "categoryId">
   >(carried?.storeFilters ?? {});
@@ -96,10 +124,13 @@ export default function StorePage() {
   // Os endereços antigos (?category=<id>) são reencaminhados mais abaixo.
   const slugCategoryId = useMemo(() => {
     if (!categorySlug || !categorySlugs) return undefined;
-    for (const [id, slug] of categorySlugs) if (slug === categorySlug) return id;
+    for (const [id, slug] of categorySlugs)
+      if (slug === categorySlug) return id;
     return undefined;
   }, [categorySlug, categorySlugs]);
-  const urlCategoryId = categorySlug ? slugCategoryId : readCategoryParam(searchParams);
+  const urlCategoryId = categorySlug
+    ? slugCategoryId
+    : readCategoryParam(searchParams);
   /** Página de categoria ainda sem saber qual é: não pede o catálogo inteiro entretanto. */
   const categoryPending = !!categorySlug && !slugCategoryId;
   const filters = useMemo<StoreFilters>(
@@ -158,11 +189,12 @@ export default function StorePage() {
     () => findMenuCategory(categories, filters.categoryId)?.category,
     [categories, filters.categoryId],
   );
-  const { data: attributeData, isLoading: attributeFacetsLoading } = useStoreAttributeFacets(
-    wsId,
-    filters.categoryId,
-    selectedCategory?.product_count,
-  );
+  const { data: attributeData, isLoading: attributeFacetsLoading } =
+    useStoreAttributeFacets(
+      wsId,
+      filters.categoryId,
+      selectedCategory?.product_count,
+    );
   // Contagens dependentes: cada filtro conta os produtos que cumprem os outros filtros
   // escolhidos (características, marca e preço), em memória, sem novos pedidos.
   // Características da categoria com o tipo escolhido pela loja (caixas, barra ou escondida).
@@ -307,10 +339,24 @@ export default function StorePage() {
   }
   // Endereço antigo (?category=<id>) de uma categoria com endereço próprio.
   if (!categorySlug && urlCategoryId && categorySlugs?.has(urlCategoryId)) {
-    return <Navigate to={storeCategoryHref(wsSlug, categorySlugs, searchParams, urlCategoryId)} replace />;
+    return (
+      <Navigate
+        to={storeCategoryHref(
+          wsSlug,
+          categorySlugs,
+          searchParams,
+          urlCategoryId,
+        )}
+        replace
+      />
+    );
   }
 
-  if (isResolving || categoryPending || (wsId && storefrontTemplate.isLoading)) {
+  if (
+    isResolving ||
+    categoryPending ||
+    (wsId && storefrontTemplate.isLoading)
+  ) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -328,23 +374,28 @@ export default function StorePage() {
         <StoreCategoryLinksProvider wsSlug={wsSlug} slugs={categorySlugs}>
           {/* Enquanto a categoria não é conhecida fica o <head> que veio no HTML: nunca o canonical da página inicial. */}
           {(!categorySlug || selectedCategory) && (
-          <StoreSeoHead
-            storeName={storeName}
-            wsSlug={wsSlug}
-            storeSettings={storeSettings}
-            products={allProducts}
-            homeTitle={pageConfig.seo_home_title}
-            category={
-              selectedCategory && categorySlugs?.has(selectedCategory.id)
-                ? {
-                    name: selectedCategory.name,
-                    description: selectedCategory.description,
-                    path: storeCategoryPath(wsSlug, categorySlugs.get(selectedCategory.id)!),
-                    subcategories: (selectedCategory.children ?? []).map((c) => c.name),
-                  }
-                : undefined
-            }
-          />
+            <StoreSeoHead
+              storeName={storeName}
+              wsSlug={wsSlug}
+              storeSettings={storeSettings}
+              products={allProducts}
+              homeTitle={pageConfig.seo_home_title}
+              category={
+                selectedCategory && categorySlugs?.has(selectedCategory.id)
+                  ? {
+                      name: selectedCategory.name,
+                      description: selectedCategory.description,
+                      path: storeCategoryPath(
+                        wsSlug,
+                        categorySlugs.get(selectedCategory.id)!,
+                      ),
+                      subcategories: (selectedCategory.children ?? []).map(
+                        (c) => c.name,
+                      ),
+                    }
+                  : undefined
+              }
+            />
           )}
 
           <div className="min-h-screen bg-background">
@@ -405,7 +456,9 @@ export default function StorePage() {
 
             {/* Com slides, nenhum título da página inicial diz o que é a loja: fica para leitores de ecrã e Google. */}
             {showHero && isFurniture && templateConfig.slides.length > 0 && (
-              <h1 className="sr-only">{pageConfig.seo_home_title || storeName}</h1>
+              <h1 className="sr-only">
+                {pageConfig.seo_home_title || storeName}
+              </h1>
             )}
             {showHero && isFurniture && wsId && (
               <FurnitureHome

@@ -50,7 +50,10 @@ import {
   useStoreCategoryTree,
 } from "@/hooks/useStoreProducts";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
-import { categoryTrail, storeCategoryPath } from "@/lib/store/storeCategoryPath";
+import {
+  categoryTrail,
+  storeCategoryPath,
+} from "@/lib/store/storeCategoryPath";
 import { storeCategoryHref } from "@/lib/store/categoryUrlParam";
 import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { useStoreCart } from "@/contexts/StoreCartContext";
