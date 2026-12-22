@@ -91,7 +91,8 @@ export function StoreCookieConsent({
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Este site utiliza cookies essenciais para o seu funcionamento e
                 cookies opcionais para análise e marketing. Pode aceitar todos,
-                rejeitar os opcionais ou personalizar as suas Consulte a nossa{" "}
+                rejeitar os opcionais ou personalizar as suas
+                preferências. Consulte a nossa{" "}
                 <Link
                   to={legalLinks.cookies}
                   className="underline hover:text-foreground"
