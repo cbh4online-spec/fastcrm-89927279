@@ -80666,6 +80666,106 @@ export type Database = {
           },
         ]
       }
+      product_store_slug_history: {
+        Row: {
+          created_at: string
+          product_id: string
+          slug: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          product_id: string
+          slug: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          product_id?: string
+          slug?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_store_slug_history_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "partner_b2b_catalog_grouped"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_store_slug_history_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_b2b_content"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_store_slug_history_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_store_slug_history_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_category_link_review"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_store_slug_history_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product_usage_stats"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_store_slug_history_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_store_slug_history_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_store_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_store_slug_history_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_store_slug_history_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "product_store_slug_history_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_store_slug_history_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_tags: {
         Row: {
           created_at: string | null
@@ -122021,6 +122121,10 @@ export type Database = {
           score: number
         }[]
       }
+      product_store_slug_suggestion: {
+        Args: { _name: string; _sku: string }
+        Returns: string
+      }
       product_trusted_source_match: {
         Args: { _brand: string; _url: string; _workspace_id: string }
         Returns: {
@@ -122449,6 +122553,10 @@ export type Database = {
       reset_monthly_ai_budgets: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      resolve_product_store_slug: {
+        Args: { p_slug: string; p_workspace_id: string }
+        Returns: string
       }
       resolve_store_category_id: {
         Args: { p_category: string; p_workspace_id: string }

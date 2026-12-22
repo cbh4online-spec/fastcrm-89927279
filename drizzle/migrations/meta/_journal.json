@@ -2143,6 +2143,13 @@
       "when": 1797984000000,
       "tag": "0305_product_store_slug_history",
       "breakpoints": true
+    },
+    {
+      "idx": 306,
+      "version": "7",
+      "when": 1797984000001,
+      "tag": "0306_run_pending_0305_schema_reload",
+      "breakpoints": true
     }
   ]
 }
