@@ -1,3 +1,4 @@
+import { throwIfSendRefused } from "@/lib/whatsapp/sendControlRefusal";
 import { supabase } from "@/integrations/supabase/client";
 import { sendWhatsAppMessageNow } from "@/hooks/useWhatsAppMessage";
 import { normalizeWhatsAppNumber } from "@/hooks/useWhatsAppCall";
@@ -69,6 +70,7 @@ export async function sendAppointmentWhatsApp(input: AppointmentWhatsAppInput): 
     },
   });
   if (error) throw new Error(error.message || "Falha ao enviar pelo canal FastCRM");
+  throwIfSendRefused(data);
   if (data?.error) throw new Error(String(data.error));
   return { providerMessageId: (data?.providerMessageId as string | undefined) ?? null };
 }

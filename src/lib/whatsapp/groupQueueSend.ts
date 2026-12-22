@@ -1,3 +1,4 @@
+import { throwIfSendRefused } from "@/lib/whatsapp/sendControlRefusal";
 import { supabase } from "@/integrations/supabase/client";
 
 /** O que o envio de uma linha de grupo precisa da fila (`whatsapp_scheduled_messages`). */
@@ -45,6 +46,7 @@ export async function sendQueuedGroupMessage(row: QueuedGroupRow, workspaceId: s
     }
     throw new Error(detail?.error ? groupQueueFailureReason(detail) : "Falha ao enviar para o grupo");
   }
+  throwIfSendRefused(data);
   if (data?.error || !data?.success) throw new Error(groupQueueFailureReason(data));
   return { providerMessageId: typeof data.providerMessageId === "string" ? data.providerMessageId : null };
 }

@@ -1,3 +1,4 @@
+import { throwIfSendRefused } from "@/lib/whatsapp/sendControlRefusal";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
@@ -210,6 +211,7 @@ export function useSendMessage() {
             messageType: "text",
             text: content,
             ...(replyToMessageId ? { replyToMessageId } : {}),
+            metadata: { source: "inbox" },
           },
         });
 
@@ -217,6 +219,7 @@ export function useSendMessage() {
           const { message } = await readFunctionError(error, "Falha ao enviar mensagem WhatsApp");
           throw new Error(message);
         }
+        throwIfSendRefused(data);
         if (data?.error) {
           if (data?.fallback && !isGroup && recipientPhone) {
             throw new WhatsAppWebFallbackError(String(recipientPhone), content, String(data.error));

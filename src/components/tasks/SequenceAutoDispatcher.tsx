@@ -8,6 +8,7 @@ import { sendWhatsAppMessageNow } from "@/hooks/useWhatsAppMessage";
 import { invalidateTaskQueries } from "@/lib/tasks/taskSequence";
 import { buildSequenceAutoMessage, callSequenceRpcWithRetry, isMissingSequenceAutoRpc, parseSequenceAutoClaim } from "@/lib/tasks/sequenceAutoSend";
 import { isWhatsAppStopped } from "@/lib/whatsapp/stopCheck";
+import { SendControlRefusedError, refusalRetryAt } from "@/lib/whatsapp/sendControlRefusal";
 
 const CHECK_EVERY_MS = 60_000;
 const PAUSE_AFTER_FAILURE_MS = 15 * 60_000;
@@ -95,6 +96,19 @@ export function SequenceAutoDispatcher() {
           );
           providerMessageId = result.providerMessageId;
         } catch (err) {
+          if (err instanceof SendControlRefusedError && err.state !== "opted_out" && err.state !== "invalid_target") {
+            // O número recusou antes de falar com a Z-API (pausa, limite, intervalo, contacto recente):
+            // o servidor confirma que nada saiu e devolve a mensagem à fila; se não confirmar, fica em erro.
+            const released = await rpc("sequence_auto_release", { p_log_id: claim.log_id }).then((r) => r, () => null);
+            if ((released?.data as { state?: string | undefined } | null | undefined)?.state === "released") {
+              if (err.numberWide) {
+                pausedUntil.current = new Date(refusalRetryAt(err.retryAt)).getTime();
+                toast.warning("Mensagens da sequência à espera", { description: err.message });
+              }
+              refresh();
+              return;
+            }
+          }
           // Não repete sozinha: uma falha depois de o pedido sair podia enviar a mensagem duas vezes.
           await fail(err instanceof Error ? err.message : "Erro desconhecido.", true);
           refresh();

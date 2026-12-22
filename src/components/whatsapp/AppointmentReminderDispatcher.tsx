@@ -1,3 +1,5 @@
+import { SendControlRefusedError, refusalRetryAt } from "@/lib/whatsapp/sendControlRefusal";
+import { controlHoldActive, CONTROL_HOLD_KEY, withControlHold } from "@/lib/whatsapp/sendControlHold";
 import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -36,6 +38,19 @@ interface AppointmentRow {
 // `metadata` é JSON livre; os tipos gerados não ajudam nos filtros por chave.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const remindersTable = () => (supabase as any).from("whatsapp_scheduled_reminders");
+
+/** O servidor recusou o envio antes de falar com a Z-API: o lembrete não saiu e volta à fila até à hora indicada. */
+async function holdForControl(row: ReminderRow, err: SendControlRefusedError) {
+  await remindersTable()
+    .update({
+      status: "scheduled",
+      attempts: row.attempts ?? 0,
+      last_error: err.message.slice(0, 300),
+      metadata: withControlHold(row.metadata ?? {}, err.state, refusalRetryAt(err.retryAt)),
+    })
+    .eq("id", row.id)
+    .eq(`metadata->>${REMINDER_BROWSER_STATE}`, "sending");
+}
 
 /** Fecha o lembrete com o resultado; `browser_state` impede que volte a ser tentado sozinho. */
 async function finish(row: ReminderRow, patch: Record<string, unknown>, state: string) {
@@ -104,6 +119,8 @@ export function AppointmentReminderDispatcher() {
             appointmentStatus: appointment?.status ?? null,
           });
           if (decision === "wait" || decision === "outside_hours") continue;
+          // Recusado pelo controlo do número: espera pela hora indicada pelo servidor.
+          if (decision === "send" && controlHoldActive((row.metadata ?? {})[CONTROL_HOLD_KEY])) continue;
           touched = true;
 
           if (decision !== "send") {
@@ -154,6 +171,17 @@ export function AppointmentReminderDispatcher() {
             if (err instanceof WhatsAppStoppedError) {
               await finish(reserved, { status: "cancelled", last_error: `Não enviado: ${err.message}` }, "stopped");
               toast.warning(`Lembrete não enviado: ${label}`, { description: err.message });
+              continue;
+            }
+            if (err instanceof SendControlRefusedError && err.state === "opted_out") {
+              await finish(reserved, { status: "cancelled", last_error: `Não enviado: ${err.message}` }, "stopped");
+              toast.warning(`Lembrete não enviado: ${label}`, { description: err.message });
+              continue;
+            }
+            if (err instanceof SendControlRefusedError && err.state !== "invalid_target") {
+              // Nada saiu: o lembrete fica agendado; se entretanto passar de prazo, é fechado pelas regras de tolerância.
+              await holdForControl(row, err);
+              toast.warning(`Lembrete à espera: ${label}`, { description: err.message });
               continue;
             }
             // Não repete sozinho: uma falha depois de o pedido sair podia enviar o lembrete duas vezes.
