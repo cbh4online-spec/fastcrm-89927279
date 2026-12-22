@@ -17,6 +17,7 @@ import {
 } from "../_shared/storeIfthenpay.ts";
 import { buildIfthenpayPaymentEmail } from "../_shared/storeIfthenpayEmail.ts";
 import { Resend } from "../_shared/resendGateway.ts";
+import { saveOrderMetaSignals, sendStorePurchaseToMeta } from "../_shared/storeMetaCapi.ts";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -127,6 +128,7 @@ Deno.serve(async (req) => {
       abandonedCartId,
       paymentMethod: requestedPaymentMethod,
       assemblyProductIds,
+      metaSignals,
     } = await req.json();
 
     const paymentMethod = requestedPaymentMethod || "stripe_card";
@@ -512,10 +514,14 @@ Deno.serve(async (req) => {
           source: "store",
           abandoned_cart_id: abandonedCartId || null,
         })
-        .select("id")
+        .select("id, total, currency, paid_at, customer_email, customer_phone, items")
         .single();
 
       if (orderError) logStep("Order insert error", { message: orderError.message });
+      if (order) {
+        await saveOrderMetaSignals(supabaseClient, { orderId: order.id, workspaceId, input: metaSignals, userAgent: req.headers.get("user-agent") });
+        await sendStorePurchaseToMeta(supabaseClient, workspaceId, order);
+      }
 
       // Create consumed reservation record for audit
       if (order) {
@@ -727,6 +733,7 @@ Deno.serve(async (req) => {
     }
 
     const orderId = order?.id || null;
+    await saveOrderMetaSignals(supabaseClient, { orderId, workspaceId, input: metaSignals, userAgent: req.headers.get("user-agent") });
 
     // ── MARKETPLACE ORDER SPLIT ──
     // Check if any items come from C2C sellers (via c2c_listings)

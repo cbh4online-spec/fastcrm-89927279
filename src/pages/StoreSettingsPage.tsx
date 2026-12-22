@@ -33,6 +33,7 @@ import { StoreSellerSettings } from "@/components/store-settings/sections/StoreS
 import { StoreLegalSettings } from "@/components/store-settings/sections/StoreLegalSettings";
 import { useShippingMethods } from "@/hooks/useShippingMethods";
 import { validateSeller, sellerPayload, type SellerForm } from "@/lib/store/sellerInfo";
+import { StoreMetaPixelSettings } from "@/components/store/settings/StoreMetaPixelSettings";
 import { StoreFaviconSettings } from "@/components/store/settings/StoreFaviconSettings";
 import { StoreThemeSettingsCard } from "@/components/store/settings/StoreThemeSettingsCard";
 import { StoreProductPageSettings } from "@/components/store/settings/StoreProductPageSettings";
@@ -292,7 +293,8 @@ export default function StoreSettingsPage() {
               <StoreLegalSettings workspaceId={currentWorkspace?.id} seller={seller} hasAssembly={hasAssembly} />
             </TabsContent>
 
-            <TabsContent value="growth" className="mt-4">
+            <TabsContent value="growth" className="mt-4 space-y-4">
+                <StoreMetaPixelSettings />
               <StoreGrowthSettings />
             </TabsContent>
 

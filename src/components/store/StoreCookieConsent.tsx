@@ -5,13 +5,17 @@ import { Cookie } from "lucide-react";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
 import { EMPTY_STORE_POLICIES, storeLegalLinks } from "@/lib/store/storePolicies";
-import { onOpenStoreCookiePreferences, readStoreConsent, writeStoreConsent, type StoreConsentState } from "@/lib/store/storeConsent";
+import { onOpenStoreCookiePreferences, readStoreConsent, writeStoreConsent, type StoreConsent } from "@/lib/store/storeConsent";
 
-function storeConsent(state: StoreConsentState) {
+function storeConsent(state: StoreConsent) {
   writeStoreConsent(state);
   if (state.analytics) {
     (window as unknown as { __fcLoadGA?: (() => void) | undefined }).__fcLoadGA?.();
   }
+  // Se o Google Analytics já estava carregado, passa a respeitar a nova escolha sem recarregar a página.
+  (window as unknown as { gtag?: ((...args: unknown[]) => void) | undefined }).gtag?.("consent", "update", {
+    analytics_storage: state.analytics ? "granted" : "denied",
+  });
 }
 
 /** `storeSlug`: loja que mostra o aviso; sem ela (página da plataforma) as ligações são as da plataforma. */
