@@ -6,6 +6,7 @@ import { TaskList } from "@/components/tasks/TaskList";
 import { TaskKanbanView } from "@/components/tasks/TaskKanbanView";
 import { TaskAgendaView, AgendaMode } from "@/components/tasks/TaskAgendaView";
 import { TaskOverdueBanner } from "@/components/tasks/TaskOverdueBanner";
+import { WhatsAppSendPauseBanner } from "@/components/whatsapp/WhatsAppSendPauseBanner";
 import { TaskTodayFocus } from "@/components/tasks/TaskTodayFocus";
 import { TasksFilterSidebar, TaskFilters } from "@/components/tasks/TasksFilterSidebar";
 import { TaskProductivityStats } from "@/components/tasks/TaskProductivityStats";
@@ -207,6 +208,7 @@ export default function TasksPage() {
   return (
     <DashboardLayout>
       <div className="p-4 sm:p-6 space-y-4">
+        <WhatsAppSendPauseBanner />
         {/* Overdue Banner */}
         {!showingSequences && !showingCalls && <TaskOverdueBanner
           count={overdueTasks.length}

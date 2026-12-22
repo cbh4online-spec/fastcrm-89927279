@@ -2066,6 +2066,13 @@
       "when": 1797938027159,
       "tag": "0294_whatsapp_instance_send_control_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 295,
+      "version": "7",
+      "when": 1797938347275,
+      "tag": "0295_whatsapp_send_preview_health",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,11 @@ import { readFileSync } from "node:fs";
 
 // Corre o SQL real do controlo de envios por número numa base isolada (sem dados reais).
 const MIGRATION = "supabase/migrations/20261222110000_whatsapp_instance_send_control.sql";
+const PANEL_MIGRATION = "supabase/migrations/20261222113000_whatsapp_send_preview_health.sql";
+const rollbackOf = (path: string) => {
+  const text = readFileSync(path, "utf8");
+  return text.slice(text.indexOf("-- REVERSÃO")).split("\n").filter((line) => line.startsWith("-- DROP")).map((line) => line.replace(/^-- /, "")).join("\n");
+};
 const hub = "00000000-0000-4000-8000-0000000000a1"; // partilha o número com `sister`
 const sister = "00000000-0000-4000-8000-0000000000a2";
 const other = "00000000-0000-4000-8000-0000000000a3"; // outro número
@@ -65,7 +70,12 @@ beforeAll(async () => {
       external_thread_id text, channel_metadata jsonb);
     CREATE TABLE messages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), conversation_id uuid, direction text,
       created_at timestamptz DEFAULT now());
-    CREATE TABLE whatsapp_optouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, phone text);
+    CREATE TABLE whatsapp_optouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, phone text,
+      created_at timestamptz DEFAULT now());
+    CREATE TABLE sequence_message_log (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, status text,
+      claimed_at timestamptz, send_mode text, channel text, scheduled_at timestamptz);
+    CREATE TABLE whatsapp_scheduled_messages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid,
+      status text, scheduled_at timestamptz);
     CREATE TABLE activity_logs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, user_id uuid,
       table_name text NOT NULL, record_id uuid, action text NOT NULL, old_data jsonb, new_data jsonb, module text);
     CREATE FUNCTION get_user_workspace_ids() RETURNS SETOF uuid LANGUAGE sql STABLE SECURITY DEFINER
@@ -80,6 +90,7 @@ beforeAll(async () => {
       ('${hub}', 'INST-A', 'secret-a'), ('${sister}', 'INST-A', 'secret-a'), ('${other}', 'INST-B', 'secret-b');
   `);
   await db.exec(readFileSync(MIGRATION, "utf8"));
+  await db.exec(readFileSync(PANEL_MIGRATION, "utf8"));
 });
 afterAll(async () => { await db.close(); });
 beforeEach(async () => { await db.exec("BEGIN"); });
@@ -258,11 +269,66 @@ describe("permissões", () => {
   });
 });
 
+describe("painel", () => {
+  it("a pré-visualização diz o mesmo que a reserva e não gasta nada", async () => {
+    await setLimits("new_daily_limit = 2");
+    await pastNew(hub, "351912000010", "30 minutes");
+    await asUser(member);
+    const preview = await one<Reserve>("SELECT whatsapp_send_preview($1, '912 000 001') AS r", [hub]);
+    expect(preview).toEqual({ state: "allowed", kind: "new", used: 1, limit: 2 });
+    await asServer();
+    expect(await count("whatsapp_instance_send_log")).toBe(1);
+    expect(await reserve(hub, "912000001")).toMatchObject({ state: "allowed", kind: "new", used: 2, limit: 2 });
+    await asUser(member);
+    const full = await one<Reserve>("SELECT whatsapp_send_preview($1, '912000002') AS r", [hub]);
+    expect(full).toMatchObject({ state: "daily_limit", kind: "new", used: 2, limit: 2 });
+    expect(full.retry_at).toBeTruthy();
+    expect(JSON.stringify(full)).not.toContain("INST-A");
+    expect(await failure("SELECT whatsapp_send_preview($1, '912000002')", [other])).toMatch(/access denied/);
+    expect(await failure("SELECT _whatsapp_send_decide($1, '912000002', false)", [hub])).toMatch(/permission denied/);
+  });
+
+  it("a pré-visualização mostra a pausa, a resposta e a oposição", async () => {
+    await setLimits("paused_until = now() + interval '3 days', pause_reason = 'Número restringido'");
+    await message(hub, "351912000001", "inbound", "1 hour");
+    await db.query("INSERT INTO whatsapp_optouts (workspace_id, phone) VALUES ($1, '351912000003')", [hub]);
+    await asUser(member);
+    expect(await one<Reserve>("SELECT whatsapp_send_preview($1, '912000001') AS r", [hub])).toEqual({ state: "allowed", kind: "reply" });
+    const paused = await one<Reserve & { reason?: string }>("SELECT whatsapp_send_preview($1, '912000002') AS r", [hub]);
+    expect(paused).toMatchObject({ state: "paused", kind: "new", reason: "Número restringido" });
+    expect(paused.retry_at).toBeTruthy();
+    expect((await one<Reserve>("SELECT whatsapp_send_preview($1, '912000003') AS r", [hub])).state).toBe("opted_out");
+  });
+
+  it("saúde do número: resposta em 7 dias, pedidos para parar e mensagens à espera só deste workspace", async () => {
+    await message(hub, "351912000001", "outbound", "2 days"); // sem resposta
+    const replied = await one<string>("INSERT INTO conversations (workspace_id, channel, external_thread_id) VALUES ($1, 'whatsapp', '351912000002') RETURNING id AS r", [sister]);
+    await db.query("INSERT INTO messages (conversation_id, direction, created_at) VALUES ($1, 'outbound', now() - interval '3 days'), ($1, 'inbound', now() - interval '2 days')", [replied]);
+    await message(hub, "351912000003", "outbound", "9 days"); // fora dos 7 dias
+    await message(hub, "351912000004", "inbound", "1 day"); // começada pela pessoa
+    await message(hub, "120363000000000001-group", "outbound", "1 day"); // grupo
+    await db.query("INSERT INTO whatsapp_optouts (workspace_id, phone, created_at) VALUES ($1, '351912000005', now() - interval '1 day'), ($1, '351912000006', now() - interval '10 days')", [sister]);
+    await db.query(`INSERT INTO sequence_message_log (workspace_id, status, send_mode, channel, scheduled_at, claimed_at) VALUES
+      ($1, 'scheduled', 'automatic', 'whatsapp', now() - interval '1 hour', NULL),
+      ($1, 'scheduled', 'automatic', 'whatsapp', now() + interval '2 days', NULL),
+      ($1, 'scheduled', 'automatic', 'whatsapp', now() - interval '1 hour', now()),
+      ($1, 'sent', 'automatic', 'whatsapp', now() - interval '1 hour', now()),
+      ($2, 'scheduled', 'automatic', 'whatsapp', now() - interval '1 hour', NULL)`, [hub, sister]);
+    await db.query(`INSERT INTO whatsapp_scheduled_messages (workspace_id, status, scheduled_at) VALUES
+      ($1, 'pending', now() - interval '5 minutes'), ($1, 'pending', now() + interval '1 day'), ($1, 'sent', now()), ($2, 'pending', now())`, [hub, sister]);
+    await asUser(member);
+    const health = await one<Record<string, unknown>>("SELECT whatsapp_send_health($1) AS r", [hub]);
+    expect(health).toMatchObject({ state: "ok", started_7d: 2, replied_7d: 1, optouts_7d: 1, waiting_due: 2, waiting_total: 4, new_daily_limit: 10 });
+    await asUser(outsider);
+    expect(await failure("SELECT whatsapp_send_health($1)", [hub])).toMatch(/access denied/);
+  });
+});
+
 describe("reversão", () => {
   it("o bloco de reversão da migração remove tudo o que ela criou", async () => {
-    const text = readFileSync(MIGRATION, "utf8");
-    const down = text.slice(text.indexOf("-- REVERSÃO")).split("\n").slice(1).map((line) => line.replace(/^-- /, "")).join("\n");
+    const down = rollbackOf(MIGRATION);
     expect(down).toContain("DROP TABLE");
+    await db.exec(rollbackOf(PANEL_MIGRATION));
     await db.exec(down);
     expect(await one<number>(`SELECT count(*)::int AS r FROM pg_proc WHERE proname LIKE 'whatsapp_send_%' OR proname IN
       ('wa_phone_key', 'whatsapp_my_instance_keys', 'whatsapp_instance_key_for', '_whatsapp_send_policy_ensure')`)).toBe(0);

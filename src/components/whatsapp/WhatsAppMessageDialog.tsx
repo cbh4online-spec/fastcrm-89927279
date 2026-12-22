@@ -44,6 +44,9 @@ import {
   type WhatsAppSendChannel,
 } from "@/hooks/useWhatsAppMessage";
 import { useWhatsAppProviderInstance, useWhatsAppProTemplates } from "@/hooks/useWhatsAppPro";
+import { WhatsAppSendPauseBanner } from "@/components/whatsapp/WhatsAppSendPauseBanner";
+import { useWhatsAppSendPreview } from "@/hooks/useWhatsAppSendControl";
+import { nextFreeSlot, previewLine } from "@/lib/whatsapp/sendControl";
 
 interface Props {
   open: boolean;
@@ -178,6 +181,18 @@ export function WhatsAppMessageDialog({
     () => (normalized ? pendingScheduled.filter((m) => normalizeWhatsAppNumber(m.to_phone) === normalized) : []),
     [pendingScheduled, normalized],
   );
+
+  // Estado deste envio no controlo do número (só leitura; só para o canal do workspace).
+  const preview = useWhatsAppSendPreview(normalized, open && channel === "pro" && proAvailable && phase === "compose");
+  const sendNotice = preview.data ? previewLine(preview.data) : null;
+  const freeSlot = canSchedule && preview.data && ["daily_limit", "wait", "recent_contact", "paused"].includes(preview.data.state)
+    ? nextFreeSlot(preview.data.retry_at) : null;
+  const scheduleAtFreeSlot = () => {
+    if (!freeSlot) return;
+    setWhen("later");
+    setScheduleDate(freeSlot.date);
+    setScheduleTime(freeSlot.time);
+  };
 
   const chooseWhen = (value: "now" | "later") => {
     setWhen(value);
@@ -321,6 +336,7 @@ export function WhatsAppMessageDialog({
           </DialogDescription>
         </DialogHeader>
         <ContactPauseBanner pause={contactPause} />
+        {channel === "pro" && <WhatsAppSendPauseBanner />}
 
         {!normalized ? (
           <Alert variant="destructive">
@@ -438,6 +454,19 @@ export function WhatsAppMessageDialog({
                 <p className="text-xs text-muted-foreground">
                   Na prospeção só está disponível o envio assistido: abre o WhatsApp e confirme com «Já enviei». O envio direto fica bloqueado até existir verificação de consentimento no servidor.
                 </p>
+              )}
+              {channel === "pro" && proAvailable && preview.isError && (
+                <p className="text-xs text-muted-foreground" role="status">Não foi possível ler os limites de envio deste número.</p>
+              )}
+              {channel === "pro" && sendNotice && (
+                <div role="status" className={`rounded-lg border p-3 text-sm ${sendNotice.tone === "info" ? "text-muted-foreground" : sendNotice.tone === "blocked" ? "border-destructive/50 text-destructive" : "border-amber-500/60 bg-amber-50 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100"}`}>
+                  <p className="break-words">{sendNotice.text}</p>
+                  {freeSlot && !scheduling && (
+                    <Button type="button" variant="outline" size="sm" className="mt-2 gap-1.5" onClick={scheduleAtFreeSlot}>
+                      <CalendarClock className="h-4 w-4" /> Agendar para {describeScheduleSlot(lisbonDateTimeToIso(freeSlot.date, freeSlot.time) ?? "")}
+                    </Button>
+                  )}
+                </div>
               )}
               {canSchedule && (
                 <div className="space-y-2 rounded-lg border p-3">

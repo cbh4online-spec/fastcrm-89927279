@@ -19,6 +19,7 @@ import { WhatsAppZapiQRDialog } from "@/components/settings/WhatsAppZapiQRDialog
 import { WhatsAppTestSendDialog } from "@/components/settings/WhatsAppTestSendDialog";
 import { WhatsAppWebhookLogsDialog } from "@/components/settings/WhatsAppWebhookLogsDialog";
 import { WhatsAppGroupRoutingCard } from "@/components/integrations/WhatsAppGroupRoutingCard";
+import { WhatsAppNumberHealthPanel } from "@/components/whatsapp/WhatsAppNumberHealthPanel";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
 
@@ -259,6 +260,8 @@ export function WhatsAppZapiConnectionCard() {
           </div>
         </CardContent>
       </Card>
+
+      {conn?.instance_id && <WhatsAppNumberHealthPanel />}
 
       <WhatsAppGroupRoutingCard instanceId={conn?.instance_id} />
 

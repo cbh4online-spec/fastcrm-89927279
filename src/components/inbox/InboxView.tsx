@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { WhatsAppSendPauseBanner } from "@/components/whatsapp/WhatsAppSendPauseBanner";
 import { useSearchParams, useNavigate } from "@/lib/router-compat";
 import { ConversationList } from "./ConversationList";
 import { ConversationDetail } from "./ConversationDetail";
@@ -219,6 +220,7 @@ export function InboxView() {
   return (
     <TooltipProvider>
       <div className="h-[calc(100vh-8rem)] md:h-[calc(100vh-8rem)] flex flex-col rounded-lg border border-border overflow-hidden bg-background">
+        <WhatsAppSendPauseBanner className="shrink-0 rounded-none border-x-0 border-t-0" />
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border bg-card px-2 md:px-4 py-2 min-h-[44px]">
           <div className="flex items-center gap-1 md:gap-2">

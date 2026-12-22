@@ -119217,6 +119217,10 @@ export type Database = {
           value: Json
         }[]
       }
+      _whatsapp_send_decide: {
+        Args: { p_is_group: boolean; p_phone: string; p_workspace_id: string }
+        Returns: Json
+      }
       _whatsapp_send_policy_ensure: {
         Args: { p_instance_key: string }
         Returns: {
@@ -123077,6 +123081,7 @@ export type Database = {
         }
         Returns: Json
       }
+      whatsapp_send_health: { Args: { p_workspace_id: string }; Returns: Json }
       whatsapp_send_pause: {
         Args: {
           p_block_replies?: boolean
@@ -123094,6 +123099,10 @@ export type Database = {
           p_new_min_gap_seconds?: number
           p_workspace_id: string
         }
+        Returns: Json
+      }
+      whatsapp_send_preview: {
+        Args: { p_phone: string; p_workspace_id: string }
         Returns: Json
       }
       whatsapp_send_reserve: {
