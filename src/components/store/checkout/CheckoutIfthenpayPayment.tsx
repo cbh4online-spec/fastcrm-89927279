@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { formatMoney } from "@/lib/money";
+import { useStorePurchaseTracking } from "@/hooks/store/useStorePurchaseTracking";
 
 export interface IfthenpayPublicPayment {
   method: "multibanco" | "mbway" | string;
@@ -76,6 +77,7 @@ export function CheckoutIfthenpayPayment({ state, pollMs }: Props) {
 
   const payment = status.data?.payment ?? state.payment;
   const phase = ifthenpayPhase(status.data?.orderStatus, payment.status);
+  useStorePurchaseTracking(phase === "paid" ? state.orderId : undefined);
   useEffect(() => {
     if (phase !== "awaiting") setStopped(true);
   }, [phase]);

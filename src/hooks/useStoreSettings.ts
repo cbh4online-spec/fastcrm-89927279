@@ -20,6 +20,7 @@ export interface StoreSettings {
   notification_email: string | null;
   store_slug: string | null;
   custom_domain: string | null;
+  facebook_pixel_id?: string | null | undefined;
   prices_include_vat: boolean;
   vat_rate: number;
   /** Lido só por `enabledStorePaymentMethods`/`publicPaymentLabels`. */

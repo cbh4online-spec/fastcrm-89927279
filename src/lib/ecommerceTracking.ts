@@ -1,86 +1,58 @@
 /**
- * Unified E-commerce Tracking — GA4 (dataLayer) + Meta Pixel (fbq)
+ * Eventos de comércio: GA4 + Meta Pixel.
  *
- * Standard events aligned with Google and Facebook algorithms:
  * - view_item / ViewContent
  * - add_to_cart / AddToCart
  * - begin_checkout / InitiateCheckout
  * - purchase / Purchase
  *
- * Each event also fires a server-side CAPI call when possible.
+ * Nas páginas de uma loja os eventos da Meta vão só para o pixel dessa loja
+ * (`storeMetaPixel`, com consentimento); fora delas vão para o pixel do FastCRM.
  */
-
-// Window.dataLayer and Window.fbq are declared in other type files
+import { safeRandomId } from "@/lib/browser/safeBrowser";
+import { readStoreConsent } from "@/lib/store/storeConsent";
+import {
+  isStoreLocation,
+  trackStoreMetaEvent,
+} from "@/lib/store/storeMetaPixel";
+import {
+  PLATFORM_META_PIXEL_ID,
+  trackMetaPixel,
+} from "@/lib/tracking/metaPixel";
 
 /* ────────── helpers ────────── */
 
+const inStore = () =>
+  isStoreLocation(window.location.hostname, window.location.pathname);
+
 function pushGA4(eventName: string, params: Record<string, unknown>) {
   if (typeof window === "undefined") return;
+  if (inStore()) {
+    if (readStoreConsent()?.analytics !== true) return;
+    // A loja não carrega o Tag Manager do FastCRM: o evento vai direto ao GA4, se foi aceite.
+    const w = window as unknown as {
+      __fcLoadGA?: () => void;
+      __fcGALoaded?: boolean;
+      gtag?: (...args: unknown[]) => void;
+    };
+    w.__fcLoadGA?.(); // só carrega uma vez
+    if (w.__fcGALoaded) w.gtag?.("event", eventName, params);
+    return;
+  }
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ ecommerce: null }); // clear previous ecommerce
   window.dataLayer.push({ event: eventName, ecommerce: params });
 }
 
-function fireFBQ(eventName: string, params: Record<string, unknown>, eventId?: string) {
-  if (typeof window === "undefined" || typeof window.fbq !== "function") return;
-  const opts = eventId ? { eventID: eventId } : undefined;
-  window.fbq("track", eventName, params, opts);
-}
-
-function generateEventId(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
-
-/**
- * Hash a value with SHA-256 (required by Meta CAPI for PII fields).
- */
-async function hashSHA256(value: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(value.trim().toLowerCase());
-  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(hashBuffer))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-/**
- * Fire CAPI server-side event (non-blocking).
- * Requires store_settings to have facebook_capi_token configured.
- */
-async function fireCAPI(
+function fireMeta(
   eventName: string,
-  eventId: string,
   params: Record<string, unknown>,
-  userData?: { email?: string | undefined; phone?: string | undefined },
+  eventId = safeRandomId(),
 ) {
   if (typeof window === "undefined") return;
-  const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-  if (!projectId) return;
-
-  // Hash PII fields as required by Meta CAPI — never send plain text
-  const hashedUserData: Record<string, string> = {};
-  if (userData?.email) {
-    hashedUserData["em"] = await hashSHA256(userData.email);
-  }
-  if (userData?.phone) {
-    hashedUserData["ph"] = await hashSHA256(userData.phone);
-  }
-
-  const url = `https://${projectId}.supabase.co/functions/v1/store-capi-event`;
-  const body = JSON.stringify({
-    event_name: eventName,
-    event_id: eventId,
-    event_source_url: window.location.href,
-    custom_data: params,
-    user_data: hashedUserData,
-  });
-
-  fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body,
-    keepalive: true,
-  }).catch(() => {/* non-blocking */});
+  if (inStore())
+    trackStoreMetaEvent(eventName, params, eventId, eventName !== "Purchase");
+  else trackMetaPixel(PLATFORM_META_PIXEL_ID, eventName, params, eventId);
 }
 
 /* ────────── Item type ────────── */
@@ -94,34 +66,42 @@ export interface EcommerceItem {
   item_brand?: string | undefined;
   item_category?: string | undefined;
   item_variant?: string | undefined;
+  /** SKU do produto (não o da variante): é o id do artigo no catálogo da Meta. */
   sku?: string | undefined;
   image?: string | undefined;
 }
+
+/** Id do artigo no catálogo da Meta: o mesmo do feed (`storeProductFeed`), SKU ou id do produto. */
+export const metaContentId = (
+  item: Pick<EcommerceItem, "item_id" | "sku">,
+): string => item.sku?.trim() || item.item_id;
+
+const metaItems = (
+  items: EcommerceItem[],
+  value: number,
+  currency: string,
+) => ({
+  content_ids: items.map(metaContentId),
+  content_type: "product",
+  value,
+  currency,
+  num_items: items.reduce((s, i) => s + i.quantity, 0),
+});
 
 /* ────────── Events ────────── */
 
 /** Product page view */
 export function trackViewItem(item: EcommerceItem) {
-  const eventId = generateEventId();
   const currency = item.currency || "EUR";
-
   pushGA4("view_item", {
     currency,
     value: item.price,
     items: [{ ...item, currency }],
   });
-
-  fireFBQ("ViewContent", {
-    content_ids: [item.item_id],
+  fireMeta("ViewContent", {
+    content_ids: [metaContentId(item)],
     content_name: item.item_name,
     content_type: "product",
-    value: item.price,
-    currency,
-  }, eventId);
-
-  fireCAPI("ViewContent", eventId, {
-    content_ids: [item.item_id],
-    content_name: item.item_name,
     value: item.price,
     currency,
   });
@@ -129,57 +109,27 @@ export function trackViewItem(item: EcommerceItem) {
 
 /** Add to cart */
 export function trackAddToCart(item: EcommerceItem) {
-  const eventId = generateEventId();
   const currency = item.currency || "EUR";
   const value = item.price * item.quantity;
-
-  pushGA4("add_to_cart", {
-    currency,
-    value,
-    items: [{ ...item, currency }],
-  });
-
-  fireFBQ("AddToCart", {
-    content_ids: [item.item_id],
+  pushGA4("add_to_cart", { currency, value, items: [{ ...item, currency }] });
+  fireMeta("AddToCart", {
+    ...metaItems([item], value, currency),
     content_name: item.item_name,
-    content_type: "product",
-    value,
-    currency,
-    num_items: item.quantity,
-  }, eventId);
-
-  fireCAPI("AddToCart", eventId, {
-    content_ids: [item.item_id],
-    value,
-    currency,
-    num_items: item.quantity,
   });
 }
 
 /** Begin checkout */
-export function trackBeginCheckout(items: EcommerceItem[], value: number, currency = "EUR") {
-  const eventId = generateEventId();
-
+export function trackBeginCheckout(
+  items: EcommerceItem[],
+  value: number,
+  currency = "EUR",
+) {
   pushGA4("begin_checkout", {
     currency,
     value,
     items: items.map((i) => ({ ...i, currency })),
   });
-
-  fireFBQ("InitiateCheckout", {
-    content_ids: items.map((i) => i.item_id),
-    content_type: "product",
-    value,
-    currency,
-    num_items: items.reduce((s, i) => s + i.quantity, 0),
-  }, eventId);
-
-  fireCAPI("InitiateCheckout", eventId, {
-    content_ids: items.map((i) => i.item_id),
-    value,
-    currency,
-    num_items: items.reduce((s, i) => s + i.quantity, 0),
-  });
+  fireMeta("InitiateCheckout", metaItems(items, value, currency));
 }
 
 /** Purchase completed */
@@ -188,30 +138,17 @@ export function trackPurchase(
   items: EcommerceItem[],
   value: number,
   currency = "EUR",
-  userData?: { email?: string | undefined; phone?: string | undefined },
 ) {
-  const eventId = generateEventId();
-
   pushGA4("purchase", {
     transaction_id: transactionId,
     currency,
     value,
     items: items.map((i) => ({ ...i, currency })),
   });
-
-  fireFBQ("Purchase", {
-    content_ids: items.map((i) => i.item_id),
-    content_type: "product",
-    value,
-    currency,
-    num_items: items.reduce((s, i) => s + i.quantity, 0),
-  }, eventId);
-
-  fireCAPI("Purchase", eventId, {
-    content_ids: items.map((i) => i.item_id),
-    value,
-    currency,
-    num_items: items.reduce((s, i) => s + i.quantity, 0),
-    transaction_id: transactionId,
-  }, userData);
+  // Mesmo id que o servidor usa para esta encomenda (purchaseEventId em _shared/storeMetaCapi.ts).
+  fireMeta(
+    "Purchase",
+    metaItems(items, value, currency),
+    `purchase_${transactionId}`,
+  );
 }

@@ -608,6 +608,7 @@ export default function StoreProductPage() {
           selectedVariant(productVariants, validation.options)?.sku ||
           product.sku ||
           undefined,
+        catalogSku: product.sku || null,
         options: validation.options.length > 0 ? validation.options : undefined,
         madeToOrderLeadTime:
           !noPhysicalDelivery && availability?.madeToOrder

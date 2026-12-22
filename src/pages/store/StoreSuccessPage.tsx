@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle2, Package, Truck } from "lucide-react";
 import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";
 import { trackEvent } from "@/lib/analytics";
+import { useStorePurchaseTracking } from "@/hooks/store/useStorePurchaseTracking";
 import { trackCommerceEvent } from "@/lib/ai-commerce/tracking";
 
 export default function StoreSuccessPage() {
@@ -16,6 +17,7 @@ export default function StoreSuccessPage() {
   const wsSlug = workspaceSlug || "";
   const orderId = searchParams.get("order_id") || undefined;
   const { trackCheckoutCompleted } = useCRMAnalytics();
+  useStorePurchaseTracking(orderId);
 
   useEffect(() => {
     trackCheckoutCompleted({

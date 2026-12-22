@@ -238,3 +238,6 @@ verify_jwt = false
 
 [functions.store-page-meta]
 verify_jwt = false
+
+[functions.store-capi-event]
+verify_jwt = false
