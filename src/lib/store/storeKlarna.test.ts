@@ -56,6 +56,7 @@ describe("Klarna na loja", () => {
         mbway: true,
         multibanco: false,
         klarna: true,
+        revolut_pay: false,
         bank_transfer: false,
       },
       { mbway: "stripe", multibanco: "stripe" },
@@ -65,6 +66,7 @@ describe("Klarna na loja", () => {
       mbway: true,
       multibanco: false,
       klarna: true,
+      revolut_pay: false,
       bank_transfer: false,
     });
     expect(publicPaymentLabels(saved)).toEqual([

@@ -3,7 +3,7 @@
  * Regras puras + chamadas à API com fetch injetável (testáveis em Vitest).
  */
 
-export type StorePaymentMethod = "stripe_card" | "mbway" | "multibanco" | "klarna" | "bank_transfer";
+export type StorePaymentMethod = "stripe_card" | "mbway" | "multibanco" | "klarna" | "revolut_pay" | "bank_transfer";
 export type StorePaymentProvider = "stripe" | "ifthenpay" | "manual";
 export type IfthenpayStoreMethod = "mbway" | "multibanco";
 
@@ -29,6 +29,11 @@ export function resolveStorePaymentProvider(paymentMethods: unknown, method: str
   }
   if (method === "klarna") {
     return pm["klarna"] === true ? { ok: true, provider: "stripe" } : { ok: false, error: "Klarna indisponível nesta loja" };
+  }
+  if (method === "revolut_pay") {
+    return pm["revolut_pay"] === true
+      ? { ok: true, provider: "stripe" }
+      : { ok: false, error: "Revolut Pay indisponível nesta loja" };
   }
   if (method !== "mbway" && method !== "multibanco") return { ok: false, error: "Método de pagamento inválido" };
   const label = method === "mbway" ? "MB WAY" : "Multibanco";
@@ -211,6 +216,7 @@ export function enabledStorePaymentMethods(paymentMethods: unknown): Record<Stor
     mbway: m("mbway"),
     multibanco: m("multibanco"),
     klarna: m("klarna"),
+    revolut_pay: m("revolut_pay"),
     bank_transfer: m("bank_transfer"),
   };
 }

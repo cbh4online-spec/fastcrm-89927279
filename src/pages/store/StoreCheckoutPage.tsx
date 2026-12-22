@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, ShoppingBag, CheckCircle2, ChevronRight, Lock } from "lucide-react";
 import { CheckoutAssurance } from "@/components/store/checkout/CheckoutAssurance";
 import { klarnaProblem } from "@/lib/store/storeKlarna";
+import { revolutPayAvailable } from "@/lib/store/storeRevolutPay";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -84,10 +85,17 @@ export default function StoreCheckoutPage() {
   const paymentMethods = {
     ...acceptedMethods,
     klarna: acceptedMethods.klarna && !klarnaNote,
+    revolut_pay:
+      acceptedMethods.revolut_pay &&
+      revolutPayAvailable({
+        currency: items[0]?.currency,
+        recurring: offers.hasRecurring,
+      }),
   };
   // Se o total, o país ou os dados da empresa mudarem depois da escolha, volta ao cartão.
   const selectedPaymentMethod: PaymentMethodType =
-    chosenPaymentMethod === "klarna" && !paymentMethods.klarna
+    (chosenPaymentMethod === "klarna" && !paymentMethods.klarna) ||
+    (chosenPaymentMethod === "revolut_pay" && !paymentMethods.revolut_pay)
       ? "stripe_card"
       : chosenPaymentMethod;
   const bankTransferDetails = (storeSettings as any)?.bank_transfer_details || {};

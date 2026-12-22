@@ -16,6 +16,7 @@ import {
   type IfthenpayStoreMethod,
 } from "../_shared/storeIfthenpay.ts";
 import { isRecurringBilling, klarnaProblem } from "../_shared/storeKlarna.ts";
+import { revolutPayAvailable } from "../_shared/storeRevolutPay.ts";
 import { buildIfthenpayPaymentEmail } from "../_shared/storeIfthenpayEmail.ts";
 import { Resend } from "../_shared/resendGateway.ts";
 import { saveOrderMetaSignals, sendStorePurchaseToMeta } from "../_shared/storeMetaCapi.ts";
@@ -433,6 +434,11 @@ Deno.serve(async (req) => {
     }
     if (paymentProvider === "ifthenpay" && !(breakdown.total_payable > 0)) {
       return new Response(JSON.stringify({ error: "Valor da encomenda inválido" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (paymentMethod === "revolut_pay" && !revolutPayAvailable({ currency, recurring: hasRecurringProduct })) {
+      return new Response(JSON.stringify({ error: "O Revolut Pay não está disponível para esta encomenda" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -1054,6 +1060,8 @@ Deno.serve(async (req) => {
         sessionConfig.payment_method_types = ["multibanco"];
       } else if (paymentMethod === "klarna") {
         sessionConfig.payment_method_types = ["klarna"];
+      } else if (paymentMethod === "revolut_pay") {
+        sessionConfig.payment_method_types = ["revolut_pay"];
       } else {
         sessionConfig.payment_method_types = ["card"];
       }

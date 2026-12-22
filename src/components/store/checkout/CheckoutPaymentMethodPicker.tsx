@@ -4,12 +4,18 @@ import {
   Smartphone,
   Building2,
   Landmark,
+  Wallet,
 } from "lucide-react";
 import { KlarnaBadge } from "@/components/store/StorePaymentMarks";
 import { cn } from "@/lib/utils";
 
 export type PaymentMethodType =
-  "stripe_card" | "mbway" | "multibanco" | "klarna" | "bank_transfer";
+  | "stripe_card"
+  | "mbway"
+  | "multibanco"
+  | "klarna"
+  | "revolut_pay"
+  | "bank_transfer";
 
 interface PaymentMethodOption {
   id: PaymentMethodType;
@@ -42,6 +48,12 @@ const ALL_OPTIONS: PaymentMethodOption[] = [
     label: "Klarna",
     description: "Conclui o pagamento na Klarna",
     icon: CalendarClock,
+  },
+  {
+    id: "revolut_pay",
+    label: "Revolut Pay",
+    description: "Aprova na app Revolut",
+    icon: Wallet,
   },
   {
     id: "bank_transfer",

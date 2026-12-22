@@ -35,6 +35,7 @@ const PAYMENT_LABELS: Record<string, string> = {
   mbway: "MB WAY",
   multibanco: "Referência Multibanco",
   klarna: "Klarna (só particulares, sujeito a aprovação da Klarna)",
+  revolut_pay: "Revolut Pay",
   stripe_card: "Cartão de crédito/débito",
   bank_transfer: "Transferência bancária",
 };
