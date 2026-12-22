@@ -17,6 +17,7 @@ import {
   parseAttributeFilterModes,
   type AttributeFilterModes,
 } from "@/lib/store/attributeFacets";
+import { parseFaviconUrl } from "@/lib/store/storeFavicon";
 import { DEFAULT_STORE_THEME, parseStoreThemeConfig, type StoreThemeConfig } from "@/lib/store/storeTheme";
 import {
   DEFAULT_WHATSAPP_BUTTON,
@@ -109,6 +110,8 @@ export interface ProductPageConfig {
   attribute_filter_modes: AttributeFilterModes;
   /** Botão flutuante do WhatsApp na loja pública (desligado por omissão). */
   whatsapp_button: WhatsAppButtonConfig;
+  /** Ícone do separador do browser (favicon); vazio = ícone da plataforma. */
+  favicon_url: string;
 }
 
 export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
@@ -135,6 +138,7 @@ export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
   quote_above_amount: null,
   attribute_filter_modes: {},
   whatsapp_button: DEFAULT_WHATSAPP_BUTTON,
+  favicon_url: "",
 };
 
 function clampInt(v: unknown, min: number, max: number, fallback: number): number {
@@ -237,5 +241,6 @@ export function parseProductPageConfig(raw: unknown): ProductPageConfig {
       obj["attribute_filter_modes"],
     ),
     whatsapp_button: parseWhatsAppButtonConfig(obj["whatsapp_button"]),
+    favicon_url: parseFaviconUrl(obj["favicon_url"]),
   };
 }
