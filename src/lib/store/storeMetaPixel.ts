@@ -25,6 +25,7 @@ interface Target {
 /** undefined = definições da loja por carregar; null = loja sem pixel. */
 let target: Target | null | undefined;
 let pending: PendingEvent[] = [];
+let lastPageView = "";
 const MAX_PENDING = 20;
 
 /** Página de uma loja: /store/* ou o domínio próprio de uma loja. */
@@ -38,6 +39,9 @@ export function isStoreLocation(hostname: string, pathname: string): boolean {
 
 export function setStoreMetaTarget(next: Target | null | undefined): void {
   target = next;
+  // Saiu da loja: se voltar à mesma página, é uma visita nova.
+  if (!isStoreLocation(window.location.hostname, window.location.pathname))
+    lastPageView = "";
   if (next === null) pending = [];
   flush();
 }
@@ -109,8 +113,6 @@ function relayToServer(
 
 /** Páginas pessoais (encomenda, descarregamentos, carrinho recuperado): o endereço não sai da loja. */
 const PRIVATE_PATH = /^\/store\/[^/]+\/(order|orders|downloads|recover)(\/|$)/;
-
-let lastPageView = "";
 
 export function trackStorePageView(): void {
   const { pathname } = window.location;

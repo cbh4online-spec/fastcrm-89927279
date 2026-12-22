@@ -74,7 +74,7 @@ export function useOfferConversion(args: UseOfferConversionArgs): OfferConversio
         currency: product.currency,
         image: product.images?.[primaryIndex] || product.images?.[0],
         sku: variantSku || product.sku || undefined,
-        catalogSku: product.sku || undefined,
+        catalogSku: product.sku || null,
         options,
       },
       quantity,

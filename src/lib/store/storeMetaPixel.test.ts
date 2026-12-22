@@ -160,6 +160,39 @@ describe("pixel da Meta por loja", () => {
     expect(tracked()).toEqual([]);
   });
 
+  it("aceitar numa loja não vale para outra", async () => {
+    const m = await load();
+    m.writeStoreConsent(consent(true));
+    window.history.pushState({}, "", "/store/outra");
+    m.setStoreMetaTarget({ workspaceId: "outra", pixelId: "111111111111111" });
+    m.trackStorePageView();
+    m.trackViewItem(item);
+    expect(m.readStoreConsent()).toBeNull();
+    expect(m.storeCheckoutMetaSignals()).toBeUndefined();
+    expect(tracked()).toEqual([]);
+  });
+
+  it("voltar à loja depois de sair conta como visita nova", async () => {
+    const m = await load();
+    m.writeStoreConsent(consent(true));
+    const target = { workspaceId: WS, pixelId: PIXEL };
+    m.setStoreMetaTarget(target);
+    m.trackStorePageView();
+    window.history.pushState({}, "", "/precos");
+    m.setStoreMetaTarget(undefined);
+    window.history.pushState({}, "", "/store/ajax/product/hub-2");
+    m.setStoreMetaTarget(target);
+    m.trackStorePageView();
+    expect(tracked()).toHaveLength(2);
+  });
+
+  it("produto sem SKU usa o id, mesmo que a variante tenha SKU", async () => {
+    const { catalogSkuOf } = await import("@/stores/useStoreCartStore");
+    expect(catalogSkuOf({ sku: "VAR-1", catalogSku: null })).toBeUndefined();
+    expect(catalogSkuOf({ sku: "VAR-1", catalogSku: "PAI" })).toBe("PAI");
+    expect(catalogSkuOf({ sku: "ANTIGO" })).toBe("ANTIGO");
+  });
+
   it("fora da loja nada vai para o pixel da loja", async () => {
     const m = await load();
     m.writeStoreConsent(consent(true));

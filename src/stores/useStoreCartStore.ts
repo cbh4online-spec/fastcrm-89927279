@@ -17,8 +17,8 @@ export interface CartItem {
   quantity: number;
   image?: string | undefined;
   sku?: string | undefined;
-  /** SKU do produto quando a linha é de uma variante (`sku` é então o da variante): id no catálogo da Meta. */
-  catalogSku?: string | undefined;
+  /** SKU do produto (`sku` pode ser o da variante): id no catálogo da Meta. null = produto sem SKU, usa-se o id. */
+  catalogSku?: string | null | undefined;
   /** Escolhas do cliente (Material, Tecido, Tamanho). Ausente em carrinhos antigos. */
   options?: SelectedStoreOption[] | undefined;
   /**
@@ -39,6 +39,12 @@ export interface CartItem {
 export function lineIdOf(item: Pick<CartItem, "productId" | "lineId" | "options">): string {
   return item.lineId || cartLineId(item.productId, item.options);
 }
+
+/** SKU a enviar à Meta; undefined = usa-se o id do produto. Carrinhos antigos só têm `sku`. */
+export const catalogSkuOf = (
+  item: Pick<CartItem, "sku" | "catalogSku">,
+): string | undefined =>
+  item.catalogSku === undefined ? item.sku : item.catalogSku || undefined;
 
 interface StoreCartState {
   items: CartItem[];
@@ -163,7 +169,7 @@ function createCartStore(wsSlug: string) {
               price: item.price,
               quantity,
               currency: item.currency,
-              sku: item.catalogSku || item.sku,
+              sku: catalogSkuOf(item),
             });
             return { items: newItems, isOpen: true, ...derived };
           });

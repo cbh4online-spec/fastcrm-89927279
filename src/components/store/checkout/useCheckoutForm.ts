@@ -6,6 +6,7 @@ import { trackEvent } from "@/lib/analytics";
 import { trackBeginCheckout } from "@/lib/ecommerceTracking";
 import { checkoutStep1Schema, checkoutStep2Schema } from "./checkoutSchema";
 import type { CartItem } from "@/contexts/StoreCartContext";
+import { catalogSkuOf } from "@/stores/useStoreCartStore";
 
 interface UseCheckoutFormOptions {
   wsId: string;
@@ -90,7 +91,7 @@ export function useCheckoutForm({ wsId, wsSlug, items, subtotal }: UseCheckoutFo
         price: i.price,
         quantity: i.quantity,
         currency: i.currency,
-        sku: i.catalogSku || i.sku,
+        sku: catalogSkuOf(i),
       })),
       subtotal,
       items[0]?.currency || "EUR",

@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { Link } from "@/lib/router-compat";
+import { Link, useLocation } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Cookie, X } from "lucide-react";
 import {
   readStoreConsent,
+  storeConsentKey,
   writeStoreConsent,
   type StoreConsent,
 } from "@/lib/store/storeConsent";
@@ -16,17 +17,15 @@ function storeConsent(state: StoreConsent) {
 }
 
 export function StoreCookieConsent() {
+  const consentKey = storeConsentKey(useLocation().pathname);
   const [visible, setVisible] = useState(false);
   const [showCustom, setShowCustom] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
 
   useEffect(() => {
-    const stored = readStoreConsent();
-    if (!stored) {
-      setVisible(true);
-    }
-  }, []);
+    setVisible(!readStoreConsent());
+  }, [consentKey]);
 
   const handleAcceptAll = () => {
     storeConsent({ value: "accepted", analytics: true, marketing: true });
