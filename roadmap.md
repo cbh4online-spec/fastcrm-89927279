@@ -236,6 +236,10 @@
 - [ ] Publicar pela ordem de `docs/renovacoes-stripe.md`: migração, funções, site, sincronizar, corrigir valores.
 - [ ] Tarefa diária das renovações com agendamento confirmado e chave de avisos própria por workspace.
 
+## Registos do site myMIA no myMYA Hub (pedido 2026-12-22)
+- [x] `mymia-crm-sync` aceita as etiquetas `mymia_*` do site em leads e contactos, sem repor o estado nem apagar telefone ou empresa.
+- [ ] Reenviar os registos antigos para receberem as etiquetas (depende da aprovação do dono).
+
 ## Leads da myMIA Academy no myMYA Hub (pedido 2026-12-22)
 - [x] Recetor `/api/public/academy-lead-intake` (assinatura, validação, etiquetas, repetição, consentimento) com 25 testes.
 - [ ] Preencher o segredo `ACADEMY_INTAKE_SECRET` aqui e na myMIA Academy (depende do dono).
