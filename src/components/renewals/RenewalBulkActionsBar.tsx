@@ -21,7 +21,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
-import { describeSync, invalidateRenewals, syncStripeRenewals } from "@/lib/renewals/stripeSync";
+import {
+  describeSync,
+  invalidateRenewals,
+  syncStripeRenewals,
+} from "@/lib/renewals/stripeSync";
 
 const STATUS_OPTIONS = [
   { value: "active", label: "Ativo" },
@@ -49,7 +53,11 @@ export function RenewalBulkActionsBar({ selectedIds, onClear }: Props) {
     if (!currentWorkspace?.id) return;
     setBusy("sync");
     try {
-      const m = describeSync(await syncStripeRenewals(currentWorkspace.id, { contractIds: selectedIds }));
+      const m = describeSync(
+        await syncStripeRenewals(currentWorkspace.id, {
+          contractIds: selectedIds,
+        }),
+      );
       toast[m.tone](m.title, { description: m.description });
       refresh();
     } catch (e: any) {

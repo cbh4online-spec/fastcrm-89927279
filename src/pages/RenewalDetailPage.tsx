@@ -1,10 +1,17 @@
 import { useParams, useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { describeContractSync, invalidateRenewals, syncStripeRenewals } from "@/lib/renewals/stripeSync";
+import {
+  describeContractSync,
+  invalidateRenewals,
+  syncStripeRenewals,
+} from "@/lib/renewals/stripeSync";
 import { describeRenewalEvent } from "@/lib/renewals/eventDescription";
 import { itemsValuePerPeriod } from "@/lib/renewals/contractValue";
-import { RenewalConfirmDialogs, type RenewalConfirmAction } from "@/components/renewals/RenewalConfirmDialogs";
+import {
+  RenewalConfirmDialogs,
+  type RenewalConfirmAction,
+} from "@/components/renewals/RenewalConfirmDialogs";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useRenewalContract, useRenewalItems, useUpdateRenewalContract, useConfirmRenewal, useDeleteRenewalItem } from "@/hooks/useRenewals";
 import { EditRenewalItemDialog } from "@/components/renewals/EditRenewalItemDialog";
@@ -18,7 +25,8 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import {
   RENEWAL_STATUS_CONFIG, RENEWAL_INTERVAL_LABELS, RENEWAL_BILLING_LABELS,
   RENEWAL_ITEM_TYPE_LABELS, RENEWAL_ITEM_STATUS_CONFIG, PRICING_MODEL_LABELS,
-  getHealthScoreColor, calculateRealMRR,
+  getHealthScoreColor,
+  calculateRealMRR,
   getIntervalSuffix, getEffectiveIntervalMonths,
 } from "@/types/renewal";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -69,7 +77,8 @@ export default function RenewalDetailPage() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [pendingPaymentUrl, setPendingPaymentUrl] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("overview");
-  const [confirmAction, setConfirmAction] = useState<RenewalConfirmAction | null>(null);
+  const [confirmAction, setConfirmAction] =
+    useState<RenewalConfirmAction | null>(null);
   const [stripeSyncing, setStripeSyncing] = useState(false);
   const queryClient = useQueryClient();
 
@@ -77,7 +86,9 @@ export default function RenewalDetailPage() {
     if (!contract || !currentWorkspace?.id) return;
     setStripeSyncing(true);
     try {
-      const result = await syncStripeRenewals(currentWorkspace.id, { contractId: contract.id });
+      const result = await syncStripeRenewals(currentWorkspace.id, {
+        contractId: contract.id,
+      });
       const m = describeContractSync(result);
       toast[m.tone](m.title, { description: m.description });
       if (!result.results.length) setActiveTab("billing");
@@ -97,7 +108,10 @@ export default function RenewalDetailPage() {
     if (!contract) return null;
 
     // Valor base dos itens ativos
-    const itemsBaseValue = itemsValuePerPeriod(items, contract.renewal_interval);
+    const itemsBaseValue = itemsValuePerPeriod(
+      items,
+      contract.renewal_interval,
+    );
 
     // Fallback: se total_mrr for 0, usar itens
     const storedValue = Number(contract.total_mrr || 0);
@@ -114,7 +128,7 @@ export default function RenewalDetailPage() {
     });
 
     const totalPctDiscount = activeDiscounts
-      .filter(d => d.discount_type === 'percentage')
+      .filter((d) => d.discount_type === "percentage")
       .reduce((s, d) => s + Number(d.discount_value), 0);
     const totalFixedDiscount = activeDiscounts
       .filter(d => d.discount_type === 'fixed_amount')
@@ -221,7 +235,9 @@ export default function RenewalDetailPage() {
               <ArrowLeft className="h-4 w-4" />
             </Button>
             <div>
-              <h1 className="text-xl font-bold">{companyName || contactName || "Contrato"}</h1>
+              <h1 className="text-xl font-bold">
+                {companyName || contactName || "Contrato"}
+              </h1>
               <div className="flex items-center gap-2 mt-1">
                 <Badge className={`${statusConfig.bgColor} ${statusConfig.color} border-0`}>
                   {statusConfig.label}
@@ -233,7 +249,9 @@ export default function RenewalDetailPage() {
                   {RENEWAL_BILLING_LABELS[contract.billing_type]}
                 </Badge>
                 {contract.auto_renew && (
-                  <Badge variant="outline" className="text-xs"><RefreshCw className="h-3 w-3 mr-1" /> Renovação automática</Badge>
+                  <Badge variant="outline" className="text-xs">
+                    <RefreshCw className="h-3 w-3 mr-1" /> Renovação automática
+                  </Badge>
                 )}
               </div>
             </div>
@@ -249,17 +267,20 @@ export default function RenewalDetailPage() {
             <Button variant="outline" size="sm" onClick={() => setShowPaymentDialog(true)}>
               <CreditCard className="mr-1 h-3.5 w-3.5" /> Link Pagamento
             </Button>
-            {contract.status === "active" && !contract.stripe_subscription_id && (
-              <Button
-                size="sm"
-                variant="default"
-                disabled={confirmRenewal.isPending}
-                onClick={() => setConfirmAction("renew")}
-              >
-                <CheckCircle2 className="mr-1 h-3.5 w-3.5" />
-                {confirmRenewal.isPending ? "A confirmar..." : "Confirmar Renovação"}
-              </Button>
-            )}
+            {contract.status === "active" &&
+              !contract.stripe_subscription_id && (
+                <Button
+                  size="sm"
+                  variant="default"
+                  disabled={confirmRenewal.isPending}
+                  onClick={() => setConfirmAction("renew")}
+                >
+                  <CheckCircle2 className="mr-1 h-3.5 w-3.5" />
+                  {confirmRenewal.isPending
+                    ? "A confirmar..."
+                    : "Confirmar Renovação"}
+                </Button>
+              )}
             {contactEmail && (
               <Button variant="outline" size="sm" onClick={() => { setPendingPaymentUrl(null); setShowEmailDialog(true); }}>
                 <Mail className="mr-1 h-3.5 w-3.5" /> Email
@@ -267,10 +288,18 @@ export default function RenewalDetailPage() {
             )}
             {contract.status === "active" && (
               <>
-                <Button variant="outline" size="sm" onClick={() => setConfirmAction("paused")}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setConfirmAction("paused")}
+                >
                   <Pause className="mr-1 h-3.5 w-3.5" /> Pausar
                 </Button>
-                <Button variant="destructive" size="sm" onClick={() => setConfirmAction("cancelled")}>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => setConfirmAction("cancelled")}
+                >
                   <XCircle className="mr-1 h-3.5 w-3.5" /> Cancelar
                 </Button>
               </>
@@ -290,7 +319,9 @@ export default function RenewalDetailPage() {
             <TabsTrigger value="discounts">Descontos ({discounts.length})</TabsTrigger>
             <TabsTrigger value="usage">Consumo ({usage.length})</TabsTrigger>
             <TabsTrigger value="billing">Faturação</TabsTrigger>
-            <TabsTrigger value="timeline">Histórico ({events.length})</TabsTrigger>
+            <TabsTrigger value="timeline">
+              Histórico ({events.length})
+            </TabsTrigger>
           </TabsList>
 
           {/* Overview with enhanced KPIs */}
@@ -312,10 +343,10 @@ export default function RenewalDetailPage() {
                     </p>
                   )}
                   {!kpis?.hasActiveDiscounts && contract.renewal_interval !== 'monthly' && (
-                    <p className="text-[10px] text-muted-foreground">
+                      <p className="text-[10px] text-muted-foreground">
                       Valor {RENEWAL_INTERVAL_LABELS[contract.renewal_interval]}: {formatCurrency(kpis?.contractValue || 0, contract.currency)}
-                    </p>
-                  )}
+                      </p>
+                    )}
                 </CardContent>
               </Card>
               <Card>
@@ -434,16 +465,33 @@ export default function RenewalDetailPage() {
                       contactId={contract.contact_id}
                       contactName={contactName}
                     />
-                    <div className="flex justify-between"><span className="text-muted-foreground">Faturação</span><span>{RENEWAL_BILLING_LABELS[contract.billing_type]}</span></div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Faturação</span>
+                      <span>
+                        {RENEWAL_BILLING_LABELS[contract.billing_type]}
+                      </span>
+                    </div>
                     <div className="flex justify-between"><span className="text-muted-foreground">Periodicidade</span><span>{RENEWAL_INTERVAL_LABELS[contract.renewal_interval]}</span></div>
                     <div className="flex justify-between"><span className="text-muted-foreground">Início</span><span>{format(new Date(contract.start_date), "dd/MM/yyyy")}</span></div>
                     <div className="flex justify-between"><span className="text-muted-foreground">Moeda</span><span>{contract.currency}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Renovação automática</span><span>{contract.auto_renew ? "Sim" : "Não"}</span></div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">
+                        Renovação automática
+                      </span>
+                      <span>{contract.auto_renew ? "Sim" : "Não"}</span>
+                    </div>
                     {contract.payment_terms_days && (
                       <div className="flex justify-between"><span className="text-muted-foreground">Prazo Pagamento</span><span>{contract.payment_terms_days} dias</span></div>
                     )}
                     {contract.dunning_attempts > 0 && (
-                      <div className="flex justify-between"><span className="text-muted-foreground">Pagamentos falhados</span><span className="text-destructive font-medium">{contract.dunning_attempts}</span></div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">
+                          Pagamentos falhados
+                        </span>
+                        <span className="text-destructive font-medium">
+                          {contract.dunning_attempts}
+                        </span>
+                      </div>
                     )}
                   </CardContent>
                 </Card>
@@ -512,10 +560,10 @@ export default function RenewalDetailPage() {
                               <div>
                                 <p className="font-medium">{item.name}</p>
                                 {item.item_type === "hours_pack" && meta["hours_remaining"] !== undefined && (
-                                  <p className="text-xs text-muted-foreground">
+                                    <p className="text-xs text-muted-foreground">
                                     {Number(meta["hours_remaining"]).toFixed(1)}h restantes de {Number(meta["hours_included"] || 0)}h
-                                  </p>
-                                )}
+                                    </p>
+                                  )}
                               </div>
                             </TableCell>
                             <TableCell><Badge variant="outline" className="text-xs">{RENEWAL_ITEM_TYPE_LABELS[item.item_type]}</Badge></TableCell>
@@ -623,24 +671,37 @@ export default function RenewalDetailPage() {
                     <div className="absolute left-4 top-0 bottom-0 w-px bg-border" />
                     <div className="space-y-4">
                       {events.map((event) => {
-                        const described = describeRenewalEvent(event, contract.currency);
+                        const described = describeRenewalEvent(
+                          event,
+                          contract.currency,
+                        );
                         return (
-                        <div key={event.id} className="relative flex gap-3 pl-1">
-                          <div className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-background border-2 border-primary">
-                            <Activity className="h-4 w-4 text-primary" />
-                          </div>
-                          <div className="flex-1 pb-4">
-                            <div className="flex items-center justify-between">
-                              <p className="text-sm font-medium">
-                                {described.title}
-                              </p>
-                              <span className="text-xs text-muted-foreground">
-                                {formatDistanceToNow(new Date(event.created_at), { addSuffix: true, locale: pt })}
-                              </span>
+                          <div
+                            key={event.id}
+                            className="relative flex gap-3 pl-1"
+                          >
+                            <div className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-background border-2 border-primary">
+                              <Activity className="h-4 w-4 text-primary" />
                             </div>
-                            {described.detail && <p className="mt-1 text-xs text-muted-foreground">{described.detail}</p>}
+                            <div className="flex-1 pb-4">
+                              <div className="flex items-center justify-between">
+                                <p className="text-sm font-medium">
+                                  {described.title}
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  {formatDistanceToNow(
+                                    new Date(event.created_at),
+                                    { addSuffix: true, locale: pt },
+                                  )}
+                                </span>
+                              </div>
+                              {described.detail && (
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                  {described.detail}
+                                </p>
+                              )}
+                            </div>
                           </div>
-                        </div>
                         );
                       })}
                     </div>
@@ -658,7 +719,11 @@ export default function RenewalDetailPage() {
           contract={contract}
           onConfirm={(action, nextRenewalDate) => {
             setConfirmAction(null);
-            if (action === "renew") confirmRenewal.mutate({ contractId: contract.id, nextRenewalDate });
+            if (action === "renew")
+              confirmRenewal.mutate({
+                contractId: contract.id,
+                nextRenewalDate,
+              });
             else handleStatusChange(action);
           }}
         />
@@ -666,7 +731,13 @@ export default function RenewalDetailPage() {
           <LogUsageDialog contractId={id} items={items} open={showLogUsage} onOpenChange={setShowLogUsage} />
         )}
         {showAddItem && id && (
-          <CreateRenewalItemDialog contractId={id} contractInterval={contract.renewal_interval} nextRenewalDate={contract.next_renewal_date} open={showAddItem} onOpenChange={setShowAddItem} />
+          <CreateRenewalItemDialog
+            contractId={id}
+            contractInterval={contract.renewal_interval}
+            nextRenewalDate={contract.next_renewal_date}
+            open={showAddItem}
+            onOpenChange={setShowAddItem}
+          />
         )}
         {editingItem && (
           <EditRenewalItemDialog key={editingItem.id} item={editingItem} open={!!editingItem} onOpenChange={(o) => !o && setEditingItem(null)} />

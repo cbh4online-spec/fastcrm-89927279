@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
-import { buildRenewalAlerts, type RenewalAlert } from "@/lib/renewals/renewalAlerts";
+import {
+  buildRenewalAlerts,
+  type RenewalAlert,
+} from "@/lib/renewals/renewalAlerts";
 
 export type { RenewalAlert };
 
@@ -22,13 +25,18 @@ export function useRenewalAlerts() {
           .eq("status", "active" as any),
         workspaceClient
           .from("renewal_items")
-          .select("id, contract_id, name, status, next_renewal_date, item_type, meta_json")
+          .select(
+            "id, contract_id, name, status, next_renewal_date, item_type, meta_json",
+          )
           .eq("workspace_id", currentWorkspace.id)
           .in("status", ["active", "pending_renewal", "overdue"] as any),
       ]);
       if (contracts.error) throw contracts.error;
       if (items.error) throw items.error;
-      return buildRenewalAlerts((contracts.data ?? []) as any, (items.data ?? []) as any);
+      return buildRenewalAlerts(
+        (contracts.data ?? []) as any,
+        (items.data ?? []) as any,
+      );
     },
     enabled: !!workspaceClient && !!currentWorkspace,
     refetchInterval: 5 * 60 * 1000, // 5 min

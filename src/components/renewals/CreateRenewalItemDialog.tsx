@@ -24,7 +24,13 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
-export function CreateRenewalItemDialog({ contractId, contractInterval, nextRenewalDate, open, onOpenChange }: Props) {
+export function CreateRenewalItemDialog({
+  contractId,
+  contractInterval,
+  nextRenewalDate,
+  open,
+  onOpenChange,
+}: Props) {
   const createItem = useCreateRenewalItem();
   const { currentWorkspace } = useWorkspace();
   const [form, setForm] = useState<Partial<CreateRenewalItemInput> & { product_id?: string | undefined }>({
@@ -110,13 +116,24 @@ export function CreateRenewalItemDialog({ contractId, contractInterval, nextRene
         unit_price: form.unit_price!,
         pricing_model: form.pricing_model as RenewalPricingModel,
         renewal_interval: form.renewal_interval as RenewalIntervalType,
-        next_renewal_date: form.next_renewal_date || (form.renewal_interval === contractInterval ? nextRenewalDate ?? undefined : undefined),
+        next_renewal_date:
+          form.next_renewal_date ||
+          (form.renewal_interval === contractInterval
+            ? (nextRenewalDate ?? undefined)
+            : undefined),
         meta_json: meta,
       },
       {
         onSuccess: () => {
           onOpenChange(false);
-          setForm({ item_type: "subscription", pricing_model: "fixed", renewal_interval: contractInterval, qty: 1, unit_price: 0, name: "" });
+          setForm({
+            item_type: "subscription",
+            pricing_model: "fixed",
+            renewal_interval: contractInterval,
+            qty: 1,
+            unit_price: 0,
+            name: "",
+          });
           setNameInput("");
         },
       }

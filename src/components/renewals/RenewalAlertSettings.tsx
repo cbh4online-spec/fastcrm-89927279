@@ -9,7 +9,10 @@ import { useUpdateRenewalContract } from "@/hooks/useRenewals";
 import { toast } from "sonner";
 import type { RenewalAlertPreferences } from "@/types/renewal";
 
-type AlertSettings = Required<Pick<RenewalAlertPreferences, "thresholds" | "notify_user" | "notify_client">> & RenewalAlertPreferences;
+type AlertSettings = Required<
+  Pick<RenewalAlertPreferences, "thresholds" | "notify_user" | "notify_client">
+> &
+  RenewalAlertPreferences;
 
 const DEFAULT_SETTINGS: AlertSettings = {
   thresholds: [30, 15, 7, 1],
@@ -40,7 +43,9 @@ interface RenewalAlertSettingsProps {
 }
 
 export function RenewalAlertSettings({ contractId, alertSettings }: RenewalAlertSettingsProps) {
-  const [settings, setSettings] = useState<AlertSettings>(() => complete(alertSettings));
+  const [settings, setSettings] = useState<AlertSettings>(() =>
+    complete(alertSettings),
+  );
   const updateContract = useUpdateRenewalContract();
   const [hasChanges, setHasChanges] = useState(false);
 
@@ -61,12 +66,11 @@ export function RenewalAlertSettings({ contractId, alertSettings }: RenewalAlert
     updateContract.mutate(
       { id: contractId, alert_settings: settings } as any,
       {
-        onSuccess: () => {
-          setHasChanges(false);
-          toast.success("Configuração de alertas guardada");
-        },
-      }
-    );
+      onSuccess: () => {
+        setHasChanges(false);
+        toast.success("Configuração de alertas guardada");
+      },
+    });
   };
 
   return (
@@ -96,7 +100,9 @@ export function RenewalAlertSettings({ contractId, alertSettings }: RenewalAlert
         <div className="space-y-3 pt-2 border-t">
           <Label className="text-xs text-muted-foreground">Destinatários:</Label>
           <div className="flex items-center justify-between">
-            <Label htmlFor="notify-user" className="text-sm">Notificar responsável</Label>
+            <Label htmlFor="notify-user" className="text-sm">
+              Notificar responsável
+            </Label>
             <Switch
               id="notify-user"
               checked={settings.notify_user}
@@ -115,7 +121,11 @@ export function RenewalAlertSettings({ contractId, alertSettings }: RenewalAlert
 
         {hasChanges && (
           <Button size="sm" onClick={handleSave} disabled={updateContract.isPending} className="w-full">
-            {updateContract.isPending ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-2 h-3.5 w-3.5" />}
+            {updateContract.isPending ? (
+              <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Save className="mr-2 h-3.5 w-3.5" />
+            )}
             Guardar Alertas
           </Button>
         )}

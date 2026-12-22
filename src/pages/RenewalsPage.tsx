@@ -6,8 +6,15 @@ import { toast } from "sonner";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RenewalBulkActionsBar } from "@/components/renewals/RenewalBulkActionsBar";
-import { describeSync, invalidateRenewals, syncStripeRenewals } from "@/lib/renewals/stripeSync";
-import { overdueContractIds, scheduledCancelAt } from "@/lib/renewals/renewalAlerts";
+import {
+  describeSync,
+  invalidateRenewals,
+  syncStripeRenewals,
+} from "@/lib/renewals/stripeSync";
+import {
+  overdueContractIds,
+  scheduledCancelAt,
+} from "@/lib/renewals/renewalAlerts";
 import { useRenewalAlerts } from "@/hooks/useRenewalAlerts";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { usePageElementVisibility } from "@/hooks/usePageElementVisibility";
@@ -105,12 +112,22 @@ export default function RenewalsPage() {
   const { data: contracts = [], isLoading } = useRenewalContracts();
   const { data: alerts = [] } = useRenewalAlerts();
   const overdueIds = useMemo(() => overdueContractIds(alerts), [alerts]);
-  const attentionIds = useMemo(() => new Set([
-    ...alerts.map((a) => a.contractId),
-    ...contracts
-      .filter((c) => c.status === "active" && (scheduledCancelAt(c) || c.stripe_state?.price_mismatch || Number(c.total_mrr || 0) <= 0))
-      .map((c) => c.id),
-  ]), [alerts, contracts]);
+  const attentionIds = useMemo(
+    () =>
+      new Set([
+        ...alerts.map((a) => a.contractId),
+        ...contracts
+          .filter(
+            (c) =>
+              c.status === "active" &&
+              (scheduledCancelAt(c) ||
+                c.stripe_state?.price_mismatch ||
+                Number(c.total_mrr || 0) <= 0),
+          )
+          .map((c) => c.id),
+      ]),
+    [alerts, contracts],
+  );
 
   const uniqueCompanies = useMemo(() => {
     const map = new Map<string, string>();
@@ -122,7 +139,12 @@ export default function RenewalsPage() {
 
   const filtered = useMemo(() => {
     const result = contracts.filter((c) => {
-      if (statusFilter === "attention" ? !attentionIds.has(c.id) : statusFilter !== "all" && c.status !== statusFilter) return false;
+      if (
+        statusFilter === "attention"
+          ? !attentionIds.has(c.id)
+          : statusFilter !== "all" && c.status !== statusFilter
+      )
+        return false;
       if (search) {
         const q = search.toLowerCase();
         const companyName = c.company?.name || "";
@@ -159,7 +181,15 @@ export default function RenewalsPage() {
     });
 
     return result;
-  }, [contracts, search, riskFilter, companyFilter, sortBy, statusFilter, attentionIds]);
+  }, [
+    contracts,
+    search,
+    riskFilter,
+    companyFilter,
+    sortBy,
+    statusFilter,
+    attentionIds,
+  ]);
 
   const stats = useMemo(() => {
     const active = contracts.filter((c) => c.status === "active");
@@ -401,16 +431,19 @@ export default function RenewalsPage() {
                   : null;
                 const statusConfig = RENEWAL_STATUS_CONFIG[contract.status];
                 const overdue = overdueIds.has(contract.id);
-                const cancelAt = contract.status === "active" ? scheduledCancelAt(contract) : null;
+                const cancelAt =
+                  contract.status === "active"
+                    ? scheduledCancelAt(contract)
+                    : null;
                 const renewalLabel = cancelAt
                   ? `Termina${cancelAt === "period_end" ? " no fim do período" : ` a ${format(new Date(cancelAt), "dd MMM yyyy", { locale: pt })}`}`
                   : contract.next_renewal_date
-                  ? `Renova a ${format(new Date(contract.next_renewal_date), "dd MMM yyyy", { locale: pt })}${
-                      daysUntil !== null && contract.status === "active"
-                        ? ` (${relativeDayLabel(daysUntil)})`
-                        : ""
-                    }`
-                  : undefined;
+                    ? `Renova a ${format(new Date(contract.next_renewal_date), "dd MMM yyyy", { locale: pt })}${
+                        daysUntil !== null && contract.status === "active"
+                          ? ` (${relativeDayLabel(daysUntil)})`
+                          : ""
+                      }`
+                    : undefined;
 
                 return (
                   <DocumentRow
@@ -424,7 +457,11 @@ export default function RenewalsPage() {
                         tone={statusToneMap[contract.status] ?? "neutral"}
                       />
                     }
-                    number={contract.company?.name || contract.contact?.name || "Sem nome"}
+                    number={
+                      contract.company?.name ||
+                      contract.contact?.name ||
+                      "Sem nome"
+                    }
                     subtitle={RENEWAL_INTERVAL_LABELS[contract.renewal_interval]}
                     clientName={contract.contact?.name || contract.company?.name || "—"}
                     clientSubtitle={

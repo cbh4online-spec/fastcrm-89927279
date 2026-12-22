@@ -53,7 +53,11 @@ export function RenewalsKanbanView({ contracts, formatCurrency }: RenewalsKanban
                   onClick={() => navigate(`/dashboard/renewals/${contract.id}`)}
                 >
                   <CardContent className="p-3 space-y-2">
-                    <p className="text-sm font-medium truncate">{contract.company?.name || contract.contact?.name || "Sem nome"}</p>
+                    <p className="text-sm font-medium truncate">
+                      {contract.company?.name ||
+                        contract.contact?.name ||
+                        "Sem nome"}
+                    </p>
                     {contract.company?.name && contract.contact?.name && (
                       <p className="text-xs text-muted-foreground">{contract.contact.name}</p>
                     )}

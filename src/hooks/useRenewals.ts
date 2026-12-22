@@ -87,7 +87,8 @@ export function useCreateRenewalContract() {
         contract_id: data.id,
         event_type: "created" as any,
         payload_json: { source_type: input.source_type || "manual" },
-      }]);
+        },
+      ]);
 
       return data;
     },
@@ -244,30 +245,56 @@ export function useConfirmRenewal() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async ({ contractId, nextRenewalDate }: { contractId: string; nextRenewalDate?: string | undefined }) => {
+    mutationFn: async ({
+      contractId,
+      nextRenewalDate,
+    }: {
+      contractId: string;
+      nextRenewalDate?: string | undefined;
+    }) => {
       if (!currentWorkspace) throw new Error("Workspace not available");
 
       const { data, error } = await supabase.functions.invoke("generate-renewal-invoice", {
-        body: { contract_id: contractId, workspace_id: currentWorkspace.id, ...(nextRenewalDate ? { next_renewal_date: nextRenewalDate } : {}) },
-      });
+          body: {
+            contract_id: contractId,
+            workspace_id: currentWorkspace.id,
+            ...(nextRenewalDate ? { next_renewal_date: nextRenewalDate } : {}),
+          },
+        },
+      );
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      return data as { success: boolean; invoice_id: string; invoice_number: string; total: number; currency?: string; next_renewal_date: string };
+      return data as {
+        success: boolean;
+        invoice_id: string;
+        invoice_number: string;
+        total: number;
+        currency?: string;
+        next_renewal_date: string;
+      };
     },
     onSuccess: (data) => {
       invalidateRenewals(queryClient);
-      const total = new Intl.NumberFormat("pt-PT", { style: "currency", currency: data.currency || "EUR" }).format(data.total);
-      toast.success(`Renovação confirmada: fatura ${data.invoice_number} de ${total}`, {
+      const total = new Intl.NumberFormat("pt-PT", {
+        style: "currency",
+        currency: data.currency || "EUR",
+      }).format(data.total);
+      toast.success(
+        `Renovação confirmada: fatura ${data.invoice_number} de ${total}`,
+        {
         action: {
           label: "Ver Faturas",
           onClick: () => window.location.assign("/dashboard/invoices"),
         },
-      });
+        },
+      );
     },
     onError: (e) => {
       console.error("[useConfirmRenewal]", e);
-      toast.error("Não foi possível confirmar a renovação", { description: e instanceof Error ? e.message : undefined });
+      toast.error("Não foi possível confirmar a renovação", {
+        description: e instanceof Error ? e.message : undefined,
+      });
     },
   });
 }

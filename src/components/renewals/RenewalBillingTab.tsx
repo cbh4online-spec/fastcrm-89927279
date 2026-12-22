@@ -2,7 +2,11 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@/lib/router-compat";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
-import { describeContractSync, invalidateRenewals, syncStripeRenewals } from "@/lib/renewals/stripeSync";
+import {
+  describeContractSync,
+  invalidateRenewals,
+  syncStripeRenewals,
+} from "@/lib/renewals/stripeSync";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -12,12 +16,22 @@ import { CreditCard, Copy, ExternalLink, CheckCircle, XCircle, AlertTriangle, Cl
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { RegisterManualPaymentDialog } from "@/components/renewals/RegisterManualPaymentDialog";
 import { manualPaymentMethodLabel } from "@/lib/renewals/manualPaymentRegistration";
-import { RENEWAL_INTERVAL_LABELS, type RenewalIntervalType, type RenewalStripeState } from "@/types/renewal";
+import {
+  RENEWAL_INTERVAL_LABELS,
+  type RenewalIntervalType,
+  type RenewalStripeState,
+} from "@/types/renewal";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
-const STRIPE_STATUS: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
+const STRIPE_STATUS: Record<
+  string,
+  {
+    label: string;
+    variant: "default" | "secondary" | "destructive" | "outline";
+  }
+> = {
   active: { label: "Ativa", variant: "default" },
   trialing: { label: "Em período de teste", variant: "secondary" },
   past_due: { label: "Pagamento em atraso", variant: "destructive" },
@@ -25,7 +39,10 @@ const STRIPE_STATUS: Record<string, { label: string; variant: "default" | "secon
   paused: { label: "Pausada", variant: "secondary" },
   canceled: { label: "Cancelada", variant: "destructive" },
   incomplete: { label: "Primeiro pagamento por concluir", variant: "outline" },
-  incomplete_expired: { label: "Expirada sem pagamento", variant: "destructive" },
+  incomplete_expired: {
+    label: "Expirada sem pagamento",
+    variant: "destructive",
+  },
 };
 
 interface RenewalBillingTabProps {
@@ -45,14 +62,25 @@ interface RenewalBillingTabProps {
 }
 
 export function RenewalBillingTab({
-  contractId, workspaceId, onGeneratePaymentLink, stripeSubscriptionId, stripeState = null, dunningAttempts = 0, contractStatus,
+  contractId,
+  workspaceId,
+  onGeneratePaymentLink,
+  stripeSubscriptionId,
+  stripeState = null,
+  dunningAttempts = 0,
+  contractStatus,
   currency = "EUR", periodAmount = 0, renewalInterval = "monthly", startDate = null, nextRenewalDate = null,
 }: RenewalBillingTabProps) {
   const { currentWorkspace, isSuperAdmin } = useWorkspace();
   // Só gestores registam pagamentos manuais (o servidor volta a verificar).
   const canRegisterManual = isSuperAdmin || ["owner", "admin", "agency"].includes(String(currentWorkspace?.role ?? ""));
   const openInvoice = stripeState?.open_invoice;
-  const stripeStatus = stripeState ? STRIPE_STATUS[stripeState.status] ?? { label: stripeState.status, variant: "outline" as const } : null;
+  const stripeStatus = stripeState
+    ? (STRIPE_STATUS[stripeState.status] ?? {
+        label: stripeState.status,
+        variant: "outline" as const,
+      })
+    : null;
   const [manualOpen, setManualOpen] = useState(false);
   const { workspaceClient } = useWorkspaceInstance();
   const navigate = useNavigate();
@@ -64,9 +92,14 @@ export function RenewalBillingTab({
   const handleSync = async () => {
     setSyncing(true);
     try {
-      const m = describeContractSync(await syncStripeRenewals(workspaceId, {
-        contractId, ...(!stripeSubscriptionId && subInput ? { stripeSubscriptionId: subInput } : {}),
-      }));
+      const m = describeContractSync(
+        await syncStripeRenewals(workspaceId, {
+          contractId,
+          ...(!stripeSubscriptionId && subInput
+            ? { stripeSubscriptionId: subInput }
+            : {}),
+        }),
+      );
       toast[m.tone](m.title, { description: m.description });
       if (m.tone !== "error") setSubInput("");
       invalidateRenewals(queryClient);
@@ -167,25 +200,34 @@ export function RenewalBillingTab({
     <div className="space-y-6">
       {/* Pagamento em falta. O FastCRM nunca cancela a subscrição sozinho: quem decide é o gestor. */}
       {(openInvoice || dunningAttempts > 0) && contractStatus !== "cancelled" && (
-        <Card className="border-destructive bg-destructive/5">
-          <CardContent className="flex flex-wrap items-center gap-3 py-4">
-            <AlertTriangle className="h-5 w-5 text-destructive" />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-destructive">
-                {openInvoice ? `Fatura por pagar: ${formatCurrency(openInvoice.amount, openInvoice.currency)}` : "Pagamento falhado"}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {dunningAttempts > 0 ? `${dunningAttempts} ${dunningAttempts === 1 ? "tentativa falhada" : "tentativas falhadas"}. ` : ""}
-                A subscrição mantém-se até ser cancelada por si ou pelas regras da sua conta Stripe.
-              </p>
+          <Card className="border-destructive bg-destructive/5">
+            <CardContent className="flex flex-wrap items-center gap-3 py-4">
+              <AlertTriangle className="h-5 w-5 text-destructive" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-destructive">
+                  {openInvoice
+                    ? `Fatura por pagar: ${formatCurrency(openInvoice.amount, openInvoice.currency)}`
+                    : "Pagamento falhado"}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {dunningAttempts > 0
+                    ? `${dunningAttempts} ${dunningAttempts === 1 ? "tentativa falhada" : "tentativas falhadas"}. `
+                    : ""}
+                  A subscrição mantém-se até ser cancelada por si ou pelas
+                  regras da sua conta Stripe.
+                </p>
             </div>
-            {openInvoice?.url && (
-              <Button asChild size="sm" variant="outline">
-                <a href={openInvoice.url} target="_blank" rel="noopener noreferrer">
-                  Ver fatura <ExternalLink className="ml-1 h-3.5 w-3.5" />
-                </a>
-              </Button>
-            )}
+              {openInvoice?.url && (
+                <Button asChild size="sm" variant="outline">
+                  <a
+                    href={openInvoice.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Ver fatura <ExternalLink className="ml-1 h-3.5 w-3.5" />
+                  </a>
+                </Button>
+              )}
           </CardContent>
         </Card>
       )}
@@ -200,20 +242,37 @@ export function RenewalBillingTab({
                 <p className="text-sm font-medium">Subscrição Stripe</p>
                 <p className="truncate font-mono text-xs text-muted-foreground">{stripeSubscriptionId}</p>
               </div>
-              <Badge className="ml-auto shrink-0" variant={stripeStatus?.variant ?? "outline"}>{stripeStatus?.label ?? "Por sincronizar"}</Badge>
+              <Badge
+                className="ml-auto shrink-0"
+                variant={stripeStatus?.variant ?? "outline"}
+              >
+                {stripeStatus?.label ?? "Por sincronizar"}
+              </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
-              {stripeState ? `Última sincronização: ${format(new Date(stripeState.last_sync_at), "dd/MM/yyyy HH:mm")}` : "Ainda sem dados do Stripe. Sincronize para confirmar o estado."}
-              {stripeState?.cancel_at ? ` · Termina a ${format(new Date(stripeState.cancel_at), "dd/MM/yyyy")}` : ""}
+              {stripeState
+                ? `Última sincronização: ${format(new Date(stripeState.last_sync_at), "dd/MM/yyyy HH:mm")}`
+                : "Ainda sem dados do Stripe. Sincronize para confirmar o estado."}
+              {stripeState?.cancel_at
+                ? ` · Termina a ${format(new Date(stripeState.cancel_at), "dd/MM/yyyy")}`
+                : ""}
             </p>
             {stripeState?.price_mismatch && (
               <p className="text-xs text-destructive">
-                O preço não é igual: {formatCurrency(stripeState.price_mismatch.stripe, currency)} no Stripe e {formatCurrency(stripeState.price_mismatch.crm, currency)} nos itens. Corrija os itens ou a subscrição.
+                O preço não é igual:{" "}
+                {formatCurrency(stripeState.price_mismatch.stripe, currency)} no
+                Stripe e{" "}
+                {formatCurrency(stripeState.price_mismatch.crm, currency)} nos
+                itens. Corrija os itens ou a subscrição.
               </p>
             )}
             {stripeState?.interval_mismatch && (
               <p className="text-xs text-destructive">
-                A periodicidade não é igual: {RENEWAL_INTERVAL_LABELS[stripeState.interval_mismatch.stripe]} no Stripe e {RENEWAL_INTERVAL_LABELS[stripeState.interval_mismatch.crm]} no contrato.
+                A periodicidade não é igual:{" "}
+                {RENEWAL_INTERVAL_LABELS[stripeState.interval_mismatch.stripe]}{" "}
+                no Stripe e{" "}
+                {RENEWAL_INTERVAL_LABELS[stripeState.interval_mismatch.crm]} no
+                contrato.
               </p>
             )}
           </CardContent>
@@ -268,7 +327,11 @@ export function RenewalBillingTab({
       {/* Payment Links */}
       <div className="flex justify-between items-center">
         <h3 className="text-sm font-semibold">Links de Pagamento</h3>
-        <Button size="sm" onClick={onGeneratePaymentLink} disabled={contractStatus === "cancelled"}>
+        <Button
+          size="sm"
+          onClick={onGeneratePaymentLink}
+          disabled={contractStatus === "cancelled"}
+        >
           <CreditCard className="mr-1 h-3.5 w-3.5" /> Gerar Link
         </Button>
       </div>
@@ -278,7 +341,9 @@ export function RenewalBillingTab({
           <CardContent className="py-6 text-center text-muted-foreground">
             {stripeSubscriptionId ? (
               <>
-                <p className="text-sm">Subscrição Stripe ligada: não é preciso link de pagamento.</p>
+                <p className="text-sm">
+                  Subscrição Stripe ligada: não é preciso link de pagamento.
+                </p>
                 <p className="text-xs mt-1">
                   Total recebido: {formatCurrency(paymentEvents.filter((e: any) => e.event_type === "payment_succeeded").reduce((s: number, e: any) => s + Number(e.amount || 0), 0), "EUR")}
                   {" · "}{paymentEvents.filter((e: any) => e.event_type === "payment_succeeded").length} pagamento(s)
@@ -398,9 +463,13 @@ export function RenewalBillingTab({
                               Manual · {evt.metadata?.method_label || manualPaymentMethodLabel(evt.metadata?.method)}
                             </Badge>
                           )}
-                          {evt.event_type === "payment_failed" && (evt.metadata?.attempt_count || evt.metadata?.dunning_step) && (
+                          {evt.event_type === "payment_failed" &&
+                            (evt.metadata?.attempt_count ||
+                              evt.metadata?.dunning_step) && (
                             <Badge variant="destructive" className="text-[10px] ml-1">
-                              Tentativa {evt.metadata.attempt_count || evt.metadata.dunning_step}
+                                Tentativa{" "}
+                                {evt.metadata.attempt_count ||
+                                  evt.metadata.dunning_step}
                             </Badge>
                           )}
                         </div>

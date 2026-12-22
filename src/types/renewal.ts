@@ -1,7 +1,8 @@
 // Renewal Contracts Module Types
 
 export type RenewalSourceType = 'proposal' | 'order' | 'opportunity' | 'manual';
-export type RenewalContractStatus = 'active' | 'paused' | 'cancelled' | 'expired';
+export type RenewalContractStatus =
+  "active" | "paused" | "cancelled" | "expired";
 export type RenewalRiskLevel = 'low' | 'medium' | 'high';
 export type RenewalBillingType = 'invoice' | 'stripe' | 'external';
 export type RenewalIntervalType = 'monthly' | 'quarterly' | 'semi_annual' | 'yearly' | 'custom';
@@ -30,7 +31,10 @@ export interface RenewalStripeState {
     count: number;
   } | null;
   price_mismatch: { stripe: number; crm: number } | null;
-  interval_mismatch: { stripe: RenewalIntervalType; crm: RenewalIntervalType } | null;
+  interval_mismatch: {
+    stripe: RenewalIntervalType;
+    crm: RenewalIntervalType;
+  } | null;
 }
 
 export interface RenewalAlertPreferences {
