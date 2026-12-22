@@ -280,7 +280,7 @@ export default function StoreCheckoutPage() {
           {/* Checkout header with store branding */}
           <div className="flex items-center gap-3 mb-6">
             {logoUrl && (
-              <img src={logoUrl} alt={storeName} className="h-8 w-8 rounded-lg object-cover border" />
+              <img src={logoUrl} alt={storeName} className="h-10 w-auto max-w-[140px] object-contain rounded-xs" />
             )}
             <div>
               <h1 className="text-xl font-bold">Finalizar Encomenda</h1>

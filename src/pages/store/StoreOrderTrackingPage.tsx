@@ -108,7 +108,7 @@ export default function StoreOrderTrackingPage() {
           <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               {storeSettings?.logo_url && (
-                <img src={storeSettings.logo_url} alt="" className="h-8 w-8 rounded-md object-cover" />
+                <img src={storeSettings.logo_url} alt="" className="h-10 w-auto max-w-[140px] object-contain rounded-xs" />
               )}
               <span className="font-semibold">{storeName}</span>
             </div>

@@ -14,6 +14,7 @@ import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStore
 import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 
+import { useStoreVariantProductIds } from "@/hooks/useProductVariants";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
 import { useStoreAvailabilityDisplay, useStoreQuoteAboveAmount } from "@/hooks/useStoreAvailability";
 import { requiresQuote } from "@/lib/store/purchaseRules";
@@ -51,7 +52,8 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
   const reviewCount = reviewData?.count || 0;
   const reviewAvg = reviewCount > 0 ? reviewData!.sum / reviewCount : 0;
 
-  const needsOptions = productHasStoreOptions(product as any);
+  const variantProductIds = useStoreVariantProductIds(product.workspace_id);
+  const needsOptions = productHasStoreOptions(product as any) || variantProductIds.has(product.id);
   const navigate = useNavigate();
 
   const handleAddToCart = () => {
