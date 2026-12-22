@@ -1,4 +1,6 @@
-import * as Icons from "lucide-react";
+// Importar cada ícone pelo nome: «import * as» punha a biblioteca inteira (cerca de 1.600 ficheiros) em todas as fichas.
+import { TRUST_BADGE_ICONS } from "./trustBadgeIcons";
+import { ShieldCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { TrustBadge } from "./offerPageTypes";
 
@@ -8,8 +10,7 @@ interface Props {
 }
 
 function pickIcon(name: string): LucideIcon {
-  const IconMap = Icons as unknown as Record<string, LucideIcon>;
-  return IconMap[name] || Icons.ShieldCheck;
+  return (Object.hasOwn(TRUST_BADGE_ICONS, name) && TRUST_BADGE_ICONS[name]) || ShieldCheck;
 }
 
 export function OfferTrustBadges({ badges, compact }: Props) {

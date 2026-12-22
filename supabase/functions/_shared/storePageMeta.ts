@@ -16,7 +16,14 @@ import {
 } from "./storeAvailability.ts";
 import { parseFaviconUrl } from "./storeFavicon.ts";
 import { formatStoreTitle } from "./storeDisplayTitle.ts";
-import { storeProductPageDescription, storeProductPageTitle } from "./storeSeoTitle.ts";
+import { categoryTrail, STORE_CATEGORY_SEGMENT, storeCategoryPath, storeCategorySlugs, type CategoryPathNode } from "./storeCategoryPath.ts";
+import {
+  storeCategoryPageDescription,
+  storeCategoryPageTitle,
+  storeHomePageTitle,
+  storeProductPageDescription,
+  storeProductPageTitle,
+} from "./storeSeoTitle.ts";
 import { storeFeedPrice } from "./storeFeedPrice.ts";
 import { isCustomDomainPathAllowed } from "./storeHost.ts";
 import { STORE_PRIVATE_PATHS, storePublicBase, type PublicFilesStore } from "./storePublicFiles.ts";
@@ -47,11 +54,24 @@ export interface PageMetaProduct extends AvailabilityFacts {
   barcode?: string | null | undefined;
   schema_type?: string | null | undefined;
   canonical_url?: string | null | undefined;
+  store_category_id?: string | null | undefined;
+}
+
+export interface PageMetaCategory extends CategoryPathNode {
+  description?: string | null | undefined;
+  position?: number | null | undefined;
+}
+
+export interface PageMetaLink {
+  name: string;
+  url: string;
 }
 
 export type StorePageRoute =
   | { kind: "store" }
   | { kind: "product"; ref: string }
+  /** Categoria com endereço próprio (/store/<loja>/categoria/<nome>). */
+  | { kind: "category"; slug: string }
   /** Outra página pública da loja (condições, empresas, páginas legais). */
   | { kind: "page"; path: string; section: string }
   /** Checkout e área de cliente: nunca indexar. */
@@ -72,6 +92,12 @@ export interface StorePageMeta {
   /** Etiquetas extra de produto (product:price:amount, …). */
   properties: [string, string][];
   jsonLd: Record<string, unknown>[];
+  /** Título visível (<h1>) do resumo sem JavaScript; ausente = ogTitle. */
+  heading?: string | undefined;
+  /** Links que a página também mostra (categorias, produtos), para quem não corre JavaScript. */
+  links?: PageMetaLink[] | undefined;
+  /** 404 = a página não existe; ausente = 200. */
+  status?: 404 | undefined;
 }
 
 const ALLOWED_SCHEMA_TYPES = ["Product", "SoftwareApplication", "Service", "Course"];
@@ -106,6 +132,7 @@ export function parseStorePagePath(pathname: string, store: PageMetaStore): Stor
   if (!path.startsWith("/store/")) return { kind: "page", path, section: path.slice(1) };
   const rest = path.split("/").slice(3);
   if (rest.length === 0) return { kind: "store" };
+  if (rest[0] === STORE_CATEGORY_SEGMENT && rest[1]) return { kind: "category", slug: decodeSegment(rest[1]) };
   if (rest[0] === "product" && rest[1]) return { kind: "product", ref: decodeSegment(rest[1]) };
   const tail = `${rest.join("/")}/`;
   const isPrivate = STORE_PRIVATE_PATHS.some((p) => tail.startsWith(p.endsWith("/") ? p : `${p}/`));
@@ -128,26 +155,112 @@ function storeFavicon(store: PageMetaStore): string {
   return parseFaviconUrl(config && typeof config === "object" ? (config as Record<string, unknown>)["favicon_url"] : "");
 }
 
-/** Página da loja (raiz, catálogo, categoria visível, outras páginas públicas, checkout). */
+/** Texto do título da página inicial escolhido pela loja (Definições da Loja → Branding). */
+function homeTitleOf(store: PageMetaStore): unknown {
+  const config = store.product_page_config;
+  return config && typeof config === "object" ? (config as Record<string, unknown>)["seo_home_title"] : "";
+}
+
+function byPosition(a: PageMetaCategory, b: PageMetaCategory): number {
+  return (a.position ?? 0) - (b.position ?? 0) || line(a.name).localeCompare(line(b.name), "pt");
+}
+
+/** Categorias visíveis com endereço, prontas a listar. */
+function categoryLinks(store: PageMetaStore, categories: PageMetaCategory[], origin: string) {
+  const slugs = storeCategorySlugs(categories, store.workspace_id);
+  const url = (id: string) => `${origin}${storeCategoryPath(line(store.store_slug), slugs.get(id)!)}`;
+  const children = (parentId: string | null) =>
+    categories.filter((c) => slugs.has(c.id) && (c.parent_id || null) === parentId && line(c.name)).sort(byPosition);
+  const link = (c: PageMetaCategory): PageMetaLink => ({ name: line(c.name), url: url(c.id) });
+  return { slugs, url, children, link };
+}
+
+/** Id da categoria visível com este texto no endereço; null quando não existe. */
+export function findCategoryIdBySlug(store: PageMetaStore, categories: PageMetaCategory[], slug: string): string | null {
+  for (const [id, s] of storeCategorySlugs(categories, store.workspace_id)) if (s === slug) return id;
+  return null;
+}
+
+function breadcrumb(items: PageMetaLink[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((i, n) => ({ "@type": "ListItem", position: n + 1, name: i.name, item: i.url })),
+  };
+}
+
+/** Página de uma categoria visível: título, descrição, canonical, subcategorias e produtos. */
+export function buildCategoryPageMeta(
+  store: PageMetaStore,
+  categories: PageMetaCategory[],
+  categoryId: string,
+  products: Array<{ id: string; name: string | null; store_slug: string | null }>,
+): StorePageMeta | null {
+  const base = storePublicBase(store);
+  const home = buildStorePageMeta(store, { kind: "store" });
+  const category = categories.find((c) => c.id === categoryId);
+  if (!base || !home || !category || !line(category.name)) return null;
+  const nav = categoryLinks(store, categories, base.origin);
+  if (!nav.slugs.has(categoryId)) return null;
+  const storeName = line(store.store_name);
+  const subcategories = nav.children(categoryId);
+  const trail = categoryTrail(categories, categoryId).map(nav.link);
+  const title = storeCategoryPageTitle(category.name, storeName);
+  const productLinks = products.map((p) => ({
+    name: formatStoreTitle(line(p.name)),
+    url: `${base.storeUrl}/product/${encodeURIComponent(line(p.store_slug) || p.id)}`,
+  }));
+  return {
+    ...home,
+    title,
+    ogTitle: title,
+    heading: line(category.name),
+    description: storeCategoryPageDescription(category, subcategories.map((c) => c.name), storeName),
+    canonical: nav.url(categoryId),
+    // Categoria sem nenhum produto à venda: não vale a pena no Google enquanto estiver vazia.
+    robots: products.length ? null : "noindex,follow",
+    jsonLd: [breadcrumb([{ name: storeName, url: base.storeUrl }, ...trail])],
+    links: [...trail.slice(0, -1), ...subcategories.map(nav.link), ...productLinks],
+  };
+}
+
+/** Categoria que não existe ou não está visível. */
+export function buildMissingCategoryMeta(store: PageMetaStore, slug: string): StorePageMeta | null {
+  const base = storePublicBase(store);
+  const meta = buildStorePageMeta(store, { kind: "store" });
+  if (!base || !meta) return null;
+  return {
+    ...meta,
+    canonical: `${base.origin}${storeCategoryPath(line(store.store_slug), slug)}`,
+    robots: "noindex,follow",
+    jsonLd: [],
+    status: 404,
+  };
+}
+
+/** Página da loja (raiz e catálogo, outras páginas públicas, checkout). */
 export function buildStorePageMeta(
   store: PageMetaStore,
-  route: Exclude<StorePageRoute, { kind: "product" }>,
-  category?: { id: string; name: string } | null,
+  route: Exclude<StorePageRoute, { kind: "product" } | { kind: "category" }>,
+  categories: PageMetaCategory[] = [],
 ): StorePageMeta | null {
   const base = storePublicBase(store);
   if (!base) return null;
   const storeName = line(store.store_name);
   const description = line(store.store_description) || STORE_FALLBACK_DESCRIPTION;
-  const categoryName = route.kind === "store" && category ? line(category.name) : "";
   const sectionTitle = route.kind === "page" ? SECTION_TITLES[route.section] : "";
   const canonical =
     route.kind === "store"
-      ? categoryName
-        ? `${base.storeUrl}?category=${encodeURIComponent(category!.id)}`
-        : base.storeUrl
+      ? base.storeUrl
       : `${base.origin}${route.path}`;
-  const title = categoryName ? `${categoryName} | ${storeName}` : sectionTitle ? `${sectionTitle} | ${storeName}` : storeName;
+  const title = sectionTitle
+    ? `${sectionTitle} | ${storeName}`
+    : route.kind === "store"
+      ? storeHomePageTitle(homeTitleOf(store), storeName)
+      : storeName;
   const logo = line(store.logo_url);
+  const nav = categoryLinks(store, categories, base.origin);
+  const links = route.kind === "store" ? nav.children(null).flatMap((c) => [nav.link(c), ...nav.children(c.id).map(nav.link)]) : [];
   return {
     title,
     description,
@@ -172,6 +285,7 @@ export function buildStorePageMeta(
             },
           ]
         : [],
+    ...(links.length ? { links } : {}),
   };
 }
 
@@ -185,11 +299,16 @@ export function buildMissingProductMeta(store: PageMetaStore, ref: string): Stor
     canonical: `${base.storeUrl}/product/${encodeURIComponent(ref)}`,
     robots: "noindex,follow",
     jsonLd: [],
+    status: 404,
   };
 }
 
 /** Ficha de produto: mesmos dados que a página mostra depois de carregar. */
-export function buildProductPageMeta(store: PageMetaStore, product: PageMetaProduct): StorePageMeta | null {
+export function buildProductPageMeta(
+  store: PageMetaStore,
+  product: PageMetaProduct,
+  categories: PageMetaCategory[] = [],
+): StorePageMeta | null {
   const base = storePublicBase(store);
   const name = formatStoreTitle(line(product.name));
   if (!base || !name) return null;
@@ -243,14 +362,10 @@ export function buildProductPageMeta(store: PageMetaStore, product: PageMetaProd
       offers: { "@type": "Offer", price, priceCurrency: currency, availability, url: canonical },
     });
   }
-  jsonLd.push({
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: storeName, item: base.storeUrl },
-      { "@type": "ListItem", position: 2, name, item: canonical },
-    ],
-  });
+  const nav = categoryLinks(store, categories, base.origin);
+  const categoryId = product.store_category_id || "";
+  const trail = nav.slugs.has(categoryId) ? categoryTrail(categories, categoryId).map(nav.link) : [];
+  jsonLd.push(breadcrumb([{ name: storeName, url: base.storeUrl }, ...trail, { name, url: canonical }]));
 
   return {
     title,
@@ -264,6 +379,7 @@ export function buildProductPageMeta(store: PageMetaStore, product: PageMetaProd
     image: primary ? imageMeta(primary, "800", "800", description) : null,
     properties,
     jsonLd,
+    ...(trail.length ? { links: trail } : {}),
   };
 }
 
@@ -317,5 +433,6 @@ export function renderStorePageHead(meta: StorePageMeta): string {
 
 /** Texto visível a quem não corre JavaScript (substitui o resumo da plataforma dentro de #root). */
 export function renderStorePageBody(meta: StorePageMeta): string {
-  return `<h1>${escapeHtml(meta.ogTitle)}</h1><p>${escapeHtml(meta.description)}</p><p><a href="${escapeHtml(meta.canonical)}">${escapeHtml(meta.siteName)}</a></p>`;
+  const links = (meta.links || []).map((l) => `<li><a href="${escapeHtml(l.url)}">${escapeHtml(l.name)}</a></li>`).join("");
+  return `<h1>${escapeHtml(meta.heading || meta.ogTitle)}</h1><p>${escapeHtml(meta.description)}</p>${links ? `<ul>${links}</ul>` : ""}<p><a href="${escapeHtml(meta.canonical)}">${escapeHtml(meta.siteName)}</a></p>`;
 }

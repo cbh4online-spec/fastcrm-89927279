@@ -123,6 +123,10 @@ export function StoreCatalogSection({
           )}
 
           <div className="flex-1 min-w-0">
+            {categoryName && (
+              <h1 className="text-2xl font-bold text-foreground mb-4">{categoryName}</h1>
+            )}
+
             <StoreCatalogToolbar
               total={displayTotal}
               filters={filters}
@@ -191,9 +195,6 @@ export function StoreCatalogSection({
               />
             ) : (
               <>
-                {categoryName && (
-                  <h2 className="text-2xl font-bold text-foreground mb-6">{categoryName}</h2>
-                )}
                 {!isFiltering && (
                   <h2 className="text-2xl font-bold text-foreground mb-6">Todo o Catálogo</h2>
                 )}

@@ -2,20 +2,26 @@
 // Uso: GET /functions/v1/store-page-meta?host=<domínio>&path=<caminho>[&category=<id>]
 // Devolve JSON { siteName, head, body }: etiquetas prontas a pôr no <head> e texto para quem não corre JavaScript.
 // Público e só de leitura: devolve apenas o que a loja já mostra a qualquer visitante.
+// «status»: 404 = a página não existe. «redirect»: endereço novo de uma categoria (?category=<id> antigo).
 // 404 quando o domínio não é de nenhuma loja, é da plataforma, ou o caminho não é dessa loja:
 // quem chama serve a página do alojamento sem alterações.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
-import { visibleCategoryIds } from "../_shared/storeCategoryVisibility.ts";
+import { descendantCategoryIds, storeCategoryPath, storeCategorySlugs } from "../_shared/storeCategoryPath.ts";
 import { customDomainCandidates, isPlatformHost } from "../_shared/storeHost.ts";
+import { listedStoreProducts, type PublicFilesProduct } from "../_shared/storePublicFiles.ts";
 import {
+  buildCategoryPageMeta,
+  buildMissingCategoryMeta,
   buildMissingProductMeta,
   buildProductPageMeta,
   buildStorePageMeta,
+  findCategoryIdBySlug,
   parseStorePagePath,
   renderStorePageBody,
   renderStorePageHead,
+  type PageMetaCategory,
   type PageMetaProduct,
   type PageMetaStore,
   type StorePageMeta,
@@ -40,7 +46,55 @@ const json = (body: unknown, status: number, cache = "no-store") =>
   });
 
 const PRODUCT_COLUMNS =
-  "id, name, store_slug, short_description, seo_title, seo_description, base_price, currency, price_on_request, images, primary_image_index, sku, mpn, brand, gtin, barcode, schema_type, canonical_url, metadata, stock_status, track_stock, stock_quantity, stock_reserved";
+  "id, name, store_slug, store_category_id, short_description, seo_title, seo_description, base_price, currency, price_on_request, images, primary_image_index, sku, mpn, brand, gtin, barcode, schema_type, canonical_url, metadata, stock_status, track_stock, stock_quantity, stock_reserved";
+
+/** Produtos ligados no resumo de uma categoria (a página mostra os restantes). */
+const CATEGORY_PRODUCTS = 48;
+
+/** Categorias por workspace, guardadas 5 minutos: mudam pouco e são pedidas em todas as páginas. */
+const CATEGORY_TTL_MS = 5 * 60 * 1000;
+const categoryCache = new Map<string, { at: number; rows: PageMetaCategory[] }>();
+
+// deno-lint-ignore no-explicit-any
+async function loadCategories(admin: any, workspaceId: string): Promise<PageMetaCategory[]> {
+  const hit = categoryCache.get(workspaceId);
+  if (hit && Date.now() - hit.at < CATEGORY_TTL_MS) return hit.rows;
+  const rows: PageMetaCategory[] = [];
+  for (let from = 0; from < 5000; from += 1000) {
+    const { data, error } = await admin
+      .from("product_categories")
+      .select("id, workspace_id, parent_id, name, slug, description, position, store_visible, is_active")
+      .eq("workspace_id", workspaceId)
+      .order("id", { ascending: true })
+      .range(from, from + 999);
+    if (error) throw error;
+    rows.push(...((data ?? []) as PageMetaCategory[]));
+    if (!data || data.length < 1000) break;
+  }
+  categoryCache.set(workspaceId, { at: Date.now(), rows });
+  return rows;
+}
+
+/** Primeiras fichas à venda da categoria e das de baixo, com as regras do sitemap. */
+async function loadCategoryProducts(store: PageMetaStore, categories: PageMetaCategory[], categoryId: string) {
+  const pub = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
+  const { data, error } = await pub
+    .from("public_store_products")
+    .select(
+      "id, workspace_id, name, store_slug, short_description, images, stock_status, track_stock, stock_quantity, stock_reserved, store_availability:metadata->store_availability",
+    )
+    .eq("workspace_id", store.workspace_id)
+    .eq("store_published", true)
+    .eq("status", "active")
+    .eq("ai_commerce_gate_blocked", false)
+    .in("store_category_id", descendantCategoryIds(categories, categoryId))
+    .order("store_sort_order", { ascending: true })
+    .order("name", { ascending: true })
+    .order("id", { ascending: true })
+    .limit(CATEGORY_PRODUCTS * 5);
+  if (error) throw error;
+  return listedStoreProducts(store, (data ?? []) as unknown as PublicFilesProduct[]).slice(0, CATEGORY_PRODUCTS);
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -71,9 +125,10 @@ Deno.serve(async (req) => {
     if (!store) return json({ error: "store not found" }, 404);
 
     const route = parseStorePagePath(path, store);
-    if (!route) return json({ error: "not a store page" }, 404);
+    if (!route) return json({ error: "not a store page" }, 404, "public, max-age=600, s-maxage=600");
 
     let meta: StorePageMeta | null = null;
+    let redirect: string | null = null;
     if (route.kind === "product") {
       // Lida como visitante anónimo, com os mesmos filtros da ficha na loja.
       const pub = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
@@ -106,27 +161,35 @@ Deno.serve(async (req) => {
           .limit(1);
         product = { ...product, ai_short_description: ai?.[0]?.ai_short_description ?? null };
       }
-      meta = product ? buildProductPageMeta(store, product) : buildMissingProductMeta(store, route.ref);
+      const categories = product?.store_category_id ? await loadCategories(admin, store.workspace_id) : [];
+      meta = product ? buildProductPageMeta(store, product, categories) : buildMissingProductMeta(store, route.ref);
+    } else if (route.kind === "category") {
+      const categories = await loadCategories(admin, store.workspace_id);
+      const id = findCategoryIdBySlug(store, categories, route.slug);
+      meta = id
+        ? buildCategoryPageMeta(store, categories, id, await loadCategoryProducts(store, categories, id))
+        : buildMissingCategoryMeta(store, route.slug);
     } else {
-      let visibleCategory: { id: string; name: string } | null = null;
-      if (route.kind === "store" && category) {
-        const { data: cats, error: catError } = await admin
-          .from("product_categories")
-          .select("id, workspace_id, parent_id, name, store_visible, is_active")
-          .eq("workspace_id", store.workspace_id)
-          .order("id", { ascending: true })
-          .limit(5000);
-        if (catError) throw catError;
-        const visible = visibleCategoryIds(cats ?? [], store.workspace_id);
-        const found = (cats ?? []).find((c) => c.id === category);
-        if (found?.name && visible.has(found.id)) visibleCategory = { id: found.id, name: found.name };
+      const categories = route.kind === "store" ? await loadCategories(admin, store.workspace_id) : [];
+      // Endereço antigo (?category=<id>): a página é a da categoria, no endereço novo.
+      const slug = category ? storeCategorySlugs(categories, store.workspace_id).get(category) : undefined;
+      if (category && slug) {
+        meta = buildCategoryPageMeta(store, categories, category, await loadCategoryProducts(store, categories, category));
+        redirect = storeCategoryPath(store.store_slug ?? "", slug);
+      } else {
+        meta = buildStorePageMeta(store, route, categories);
       }
-      meta = buildStorePageMeta(store, route, visibleCategory);
     }
     if (!meta) return json({ error: "store not found" }, 404);
 
     return json(
-      { siteName: meta.siteName, head: renderStorePageHead(meta), body: renderStorePageBody(meta) },
+      {
+        siteName: meta.siteName,
+        head: renderStorePageHead(meta),
+        body: renderStorePageBody(meta),
+        ...(meta.status ? { status: meta.status } : {}),
+        ...(redirect ? { redirect } : {}),
+      },
       200,
       "public, max-age=600, s-maxage=600",
     );

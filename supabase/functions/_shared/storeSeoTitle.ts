@@ -38,3 +38,37 @@ export function storeProductPageDescription(
   }
   return "";
 }
+
+/** Título próprio da página inicial (store_settings.product_page_config.seo_home_title), limpo e com limite. */
+export const STORE_HOME_TITLE_MAX = 70;
+
+export function parseStoreHomeTitle(raw: unknown): string {
+  return oneLine(raw).slice(0, STORE_HOME_TITLE_MAX).trim();
+}
+
+/** Título da página inicial: o texto escolhido pela loja, com « | Loja» se couber e ainda não tiver o nome. */
+export function storeHomePageTitle(homeTitle: unknown, storeName: string | null | undefined): string {
+  const own = parseStoreHomeTitle(homeTitle);
+  const store = oneLine(storeName);
+  return own ? storeProductPageTitle("", own, store) : store;
+}
+
+export function storeCategoryPageTitle(categoryName: string | null | undefined, storeName: string | null | undefined): string {
+  return storeProductPageTitle(categoryName, "", storeName);
+}
+
+/**
+ * Descrição da página de categoria: a da própria categoria; sem ela, uma frase só com factos
+ * (nome, subcategorias e o que a página mostra). Nunca inventa vantagens.
+ */
+export function storeCategoryPageDescription(
+  category: { name: string | null | undefined; description?: string | null | undefined },
+  subcategories: Array<string | null | undefined>,
+  storeName: string | null | undefined,
+): string {
+  const own = oneLine(category.description);
+  if (own) return own.length <= 160 ? own : `${own.slice(0, 157).replace(/\s+\S*$/, "")}…`;
+  const names = subcategories.map(oneLine).filter(Boolean).slice(0, 4);
+  const start = `${oneLine(category.name)} na loja ${oneLine(storeName)}`;
+  return `${names.length ? `${start}: ${names.join(", ")}` : start}. Veja preços, características e disponibilidade de cada produto.`;
+}

@@ -46,7 +46,12 @@ import { getShareUrl } from "@/utils/getShareUrl";
 import {
   useStoreProduct,
   usePublicCategoryVisibility,
+  useStoreCategorySlugs,
+  useStoreCategoryTree,
 } from "@/hooks/useStoreProducts";
+import { getPublicBaseUrl } from "@/utils/getPublicDomain";
+import { categoryTrail, storeCategoryPath } from "@/lib/store/storeCategoryPath";
+import { storeCategoryHref } from "@/lib/store/categoryUrlParam";
 import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import {
@@ -381,6 +386,19 @@ export default function StoreProductPage() {
   const categoryVisibility = usePublicCategoryVisibility(
     (product as any)?.workspace_id || resolvedWsId,
   );
+  const categorySlugs = useStoreCategorySlugs(resolvedWsId);
+  const categoryTree = useStoreCategoryTree(resolvedWsId);
+  // Só as categorias com endereço (visíveis na loja), como no HTML antes do JavaScript.
+  const productCategoryTrail = useMemo(() => {
+    const id = product?.store_category_id;
+    if (!id || !categorySlugs || !categoryTree) return [];
+    return categoryTrail(categoryTree, id)
+      .filter((c) => categorySlugs.has(c.id) && c.name)
+      .map((c) => ({
+        name: c.name!,
+        url: `${getPublicBaseUrl()}${storeCategoryPath(wsSlug, categorySlugs.get(c.id)!)}`,
+      }));
+  }, [product?.store_category_id, categorySlugs, categoryTree, wsSlug]);
   const categoryLabel = product
     ? publicCategoryLabel(product as any, categoryVisibility)
     : null;
@@ -761,6 +779,7 @@ export default function StoreProductPage() {
           isOutOfStock={isOutOfStock}
           availabilityLevel={availability?.level}
           faq={storeContent.faq}
+          categoryTrail={productCategoryTrail}
         />
 
         <div
@@ -828,7 +847,12 @@ export default function StoreProductPage() {
                 <>
                   {product.store_category_id ? (
                     <Link
-                      to={`/store/${wsSlug}?category=${encodeURIComponent(product.store_category_id)}`}
+                      to={storeCategoryHref(
+                        wsSlug,
+                        categorySlugs,
+                        new URLSearchParams(),
+                        product.store_category_id,
+                      )}
                       className="hover:text-foreground transition-colors"
                     >
                       {categoryLabel}

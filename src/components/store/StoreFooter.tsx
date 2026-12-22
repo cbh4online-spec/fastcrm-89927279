@@ -1,6 +1,7 @@
 import { Link } from "@/lib/router-compat";
 import { ArrowUp, Shield, CreditCard, Truck, Heart, ClipboardList, Lock, RotateCcw, BadgeCheck, Star, Users, ExternalLink, BookOpen, Scale } from "lucide-react";
 import { StorePaymentMarks } from "@/components/store/StorePaymentMarks";
+import { useStoreCategoryHref } from "@/components/store/StoreCategoryLinks";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
@@ -26,6 +27,7 @@ interface StoreFooterProps {
 export function StoreFooter({ workspaceSlug, storeName, categories = [], footerText, pricesIncludeVat = true, vatRate = 23 }: StoreFooterProps) {
   // Identificação do vendedor (DL 7/2004): dados DESTA loja, nunca os da plataforma FastCRM.
   const { workspaceId } = useResolveStoreWorkspace(workspaceSlug);
+  const categoryHref = useStoreCategoryHref();
   const { data: settings } = usePublicStoreSettings(workspaceId || "");
   const { data: policyData } = usePublicStorePolicies(workspaceId);
   const st = ((settings as unknown as Record<string, unknown> | null | undefined) || {});
@@ -172,7 +174,7 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
                 {categories.slice(0, 6).map((cat) => (
                   <li key={cat.id}>
                     <Link
-                      to={`/store/${workspaceSlug}?category=${cat.id}`}
+                      to={categoryHref(cat.id)}
                       className="hover:text-foreground transition-colors"
                     >
                       {cat.name}

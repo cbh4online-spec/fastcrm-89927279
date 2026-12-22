@@ -15,6 +15,7 @@ import {
   visibleCategoryIds,
   type CategoryNode,
 } from "@/lib/store/categoryTree";
+import { storeCategorySlugs } from "@/lib/store/storeCategoryPath";
 import { groupBrandFacets, type BrandFacet } from "@/lib/store/brandFacets";
 import {
   HOME_LIST_CANDIDATES,
@@ -510,7 +511,7 @@ export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId
       if (!productIdOrSlug || !workspaceId) return null;
 
       let query = publicStoreProducts()
-        .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents")
+        .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents, brand, mpn, gtin, barcode")
         .eq("store_published", true)
         .eq("ai_commerce_gate_blocked", false)
         .eq("status", "active");
@@ -530,7 +531,7 @@ export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId
       // Fallback: links antigos/truncados — resolve por prefixo do slug
       if (!UUID_RE.test(productIdOrSlug) && productIdOrSlug.length >= 8) {
         let fallback = publicStoreProducts()
-          .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents")
+          .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents, brand, mpn, gtin, barcode")
           .eq("store_published", true)
         .eq("ai_commerce_gate_blocked", false)
           .eq("status", "active")
@@ -567,6 +568,33 @@ export function usePublicCategoryVisibility(workspaceId: string | null | undefin
   return useMemo(
     () => (treeQ.data && workspaceId ? visibleCategoryIds(treeQ.data, workspaceId) : undefined),
     [treeQ.data, workspaceId],
+  );
+}
+
+/** Categorias da loja tal como a RPC pública as devolve; `undefined` enquanto carrega. */
+export function useStoreCategoryTree(workspaceId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["store-category-tree-rpc", workspaceId],
+    queryFn: () => fetchPublicCategoryTree(workspaceId!),
+    enabled: !!workspaceId,
+    staleTime: 5 * 60 * 1000,
+  }).data;
+}
+
+/** Texto do endereço de cada categoria visível (id → slug); `undefined` enquanto carrega. */
+export function useStoreCategorySlugs(workspaceId: string | null | undefined): Map<string, string> | undefined {
+  const treeQ = useQuery({
+    queryKey: ["store-category-tree-rpc", workspaceId],
+    queryFn: () => fetchPublicCategoryTree(workspaceId!),
+    enabled: !!workspaceId,
+    staleTime: 5 * 60 * 1000,
+  });
+  return useMemo(
+    () =>
+      workspaceId && (treeQ.data || treeQ.isError)
+        ? storeCategorySlugs(treeQ.data ?? [], workspaceId)
+        : undefined,
+    [treeQ.data, treeQ.isError, workspaceId],
   );
 }
 

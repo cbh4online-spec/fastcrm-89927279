@@ -22,7 +22,12 @@ interface ProductSeoHeadProps {
     base_price: number;
     category?: string | null | undefined;
     brand?: string | null | undefined;
+    mpn?: string | null | undefined;
+    gtin?: string | null | undefined;
+    barcode?: string | null | undefined;
   };
+  /** Categorias desde a principal até à do produto, com o endereço próprio de cada uma. */
+  categoryTrail?: { name: string; url: string }[] | undefined;
   storeName: string;
   wsSlug: string;
   pricing: { price: number; isDiscounted?: boolean | undefined } | null;
@@ -50,7 +55,7 @@ interface ProductSeoHeadProps {
 
 const ALLOWED_SCHEMA_TYPES = ["Product", "SoftwareApplication", "Service", "Course"];
 
-export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg, reviewCount, images, primaryIndex, isOutOfStock, availabilityLevel, productImages, faq, aiSeo }: ProductSeoHeadProps) {
+export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg, reviewCount, images, primaryIndex, isOutOfStock, availabilityLevel, productImages, faq, aiSeo, categoryTrail = [] }: ProductSeoHeadProps) {
   useStripPlatformSeo();
   const defaultCanonical = `${getPublicBaseUrl()}/store/${wsSlug}/product/${(product as any).store_slug || product.id}`;
   // Só aceita canonical do AI Commerce se apontar para esta própria loja.
@@ -87,6 +92,8 @@ export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg,
       ? images
       : undefined;
 
+  // Os mesmos campos do HTML antes do JavaScript (storePageMeta).
+  const gtin = product.gtin?.trim() || product.barcode?.trim() || "";
   const productJsonLd: Record<string, any> = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -94,6 +101,8 @@ export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg,
     description,
     ...(imageJsonLd ? { image: imageJsonLd } : {}),
     ...(product.sku ? { sku: product.sku } : {}),
+    ...(product.mpn?.trim() ? { mpn: product.mpn.trim() } : {}),
+    ...(gtin ? { gtin } : {}),
     ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
     ...(product.category ? { category: product.category } : {}),
     offers: {
@@ -115,13 +124,8 @@ export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg,
   const breadcrumbItems: any[] = [
     { "@type": "ListItem", position: 1, name: storeName, item: `${getPublicBaseUrl()}/store/${wsSlug}` },
   ];
-  if (product.category) {
-    breadcrumbItems.push({
-      "@type": "ListItem",
-      position: 2,
-      name: product.category,
-      item: `${getPublicBaseUrl()}/store/${wsSlug}?category=${encodeURIComponent((product as any).store_category_id || product.category)}`,
-    });
+  for (const c of categoryTrail) {
+    breadcrumbItems.push({ "@type": "ListItem", position: breadcrumbItems.length + 1, name: c.name, item: c.url });
   }
   breadcrumbItems.push({
     "@type": "ListItem",
