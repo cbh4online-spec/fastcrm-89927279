@@ -1,5 +1,6 @@
 // Metadados (<head>) de uma página da loja que tem o domínio pedido, para o HTML antes do JavaScript.
 // Uso: GET /functions/v1/store-page-meta?host=<domínio>&path=<caminho>[&category=<id>]
+// Com &short=1 os endereços saem curtos (/categoria/x), para domínios em que o Worker os serve assim; «path» é sempre o caminho interno.
 // Devolve JSON { siteName, head, body }: etiquetas prontas a pôr no <head> e texto para quem não corre JavaScript.
 // Público e só de leitura: devolve apenas o que a loja já mostra a qualquer visitante.
 // «status»: 404 = a página não existe. «redirect»: endereço novo de uma categoria (?category=<id> antigo).
@@ -11,7 +12,8 @@ import { z } from "npm:zod@3";
 import { parseCategoryContent } from "../_shared/storeCategoryContent.ts";
 import { descendantCategoryIds, storeCategoryPath, storeCategorySlugs } from "../_shared/storeCategoryPath.ts";
 import { customDomainCandidates, isPlatformHost } from "../_shared/storeHost.ts";
-import { listedStoreProducts, type PublicFilesProduct } from "../_shared/storePublicFiles.ts";
+import { listedStoreProducts, storePublicBase, type PublicFilesProduct } from "../_shared/storePublicFiles.ts";
+import { shortenStoreUrls } from "../_shared/storeShortPath.ts";
 import {
   buildCategoryPageMeta,
   buildMissingCategoryMeta,
@@ -38,6 +40,7 @@ const QuerySchema = z.object({
   host: z.string().trim().min(3).max(253).regex(/^[a-z0-9.-]+$/i),
   path: z.string().min(1).max(500).regex(/^\/[^\s]*$/),
   category: z.string().regex(UUID_RE).optional(),
+  short: z.literal("1").optional(),
 });
 
 const json = (body: unknown, status: number, cache = "no-store") =>
@@ -129,9 +132,10 @@ Deno.serve(async (req) => {
     host: params.get("host") ?? "",
     path: params.get("path") ?? "",
     category: params.get("category") || undefined,
+    short: params.get("short") || undefined,
   });
   if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
-  const { host, path, category } = parsed.data;
+  const { host, path, category, short } = parsed.data;
   if (isPlatformHost(host)) return json({ error: "not a store domain" }, 404);
 
   try {
@@ -205,12 +209,15 @@ Deno.serve(async (req) => {
       }
     }
     if (!meta) return json({ error: "store not found" }, 404);
+    const origin = storePublicBase(store)?.origin;
+    const visible = (text: string) =>
+      short && origin && store.store_slug ? shortenStoreUrls(text, origin, store.store_slug) : text;
 
     return json(
       {
         siteName: meta.siteName,
-        head: renderStorePageHead(meta),
-        body: renderStorePageBody(meta),
+        head: visible(renderStorePageHead(meta)),
+        body: visible(renderStorePageBody(meta)),
         ...(meta.status ? { status: meta.status } : {}),
         ...(redirect ? { redirect } : {}),
       },

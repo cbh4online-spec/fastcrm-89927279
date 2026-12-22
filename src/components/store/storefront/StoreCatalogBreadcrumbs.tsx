@@ -2,6 +2,7 @@ import { Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { ChevronRight } from "lucide-react";
 import { useStoreCategoryHref } from "@/hooks/store/useStoreCategoryHref";
+import { visibleStoreUrl } from "@/lib/store/storeShortPath";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 
 interface StoreCatalogBreadcrumbsProps {
@@ -20,7 +21,7 @@ export function StoreCatalogBreadcrumbs({
   categoryPath,
   search,
 }: StoreCatalogBreadcrumbsProps) {
-  const base = `${getPublicBaseUrl()}/store/${wsSlug}`;
+  const base = visibleStoreUrl(`${getPublicBaseUrl()}/store/${wsSlug}`);
   const current = search ? `Pesquisa: ${search}` : categoryName || null;
   // Categorias acima da atual (só sem pesquisa), com link para cada uma.
   const ancestors =
@@ -35,7 +36,9 @@ export function StoreCatalogBreadcrumbs({
   // Nos dados estruturados vai só o endereço da categoria, sem a pesquisa nem outros parâmetros.
   const categoryUrl = (id: string) => {
     const href = categoryHref(id);
-    return `${getPublicBaseUrl()}${href.includes("/categoria/") ? href.split("?")[0] : `/store/${wsSlug}?category=${encodeURIComponent(id)}`}`;
+    return visibleStoreUrl(
+      `${getPublicBaseUrl()}${href.includes("/categoria/") ? href.split("?")[0] : `/store/${wsSlug}?category=${encodeURIComponent(id)}`}`,
+    );
   };
 
   const jsonLd = {

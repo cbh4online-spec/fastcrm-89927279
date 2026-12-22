@@ -1,5 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
+import { visibleStoreUrl } from "@/lib/store/storeShortPath";
 import { useStripPlatformSeo } from "./useStripPlatformSeo";
 import {
   storeCategoryPageDescription,
@@ -44,9 +45,9 @@ export function StoreSeoHead({
   category,
 }: StoreSeoHeadProps) {
   useStripPlatformSeo();
-  const storeUrl = `${getPublicBaseUrl()}/store/${wsSlug}`;
+  const storeUrl = visibleStoreUrl(`${getPublicBaseUrl()}/store/${wsSlug}`);
   const canonical = category
-    ? `${getPublicBaseUrl()}${category.path}`
+    ? visibleStoreUrl(`${getPublicBaseUrl()}${category.path}`)
     : storeUrl;
   // As mesmas regras do HTML antes do JavaScript (storePageMeta).
   const title = category
@@ -81,7 +82,9 @@ export function StoreSeoHead({
           return {
             "@type": "ListItem",
             position: i + 1,
-            url: `${storeUrl}/product/${(p as any).store_slug || p.id}`,
+            url: visibleStoreUrl(
+              `${getPublicBaseUrl()}/store/${wsSlug}/product/${(p as any).store_slug || p.id}`,
+            ),
             name: p.name,
             ...(img ? { image: img } : {}),
           };

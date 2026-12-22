@@ -6,7 +6,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Package, Truck } from "lucide-react";
-import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";
 import { trackEvent } from "@/lib/analytics";
 import { useStorePurchaseTracking } from "@/hooks/store/useStorePurchaseTracking";
 import { trackCommerceEvent } from "@/lib/ai-commerce/tracking";
@@ -16,16 +15,11 @@ export default function StoreSuccessPage() {
   const [searchParams] = useSearchParams();
   const wsSlug = workspaceSlug || "";
   const orderId = searchParams.get("order_id") || undefined;
-  const { trackCheckoutCompleted } = useCRMAnalytics();
   useStorePurchaseTracking(orderId);
 
   useEffect(() => {
-    trackCheckoutCompleted({
-      plan_type: searchParams.get('plan') || 'store_purchase',
-      billing_cycle: searchParams.get('billing') || 'one_time',
-    });
     trackEvent("purchase_success_page_view", { workspaceSlug: wsSlug, orderId });
-  }, []);
+  }, [wsSlug, orderId]);
 
   const { data: order } = useQuery({
     queryKey: ["success-order", orderId],

@@ -4,6 +4,7 @@
  * Fires events to `store_tracking_events` table, respecting GDPR consent.
  * Can be called from any store component or hook.
  */
+import { currentStorePathname } from "@/lib/store/storeShortPath";
 import { supabase } from "@/integrations/supabase/client";
 import { storeAnalyticsAllowed } from "@/lib/store/storeConsent";
 
@@ -43,7 +44,7 @@ export function trackStoreEvent(
       session_id: sessionId,
       event_type: eventType,
       event_data: clean,
-      page_url: window.location.pathname,
+      page_url: currentStorePathname(),
     })
     .then(({ error }: any) => {
       if (error) console.warn("[ECOMMERCE] TRACK_EVENT_FAILED", error.message);

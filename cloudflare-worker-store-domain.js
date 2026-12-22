@@ -11,6 +11,9 @@
  * 4) Com as rotas opcionais, um endereço que não é da loja responde 404 sem indexar, em vez da
  *    página da plataforma.
  *
+ * 5) Endereços curtos (opcional): com a variável STORE_SLUG, a loja vive na raiz do domínio
+ *    (/categoria/x, /product/x) e /store/<loja>/… passa para lá com 301.
+ *
  * Se uma função falhar ou o domínio não for de nenhuma loja, serve-se a resposta do alojamento sem alterações.
  *
  * NÃO associar a fastcrm.metodopare.ai: esse domínio continua como está.
@@ -29,6 +32,11 @@
  *    os ficheiros da aplicação ficam de fora):
  *      *vigiatotal.com/assets/*   → Worker: None
  *      *vigiatotal.com/*          → este Worker
+ *
+ *    Endereços curtos, para o ponto 5: além da rota *vigiatotal.com/*, criar em Settings →
+ *    Variables and Secrets a variável de texto STORE_SLUG com o slug da loja (ex.: ajax). Tem de ser
+ *    igual ao das Definições da Loja: se o slug mudar, muda-se aqui também. Sem a variável, os
+ *    endereços ficam /store/<loja>/…. Ligar só depois de publicar a aplicação e as funções.
  *
  * VERIFICAR:
  *   curl -s https://vigiatotal.com/llms.txt | head -1        → "# Vigia Total"
@@ -66,9 +74,48 @@ const PLATFORM_HEAD_TAGS = [
 // Só saem quando a loja tem ícone próprio (vem em meta.head); senão ficam os da plataforma.
 const PLATFORM_ICON_TAGS = 'link[rel="icon"], link[rel="apple-touch-icon"]';
 
-async function storeFile(request, url, file) {
+// Páginas de /store/<loja>/… — igual a STORE_SHORT_SECTIONS (supabase/functions/_shared/storeShortPath.ts).
+const STORE_SECTIONS = [
+  "cancel",
+  "catalog",
+  "categoria",
+  "checkout",
+  "cookies",
+  "downloads",
+  "empresas",
+  "gift-cards",
+  "loyalty",
+  "order",
+  "orders",
+  "privacy",
+  "product",
+  "recover",
+  "referrals",
+  "seller",
+  "success",
+  "terms",
+  "wishlist",
+];
+
+const isSection = (path) => STORE_SECTIONS.includes(path.split("/")[1]);
+
+/** /categoria/x → /store/<loja>/categoria/x; null = não é página da loja. */
+function internalPath(path, base) {
+  if (path === "/") return base;
+  return isSection(path) ? base + path : null;
+}
+
+/** /store/<loja>/categoria/x → /categoria/x; null = não tem endereço curto. */
+function shortPath(path, base) {
+  if (path === base || path === `${base}/`) return "/";
+  if (!path.startsWith(`${base}/`)) return null;
+  const rest = path.slice(base.length);
+  return isSection(rest) ? rest : null;
+}
+
+async function storeFile(request, url, file, slug) {
   try {
-    const target = `${FUNCTIONS_URL}/store-public-files?host=${encodeURIComponent(url.hostname)}&file=${file}`;
+    const target = `${FUNCTIONS_URL}/store-public-files?host=${encodeURIComponent(url.hostname)}&file=${file}${slug ? "&short=1" : ""}`;
     const res = await fetch(target, {
       cf: {
         cacheTtlByStatus: { "200-299": 3600, 404: 600, "500-599": 0 },
@@ -92,12 +139,13 @@ async function storeFile(request, url, file) {
   return fetch(request);
 }
 
-async function pageMeta(url) {
+async function pageMeta(url, slug) {
   try {
     const category = url.searchParams.get("category") || "";
     const target =
       `${FUNCTIONS_URL}/store-page-meta?host=${encodeURIComponent(url.hostname)}&path=${encodeURIComponent(url.pathname)}` +
-      (UUID_RE.test(category) ? `&category=${category}` : "");
+      (UUID_RE.test(category) ? `&category=${category}` : "") +
+      (slug ? "&short=1" : "");
     const res = await fetch(target, {
       cf: {
         cacheTtlByStatus: { "200-299": 600, 404: 600, "500-599": 0 },
@@ -119,10 +167,38 @@ async function pageMeta(url) {
   }
 }
 
+const storeBase = (slug) => `/store/${encodeURIComponent(slug)}`;
+
+/** Diz à aplicação que loja está na raiz deste domínio (src/lib/store/storeShortPath.ts). */
+function markStoreRoot(rewriter, slug) {
+  if (!slug) return rewriter;
+  const content = slug.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  return rewriter.on("head", {
+    element: (el) =>
+      el.prepend(`<meta name="store-root" content="${content}">`, {
+        html: true,
+      }),
+  });
+}
+
+/** O conteúdo mudou: os validadores do alojamento já não o descrevem. */
+function withoutValidators(res, status = 200) {
+  const headers = new Headers(res.headers);
+  headers.delete("etag");
+  headers.delete("last-modified");
+  headers.delete("content-length");
+  return new Response(res.body, { status, headers });
+}
+
 function categoryRedirect(url, path) {
   const target = new URL(url);
-  target.pathname = path;
   target.searchParams.delete("category");
+  return movedTo(target, path);
+}
+
+function movedTo(url, path) {
+  const target = new URL(url);
+  target.pathname = path;
   return new Response(null, {
     status: 301,
     headers: {
@@ -132,17 +208,31 @@ function categoryRedirect(url, path) {
   });
 }
 
-async function storePage(request, url) {
-  const [origin, found] = await Promise.all([fetch(request), pageMeta(url)]);
+/** `url` = endereço pedido; `inner` = o mesmo com o caminho interno da loja. */
+async function storePage(request, url, inner, slug) {
+  const [origin, found] = await Promise.all([
+    fetch(inner === url ? request : new Request(inner, request)),
+    pageMeta(inner, slug),
+  ]);
   if (
     found &&
     typeof found.redirect === "string" &&
     found.redirect.startsWith("/store/")
   )
-    return categoryRedirect(url, found.redirect);
+    return categoryRedirect(
+      url,
+      (slug && shortPath(found.redirect, storeBase(slug))) || found.redirect,
+    );
   const type = origin.headers.get("content-type") || "";
-  if (!found || origin.status !== 200 || !type.includes("text/html"))
-    return origin;
+  if (origin.status !== 200 || !type.includes("text/html")) return origin;
+  if (!found) {
+    // Sem os dados da loja serve-se a página do alojamento, mas a aplicação tem de saber que loja abrir.
+    return slug
+      ? withoutValidators(
+          markStoreRoot(new HTMLRewriter(), slug).transform(origin),
+        )
+      : origin;
+  }
 
   // Endereço que não é da loja: 404, sem o título nem o texto da plataforma.
   const meta = found.notStorePage
@@ -153,7 +243,7 @@ async function storePage(request, url) {
       }
     : found;
   const hasOwnIcon = meta.head.includes('<link rel="icon"');
-  const rewritten = new HTMLRewriter()
+  const rewritten = markStoreRoot(new HTMLRewriter(), slug)
     .on(PLATFORM_HEAD_TAGS, { element: (el) => el.remove() })
     .on(PLATFORM_ICON_TAGS, {
       element: (el) => {
@@ -177,15 +267,7 @@ async function storePage(request, url) {
     })
     .transform(origin);
 
-  const headers = new Headers(rewritten.headers);
-  // O conteúdo mudou: os validadores do alojamento já não o descrevem.
-  headers.delete("etag");
-  headers.delete("last-modified");
-  headers.delete("content-length");
-  return new Response(rewritten.body, {
-    status: meta.status === 404 ? 404 : 200,
-    headers,
-  });
+  return withoutValidators(rewritten, meta.status === 404 ? 404 : 200);
 }
 
 /** Página pedida por um browser ou robô: não é ficheiro, API nem caminho interno do alojamento. */
@@ -200,14 +282,30 @@ function isPageRequest(request, url) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     const isRead = request.method === "GET" || request.method === "HEAD";
     const file = FILES[url.pathname];
-    if (file && isRead) return storeFile(request, url, file);
-    if (request.method === "GET" && isPageRequest(request, url)) {
-      return storePage(request, url);
+    const slug = String((env && env.STORE_SLUG) || "").trim();
+    if (file && isRead) return storeFile(request, url, file, slug);
+    let inner = url;
+    if (slug && isRead) {
+      const base = storeBase(slug);
+      const visible = shortPath(url.pathname, base);
+      // O endereço antigo de uma categoria (?category=<id>) segue para baixo: um só 301 até ao nome.
+      const isOldCategory =
+        visible === "/" && UUID_RE.test(url.searchParams.get("category") || "");
+      if (visible && !isOldCategory) return movedTo(url, visible);
+      const path = internalPath(url.pathname, base);
+      if (path) {
+        inner = new URL(url);
+        inner.pathname = path;
+      }
     }
+    if (request.method === "GET" && isPageRequest(request, inner)) {
+      return storePage(request, url, inner, slug);
+    }
+    if (inner !== url) return fetch(new Request(inner, request));
     return fetch(request);
   },
 };
