@@ -47,6 +47,23 @@ export interface ProductSectionSetting {
   title?: string | undefined;
 }
 
+/** Para onde leva um slide: nada, o catálogo, uma categoria da loja ou um endereço. */
+export const SLIDE_LINK_TYPES = ["none", "catalog", "category", "url"] as const;
+export type SlideLinkType = (typeof SLIDE_LINK_TYPES)[number];
+
+/** Slide do «Destaque principal». Só conta como preenchido com imagem ou título. */
+export interface HeroSlide {
+  /** Imagem de computador (também usada no telemóvel quando não há `mobileImageUrl`). */
+  imageUrl: string;
+  mobileImageUrl: string;
+  title: string;
+  text: string;
+  buttonLabel: string;
+  linkType: SlideLinkType;
+  /** Id da categoria ou endereço, conforme `linkType`. */
+  linkValue: string;
+}
+
 /**
  * Arrumação da página de produto (independente do template da página inicial):
  *  - "stacked": a ficha de sempre, com os blocos empilhados;
@@ -99,6 +116,8 @@ export interface StoreTemplateConfig {
   popular: string[];
   /** Secções de produtos por divisão/categoria. Vazio = as primeiras divisões. */
   productSections: ProductSectionSetting[];
+  /** Slides do «Destaque principal». Vazio = banner, nome e descrição das Definições da Loja. */
+  slides: HeroSlide[];
   /** Arrumação da página de produto. Configurações antigas (sem o campo) = "stacked". */
   productLayout: ProductLayout;
 }
@@ -111,6 +130,11 @@ export const LIMITS = {
   productSections: 6,
   sectionTitle: 60,
   productsPerSection: 8,
+  slides: 8,
+  slideTitle: 80,
+  slideText: 180,
+  slideButton: 30,
+  slideUrl: 1000,
 } as const;
 
 export const SECTION_LABELS: Record<
@@ -127,7 +151,7 @@ export const SECTION_LABELS: Record<
   },
   hero: {
     label: "Destaque principal",
-    hint: "Banner, nome e descrição da loja (Definições da Loja).",
+    hint: "Os seus slides ou, sem slides, o banner, nome e descrição da loja (Definições da Loja).",
   },
   popular_categories: {
     label: "Categorias populares",
@@ -329,6 +353,7 @@ export function defaultTemplateConfig(template: StoreTemplateKey = DEFAULT_TEMPL
     rooms: [],
     popular: [],
     productSections: [],
+    slides: [],
     productLayout: DEFAULT_PRODUCT_LAYOUT,
   };
 }
@@ -344,6 +369,62 @@ function uniqueIds(v: unknown, max: number): string[] {
   for (const x of v) {
     if (typeof x === "string" && UUID_RE.test(x) && !out.includes(x.toLowerCase())) out.push(x.toLowerCase());
     if (out.length >= max) break;
+  }
+  return out;
+}
+
+/** Endereço ou imagem de um slide: https/http ou caminho do próprio site; nunca `javascript:` nem `//outro-site`. */
+export function safeSlideUrl(v: unknown): string {
+  if (typeof v !== "string") return "";
+  const url = v.trim();
+  if (!url || url.length > LIMITS.slideUrl || /[\s\\]/.test(url)) return "";
+  if (/^\/(?!\/)/.test(url)) return url;
+  if (!/^https?:\/\//i.test(url)) return "";
+  try {
+    new URL(url);
+    return url;
+  } catch {
+    return "";
+  }
+}
+
+export function emptySlide(): HeroSlide {
+  return { imageUrl: "", mobileImageUrl: "", title: "", text: "", buttonLabel: "", linkType: "none", linkValue: "" };
+}
+
+/** Slides válidos (com imagem ou título), limitados; uma ligação inválida passa a «sem ligação». */
+export function parseSlides(raw: unknown): HeroSlide[] {
+  if (!Array.isArray(raw)) return [];
+  const out: HeroSlide[] = [];
+  for (const s of raw) {
+    if (!isObj(s)) continue;
+    const mobileImageUrl = safeSlideUrl(s["mobileImageUrl"]);
+    // Só com imagem de telemóvel, essa serve para os dois tamanhos.
+    const imageUrl = safeSlideUrl(s["imageUrl"]) || mobileImageUrl;
+    const title = cleanText(s["title"], LIMITS.slideTitle);
+    if (!imageUrl && !title) continue;
+    let linkType = (SLIDE_LINK_TYPES as readonly unknown[]).includes(s["linkType"])
+      ? (s["linkType"] as SlideLinkType)
+      : "none";
+    let linkValue = "";
+    if (linkType === "category") {
+      const id = s["linkValue"];
+      if (typeof id === "string" && UUID_RE.test(id)) linkValue = id.toLowerCase();
+      else linkType = "none";
+    } else if (linkType === "url") {
+      linkValue = safeSlideUrl(s["linkValue"]);
+      if (!linkValue) linkType = "none";
+    }
+    out.push({
+      imageUrl,
+      mobileImageUrl,
+      title,
+      text: cleanText(s["text"], LIMITS.slideText),
+      buttonLabel: cleanText(s["buttonLabel"], LIMITS.slideButton),
+      linkType,
+      linkValue,
+    });
+    if (out.length >= LIMITS.slides) break;
   }
   return out;
 }
@@ -405,6 +486,7 @@ export function parseTemplateConfig(raw: unknown): StoreTemplateConfig {
     rooms: uniqueIds(obj["rooms"], LIMITS.rooms),
     popular: uniqueIds(obj["popular"], LIMITS.popular),
     productSections,
+    slides: parseSlides(obj["slides"]),
     productLayout: isProductLayout(obj["productLayout"]) ? obj["productLayout"] : DEFAULT_PRODUCT_LAYOUT,
   };
 }

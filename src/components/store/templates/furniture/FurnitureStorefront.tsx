@@ -50,6 +50,7 @@ import {
   type HomeSectionId,
   type StoreTemplateConfig,
 } from "@/lib/store/templates/storeTemplates";
+import { HomeSlides } from "./HomeSlides";
 import { FurnitureProductCard } from "./FurnitureProductCard";
 import type { StoreTierPricing } from "@/hooks/useStoreTierPricing";
 
@@ -510,7 +511,14 @@ export function FurnitureHome(props: FurnitureHomeProps) {
       {order.map((id) => {
         switch (id) {
           case "hero":
-            return (
+            return config.slides.length > 0 ? (
+              <HomeSlides
+                key={id}
+                slides={layout?.slides ?? config.slides}
+                storeName={props.storeName}
+                primaryColor={props.primaryColor}
+              />
+            ) : (
               <FurnitureHero
                 key={id}
                 storeName={props.storeName}

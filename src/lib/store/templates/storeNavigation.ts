@@ -8,7 +8,7 @@
  * ocultos, inativos ou pertençam a outro workspace são ignorados.
  */
 import { visibleCategoryIds, type CategoryNode } from "@/lib/store/categoryTree";
-import { LIMITS, type StoreTemplateConfig, type ProductSectionSetting } from "./storeTemplates";
+import { LIMITS, type HeroSlide, type StoreTemplateConfig, type ProductSectionSetting } from "./storeTemplates";
 
 export interface NavCategory extends CategoryNode {
   position?: number | null | undefined;
@@ -108,6 +108,8 @@ export interface ResolvedFurnitureLayout {
   rooms: NavNode[];
   popular: NavNode[];
   productSections: Array<{ node: NavNode; title: string }>;
+  /** Slides; os que abriam uma categoria que não aparece na loja ficam sem ligação. */
+  slides: HeroSlide[];
 }
 
 /**
@@ -148,6 +150,9 @@ export function resolveFurnitureLayout(config: StoreTemplateConfig, tree: NavNod
     rooms: rooms.slice(0, LIMITS.rooms),
     popular: popular.slice(0, LIMITS.popular),
     productSections: productSections.slice(0, LIMITS.productSections),
+    slides: config.slides.map((s) =>
+      s.linkType === "category" && !byId.has(s.linkValue) ? { ...s, linkType: "none", linkValue: "" } : s,
+    ),
   };
 }
 

@@ -128,4 +128,14 @@ describe("resolveFurnitureLayout", () => {
       [C(5), C(11), C(6), C(8), C(12), C(10)].sort(),
     );
   });
+
+  it("slides: a ligação a uma categoria que não aparece na loja é retirada, o slide fica", () => {
+    const slide = (id: string) => ({ title: "Slide", linkType: "category", linkValue: id });
+    const config = parseTemplateConfig({ template: "tech", slides: [slide(C(3)), slide(C(5))] });
+    const l = resolveFurnitureLayout(config, tree);
+    expect(l.slides.map((s) => [s.linkType, s.linkValue])).toEqual([
+      ["category", C(3)],
+      ["none", ""],
+    ]);
+  });
 });
