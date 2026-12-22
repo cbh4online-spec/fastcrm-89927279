@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, useLocation } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
+import { PlatformStoreRedirect } from "@/components/store/PlatformStoreRedirect";
 import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
 import { storeLegalLinks } from "@/lib/store/storePolicies";
 import { customDomainCandidates, isCustomDomainPathAllowed, isPlatformHost } from "@/lib/store/storeHost";
@@ -11,7 +12,7 @@ type CustomDomainStore = { slug: string; workspaceId: string } | null;
  * No domínio próprio de uma loja (store_settings.custom_domain) só a loja desse
  * workspace fica acessível: qualquer outro caminho (dashboard, login do CRM,
  * lojas de outros workspaces, marketplace…) volta à página inicial da loja.
- * No domínio da plataforma não faz nada. Se a procura falhar, não bloqueia (fail soft).
+ * No domínio da plataforma, uma loja com domínio próprio passa para lá (PlatformStoreRedirect). Se a procura falhar, não bloqueia (fail soft).
  */
 export function CustomDomainGuard({ children }: { children: ReactNode }) {
   const hostname = typeof window !== "undefined" ? window.location.hostname : "";
@@ -44,7 +45,8 @@ export function CustomDomainGuard({ children }: { children: ReactNode }) {
     };
   }, [hostname, platform]);
 
-  if (platform) return <>{children}</>;
+  if (platform)
+    return <PlatformStoreRedirect>{children}</PlatformStoreRedirect>;
   if (store === undefined) return null;
   if (store && !isCustomDomainPathAllowed(pathname, store.slug, store.workspaceId)) {
     return <Navigate to={`/store/${store.slug}`} replace />;
