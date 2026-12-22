@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Outlet, useParams } from "@/lib/router-compat";
+import { Outlet, useLocation, useParams } from "@/lib/router-compat";
 import { useTheme } from "next-themes";
+import { StoreWhatsAppButton } from "@/components/store/StoreWhatsAppButton";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { useProductPageConfig } from "@/hooks/store/useProductPageConfig";
 import {
@@ -106,12 +107,15 @@ export function StoreThemeLayout() {
   const { workspaceSlug } = useParams<{ workspaceSlug: string }>();
   const { workspaceId } = useResolveStoreWorkspace(workspaceSlug);
   const { data, isPlaceholderData, isSuccess } = useProductPageConfig(workspaceId || undefined);
+  const { pathname } = useLocation();
   const configReady = !!workspaceId && isSuccess && !isPlaceholderData;
   const config = data?.store_theme ?? DEFAULT_STORE_THEME;
 
   return (
     <StoreThemeProvider workspaceId={workspaceId || ""} config={config} configReady={configReady}>
       <Outlet />
+      {/* Na ficha de produto é a própria página que o mostra, com o produto na mensagem. */}
+      {!pathname.includes("/product/") && <StoreWhatsAppButton workspaceId={workspaceId || undefined} />}
     </StoreThemeProvider>
   );
 }

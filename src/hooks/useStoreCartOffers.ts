@@ -19,6 +19,7 @@ import {
   validateStoreOptionSelection,
   withOptionAvailability,
 } from "@/lib/store/productOptions";
+import { loadStoreVariants, selectedVariant, variantStockProblem, withVariantOptions } from "@/lib/store/productVariants";
 import { aggregateQuantities } from "@/lib/store/cartStock";
 import {
   effectiveStoreAvailability,
@@ -75,7 +76,7 @@ const COMPLEMENT_TYPES: RelationType[] = ["accessory", "required", "bundle", "co
 const SUBSTITUTE_TYPES: RelationType[] = ["alternative", "compatible", "upgrade"];
 
 const PRODUCT_FIELDS =
-  "id, name, product_type, store_slug, base_price, currency, images, primary_image_index, sku, status, store_published, stock_status, track_stock, stock_quantity, stock_reserved, metadata";
+  "id, name, product_type, store_slug, base_price, currency, tax_included, tax_rate_estimate_pct, images, primary_image_index, sku, status, store_published, stock_status, track_stock, stock_quantity, stock_reserved, metadata";
 
 type RawProduct = Record<string, any>;
 
@@ -205,7 +206,14 @@ export function useStoreCartOffers(
         .in("id", cartIds);
       if (cartError) throw cartError;
 
-      const cartById = new Map<string, RawProduct>((cartProducts || []).map((p: RawProduct) => [p["id"], p]));
+      // Variantes ativas da ficha juntas às escolhas, como no checkout no servidor
+      const variantsByProduct = await loadStoreVariants(supabase, workspaceId!, cartIds);
+      const cartById = new Map<string, RawProduct>(
+        (cartProducts || []).map((p: RawProduct) => [
+          p["id"],
+          withVariantOptions(p as any, variantsByProduct.get(p["id"]), storeDefault) as RawProduct,
+        ]),
+      );
 
       // 2. Relações aprovadas para todos os artigos do carrinho.
       const { data: relations } = await supabase
@@ -376,13 +384,22 @@ export function useStoreCartOffers(
 
       // 5. Escolhas obrigatórias (Material, Tecido, Tamanho) — mesma regra do checkout no servidor.
       const optionIssues: CartOptionIssue[] = [];
-      for (const item of items) {
+      const variantTotals = new Map<string, number>();
+      for (const [i, item] of items.entries()) {
         const product = cartById.get(item.productId);
         if (!product) continue;
         const groups = parseStoreOptions(product["metadata"]);
         if (groups.length === 0 && !(item.options && item.options.length > 0)) continue;
         const validation = validateStoreOptionSelection(groups, item.options ?? []);
-        const message = describeOptionProblem(product["name"] || item.name, validation);
+        let message = describeOptionProblem(product["name"] || item.name, validation);
+        // Stock da variante escolhida (somado entre linhas; «Por encomenda» não depende de stock)
+        const variant = selectedVariant(variantsByProduct.get(item.productId), validation.options);
+        const check = singleChecks[i];
+        if (!message && variant && !(check?.ok === true && check.madeToOrder)) {
+          const total = (variantTotals.get(variant.id) ?? 0) + item.quantity;
+          variantTotals.set(variant.id, total);
+          message = variantStockProblem(product["name"] || item.name, variant, total);
+        }
         if (message) {
           optionIssues.push({
             lineId: lineIdOf(item),

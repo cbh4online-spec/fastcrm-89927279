@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 import { availabilitySummary, storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
 import { useStoreAvailabilityDefault } from "@/hooks/useStoreAvailability";
+import { useStoreVariantProductIds } from "@/hooks/useProductVariants";
 import { productHasStoreOptions } from "@/lib/store/productOptions";
 import { usePublicCategoryVisibility } from "@/hooks/useStoreProducts";
 import { publicCategoryLabel } from "@/lib/store/categoryTree";
@@ -30,6 +31,7 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
   const navigate = useNavigate();
   // A comparação é sempre dentro da mesma loja (workspace)
   const storeDefault = useStoreAvailabilityDefault(items[0]?.workspace_id);
+  const variantProductIds = useStoreVariantProductIds(items[0]?.workspace_id);
 
   // Fetch spec attributes for all compared products
   const productIds = items.map(p => p.id);
@@ -187,7 +189,7 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
                             className="text-xs"
                             onClick={() => {
                               // Material/Tecido/Tamanho escolhem-se na ficha do produto
-                              if (productHasStoreOptions(product)) {
+                              if (productHasStoreOptions(product) || variantProductIds.has(product.id)) {
                                 setIsOpen(false);
                                 navigate(productHref);
                                 return;

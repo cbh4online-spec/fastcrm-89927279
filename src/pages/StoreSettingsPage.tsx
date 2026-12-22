@@ -36,6 +36,7 @@ import { validateSeller, sellerPayload, type SellerForm } from "@/lib/store/sell
 import { StoreThemeSettingsCard } from "@/components/store/settings/StoreThemeSettingsCard";
 import { StoreProductPageSettings } from "@/components/store/settings/StoreProductPageSettings";
 import { StoreCatalogFilterSettings } from "@/components/store/settings/StoreCatalogFilterSettings";
+import { StoreWhatsAppButtonSettings } from "@/components/store/settings/StoreWhatsAppButtonSettings";
 import { StoreBusinessPageSettings } from "@/components/store/settings/StoreBusinessPageSettings";
 
 export default function StoreSettingsPage() {
@@ -254,6 +255,7 @@ export default function StoreSettingsPage() {
             <TabsContent value="general" className="space-y-4 mt-4">
               <StoreIdentitySettings form={form} setForm={setForm} slugError={slugError} />
               <StoreSellerSettings form={seller} onChange={(k, v) => setSeller((prev) => ({ ...prev, [k]: v }))} />
+              <StoreWhatsAppButtonSettings />
               <StoreBusinessPageSettings storeUrl={storeUrl} />
             </TabsContent>
 
