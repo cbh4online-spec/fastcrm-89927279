@@ -2045,6 +2045,27 @@
       "when": 1797867670084,
       "tag": "0291_store_public_best_sellers",
       "breakpoints": true
+    },
+    {
+      "idx": 292,
+      "version": "7",
+      "when": 1797937947983,
+      "tag": "0292_whatsapp_instance_send_control",
+      "breakpoints": true
+    },
+    {
+      "idx": 293,
+      "version": "7",
+      "when": 1797938004570,
+      "tag": "0293_whatsapp_instance_send_control_rls_initplan",
+      "breakpoints": true
+    },
+    {
+      "idx": 294,
+      "version": "7",
+      "when": 1797938027159,
+      "tag": "0294_whatsapp_instance_send_control_grants",
+      "breakpoints": true
     }
   ]
 }

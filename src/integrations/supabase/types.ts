@@ -109613,6 +109613,98 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_instance_send_log: {
+        Row: {
+          error_code: string | null
+          id: string
+          instance_key: string
+          kind: string
+          origin: string
+          phone_key: string
+          reserved_at: string
+          result: string
+          settled_at: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          error_code?: string | null
+          id?: string
+          instance_key: string
+          kind: string
+          origin: string
+          phone_key: string
+          reserved_at?: string
+          result?: string
+          settled_at?: string | null
+          workspace_id: string
+        }
+        Update: {
+          error_code?: string | null
+          id?: string
+          instance_key?: string
+          kind?: string
+          origin?: string
+          phone_key?: string
+          reserved_at?: string
+          result?: string
+          settled_at?: string | null
+          workspace_id?: string
+        }
+        Relationships: []
+      }
+      whatsapp_instance_send_policy: {
+        Row: {
+          cold_gap_days: number
+          created_at: string
+          followup_daily_limit: number
+          instance_key: string
+          new_daily_limit: number
+          new_min_gap_seconds: number
+          pause_blocks_replies: boolean
+          pause_reason: string | null
+          paused_at: string | null
+          paused_by: string | null
+          paused_until: string | null
+          timezone: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cold_gap_days?: number
+          created_at?: string
+          followup_daily_limit?: number
+          instance_key: string
+          new_daily_limit?: number
+          new_min_gap_seconds?: number
+          pause_blocks_replies?: boolean
+          pause_reason?: string | null
+          paused_at?: string | null
+          paused_by?: string | null
+          paused_until?: string | null
+          timezone?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cold_gap_days?: number
+          created_at?: string
+          followup_daily_limit?: number
+          instance_key?: string
+          new_daily_limit?: number
+          new_min_gap_seconds?: number
+          pause_blocks_replies?: boolean
+          pause_reason?: string | null
+          paused_at?: string | null
+          paused_by?: string | null
+          paused_until?: string | null
+          timezone?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       whatsapp_mcp_requests: {
         Row: {
           created_at: string
@@ -119125,6 +119217,31 @@ export type Database = {
           value: Json
         }[]
       }
+      _whatsapp_send_policy_ensure: {
+        Args: { p_instance_key: string }
+        Returns: {
+          cold_gap_days: number
+          created_at: string
+          followup_daily_limit: number
+          instance_key: string
+          new_daily_limit: number
+          new_min_gap_seconds: number
+          pause_blocks_replies: boolean
+          pause_reason: string | null
+          paused_at: string | null
+          paused_by: string | null
+          paused_until: string | null
+          timezone: string
+          updated_at: string
+          updated_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "whatsapp_instance_send_policy"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       acb_assert_service: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -122913,6 +123030,7 @@ export type Database = {
         Args: { _instance_id?: string; _workspace_id: string }
         Returns: Json
       }
+      wa_phone_key: { Args: { p_phone: string }; Returns: string }
       wa_register_send: {
         Args: {
           _instance_id?: string
@@ -122933,6 +123051,10 @@ export type Database = {
         Args: { p_group_id: string; p_workspace: string }
         Returns: boolean
       }
+      whatsapp_instance_key_for: {
+        Args: { p_workspace_id: string }
+        Returns: string
+      }
       whatsapp_move_group_conversations: {
         Args: {
           p_group_key: string
@@ -122941,6 +123063,10 @@ export type Database = {
           p_target_workspace_id: string
         }
         Returns: number
+      }
+      whatsapp_my_instance_keys: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
       whatsapp_ops_dashboard: {
         Args: {
@@ -122951,6 +123077,43 @@ export type Database = {
         }
         Returns: Json
       }
+      whatsapp_send_pause: {
+        Args: {
+          p_block_replies?: boolean
+          p_reason?: string
+          p_until: string
+          p_workspace_id: string
+        }
+        Returns: Json
+      }
+      whatsapp_send_policy_update: {
+        Args: {
+          p_cold_gap_days?: number
+          p_followup_daily_limit?: number
+          p_new_daily_limit?: number
+          p_new_min_gap_seconds?: number
+          p_workspace_id: string
+        }
+        Returns: Json
+      }
+      whatsapp_send_reserve: {
+        Args: {
+          p_is_group?: boolean
+          p_origin: string
+          p_phone: string
+          p_workspace_id: string
+        }
+        Returns: Json
+      }
+      whatsapp_send_settle: {
+        Args: {
+          p_error_code?: string
+          p_reservation_id: string
+          p_result: string
+        }
+        Returns: boolean
+      }
+      whatsapp_send_status: { Args: { p_workspace_id: string }; Returns: Json }
     }
     Enums: {
       account_brief_commercial_status:
