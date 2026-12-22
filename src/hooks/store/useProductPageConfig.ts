@@ -11,6 +11,7 @@ import {
   parseAttributeFilterModes,
   type AttributeFilterModes,
 } from "@/lib/store/attributeFacets";
+import { parseWhatsAppButtonConfig, type WhatsAppButtonConfig } from "@/lib/store/whatsappButton";
 
 const sb = supabase as any;
 
@@ -67,11 +68,12 @@ export function mergeProductPageSave(stored: Record<string, unknown>, config: Pr
   const {
     store_theme: _theme,
     attribute_filter_modes: _modes,
+    whatsapp_button: _whatsapp,
     ...rest
   } = config;
   const merged: Record<string, unknown> = { ...stored, ...rest };
-  // Editados noutros separadores (Branding e Filtros): ficam como estão guardados.
-  for (const key of ["store_theme", "attribute_filter_modes"] as const) {
+  // Editados noutros separadores (Branding, Filtros e Geral): ficam como estão guardados.
+  for (const key of ["store_theme", "attribute_filter_modes", "whatsapp_button"] as const) {
     if (stored[key] !== undefined) merged[key] = stored[key];
     else delete merged[key];
   }
@@ -92,6 +94,11 @@ export function mergeAttributeFilterModesSave(
 /** Junta só o tema ao JSON atual, sem tocar no resto das definições da ficha. */
 export function mergeStoreThemeSave(stored: Record<string, unknown>, theme: StoreThemeConfig): Record<string, unknown> {
   return { ...stored, store_theme: parseStoreThemeConfig(theme) };
+}
+
+/** Junta só o botão do WhatsApp ao JSON atual, sem tocar no resto. */
+export function mergeWhatsAppButtonSave(stored: Record<string, unknown>, button: WhatsAppButtonConfig): Record<string, unknown> {
+  return { ...stored, whatsapp_button: parseWhatsAppButtonConfig(button) };
 }
 
 /** Guarda a configuração da ficha de produto do workspace atual. */
@@ -156,6 +163,28 @@ export function useUpdateAttributeFilterModes(workspaceId?: string) {
       qc.invalidateQueries({ queryKey: ["product-page-config", workspaceId] });
       qc.invalidateQueries({ queryKey: ["store-settings"] });
       toast.success("Filtros do catálogo guardados");
+    },
+    onError: (error: Error) => {
+      toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));
+    },
+  });
+}
+
+/** Guarda o botão do WhatsApp desta loja (Geral). */
+export function useUpdateWhatsAppButton(workspaceId?: string) {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (button: WhatsAppButtonConfig) => {
+      if (!workspaceId) throw new Error("Workspace não definido");
+      const stored = await readStoredProductPageConfig(workspaceId);
+      await writeProductPageConfig(workspaceId, mergeWhatsAppButtonSave(stored, button));
+      return button;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["product-page-config", workspaceId] });
+      qc.invalidateQueries({ queryKey: ["store-settings"] });
+      toast.success("Botão do WhatsApp guardado");
     },
     onError: (error: Error) => {
       toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));

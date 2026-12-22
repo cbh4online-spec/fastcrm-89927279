@@ -81,6 +81,7 @@ import { exitPopupAppliesTo, parseProductPageConfig } from "@/lib/store/productP
 import { StoreExitIntentPopup } from "@/components/store/StoreExitIntentPopup";
 
 import { StoreAIAdvisor } from "@/components/store/StoreAIAdvisor";
+import { StoreWhatsAppButton } from "@/components/store/StoreWhatsAppButton";
 import { StoreReviewsSection } from "@/components/store/StoreReviewsSection";
 import { useStoreReviewStats, useStoreWishlist, useToggleWishlist } from "@/hooks/useStoreReviewsWishlist";
 import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
@@ -488,7 +489,12 @@ export default function StoreProductPage() {
   // Produtos com opções configuradas usam sempre a ficha normal; as variantes escolhem-se também na página de oferta.
   const offerConfig = parseOfferPageConfig((product as any).metadata);
   if (offerConfig && configuredOptionGroups.length === 0) {
-    return <StoreSmartOfferPage config={offerConfig} product={product} workspaceSlug={wsSlug} />;
+    return (
+      <>
+        <StoreSmartOfferPage config={offerConfig} product={product} workspaceSlug={wsSlug} />
+        <StoreWhatsAppButton workspaceId={resolvedWsId || undefined} product={{ name: product.name, sku: product.sku }} />
+      </>
+    );
   }
 
   const images = product.images?.length ? product.images : [];
@@ -1285,6 +1291,8 @@ export default function StoreProductPage() {
           workspaceSlug={wsSlug}
           productContext={{ name: product.name, category: product.category || undefined }}
         />
+
+        <StoreWhatsAppButton workspaceId={resolvedWsId || undefined} product={{ name: product.name, sku: product.sku }} />
 
         {/* Mobile Conversion Bar — hidden for price on request */}
         {!isPriceOnRequest && !quoteOnly && (
