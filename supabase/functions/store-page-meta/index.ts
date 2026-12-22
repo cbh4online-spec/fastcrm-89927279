@@ -3,7 +3,7 @@
 // Com &short=1 os endereços saem curtos (/categoria/x), para domínios em que o Worker os serve assim; «path» é sempre o caminho interno.
 // Devolve JSON { siteName, head, body }: etiquetas prontas a pôr no <head> e texto para quem não corre JavaScript.
 // Público e só de leitura: devolve apenas o que a loja já mostra a qualquer visitante.
-// «status»: 404 = a página não existe. «redirect»: endereço novo de uma categoria (?category=<id> antigo).
+// «status»: 404 = a página não existe. «redirect»: endereço certo da página (nome antigo, id, maiúsculas, barra no fim).
 // 404 quando o domínio não é de nenhuma loja, é da plataforma, ou o caminho não é dessa loja:
 // quem chama serve a página do alojamento sem alterações.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
@@ -24,6 +24,7 @@ import {
   parseStorePagePath,
   renderStorePageBody,
   renderStorePageHead,
+  storePageRedirect,
   type PageMetaCategory,
   type PageMetaProduct,
   type PageMetaStore,
@@ -169,12 +170,25 @@ Deno.serve(async (req) => {
           .eq("ai_commerce_gate_blocked", false)
           .eq("status", "active");
       const isId = UUID_RE.test(route.ref);
-      const { data, error } = await lookup().eq(isId ? "id" : "store_slug", route.ref).limit(1);
-      if (error) throw error;
-      let product = (data?.[0] ?? null) as PageMetaProduct | null;
+      const ref = route.ref.toLowerCase();
+      const find = async (column: string, value: string) => {
+        const { data, error } = await lookup().eq(column, value).limit(1);
+        if (error) throw error;
+        return (data?.[0] ?? null) as PageMetaProduct | null;
+      };
+      let product = await find(isId ? "id" : "store_slug", ref);
+      // Endereço anterior da ficha (product_store_slug_history).
+      if (!product && !isId) {
+        const { data: current, error: historyError } = await pub.rpc("resolve_product_store_slug", {
+          p_workspace_id: store.workspace_id,
+          p_slug: ref,
+        });
+        if (historyError) console.error("[store-page-meta] endereço antigo", ref, historyError.message);
+        if (typeof current === "string" && current) product = await find("store_slug", current);
+      }
       // Links antigos/truncados: como na loja, só vale se o prefixo der exatamente uma ficha.
-      if (!product && !isId && route.ref.length >= 8) {
-        const prefix = route.ref.replace(/[\\%_]/g, (c) => `\\${c}`);
+      if (!product && !isId && ref.length >= 8) {
+        const prefix = ref.replace(/[\\%_]/g, (c) => `\\${c}`);
         const { data: matches, error: prefixError } = await lookup().like("store_slug", `${prefix}%`).limit(2);
         if (prefixError) throw prefixError;
         if (matches?.length === 1) product = matches[0] as PageMetaProduct;
@@ -191,12 +205,15 @@ Deno.serve(async (req) => {
       }
       const categories = product?.store_category_id ? await loadCategories(admin, store.workspace_id) : [];
       meta = product ? buildProductPageMeta(store, product, categories) : buildMissingProductMeta(store, route.ref);
+      redirect = storePageRedirect(store, path, route, product?.store_slug);
     } else if (route.kind === "category") {
       const categories = await loadCategories(admin, store.workspace_id);
-      const id = findCategoryIdBySlug(store, categories, route.slug);
+      const slug = route.slug.toLowerCase();
+      const id = findCategoryIdBySlug(store, categories, slug);
       meta = id
         ? await categoryMeta(admin, store, categories, id)
         : buildMissingCategoryMeta(store, route.slug);
+      if (id) redirect = storePageRedirect(store, path, route, slug);
     } else {
       const categories = route.kind === "store" ? await loadCategories(admin, store.workspace_id) : [];
       // Endereço antigo (?category=<id>): a página é a da categoria, no endereço novo.

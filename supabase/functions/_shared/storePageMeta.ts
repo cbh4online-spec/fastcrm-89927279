@@ -142,6 +142,25 @@ export function parseStorePagePath(pathname: string, store: PageMetaStore): Stor
   return isPrivate ? { kind: "private", path } : { kind: "page", path, section: rest[0]! };
 }
 
+/**
+ * Endereço certo de uma ficha ou categoria quando o pedido é outro (endereço antigo, id,
+ * maiúsculas ou barra no fim); null quando já é o certo.
+ */
+export function storePageRedirect(
+  store: PageMetaStore,
+  path: string,
+  route: StorePageRoute,
+  slug: string | null | undefined,
+): string | null {
+  if (!slug || (route.kind !== "product" && route.kind !== "category")) return null;
+  const asked = route.kind === "product" ? route.ref : route.slug;
+  if (asked === slug && !path.endsWith("/")) return null;
+  const storeSlug = line(store.store_slug);
+  return route.kind === "category"
+    ? storeCategoryPath(storeSlug, slug)
+    : `/store/${encodeURIComponent(storeSlug)}/product/${encodeURIComponent(slug)}`;
+}
+
 function imageMeta(url: string, width: string, height: string, alt: string | null): StorePageMeta["image"] {
   return { url, width, height, alt };
 }
