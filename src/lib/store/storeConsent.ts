@@ -82,8 +82,23 @@ export function onStoreConsentChange(
 ): () => void {
   const handler = (e: Event) =>
     listener((e as CustomEvent<StoreConsent>).detail);
+  // Resposta dada noutro separador da mesma loja: o browser só avisa por `storage`.
+  const fromOtherTab = (e: StorageEvent) => {
+    if (e.key !== null && e.key !== storeConsentKey()) return;
+    listener(
+      readStoreConsent() ?? {
+        value: "rejected",
+        analytics: false,
+        marketing: false,
+      },
+    );
+  };
   window.addEventListener(CONSENT_EVENT, handler);
-  return () => window.removeEventListener(CONSENT_EVENT, handler);
+  window.addEventListener("storage", fromOtherTab);
+  return () => {
+    window.removeEventListener(CONSENT_EVENT, handler);
+    window.removeEventListener("storage", fromOtherTab);
+  };
 }
 
 /** As estatísticas da loja só arrancam depois de aceites; recusar ou não responder = não medir. */

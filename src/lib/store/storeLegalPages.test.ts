@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { linkifyLegalText, parseLegalText } from "./legalText";
 import {
   onOpenStoreCookiePreferences,
+  onStoreConsentChange,
   openStoreCookiePreferences,
   readStoreConsent,
   storeAnalyticsAllowed,
+  storeConsentKey,
   writeStoreConsent,
 } from "./storeConsent";
 import {
@@ -122,6 +124,21 @@ describe("consentimento de cookies da loja", () => {
     expect(localStorage.getItem("store-cart:ajax")).toBe("[]");
     expect(document.cookie).not.toMatch(/_fbp|_ga/);
     expect(readStoreConsent()?.analytics).toBe(false);
+  });
+
+  it("retirar o consentimento noutro separador também para as estatísticas neste", () => {
+    writeStoreConsent({ value: "accepted", analytics: true, marketing: true });
+    const seen: boolean[] = [];
+    const stop = onStoreConsentChange((c) => seen.push(c.analytics));
+    const refused = { value: "rejected", analytics: false, marketing: false };
+    localStorage.setItem(storeConsentKey(), JSON.stringify(refused));
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: storeConsentKey() }),
+    );
+    window.dispatchEvent(new StorageEvent("storage", { key: "store-cart" }));
+    stop();
+    expect(seen).toEqual([false]);
+    expect(storeAnalyticsAllowed()).toBe(false);
   });
 
   it("«Gerir cookies» reabre o aviso", () => {
