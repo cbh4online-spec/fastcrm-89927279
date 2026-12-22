@@ -42,8 +42,9 @@ export function PlatformStoreRedirect({ children }: { children: ReactNode }) {
     retry: false,
   });
   const store = settings && {
-    storeSlug: (settings.store_slug as string | null | undefined) ?? null,
-    customDomain: (settings.custom_domain as string | null | undefined) ?? null,
+    storeSlug: (settings["store_slug"] as string | null | undefined) ?? null,
+    customDomain:
+      (settings["custom_domain"] as string | null | undefined) ?? null,
   };
 
   const target = param && store ? customDomainUrl(address, store) : null;
