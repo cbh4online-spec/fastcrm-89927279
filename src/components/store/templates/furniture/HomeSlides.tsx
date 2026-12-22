@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { Link } from "@/lib/router-compat";
-import { useStoreCategoryHref } from "@/components/store/StoreCategoryLinks";
+import { useStoreCategoryHref } from "@/hooks/store/useStoreCategoryHref";
 import {
   readableTextColor,
   type HeroSlide,

@@ -1,7 +1,7 @@
 import { Link } from "@/lib/router-compat";
 import { ArrowUp, Shield, CreditCard, Truck, Heart, ClipboardList, Lock, RotateCcw, BadgeCheck, Star, Users, ExternalLink, BookOpen, Scale } from "lucide-react";
 import { StorePaymentMarks } from "@/components/store/StorePaymentMarks";
-import { useStoreCategoryHref } from "@/components/store/StoreCategoryLinks";
+import { useStoreCategoryHref } from "@/hooks/store/useStoreCategoryHref";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";

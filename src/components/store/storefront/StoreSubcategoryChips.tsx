@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link } from "@/lib/router-compat";
-import { useStoreCategoryHref } from "@/components/store/StoreCategoryLinks";
+import { useStoreCategoryHref } from "@/hooks/store/useStoreCategoryHref";
 import { cn } from "@/lib/utils";
 import type { MenuCategory } from "@/lib/store/categoryTree";
 
@@ -95,7 +95,8 @@ function Chip({
       to={href}
       // Clique normal: muda de categoria sem perder os filtros. Abrir noutro separador usa o endereço.
       onClick={(e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+          return;
         e.preventDefault();
         onClick();
       }}

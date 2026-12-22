@@ -33,7 +33,7 @@ import {
   type StoreProduct,
 } from "@/hooks/useStoreProducts";
 import type { BrandFacet } from "@/lib/store/brandFacets";
-import { useStoreCategoryHref as useCategoryHref } from "@/components/store/StoreCategoryLinks";
+import { useStoreCategoryHref as useCategoryHref } from "@/hooks/store/useStoreCategoryHref";
 import {
   buildStoreNavTree,
   productCountsWithDescendants,

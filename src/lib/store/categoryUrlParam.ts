@@ -6,7 +6,10 @@ export function readCategoryParam(params: URLSearchParams): string | undefined {
   return v ? v : undefined;
 }
 
-export function withCategoryParam(params: URLSearchParams, categoryId?: string | null): URLSearchParams {
+export function withCategoryParam(
+  params: URLSearchParams,
+  categoryId?: string | null,
+): URLSearchParams {
   const next = new URLSearchParams(params);
   if (categoryId) next.set("category", categoryId);
   else next.delete("category");
@@ -24,7 +27,14 @@ export function storeCategoryHref(
   categoryId: string,
 ): string {
   const slug = wsSlug ? slugs?.get(categoryId) : undefined;
-  const base = slug ? storeCategoryPath(wsSlug!, slug) : wsSlug ? `/store/${encodeURIComponent(wsSlug)}` : "";
-  const query = withCategoryParam(params, slug ? undefined : categoryId).toString();
+  const base = slug
+    ? storeCategoryPath(wsSlug!, slug)
+    : wsSlug
+      ? `/store/${encodeURIComponent(wsSlug)}`
+      : "";
+  const query = withCategoryParam(
+    params,
+    slug ? undefined : categoryId,
+  ).toString();
   return query ? `${base}?${query}` : base;
 }

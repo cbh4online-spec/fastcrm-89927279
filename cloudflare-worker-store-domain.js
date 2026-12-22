@@ -38,9 +38,18 @@
  */
 
 const FUNCTIONS_URL = "https://eumnfkccyvlyoyjchiwe.supabase.co/functions/v1";
-const FILES = { "/llms.txt": "llms.txt", "/robots.txt": "robots.txt", "/sitemap.xml": "sitemap.xml" };
-const TYPES = { "llms.txt": "text/plain; charset=utf-8", "robots.txt": "text/plain; charset=utf-8", "sitemap.xml": "application/xml; charset=utf-8" };
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const FILES = {
+  "/llms.txt": "llms.txt",
+  "/robots.txt": "robots.txt",
+  "/sitemap.xml": "sitemap.xml",
+};
+const TYPES = {
+  "llms.txt": "text/plain; charset=utf-8",
+  "robots.txt": "text/plain; charset=utf-8",
+  "sitemap.xml": "application/xml; charset=utf-8",
+};
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Etiquetas da plataforma retiradas do <head> antes de entrarem as da loja.
 const PLATFORM_HEAD_TAGS = [
@@ -60,7 +69,12 @@ const PLATFORM_ICON_TAGS = 'link[rel="icon"], link[rel="apple-touch-icon"]';
 async function storeFile(request, url, file) {
   try {
     const target = `${FUNCTIONS_URL}/store-public-files?host=${encodeURIComponent(url.hostname)}&file=${file}`;
-    const res = await fetch(target, { cf: { cacheTtlByStatus: { "200-299": 3600, "404": 600, "500-599": 0 }, cacheEverything: true } });
+    const res = await fetch(target, {
+      cf: {
+        cacheTtlByStatus: { "200-299": 3600, 404: 600, "500-599": 0 },
+        cacheEverything: true,
+      },
+    });
     if (res.ok) {
       return new Response(request.method === "HEAD" ? null : res.body, {
         status: 200,
@@ -84,11 +98,18 @@ async function pageMeta(url) {
     const target =
       `${FUNCTIONS_URL}/store-page-meta?host=${encodeURIComponent(url.hostname)}&path=${encodeURIComponent(url.pathname)}` +
       (UUID_RE.test(category) ? `&category=${category}` : "");
-    const res = await fetch(target, { cf: { cacheTtlByStatus: { "200-299": 600, "404": 600, "500-599": 0 }, cacheEverything: true } });
+    const res = await fetch(target, {
+      cf: {
+        cacheTtlByStatus: { "200-299": 600, 404: 600, "500-599": 0 },
+        cacheEverything: true,
+      },
+    });
     if (res.status === 404) {
       // «not a store page» = o domínio é da loja mas o caminho não; os outros 404 não dizem nada da página.
       const reason = await res.json();
-      return reason && reason.error === "not a store page" ? { notStorePage: true } : null;
+      return reason && reason.error === "not a store page"
+        ? { notStorePage: true }
+        : null;
     }
     if (!res.ok) return null;
     const data = await res.json();
@@ -102,18 +123,34 @@ function categoryRedirect(url, path) {
   const target = new URL(url);
   target.pathname = path;
   target.searchParams.delete("category");
-  return new Response(null, { status: 301, headers: { Location: target.toString(), "Cache-Control": "public, max-age=600" } });
+  return new Response(null, {
+    status: 301,
+    headers: {
+      Location: target.toString(),
+      "Cache-Control": "public, max-age=600",
+    },
+  });
 }
 
 async function storePage(request, url) {
   const [origin, found] = await Promise.all([fetch(request), pageMeta(url)]);
-  if (found && typeof found.redirect === "string" && found.redirect.startsWith("/store/")) return categoryRedirect(url, found.redirect);
+  if (
+    found &&
+    typeof found.redirect === "string" &&
+    found.redirect.startsWith("/store/")
+  )
+    return categoryRedirect(url, found.redirect);
   const type = origin.headers.get("content-type") || "";
-  if (!found || origin.status !== 200 || !type.includes("text/html")) return origin;
+  if (!found || origin.status !== 200 || !type.includes("text/html"))
+    return origin;
 
   // Endereço que não é da loja: 404, sem o título nem o texto da plataforma.
   const meta = found.notStorePage
-    ? { status: 404, head: '<title>Página não encontrada</title>\n<meta name="robots" content="noindex,nofollow">', body: "<h1>Página não encontrada</h1>" }
+    ? {
+        status: 404,
+        head: '<title>Página não encontrada</title>\n<meta name="robots" content="noindex,nofollow">',
+        body: "<h1>Página não encontrada</h1>",
+      }
     : found;
   const hasOwnIcon = meta.head.includes('<link rel="icon"');
   const rewritten = new HTMLRewriter()
@@ -128,11 +165,14 @@ async function storePage(request, url) {
         if (meta.siteName) el.setAttribute("content", String(meta.siteName));
       },
     })
-    .on("head", { element: (el) => el.append(`\n${meta.head}\n`, { html: true }) })
+    .on("head", {
+      element: (el) => el.append(`\n${meta.head}\n`, { html: true }),
+    })
     // Resumo para quem não corre JavaScript (o React substitui-o ao arrancar).
     .on('div#root > div[aria-hidden="true"]', {
       element: (el) => {
-        if (typeof meta.body === "string") el.setInnerContent(meta.body, { html: true });
+        if (typeof meta.body === "string")
+          el.setInnerContent(meta.body, { html: true });
       },
     })
     .transform(origin);
@@ -142,13 +182,20 @@ async function storePage(request, url) {
   headers.delete("etag");
   headers.delete("last-modified");
   headers.delete("content-length");
-  return new Response(rewritten.body, { status: meta.status === 404 ? 404 : 200, headers });
+  return new Response(rewritten.body, {
+    status: meta.status === 404 ? 404 : 200,
+    headers,
+  });
 }
 
 /** Página pedida por um browser ou robô: não é ficheiro, API nem caminho interno do alojamento. */
 function isPageRequest(request, url) {
   if (url.pathname === "/" || url.pathname.startsWith("/store/")) return true;
-  if (/^\/(api|assets|_|~)/.test(url.pathname) || /\.[a-z0-9]{2,5}$/i.test(url.pathname)) return false;
+  if (
+    /^\/(api|assets|_|~)/.test(url.pathname) ||
+    /\.[a-z0-9]{2,5}$/i.test(url.pathname)
+  )
+    return false;
   return (request.headers.get("accept") || "").includes("text/html");
 }
 

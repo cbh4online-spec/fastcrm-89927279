@@ -15,20 +15,47 @@ interface StoreSeoHeadProps {
   /** Título da página inicial escolhido pela loja (product_page_config.seo_home_title). */
   homeTitle?: string | undefined;
   /** Categoria aberta, com o caminho do seu endereço; ausente = página inicial. */
-  category?: { name: string; description?: string | null | undefined; path: string; subcategories: string[] } | undefined;
+  category?:
+    | {
+        name: string;
+        description?: string | null | undefined;
+        path: string;
+        subcategories: string[];
+      }
+    | undefined;
   /** Pass all products for ItemList JSON-LD */
-  products?: Array<{ id: string; name: string; base_price: number; images?: string[] | undefined; primary_image_index?: number | null | undefined }> | undefined;
+  products?:
+    | Array<{
+        id: string;
+        name: string;
+        base_price: number;
+        images?: string[] | undefined;
+        primary_image_index?: number | null | undefined;
+      }>
+    | undefined;
 }
 
-export function StoreSeoHead({ storeName, wsSlug, storeSettings, products, homeTitle, category }: StoreSeoHeadProps) {
+export function StoreSeoHead({
+  storeName,
+  wsSlug,
+  storeSettings,
+  products,
+  homeTitle,
+  category,
+}: StoreSeoHeadProps) {
   useStripPlatformSeo();
   const storeUrl = `${getPublicBaseUrl()}/store/${wsSlug}`;
-  const canonical = category ? `${getPublicBaseUrl()}${category.path}` : storeUrl;
+  const canonical = category
+    ? `${getPublicBaseUrl()}${category.path}`
+    : storeUrl;
   // As mesmas regras do HTML antes do JavaScript (storePageMeta).
-  const title = category ? storeCategoryPageTitle(category.name, storeName) : storeHomePageTitle(homeTitle, storeName);
+  const title = category
+    ? storeCategoryPageTitle(category.name, storeName)
+    : storeHomePageTitle(homeTitle, storeName);
   const description = category
     ? storeCategoryPageDescription(category, category.subcategories, storeName)
-    : storeSettings?.store_description || "Explore os nossos produtos e serviços";
+    : storeSettings?.store_description ||
+      "Explore os nossos produtos e serviços";
   const ogImage = storeSettings?.banner_url || storeSettings?.logo_url;
   const isBanner = !!storeSettings?.banner_url;
   const ogWidth = isBanner ? "1200" : "800";
@@ -45,20 +72,22 @@ export function StoreSeoHead({ storeName, wsSlug, storeSettings, products, homeT
   };
 
   // ItemList JSON-LD for product listing (max 30 for SEO)
-  const itemListJsonLd = products?.length ? {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    itemListElement: products.slice(0, 30).map((p, i) => {
-      const img = p.images?.[p.primary_image_index ?? 0] || p.images?.[0];
-      return {
-        "@type": "ListItem",
-        position: i + 1,
-        url: `${storeUrl}/product/${(p as any).store_slug || p.id}`,
-        name: p.name,
-        ...(img ? { image: img } : {}),
-      };
-    }),
-  } : null;
+  const itemListJsonLd = products?.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        itemListElement: products.slice(0, 30).map((p, i) => {
+          const img = p.images?.[p.primary_image_index ?? 0] || p.images?.[0];
+          return {
+            "@type": "ListItem",
+            position: i + 1,
+            url: `${storeUrl}/product/${(p as any).store_slug || p.id}`,
+            name: p.name,
+            ...(img ? { image: img } : {}),
+          };
+        }),
+      }
+    : null;
 
   return (
     <Helmet>
@@ -67,7 +96,10 @@ export function StoreSeoHead({ storeName, wsSlug, storeSettings, products, homeT
       <link rel="canonical" href={canonical} />
       {/* Preconnect for Supabase storage images */}
       <link rel="preconnect" href="https://eumnfkccyvlyoyjchiwe.supabase.co" />
-      <link rel="dns-prefetch" href="https://eumnfkccyvlyoyjchiwe.supabase.co" />
+      <link
+        rel="dns-prefetch"
+        href="https://eumnfkccyvlyoyjchiwe.supabase.co"
+      />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content="website" />
@@ -76,14 +108,25 @@ export function StoreSeoHead({ storeName, wsSlug, storeSettings, products, homeT
       {ogImage && <meta property="og:image" content={ogImage} />}
       {ogImage && <meta property="og:image:width" content={ogWidth} />}
       {ogImage && <meta property="og:image:height" content={ogHeight} />}
-      {ogImage && <meta property="og:image:type" content={ogImage.endsWith(".png") ? "image/png" : "image/jpeg"} />}
+      {ogImage && (
+        <meta
+          property="og:image:type"
+          content={ogImage.endsWith(".png") ? "image/png" : "image/jpeg"}
+        />
+      )}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
       {ogImage && <meta name="twitter:image" content={ogImage} />}
-      {!category && <script type="application/ld+json">{JSON.stringify(organizationJsonLd)}</script>}
+      {!category && (
+        <script type="application/ld+json">
+          {JSON.stringify(organizationJsonLd)}
+        </script>
+      )}
       {itemListJsonLd && (
-        <script type="application/ld+json">{JSON.stringify(itemListJsonLd)}</script>
+        <script type="application/ld+json">
+          {JSON.stringify(itemListJsonLd)}
+        </script>
       )}
     </Helmet>
   );

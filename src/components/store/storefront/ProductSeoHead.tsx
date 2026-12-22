@@ -1,7 +1,13 @@
 import { Helmet } from "react-helmet-async";
-import { schemaAvailability, type AvailabilityLevel } from "@/lib/store/storeAvailability";
+import {
+  schemaAvailability,
+  type AvailabilityLevel,
+} from "@/lib/store/storeAvailability";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
-import { storeProductPageDescription, storeProductPageTitle } from "@/lib/store/storeSeoTitle";
+import {
+  storeProductPageDescription,
+  storeProductPageTitle,
+} from "@/lib/store/storeSeoTitle";
 import { useStripPlatformSeo } from "./useStripPlatformSeo";
 
 interface ProductSeoImage {
@@ -43,30 +49,62 @@ interface ProductSeoHeadProps {
   /** Perguntas frequentes reais da ficha (AI Commerce) — geram rich snippets FAQPage. */
   faq?: { question: string; answer: string }[] | undefined;
   /** Conteúdo AI Commerce usado como reforço (nunca substitui texto próprio) */
-  aiSeo?: {
-    title?: string | null | undefined;
-    description?: string | null | undefined;
-    /** Descrição SEO escrita na ficha do produto (tem prioridade sobre a descrição curta). */
-    seoDescription?: string | null | undefined;
-    schemaType?: string | null | undefined;
-    canonicalUrl?: string | null | undefined;
-  } | null | undefined;
+  aiSeo?:
+    | {
+        title?: string | null | undefined;
+        description?: string | null | undefined;
+        /** Descrição SEO escrita na ficha do produto (tem prioridade sobre a descrição curta). */
+        seoDescription?: string | null | undefined;
+        schemaType?: string | null | undefined;
+        canonicalUrl?: string | null | undefined;
+      }
+    | null
+    | undefined;
 }
 
-const ALLOWED_SCHEMA_TYPES = ["Product", "SoftwareApplication", "Service", "Course"];
+const ALLOWED_SCHEMA_TYPES = [
+  "Product",
+  "SoftwareApplication",
+  "Service",
+  "Course",
+];
 
-export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg, reviewCount, images, primaryIndex, isOutOfStock, availabilityLevel, productImages, faq, aiSeo, categoryTrail = [] }: ProductSeoHeadProps) {
+export function ProductSeoHead({
+  product,
+  storeName,
+  wsSlug,
+  pricing,
+  reviewAvg,
+  reviewCount,
+  images,
+  primaryIndex,
+  isOutOfStock,
+  availabilityLevel,
+  productImages,
+  faq,
+  aiSeo,
+  categoryTrail = [],
+}: ProductSeoHeadProps) {
   useStripPlatformSeo();
   const defaultCanonical = `${getPublicBaseUrl()}/store/${wsSlug}/product/${(product as any).store_slug || product.id}`;
   // Só aceita canonical do AI Commerce se apontar para esta própria loja.
-  const canonical = aiSeo?.canonicalUrl?.startsWith(`${getPublicBaseUrl()}/store/${wsSlug}/`)
+  const canonical = aiSeo?.canonicalUrl?.startsWith(
+    `${getPublicBaseUrl()}/store/${wsSlug}/`,
+  )
     ? aiSeo.canonicalUrl
     : defaultCanonical;
   const price = (pricing?.price ?? product.base_price).toFixed(2);
   const currency = product.currency || "EUR";
-  const schemaType = ALLOWED_SCHEMA_TYPES.includes(aiSeo?.schemaType || "") ? aiSeo!.schemaType! : "Product";
+  const schemaType = ALLOWED_SCHEMA_TYPES.includes(aiSeo?.schemaType || "")
+    ? aiSeo!.schemaType!
+    : "Product";
   // Título e descrição SEO do produto têm prioridade; a mesma regra serve o HTML antes do JavaScript.
-  const description = storeProductPageDescription(aiSeo?.seoDescription, product.short_description, aiSeo?.description, product.name);
+  const description = storeProductPageDescription(
+    aiSeo?.seoDescription,
+    product.short_description,
+    aiSeo?.description,
+    product.name,
+  );
   const seoTitle = aiSeo?.title?.trim() || "";
   const metaTitle = storeProductPageTitle(product.name, seoTitle, storeName);
   /** Título para partilha: o título SEO quando existe, senão o nome do produto. */
@@ -75,9 +113,9 @@ export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg,
 
   // Fichas incompletas (sem descrição própria ou sem imagem) não devem ser
   // indexadas nem emitir dados estruturados de produto — evita thin content.
-  const hasDescription = description !== product.name && description.trim().length >= 40;
+  const hasDescription =
+    description !== product.name && description.trim().length >= 40;
   const isComplete = hasDescription && !!primaryImage;
-
 
   // Build rich image array for JSON-LD
   const imageJsonLd = productImages?.length
@@ -103,29 +141,46 @@ export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg,
     ...(product.sku ? { sku: product.sku } : {}),
     ...(product.mpn?.trim() ? { mpn: product.mpn.trim() } : {}),
     ...(gtin ? { gtin } : {}),
-    ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
+    ...(product.brand
+      ? { brand: { "@type": "Brand", name: product.brand } }
+      : {}),
     ...(product.category ? { category: product.category } : {}),
     offers: {
       "@type": "Offer",
       price,
       priceCurrency: currency,
-      availability: schemaAvailability({ level: availabilityLevel ?? (isOutOfStock ? "out_of_stock" : "in_stock") }),
+      availability: schemaAvailability({
+        level:
+          availabilityLevel ?? (isOutOfStock ? "out_of_stock" : "in_stock"),
+      }),
       url: canonical,
     },
-    ...(reviewCount > 0 ? {
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: reviewAvg.toFixed(1),
-        reviewCount,
-      },
-    } : {}),
+    ...(reviewCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: reviewAvg.toFixed(1),
+            reviewCount,
+          },
+        }
+      : {}),
   };
 
   const breadcrumbItems: any[] = [
-    { "@type": "ListItem", position: 1, name: storeName, item: `${getPublicBaseUrl()}/store/${wsSlug}` },
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: storeName,
+      item: `${getPublicBaseUrl()}/store/${wsSlug}`,
+    },
   ];
   for (const c of categoryTrail) {
-    breadcrumbItems.push({ "@type": "ListItem", position: breadcrumbItems.length + 1, name: c.name, item: c.url });
+    breadcrumbItems.push({
+      "@type": "ListItem",
+      position: breadcrumbItems.length + 1,
+      name: c.name,
+      item: c.url,
+    });
   }
   breadcrumbItems.push({
     "@type": "ListItem",
@@ -181,20 +236,39 @@ export function ProductSeoHead({ product, storeName, wsSlug, pricing, reviewAvg,
       {primaryImage && <meta property="og:image:alt" content={primaryAlt} />}
       {primaryImage && <meta property="og:image:width" content="800" />}
       {primaryImage && <meta property="og:image:height" content="800" />}
-      {primaryImage && <meta property="og:image:type" content={primaryImage.endsWith(".png") ? "image/png" : "image/jpeg"} />}
+      {primaryImage && (
+        <meta
+          property="og:image:type"
+          content={primaryImage.endsWith(".png") ? "image/png" : "image/jpeg"}
+        />
+      )}
       <meta property="product:price:amount" content={price} />
       <meta property="product:price:currency" content={currency} />
-      {product.brand && <meta property="product:brand" content={product.brand} />}
-      {product.category && <meta property="product:category" content={product.category} />}
-      {product.sku && <meta property="product:retailer_item_id" content={product.sku} />}
+      {product.brand && (
+        <meta property="product:brand" content={product.brand} />
+      )}
+      {product.category && (
+        <meta property="product:category" content={product.category} />
+      )}
+      {product.sku && (
+        <meta property="product:retailer_item_id" content={product.sku} />
+      )}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={shareTitle} />
       <meta name="twitter:description" content={description} />
       {primaryImage && <meta name="twitter:image" content={primaryImage} />}
       {primaryImage && <meta name="twitter:image:alt" content={primaryAlt} />}
-      {isComplete && <script type="application/ld+json">{JSON.stringify(productJsonLd)}</script>}
-      <script type="application/ld+json">{JSON.stringify(breadcrumbJsonLd)}</script>
-      {faqJsonLd && <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>}
+      {isComplete && (
+        <script type="application/ld+json">
+          {JSON.stringify(productJsonLd)}
+        </script>
+      )}
+      <script type="application/ld+json">
+        {JSON.stringify(breadcrumbJsonLd)}
+      </script>
+      {faqJsonLd && (
+        <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
+      )}
     </Helmet>
   );
 }
