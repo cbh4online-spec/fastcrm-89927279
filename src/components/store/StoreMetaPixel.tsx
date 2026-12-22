@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "@/lib/router-compat";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
+import { readStoreConsent, storeConsentKey } from "@/lib/store/storeConsent";
 import {
   setStoreMetaTarget,
   trackStorePageView,
@@ -15,6 +16,12 @@ export function StoreMetaPixel({ workspaceId }: { workspaceId: string }) {
   const resolved = !!workspaceId && (isSuccess || isError);
 
   useEffect(() => watchStoreMetaConsent(), []);
+  // No domínio próprio entra-se por «/», onde o script do GA4 ainda não sabe de que loja é a resposta.
+  const consentKey = storeConsentKey(pathname);
+  useEffect(() => {
+    if (readStoreConsent()?.analytics !== true) return;
+    (window as unknown as { __fcLoadGA?: () => void }).__fcLoadGA?.();
+  }, [consentKey]);
   // Ao sair da loja, ou ao mudar de loja, deixa de medir com este pixel.
   useEffect(() => () => setStoreMetaTarget(undefined), [workspaceId]);
   useEffect(() => {

@@ -127,8 +127,18 @@ describe("medição da Meta por loja (SQL)", () => {
       value: 205.9,
       currency: "EUR",
       contents: [
-        { id: "AJ-HUB2", quantity: 2, item_price: 100 },
-        { id: "sem-ficha", quantity: 1, item_price: 5.9 },
+        {
+          id: "AJ-HUB2",
+          product_id: "00000000-0000-4000-8000-0000000000e1",
+          quantity: 2,
+          item_price: 100,
+        },
+        {
+          id: "sem-ficha",
+          product_id: "sem-ficha",
+          quantity: 1,
+          item_price: 5.9,
+        },
       ],
     });
     expect(await signal(2)).toEqual({ paid: false });

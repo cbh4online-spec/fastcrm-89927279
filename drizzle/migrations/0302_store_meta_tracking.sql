@@ -95,7 +95,8 @@ $function$;
 
 -- Sem dados pessoais. Só responde com valores nos 2 dias a seguir ao pagamento, o prazo em que a
 -- Meta reconhece o evento do browser e o do servidor como a mesma compra.
--- Os ids são os do catálogo (SKU do produto, senão o id), também quando a linha é de uma variante.
+-- `id` é o do catálogo da Meta (SKU do produto, senão o id), também quando a linha é de uma variante;
+-- `product_id` é o id usado no GA4 nos outros eventos.
 CREATE OR REPLACE FUNCTION public.get_store_order_purchase_signal(p_order_id uuid)
 RETURNS jsonb
 LANGUAGE sql
@@ -111,6 +112,7 @@ AS $function$
       'contents', coalesce((
         SELECT jsonb_agg(jsonb_build_object(
           'id', coalesce(nullif(btrim(p.sku), ''), i.item->>'product_id'),
+          'product_id', i.item->>'product_id',
           'quantity', coalesce((i.item->>'quantity')::numeric, 1),
           'item_price', coalesce((i.item->>'unit_price')::numeric, 0)
         ) ORDER BY i.pos)

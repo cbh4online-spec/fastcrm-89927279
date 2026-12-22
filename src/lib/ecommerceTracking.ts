@@ -31,9 +31,11 @@ function pushGA4(eventName: string, params: Record<string, unknown>) {
     if (readStoreConsent()?.analytics !== true) return;
     // A loja não carrega o Tag Manager do FastCRM: o evento vai direto ao GA4, se foi aceite.
     const w = window as unknown as {
+      __fcLoadGA?: () => void;
       __fcGALoaded?: boolean;
       gtag?: (...args: unknown[]) => void;
     };
+    w.__fcLoadGA?.(); // só carrega uma vez
     if (w.__fcGALoaded) w.gtag?.("event", eventName, params);
     return;
   }
