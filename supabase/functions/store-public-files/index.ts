@@ -6,11 +6,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { customDomainCandidates, isPlatformHost } from "../_shared/storeHost.ts";
+import { loadStoreCatalogue, STORE_FILES_COLUMNS } from "../_shared/storePublicFilesData.ts";
 import {
   buildStorePublicFile,
   STORE_PUBLIC_FILES,
-  type PublicFilesCategory,
-  type PublicFilesProduct,
   type PublicFilesStore,
 } from "../_shared/storePublicFiles.ts";
 
@@ -25,9 +24,6 @@ const QuerySchema = z.object({
 
 const text = (body: string, status: number, type = "text/plain; charset=utf-8", cache = "no-store") =>
   new Response(body, { status, headers: { ...corsHeaders, "Content-Type": type, "Cache-Control": cache } });
-
-const PAGE = 1000;
-const MAX_PRODUCTS = 50000;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -48,9 +44,7 @@ Deno.serve(async (req) => {
     const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
     const { data: stores, error: storeError } = await admin
       .from("store_settings")
-      .select(
-        "workspace_id, store_name, store_description, store_slug, custom_domain, prices_include_vat, vat_rate, seller_legal_name, seller_tax_id, seller_address, delivery_business_days, store_policies, business_page, product_page_config",
-      )
+      .select(STORE_FILES_COLUMNS)
       .in("custom_domain", customDomainCandidates(host))
       .order("created_at", { ascending: false })
       .limit(1);
@@ -58,37 +52,10 @@ Deno.serve(async (req) => {
     const store = (stores?.[0] ?? null) as PublicFilesStore | null;
     if (!store) return text("store not found", 404);
 
-    let categories: PublicFilesCategory[] = [];
-    const products: PublicFilesProduct[] = [];
-    if (file !== "robots.txt") {
-      const { data: cats, error: catError } = await admin
-        .from("product_categories")
-        .select("id, workspace_id, parent_id, name, position, store_visible, is_active")
-        .eq("workspace_id", store.workspace_id)
-        .order("id", { ascending: true })
-        .limit(5000);
-      if (catError) throw catError;
-      categories = (cats ?? []) as PublicFilesCategory[];
-
-      // Lidos como visitante anónimo: só entra o que a loja mostra (mesmas regras de acesso da loja).
-      const pub = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
-      for (let from = 0; from < MAX_PRODUCTS; from += PAGE) {
-        const { data, error } = await pub
-          .from("public_store_products")
-          .select(
-            "id, workspace_id, name, store_slug, short_description, images, updated_at, stock_status, track_stock, stock_quantity, stock_reserved, store_category_id, store_availability:metadata->store_availability",
-          )
-          .eq("workspace_id", store.workspace_id)
-          .eq("store_published", true)
-          .eq("status", "active")
-          .eq("ai_commerce_gate_blocked", false)
-          .order("id", { ascending: true })
-          .range(from, from + PAGE - 1);
-        if (error) throw error;
-        products.push(...((data ?? []) as PublicFilesProduct[]));
-        if (!data || data.length < PAGE) break;
-      }
-    }
+    const { categories, products } =
+      file === "robots.txt"
+        ? { categories: [], products: [] }
+        : await loadStoreCatalogue(admin, createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } }), store.workspace_id);
 
     const body = buildStorePublicFile(file, store, categories, products);
     if (body === null) return text("store not found", 404);

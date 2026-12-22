@@ -34,6 +34,7 @@ import { StoreLegalSettings } from "@/components/store-settings/sections/StoreLe
 import { useShippingMethods } from "@/hooks/useShippingMethods";
 import { validateSeller, sellerPayload, type SellerForm } from "@/lib/store/sellerInfo";
 import { StoreMetaPixelSettings } from "@/components/store/settings/StoreMetaPixelSettings";
+import { StoreHomeTitleSettings } from "@/components/store/settings/StoreHomeTitleSettings";
 import { StoreFaviconSettings } from "@/components/store/settings/StoreFaviconSettings";
 import { StoreThemeSettingsCard } from "@/components/store/settings/StoreThemeSettingsCard";
 import { StoreProductPageSettings } from "@/components/store/settings/StoreProductPageSettings";
@@ -273,6 +274,10 @@ export default function StoreSettingsPage() {
                 isGeneratingBanner={isGeneratingBanner}
                 isSuggestingColors={isSuggestingColors}
               />
+                <StoreHomeTitleSettings
+                  storeName={form.store_name}
+                  description={form.store_description}
+                />
                 <StoreFaviconSettings storeName={form.store_name} />
               <StoreThemeSettingsCard />
             </TabsContent>

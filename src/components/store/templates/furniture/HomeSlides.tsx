@@ -8,8 +8,8 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { Link, useSearchParams } from "@/lib/router-compat";
-import { withCategoryParam } from "@/lib/store/categoryUrlParam";
+import { Link } from "@/lib/router-compat";
+import { useStoreCategoryHref } from "@/hooks/store/useStoreCategoryHref";
 import {
   readableTextColor,
   type HeroSlide,
@@ -40,11 +40,11 @@ function SlideLink({
   label?: string | undefined;
   children?: ReactNode;
 }) {
-  const [params] = useSearchParams();
+  const categoryHref = useStoreCategoryHref();
   if (slide.linkType === "category") {
     return (
       <Link
-        to={`?${withCategoryParam(params, slide.linkValue).toString()}`}
+        to={categoryHref(slide.linkValue)}
         className={className}
         aria-label={label}
       >

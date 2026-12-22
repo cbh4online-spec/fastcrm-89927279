@@ -1,10 +1,17 @@
 import { useMemo, useState } from "react";
 import { StoreProductCard } from "@/components/store/StoreProductCard";
-import { StoreFilterSidebar, type StoreFilters } from "@/components/store/StoreFilterSidebar";
+import {
+  StoreFilterSidebar,
+  type StoreFilters,
+} from "@/components/store/StoreFilterSidebar";
 import { StoreRecentlyViewed } from "@/components/store/sections/StoreRecentlyViewed";
 import { StoreFaqSection } from "@/components/store/sections/StoreFaqSection";
 import { StoreTrustStrip } from "@/components/store/StoreTrustStrip";
-import { StoreCatalogToolbar, type CatalogDensity, type CatalogViewMode } from "./StoreCatalogToolbar";
+import {
+  StoreCatalogToolbar,
+  type CatalogDensity,
+  type CatalogViewMode,
+} from "./StoreCatalogToolbar";
 import { StoreActiveFilterChips } from "./StoreActiveFilterChips";
 import { StoreCatalogBreadcrumbs } from "./StoreCatalogBreadcrumbs";
 import { StoreCatalogEmptyState } from "./StoreCatalogEmptyState";
@@ -84,10 +91,16 @@ export function StoreCatalogSection({
 
   const maxPrice = useMemo(() => {
     if (allProducts.length === 0) return 500;
-    return Math.ceil(Math.max(...allProducts.map((p) => p.base_price || 0)) / 10) * 10;
+    return (
+      Math.ceil(Math.max(...allProducts.map((p) => p.base_price || 0)) / 10) *
+      10
+    );
   }, [allProducts]);
 
-  const categoryHit = useMemo(() => findMenuCategory(categories, filters.categoryId), [categories, filters.categoryId]);
+  const categoryHit = useMemo(
+    () => findMenuCategory(categories, filters.categoryId),
+    [categories, filters.categoryId],
+  );
   const categoryName = categoryHit?.category.name || null;
 
   const gridClass =
@@ -97,12 +110,18 @@ export function StoreCatalogSection({
 
   return (
     <>
-      <section id="products-section" className="container mx-auto px-4 py-8 md:py-12">
+      <section
+        id="products-section"
+        className="container mx-auto px-4 py-8 md:py-12"
+      >
         <StoreCatalogBreadcrumbs
           wsSlug={wsSlug}
           storeName={storeName}
           categoryName={categoryName}
-          categoryPath={categoryHit?.path.map((c) => ({ id: c.id, name: c.name }))}
+          categoryPath={categoryHit?.path.map((c) => ({
+            id: c.id,
+            name: c.name,
+          }))}
           search={search || undefined}
         />
 
@@ -123,6 +142,12 @@ export function StoreCatalogSection({
           )}
 
           <div className="flex-1 min-w-0">
+            {categoryName && (
+              <h1 className="text-2xl font-bold text-foreground mb-4">
+                {categoryName}
+              </h1>
+            )}
+
             <StoreCatalogToolbar
               total={displayTotal}
               filters={filters}
@@ -144,8 +169,14 @@ export function StoreCatalogSection({
             {categoryHit && (
               <StoreSubcategoryChips
                 category={categoryHit.category}
-                parent={categoryHit.path.length > 1 ? categoryHit.path[categoryHit.path.length - 2] : undefined}
-                onSelect={(id) => onFiltersChange({ ...filters, categoryId: id })}
+                parent={
+                  categoryHit.path.length > 1
+                    ? categoryHit.path[categoryHit.path.length - 2]
+                    : undefined
+                }
+                onSelect={(id) =>
+                  onFiltersChange({ ...filters, categoryId: id })
+                }
               />
             )}
 
@@ -183,7 +214,9 @@ export function StoreCatalogSection({
               <StoreCatalogEmptyState
                 search={search || undefined}
                 isFiltering={isFiltering}
-                onClearFilters={() => onFiltersChange({ sortBy: filters.sortBy })}
+                onClearFilters={() =>
+                  onFiltersChange({ sortBy: filters.sortBy })
+                }
                 onClearSearch={onClearSearch}
                 suggestions={allProducts}
                 wsSlug={wsSlug}
@@ -191,14 +224,17 @@ export function StoreCatalogSection({
               />
             ) : (
               <>
-                {categoryName && (
-                  <h2 className="text-2xl font-bold text-foreground mb-6">{categoryName}</h2>
-                )}
                 {!isFiltering && (
-                  <h2 className="text-2xl font-bold text-foreground mb-6">Todo o Catálogo</h2>
+                  <h2 className="text-2xl font-bold text-foreground mb-6">
+                    Todo o Catálogo
+                  </h2>
                 )}
 
-                <div className={cn(viewMode === "list" ? "flex flex-col gap-3" : gridClass)}>
+                <div
+                  className={cn(
+                    viewMode === "list" ? "flex flex-col gap-3" : gridClass,
+                  )}
+                >
                   {products.map((product, index) =>
                     viewMode === "list" ? (
                       <StoreProductListRow
@@ -236,7 +272,11 @@ export function StoreCatalogSection({
 
                 {hasNextPage && !isFetchingNextPage && (
                   <div className="flex justify-center py-6">
-                    <Button variant="outline" className="rounded-full" onClick={() => fetchNextPage()}>
+                    <Button
+                      variant="outline"
+                      className="rounded-full"
+                      onClick={() => fetchNextPage()}
+                    >
                       Carregar mais
                     </Button>
                   </div>

@@ -1,6 +1,7 @@
 import { Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { ChevronRight } from "lucide-react";
+import { useStoreCategoryHref } from "@/hooks/store/useStoreCategoryHref";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 
 interface StoreCatalogBreadcrumbsProps {
@@ -22,16 +23,42 @@ export function StoreCatalogBreadcrumbs({
   const base = `${getPublicBaseUrl()}/store/${wsSlug}`;
   const current = search ? `Pesquisa: ${search}` : categoryName || null;
   // Categorias acima da atual (só sem pesquisa), com link para cada uma.
-  const ancestors = !search && categoryPath && categoryPath.length > 1 ? categoryPath.slice(0, -1) : [];
-  const categoryUrl = (id: string) => `${base}?category=${encodeURIComponent(id)}`;
+  const ancestors =
+    !search && categoryPath && categoryPath.length > 1
+      ? categoryPath.slice(0, -1)
+      : [];
+  const categoryHref = useStoreCategoryHref();
+  const currentId =
+    !search && categoryPath?.length
+      ? categoryPath[categoryPath.length - 1]!.id
+      : null;
+  // Nos dados estruturados vai só o endereço da categoria, sem a pesquisa nem outros parâmetros.
+  const categoryUrl = (id: string) => {
+    const href = categoryHref(id);
+    return `${getPublicBaseUrl()}${href.includes("/categoria/") ? href.split("?")[0] : `/store/${wsSlug}?category=${encodeURIComponent(id)}`}`;
+  };
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: storeName, item: base },
-      ...ancestors.map((c, i) => ({ "@type": "ListItem", position: i + 2, name: c.name, item: categoryUrl(c.id) })),
-      ...(current ? [{ "@type": "ListItem", position: ancestors.length + 2, name: current, item: base }] : []),
+      ...ancestors.map((c, i) => ({
+        "@type": "ListItem",
+        position: i + 2,
+        name: c.name,
+        item: categoryUrl(c.id),
+      })),
+      ...(current
+        ? [
+            {
+              "@type": "ListItem",
+              position: ancestors.length + 2,
+              name: current,
+              item: currentId ? categoryUrl(currentId) : base,
+            },
+          ]
+        : []),
     ],
   };
 
@@ -40,20 +67,31 @@ export function StoreCatalogBreadcrumbs({
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
-      <nav aria-label="Navegação estrutural" className="flex items-center gap-1 text-xs text-muted-foreground mb-3">
-        <Link to={`/store/${wsSlug}`} className="hover:text-foreground transition-colors">
+      <nav
+        aria-label="Navegação estrutural"
+        className="flex items-center gap-1 text-xs text-muted-foreground mb-3"
+      >
+        <Link
+          to={`/store/${wsSlug}`}
+          className="hover:text-foreground transition-colors"
+        >
           {storeName}
         </Link>
         <ChevronRight className="h-3 w-3" />
         {ancestors.map((c) => (
           <span key={c.id} className="flex items-center gap-1">
-            <Link to={`/store/${wsSlug}?category=${encodeURIComponent(c.id)}`} className="hover:text-foreground transition-colors">
+            <Link
+              to={categoryHref(c.id)}
+              className="hover:text-foreground transition-colors"
+            >
               {c.name}
             </Link>
             <ChevronRight className="h-3 w-3" />
           </span>
         ))}
-        <span className="text-foreground font-medium">{current || "Catálogo"}</span>
+        <span className="text-foreground font-medium">
+          {current || "Catálogo"}
+        </span>
       </nav>
     </>
   );

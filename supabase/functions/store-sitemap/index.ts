@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { buildStoreSitemapXml, storePublicBase, type PublicFilesStore } from "../_shared/storePublicFiles.ts";
+import { loadStoreCatalogue, STORE_FILES_COLUMNS } from "../_shared/storePublicFilesData.ts";
 import { storeBaseUrl } from "../_shared/storeSitemap.ts";
 import { isOutOfStock } from "../_shared/storeProductFeed.ts";
 
@@ -27,12 +29,26 @@ Deno.serve(async (req) => {
     // A loja é identificada pelo slug da loja (store_settings), não pelo slug do workspace.
     const { data: store } = await supabase
       .from("store_settings")
-      .select("workspace_id, store_slug, custom_domain, hide_out_of_stock")
+      .select(`${STORE_FILES_COLUMNS}, hide_out_of_stock`)
       .eq("store_slug", workspaceSlug)
       .maybeSingle();
 
     if (!store) {
       return new Response("Store not found", { status: 404, headers: corsHeaders });
+    }
+
+    // Loja com domínio próprio: o mesmo sitemap que store-public-files (com categorias).
+    const ownStore = store as unknown as PublicFilesStore;
+    if (storePublicBase(ownStore)) {
+      const pub = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false } });
+      const { categories, products } = await loadStoreCatalogue(supabase, pub, ownStore.workspace_id);
+      return new Response(buildStoreSitemapXml(ownStore, categories, products), {
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/xml; charset=utf-8",
+          "Cache-Control": "public, max-age=3600",
+        },
+      });
     }
 
     // Produtos publicados; sem stock ficam fora quando a loja os esconde.
@@ -63,11 +79,6 @@ Deno.serve(async (req) => {
     <loc>${storeBase}</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>${storeBase}/wishlist</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.3</priority>
   </url>`;
 
     if (products) {

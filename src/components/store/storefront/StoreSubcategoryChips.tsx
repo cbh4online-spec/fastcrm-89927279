@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { Link } from "@/lib/router-compat";
+import { useStoreCategoryHref } from "@/hooks/store/useStoreCategoryHref";
 import { cn } from "@/lib/utils";
 import type { MenuCategory } from "@/lib/store/categoryTree";
 
@@ -23,6 +25,7 @@ export function StoreSubcategoryChips({
   const own = category.children || [];
   const group = own.length ? category : parent;
   const items = own.length ? own : parent?.children || [];
+  const categoryHref = useStoreCategoryHref();
   const rowRef = useRef<HTMLDivElement>(null);
 
   // No telemóvel a linha desliza na horizontal: centra a subcategoria escolhida
@@ -50,6 +53,7 @@ export function StoreSubcategoryChips({
       >
         <Chip
           active={category.id === group.id}
+          href={categoryHref(group.id)}
           onClick={() => onSelect(group.id)}
         >
           Tudo em {group.name}
@@ -61,6 +65,7 @@ export function StoreSubcategoryChips({
           <Chip
             key={sub.id}
             active={sub.id === category.id}
+            href={categoryHref(sub.id)}
             onClick={() => onSelect(sub.id)}
           >
             {sub.name}
@@ -76,17 +81,25 @@ export function StoreSubcategoryChips({
 
 function Chip({
   active,
+  href,
   onClick,
   children,
 }: {
   active: boolean;
+  href: string;
   onClick: () => void;
   children: React.ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    <Link
+      to={href}
+      // Clique normal: muda de categoria sem perder os filtros. Abrir noutro separador usa o endereço.
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+          return;
+        e.preventDefault();
+        onClick();
+      }}
       aria-current={active ? "true" : undefined}
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs transition-colors",
@@ -96,7 +109,7 @@ function Chip({
       )}
     >
       {children}
-    </button>
+    </Link>
   );
 }
 

@@ -228,9 +228,14 @@ describe("Template Casa & Mobiliário (loja pública)", () => {
       />,
     );
     const headings = screen
-      .getAllByRole("heading", { level: 2 })
+      .getAllByRole("heading")
+      .filter((h) => /^H[12]$/.test(h.tagName))
       .map((h) => h.textContent);
     expect(headings).toEqual(["Em destaque", "Loja A"]);
+    // O nome da loja é o título principal da página.
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Loja A" }),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Categorias populares")).toBeNull();
   });
 
@@ -300,7 +305,8 @@ describe("Template Casa & Mobiliário (loja pública)", () => {
       />,
     );
     const headings = screen
-      .getAllByRole("heading", { level: 2 })
+      .getAllByRole("heading")
+      .filter((h) => /^H[12]$/.test(h.tagName))
       .map((h) => h.textContent);
     expect(headings).toEqual(["Vigia", "Mais vendidos", "Marcas"]);
     expect(screen.getByText("Hub 2 Plus")).toBeInTheDocument();

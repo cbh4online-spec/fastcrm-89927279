@@ -673,6 +673,7 @@ import { Route as PartnerProtectedContentCheckoutIndexRouteImport } from './rout
 import { Route as PartnerProtectedContentDashboardIndexRouteImport } from './routes/partner/_protected/_content/dashboard/index'
 import { Route as PartnerProtectedContentOrdersIndexRouteImport } from './routes/partner/_protected/_content/orders/index'
 import { Route as StoreWorkspaceSlugCatalogCatalogSlugIndexRouteImport } from './routes/store/$workspaceSlug/catalog/$catalogSlug/index'
+import { Route as StoreWorkspaceSlugCategoriaCategorySlugIndexRouteImport } from './routes/store/$workspaceSlug/categoria/$categorySlug/index'
 import { Route as StoreWorkspaceSlugOrderOrderIdIndexRouteImport } from './routes/store/$workspaceSlug/order/$orderId/index'
 import { Route as StoreWorkspaceSlugProductProductIdIndexRouteImport } from './routes/store/$workspaceSlug/product/$productId/index'
 import { Route as StoreWorkspaceSlugRecoverTokenIndexRouteImport } from './routes/store/$workspaceSlug/recover/$token/index'
@@ -4530,6 +4531,12 @@ const StoreWorkspaceSlugCatalogCatalogSlugIndexRoute =
     path: '/catalog/$catalogSlug/',
     getParentRoute: () => StoreWorkspaceSlugRouteRoute,
   } as any)
+const StoreWorkspaceSlugCategoriaCategorySlugIndexRoute =
+  StoreWorkspaceSlugCategoriaCategorySlugIndexRouteImport.update({
+    id: '/categoria/$categorySlug/',
+    path: '/categoria/$categorySlug/',
+    getParentRoute: () => StoreWorkspaceSlugRouteRoute,
+  } as any)
 const StoreWorkspaceSlugOrderOrderIdIndexRoute =
   StoreWorkspaceSlugOrderOrderIdIndexRouteImport.update({
     id: '/order/$orderId/',
@@ -5486,6 +5493,7 @@ export interface FileRoutesByFullPath {
   '/partner/dashboard/': typeof PartnerProtectedContentDashboardIndexRoute
   '/partner/orders/': typeof PartnerProtectedContentOrdersIndexRoute
   '/store/$workspaceSlug/catalog/$catalogSlug/': typeof StoreWorkspaceSlugCatalogCatalogSlugIndexRoute
+  '/store/$workspaceSlug/categoria/$categorySlug/': typeof StoreWorkspaceSlugCategoriaCategorySlugIndexRoute
   '/store/$workspaceSlug/order/$orderId/': typeof StoreWorkspaceSlugOrderOrderIdIndexRoute
   '/store/$workspaceSlug/product/$productId/': typeof StoreWorkspaceSlugProductProductIdIndexRoute
   '/store/$workspaceSlug/recover/$token/': typeof StoreWorkspaceSlugRecoverTokenIndexRoute
@@ -6193,6 +6201,7 @@ export interface FileRoutesByTo {
   '/partner/dashboard': typeof PartnerProtectedContentDashboardIndexRoute
   '/partner/orders': typeof PartnerProtectedContentOrdersIndexRoute
   '/store/$workspaceSlug/catalog/$catalogSlug': typeof StoreWorkspaceSlugCatalogCatalogSlugIndexRoute
+  '/store/$workspaceSlug/categoria/$categorySlug': typeof StoreWorkspaceSlugCategoriaCategorySlugIndexRoute
   '/store/$workspaceSlug/order/$orderId': typeof StoreWorkspaceSlugOrderOrderIdIndexRoute
   '/store/$workspaceSlug/product/$productId': typeof StoreWorkspaceSlugProductProductIdIndexRoute
   '/store/$workspaceSlug/recover/$token': typeof StoreWorkspaceSlugRecoverTokenIndexRoute
@@ -6909,6 +6918,7 @@ export interface FileRoutesById {
   '/partner/_protected/_content/dashboard/': typeof PartnerProtectedContentDashboardIndexRoute
   '/partner/_protected/_content/orders/': typeof PartnerProtectedContentOrdersIndexRoute
   '/store/$workspaceSlug/catalog/$catalogSlug/': typeof StoreWorkspaceSlugCatalogCatalogSlugIndexRoute
+  '/store/$workspaceSlug/categoria/$categorySlug/': typeof StoreWorkspaceSlugCategoriaCategorySlugIndexRoute
   '/store/$workspaceSlug/order/$orderId/': typeof StoreWorkspaceSlugOrderOrderIdIndexRoute
   '/store/$workspaceSlug/product/$productId/': typeof StoreWorkspaceSlugProductProductIdIndexRoute
   '/store/$workspaceSlug/recover/$token/': typeof StoreWorkspaceSlugRecoverTokenIndexRoute
@@ -7622,6 +7632,7 @@ export interface FileRouteTypes {
     | '/partner/dashboard/'
     | '/partner/orders/'
     | '/store/$workspaceSlug/catalog/$catalogSlug/'
+    | '/store/$workspaceSlug/categoria/$categorySlug/'
     | '/store/$workspaceSlug/order/$orderId/'
     | '/store/$workspaceSlug/product/$productId/'
     | '/store/$workspaceSlug/recover/$token/'
@@ -8329,6 +8340,7 @@ export interface FileRouteTypes {
     | '/partner/dashboard'
     | '/partner/orders'
     | '/store/$workspaceSlug/catalog/$catalogSlug'
+    | '/store/$workspaceSlug/categoria/$categorySlug'
     | '/store/$workspaceSlug/order/$orderId'
     | '/store/$workspaceSlug/product/$productId'
     | '/store/$workspaceSlug/recover/$token'
@@ -9044,6 +9056,7 @@ export interface FileRouteTypes {
     | '/partner/_protected/_content/dashboard/'
     | '/partner/_protected/_content/orders/'
     | '/store/$workspaceSlug/catalog/$catalogSlug/'
+    | '/store/$workspaceSlug/categoria/$categorySlug/'
     | '/store/$workspaceSlug/order/$orderId/'
     | '/store/$workspaceSlug/product/$productId/'
     | '/store/$workspaceSlug/recover/$token/'
@@ -13822,6 +13835,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreWorkspaceSlugCatalogCatalogSlugIndexRouteImport
       parentRoute: typeof StoreWorkspaceSlugRouteRoute
     }
+    '/store/$workspaceSlug/categoria/$categorySlug/': {
+      id: '/store/$workspaceSlug/categoria/$categorySlug/'
+      path: '/categoria/$categorySlug'
+      fullPath: '/store/$workspaceSlug/categoria/$categorySlug/'
+      preLoaderRoute: typeof StoreWorkspaceSlugCategoriaCategorySlugIndexRouteImport
+      parentRoute: typeof StoreWorkspaceSlugRouteRoute
+    }
     '/store/$workspaceSlug/order/$orderId/': {
       id: '/store/$workspaceSlug/order/$orderId/'
       path: '/order/$orderId'
@@ -15620,6 +15640,7 @@ interface StoreWorkspaceSlugRouteRouteChildren {
   StoreWorkspaceSlugTermsIndexRoute: typeof StoreWorkspaceSlugTermsIndexRoute
   StoreWorkspaceSlugWishlistIndexRoute: typeof StoreWorkspaceSlugWishlistIndexRoute
   StoreWorkspaceSlugCatalogCatalogSlugIndexRoute: typeof StoreWorkspaceSlugCatalogCatalogSlugIndexRoute
+  StoreWorkspaceSlugCategoriaCategorySlugIndexRoute: typeof StoreWorkspaceSlugCategoriaCategorySlugIndexRoute
   StoreWorkspaceSlugOrderOrderIdIndexRoute: typeof StoreWorkspaceSlugOrderOrderIdIndexRoute
   StoreWorkspaceSlugProductProductIdIndexRoute: typeof StoreWorkspaceSlugProductProductIdIndexRoute
   StoreWorkspaceSlugRecoverTokenIndexRoute: typeof StoreWorkspaceSlugRecoverTokenIndexRoute
@@ -15647,6 +15668,8 @@ const StoreWorkspaceSlugRouteRouteChildren: StoreWorkspaceSlugRouteRouteChildren
     StoreWorkspaceSlugWishlistIndexRoute: StoreWorkspaceSlugWishlistIndexRoute,
     StoreWorkspaceSlugCatalogCatalogSlugIndexRoute:
       StoreWorkspaceSlugCatalogCatalogSlugIndexRoute,
+    StoreWorkspaceSlugCategoriaCategorySlugIndexRoute:
+      StoreWorkspaceSlugCategoriaCategorySlugIndexRoute,
     StoreWorkspaceSlugOrderOrderIdIndexRoute:
       StoreWorkspaceSlugOrderOrderIdIndexRoute,
     StoreWorkspaceSlugProductProductIdIndexRoute:

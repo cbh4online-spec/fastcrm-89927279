@@ -1,7 +1,10 @@
 import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 import { formatStoreTitle } from "@/lib/store/displayTitle";
 import { findStoreProductIdsByTag } from "@/hooks/store/useStoreProductTags";
-import { sortRecommended, type RankableProduct } from "@/lib/store/recommendedRank";
+import {
+  sortRecommended,
+  type RankableProduct,
+} from "@/lib/store/recommendedRank";
 import { useMemo } from "react";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +18,7 @@ import {
   visibleCategoryIds,
   type CategoryNode,
 } from "@/lib/store/categoryTree";
+import { storeCategorySlugs } from "@/lib/store/storeCategoryPath";
 import { groupBrandFacets, type BrandFacet } from "@/lib/store/brandFacets";
 import {
   HOME_LIST_CANDIDATES,
@@ -124,15 +128,23 @@ type VariantSearchMatch = { product_id: string; sku: string | null };
  * Devolve os IDs por relevância (SKU exato primeiro). `null` = pesquisa indisponível, e a
  * loja volta ao filtro por frase inteira em vez de ficar sem resultados.
  */
-async function searchStoreProductIds(workspaceId: string | undefined, term: string): Promise<string[] | null> {
+async function searchStoreProductIds(
+  workspaceId: string | undefined,
+  term: string,
+): Promise<string[] | null> {
   if (!workspaceId || !term) return null;
   try {
-    const { rows: data } = await fetchAllRows<{ product_id: string }>((withCount) =>
-      (supabase as any).rpc("search_public_store_products", {
-        p_workspace_id: workspaceId,
-        p_term: term,
-        p_limit: null,
-      }, withCount ? { count: "exact" } : undefined),
+    const { rows: data } = await fetchAllRows<{ product_id: string }>(
+      (withCount) =>
+        (supabase as any).rpc(
+          "search_public_store_products",
+          {
+            p_workspace_id: workspaceId,
+            p_term: term,
+            p_limit: null,
+          },
+          withCount ? { count: "exact" } : undefined,
+        ),
       { key: (row) => row.product_id },
     );
     return (data as Array<{ product_id?: unknown }>)
@@ -143,12 +155,21 @@ async function searchStoreProductIds(workspaceId: string | undefined, term: stri
   }
 }
 
-function sortBySearchRank<T extends { id: string }>(rows: T[], rankedIds: string[]): T[] {
+function sortBySearchRank<T extends { id: string }>(
+  rows: T[],
+  rankedIds: string[],
+): T[] {
   const position = new Map(rankedIds.map((id, index) => [id, index]));
-  return [...rows].sort((a, b) => (position.get(a.id) ?? Infinity) - (position.get(b.id) ?? Infinity));
+  return [...rows].sort(
+    (a, b) =>
+      (position.get(a.id) ?? Infinity) - (position.get(b.id) ?? Infinity),
+  );
 }
 
-async function findVariantReferences(workspaceId: string | undefined, search?: string): Promise<VariantSearchMatch[]> {
+async function findVariantReferences(
+  workspaceId: string | undefined,
+  search?: string,
+): Promise<VariantSearchMatch[]> {
   const normalizedSearch = normalizeStorefrontSearchTerm(search);
   if (!workspaceId || !normalizedSearch) return [];
 
@@ -164,12 +185,22 @@ async function findVariantReferences(workspaceId: string | undefined, search?: s
   return (data || []) as VariantSearchMatch[];
 }
 
-function addMatchedReferences(products: StoreProduct[], search: string | undefined, variants: VariantSearchMatch[]) {
-  const variantByProduct = new Map(variants.map((variant) => [variant.product_id, variant.sku]));
+function addMatchedReferences(
+  products: StoreProduct[],
+  search: string | undefined,
+  variants: VariantSearchMatch[],
+) {
+  const variantByProduct = new Map(
+    variants.map((variant) => [variant.product_id, variant.sku]),
+  );
   return products.map((product) => ({
     ...product,
     matched_reference: search
-      ? getMatchingProductReference(product, search, variantByProduct.get(product.id))
+      ? getMatchingProductReference(
+          product,
+          search,
+          variantByProduct.get(product.id),
+        )
       : null,
   }));
 }
@@ -185,16 +216,26 @@ type PublicCategoryRow = CategoryNode & {
 
 /** Árvore pública (RPC sem campos de custo/admin), limitada ao workspace. */
 const TREE_TTL_MS = 5 * 60 * 1000;
-const treeCache = new Map<string, { at: number; promise: Promise<PublicCategoryRow[]> }>();
-async function fetchPublicCategoryTree(workspaceId: string): Promise<PublicCategoryRow[]> {
+const treeCache = new Map<
+  string,
+  { at: number; promise: Promise<PublicCategoryRow[]> }
+>();
+async function fetchPublicCategoryTree(
+  workspaceId: string,
+): Promise<PublicCategoryRow[]> {
   // Partilha a mesma leitura entre menu, filtros e cada página do catálogo
   // (antes: 1 chamada por consulta). Erros não ficam em cache.
   const hit = treeCache.get(workspaceId);
   if (hit && Date.now() - hit.at < TREE_TTL_MS) return hit.promise;
   const promise = (async () => {
-    const { data, error } = await (supabase as any).rpc("get_public_store_category_tree", { p_workspace_id: workspaceId });
+    const { data, error } = await (supabase as any).rpc(
+      "get_public_store_category_tree",
+      { p_workspace_id: workspaceId },
+    );
     if (error) throw error;
-    return ((data || []) as PublicCategoryRow[]).filter((c) => c.workspace_id === workspaceId);
+    return ((data || []) as PublicCategoryRow[]).filter(
+      (c) => c.workspace_id === workspaceId,
+    );
   })();
   treeCache.set(workspaceId, { at: Date.now(), promise });
   promise.catch(() => treeCache.delete(workspaceId));
@@ -202,7 +243,10 @@ async function fetchPublicCategoryTree(workspaceId: string): Promise<PublicCateg
 }
 
 /** IDs a filtrar: categoria pedida + descendentes (raiz inclui filhos; filho oculto só o seu ramo). */
-async function resolveCategoryFilterIds(workspaceId: string, categoryId: string): Promise<string[]> {
+async function resolveCategoryFilterIds(
+  workspaceId: string,
+  categoryId: string,
+): Promise<string[]> {
   const tree = await fetchPublicCategoryTree(workspaceId);
   if (!tree.some((c) => c.id === categoryId)) return [categoryId];
   return descendantIds(tree, categoryId);
@@ -212,80 +256,132 @@ async function resolveCategoryFilterIds(workspaceId: string, categoryId: string)
 const STORE_LIST_SELECT: string =
   "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, barcode, saft_product_code, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, created_at, workspace_id, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, store_options:metadata->store_options, store_availability:metadata->store_availability";
 
-export function useStoreProducts({ workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy, limit }: UseStoreProductsOptions) {
+export function useStoreProducts({
+  workspaceId,
+  categoryId,
+  category,
+  search,
+  featured,
+  minPrice,
+  maxPrice,
+  sortBy,
+  limit,
+}: UseStoreProductsOptions) {
   return useQuery({
-    queryKey: ["store-products", workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy, limit],
+    queryKey: [
+      "store-products",
+      workspaceId,
+      categoryId,
+      category,
+      search,
+      featured,
+      minPrice,
+      maxPrice,
+      sortBy,
+      limit,
+    ],
     queryFn: async () => {
       const normalizedSearch = normalizeStorefrontSearchTerm(search);
-      const variantMatches = await findVariantReferences(workspaceId, normalizedSearch);
-      const rankedIds = normalizedSearch ? await searchStoreProductIds(workspaceId, normalizedSearch) : null;
+      const variantMatches = await findVariantReferences(
+        workspaceId,
+        normalizedSearch,
+      );
+      const rankedIds = normalizedSearch
+        ? await searchStoreProductIds(workspaceId, normalizedSearch)
+        : null;
       if (rankedIds && rankedIds.length === 0) return [];
-      const tagMatchIds = rankedIds ? [] : await findStoreProductIdsByTag(workspaceId, normalizedSearch);
+      const tagMatchIds = rankedIds
+        ? []
+        : await findStoreProductIdsByTag(workspaceId, normalizedSearch);
       // Com pesquisa e sem ordenação escolhida, a ordem é a relevância (SKU exato primeiro).
       const byRelevance = !!rankedIds && !sortBy;
-      const categoryIds = categoryId ? await resolveCategoryFilterIds(workspaceId!, categoryId) : null;
+      const categoryIds = categoryId
+        ? await resolveCategoryFilterIds(workspaceId!, categoryId)
+        : null;
       const buildQuery = (ids: string[] | null, withCount = false) => {
-      let query = publicStoreProducts()
-        .select(STORE_LIST_SELECT, withCount ? { count: "exact" } : undefined)
-        .eq("workspace_id", workspaceId!)
-        .eq("store_published", true)
-        .eq("ai_commerce_gate_blocked", false)
-        .eq("status", "active");
+        let query = publicStoreProducts()
+          .select(STORE_LIST_SELECT, withCount ? { count: "exact" } : undefined)
+          .eq("workspace_id", workspaceId!)
+          .eq("store_published", true)
+          .eq("ai_commerce_gate_blocked", false)
+          .eq("status", "active");
 
-      if (categoryIds) {
-        query = query.in("store_category_id", categoryIds);
-      } else if (category) {
-        query = query.eq("category", category);
-      }
+        if (categoryIds) {
+          query = query.in("store_category_id", categoryIds);
+        } else if (category) {
+          query = query.eq("category", category);
+        }
 
-      if (ids) {
-        query = query.in("id", ids);
-      } else if (normalizedSearch) {
-        query = query.or(buildStorefrontProductSearchFilter(normalizedSearch, [...new Set([...variantMatches.map((match) => match.product_id), ...tagMatchIds])]));
-      }
+        if (ids) {
+          query = query.in("id", ids);
+        } else if (normalizedSearch) {
+          query = query.or(
+            buildStorefrontProductSearchFilter(normalizedSearch, [
+              ...new Set([
+                ...variantMatches.map((match) => match.product_id),
+                ...tagMatchIds,
+              ]),
+            ]),
+          );
+        }
 
-      if (featured) {
-        query = query.eq("store_featured", true);
-      }
+        if (featured) {
+          query = query.eq("store_featured", true);
+        }
 
-      if (minPrice !== undefined) {
-        query = query.gte("base_price", minPrice);
-      }
-      if (maxPrice !== undefined) {
-        query = query.lte("base_price", maxPrice);
-      }
+        if (minPrice !== undefined) {
+          query = query.gte("base_price", minPrice);
+        }
+        if (maxPrice !== undefined) {
+          query = query.lte("base_price", maxPrice);
+        }
 
-      // Sorting
-      if (sortBy === "price_asc") {
-        query = query.order("base_price", { ascending: true });
-      } else if (sortBy === "price_desc") {
-        query = query.order("base_price", { ascending: false });
-      } else if (sortBy === "newest") {
-        query = query.order("created_at", { ascending: false });
-      } else {
-        query = query.order("store_sort_order", { ascending: true }).order("name", { ascending: true });
-      }
+        // Sorting
+        if (sortBy === "price_asc") {
+          query = query.order("base_price", { ascending: true });
+        } else if (sortBy === "price_desc") {
+          query = query.order("base_price", { ascending: false });
+        } else if (sortBy === "newest") {
+          query = query.order("created_at", { ascending: false });
+        } else {
+          query = query
+            .order("store_sort_order", { ascending: true })
+            .order("name", { ascending: true });
+        }
 
-      return query.order("id", { ascending: true });
+        return query.order("id", { ascending: true });
       };
       let rows: StoreProduct[] = [];
       for (const ids of rankedIds ? chunk(rankedIds, 100) : [null]) {
-        const result = await fetchAllRows<StoreProduct>((withCount) => buildQuery(ids, withCount));
+        const result = await fetchAllRows<StoreProduct>((withCount) =>
+          buildQuery(ids, withCount),
+        );
         rows.push(...result.rows);
       }
       if (byRelevance) {
         rows = sortBySearchRank(rows, rankedIds);
       } else if (rankedIds) {
         rows.sort((a, b) => {
-          const delta = sortBy === "price_asc" ? a.base_price - b.base_price
-            : sortBy === "price_desc" ? b.base_price - a.base_price
-            : sortBy === "newest" ? (b.created_at ?? "").localeCompare(a.created_at ?? "")
-            : (a.store_sort_order ?? Infinity) - (b.store_sort_order ?? Infinity);
-          return (Number.isNaN(delta) ? 0 : delta) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
+          const delta =
+            sortBy === "price_asc"
+              ? a.base_price - b.base_price
+              : sortBy === "price_desc"
+                ? b.base_price - a.base_price
+                : sortBy === "newest"
+                  ? (b.created_at ?? "").localeCompare(a.created_at ?? "")
+                  : (a.store_sort_order ?? Infinity) -
+                    (b.store_sort_order ?? Infinity);
+          return (
+            (Number.isNaN(delta) ? 0 : delta) ||
+            a.name.localeCompare(b.name) ||
+            a.id.localeCompare(b.id)
+          );
         });
       }
       if (limit) rows = rows.slice(0, limit);
-      return withDisplayTitles(addMatchedReferences(rows, normalizedSearch, variantMatches));
+      return withDisplayTitles(
+        addMatchedReferences(rows, normalizedSearch, variantMatches),
+      );
     },
     enabled: !!workspaceId,
   });
@@ -293,7 +389,9 @@ export function useStoreProducts({ workspaceId, categoryId, category, search, fe
 
 const PAGE_SIZE = 12;
 
-function withDisplayTitles<T extends { name?: string | null | undefined }>(list: T[]): T[] {
+function withDisplayTitles<T extends { name?: string | null | undefined }>(
+  list: T[],
+): T[] {
   return list.map((p) => ({ ...p, name: formatStoreTitle(p.name) }));
 }
 
@@ -303,24 +401,57 @@ export interface InfiniteStoreProductsOptions extends UseStoreProductsOptions {
   attributes?: AttributeFilters | undefined;
 }
 
-const FULL_SELECT = "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, barcode, saft_product_code, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, created_at, workspace_id, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, brand, store_options:metadata->store_options, store_availability:metadata->store_availability";
+const FULL_SELECT =
+  "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, barcode, saft_product_code, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, created_at, workspace_id, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, brand, store_options:metadata->store_options, store_availability:metadata->store_availability";
 
 /**
  * Catálogo paginado. Constrói primeiro um índice leve de TODO o catálogo que
  * corresponde aos filtros (para contagem real e ordenação "Recomendados") e
  * depois carrega os detalhes apenas da página pedida.
  */
-export function useInfiniteStoreProducts({ workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy, brands, attributes }: InfiniteStoreProductsOptions) {
+export function useInfiniteStoreProducts({
+  workspaceId,
+  categoryId,
+  category,
+  search,
+  featured,
+  minPrice,
+  maxPrice,
+  sortBy,
+  brands,
+  attributes,
+}: InfiniteStoreProductsOptions) {
   const withAttributes = hasAttributeFilters(attributes);
   return useInfiniteQuery({
-    queryKey: ["store-products-infinite", workspaceId, categoryId, category, search, featured, minPrice, maxPrice, sortBy, brands?.join("|") || "", attributeFiltersKey(attributes)],
+    queryKey: [
+      "store-products-infinite",
+      workspaceId,
+      categoryId,
+      category,
+      search,
+      featured,
+      minPrice,
+      maxPrice,
+      sortBy,
+      brands?.join("|") || "",
+      attributeFiltersKey(attributes),
+    ],
     queryFn: async ({ pageParam = 0 }) => {
       const normalizedSearch = normalizeStorefrontSearchTerm(search);
-      const variantMatches = await findVariantReferences(workspaceId, normalizedSearch);
-      const rankedIds = normalizedSearch ? await searchStoreProductIds(workspaceId, normalizedSearch) : null;
+      const variantMatches = await findVariantReferences(
+        workspaceId,
+        normalizedSearch,
+      );
+      const rankedIds = normalizedSearch
+        ? await searchStoreProductIds(workspaceId, normalizedSearch)
+        : null;
       // Etiquetas: só no filtro antigo (a pesquisa nova já as inclui).
-      const tagMatchIds = rankedIds ? [] : await findStoreProductIdsByTag(workspaceId, normalizedSearch);
-      const categoryIds = categoryId ? await resolveCategoryFilterIds(workspaceId!, categoryId) : null;
+      const tagMatchIds = rankedIds
+        ? []
+        : await findStoreProductIdsByTag(workspaceId, normalizedSearch);
+      const categoryIds = categoryId
+        ? await resolveCategoryFilterIds(workspaceId!, categoryId)
+        : null;
       const base = (select: string, withCount = false) => {
         let q = publicStoreProducts()
           .select(select, withCount ? { count: "exact" } : undefined)
@@ -330,7 +461,15 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
           .eq("status", "active");
         if (categoryIds) q = q.in("store_category_id", categoryIds);
         else if (category) q = q.eq("category", category);
-        if (!rankedIds && normalizedSearch) q = q.or(buildStorefrontProductSearchFilter(normalizedSearch, [...new Set([...variantMatches.map((m) => m.product_id), ...tagMatchIds])]));
+        if (!rankedIds && normalizedSearch)
+          q = q.or(
+            buildStorefrontProductSearchFilter(normalizedSearch, [
+              ...new Set([
+                ...variantMatches.map((m) => m.product_id),
+                ...tagMatchIds,
+              ]),
+            ]),
+          );
         if (featured) q = q.eq("store_featured", true);
         if (minPrice !== undefined) q = q.gte("base_price", minPrice);
         if (maxPrice !== undefined) q = q.lte("base_price", maxPrice);
@@ -346,19 +485,32 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
           `id, name, base_price, created_at, store_sort_order, store_featured, stock_status${withAttributes ? ", specifications" : ""}`,
           withCount,
         );
-        if (sortBy === "price_asc") index = index.order("base_price", { ascending: true });
-        else if (sortBy === "price_desc") index = index.order("base_price", { ascending: false });
-        else if (sortBy === "newest") index = index.order("created_at", { ascending: false });
+        if (sortBy === "price_asc")
+          index = index.order("base_price", { ascending: true });
+        else if (sortBy === "price_desc")
+          index = index.order("base_price", { ascending: false });
+        else if (sortBy === "newest")
+          index = index.order("created_at", { ascending: false });
         else index = index.order("name", { ascending: true });
         return index.order("id", { ascending: true });
       });
       const matchingIds = rankedIds ? new Set(rankedIds) : null;
-      let ordered = matchingIds ? idx.filter((p) => matchingIds.has(p.id)) : idx;
+      let ordered = matchingIds
+        ? idx.filter((p) => matchingIds.has(p.id))
+        : idx;
       if (withAttributes) {
-        ordered = ordered.filter((p) => matchesAttributeFilters((p as { specifications?: unknown }).specifications, attributes));
+        ordered = ordered.filter((p) =>
+          matchesAttributeFilters(
+            (p as { specifications?: unknown }).specifications,
+            attributes,
+          ),
+        );
       }
       // Com pesquisa, a ordem por omissão é a relevância; sem pesquisa, «Recomendados».
-      if (!sortBy) ordered = rankedIds ? sortBySearchRank(ordered, rankedIds) : sortRecommended(ordered);
+      if (!sortBy)
+        ordered = rankedIds
+          ? sortBySearchRank(ordered, rankedIds)
+          : sortRecommended(ordered);
 
       const from = pageParam * PAGE_SIZE;
       const pageIds = ordered.slice(from, from + PAGE_SIZE).map((p) => p.id);
@@ -366,17 +518,24 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
       if (pageIds.length) {
         const { data, error } = await base(FULL_SELECT).in("id", pageIds);
         if (error) throw error;
-        const byId = new Map(((data || []) as unknown as StoreProduct[]).map((p) => [p.id, p]));
-        items = pageIds.map((id) => byId.get(id)).filter(Boolean) as StoreProduct[];
+        const byId = new Map(
+          ((data || []) as unknown as StoreProduct[]).map((p) => [p.id, p]),
+        );
+        items = pageIds
+          .map((id) => byId.get(id))
+          .filter(Boolean) as StoreProduct[];
       }
       return {
-        items: withDisplayTitles(addMatchedReferences(items, normalizedSearch, variantMatches)),
+        items: withDisplayTitles(
+          addMatchedReferences(items, normalizedSearch, variantMatches),
+        ),
         total: ordered.length,
         hasMore: from + PAGE_SIZE < ordered.length,
       };
     },
     initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => (lastPage.hasMore ? allPages.length : undefined),
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.hasMore ? allPages.length : undefined,
     enabled: !!workspaceId,
   });
 }
@@ -385,21 +544,32 @@ export function useInfiniteStoreProducts({ workspaceId, categoryId, category, se
  * Linhas leves partilhadas (categoria + marca) de todo o catálogo público.
  * Uma única leitura alimenta o menu de categorias e as marcas, em vez de duas.
  */
-type FacetRow = { store_category_id: string | null; brand: string | null; workspace_id: string };
-function useStoreFacetRows<T>(workspaceId: string | undefined, select: (rows: FacetRow[]) => T) {
+type FacetRow = {
+  store_category_id: string | null;
+  brand: string | null;
+  workspace_id: string;
+};
+function useStoreFacetRows<T>(
+  workspaceId: string | undefined,
+  select: (rows: FacetRow[]) => T,
+) {
   return useQuery({
     queryKey: ["store-facet-rows", workspaceId],
     enabled: !!workspaceId,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const { rows } = await fetchAllRows<FacetRow & { id: string }>((withCount) =>
-        publicStoreProducts()
-          .select("id, store_category_id, brand, workspace_id", withCount ? { count: "exact" } : undefined)
-          .eq("workspace_id", workspaceId!)
-          .eq("store_published", true)
-          .eq("ai_commerce_gate_blocked", false)
-          .eq("status", "active")
-          .order("id", { ascending: true }),
+      const { rows } = await fetchAllRows<FacetRow & { id: string }>(
+        (withCount) =>
+          publicStoreProducts()
+            .select(
+              "id, store_category_id, brand, workspace_id",
+              withCount ? { count: "exact" } : undefined,
+            )
+            .eq("workspace_id", workspaceId!)
+            .eq("store_published", true)
+            .eq("ai_commerce_gate_blocked", false)
+            .eq("status", "active")
+            .order("id", { ascending: true }),
       );
       return rows as FacetRow[];
     },
@@ -428,10 +598,21 @@ export function useStoreBrandFacets(workspaceId?: string, categoryId?: string) {
     if (!rowsQ.data) return undefined;
     if (!categoryId) return brandFacetsFromRows(rowsQ.data);
     if (!treeQ.data) return undefined;
-    const ids = new Set(treeQ.data.some((c) => c.id === categoryId) ? descendantIds(treeQ.data, categoryId) : [categoryId]);
-    return brandFacetsFromRows(rowsQ.data.filter((r) => r.store_category_id && ids.has(r.store_category_id)));
+    const ids = new Set(
+      treeQ.data.some((c) => c.id === categoryId)
+        ? descendantIds(treeQ.data, categoryId)
+        : [categoryId],
+    );
+    return brandFacetsFromRows(
+      rowsQ.data.filter(
+        (r) => r.store_category_id && ids.has(r.store_category_id),
+      ),
+    );
   }, [rowsQ.data, treeQ.data, categoryId]);
-  return { data, isLoading: rowsQ.isLoading || (!!categoryId && treeQ.isLoading) };
+  return {
+    data,
+    isLoading: rowsQ.isLoading || (!!categoryId && treeQ.isLoading),
+  };
 }
 
 /** Acima disto (produtos na categoria) não se leem as características: pede-se uma subcategoria. */
@@ -462,7 +643,11 @@ export function useStoreAttributeFacets(
   productCount: number | undefined,
 ) {
   const enabled =
-    !!workspaceId && !!categoryId && productCount !== undefined && productCount > 0 && productCount <= ATTRIBUTE_FACETS_MAX_PRODUCTS;
+    !!workspaceId &&
+    !!categoryId &&
+    productCount !== undefined &&
+    productCount > 0 &&
+    productCount <= ATTRIBUTE_FACETS_MAX_PRODUCTS;
   return useQuery<StoreAttributeFacetData>({
     queryKey: ["store-attribute-facets", workspaceId, categoryId],
     enabled,
@@ -471,22 +656,45 @@ export function useStoreAttributeFacets(
       const ids = await resolveCategoryFilterIds(workspaceId!, categoryId!);
       const { keys, specKeys } = attributeSourceKeys();
       try {
-        const { rows } = await fetchAllRows<{ id: string; brand: string | null; base_price: number | null; attrs: unknown }>((withCount) =>
+        const { rows } = await fetchAllRows<{
+          id: string;
+          brand: string | null;
+          base_price: number | null;
+          attrs: unknown;
+        }>((withCount) =>
           supabase.rpc(
             "get_public_store_product_attributes",
-            { p_workspace_id: workspaceId!, p_category_ids: ids, p_keys: keys, p_spec_keys: specKeys },
+            {
+              p_workspace_id: workspaceId!,
+              p_category_ids: ids,
+              p_keys: keys,
+              p_spec_keys: specKeys,
+            },
             withCount ? { count: "exact" } : undefined,
           ),
         );
         // `attrs` tem o formato de `specifications`, só com as chaves pedidas.
-        const light = rows.map((r) => ({ specifications: r.attrs, brand: r.brand, base_price: r.base_price }));
+        const light = rows.map((r) => ({
+          specifications: r.attrs,
+          brand: r.brand,
+          base_price: r.base_price,
+        }));
         return { source: light, rows: prepareFacetRows(light) };
       } catch (error) {
         // Função indisponível (ex.: base de dados ainda sem ela): leitura antiga, só em categorias pequenas.
-        if ((productCount ?? 0) > ATTRIBUTE_FACETS_FALLBACK_MAX_PRODUCTS) throw error;
-        const { rows } = await fetchAllRows<{ id: string; specifications: unknown; brand: string | null; base_price: number | null }>((withCount) =>
+        if ((productCount ?? 0) > ATTRIBUTE_FACETS_FALLBACK_MAX_PRODUCTS)
+          throw error;
+        const { rows } = await fetchAllRows<{
+          id: string;
+          specifications: unknown;
+          brand: string | null;
+          base_price: number | null;
+        }>((withCount) =>
           publicStoreProducts()
-            .select("id, specifications, brand, base_price", withCount ? { count: "exact" } : undefined)
+            .select(
+              "id, specifications, brand, base_price",
+              withCount ? { count: "exact" } : undefined,
+            )
             .eq("workspace_id", workspaceId!)
             .eq("store_published", true)
             .eq("ai_commerce_gate_blocked", false)
@@ -500,17 +708,23 @@ export function useStoreAttributeFacets(
   });
 }
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Aceita o UUID do produto (legado) ou o slug público (store_slug). */
-export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId?: string) {
+export function useStoreProduct(
+  productIdOrSlug: string | undefined,
+  workspaceId?: string,
+) {
   return useQuery({
     queryKey: ["store-product", productIdOrSlug, workspaceId || ""],
     queryFn: async () => {
       if (!productIdOrSlug || !workspaceId) return null;
 
       let query = publicStoreProducts()
-        .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents")
+        .select(
+          "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents, brand, mpn, gtin, barcode",
+        )
         .eq("store_published", true)
         .eq("ai_commerce_gate_blocked", false)
         .eq("status", "active");
@@ -521,18 +735,22 @@ export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId
 
       query = query.eq("workspace_id", workspaceId);
 
-
       const { data, error } = await query.maybeSingle();
 
       if (error) throw error;
-      if (data) return withDisplayTitles([data as any])[0] as StoreProduct & { workspace_id: string };
+      if (data)
+        return withDisplayTitles([data as any])[0] as StoreProduct & {
+          workspace_id: string;
+        };
 
       // Fallback: links antigos/truncados — resolve por prefixo do slug
       if (!UUID_RE.test(productIdOrSlug) && productIdOrSlug.length >= 8) {
         let fallback = publicStoreProducts()
-          .select("id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents")
+          .select(
+            "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents, brand, mpn, gtin, barcode",
+          )
           .eq("store_published", true)
-        .eq("ai_commerce_gate_blocked", false)
+          .eq("ai_commerce_gate_blocked", false)
           .eq("status", "active")
           .like("store_slug", `${productIdOrSlug}%`)
           .limit(2);
@@ -542,7 +760,9 @@ export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId
         const { data: matches, error: fbError } = await fallback;
         if (fbError) throw fbError;
         if (matches && matches.length === 1) {
-          return withDisplayTitles([matches[0] as any])[0] as StoreProduct & { workspace_id: string };
+          return withDisplayTitles([matches[0] as any])[0] as StoreProduct & {
+            workspace_id: string;
+          };
         }
       }
 
@@ -557,7 +777,9 @@ export function useStoreProduct(productIdOrSlug: string | undefined, workspaceId
  * IDs das categorias visíveis na loja (a própria e todas as de cima com «Mostrar na loja online»).
  * Partilha a leitura da árvore com useStoreCategories. `undefined` enquanto carrega.
  */
-export function usePublicCategoryVisibility(workspaceId: string | null | undefined): Set<string> | undefined {
+export function usePublicCategoryVisibility(
+  workspaceId: string | null | undefined,
+): Set<string> | undefined {
   const treeQ = useQuery({
     queryKey: ["store-category-tree-rpc", workspaceId],
     queryFn: () => fetchPublicCategoryTree(workspaceId!),
@@ -565,8 +787,40 @@ export function usePublicCategoryVisibility(workspaceId: string | null | undefin
     staleTime: 5 * 60 * 1000,
   });
   return useMemo(
-    () => (treeQ.data && workspaceId ? visibleCategoryIds(treeQ.data, workspaceId) : undefined),
+    () =>
+      treeQ.data && workspaceId
+        ? visibleCategoryIds(treeQ.data, workspaceId)
+        : undefined,
     [treeQ.data, workspaceId],
+  );
+}
+
+/** Categorias da loja tal como a RPC pública as devolve; `undefined` enquanto carrega. */
+export function useStoreCategoryTree(workspaceId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["store-category-tree-rpc", workspaceId],
+    queryFn: () => fetchPublicCategoryTree(workspaceId!),
+    enabled: !!workspaceId,
+    staleTime: 5 * 60 * 1000,
+  }).data;
+}
+
+/** Texto do endereço de cada categoria visível (id → slug); `undefined` enquanto carrega. */
+export function useStoreCategorySlugs(
+  workspaceId: string | null | undefined,
+): Map<string, string> | undefined {
+  const treeQ = useQuery({
+    queryKey: ["store-category-tree-rpc", workspaceId],
+    queryFn: () => fetchPublicCategoryTree(workspaceId!),
+    enabled: !!workspaceId,
+    staleTime: 5 * 60 * 1000,
+  });
+  return useMemo(
+    () =>
+      workspaceId && (treeQ.data || treeQ.isError)
+        ? storeCategorySlugs(treeQ.data ?? [], workspaceId)
+        : undefined,
+    [treeQ.data, treeQ.isError, workspaceId],
   );
 }
 
@@ -575,17 +829,26 @@ export function usePublicCategoryVisibility(workspaceId: string | null | undefin
  * ocultas que a RPC mostra a membros) + produtos publicados por categoria.
  * A visibilidade é decidida depois por `visibleCategoryIds` (templates da loja).
  */
-export function useStoreCategoryTreeWithCounts(workspaceId: string | undefined) {
+export function useStoreCategoryTreeWithCounts(
+  workspaceId: string | undefined,
+) {
   const treeQ = useQuery({
     queryKey: ["store-category-tree-rpc", workspaceId],
     queryFn: () => fetchPublicCategoryTree(workspaceId!),
     enabled: !!workspaceId,
     staleTime: 5 * 60 * 1000,
   });
-  const rowsQ = useStoreFacetRows(workspaceId, (rows) => rows.filter((r) => r.store_category_id));
+  const rowsQ = useStoreFacetRows(workspaceId, (rows) =>
+    rows.filter((r) => r.store_category_id),
+  );
   return {
     tree: treeQ.data as PublicCategoryRow[] | undefined,
-    productRows: rowsQ.data as Array<{ store_category_id: string | null; workspace_id?: string | null | undefined }> | undefined,
+    productRows: rowsQ.data as
+      | Array<{
+          store_category_id: string | null;
+          workspace_id?: string | null | undefined;
+        }>
+      | undefined,
     isLoading: treeQ.isLoading || rowsQ.isLoading,
     isError: treeQ.isError || rowsQ.isError,
   };
@@ -598,26 +861,44 @@ export function useStoreCategories(workspaceId: string) {
     enabled: !!workspaceId,
     staleTime: 5 * 60 * 1000,
   });
-  const rowsQ = useStoreFacetRows(workspaceId, (rows) => rows.filter((r) => r.store_category_id));
+  const rowsQ = useStoreFacetRows(workspaceId, (rows) =>
+    rows.filter((r) => r.store_category_id),
+  );
   const data = useMemo(() => {
     if (!treeQ.data || !rowsQ.data) return undefined;
     const tree = treeQ.data;
     const counts = countByVisibleRoot(tree, rowsQ.data as any[], workspaceId);
-    const deep = countByCategoryWithAncestors(tree, rowsQ.data as any[], workspaceId);
+    const deep = countByCategoryWithAncestors(
+      tree,
+      rowsQ.data as any[],
+      workspaceId,
+    );
     const visible = visibleCategoryIds(tree, workspaceId);
-    const toStore = (c: PublicCategoryRow & { product_count?: number; children?: unknown[] }): StoreCategory => ({
+    const toStore = (
+      c: PublicCategoryRow & { product_count?: number; children?: unknown[] },
+    ): StoreCategory => ({
       ...c,
       slug: c.slug,
       description: c.description,
       position: c.position ?? 0,
       is_active: true,
       product_count: c.product_count ?? 0,
-      children: ((c.children || []) as Array<PublicCategoryRow & { product_count: number; children: unknown[] }>).map(toStore),
+      children: (
+        (c.children || []) as Array<
+          PublicCategoryRow & { product_count: number; children: unknown[] }
+        >
+      ).map(toStore),
     });
     // Menu: raízes visíveis com pelo menos 1 produto público (incluindo descendentes),
     // cada uma com as subcategorias visíveis que têm produtos.
     return visibleRoots(tree, workspaceId)
-      .map((c) => toStore({ ...c, product_count: counts[c.id] || 0, children: visibleChildren(tree, c.id, deep, visible) }))
+      .map((c) =>
+        toStore({
+          ...c,
+          product_count: counts[c.id] || 0,
+          children: visibleChildren(tree, c.id, deep, visible),
+        }),
+      )
       .filter((c) => (c.product_count || 0) > 0);
   }, [treeQ.data, rowsQ.data, workspaceId]);
   return {
@@ -642,8 +923,13 @@ export function useStoreHomeProducts(
 ) {
   // Mais vendidos: totais públicos (get_public_store_best_sellers), porque os visitantes não leem store_orders;
   // as contagens da página (salesCounts, só para membros) servem de recurso.
-  const publicCounts = useStorePublicBestSellers(kind === "best_sellers" ? workspaceId : undefined);
-  const ids = kind === "best_sellers" ? bestSellerIds(publicCounts.data?.size ? publicCounts.data : salesCounts) : [];
+  const publicCounts = useStorePublicBestSellers(
+    kind === "best_sellers" ? workspaceId : undefined,
+  );
+  const ids =
+    kind === "best_sellers"
+      ? bestSellerIds(publicCounts.data?.size ? publicCounts.data : salesCounts)
+      : [];
   return useQuery({
     queryKey: ["store-home-products", workspaceId, kind, ids.join(",")],
     enabled: !!workspaceId && (kind !== "best_sellers" || ids.length > 0),
@@ -697,13 +983,21 @@ export function useStorePublicBestSellers(workspaceId: string | undefined) {
     staleTime: 10 * 60 * 1000,
     retry: false,
     queryFn: async (): Promise<Map<string, number>> => {
-      const { data, error } = await (supabase as any).rpc("get_public_store_best_sellers", {
-        p_workspace_id: workspaceId,
-        p_limit: HOME_LIST_CANDIDATES,
-      });
+      const { data, error } = await (supabase as any).rpc(
+        "get_public_store_best_sellers",
+        {
+          p_workspace_id: workspaceId,
+          p_limit: HOME_LIST_CANDIDATES,
+        },
+      );
       // Sem a função (migração por aplicar) ou com erro: sem totais públicos; a secção usa o recurso ou esconde-se.
       if (error) return new Map();
-      return new Map(((data ?? []) as { product_id: string; units: number }[]).map((r) => [r.product_id, Number(r.units) || 0]));
+      return new Map(
+        ((data ?? []) as { product_id: string; units: number }[]).map((r) => [
+          r.product_id,
+          Number(r.units) || 0,
+        ]),
+      );
     },
   });
 }

@@ -14,6 +14,7 @@ import {
   parseAttributeFilterModes,
   type AttributeFilterModes,
 } from "@/lib/store/attributeFacets";
+import { parseStoreHomeTitle } from "@/lib/store/storeSeoTitle";
 import { parseFaviconUrl } from "@/lib/store/storeFavicon";
 import {
   parseWhatsAppButtonConfig,
@@ -83,6 +84,7 @@ export function mergeProductPageSave(
     attribute_filter_modes: _modes,
     whatsapp_button: _whatsapp,
     favicon_url: _favicon,
+    seo_home_title: _homeTitle,
     ...rest
   } = config;
   const merged: Record<string, unknown> = { ...stored, ...rest };
@@ -92,6 +94,7 @@ export function mergeProductPageSave(
     "attribute_filter_modes",
     "whatsapp_button",
     "favicon_url",
+    "seo_home_title",
   ] as const) {
     if (stored[key] !== undefined) merged[key] = stored[key];
     else delete merged[key];
@@ -132,6 +135,14 @@ export function mergeStoreFaviconSave(
   url: string,
 ): Record<string, unknown> {
   return { ...stored, favicon_url: parseFaviconUrl(url) };
+}
+
+/** Junta só o título da página inicial ao JSON atual, sem tocar no resto (vazio = nome da loja). */
+export function mergeStoreHomeTitleSave(
+  stored: Record<string, unknown>,
+  title: string,
+): Record<string, unknown> {
+  return { ...stored, seo_home_title: parseStoreHomeTitle(title) };
 }
 
 /** Guarda a configuração da ficha de produto do workspace atual. */
@@ -227,6 +238,31 @@ export function useUpdateWhatsAppButton(workspaceId?: string) {
       qc.invalidateQueries({ queryKey: ["product-page-config", workspaceId] });
       qc.invalidateQueries({ queryKey: ["store-settings"] });
       toast.success("Botões de ajuda guardados");
+    },
+    onError: (error: Error) => {
+      toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));
+    },
+  });
+}
+
+/** Guarda o título da página inicial desta loja (Branding). */
+export function useUpdateStoreHomeTitle(workspaceId?: string) {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (title: string) => {
+      if (!workspaceId) throw new Error("Workspace não definido");
+      const stored = await readStoredProductPageConfig(workspaceId);
+      await writeProductPageConfig(
+        workspaceId,
+        mergeStoreHomeTitleSave(stored, title),
+      );
+      return title;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["product-page-config", workspaceId] });
+      qc.invalidateQueries({ queryKey: ["store-settings"] });
+      toast.success("Título da página inicial guardado");
     },
     onError: (error: Error) => {
       toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));

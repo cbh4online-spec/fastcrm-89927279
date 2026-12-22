@@ -33,7 +33,7 @@ import {
   type StoreProduct,
 } from "@/hooks/useStoreProducts";
 import type { BrandFacet } from "@/lib/store/brandFacets";
-import { withCategoryParam } from "@/lib/store/categoryUrlParam";
+import { useStoreCategoryHref as useCategoryHref } from "@/hooks/store/useStoreCategoryHref";
 import {
   buildStoreNavTree,
   productCountsWithDescendants,
@@ -74,11 +74,6 @@ export function useFurnitureLayout(config: StoreTemplateConfig, workspaceId: str
     const navTree = buildStoreNavTree(tree, workspaceId, counts);
     return { layout: resolveFurnitureLayout(config, navTree), isLoading };
   }, [config, workspaceId, tree, productRows, isLoading]);
-}
-
-function useCategoryHref() {
-  const [params] = useSearchParams();
-  return (id: string) => `?${withCategoryParam(params, id).toString()}`;
 }
 
 export function FurnitureBenefitsBar({ config, primaryColor }: { config: StoreTemplateConfig; primaryColor?: string | null | undefined }) {
@@ -259,9 +254,9 @@ function FurnitureHero({
           </>
         )}
         <div className="relative max-w-2xl px-6 py-12 sm:px-10 sm:py-16">
-          <h2 id="furniture-hero-title" className="text-2xl font-semibold tracking-tight sm:text-4xl">
+          <h1 id="furniture-hero-title" className="text-2xl font-semibold tracking-tight sm:text-4xl">
             {storeName}
-          </h2>
+          </h1>
           {description && <p className="mt-3 text-sm opacity-90 sm:text-base">{description}</p>}
           <a
             href="#catalogo"

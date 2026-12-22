@@ -7,6 +7,7 @@
  * Sem dependências externas: corre em Deno e no browser.
  */
 import { evaluateStorePurchase, parseStoreAvailabilityDefault, type AvailabilityFacts } from "./storeAvailability.ts";
+import { storeCategoryPath, storeCategorySlugs } from "./storeCategoryPath.ts";
 import { visibleCategoryIds } from "./storeCategoryVisibility.ts";
 import { isPlatformHost, normalizeStoreHost } from "./storeHost.ts";
 import { isIndexableProduct, storeBaseUrl, type SitemapProduct } from "./storeSitemap.ts";
@@ -38,6 +39,7 @@ export interface PublicFilesCategory {
   workspace_id: string;
   parent_id: string | null;
   name: string | null;
+  slug?: string | null | undefined;
   position?: number | null | undefined;
   store_visible: boolean | null;
   is_active?: boolean | null | undefined;
@@ -114,7 +116,8 @@ export function storeCategoryLinks(
 ): PublicFilesCategoryLink[] {
   const base = storePublicBase(store);
   if (!base) return [];
-  const visible = visibleCategoryIds(categories as never, store.workspace_id);
+  const visible = visibleCategoryIds(categories, store.workspace_id);
+  const slugs = storeCategorySlugs(categories, store.workspace_id);
   const byId = new Map(categories.map((c) => [c.id, c]));
   const latest = new Map<string, string | null>();
   for (const p of listed) {
@@ -129,12 +132,12 @@ export function storeCategoryLinks(
     }
   }
   return categories
-    .filter((c) => latest.has(c.id) && line(c.name))
+    .filter((c) => latest.has(c.id) && slugs.has(c.id) && line(c.name))
     .sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || line(a.name).localeCompare(line(b.name), "pt"))
     .map((c) => ({
       id: c.id,
       name: line(c.name),
-      url: `${base.storeUrl}?category=${encodeURIComponent(c.id)}`,
+      url: `${base.origin}${storeCategoryPath(line(store.store_slug), slugs.get(c.id)!)}`,
       isRoot: !c.parent_id,
       lastmod: day(latest.get(c.id)),
     }));
