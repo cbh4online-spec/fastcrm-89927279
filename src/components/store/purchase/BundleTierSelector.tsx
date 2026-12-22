@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
   useStorePurchaseTiers,
-  useStoreShippingBaseline,
+  useStoreShippingEstimate,
   type PurchaseTier,
   type TierProduct,
 } from "./useStorePurchaseTiers";
@@ -36,7 +36,6 @@ export function BundleTierSelector({
 }: BundleTierSelectorProps) {
   const { addItem } = useStoreCart();
   const { data: tiers = [] } = useStorePurchaseTiers({ productId, workspaceId, currentProduct });
-  const { data: shipping } = useStoreShippingBaseline(workspaceId);
   const [selectedId, setSelectedId] = useState<string>("single");
 
   const selected = useMemo(
@@ -48,13 +47,19 @@ export function BundleTierSelector({
     onSelectionChange?.(selected);
   }, [selected, onSelectionChange]);
 
+  // Mesmo cálculo do checkout (peso, zona e portes grátis), para um código postal do Continente.
+  // Enquanto não houver resposta, ou sem tarifa, não se mostra valor nenhum. O carrinho cobra os
+  // artigos ao preço normal, por isso é esse o valor comparado com o limiar de portes grátis.
+  const { data: shipping } = useStoreShippingEstimate({
+    workspaceId,
+    products: selected?.products ?? [],
+    subtotal: selected?.subtotal ?? 0,
+    enabled: tiers.length >= 2,
+  });
+
   if (tiers.length < 2 || !selected) return null;
 
-  const shippingCost = (() => {
-    if (!shipping) return null;
-    if (shipping.freeThreshold !== null && selected.itemsTotal >= shipping.freeThreshold) return 0;
-    return shipping.basePrice;
-  })();
+  const shippingCost = shipping?.price ?? null;
   const total = selected.itemsTotal + (shippingCost ?? 0);
 
   const addSelection = () => {
@@ -157,7 +162,7 @@ export function BundleTierSelector({
           </div>
           {shippingCost !== null && (
             <div className="flex justify-between">
-              <span>Portes</span>
+              <span>Portes (Portugal Continental)</span>
               <span>{shippingCost === 0 ? "Grátis" : `${formatStorePrice(shippingCost)}`}</span>
             </div>
           )}

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { cheapestTransport, REFERENCE_POSTAL_CODE_PT } from "@/lib/store/storeShipping";
 
 export interface TierProduct {
   id: string;
@@ -23,28 +24,29 @@ export interface PurchaseTier {
   itemsTotal: number;
 }
 
-/** Portes da loja: método ativo mais barato + limiar de envio grátis. */
-export function useStoreShippingBaseline(workspaceId?: string) {
+/**
+ * Portes de um conjunto de produtos para o Continente, calculados pela mesma função do checkout
+ * (store-shipping-quote). null = sem tarifa para estes produtos (peso em falta, destino, etc.).
+ */
+export function useStoreShippingEstimate(params: {
+  workspaceId: string;
+  products: Array<Pick<TierProduct, "id" | "quantity">>;
+  subtotal: number;
+  enabled?: boolean | undefined;
+}) {
+  const { workspaceId, products, subtotal, enabled = true } = params;
+  const items = products.map((p) => ({ productId: p.id, quantity: p.quantity }));
   return useQuery({
-    queryKey: ["store-shipping-baseline", workspaceId],
-    enabled: !!workspaceId,
+    queryKey: ["store-shipping-estimate", workspaceId, items, subtotal],
+    enabled: enabled && !!workspaceId && items.length > 0,
     staleTime: 5 * 60 * 1000,
-    queryFn: async () => {
-      const { data, error } = await (supabase as any)
-        .from("shipping_methods")
-        .select("base_price, free_shipping_threshold")
-        .eq("workspace_id", workspaceId)
-        .eq("is_active", true)
-        .order("base_price", { ascending: true })
-        .limit(1);
+    queryFn: async (): Promise<{ price: number } | null> => {
+      const { data, error } = await supabase.functions.invoke("store-shipping-quote", {
+        body: { workspaceId, items, country: "PT", postalCode: REFERENCE_POSTAL_CODE_PT, subtotalAfterDiscount: subtotal },
+      });
       if (error) throw error;
-      const row = data?.[0];
-      if (!row) return null;
-      return {
-        basePrice: Number(row.base_price || 0),
-        freeThreshold:
-          row.free_shipping_threshold === null ? null : Number(row.free_shipping_threshold),
-      };
+      if (!data?.success) throw new Error(data?.error || "Não foi possível calcular os portes");
+      return cheapestTransport(data.options || []);
     },
   });
 }

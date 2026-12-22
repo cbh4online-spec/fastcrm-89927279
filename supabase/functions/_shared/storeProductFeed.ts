@@ -6,12 +6,12 @@
 // src/test/store/storeProductFeed.test.ts; sem dependências, corre em Deno e no Node.
 import { storeFeedPrice } from "./storeFeedPrice.ts";
 import { visibleCategoryIds } from "./storeCategoryVisibility.ts";
-import { lineUnitWeightKg, quoteStoreShipping, type ShippingMethodConfig } from "./storeShipping.ts";
+import { lineUnitWeightKg, quoteStoreShipping, REFERENCE_POSTAL_CODE_PT, type ShippingMethodConfig } from "./storeShipping.ts";
 import { effectiveStoreAvailability, type StoreAvailabilityDefault } from "./storeAvailability.ts";
 
 export const DEFAULT_STORE_DOMAIN = "fastcrm.metodopare.ai";
 /** Código postal de referência do Continente para o preço dos portes no feed. */
-export const FEED_REFERENCE_POSTAL_CODE = "1000-001";
+export const FEED_REFERENCE_POSTAL_CODE = REFERENCE_POSTAL_CODE_PT;
 
 export const PRODUCT_FEED_FIELDS =
   "id, name, short_description, commercial_description, base_price, currency, sku, mpn, brand, gtin, barcode, category, images, primary_image_index, stock_status, stock_quantity, track_stock, product_condition, store_slug, store_category_id, weight, weight_gross, product_type, billing_type, store_availability:metadata->store_availability";

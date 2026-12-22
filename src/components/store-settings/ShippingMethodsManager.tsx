@@ -347,10 +347,13 @@ export function ShippingMethodsManager() {
                           {(zone.postal_codes || []).length > 0 && (
                             <p className="text-xs text-muted-foreground">Códigos postais: {(zone.postal_codes || []).join(", ")}</p>
                           )}
-                          {zone.flat_price !== null ? (
-                            <p className="text-xs text-muted-foreground">Preço fixo: €{zone.flat_price.toFixed(2)}</p>
-                          ) : (
+                          {((zone.weight_rules || []).length > 0 || zone.flat_price === null) && (
                             <p className="text-xs text-muted-foreground">{(zone.weight_rules || []).length} regra(s) de peso</p>
+                          )}
+                          {zone.flat_price !== null && (
+                            <p className="text-xs text-muted-foreground">
+                              {(zone.weight_rules || []).length > 0 ? "Fora das regras de peso" : "Preço fixo"}: €{zone.flat_price.toFixed(2)}
+                            </p>
                           )}
                         </div>
                         <div className="flex gap-1">
@@ -720,7 +723,7 @@ export function ShippingMethodsManager() {
             </div>
             <Separator />
             <div className="space-y-2">
-              <Label>Preço fixo (€) — alternativa a regras de peso</Label>
+              <Label>Preço fixo (€)</Label>
               <Input
                 type="number"
                 step="0.01"
@@ -731,8 +734,11 @@ export function ShippingMethodsManager() {
                     p && { ...p, zone: { ...p.zone, flat_price: e.target.value ? parseFloat(e.target.value) : null } }
                   )
                 }
-                placeholder="Deixe vazio para usar regras de peso"
+                placeholder="Vazio = só regras de peso"
               />
+              <p className="text-xs text-muted-foreground">
+                Se a zona também tiver regras de peso, elas têm prioridade e o preço fixo aplica-se aos pesos fora delas.
+              </p>
             </div>
             <Separator />
             <div className="space-y-2">
