@@ -7,7 +7,11 @@ import {
   onStoreConsentChange,
   readStoreConsent,
 } from "@/lib/store/storeConsent";
-import { initMetaPixel, trackMetaPixel } from "@/lib/tracking/metaPixel";
+import {
+  initMetaPixel,
+  revokeMetaPixel,
+  trackMetaPixel,
+} from "@/lib/tracking/metaPixel";
 
 interface PendingEvent {
   path: string;
@@ -42,7 +46,10 @@ const isActive = (): boolean =>
   !!target && readStoreConsent()?.marketing === true;
 
 function flush(): void {
-  if (readStoreConsent()?.marketing === false) pending = [];
+  if (readStoreConsent()?.marketing === false) {
+    pending = [];
+    revokeMetaPixel();
+  }
   if (!isActive()) return;
   initMetaPixel(target!.pixelId);
   const events = pending;

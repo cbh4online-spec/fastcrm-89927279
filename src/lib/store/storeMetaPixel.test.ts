@@ -100,6 +100,22 @@ describe("pixel da Meta por loja", () => {
     expect(m.storeCheckoutMetaSignals()).toBeUndefined();
   });
 
+  it("retirar o consentimento apaga o que estava em fila e suspende o pixel", async () => {
+    const m = await load();
+    m.writeStoreConsent(consent(true));
+    m.setStoreMetaTarget({ workspaceId: WS, pixelId: PIXEL });
+    m.trackViewItem(item);
+    expect(tracked()).toHaveLength(1);
+    m.writeStoreConsent(consent(false));
+    m.trackAddToCart(item);
+    expect(tracked()).toEqual([]);
+    expect(calls().at(-1)).toEqual(["consent", "revoke"]);
+    m.writeStoreConsent(consent(true));
+    m.trackAddToCart(item);
+    expect(calls()).toContainEqual(["consent", "grant"]);
+    expect(tracked()).toEqual([[PIXEL, "AddToCart"]]);
+  });
+
   it("não envia as páginas vistas antes de aceitar, só a atual", async () => {
     const m = await load();
     m.setStoreMetaTarget({ workspaceId: WS, pixelId: PIXEL });
