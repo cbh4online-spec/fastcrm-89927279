@@ -122351,6 +122351,7 @@ export type Database = {
         Args: { p_workspace_id: string }
         Returns: Json
       }
+      sequence_auto_release: { Args: { p_log_id: string }; Returns: Json }
       sequence_render_message: {
         Args: { p_due: string; p_name: string; p_text: string }
         Returns: string

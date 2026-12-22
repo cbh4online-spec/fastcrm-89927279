@@ -8,6 +8,7 @@ import { verifyWorkerRequest } from '../_shared/sdr-engine/workerAuth.ts';
 import { consumeWorkerDispatch, parseSdrBinding } from '../_shared/sdr-engine/transportGuard.ts';
 import { fileExtension, isWorkspaceAttachmentPath } from '../_shared/whatsappAttachments.ts';
 import { REPLY_SEND_MESSAGES, parseReplyTarget, replyBelongsToTarget } from '../_shared/whatsappReplyTarget.ts';
+import { reserveSend, sendMayProceed, sendRefusalBody, settleSend } from '../_shared/whatsappSendControl.ts';
 import { GROUP_SEND_MESSAGES, checkGroupAvailability, parseLiveGroupResponse, groupLookupKeys, resolveSendTarget } from '../_shared/whatsappGroupSend.ts';
 
 interface ButtonOption {
@@ -46,6 +47,8 @@ interface SendBody {
   delayMessage?: number;
   /** messageId da Z-API da mensagem a citar (resposta). Só texto. */
   replyToMessageId?: string | null;
+  /** Origem do envio (etiqueta para o registo por número): sequência, caixa de entrada, agendada… */
+  origin?: string | null;
 }
 
 function jsonRes(body: Record<string, unknown>, status = 200) {
@@ -346,11 +349,23 @@ Deno.serve(async (req) => {
     // Sem número completo, endereços, tokens nem conteúdo nos registos.
     console.log(`[zapi-send] ws=${workspaceId} dest=${isGroup ? 'group' : 'phone'} type=${buttons ? 'buttons' : media?.type || 'text'}${reply.messageId ? ' reply=1' : ''}`);
 
+    // Controlo por número: sem reserva aceite nada segue para a Z-API (pausa, limites, intervalo, oposição).
+    const decision = await reserveSend(admin, {
+      workspaceId, target: isGroup ? targetGroupId : targetPhone, isGroup,
+      origin: worker.ok ? 'sdr_worker' : body.origin ?? 'direct',
+    });
+    if (!sendMayProceed(decision)) {
+      console.warn(`[zapi-send] ws=${workspaceId} send_control=${decision.state} kind=${decision.kind ?? '-'}`);
+      return jsonRes({ ...sendRefusalBody(decision) }, 200);
+    }
+
     const res = await zapiCall(creds, zapiPath, {
       method: 'POST',
       body: JSON.stringify(zapiBody),
     });
     const zapiResp = await safeJson(res);
+    // Sem resposta da Z-API (exceção acima) a reserva fica por fechar e continua a contar.
+    await settleSend(admin, decision, res.ok ? 'sent' : 'failed', res.ok ? undefined : `http_${res.status}`);
 
     if (!res.ok) {
       console.error('[zapi-send] Z-API error', res.status, typeof zapiResp?.error === 'string' ? zapiResp.error.slice(0, 120) : '');

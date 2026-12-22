@@ -10,6 +10,8 @@ import type { ScheduledWhatsAppMessage } from "@/hooks/useWhatsAppScheduled";
 import { isWhatsAppStopped } from "@/lib/whatsapp/stopCheck";
 import { BROWSER_DISPATCH, decideDue, lisbonDayStartIso, queuePaceDecision, scheduledRowRoute } from "@/lib/whatsapp/scheduledSend";
 import { sendQueuedGroupMessage } from "@/lib/whatsapp/groupQueueSend";
+import { SendControlRefusedError, refusalRetryAt } from "@/lib/whatsapp/sendControlRefusal";
+import { controlHoldActive, CONTROL_HOLD_KEY, withControlHold } from "@/lib/whatsapp/sendControlHold";
 import { QUEUE_DEFAULT_DAILY_LIMIT, QUEUE_DEFAULT_GAP_SECONDS } from "@/lib/mcp/whatsapp/browserQueue";
 import { useSendMessage } from "@/hooks/useMessages";
 import { invalidateTaskQueries } from "@/lib/tasks/taskSequence";
@@ -51,6 +53,22 @@ async function groupQueueMaySend(workspaceId: string): Promise<boolean> {
     dailyLimit: typeof limits.data?.auto_daily_limit === "number" ? limits.data.auto_daily_limit : QUEUE_DEFAULT_DAILY_LIMIT,
     gapSeconds: typeof limits.data?.auto_min_gap_seconds === "number" ? limits.data.auto_min_gap_seconds : QUEUE_DEFAULT_GAP_SECONDS,
   }) === "send";
+}
+
+/**
+ * O servidor recusou o envio antes de falar com a Z-API (pausa, limite, intervalo, contacto recente):
+ * a mensagem não saiu, por isso volta à fila e só é tentada de novo depois da hora indicada.
+ */
+async function holdForControl(row: ScheduledWhatsAppMessage, err: SendControlRefusedError) {
+  await scheduledTable()
+    .update({
+      status: "pending",
+      attempts: row.attempts ?? 0,
+      last_error: err.message.slice(0, 300),
+      metadata: withControlHold(row.metadata as Meta, err.state, refusalRetryAt(err.retryAt)),
+    })
+    .eq("id", row.id)
+    .eq("metadata->>browser_state", "sending");
 }
 
 /** Fecha o registo com o resultado; `browser_state` impede que volte a ser tentado sozinho. */
@@ -104,6 +122,9 @@ export function ScheduledWhatsAppDispatcher() {
           if (stopped) break;
           const decision = decideDue(row.scheduled_at);
           if (decision === "wait" || decision === "outside_hours") continue;
+          // Recusada pelo controlo do número: espera pela hora indicada pelo servidor.
+          const held = (row.metadata as Meta)?.[CONTROL_HOLD_KEY];
+          if (decision === "send" && controlHoldActive(held)) continue;
           // Fila do conector (MCP): no máximo uma mensagem por verificação, para que uma fila
           // acumulada com o FastCRM fechado não saia toda de seguida.
           const fromConnector = (row.metadata as Meta)?.["source"] === CONNECTOR_SOURCE;
@@ -121,7 +142,7 @@ export function ScheduledWhatsAppDispatcher() {
           touched = true;
 
           if (decision === "too_late") {
-            await finish(row, { status: "failed", last_error: "Não enviada: passou mais de um dia da hora marcada sem o FastCRM aberto." }, "expired");
+            await finish(row, { status: "failed", last_error: held ? "Não enviada: os envios deste número estiveram em pausa ou no limite durante mais de um dia." : "Não enviada: passou mais de um dia da hora marcada sem o FastCRM aberto." }, "expired");
             toast.warning("Uma mensagem agendada não foi enviada", { description: "Passou mais de um dia da hora marcada. Veja em WhatsApp → Agendadas." });
             continue;
           }
@@ -201,6 +222,17 @@ export function ScheduledWhatsAppDispatcher() {
             }
             toast.success(`Mensagem agendada enviada a ${name}`);
           } catch (err) {
+            if (err instanceof SendControlRefusedError && err.state === "opted_out") {
+              await finish(reserved, { status: "cancelled", last_error: `Não enviada: ${err.message}` }, "stopped");
+              toast.warning(`Mensagem agendada para ${name} não enviada`, { description: err.message });
+              continue;
+            }
+            if (err instanceof SendControlRefusedError && err.state !== "invalid_target") {
+              // Nada saiu: a mensagem fica agendada e volta a ser tentada depois da hora indicada.
+              await holdForControl(row, err);
+              toast.warning(`Mensagem agendada para ${name} ficou à espera`, { description: err.message });
+              continue;
+            }
             // Não repete sozinha: uma falha depois de o pedido sair podia enviar a mensagem duas vezes.
             const reason = err instanceof Error ? err.message : "Erro desconhecido";
             await finish(reserved, { status: "failed", last_error: reason.slice(0, 300) }, "failed");

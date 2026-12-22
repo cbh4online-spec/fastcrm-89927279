@@ -7,6 +7,7 @@
  *
  * Todos os envios ficam registados na timeline (`entity_activities`) da entidade.
  */
+import { throwIfSendRefused } from "@/lib/whatsapp/sendControlRefusal";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -134,6 +135,8 @@ export async function sendWhatsAppMessageNow(
       },
     });
     if (error) throw new Error(await readEdgeError(error, "Falha ao enviar pelo canal FastCRM"));
+    // Recusa do controlo por número (pausa, limite, intervalo): nada saiu.
+    throwIfSendRefused(data);
     if (data?.error) throw new Error(data.error);
     providerMessageId = data?.providerMessageId ?? null;
   }

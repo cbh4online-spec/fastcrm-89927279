@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 // Corre o SQL real do controlo de envios por número numa base isolada (sem dados reais).
 const MIGRATION = "supabase/migrations/20261222110000_whatsapp_instance_send_control.sql";
 const PANEL_MIGRATION = "supabase/migrations/20261222113000_whatsapp_send_preview_health.sql";
+const RELEASE_MIGRATION = "supabase/migrations/20261222120000_sequence_auto_release.sql";
 const rollbackOf = (path: string) => {
   const text = readFileSync(path, "utf8");
   return text.slice(text.indexOf("-- REVERSÃO")).split("\n").filter((line) => line.startsWith("-- DROP")).map((line) => line.replace(/^-- /, "")).join("\n");
@@ -73,7 +74,10 @@ beforeAll(async () => {
     CREATE TABLE whatsapp_optouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, phone text,
       created_at timestamptz DEFAULT now());
     CREATE TABLE sequence_message_log (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, status text,
-      claimed_at timestamptz, send_mode text, channel text, scheduled_at timestamptz);
+      claimed_at timestamptz, send_mode text, channel text, scheduled_at timestamptz, claimed_by uuid, lead_id uuid,
+      contact_id uuid, attempt_count integer DEFAULT 0, error_message text);
+    CREATE TABLE leads (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, preferred_contact_phone text, phone text);
+    CREATE TABLE contacts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, whatsapp_number text, phone text);
     CREATE TABLE whatsapp_scheduled_messages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid,
       status text, scheduled_at timestamptz);
     CREATE TABLE activity_logs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, user_id uuid,
@@ -91,6 +95,7 @@ beforeAll(async () => {
   `);
   await db.exec(readFileSync(MIGRATION, "utf8"));
   await db.exec(readFileSync(PANEL_MIGRATION, "utf8"));
+  await db.exec(readFileSync(RELEASE_MIGRATION, "utf8"));
 });
 afterAll(async () => { await db.close(); });
 beforeEach(async () => { await db.exec("BEGIN"); });
@@ -333,5 +338,62 @@ describe("reversão", () => {
     expect(await one<number>(`SELECT count(*)::int AS r FROM pg_proc WHERE proname LIKE 'whatsapp_send_%' OR proname IN
       ('wa_phone_key', 'whatsapp_my_instance_keys', 'whatsapp_instance_key_for', '_whatsapp_send_policy_ensure')`)).toBe(0);
     expect(await one<number>("SELECT count(*)::int AS r FROM pg_class WHERE relname LIKE 'whatsapp_instance_send_%'")).toBe(0);
+  });
+});
+
+describe("mensagem da sequência recusada pelo controlo do número", () => {
+  /** Uma mensagem automática já reservada por `member` para uma lead com este telefone. */
+  async function claimed(phone: string, by = member) {
+    const lead = await one<string>("INSERT INTO leads (workspace_id, phone) VALUES ($1, $2) RETURNING id AS r", [hub, phone]);
+    return one<string>(`INSERT INTO sequence_message_log (workspace_id, status, send_mode, channel, scheduled_at, claimed_at, claimed_by, lead_id, attempt_count)
+      VALUES ($1, 'scheduled', 'automatic', 'whatsapp', now() - interval '1 hour', now(), $2, $3, 1) RETURNING id AS r`, [hub, by, lead]);
+  }
+  const release = (id: string) => one<{ state: string; reason?: string }>("SELECT public.sequence_auto_release($1) AS r", [id]);
+  const row = (id: string) => db.query<{ claimed_at: string | null; attempt_count: number; error_message: string | null; later: boolean }>(
+    "SELECT claimed_at, attempt_count, error_message, scheduled_at > now() AS later FROM sequence_message_log WHERE id = $1", [id]).then((r) => r.rows[0]!);
+
+  it("com o número em pausa, a mensagem volta à fila sem gastar a tentativa", async () => {
+    await setLimits("paused_until = 'infinity', pause_reason = 'restrição'");
+    const id = await claimed("912000071");
+    await asUser(member);
+    expect(await release(id)).toMatchObject({ state: "released", reason: "paused" });
+    await asServer();
+    expect(await row(id)).toMatchObject({ claimed_at: null, attempt_count: 0, later: false });
+  });
+
+  it("no limite diário volta à fila; contacto recente adia só a mensagem dessa pessoa", async () => {
+    await setLimits("new_daily_limit = 0");
+    const limited = await claimed("912000072");
+    await asUser(member);
+    expect(await release(limited)).toMatchObject({ state: "released", reason: "daily_limit" });
+    await asServer();
+    await setLimits("new_daily_limit = 10");
+    await pastNew(hub, "351912000073", "2 days");
+    const recent = await claimed("912000073");
+    await asUser(member);
+    expect(await release(recent)).toMatchObject({ state: "released", reason: "recent_contact" });
+    await asServer();
+    expect(await row(recent)).toMatchObject({ claimed_at: null, later: true });
+  });
+
+  it("nunca liberta se um envio para esse número passou pela reserva depois de reservada", async () => {
+    const id = await claimed("912000074");
+    expect((await reserve(hub, "912000074", "task_sequence")).state).toBe("allowed");
+    await setLimits("paused_until = 'infinity'");
+    await asUser(member);
+    expect(await release(id)).toEqual({ state: "not_released", reason: "attempted" });
+    await asServer();
+    expect((await row(id)).claimed_at).not.toBeNull();
+  });
+
+  it("não liberta quando o número aceitaria o envio, nem a mensagem reservada por outra pessoa", async () => {
+    const id = await claimed("912000075");
+    await asUser(member);
+    expect(await release(id)).toEqual({ state: "not_released", reason: "allowed" });
+    await asServer();
+    await setLimits("paused_until = 'infinity'");
+    const foreign = await claimed("912000076", admin);
+    await asUser(member);
+    expect(await failure("SELECT public.sequence_auto_release($1)", [foreign])).toMatch(/Message unavailable/);
   });
 });

@@ -2073,6 +2073,13 @@
       "when": 1797938347275,
       "tag": "0295_whatsapp_send_preview_health",
       "breakpoints": true
+    },
+    {
+      "idx": 296,
+      "version": "7",
+      "when": 1797939985897,
+      "tag": "0296_sequence_auto_release",
+      "breakpoints": true
     }
   ]
 }

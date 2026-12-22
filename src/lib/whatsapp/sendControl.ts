@@ -7,8 +7,8 @@ import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
  * calculado no navegador.
  */
 
-/** Passa a `true` quando todos os caminhos de envio chamarem a reserva no servidor. */
-export const SEND_CONTROL_ENFORCED = false;
+/** `true`: todos os envios pela Z-API reservam no servidor (`_shared/whatsappSendControl.ts`) antes de sair. */
+export const SEND_CONTROL_ENFORCED = true;
 
 const TZ = "Europe/Lisbon";
 export const NEW_LIMIT_RISK_ABOVE = 20;
