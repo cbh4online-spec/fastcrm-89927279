@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, lazy } from "react";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft, Cookie, Loader2 } from "lucide-react";
 import { Link, Navigate, useParams } from "@/lib/router-compat";
@@ -9,11 +9,25 @@ import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 import { linkifyLegalText, parseLegalText } from "@/lib/store/legalText";
 import { openStoreCookiePreferences } from "@/lib/store/storeConsent";
+import { shortStoreSlug } from "@/lib/store/storeShortPath";
 
 const TITLES = {
   privacy: "Política de Privacidade",
   cookies: "Política de Cookies",
 } as const;
+
+const PLATFORM_PAGES = {
+  privacy: lazy(() =>
+    import("@/modules/growth-seo").then((m) => ({
+      default: m.PrivacyPolicyPage,
+    })),
+  ),
+  cookies: lazy(() =>
+    import("@/modules/growth-seo").then((m) => ({
+      default: m.CookiePolicyPage,
+    })),
+  ),
+};
 
 function LegalLine({ text }: { text: string }) {
   return (
@@ -63,6 +77,11 @@ export default function StoreLegalTextPage({
   }
 
   const { text, updated_at: updatedAt } = policyData.policies[page];
+  if (!text && shortStoreSlug()) {
+    // Com endereços curtos, /privacy já é esta página: mostra-se aqui a da plataforma.
+    const PlatformPage = PLATFORM_PAGES[page];
+    return <PlatformPage />;
+  }
   if (!text) return <Navigate to={`/${page}`} replace />;
 
   const storeName = settings?.store_name || "Loja";

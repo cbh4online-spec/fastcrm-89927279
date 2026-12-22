@@ -3,6 +3,7 @@ import {
   schemaAvailability,
   type AvailabilityLevel,
 } from "@/lib/store/storeAvailability";
+import { visibleStoreUrl } from "@/lib/store/storeShortPath";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import {
   storeProductPageDescription,
@@ -88,11 +89,11 @@ export function ProductSeoHead({
   useStripPlatformSeo();
   const defaultCanonical = `${getPublicBaseUrl()}/store/${wsSlug}/product/${(product as any).store_slug || product.id}`;
   // Só aceita canonical do AI Commerce se apontar para esta própria loja.
-  const canonical = aiSeo?.canonicalUrl?.startsWith(
-    `${getPublicBaseUrl()}/store/${wsSlug}/`,
-  )
-    ? aiSeo.canonicalUrl
-    : defaultCanonical;
+  const canonical = visibleStoreUrl(
+    aiSeo?.canonicalUrl?.startsWith(`${getPublicBaseUrl()}/store/${wsSlug}/`)
+      ? aiSeo.canonicalUrl
+      : defaultCanonical,
+  );
   const price = (pricing?.price ?? product.base_price).toFixed(2);
   const currency = product.currency || "EUR";
   const schemaType = ALLOWED_SCHEMA_TYPES.includes(aiSeo?.schemaType || "")
@@ -171,7 +172,7 @@ export function ProductSeoHead({
       "@type": "ListItem",
       position: 1,
       name: storeName,
-      item: `${getPublicBaseUrl()}/store/${wsSlug}`,
+      item: visibleStoreUrl(`${getPublicBaseUrl()}/store/${wsSlug}`),
     },
   ];
   for (const c of categoryTrail) {
@@ -179,7 +180,7 @@ export function ProductSeoHead({
       "@type": "ListItem",
       position: breadcrumbItems.length + 1,
       name: c.name,
-      item: c.url,
+      item: visibleStoreUrl(c.url),
     });
   }
   breadcrumbItems.push({

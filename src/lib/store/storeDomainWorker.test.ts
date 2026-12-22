@@ -6,8 +6,8 @@ import worker from "../../../cloudflare-worker-store-domain.js";
 class FakeRewriter {
   private added = "";
   on(selector: string, handler: { element: (el: unknown) => void }) {
-    if (selector === "head")
-      handler.element({ append: (html: string) => (this.added = html) });
+    const add = (html: string) => (this.added += html);
+    if (selector === "head") handler.element({ append: add, prepend: add });
     return this;
   }
   transform(res: Response) {
@@ -29,9 +29,14 @@ function setup(meta: { status: number; body: unknown }) {
   });
   return calls;
 }
-const open = (path: string, accept = "text/html"): Promise<Response> =>
+const open = (
+  path: string,
+  accept = "text/html",
+  env: Record<string, string> = {},
+): Promise<Response> =>
   worker.fetch(
     new Request(`https://vigiatotal.com${path}`, { headers: { accept } }),
+    env,
   );
 
 afterEach(() => vi.unstubAllGlobals());
@@ -88,5 +93,78 @@ describe("Worker do domínio da loja", () => {
       expect((await open(path, accept)).status).toBe(200);
       expect(calls.some((c) => c.includes("/functions/v1/"))).toBe(false);
     }
+  });
+});
+
+describe("Worker com endereços curtos (STORE_SLUG)", () => {
+  const short = (path: string, accept?: string) =>
+    open(path, accept, { STORE_SLUG: "ajax" });
+  const ok = { status: 200, body: { head: "<title>x</title>" } };
+
+  it("passa os endereços longos para os curtos com um só 301", async () => {
+    for (const [from, to] of [
+      ["/store/ajax", "/"],
+      [
+        "/store/ajax/categoria/sirenes?utm_source=meta",
+        "/categoria/sirenes?utm_source=meta",
+      ],
+      ["/store/ajax/success?order_id=1", "/success?order_id=1"],
+    ] as const) {
+      const calls = setup(ok);
+      const res = await short(from);
+      expect(res.status).toBe(301);
+      expect(res.headers.get("location")).toBe(`https://vigiatotal.com${to}`);
+      expect(calls).toEqual([]);
+    }
+    setup({
+      status: 200,
+      body: { head: "x", redirect: "/store/ajax/categoria/alarmes" },
+    });
+    const old = await short(
+      "/store/ajax?category=1d208cbe-3285-45d0-8d9e-7d2bd6e9b2d6",
+    );
+    expect(old.headers.get("location")).toBe(
+      "https://vigiatotal.com/categoria/alarmes",
+    );
+  });
+
+  it("serve a página interna no endereço curto e diz à aplicação que loja é", async () => {
+    for (const [path, inner] of [
+      ["/", "/store/ajax"],
+      ["/categoria/sirenes", "/store/ajax/categoria/sirenes"],
+    ] as const) {
+      const calls = setup(ok);
+      const res = await short(path);
+      expect(res.status).toBe(200);
+      expect(await res.text()).toContain('name="store-root" content="ajax"');
+      expect(calls).toContain(`https://vigiatotal.com${inner}`);
+      const meta = new URL(calls.find((c) => c.includes("store-page-meta"))!);
+      expect(meta.searchParams.get("path")).toBe(inner);
+      expect(meta.searchParams.get("short")).toBe("1");
+    }
+  });
+
+  it("se a função falhar, a aplicação continua a saber que loja abrir", async () => {
+    setup({ status: 503, body: {} });
+    const res = await short("/categoria/sirenes");
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain('name="store-root"');
+  });
+
+  it("não reencaminha outras páginas nem o regresso do pagamento pelo id da loja", async () => {
+    for (const path of [
+      "/store/1d208cbe-3285-45d0-8d9e-7d2bd6e9b2d6/success",
+      "/login",
+    ]) {
+      const calls = setup(ok);
+      expect((await short(path)).status).toBe(200);
+      expect(calls).toContain(`https://vigiatotal.com${path}`);
+    }
+  });
+
+  it("os ficheiros públicos pedem os endereços curtos", async () => {
+    const calls = setup(ok);
+    await short("/sitemap.xml");
+    expect(calls[0]).toContain("file=sitemap.xml&short=1");
   });
 });

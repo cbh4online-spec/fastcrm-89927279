@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { safeStorageGet, safeStorageSet } from "@/lib/browser/safeBrowser";
+import { currentStorePathname } from "@/lib/store/storeShortPath";
 
 const CONSENT_KEY = "store_cookie_consent";
 const CONSENT_EVENT = "store-cookie-consent-change";
@@ -16,7 +17,7 @@ export interface StoreConsent {
  * para outra. Fora de /store/* é a resposta do site do FastCRM. O script do GA4 em `__root.tsx`
  * lê a mesma chave.
  */
-export function storeConsentKey(pathname = window.location.pathname): string {
+export function storeConsentKey(pathname = currentStorePathname()): string {
   const slug = /^\/store\/([^/]+)/.exec(pathname)?.[1];
   return slug ? `${CONSENT_KEY}:${slug}` : CONSENT_KEY;
 }

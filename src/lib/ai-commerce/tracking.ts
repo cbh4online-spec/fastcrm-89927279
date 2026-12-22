@@ -2,6 +2,7 @@
  * Tracking de AI Commerce — deteta e persiste a origem da visita (incluindo
  * motores de IA) e registra eventos do funil em `ai_commerce_events`.
  */
+import { currentStorePathname } from "@/lib/store/storeShortPath";
 import { supabase } from "@/integrations/supabase/client";
 import { storeAnalyticsAllowed } from "@/lib/store/storeConsent";
 
@@ -135,7 +136,7 @@ export function captureAttribution(): CommerceAttribution | null {
       medium: utmMedium,
       campaign: utmCampaign,
       referrer,
-      landing_page: window.location.pathname,
+      landing_page: currentStorePathname(),
       channel,
       is_ai_channel: isAi,
       captured_at: new Date().toISOString(),
