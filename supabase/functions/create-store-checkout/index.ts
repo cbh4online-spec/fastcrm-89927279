@@ -20,6 +20,7 @@ import { revolutPayAvailable } from "../_shared/storeRevolutPay.ts";
 import { buildIfthenpayPaymentEmail } from "../_shared/storeIfthenpayEmail.ts";
 import { Resend } from "../_shared/resendGateway.ts";
 import { saveOrderMetaSignals, sendStorePurchaseToMeta } from "../_shared/storeMetaCapi.ts";
+import { createBrandedCheckoutSession, storeCheckoutBranding } from "../_shared/storeCheckoutBranding.ts";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -189,7 +190,7 @@ Deno.serve(async (req) => {
     // ── Fornecedor do pagamento: decidido pelas definições da loja, nunca pelo browser ──
     const { data: storePaymentSettings } = await supabaseClient
       .from("store_settings")
-      .select("payment_methods, store_name, notification_email")
+      .select("payment_methods, store_name, notification_email, logo_url, product_page_config")
       .eq("workspace_id", workspaceId)
       .maybeSingle();
     const providerDecision = resolveStorePaymentProvider(storePaymentSettings?.payment_methods, paymentMethod);
@@ -1077,7 +1078,13 @@ Deno.serve(async (req) => {
       };
     }
 
-    const session = await stripe.checkout.sessions.create(sessionConfig as any);
+    // A conta Stripe pode servir vários sites: a marca da loja vai só nesta sessão.
+    const session = await createBrandedCheckoutSession(
+      (config, options) => stripe.checkout.sessions.create(config as any, options as any),
+      sessionConfig,
+      storeCheckoutBranding(storePaymentSettings),
+      (message) => logStep("Store branding rejected by Stripe, using account branding", { message }),
+    );
 
     logStep("Checkout session created", { sessionId: session.id, url: session.url, paymentMethod });
 
