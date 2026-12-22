@@ -2122,6 +2122,13 @@
       "when": 1797959390970,
       "tag": "0302_store_meta_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 303,
+      "version": "7",
+      "when": 1797969134810,
+      "tag": "0303_games_intake_events",
+      "breakpoints": true
     }
   ]
 }
