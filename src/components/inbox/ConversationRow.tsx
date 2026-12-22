@@ -176,7 +176,7 @@ export const ConversationRow = memo(function ConversationRow({
   // As ações rápidas só existem depois de o rato passar pela linha.
   const [hot, setHot] = useState(false);
   const ChannelIcon = channelIcons[conv.channel];
-  const groupName = groupDisplayNameconv;
+  const groupName = groupDisplayName(conv);
   const displayName =
     groupName ||
     conv.contact?.name ||
@@ -190,7 +190,8 @@ export const ConversationRow = memo(function ConversationRow({
       : null) ||
     conv.external_thread_id ||
     "Desconhecido";
-  const avatarUrl = conv.lead?.avatar_url || conv.contact?.avatar_url;
+  const avatarUrl =
+    conv.lead?.avatar_url || conv.contact?.avatar_url || undefined;
   const hasUnread = conv.unread_count > 0;
   const isOutbound = conv.last_message_direction === "outbound";
   const emailSubject =
