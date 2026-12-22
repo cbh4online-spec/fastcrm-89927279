@@ -264,7 +264,9 @@ export function TemplateConfigEditor({
       {template.sections.includes("hero") && (
         <SlidesEditor
           slides={config.slides}
-          onChange={(update) => onChange((c) => ({ ...c, slides: update(c.slides) }))}
+          onChange={(update) =>
+            onChange((c) => ({ ...c, slides: update(c.slides) }))
+          }
           categories={options}
           heroVisible={isSectionVisible(config, "hero")}
           onUploadImage={onUploadSlideImage}

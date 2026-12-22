@@ -317,7 +317,9 @@ describe("templates Tecnologia & Segurança, Promoções primeiro e Essencial", 
 describe("slides da página inicial", () => {
   it("configurações antigas (sem o campo) ficam sem slides e iguais", () => {
     expect(parseTemplateConfig({ template: "tech" }).slides).toEqual([]);
-    expect(sameConfig({ template: "tech" }, { template: "tech", slides: [] })).toBe(true);
+    expect(
+      sameConfig({ template: "tech" }, { template: "tech", slides: [] }),
+    ).toBe(true);
   });
 
   it("guarda só slides com imagem ou título, até ao limite", () => {
@@ -336,14 +338,27 @@ describe("slides da página inicial", () => {
   });
 
   it("só com imagem de telemóvel, usa-a nos dois tamanhos", () => {
-    const [s] = parseTemplateConfig({ template: "tech", slides: [{ mobileImageUrl: "https://x.pt/m.jpg" }] }).slides;
+    const [s] = parseTemplateConfig({
+      template: "tech",
+      slides: [{ mobileImageUrl: "https://x.pt/m.jpg" }],
+    }).slides;
     expect(s!.imageUrl).toBe("https://x.pt/m.jpg");
   });
 
   it("recusa endereços perigosos e ligações inválidas", () => {
-    for (const bad of ["javascript:alert(1)", "//outro.pt", "/\\outro.pt", "data:text/html,x", "www.x.pt", "https://", " "])
+    for (const bad of [
+      "javascript:alert(1)",
+      "//outro.pt",
+      "/\\outro.pt",
+      "data:text/html,x",
+      "www.x.pt",
+      "https://",
+      " ",
+    ])
       expect(safeSlideUrl(bad)).toBe("");
-    expect(safeSlideUrl(" https://vigiatotal.com/p?a=1 ")).toBe("https://vigiatotal.com/p?a=1");
+    expect(safeSlideUrl(" https://vigiatotal.com/p?a=1 ")).toBe(
+      "https://vigiatotal.com/p?a=1",
+    );
     expect(safeSlideUrl("/store/ajax")).toBe("/store/ajax");
     const { slides } = parseTemplateConfig({
       template: "tech",
@@ -363,7 +378,10 @@ describe("slides da página inicial", () => {
   });
 
   it("mudar de template mantém os slides", () => {
-    const c = parseTemplateConfig({ template: "tech", slides: [{ title: "Natal" }] });
+    const c = parseTemplateConfig({
+      template: "tech",
+      slides: [{ title: "Natal" }],
+    });
     expect(switchTemplate(c, "deals").slides[0]!.title).toBe("Natal");
   });
 });

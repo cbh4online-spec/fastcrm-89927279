@@ -366,7 +366,8 @@ export default function StoreTemplatesPage() {
               )}
             </div>
             <p className="text-sm text-muted-foreground">
-              Os slides criam-se aqui. Logótipo, banner, cores, nome e descrição vêm das Definições da Loja. Só aparecem categorias com «Mostrar na loja
+              Os slides criam-se aqui. Logótipo, banner, cores, nome e descrição
+              vêm das Definições da Loja. Só aparecem categorias com «Mostrar na
               online» ligado (e cuja categoria superior também está visível).
             </p>
             <TemplateConfigEditor

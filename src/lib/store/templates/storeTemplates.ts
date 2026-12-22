@@ -389,7 +389,15 @@ export function safeSlideUrl(v: unknown): string {
 }
 
 export function emptySlide(): HeroSlide {
-  return { imageUrl: "", mobileImageUrl: "", title: "", text: "", buttonLabel: "", linkType: "none", linkValue: "" };
+  return {
+    imageUrl: "",
+    mobileImageUrl: "",
+    title: "",
+    text: "",
+    buttonLabel: "",
+    linkType: "none",
+    linkValue: "",
+  };
 }
 
 /** Slides válidos (com imagem ou título), limitados; uma ligação inválida passa a «sem ligação». */
@@ -403,13 +411,16 @@ export function parseSlides(raw: unknown): HeroSlide[] {
     const imageUrl = safeSlideUrl(s["imageUrl"]) || mobileImageUrl;
     const title = cleanText(s["title"], LIMITS.slideTitle);
     if (!imageUrl && !title) continue;
-    let linkType = (SLIDE_LINK_TYPES as readonly unknown[]).includes(s["linkType"])
+    let linkType = (SLIDE_LINK_TYPES as readonly unknown[]).includes(
+      s["linkType"],
+    )
       ? (s["linkType"] as SlideLinkType)
       : "none";
     let linkValue = "";
     if (linkType === "category") {
       const id = s["linkValue"];
-      if (typeof id === "string" && UUID_RE.test(id)) linkValue = id.toLowerCase();
+      if (typeof id === "string" && UUID_RE.test(id))
+        linkValue = id.toLowerCase();
       else linkType = "none";
     } else if (linkType === "url") {
       linkValue = safeSlideUrl(s["linkValue"]);
