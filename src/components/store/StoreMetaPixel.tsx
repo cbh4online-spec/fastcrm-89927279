@@ -1,12 +1,29 @@
 import { useEffect } from "react";
 import { useLocation } from "@/lib/router-compat";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
-import { readStoreConsent, storeConsentKey } from "@/lib/store/storeConsent";
+import {
+  onStoreConsentChange,
+  readStoreConsent,
+  storeConsentKey,
+} from "@/lib/store/storeConsent";
 import {
   setStoreMetaTarget,
   trackStorePageView,
   watchStoreMetaConsent,
 } from "@/lib/store/storeMetaPixel";
+
+/** Põe o GA4 de acordo com a resposta desta loja, mesmo que já tenha sido carregado antes. */
+function syncAnalyticsConsent(): void {
+  const w = window as unknown as {
+    __fcLoadGA?: () => void;
+    gtag?: (...args: unknown[]) => void;
+  };
+  const allowed = readStoreConsent()?.analytics === true;
+  if (allowed) w.__fcLoadGA?.();
+  w.gtag?.("consent", "update", {
+    analytics_storage: allowed ? "granted" : "denied",
+  });
+}
 
 /** Mede a loja com o pixel dela. Sem pixel nas definições, a loja não carrega nada da Meta. */
 export function StoreMetaPixel({ workspaceId }: { workspaceId: string }) {
@@ -19,8 +36,8 @@ export function StoreMetaPixel({ workspaceId }: { workspaceId: string }) {
   // No domínio próprio entra-se por «/», onde o script do GA4 ainda não sabe de que loja é a resposta.
   const consentKey = storeConsentKey(pathname);
   useEffect(() => {
-    if (readStoreConsent()?.analytics !== true) return;
-    (window as unknown as { __fcLoadGA?: () => void }).__fcLoadGA?.();
+    syncAnalyticsConsent();
+    return onStoreConsentChange(syncAnalyticsConsent);
   }, [consentKey]);
   // Ao sair da loja, ou ao mudar de loja, deixa de medir com este pixel.
   useEffect(() => () => setStoreMetaTarget(undefined), [workspaceId]);

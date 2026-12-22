@@ -9,6 +9,7 @@ import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { captureAttribution, trackCommerceEvent } from "@/lib/ai-commerce/tracking";
+import { useStoreAnalyticsAllowed } from "@/lib/store/storeConsent";
 import type { AIFaqEntry } from "@/lib/ai-commerce/types";
 
 interface Props {
@@ -32,11 +33,13 @@ export function AICommerceProductExtras({ productId, workspaceId }: Props) {
     },
   });
 
+  // Quem aceita as estatísticas já dentro da ficha também conta este produto.
+  const analyticsAllowed = useStoreAnalyticsAllowed();
   useEffect(() => {
-    if (!workspaceId) return;
+    if (!workspaceId || !analyticsAllowed) return;
     captureAttribution();
     void trackCommerceEvent({ workspaceId, eventType: "product_view", productId });
-  }, [workspaceId, productId]);
+  }, [workspaceId, productId, analyticsAllowed]);
 
   const faq = (Array.isArray(data?.ai_faq) ? (data!.ai_faq as unknown as AIFaqEntry[]) : []).filter(
     (entry) => entry?.question?.trim() && entry?.answer?.trim(),

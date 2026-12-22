@@ -8,12 +8,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSaveStorePolicies, useStorePolicies } from "@/hooks/useStorePolicies";
 import {
   EMPTY_STORE_POLICIES,
+  MAX_LEGAL_PAGE_TEXT,
   MAX_POLICY_SHORT,
   MAX_POLICY_TEXT,
+  stampLegalPages,
   storeLegalChecklist,
   type SellerFacts,
   type StorePolicies,
 } from "@/lib/store/storePolicies";
+
+/** Dia de hoje em Lisboa (AAAA-MM-DD). */
+const lisbonToday = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon" }).format(
+    new Date(),
+  );
 
 interface Props {
   workspaceId: string | undefined;
@@ -35,8 +43,10 @@ export function StoreLegalSettings({ workspaceId, seller, hasAssembly }: Props) 
     if (data) setForm(data.policies);
   }, [data]);
 
-  const set = <K extends keyof StorePolicies>(k: K, patch: Partial<StorePolicies[K]>) =>
-    setForm((f) => ({ ...f, [k]: { ...f[k], ...patch } }));
+  const set = <K extends keyof StorePolicies>(
+    k: K,
+    patch: Partial<StorePolicies[K]>,
+  ) => setForm((f) => ({ ...f, [k]: { ...f[k], ...patch } }));
   const val = (v: string | null) => v ?? "";
   const checklist = storeLegalChecklist(seller, form, { hasAssembly });
   const missing = checklist.filter((i) => !i.done);
@@ -146,8 +156,54 @@ export function StoreLegalSettings({ workspaceId, seller, hasAssembly }: Props) 
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Privacidade e cookies</CardTitle>
+          <CardDescription>
+            Páginas próprias desta loja, ligadas no rodapé, no aviso de cookies
+            e no checkout. Sem texto, a loja continua a abrir as páginas da
+            plataforma. Escreva «## » antes de um título e «- » antes de cada
+            ponto de uma lista.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="policy-privacy">Política de privacidade</Label>
+            <Textarea
+              id="policy-privacy"
+              rows={12}
+              maxLength={MAX_LEGAL_PAGE_TEXT}
+              value={val(form.privacy.text)}
+              onChange={(e) => set("privacy", { text: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="policy-cookies">Política de cookies</Label>
+            <Textarea
+              id="policy-cookies"
+              rows={10}
+              maxLength={MAX_LEGAL_PAGE_TEXT}
+              value={val(form.cookies.text)}
+              onChange={(e) => set("cookies", { text: e.target.value })}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="flex justify-end">
-        <Button onClick={() => save.mutate(form)} disabled={save.isPending || data?.migrationMissing} className="gap-2">
+        <Button
+          onClick={() =>
+            save.mutate(
+              stampLegalPages(
+                data?.policies ?? EMPTY_STORE_POLICIES,
+                form,
+                lisbonToday(),
+              ),
+            )
+          }
+          disabled={save.isPending || data?.migrationMissing}
+          className="gap-2"
+        >
           {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Guardar condições
         </Button>

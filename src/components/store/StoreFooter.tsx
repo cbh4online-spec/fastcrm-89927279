@@ -6,6 +6,11 @@ import { Separator } from "@/components/ui/separator";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
+import {
+  EMPTY_STORE_POLICIES,
+  storeLegalLinks,
+} from "@/lib/store/storePolicies";
+import { openStoreCookiePreferences } from "@/lib/store/storeConsent";
 import type { StoreCategory } from "@/hooks/useStoreProducts";
 import { useStoreBusinessPage } from "@/hooks/store/useStoreBusinessPage";
 
@@ -30,6 +35,10 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
   const sellerAddress = str(st["seller_address"]);
   const contactEmail = policyData?.policies.contact.email || null;
   const contactPhone = policyData?.policies.contact.phone || null;
+  const legalLinks = storeLegalLinks(
+    workspaceSlug,
+    policyData?.policies ?? EMPTY_STORE_POLICIES,
+  );
   const { data: businessPage } = useStoreBusinessPage(workspaceSlug);
 
   return (
@@ -184,19 +193,39 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
                 </Link>
               </li>
               <li>
-                <Link to="/privacy" className="hover:text-foreground transition-colors">
+                <Link
+                  to={legalLinks.privacy}
+                  className="hover:text-foreground transition-colors"
+                >
                   Política de Privacidade
                 </Link>
               </li>
               <li>
-                <Link to="/cookies" className="hover:text-foreground transition-colors">
+                <Link
+                  to={legalLinks.cookies}
+                  className="hover:text-foreground transition-colors"
+                >
                   Política de Cookies
                 </Link>
               </li>
+              {legalLinks.gdpr && (
+                <li>
+                  <Link
+                    to={legalLinks.gdpr}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    RGPD
+                  </Link>
+                </li>
+              )}
               <li>
-                <Link to="/gdpr" className="hover:text-foreground transition-colors">
-                  RGPD
-                </Link>
+                <button
+                  type="button"
+                  onClick={openStoreCookiePreferences}
+                  className="hover:text-foreground transition-colors"
+                >
+                  Gerir cookies
+                </button>
               </li>
             </ul>
           </div>

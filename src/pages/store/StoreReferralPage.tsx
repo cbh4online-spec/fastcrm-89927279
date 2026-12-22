@@ -5,6 +5,7 @@ import { Helmet } from "react-helmet-async";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreCartDrawer } from "@/components/store/StoreCartDrawer";
 import { StoreFooter } from "@/components/store/StoreFooter";
+import { StoreCookieConsent } from "@/components/store/StoreCookieConsent";
 import { useMyReferralCode, useMyReferrals, useReferralSettings } from "@/hooks/useStoreReferrals";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { Button } from "@/components/ui/button";
@@ -235,6 +236,7 @@ export default function StoreReferralPage() {
         </main>
 
         <StoreFooter workspaceSlug={wsSlug} storeName="Loja" />
+        <StoreCookieConsent storeSlug={wsSlug} />
       </div>
     </>
   );

@@ -9,6 +9,14 @@
 
 export const MAX_POLICY_TEXT = 4000;
 export const MAX_POLICY_SHORT = 300;
+/** Páginas de privacidade e de cookies: textos mais longos do que as condições de venda. */
+export const MAX_LEGAL_PAGE_TEXT = 20000;
+
+/** Texto de uma página legal da loja; `updated_at` (AAAA-MM-DD) é a data da última alteração. */
+export interface StoreLegalPage {
+  text: string | null;
+  updated_at: string | null;
+}
 
 export interface StorePolicies {
   contact: { email: string | null; phone: string | null };
@@ -17,6 +25,8 @@ export interface StorePolicies {
   delivery_terms: { text: string | null };
   assembly_terms: { text: string | null };
   ral: { name: string | null; website: string | null };
+  privacy: StoreLegalPage;
+  cookies: StoreLegalPage;
 }
 
 export const EMPTY_STORE_POLICIES: StorePolicies = {
@@ -26,6 +36,8 @@ export const EMPTY_STORE_POLICIES: StorePolicies = {
   delivery_terms: { text: null },
   assembly_terms: { text: null },
   ral: { name: null, website: null },
+  privacy: { text: null, updated_at: null },
+  cookies: { text: null, updated_at: null },
 };
 
 function text(v: unknown, max: number): string | null {
@@ -56,6 +68,58 @@ export function safeHttpUrl(v: string | null | undefined): string | null {
   }
 }
 
+function legalPage(v: unknown): StoreLegalPage {
+  const o = obj(v);
+  const body = text(o["text"], MAX_LEGAL_PAGE_TEXT);
+  const date = text(o["updated_at"], 10);
+  return {
+    text: body,
+    updated_at: body && date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
+  };
+}
+
+/** Atualiza a data só das páginas legais cujo texto mudou. */
+export function stampLegalPages(
+  previous: StorePolicies,
+  next: StorePolicies,
+  today: string,
+): StorePolicies {
+  const stamp = (
+    before: StoreLegalPage,
+    after: StoreLegalPage,
+  ): StoreLegalPage => {
+    const body = text(after.text, MAX_LEGAL_PAGE_TEXT);
+    if (!body) return { text: null, updated_at: null };
+    return {
+      text: body,
+      updated_at:
+        body === before.text && before.updated_at ? before.updated_at : today,
+    };
+  };
+  return {
+    ...next,
+    privacy: stamp(previous.privacy, next.privacy),
+    cookies: stamp(previous.cookies, next.cookies),
+  };
+}
+
+/**
+ * Páginas legais para onde a loja aponta: as da própria loja quando têm texto; sem texto,
+ * as da plataforma (como antes). A página RGPD só existe na plataforma: a política da loja já inclui os direitos.
+ */
+export function storeLegalLinks(
+  storeSlug: string | null | undefined,
+  policies: StorePolicies,
+) {
+  const base = storeSlug ? `/store/${encodeURIComponent(storeSlug)}` : null;
+  const ownPrivacy = !!(base && policies.privacy.text);
+  return {
+    privacy: ownPrivacy ? `${base}/privacy` : "/privacy",
+    cookies: base && policies.cookies.text ? `${base}/cookies` : "/cookies",
+    gdpr: ownPrivacy ? null : "/gdpr",
+  };
+}
+
 export function parseStorePolicies(raw: unknown): StorePolicies {
   const o = obj(raw);
   const contact = obj(o["contact"]);
@@ -73,6 +137,8 @@ export function parseStorePolicies(raw: unknown): StorePolicies {
     delivery_terms: { text: text(obj(o["delivery_terms"])["text"], MAX_POLICY_TEXT) },
     assembly_terms: { text: text(obj(o["assembly_terms"])["text"], MAX_POLICY_TEXT) },
     ral: { name: text(ral["name"], MAX_POLICY_SHORT), website: safeHttpUrl(text(ral["website"], MAX_POLICY_SHORT)) },
+    privacy: legalPage(o["privacy"]),
+    cookies: legalPage(o["cookies"]),
   };
 }
 
@@ -94,7 +160,17 @@ export interface SellerFacts {
 }
 
 export interface LegalChecklistItem {
-  key: "seller_legal_name" | "seller_tax_id" | "seller_address" | "contact" | "returns" | "ral" | "delivery_terms" | "assembly_terms";
+  key:
+    | "seller_legal_name"
+    | "seller_tax_id"
+    | "seller_address"
+    | "contact"
+    | "returns"
+    | "ral"
+    | "delivery_terms"
+    | "assembly_terms"
+    | "privacy"
+    | "cookies";
   label: string;
   done: boolean;
   /** Obrigatório para uma loja de venda à distância (o resto é recomendado). */
@@ -114,6 +190,18 @@ export function storeLegalChecklist(seller: SellerFacts, policies: StorePolicies
     { key: "contact", label: "Email ou telefone de contacto", done: has(policies.contact.email) || has(policies.contact.phone), required: true },
     { key: "returns", label: "Condições e morada de devolução", done: has(policies.returns.text) && has(policies.returns.address), required: true },
     { key: "ral", label: "Entidade RAL (nome e site)", done: has(policies.ral.name) && has(policies.ral.website), required: true },
+    {
+      key: "privacy",
+      label: "Política de privacidade da loja",
+      done: has(policies.privacy.text),
+      required: true,
+    },
+    {
+      key: "cookies",
+      label: "Política de cookies da loja",
+      done: has(policies.cookies.text),
+      required: true,
+    },
     { key: "delivery_terms", label: "Condições de entrega", done: has(policies.delivery_terms.text), required: false },
   ];
   if (opts.hasAssembly) {

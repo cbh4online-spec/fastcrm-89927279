@@ -386,11 +386,13 @@ import { Route as PortalOnboardingTokenIndexRouteImport } from './routes/portal/
 import { Route as PortalProposalTokenIndexRouteImport } from './routes/portal/proposal/$token/index'
 import { Route as StoreWorkspaceSlugCancelIndexRouteImport } from './routes/store/$workspaceSlug/cancel/index'
 import { Route as StoreWorkspaceSlugCheckoutIndexRouteImport } from './routes/store/$workspaceSlug/checkout/index'
+import { Route as StoreWorkspaceSlugCookiesIndexRouteImport } from './routes/store/$workspaceSlug/cookies/index'
 import { Route as StoreWorkspaceSlugDownloadsIndexRouteImport } from './routes/store/$workspaceSlug/downloads/index'
 import { Route as StoreWorkspaceSlugEmpresasIndexRouteImport } from './routes/store/$workspaceSlug/empresas/index'
 import { Route as StoreWorkspaceSlugGiftCardsIndexRouteImport } from './routes/store/$workspaceSlug/gift-cards/index'
 import { Route as StoreWorkspaceSlugLoyaltyIndexRouteImport } from './routes/store/$workspaceSlug/loyalty/index'
 import { Route as StoreWorkspaceSlugOrdersIndexRouteImport } from './routes/store/$workspaceSlug/orders/index'
+import { Route as StoreWorkspaceSlugPrivacyIndexRouteImport } from './routes/store/$workspaceSlug/privacy/index'
 import { Route as StoreWorkspaceSlugReferralsIndexRouteImport } from './routes/store/$workspaceSlug/referrals/index'
 import { Route as StoreWorkspaceSlugSuccessIndexRouteImport } from './routes/store/$workspaceSlug/success/index'
 import { Route as StoreWorkspaceSlugTermsIndexRouteImport } from './routes/store/$workspaceSlug/terms/index'
@@ -2810,6 +2812,12 @@ const StoreWorkspaceSlugCheckoutIndexRoute =
     path: '/checkout/',
     getParentRoute: () => StoreWorkspaceSlugRouteRoute,
   } as any)
+const StoreWorkspaceSlugCookiesIndexRoute =
+  StoreWorkspaceSlugCookiesIndexRouteImport.update({
+    id: '/cookies/',
+    path: '/cookies/',
+    getParentRoute: () => StoreWorkspaceSlugRouteRoute,
+  } as any)
 const StoreWorkspaceSlugDownloadsIndexRoute =
   StoreWorkspaceSlugDownloadsIndexRouteImport.update({
     id: '/downloads/',
@@ -2838,6 +2846,12 @@ const StoreWorkspaceSlugOrdersIndexRoute =
   StoreWorkspaceSlugOrdersIndexRouteImport.update({
     id: '/orders/',
     path: '/orders/',
+    getParentRoute: () => StoreWorkspaceSlugRouteRoute,
+  } as any)
+const StoreWorkspaceSlugPrivacyIndexRoute =
+  StoreWorkspaceSlugPrivacyIndexRouteImport.update({
+    id: '/privacy/',
+    path: '/privacy/',
     getParentRoute: () => StoreWorkspaceSlugRouteRoute,
   } as any)
 const StoreWorkspaceSlugReferralsIndexRoute =
@@ -5179,11 +5193,13 @@ export interface FileRoutesByFullPath {
   '/portal/proposal/$token/': typeof PortalProposalTokenIndexRoute
   '/store/$workspaceSlug/cancel/': typeof StoreWorkspaceSlugCancelIndexRoute
   '/store/$workspaceSlug/checkout/': typeof StoreWorkspaceSlugCheckoutIndexRoute
+  '/store/$workspaceSlug/cookies/': typeof StoreWorkspaceSlugCookiesIndexRoute
   '/store/$workspaceSlug/downloads/': typeof StoreWorkspaceSlugDownloadsIndexRoute
   '/store/$workspaceSlug/empresas/': typeof StoreWorkspaceSlugEmpresasIndexRoute
   '/store/$workspaceSlug/gift-cards/': typeof StoreWorkspaceSlugGiftCardsIndexRoute
   '/store/$workspaceSlug/loyalty/': typeof StoreWorkspaceSlugLoyaltyIndexRoute
   '/store/$workspaceSlug/orders/': typeof StoreWorkspaceSlugOrdersIndexRoute
+  '/store/$workspaceSlug/privacy/': typeof StoreWorkspaceSlugPrivacyIndexRoute
   '/store/$workspaceSlug/referrals/': typeof StoreWorkspaceSlugReferralsIndexRoute
   '/store/$workspaceSlug/success/': typeof StoreWorkspaceSlugSuccessIndexRoute
   '/store/$workspaceSlug/terms/': typeof StoreWorkspaceSlugTermsIndexRoute
@@ -5883,11 +5899,13 @@ export interface FileRoutesByTo {
   '/portal/proposal/$token': typeof PortalProposalTokenIndexRoute
   '/store/$workspaceSlug/cancel': typeof StoreWorkspaceSlugCancelIndexRoute
   '/store/$workspaceSlug/checkout': typeof StoreWorkspaceSlugCheckoutIndexRoute
+  '/store/$workspaceSlug/cookies': typeof StoreWorkspaceSlugCookiesIndexRoute
   '/store/$workspaceSlug/downloads': typeof StoreWorkspaceSlugDownloadsIndexRoute
   '/store/$workspaceSlug/empresas': typeof StoreWorkspaceSlugEmpresasIndexRoute
   '/store/$workspaceSlug/gift-cards': typeof StoreWorkspaceSlugGiftCardsIndexRoute
   '/store/$workspaceSlug/loyalty': typeof StoreWorkspaceSlugLoyaltyIndexRoute
   '/store/$workspaceSlug/orders': typeof StoreWorkspaceSlugOrdersIndexRoute
+  '/store/$workspaceSlug/privacy': typeof StoreWorkspaceSlugPrivacyIndexRoute
   '/store/$workspaceSlug/referrals': typeof StoreWorkspaceSlugReferralsIndexRoute
   '/store/$workspaceSlug/success': typeof StoreWorkspaceSlugSuccessIndexRoute
   '/store/$workspaceSlug/terms': typeof StoreWorkspaceSlugTermsIndexRoute
@@ -6596,11 +6614,13 @@ export interface FileRoutesById {
   '/portal/proposal/$token/': typeof PortalProposalTokenIndexRoute
   '/store/$workspaceSlug/cancel/': typeof StoreWorkspaceSlugCancelIndexRoute
   '/store/$workspaceSlug/checkout/': typeof StoreWorkspaceSlugCheckoutIndexRoute
+  '/store/$workspaceSlug/cookies/': typeof StoreWorkspaceSlugCookiesIndexRoute
   '/store/$workspaceSlug/downloads/': typeof StoreWorkspaceSlugDownloadsIndexRoute
   '/store/$workspaceSlug/empresas/': typeof StoreWorkspaceSlugEmpresasIndexRoute
   '/store/$workspaceSlug/gift-cards/': typeof StoreWorkspaceSlugGiftCardsIndexRoute
   '/store/$workspaceSlug/loyalty/': typeof StoreWorkspaceSlugLoyaltyIndexRoute
   '/store/$workspaceSlug/orders/': typeof StoreWorkspaceSlugOrdersIndexRoute
+  '/store/$workspaceSlug/privacy/': typeof StoreWorkspaceSlugPrivacyIndexRoute
   '/store/$workspaceSlug/referrals/': typeof StoreWorkspaceSlugReferralsIndexRoute
   '/store/$workspaceSlug/success/': typeof StoreWorkspaceSlugSuccessIndexRoute
   '/store/$workspaceSlug/terms/': typeof StoreWorkspaceSlugTermsIndexRoute
@@ -7306,11 +7326,13 @@ export interface FileRouteTypes {
     | '/portal/proposal/$token/'
     | '/store/$workspaceSlug/cancel/'
     | '/store/$workspaceSlug/checkout/'
+    | '/store/$workspaceSlug/cookies/'
     | '/store/$workspaceSlug/downloads/'
     | '/store/$workspaceSlug/empresas/'
     | '/store/$workspaceSlug/gift-cards/'
     | '/store/$workspaceSlug/loyalty/'
     | '/store/$workspaceSlug/orders/'
+    | '/store/$workspaceSlug/privacy/'
     | '/store/$workspaceSlug/referrals/'
     | '/store/$workspaceSlug/success/'
     | '/store/$workspaceSlug/terms/'
@@ -8010,11 +8032,13 @@ export interface FileRouteTypes {
     | '/portal/proposal/$token'
     | '/store/$workspaceSlug/cancel'
     | '/store/$workspaceSlug/checkout'
+    | '/store/$workspaceSlug/cookies'
     | '/store/$workspaceSlug/downloads'
     | '/store/$workspaceSlug/empresas'
     | '/store/$workspaceSlug/gift-cards'
     | '/store/$workspaceSlug/loyalty'
     | '/store/$workspaceSlug/orders'
+    | '/store/$workspaceSlug/privacy'
     | '/store/$workspaceSlug/referrals'
     | '/store/$workspaceSlug/success'
     | '/store/$workspaceSlug/terms'
@@ -8722,11 +8746,13 @@ export interface FileRouteTypes {
     | '/portal/proposal/$token/'
     | '/store/$workspaceSlug/cancel/'
     | '/store/$workspaceSlug/checkout/'
+    | '/store/$workspaceSlug/cookies/'
     | '/store/$workspaceSlug/downloads/'
     | '/store/$workspaceSlug/empresas/'
     | '/store/$workspaceSlug/gift-cards/'
     | '/store/$workspaceSlug/loyalty/'
     | '/store/$workspaceSlug/orders/'
+    | '/store/$workspaceSlug/privacy/'
     | '/store/$workspaceSlug/referrals/'
     | '/store/$workspaceSlug/success/'
     | '/store/$workspaceSlug/terms/'
@@ -11774,6 +11800,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreWorkspaceSlugCheckoutIndexRouteImport
       parentRoute: typeof StoreWorkspaceSlugRouteRoute
     }
+    '/store/$workspaceSlug/cookies/': {
+      id: '/store/$workspaceSlug/cookies/'
+      path: '/cookies'
+      fullPath: '/store/$workspaceSlug/cookies/'
+      preLoaderRoute: typeof StoreWorkspaceSlugCookiesIndexRouteImport
+      parentRoute: typeof StoreWorkspaceSlugRouteRoute
+    }
     '/store/$workspaceSlug/downloads/': {
       id: '/store/$workspaceSlug/downloads/'
       path: '/downloads'
@@ -11807,6 +11840,13 @@ declare module '@tanstack/react-router' {
       path: '/orders'
       fullPath: '/store/$workspaceSlug/orders/'
       preLoaderRoute: typeof StoreWorkspaceSlugOrdersIndexRouteImport
+      parentRoute: typeof StoreWorkspaceSlugRouteRoute
+    }
+    '/store/$workspaceSlug/privacy/': {
+      id: '/store/$workspaceSlug/privacy/'
+      path: '/privacy'
+      fullPath: '/store/$workspaceSlug/privacy/'
+      preLoaderRoute: typeof StoreWorkspaceSlugPrivacyIndexRouteImport
       parentRoute: typeof StoreWorkspaceSlugRouteRoute
     }
     '/store/$workspaceSlug/referrals/': {
@@ -15548,11 +15588,13 @@ interface StoreWorkspaceSlugRouteRouteChildren {
   StoreWorkspaceSlugIndexRoute: typeof StoreWorkspaceSlugIndexRoute
   StoreWorkspaceSlugCancelIndexRoute: typeof StoreWorkspaceSlugCancelIndexRoute
   StoreWorkspaceSlugCheckoutIndexRoute: typeof StoreWorkspaceSlugCheckoutIndexRoute
+  StoreWorkspaceSlugCookiesIndexRoute: typeof StoreWorkspaceSlugCookiesIndexRoute
   StoreWorkspaceSlugDownloadsIndexRoute: typeof StoreWorkspaceSlugDownloadsIndexRoute
   StoreWorkspaceSlugEmpresasIndexRoute: typeof StoreWorkspaceSlugEmpresasIndexRoute
   StoreWorkspaceSlugGiftCardsIndexRoute: typeof StoreWorkspaceSlugGiftCardsIndexRoute
   StoreWorkspaceSlugLoyaltyIndexRoute: typeof StoreWorkspaceSlugLoyaltyIndexRoute
   StoreWorkspaceSlugOrdersIndexRoute: typeof StoreWorkspaceSlugOrdersIndexRoute
+  StoreWorkspaceSlugPrivacyIndexRoute: typeof StoreWorkspaceSlugPrivacyIndexRoute
   StoreWorkspaceSlugReferralsIndexRoute: typeof StoreWorkspaceSlugReferralsIndexRoute
   StoreWorkspaceSlugSuccessIndexRoute: typeof StoreWorkspaceSlugSuccessIndexRoute
   StoreWorkspaceSlugTermsIndexRoute: typeof StoreWorkspaceSlugTermsIndexRoute
@@ -15569,6 +15611,7 @@ const StoreWorkspaceSlugRouteRouteChildren: StoreWorkspaceSlugRouteRouteChildren
     StoreWorkspaceSlugIndexRoute: StoreWorkspaceSlugIndexRoute,
     StoreWorkspaceSlugCancelIndexRoute: StoreWorkspaceSlugCancelIndexRoute,
     StoreWorkspaceSlugCheckoutIndexRoute: StoreWorkspaceSlugCheckoutIndexRoute,
+    StoreWorkspaceSlugCookiesIndexRoute: StoreWorkspaceSlugCookiesIndexRoute,
     StoreWorkspaceSlugDownloadsIndexRoute:
       StoreWorkspaceSlugDownloadsIndexRoute,
     StoreWorkspaceSlugEmpresasIndexRoute: StoreWorkspaceSlugEmpresasIndexRoute,
@@ -15576,6 +15619,7 @@ const StoreWorkspaceSlugRouteRouteChildren: StoreWorkspaceSlugRouteRouteChildren
       StoreWorkspaceSlugGiftCardsIndexRoute,
     StoreWorkspaceSlugLoyaltyIndexRoute: StoreWorkspaceSlugLoyaltyIndexRoute,
     StoreWorkspaceSlugOrdersIndexRoute: StoreWorkspaceSlugOrdersIndexRoute,
+    StoreWorkspaceSlugPrivacyIndexRoute: StoreWorkspaceSlugPrivacyIndexRoute,
     StoreWorkspaceSlugReferralsIndexRoute:
       StoreWorkspaceSlugReferralsIndexRoute,
     StoreWorkspaceSlugSuccessIndexRoute: StoreWorkspaceSlugSuccessIndexRoute,

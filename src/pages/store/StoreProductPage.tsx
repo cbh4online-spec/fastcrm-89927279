@@ -1792,7 +1792,7 @@ export default function StoreProductPage() {
                 config={pageConfig.exit_popup}
               />
             )}
-          <StoreCookieConsent />
+          <StoreCookieConsent storeSlug={wsSlug} />
         </div>
       </>
     </StoreVatProvider>
