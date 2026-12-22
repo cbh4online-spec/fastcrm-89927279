@@ -4,7 +4,9 @@ import type { OfferPageConfig } from "./offerPageTypes";
 import { usePublicProductVariants, type ProductVariant } from "@/hooks/useProductVariants";
 import { Button } from "@/components/ui/button";
 import { useStoreAvailabilityDefault } from "@/hooks/useStoreAvailability";
-import { variantAvailable } from "@/lib/store/productVariants";
+import { VARIANT_GROUP_ID, variantAvailable, variantAxes, withVariantOptions } from "@/lib/store/productVariants";
+import { parseStoreOptions, type StoreOptionGroup } from "@/lib/store/productOptions";
+import { StoreVariantPicker } from "@/components/store/purchase/StoreVariantPicker";
 import { effectiveStoreAvailability } from "@/lib/store/storeAvailability";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +36,10 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
   const storeDefault = useStoreAvailabilityDefault(product?.workspace_id);
   const ignoresStock = effectiveStoreAvailability(product, storeDefault)?.mode === "made_to_order";
 
+  const variantGroup = product
+    ? parseStoreOptions(withVariantOptions(product, variants, storeDefault).metadata).find((g) => g.id === VARIANT_GROUP_ID)
+    : undefined;
+
   // Determine which steps this preset renders and only number visible ones.
   const steps: React.ReactNode[] = [];
 
@@ -46,6 +52,8 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             step={steps.length + 1}
             variants={variants}
             ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -92,6 +100,8 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             title="Escolha a edição"
             variants={variants}
             ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -153,6 +163,8 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             title="Tipo de solução"
             variants={variants}
             ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -168,6 +180,8 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             step={steps.length + 1}
             variants={variants}
             ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -191,6 +205,8 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             step={steps.length + 1}
             variants={variants}
             ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -220,14 +236,26 @@ function VariantSelector({
   onChange,
   title = "Escolha a opção",
   ignoresStock = false,
+  group,
+  currency,
 }: {
   step: number;
   variants: ProductVariant[];
   value?: string | undefined;
-  onChange: (v: string) => void;
+  onChange: (v: string | undefined) => void;
   title?: string | undefined;
   ignoresStock?: boolean | undefined;
+  group?: StoreOptionGroup | undefined;
+  currency?: string | undefined;
 }) {
+  const axes = variantAxes(variants);
+  if (axes && group) {
+    return (
+      <OfferOptionStep step={step} title={title}>
+        <StoreVariantPicker axes={axes} variants={variants} group={group} value={value} onChange={onChange} currency={currency} />
+      </OfferOptionStep>
+    );
+  }
   return (
     <OfferOptionStep step={step} title={title}>
       <div className="flex flex-wrap gap-2">

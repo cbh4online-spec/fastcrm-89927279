@@ -67,7 +67,9 @@ import { ProductSpecificationsEditor } from "./ProductSpecificationsEditor";
 import { ProductVideoSearch } from "./ProductVideoSearch";
 import { PostCreationSuggestionsCard } from "./PostCreationSuggestionsCard";
 import { ProductImage360Viewer } from "./ProductImage360Viewer";
-import { ProductVariantsManager } from "./ProductVariantsManager";
+import { ProductVariantsEditor } from "./ProductVariantsEditor";
+import { ProductStoreOptionsEditor } from "./ProductStoreOptionsEditor";
+import { ProductStoreAvailabilityEditor } from "./ProductStoreAvailabilityEditor";
 import { useProductCategoriesList } from "@/hooks/useProductCategories";
 import { usePricingRules, resolveSuggestedOperationalCostPct } from "@/hooks/useProductPricingIntelligence";
 import { useProductTypes, useBillingTypes } from "@/hooks/useProductSettings";
@@ -1207,7 +1209,22 @@ export function CreateProductDialog({
                 />
               </Card>
 
-              {isEditing && product && <ProductVariantsManager productId={product.id} />}
+              {isEditing && product ? (
+                <>
+                  <ProductVariantsEditor
+                    productId={product.id}
+                    workspaceId={product.workspace_id}
+                    basePrice={product.base_price}
+                    currency={product.currency}
+                  />
+                  <ProductStoreOptionsEditor productId={product.id} />
+                  <ProductStoreAvailabilityEditor productId={product.id} />
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Tem cores, tamanhos ou tecidos? Crie o produto primeiro e abra a ficha para acrescentar as variantes.
+                </p>
+              )}
             </TabsContent>
 
             {/* ---------------- PREÇO & FISCALIDADE ---------------- */}

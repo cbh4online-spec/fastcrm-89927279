@@ -135,7 +135,8 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 import { usePublicProductVariants } from "@/hooks/useProductVariants";
-import { selectedVariant, withVariantOptions } from "@/lib/store/productVariants";
+import { VARIANT_GROUP_ID, selectedVariant, variantAxes, variantChoices, withVariantOptions } from "@/lib/store/productVariants";
+import { StoreVariantPicker } from "@/components/store/purchase/StoreVariantPicker";
 import { trackViewItem, trackAddToCart } from "@/lib/ecommerceTracking";
 import { parseOfferPageConfig } from "@/components/store/offer-page/offerPageTypes";
 import { StoreSmartOfferPage } from "@/components/store/offer-page/StoreSmartOfferPage";
@@ -326,6 +327,10 @@ export default function StoreProductPage() {
     () => (product ? parseStoreOptions(withVariantOptions(product as any, productVariants, storeAvailabilityDefault).metadata) : []),
     [product, productVariants, storeAvailabilityDefault],
   );
+  // Variantes com atributos (Cor, Tamanho): uma escolha por atributo em vez de uma lista de nomes
+  const variantGroup = optionGroups.find((g) => g.id === VARIANT_GROUP_ID);
+  const axes = useMemo(() => (productVariants ? variantAxes(productVariants) : null), [productVariants]);
+  const splitVariants = !!variantGroup && !!axes;
   // Escolha atual: acréscimo ao preço e disponibilidade própria do valor escolhido (o servidor recalcula no checkout)
   const optionCheck = useMemo(
     () => validateStoreOptionSelection(optionGroups, optionSelection),
@@ -973,9 +978,30 @@ export default function StoreProductPage() {
                   ) : (
                     <>
                       {optionGroups.length > 0 && (
-                        <div ref={optionsRef}>
+                        <div ref={optionsRef} className="space-y-4">
+                          {splitVariants && (
+                            <StoreVariantPicker
+                              key={product.id}
+                              axes={axes}
+                              variants={productVariants!}
+                              group={variantGroup}
+                              value={
+                                variantChoices(productVariants!).find((c) => c.label === optionSelection[VARIANT_GROUP_ID])
+                                  ?.variant.id
+                              }
+                              onChange={(id) =>
+                                setOptionSelection((prev) => ({
+                                  ...prev,
+                                  [VARIANT_GROUP_ID]: variantChoices(productVariants!).find((c) => c.variant.id === id)?.label,
+                                }))
+                              }
+                              showErrors={showOptionErrors}
+                              disabled={!productAvailability?.purchasable}
+                              currency={product.currency}
+                            />
+                          )}
                           <StoreProductOptionsPicker
-                            groups={optionGroups}
+                            groups={splitVariants ? optionGroups.filter((g) => g.id !== VARIANT_GROUP_ID) : optionGroups}
                             value={optionSelection}
                             onChange={setOptionSelection}
                             showErrors={showOptionErrors}

@@ -4,6 +4,7 @@ import { parseStoreOptions, validateStoreOptionSelection } from "@/lib/store/pro
 import {
   decrementVariantStock,
   selectedVariant,
+  variantAxes,
   variantChoices,
   withVariantOptions,
   type StoreVariantRow,
@@ -53,6 +54,24 @@ function fakeSupabase(products: unknown[], variants: unknown[], settings: unknow
 const pick = (value: string) => [{ group: "variant", kind: "other", value }];
 
 describe("variantes da ficha nas escolhas da loja", () => {
+  it("separa os atributos em escolhas pela ordem do nome", () => {
+    const rows = [
+      variant({ id: "a", name: "Azul / 140", attributes: { Tamanho: "140", Cor: "Azul" } }),
+      variant({ id: "b", name: "Cinza / 140", attributes: { Tamanho: "140", Cor: "Cinza" } }),
+    ];
+    expect(variantAxes(rows)).toEqual([
+      { name: "Cor", values: ["Azul", "Cinza"] },
+      { name: "Tamanho", values: ["140"] },
+    ]);
+    expect(parseStoreOptions(withVariantOptions(product(), rows).metadata)[0]!.label).toBe("Cor / Tamanho");
+  });
+
+  it("não separa quando faltam atributos ou há combinações repetidas", () => {
+    expect(variantAxes([variant({ attributes: { Lapela: "" } })])).toBeNull();
+    expect(variantAxes([variant({ attributes: { Cor: "Azul" } }), variant({ id: "b", attributes: {} })])).toBeNull();
+    expect(variantAxes([variant({ attributes: { Cor: "Azul" } }), variant({ id: "b", attributes: { Cor: "azul" } })])).toBeNull();
+  });
+
   it("mostra as variantes ativas mesmo sem opções configuradas", () => {
     const groups = parseStoreOptions(
       withVariantOptions(product(), [variant(), variant({ id: "v2", name: "Cinza", price_override: 350 })]).metadata,

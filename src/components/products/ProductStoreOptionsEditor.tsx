@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, Save, SlidersHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useProductVariants } from "@/hooks/useProductVariants";
 import {
   MAX_OPTION_GROUPS,
   MAX_OPTION_LABEL_LENGTH,
@@ -54,14 +53,6 @@ const AVAILABILITY_CHOICES: Array<{ value: ValueAvailability; label: string }> =
   { value: "made_to_order", label: "Por encomenda" },
   { value: "unavailable", label: "Indisponível" },
 ];
-
-/** Nomes de atributos das variantes que correspondem a cada tipo (para sugerir valores já existentes). */
-const VARIANT_ATTRIBUTE_NAMES: Partial<Record<StoreOptionKind, string[]>> = {
-  material: ["material", "materiais"],
-  fabric: ["tecido", "tecidos", "fabric"],
-  size: ["tamanho", "tamanhos", "medida", "medidas", "dimensão", "dimensões", "size"],
-  color: ["cor", "cores", "color", "colour"],
-};
 
 let nextKey = 1;
 const newKey = () => nextKey++;
@@ -111,11 +102,10 @@ export function draftToGroups(draft: GroupDraft[]): { groups: StoreOptionGroupIn
  * Opções que o cliente escolhe na loja online antes de adicionar ao carrinho, guardadas em
  * products.metadata.store_options (versão 2). Cada valor pode ter acréscimo ao preço e
  * disponibilidade/prazo próprios. O preço final é sempre recalculado no servidor no checkout.
- * Nada é preenchido automaticamente: só as sugestões das variantes já existentes, a pedido.
+ * Nada é preenchido automaticamente. Cores e tamanhos com preço, stock ou SKU próprios são variantes.
  */
 export function ProductStoreOptionsEditor({ productId }: Props) {
   const qc = useQueryClient();
-  const { data: variants = [] } = useProductVariants(productId);
 
   const { data: metadata, isLoading } = useQuery({
     queryKey: ["product-store-options", productId],
@@ -149,24 +139,6 @@ export function ProductStoreOptionsEditor({ productId }: Props) {
     );
   }, [metadata]);
 
-  // Valores já registados nos atributos das variantes ativas (dados existentes, nada inventado)
-  const variantSuggestions = useMemo(() => {
-    const out: Partial<Record<StoreOptionKind, string[]>> = {};
-    for (const v of variants) {
-      if (!v.is_active) continue;
-      for (const [attr, value] of Object.entries(v.attributes || {})) {
-        const name = attr.trim().toLowerCase();
-        for (const [kind, names] of Object.entries(VARIANT_ATTRIBUTE_NAMES) as Array<[StoreOptionKind, string[]]>) {
-          if (names.includes(name) && typeof value === "string" && value.trim()) {
-            const list = (out[kind] ??= []);
-            if (!list.includes(value.trim())) list.push(value.trim());
-          }
-        }
-      }
-    }
-    return out;
-  }, [variants]);
-
   const save = useMutation({
     mutationFn: async () => {
       const { groups, error: draftError } = draftToGroups(draft);
@@ -186,7 +158,7 @@ export function ProductStoreOptionsEditor({ productId }: Props) {
       qc.invalidateQueries({ queryKey: ["products"] });
       qc.invalidateQueries({ queryKey: ["product", productId] });
       qc.invalidateQueries({ queryKey: ["store-product"] });
-      toast.success("Opções da loja guardadas");
+      toast.success("Extras da loja guardados");
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -203,12 +175,11 @@ export function ProductStoreOptionsEditor({ productId }: Props) {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-          Opções na loja online
+          Extras na loja (opcional)
         </CardTitle>
         <CardDescription>
-          O cliente escolhe estas opções na ficha antes de adicionar ao carrinho; a escolha e o acréscimo ficam na
-          encomenda. O preço final é recalculado no servidor. As opções não mexem no stock;
-          para escolhas com stock ou referência próprios, use as Variantes.
+          Para acrescentos sem stock próprio, como colchão, estrado ou sistema elevatório, com o respetivo acréscimo no
+          preço. Cores, tamanhos e tecidos com preço, stock ou SKU próprios são Variantes.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -218,11 +189,10 @@ export function ProductStoreOptionsEditor({ productId }: Props) {
           <>
             {draft.length === 0 && (
               <p className="text-sm text-muted-foreground" data-testid="store-options-empty">
-                Sem opções configuradas: o produto vende-se sem escolhas.
+                Sem extras.
               </p>
             )}
             {draft.map((g, gi) => {
-              const suggestions = variantSuggestions[g.kind] ?? [];
               const groupName = g.label.trim() || optionKindLabel(g.kind);
               return (
                 <div key={g.key} className="space-y-3 rounded-lg border p-3" data-testid="store-option-group">
@@ -358,22 +328,6 @@ export function ProductStoreOptionsEditor({ productId }: Props) {
                       >
                         <Plus className="h-3.5 w-3.5" /> Valor
                       </Button>
-                      {suggestions.length > 0 && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            const current = g.values.map((x) => x.label.trim().toLowerCase());
-                            const extra = suggestions
-                              .filter((s) => !current.includes(s.toLowerCase()))
-                              .map((s) => ({ ...emptyValue(), label: s }));
-                            patchGroup(g.key, { values: [...g.values.filter((x) => x.label.trim()), ...extra] });
-                          }}
-                        >
-                          Usar valores das variantes ({suggestions.join(", ")})
-                        </Button>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -392,14 +346,14 @@ export function ProductStoreOptionsEditor({ productId }: Props) {
                 ])
               }
             >
-              <Plus className="h-3.5 w-3.5" /> Adicionar opção
+              <Plus className="h-3.5 w-3.5" /> Adicionar extra
             </Button>
           </>
         )}
         <div className="flex justify-end">
           <Button type="button" onClick={() => save.mutate()} disabled={save.isPending || isLoading} className="gap-2">
             {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            Guardar opções
+            Guardar extras
           </Button>
         </div>
       </CardContent>
