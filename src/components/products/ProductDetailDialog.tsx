@@ -89,7 +89,7 @@ import { ProductDeliverablesManager } from "./ProductDeliverablesManager";
 import { ProductDocumentsTab } from "./ProductDocumentsTab";
 import { ProductSpecsTab } from "./ProductSpecsTab";
 import { ProductStockTab } from "./ProductStockTab";
-import { ProductVariantsTab } from "./ProductVariantsTab";
+import { ProductVariantsEditor } from "./ProductVariantsEditor";
 import { ProductStoreOptionsEditor } from "./ProductStoreOptionsEditor";
 import { ProductStoreAvailabilityEditor } from "./ProductStoreAvailabilityEditor";
 import { ProductStoreAssemblyEditor } from "./ProductStoreAssemblyEditor";
@@ -918,13 +918,13 @@ export function ProductDetailDialog({
                   </TabsContent>
 
                   <TabsContent value="variants" className="mt-4 space-y-4">
-                    <ProductStoreOptionsEditor productId={product.id} />
-                    <ProductVariantsTab
+                    <ProductVariantsEditor
                       productId={product.id}
                       workspaceId={product.workspace_id}
                       basePrice={product.base_price}
                       currency={product.currency}
                     />
+                    <ProductStoreOptionsEditor productId={product.id} />
                   </TabsContent>
 
                   <TabsContent value="analytics" className="mt-4">

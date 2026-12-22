@@ -1,10 +1,23 @@
 import { useMemo, useState } from "react";
 import { OfferOptionStep } from "./OfferOptionStep";
 import type { OfferPageConfig } from "./offerPageTypes";
-import { usePublicProductVariants, type ProductVariant } from "@/hooks/useProductVariants";
+import {
+  usePublicProductVariants,
+  type ProductVariant,
+} from "@/hooks/useProductVariants";
 import { Button } from "@/components/ui/button";
 import { useStoreAvailabilityDefault } from "@/hooks/useStoreAvailability";
-import { variantAvailable } from "@/lib/store/productVariants";
+import {
+  VARIANT_GROUP_ID,
+  variantAvailable,
+  variantAxes,
+  withVariantOptions,
+} from "@/lib/store/productVariants";
+import {
+  parseStoreOptions,
+  type StoreOptionGroup,
+} from "@/lib/store/productOptions";
+import { StoreVariantPicker } from "@/components/store/purchase/StoreVariantPicker";
 import { effectiveStoreAvailability } from "@/lib/store/storeAvailability";
 import { cn } from "@/lib/utils";
 
@@ -27,12 +40,24 @@ interface Props {
  * Renders the numbered decision steps according to the active preset.
  * Empty/irrelevant steps are hidden automatically.
  */
-export function OfferDecisionPanel({ config, product, selection, onChange }: Props) {
+export function OfferDecisionPanel({
+  config,
+  product,
+  selection,
+  onChange,
+}: Props) {
   const { data: variants = [] } = usePublicProductVariants(product?.id);
   const hasVariants = variants.length > 0;
   // «Por encomenda» não depende de stock: a variante continua à venda com stock 0
   const storeDefault = useStoreAvailabilityDefault(product?.workspace_id);
-  const ignoresStock = effectiveStoreAvailability(product, storeDefault)?.mode === "made_to_order";
+  const ignoresStock =
+    effectiveStoreAvailability(product, storeDefault)?.mode === "made_to_order";
+
+  const variantGroup = product
+    ? parseStoreOptions(
+        withVariantOptions(product, variants, storeDefault).metadata,
+      ).find((g) => g.id === VARIANT_GROUP_ID)
+    : undefined;
 
   // Determine which steps this preset renders and only number visible ones.
   const steps: React.ReactNode[] = [];
@@ -46,6 +71,8 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             step={steps.length + 1}
             variants={variants}
             ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -78,7 +105,10 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             onChange={(v) =>
               onChange({
                 ...selection,
-                sectorSelections: { ...selection.sectorSelections, modality: v },
+                sectorSelections: {
+                  ...selection.sectorSelections,
+                  modality: v,
+                },
               })
             }
           />,
@@ -92,6 +122,8 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             title="Escolha a edição"
             variants={variants}
             ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -153,6 +185,8 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             title="Tipo de solução"
             variants={variants}
             ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -168,6 +202,8 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             step={steps.length + 1}
             variants={variants}
             ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -191,6 +227,8 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             step={steps.length + 1}
             variants={variants}
             ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -220,14 +258,33 @@ function VariantSelector({
   onChange,
   title = "Escolha a opção",
   ignoresStock = false,
+  group,
+  currency,
 }: {
   step: number;
   variants: ProductVariant[];
   value?: string | undefined;
-  onChange: (v: string) => void;
+  onChange: (v: string | undefined) => void;
   title?: string | undefined;
   ignoresStock?: boolean | undefined;
+  group?: StoreOptionGroup | undefined;
+  currency?: string | undefined;
 }) {
+  const axes = variantAxes(variants);
+  if (axes && group) {
+    return (
+      <OfferOptionStep step={step} title={title}>
+        <StoreVariantPicker
+          axes={axes}
+          variants={variants}
+          group={group}
+          value={value}
+          onChange={onChange}
+          currency={currency}
+        />
+      </OfferOptionStep>
+    );
+  }
   return (
     <OfferOptionStep step={step} title={title}>
       <div className="flex flex-wrap gap-2">
@@ -242,7 +299,9 @@ function VariantSelector({
               onClick={() => onChange(v.id)}
               className={cn(
                 "rounded-lg border px-3 py-2 text-sm transition-colors",
-                active ? "border-primary bg-primary/5 font-medium" : "border-border hover:bg-muted",
+                active
+                  ? "border-primary bg-primary/5 font-medium"
+                  : "border-border hover:bg-muted",
                 oos && "cursor-not-allowed opacity-50 line-through",
               )}
               aria-pressed={active}

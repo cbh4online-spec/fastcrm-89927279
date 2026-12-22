@@ -1,8 +1,14 @@
 import { useMemo } from "react";
-import { useQuery, useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
+import type { VariantChanges } from "@/lib/products/variantDraft";
 
 export interface ProductVariant {
   id: string;
@@ -23,10 +29,12 @@ export interface ProductVariant {
 
 /** A ficha interna e a loja aberta no mesmo browser mostram logo a alteração. */
 function invalidateVariants(qc: QueryClient, productId: string) {
-  qc.invalidateQueries({ queryKey: ["product-variants", productId] });
-  qc.invalidateQueries({ queryKey: ["public-product-variants", productId] });
-  qc.invalidateQueries({ queryKey: ["store-variant-product-ids"] });
-  qc.invalidateQueries({ queryKey: ["store-cart-offers"] });
+  void qc.invalidateQueries({
+    queryKey: ["public-product-variants", productId],
+  });
+  void qc.invalidateQueries({ queryKey: ["store-variant-product-ids"] });
+  void qc.invalidateQueries({ queryKey: ["store-cart-offers"] });
+  return qc.invalidateQueries({ queryKey: ["product-variants", productId] });
 }
 
 export function useProductVariants(productId: string | undefined) {
@@ -47,60 +55,77 @@ export function useProductVariants(productId: string | undefined) {
   });
 }
 
-export function useCreateVariant() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (variant: Omit<ProductVariant, "id" | "created_at" | "updated_at" | "stock_reserved">) => {
-      const { data, error } = await supabase
-        .from("product_variants")
-        .insert(variant as any)
-        .select()
-        .single();
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: (_, vars) => {
-      invalidateVariants(qc, vars.product_id);
-      toast.success("Variante criada");
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
+/** Erro do Postgres em texto que o utilizador percebe. */
+function variantError(error: { code?: string; message: string }): Error {
+  if (error.code === "23505")
+    return new Error(
+      "Já existe outra variante com um destes SKU. Use um SKU diferente.",
+    );
+  return new Error(error.message);
 }
 
-export function useUpdateVariant() {
+/** Grava de uma vez a tabela de variantes da ficha. */
+export function useSaveVariants(productId: string, workspaceId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...updates }: Partial<ProductVariant> & { id: string; product_id: string }) => {
-      const { data, error } = await supabase
-        .from("product_variants")
-        .update(updates as any)
-        .eq("id", id)
-        .select()
-        .single();
-      if (error) throw error;
-      return data;
+    mutationFn: async ({
+      create,
+      update,
+      remove,
+      releaseSku,
+    }: VariantChanges) => {
+      // Primeiro as retiradas, para libertar os SKU. As que já foram usadas noutro registo ficam inativas.
+      let deactivated = 0;
+      for (const v of remove) {
+        const { error } = await supabase
+          .from("product_variants")
+          .delete()
+          .eq("id", v.id);
+        if (!error) continue;
+        if (error.code !== "23503") throw variantError(error);
+        const { error: offError } = await supabase
+          .from("product_variants")
+          .update({ is_active: false })
+          .eq("id", v.id);
+        if (offError) throw variantError(offError);
+        deactivated++;
+      }
+      if (releaseSku.length > 0) {
+        const { error } = await supabase
+          .from("product_variants")
+          .update({ sku: null })
+          .in("id", releaseSku);
+        if (error) throw variantError(error);
+      }
+      for (const { id, ...values } of update) {
+        const { error } = await supabase
+          .from("product_variants")
+          .update(values)
+          .eq("id", id);
+        if (error) throw variantError(error);
+      }
+      if (create.length > 0) {
+        const { error } = await supabase.from("product_variants").insert(
+          create.map((v) => ({
+            ...v,
+            product_id: productId,
+            workspace_id: workspaceId,
+          })),
+        );
+        if (error) throw variantError(error);
+      }
+      return { deactivated };
     },
-    onSuccess: (_, vars) => {
-      invalidateVariants(qc, vars.product_id);
-      toast.success("Variante atualizada");
+    onSuccess: ({ deactivated }) => {
+      toast.success(
+        deactivated > 0
+          ? `Variantes guardadas. ${deactivated} já tinham sido usadas noutros registos e ficaram inativas.`
+          : "Variantes guardadas",
+      );
     },
     onError: (e: Error) => toast.error(e.message),
-  });
-}
-
-export function useDeleteVariant() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, product_id }: { id: string; product_id: string }) => {
-      const { error } = await supabase.from("product_variants").delete().eq("id", id);
-      if (error) throw error;
-      return product_id;
-    },
-    onSuccess: (productId) => {
-      invalidateVariants(qc, productId);
-      toast.success("Variante removida");
-    },
-    onError: (e: Error) => toast.error(e.message),
+    // Mesmo com erro a meio, o ecrã volta a mostrar o que ficou gravado
+    onSettled: () => invalidateVariants(qc, productId),
   });
 }
 
@@ -127,7 +152,9 @@ export function usePublicProductVariants(productId: string | undefined) {
  * Produtos da loja com variantes ativas: os cartões da lista enviam-nos para a ficha,
  * onde se escolhe a variante. Uma leitura por loja, partilhada por todos os cartões.
  */
-export function useStoreVariantProductIds(workspaceId: string | null | undefined): ReadonlySet<string> {
+export function useStoreVariantProductIds(
+  workspaceId: string | null | undefined,
+): ReadonlySet<string> {
   const { data } = useQuery({
     queryKey: ["store-variant-product-ids", workspaceId],
     queryFn: async () => {

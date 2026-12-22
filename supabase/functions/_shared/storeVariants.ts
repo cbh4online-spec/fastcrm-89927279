@@ -3,7 +3,7 @@
  *
  * Fonte única partilhada pela loja (src/lib/store/productVariants.ts reexporta) e pelo
  * checkout no servidor. As variantes ATIVAS entram como um grupo de escolha obrigatório
- * («Variante») ao lado das opções de products.metadata.store_options, só em memória:
+ * («Cor», «Cor / Tamanho» ou, sem atributos, «Variante») ao lado das opções de products.metadata.store_options, só em memória:
  * nada é copiado para o produto, por isso editar a variante muda logo a loja.
  *
  * Regras:
@@ -54,6 +54,53 @@ interface VariantProductFacts extends AvailabilityFacts {
   tax_rate_estimate_pct?: number | null | undefined;
 }
 
+export interface VariantAxis {
+  /** Nome do atributo: «Cor», «Tamanho». */
+  name: string;
+  values: string[];
+}
+
+/** Atributos preenchidos de uma variante. */
+export function variantAttributes(v: Pick<StoreVariantRow, "attributes">): Array<[string, string]> {
+  if (!v.attributes || typeof v.attributes !== "object" || Array.isArray(v.attributes)) return [];
+  return Object.entries(v.attributes as Record<string, unknown>)
+    .map(([k, value]): [string, string] => [k.trim(), typeof value === "string" ? value.replace(/\s+/g, " ").trim() : ""])
+    .filter(([k, value]) => !!k && !!value);
+}
+
+/**
+ * Escolhas separadas (Cor, Tamanho…) a partir dos atributos das variantes. null quando não dá
+ * para as separar sem ambiguidade: atributos em falta, diferentes entre variantes ou combinações
+ * repetidas. Nesse caso a loja mostra a lista de nomes.
+ */
+export function variantAxes(variants: ReadonlyArray<Pick<StoreVariantRow, "name" | "attributes">>): VariantAxis[] | null {
+  if (variants.length === 0) return null;
+  const rows = variants.map((v) => new Map(variantAttributes(v)));
+  const names = [...rows[0]!.keys()];
+  if (names.length === 0) return null;
+  const combinations = new Set<string>();
+  for (const row of rows) {
+    if (row.size !== names.length || names.some((n) => !row.has(n))) return null;
+    combinations.add(JSON.stringify(names.map((n) => norm(row.get(n)!))));
+  }
+  if (combinations.size !== rows.length) return null;
+  // O jsonb não guarda a ordem dos atributos: vale a ordem dos valores no nome («Azul / 140»)
+  const parts = String(variants[0]!.name ?? "").split(" / ").map(norm);
+  const position = (n: string) => {
+    const i = parts.indexOf(norm(rows[0]!.get(n)!));
+    return i < 0 ? parts.length : i;
+  };
+  names.sort((a, b) => position(a) - position(b));
+  return names.map((name) => {
+    const values = new Map<string, string>();
+    for (const row of rows) {
+      const value = row.get(name)!;
+      if (!values.has(norm(value))) values.set(norm(value), value);
+    }
+    return { name, values: [...values.values()] };
+  });
+}
+
 const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLocaleLowerCase("pt-PT");
 
 /** Texto único de cada variante (nomes repetidos levam a referência, ou um número). */
@@ -75,7 +122,7 @@ export function variantChoices(variants: ReadonlyArray<StoreVariantRow>): Array<
 }
 
 /** Todas as variantes já estão representadas nos valores das opções configuradas? */
-function coveredByOptions(metadata: unknown, variants: ReadonlyArray<StoreVariantRow>): boolean {
+export function coveredByOptions(metadata: unknown, variants: ReadonlyArray<StoreVariantRow>): boolean {
   const values = new Set(parseStoreOptions(metadata).flatMap((g) => g.values.map((v) => norm(v.label))));
   if (values.size === 0) return false;
   return variants.every((v) => {
@@ -111,7 +158,7 @@ export function withVariantOptions<T extends VariantProductFacts>(
   const group: StoreOptionGroupInput = {
     id: VARIANT_GROUP_ID,
     kind: "other",
-    label: VARIANT_GROUP_LABEL,
+    label: variantAxes(variants)?.map((a) => a.name).join(" / ") || VARIANT_GROUP_LABEL,
     required: true,
     values: choices.map(({ label, variant }) => ({
       label,
