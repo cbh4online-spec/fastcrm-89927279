@@ -71,6 +71,7 @@ import {
   useBatchReviewStats,
   useProductSalesCount,
 } from "@/hooks/useProductSalesCount";
+import { trackSearch } from "@/lib/ecommerceTracking";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { useC2CStorefrontProducts } from "@/hooks/useC2CStorefrontProducts";
@@ -175,6 +176,8 @@ export default function StorePage() {
     lastQuery.current = queryParam;
     setSearch(queryParam);
   }, [queryParam]);
+
+  useEffect(() => trackSearch(search), [search]);
 
   const { data: storeSettings } = usePublicStoreSettings(wsId);
   // Definições por loja (store_settings.product_page_config): pop-up promocional e tipo de cada filtro
