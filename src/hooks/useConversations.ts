@@ -162,7 +162,8 @@ export function useConversations(filters?: ConversationFilters, options?: { fast
 
       // Fetch open opportunities for these leads
       let opportunitiesMap: Record<string, ConversationOpportunity[]> = {};
-      if (leadIds.length > 0) {
+      // A primeira página não espera pelas oportunidades: a lista não as mostra e a leitura completa trá-las.
+      if (leadIds.length > 0 && !firstPageOnly) {
         const { data: oppsData } = await workspaceClient
           .from("opportunities")
           .select("id, title, status, value, lead_id")

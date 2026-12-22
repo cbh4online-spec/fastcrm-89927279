@@ -1,15 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EmptyPage } from "@/lib/ssr-page-stub";
-import InboxPage from "@/pages/Inbox";
+import { preloadedLazy } from "@/lib/preloadedLazy";
+import { ssrPageStub } from "@/lib/ssr-page-stub";
 
-// Importada diretamente (e não com lazy) para o HTML já pedir o código da página ao browser.
-// No servidor fica a página vazia, para o código dela não entrar nessa parte.
-const Inbox = import.meta.env.SSR ? EmptyPage : InboxPage;
+const Inbox = preloadedLazy(() =>
+  import.meta.env.SSR ? (ssrPageStub as never) : import("@/pages/Inbox"),
+);
 
 function RouteComponent() {
-  return (
-    <Inbox />
-  );
+  return <Inbox />;
 }
 
 export const Route = createFileRoute("/_crm/dashboard/inbox/")({
