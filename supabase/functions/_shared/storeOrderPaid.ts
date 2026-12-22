@@ -6,6 +6,7 @@
 import { decrementVariantStock } from "./storeVariants.ts";
 import { storeEmailSender } from "./storeEmailSender.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { sendStorePurchaseToMeta } from "./storeMetaCapi.ts";
 import { Resend } from "./resendGateway.ts";
 import { formatStoreOptions } from "./storeProductOptions.ts";
 import { orderLineLeadTimeText } from "./storeAvailability.ts";
@@ -424,5 +425,8 @@ export async function runPaidSideEffects(
           } catch (automationError) {
             logStep('Store automation event error (non-blocking)', { message: (automationError as Error).message });
           }
+
+          // Compra na API de conversões da Meta (só com pixel, token e consentimento; nunca bloqueia)
+          logStep("Meta purchase", { outcome: await sendStorePurchaseToMeta(supabaseClient, workspaceId, order) });
 }
 

@@ -56,7 +56,7 @@ const SITE_DESCRIPTION =
 const SOFTWARE_APPLICATION_JSON_LD = "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"SoftwareApplication\",\n  \"name\": \"FastCRM\",\n  \"applicationCategory\": \"BusinessApplication\",\n  \"operatingSystem\": \"Web\",\n  \"url\": \"https://fastcrm.metodopare.ai/\",\n  \"description\": \"CRM inteligente com IA para equipas de vendas. Gerencie clientes, automatize vendas e feche mais negócios.\",\n  \"image\": \"https://fastcrm.metodopare.ai/og-image.png\",\n  \"author\": {\n    \"@type\": \"Organization\",\n    \"name\": \"FastCRM\",\n    \"url\": \"https://fastcrm.metodopare.ai/\"\n  },\n  \"offers\": [\n    {\n      \"@type\": \"Offer\",\n      \"name\": \"FASTCRM START\",\n      \"price\": \"19\",\n      \"priceCurrency\": \"EUR\",\n      \"description\": \"19 €/utilizador/mês + 39 €/mês por empresa — CRM completo, pipeline, WhatsApp Pro e automações\"\n    },\n    {\n      \"@type\": \"Offer\",\n      \"name\": \"FASTCRM GROW\",\n      \"price\": \"19\",\n      \"priceCurrency\": \"EUR\",\n      \"description\": \"19 €/utilizador/mês + 99 €/mês por empresa — tudo do Start + IA comercial, propostas e faturação certificada, marketing\"\n    },\n    {\n      \"@type\": \"Offer\",\n      \"name\": \"FASTCRM PRO\",\n      \"price\": \"29\",\n      \"priceCurrency\": \"EUR\",\n      \"description\": \"29 €/utilizador/mês + 199 €/mês por empresa — todos os módulos: loja online, portal B2B, marketplace C2C, suporte, RH\"\n    }\n  ]\n}";
 
 // Google tag: só carrega depois de aceite a análise no aviso de cookies (RGPD)
-const GA_CONSENT_SCRIPT = "window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });\nwindow.__fcLoadGA = function () {\n  if (window.__fcGALoaded) return;\n  window.__fcGALoaded = true;\n  gtag('consent', 'update', { analytics_storage: 'granted' });\n  var s = document.createElement('script');\n  s.async = true;\n  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-RD0F71RQ18';\n  document.head.appendChild(s);\n  gtag('js', new Date());\n  gtag('config', 'G-RD0F71RQ18');\n};\ntry {\n  var c = JSON.parse(localStorage.getItem('store_cookie_consent') || 'null');\n  if (c && c.analytics) window.__fcLoadGA();\n} catch (e) {}";
+const GA_CONSENT_SCRIPT = "window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });\nwindow.__fcLoadGA = function () {\n  if (window.__fcGALoaded) return;\n  window.__fcGALoaded = true;\n  gtag('consent', 'update', { analytics_storage: 'granted' });\n  var s = document.createElement('script');\n  s.async = true;\n  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-RD0F71RQ18';\n  document.head.appendChild(s);\n  gtag('js', new Date());\n  gtag('config', 'G-RD0F71RQ18');\n};\ntry {\n  var m = /^\\/store\\/([^/]+)/.exec(location.pathname);\n  var c = JSON.parse(localStorage.getItem('store_cookie_consent' + (m ? ':' + m[1] : '')) || 'null');\n  if (c && c.analytics) window.__fcLoadGA();\n} catch (e) {}";
 
 const PageLoader = () => (
   <div className="flex items-center justify-center min-h-screen">
@@ -137,15 +137,6 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         <SeoFallback />
         {children}
-        <noscript>
-          <img
-            height="1"
-            width="1"
-            style={{ display: "none" }}
-            src="https://www.facebook.com/tr?id=1751152942391229&ev=PageView&noscript=1"
-            alt=""
-          />
-        </noscript>
         <Scripts />
       </body>
     </html>

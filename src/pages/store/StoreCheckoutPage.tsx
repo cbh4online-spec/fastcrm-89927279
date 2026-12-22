@@ -15,6 +15,7 @@ import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 import { Sentry } from "@/lib/sentry";
 import { trackEvent } from "@/lib/analytics";
+import { storeCheckoutMetaSignals } from "@/lib/store/storeMetaPixel";
 import { trackCommerceEvent } from "@/lib/ai-commerce/tracking";
 import { CheckoutLeadStep } from "@/components/store/checkout/CheckoutLeadStep";
 import { CheckoutPaymentStep } from "@/components/store/checkout/CheckoutPaymentStep";
@@ -180,6 +181,7 @@ export default function StoreCheckoutPage() {
           ...((pricing.selectedAssemblyIds ?? []).length > 0 ? { assemblyProductIds: pricing.selectedAssemblyIds } : {}),
           abandonedCartId: abandonedCartId || undefined,
           paymentMethod: selectedPaymentMethod,
+            metaSignals: storeCheckoutMetaSignals(),
           successUrl: `${getPublicBaseUrl()}/store/${wsSlug}/success`,
           cancelUrl: `${getPublicBaseUrl()}/store/${wsSlug}/cancel`,
         },
