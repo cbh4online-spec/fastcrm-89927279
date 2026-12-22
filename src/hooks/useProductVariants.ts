@@ -68,7 +68,12 @@ function variantError(error: { code?: string; message: string }): Error {
 export function useSaveVariants(productId: string, workspaceId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ create, update, remove }: VariantChanges) => {
+    mutationFn: async ({
+      create,
+      update,
+      remove,
+      releaseSku,
+    }: VariantChanges) => {
       // Primeiro as retiradas, para libertar os SKU. As que já foram usadas noutro registo ficam inativas.
       let deactivated = 0;
       for (const v of remove) {
@@ -84,6 +89,13 @@ export function useSaveVariants(productId: string, workspaceId: string) {
           .eq("id", v.id);
         if (offError) throw variantError(offError);
         deactivated++;
+      }
+      if (releaseSku.length > 0) {
+        const { error } = await supabase
+          .from("product_variants")
+          .update({ sku: null })
+          .in("id", releaseSku);
+        if (error) throw variantError(error);
       }
       for (const { id, ...values } of update) {
         const { error } = await supabase

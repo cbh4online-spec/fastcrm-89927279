@@ -72,7 +72,7 @@ describe("rascunho das variantes na ficha", () => {
     expect(draft.axes.map((a) => a.name)).toEqual(["Cor", "Tamanho"]);
     const { visible } = syncRows(draft.axes, draft.rows);
     expect(variantChanges(draft.axes, visible, rows, draft.ignoredIds)).toEqual(
-      { create: [], update: [], remove: [] },
+      { create: [], update: [], remove: [], releaseSku: [] },
     );
   });
 
@@ -89,9 +89,7 @@ describe("rascunho das variantes na ficha", () => {
     const axes = [...draft.axes, axis("Tamanho", "140", "160")];
     const { visible } = syncRows(axes, draft.rows);
     const changes = variantChanges(axes, visible, rows, []);
-    expect(changes.update).toMatchObject([
-      { id: "a", name: "Azul / 140", price_override: 359.99, sku: "AZ" },
-    ]);
+    expect(changes.update).toMatchObject([{ id: "a", name: "Azul / 140" }]);
     expect(changes.create).toMatchObject([
       { name: "Azul / 160", price_override: null },
     ]);
@@ -201,6 +199,55 @@ describe("rascunho das variantes na ficha", () => {
     ];
     const { visible } = syncRows(axes, draft.rows);
     expect(visible).toMatchObject([{ id: "a", sku: "AZ" }]);
+  });
+
+  it("não repõe o stock vendido enquanto a ficha estava aberta", () => {
+    const rows = [
+      variant({
+        id: "a",
+        attributes: { Cor: "Azul" },
+        track_stock: true,
+        stock_quantity: 10,
+      }),
+      variant({
+        id: "b",
+        name: "Cinza",
+        attributes: { Cor: "Cinza" },
+        track_stock: true,
+        stock_quantity: 10,
+        sort_order: 1,
+      }),
+    ];
+    const draft = draftFromVariants(rows);
+    const visible = syncRows(draft.axes, draft.rows).visible.map((r) =>
+      r.id === "a" ? { ...r, sku: "NOVO" } : r,
+    );
+    const now = rows.map((v) => ({ ...v, stock_quantity: 9 }));
+    expect(variantChanges(draft.axes, visible, now, []).update).toEqual([
+      { id: "a", sku: "NOVO" },
+    ]);
+  });
+
+  it("trocar SKU entre variantes liberta-os primeiro", () => {
+    const rows = [
+      variant({ id: "a", attributes: { Cor: "Azul" }, sku: "X" }),
+      variant({
+        id: "b",
+        name: "Cinza",
+        attributes: { Cor: "Cinza" },
+        sku: "Y",
+        sort_order: 1,
+      }),
+    ];
+    const draft = draftFromVariants(rows);
+    const visible = syncRows(draft.axes, draft.rows).visible.map((r) => ({
+      ...r,
+      sku: r.id === "a" ? "Y" : "X",
+    }));
+    expect(variantChanges(draft.axes, visible, rows, []).releaseSku).toEqual([
+      "a",
+      "b",
+    ]);
   });
 
   it("recusa preços e stock inválidos, repetidos e combinações a mais", () => {

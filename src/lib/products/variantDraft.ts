@@ -32,6 +32,8 @@ export interface VariantRowDraft {
   key: string;
   /** Variante já gravada. */
   id?: string | undefined;
+  /** Como estava ao abrir: só se grava o que foi mudado, para não repor stock vendido entretanto. */
+  before?: ProductVariant | undefined;
   /** Escolha → chave do valor. */
   values: Record<string, string>;
   price: string;
@@ -66,7 +68,10 @@ export interface VariantPayload {
 
 export interface VariantChanges {
   create: VariantPayload[];
-  update: Array<VariantPayload & { id: string }>;
+  /** Só os campos alterados. */
+  update: Array<Partial<VariantPayload> & { id: string }>;
+  /** Variantes cujo SKU passa para outra: têm de o largar antes. */
+  releaseSku: string[];
   remove: ProductVariant[];
 }
 
@@ -125,6 +130,7 @@ export function draftFromVariants(
     return {
       key: newDraftKey(),
       id: v.id,
+      before: v,
       values,
       price: v.price_override == null ? "" : decimal(v.price_override),
       stock: v.track_stock ? String(v.stock_quantity) : "",
@@ -316,18 +322,23 @@ export function draftProblem(
   return null;
 }
 
-/** O que muda na base de dados ao guardar. */
+/** O que muda na base de dados ao guardar. `current` são as variantes que existem agora. */
 export function variantChanges(
   axes: ReadonlyArray<AxisDraft>,
   visible: ReadonlyArray<VariantRowDraft>,
-  original: ReadonlyArray<ProductVariant>,
+  current: ReadonlyArray<ProductVariant>,
   ignoredIds: ReadonlyArray<string>,
 ): VariantChanges {
-  const byId = new Map(original.map((v) => [v.id, v]));
+  const existing = new Set(current.map((v) => v.id));
   const filled = filledAxes(axes);
-  const changes: VariantChanges = { create: [], update: [], remove: [] };
+  const changes: VariantChanges = {
+    create: [],
+    update: [],
+    remove: [],
+    releaseSku: [],
+  };
   visible.forEach((row, sort_order) => {
-    const before = row.id ? byId.get(row.id) : undefined;
+    const before = row.id && existing.has(row.id) ? row.before : undefined;
     const tracked = row.stock.trim() !== "";
     const payload: VariantPayload = {
       name: rowName(axes, row),
@@ -350,13 +361,7 @@ export function variantChanges(
       if (row.active) changes.create.push(payload);
       return;
     }
-    const sameAttributes =
-      Object.keys(before.attributes ?? {}).length === filled.length &&
-      Object.entries(payload.attributes).every(
-        ([k, v]) => before.attributes?.[k] === v,
-      );
-    const unchanged =
-      sameAttributes &&
+    const patch: Partial<VariantPayload> = Object.fromEntries(
       (
         [
           "name",
@@ -367,10 +372,28 @@ export function variantChanges(
           "is_active",
           "sort_order",
         ] as const
-      ).every((k) => before[k] === payload[k]);
-    if (!unchanged) changes.update.push({ id: before.id, ...payload });
+      )
+        .filter((k) => before[k] !== payload[k])
+        .map((k) => [k, payload[k]]),
+    );
+    const sameAttributes =
+      Object.keys(before.attributes ?? {}).length === filled.length &&
+      Object.entries(payload.attributes).every(
+        ([k, v]) => before.attributes?.[k] === v,
+      );
+    if (!sameAttributes) patch.attributes = payload.attributes;
+    if (Object.keys(patch).length === 0) return;
+    changes.update.push({ id: before.id, ...patch });
+    const oldSku = norm(before.sku ?? "");
+    if (
+      patch.sku !== undefined &&
+      oldSku &&
+      visible.some((r) => r.key !== row.key && norm(r.sku) === oldSku)
+    ) {
+      changes.releaseSku.push(before.id);
+    }
   });
   const kept = new Set([...visible.map((r) => r.id), ...ignoredIds]);
-  changes.remove = original.filter((v) => !kept.has(v.id));
+  changes.remove = current.filter((v) => !kept.has(v.id));
   return changes;
 }
