@@ -103,13 +103,17 @@ export function useProductCategoryRows() {
       const workspaceId = currentWorkspace?.id;
       if (!workspaceId) return [];
 
-      const { rows } = await fetchAllRows<CountableProduct & { id: string }>((withCount) =>
-        supabase
-          .from("products")
-          .select("id, category, status", withCount ? { count: "exact" } : undefined)
-          .eq("workspace_id", workspaceId)
-          .not("category", "is", null)
-          .order("id", { ascending: true }),
+      const { rows } = await fetchAllRows<CountableProduct & { id: string }>(
+        (withCount) =>
+          supabase
+            .from("products")
+            .select(
+              "id, category, status",
+              withCount ? { count: "exact" } : undefined,
+            )
+            .eq("workspace_id", workspaceId)
+            .not("category", "is", null)
+            .order("id", { ascending: true }),
       );
       return rows;
     },
@@ -125,13 +129,19 @@ export function useCreateProductCategory() {
   return useMutation({
     mutationFn: async (input: CreateProductCategoryInput) => {
       // Check if user is authenticated
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) {
-        throw new Error("Utilizador não autenticado. Por favor, faça login novamente.");
+        throw new Error(
+          "Utilizador não autenticado. Por favor, faça login novamente.",
+        );
       }
 
       if (!currentWorkspace?.id) {
-        throw new Error("Workspace não encontrado. Por favor, selecione um workspace.");
+        throw new Error(
+          "Workspace não encontrado. Por favor, selecione um workspace.",
+        );
       }
 
       // Verify user has access to this workspace
@@ -148,7 +158,9 @@ export function useCreateProductCategory() {
       }
 
       if (!membership) {
-        throw new Error("Não tem permissões para criar categorias neste workspace");
+        throw new Error(
+          "Não tem permissões para criar categorias neste workspace",
+        );
       }
 
       const { data, error } = await supabase
@@ -171,7 +183,7 @@ export function useCreateProductCategory() {
       toast.success("Categoria criada com sucesso!");
     },
     onError: (error) => {
-      console.warn('[PRODUCTS] CATEGORY_CREATE_FAILED', error.message);
+      console.warn("[PRODUCTS] CATEGORY_CREATE_FAILED", error.message);
       if (error.message.includes("duplicate")) {
         toast.error("Já existe uma categoria com este nome");
       } else if (error.message.includes("row-level security")) {
@@ -206,7 +218,7 @@ export function useUpdateProductCategory() {
       toast.success("Categoria atualizada com sucesso!");
     },
     onError: (error) => {
-      console.warn('[PRODUCTS] CATEGORY_UPDATE_FAILED', error.message);
+      console.warn("[PRODUCTS] CATEGORY_UPDATE_FAILED", error.message);
       if (error.message.includes("duplicate")) {
         toast.error("Já existe uma categoria com este nome");
       } else {
@@ -233,7 +245,7 @@ export function useDeleteProductCategory() {
       toast.success("Categoria eliminada com sucesso!");
     },
     onError: (error) => {
-      console.warn('[PRODUCTS] CATEGORY_DELETE_FAILED', error.message);
+      console.warn("[PRODUCTS] CATEGORY_DELETE_FAILED", error.message);
       toast.error("Erro ao eliminar categoria: " + error.message);
     },
   });
@@ -248,7 +260,7 @@ export function useReorderProductCategories() {
         supabase
           .from("product_categories")
           .update({ position, updated_at: new Date().toISOString() })
-          .eq("id", id)
+          .eq("id", id),
       );
 
       const results = await Promise.all(updates);
@@ -261,13 +273,18 @@ export function useReorderProductCategories() {
       queryClient.invalidateQueries({ queryKey: ["product-categories"] });
     },
     onError: (error) => {
-      console.warn('[PRODUCTS] CATEGORY_REORDER_FAILED', error.message);
+      console.warn("[PRODUCTS] CATEGORY_REORDER_FAILED", error.message);
       toast.error("Erro ao reordenar categorias: " + error.message);
     },
   });
 }
 
-export type CategoryCostField = "direct_cost" | "operational_cost" | "commission" | "tax_rate" | "target_margin";
+export type CategoryCostField =
+  | "direct_cost"
+  | "operational_cost"
+  | "commission"
+  | "tax_rate"
+  | "target_margin";
 
 export function useApplyCategoryCostsToProducts() {
   const queryClient = useQueryClient();
@@ -278,17 +295,32 @@ export function useApplyCategoryCostsToProducts() {
       includeSubcategories?: boolean | undefined;
       fields?: CategoryCostField[] | undefined;
     }) => {
-      const { data, error } = await supabase.rpc("apply_category_costs_to_products" as any, {
-        p_category_id: params.categoryId,
-        p_include_subcategories: params.includeSubcategories ?? true,
-        p_fields: params.fields ?? ["direct_cost", "operational_cost", "commission", "tax_rate", "target_margin"],
-      });
+      const { data, error } = await supabase.rpc(
+        "apply_category_costs_to_products" as any,
+        {
+          p_category_id: params.categoryId,
+          p_include_subcategories: params.includeSubcategories ?? true,
+          p_fields: params.fields ?? [
+            "direct_cost",
+            "operational_cost",
+            "commission",
+            "tax_rate",
+            "target_margin",
+          ],
+        },
+      );
       if (error) throw error;
-      return data as { success: boolean; affected_products: number; category_name: string };
+      return data as {
+        success: boolean;
+        affected_products: number;
+        category_name: string;
+      };
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
-      toast.success(`${data.affected_products} produto(s) atualizados em "${data.category_name}"`);
+      toast.success(
+        `${data.affected_products} produto(s) atualizados em "${data.category_name}"`,
+      );
     },
     onError: (error: any) => {
       console.warn("[PRODUCTS] APPLY_CATEGORY_COSTS_FAILED", error.message);
@@ -301,7 +333,10 @@ export function useApplyCategoryCostsToProducts() {
  * Produtos ligados (por id) a um conjunto de categorias: usado para avisar antes de mover um ramo.
  * Conta só no servidor (head + count), sem descarregar produtos.
  */
-export async function countProductsInCategories(workspaceId: string, categoryIds: string[]): Promise<number> {
+export async function countProductsInCategories(
+  workspaceId: string,
+  categoryIds: string[],
+): Promise<number> {
   if (!workspaceId || categoryIds.length === 0) return 0;
   const { count, error } = await supabase
     .from("products")
@@ -321,10 +356,17 @@ export function useMoveProductCategory() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (req: { categoryId: string; newParentId: string | null; orderedIds: string[] }) => {
+    mutationFn: async (req: {
+      categoryId: string;
+      newParentId: string | null;
+      orderedIds: string[];
+    }) => {
       // Função nova (0250) ainda fora dos tipos gerados
       const client = supabase as unknown as {
-        rpc: (fn: string, args: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
+        rpc: (
+          fn: string,
+          args: Record<string, unknown>,
+        ) => Promise<{ error: { message: string } | null }>;
       };
       const { error } = await client.rpc("move_product_category", {
         p_category_id: req.categoryId,
@@ -335,7 +377,9 @@ export function useMoveProductCategory() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["product-categories"] });
-      queryClient.invalidateQueries({ queryKey: ["store-category-tree-rpc", currentWorkspace?.id] });
+      queryClient.invalidateQueries({
+        queryKey: ["store-category-tree-rpc", currentWorkspace?.id],
+      });
     },
     onError: (e: Error) => {
       toast.error(

@@ -32,7 +32,11 @@ import {
 import { ProductCategory } from "@/hooks/useProductCategories";
 import { useProducts } from "@/hooks/useProducts";
 import { categoryBranchNames } from "@/lib/products/categoryCounts";
-import { productTypeLabels, billingTypeLabels, type Product } from "@/types/product";
+import {
+  productTypeLabels,
+  billingTypeLabels,
+  type Product,
+} from "@/types/product";
 
 /** Cartões desenhados de cada vez: uma categoria principal pode ter milhares de produtos. */
 const VISIBLE_STEP = 100;
@@ -64,17 +68,24 @@ export function CategoryProductsSheet({
     () => (category ? categoryBranchNames(categories, category.id) : []),
     [categories, category],
   );
-  const { data: products, isLoading, isPlaceholderData } = useProducts({
+  const {
+    data: products,
+    isLoading,
+    isPlaceholderData,
+  } = useProducts({
     status: "active",
     categories: branchNames,
   });
   const [visibleCount, setVisibleCount] = useState(VISIBLE_STEP);
-  useEffect(() => setVisibleCount(VISIBLE_STEP), [category?.id, searchValue, sortBy]);
+  useEffect(
+    () => setVisibleCount(VISIBLE_STEP),
+    [category?.id, searchValue, sortBy],
+  );
 
   // Filter products by category branch and search
   const filteredProducts = useMemo(() => {
     if (!products || !category) return [];
-    
+
     const branch = new Set(branchNames);
     let filtered = products.filter((p) => branch.has(p.category?.trim() ?? ""));
 
@@ -82,9 +93,21 @@ export function CategoryProductsSheet({
       const lower = searchValue.toLowerCase();
       filtered = filtered.filter(
         (p) =>
-          p.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(lower)) ||
-          p.sku?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(lower)) ||
-          p.short_description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(lower))
+          p.name
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .includes(normalizeSearchTerm(lower)) ||
+          p.sku
+            ?.normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .includes(normalizeSearchTerm(lower)) ||
+          p.short_description
+            ?.normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .includes(normalizeSearchTerm(lower)),
       );
     }
 
@@ -96,7 +119,9 @@ export function CategoryProductsSheet({
         case "price":
           return (b.base_price || 0) - (a.base_price || 0);
         case "updated":
-          return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+          return (
+            new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
+          );
         default:
           return 0;
       }
@@ -269,7 +294,9 @@ export function CategoryProductsSheet({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h4 className="font-medium truncate">{product.name}</h4>
+                          <h4 className="font-medium truncate">
+                            {product.name}
+                          </h4>
                           {product.sku && (
                             <p className="text-xs text-muted-foreground">
                               SKU: {product.sku}
@@ -326,7 +353,10 @@ export function CategoryProductsSheet({
                 </Card>
               ))}
               {filteredProducts.length > visibleCount && (
-                <Button variant="outline" onClick={() => setVisibleCount((n) => n + VISIBLE_STEP)}>
+                <Button
+                  variant="outline"
+                  onClick={() => setVisibleCount((n) => n + VISIBLE_STEP)}
+                >
                   Mostrar mais ({filteredProducts.length - visibleCount})
                 </Button>
               )}
