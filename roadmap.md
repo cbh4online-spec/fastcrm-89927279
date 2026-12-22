@@ -215,3 +215,10 @@
 - [ ] Sincronizar Start, Grow e Pro com o Stripe (super admin, no painel dos planos): até lá ninguém consegue subscrever estes planos.
 - [x] Custos nas linhas de propostas publicadas: leitura sem sessão fechada na base a 2026-12-20; as propostas públicas no ar só voltam a mostrar as linhas depois de publicar o site.
 - [ ] Aviso por corrigir: a fidelização da loja lê o slug `ajax` como identificador (400).
+
+## Restrição do número de WhatsApp (pedido 2026-12-22)
+- [x] Prompt 1, diagnóstico dos envios: relatório nos Ficheiros (`whatsapp-restricao/`). A Z-API dá o número como desligado desde as 08h35 de 22/12.
+- [x] Sequência «Pharliss — primeiro contacto» desligada a pedido do dono (22/12, 11h05); reativar em Tarefas → Sequências quando o número recuperar.
+- [ ] Prompt 2, limite único por número (dados e regras de acesso): espera indicação do dono.
+- [ ] Prompts 3 a 5 (ecrã, ligação de todos os envios, validação): depois do prompt 2.
+- [ ] Decidir se as 3 mensagens pendentes na fila do assistente também ficam paradas.
