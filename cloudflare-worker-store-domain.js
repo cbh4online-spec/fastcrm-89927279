@@ -46,6 +46,8 @@ const PLATFORM_HEAD_TAGS = [
   'link[rel="canonical"]',
   'script[type="application/ld+json"]',
 ].join(", ");
+// Só saem quando a loja tem ícone próprio (vem em meta.head); senão ficam os da plataforma.
+const PLATFORM_ICON_TAGS = 'link[rel="icon"], link[rel="apple-touch-icon"]';
 
 async function storeFile(request, url, file) {
   try {
@@ -88,8 +90,14 @@ async function storePage(request, url) {
   const type = origin.headers.get("content-type") || "";
   if (!meta || origin.status !== 200 || !type.includes("text/html")) return origin;
 
+  const hasOwnIcon = meta.head.includes('<link rel="icon"');
   const rewritten = new HTMLRewriter()
     .on(PLATFORM_HEAD_TAGS, { element: (el) => el.remove() })
+    .on(PLATFORM_ICON_TAGS, {
+      element: (el) => {
+        if (hasOwnIcon) el.remove();
+      },
+    })
     .on('meta[name="apple-mobile-web-app-title"]', {
       element: (el) => {
         if (meta.siteName) el.setAttribute("content", String(meta.siteName));

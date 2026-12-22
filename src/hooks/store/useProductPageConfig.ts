@@ -11,6 +11,7 @@ import {
   parseAttributeFilterModes,
   type AttributeFilterModes,
 } from "@/lib/store/attributeFacets";
+import { parseFaviconUrl } from "@/lib/store/storeFavicon";
 import { parseWhatsAppButtonConfig, type WhatsAppButtonConfig } from "@/lib/store/whatsappButton";
 
 const sb = supabase as any;
@@ -69,11 +70,12 @@ export function mergeProductPageSave(stored: Record<string, unknown>, config: Pr
     store_theme: _theme,
     attribute_filter_modes: _modes,
     whatsapp_button: _whatsapp,
+    favicon_url: _favicon,
     ...rest
   } = config;
   const merged: Record<string, unknown> = { ...stored, ...rest };
   // Editados noutros separadores (Branding, Filtros e Geral): ficam como estão guardados.
-  for (const key of ["store_theme", "attribute_filter_modes", "whatsapp_button"] as const) {
+  for (const key of ["store_theme", "attribute_filter_modes", "whatsapp_button", "favicon_url"] as const) {
     if (stored[key] !== undefined) merged[key] = stored[key];
     else delete merged[key];
   }
@@ -99,6 +101,11 @@ export function mergeStoreThemeSave(stored: Record<string, unknown>, theme: Stor
 /** Junta só o botão do WhatsApp ao JSON atual, sem tocar no resto. */
 export function mergeWhatsAppButtonSave(stored: Record<string, unknown>, button: WhatsAppButtonConfig): Record<string, unknown> {
   return { ...stored, whatsapp_button: parseWhatsAppButtonConfig(button) };
+}
+
+/** Junta só o ícone do separador ao JSON atual, sem tocar no resto (vazio = ícone da plataforma). */
+export function mergeStoreFaviconSave(stored: Record<string, unknown>, url: string): Record<string, unknown> {
+  return { ...stored, favicon_url: parseFaviconUrl(url) };
 }
 
 /** Guarda a configuração da ficha de produto do workspace atual. */
@@ -185,6 +192,37 @@ export function useUpdateWhatsAppButton(workspaceId?: string) {
       qc.invalidateQueries({ queryKey: ["product-page-config", workspaceId] });
       qc.invalidateQueries({ queryKey: ["store-settings"] });
       toast.success("Botão do WhatsApp guardado");
+    },
+    onError: (error: Error) => {
+      toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));
+    },
+  });
+}
+
+/** Carrega e guarda o ícone do separador (favicon) desta loja; null = volta ao da plataforma. */
+export function useUpdateStoreFavicon(workspaceId?: string) {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (icon: Blob | null) => {
+      if (!workspaceId) throw new Error("Workspace não definido");
+      let url = "";
+      if (icon) {
+        // Nome novo em cada envio: os browsers guardam o favicon em cache pelo endereço.
+        const path = `${workspaceId}/favicon-${Date.now()}.png`;
+        const bucket = supabase.storage.from("store-assets");
+        const { error } = await bucket.upload(path, icon, { contentType: "image/png" });
+        if (error) throw error;
+        url = bucket.getPublicUrl(path).data.publicUrl;
+      }
+      const stored = await readStoredProductPageConfig(workspaceId);
+      await writeProductPageConfig(workspaceId, mergeStoreFaviconSave(stored, url));
+      return url;
+    },
+    onSuccess: async (url) => {
+      qc.invalidateQueries({ queryKey: ["store-settings"] });
+      toast.success(url ? "Ícone da loja guardado" : "Ícone da loja removido");
+      await qc.invalidateQueries({ queryKey: ["product-page-config", workspaceId] });
     },
     onError: (error: Error) => {
       toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));
