@@ -15,7 +15,7 @@ import {
   resolveStorePaymentProvider,
   type IfthenpayStoreMethod,
 } from "../_shared/storeIfthenpay.ts";
-import { klarnaProblem } from "../_shared/storeKlarna.ts";
+import { isRecurringBilling, klarnaProblem } from "../_shared/storeKlarna.ts";
 import { buildIfthenpayPaymentEmail } from "../_shared/storeIfthenpayEmail.ts";
 import { Resend } from "../_shared/resendGateway.ts";
 import Stripe from "stripe";
@@ -420,8 +420,7 @@ Deno.serve(async (req) => {
     // ── Determine checkout mode ──
     const hasRecurringProduct = products.some(
       (p: any) =>
-        p.billing_type === "recurring" ||
-        p.billing_type === "subscription" ||
+        isRecurringBilling(p.billing_type) ||
         checkoutMode === "subscription",
     );
     const sessionMode = hasRecurringProduct ? "subscription" : "payment";

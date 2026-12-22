@@ -98,6 +98,7 @@ import {
   StoreKlarnaNote,
   StorePaymentMarks,
 } from "@/components/store/StorePaymentMarks";
+import { isRecurringBilling } from "@/lib/store/storeKlarna";
 import { StoreTrustStrip } from "@/components/store/StoreTrustStrip";
 import { StoreDecisionNudge } from "@/components/store/StoreDecisionNudge";
 import { StoreProductSections } from "@/components/store/sections/StoreProductSections";
@@ -1314,7 +1315,7 @@ export default function StoreProductPage() {
                       purchase={{
                         total: unitPrice * quantity,
                         currency: product.currency,
-                        recurring: product.billing_type === "recurring",
+                        recurring: isRecurringBilling(product.billing_type),
                       }}
                     />
                   )}

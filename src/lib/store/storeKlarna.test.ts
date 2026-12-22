@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { isCompanyPurchase, klarnaProblem } from "./storeKlarna";
+import {
+  isCompanyPurchase,
+  isRecurringBilling,
+  klarnaProblem,
+} from "./storeKlarna";
 import {
   buildStorePaymentMethods,
   enabledStorePaymentMethods,
@@ -70,5 +74,14 @@ describe("Klarna na loja", () => {
       "Klarna",
     ]);
     expect(publicPaymentLabels(null)).toEqual(["Visa", "Mastercard"]);
+  });
+});
+
+describe("subscrições no carrinho", () => {
+  it("reconhece os dois tipos de cobrança recorrente que o checkout do servidor recusa", () => {
+    expect(isRecurringBilling("recurring")).toBe(true);
+    expect(isRecurringBilling("subscription")).toBe(true);
+    expect(isRecurringBilling("one_time")).toBe(false);
+    expect(isRecurringBilling(null)).toBe(false);
   });
 });

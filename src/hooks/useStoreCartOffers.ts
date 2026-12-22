@@ -20,6 +20,7 @@ import {
   withOptionAvailability,
 } from "@/lib/store/productOptions";
 import { loadStoreVariants, selectedVariant, variantStockProblem, withVariantOptions } from "@/lib/store/productVariants";
+import { isRecurringBilling } from "@/lib/store/storeKlarna";
 import { aggregateQuantities } from "@/lib/store/cartStock";
 import {
   effectiveStoreAvailability,
@@ -76,7 +77,7 @@ const COMPLEMENT_TYPES: RelationType[] = ["accessory", "required", "bundle", "co
 const SUBSTITUTE_TYPES: RelationType[] = ["alternative", "compatible", "upgrade"];
 
 const PRODUCT_FIELDS =
-  "id, name, product_type, store_slug, base_price, currency, tax_included, tax_rate_estimate_pct, images, primary_image_index, sku, status, store_published, stock_status, track_stock, stock_quantity, stock_reserved, metadata";
+  "id, name, product_type, billing_type, store_slug, base_price, currency, tax_included, tax_rate_estimate_pct, images, primary_image_index, sku, status, store_published, stock_status, track_stock, stock_quantity, stock_reserved, metadata";
 
 type RawProduct = Record<string, any>;
 
@@ -136,6 +137,8 @@ interface CartOffersResult {
   complements: CartComplement[];
   unavailable: CartUnavailableItem[];
   optionIssues: CartOptionIssue[];
+  /** Há produtos por subscrição no carrinho (nem todos os métodos de pagamento servem). */
+  hasRecurring: boolean;
   /** Linhas «Por encomenda» (lineId) → prazo de produção e entrega (dados atuais). */
   madeToOrder: Record<string, string>;
   /** Linha (lineId) → texto de prazo atual (estado + prazo do valor, do produto ou da loja, ou «prazo a confirmar»). */
@@ -411,7 +414,9 @@ export function useStoreCartOffers(
         }
       }
 
-      return { complements: complements.slice(0, limit), unavailable, optionIssues, madeToOrder, deliveryDetails };
+      const hasRecurring = Array.from(cartById.values()).some((p) => isRecurringBilling(p["billing_type"]));
+
+      return { complements: complements.slice(0, limit), unavailable, optionIssues, hasRecurring, madeToOrder, deliveryDetails };
     },
   });
 
@@ -419,6 +424,7 @@ export function useStoreCartOffers(
     complements: query.data?.complements ?? [],
     unavailable: query.data?.unavailable ?? [],
     optionIssues: query.data?.optionIssues ?? [],
+    hasRecurring: query.data?.hasRecurring ?? false,
     /** null enquanto os dados atuais não chegam (ver lineMadeToOrderLeadTime). */
     madeToOrder: query.data ? query.data.madeToOrder ?? {} : null,
     deliveryDetails: query.data ? query.data.deliveryDetails ?? {} : null,

@@ -65,6 +65,7 @@ export default function StoreCheckoutPage() {
         total: pricing.finalTotal,
         currency: items[0]?.currency,
         country: pricing.requiresShipping ? pricing.shippingCountry : null,
+        recurring: offers.hasRecurring,
         taxId: form.formData.taxId,
         company: form.formData.company,
       })

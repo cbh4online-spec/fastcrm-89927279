@@ -43,6 +43,11 @@ export function isCompanyPurchase(taxId: unknown, company: unknown): boolean {
   return nif !== "" && !/^([123]|45)/.test(nif);
 }
 
+/** Produto cobrado por subscrição (a mesma leitura na loja e no checkout do servidor). */
+export function isRecurringBilling(billingType: unknown): boolean {
+  return billingType === "recurring" || billingType === "subscription";
+}
+
 /** Motivo para a Klarna não servir esta compra; null = pode ser oferecida. */
 export function klarnaProblem(p: KlarnaPurchase): string | null {
   if (p.recurring) return "A Klarna não está disponível para subscrições";
