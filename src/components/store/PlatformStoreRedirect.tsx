@@ -3,16 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
-import { customDomainUrl, storeParamToRedirect } from "@/lib/store/customDomainRedirect";
+import {
+  browserNavigation,
+  customDomainUrl,
+  storeParamToRedirect,
+} from "@/lib/store/customDomainRedirect";
 
 const MAX_WAIT_MS = 3000;
-
-/** Separado para os testes poderem trocar a navegação do browser. */
-export const browserNavigation = {
-  hostname: () => window.location.hostname,
-  embedded: () => window.self !== window.top,
-  replace: (url: string) => window.location.replace(url),
-};
 
 /**
  * Uma loja com domínio próprio só se navega nesse domínio: quem a abre pelo domínio da
@@ -30,9 +27,13 @@ export function PlatformStoreRedirect({ children }: { children: ReactNode }) {
     search: query && `?${query}`,
     hash: anchor && `#${anchor}`,
   };
-  const param = browserNavigation.embedded() ? null : storeParamToRedirect(address);
+  const param = browserNavigation.embedded()
+    ? null
+    : storeParamToRedirect(address);
 
-  const { workspaceId, isLoading: resolving } = useResolveStoreWorkspace(param ?? undefined);
+  const { workspaceId, isLoading: resolving } = useResolveStoreWorkspace(
+    param ?? undefined,
+  );
   const { data: store, isLoading: loadingDomain } = useQuery({
     queryKey: ["store-custom-domain", workspaceId],
     enabled: !!param && !!workspaceId,
@@ -45,8 +46,14 @@ export function PlatformStoreRedirect({ children }: { children: ReactNode }) {
         .eq("workspace_id", workspaceId)
         .maybeSingle();
       if (error) throw error;
-      const row = data as { store_slug?: string | null | undefined; custom_domain?: string | null | undefined } | null;
-      return { storeSlug: row?.store_slug ?? null, customDomain: row?.custom_domain ?? null };
+      const row = data as {
+        store_slug?: string | null | undefined;
+        custom_domain?: string | null | undefined;
+      } | null;
+      return {
+        storeSlug: row?.store_slug ?? null,
+        customDomain: row?.custom_domain ?? null,
+      };
     },
   });
 

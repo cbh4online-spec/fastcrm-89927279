@@ -13,18 +13,30 @@ vi.mock("@/integrations/supabase/client", () => ({
         maybeSingle: async () =>
           db.fail
             ? { data: null, error: new Error("falhou") }
-            : { data: { workspace_id: "ws", store_slug: "ajax", custom_domain: db.domain }, error: null },
+            : {
+                data: {
+                  workspace_id: "ws",
+                  store_slug: "ajax",
+                  custom_domain: db.domain,
+                },
+                error: null,
+              },
       };
       return q;
     },
   },
 }));
 
-import { PlatformStoreRedirect, browserNavigation } from "../PlatformStoreRedirect";
+import { browserNavigation } from "@/lib/store/customDomainRedirect";
+import { PlatformStoreRedirect } from "../PlatformStoreRedirect";
 
 const open = (path: string) =>
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
       <MemoryRouter initialEntries={[path]}>
         <PlatformStoreRedirect>
           <p>loja</p>
@@ -38,15 +50,23 @@ describe("PlatformStoreRedirect", () => {
   beforeEach(() => {
     db.domain = "vigiatotal.com";
     db.fail = false;
-    vi.spyOn(browserNavigation, "hostname").mockReturnValue("fastcrm.metodopare.ai");
+    vi.spyOn(browserNavigation, "hostname").mockReturnValue(
+      "fastcrm.metodopare.ai",
+    );
     vi.spyOn(browserNavigation, "embedded").mockReturnValue(false);
-    replace = vi.spyOn(browserNavigation, "replace").mockImplementation(() => {});
+    replace = vi
+      .spyOn(browserNavigation, "replace")
+      .mockImplementation(() => {});
   });
   afterEach(() => vi.restoreAllMocks());
 
   it("passa a categoria para o domínio da loja sem mostrar a página antiga", async () => {
     open("/store/ajax/categoria/sirenes?marca=Ajax#fim");
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("https://vigiatotal.com/store/ajax/categoria/sirenes?marca=Ajax#fim"));
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(
+        "https://vigiatotal.com/store/ajax/categoria/sirenes?marca=Ajax#fim",
+      ),
+    );
     expect(screen.queryByText("loja")).toBeNull();
   });
 
