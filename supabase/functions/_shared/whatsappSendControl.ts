@@ -172,3 +172,44 @@ export async function settleSend(admin: RpcClient, d: SendDecision, result: "sen
     console.error("[send-control] settle threw", err instanceof Error ? err.message.slice(0, 120) : "");
   }
 }
+
+/**
+ * Sinal de restrição ou bloqueio do número numa resposta de erro da Z-API. Devolve uma etiqueta curta
+ * (sem texto da mensagem nem número) ou `null`. «Não ligado» e «número inválido» não são restrição.
+ * Os padrões são deliberadamente estreitos: uma pausa automática por engano pára todos os envios.
+ */
+export function providerRestrictionSignal(status: number, body: unknown): string | null {
+  const parts: string[] = [];
+  if (typeof body === "string") parts.push(body);
+  else if (body && typeof body === "object") {
+    for (const key of ["error", "message", "details", "reason"]) {
+      const v = (body as Record<string, unknown>)[key];
+      if (typeof v === "string") parts.push(v);
+    }
+  }
+  const text = parts.join(" ").toLowerCase();
+  if (!text) return null;
+  if (/\b(banned|ban)\b|banid[oa]/.test(text)) return `banned_http_${status}`;
+  if (/restrict(ed|ion)?\b|restring|restri[cç][aã]o/.test(text)) return `restricted_http_${status}`;
+  if (/(account|number|n[uú]mero|conta|whatsapp)\b.{0,40}\b(blocked|bloquead[oa]|suspended|suspens[oa])/.test(text)) return `blocked_http_${status}`;
+  if (/\bspam\b/.test(text)) return `spam_http_${status}`;
+  return null;
+}
+
+/**
+ * Depois de uma recusa da Z-API: se a resposta indicar restrição, pausa conversas novas e seguimentos
+ * do número e avisa os administradores (`whatsapp_send_report_restriction`). Nunca lança.
+ */
+export async function reportProviderRefusal(admin: RpcClient, workspaceId: string, status: number, body: unknown): Promise<boolean> {
+  const signal = providerRestrictionSignal(status, body);
+  if (!signal) return false;
+  try {
+    const { error } = await admin.rpc("whatsapp_send_report_restriction", { p_workspace_id: workspaceId, p_signal: signal });
+    if (error) console.error("[send-control] auto pause failed", String(error.message ?? "").slice(0, 120));
+    else console.warn(`[send-control] ws=${workspaceId} auto_pause signal=${signal}`);
+    return !error;
+  } catch (err) {
+    console.error("[send-control] auto pause threw", err instanceof Error ? err.message.slice(0, 120) : "");
+    return false;
+  }
+}

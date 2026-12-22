@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { cleanSequenceVariants } from "@/lib/tasks/sequenceVariants";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -38,10 +39,10 @@ export async function fetchTaskSequences(client: WorkspaceClient, workspaceId: s
 export const taskSequencesQueryKey = (workspaceId: string | null | undefined) => ["task-sequences", workspaceId];
 
 export type TaskSequence = Pick<Database["public"]["Tables"]["task_sequences"]["Row"], "id" | "workspace_id" | "name" | "description" | "is_active" | "archived_at">;
-export type TaskSequenceStep = Pick<Database["public"]["Tables"]["task_sequence_steps"]["Row"], "id" | "workspace_id" | "sequence_id" | "position" | "channel" | "title_template" | "description_template" | "delay_days" | "due_time" | "priority" | "message_subject" | "message_body" | "send_mode" | "whatsapp_template_name" | "whatsapp_template_language">;
+export type TaskSequenceStep = Pick<Database["public"]["Tables"]["task_sequence_steps"]["Row"], "id" | "workspace_id" | "sequence_id" | "position" | "channel" | "title_template" | "description_template" | "delay_days" | "due_time" | "priority" | "message_subject" | "message_body" | "message_variants" | "send_mode" | "whatsapp_template_name" | "whatsapp_template_language">;
 export interface TaskSequencesData { sequences: TaskSequence[]; steps: TaskSequenceStep[] }
 const sequenceColumns = "id,workspace_id,name,description,is_active,archived_at";
-const stepColumns = "id,workspace_id,sequence_id,position,channel,title_template,description_template,delay_days,due_time,priority,message_subject,message_body,send_mode,whatsapp_template_name,whatsapp_template_language";
+const stepColumns = "id,workspace_id,sequence_id,position,channel,title_template,description_template,delay_days,due_time,priority,message_subject,message_body,message_variants,send_mode,whatsapp_template_name,whatsapp_template_language";
 
 export class SequenceSaveError extends Error {
   constructor(public override cause: unknown, public draft: SequenceDraft) { super(sequenceErrorMessage(cause, true)); }
@@ -118,12 +119,14 @@ export function useTaskSequences() {
         for (const [index, step] of recovered.steps.entries()) {
           const validated = parsed.steps[index];
           if (!validated) throw new Error("Passo inválido");
-          const values = { channel: validated.channel, title_template: validated.title_template, delay_days: validated.delay_days, due_time: validated.due_time, priority: validated.priority, description_template: validated.description_template.trim() || null, message_subject: validated.message_subject || null, message_body: validated.message_body || null, send_mode: validated.send_mode, whatsapp_template_name: validated.whatsapp_template_name.trim() || null, whatsapp_template_language: validated.whatsapp_template_language.trim() || null };
+          const values = { channel: validated.channel, title_template: validated.title_template, delay_days: validated.delay_days, due_time: validated.due_time, priority: validated.priority, description_template: validated.description_template.trim() || null, message_subject: validated.message_subject || null, message_body: validated.message_body || null, message_variants: validated.channel === "whatsapp" ? cleanSequenceVariants(validated.message_variants) : [], send_mode: validated.send_mode, whatsapp_template_name: validated.whatsapp_template_name.trim() || null, whatsapp_template_language: validated.whatsapp_template_language.trim() || null };
           if (step.id) {
             const before = previous.find((row) => row.id === step.id);
             const changed = !before || Object.entries(values).some(([key, value]) => {
               const old = before[key as keyof TaskSequenceStep];
-              return key === "due_time" ? String(old).slice(0, 5) !== value : old !== value;
+              if (key === "due_time") return String(old).slice(0, 5) !== value;
+              // Listas (variações) comparam-se pelo conteúdo: duas listas iguais são objetos diferentes.
+              return Array.isArray(value) ? JSON.stringify(old ?? []) !== JSON.stringify(value) : old !== value;
             });
             if (changed) {
               const result = await workspaceClient.from("task_sequence_steps").update(values).eq("workspace_id", workspaceId).eq("sequence_id", sequenceId).eq("id", step.id).select("id").single();

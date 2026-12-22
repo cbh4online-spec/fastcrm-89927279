@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isRiskyNewLimit, nextFreeSlot, parseSendHealth, parseSendPreview, pauseSummary, pauseUntil, previewLine,
-  responseRate, validateLimits,
+  effectiveNewLimit, rampInfo, responseRate, validateLimits,
 } from "./sendControl";
 
 const ok = {
@@ -82,5 +82,33 @@ describe("diálogo de envio", () => {
     expect(nextFreeSlot("2026-12-22T22:30:00Z", now)).toEqual({ date: "2026-12-23", time: "08:00" });
     expect(nextFreeSlot("2026-07-01T06:30:00Z", new Date("2026-07-01T06:00:00Z"))).toEqual({ date: "2026-07-01", time: "08:00" }); // 07h30 em Lisboa no verão
     expect(nextFreeSlot(null, now)).toBeNull();
+  });
+});
+
+describe("subida gradual", () => {
+  const now = new Date("2026-12-29T12:00:00Z");
+  const base = { ramp_limit: 10, ramp_next_raise_at: "2026-12-29T09:00:00Z", new_daily_limit: 30, started_7d: 20, replied_7d: 5, paused: false };
+
+  it("sem subida em curso não mostra nada, e o limite em vigor é o definido", () => {
+    expect(rampInfo({ ...base, ramp_limit: null }, now)).toBeNull();
+    expect(effectiveNewLimit({ new_daily_limit: 30 })).toBe(30);
+    expect(effectiveNewLimit({ new_daily_limit: 30, new_effective_limit: 10 })).toBe(10);
+  });
+
+  it("sobe 5 quando passou uma semana e a resposta é de pelo menos 20%", () => {
+    expect(rampInfo(base, now)).toMatchObject({ limit: 10, nextLimit: 15, canRaise: true });
+    expect(rampInfo({ ...base, started_7d: 20, replied_7d: 4 }, now)?.canRaise).toBe(true);
+  });
+
+  it("não sobe antes da semana, com resposta abaixo de 20%, sem conversas ou em pausa", () => {
+    expect(rampInfo({ ...base, ramp_next_raise_at: "2026-12-30T09:00:00Z" }, now)).toMatchObject({ canRaise: false });
+    expect(rampInfo({ ...base, replied_7d: 3 }, now)?.canRaise).toBe(false);
+    expect(rampInfo({ ...base, replied_7d: 3 }, now)?.text).toContain("15%");
+    expect(rampInfo({ ...base, started_7d: 0, replied_7d: 0 }, now)?.canRaise).toBe(false);
+    expect(rampInfo({ ...base, paused: true }, now)?.canRaise).toBe(false);
+  });
+
+  it("nunca propõe mais do que o limite definido", () => {
+    expect(rampInfo({ ...base, ramp_limit: 15, new_daily_limit: 18 }, now)?.nextLimit).toBe(18);
   });
 });

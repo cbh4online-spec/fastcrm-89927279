@@ -14,6 +14,8 @@ export interface SequenceStepDraft {
   priority: TaskPriority;
   message_subject?: string | undefined;
   message_body?: string | undefined;
+  /** Até 4 textos alternativos da mensagem de WhatsApp (ver sequenceVariants.ts). */
+  message_variants?: string[] | undefined;
   send_mode?: "manual" | "automatic" | undefined;
   whatsapp_template_name?: string | undefined;
   whatsapp_template_language?: string | undefined;
@@ -42,6 +44,7 @@ export const sequenceDraftSchema = z.object({
     priority: z.enum(["high", "medium", "low"]),
     message_subject: z.string().max(500).optional().default(""),
     message_body: z.string().max(10000).optional().default(""),
+    message_variants: z.array(z.string().max(10000)).max(4, "Cada passo aceita até 5 textos.").optional().default([]),
     send_mode: z.enum(["manual", "automatic"]).optional().default("manual"),
     whatsapp_template_name: z.string().max(512).optional().default(""),
     whatsapp_template_language: z.string().max(20).optional().default(""),

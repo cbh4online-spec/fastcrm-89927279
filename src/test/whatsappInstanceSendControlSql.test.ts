@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 const MIGRATION = "supabase/migrations/20261222110000_whatsapp_instance_send_control.sql";
 const PANEL_MIGRATION = "supabase/migrations/20261222113000_whatsapp_send_preview_health.sql";
 const RELEASE_MIGRATION = "supabase/migrations/20261222120000_sequence_auto_release.sql";
+const AUTO_MIGRATION = "supabase/migrations/20261222130000_whatsapp_send_auto_pause_ramp.sql";
 const rollbackOf = (path: string) => {
   const text = readFileSync(path, "utf8");
   return text.slice(text.indexOf("-- REVERSÃO")).split("\n").filter((line) => line.startsWith("-- DROP")).map((line) => line.replace(/^-- /, "")).join("\n");
@@ -70,7 +71,9 @@ beforeAll(async () => {
     CREATE TABLE conversations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, channel text,
       external_thread_id text, channel_metadata jsonb);
     CREATE TABLE messages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), conversation_id uuid, direction text,
-      created_at timestamptz DEFAULT now());
+      created_at timestamptz DEFAULT now(), delivered_at timestamptz, read_at timestamptz);
+    CREATE TABLE admin_notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid NOT NULL, user_id uuid,
+      type text NOT NULL, title text NOT NULL, message text, metadata jsonb);
     CREATE TABLE whatsapp_optouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, phone text,
       created_at timestamptz DEFAULT now());
     CREATE TABLE sequence_message_log (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid, status text,
@@ -96,6 +99,7 @@ beforeAll(async () => {
   await db.exec(readFileSync(MIGRATION, "utf8"));
   await db.exec(readFileSync(PANEL_MIGRATION, "utf8"));
   await db.exec(readFileSync(RELEASE_MIGRATION, "utf8"));
+  await db.exec(readFileSync(AUTO_MIGRATION, "utf8"));
 });
 afterAll(async () => { await db.close(); });
 beforeEach(async () => { await db.exec("BEGIN"); });
@@ -333,6 +337,7 @@ describe("reversão", () => {
   it("o bloco de reversão da migração remove tudo o que ela criou", async () => {
     const down = rollbackOf(MIGRATION);
     expect(down).toContain("DROP TABLE");
+    await db.exec(rollbackOf(AUTO_MIGRATION));
     await db.exec(rollbackOf(PANEL_MIGRATION));
     await db.exec(down);
     expect(await one<number>(`SELECT count(*)::int AS r FROM pg_proc WHERE proname LIKE 'whatsapp_send_%' OR proname IN
@@ -395,5 +400,151 @@ describe("mensagem da sequência recusada pelo controlo do número", () => {
     const foreign = await claimed("912000076", admin);
     await asUser(member);
     expect(await failure("SELECT public.sequence_auto_release($1)", [foreign])).toMatch(/Message unavailable/);
+  });
+});
+
+describe("pausa automática", () => {
+  const policy = () => one<Record<string, unknown>>("SELECT to_jsonb(p) AS r FROM whatsapp_instance_send_policy p WHERE instance_key = 'INST-A'");
+  /** Uma conversa nova enviada há `ago`, com a mensagem guardada (entregue ou não). */
+  async function sentNew(phone: string, ago: string, delivered: boolean) {
+    await pastNew(hub, phone, ago);
+    await message(hub, phone, "outbound", ago);
+    if (delivered) await db.exec(`UPDATE messages SET delivered_at = now() WHERE conversation_id IN (SELECT id FROM conversations WHERE external_thread_id = '${phone}')`);
+  }
+
+  it("3 conversas novas seguidas sem entrega ao fim de 30 minutos: pausa, motivo guardado e aviso aos administradores", async () => {
+    await sentNew("351912000021", "60 minutes", false);
+    await sentNew("351912000022", "50 minutes", false);
+    await sentNew("351912000023", "40 minutes", false);
+    await message(hub, "351912000030", "inbound", "1 hour");
+    expect(await reserve(hub, "912000001")).toMatchObject({ state: "paused", kind: "new" });
+    expect(await policy()).toMatchObject({ pause_source: "auto_no_delivery", pause_blocks_replies: false });
+    expect(String((await policy())["pause_reason"])).toContain("sem confirmação de entrega");
+    expect(await count("admin_notifications", `user_id = '${admin}' AND type = 'whatsapp_send_auto_pause'`)).toBe(1);
+    expect(await count("admin_notifications", `user_id = '${member}'`)).toBe(0);
+    expect(await count("activity_logs", "action = 'send_auto_pause'")).toBe(1);
+    // A resposta a quem escreveu há pouco continua a sair, e a pausa não é registada duas vezes.
+    expect((await reserve(hub, "351912000030")).state).toBe("allowed");
+    expect(await count("activity_logs", "action = 'send_auto_pause'")).toBe(1);
+  });
+
+  it("uma entrega confirmada, uma resposta ou um envio com menos de 30 minutos quebram a sequência", async () => {
+    await sentNew("351912000021", "60 minutes", false);
+    await sentNew("351912000022", "50 minutes", true);
+    await sentNew("351912000023", "40 minutes", false);
+    await sentNew("351912000024", "10 minutes", false);
+    expect((await reserve(hub, "912000001")).state).toBe("allowed");
+    expect((await policy())["paused_until"]).toBeNull();
+  });
+
+  it("sem mensagem guardada na caixa de entrada não conclui que não foi entregue", async () => {
+    await pastNew(hub, "351912000021", "60 minutes");
+    await pastNew(hub, "351912000022", "50 minutes");
+    await pastNew(hub, "351912000023", "40 minutes");
+    expect((await reserve(hub, "912000001")).state).toBe("allowed");
+  });
+
+  it("pedidos para parar acima de 3% com pelo menos 20 conversas novas em 7 dias", async () => {
+    for (let i = 0; i < 19; i++) await pastNew(hub, `3519121000${String(i).padStart(2, "0")}`, `${2 * 24 * 60 + i * 10} minutes`);
+    await db.query("INSERT INTO whatsapp_optouts (workspace_id, phone) VALUES ($1, '351912100000')", [sister]);
+    expect((await reserve(hub, "912000001")).state).toBe("allowed"); // 19 enviadas: ainda não avalia (esta é a 20.ª)
+    await db.exec("UPDATE whatsapp_instance_send_log SET result = 'sent', reserved_at = now() - interval '1 hour' WHERE result = 'reserved'");
+    expect((await reserve(hub, "912000002")).state).toBe("paused");
+    expect(await policy()).toMatchObject({ pause_source: "auto_optouts" });
+  });
+
+  it("20 conversas novas e nenhum pedido para parar: não pausa", async () => {
+    for (let i = 0; i < 20; i++) await pastNew(hub, `3519121000${String(i).padStart(2, "0")}`, `${2 * 24 * 60 + i * 10} minutes`);
+    expect((await reserve(hub, "912000001")).state).toBe("allowed");
+  });
+
+  it("erro de restrição da Z-API: pausa pelo servidor, sem tocar numa pausa em curso, e nunca pelo cliente", async () => {
+    expect(await one<boolean>("SELECT public.whatsapp_send_report_restriction($1, 'restricted') AS r", [hub])).toBe(true);
+    expect(await policy()).toMatchObject({ pause_source: "auto_provider" });
+    expect(String((await policy())["pause_reason"])).toContain("restrição ou bloqueio");
+    expect(await one<boolean>("SELECT public.whatsapp_send_report_restriction($1, 'again') AS r", [sister])).toBe(false);
+    expect((await reserve(sister, "912000009")).state).toBe("paused");
+    await asUser(admin);
+    expect(await failure("SELECT public.whatsapp_send_report_restriction($1, 'x')", [hub])).toMatch(/permission denied/);
+    await asServer();
+  });
+
+  it("depois de retomar, os mesmos sinais não voltam a pausar e começa a subida gradual", async () => {
+    await setLimits("new_daily_limit = 30");
+    await sentNew("351912000021", "60 minutes", false);
+    await sentNew("351912000022", "50 minutes", false);
+    await sentNew("351912000023", "40 minutes", false);
+    expect((await reserve(hub, "912000001")).state).toBe("paused");
+    await asUser(admin);
+    const status = await one<Record<string, unknown>>("SELECT public.whatsapp_send_pause($1, NULL) AS r", [hub]);
+    await asServer();
+    expect(status).toMatchObject({ paused: false, new_daily_limit: 30, new_effective_limit: 10, ramp_limit: 10 });
+    expect(await reserve(hub, "912000001")).toMatchObject({ state: "allowed", limit: 10 });
+  });
+});
+
+describe("subida gradual depois de uma restrição", () => {
+  const RESTRICTED = "O número foi restringido pelo WhatsApp";
+  const status = () => one<Record<string, unknown>>("SELECT public.whatsapp_send_status($1) AS r", [hub]);
+  async function restrictAndResume() {
+    await setLimits("new_daily_limit = 18");
+    await asUser(admin);
+    await db.query("SELECT public.whatsapp_send_pause($1, 'infinity', $2, false)", [hub, RESTRICTED]);
+    await db.query("SELECT public.whatsapp_send_pause($1, NULL)", [hub]);
+  }
+  /** `total` conversas iniciadas por nós há 3 dias, `replied` com resposta. */
+  async function started(total: number, replied: number) {
+    await asServer();
+    for (let i = 0; i < total; i++) {
+      const id = await one<string>("INSERT INTO conversations (workspace_id, channel, external_thread_id) VALUES ($1, 'whatsapp', $2) RETURNING id AS r", [hub, `35191300000${i}`]);
+      await db.query("INSERT INTO messages (conversation_id, direction, created_at) VALUES ($1, 'outbound', now() - interval '3 days')", [id]);
+      if (i < replied) await db.query("INSERT INTO messages (conversation_id, direction, created_at) VALUES ($1, 'inbound', now() - interval '2 days')", [id]);
+    }
+    await asUser(admin);
+  }
+  const weekLater = async () => { await asServer(); await db.exec("UPDATE whatsapp_instance_send_policy SET ramp_raised_at = now() - interval '8 days'"); await asUser(admin); };
+
+  it("retomar depois de «O número foi restringido» limita a 10 conversas novas por dia", async () => {
+    await restrictAndResume();
+    expect(await status()).toMatchObject({ new_daily_limit: 18, new_effective_limit: 10, ramp_limit: 10 });
+    await asServer();
+    for (let i = 0; i < 10; i++) await pastNew(hub, `35191200010${i}`, `${10 + i * 6} minutes`);
+    expect(await reserve(hub, "912000001")).toMatchObject({ state: "daily_limit", used: 10, limit: 10 });
+  });
+
+  it("uma pausa normal não inicia a subida gradual", async () => {
+    await asUser(admin);
+    await db.query("SELECT public.whatsapp_send_pause($1, now() + interval '1 day', 'férias', false)", [hub]);
+    await db.query("SELECT public.whatsapp_send_pause($1, NULL)", [hub]);
+    expect(await status()).toMatchObject({ new_effective_limit: 10, ramp_limit: null });
+    await asServer();
+  });
+
+  it("só sobe 5 uma semana depois, com taxa de resposta de pelo menos 20%, por um administrador", async () => {
+    await restrictAndResume();
+    expect(await failure("SELECT public.whatsapp_send_ramp_raise($1)", [hub])).toMatch(/uma semana/);
+    await weekLater();
+    await started(5, 0);
+    expect(await failure("SELECT public.whatsapp_send_ramp_raise($1)", [hub])).toMatch(/abaixo de 20%/);
+    await asUser(member);
+    expect(await failure("SELECT public.whatsapp_send_ramp_raise($1)", [hub])).toMatch(/administradores/);
+    await asServer();
+    await db.exec("INSERT INTO messages (conversation_id, direction, created_at) SELECT id, 'inbound', now() - interval '1 day' FROM conversations WHERE external_thread_id = '351913000000'");
+    await asUser(admin);
+    expect(await one<Record<string, unknown>>("SELECT public.whatsapp_send_ramp_raise($1) AS r", [hub])).toMatchObject({ ramp_limit: 15, new_effective_limit: 15 });
+    expect(await failure("SELECT public.whatsapp_send_ramp_raise($1)", [hub])).toMatch(/uma semana/);
+    await asServer();
+    expect(await count("activity_logs", "action = 'send_ramp_raise'")).toBe(1);
+  });
+
+  it("ao chegar ao limite definido, a subida gradual termina", async () => {
+    await restrictAndResume();
+    await started(5, 2);
+    await weekLater();
+    await db.query("SELECT public.whatsapp_send_ramp_raise($1)", [hub]);
+    await weekLater();
+    expect(await one<Record<string, unknown>>("SELECT public.whatsapp_send_ramp_raise($1) AS r", [hub])).toMatchObject({ ramp_limit: null, new_effective_limit: 18 });
+    expect(await failure("SELECT public.whatsapp_send_ramp_raise($1)", [hub])).toMatch(/subida gradual/);
+    await asServer();
   });
 });

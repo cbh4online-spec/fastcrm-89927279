@@ -101752,6 +101752,7 @@ export type Database = {
           id: string
           message_body: string | null
           message_subject: string | null
+          message_variants: string[]
           position: number
           priority: string
           send_mode: Database["public"]["Enums"]["sequence_send_mode"]
@@ -101772,6 +101773,7 @@ export type Database = {
           id?: string
           message_body?: string | null
           message_subject?: string | null
+          message_variants?: string[]
           position: number
           priority?: string
           send_mode?: Database["public"]["Enums"]["sequence_send_mode"]
@@ -101791,6 +101793,7 @@ export type Database = {
           id?: string
           message_body?: string | null
           message_subject?: string | null
+          message_variants?: string[]
           position?: number
           priority?: string
           send_mode?: Database["public"]["Enums"]["sequence_send_mode"]
@@ -109663,9 +109666,14 @@ export type Database = {
           new_min_gap_seconds: number
           pause_blocks_replies: boolean
           pause_reason: string | null
+          pause_source: string | null
           paused_at: string | null
           paused_by: string | null
           paused_until: string | null
+          ramp_limit: number | null
+          ramp_raised_at: string | null
+          ramp_started_at: string | null
+          resumed_at: string | null
           timezone: string
           updated_at: string
           updated_by: string | null
@@ -109680,9 +109688,14 @@ export type Database = {
           new_min_gap_seconds?: number
           pause_blocks_replies?: boolean
           pause_reason?: string | null
+          pause_source?: string | null
           paused_at?: string | null
           paused_by?: string | null
           paused_until?: string | null
+          ramp_limit?: number | null
+          ramp_raised_at?: string | null
+          ramp_started_at?: string | null
+          resumed_at?: string | null
           timezone?: string
           updated_at?: string
           updated_by?: string | null
@@ -109696,9 +109709,14 @@ export type Database = {
           new_min_gap_seconds?: number
           pause_blocks_replies?: boolean
           pause_reason?: string | null
+          pause_source?: string | null
           paused_at?: string | null
           paused_by?: string | null
           paused_until?: string | null
+          ramp_limit?: number | null
+          ramp_raised_at?: string | null
+          ramp_started_at?: string | null
+          resumed_at?: string | null
           timezone?: string
           updated_at?: string
           updated_by?: string | null
@@ -119217,9 +119235,26 @@ export type Database = {
           value: Json
         }[]
       }
+      _whatsapp_send_auto_check: {
+        Args: { p_key: string; p_workspace_id: string }
+        Returns: string
+      }
+      _whatsapp_send_auto_pause: {
+        Args: {
+          p_key: string
+          p_reason: string
+          p_source: string
+          p_workspace_id: string
+        }
+        Returns: boolean
+      }
       _whatsapp_send_decide: {
         Args: { p_is_group: boolean; p_phone: string; p_workspace_id: string }
         Returns: Json
+      }
+      _whatsapp_send_delivery_state: {
+        Args: { p_phone_key: string; p_since: string; p_ws: string[] }
+        Returns: string
       }
       _whatsapp_send_policy_ensure: {
         Args: { p_instance_key: string }
@@ -119232,9 +119267,14 @@ export type Database = {
           new_min_gap_seconds: number
           pause_blocks_replies: boolean
           pause_reason: string | null
+          pause_source: string | null
           paused_at: string | null
           paused_by: string | null
           paused_until: string | null
+          ramp_limit: number | null
+          ramp_raised_at: string | null
+          ramp_started_at: string | null
+          resumed_at: string | null
           timezone: string
           updated_at: string
           updated_by: string | null
@@ -122356,6 +122396,15 @@ export type Database = {
         Args: { p_due: string; p_name: string; p_text: string }
         Returns: string
       }
+      sequence_step_text: {
+        Args: {
+          p_body: string
+          p_person: string
+          p_position: number
+          p_variants: string[]
+        }
+        Returns: string
+      }
       set_default_vibe_profile: {
         Args: { p_profile_id: string; p_workspace_id: string }
         Returns: undefined
@@ -123105,6 +123154,14 @@ export type Database = {
       whatsapp_send_preview: {
         Args: { p_phone: string; p_workspace_id: string }
         Returns: Json
+      }
+      whatsapp_send_ramp_raise: {
+        Args: { p_workspace_id: string }
+        Returns: Json
+      }
+      whatsapp_send_report_restriction: {
+        Args: { p_signal: string; p_workspace_id: string }
+        Returns: boolean
       }
       whatsapp_send_reserve: {
         Args: {

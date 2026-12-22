@@ -96,3 +96,31 @@ describe("mensagem da fila à espera", () => {
     expect(controlHoldActive({ retry_at: "lixo" }, now)).toBe(false);
   });
 });
+
+import { providerRestrictionSignal, reportProviderRefusal } from "../../supabase/functions/_shared/whatsappSendControl";
+
+describe("erro da Z-API que indica restrição", () => {
+  it("reconhece restrição, banimento, bloqueio do número e spam", () => {
+    expect(providerRestrictionSignal(403, { error: "Your account is restricted right now" })).toBe("restricted_http_403");
+    expect(providerRestrictionSignal(400, { message: "Number banned from WhatsApp" })).toBe("banned_http_400");
+    expect(providerRestrictionSignal(400, { error: "A conta WhatsApp foi bloqueada" })).toBe("blocked_http_400");
+    expect(providerRestrictionSignal(0, "message flagged as spam")).toBe("spam_http_0");
+  });
+
+  it("número desligado, número inválido ou erro sem texto não são restrição", () => {
+    expect(providerRestrictionSignal(400, { error: "You are not connected." })).toBeNull();
+    expect(providerRestrictionSignal(400, { error: "Phone number does not exist" })).toBeNull();
+    expect(providerRestrictionSignal(500, null)).toBeNull();
+    expect(providerRestrictionSignal(500, {})).toBeNull();
+  });
+
+  it("só pede a pausa automática quando há sinal, e uma falha da base de dados não rebenta o envio", async () => {
+    const quiet = rpcClient({ data: true, error: null });
+    expect(await reportProviderRefusal(quiet, "ws", 400, { error: "You are not connected." })).toBe(false);
+    expect(quiet.calls).toHaveLength(0);
+    const hit = rpcClient({ data: true, error: null });
+    expect(await reportProviderRefusal(hit, "ws", 403, { error: "account restricted" })).toBe(true);
+    expect(hit.calls[0]).toMatchObject({ fn: "whatsapp_send_report_restriction", args: { p_workspace_id: "ws", p_signal: "restricted_http_403" } });
+    expect(await reportProviderRefusal(rpcClient(new Error("down")), "ws", 403, { error: "account restricted" })).toBe(false);
+  });
+});

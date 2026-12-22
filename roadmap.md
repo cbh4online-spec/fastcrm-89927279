@@ -221,7 +221,9 @@
 - [x] Sequência «Pharliss — primeiro contacto» desligada a pedido do dono (22/12, 11h05); reativar em Tarefas → Sequências quando o número recuperar.
 - [x] Prompt 2, limite único por número (2026-12-22, migrações 0292–0294): política e registo por número, reserva atómica, leitura para membros e alterações só por administradores. Ainda não ligado a nenhum envio (é o prompt 4).
 - [x] Prompt 3, painel «Saúde do número», pausa, faixas e linha no diálogo de envio (2026-12-22, migração 0295). Verificado no navegador com a conta do dono; por publicar.
-- [x] Prompt 4, todos os envios pela Z-API ligados à reserva (2026-12-22, migração 0296; 5 funções publicadas; `SEND_CONTROL_ENFORCED` a verdadeiro). Feito sem o texto do prompt (ficheiro já não disponível): conferir os critérios quando o dono o reenviar. Por verificar com um envio real, porque o número está desligado. Site por publicar.
+- [x] Prompt 4, todos os envios pela Z-API ligados à reserva (2026-12-22, migração 0296; `SEND_CONTROL_ENFORCED` a verdadeiro) e, conferido com o texto do prompt, pausa automática, subida gradual depois de uma restrição e variações de texto nos passos (migrações 0297–0298; 4 funções publicadas de novo). Por verificar com um envio real, porque o número está desligado; painel e editor de sequências por verificar no navegador. Site por publicar.
+- [ ] Pausa automática por erro da Z-API: os padrões de texto de restrição não estão confirmados com uma resposta real da Z-API; rever quando houver um exemplo.
+- [ ] Pausa automática por falta de entrega e por pedidos para parar só é avaliada na tentativa de envio seguinte (não há verificação periódica com o FastCRM parado).
 - [ ] Envios feitos pelo servidor (aniversários, carrinho abandonado, bots, sequência antiga) tratam uma recusa do controlo como falha, sem voltar a tentar mais tarde.
 - [ ] Prompt 5, validação de ponta a ponta: depois do prompt 4.
 - [ ] Página de definições corta o conteúdo à direita (já acontecia antes do painel; vê-se pior no telemóvel).

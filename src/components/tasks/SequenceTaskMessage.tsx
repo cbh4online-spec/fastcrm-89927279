@@ -10,6 +10,7 @@ import { useCapability } from "@/hooks/useCapability";
 import { useTaskSequencesData } from "@/hooks/useTaskSequences";
 import { useSequenceTaskMessage } from "@/hooks/useTaskSequenceExecution";
 import { useUpdateTask, type Task } from "@/hooks/useTasks";
+import { pickSequenceText } from "@/lib/tasks/sequenceVariants";
 import { canConfirmSequenceMessage, renderTaskSequenceMessage, sequenceMessageHasMissingData } from "@/lib/tasks/taskSequence";
 import { sequenceAutoStatus } from "@/lib/tasks/sequenceAutoSend";
 
@@ -46,7 +47,7 @@ export function SequenceTaskMessage({ task, onCompleted }: { task: Task; onCompl
   if (!step.message_body?.trim()) return <p className="mt-3 text-sm text-muted-foreground">Este passo não tem mensagem: só cria uma tarefa.</p>;
   // The stored renderer previously filled horario_proposto using the task due date. Do not
   // present that as an agreed appointment: leave this marker for the seller to supply.
-  const message = renderTaskSequenceMessage(step.message_body, context.lead);
+  const message = renderTaskSequenceMessage(pickSequenceText(step.message_body, step.message_variants, context.lead.id, context.log.step_position), context.lead);
   const text = editing ? draft : message;
   const missing = sequenceMessageHasMissingData(text);
   const canConfirm = (canManage || user?.id === context.lead.assigned_to) && canConfirmSequenceMessage({ taskStatus: task.status, enrollmentStatus: context.enrollment.status, sendMode: context.log.send_mode, logStatus: context.log.status, stopped: Boolean(task.sequence_stopped_at) });

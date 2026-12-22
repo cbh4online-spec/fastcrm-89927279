@@ -98,6 +98,21 @@ export function useResumeWhatsAppSends() {
   });
 }
 
+/** Sobe um degrau da subida gradual (5 conversas novas por dia). O servidor valida a semana e a taxa de resposta. */
+export function useRaiseWhatsAppRamp() {
+  const { currentWorkspace } = useWorkspace();
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc("whatsapp_send_ramp_raise", { p_workspace_id: currentWorkspace!.id });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => { toast.success("Limite de conversas novas aumentado."); },
+    onError: (e: Error) => { toast.error("Não foi possível subir o limite", { description: e.message }); },
+    onSettled: invalidate,
+  });
+}
+
 export function useUpdateWhatsAppSendLimits() {
   const { currentWorkspace } = useWorkspace();
   const invalidate = useInvalidate();

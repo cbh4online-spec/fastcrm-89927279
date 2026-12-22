@@ -2080,6 +2080,20 @@
       "when": 1797939985897,
       "tag": "0296_sequence_auto_release",
       "breakpoints": true
+    },
+    {
+      "idx": 297,
+      "version": "7",
+      "when": 1797942771997,
+      "tag": "0297_whatsapp_send_auto_pause_ramp",
+      "breakpoints": true
+    },
+    {
+      "idx": 298,
+      "version": "7",
+      "when": 1797942782443,
+      "tag": "0298_sequence_step_variants",
+      "breakpoints": true
     }
   ]
 }

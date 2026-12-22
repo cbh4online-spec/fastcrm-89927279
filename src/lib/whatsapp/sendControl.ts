@@ -36,6 +36,11 @@ const statusFields = {
   pause_blocks_replies: z.boolean(),
   pause_reason: z.string().nullable(),
   can_manage: z.boolean(),
+  // Subida gradual depois de uma restrição (migração 0297). `new_effective_limit` é o limite em vigor.
+  new_effective_limit: z.number().int().optional(),
+  ramp_limit: z.number().int().nullable().optional(),
+  ramp_next_raise_at: z.string().nullable().optional(),
+  pause_source: z.enum(["manual", "restriction", "auto_provider", "auto_no_delivery", "auto_optouts"]).nullable().optional(),
 };
 const notApplicable = z.object({ state: z.literal("not_applicable") });
 const statusSchema = z.union([notApplicable, z.object({ state: z.literal("ok"), ...statusFields })]);
@@ -103,6 +108,32 @@ export function pauseSummary(status: Pick<SendStatusOk, "paused" | "paused_until
 /** Taxa de resposta em percentagem inteira, ou `null` sem conversas iniciadas (não é 0%). */
 export function responseRate(started: number, replied: number): number | null {
   return started > 0 ? Math.round((replied / started) * 100) : null;
+}
+
+/** Limite de conversas novas em vigor hoje (o menor entre o limite definido e a subida gradual). */
+export const effectiveNewLimit = (s: Pick<SendStatusOk, "new_daily_limit" | "new_effective_limit">): number => s.new_effective_limit ?? s.new_daily_limit;
+
+export const RAMP_STEP = 5;
+export const RAMP_MIN_RESPONSE_RATE = 20;
+export interface RampInfo { limit: number; nextLimit: number; canRaise: boolean; text: string }
+/**
+ * Subida gradual depois de uma restrição: o que mostrar e se o botão de subir fica disponível.
+ * O servidor volta a validar tudo (`whatsapp_send_ramp_raise`). `null` sem subida em curso.
+ */
+export function rampInfo(h: Pick<SendHealthOk, "ramp_limit" | "ramp_next_raise_at" | "new_daily_limit" | "started_7d" | "replied_7d" | "paused">, now: Date = new Date()): RampInfo | null {
+  if (typeof h.ramp_limit !== "number") return null;
+  const nextLimit = Math.min(h.ramp_limit + RAMP_STEP, h.new_daily_limit);
+  const rate = responseRate(h.started_7d, h.replied_7d);
+  const due = !h.ramp_next_raise_at || new Date(h.ramp_next_raise_at).getTime() <= now.getTime();
+  const rateOk = rate !== null && h.started_7d > 0 && h.replied_7d / h.started_7d >= RAMP_MIN_RESPONSE_RATE / 100;
+  const base = `Subida gradual depois de uma restrição: ${h.ramp_limit} conversas novas por dia (o limite definido é ${h.new_daily_limit}).`;
+  let next: string;
+  if (!due && h.ramp_next_raise_at) next = `Pode subir para ${nextLimit} a partir de ${formatLisbon(h.ramp_next_raise_at)}, se a taxa de resposta for de pelo menos ${RAMP_MIN_RESPONSE_RATE}%.`;
+  else if (rate === null) next = `Para subir para ${nextLimit} é preciso uma taxa de resposta de pelo menos ${RAMP_MIN_RESPONSE_RATE}% nos últimos 7 dias, e ainda não há conversas iniciadas por nós nesse período.`;
+  else if (!rateOk) next = `A taxa de resposta dos últimos 7 dias é de ${rate}%: o limite só sobe para ${nextLimit} com pelo menos ${RAMP_MIN_RESPONSE_RATE}%.`;
+  else if (h.paused) next = `Retome os envios para poder subir para ${nextLimit}.`;
+  else next = `Já pode subir para ${nextLimit}: a taxa de resposta dos últimos 7 dias é de ${rate}%.`;
+  return { limit: h.ramp_limit, nextLimit, canRaise: due && rateOk && !h.paused, text: `${base} ${next}` };
 }
 
 export const isRiskyNewLimit = (limit: number): boolean => limit > NEW_LIMIT_RISK_ABOVE;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity, AlertTriangle, Loader2, PauseCircle, PlayCircle, RefreshCw, Settings2, ShieldAlert } from "lucide-react";
+import { Activity, AlertTriangle, Loader2, PauseCircle, PlayCircle, RefreshCw, Settings2, ShieldAlert, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,10 +16,10 @@ import {
   AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  usePauseWhatsAppSends, useResumeWhatsAppSends, useUpdateWhatsAppSendLimits, useWhatsAppSendHealth,
+  usePauseWhatsAppSends, useRaiseWhatsAppRamp, useResumeWhatsAppSends, useUpdateWhatsAppSendLimits, useWhatsAppSendHealth,
 } from "@/hooks/useWhatsAppSendControl";
 import {
-  formatLisbon, isRiskyNewLimit, LIMIT_RANGES, PAUSE_DURATIONS, pauseSummary, pauseUntil, RECOVERY_STEPS, responseRate,
+  effectiveNewLimit, formatLisbon, isRiskyNewLimit, rampInfo, LIMIT_RANGES, PAUSE_DURATIONS, pauseSummary, pauseUntil, RECOVERY_STEPS, responseRate,
   SEND_CONTROL_ENFORCED, validateLimits, type PauseDuration, type SendHealthOk,
 } from "@/lib/whatsapp/sendControl";
 
@@ -43,6 +43,8 @@ export function WhatsAppNumberHealthPanel() {
   const [resumeOpen, setResumeOpen] = useState(false);
   const [limitsOpen, setLimitsOpen] = useState(false);
   const resume = useResumeWhatsAppSends();
+  const raise = useRaiseWhatsAppRamp();
+  const [raiseOpen, setRaiseOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -86,6 +88,7 @@ export function WhatsAppNumberHealthPanel() {
 
   const rate = responseRate(data.started_7d, data.replied_7d);
   const pause = pauseSummary(data);
+  const ramp = rampInfo(data);
   const nextNew = data.paused ? "Em pausa" : data.next_new_at ? formatLisbon(data.next_new_at) : "Agora";
 
   return (
@@ -122,7 +125,7 @@ export function WhatsAppNumberHealthPanel() {
         )}
 
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          <Metric label="Conversas novas hoje" value={`${data.new_used_today} de ${data.new_daily_limit}`}
+          <Metric label="Conversas novas hoje" value={`${data.new_used_today} de ${effectiveNewLimit(data)}`}
             hint={data.shared_number ? `${data.new_used_today_workspace} deste workspace` : undefined} />
           <Metric label="Seguimentos hoje" value={`${data.followup_used_today} de ${data.followup_daily_limit}`}
             hint={data.shared_number ? `${data.followup_used_today_workspace} deste workspace` : undefined} />
@@ -132,6 +135,19 @@ export function WhatsAppNumberHealthPanel() {
           <Metric label="Próxima conversa nova" value={nextNew}
             hint={`Mínimo de ${Math.round(data.new_min_gap_seconds / 60)} min entre conversas novas`} />
         </dl>
+
+        {ramp && (
+          <Alert role="status">
+            <TrendingUp className="h-4 w-4" aria-hidden />
+            <AlertTitle>Subida gradual</AlertTitle>
+            <AlertDescription className="space-y-2 break-words">
+              <p>{ramp.text}</p>
+              {data.can_manage && ramp.canRaise && (
+                <Button size="sm" variant="outline" onClick={() => setRaiseOpen(true)} className="min-h-11 sm:min-h-9">Subir para {ramp.nextLimit} por dia</Button>
+              )}
+            </AlertDescription>
+          </Alert>
+        )}
 
         {data.can_manage ? (
           <div className="flex flex-wrap gap-2">
@@ -153,6 +169,20 @@ export function WhatsAppNumberHealthPanel() {
       <PauseDialog open={pauseOpen} onOpenChange={setPauseOpen} />
       <RestrictedDialog open={restrictedOpen} onOpenChange={setRestrictedOpen} alreadyPaused={data.paused && data.paused_indefinitely} />
       {limitsOpen && <LimitsDialog open onOpenChange={setLimitsOpen} health={data} />}
+      <AlertDialog open={raiseOpen} onOpenChange={setRaiseOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Subir para {ramp?.nextLimit ?? ""} conversas novas por dia?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O limite sobe 5 por semana depois de uma restrição. Nenhum limite garante que não há nova restrição; a subida seguinte só fica disponível daqui a uma semana.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Manter o limite</AlertDialogCancel>
+            <AlertDialogAction disabled={raise.isPending} onClick={() => raise.mutate()}>Confirmar subida</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog open={resumeOpen} onOpenChange={setResumeOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

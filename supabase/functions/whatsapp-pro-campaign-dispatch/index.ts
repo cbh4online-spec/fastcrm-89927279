@@ -8,7 +8,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 import { corsHeaders } from "../_shared/cors.ts";
 import { zapiCall, safeJson, type ZapiCredentials } from "../_shared/zapi.ts";
-import { NUMBER_WIDE_STATES, reserveSend, sendMayProceed, sendRefusalMessage, settleSend } from "../_shared/whatsappSendControl.ts";
+import { NUMBER_WIDE_STATES, reportProviderRefusal, reserveSend, sendMayProceed, sendRefusalMessage, settleSend } from "../_shared/whatsappSendControl.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -248,6 +248,8 @@ async function processCampaign(supabase: any, c: Campaign): Promise<{ sent: numb
 
     const result = await sendOne(creds, c, r);
     if (!result.noAnswer) await settleSend(supabase, decision, result.ok ? "sent" : "failed", result.ok ? undefined : "provider_error");
+    // Erro que indica restrição: o número fica em pausa e o destinatário seguinte já é recusado pela reserva.
+    if (!result.ok && !result.noAnswer) await reportProviderRefusal(supabase, c.workspace_id, 0, result.err ?? "");
     if (result.ok) {
       sent++;
       await supabase

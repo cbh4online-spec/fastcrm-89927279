@@ -8,7 +8,7 @@ import { verifyWorkerRequest } from '../_shared/sdr-engine/workerAuth.ts';
 import { consumeWorkerDispatch, parseSdrBinding } from '../_shared/sdr-engine/transportGuard.ts';
 import { fileExtension, isWorkspaceAttachmentPath } from '../_shared/whatsappAttachments.ts';
 import { REPLY_SEND_MESSAGES, parseReplyTarget, replyBelongsToTarget } from '../_shared/whatsappReplyTarget.ts';
-import { reserveSend, sendMayProceed, sendRefusalBody, settleSend } from '../_shared/whatsappSendControl.ts';
+import { reportProviderRefusal, reserveSend, sendMayProceed, sendRefusalBody, settleSend } from '../_shared/whatsappSendControl.ts';
 import { GROUP_SEND_MESSAGES, checkGroupAvailability, parseLiveGroupResponse, groupLookupKeys, resolveSendTarget } from '../_shared/whatsappGroupSend.ts';
 
 interface ButtonOption {
@@ -366,6 +366,7 @@ Deno.serve(async (req) => {
     const zapiResp = await safeJson(res);
     // Sem resposta da Z-API (exceção acima) a reserva fica por fechar e continua a contar.
     await settleSend(admin, decision, res.ok ? 'sent' : 'failed', res.ok ? undefined : `http_${res.status}`);
+    if (!res.ok) await reportProviderRefusal(admin, workspaceId, res.status, zapiResp);
 
     if (!res.ok) {
       console.error('[zapi-send] Z-API error', res.status, typeof zapiResp?.error === 'string' ? zapiResp.error.slice(0, 120) : '');
