@@ -6,7 +6,8 @@ import { StoreHeader } from "@/components/store/StoreHeader";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ShoppingBag, CheckCircle2, ChevronRight, Lock } from "lucide-react";
-import { TrustBadges } from "@/components/checkout/TrustBadges";
+import { CheckoutAssurance } from "@/components/store/checkout/CheckoutAssurance";
+import { klarnaProblem } from "@/lib/store/storeKlarna";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -41,7 +42,7 @@ export default function StoreCheckoutPage() {
   const storeName = storeSettings?.store_name || "Loja";
   const logoUrl = (storeSettings as any)?.logo_url;
 
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethodType>("stripe_card");
+  const [chosenPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethodType>("stripe_card");
   const [bankTransferOrder, setBankTransferOrder] = useState<{ orderNumber: string; bankDetails: any } | null>(null);
   const [ifthenpayOrder, setIfthenpayOrder] = useState<IfthenpayCheckoutState | null>(null);
   const [acceptTerms, setAcceptTerms] = useState(false);
@@ -57,7 +58,26 @@ export default function StoreCheckoutPage() {
     pricing.requiresShipping && !!pricing.selectedShippingOption && pricing.selectedShippingOption.serviceType !== "pickup";
 
   // Formato antigo (booleanos) e novo ({ enabled, provider }): mesma regra do servidor.
-  const paymentMethods = enabledStorePaymentMethods((storeSettings as any)?.payment_methods || { stripe_card: true });
+  const acceptedMethods = enabledStorePaymentMethods((storeSettings as any)?.payment_methods || { stripe_card: true });
+  // Mesma regra do servidor: a Klarna só é oferecida quando pode ser paga.
+  const klarnaNote = acceptedMethods.klarna
+    ? klarnaProblem({
+        total: pricing.finalTotal,
+        currency: items[0]?.currency,
+        country: pricing.requiresShipping ? pricing.shippingCountry : null,
+        taxId: form.formData.taxId,
+        company: form.formData.company,
+      })
+    : null;
+  const paymentMethods = {
+    ...acceptedMethods,
+    klarna: acceptedMethods.klarna && !klarnaNote,
+  };
+  // Se o total, o país ou os dados da empresa mudarem depois da escolha, volta ao cartão.
+  const selectedPaymentMethod: PaymentMethodType =
+    chosenPaymentMethod === "klarna" && !paymentMethods.klarna
+      ? "stripe_card"
+      : chosenPaymentMethod;
   const bankTransferDetails = (storeSettings as any)?.bank_transfer_details || {};
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -387,6 +407,7 @@ export default function StoreCheckoutPage() {
                   enabledPaymentMethods={paymentMethods}
                   selectedPaymentMethod={selectedPaymentMethod}
                   onSelectPaymentMethod={setSelectedPaymentMethod}
+                  klarnaNote={klarnaNote}
                   acceptTerms={acceptTerms}
                   storeSlug={wsSlug || workspaceSlug}
                   onAcceptTermsChange={(v) => {
@@ -397,8 +418,13 @@ export default function StoreCheckoutPage() {
 
               )}
 
-              {/* Trust badges below form */}
-              <TrustBadges />
+              <CheckoutAssurance
+                workspaceId={wsId || ""}
+                storeSlug={wsSlug}
+                paymentMethods={storeSettings?.payment_methods}
+                sellerName={storeSettings?.seller_legal_name}
+                sellerNif={storeSettings?.seller_tax_id}
+              />
             </div>
 
             {/* Summary sidebar */}

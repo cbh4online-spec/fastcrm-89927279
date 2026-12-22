@@ -34,6 +34,7 @@ function StoreText({ text }: { text: string }) {
 const PAYMENT_LABELS: Record<string, string> = {
   mbway: "MB WAY",
   multibanco: "Referência Multibanco",
+  klarna: "Klarna (só particulares, sujeito a aprovação da Klarna)",
   stripe_card: "Cartão de crédito/débito",
   bank_transfer: "Transferência bancária",
 };

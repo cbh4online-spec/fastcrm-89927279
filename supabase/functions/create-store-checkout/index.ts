@@ -15,6 +15,7 @@ import {
   resolveStorePaymentProvider,
   type IfthenpayStoreMethod,
 } from "../_shared/storeIfthenpay.ts";
+import { klarnaProblem } from "../_shared/storeKlarna.ts";
 import { buildIfthenpayPaymentEmail } from "../_shared/storeIfthenpayEmail.ts";
 import { Resend } from "../_shared/resendGateway.ts";
 import Stripe from "stripe";
@@ -433,6 +434,22 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Valor da encomenda inválido" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+    // Klarna: mesmos limites que a loja mostra (valor, país, só particulares), decididos aqui antes de criar a encomenda.
+    if (paymentMethod === "klarna") {
+      const problem = klarnaProblem({
+        total: breakdown.total_payable,
+        currency,
+        country: resolvedShippingCountry,
+        recurring: hasRecurringProduct,
+        taxId: customerTaxId,
+        company: customerCompany,
+      });
+      if (problem) {
+        return new Response(JSON.stringify({ error: `${problem}. Escolha outro método de pagamento.` }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
     if (sessionMode === "subscription" && assemblyLines.length > 0) {
       return new Response(JSON.stringify({ error: "A montagem não pode ser adicionada a uma subscrição. Contacte a loja." }), {
@@ -1029,6 +1046,8 @@ Deno.serve(async (req) => {
         sessionConfig.payment_method_types = ["mb_way"];
       } else if (paymentMethod === "multibanco") {
         sessionConfig.payment_method_types = ["multibanco"];
+      } else if (paymentMethod === "klarna") {
+        sessionConfig.payment_method_types = ["klarna"];
       } else {
         sessionConfig.payment_method_types = ["card"];
       }

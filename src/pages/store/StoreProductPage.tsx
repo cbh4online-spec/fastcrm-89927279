@@ -94,6 +94,10 @@ import { readPreviewRequest } from "@/lib/store/templates/storeTemplates";
 import { useStorefrontTemplate } from "@/hooks/store/useStoreTemplate";
 import { resolveProductHighlights } from "@/lib/store/productHighlights";
 import { cleanPackageContents } from "@/lib/store/productTabs";
+import {
+  StoreKlarnaNote,
+  StorePaymentMarks,
+} from "@/components/store/StorePaymentMarks";
 import { StoreTrustStrip } from "@/components/store/StoreTrustStrip";
 import { StoreDecisionNudge } from "@/components/store/StoreDecisionNudge";
 import { StoreProductSections } from "@/components/store/sections/StoreProductSections";
@@ -1303,6 +1307,18 @@ export default function StoreProductPage() {
                       </div>
                     )}
 
+                  {/* Junto ao preço, antes do botão de compra */}
+                  {!isPriceOnRequest && !quoteOnly && !isOutOfStock && (
+                    <StoreKlarnaNote
+                      paymentMethods={storeSettings?.payment_methods}
+                      purchase={{
+                        total: unitPrice * quantity,
+                        currency: product.currency,
+                        recurring: product.billing_type === "recurring",
+                      }}
+                    />
+                  )}
+
                   {/* Quantity + Add to Cart OR Price Request */}
                   <div className="space-y-3">
                     {isPriceOnRequest || quoteOnly ? (
@@ -1520,6 +1536,9 @@ export default function StoreProductPage() {
 
                   {/* Trust signals — compact inline */}
                   <Separator />
+                  <StorePaymentMarks
+                    paymentMethods={storeSettings?.payment_methods}
+                  />
                   <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                     <div className="flex items-center gap-1">
                       <Truck className="h-3.5 w-3.5 text-primary" />

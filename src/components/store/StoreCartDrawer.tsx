@@ -16,6 +16,8 @@ import { formatStoreOptions } from "@/lib/store/productOptions";
 import { lineDeliveryDetail, useStoreCartOffers } from "@/hooks/useStoreCartOffers";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { toast } from "sonner";
+import { StorePaymentMarks } from "@/components/store/StorePaymentMarks";
+import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 
 interface StoreCartDrawerProps {
   workspaceSlug: string;
@@ -53,6 +55,9 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
     setIsOpen(false);
     navigate(`/store/${workspaceSlug}/checkout`);
   };
+
+  const { data: storeSettings } = usePublicStoreSettings(workspaceId || "");
+  const paymentMethods = storeSettings?.payment_methods;
 
   const vatAmount = isB2B ? subtotal * (vatRate / 100) : 0;
   const totalWithVat = isB2B ? subtotal + vatAmount : subtotal;
@@ -204,6 +209,10 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
               >
                 {stockPending ? "A confirmar stock…" : "Finalizar Compra"}
               </Button>
+              <StorePaymentMarks
+                paymentMethods={paymentMethods}
+                className="justify-center"
+              />
             </div>
           </>
         )}
