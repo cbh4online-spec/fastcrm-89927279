@@ -44,10 +44,12 @@ import {
 import { coveredByOptions } from "@/lib/store/productVariants";
 import {
   MAX_VARIANT_AXES,
+  addAxisValues,
   draftFromVariants,
   draftProblem,
   emptyVariantDraft,
   newDraftKey,
+  removeAxisValue,
   rowName,
   syncRows,
   variantChanges,
@@ -99,8 +101,7 @@ export function ProductVariantsEditor({
   useEffect(() => {
     // Uma releitura em segundo plano não apaga o que está a ser escrito
     if (!variants || dirty) return;
-    const next = draftFromVariants(variants);
-    setDraft({ ...next, rows: syncRows(next.axes, next.rows).rows });
+    setDraft(draftFromVariants(variants));
   }, [variants, dirty]);
 
   const visible = useMemo(
@@ -512,16 +513,7 @@ function AxisRow({
       .filter(Boolean);
     setText("");
     if (labels.length === 0) return;
-    onChange((a) => {
-      const known = new Set(a.values.map((v) => v.label.trim().toLowerCase()));
-      const values = [...a.values];
-      for (const label of labels) {
-        if (known.has(label.toLowerCase())) continue;
-        known.add(label.toLowerCase());
-        values.push({ key: newDraftKey(), label });
-      }
-      return { ...a, values };
-    });
+    onChange((a) => addAxisValues(a, labels));
   };
 
   return (
@@ -576,12 +568,7 @@ function AxisRow({
                 type="button"
                 aria-label={`Retirar ${v.label || "valor vazio"}`}
                 className="flex h-full w-8 items-center justify-center text-muted-foreground hover:text-destructive"
-                onClick={() =>
-                  onChange((a) => ({
-                    ...a,
-                    values: a.values.filter((x) => x.key !== v.key),
-                  }))
-                }
+                onClick={() => onChange((a) => removeAxisValue(a, v.key))}
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>

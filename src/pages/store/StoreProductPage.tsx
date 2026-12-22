@@ -473,6 +473,13 @@ export default function StoreProductPage() {
   const availability = useStoreAvailabilityDisplay(availabilityFacts as any);
   // Disponibilidade do produto sem escolhas: decide se as escolhas podem ser feitas
   const productAvailability = useStoreAvailabilityDisplay(product as any);
+  const choicesBlocked =
+    !productAvailability?.purchasable &&
+    !optionGroups.some((g) =>
+      g.values.some(
+        (v) => v.availability && v.availability.mode !== "unavailable",
+      ),
+    );
   const isOutOfStock = !availability?.purchasable;
   const isPriceOnRequest = !!product?.price_on_request;
   const pricing = product
@@ -1369,7 +1376,7 @@ export default function StoreProductPage() {
                                   }))
                                 }
                                 showErrors={showOptionErrors}
-                                disabled={!productAvailability?.purchasable}
+                                disabled={choicesBlocked}
                                 currency={product.currency}
                               />
                             )}
@@ -1384,16 +1391,7 @@ export default function StoreProductPage() {
                               value={optionSelection}
                               onChange={setOptionSelection}
                               showErrors={showOptionErrors}
-                              disabled={
-                                !productAvailability?.purchasable &&
-                                !optionGroups.some((g) =>
-                                  g.values.some(
-                                    (v) =>
-                                      v.availability &&
-                                      v.availability.mode !== "unavailable",
-                                  ),
-                                )
-                              }
+                              disabled={choicesBlocked}
                               currency={product.currency}
                             />
                           </div>

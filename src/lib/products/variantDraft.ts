@@ -24,6 +24,8 @@ export interface AxisDraft {
   key: string;
   name: string;
   values: AxisValueDraft[];
+  /** Valores retirados nesta edição: voltar a escrevê-los recupera a variante, o preço e o stock. */
+  retired?: AxisValueDraft[] | undefined;
 }
 
 export interface VariantRowDraft {
@@ -134,7 +136,10 @@ export function draftFromVariants(
   const usedIds = new Set(used.map((v) => v.id));
   return {
     axes,
-    rows,
+    // Combinações que nunca existiram aparecem desligadas: editar um preço não as põe à venda
+    rows: syncRows(axes, rows).rows.map((r) =>
+      r.id ? r : { ...r, active: false },
+    ),
     legacy,
     orphanTexts: legacy
       ? [
@@ -149,6 +154,34 @@ export function draftFromVariants(
       : [],
     ignoredIds: variants.filter((v) => !usedIds.has(v.id)).map((v) => v.id),
   };
+}
+
+export function removeAxisValue(axis: AxisDraft, key: string): AxisDraft {
+  return {
+    ...axis,
+    values: axis.values.filter((v) => v.key !== key),
+    retired: [
+      ...(axis.retired ?? []),
+      ...axis.values.filter((v) => v.key === key),
+    ],
+  };
+}
+
+/** Acrescenta valores; os repetidos são ignorados e os retirados voltam com a sua chave. */
+export function addAxisValues(
+  axis: AxisDraft,
+  labels: ReadonlyArray<string>,
+): AxisDraft {
+  const values = [...axis.values];
+  let retired = axis.retired ?? [];
+  for (const raw of labels) {
+    const label = clean(raw).slice(0, MAX_OPTION_VALUE_LENGTH);
+    if (!label || values.some((v) => norm(v.label) === norm(label))) continue;
+    const back = retired.find((v) => norm(v.label) === norm(label));
+    if (back) retired = retired.filter((v) => v !== back);
+    values.push({ key: back?.key ?? newDraftKey(), label });
+  }
+  return { ...axis, values, retired };
 }
 
 /** Escolhas com valores: as que já dão combinações. */
@@ -314,7 +347,7 @@ export function variantChanges(
       sort_order,
     };
     if (!before) {
-      changes.create.push(payload);
+      if (row.active) changes.create.push(payload);
       return;
     }
     const sameAttributes =

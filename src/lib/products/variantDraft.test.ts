@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { ProductVariant } from "@/hooks/useProductVariants";
 import {
+  addAxisValues,
   draftFromVariants,
   draftProblem,
   parseMoney,
+  removeAxisValue,
   rowName,
   syncRows,
   variantChanges,
@@ -155,6 +157,50 @@ describe("rascunho das variantes na ficha", () => {
       "Azul",
     ]);
     expect(draftProblem(draft.axes, visible)).toContain("Dê um nome");
+  });
+
+  it("não põe à venda combinações que nunca existiram", () => {
+    const rows = [
+      variant({
+        id: "a",
+        name: "Azul / 140",
+        attributes: { Cor: "Azul", Tamanho: "140" },
+      }),
+      variant({
+        id: "b",
+        name: "Cinza / 160",
+        attributes: { Cor: "Cinza", Tamanho: "160" },
+        sort_order: 3,
+      }),
+    ];
+    const draft = draftFromVariants(rows);
+    const { visible } = syncRows(draft.axes, draft.rows);
+    expect(visible.map((r) => r.active)).toEqual([true, false, false, true]);
+    const edited = visible.map((r) =>
+      r.id === "a" ? { ...r, price: "10" } : r,
+    );
+    expect(variantChanges(draft.axes, edited, rows, [])).toMatchObject({
+      create: [],
+      update: [{ id: "a" }],
+      remove: [],
+    });
+    const enabled = visible.map((r) => ({ ...r, active: true }));
+    expect(variantChanges(draft.axes, enabled, rows, []).create).toHaveLength(
+      2,
+    );
+  });
+
+  it("escrever de novo um valor retirado recupera a variante", () => {
+    const rows = [variant({ id: "a", attributes: { Cor: "Azul" }, sku: "AZ" })];
+    const draft = draftFromVariants(rows);
+    const axes = [
+      addAxisValues(
+        removeAxisValue(draft.axes[0]!, draft.axes[0]!.values[0]!.key),
+        ["azul "],
+      ),
+    ];
+    const { visible } = syncRows(axes, draft.rows);
+    expect(visible).toMatchObject([{ id: "a", sku: "AZ" }]);
   });
 
   it("recusa preços e stock inválidos, repetidos e combinações a mais", () => {
