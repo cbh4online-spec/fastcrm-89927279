@@ -23,7 +23,9 @@ export default function HostAwareHome() {
     let cancelled = false;
     (async () => {
       try {
-        const store = await queryClient.fetchQuery(customDomainStoreQuery(hostname));
+        const store = await queryClient.fetchQuery(
+          customDomainStoreQuery(hostname),
+        );
         if (!cancelled) setStoreSlug(store?.slug ?? null);
       } catch {
         if (!cancelled) setStoreSlug(null);

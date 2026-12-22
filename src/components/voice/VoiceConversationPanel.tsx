@@ -5,12 +5,10 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useVoiceSettings } from "@/hooks/useVoice";
-import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 
 export default function VoiceConversationPanel() {
   const { data: settings } = useVoiceSettings();
-  const { currentWorkspace } = useWorkspace();
   const [isOpen, setIsOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
 
@@ -43,7 +41,7 @@ export default function VoiceConversationPanel() {
         // Fallback: try direct agentId connection (for public agents)
         await conversation.startSession({
           agentId: settings.agent_id,
-        } as any);
+        } as Parameters<typeof conversation.startSession>[0]);
         return;
       }
 
@@ -56,7 +54,7 @@ export default function VoiceConversationPanel() {
         "Não foi possível iniciar a conversa de voz. Verifique as permissões do microfone.",
       );
     }
-  }, [conversation, settings?.agent_id, currentWorkspace?.id]);
+  }, [conversation, settings?.agent_id]);
 
   const endConversation = useCallback(async () => {
     await conversation.endSession();

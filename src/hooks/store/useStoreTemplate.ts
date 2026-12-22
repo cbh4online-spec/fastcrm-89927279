@@ -124,7 +124,10 @@ export function publishErrorMessage(error: unknown): string {
  *   o que só funciona para membros com sessão (RLS); caso contrário fica a publicada.
  */
 export function useStorefrontTemplate(workspaceId: string | undefined, preview: PreviewRequest) {
-  const publishedQ = useQuery({ ...publicStoreTemplateQuery(workspaceId), enabled: !!workspaceId });
+  const publishedQ = useQuery({
+    ...publicStoreTemplateQuery(workspaceId),
+    enabled: !!workspaceId,
+  });
   const draftQ = useQuery({
     queryKey: storeTemplateKeys.preview(workspaceId),
     enabled: !!workspaceId && preview.enabled,

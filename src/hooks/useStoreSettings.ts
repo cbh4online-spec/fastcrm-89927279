@@ -64,7 +64,8 @@ export function usePublicStoreSettings(workspaceId: string) {
   const query = publicStoreSettingsQuery(workspaceId);
   return useQuery({
     queryKey: query.queryKey,
-    queryFn: async () => (await query.queryFn()) as unknown as StoreSettings | null,
+    queryFn: async () =>
+      (await query.queryFn()) as unknown as StoreSettings | null,
     enabled: !!workspaceId,
   });
 }

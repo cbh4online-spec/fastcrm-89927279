@@ -1,7 +1,21 @@
 import { useLeadsContactPause } from "@/hooks/useLeadContactPause";
-import { memo, useState, useMemo, useEffect, useRef, useCallback, useDeferredValue } from "react";
+import {
+  memo,
+  useState,
+  useMemo,
+  useEffect,
+  useRef,
+  useCallback,
+  useDeferredValue,
+} from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useConversations, useDeleteConversations, ConversationChannel, ConversationStatus, Conversation } from "@/hooks/useConversations";
+import {
+  useConversations,
+  useDeleteConversations,
+  ConversationChannel,
+  ConversationStatus,
+  Conversation,
+} from "@/hooks/useConversations";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -46,25 +60,68 @@ import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
 
 import { InboxCategory } from "./InboxSidebar";
-import { ConversationRow, channelColors, channelIcons, type ConversationRowActions } from "./ConversationRow";
+import { channelColors, channelIcons } from "@/components/inbox/channelDisplay";
+import {
+  ConversationRow,
+  type ConversationRowActions,
+} from "./ConversationRow";
 import { scheduleConversationsRefresh } from "@/lib/inbox/conversationsRealtime";
-import { useUpdateConversationStatus, useMarkConversationRead, useAssignConversation } from "@/hooks/useConversations";
+import {
+  useUpdateConversationStatus,
+  useMarkConversationRead,
+  useAssignConversation,
+} from "@/hooks/useConversations";
 import { useAgentMembers } from "@/hooks/useWorkspaceMembers";
 import { useAuth } from "@/contexts/AuthContext";
 import { matchesAllWords } from "@/lib/search/normalize";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { EntityTagEditor } from "@/components/entity/EntityTagEditor";
 import { useUpdateConversationTags } from "@/hooks/useAutoTags";
-import { collectTagOptions, conversationTags, matchesTagFilter, mergeTags } from "@/lib/inbox/conversationTags";
-import { Tag as TagIcon, Clock as ClockIcon, Reply as ReplyIcon, Users as UsersIcon } from "lucide-react";
-import { CONVERSATION_KIND_OPTIONS, isConversationKindFilter, matchesConversationKind, groupDisplayName, type ConversationKindFilter } from "@/lib/inbox/conversationKind";
+import {
+  collectTagOptions,
+  conversationTags,
+  matchesTagFilter,
+  mergeTags,
+} from "@/lib/inbox/conversationTags";
+import {
+  Tag as TagIcon,
+  Clock as ClockIcon,
+  Reply as ReplyIcon,
+  Users as UsersIcon,
+} from "lucide-react";
+import {
+  CONVERSATION_KIND_OPTIONS,
+  isConversationKindFilter,
+  matchesConversationKind,
+  groupDisplayName,
+  type ConversationKindFilter,
+} from "@/lib/inbox/conversationKind";
 import { useSessionState } from "@/hooks/useListPaging";
 import { useWhatsAppCommunities } from "@/hooks/useWhatsAppCommunities";
-import { conversationGroupKey, matchesCommunity, type GroupCommunity } from "@/lib/inbox/communities";
+import {
+  conversationGroupKey,
+  matchesCommunity,
+  type GroupCommunity,
+} from "@/lib/inbox/communities";
 import { isSnoozed, isUnreplied } from "@/lib/inbox/snooze";
-import { useSnoozeConversation, useSnoozeSupport } from "@/hooks/useConversationSnooze";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { useConversationCounts, INBOX_CHANNELS } from "@/hooks/useConversationCounts";
+import {
+  useSnoozeConversation,
+  useSnoozeSupport,
+} from "@/hooks/useConversationSnooze";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  useConversationCounts,
+  INBOX_CHANNELS,
+} from "@/hooks/useConversationCounts";
 
 /** Sempre o mesmo objeto, para a lista não ser refeita enquanto as comunidades carregam. */
 const NO_COMMUNITIES = new Map<string, GroupCommunity>();
@@ -102,7 +159,8 @@ interface ConversationListProps {
    * Quando existe, o filtro de canal é controlado por quem usa a lista (a Caixa de Entrada guarda-o
    * no endereço): os botões chamam esta função em vez de mudarem um estado interno.
    */
-  onChannelChange?: ((channel: ConversationChannel | "all") => void) | undefined;
+  onChannelChange?:
+    ((channel: ConversationChannel | "all") => void) | undefined;
   activeView?: string | null | undefined;
   density?: "normal" | "compact" | undefined;
   onToggleDensity?: (() => void) | undefined;
@@ -129,28 +187,45 @@ export const ConversationList = memo(function ConversationList({
   const [searchText, setSearch] = useState("");
   // A caixa de texto responde logo; o filtro sobre toda a lista corre a seguir.
   const search = useDeferredValue(searchText);
-  const [activeTab, setActiveTab] = useState<SimplifiedTab>("requires_response");
+  const [activeTab, setActiveTab] =
+    useState<SimplifiedTab>("requires_response");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
-  const [internalChannelFilter, setInternalChannelFilter] = useState<ConversationChannel | "all">("all");
+  const [internalChannelFilter, setInternalChannelFilter] = useState<
+    ConversationChannel | "all"
+  >("all");
   const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => {
     try {
       const stored = localStorage.getItem(PINNED_KEY);
       return stored ? new Set(JSON.parse(stored) as string[]) : new Set();
-    } catch { return new Set(); }
+    } catch {
+      return new Set();
+    }
   });
-  const [internalDensity, setInternalDensity] = useState<"normal" | "compact">(() => {
-    return (localStorage.getItem("inbox-density") as "normal" | "compact") || "normal";
-  });
-  const [internalWrapMode, setInternalWrapMode] = useState<"truncate" | "wrap">(() => {
-    return (localStorage.getItem("inbox-wrap-mode") as "truncate" | "wrap") || "truncate";
-  });
+  const [internalDensity, setInternalDensity] = useState<"normal" | "compact">(
+    () => {
+      return (
+        (localStorage.getItem("inbox-density") as "normal" | "compact") ||
+        "normal"
+      );
+    },
+  );
+  const [internalWrapMode, setInternalWrapMode] = useState<"truncate" | "wrap">(
+    () => {
+      return (
+        (localStorage.getItem("inbox-wrap-mode") as "truncate" | "wrap") ||
+        "truncate"
+      );
+    },
+  );
   const updateStatus = useUpdateConversationStatus();
   const markRead = useMarkConversationRead();
   const updateTags = useUpdateConversationTags();
   // Vistas rápidas: tudo, só as que esperam resposta, ou as adiadas.
-  const [quickView, setQuickView] = useState<"all" | "unreplied" | "snoozed">("all");
+  const [quickView, setQuickView] = useState<"all" | "unreplied" | "snoozed">(
+    "all",
+  );
   const snoozeSupported = useSnoozeSupport();
   const snoozeConversation = useSnoozeConversation();
   // Relógio da lista: faz as conversas adiadas voltarem quando chega a hora.
@@ -160,8 +235,16 @@ export const ConversationList = memo(function ConversationList({
     return () => window.clearInterval(timer);
   }, []);
   const [tagFilter, setTagFilter] = useState<string[]>([]);
-  const [kindFilter, setKindFilter] = useSessionState<ConversationKindFilter>("inbox:conversation-kind", "all", isConversationKindFilter);
-  const [communityFilter, setCommunityFilter] = useSessionState<string>("inbox:community", "all", (v): v is string => typeof v === "string");
+  const [kindFilter, setKindFilter] = useSessionState<ConversationKindFilter>(
+    "inbox:conversation-kind",
+    "all",
+    isConversationKindFilter,
+  );
+  const [communityFilter, setCommunityFilter] = useSessionState<string>(
+    "inbox:community",
+    "all",
+    (v): v is string => typeof v === "string",
+  );
   const [bulkTags, setBulkTags] = useState<string[]>([]);
   const [bulkTagOpen, setBulkTagOpen] = useState(false);
   const assignConversation = useAssignConversation();
@@ -175,7 +258,8 @@ export const ConversationList = memo(function ConversationList({
   // communities show it does not belong to the current workspace.
   useEffect(() => {
     if (!communityData || communityFilter === "all") return;
-    if (!communityData.communities.some((c) => c.id === communityFilter)) setCommunityFilter("all");
+    if (!communityData.communities.some((c) => c.id === communityFilter))
+      setCommunityFilter("all");
   }, [communityData, communityFilter, setCommunityFilter]);
   const queryClient = useQueryClient();
 
@@ -202,11 +286,15 @@ export const ConversationList = memo(function ConversationList({
     }
   };
 
-  const effectiveChannelFilter = externalChannelFilter || (internalChannelFilter !== "all" ? internalChannelFilter as ConversationChannel : undefined);
+  const effectiveChannelFilter =
+    externalChannelFilter ||
+    (internalChannelFilter !== "all"
+      ? (internalChannelFilter as ConversationChannel)
+      : undefined);
 
   const togglePin = useCallback((id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setPinnedIds(prev => {
+    setPinnedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -220,52 +308,64 @@ export const ConversationList = memo(function ConversationList({
     if (!currentWorkspace?.id) return;
     const channel = supabase
       .channel(`messages-realtime-${currentWorkspace.id}`)
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'messages',
-        filter: `workspace_id=eq.${currentWorkspace.id}`,
-      }, (payload) => {
-        scheduleConversationsRefresh(queryClient);
-        const newMsg = payload.new as any;
-        if (newMsg?.direction === 'inbound') {
-          const preview = cleanEmailPreview(newMsg.content, 80) || "Nova mensagem";
-          toast.success("Nova mensagem recebida", {
-            description: preview,
-            duration: 4000,
-          });
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `workspace_id=eq.${currentWorkspace.id}`,
+        },
+        (payload) => {
+          scheduleConversationsRefresh(queryClient);
+          const newMsg = payload.new as any;
+          if (newMsg?.direction === "inbound") {
+            const preview =
+              cleanEmailPreview(newMsg.content, 80) || "Nova mensagem";
+            toast.success("Nova mensagem recebida", {
+              description: preview,
+              duration: 4000,
+            });
 
-          if (currentWorkspace?.id) {
-            import('@/lib/kernelEmitter').then(({ emitKernelEvent }) => {
-              import('@/lib/requestId').then(({ generateRequestId }) => {
-                emitKernelEvent({
-                  workspace_id: currentWorkspace.id,
-                  type: 'MESSAGE.RECEIVED',
-                  entity_kind: 'message',
-                  entity_id: newMsg.id,
-                  payload: {
-                    conversation_id: newMsg.conversation_id,
-                    direction: 'inbound',
-                    channel: newMsg.channel,
-                  },
-                  source_module: 'comm-inbox',
-                  correlation_id: generateRequestId(),
-                  idempotency_key: `msg-received-${newMsg.id}`,
+            if (currentWorkspace?.id) {
+              import("@/lib/kernelEmitter").then(({ emitKernelEvent }) => {
+                import("@/lib/requestId").then(({ generateRequestId }) => {
+                  emitKernelEvent({
+                    workspace_id: currentWorkspace.id,
+                    type: "MESSAGE.RECEIVED",
+                    entity_kind: "message",
+                    entity_id: newMsg.id,
+                    payload: {
+                      conversation_id: newMsg.conversation_id,
+                      direction: "inbound",
+                      channel: newMsg.channel,
+                    },
+                    source_module: "comm-inbox",
+                    correlation_id: generateRequestId(),
+                    idempotency_key: `msg-received-${newMsg.id}`,
+                  });
                 });
               });
-            });
+            }
           }
-        }
-      })
+        },
+      )
       .subscribe((status) => {
         console.log(`[Inbox Realtime] messages subscription: ${status}`);
       });
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [currentWorkspace?.id, queryClient]);
 
   // Determine status filter from category/tab
   const getStatusFromCategory = (): ConversationStatus | undefined => {
-    if (categoryFilter === "trash" || categoryFilter === "spam" || categoryFilter === "archives") return "archived";
+    if (
+      categoryFilter === "trash" ||
+      categoryFilter === "spam" ||
+      categoryFilter === "archives"
+    )
+      return "archived";
     if (categoryFilter === "closed") return "closed";
     if (categoryFilter === "drafts") return "pending";
     if (categoryFilter === "sent") return undefined;
@@ -294,12 +394,22 @@ export const ConversationList = memo(function ConversationList({
     if (mapped) setActiveTab(mapped);
   }, [categoryFilter]);
 
-  const { data: conversations, isLoading, isPartial } = useConversations({
-    status: getStatusFromCategory(),
-    // Com filtro controlado, o canal vem só de channelFilter (o endereço já foi passado para lá).
-    channel: effectiveChannelFilter || (onChannelChange ? undefined : defaultChannel) || undefined,
-    lastMessageDirection: categoryFilter === "sent" ? "outbound" : undefined,
-  }, { fastFirstPage: true });
+  const {
+    data: conversations,
+    isLoading,
+    isPartial,
+  } = useConversations(
+    {
+      status: getStatusFromCategory(),
+      // Com filtro controlado, o canal vem só de channelFilter (o endereço já foi passado para lá).
+      channel:
+        effectiveChannelFilter ||
+        (onChannelChange ? undefined : defaultChannel) ||
+        undefined,
+      lastMessageDirection: categoryFilter === "sent" ? "outbound" : undefined,
+    },
+    { fastFirstPage: true },
+  );
   const deleteConversations = useDeleteConversations();
 
   // Contagens dos botões: exatas, no servidor, com os mesmos filtros de estado da lista
@@ -311,7 +421,8 @@ export const ConversationList = memo(function ConversationList({
 
   const channelCounts = useMemo(() => {
     const counts: Record<string, number> = { all: serverCounts?.total ?? 0 };
-    for (const [ch, n] of Object.entries(serverCounts?.byChannel ?? {})) counts[ch] = n ?? 0;
+    for (const [ch, n] of Object.entries(serverCounts?.byChannel ?? {}))
+      counts[ch] = n ?? 0;
     return counts;
   }, [serverCounts]);
 
@@ -339,7 +450,9 @@ export const ConversationList = memo(function ConversationList({
 
     // «Meu»: só as conversas atribuídas a quem está a ver.
     if (categoryFilter === "assigned") {
-      filtered = filtered.filter((conv) => !!user?.id && conv.assigned_to === user.id);
+      filtered = filtered.filter(
+        (conv) => !!user?.id && conv.assigned_to === user.id,
+      );
     }
 
     // Pesquisa por nome, email, telefone, empresa ou texto da última mensagem
@@ -365,7 +478,9 @@ export const ConversationList = memo(function ConversationList({
     }
 
     // Adiadas: saem da lista até à hora marcada ou até o cliente responder; têm a sua própria vista.
-    filtered = filtered.filter((conv) => isSnoozed(conv, now) === (quickView === "snoozed"));
+    filtered = filtered.filter(
+      (conv) => isSnoozed(conv, now) === (quickView === "snoozed"),
+    );
 
     // Por responder: a última mensagem é do cliente.
     if (quickView === "unreplied") {
@@ -374,33 +489,55 @@ export const ConversationList = memo(function ConversationList({
 
     // Tipo de conversa (grupos / privadas)
     if (kindFilter !== "all") {
-      filtered = filtered.filter((conv) => matchesConversationKind(conv as any, kindFilter));
+      filtered = filtered.filter((conv) =>
+        matchesConversationKind(conv as any, kindFilter),
+      );
     }
 
     // Comunidade do WhatsApp
     if (communityFilter !== "all") {
-      filtered = filtered.filter((conv) => matchesCommunity(conv as any, communityFilter, communityByGroup));
+      filtered = filtered.filter((conv) =>
+        matchesCommunity(conv as any, communityFilter, communityByGroup),
+      );
     }
 
     // Etiquetas da conversa
     if (tagFilter.length > 0) {
-      filtered = filtered.filter((conv) => matchesTagFilter(conversationTags(conv), tagFilter));
+      filtered = filtered.filter((conv) =>
+        matchesTagFilter(conversationTags(conv), tagFilter),
+      );
     }
 
     // Filter by active view
     if (activeView === "unread") {
-      filtered = filtered.filter(conv => conv.unread_count > 0);
+      filtered = filtered.filter((conv) => conv.unread_count > 0);
     }
 
     return filtered;
-  }, [conversations, search, activeTab, activeView, categoryFilter, user?.id, tagFilter, quickView, now, kindFilter, communityFilter, communityByGroup]);
+  }, [
+    conversations,
+    search,
+    activeTab,
+    activeView,
+    categoryFilter,
+    user?.id,
+    tagFilter,
+    quickView,
+    now,
+    kindFilter,
+    communityFilter,
+    communityByGroup,
+  ]);
 
   const snoozedCount = useMemo(
     () => (conversations ?? []).filter((conv) => isSnoozed(conv, now)).length,
     [conversations, now],
   );
   const unrepliedCount = useMemo(
-    () => (conversations ?? []).filter((conv) => !isSnoozed(conv, now) && isUnreplied(conv)).length,
+    () =>
+      (conversations ?? []).filter(
+        (conv) => !isSnoozed(conv, now) && isUnreplied(conv),
+      ).length,
     [conversations, now],
   );
 
@@ -408,14 +545,18 @@ export const ConversationList = memo(function ConversationList({
     snoozeConversation.mutate(
       { conversationId, until },
       {
-        onSuccess: () => toast.success(until ? "Conversa adiada" : "Adiamento retirado"),
+        onSuccess: () =>
+          toast.success(until ? "Conversa adiada" : "Adiamento retirado"),
         onError: () => toast.error("Não foi possível adiar a conversa"),
       },
     );
   };
 
   // Etiquetas em uso nas conversas carregadas, para o filtro.
-  const tagOptions = useMemo(() => collectTagOptions(conversations), [conversations]);
+  const tagOptions = useMemo(
+    () => collectTagOptions(conversations),
+    [conversations],
+  );
 
   // Sort conversations
   const processedConversations = useMemo(() => {
@@ -424,15 +565,20 @@ export const ConversationList = memo(function ConversationList({
       const aPinned = pinnedIds.has(a.id) ? 1 : 0;
       const bPinned = pinnedIds.has(b.id) ? 1 : 0;
       if (aPinned !== bPinned) return bPinned - aPinned;
-      const dateA = a.last_message_at ? new Date(a.last_message_at).getTime() : 0;
-      const dateB = b.last_message_at ? new Date(b.last_message_at).getTime() : 0;
+      const dateA = a.last_message_at
+        ? new Date(a.last_message_at).getTime()
+        : 0;
+      const dateB = b.last_message_at
+        ? new Date(b.last_message_at).getTime()
+        : 0;
       return dateB - dateA;
     });
     return filtered;
   }, [tabFilteredConversations, pinnedIds]);
 
   useEffect(() => {
-    if (orderedIdsRef) orderedIdsRef.current = processedConversations.map((c) => c.id);
+    if (orderedIdsRef)
+      orderedIdsRef.current = processedConversations.map((c) => c.id);
   }, [orderedIdsRef, processedConversations]);
 
   // Só as linhas perto do ecrã são desenhadas; as seguintes entram ao fazer scroll.
@@ -440,16 +586,23 @@ export const ConversationList = memo(function ConversationList({
   const [renderCount, setRenderCount] = useState(RENDER_STEP);
   const renderSentinelRef = useRef<HTMLDivElement | null>(null);
   const visibleConversations = useMemo(() => {
-    const selectedIndex = selectedId ? processedConversations.findIndex((c) => c.id === selectedId) : -1;
-    return processedConversations.slice(0, Math.max(renderCount, selectedIndex + 1));
+    const selectedIndex = selectedId
+      ? processedConversations.findIndex((c) => c.id === selectedId)
+      : -1;
+    return processedConversations.slice(
+      0,
+      Math.max(renderCount, selectedIndex + 1),
+    );
   }, [processedConversations, renderCount, selectedId]);
-  const hasMoreToRender = visibleConversations.length < processedConversations.length;
+  const hasMoreToRender =
+    visibleConversations.length < processedConversations.length;
   useEffect(() => {
     const node = renderSentinelRef.current;
     if (!node || !hasMoreToRender) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) setRenderCount((n) => n + RENDER_STEP);
+        if (entries.some((e) => e.isIntersecting))
+          setRenderCount((n) => n + RENDER_STEP);
       },
       { rootMargin: "600px 0px" },
     );
@@ -457,7 +610,9 @@ export const ConversationList = memo(function ConversationList({
     return () => observer.disconnect();
   }, [hasMoreToRender, visibleConversations.length]);
 
-  const { data: pauseById } = useLeadsContactPause(visibleConversations.map((c) => c.lead?.id ?? c.lead_id));
+  const { data: pauseById } = useLeadsContactPause(
+    visibleConversations.map((c) => c.lead?.id ?? c.lead_id),
+  );
 
   const toggleSelect = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -498,7 +653,7 @@ export const ConversationList = memo(function ConversationList({
     if (selectedIds.size === processedConversations.length) {
       setSelectedIds(new Set());
     } else {
-      setSelectedIds(new Set(processedConversations.map(c => c.id)));
+      setSelectedIds(new Set(processedConversations.map((c) => c.id)));
     }
   };
 
@@ -506,10 +661,14 @@ export const ConversationList = memo(function ConversationList({
     const unreadIds = (conversations ?? [])
       .filter((c) => selectedIds.has(c.id) && c.unread_count > 0)
       .map((c) => c.id);
-    const results = await Promise.allSettled(unreadIds.map((id) => markRead.mutateAsync(id)));
+    const results = await Promise.allSettled(
+      unreadIds.map((id) => markRead.mutateAsync(id)),
+    );
     const failed = results.filter((r) => r.status === "rejected").length;
-    if (failed > 0) toast.error(`Não foi possível marcar ${failed} conversa(s) como lida(s)`);
-    else toast.success(`${unreadIds.length} conversa(s) marcada(s) como lida(s)`);
+    if (failed > 0)
+      toast.error(`Não foi possível marcar ${failed} conversa(s) como lida(s)`);
+    else
+      toast.success(`${unreadIds.length} conversa(s) marcada(s) como lida(s)`);
     setSelectedIds(new Set());
     setSelectionMode(false);
   };
@@ -527,7 +686,8 @@ export const ConversationList = memo(function ConversationList({
       ),
     );
     const failed = results.filter((r) => r.status === "rejected").length;
-    if (failed > 0) toast.error(`Não foi possível etiquetar ${failed} conversa(s)`);
+    if (failed > 0)
+      toast.error(`Não foi possível etiquetar ${failed} conversa(s)`);
     else toast.success(`${targets.length} conversa(s) etiquetada(s)`);
     setBulkTags([]);
     setBulkTagOpen(false);
@@ -538,18 +698,26 @@ export const ConversationList = memo(function ConversationList({
   const handleBulkAssign = async (assignTo: string | null) => {
     const ids = Array.from(selectedIds);
     const results = await Promise.allSettled(
-      ids.map((id) => assignConversation.mutateAsync({ conversationId: id, assignTo })),
+      ids.map((id) =>
+        assignConversation.mutateAsync({ conversationId: id, assignTo }),
+      ),
     );
     const failed = results.filter((r) => r.status === "rejected").length;
-    if (failed > 0) toast.error(`Não foi possível atribuir ${failed} conversa(s)`);
-    else toast.success(assignTo ? `${ids.length} conversa(s) atribuída(s)` : `Atribuição removida de ${ids.length} conversa(s)`);
+    if (failed > 0)
+      toast.error(`Não foi possível atribuir ${failed} conversa(s)`);
+    else
+      toast.success(
+        assignTo
+          ? `${ids.length} conversa(s) atribuída(s)`
+          : `Atribuição removida de ${ids.length} conversa(s)`,
+      );
     setSelectedIds(new Set());
     setSelectionMode(false);
   };
 
   const handleBulkArchive = () => {
     const ids = Array.from(selectedIds);
-    ids.forEach(id => {
+    ids.forEach((id) => {
       updateStatus.mutate({ conversationId: id, status: "archived" });
     });
     toast.success(`${selectedIds.size} conversa(s) arquivada(s)`);
@@ -572,8 +740,18 @@ export const ConversationList = memo(function ConversationList({
 
   // Channel pills to show
   const channelPills = useMemo(() => {
-    const pills: { id: ConversationChannel | "all"; label: string; icon: React.ElementType; count: number }[] = [
-      { id: "all", label: "Todos", icon: Layers, count: channelCounts["all"] || 0 },
+    const pills: {
+      id: ConversationChannel | "all";
+      label: string;
+      icon: React.ElementType;
+      count: number;
+    }[] = [
+      {
+        id: "all",
+        label: "Todos",
+        icon: Layers,
+        count: channelCounts["all"] || 0,
+      },
     ];
     const activeId = effectiveChannelFilter ?? "all";
     for (const ch of INBOX_CHANNELS) {
@@ -590,7 +768,9 @@ export const ConversationList = memo(function ConversationList({
     return pills;
   }, [channelCounts, effectiveChannelFilter]);
 
-  const activeChannelPill = onChannelChange ? (externalChannelFilter ?? "all") : (externalChannelFilter || internalChannelFilter);
+  const activeChannelPill = onChannelChange
+    ? (externalChannelFilter ?? "all")
+    : externalChannelFilter || internalChannelFilter;
 
   return (
     <TooltipProvider>
@@ -598,12 +778,26 @@ export const ConversationList = memo(function ConversationList({
         {/* Header */}
         <div className="p-3 border-b border-border space-y-2">
           {/* Simplified Tabs */}
-          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as SimplifiedTab)}>
+          <Tabs
+            value={activeTab}
+            onValueChange={(v) => setActiveTab(v as SimplifiedTab)}
+          >
             <TabsList className="w-full grid grid-cols-4 h-8">
-              <TabsTrigger value="requires_response" className="text-[11px] px-1">Abertas</TabsTrigger>
-              <TabsTrigger value="follow_up" className="text-[11px] px-1">Follow-up</TabsTrigger>
-              <TabsTrigger value="active" className="text-[11px] px-1">Ativas</TabsTrigger>
-              <TabsTrigger value="resolved" className="text-[11px] px-1">Resolvidas</TabsTrigger>
+              <TabsTrigger
+                value="requires_response"
+                className="text-[11px] px-1"
+              >
+                Abertas
+              </TabsTrigger>
+              <TabsTrigger value="follow_up" className="text-[11px] px-1">
+                Follow-up
+              </TabsTrigger>
+              <TabsTrigger value="active" className="text-[11px] px-1">
+                Ativas
+              </TabsTrigger>
+              <TabsTrigger value="resolved" className="text-[11px] px-1">
+                Resolvidas
+              </TabsTrigger>
             </TabsList>
           </Tabs>
 
@@ -616,23 +810,38 @@ export const ConversationList = memo(function ConversationList({
                 <button
                   key={pill.id}
                   onClick={() => {
-                    if (onChannelChange) onChannelChange(pill.id as ConversationChannel | "all");
-                    else if (!externalChannelFilter) setInternalChannelFilter(pill.id as ConversationChannel | "all");
+                    if (onChannelChange)
+                      onChannelChange(pill.id as ConversationChannel | "all");
+                    else if (!externalChannelFilter)
+                      setInternalChannelFilter(
+                        pill.id as ConversationChannel | "all",
+                      );
                   }}
                   aria-pressed={isActive}
                   className={cn(
                     "flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-medium whitespace-nowrap transition-all border",
                     isActive
                       ? "bg-primary text-primary-foreground border-primary shadow-xs"
-                      : "bg-muted/50 text-muted-foreground border-transparent hover:bg-muted hover:text-foreground"
+                      : "bg-muted/50 text-muted-foreground border-transparent hover:bg-muted hover:text-foreground",
                   )}
                 >
-                  <PillIcon className={cn("w-3 h-3", isActive ? "" : channelColors[pill.id as ConversationChannel] || "")} />
+                  <PillIcon
+                    className={cn(
+                      "w-3 h-3",
+                      isActive
+                        ? ""
+                        : channelColors[pill.id as ConversationChannel] || "",
+                    )}
+                  />
                   <span>{pill.label}</span>
-                  <span className={cn(
-                    "ml-0.5 px-1 rounded-full text-[9px]",
-                    isActive ? "bg-primary-foreground/20" : "bg-muted-foreground/10"
-                  )}>
+                  <span
+                    className={cn(
+                      "ml-0.5 px-1 rounded-full text-[9px]",
+                      isActive
+                        ? "bg-primary-foreground/20"
+                        : "bg-muted-foreground/10",
+                    )}
+                  >
                     {pill.count}
                   </span>
                 </button>
@@ -654,7 +863,11 @@ export const ConversationList = memo(function ConversationList({
           </div>
 
           {/* Tipo de conversa */}
-          <div className="flex items-center gap-1" role="group" aria-label="Tipo de conversa">
+          <div
+            className="flex items-center gap-1"
+            role="group"
+            aria-label="Tipo de conversa"
+          >
             {CONVERSATION_KIND_OPTIONS.map((opt) => (
               <Button
                 key={opt.id}
@@ -677,7 +890,9 @@ export const ConversationList = memo(function ConversationList({
               >
                 <option value="all">Todas as comunidades</option>
                 {communityOptions.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
                 ))}
               </select>
             )}
@@ -689,22 +904,30 @@ export const ConversationList = memo(function ConversationList({
               variant={quickView === "unreplied" ? "secondary" : "ghost"}
               size="sm"
               className="h-6 gap-1 px-1.5 text-[11px]"
-              onClick={() => setQuickView(quickView === "unreplied" ? "all" : "unreplied")}
+              onClick={() =>
+                setQuickView(quickView === "unreplied" ? "all" : "unreplied")
+              }
             >
               <ReplyIcon className="w-3 h-3" />
               Por responder
-              {unrepliedCount > 0 && <span className="text-muted-foreground">{unrepliedCount}</span>}
+              {unrepliedCount > 0 && (
+                <span className="text-muted-foreground">{unrepliedCount}</span>
+              )}
             </Button>
             {(snoozeSupported || snoozedCount > 0) && (
               <Button
                 variant={quickView === "snoozed" ? "secondary" : "ghost"}
                 size="sm"
                 className="h-6 gap-1 px-1.5 text-[11px]"
-                onClick={() => setQuickView(quickView === "snoozed" ? "all" : "snoozed")}
+                onClick={() =>
+                  setQuickView(quickView === "snoozed" ? "all" : "snoozed")
+                }
               >
                 <ClockIcon className="w-3 h-3" />
                 Adiadas
-                {snoozedCount > 0 && <span className="text-muted-foreground">{snoozedCount}</span>}
+                {snoozedCount > 0 && (
+                  <span className="text-muted-foreground">{snoozedCount}</span>
+                )}
               </Button>
             )}
           </div>
@@ -712,7 +935,9 @@ export const ConversationList = memo(function ConversationList({
           {/* Conversation count + controls */}
           <div className="flex items-center justify-between">
             <span className="text-[11px] text-muted-foreground">
-              {isPartial || isLoading ? "A carregar conversas…" : `${processedConversations.length} conversa(s)`}
+              {isPartial || isLoading
+                ? "A carregar conversas…"
+                : `${processedConversations.length} conversa(s)`}
             </span>
             <div className="flex items-center gap-1">
               {(tagOptions.length > 0 || tagFilter.length > 0) && (
@@ -724,13 +949,20 @@ export const ConversationList = memo(function ConversationList({
                       className="h-6 gap-1 px-1.5 text-[11px]"
                     >
                       <TagIcon className="w-3 h-3" />
-                      {tagFilter.length > 0 ? `Etiquetas (${tagFilter.length})` : "Etiquetas"}
+                      {tagFilter.length > 0
+                        ? `Etiquetas (${tagFilter.length})`
+                        : "Etiquetas"}
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56 max-h-72 overflow-y-auto">
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-56 max-h-72 overflow-y-auto"
+                  >
                     {tagFilter.length > 0 && (
                       <DropdownMenuItem onClick={() => setTagFilter([])}>
-                        <span className="text-muted-foreground">Limpar filtro</span>
+                        <span className="text-muted-foreground">
+                          Limpar filtro
+                        </span>
                       </DropdownMenuItem>
                     )}
                     {tagOptions.map(({ tag, count }) => {
@@ -740,12 +972,23 @@ export const ConversationList = memo(function ConversationList({
                           key={tag}
                           onSelect={(e) => {
                             e.preventDefault();
-                            setTagFilter((prev) => (active ? prev.filter((t) => t !== tag) : [...prev, tag]));
+                            setTagFilter((prev) =>
+                              active
+                                ? prev.filter((t) => t !== tag)
+                                : [...prev, tag],
+                            );
                           }}
                         >
-                          <Check className={cn("mr-2 h-3.5 w-3.5", active ? "opacity-100" : "opacity-0")} />
+                          <Check
+                            className={cn(
+                              "mr-2 h-3.5 w-3.5",
+                              active ? "opacity-100" : "opacity-0",
+                            )}
+                          />
                           <span className="flex-1 truncate">{tag}</span>
-                          <span className="text-[10px] text-muted-foreground">{count}</span>
+                          <span className="text-[10px] text-muted-foreground">
+                            {count}
+                          </span>
                         </DropdownMenuItem>
                       );
                     })}
@@ -754,19 +997,46 @@ export const ConversationList = memo(function ConversationList({
               )}
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-6 w-6" onClick={toggleWrapMode}>
-                    <WrapText className={cn("w-3 h-3", wrapMode === "wrap" && "text-primary")} />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6"
+                    onClick={toggleWrapMode}
+                  >
+                    <WrapText
+                      className={cn(
+                        "w-3 h-3",
+                        wrapMode === "wrap" && "text-primary",
+                      )}
+                    />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent><p>{wrapMode === "wrap" ? "Truncar preview" : "Expandir preview"}</p></TooltipContent>
+                <TooltipContent>
+                  <p>
+                    {wrapMode === "wrap"
+                      ? "Truncar preview"
+                      : "Expandir preview"}
+                  </p>
+                </TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-6 w-6" onClick={toggleDensity}>
-                    {density === "normal" ? <AlignJustify className="w-3 h-3" /> : <List className="w-3 h-3" />}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6"
+                    onClick={toggleDensity}
+                  >
+                    {density === "normal" ? (
+                      <AlignJustify className="w-3 h-3" />
+                    ) : (
+                      <List className="w-3 h-3" />
+                    )}
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent><p>{density === "normal" ? "Compacto" : "Normal"}</p></TooltipContent>
+                <TooltipContent>
+                  <p>{density === "normal" ? "Compacto" : "Normal"}</p>
+                </TooltipContent>
               </Tooltip>
               <Button
                 variant={selectionMode ? "secondary" : "ghost"}
@@ -797,38 +1067,66 @@ export const ConversationList = memo(function ConversationList({
             <div className="ml-auto flex items-center gap-0.5">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleBulkArchive}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7"
+                    onClick={handleBulkArchive}
+                  >
                     <Archive className="w-3.5 h-3.5" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent><p>Arquivar tudo</p></TooltipContent>
+                <TooltipContent>
+                  <p>Arquivar tudo</p>
+                </TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleBulkMarkRead}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7"
+                    onClick={handleBulkMarkRead}
+                  >
                     <Eye className="w-3.5 h-3.5" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent><p>Marcar como lido</p></TooltipContent>
+                <TooltipContent>
+                  <p>Marcar como lido</p>
+                </TooltipContent>
               </Tooltip>
               <DropdownMenu>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Atribuir">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7"
+                        aria-label="Atribuir"
+                      >
                         <UserPlus className="w-3.5 h-3.5" />
                       </Button>
                     </DropdownMenuTrigger>
                   </TooltipTrigger>
-                  <TooltipContent><p>Atribuir</p></TooltipContent>
+                  <TooltipContent>
+                    <p>Atribuir</p>
+                  </TooltipContent>
                 </Tooltip>
                 <DropdownMenuContent align="start" className="w-56">
                   <DropdownMenuItem onClick={() => handleBulkAssign(null)}>
-                    <span className="text-muted-foreground">Sem atribuição</span>
+                    <span className="text-muted-foreground">
+                      Sem atribuição
+                    </span>
                   </DropdownMenuItem>
                   {agents?.map((agent) => (
-                    <DropdownMenuItem key={agent.user_id} onClick={() => handleBulkAssign(agent.user_id)}>
-                      {agent.profile?.full_name || agent.profile?.email || agent.user_id.slice(0, 8)}
+                    <DropdownMenuItem
+                      key={agent.user_id}
+                      onClick={() => handleBulkAssign(agent.user_id)}
+                    >
+                      {agent.profile?.full_name ||
+                        agent.profile?.email ||
+                        agent.user_id.slice(0, 8)}
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>
@@ -837,18 +1135,29 @@ export const ConversationList = memo(function ConversationList({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <PopoverTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Etiquetar">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7"
+                        aria-label="Etiquetar"
+                      >
                         <TagIcon className="w-3.5 h-3.5" />
                       </Button>
                     </PopoverTrigger>
                   </TooltipTrigger>
-                  <TooltipContent><p>Etiquetar</p></TooltipContent>
+                  <TooltipContent>
+                    <p>Etiquetar</p>
+                  </TooltipContent>
                 </Tooltip>
                 <PopoverContent align="start" className="w-72 p-2 space-y-2">
                   <p className="px-1 text-xs text-muted-foreground">
                     Etiquetas a acrescentar a {selectedIds.size} conversa(s)
                   </p>
-                  <EntityTagEditor value={bulkTags} onChange={setBulkTags} placeholder="Adicionar etiqueta..." />
+                  <EntityTagEditor
+                    value={bulkTags}
+                    onChange={setBulkTags}
+                    placeholder="Adicionar etiqueta..."
+                  />
                   <Button
                     size="sm"
                     className="w-full h-8 text-xs"
@@ -861,11 +1170,18 @@ export const ConversationList = memo(function ConversationList({
               </Popover>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => setShowDeleteDialog(true)}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 text-destructive"
+                    onClick={() => setShowDeleteDialog(true)}
+                  >
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent><p>Eliminar</p></TooltipContent>
+                <TooltipContent>
+                  <p>Eliminar</p>
+                </TooltipContent>
               </Tooltip>
             </div>
           </div>
@@ -885,8 +1201,12 @@ export const ConversationList = memo(function ConversationList({
           ) : (
             <div className="divide-y divide-border/50">
               {visibleConversations.map((conv, idx) => {
-                const groupKey = groupDisplayName(conv as any) ? conversationGroupKey(conv as any) : null;
-                const community = groupKey ? communityByGroup.get(groupKey) : undefined;
+                const groupKey = groupDisplayName(conv as any)
+                  ? conversationGroupKey(conv as any)
+                  : null;
+                const community = groupKey
+                  ? communityByGroup.get(groupKey)
+                  : undefined;
                 const isPinned = pinnedIds.has(conv.id);
                 const prevConv = idx > 0 ? visibleConversations[idx - 1] : null;
                 return (
@@ -897,11 +1217,17 @@ export const ConversationList = memo(function ConversationList({
                     isSelected={selectedIds.has(conv.id)}
                     isPinned={isPinned}
                     showPinnedDivider={idx === 0 && isPinned}
-                    showUnpinnedDivider={!!prevConv && pinnedIds.has(prevConv.id) && !isPinned}
+                    showUnpinnedDivider={
+                      !!prevConv && pinnedIds.has(prevConv.id) && !isPinned
+                    }
                     selectionMode={selectionMode}
                     density={density}
                     wrapMode={wrapMode}
-                    communityLabel={community ? `${community.communityName ?? "Comunidade"}${community.isAnnouncement ? " (avisos)" : ""}` : null}
+                    communityLabel={
+                      community
+                        ? `${community.communityName ?? "Comunidade"}${community.isAnnouncement ? " (avisos)" : ""}`
+                        : null
+                    }
                     pause={pauseById?.[conv.lead?.id ?? conv.lead_id ?? ""]}
                     snoozeSupported={snoozeSupported}
                     now={now}
@@ -909,7 +1235,13 @@ export const ConversationList = memo(function ConversationList({
                   />
                 );
               })}
-              {hasMoreToRender && <div ref={renderSentinelRef} className="h-px" aria-hidden="true" />}
+              {hasMoreToRender && (
+                <div
+                  ref={renderSentinelRef}
+                  className="h-px"
+                  aria-hidden="true"
+                />
+              )}
             </div>
           )}
         </ScrollArea>

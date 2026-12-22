@@ -16,7 +16,9 @@ function RouteComponent() {
 export const Route = createFileRoute("/_crm/login/")({
   // A imagem é o maior elemento da página: começa a chegar antes do JavaScript.
   head: () => ({
-    links: [{ rel: "preload", as: "image", href: authHero, fetchPriority: "high" }],
+    links: [
+      { rel: "preload", as: "image", href: authHero, fetchPriority: "high" },
+    ],
   }),
   component: RouteComponent,
 });

@@ -318,7 +318,8 @@ export function WorkspaceInstanceProvider({ children }: { children: ReactNode })
         mainClient: mainSupabase,
         instanceData,
         workspaceStatus,
-        isLoading: isLoading || (!!user && !!currentWorkspace?.id && !hasStarted),
+        isLoading:
+          isLoading || (!!user && !!currentWorkspace?.id && !hasStarted),
         error,
         refreshInstance,
         isUsingControlPlane,

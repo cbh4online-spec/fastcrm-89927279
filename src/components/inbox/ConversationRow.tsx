@@ -8,17 +8,12 @@ import {
   CheckCheck,
   Clock as ClockIcon,
   Eye,
-  Facebook,
-  Globe,
   Instagram,
   Mail,
   Maximize2,
-  MessageSquare,
-  Phone,
   Pin,
   PinOff,
   Users as UsersIcon,
-  Zap,
 } from "lucide-react";
 import {
   differenceInHours,
@@ -28,6 +23,7 @@ import {
   isYesterday,
 } from "date-fns";
 import { pt } from "date-fns/locale";
+import { channelColors, channelIcons } from "@/components/inbox/channelDisplay";
 import { ContactPauseBadge } from "@/components/leads/ContactPauseBadge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -78,36 +74,6 @@ function formatRelativeTime(dateStr: string): string {
   return fnsFormat(d, "d 'de' MMMM 'às' HH:mm", { locale: pt });
 }
 
-export const channelIcons: Record<ConversationChannel, React.ElementType> = {
-  whatsapp: Phone,
-  email: Mail,
-  sms: MessageSquare,
-  webchat: Globe,
-  instagram: Instagram,
-  facebook: Facebook,
-  messenger: Facebook,
-  live_chat: MessageSquare,
-  web_widget: Globe,
-  phone: Phone,
-  ghl: Zap,
-  other: MessageSquare,
-};
-
-export const channelColors: Record<ConversationChannel, string> = {
-  whatsapp: "text-green-500",
-  email: "text-blue-500",
-  sms: "text-purple-500",
-  webchat: "text-cyan-500",
-  instagram: "text-pink-500",
-  facebook: "text-indigo-500",
-  messenger: "text-blue-600",
-  live_chat: "text-teal-500",
-  web_widget: "text-cyan-500",
-  phone: "text-green-600",
-  ghl: "text-orange-500",
-  other: "text-muted-foreground",
-};
-
 const channelBgColors: Record<ConversationChannel, string> = {
   whatsapp: "bg-green-500/10",
   email: "bg-blue-500/10",
@@ -148,6 +114,24 @@ export interface ConversationRowActions {
   snooze: (id: string, until: Date | null) => void;
 }
 
+/** Colunas que a leitura da lista traz e o tipo partilhado ainda não descreve. */
+type ListedConversation = Conversation & {
+  channel_metadata?:
+    | {
+        from_name?: string | undefined;
+        source?: string | undefined;
+        subject?: string | undefined;
+        email_subject?: string | undefined;
+      }
+    | null
+    | undefined;
+  message_count?: number | null | undefined;
+  last_message_read_at?: string | null | undefined;
+  last_message_delivered_at?: string | null | undefined;
+  lead?: { avatar_url?: string | null | undefined } | null | undefined;
+  contact?: { avatar_url?: string | null | undefined } | null | undefined;
+};
+
 interface ConversationRowProps {
   conv: Conversation;
   /** Conversa aberta no painel ao lado. */
@@ -173,7 +157,7 @@ interface ConversationRowProps {
  * volta a desenhar as linhas que mudaram, e não as dezenas que estão na lista.
  */
 export const ConversationRow = memo(function ConversationRow({
-  conv,
+  conv: conversation,
   isOpen,
   isSelected,
   isPinned,
@@ -188,34 +172,33 @@ export const ConversationRow = memo(function ConversationRow({
   now,
   actions,
 }: ConversationRowProps) {
+  const conv: ListedConversation = conversation;
   // As ações rápidas só existem depois de o rato passar pela linha.
   const [hot, setHot] = useState(false);
   const ChannelIcon = channelIcons[conv.channel];
-  const groupName = groupDisplayName(conv as any);
+  const groupName = groupDisplayNameconv;
   const displayName =
     groupName ||
     conv.contact?.name ||
     conv.lead?.name ||
     conv.resolved_contact?.name ||
-    (conv as any).channel_metadata?.from_name ||
-    ((conv as any).channel_metadata?.source === "meta_page"
+    conv.channel_metadata?.from_name ||
+    (conv.channel_metadata?.source === "meta_page"
       ? conv.channel === "instagram"
         ? "Contacto do Instagram"
         : "Contacto do Messenger"
       : null) ||
     conv.external_thread_id ||
     "Desconhecido";
-  const avatarUrl =
-    (conv.lead as any)?.avatar_url || (conv.contact as any)?.avatar_url;
+  const avatarUrl = conv.lead?.avatar_url || conv.contact?.avatar_url;
   const hasUnread = conv.unread_count > 0;
-  const isOutbound = (conv as any).last_message_direction === "outbound";
+  const isOutbound = conv.last_message_direction === "outbound";
   const emailSubject =
     conv.channel === "email"
-      ? (conv as any).channel_metadata?.subject ||
-        (conv as any).channel_metadata?.email_subject
+      ? conv.channel_metadata?.subject || conv.channel_metadata?.email_subject
       : null;
   const urgent = isUrgent(conv);
-  const messageCount = (conv as any).message_count || conv.unread_count || 0;
+  const messageCount = conv.message_count || conv.unread_count || 0;
 
   return (
     <div onPointerEnter={hot ? undefined : () => setHot(true)}>
@@ -602,9 +585,9 @@ export const ConversationRow = memo(function ConversationRow({
               </p>
               {isOutbound && (
                 <span className="shrink-0">
-                  {(conv as any).last_message_read_at ? (
+                  {conv.last_message_read_at ? (
                     <CheckCheck className="w-3.5 h-3.5 text-green-500" />
-                  ) : (conv as any).last_message_delivered_at ? (
+                  ) : conv.last_message_delivered_at ? (
                     <CheckCheck className="w-3.5 h-3.5 text-muted-foreground" />
                   ) : (
                     <Check className="w-3.5 h-3.5 text-muted-foreground" />

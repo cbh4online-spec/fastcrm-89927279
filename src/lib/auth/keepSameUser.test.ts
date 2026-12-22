@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
-import { keepSameUser } from "./AuthContext";
+import { keepSameUser } from "./keepSameUser";
 
 const user = (name: string) =>
   ({ id: "1", user_metadata: { full_name: name } }) as unknown as User;

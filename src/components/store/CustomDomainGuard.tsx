@@ -5,7 +5,10 @@ import { PlatformStoreRedirect } from "@/components/store/PlatformStoreRedirect"
 import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
 import { storeLegalLinks } from "@/lib/store/storePolicies";
 import { customDomainStoreQuery } from "@/lib/store/storefrontReads";
-import { isCustomDomainPathAllowed, isPlatformHost } from "@/lib/store/storeHost";
+import {
+  isCustomDomainPathAllowed,
+  isPlatformHost,
+} from "@/lib/store/storeHost";
 
 type CustomDomainStore = { slug: string; workspaceId: string } | null;
 
@@ -16,7 +19,8 @@ type CustomDomainStore = { slug: string; workspaceId: string } | null;
  * No domínio da plataforma, uma loja com domínio próprio passa para lá (PlatformStoreRedirect). Se a procura falhar, não bloqueia (fail soft).
  */
 export function CustomDomainGuard({ children }: { children: ReactNode }) {
-  const hostname = typeof window !== "undefined" ? window.location.hostname : "";
+  const hostname =
+    typeof window !== "undefined" ? window.location.hostname : "";
   const platform = isPlatformHost(hostname);
   const { pathname } = useLocation();
   const queryClient = useQueryClient();
@@ -28,7 +32,9 @@ export function CustomDomainGuard({ children }: { children: ReactNode }) {
     (async () => {
       try {
         // A leitura já começou no arranque (prefetchStorefront): aqui espera-se por ela.
-        const row = await queryClient.fetchQuery(customDomainStoreQuery(hostname));
+        const row = await queryClient.fetchQuery(
+          customDomainStoreQuery(hostname),
+        );
         if (!cancelled) setStore(row);
       } catch {
         if (!cancelled) setStore(null);

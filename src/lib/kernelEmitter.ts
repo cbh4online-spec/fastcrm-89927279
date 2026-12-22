@@ -24,7 +24,7 @@ export async function emitKernelEvent(params: {
 }): Promise<boolean> {
   try {
     const correlation_id = params.correlation_id ?? generateRequestId();
-    const { error } = await supabase.functions.invoke('kernel-ingest-event', {
+    const { error } = await supabase.functions.invoke("kernel-ingest-event", {
       body: {
         actor_type: 'user',
         schema_version: 1,

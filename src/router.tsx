@@ -16,7 +16,8 @@ export const getRouter = () => {
   });
 
   // Nas lojas, os dados seguem ao mesmo tempo que o código da página.
-  if (typeof window !== "undefined") void prefetchStorefront(queryClient, window.location);
+  if (typeof window !== "undefined")
+    void prefetchStorefront(queryClient, window.location);
 
   const router = createRouter({
     routeTree,

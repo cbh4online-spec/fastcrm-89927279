@@ -1,4 +1,4 @@
-import i18n, { type BackendModule } from 'i18next';
+import i18n, { type BackendModule } from "i18next";
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
@@ -32,14 +32,17 @@ export const supportedLanguages = [
 
 type Translations = Record<string, object>;
 
-const LANGUAGE_LOADERS: Record<string, () => Promise<{ default: Translations }>> = {
-  en: () => import('./locales/en'),
-  es: () => import('./locales/es'),
-  fr: () => import('./locales/fr'),
+const LANGUAGE_LOADERS: Record<
+  string,
+  () => Promise<{ default: Translations }>
+> = {
+  en: () => import("./locales/en"),
+  es: () => import("./locales/es"),
+  fr: () => import("./locales/fr"),
 };
 
 const lazyLanguages: BackendModule = {
-  type: 'backend',
+  type: "backend",
   init() {},
   read(language, namespace, callback) {
     const load = LANGUAGE_LOADERS[language];
@@ -63,8 +66,29 @@ i18n
       caches: ['localStorage'],
       lookupLocalStorage: 'i18nextLng',
     },
-    ns: ['common', 'nav', 'dashboard', 'crm', 'settings', 'landing', 'inbox', 'automations', 'intelligence', 'invoices', 'products', 'auth', 'reports', 'meetings', 'ask', 'procurement', 'performance', 'marketplace', 'security', 'booking'],
-    defaultNS: 'common',
+    ns: [
+      "common",
+      "nav",
+      "dashboard",
+      "crm",
+      "settings",
+      "landing",
+      "inbox",
+      "automations",
+      "intelligence",
+      "invoices",
+      "products",
+      "auth",
+      "reports",
+      "meetings",
+      "ask",
+      "procurement",
+      "performance",
+      "marketplace",
+      "security",
+      "booking",
+    ],
+    defaultNS: "common",
     interpolation: { escapeValue: false },
     partialBundledLanguages: true,
     // Enquanto outra língua chega, a página mostra o texto em português em vez de ficar à espera.

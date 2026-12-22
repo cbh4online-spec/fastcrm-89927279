@@ -53,7 +53,13 @@ function openSubscription(
 
         // Regista no kernel as conversas novas e alteradas.
         if (payload.eventType === "INSERT" || payload.eventType === "UPDATE") {
-          const row = payload.new as any;
+          const row = payload.new as {
+            id: string;
+            channel: string;
+            status: string;
+            lead_id: string | null;
+            updated_at: string;
+          };
           import("@/lib/kernelEmitter").then(({ emitKernelEvent }) => {
             emitKernelEvent({
               workspace_id: workspaceId,
