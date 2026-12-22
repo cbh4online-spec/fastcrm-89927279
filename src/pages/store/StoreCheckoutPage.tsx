@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, ShoppingBag, CheckCircle2, ChevronRight, Lock } from "lucide-react";
 import { CheckoutAssurance } from "@/components/store/checkout/CheckoutAssurance";
 import { klarnaProblem } from "@/lib/store/storeKlarna";
+import { revolutPaySupportsCurrency } from "@/lib/store/storeRevolutPay";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -73,6 +74,9 @@ export default function StoreCheckoutPage() {
   const paymentMethods = {
     ...acceptedMethods,
     klarna: acceptedMethods.klarna && !klarnaNote,
+    revolut_pay:
+      acceptedMethods.revolut_pay &&
+      revolutPaySupportsCurrency(items[0]?.currency),
   };
   // Se o total, o país ou os dados da empresa mudarem depois da escolha, volta ao cartão.
   const selectedPaymentMethod: PaymentMethodType =

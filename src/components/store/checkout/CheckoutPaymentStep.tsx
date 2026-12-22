@@ -12,6 +12,7 @@ const BUTTON_LABELS: Record<PaymentMethodType, string> = {
   mbway: "Pagar com MB Way",
   multibanco: "Pagar com Multibanco",
   klarna: "Pagar com Klarna",
+  revolut_pay: "Pagar com Revolut Pay",
   bank_transfer: "Confirmar Encomenda",
 };
 

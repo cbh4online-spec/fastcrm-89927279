@@ -3,6 +3,7 @@
  *
  * Formato antigo: `{ stripe_card: true, mbway: true, multibanco: false, bank_transfer: false }` (tudo via Stripe).
  * `klarna: true` = Klarna pela Stripe (desligada por omissão; limites em `_shared/storeKlarna.ts`).
+ * `revolut_pay: true` = Revolut Pay pela Stripe (desligado por omissão).
  * Formato novo para MB WAY / Multibanco: `{ enabled: true, provider: "ifthenpay" }`.
  * As regras de decisão são as do servidor (`_shared/storeIfthenpay.ts`), para browser e checkout nunca divergirem.
  */
@@ -48,6 +49,7 @@ export function buildStorePaymentMethods(
   > = {
     stripe_card: true,
     klarna: enabled.klarna === true,
+    revolut_pay: enabled.revolut_pay === true,
     bank_transfer: enabled.bank_transfer === true,
   };
   for (const m of ["mbway", "multibanco"] as const) {
@@ -66,6 +68,7 @@ const PUBLIC_LABELS: ReadonlyArray<
   ["mbway", ["MB WAY"]],
   ["multibanco", ["Multibanco"]],
   ["klarna", ["Klarna"]],
+  ["revolut_pay", ["Revolut Pay"]],
   ["bank_transfer", ["Transferência"]],
 ];
 

@@ -14,6 +14,7 @@ import {
   Building2,
   Landmark,
   CalendarClock,
+  Wallet,
 } from "lucide-react";
 import {
   useStoreSettings,
@@ -44,6 +45,7 @@ interface PaymentMethods {
   mbway: boolean;
   multibanco: boolean;
   klarna: boolean;
+  revolut_pay: boolean;
   bank_transfer: boolean;
 }
 
@@ -60,6 +62,7 @@ const DEFAULT_METHODS: PaymentMethods = {
   mbway: false,
   multibanco: false,
   klarna: false,
+  revolut_pay: false,
   bank_transfer: false,
 };
 
@@ -154,6 +157,14 @@ export function StorePaymentSettings() {
       description:
         "Via Stripe, só para particulares e até 4 000 € em Portugal. Ative primeiro a Klarna na conta Stripe da loja.",
       icon: CalendarClock,
+      alwaysOn: false,
+    },
+    {
+      key: "revolut_pay" as const,
+      label: "Revolut Pay",
+      description:
+        "Via Stripe, para clientes com conta Revolut. Ative primeiro o Revolut Pay na conta Stripe da loja.",
+      icon: Wallet,
       alwaysOn: false,
     },
     {
