@@ -132,11 +132,16 @@ export function FurnitureRoomNav({
 
   return (
     <nav ref={navRef} aria-label={label} className="border-b bg-background">
-      <ul className="container mx-auto flex gap-1 overflow-x-auto px-4 [scrollbar-width:none]">
+      {/* Telemóvel: uma linha que desliza. Computador: quebra de linha, para todas ficarem à vista. */}
+      <ul className="container mx-auto flex gap-x-1 overflow-x-auto px-4 [scrollbar-width:none] md:flex-wrap md:overflow-x-visible">
         {rooms.map((room) => {
           const active =
             selectedCategoryId === room.id ||
-            room.children.some((c) => c.id === selectedCategoryId);
+            room.children.some(
+              (c) =>
+                c.id === selectedCategoryId ||
+                c.children.some((leaf) => leaf.id === selectedCategoryId),
+            );
           const panelId = `${baseId}-${room.id}`;
           return (
             <li key={room.id} className="shrink-0">

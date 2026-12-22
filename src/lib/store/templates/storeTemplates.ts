@@ -125,7 +125,8 @@ export interface StoreTemplateConfig {
 export const LIMITS = {
   benefits: 4,
   benefitText: 80,
-  rooms: 12,
+  /** Categorias principais na barra do menu: folga para não esconder nenhuma numa loja normal. */
+  rooms: 30,
   popular: 8,
   productSections: 6,
   sectionTitle: 60,

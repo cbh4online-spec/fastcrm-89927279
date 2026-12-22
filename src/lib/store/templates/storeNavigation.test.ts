@@ -11,9 +11,15 @@ import { parseTemplateConfig } from "./storeTemplates";
 
 const WS = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const WS2 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
-const C = (n: number) => `c0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const C = (n: number) =>
+  `c0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
-const cat = (n: number, name: string, parent: number | null = null, extra: Partial<NavCategory> = {}): NavCategory => ({
+const cat = (
+  n: number,
+  name: string,
+  parent: number | null = null,
+  extra: Partial<NavCategory> = {},
+): NavCategory => ({
   id: C(n),
   workspace_id: WS,
   parent_id: parent ? C(parent) : null,
@@ -74,14 +80,21 @@ describe("buildStoreNavTree (categorias ocultas)", () => {
 
   it("subcategorias e sub-subcategorias visíveis aparecem", () => {
     const sala = tree[0];
-    expect(sala!.children.map((c) => c.name)).toEqual(["Mesas de centro", "Sofás"]);
-    expect(sala!.children.find((c) => c.id === C(2))!.children.map((c) => c.name)).toEqual(["Sofás-cama"]);
+    expect(sala!.children.map((c) => c.name)).toEqual([
+      "Mesas de centro",
+      "Sofás",
+    ]);
+    expect(
+      sala!.children.find((c) => c.id === C(2))!.children.map((c) => c.name),
+    ).toEqual(["Sofás-cama"]);
   });
 
   it("isolamento: nunca mostra categorias de outro workspace", () => {
     expect(ids.has(C(11))).toBe(false);
     expect(ids.has(C(12))).toBe(false);
-    expect(buildStoreNavTree(nodes, WS2).map((n) => n.name)).toEqual(["Jardim"]);
+    expect(buildStoreNavTree(nodes, WS2).map((n) => n.name)).toEqual([
+      "Jardim",
+    ]);
   });
 
   it("com contagens: esconde ramos sem produtos publicados e conta descendentes uma vez", () => {
@@ -107,10 +120,28 @@ describe("resolveFurnitureLayout", () => {
   const tree = buildStoreNavTree(nodes, WS, counts);
 
   it("sem escolhas: todas as divisões, populares por nº de produtos, 3 primeiras divisões em secções", () => {
-    const l = resolveFurnitureLayout(parseTemplateConfig({ template: "furniture" }), tree);
+    const l = resolveFurnitureLayout(
+      parseTemplateConfig({ template: "furniture" }),
+      tree,
+    );
     expect(l.rooms.map((r) => r.name)).toEqual(["Sala", "Cozinha"]);
-    expect(l.popular.map((p) => p.name)).toEqual(["Sofás", "Sofás-cama", "Mesas de centro"]);
+    expect(l.popular.map((p) => p.name)).toEqual([
+      "Sofás",
+      "Sofás-cama",
+      "Mesas de centro",
+    ]);
     expect(l.productSections.map((s) => s.title)).toEqual(["Sala", "Cozinha"]);
+  });
+
+  it("mostra todas as categorias principais, mesmo com mais de 12", () => {
+    const many = Array.from({ length: 14 }, (_, i) =>
+      cat(100 + i, `Categoria ${i + 1}`, null),
+    );
+    const l = resolveFurnitureLayout(
+      parseTemplateConfig({ template: "furniture" }),
+      buildStoreNavTree(many, WS),
+    );
+    expect(l.rooms).toHaveLength(14);
   });
 
   it("escolhas ocultas, inativas ou de outro workspace são ignoradas", () => {
@@ -118,15 +149,18 @@ describe("resolveFurnitureLayout", () => {
       template: "furniture",
       rooms: [C(5), C(7), C(11)],
       popular: [C(6), C(8), C(3), C(12)],
-      productSections: [{ categoryId: C(10) }, { categoryId: C(4), title: "Mesas" }],
+      productSections: [
+        { categoryId: C(10) },
+        { categoryId: C(4), title: "Mesas" },
+      ],
     });
     const l = resolveFurnitureLayout(config, tree);
     expect(l.rooms.map((r) => r.name)).toEqual(["Cozinha"]);
     expect(l.popular.map((p) => p.name)).toEqual(["Sofás-cama"]);
     expect(l.productSections.map((s) => s.title)).toEqual(["Mesas"]);
-    expect([...hiddenSelections(config, buildStoreNavTree(nodes, WS))].sort()).toEqual(
-      [C(5), C(11), C(6), C(8), C(12), C(10)].sort(),
-    );
+    expect(
+      [...hiddenSelections(config, buildStoreNavTree(nodes, WS))].sort(),
+    ).toEqual([C(5), C(11), C(6), C(8), C(12), C(10)].sort());
   });
 
   it("slides: a ligação a uma categoria que não aparece na loja é retirada, o slide fica", () => {
