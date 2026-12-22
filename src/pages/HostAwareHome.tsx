@@ -1,7 +1,8 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { lazy, useEffect, useState } from "react";
 import { Navigate } from "@/lib/router-compat";
-import { supabase } from "@/integrations/supabase/client";
-import { customDomainCandidates, isPlatformHost } from "@/lib/store/storeHost";
+import { customDomainStoreQuery } from "@/lib/store/storefrontReads";
+import { isPlatformHost } from "@/lib/store/storeHost";
 
 const StaticLandingRedirect = lazy(() => import("@/pages/StaticLandingRedirect"));
 
@@ -14,6 +15,7 @@ const StaticLandingRedirect = lazy(() => import("@/pages/StaticLandingRedirect")
 export default function HostAwareHome() {
   const hostname = typeof window !== "undefined" ? window.location.hostname : "";
   const platform = isPlatformHost(hostname);
+  const queryClient = useQueryClient();
   const [storeSlug, setStoreSlug] = useState<string | null | undefined>(platform ? null : undefined);
 
   useEffect(() => {
@@ -21,14 +23,8 @@ export default function HostAwareHome() {
     let cancelled = false;
     (async () => {
       try {
-        const { data } = await supabase
-          .from("public_store_settings")
-          .select("store_slug")
-          .in("custom_domain", customDomainCandidates(hostname))
-          .not("store_slug", "is", null)
-          .limit(1)
-          .maybeSingle();
-        if (!cancelled) setStoreSlug((data as { store_slug?: string | null | undefined } | null)?.store_slug || null);
+        const store = await queryClient.fetchQuery(customDomainStoreQuery(hostname));
+        if (!cancelled) setStoreSlug(store?.slug ?? null);
       } catch {
         if (!cancelled) setStoreSlug(null);
       }
@@ -36,7 +32,7 @@ export default function HostAwareHome() {
     return () => {
       cancelled = true;
     };
-  }, [hostname, platform]);
+  }, [hostname, platform, queryClient]);
 
   if (storeSlug === undefined) return null;
   if (storeSlug) return <Navigate to={`/store/${storeSlug}`} replace />;

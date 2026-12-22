@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { supabase } from "@/integrations/supabase/client";
+import { subscribeToConversations } from "@/lib/inbox/conversationsRealtime";
 import { Lead } from "./useLeads";
 
 export type ConversationChannel = "whatsapp" | "email" | "sms" | "webchat" | "instagram" | "facebook" | "messenger" | "live_chat" | "web_widget" | "phone" | "ghl" | "other";
@@ -103,47 +104,10 @@ export function useConversations(filters?: ConversationFilters, options?: { fast
   const { workspaceClient } = useWorkspaceInstance();
   const queryClient = useQueryClient();
 
-  // Realtime subscription for conversations table
+  // Tempo real: uma ligação por workspace, partilhada por todos os que usam este hook.
   useEffect(() => {
     if (!currentWorkspace?.id) return;
-
-    const channel = supabase
-      .channel(`conversations-realtime-${currentWorkspace.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'conversations',
-          filter: `workspace_id=eq.${currentWorkspace.id}`,
-        },
-        (payload) => {
-          queryClient.invalidateQueries({ queryKey: ['conversations'] });
-
-          // Emit kernel event for new/updated conversations
-          if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
-            const row = payload.new as any;
-            import('@/lib/kernelEmitter').then(({ emitKernelEvent }) => {
-              emitKernelEvent({
-                workspace_id: currentWorkspace!.id,
-                type: payload.eventType === 'INSERT' ? 'CONVERSATION.RECEIVED' : 'CONVERSATION.UPDATED',
-                entity_kind: 'conversation',
-                entity_id: row.id,
-                payload: { channel: row.channel, status: row.status, lead_id: row.lead_id },
-                source_module: 'comm-inbox',
-                idempotency_key: `conv-${row.id}-${payload.eventType}-${row.updated_at}`,
-              });
-            });
-          }
-        }
-      )
-      .subscribe((status) => {
-        console.log(`[Inbox Realtime] conversations subscription: ${status}`);
-      });
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return subscribeToConversations(currentWorkspace.id, queryClient);
   }, [currentWorkspace?.id, queryClient]);
 
   const fetchList = async (firstPageOnly: boolean) => {

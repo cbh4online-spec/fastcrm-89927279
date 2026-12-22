@@ -6,7 +6,12 @@ import {
   type RankableProduct,
 } from "@/lib/store/recommendedRank";
 import { useMemo } from "react";
-import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
+import {
+  useQuery,
+  useInfiniteQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAllRows, chunk } from "@/lib/supabase/fetchAllRows";
 import {
@@ -404,6 +409,62 @@ export interface InfiniteStoreProductsOptions extends UseStoreProductsOptions {
 const FULL_SELECT =
   "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, barcode, saft_product_code, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, created_at, workspace_id, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, brand, store_options:metadata->store_options, store_availability:metadata->store_availability";
 
+/** Linha leve do índice do catálogo: ordenação, categorias e marcas. */
+type CatalogueIndexRow = RankableProduct & {
+  store_category_id: string | null;
+  brand: string | null;
+  workspace_id: string;
+  /** Só pedidas com filtros por característica. */
+  specifications?: unknown;
+};
+
+const CATALOGUE_INDEX_SELECT =
+  "id, name, base_price, created_at, store_sort_order, store_featured, stock_status, store_category_id, brand, workspace_id";
+const CATALOGUE_INDEX_STALE_MS = 5 * 60 * 1000;
+
+/** Produtos que a loja pode mostrar, sem mais nenhum filtro. */
+const publishedProducts = (
+  workspaceId: string,
+  select: string,
+  withCount = false,
+) =>
+  publicStoreProducts()
+    .select(select, withCount ? { count: "exact" } : undefined)
+    .eq("workspace_id", workspaceId)
+    .eq("store_published", true)
+    .eq("ai_commerce_gate_blocked", false)
+    .eq("status", "active");
+
+/**
+ * Índice de todo o catálogo, sem filtros. É a leitura mais pesada da loja (blocos de 1.000 linhas):
+ * fica em cache e serve a página inicial, cada página seguinte, o menu e as marcas.
+ */
+const catalogueIndexQuery = (workspaceId: string) => ({
+  queryKey: ["store-catalogue-index", workspaceId] as const,
+  staleTime: CATALOGUE_INDEX_STALE_MS,
+  queryFn: async (): Promise<CatalogueIndexRow[]> => {
+    const { rows } = await fetchAllRows<CatalogueIndexRow>((withCount) =>
+      publishedProducts(workspaceId, CATALOGUE_INDEX_SELECT, withCount)
+        .order("name", { ascending: true })
+        .order("id", { ascending: true }),
+    );
+    return rows;
+  },
+});
+
+/** O mesmo índice com filtros: também fica em cache, para as páginas seguintes não o relerem. */
+function readFilteredIndex(
+  queryClient: QueryClient,
+  filters: readonly unknown[],
+  read: () => Promise<CatalogueIndexRow[]>,
+) {
+  return queryClient.fetchQuery({
+    queryKey: ["store-catalogue-index-filtered", ...filters],
+    staleTime: CATALOGUE_INDEX_STALE_MS,
+    queryFn: read,
+  });
+}
+
 /**
  * Catálogo paginado. Constrói primeiro um índice leve de TODO o catálogo que
  * corresponde aos filtros (para contagem real e ordenação "Recomendados") e
@@ -421,19 +482,23 @@ export function useInfiniteStoreProducts({
   brands,
   attributes,
 }: InfiniteStoreProductsOptions) {
+  const queryClient = useQueryClient();
   const withAttributes = hasAttributeFilters(attributes);
+  const filterKey = [
+    workspaceId,
+    categoryId,
+    category,
+    search,
+    featured,
+    minPrice,
+    maxPrice,
+    sortBy,
+    brands?.join("|") || "",
+  ];
   return useInfiniteQuery({
     queryKey: [
       "store-products-infinite",
-      workspaceId,
-      categoryId,
-      category,
-      search,
-      featured,
-      minPrice,
-      maxPrice,
-      sortBy,
-      brands?.join("|") || "",
+      ...filterKey,
       attributeFiltersKey(attributes),
     ],
     queryFn: async ({ pageParam = 0 }) => {
@@ -453,12 +518,7 @@ export function useInfiniteStoreProducts({
         ? await resolveCategoryFilterIds(workspaceId!, categoryId)
         : null;
       const base = (select: string, withCount = false) => {
-        let q = publicStoreProducts()
-          .select(select, withCount ? { count: "exact" } : undefined)
-          .eq("workspace_id", workspaceId!)
-          .eq("store_published", true)
-          .eq("ai_commerce_gate_blocked", false)
-          .eq("status", "active");
+        let q = publishedProducts(workspaceId!, select, withCount);
         if (categoryIds) q = q.in("store_category_id", categoryIds);
         else if (category) q = q.eq("category", category);
         if (!rankedIds && normalizedSearch)
@@ -479,31 +539,49 @@ export function useInfiniteStoreProducts({
 
       // Índice de TODO o catálogo filtrado, lido em blocos de 1.000 (a API corta cada resposta
       // em 1.000 linhas), com ordenação estável (coluna + id) para não haver repetidos.
-      const { rows: idx } = await fetchAllRows<RankableProduct>((withCount) => {
-        // Com filtros por característica, o índice traz também as especificações (só para filtrar).
-        let index = base(
-          `id, name, base_price, created_at, store_sort_order, store_featured, stock_status${withAttributes ? ", specifications" : ""}`,
-          withCount,
-        );
-        if (sortBy === "price_asc")
-          index = index.order("base_price", { ascending: true });
-        else if (sortBy === "price_desc")
-          index = index.order("base_price", { ascending: false });
-        else if (sortBy === "newest")
-          index = index.order("created_at", { ascending: false });
-        else index = index.order("name", { ascending: true });
-        return index.order("id", { ascending: true });
-      });
+      const readIndex = async () => {
+        const { rows } = await fetchAllRows<CatalogueIndexRow>((withCount) => {
+          // Com filtros por característica, o índice traz também as especificações (só para filtrar).
+          let index = base(
+            `${CATALOGUE_INDEX_SELECT}${withAttributes ? ", specifications" : ""}`,
+            withCount,
+          );
+          if (sortBy === "price_asc")
+            index = index.order("base_price", { ascending: true });
+          else if (sortBy === "price_desc")
+            index = index.order("base_price", { ascending: false });
+          else if (sortBy === "newest")
+            index = index.order("created_at", { ascending: false });
+          else index = index.order("name", { ascending: true });
+          return index.order("id", { ascending: true });
+        });
+        return rows;
+      };
+      // Com a pesquisa por palavras, os resultados são escolhidos mais abaixo, sobre o índice completo.
+      const unfiltered =
+        !categoryIds &&
+        !category &&
+        (!normalizedSearch || !!rankedIds) &&
+        !featured &&
+        minPrice === undefined &&
+        maxPrice === undefined &&
+        !brands?.length &&
+        !withAttributes &&
+        (!sortBy || sortBy === "name");
+      const idx = unfiltered
+        ? await queryClient.fetchQuery(catalogueIndexQuery(workspaceId!))
+        : await readFilteredIndex(
+            queryClient,
+            [...filterKey, withAttributes, !!rankedIds],
+            readIndex,
+          );
       const matchingIds = rankedIds ? new Set(rankedIds) : null;
       let ordered = matchingIds
         ? idx.filter((p) => matchingIds.has(p.id))
         : idx;
       if (withAttributes) {
         ordered = ordered.filter((p) =>
-          matchesAttributeFilters(
-            (p as { specifications?: unknown }).specifications,
-            attributes,
-          ),
+          matchesAttributeFilters(p.specifications, attributes),
         );
       }
       // Com pesquisa, a ordem por omissão é a relevância; sem pesquisa, «Recomendados».
@@ -542,7 +620,7 @@ export function useInfiniteStoreProducts({
 
 /**
  * Linhas leves partilhadas (categoria + marca) de todo o catálogo público.
- * Uma única leitura alimenta o menu de categorias e as marcas, em vez de duas.
+ * Usa o índice do catálogo: a mesma leitura alimenta a lista, o menu de categorias e as marcas.
  */
 type FacetRow = {
   store_category_id: string | null;
@@ -554,25 +632,8 @@ function useStoreFacetRows<T>(
   select: (rows: FacetRow[]) => T,
 ) {
   return useQuery({
-    queryKey: ["store-facet-rows", workspaceId],
+    ...catalogueIndexQuery(workspaceId ?? ""),
     enabled: !!workspaceId,
-    staleTime: 5 * 60 * 1000,
-    queryFn: async () => {
-      const { rows } = await fetchAllRows<FacetRow & { id: string }>(
-        (withCount) =>
-          publicStoreProducts()
-            .select(
-              "id, store_category_id, brand, workspace_id",
-              withCount ? { count: "exact" } : undefined,
-            )
-            .eq("workspace_id", workspaceId!)
-            .eq("store_published", true)
-            .eq("ai_commerce_gate_blocked", false)
-            .eq("status", "active")
-            .order("id", { ascending: true }),
-      );
-      return rows as FacetRow[];
-    },
     select,
   });
 }

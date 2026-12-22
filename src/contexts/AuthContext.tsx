@@ -17,6 +17,14 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+/**
+ * O Supabase cria um objeto `user` novo em cada evento (arranque, renovação da sessão, voltar ao
+ * separador). Mantém o anterior quando nada mudou, para não repetir tudo o que depende dele.
+ */
+export function keepSameUser(previous: User | null, next: User | null): User | null {
+  return previous && next && JSON.stringify(previous) === JSON.stringify(next) ? previous : next;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -27,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
-        setUser(session?.user ?? null);
+        setUser((previous) => keepSameUser(previous, session?.user ?? null));
         setLoading(false);
       }
     );
@@ -35,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // THEN check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
-      setUser(session?.user ?? null);
+      setUser((previous) => keepSameUser(previous, session?.user ?? null));
       setLoading(false);
     });
 

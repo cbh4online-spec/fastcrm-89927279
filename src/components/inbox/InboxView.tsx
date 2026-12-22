@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { memo, useState, useEffect, useRef, useCallback, useDeferredValue } from "react";
 import { WhatsAppSendPauseBanner } from "@/components/whatsapp/WhatsAppSendPauseBanner";
 import { useSearchParams, useNavigate } from "@/lib/router-compat";
 import { ConversationList } from "./ConversationList";
-import { ConversationDetail } from "./ConversationDetail";
+import { ConversationDetail as ConversationDetailView } from "./ConversationDetail";
 import { InboxContextPanel } from "./InboxContextPanel";
 import { InboxSidebar, InboxCategory, ChannelFilter } from "./InboxSidebar";
 import { ComposeButton } from "./ComposeButton";
@@ -30,8 +30,9 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 type ViewMode = "list" | "columns";
 
+const ConversationDetail = memo(ConversationDetailView);
+
 export function InboxView() {
-  const isMobile = useIsMobile();
   const { data: whatsappConnection } = useWhatsAppZapiConnection();
   const [searchParams, setSearchParams] = useSearchParams();
   const [showContextPanel, setShowContextPanel] = useState(false);
@@ -62,7 +63,7 @@ export function InboxView() {
     setSelectedChannel((channelParam as ChannelFilter) || "all");
   }, [channelParam]);
 
-  const changeChannel = (ch: ChannelFilter) => {
+  const changeChannel = useCallback((ch: ChannelFilter) => {
     setSelectedChannel(ch);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
@@ -70,11 +71,13 @@ export function InboxView() {
       else next.set("channel", ch);
       return next;
     });
-  };
+  }, [setSearchParams]);
 
   // O endereço (?conversation=) é a fonte da conversa aberta: sobrevive a recarregar a
   // página, a voltar atrás e às atualizações da lista. ?conversationId= é aceite em ligações antigas.
   const selectedConversationId = searchParams.get("conversation") ?? searchParams.get("conversationId");
+  // A linha fica logo destacada; o painel da conversa, mais pesado, é desenhado a seguir.
+  const detailConversationId = useDeferredValue(selectedConversationId);
   const setSelectedConversationId = useCallback(
     (id: string | null) => {
       setSearchParams(
@@ -114,13 +117,15 @@ export function InboxView() {
   // Ao sair da Caixa de Entrada, o modelo em espera é esquecido.
   useEffect(() => () => clearPendingTemplate(), []);
 
-  const { data: conversations } = useConversations();
-  const updateStatus = useUpdateConversationStatus();
+  const isMobile = useIsMobile();
+  // Em telemóvel a vista é sempre a lista.
+  const effectiveViewMode = isMobile ? "list" : viewMode;
 
-  const conversationIds = useMemo(
-    () => conversations?.map((c) => c.id) || [],
-    [conversations]
-  );
+  // As colunas mostram conversas de todos os estados. A lista só precisa das abertas, que são as
+  // mesmas que ConversationList já lê: pedir todas duplicava a leitura mais pesada da página.
+  const { data: conversations } = useConversations(effectiveViewMode === "columns" ? undefined : { status: "open" });
+  const updateStatus = useUpdateConversationStatus();
+  const listOrderRef = useRef<string[]>([]);
 
   // Sync hooks
   const { data: emailConnection } = useActiveEmailConnection();
@@ -152,10 +157,11 @@ export function InboxView() {
 
   const navigateConversation = useCallback(
     (dir: 1 | -1) => {
-      const next = nextConversationId(conversationIds, selectedConversationId, dir);
+      const ids = effectiveViewMode === "columns" ? (conversations ?? []).map((c) => c.id) : listOrderRef.current;
+      const next = nextConversationId(ids, selectedConversationId, dir);
       if (next) setSelectedConversationId(next);
     },
-    [conversationIds, selectedConversationId, setSelectedConversationId]
+    [effectiveViewMode, conversations, selectedConversationId, setSelectedConversationId]
   );
 
   const handleResolve = useCallback(() => {
@@ -192,24 +198,22 @@ export function InboxView() {
   };
 
   // Density toggle
-  const toggleDensity = () => {
+  const toggleDensity = useCallback(() => {
     const next = density === "normal" ? "compact" : "normal";
     setDensity(next);
     localStorage.setItem("inbox-density", next);
-  };
+  }, [density]);
 
   // Wrap mode toggle
-  const toggleWrapMode = () => {
+  const toggleWrapMode = useCallback(() => {
     const next = wrapMode === "truncate" ? "wrap" : "truncate";
     setWrapMode(next);
     localStorage.setItem("inbox-wrap-mode", next);
-  };
+  }, [wrapMode]);
 
   // In columns mode, if a conversation is selected, show the detail
   const showDetail = viewMode === "list" || selectedConversationId;
 
-  // On mobile, force list view mode
-  const effectiveViewMode = isMobile ? "list" : viewMode;
   // On mobile, show detail when a conversation is selected (master-detail)
   const mobileShowDetail = isMobile && !!selectedConversationId;
 
@@ -392,7 +396,7 @@ export function InboxView() {
                 <div className={cn(
                   "flex-1 min-h-0 min-w-0 xl:max-w-[50%] border-l border-border"
                 )}>
-                  <ConversationDetail conversationId={selectedConversationId} onBack={isMobile ? handleMobileBack : undefined} />
+                  <ConversationDetail conversationId={detailConversationId} onBack={isMobile ? handleMobileBack : undefined} />
                 </div>
               )}
             </>
@@ -415,19 +419,20 @@ export function InboxView() {
                   defaultChannel={channelParam || undefined}
                   categoryFilter={selectedCategory}
                   channelFilter={selectedChannel !== "all" ? selectedChannel as ConversationChannel : undefined}
-                  onChannelChange={(ch) => changeChannel(ch as ChannelFilter)}
+                  onChannelChange={changeChannel}
                   activeView={activeView}
                   density={density}
                   onToggleDensity={toggleDensity}
                   wrapMode={wrapMode}
                   onToggleWrapMode={toggleWrapMode}
+                  orderedIdsRef={listOrderRef}
                 />
               </div>
               <div className={cn(
                 "flex-1 min-h-0 min-w-0 h-full overflow-hidden",
                 isMobile && !mobileShowDetail && "hidden"
               )}>
-                <ConversationDetail conversationId={selectedConversationId} onBack={isMobile ? handleMobileBack : undefined} />
+                <ConversationDetail conversationId={detailConversationId} onBack={isMobile ? handleMobileBack : undefined} />
               </div>
             </>
           )}

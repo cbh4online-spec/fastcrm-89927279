@@ -59,8 +59,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
 
     try {
-      // Check if user is super admin
-      const { data: superAdminCheck } = await supabase.rpc('is_super_admin', { _user_id: user.id });
+      // As duas leituras seguem ao mesmo tempo: as participações são precisas nos dois casos.
+      const [{ data: superAdminCheck }, { data: memberships, error: membershipsError }] = await Promise.all([
+        supabase.rpc('is_super_admin', { _user_id: user.id }),
+        supabase
+          .from("workspace_members")
+          .select(`
+            workspace_id,
+            role,
+            workspace:workspaces(id, name, slug, created_at, managed_by_workspace_id, logo_url, ui_mode)
+          `)
+          .eq("user_id", user.id),
+      ]);
       const isAdmin = !!superAdminCheck;
       setIsSuperAdmin(isAdmin);
 
@@ -75,14 +85,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
         if (wsError) throw wsError;
 
-        // Also get user's own memberships to know which are "own" vs "managed"
-        const { data: ownMemberships } = await supabase
-          .from("workspace_members")
-          .select("workspace_id, role")
-          .eq("user_id", user.id);
-
+        // The user's own memberships tell which are "own" vs "managed"
         const ownMembershipMap = new Map(
-          (ownMemberships || []).map((m) => [m.workspace_id, m.role as WorkspaceRole])
+          (memberships || []).map((m) => [m.workspace_id, m.role as WorkspaceRole])
         );
 
         workspaceList = (allWorkspaces || []).map((ws: any) => ({
@@ -97,17 +102,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         }));
       } else {
         // Normal user: fetch only workspaces where they are members
-        const { data, error } = await supabase
-          .from("workspace_members")
-          .select(`
-            role,
-            workspace:workspaces(id, name, slug, created_at, managed_by_workspace_id, logo_url, ui_mode)
-          `)
-          .eq("user_id", user.id);
+        if (membershipsError) throw membershipsError;
 
-        if (error) throw error;
-
-        const ownWorkspacesList = (data || [])
+        const ownWorkspacesList = (memberships || [])
           .filter((item) => item.workspace)
           .map((item) => ({
             id: (item.workspace as any).id,
@@ -247,7 +244,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     fetchWorkspaces();
-  }, [user]);
+    // Só o utilizador importa: renovar a sessão não muda os workspaces.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   // Separate own workspaces from agency-managed ones
   const ownWorkspaces = workspaces.filter((w) => !w.isAgencyManaged);

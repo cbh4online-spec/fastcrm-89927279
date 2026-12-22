@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { prefetchStorefront } from "@/lib/store/storefrontReads";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
@@ -13,6 +14,9 @@ export const getRouter = () => {
       },
     },
   });
+
+  // Nas lojas, os dados seguem ao mesmo tempo que o código da página.
+  if (typeof window !== "undefined") void prefetchStorefront(queryClient, window.location);
 
   const router = createRouter({
     routeTree,

@@ -1,3 +1,4 @@
+import { publicStoreSettingsQuery } from "@/lib/store/storefrontReads";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -60,18 +61,10 @@ export function useStoreSettings(workspaceId?: string) {
 
 /** Public version that doesn't require WorkspaceContext */
 export function usePublicStoreSettings(workspaceId: string) {
+  const query = publicStoreSettingsQuery(workspaceId);
   return useQuery({
-    queryKey: ["store-settings-public", workspaceId],
-    queryFn: async () => {
-      if (!workspaceId) return null;
-      const { data, error } = await (supabase as any)
-        .from("public_store_settings")
-        .select("*")
-        .eq("workspace_id", workspaceId)
-        .maybeSingle();
-      if (error) throw error;
-      return data as StoreSettings | null;
-    },
+    queryKey: query.queryKey,
+    queryFn: async () => (await query.queryFn()) as unknown as StoreSettings | null,
     enabled: !!workspaceId,
   });
 }

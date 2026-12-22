@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { publicStoreTemplateQuery } from "@/lib/store/storefrontReads";
 import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 import {
   parseTemplateConfig,
@@ -20,7 +21,7 @@ export interface StoreTemplateRow extends TemplateRowState {
 
 export const storeTemplateKeys = {
   admin: (ws: string | undefined) => ["store-template-admin", ws] as const,
-  public: (ws: string | undefined) => ["store-template-public", ws] as const,
+  public: (ws: string | undefined) => publicStoreTemplateQuery(ws).queryKey,
   preview: (ws: string | undefined) => ["store-template-preview", ws] as const,
 };
 
@@ -123,17 +124,7 @@ export function publishErrorMessage(error: unknown): string {
  *   o que só funciona para membros com sessão (RLS); caso contrário fica a publicada.
  */
 export function useStorefrontTemplate(workspaceId: string | undefined, preview: PreviewRequest) {
-  const publishedQ = useQuery({
-    queryKey: storeTemplateKeys.public(workspaceId),
-    enabled: !!workspaceId,
-    staleTime: 60_000,
-    queryFn: async () => {
-      const { data, error } = await sb.rpc("get_public_store_template", { p_workspace_id: workspaceId });
-      // Falha suave: se a função ainda não existir (migração por aplicar), a loja fica como está.
-      if (error) return null;
-      return (data ?? null) as unknown;
-    },
-  });
+  const publishedQ = useQuery({ ...publicStoreTemplateQuery(workspaceId), enabled: !!workspaceId });
   const draftQ = useQuery({
     queryKey: storeTemplateKeys.preview(workspaceId),
     enabled: !!workspaceId && preview.enabled,

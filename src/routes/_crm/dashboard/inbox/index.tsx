@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ssrPageStub } from "@/lib/ssr-page-stub";
-import { lazy } from "react";
+import { EmptyPage } from "@/lib/ssr-page-stub";
+import InboxPage from "@/pages/Inbox";
 
-const Inbox = lazy(() => (import.meta.env.SSR ? (ssrPageStub as never) : import("@/pages/Inbox")));
+// Importada diretamente (e não com lazy) para o HTML já pedir o código da página ao browser.
+// No servidor fica a página vazia, para o código dela não entrar nessa parte.
+const Inbox = import.meta.env.SSR ? EmptyPage : InboxPage;
 
 function RouteComponent() {
   return (
