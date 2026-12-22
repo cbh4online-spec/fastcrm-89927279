@@ -1,5 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/supabase/fetchAllRows";
+import type { CountableProduct } from "@/lib/products/categoryCounts";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 import type { CategoryFaqItem } from "@/lib/store/storeCategoryContent";
@@ -88,31 +90,31 @@ export function useProductCategoriesList() {
   });
 }
 
-export function useProductCountByCategory() {
+/**
+ * Categoria e estado de todos os produtos do workspace, para contar por categoria
+ * (`countProductsByCategory`). Lê em blocos: a API corta cada resposta em 1.000 linhas.
+ */
+export function useProductCategoryRows() {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({
-    queryKey: ["product-count-by-category", currentWorkspace?.id],
+    queryKey: ["products", currentWorkspace?.id, "category-rows"],
     queryFn: async () => {
-      if (!currentWorkspace?.id) return {};
+      const workspaceId = currentWorkspace?.id;
+      if (!workspaceId) return [];
 
-      const { data, error } = await supabase
-        .from("products")
-        .select("category")
-        .eq("workspace_id", currentWorkspace.id)
-        .not("category", "is", null);
-
-      if (error) throw error;
-
-      const counts: Record<string, number> = {};
-      data.forEach((product) => {
-        if (product.category) {
-          counts[product.category] = (counts[product.category] || 0) + 1;
-        }
-      });
-      return counts;
+      const { rows } = await fetchAllRows<CountableProduct & { id: string }>((withCount) =>
+        supabase
+          .from("products")
+          .select("id, category, status", withCount ? { count: "exact" } : undefined)
+          .eq("workspace_id", workspaceId)
+          .not("category", "is", null)
+          .order("id", { ascending: true }),
+      );
+      return rows;
     },
     enabled: !!currentWorkspace?.id,
+    staleTime: 60_000,
   });
 }
 

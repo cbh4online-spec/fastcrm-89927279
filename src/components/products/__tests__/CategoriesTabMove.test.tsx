@@ -14,7 +14,13 @@ const countProducts = vi.fn();
 vi.mock("@/contexts/WorkspaceContext", () => ({ useWorkspace: () => ({ currentWorkspace: { id: "ws" } }) }));
 vi.mock("@/hooks/useProductCategories", () => ({
   useProductCategoriesList: () => ({ data: categories, isLoading: false }),
-  useProductCountByCategory: () => ({ data: {} }),
+  useProductCategoryRows: () => ({
+    data: [
+      { category: "Sofás", status: "active" },
+      { category: "Sofás", status: "archived" },
+      { category: "Mobiliário", status: "active" },
+    ],
+  }),
   useDeleteProductCategory: () => ({ mutateAsync: vi.fn() }),
   useUpdateProductCategory: () => ({ mutate: vi.fn() }),
   useMoveProductCategory: () => ({ mutate }),
@@ -38,6 +44,15 @@ describe("Gestão de categorias: mover", () => {
   beforeEach(() => {
     mutate.mockReset();
     countProducts.mockReset();
+  });
+
+  it("a categoria principal soma os produtos das subcategorias", () => {
+    render(<TooltipProvider><CategoriesTabContent /></TooltipProvider>);
+    const row = (n: string) => screen.getByRole("button", { name: `Arrastar «${n}»` }).closest("tr")!;
+    expect(within(row("Mobiliário")).getByText("2")).toBeInTheDocument();
+    expect(within(row("Mobiliário")).getByText("3 com não ativos")).toBeInTheDocument();
+    expect(within(row("Sofás")).getByText("1")).toBeInTheDocument();
+    expect(within(row("Camas")).getByText("0")).toBeInTheDocument();
   });
 
   it("cada linha tem pega acessível para arrastar", () => {

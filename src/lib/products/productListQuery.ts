@@ -16,6 +16,8 @@ export interface ProductListFilters {
   status?: string | undefined;
   productType?: string | undefined;
   category?: string | undefined;
+  /** Várias categorias pelo nome (ex.: uma categoria e as suas subcategorias). */
+  categories?: string[] | undefined;
   billingType?: string | undefined;
   storePublished?: boolean | undefined;
   search?: string | undefined;
@@ -44,6 +46,7 @@ export function applyProductFilters(query: AnyQuery, filters: ProductListFilters
   if (filters.status && filters.status !== "all") q = q.eq("status", filters.status);
   if (filters.productType && filters.productType !== "all") q = q.eq("product_type", filters.productType);
   if (filters.category && filters.category !== "all") q = q.eq("category", filters.category);
+  if (filters.categories) q = q.in("category", filters.categories);
   if (filters.billingType && filters.billingType !== "all") q = q.eq("billing_type", filters.billingType);
   if (filters.storePublished !== undefined) q = q.eq("store_published", filters.storePublished);
 

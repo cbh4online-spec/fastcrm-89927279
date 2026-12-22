@@ -1,5 +1,5 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   Sheet,
   SheetContent,
@@ -31,7 +31,11 @@ import {
 } from "lucide-react";
 import { ProductCategory } from "@/hooks/useProductCategories";
 import { useProducts } from "@/hooks/useProducts";
+import { categoryBranchNames } from "@/lib/products/categoryCounts";
 import { productTypeLabels, billingTypeLabels, type Product } from "@/types/product";
+
+/** Cartões desenhados de cada vez: uma categoria principal pode ter milhares de produtos. */
+const VISIBLE_STEP = 100;
 
 interface CategoryProductsSheetProps {
   open: boolean;
@@ -55,18 +59,24 @@ export function CategoryProductsSheet({
   const [searchValue, setSearchValue] = useState("");
   const [sortBy, setSortBy] = useState<"name" | "price" | "updated">("name");
 
-  const { data: products, isLoading } = useProducts({
+  // A categoria e as suas subcategorias, para coincidir com o número da lista de categorias
+  const branchNames = useMemo(
+    () => (category ? categoryBranchNames(categories, category.id) : []),
+    [categories, category],
+  );
+  const { data: products, isLoading, isPlaceholderData } = useProducts({
     status: "active",
-    category: category?.name || "",
+    categories: branchNames,
   });
+  const [visibleCount, setVisibleCount] = useState(VISIBLE_STEP);
+  useEffect(() => setVisibleCount(VISIBLE_STEP), [category?.id, searchValue, sortBy]);
 
-  // Filter products by category name and search
+  // Filter products by category branch and search
   const filteredProducts = useMemo(() => {
     if (!products || !category) return [];
     
-    let filtered = products.filter(
-      (p) => p.category?.toLowerCase() === category.name.toLowerCase()
-    );
+    const branch = new Set(branchNames);
+    let filtered = products.filter((p) => branch.has(p.category?.trim() ?? ""));
 
     if (searchValue) {
       const lower = searchValue.toLowerCase();
@@ -93,7 +103,7 @@ export function CategoryProductsSheet({
     });
 
     return filtered;
-  }, [products, category, searchValue, sortBy]);
+  }, [products, category, branchNames, searchValue, sortBy]);
 
   const currentIndex = categories.findIndex((c) => c.id === category?.id);
 
@@ -217,7 +227,7 @@ export function CategoryProductsSheet({
         </SheetHeader>
 
         <ScrollArea className="h-[calc(100vh-280px)] mt-4 -mx-6 px-6">
-          {isLoading ? (
+          {isLoading || isPlaceholderData ? (
             <div className="flex items-center justify-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
@@ -233,7 +243,7 @@ export function CategoryProductsSheet({
             </div>
           ) : (
             <div className="grid gap-3">
-              {filteredProducts.map((product) => (
+              {filteredProducts.slice(0, visibleCount).map((product) => (
                 <Card
                   key={product.id}
                   className="p-4 hover:bg-muted/50 transition-colors cursor-pointer"
@@ -315,6 +325,11 @@ export function CategoryProductsSheet({
                   </div>
                 </Card>
               ))}
+              {filteredProducts.length > visibleCount && (
+                <Button variant="outline" onClick={() => setVisibleCount((n) => n + VISIBLE_STEP)}>
+                  Mostrar mais ({filteredProducts.length - visibleCount})
+                </Button>
+              )}
             </div>
           )}
         </ScrollArea>
@@ -322,7 +337,9 @@ export function CategoryProductsSheet({
         {/* Footer Stats */}
         <div className="flex items-center justify-between mt-4 pt-4 border-t">
           <span className="text-sm text-muted-foreground">
-            {filteredProducts.length} produto(s) nesta categoria
+            {isLoading || isPlaceholderData
+              ? "A contar produtos…"
+              : `${filteredProducts.length} produto(s) ativo(s) nesta categoria${branchNames.length > 1 ? " e subcategorias" : ""}`}
           </span>
         </div>
       </SheetContent>

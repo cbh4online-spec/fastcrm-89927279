@@ -31,6 +31,7 @@ export function useProducts(filters?: {
   status?: string | undefined;
   productType?: string | undefined;
   category?: string | undefined;
+  categories?: string[] | undefined;
   search?: string | undefined;
   billingType?: string | undefined;
   storePublished?: boolean | undefined;
@@ -51,6 +52,7 @@ export function useProducts(filters?: {
         status: filters?.status,
         productType: filters?.productType,
         category: filters?.category,
+        categories: filters?.categories,
         billingType: filters?.billingType,
         storePublished: filters?.storePublished,
         search: filters?.search,

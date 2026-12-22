@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { categoryStoreStatus } from "@/lib/store/categoryTree";
 import { buildCategoryTree, eligibleParentOptions, type CategoryTreeNode } from "@/lib/products/categoryOptions";
+import { countProductsByCategory } from "@/lib/products/categoryCounts";
 import {
   MOVE_BLOCK_MESSAGE,
   buildMoveBefore,
@@ -44,7 +45,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useProductCategoriesList,
-  useProductCountByCategory,
+  useProductCategoryRows,
   useDeleteProductCategory,
   useUpdateProductCategory,
   useMoveProductCategory,
@@ -90,7 +91,11 @@ export function CategoriesTabContent() {
     walk(buildCategoryTree((categories ?? []) as any));
     return out;
   }, [categories]);
-  const { data: productCounts } = useProductCountByCategory();
+  const { data: productRows, isError: countsFailed } = useProductCategoryRows();
+  const productCounts = useMemo(
+    () => (productRows ? countProductsByCategory(categories ?? [], productRows) : null),
+    [categories, productRows],
+  );
   const deleteCategory = useDeleteProductCategory();
   const updateCategory = useUpdateProductCategory();
   const moveCategory = useMoveProductCategory();
@@ -189,6 +194,8 @@ export function CategoriesTabContent() {
     );
   }
 
+  const deleteOwnTotal = categoryToDelete ? productCounts?.get(categoryToDelete.id)?.ownTotal ?? 0 : 0;
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
@@ -276,9 +283,17 @@ export function CategoriesTabContent() {
                       }}
                     >
                       <Package className="h-4 w-4 text-muted-foreground" />
-                      <span>{productCounts?.[category.name] || 0}</span>
+                      <span>{productCounts ? productCounts.get(category.id)?.active ?? 0 : countsFailed ? "—" : "…"}</span>
                       <Eye className="h-3 w-3 ml-1 text-muted-foreground" />
                     </Button>
+                    {(() => {
+                      const c = productCounts?.get(category.id);
+                      return c && c.total > c.active ? (
+                        <div className="text-xs text-muted-foreground whitespace-nowrap">
+                          {c.total} com não ativos
+                        </div>
+                      ) : null;
+                    })()}
                   </TableCell>
                   <TableCell className="text-center">
                     <Badge variant={category.is_active ? "default" : "secondary"}>
@@ -537,10 +552,10 @@ export function CategoriesTabContent() {
             <AlertDialogDescription>
               Esta ação não pode ser desfeita. A categoria "{categoryToDelete?.name}" será
               permanentemente eliminada.
-              {productCounts?.[categoryToDelete?.name || ""] && (
+              {deleteOwnTotal > 0 && (
                 <span className="block mt-2 font-medium text-destructive">
-                  Atenção: Esta categoria tem {productCounts[categoryToDelete?.name || ""]}{" "}
-                  produto(s) associado(s).
+                  Atenção: Esta categoria tem {deleteOwnTotal} produto(s) associado(s),
+                  incluindo inativos e arquivados.
                 </span>
               )}
             </AlertDialogDescription>
