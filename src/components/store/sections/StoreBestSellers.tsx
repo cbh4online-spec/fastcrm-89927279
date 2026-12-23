@@ -1,3 +1,4 @@
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
@@ -82,7 +83,7 @@ export function StoreBestSellers({ products, salesCounts, workspaceSlug }: Store
 
                       <div className="aspect-square overflow-hidden bg-muted">
                         {img ? (
-                          <img
+                          <StoreCardImage
                             src={img}
                             alt={product.name}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"

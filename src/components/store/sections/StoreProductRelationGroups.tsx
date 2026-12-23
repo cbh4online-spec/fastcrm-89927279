@@ -7,6 +7,7 @@
  * - Gama superior (up-sell, com a diferença de investimento)
  * - Opções mais acessíveis / equivalentes (down-sell, para nunca perder a venda)
  */
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Link } from "@/lib/router-compat";
 import { Package, Plus, ArrowUpRight, PiggyBank, Check } from "lucide-react";
@@ -72,7 +73,7 @@ function RelationCard({
       >
         <div className="h-32 w-full overflow-hidden rounded-lg bg-muted">
           {item.image ? (
-            <img
+            <StoreCardImage
               src={item.image}
               alt={item.name}
               loading="lazy"

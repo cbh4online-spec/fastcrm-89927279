@@ -1,3 +1,4 @@
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/lib/router-compat";
@@ -88,7 +89,7 @@ export function StoreCheaperAlternatives({
             >
               <span className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border bg-muted">
                 {img ? (
-                  <img src={img} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <StoreCardImage src={img} alt="" loading="lazy" className="h-full w-full object-cover" />
                 ) : (
                   <Package className="m-2 h-6 w-6 text-muted-foreground/40" aria-hidden="true" />
                 )}
@@ -126,7 +127,7 @@ export function StoreCheaperAlternatives({
             >
               <div className="mb-3 aspect-square overflow-hidden rounded-xl bg-muted">
                 {img ? (
-                  <img
+                  <StoreCardImage
                     src={img}
                     alt={p.name}
                     loading="lazy"

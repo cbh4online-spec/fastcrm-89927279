@@ -1,3 +1,4 @@
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useQuery } from "@tanstack/react-query";
@@ -56,7 +57,7 @@ export function StoreCartUpsell({ workspaceSlug }: StoreCartUpsellProps) {
             <div key={p.id} className="flex items-center gap-3 rounded-lg border p-2">
               <div className="h-12 w-12 rounded-md overflow-hidden bg-muted shrink-0">
                 {img ? (
-                  <img src={img} alt={p.name} className="h-full w-full object-cover" />
+                  <StoreCardImage src={img} alt={p.name} className="h-full w-full object-cover" />
                 ) : (
                   <div className="h-full w-full flex items-center justify-center">
                     <Package className="h-5 w-5 text-muted-foreground/30" />

@@ -1,3 +1,4 @@
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useRef, useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
@@ -102,7 +103,7 @@ export function StoreNewArrivals({ products, workspaceSlug }: StoreNewArrivalsPr
                 <div className="relative rounded-2xl overflow-hidden border bg-card transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:border-primary/20">
                   <div className="aspect-square overflow-hidden bg-muted relative">
                     {img ? (
-                      <img
+                      <StoreCardImage
                         src={img}
                         alt={product.name}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"

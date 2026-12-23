@@ -1,3 +1,4 @@
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState } from "react";
@@ -131,7 +132,7 @@ export function StoreBoughtTogether({ productId, categoryId, workspaceId, curren
               <label className="w-28 space-y-1.5 text-center cursor-pointer group">
                 <div className={`relative h-28 w-28 rounded-lg overflow-hidden bg-muted border mx-auto transition-all ${isChecked ? "ring-2 ring-primary border-primary" : "opacity-60"}`}>
                   {img ? (
-                    <img src={img} alt={p.name} className="h-full w-full object-cover" />
+                    <StoreCardImage src={img} alt={p.name} className="h-full w-full object-cover" />
                   ) : (
                     <div className="h-full w-full flex items-center justify-center">
                       <Package className="h-8 w-8 text-muted-foreground/30" />

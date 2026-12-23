@@ -1,3 +1,4 @@
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { Link, useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { useStoreVariantProductIds } from "@/hooks/useProductVariants";
@@ -61,7 +62,7 @@ export function StoreProductListRow({
       <Link to={href} className="shrink-0">
         <div className="h-24 w-24 sm:h-32 sm:w-32 overflow-hidden rounded-xl bg-muted flex items-center justify-center">
           {imageUrl ? (
-            <img src={imageUrl} alt={product.name} loading="lazy" className="h-full w-full object-cover" />
+            <StoreCardImage src={imageUrl} alt={product.name} loading="lazy" className="h-full w-full object-cover" />
           ) : (
             <Package className="h-8 w-8 text-muted-foreground/40" />
           )}

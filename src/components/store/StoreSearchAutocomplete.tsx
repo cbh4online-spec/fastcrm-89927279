@@ -1,3 +1,4 @@
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "@/lib/router-compat";
@@ -196,7 +197,7 @@ export function StoreSearchAutocomplete({ workspaceSlug, onSearch, onClose }: St
                       className="w-full flex items-center gap-3 px-2 py-2 hover:bg-muted rounded-lg transition-colors text-left"
                     >
                       {img ? (
-                        <img src={img} alt="" className="h-10 w-10 rounded-lg object-cover shrink-0" />
+                        <StoreCardImage src={img} alt="" className="h-10 w-10 rounded-lg object-cover shrink-0" />
                       ) : (
                         <div className="h-10 w-10 rounded-lg bg-muted shrink-0" />
                       )}

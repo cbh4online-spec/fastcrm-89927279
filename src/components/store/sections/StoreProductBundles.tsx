@@ -1,3 +1,4 @@
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -140,7 +141,7 @@ export function StoreProductBundles({ productId, workspaceId }: StoreProductBund
                   <li key={p.id} className="flex items-center gap-3 text-sm">
                     <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border bg-muted">
                       {img ? (
-                        <img src={img} alt={p.name} className="h-full w-full object-cover" loading="lazy" />
+                        <StoreCardImage src={img} alt={p.name} className="h-full w-full object-cover" loading="lazy" />
                       ) : (
                         <Package className="m-2 h-6 w-6 text-muted-foreground/40" aria-hidden="true" />
                       )}

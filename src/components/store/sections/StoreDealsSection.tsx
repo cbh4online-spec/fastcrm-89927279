@@ -1,3 +1,4 @@
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useEffect } from "react";
 import { Link } from "@/lib/router-compat";
@@ -69,7 +70,7 @@ export function StoreDealsSection({ products, workspaceSlug }: StoreDealsSection
                 >
                   <div className="relative h-44 w-44 rounded-xl overflow-hidden bg-muted border transition-shadow group-hover:shadow-md">
                     {img ? (
-                      <img src={img} alt={p.name} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
+                      <StoreCardImage src={img} alt={p.name} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
                     ) : (
                       <div className="h-full w-full flex items-center justify-center">
                         <Package className="h-10 w-10 text-muted-foreground/20" />
