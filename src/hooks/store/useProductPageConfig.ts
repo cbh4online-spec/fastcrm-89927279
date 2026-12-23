@@ -15,6 +15,7 @@ import {
   type AttributeFilterModes,
 } from "@/lib/store/attributeFacets";
 import { parseStoreHomeTitle } from "@/lib/store/storeSeoTitle";
+import { readStoreBoot, storeBootTime } from "@/lib/store/storeBoot";
 import { parseFaviconUrl } from "@/lib/store/storeFavicon";
 import {
   COMMUNITY_LOCATIONS,
@@ -31,8 +32,18 @@ const sb = supabase as any;
 
 /** Lê a configuração da ficha de produto (funciona também na loja pública). */
 export function useProductPageConfig(workspaceId?: string) {
+  const boot = readStoreBoot();
+  const booted = !!boot && boot.workspaceId === workspaceId;
   return useQuery({
     queryKey: ["product-page-config", workspaceId],
+    // Na loja, a configuração que veio no HTML vale até chegar a atual.
+    ...(booted
+      ? {
+          initialData: () =>
+            parseProductPageConfig(boot.settings["product_page_config"]),
+          initialDataUpdatedAt: storeBootTime(boot),
+        }
+      : {}),
     enabled: !!workspaceId,
     staleTime: 5 * 60 * 1000,
     queryFn: async (): Promise<ProductPageConfig> => {

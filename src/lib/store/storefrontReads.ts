@@ -1,5 +1,12 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { CategoryNode } from "@/lib/store/categoryTree";
+import {
+  firstSlideImage,
+  readStoreBoot,
+  storeBootTime,
+  type BootImage,
+} from "@/lib/store/storeBoot";
 import { customDomainCandidates, isPlatformHost } from "@/lib/store/storeHost";
 
 /**
@@ -98,6 +105,50 @@ export const publicStoreTemplateQuery = (workspaceId: string | undefined) => ({
   },
 });
 
+export type PublicCategoryRow = CategoryNode & {
+  slug: string | null;
+  description: string | null;
+  position: number | null;
+  image_url: string | null;
+  color: string | null;
+  icon: string | null;
+};
+
+/** Árvore pública (RPC sem campos de custo/admin), limitada ao workspace. */
+const TREE_TTL_MS = 5 * 60 * 1000;
+const treeCache = new Map<
+  string,
+  { at: number; promise: Promise<PublicCategoryRow[]> }
+>();
+
+export async function fetchPublicCategoryTree(
+  workspaceId: string,
+): Promise<PublicCategoryRow[]> {
+  // Partilha a mesma leitura entre menu, filtros e cada página do catálogo
+  // (antes: 1 chamada por consulta). Erros não ficam em cache.
+  const hit = treeCache.get(workspaceId);
+  if (hit && Date.now() - hit.at < TREE_TTL_MS) return hit.promise;
+  const promise = (async () => {
+    const { data, error } = await sb.rpc("get_public_store_category_tree", {
+      p_workspace_id: workspaceId,
+    });
+    if (error) throw error;
+    return ((data || []) as PublicCategoryRow[]).filter(
+      (c) => c.workspace_id === workspaceId,
+    );
+  })();
+  treeCache.set(workspaceId, { at: Date.now(), promise });
+  promise.catch(() => treeCache.delete(workspaceId));
+  return promise;
+}
+
+/** Árvore de categorias da loja: menu, filtros, endereços e contagens leem todos daqui. */
+export const publicCategoryTreeQuery = (workspaceId: string) => ({
+  queryKey: ["store-category-tree-rpc", workspaceId] as const,
+  staleTime: TREE_TTL_MS,
+  queryFn: () => fetchPublicCategoryTree(workspaceId),
+});
+
 /** Texto da loja no endereço (`/store/<slug>/…`) e se é a página inicial dela. */
 export function storefrontFromPath(
   pathname: string,
@@ -111,32 +162,7 @@ export function storefrontFromPath(
   }
 }
 
-/** Imagem do primeiro slide, quando a página inicial publicada a mostra. */
-export function firstSlideImage(
-  template: unknown,
-): { desktop: string; mobile: string } | null {
-  const config = template as { slides?: unknown; sections?: unknown } | null;
-  const slide = Array.isArray(config?.slides) ? config.slides[0] : undefined;
-  const hero = Array.isArray(config?.sections)
-    ? config.sections.find((s) => s?.id === "hero")
-    : undefined;
-  if (!hero || hero.visible === false) return null;
-  const url = (value: unknown) =>
-    typeof value === "string" && /^https:\/\/[^\s\\]+$/.test(value)
-      ? value
-      : "";
-  const mobile = url(slide?.mobileImageUrl);
-  const desktop = url(slide?.imageUrl) || mobile;
-  return desktop ? { desktop, mobile: mobile || desktop } : null;
-}
-
-function preloadImage({
-  desktop,
-  mobile,
-}: {
-  desktop: string;
-  mobile: string;
-}) {
+function preloadImage({ desktop, mobile }: BootImage) {
   const link = document.createElement("link");
   link.rel = "preload";
   link.as = "image";
@@ -148,6 +174,31 @@ function preloadImage({
   document.head.appendChild(link);
 }
 
+/** Põe na cache os dados que vieram no HTML da loja; devolve o workspace, ou null se não vieram. */
+export function seedStorefront(
+  queryClient: QueryClient,
+  hostname: string,
+): string | null {
+  const boot = readStoreBoot();
+  if (!boot) return null;
+  const { workspaceId, slug } = boot;
+  const store: ResolvedStore = { workspaceId, slug };
+  queryClient.setQueryData(customDomainStoreQuery(hostname).queryKey, store);
+  queryClient.setQueryData(resolveStoreQuery(slug).queryKey, store);
+  const updatedAt = storeBootTime(boot);
+  queryClient.setQueryData(
+    publicStoreSettingsQuery(workspaceId).queryKey,
+    boot.settings,
+    { updatedAt },
+  );
+  queryClient.setQueryData(
+    publicStoreTemplateQuery(workspaceId).queryKey,
+    boot.template ?? null,
+    { updatedAt },
+  );
+  return workspaceId;
+}
+
 /**
  * Pede os dados da loja enquanto o código da página ainda está a chegar. Os hooks encontram-nos
  * depois na mesma cache. Uma falha aqui não tem efeito: o hook volta a pedir.
@@ -157,6 +208,11 @@ export async function prefetchStorefront(
   { hostname, pathname }: { hostname: string; pathname: string },
 ): Promise<void> {
   try {
+    const seeded = seedStorefront(queryClient, hostname);
+    if (seeded) {
+      void queryClient.prefetchQuery(publicCategoryTreeQuery(seeded));
+      return;
+    }
     const domainStore = isPlatformHost(hostname)
       ? null
       : queryClient.fetchQuery(customDomainStoreQuery(hostname));
@@ -174,6 +230,7 @@ export async function prefetchStorefront(
     }
     if (!store || !target) return;
     void queryClient.prefetchQuery(publicStoreSettingsQuery(store.workspaceId));
+    void queryClient.prefetchQuery(publicCategoryTreeQuery(store.workspaceId));
     const template = await queryClient.fetchQuery(
       publicStoreTemplateQuery(store.workspaceId),
     );

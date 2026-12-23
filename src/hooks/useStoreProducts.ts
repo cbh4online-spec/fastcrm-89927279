@@ -13,6 +13,16 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  readStoreBoot,
+  STORE_PRODUCT_COLUMNS,
+  storeBootTime,
+} from "@/lib/store/storeBoot";
+import {
+  fetchPublicCategoryTree,
+  publicCategoryTreeQuery,
+  type PublicCategoryRow,
+} from "@/lib/store/storefrontReads";
 import { fetchAllRows, chunk } from "@/lib/supabase/fetchAllRows";
 import {
   descendantIds,
@@ -21,7 +31,6 @@ import {
   visibleChildren,
   visibleRoots,
   visibleCategoryIds,
-  type CategoryNode,
 } from "@/lib/store/categoryTree";
 import { storeCategorySlugs } from "@/lib/store/storeCategoryPath";
 import { groupBrandFacets, type BrandFacet } from "@/lib/store/brandFacets";
@@ -229,43 +238,6 @@ function addMatchedReferences(
         )
       : null,
   }));
-}
-
-type PublicCategoryRow = CategoryNode & {
-  slug: string | null;
-  description: string | null;
-  position: number | null;
-  image_url: string | null;
-  color: string | null;
-  icon: string | null;
-};
-
-/** Árvore pública (RPC sem campos de custo/admin), limitada ao workspace. */
-const TREE_TTL_MS = 5 * 60 * 1000;
-const treeCache = new Map<
-  string,
-  { at: number; promise: Promise<PublicCategoryRow[]> }
->();
-async function fetchPublicCategoryTree(
-  workspaceId: string,
-): Promise<PublicCategoryRow[]> {
-  // Partilha a mesma leitura entre menu, filtros e cada página do catálogo
-  // (antes: 1 chamada por consulta). Erros não ficam em cache.
-  const hit = treeCache.get(workspaceId);
-  if (hit && Date.now() - hit.at < TREE_TTL_MS) return hit.promise;
-  const promise = (async () => {
-    const { data, error } = await (supabase as any).rpc(
-      "get_public_store_category_tree",
-      { p_workspace_id: workspaceId },
-    );
-    if (error) throw error;
-    return ((data || []) as PublicCategoryRow[]).filter(
-      (c) => c.workspace_id === workspaceId,
-    );
-  })();
-  treeCache.set(workspaceId, { at: Date.now(), promise });
-  promise.catch(() => treeCache.delete(workspaceId));
-  return promise;
 }
 
 /** IDs a filtrar: categoria pedida + descendentes (raiz inclui filhos; filho oculto só o seu ramo). */
@@ -818,9 +790,6 @@ export function useStoreAttributeFacets(
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const STORE_PRODUCT_COLUMNS =
-  "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents, brand, mpn, gtin, barcode, main_benefits, features, target_audience, problem_solved, use_cases";
-
 /** Endereço atual de um produto a partir de um endereço anterior; null quando não há. */
 async function currentStoreSlug(
   workspaceId: string,
@@ -838,8 +807,26 @@ export function useStoreProduct(
   productIdOrSlug: string | undefined,
   workspaceId?: string,
 ) {
+  // A ficha que veio no HTML aparece logo; passados 30 s da leitura é pedida de novo (preço e stock).
+  const boot = readStoreBoot();
+  const booted =
+    boot?.product &&
+    boot.workspaceId === workspaceId &&
+    (boot.product["store_slug"] === productIdOrSlug ||
+      boot.product["id"] === productIdOrSlug)
+      ? boot.product
+      : undefined;
   return useQuery({
     queryKey: ["store-product", productIdOrSlug, workspaceId || ""],
+    ...(boot && booted
+      ? {
+          initialData: () =>
+            withDisplayTitles([booted as any])[0] as StoreProduct & {
+              workspace_id: string;
+            },
+          initialDataUpdatedAt: storeBootTime(boot),
+        }
+      : {}),
     queryFn: async () => {
       if (!productIdOrSlug || !workspaceId) return null;
 
@@ -896,10 +883,8 @@ export function usePublicCategoryVisibility(
   workspaceId: string | null | undefined,
 ): Set<string> | undefined {
   const treeQ = useQuery({
-    queryKey: ["store-category-tree-rpc", workspaceId],
-    queryFn: () => fetchPublicCategoryTree(workspaceId!),
+    ...publicCategoryTreeQuery(workspaceId!),
     enabled: !!workspaceId,
-    staleTime: 5 * 60 * 1000,
   });
   return useMemo(
     () =>
@@ -913,10 +898,8 @@ export function usePublicCategoryVisibility(
 /** Categorias da loja tal como a RPC pública as devolve; `undefined` enquanto carrega. */
 export function useStoreCategoryTree(workspaceId: string | null | undefined) {
   return useQuery({
-    queryKey: ["store-category-tree-rpc", workspaceId],
-    queryFn: () => fetchPublicCategoryTree(workspaceId!),
+    ...publicCategoryTreeQuery(workspaceId!),
     enabled: !!workspaceId,
-    staleTime: 5 * 60 * 1000,
   }).data;
 }
 
@@ -925,10 +908,8 @@ export function useStoreCategorySlugs(
   workspaceId: string | null | undefined,
 ): Map<string, string> | undefined {
   const treeQ = useQuery({
-    queryKey: ["store-category-tree-rpc", workspaceId],
-    queryFn: () => fetchPublicCategoryTree(workspaceId!),
+    ...publicCategoryTreeQuery(workspaceId!),
     enabled: !!workspaceId,
-    staleTime: 5 * 60 * 1000,
   });
   return useMemo(
     () =>
@@ -948,10 +929,8 @@ export function useStoreCategoryTreeWithCounts(
   workspaceId: string | undefined,
 ) {
   const treeQ = useQuery({
-    queryKey: ["store-category-tree-rpc", workspaceId],
-    queryFn: () => fetchPublicCategoryTree(workspaceId!),
+    ...publicCategoryTreeQuery(workspaceId!),
     enabled: !!workspaceId,
-    staleTime: 5 * 60 * 1000,
   });
   const rowsQ = useStoreFacetRows(workspaceId, (rows) =>
     rows.filter((r) => r.store_category_id),
@@ -971,10 +950,8 @@ export function useStoreCategoryTreeWithCounts(
 
 export function useStoreCategories(workspaceId: string) {
   const treeQ = useQuery({
-    queryKey: ["store-category-tree-rpc", workspaceId],
-    queryFn: () => fetchPublicCategoryTree(workspaceId),
+    ...publicCategoryTreeQuery(workspaceId!),
     enabled: !!workspaceId,
-    staleTime: 5 * 60 * 1000,
   });
   const rowsQ = useStoreFacetRows(workspaceId, (rows) =>
     rows.filter((r) => r.store_category_id),

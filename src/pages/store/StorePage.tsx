@@ -71,6 +71,7 @@ import {
   storeListPageCount,
   storeListPageUrl,
 } from "@/lib/store/storeListPage";
+import { readStoreBoot } from "@/lib/store/storeBoot";
 import { findMenuCategory } from "@/lib/store/categoryTree";
 import { useStoreTierPricing } from "@/hooks/useStoreTierPricing";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
@@ -134,7 +135,12 @@ export default function StorePage() {
   // A categoria vive no endereço (/categoria/<nome>) — fonte única, suporta links diretos e voltar/avançar.
   // Os endereços antigos (?category=<id>) são reencaminhados mais abaixo.
   const slugCategoryId = useMemo(() => {
-    if (!categorySlug || !categorySlugs) return undefined;
+    if (!categorySlug) return undefined;
+    if (!categorySlugs) {
+      // Enquanto as categorias não chegam, vale a que veio no HTML desta página.
+      const booted = readStoreBoot()?.category;
+      return booted?.slug === categorySlug ? booted.id : undefined;
+    }
     for (const [id, slug] of categorySlugs)
       if (slug === categorySlug) return id;
     return undefined;

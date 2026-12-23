@@ -18,6 +18,13 @@ import { sortRecommended, type RankableProduct } from "../_shared/recommendedRan
 import { parseStoreListPage, STORE_LIST_PAGE_SIZE, storeListPageCount } from "../_shared/storeListPage.ts";
 import { shortenStoreUrls } from "../_shared/storeShortPath.ts";
 import {
+  firstSlideImage,
+  productMainImage,
+  renderStoreBoot,
+  STORE_PRODUCT_COLUMNS,
+  type StoreBoot,
+} from "../_shared/storeBoot.ts";
+import {
   buildCategoryPageMeta,
   buildMissingCategoryMeta,
   buildMissingProductMeta,
@@ -155,6 +162,37 @@ async function loadCategoryProducts(
   return rows;
 }
 
+/**
+ * Definições e template da loja, lidos como visitante, para seguirem no HTML. São um extra: null = a página pede-os.
+ */
+async function loadBoot(store: PageMetaStore): Promise<StoreBoot | null> {
+  if (!store.store_slug) return null;
+  const pub = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
+  const [settings, template] = await Promise.all([
+    pub.from("public_store_settings").select("*").eq("workspace_id", store.workspace_id).maybeSingle(),
+    pub.rpc("get_public_store_template", { p_workspace_id: store.workspace_id }),
+  ]);
+  if (settings.error || template.error || !settings.data) {
+    console.error("[store-page-meta] dados iniciais", (settings.error ?? template.error)?.message ?? "sem definições");
+    return null;
+  }
+  return {
+    at: Date.now(),
+    workspaceId: store.workspace_id,
+    slug: store.store_slug,
+    settings: settings.data as Record<string, unknown>,
+    template: template.data ?? null,
+  };
+}
+
+/** Ficha completa, com as colunas que a página de produto pede. */
+async function loadBootProduct(id: string): Promise<Record<string, unknown> | undefined> {
+  const pub = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
+  const { data, error } = await pub.from("public_store_products").select(STORE_PRODUCT_COLUMNS).eq("id", id).maybeSingle();
+  if (error) console.error("[store-page-meta] ficha inicial", id, error.message);
+  return (data ?? undefined) as Record<string, unknown> | undefined;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "GET") return json({ error: "method not allowed" }, 405);
@@ -188,6 +226,10 @@ Deno.serve(async (req) => {
     const route = parseStorePagePath(path, store);
     if (!route) return json({ error: "not a store page" }, 404, "public, max-age=600, s-maxage=600");
 
+    // Corre ao mesmo tempo que as leituras da página e nunca a faz falhar.
+    const bootLoading = loadBoot(store).catch(() => null);
+    let bootCategory: StoreBoot["category"];
+    let bootProduct: Promise<Record<string, unknown> | undefined> | undefined;
     let meta: StorePageMeta | null = null;
     let redirect: string | null = null;
     if (route.kind === "product") {
@@ -225,6 +267,7 @@ Deno.serve(async (req) => {
         if (prefixError) throw prefixError;
         if (matches?.length === 1) product = matches[0] as PageMetaProduct;
       }
+      if (product) bootProduct = loadBootProduct(product.id).catch(() => undefined);
       if (product && !product.short_description?.trim() && !product.seo_description?.trim()) {
         // Sem descrição própria, a ficha usa a descrição curta do AI Commerce (se estiver ativo).
         const { data: ai } = await pub
@@ -246,7 +289,10 @@ Deno.serve(async (req) => {
         ? await categoryMeta(admin, store, categories, id, parseStoreListPage(parsed.data.page))
         : null;
       meta ??= buildMissingCategoryMeta(store, route.slug);
-      if (id) redirect = storePageRedirect(store, path, route, slug);
+      if (id) {
+        redirect = storePageRedirect(store, path, route, slug);
+        bootCategory = { id, slug };
+      }
     } else {
       const categories = route.kind === "store" ? await loadCategories(admin, store.workspace_id) : [];
       // Endereço antigo (?category=<id>): a página é a da categoria, no endereço novo.
@@ -263,10 +309,22 @@ Deno.serve(async (req) => {
     const visible = (text: string) =>
       short && origin && store.store_slug ? shortenStoreUrls(text, origin, store.store_slug) : text;
 
+    // Os dados iniciais só vão nas páginas que existem; um redirecionamento não os usa.
+    const boot = meta.status || redirect ? null : await bootLoading;
+    let bootHead = "";
+    if (boot) {
+      const product = await bootProduct;
+      if (bootCategory) boot.category = bootCategory;
+      if (product) boot.product = product;
+      const image =
+        route.kind === "store" ? firstSlideImage(boot.template) : route.kind === "product" ? productMainImage(product) : null;
+      bootHead = "\n" + renderStoreBoot(boot, image);
+    }
+
     return json(
       {
         siteName: meta.siteName,
-        head: visible(renderStorePageHead(meta)),
+        head: visible(renderStorePageHead(meta)) + bootHead,
         body: visible(renderStorePageBody(meta)),
         ...(meta.status ? { status: meta.status } : {}),
         ...(redirect ? { redirect } : {}),

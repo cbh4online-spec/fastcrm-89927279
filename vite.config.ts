@@ -11,6 +11,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 
 import { apiContractPlugin } from "./scripts/api-contract";
+import { storeChunksPlugin } from "./scripts/store-chunks";
 
 export default defineConfig({
   tanstackStart: {
@@ -21,7 +22,8 @@ export default defineConfig({
   vite: {
     // Keeps supabase/functions/mcp/index.ts generated from src/lib/mcp (the MCP server stays an edge function).
     // apiContractPlugin gera o cliente da app móvel (expo/lib/api.gen.ts) a partir de src/routes/api/public.
-    plugins: [mcpPlugin(), apiContractPlugin()],
+    // storeChunksPlugin junta o código das páginas da loja em poucos ficheiros.
+    plugins: [mcpPlugin(), apiContractPlugin(), storeChunksPlugin()],
     build: {
       // The app has thousands of modules. Calculating gzip sizes for every chunk
       // can exhaust the memory available in Lovable's production builder.
