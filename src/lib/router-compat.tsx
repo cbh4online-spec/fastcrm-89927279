@@ -33,11 +33,12 @@ function parseTo(to: string): {
 } {
   const [beforeHash = "", hashStr] = (to ?? "").split("#");
   const [pathname, searchStr] = beforeHash.split("?");
+  const search = searchStr ? searchParamsToObject(new URLSearchParams(searchStr)) : undefined;
   return {
     // react-router keeps the current path for search-only ("?a=1") and
     // hash-only ("#section") targets; TanStack's "." means current route.
     pathname: pathname || ".",
-    ...(searchStr ? { search: searchParamsToObject(new URLSearchParams(searchStr)) } : {}),
+    ...(search ? { search } : {}),
     ...(hashStr ? { hash: hashStr } : {}),
   };
 }
