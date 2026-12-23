@@ -41,6 +41,7 @@ import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 import { useStoreBusinessPage } from "@/hooks/store/useStoreBusinessPage";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
+import { StoreCommunityMenuButton } from "@/components/store/StoreCommunity";
 import { StoreThemeToggle } from "@/components/store/theme/StoreThemeToggle";
 
 interface StoreHeaderProps {
@@ -327,6 +328,9 @@ export function StoreHeader({
               </Link>
             </Button>
           )}
+          <div className="hidden lg:block">
+            <StoreCommunityMenuButton workspaceId={resolvedWorkspaceId} />
+          </div>
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2">
@@ -369,6 +373,10 @@ export function StoreHeader({
               </motion.div>
             )}
           </AnimatePresence>
+
+          <div className="lg:hidden">
+            <StoreCommunityMenuButton workspaceId={resolvedWorkspaceId} />
+          </div>
 
           {/* Loyalty Points Badge */}
           <StoreLoyaltyWidget

@@ -35,6 +35,7 @@ import { StoreStickyAddToCart } from "@/components/store/StoreStickyAddToCart";
 import { StoreMobileConversionBar } from "@/components/store/StoreMobileConversionBar";
 import { StoreOfferCountdown } from "@/components/store/StoreOfferCountdown";
 import { StoreAddToCartAnimation } from "@/components/store/StoreAddToCartAnimation";
+import { StoreCommunityInvite } from "@/components/store/StoreCommunity";
 import { StoreFooter } from "@/components/store/StoreFooter";
 import { StoreCookieConsent } from "@/components/store/StoreCookieConsent";
 import { PriceHistoryChart } from "@/components/store/PriceHistoryChart";
@@ -1670,6 +1671,12 @@ export default function StoreProductPage() {
                     }
                   />
                 )}
+
+                {/* 6. Convite para a comunidade, fora da caixa de compra */}
+                <StoreCommunityInvite
+                  workspaceId={(product as any).workspace_id}
+                  location="product_page"
+                />
               </motion.div>
             </div>
 
