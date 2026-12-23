@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-C0FnF6B9.js";import{t}from"./createLucideIcon-CfDPpiQ9.js";var n=e({__iconNode:()=>r,default:()=>i}),r=[[`path`,{d:`M6 4v6a6 6 0 0 0 12 0V4`,key:`9kb039`}],[`line`,{x1:`4`,x2:`20`,y1:`20`,y2:`20`,key:`nun2al`}]],i=t(`underline`,r);export{n,i as t};

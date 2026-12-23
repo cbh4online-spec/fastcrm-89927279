@@ -1,0 +1,1 @@
+import{i as e}from"./router-compat-DdMfICT6.js";import{t}from"./jsx-runtime-BdxMnOeJ.js";import{t as n}from"./StoreCartContext-x0RMN5k7.js";var r=t();function i(){return(0,r.jsx)(n,{children:(0,r.jsx)(e,{})})}export{i as component};

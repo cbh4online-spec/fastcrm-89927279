@@ -1,0 +1,1 @@
+var e=`/assets/fastcrm-logo-CR3UgbWb.png`,t=`/assets/fastcrm-mark-DsOAefKF.png`;export{e as n,t};

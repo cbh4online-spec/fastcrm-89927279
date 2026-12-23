@@ -1,0 +1,1 @@
+import{i as e}from"./getTimezoneOffsetInMilliseconds-D2gsvv-r.js";import{t}from"./constructNow-yz8JAqzz.js";import{t as n}from"./isSameDay-CKNQE4qr.js";function r(r,i){return n(e(i?.in||r,r),t(i?.in||r))}export{r as t};

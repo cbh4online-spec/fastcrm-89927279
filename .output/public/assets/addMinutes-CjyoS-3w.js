@@ -1,0 +1,1 @@
+import{n as e,s as t}from"./getTimezoneOffsetInMilliseconds-D2gsvv-r.js";function n(n,r,i){let a=e(n,i?.in);return a.setTime(a.getTime()+r*t),a}export{n as t};

@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-BdxMnOeJ.js";import{t}from"./DashboardLayout-BTdfS7Pz.js";import{t as n}from"./GrowthInsightsModule-BzSMomIZ.js";var r=e();function i(){return(0,r.jsx)(t,{children:(0,r.jsx)(`div`,{className:`p-6`,children:(0,r.jsx)(n,{})})})}export{i as default};

@@ -1,0 +1,1 @@
+import{o as e}from"./rolldown-runtime-C0FnF6B9.js";import{t}from"./react-eq8zrF0J.js";var n=e(t(),1),r=globalThis?.document?n.useLayoutEffect:()=>{},i=Object.defineProperty,a=(e,t)=>i(e,`name`,{value:t,configurable:!0});function o(e,t){}a(o,`warning`);export{r as n,o as t};

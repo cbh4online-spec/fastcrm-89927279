@@ -1,0 +1,1 @@
+import{t as e}from"./useAIUsage-yShfbS4X.js";function t(t){let{plan:n,isAtLimit:r}=e(),i=t,a=i===`agent`||i===`heavy`&&n===`growth`||r&&i!==`agent`,o=t===`agent`?.25:t===`heavy`?.05:0;return{canRun:n!==`free`&&(!r||a),isOverage:a,overagePrice:o,showUpgrade:n===`free`||r&&!a,overageLabel:o>0?`Esta acção custa €${o.toFixed(2)}`:void 0}}export{t};

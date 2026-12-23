@@ -1,0 +1,1 @@
+import{o as e}from"./rolldown-runtime-C0FnF6B9.js";import{t}from"./react-eq8zrF0J.js";var n=e(t(),1);function r(){return(0,n.useEffect)(()=>{let{search:e,hash:t}=window.location;window.location.replace(`/a-quem-ligar/index.html${e}${t}`)},[]),null}export{r as default};

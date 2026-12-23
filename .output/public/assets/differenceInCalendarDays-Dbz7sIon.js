@@ -1,0 +1,1 @@
+import{a as e,r as t,t as n}from"./getTimezoneOffsetInMilliseconds-D2gsvv-r.js";import{t as r}from"./startOfDay-BUHJeM3B.js";function i(i,a,o){let[s,c]=t(o?.in,i,a),l=r(s),u=r(c),d=+l-n(l),f=+u-n(u);return Math.round((d-f)/e)}export{i as t};

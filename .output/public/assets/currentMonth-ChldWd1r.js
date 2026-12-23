@@ -1,0 +1,1 @@
+function e(e=new Date){let t=new Intl.DateTimeFormat(`en-CA`,{timeZone:`Europe/Lisbon`,year:`numeric`,month:`2-digit`}).formatToParts(e);return`${t.find(e=>e.type===`year`).value}-${t.find(e=>e.type===`month`).value}`}function t(t,n=new Date){return!!t&&t.slice(0,7)===e(n)}export{e as n,t};

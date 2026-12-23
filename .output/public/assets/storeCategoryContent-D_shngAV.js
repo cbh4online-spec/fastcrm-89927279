@@ -1,0 +1,4 @@
+var e=1e4,t=e=>typeof e==`string`?e.replace(/\s+/g,` `).trim():``;function n(e){return/^https:\/\/[^\s"'<>\\]+$/i.test(e)||/^\/(?![/\\])[^\s"'<>\\]*$/.test(e)}function r(e){let t=[],r=0,i=(e,n)=>{e&&t.push(n?{text:e,href:n}:{text:e})};for(let t of e.matchAll(/\[([^[\]]+)\]\(([^()\s]+)\)/g))i(e.slice(r,t.index)),i(t[1],n(t[2])?t[2]:void 0),r=t.index+t[0].length;return i(e.slice(r)),t}function i(e){return Array.isArray(e)?e.map(e=>({question:t(e?.question),answer:t(e?.answer)})).filter(e=>e.question&&e.answer).slice(0,12):[]}function a(n,a){let o=(typeof n==`string`?n.slice(0,e):``).replace(/\r\n?/g,`
+`).replace(/^(##[ \t].*)$/gm,`
+$1
+`).split(/\n\s*\n/).map(t).filter(Boolean).map(e=>e.startsWith(`## `)?{type:`heading`,parts:r(e.slice(3))}:{type:`paragraph`,parts:r(e)}),s=i(a).map(e=>({question:e.question,answer:r(e.answer)}));return o.length||s.length?{blocks:o,faq:s}:null}export{a as n,i as r,e as t};

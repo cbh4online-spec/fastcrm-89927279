@@ -1,0 +1,1 @@
+import{r as e,s as t}from"./router-compat-DdMfICT6.js";import{t as n}from"./jsx-runtime-BdxMnOeJ.js";var r=n();function i(){let{workspaceSlug:n,pageSlug:i}=t();return(0,r.jsx)(e,{to:`/p/${n}/${i}${window.location.search}`,replace:!0})}function a(){return(0,r.jsx)(i,{})}export{a as component};

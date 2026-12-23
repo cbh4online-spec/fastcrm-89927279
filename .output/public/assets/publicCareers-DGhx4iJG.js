@@ -1,0 +1,1 @@
+var e=`fastcrm`,t={[e]:`metodopare`},n={metodopare:e};function r(e){if(!e)return e;let n=e.trim().toLowerCase();return t[n]??n}function i(e){let t=r(e);return t&&(n[t]??t)}function a(e,t){let n=i(e);return n?t?`/careers/${n}/${t}`:`/careers/${n}`:null}export{a as n,r,e as t};

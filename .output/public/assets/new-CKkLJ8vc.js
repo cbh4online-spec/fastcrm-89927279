@@ -1,0 +1,1 @@
+import{a as e,r as t}from"./router-compat-DdMfICT6.js";import{t as n}from"./jsx-runtime-BdxMnOeJ.js";var r=n();function i(){let{search:n}=e(),i=new URLSearchParams(n);return i.set(`new`,`1`),(0,r.jsx)(t,{to:`/dashboard/proposals?${i.toString()}`,replace:!0})}function a(){return(0,r.jsx)(i,{})}export{a as component};

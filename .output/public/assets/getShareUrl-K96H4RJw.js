@@ -1,0 +1,1 @@
+function e(e,t){return`https://eumnfkccyvlyoyjchiwe.supabase.co/functions/v1/og-proxy?type=${encodeURIComponent(e)}&slug=${encodeURIComponent(t)}`}export{e as t};

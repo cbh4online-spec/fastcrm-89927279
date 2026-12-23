@@ -25,14 +25,27 @@ import {
 
 // ---------- shared URL parsing ----------
 
-function parseTo(to: string): { pathname: string; search?: Record<string, string> | undefined; hash?: string | undefined } {
+/**
+ * TanStack writes the string "2" as ?page=%222%22 (quoted, because it parses numbers back).
+ * react-router writes ?page=2, so plain whole numbers go in as numbers.
+ */
+export function searchParamsToObject(params: URLSearchParams): Record<string, string | number> {
+  const out: Record<string, string | number> = {};
+  params.forEach((value, key) => {
+    const n = Number(value);
+    out[key] = value !== "" && Number.isSafeInteger(n) && String(n) === value ? n : value;
+  });
+  return out;
+}
+
+function parseTo(to: string): { pathname: string; search?: Record<string, string | number> | undefined; hash?: string | undefined } {
   const [beforeHash = "", hashStr] = (to ?? "").split("#");
   const [pathname, searchStr] = beforeHash.split("?");
   return {
     // react-router keeps the current path for search-only ("?a=1") and
     // hash-only ("#section") targets; TanStack's "." means current route.
     pathname: pathname || ".",
-    ...(searchStr ? { search: Object.fromEntries(new URLSearchParams(searchStr)) } : {}),
+    ...(searchStr ? { search: searchParamsToObject(new URLSearchParams(searchStr)) } : {}),
     ...(hashStr ? { hash: hashStr } : {}),
   };
 }
@@ -111,11 +124,9 @@ export function useSearchParams(): [URLSearchParams, (init: URLSearchParams | Re
           : init instanceof URLSearchParams
             ? init
             : new URLSearchParams(init);
-      const searchObj: Record<string, string> = {};
-      next.forEach((v, k) => { searchObj[k] = v; });
       nav({
         to: live.pathname,
-        search: searchObj as never,
+        search: searchParamsToObject(next) as never,
         ...(opts?.replace !== undefined ? { replace: opts.replace } : {}),
       });
     },

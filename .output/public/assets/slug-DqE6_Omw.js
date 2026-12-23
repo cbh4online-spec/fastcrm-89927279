@@ -1,0 +1,1 @@
+import{o as e}from"./rolldown-runtime-C0FnF6B9.js";import{t}from"./slugify-2xYUBdj0.js";var n=e(t(),1);function r(e,t=70){let r=(0,n.default)(e||``,{lower:!0,strict:!0,locale:`pt`});if(!t||r.length<=t)return r;let i=r.slice(0,t),a=i.lastIndexOf(`-`);return(a>20?i.slice(0,a):i).replace(/-+$/,``)}export{r as t};

@@ -1,0 +1,1 @@
+import{i as e,n as t,o as n}from"./getTimezoneOffsetInMilliseconds-D2gsvv-r.js";function r(n,r,i){return e(i?.in||n,+t(n)+r)}function i(e,t,i){return r(e,t*n,i)}export{i as t};

@@ -1,0 +1,1 @@
+import{n as e}from"./client-_Qo19q-s.js";import{t}from"./useQuery-DwNKc1Nr.js";import{r as n}from"./WorkspaceContext-CMWLmykG.js";function r(){let{currentWorkspace:r}=n(),i=r?.id;return t({queryKey:[`sj-import-is-manager`,i],enabled:!!i,staleTime:6e4,queryFn:async()=>{let{data:t,error:n}=await e.rpc(`sj_import_is_manager`,{_workspace_id:i});return!n&&t===!0}})}export{r as t};

@@ -1,0 +1,1 @@
+function e(e){let t=String(e??``).replace(/\D/g,``);if(t.startsWith(`00`)&&(t=t.slice(2)),t.length<6)return[];let n=new Set([t]);t.length===9&&/^[239]/.test(t)&&n.add(`351${t}`),t.startsWith(`351`)&&t.length===12&&n.add(t.slice(3));let r=new Set;for(let e of n)r.add(e),r.add(`+${e}`);return[...r]}export{e as t};

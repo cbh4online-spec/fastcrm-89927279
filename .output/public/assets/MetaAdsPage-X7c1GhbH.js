@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-BdxMnOeJ.js";import{AdsResultsContent as t}from"./AdsResultsPage-D4bK_okd.js";import{t as n}from"./MetaModuleLayout-BI50JPcc.js";var r=e();function i(){return(0,r.jsx)(n,{children:(0,r.jsx)(t,{})})}export{i as default};

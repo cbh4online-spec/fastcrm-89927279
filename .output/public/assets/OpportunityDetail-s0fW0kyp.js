@@ -1,0 +1,1 @@
+import{s as e}from"./router-compat-DdMfICT6.js";import{t}from"./jsx-runtime-BdxMnOeJ.js";import{t as n}from"./DashboardLayout-BTdfS7Pz.js";import{OpportunityDetailPage as r}from"./OpportunityDetailPage-BA0iY-qN.js";var i=t();function a(){let{id:t}=e();return(0,i.jsx)(n,{children:(0,i.jsx)(r,{opportunityId:t})})}export{a as default};

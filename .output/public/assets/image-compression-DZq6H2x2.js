@@ -1,0 +1,1 @@
+import{t as e}from"./browser-image-compression-BlvW9mY3.js";var t={maxSizeMB:1,maxWidthOrHeight:1920,useWebWorker:!0,fileType:`image/jpeg`};async function n(n,r){return e(n,{...t,...r})}export{n as t};

@@ -1,0 +1,41 @@
+# FastCRM — robots.txt
+# Política: permitir todos os crawlers tradicionais e bots de IA (citação + treino)
+
+# Um só grupo: um grupo próprio por bot anularia os Disallow abaixo.
+User-agent: *
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Twitterbot
+User-agent: facebookexternalhit
+User-agent: LinkedInBot
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-Web
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: Amazonbot
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /auth
+Disallow: /reset-password
+Disallow: /checkout
+Disallow: /api/
+
+# Sitemaps
+Sitemap: https://fastcrm.metodopare.ai/sitemap.xml
+Sitemap: https://fastcrm.metodopare.ai/sitemap-dynamic.xml
+
+# Recursos para sistemas de IA (GEO)
+# https://fastcrm.metodopare.ai/llms.txt
+# https://fastcrm.metodopare.ai/llm.txt
+# https://fastcrm.metodopare.ai/llm.html

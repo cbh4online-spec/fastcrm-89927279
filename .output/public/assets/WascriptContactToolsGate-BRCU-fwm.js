@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-BdxMnOeJ.js";import{n as t,t as n}from"./WascriptContactTools-BmtASOtH.js";var r=e();function i({phone:e}){let{status:i}=t();return!e||e.replace(/\D/g,``).length<9||!i.data?.connected?null:(0,r.jsx)(n,{phone:e},e)}export{i as t};

@@ -1,0 +1,1 @@
+import{r as e,s as t}from"./router-compat-DdMfICT6.js";import{t as n}from"./jsx-runtime-BdxMnOeJ.js";var r=n();function i(){let{id:n}=t();return(0,r.jsx)(e,{to:n?`/dashboard/products?product=${encodeURIComponent(n)}`:`/dashboard/products`,replace:!0})}function a(){return(0,r.jsx)(i,{})}export{a as component};
