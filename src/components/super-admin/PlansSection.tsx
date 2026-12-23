@@ -582,7 +582,7 @@ export function PlansSection() {
                                         ...prev,
                                         [plan]: { ...prev[plan], limit_value: isUnlimited ? 0 : -1 },
                                       }))}
-                                      className={`text-[10px] px-1.5 py-0.5 rounded ${isUnlimited ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"}`}
+                                      className={`text-[10px] px-1.5 py-0.5 rounded-xs ${isUnlimited ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"}`}
                                     >
                                       {isUnlimited ? "∞ Ilimitado" : "Ilimitado?"}
                                     </button>
@@ -695,18 +695,18 @@ export function PlansSection() {
                                 type="number"
                                 value={isUnlimited ? "" : (val.limit_value ?? 0)}
                                 disabled={isUnlimited}
-                                onChange={(e) => setEditBuffer((prev) => ({
+                                onChange={(e) => setEditBuffer(((prev: any) => ({
                                   ...prev,
                                   [key]: { ...prev[key], limit_value: parseInt(e.target.value) || 0 },
-                                }))}
+                                })) as never)}
                                 className="h-9"
                               />
                               <button
-                                onClick={() => setEditBuffer((prev) => ({
+                                onClick={() => setEditBuffer(((prev: any) => ({
                                   ...prev,
                                   [key]: { ...prev[key], limit_value: isUnlimited ? 0 : -1 },
-                                }))}
-                                className={`shrink-0 text-xs px-2 py-1 rounded border ${isUnlimited ? "bg-primary/10 text-primary border-primary/30" : "text-muted-foreground border-border hover:border-primary/30"}`}
+                                })) as never)}
+                                className={`shrink-0 text-xs px-2 py-1 rounded-xs border ${isUnlimited ? "bg-primary/10 text-primary border-primary/30" : "text-muted-foreground border-border hover:border-primary/30"}`}
                               >
                                 ∞
                               </button>
@@ -735,10 +735,10 @@ export function PlansSection() {
                               <Label>{getLabel(key)}</Label>
                               <Switch
                                 checked={val.enabled}
-                                onCheckedChange={(checked) => setEditBuffer((prev) => ({
+                                onCheckedChange={(checked) => setEditBuffer(((prev: any) => ({
                                   ...prev,
                                   [key]: { ...prev[key], enabled: checked },
-                                }))}
+                                })) as never)}
                               />
                             </div>
                           );
@@ -768,10 +768,10 @@ export function PlansSection() {
                             </div>
                             <Switch
                               checked={val.enabled}
-                              onCheckedChange={(checked) => setEditBuffer((prev) => ({
+                              onCheckedChange={(checked) => setEditBuffer(((prev: any) => ({
                                 ...prev,
                                 [key]: { ...prev[key], enabled: checked },
-                              }))}
+                              })) as never)}
                             />
                           </div>
                         );
@@ -892,7 +892,7 @@ export function PlansSection() {
                       const suggested = val as number;
                       const changed = current !== suggested;
                       return (
-                        <div key={key} className={`p-2 rounded border ${changed ? "border-primary/40 bg-primary/5" : "border-border"}`}>
+                        <div key={key} className={`p-2 rounded-xs border ${changed ? "border-primary/40 bg-primary/5" : "border-border"}`}>
                           <div className="text-muted-foreground">{getLabel(key)}</div>
                           <div className="font-mono font-medium">
                             {changed && current !== null && current !== undefined && (

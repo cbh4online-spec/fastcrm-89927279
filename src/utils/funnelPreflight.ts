@@ -10,13 +10,13 @@ export interface PreflightItem {
 }
 
 interface FunnelData {
-  slug?: string;
-  consent_required?: boolean;
-  consent_text?: string;
-  privacy_policy_url?: string;
-  seo_title?: string;
-  seo_description?: string;
-  og_image_url?: string;
+  slug?: string | undefined;
+  consent_required?: boolean | undefined;
+  consent_text?: string | undefined;
+  privacy_policy_url?: string | undefined;
+  seo_title?: string | undefined;
+  seo_description?: string | undefined;
+  og_image_url?: string | undefined;
 }
 
 interface StepData {
@@ -56,7 +56,7 @@ export function runFunnelPreflight(funnel: FunnelData, steps: StepData[]): Prefl
   for (const step of steps) {
     if (FORM_STEP_TYPES.includes(step.step_type)) {
       const content = step.content || {};
-      const formFields = content.form_fields as unknown[];
+      const formFields = content["form_fields"] as unknown[];
       if (!formFields || !Array.isArray(formFields) || formFields.length === 0) {
         errors.push({
           code: "form_empty",
@@ -67,7 +67,7 @@ export function runFunnelPreflight(funnel: FunnelData, steps: StepData[]): Prefl
 
     // Empty content check
     const content = step.content || {};
-    if (!content.headline && !content.body && !content.form_fields) {
+    if (!content["headline"] && !content["body"] && !content["form_fields"]) {
       warnings.push({
         code: "step_empty",
         message: `Step "${step.name}" não tem conteúdo (título, corpo ou formulário).`,

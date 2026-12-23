@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAskAI } from "./useAskAI";
 import { useIntelligencePanel } from "./useIntelligencePanel";
 import { supabase } from "@/integrations/supabase/client";
@@ -49,11 +49,11 @@ export interface SlashCommandResult {
   command: string;
   title: string;
   content: string;
-  data?: Record<string, unknown>;
+  data?: Record<string, unknown> | undefined;
   loading: boolean;
-  type?: "brief" | "text"; // structured type for rendering
-  items?: any[];
-  actions?: any[];
+  type?: "brief" | "text" | undefined; // structured type for rendering
+  items?: any[] | undefined;
+  actions?: any[] | undefined;
 }
 
 // Map of slash command IDs to their ask-fastcrm question strings
@@ -141,19 +141,19 @@ export function useSlashCommands() {
       switch (command.id) {
         // === /ceo → CEO Copilot executive summary ===
         case "ceo": {
-          const r = await callAskFastCRM(SLASH_TO_QUESTION.ceo, command, "🧠");
+          const r = await callAskFastCRM(SLASH_TO_QUESTION["ceo"]!, command, "🧠");
           setResult(r);
           break;
         }
         // === /revenue → Revenue Radar ===
         case "revenue": {
-          const r = await callAskFastCRM(SLASH_TO_QUESTION.revenue, command, "💰");
+          const r = await callAskFastCRM(SLASH_TO_QUESTION["revenue"]!, command, "💰");
           setResult(r);
           break;
         }
         // === /flight → Flight Control ===
         case "flight": {
-          const r = await callAskFastCRM(SLASH_TO_QUESTION.flight, command, "🛫");
+          const r = await callAskFastCRM(SLASH_TO_QUESTION["flight"]!, command, "🛫");
           setResult(r);
           break;
         }
@@ -164,7 +164,7 @@ export function useSlashCommands() {
             const r = await callAskFastCRM(`definir meta: ${args}`, command, "🎯");
             setResult(r);
           } else {
-            const r = await callAskFastCRM(SLASH_TO_QUESTION.metas, command, "🎯");
+            const r = await callAskFastCRM(SLASH_TO_QUESTION["metas"]!, command, "🎯");
             setResult(r);
           }
           break;
@@ -207,45 +207,45 @@ export function useSlashCommands() {
           break;
         }
         case "leads": {
-          const r = await callAskFastCRM(SLASH_TO_QUESTION.leads, command, "👥");
+          const r = await callAskFastCRM(SLASH_TO_QUESTION["leads"]!, command, "👥");
           setResult(r);
           break;
         }
         case "pipeline":
         case "resumir-pipeline": {
-          const r = await callAskFastCRM(SLASH_TO_QUESTION.pipeline, command, "📊");
+          const r = await callAskFastCRM(SLASH_TO_QUESTION["pipeline"]!, command, "📊");
           setResult(r);
           break;
         }
         case "drift": {
-          const r = await callAskFastCRM(SLASH_TO_QUESTION.drift, command, "⚠️");
+          const r = await callAskFastCRM(SLASH_TO_QUESTION["drift"]!, command, "⚠️");
           setResult(r);
           break;
         }
         case "risk": {
-          const r = await callAskFastCRM(SLASH_TO_QUESTION.risk, command, "🔴");
+          const r = await callAskFastCRM(SLASH_TO_QUESTION["risk"]!, command, "🔴");
           setResult(r);
           break;
         }
         case "stalled": {
-          const r = await callAskFastCRM(SLASH_TO_QUESTION.stalled, command, "⏸️");
+          const r = await callAskFastCRM(SLASH_TO_QUESTION["stalled"]!, command, "⏸️");
           setResult(r);
           break;
         }
         case "priorities":
         case "prioridades": {
-          const r = await callAskFastCRM(SLASH_TO_QUESTION.priorities, command, "🎯");
+          const r = await callAskFastCRM(SLASH_TO_QUESTION["priorities"]!, command, "🎯");
           setResult(r);
           break;
         }
         case "tarefas":
         case "criar-followup": {
-          const r = await callAskFastCRM(SLASH_TO_QUESTION.tarefas, command, "✅");
+          const r = await callAskFastCRM(SLASH_TO_QUESTION["tarefas"]!, command, "✅");
           setResult(r);
           break;
         }
         case "kernel": {
-          const r = await callAskFastCRM(SLASH_TO_QUESTION.kernel, command, "🧠");
+          const r = await callAskFastCRM(SLASH_TO_QUESTION["kernel"]!, command, "🧠");
           setResult(r);
           break;
         }

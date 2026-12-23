@@ -188,7 +188,7 @@ export function CTAV2() {
   );
 }
 
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { FastCRMLogo } from "@/components/brand/FastCRMLogo";
 
 export function FooterV2() {
@@ -224,6 +224,7 @@ export function FooterV2() {
             <li><Link to="/sobre" className="hover:text-brand">Sobre</Link></li>
             <li><Link to="/contacto" className="hover:text-brand">Contacto</Link></li>
             <li><Link to="/auth" className="hover:text-brand">Entrar</Link></li>
+            <li><Link to="/auth?plano=grow" className="hover:text-brand">Experimentar 14 dias grátis</Link></li>
             <li><Link to="/contacto?tipo=demo" className="hover:text-brand">Agendar demonstração</Link></li>
           </ul>
         </div>

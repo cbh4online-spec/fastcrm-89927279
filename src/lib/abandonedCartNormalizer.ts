@@ -48,8 +48,8 @@ export function isExpiredStatus(status: string): boolean {
 // ─── Status Resolver ─────────────────────────────────────────
 /** Given raw fields from different table schemas, resolve to a canonical status */
 export function resolveRecoveryStatus(row: {
-  recovery_status?: string;
-  outreach_status?: string;
+  recovery_status?: string | undefined;
+  outreach_status?: string | undefined;
 }): string {
   return row.outreach_status || row.recovery_status || "pending";
 }
@@ -59,7 +59,7 @@ export function getRecoveryStatusLabel(status: string) {
 }
 
 export function getOutreachStatusLabel(status: string) {
-  return OUTREACH_STATUS_LABELS[status] || OUTREACH_STATUS_LABELS.pending;
+  return OUTREACH_STATUS_LABELS[status] || OUTREACH_STATUS_LABELS["pending"];
 }
 
 // ─── Normalised Cart Shape ───────────────────────────────────

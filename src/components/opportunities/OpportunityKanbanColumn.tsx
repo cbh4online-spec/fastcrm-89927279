@@ -37,17 +37,17 @@ interface OpportunityKanbanColumnProps {
   stage: PipelineStage;
   opportunities: Opportunity[];
   onMoveOpportunity: (oppId: string, stageId: string, probability: number) => void;
-  onOpportunityClick?: (opportunity: Opportunity) => void;
-  onCreateOpportunity?: (stageId: string) => void;
-  onEditOpportunity?: (opportunity: Opportunity) => void;
-  onDeleteOpportunity?: (opportunity: Opportunity) => void;
+  onOpportunityClick?: ((opportunity: Opportunity) => void) | undefined;
+  onCreateOpportunity?: ((stageId: string) => void) | undefined;
+  onEditOpportunity?: ((opportunity: Opportunity) => void) | undefined;
+  onDeleteOpportunity?: ((opportunity: Opportunity) => void) | undefined;
   draggedId: string | null;
   onDragStart: (oppId: string) => void;
   onDragEnd: () => void;
-  scoresMap?: Map<string, DealScore>;
-  healthMap?: Map<string, CompactDealIntelligence>;
-  allStages?: PipelineStage[];
-  membersMap?: Map<string, WorkspaceMember["profile"]>;
+  scoresMap?: Map<string, DealScore> | undefined;
+  healthMap?: Map<string, CompactDealIntelligence> | undefined;
+  allStages?: PipelineStage[] | undefined;
+  membersMap?: Map<string, WorkspaceMember["profile"]> | undefined;
 }
 
 export const OpportunityKanbanColumn = memo(function OpportunityKanbanColumn({
@@ -118,7 +118,7 @@ export const OpportunityKanbanColumn = memo(function OpportunityKanbanColumn({
   return (
     <motion.div
       className={cn(
-        "flex-shrink-0 w-80 flex flex-col rounded-lg bg-muted/30 border border-border",
+        "shrink-0 w-80 flex flex-col rounded-lg bg-muted/30 border border-border",
         isDragOver && "border-primary/50 ring-2 ring-primary/20"
       )}
       animate={{
@@ -140,7 +140,7 @@ export const OpportunityKanbanColumn = memo(function OpportunityKanbanColumn({
                   type="color"
                   value={editColor}
                   onChange={(e) => setEditColor(e.target.value)}
-                  className="w-5 h-5 rounded cursor-pointer border-0 flex-shrink-0"
+                  className="w-5 h-5 rounded-xs cursor-pointer border-0 shrink-0"
                 />
                 <Input
                   value={editName}
@@ -162,7 +162,7 @@ export const OpportunityKanbanColumn = memo(function OpportunityKanbanColumn({
             ) : (
               <>
                 <div
-                  className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: stage.color }}
                 />
                 <h3 className="font-medium text-foreground text-sm truncate">{stage.name}</h3>

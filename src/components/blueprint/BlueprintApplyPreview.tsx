@@ -79,7 +79,7 @@ interface BlueprintApplyPreviewProps {
   };
   onApply: (mode: ApplyMode, mergeDecisions: Record<string, 'create' | 'merge' | 'skip'>) => Promise<ApplyResult>;
   isApplying: boolean;
-  onReset?: () => void;
+  onReset?: (() => void) | undefined;
 }
 
 export function BlueprintApplyPreview({
@@ -461,7 +461,7 @@ export function BlueprintApplyPreview({
                 className={cn(
                   'p-4 border rounded-lg cursor-pointer transition-all hover:shadow-md',
                   applyMode === mode
-                    ? 'border-primary bg-primary/5 shadow-sm'
+                    ? 'border-primary bg-primary/5 shadow-xs'
                     : 'hover:border-muted-foreground/50'
                 )}
                 onClick={() => setApplyMode(mode)}
@@ -483,7 +483,7 @@ export function BlueprintApplyPreview({
         <Card className="border-amber-500/50 bg-amber-500/5">
           <CardContent className="py-4">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
               <div>
                 <p className="font-medium text-amber-700">Duplicados detetados</p>
                 <p className="text-sm text-amber-600 mt-1">
@@ -672,7 +672,7 @@ export function BlueprintApplyPreview({
       <Card className="border-blue-500/30 bg-blue-500/5">
         <CardContent className="py-4">
           <div className="flex items-start gap-3">
-            <Shield className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
+            <Shield className="h-5 w-5 text-blue-500 shrink-0 mt-0.5" />
             <div className="text-sm">
               <p className="font-medium text-blue-700">Regras de Segurança</p>
               <ul className="text-blue-600 mt-1 space-y-1">
@@ -693,7 +693,7 @@ export function BlueprintApplyPreview({
           <CardContent className="py-4">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <History className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                <History className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-medium text-amber-700 flex items-center gap-2">
                     Última aplicação

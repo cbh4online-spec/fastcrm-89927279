@@ -83,12 +83,12 @@ export function useTrialConversionMetrics() {
 
       const totalValueGenerated = modules?.reduce((acc, m) => {
         const value = m.value_generated as Record<string, number> | null;
-        return acc + (value?.actions_completed || 0) * 0.5; // €0.50 per action estimate
+        return acc + (value?.["actions_completed"] || 0) * 0.5; // €0.50 per action estimate
       }, 0) || 0;
 
       const totalTimeSaved = modules?.reduce((acc, m) => {
         const value = m.value_generated as Record<string, number> | null;
-        return acc + (value?.time_saved_hours || 0);
+        return acc + (value?.["time_saved_hours"] || 0);
       }, 0) || 0;
 
       // Group by module

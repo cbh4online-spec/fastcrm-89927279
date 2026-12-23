@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
-import { useParams, useNavigate, Navigate } from "react-router-dom";
+import { useParams, useNavigate, Navigate } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import {

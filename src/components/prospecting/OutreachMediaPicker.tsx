@@ -15,14 +15,14 @@ import {
 
 interface Props {
   media: OutreachMedia | null;
-  busy?: boolean;
-  disabled?: boolean;
-  title?: string;
+  busy?: boolean | undefined;
+  disabled?: boolean | undefined;
+  title?: string | undefined;
   onSetUrl: (url: string) => Promise<unknown>;
   onUpload: (file: File) => Promise<unknown>;
   onRemove: () => Promise<unknown>;
   /** Estado da leitura do conteúdo guardado. */
-  loadState?: "loading" | "error" | "ready";
+  loadState?: "loading" | "error" | "ready" | undefined;
 }
 
 /** Associa um link https ou um MP4 (≤16 MB) a uma etapa. Só pré-visualização textual. */

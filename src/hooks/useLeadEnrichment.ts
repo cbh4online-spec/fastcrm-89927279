@@ -120,42 +120,42 @@ export function useEnrichLead(enricherSettings?: LeadEnricherSettings) {
 
       // Map enrichment result to lead fields
       const updates: Record<string, any> = {};
-      if (enrichment.company?.value) updates.company_name = enrichment.company.value;
-      if (enrichment.companyWebsite) updates.website = enrichment.companyWebsite;
-      if (enrichment.jobTitle?.value) updates.inferred_profession = enrichment.jobTitle.value;
-      if (enrichment.country?.value && !enrichment.city?.value) updates.city = enrichment.country.value;
-      if (enrichment.company?.confidence === "high") updates.confidence_score = 90;
-      else if (enrichment.company?.confidence === "medium") updates.confidence_score = 70;
-      else if (enrichment.company?.confidence === "low") updates.confidence_score = 40;
+      if (enrichment.company?.value) updates["company_name"] = enrichment.company.value;
+      if (enrichment.companyWebsite) updates["website"] = enrichment.companyWebsite;
+      if (enrichment.jobTitle?.value) updates["inferred_profession"] = enrichment.jobTitle.value;
+      if (enrichment.country?.value && !enrichment.city?.value) updates["city"] = enrichment.country.value;
+      if (enrichment.company?.confidence === "high") updates["confidence_score"] = 90;
+      else if (enrichment.company?.confidence === "medium") updates["confidence_score"] = 70;
+      else if (enrichment.company?.confidence === "low") updates["confidence_score"] = 40;
 
       // Expanded fields
-      if (enrichment.industry?.value) updates.industry = enrichment.industry.value;
-      if (enrichment.numberOfEmployees?.value) updates.number_of_employees = enrichment.numberOfEmployees.value;
-      if (enrichment.annualRevenue?.value) updates.annual_revenue = enrichment.annualRevenue.value;
-      if (enrichment.about?.value) updates.about = enrichment.about.value;
-      if (enrichment.linkedinUrl?.value) updates.linkedin_url = enrichment.linkedinUrl.value;
-      if (enrichment.facebookUrl?.value) updates.facebook_url = enrichment.facebookUrl.value;
-      if (enrichment.instagramUrl?.value) updates.instagram_url = enrichment.instagramUrl.value;
-      if (enrichment.twitterUrl?.value) updates.twitter_url = enrichment.twitterUrl.value;
+      if (enrichment.industry?.value) updates["industry"] = enrichment.industry.value;
+      if (enrichment.numberOfEmployees?.value) updates["number_of_employees"] = enrichment.numberOfEmployees.value;
+      if (enrichment.annualRevenue?.value) updates["annual_revenue"] = enrichment.annualRevenue.value;
+      if (enrichment.about?.value) updates["about"] = enrichment.about.value;
+      if (enrichment.linkedinUrl?.value) updates["linkedin_url"] = enrichment.linkedinUrl.value;
+      if (enrichment.facebookUrl?.value) updates["facebook_url"] = enrichment.facebookUrl.value;
+      if (enrichment.instagramUrl?.value) updates["instagram_url"] = enrichment.instagramUrl.value;
+      if (enrichment.twitterUrl?.value) updates["twitter_url"] = enrichment.twitterUrl.value;
       // Email & Phone extracted from website (only fill if lead doesn't already have them)
-      if (enrichment.contactEmail?.value && !lead.email) updates.email = enrichment.contactEmail.value;
-      if (enrichment.contactPhone?.value && !lead.phone) updates.phone = enrichment.contactPhone.value;
-      if (enrichment.address?.value) updates.address = enrichment.address.value;
-      if (enrichment.city?.value) updates.city = enrichment.city.value;
-      if (enrichment.postalCode?.value) updates.postal_code = enrichment.postalCode.value;
-      if (enrichment.region?.value) updates.region = enrichment.region.value;
+      if (enrichment.contactEmail?.value && !lead.email) updates["email"] = enrichment.contactEmail.value;
+      if (enrichment.contactPhone?.value && !lead.phone) updates["phone"] = enrichment.contactPhone.value;
+      if (enrichment.address?.value) updates["address"] = enrichment.address.value;
+      if (enrichment.city?.value) updates["city"] = enrichment.city.value;
+      if (enrichment.postalCode?.value) updates["postal_code"] = enrichment.postalCode.value;
+      if (enrichment.region?.value) updates["region"] = enrichment.region.value;
       // Fiscal
-      if (enrichment.taxId?.value) updates.tax_id = enrichment.taxId.value;
-      if (enrichment.caeCodes?.value) updates.cae_codes = enrichment.caeCodes.value;
-      if (enrichment.caeDescription?.value) updates.cae_description = enrichment.caeDescription.value;
-      if (enrichment.legalNature?.value) updates.legal_nature = enrichment.legalNature.value;
-      if (enrichment.capitalSocial?.value) updates.capital_social = enrichment.capitalSocial.value;
-      if (enrichment.foundingDate?.value) updates.founding_date = enrichment.foundingDate.value;
+      if (enrichment.taxId?.value) updates["tax_id"] = enrichment.taxId.value;
+      if (enrichment.caeCodes?.value) updates["cae_codes"] = enrichment.caeCodes.value;
+      if (enrichment.caeDescription?.value) updates["cae_description"] = enrichment.caeDescription.value;
+      if (enrichment.legalNature?.value) updates["legal_nature"] = enrichment.legalNature.value;
+      if (enrichment.capitalSocial?.value) updates["capital_social"] = enrichment.capitalSocial.value;
+      if (enrichment.foundingDate?.value) updates["founding_date"] = enrichment.foundingDate.value;
       // Instagram
-      if (enrichment.instagramFollowers?.value != null) updates.instagram_followers_count = enrichment.instagramFollowers.value;
-      if (enrichment.instagramBio?.value) updates.instagram_bio = enrichment.instagramBio.value;
+      if (enrichment.instagramFollowers?.value != null) updates["instagram_followers_count"] = enrichment.instagramFollowers.value;
+      if (enrichment.instagramBio?.value) updates["instagram_bio"] = enrichment.instagramBio.value;
       // ICP
-      if (enrichment.icpFitScore?.value != null) updates.icp_fit_score = enrichment.icpFitScore.value;
+      if (enrichment.icpFitScore?.value != null) updates["icp_fit_score"] = enrichment.icpFitScore.value;
 
       // Email validation if enabled
       let emailValidated = false;
@@ -165,7 +165,7 @@ export function useEnrichLead(enricherSettings?: LeadEnricherSettings) {
             body: { email: lead.email },
           });
           if (validationResult?.success && validationResult.data) {
-            updates.email_verified = validationResult.data.status === "valid";
+            updates["email_verified"] = validationResult.data.status === "valid";
             emailValidated = true;
           }
         } catch (e) {
@@ -176,7 +176,7 @@ export function useEnrichLead(enricherSettings?: LeadEnricherSettings) {
       if (Object.keys(updates).length > 0) {
         const { error: updateError } = await workspaceClient
           .from("leads")
-          .update(updates)
+          .update(updates as never)
           .eq("id", lead.id);
 
         if (updateError) throw updateError;
@@ -184,23 +184,23 @@ export function useEnrichLead(enricherSettings?: LeadEnricherSettings) {
 
       // --- Propagate to Companies ---
       let companyId: string | null = null;
-      if (updates.company_name) {
+      if (updates["company_name"]) {
         const { data: existingCompany } = await workspaceClient
           .from("companies")
           .select("id, website, city")
-          .eq("name", updates.company_name)
+          .eq("name", updates["company_name"])
           .maybeSingle();
 
         if (existingCompany) {
           companyId = existingCompany.id;
           // Update missing fields on existing company
           const companyUpdates: Record<string, any> = {};
-          if (!existingCompany.website && updates.website) companyUpdates.website = updates.website;
-          if (!existingCompany.city && updates.city) companyUpdates.city = updates.city;
+          if (!existingCompany.website && updates["website"]) companyUpdates["website"] = updates["website"];
+          if (!existingCompany.city && updates["city"]) companyUpdates["city"] = updates["city"];
           if (Object.keys(companyUpdates).length > 0) {
             await workspaceClient
               .from("companies")
-              .update(companyUpdates)
+              .update(companyUpdates as never)
               .eq("id", existingCompany.id);
           }
         } else {
@@ -209,9 +209,9 @@ export function useEnrichLead(enricherSettings?: LeadEnricherSettings) {
           const { data: newCompany } = await workspaceClient
             .from("companies")
             .insert({
-              name: updates.company_name,
-              website: updates.website || null,
-              city: updates.city || null,
+              name: updates["company_name"],
+              website: updates["website"] || null,
+              city: updates["city"] || null,
               source: "lead-enricher",
               created_by: userId,
               workspace_id: currentWorkspace.id,
@@ -235,14 +235,14 @@ export function useEnrichLead(enricherSettings?: LeadEnricherSettings) {
         if (matchingContacts && matchingContacts.length > 0) {
           for (const contact of matchingContacts) {
             const contactUpdates: Record<string, any> = {};
-            if (!contact.company && updates.company_name) contactUpdates.company = updates.company_name;
-            if (!contact.company_id && companyId) contactUpdates.company_id = companyId;
-            if (!contact.job_title && updates.inferred_profession) contactUpdates.job_title = updates.inferred_profession;
-            if (!contact.city && updates.city) contactUpdates.city = updates.city;
+            if (!contact.company && updates["company_name"]) contactUpdates["company"] = updates["company_name"];
+            if (!contact.company_id && companyId) contactUpdates["company_id"] = companyId;
+            if (!contact.job_title && updates["inferred_profession"]) contactUpdates["job_title"] = updates["inferred_profession"];
+            if (!contact.city && updates["city"]) contactUpdates["city"] = updates["city"];
             if (Object.keys(contactUpdates).length > 0) {
               await workspaceClient
                 .from("contacts")
-                .update(contactUpdates)
+                .update(contactUpdates as never)
                 .eq("id", contact.id);
             }
           }
@@ -258,7 +258,7 @@ export function useEnrichLead(enricherSettings?: LeadEnricherSettings) {
         source_module: 'crm-lead-enricher',
         payload: {
           fields_updated: Object.keys(updates),
-          confidence_score: updates.confidence_score,
+          confidence_score: updates["confidence_score"],
           email_validated: emailValidated,
           company_synced: !!companyId,
           contacts_updated: !!(lead.email || lead.phone),
@@ -297,12 +297,12 @@ export function useEnrichLeadsBatch(enricherSettings?: LeadEnricherSettings) {
 
       for (let i = 0; i < total; i++) {
         const lead = leads[i];
-        onProgress(i, total, lead.name);
+        onProgress(i, total, lead!.name);
         try {
-          await enrichLead.mutateAsync(lead);
+          await enrichLead.mutateAsync(lead!);
           successCount++;
         } catch (e) {
-          console.warn(`[ENRICHER] Batch item failed: ${lead.name}`, (e as Error).message);
+          console.warn(`[ENRICHER] Batch item failed: ${lead!.name}`, (e as Error).message);
         }
       }
 

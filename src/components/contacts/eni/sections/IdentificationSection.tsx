@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 interface IdentificationSectionProps {
   contact: ENIContact;
   onFieldChange: (field: keyof ENIContact, value: unknown) => Promise<void>;
-  onNifDataReceived?: (data: NifLookupResult) => void;
+  onNifDataReceived?: ((data: NifLookupResult) => void) | undefined;
 }
 
 export function IdentificationSection({ 
@@ -24,7 +24,7 @@ export function IdentificationSection({
   const entityType = (contact.entity_type || 'consumidor_final') as EntityType;
 
   return (
-    <Card className="border-border/50 bg-gradient-to-br from-card to-card/80 shadow-sm hover:shadow-md transition-shadow">
+    <Card className="border-border/50 bg-gradient-to-br from-card to-card/80 shadow-xs hover:shadow-md transition-shadow">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base flex items-center gap-2">
@@ -73,7 +73,7 @@ export function IdentificationSection({
         {/* Nº Cliente */}
         {(contact as any).company_id ? (
           <div className="flex items-start py-3 border-b border-border/50 last:border-0 group">
-            <div className="w-40 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+            <div className="w-40 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
               <FileText className="h-3.5 w-3.5" />
               {t('clientNumber')}
             </div>

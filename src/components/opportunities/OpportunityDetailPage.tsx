@@ -1,6 +1,6 @@
 import { stagesForOpportunity } from "@/lib/crm/opportunityStages";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { X, Sparkles, Building2, Users, Phone, Plus, CreditCard, LayoutGrid, UserCheck, Handshake, MessageSquare, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -107,8 +107,8 @@ export function OpportunityDetailPage({ opportunityId }: OpportunityDetailPagePr
     if (currentIndex < 0 || currentIndex >= stages.length - 1) return;
     const nextStage = stages[currentIndex + 1];
     try {
-      await updateOpportunity.mutateAsync({ id: opportunity.id, stage_id: nextStage.id, probability: nextStage.probability || opportunity.probability });
-      toast.success(t("oppDetailAdvancedTo", { stage: nextStage.name }));
+      await updateOpportunity.mutateAsync({ id: opportunity.id, stage_id: nextStage!.id, probability: nextStage!.probability || opportunity.probability });
+      toast.success(t("oppDetailAdvancedTo", { stage: nextStage!.name }));
     } catch {
       toast.error(t("oppDetailAdvanceError"));
     }
@@ -215,7 +215,7 @@ export function OpportunityDetailPage({ opportunityId }: OpportunityDetailPagePr
             title={opportunity.title}
             isFavorite={isFavorite}
             onToggleFavorite={() => setIsFavorite(!isFavorite)}
-            contactEmail={opportunity.contact?.email || opportunity.lead?.email}
+            contactEmail={(opportunity.contact?.email || opportunity.lead?.email)!}
             contactName={opportunity.contact?.name || opportunity.lead?.name}
             contactId={opportunity.contact?.id || opportunity.lead?.id}
             contactEntityType={opportunity.contact ? 'contact' : opportunity.lead ? 'lead' : undefined}

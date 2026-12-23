@@ -2,11 +2,11 @@ import { useEffect, useCallback } from "react";
 
 const COOKIE_NAME = "fcrm_aff";
 
-export function getAffiliateCookie(): { code: string; workspace: string; linkId?: string } | null {
+export function getAffiliateCookie(): { code: string; workspace: string; linkId?: string | undefined } | null {
   try {
     const match = document.cookie.match(new RegExp(`(?:^|; )${COOKIE_NAME}=([^;]*)`));
     if (!match) return null;
-    return JSON.parse(decodeURIComponent(match[1]));
+    return JSON.parse(decodeURIComponent(match[1]!));
   } catch {
     return null;
   }

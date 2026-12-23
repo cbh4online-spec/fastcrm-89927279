@@ -12,28 +12,28 @@
 export interface TriggerJobPayload {
   workspaceId: string;
   jobType: TriggerJobType;
-  entityType?: EntityType;
-  entityId?: string;
-  recommendationId?: string;
+  entityType?: EntityType | undefined;
+  entityId?: string | undefined;
+  recommendationId?: string | undefined;
   inputData: Record<string, unknown>;
   idempotencyKey: string;
-  priority?: number;
-  scheduledFor?: string;
+  priority?: number | undefined;
+  scheduledFor?: string | undefined;
 }
 
 export interface TriggerJobResult {
   success: boolean;
   output: Record<string, unknown>;
-  stepsExecuted?: number;
+  stepsExecuted?: number | undefined;
   durationMs: number;
-  error?: TriggerJobError;
+  error?: TriggerJobError | undefined;
 }
 
 export interface TriggerJobError {
   message: string;
   code: string;
   retryable: boolean;
-  stack?: string;
+  stack?: string | undefined;
 }
 
 // ============================================
@@ -77,9 +77,9 @@ export interface AIAnalysisJobPayload extends TriggerJobPayload {
   inputData: {
     agentType: string;
     triggerType: 'manual' | 'scheduled' | 'recommendation_accepted' | 'event';
-    context?: Record<string, unknown>;
-    skipCache?: boolean;
-    useRag?: boolean;
+    context?: Record<string, unknown> | undefined;
+    skipCache?: boolean | undefined;
+    useRag?: boolean | undefined;
   };
 }
 
@@ -92,8 +92,8 @@ export interface AIAnalysisJobResult extends TriggerJobResult {
     riskIndicators: string[];
     recommendedAction: string;
     confidenceLevel: 'high' | 'medium' | 'low';
-    tokensUsed?: number;
-    ragChunksUsed?: number;
+    tokensUsed?: number | undefined;
+    ragChunksUsed?: number | undefined;
   };
 }
 
@@ -105,12 +105,12 @@ export interface WorkflowExecuteJobPayload extends TriggerJobPayload {
   jobType: 'workflow-execute';
   inputData: {
     workflowCode: string;
-    workflowVersion?: number;
-    executionId?: string;
+    workflowVersion?: number | undefined;
+    executionId?: string | undefined;
     triggerType: 'manual' | 'recommendation_accepted' | 'scheduled' | 'event' | 'api';
-    triggerSource?: string;
-    resumeFromStep?: number;
-    context?: Record<string, unknown>;
+    triggerSource?: string | undefined;
+    resumeFromStep?: number | undefined;
+    context?: Record<string, unknown> | undefined;
   };
 }
 
@@ -140,13 +140,13 @@ export interface BatchProcessJobPayload extends TriggerJobPayload {
   inputData: {
     batchType: 'daily-pipeline-review' | 'weekly-health-check' | 'periodic-rescoring';
     entityFilter?: {
-      entityType?: EntityType;
-      status?: string[];
-      stageId?: string;
-      lastActivityBefore?: string;
-    };
-    maxEntities?: number;
-    dryRun?: boolean;
+      entityType?: EntityType | undefined;
+      status?: string[] | undefined;
+      stageId?: string | undefined;
+      lastActivityBefore?: string | undefined;
+    } | undefined;
+    maxEntities?: number | undefined;
+    dryRun?: boolean | undefined;
   };
 }
 
@@ -164,7 +164,7 @@ export interface BatchProcessJobResult extends TriggerJobResult {
     failedEntities?: Array<{
       entityId: string;
       error: string;
-    }>;
+    }> | undefined;
   };
 }
 
@@ -177,8 +177,8 @@ export interface IntegrationSyncJobPayload extends TriggerJobPayload {
   inputData: {
     integrationType: 'email' | 'whatsapp' | 'payment' | 'calendar' | 'external-crm';
     operation: 'send' | 'sync' | 'webhook' | 'refresh';
-    targetId?: string;
-    payload?: Record<string, unknown>;
+    targetId?: string | undefined;
+    payload?: Record<string, unknown> | undefined;
   };
 }
 
@@ -186,9 +186,9 @@ export interface IntegrationSyncJobResult extends TriggerJobResult {
   output: {
     integrationType: string;
     operation: string;
-    itemsSynced?: number;
-    externalId?: string;
-    providerResponse?: Record<string, unknown>;
+    itemsSynced?: number | undefined;
+    externalId?: string | undefined;
+    providerResponse?: Record<string, unknown> | undefined;
   };
 }
 
@@ -202,8 +202,8 @@ export interface RagIndexingJobPayload extends TriggerJobPayload {
     indexType: 'outcome' | 'conversation' | 'document';
     sourceId: string;
     sourceType: string;
-    metadata?: Record<string, unknown>;
-    reindex?: boolean;
+    metadata?: Record<string, unknown> | undefined;
+    reindex?: boolean | undefined;
   };
 }
 
@@ -225,20 +225,20 @@ export interface TriggerJobRun {
   workspace_id: string;
   trigger_run_id: string;
   job_type: string;
-  entity_type?: string | null;
-  entity_id?: string | null;
-  recommendation_id?: string | null;
+  entity_type?: string | null | undefined;
+  entity_id?: string | null | undefined;
+  recommendation_id?: string | null | undefined;
   status: string;
   priority: number;
-  idempotency_key?: string | null;
+  idempotency_key?: string | null | undefined;
   input_data: Record<string, unknown>;
-  output_data?: Record<string, unknown> | null;
-  error_data?: Record<string, unknown> | null;
+  output_data?: Record<string, unknown> | null | undefined;
+  error_data?: Record<string, unknown> | null | undefined;
   attempts: number;
   max_attempts: number;
-  started_at?: string | null;
-  completed_at?: string | null;
-  scheduled_for?: string | null;
+  started_at?: string | null | undefined;
+  completed_at?: string | null | undefined;
+  scheduled_for?: string | null | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -253,11 +253,11 @@ export interface TriggerJobProgressEvent {
   event: 'started' | 'step_completed' | 'step_failed' | 'completed' | 'failed' | 'retrying';
   timestamp: string;
   data?: {
-    stepIndex?: number;
-    stepName?: string;
-    progress?: number;
-    message?: string;
-  };
+    stepIndex?: number | undefined;
+    stepName?: string | undefined;
+    progress?: number | undefined;
+    message?: string | undefined;
+  } | undefined;
 }
 
 // ============================================
@@ -322,7 +322,7 @@ export function generateIdempotencyKey(
 }
 
 export function getDailyDateKey(): string {
-  return new Date().toISOString().split('T')[0];
+  return new Date().toISOString().split('T')[0]!;
 }
 
 export function getHourlyDateKey(): string {

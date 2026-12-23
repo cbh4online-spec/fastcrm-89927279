@@ -33,9 +33,9 @@ interface Props {
   entityData: VariableContext;
   conversationContext?: {
     messages: Array<{ direction: string; content: string }>;
-    leadName?: string | null;
-    channel?: string;
-  };
+    leadName?: string | null | undefined;
+    channel?: string | undefined;
+  } | undefined;
   onApply: (text: string) => void;
 }
 
@@ -103,7 +103,7 @@ export function InboxTemplateAIDraft({ entityData, conversationContext, onApply 
 
       if (result?.suggestions && result.suggestions.length > 0) {
         // AI creates a personalized version based on the template
-        setAiDraft(result.suggestions[0].text);
+        setAiDraft(result.suggestions[0]!.text);
       } else {
         // Fall back to rendered template
         setAiDraft(renderedTemplate);
@@ -186,7 +186,7 @@ export function InboxTemplateAIDraft({ entityData, conversationContext, onApply 
 
       {/* Info */}
       <div className="flex items-start gap-2 p-2 bg-blue-500/10 rounded-lg border border-blue-500/20">
-        <Lightbulb className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+        <Lightbulb className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
         <p className="text-xs text-blue-700">
           Escolha um template como base e deixe a AI personalizar para esta conversa.
         </p>

@@ -2,9 +2,9 @@
 export interface EnrichmentResult {
   product_id: string;
   outcome: "succeeded" | "no_data" | "deferred" | "failed";
-  applied?: number;
-  for_review?: number;
-  reason?: string;
+  applied?: number | undefined;
+  for_review?: number | undefined;
+  reason?: string | undefined;
 }
 
 export interface EnrichmentTotals {

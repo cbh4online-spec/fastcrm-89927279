@@ -37,7 +37,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-const RULE_ICONS: Record<ConversationRuleType, React.ComponentType<{ className?: string }>> = {
+const RULE_ICONS: Record<ConversationRuleType, React.ComponentType<{ className?: string | undefined }>> = {
   DO: CheckCircle,
   DONT: X,
   STOP: StopCircle,

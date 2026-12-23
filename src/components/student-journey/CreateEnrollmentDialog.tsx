@@ -23,9 +23,9 @@ import { Loader2 } from "lucide-react";
 interface CreateEnrollmentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  profileId?: string;
-  initialCourseId?: string;
-  initialCohortId?: string;
+  profileId?: string | undefined;
+  initialCourseId?: string | undefined;
+  initialCohortId?: string | undefined;
 }
 
 export function CreateEnrollmentDialog({

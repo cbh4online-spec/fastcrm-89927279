@@ -24,7 +24,7 @@ import { format, subMonths, startOfMonth, endOfMonth, isWithinInterval, subDays,
 import { pt } from "date-fns/locale";
 
 interface RevenueWidgetProps {
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function RevenueWidget({ isLoading = false }: RevenueWidgetProps) {

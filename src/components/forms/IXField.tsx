@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 
 interface IXFieldProps {
   label: string;
-  htmlFor?: string;
-  required?: boolean;
-  hint?: string;
-  counter?: { value: number; max: number };
-  className?: string;
+  htmlFor?: string | undefined;
+  required?: boolean | undefined;
+  hint?: string | undefined;
+  counter?: { value: number; max: number } | undefined;
+  className?: string | undefined;
   children: ReactNode;
 }
 

@@ -10,9 +10,9 @@ export function useFirecrawlSearch() {
   return useMutation({
     mutationFn: async (params: {
       query: string
-      limit?: number
-      include_content?: boolean
-      campaign_id?: string
+      limit?: number | undefined
+      include_content?: boolean | undefined
+      campaign_id?: string | undefined
     }) => {
       if (!currentWorkspace?.id) throw new Error('Selecione um espaço de trabalho')
       const { data, error } = await supabase.functions.invoke('firecrawl-search', {
@@ -26,7 +26,7 @@ export function useFirecrawlSearch() {
       if (error) throw error
       return data as {
         success: boolean
-        results: Array<{ url: string; title: string; description: string; content_preview?: string }>
+        results: Array<{ url: string; title: string; description: string; content_preview?: string | undefined }>
         total: number
         query: string
       }
@@ -41,8 +41,8 @@ export function useFirecrawlEnrichCompany() {
 
   return useMutation({
     mutationFn: async (params: {
-      company_id?: string
-      lead_id?: string
+      company_id?: string | undefined
+      lead_id?: string | undefined
       website_url: string
     }) => {
       const { data, error } = await supabase.functions.invoke('firecrawl-company-enrich', {
@@ -67,8 +67,8 @@ export function useFirecrawlImportURL() {
     mutationFn: async (params: {
       url: string
       knowledge_base_id: string
-      crawl_subpages?: boolean
-      max_pages?: number
+      crawl_subpages?: boolean | undefined
+      max_pages?: number | undefined
     }) => {
       const { data, error } = await supabase.functions.invoke('firecrawl-url-import', {
         body: { ...params, workspace_id: currentWorkspace?.id },
@@ -89,8 +89,8 @@ export function useFirecrawlMarketSearch() {
   return useMutation({
     mutationFn: async (params: {
       sectors: string[]
-      country?: string
-      analysis_depth?: 'quick' | 'deep'
+      country?: string | undefined
+      analysis_depth?: 'quick' | 'deep' | undefined
     }) => {
       const { data, error } = await supabase.functions.invoke('firecrawl-market-search', {
         body: { ...params, workspace_id: currentWorkspace?.id },
@@ -142,8 +142,8 @@ export function useAddCompetitor() {
     mutationFn: async (params: {
       name: string
       website_url: string
-      tracked_pages?: string[]
-      notes?: string
+      tracked_pages?: string[] | undefined
+      notes?: string | undefined
     }) => {
       const { data, error } = await supabase
         .from('competitors' as any)
@@ -173,7 +173,7 @@ export function useTrackCompetitor() {
     mutationFn: async (params: {
       competitor_id: string
       url: string
-      track_pages?: string[]
+      track_pages?: string[] | undefined
     }) => {
       const { data, error } = await supabase.functions.invoke('firecrawl-competitor-track', {
         body: { ...params, workspace_id: currentWorkspace?.id },

@@ -14,8 +14,8 @@ export interface PerformanceRecognition {
   period_start: string | null;
   period_end: string | null;
   created_at: string;
-  user_name?: string;
-  avatar_url?: string | null;
+  user_name?: string | undefined;
+  avatar_url?: string | null | undefined;
 }
 
 export const RECOGNITION_TYPES = [

@@ -23,12 +23,12 @@ export type MergeEntityType = "contact" | "company" | "lead";
 
 export interface MergeRecord {
   id: string;
-  name?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  created_at?: string | null;
-  is_blocked?: boolean | null;
-  archived_at?: string | null;
+  name?: string | null | undefined;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  created_at?: string | null | undefined;
+  is_blocked?: boolean | null | undefined;
+  archived_at?: string | null | undefined;
   [key: string]: unknown;
 }
 
@@ -82,7 +82,7 @@ interface EntityMergeDialogProps {
   onOpenChange: (open: boolean) => void;
   entity: MergeEntityType;
   records: MergeRecord[];
-  onMerged?: () => void;
+  onMerged?: (() => void) | undefined;
 }
 
 export function EntityMergeDialog({ open, onOpenChange, entity, records, onMerged }: EntityMergeDialogProps) {
@@ -100,7 +100,7 @@ export function EntityMergeDialog({ open, onOpenChange, entity, records, onMerge
       if (diff !== 0) return diff;
       return new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime();
     });
-    return sorted[0].id;
+    return sorted[0]!.id;
   }, [records, entity]);
 
   const [primaryId, setPrimaryId] = useState(defaultPrimary);

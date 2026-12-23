@@ -22,12 +22,12 @@ import { cn } from '@/lib/utils';
 
 interface PersonaListProps {
   personas: AIPersona[];
-  isLoading?: boolean;
-  onSelect?: (persona: AIPersona) => void;
-  onCreateNew?: () => void;
+  isLoading?: boolean | undefined;
+  onSelect?: ((persona: AIPersona) => void) | undefined;
+  onCreateNew?: (() => void) | undefined;
 }
 
-const PERSONA_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const PERSONA_ICONS: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   atendimento: MessageCircle,
   comercial: Briefcase,
   formador: GraduationCap,
@@ -61,8 +61,8 @@ export function PersonaList({
           <div className="space-y-3">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="p-4 border rounded-lg animate-pulse">
-                <div className="h-5 w-40 bg-muted rounded mb-2" />
-                <div className="h-4 w-60 bg-muted rounded" />
+                <div className="h-5 w-40 bg-muted rounded-xs mb-2" />
+                <div className="h-4 w-60 bg-muted rounded-xs" />
               </div>
             ))}
           </div>

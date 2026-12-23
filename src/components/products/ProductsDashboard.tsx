@@ -176,7 +176,7 @@ export function ProductsDashboard({ products, formatCurrency }: ProductsDashboar
             </div>
             <div className="flex gap-1">
               {Object.entries(stats.billingDist).slice(0, 3).map(([type, count]) => (
-                <span key={type} className="text-[10px] bg-muted px-1.5 py-0.5 rounded">
+                <span key={type} className="text-[10px] bg-muted px-1.5 py-0.5 rounded-xs">
                   {type === "one_time" ? "Único" : type === "recurring" ? "Rec." : type}: {count}
                 </span>
               ))}
@@ -191,7 +191,7 @@ export function ProductsDashboard({ products, formatCurrency }: ProductsDashboar
             </div>
             <div className="flex gap-1 flex-wrap">
               {Object.entries(stats.typeDist).slice(0, 3).map(([type, count]) => (
-                <span key={type} className="text-[10px] bg-muted px-1.5 py-0.5 rounded">
+                <span key={type} className="text-[10px] bg-muted px-1.5 py-0.5 rounded-xs">
                   {type === "simple" ? "Simples" : type === "recurring" ? "Rec." : type === "composite" ? "Bundle" : type}: {count}
                 </span>
               ))}

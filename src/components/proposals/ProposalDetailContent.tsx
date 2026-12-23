@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -81,10 +81,10 @@ import { proposalTotals } from "@/lib/pricing/proposalPricing";
 interface ProposalDetailContentProps {
   proposalId: string;
   renderMode: "dialog" | "page";
-  onClose?: () => void;
+  onClose?: (() => void) | undefined;
 }
 
-const statusConfig: Record<ProposalStatus, { label: string; variant: "default" | "secondary" | "destructive" | "outline"; className?: string }> = {
+const statusConfig: Record<ProposalStatus, { label: string; variant: "default" | "secondary" | "destructive" | "outline"; className?: string | undefined }> = {
   draft: { label: "Rascunho", variant: "secondary" },
   published: { label: "Publicada", variant: "default", className: "bg-blue-500 hover:bg-blue-600" },
   accepted: { label: "Aceite", variant: "default", className: "bg-green-500 hover:bg-green-600" },
@@ -980,7 +980,7 @@ export function ProposalDetailContent({
                       <>
                         <ProposalToRenewalCTA 
                           proposal={proposal as any} 
-                          proposalItems={proposalItems?.map(i => ({
+                          proposalItems={(proposalItems?.map(i => ({
                             id: i.id,
                             name: i.name,
                             quantity: i.quantity,
@@ -989,11 +989,11 @@ export function ProposalDetailContent({
                             description: i.description,
                             product_id: i.product_id,
                             product: i.product,
-                          })) || []}
+                          })) || []) as never}
                         />
                         <ProposalToRentalCTA
                           proposal={proposal as any}
-                          proposalItems={proposalItems?.map(i => ({
+                          proposalItems={(proposalItems?.map(i => ({
                             id: i.id,
                             name: i.name,
                             quantity: i.quantity,
@@ -1001,7 +1001,7 @@ export function ProposalDetailContent({
                             cost_price: (i as any).cost_price,
                             description: i.description,
                             product_id: i.product_id,
-                          })) || []}
+                          })) || []) as never}
                         />
                       </>
                     )}

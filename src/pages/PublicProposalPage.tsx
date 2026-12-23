@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { ProposalClientDocument } from "@/components/proposals/ProposalClientDocument";
 import { Card } from "@/components/ui/card";
@@ -14,7 +14,7 @@ export default function PublicProposalPage() {
   const [searchParams] = useSearchParams();
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [workspace, setWorkspace] = useState<Record<string, unknown> | null>(null);
-  const [items, setItems] = useState<Array<{ id: string; name: string; description?: string | null; quantity: number; unit_price: number; total_price: number; is_enabled: boolean }>>([]);
+  const [items, setItems] = useState<Array<{ id: string; name: string; description?: string | null | undefined; quantity: number; unit_price: number; total_price: number; is_enabled: boolean }>>([]);
   const [loading, setLoading] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
 
@@ -50,7 +50,8 @@ export default function PublicProposalPage() {
       // Load proposal items
       const { data: itemsData } = await supabase
         .from("proposal_items")
-        .select("*")
+        // Só colunas de apresentação: os custos da linha nunca vão para a página pública.
+        .select("id, name, description, quantity, unit_price, total_price, is_enabled, position")
         .eq("proposal_id", data.id)
         .order("position", { ascending: true });
       if (itemsData) {
@@ -61,7 +62,7 @@ export default function PublicProposalPage() {
           quantity: item.quantity,
           unit_price: item.unit_price,
           total_price: item.total_price || (item.quantity * item.unit_price),
-          is_enabled: (item as { is_enabled?: boolean }).is_enabled !== false,
+          is_enabled: (item as { is_enabled?: boolean | undefined }).is_enabled !== false,
         })));
       }
     }

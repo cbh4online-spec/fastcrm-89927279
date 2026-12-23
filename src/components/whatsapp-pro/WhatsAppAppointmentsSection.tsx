@@ -31,7 +31,7 @@ import {
   type WhatsAppAppointment,
 } from "@/hooks/useWhatsAppAppointments";
 import { useProcessPendingReminders } from "@/hooks/useWhatsAppReminders";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const TYPE_LABEL: Record<AppointmentType, string> = {
   phone_call: "Chamada",
@@ -63,9 +63,9 @@ function typeIcon(t: string) {
 }
 
 interface Props {
-  conversationId?: string | null;
-  defaultFilter?: "upcoming" | "today" | "overdue" | "completed" | "all";
-  onOpenConversation?: (conversationId: string) => void;
+  conversationId?: string | null | undefined;
+  defaultFilter?: "upcoming" | "today" | "overdue" | "completed" | "all" | undefined;
+  onOpenConversation?: ((conversationId: string) => void) | undefined;
 }
 
 export function WhatsAppAppointmentsSection({
@@ -198,7 +198,7 @@ function AppointmentRow({
 }) {
   const t = (appointment.appointment_type ?? "other") as AppointmentType;
   const Icon = typeIcon(t);
-  const statusInfo = STATUS_BADGE[appointment.status] ?? STATUS_BADGE.scheduled;
+  const statusInfo = STATUS_BADGE[appointment.status] ?? STATUS_BADGE["scheduled"];
   const start = new Date(appointment.start_time);
   const overdue =
     isPast(start) &&
@@ -222,8 +222,8 @@ function AppointmentRow({
             <Badge variant="outline" className="text-[10px]">
               {TYPE_LABEL[t]}
             </Badge>
-            <Badge variant="outline" className={cn("text-[10px]", statusInfo.className)}>
-              {statusInfo.label}
+            <Badge variant="outline" className={cn("text-[10px]", statusInfo!.className)}>
+              {statusInfo!.label}
             </Badge>
             {overdue && (
               <Badge variant="outline" className="text-[10px] bg-rose-500/10 text-rose-700 border-rose-200">

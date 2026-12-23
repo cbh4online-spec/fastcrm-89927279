@@ -7,7 +7,7 @@ export function useToggleForumReaction(workspaceId: string | undefined) {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ topicId, postId, reactionType }: { topicId?: string; postId?: string; reactionType: string }) => {
+    mutationFn: async ({ topicId, postId, reactionType }: { topicId?: string | undefined; postId?: string | undefined; reactionType: string }) => {
       if (!workspaceId || !user) throw new Error("Sem sessão");
 
       let query = supabase.from("forum_reactions").select("id, reaction_type").eq("user_id", user.id);

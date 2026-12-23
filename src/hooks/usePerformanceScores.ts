@@ -65,7 +65,7 @@ export function usePerformanceScores(periodType: "weekly" | "monthly" = "weekly"
         .select("*")
         .eq("workspace_id", wid!)
         .eq("period_type", periodType)
-        .eq("period_start", bounds.start)
+        .eq("period_start", bounds.start!)
         .order("score_total", { ascending: false });
 
       if (error) throw error;
@@ -90,7 +90,7 @@ export function useLeaderboard(metric: string = "score_total", periodType: "week
         .select("*")
         .eq("workspace_id", wid!)
         .eq("period_type", periodType)
-        .eq("period_start", bounds.start)
+        .eq("period_start", bounds.start!)
         .order(metric as any, { ascending: false })
         .limit(50);
 
@@ -125,7 +125,7 @@ export function useRecalculateScores() {
       if (!wid) throw new Error("No workspace");
 
       const bounds = periodType === "weekly" ? getWeekBounds() : getMonthBounds();
-      const startISO = new Date(bounds.start).toISOString();
+      const startISO = new Date(bounds.start!).toISOString();
       const endISO = new Date(bounds.end + "T23:59:59").toISOString();
 
       // Get workspace members
@@ -150,8 +150,8 @@ export function useRecalculateScores() {
         const pipelineRes = await (supabase.from("opportunities").select("id, value")
           .eq("workspace_id", wid) as any).eq("owner_id", uid).in("status", ["open", "active", "negotiation"]).gte("created_at", startISO).lte("created_at", endISO);
 
-        const revenue = (oppsRes.data || []).reduce((s, d: any) => s + (d.value || 0), 0);
-        const pipeline = (pipelineRes.data || []).reduce((s, d: any) => s + (d.value || 0), 0);
+        const revenue = (oppsRes.data || []).reduce((s: any, d: any) => s + (d.value || 0), 0);
+        const pipeline = (pipelineRes.data || []).reduce((s: any, d: any) => s + (d.value || 0), 0);
         const meetings = meetingsRes.count || 0;
         const proposals = proposalsRes.count || 0;
         const leads = leadsRes.count || 0;
@@ -171,8 +171,8 @@ export function useRecalculateScores() {
           workspace_id: wid,
           user_id: uid,
           period_type: periodType,
-          period_start: bounds.start,
-          period_end: bounds.end,
+          period_start: bounds.start!,
+          period_end: bounds.end!,
           revenue_generated: revenue,
           pipeline_generated: pipeline,
           meetings_booked: meetings,

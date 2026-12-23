@@ -56,7 +56,7 @@ export function Slide16InvestmentSummary({
 
   // Permite override do nº utilizadores via priceNote do slide ("users:12") e do setup via price ("€1990 setup").
   const overrideUsersMatch = c.priceNote?.match(/users?\s*[:=]\s*(\d+)/i);
-  const overrideUsers = overrideUsersMatch ? parseInt(overrideUsersMatch[1], 10) : undefined;
+  const overrideUsers = overrideUsersMatch ? parseInt(overrideUsersMatch[1]!, 10) : undefined;
   const planUsers = overrideUsers && overrideUsers > 0 ? overrideUsers : (planBreak?.users ?? 1);
   const planMonthlyBaseEur = (planBreak?.pricePerUserEur ?? 0) * planUsers;
 
@@ -136,7 +136,7 @@ export function Slide16InvestmentSummary({
                       </div>
                     )}
                   </div>
-                  <div className="text-right flex-shrink-0">
+                  <div className="text-right shrink-0">
                     <div className="font-mono tabular-nums font-black text-[#0F172A]" style={{ fontSize: 28 }}>
                       {formatPrice(planMonthlyConverted, currency)}
                     </div>
@@ -175,7 +175,7 @@ export function Slide16InvestmentSummary({
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span
-                            className="inline-block rounded-full px-1.5 py-0.5 font-semibold uppercase tracking-wider flex-shrink-0"
+                            className="inline-block rounded-full px-1.5 py-0.5 font-semibold uppercase tracking-wider shrink-0"
                             style={{
                               fontSize: 9,
                               background:

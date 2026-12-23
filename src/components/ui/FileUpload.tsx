@@ -8,20 +8,20 @@ import { toast } from "sonner";
 
 export interface UploadedFile {
   file: File;
-  preview?: string;
+  preview?: string | undefined;
 }
 
 interface FileUploadProps {
-  accept?: Accept;
-  maxFiles?: number;
-  maxSizeMB?: number;
+  accept?: Accept | undefined;
+  maxFiles?: number | undefined;
+  maxSizeMB?: number | undefined;
   onFilesChange: (files: UploadedFile[]) => void;
-  className?: string;
-  label?: string;
-  description?: string;
-  compressImages?: boolean;
-  compressMaxSizeMB?: number;
-  compressMaxWidthOrHeight?: number;
+  className?: string | undefined;
+  label?: string | undefined;
+  description?: string | undefined;
+  compressImages?: boolean | undefined;
+  compressMaxSizeMB?: number | undefined;
+  compressMaxWidthOrHeight?: number | undefined;
 }
 
 export function FileUpload({
@@ -83,12 +83,12 @@ export function FileUpload({
     accept,
     maxFiles: maxFiles - files.length,
     maxSize: maxSizeMB * 1024 * 1024,
-    onDropRejected: (rejections) => {
-      rejections.forEach((r) => {
-        r.errors.forEach((e) => toast.error(e.message));
+    onDropRejected: (rejections: any) => {
+      rejections.forEach((r: any) => {
+        r.errors.forEach((e: any) => toast.error(e.message));
       });
     },
-  });
+  } as never);
 
   const removeFile = (index: number) => {
     const updated = files.filter((_, i) => i !== index);
@@ -133,7 +133,7 @@ export function FileUpload({
                 <img
                   src={f.preview}
                   alt={f.file.name}
-                  className="h-10 w-10 rounded object-cover"
+                  className="h-10 w-10 rounded-xs object-cover"
                 />
               ) : (
                 <FileText className="h-10 w-10 text-muted-foreground p-2" />
@@ -164,7 +164,7 @@ export function FileUpload({
 
 interface ImageUploadProps extends Omit<FileUploadProps, "accept"> {
   /** Accepted image MIME types */
-  acceptTypes?: string[];
+  acceptTypes?: string[] | undefined;
 }
 
 export function ImageUpload({

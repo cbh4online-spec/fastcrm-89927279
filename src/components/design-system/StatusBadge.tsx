@@ -23,9 +23,9 @@ type Temperature = "hot" | "warm" | "cold";
 type TaskStatus = "pending" | "in_progress" | "completed" | "overdue";
 
 interface StatusBadgeBaseProps {
-  className?: string;
-  showIcon?: boolean;
-  size?: "sm" | "md" | "lg";
+  className?: string | undefined;
+  showIcon?: boolean | undefined;
+  size?: "sm" | "md" | "lg" | undefined;
 }
 
 // Lead Status Badge
@@ -163,8 +163,8 @@ export function TaskStatusBadge({ status, className, showIcon = true, size = "md
 // Generic Status Badge for custom statuses
 interface GenericStatusBadgeProps extends StatusBadgeBaseProps {
   label: string;
-  variant?: "default" | "success" | "warning" | "destructive" | "info" | "muted";
-  icon?: React.ReactNode;
+  variant?: "default" | "success" | "warning" | "destructive" | "info" | "muted" | undefined;
+  icon?: React.ReactNode | undefined;
 }
 
 const variantStyles = {

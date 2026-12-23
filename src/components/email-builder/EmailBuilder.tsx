@@ -40,7 +40,7 @@ import { EmailTestSendDialog } from './EmailTestSendDialog';
 import type { EmailDesign, EmailLayout, EmailBlockType, ImageBlockContent } from '@/types/emailBuilder';
 
 interface EmailBuilderProps {
-  initialDesign?: EmailDesign;
+  initialDesign?: EmailDesign | undefined;
   onSave: (design: EmailDesign, html: string) => void;
   onCancel: () => void;
 }
@@ -286,7 +286,7 @@ function EmailBuilderContent({ initialDesign, onSave, onCancel }: EmailBuilderPr
           {design.blocks
             .filter((b) => b.type === 'html')
             .map((b) => {
-              const html = ((b.content as { html?: string })?.html) ?? '';
+              const html = ((b.content as { html?: string | undefined })?.html) ?? '';
               return (
                 <div key={`missing-${b.id}`} className="px-4 pt-3">
                   <MissingImagesHelper

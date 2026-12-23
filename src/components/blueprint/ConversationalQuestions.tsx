@@ -20,7 +20,7 @@ interface Message {
   id: string;
   type: 'question' | 'answer';
   content: string;
-  questionId?: string;
+  questionId?: string | undefined;
 }
 
 export function ConversationalQuestions({
@@ -43,10 +43,10 @@ export function ConversationalQuestions({
     if (questions.length > 0 && messages.length === 0) {
       setMessages([
         {
-          id: `q-${questions[0].id}`,
+          id: `q-${questions[0]!.id}`,
           type: 'question',
-          content: questions[0].question,
-          questionId: questions[0].id,
+          content: questions[0]!.question,
+          questionId: questions[0]!.id,
         },
       ]);
     }
@@ -95,10 +95,10 @@ export function ConversationalQuestions({
     const nextIndex = currentIndex + 1;
     if (nextIndex < questions.length) {
       newMessages.push({
-        id: `q-${questions[nextIndex].id}`,
+        id: `q-${questions[nextIndex]!.id}`,
         type: 'question',
-        content: questions[nextIndex].question,
-        questionId: questions[nextIndex].id,
+        content: questions[nextIndex]!.question,
+        questionId: questions[nextIndex]!.id,
       });
     }
 

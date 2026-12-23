@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { logAIUsage } from '../_shared/ai-instrumentation.ts';
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -147,7 +148,7 @@ async function searchFirecrawl(
   limit: number,
 ): Promise<Array<{ url: string; markdown?: string; description?: string }>> {
   try {
-    const response = await fetch("https://api.firecrawl.dev/v1/search", {
+    const response = await firecrawlFetch("/search", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ query, limit, lang: "pt", country: "PT" }),

@@ -149,7 +149,7 @@ export interface JourneyTransition {
   from: JourneyState;
   to: JourneyState;
   trigger: TransitionTrigger;
-  conditions?: TransitionCondition[];
+  conditions?: TransitionCondition[] | undefined;
   autoApply: boolean; // Se true, aplica automaticamente quando trigger ocorre
 }
 

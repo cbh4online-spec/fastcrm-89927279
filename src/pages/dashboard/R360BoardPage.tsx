@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowDownRight, ArrowUpRight, Gauge, Loader2, Search } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -123,7 +123,7 @@ export default function R360BoardPage() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {STATES.map((s) => (
             <button key={s} type="button" onClick={() => setState(state === s ? "todos" : s)} aria-pressed={state === s}
-              className={cn("rounded-lg border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              className={cn("rounded-lg border p-3 text-left transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 state === s ? "ring-2 ring-primary" : "hover:bg-muted/50", STATE_TONE[s].bg)}>
               <p className={cn("text-2xl font-semibold tabular-nums", STATE_TONE[s].text)}>{counts[s]}</p>
               <p className="text-xs text-muted-foreground">{stateLabel(type, s)}</p>

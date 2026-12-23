@@ -10,10 +10,10 @@ export interface WascriptStatus {
   lastInboundAt: string | null;
   webhookUrl: string | null;
   isPrimary: boolean;
-  offline?: boolean;
-  warning?: string | null;
-  ok?: boolean;
-  message?: string;
+  offline?: boolean | undefined;
+  warning?: string | null | undefined;
+  ok?: boolean | undefined;
+  message?: string | undefined;
 }
 
 type Action = "status" | "save" | "test" | "set_primary" | "disconnect" | "rotate_webhook";
@@ -32,7 +32,7 @@ export function useWascript() {
   const key = ["wascript-status", wsId];
   const status = useQuery({ queryKey: key, enabled: !!wsId, queryFn: () => call(wsId!, "status") });
   const mutate = useMutation({
-    mutationFn: ({ action, extra }: { action: Action; extra?: Record<string, unknown> }) => call(wsId!, action, extra),
+    mutationFn: ({ action, extra }: { action: Action; extra?: Record<string, unknown> | undefined }) => call(wsId!, action, extra),
     onSuccess: (d) => {
       qc.setQueryData(key, d);
       qc.invalidateQueries({ queryKey: ["whatsapp-provider-instance"] });

@@ -8,8 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { StoreAICommerceContent } from "@/lib/store/productContent";
 
 export interface StoreProductAICommerce extends StoreAICommerceContent {
-  ai_title?: string | null;
-  ai_keywords?: string[] | null;
+  ai_title?: string | null | undefined;
+  ai_keywords?: string[] | null | undefined;
 }
 
 export function useStoreProductAICommerce(productId?: string) {

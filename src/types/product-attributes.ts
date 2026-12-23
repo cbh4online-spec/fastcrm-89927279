@@ -21,12 +21,12 @@ export interface CreateProductAttributeData {
   product_id: string;
   attribute_type: ProductAttributeType;
   attribute_value: string;
-  display_order?: number;
+  display_order?: number | undefined;
 }
 
 export interface UpdateProductAttributeData {
-  attribute_value?: string;
-  display_order?: number;
+  attribute_value?: string | undefined;
+  display_order?: number | undefined;
 }
 
 // Attribute type display helpers

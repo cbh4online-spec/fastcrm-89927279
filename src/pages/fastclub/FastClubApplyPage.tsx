@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import { Button } from "@/components/ui/button";

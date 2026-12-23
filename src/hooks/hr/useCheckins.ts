@@ -17,8 +17,8 @@ export interface HRCheckin {
   mood_rating: number | null;
   created_at: string;
   updated_at: string;
-  employee?: { full_name: string; avatar_url: string | null } | null;
-  manager?: { full_name: string; avatar_url: string | null } | null;
+  employee?: { full_name: string; avatar_url: string | null } | null | undefined;
+  manager?: { full_name: string; avatar_url: string | null } | null | undefined;
 }
 
 export function useCheckins(status?: string) {
@@ -55,14 +55,14 @@ export function useCreateCheckin() {
       employee_id: string;
       manager_id: string;
       scheduled_at: string;
-      agenda?: string;
+      agenda?: string | undefined;
     }) => {
       if (!currentWorkspace) throw new Error("No workspace");
       const { error } = await workspaceClient.from("hr_checkins").insert({
         workspace_id: currentWorkspace.id,
         ...input,
         status: "scheduled",
-      });
+      } as never);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -101,15 +101,15 @@ export function useUpdateCheckin() {
   return useMutation({
     mutationFn: async ({ id, ...updates }: {
       id: string;
-      notes?: string;
-      action_items?: { text: string; done: boolean }[];
-      mood_rating?: number;
-      status?: string;
-      completed_at?: string;
+      notes?: string | undefined;
+      action_items?: { text: string; done: boolean }[] | undefined;
+      mood_rating?: number | undefined;
+      status?: string | undefined;
+      completed_at?: string | undefined;
     }) => {
       const { error } = await workspaceClient
         .from("hr_checkins")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id);
       if (error) throw error;
     },

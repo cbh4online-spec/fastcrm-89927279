@@ -24,6 +24,6 @@ const C_MAP: Record<string, { label: string; cls: string }> = {
   defaulted: { label: "Incumprimento", cls: "bg-destructive/10 text-destructive" },
 };
 export function ContractStatusBadge({ status }: { status: string }) {
-  const v = C_MAP[status] ?? C_MAP.draft;
-  return <Badge variant="secondary" className={cn("rounded-full font-medium", v.cls)}>{v.label}</Badge>;
+  const v = C_MAP[status] ?? C_MAP["draft"];
+  return <Badge variant="secondary" className={cn("rounded-full font-medium", v!.cls)}>{v!.label}</Badge>;
 }

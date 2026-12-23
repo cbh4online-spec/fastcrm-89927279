@@ -11,13 +11,13 @@ export interface EmailSequence {
   name: string;
   description: string | null;
   isActive: boolean;
-  exitConditions: { type: string; label?: string }[];
+  exitConditions: { type: string; label?: string | undefined }[];
   tags: string[];
   createdBy: string;
   createdAt: string;
   updatedAt: string;
-  stepsCount?: number;
-  enrollmentsCount?: number;
+  stepsCount?: number | undefined;
+  enrollmentsCount?: number | undefined;
 }
 
 export interface SequenceStep {
@@ -33,7 +33,7 @@ export interface SequenceStep {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
-  templateName?: string;
+  templateName?: string | undefined;
 }
 
 export interface SequenceEnrollment {
@@ -105,7 +105,7 @@ export function useCreateSequence() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (input: { name: string; description?: string; tags?: string[]; exitConditions?: { type: string }[] }) => {
+    mutationFn: async (input: { name: string; description?: string | undefined; tags?: string[] | undefined; exitConditions?: { type: string }[] | undefined }) => {
       if (!currentWorkspace?.id || !user?.id) throw new Error('Not authenticated');
 
       const { data, error } = await supabase
@@ -136,10 +136,10 @@ export function useUpdateSequence() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, ...updates }: { id: string; name?: string; description?: string; is_active?: boolean; exit_conditions?: any[]; tags?: string[] }) => {
+    mutationFn: async ({ id, ...updates }: { id: string; name?: string | undefined; description?: string | undefined; is_active?: boolean | undefined; exit_conditions?: any[] | undefined; tags?: string[] | undefined }) => {
       const { error } = await supabase
         .from('email_sequences')
-        .update({ ...updates, updated_at: new Date().toISOString() })
+        .update({ ...updates, updated_at: new Date().toISOString() } as never)
         .eq('id', id);
 
       if (error) throw error;
@@ -207,10 +207,10 @@ export function useCreateStep() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (input: { sequence_id: string; step_order: number; template_id?: string; subject?: string; body?: string; delay_days?: number; delay_hours?: number; channel?: string }) => {
+    mutationFn: async (input: { sequence_id: string; step_order: number; template_id?: string | undefined; subject?: string | undefined; body?: string | undefined; delay_days?: number | undefined; delay_hours?: number | undefined; channel?: string | undefined }) => {
       const { data, error } = await supabase
         .from('email_sequence_steps')
-        .insert(input)
+        .insert(input as never)
         .select()
         .single();
 
@@ -228,10 +228,10 @@ export function useUpdateStep() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, sequenceId, ...updates }: { id: string; sequenceId: string; template_id?: string | null; subject?: string; body?: string; delay_days?: number; delay_hours?: number; is_active?: boolean }) => {
+    mutationFn: async ({ id, sequenceId, ...updates }: { id: string; sequenceId: string; template_id?: string | null | undefined; subject?: string | undefined; body?: string | undefined; delay_days?: number | undefined; delay_hours?: number | undefined; is_active?: boolean | undefined }) => {
       const { error } = await supabase
         .from('email_sequence_steps')
-        .update({ ...updates, updated_at: new Date().toISOString() })
+        .update({ ...updates, updated_at: new Date().toISOString() } as never)
         .eq('id', id);
 
       if (error) throw error;

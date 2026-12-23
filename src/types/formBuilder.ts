@@ -26,9 +26,9 @@ export type FormFieldType =
 export interface FormSection {
   id: string;
   title: string;
-  description?: string;
+  description?: string | undefined;
   position: number;
-  isCollapsible?: boolean;
+  isCollapsible?: boolean | undefined;
 }
 
 export interface ConditionalRule {
@@ -38,21 +38,21 @@ export interface ConditionalRule {
   value: string;
   action: 'show' | 'hide' | 'require' | 'change_label';
   targetFieldKey: string;
-  newValue?: string;
+  newValue?: string | undefined;
 }
 
 export interface ValidationRule {
   type: 'required' | 'email' | 'phone' | 'nif' | 'min_length' | 'max_length' | 'pattern' | 'min' | 'max';
-  value?: string | number;
-  message?: string;
+  value?: string | number | undefined;
+  message?: string | undefined;
 }
 
 export interface FormattingConfig {
-  autoFormat?: boolean;
-  normalizePhone?: boolean;
-  phonePrefix?: string;
-  validateNif?: boolean;
-  validateEmail?: boolean;
+  autoFormat?: boolean | undefined;
+  normalizePhone?: boolean | undefined;
+  phonePrefix?: string | undefined;
+  validateNif?: boolean | undefined;
+  validateEmail?: boolean | undefined;
 }
 
 export interface FormFieldConfig {
@@ -60,28 +60,28 @@ export interface FormFieldConfig {
   key: string;
   label: string;
   type: FormFieldType;
-  placeholder?: string;
-  helpText?: string;
+  placeholder?: string | undefined;
+  helpText?: string | undefined;
   isRequired: boolean;
   isVisible: boolean;
   section: string;
   position: number;
-  options?: string[];
-  validationRules?: ValidationRule[];
-  formattingConfig?: FormattingConfig;
-  conditionalVisibility?: ConditionalRule;
+  options?: string[] | undefined;
+  validationRules?: ValidationRule[] | undefined;
+  formattingConfig?: FormattingConfig | undefined;
+  conditionalVisibility?: ConditionalRule | undefined;
   width: FieldWidth;
-  defaultValue?: string;
-  customFieldId?: string;
+  defaultValue?: string | undefined;
+  customFieldId?: string | undefined;
 }
 
 export interface FormSchema {
   sections: FormSection[];
   fields: FormFieldConfig[];
   settings: {
-    showProgressBar?: boolean;
-    submitButtonText?: string;
-    layout?: 'single' | 'multi-step';
+    showProgressBar?: boolean | undefined;
+    submitButtonText?: string | undefined;
+    layout?: 'single' | 'multi-step' | undefined;
   };
 }
 
@@ -90,30 +90,30 @@ export interface SubmissionActions {
   createOpportunity: boolean;
   createLead: boolean;
   tags: string[];
-  assignTo?: string;
-  redirectUrl?: string;
-  successMessage?: string;
+  assignTo?: string | undefined;
+  redirectUrl?: string | undefined;
+  successMessage?: string | undefined;
   webhooks: string[];
   sendEmail?: {
     enabled: boolean;
-    templateId?: string;
-  };
+    templateId?: string | undefined;
+  } | undefined;
 }
 
 export interface FormStyling {
   theme: 'default' | 'minimal' | 'modern' | 'custom';
-  primaryColor?: string;
-  backgroundColor?: string;
-  fontFamily?: string;
-  borderRadius?: string;
+  primaryColor?: string | undefined;
+  backgroundColor?: string | undefined;
+  fontFamily?: string | undefined;
+  borderRadius?: string | undefined;
 }
 
 export interface FormDefinition {
   id: string;
   workspace_id: string;
   name: string;
-  description?: string;
-  slug?: string;
+  description?: string | undefined;
+  slug?: string | undefined;
   form_type: FormType;
   target_entity: TargetEntity;
   industry_type: string;
@@ -125,8 +125,8 @@ export interface FormDefinition {
   styling: FormStyling;
   is_public: boolean;
   submissions_count: number;
-  last_submission_at?: string;
-  created_by?: string;
+  last_submission_at?: string | undefined;
+  created_by?: string | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -134,20 +134,20 @@ export interface FormDefinition {
 export interface FormField {
   id: string;
   form_id: string;
-  custom_field_id?: string;
+  custom_field_id?: string | undefined;
   field_key: string;
   label: string;
   field_type: FormFieldType;
-  placeholder?: string;
-  help_text?: string;
+  placeholder?: string | undefined;
+  help_text?: string | undefined;
   is_required: boolean;
   is_visible: boolean;
   section: string;
   position: number;
-  options?: string[];
+  options?: string[] | undefined;
   validation_rules: ValidationRule[];
   formatting_config: FormattingConfig;
-  conditional_visibility?: ConditionalRule;
+  conditional_visibility?: ConditionalRule | undefined;
   width: FieldWidth;
   created_at: string;
   updated_at: string;
@@ -158,61 +158,61 @@ export interface FormSubmission {
   form_id: string;
   workspace_id: string;
   raw_data: Record<string, unknown>;
-  processed_data?: Record<string, unknown>;
-  created_contact_id?: string;
-  created_company_id?: string;
-  created_opportunity_id?: string;
-  created_lead_id?: string;
-  ip_address?: string;
-  user_agent?: string;
-  utm_source?: string;
-  utm_medium?: string;
-  utm_campaign?: string;
+  processed_data?: Record<string, unknown> | undefined;
+  created_contact_id?: string | undefined;
+  created_company_id?: string | undefined;
+  created_opportunity_id?: string | undefined;
+  created_lead_id?: string | undefined;
+  ip_address?: string | undefined;
+  user_agent?: string | undefined;
+  utm_source?: string | undefined;
+  utm_medium?: string | undefined;
+  utm_campaign?: string | undefined;
   processing_status: 'pending' | 'processing' | 'completed' | 'failed';
-  processing_errors?: Array<{ field: string; error: string }>;
-  ai_summary?: string;
-  ai_score?: number;
+  processing_errors?: Array<{ field: string; error: string }> | undefined;
+  ai_summary?: string | undefined;
+  ai_score?: number | undefined;
   submitted_at: string;
-  processed_at?: string;
+  processed_at?: string | undefined;
 }
 
 export interface FormTemplate {
   id: string;
-  workspace_id?: string;
+  workspace_id?: string | undefined;
   name: string;
-  description?: string;
+  description?: string | undefined;
   form_type: FormType;
-  industry_type?: string;
+  industry_type?: string | undefined;
   schema: FormSchema;
   is_system: boolean;
   is_public: boolean;
   usage_count: number;
-  created_by?: string;
+  created_by?: string | undefined;
   created_at: string;
 }
 
 export interface CreateFormInput {
   name: string;
-  description?: string;
+  description?: string | undefined;
   form_type: FormType;
   target_entity: TargetEntity;
-  industry_type?: string;
-  schema?: FormSchema;
-  template_id?: string;
+  industry_type?: string | undefined;
+  schema?: FormSchema | undefined;
+  template_id?: string | undefined;
 }
 
 export interface UpdateFormInput {
   id: string;
-  name?: string;
-  description?: string;
-  slug?: string;
-  status?: FormStatus;
-  schema?: FormSchema;
-  conditional_logic?: ConditionalRule[];
-  submission_actions?: SubmissionActions;
-  success_message?: string;
-  styling?: FormStyling;
-  is_public?: boolean;
+  name?: string | undefined;
+  description?: string | undefined;
+  slug?: string | undefined;
+  status?: FormStatus | undefined;
+  schema?: FormSchema | undefined;
+  conditional_logic?: ConditionalRule[] | undefined;
+  submission_actions?: SubmissionActions | undefined;
+  success_message?: string | undefined;
+  styling?: FormStyling | undefined;
+  is_public?: boolean | undefined;
 }
 
 // UI Labels

@@ -2,6 +2,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
+import type { ShippingAppliesTo, ShippingServiceType } from "@/lib/store/storeShipping";
+import { isMissingColumnError } from "@/lib/store/storeShipping";
 
 export interface ShippingZone {
   id: string;
@@ -13,6 +15,8 @@ export interface ShippingZone {
   flat_price: number | null;
   is_active: boolean;
   sort_order: number;
+  /** 0271: intervalos («9000-9999») ou prefixos de código postal; vazio = o país todo. */
+  postal_codes?: string[] | null | undefined;
 }
 
 export interface ShippingMethod {
@@ -25,9 +29,23 @@ export interface ShippingMethod {
   base_price: number;
   free_shipping_threshold: number | null;
   estimated_delivery: string | null;
+  /** 0252: transport | pickup | assembly (ausente antes da migração = transporte). */
+  service_type?: ShippingServiceType | null | undefined;
+  /** 0252: disponibilidades, tipos de produto e categorias a que o método se aplica (vazio = todos). */
+  applies_to?: ShippingAppliesTo | null | undefined;
+  /** 0252, só montagem: preços por categoria { by_category: { id: preço } }; sem preço = sob orçamento. */
+  assembly_pricing?: { by_category?: Record<string, number> | undefined } | null | undefined;
   created_at: string;
   updated_at: string;
-  shipping_zones?: ShippingZone[];
+  shipping_zones?: ShippingZone[] | undefined;
+}
+
+/** Mensagem clara quando a migração 0252 ainda não foi aplicada. */
+export function shippingSaveErrorMessage(err: { code?: string | undefined; message?: string | undefined }): string {
+  if (isMissingColumnError(err as never)) {
+    return "Para guardar o tipo de serviço, as regras de aplicação e os preços de montagem é preciso aplicar a migração 0252 na base de dados.";
+  }
+  return "Erro: " + (err.message || "não foi possível guardar");
 }
 
 export function useShippingMethods() {
@@ -71,7 +89,7 @@ export function useSaveShippingMethod() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (method: Partial<ShippingMethod> & { id?: string }) => {
+    mutationFn: async (method: Partial<ShippingMethod> & { id?: string | undefined }) => {
       const payload = {
         workspace_id: currentWorkspace!.id,
         name: method.name!,
@@ -81,19 +99,23 @@ export function useSaveShippingMethod() {
         free_shipping_threshold: method.free_shipping_threshold ?? null,
         estimated_delivery: method.estimated_delivery || null,
         sort_order: method.sort_order ?? 0,
-      };
+        // Colunas da 0252: só enviadas quando o método as tem (não falha antes da migração)
+        ...(method.service_type ? { service_type: method.service_type } : {}),
+        ...(method.applies_to ? { applies_to: method.applies_to } : {}),
+        ...(method.assembly_pricing ? { assembly_pricing: method.assembly_pricing } : {}),
+      } as Record<string, unknown>;
 
       if (method.id) {
         const { error } = await supabase
           .from("shipping_methods")
-          .update(payload)
+          .update(payload as any)
           .eq("id", method.id);
         if (error) throw error;
         return method.id;
       } else {
         const { data, error } = await supabase
           .from("shipping_methods")
-          .insert(payload)
+          .insert(payload as any)
           .select("id")
           .single();
         if (error) throw error;
@@ -104,7 +126,7 @@ export function useSaveShippingMethod() {
       queryClient.invalidateQueries({ queryKey: ["shipping-methods"] });
       toast.success("Método de envio guardado");
     },
-    onError: (err) => toast.error("Erro: " + err.message),
+    onError: (err: any) => toast.error(shippingSaveErrorMessage(err)),
   });
 }
 
@@ -128,7 +150,7 @@ export function useSaveShippingZone() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (zone: Partial<ShippingZone> & { shipping_method_id: string; id?: string }) => {
+    mutationFn: async (zone: Partial<ShippingZone> & { shipping_method_id: string; id?: string | undefined }) => {
       const payload = {
         workspace_id: currentWorkspace!.id,
         shipping_method_id: zone.shipping_method_id,
@@ -138,13 +160,16 @@ export function useSaveShippingZone() {
         flat_price: zone.flat_price ?? null,
         is_active: zone.is_active ?? true,
         sort_order: zone.sort_order ?? 0,
+        // Só envia a coluna quando a zona a traz (lida da BD ou editada): a migração 0271 pode
+        // ainda não estar aplicada.
+        ...(zone.postal_codes !== undefined ? { postal_codes: zone.postal_codes || [] } : {}),
       };
 
       if (zone.id) {
-        const { error } = await supabase.from("shipping_zones").update(payload).eq("id", zone.id);
+        const { error } = await supabase.from("shipping_zones").update(payload as never).eq("id", zone.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("shipping_zones").insert(payload);
+        const { error } = await supabase.from("shipping_zones").insert(payload as never);
         if (error) throw error;
       }
     },
@@ -152,7 +177,12 @@ export function useSaveShippingZone() {
       queryClient.invalidateQueries({ queryKey: ["shipping-methods"] });
       toast.success("Zona de envio guardada");
     },
-    onError: (err) => toast.error("Erro: " + err.message),
+    onError: (err: { code?: string | undefined; message?: string | undefined }) =>
+      toast.error(
+        isMissingColumnError(err as never)
+          ? "Para guardar códigos postais na zona é preciso aplicar a migração 0271 na base de dados."
+          : "Erro: " + err.message,
+      ),
   });
 }
 

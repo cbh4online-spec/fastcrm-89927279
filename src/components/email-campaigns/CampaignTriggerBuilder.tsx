@@ -80,14 +80,14 @@ export function CampaignTriggerBuilder({ campaignId }: Props) {
     const waitText = waitUnit === 'days' ? `${waitValue} dias` : `${waitValue}h`;
     const actionText = ACTION_LABELS[actionType] || actionType;
     let detail = '';
-    if (actionType === 'enroll_sequence' && actionPayload.sequence_id) {
-      const seq = sequences?.find((s: any) => s.id === actionPayload.sequence_id);
+    if (actionType === 'enroll_sequence' && actionPayload["sequence_id"]) {
+      const seq = sequences?.find((s: any) => s.id === actionPayload["sequence_id"]);
       detail = seq ? ` "${seq.name}"` : '';
-    } else if (actionType === 'send_campaign' && actionPayload.campaign_id) {
-      const camp = draftCampaigns?.find((c: any) => c.id === actionPayload.campaign_id);
+    } else if (actionType === 'send_campaign' && actionPayload["campaign_id"]) {
+      const camp = draftCampaigns?.find((c: any) => c.id === actionPayload["campaign_id"]);
       detail = camp ? ` "${camp.name}"` : '';
-    } else if (actionType === 'add_tag' && actionPayload.tag) {
-      detail = ` "${actionPayload.tag}"`;
+    } else if (actionType === 'add_tag' && actionPayload["tag"]) {
+      detail = ` "${actionPayload["tag"]}"`;
     }
     return `Se alguém ${eventText} → aguarda ${waitText} → ${actionText}${detail}`;
   };
@@ -268,7 +268,7 @@ export function CampaignTriggerBuilder({ campaignId }: Props) {
             {/* Action config */}
             {actionType === 'enroll_sequence' && (
               <Select
-                value={actionPayload.sequence_id || ''}
+                value={actionPayload["sequence_id"] || ''}
                 onValueChange={(v) => setActionPayload({ sequence_id: v })}
               >
                 <SelectTrigger>
@@ -286,7 +286,7 @@ export function CampaignTriggerBuilder({ campaignId }: Props) {
 
             {actionType === 'send_campaign' && (
               <Select
-                value={actionPayload.campaign_id || ''}
+                value={actionPayload["campaign_id"] || ''}
                 onValueChange={(v) => setActionPayload({ campaign_id: v })}
               >
                 <SelectTrigger>
@@ -305,7 +305,7 @@ export function CampaignTriggerBuilder({ campaignId }: Props) {
             {actionType === 'add_tag' && (
               <Input
                 placeholder="Nome da tag..."
-                value={actionPayload.tag || ''}
+                value={actionPayload["tag"] || ''}
                 onChange={(e) => setActionPayload({ tag: e.target.value })}
               />
             )}

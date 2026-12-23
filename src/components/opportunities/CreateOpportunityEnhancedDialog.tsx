@@ -67,9 +67,9 @@ type OpportunityFormValues = z.infer<typeof opportunitySchema>;
 interface CreateOpportunityEnhancedDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initialLeadId?: string;
-  initialContactId?: string;
-  initialCompanyId?: string;
+  initialLeadId?: string | undefined;
+  initialContactId?: string | undefined;
+  initialCompanyId?: string | undefined;
 }
 
 export function CreateOpportunityEnhancedDialog({
@@ -119,7 +119,7 @@ export function CreateOpportunityEnhancedDialog({
   // Set initial stage if available
   useEffect(() => {
     if (stages && stages.length > 0 && !form.getValues("stage_id")) {
-      form.setValue("stage_id", stages[0].id);
+      form.setValue("stage_id", stages[0]!.id);
     }
   }, [stages, form]);
 

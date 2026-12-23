@@ -15,7 +15,7 @@ export interface EmailAttachment {
 interface EmailAttachmentListProps {
   attachments: EmailAttachment[];
   onChange: (attachments: EmailAttachment[]) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 function formatFileSize(bytes: number): string {
@@ -81,7 +81,7 @@ export function EmailAttachmentList({ attachments, onChange, disabled }: EmailAt
 
   const handleRemove = async (index: number) => {
     const att = attachments[index];
-    await supabase.storage.from("email-attachments").remove([att.path]);
+    await supabase.storage.from("email-attachments").remove([att!.path]);
     onChange(attachments.filter((_, i) => i !== index));
   };
 

@@ -73,7 +73,7 @@ export function PlaybooksDashboard() {
               {p.closing_cta && <Block title="Próximo passo / CTA">{p.closing_cta}</Block>}
               <div className="grid md:grid-cols-2 gap-2">
                 {(p.do_list as any[])?.length > 0 && (
-                  <div className="rounded border-l-4 border-emerald-500 bg-emerald-500/5 p-2">
+                  <div className="rounded-xs border-l-4 border-emerald-500 bg-emerald-500/5 p-2">
                     <div className="text-xs font-semibold text-emerald-700 mb-1">✓ Fazer</div>
                     <ul className="text-xs space-y-0.5">
                       {(p.do_list as any[]).map((d, i) => <li key={i}>• {d}</li>)}
@@ -81,7 +81,7 @@ export function PlaybooksDashboard() {
                   </div>
                 )}
                 {(p.dont_list as any[])?.length > 0 && (
-                  <div className="rounded border-l-4 border-rose-500 bg-rose-500/5 p-2">
+                  <div className="rounded-xs border-l-4 border-rose-500 bg-rose-500/5 p-2">
                     <div className="text-xs font-semibold text-rose-700 mb-1">✗ Evitar</div>
                     <ul className="text-xs space-y-0.5">
                       {(p.dont_list as any[]).map((d, i) => <li key={i}>• {d}</li>)}
@@ -99,7 +99,7 @@ export function PlaybooksDashboard() {
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded border p-2">
+    <div className="rounded-xs border p-2">
       <div className="text-xs font-semibold mb-1">{title}</div>
       <div className="text-xs">{children}</div>
     </div>

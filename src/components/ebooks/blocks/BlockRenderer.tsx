@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { StyleTokens, LayoutKey } from "@/types/ebook-templates";
 import { resolvePlaceholders } from "@/types/ebook-templates";
 
@@ -5,9 +6,9 @@ interface BlockProps {
   layoutKey: LayoutKey;
   content: Record<string, unknown>;
   styleTokens: StyleTokens;
-  placeholderVars?: Record<string, string | undefined>;
-  isEditing?: boolean;
-  onContentChange?: (content: Record<string, unknown>) => void;
+  placeholderVars?: Record<string, string | undefined> | undefined;
+  isEditing?: boolean | undefined;
+  onContentChange?: ((content: Record<string, unknown>) => void) | undefined;
 }
 
 function resolve(text: unknown, vars?: Record<string, string | undefined>): string {
@@ -46,9 +47,9 @@ export function BlockRenderer({ layoutKey, content, styleTokens: t, placeholderV
     case "cover_hero_image":
       return (
         <div style={{ ...baseStyle, position: "relative", display: "flex", flexDirection: "column", justifyContent: "flex-end", minHeight: 500, overflow: "hidden", padding: 40 }}>
-          {content.heroImage && (
-            <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${content.heroImage})`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.4 }} />
-          )}
+          {(content["heroImage"] && (
+            <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${content["heroImage"]})`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.4 }} />
+          )) as ReactNode}
           <div style={{ position: "absolute", inset: 0, background: `linear-gradient(to top, ${t.primaryColor}ee, transparent)` }} />
           <div style={{ position: "relative", zIndex: 1 }}>
             <h1 style={{ ...headingStyle, fontSize: 42, lineHeight: 1.1, color: t.backgroundColor, marginBottom: 12 }}>{r("bookTitle") || "Título do eBook"}</h1>
@@ -66,7 +67,7 @@ export function BlockRenderer({ layoutKey, content, styleTokens: t, placeholderV
             <p style={{ fontSize: 16, color: t.accentColor, marginBottom: 8 }}>{r("subTitle")}</p>
             <p style={{ fontSize: 13, color: `${t.backgroundColor}99` }}>{r("authorName")}</p>
           </div>
-          <div style={{ backgroundImage: content.heroImage ? `url(${content.heroImage})` : undefined, backgroundColor: t.accentColor, backgroundSize: "cover", backgroundPosition: "center" }} />
+          <div style={{ backgroundImage: content["heroImage"] ? `url(${content["heroImage"]})` : undefined, backgroundColor: t.accentColor, backgroundSize: "cover", backgroundPosition: "center" }} />
         </div>
       );
 
@@ -92,7 +93,7 @@ export function BlockRenderer({ layoutKey, content, styleTokens: t, placeholderV
         <div style={{ ...baseStyle, padding: 40, minHeight: 400 }}>
           <h2 style={{ ...headingStyle, fontSize: 28, marginBottom: 24, borderBottom: `2px solid ${t.accentColor}`, paddingBottom: 12 }}>Índice</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {(Array.isArray(content.chapters) ? content.chapters as Array<{ title: string; page?: number }> : []).map((ch, i) => (
+            {(Array.isArray(content["chapters"]) ? content["chapters"] as Array<{ title: string; page?: number | undefined }> : []).map((ch, i) => (
               <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", borderBottom: `1px dotted ${t.secondaryColor}33`, paddingBottom: 8 }}>
                 <span style={{ fontSize: 14, fontWeight: 500 }}>{ch.title}</span>
                 <span style={{ fontSize: 12, color: t.accentColor }}>{ch.page || i + 1}</span>
@@ -144,7 +145,7 @@ export function BlockRenderer({ layoutKey, content, styleTokens: t, placeholderV
             <h3 style={{ ...headingStyle, fontSize: 22, marginBottom: 12 }}>{r("heading") || "Título"}</h3>
             <p style={{ fontSize: 14, lineHeight: 1.8 }}>{r("textContent") || "Texto descritivo..."}</p>
           </div>
-          <div style={{ backgroundImage: content.imageUrl ? `url(${content.imageUrl})` : undefined, backgroundColor: `${t.accentColor}22`, backgroundSize: "cover", backgroundPosition: "center" }} />
+          <div style={{ backgroundImage: content["imageUrl"] ? `url(${content["imageUrl"]})` : undefined, backgroundColor: `${t.accentColor}22`, backgroundSize: "cover", backgroundPosition: "center" }} />
         </div>
       );
 
@@ -232,7 +233,7 @@ export function BlockRenderer({ layoutKey, content, styleTokens: t, placeholderV
     case "author_section":
       return (
         <div style={{ ...baseStyle, padding: 40, minHeight: 300, display: "flex", alignItems: "center", gap: 32 }}>
-          <div style={{ width: 100, height: 100, borderRadius: "50%", backgroundColor: `${t.accentColor}33`, backgroundImage: content.authorImage ? `url(${content.authorImage})` : undefined, backgroundSize: "cover", flexShrink: 0 }} />
+          <div style={{ width: 100, height: 100, borderRadius: "50%", backgroundColor: `${t.accentColor}33`, backgroundImage: content["authorImage"] ? `url(${content["authorImage"]})` : undefined, backgroundSize: "cover", flexShrink: 0 }} />
           <div>
             <h3 style={{ ...headingStyle, fontSize: 20, marginBottom: 8 }}>{r("authorName") || "Sobre o Autor"}</h3>
             <p style={{ fontSize: 14, lineHeight: 1.7 }}>{r("authorBio") || "Biografia do autor."}</p>
@@ -246,7 +247,7 @@ export function BlockRenderer({ layoutKey, content, styleTokens: t, placeholderV
           <div style={{ textAlign: "center" }}>
             <h2 style={{ ...headingStyle, fontSize: 32, color: t.backgroundColor, marginBottom: 12 }}>Obrigado!</h2>
             <p style={{ fontSize: 15, color: `${t.backgroundColor}bb` }}>{r("thankYouText") || "Obrigado por ler este eBook."}</p>
-            {content.website && <p style={{ fontSize: 13, color: t.accentColor, marginTop: 16 }}>{r("website")}</p>}
+            {(content["website"] && <p style={{ fontSize: 13, color: t.accentColor, marginTop: 16 }}>{r("website")}</p>) as ReactNode}
           </div>
         </div>
       );

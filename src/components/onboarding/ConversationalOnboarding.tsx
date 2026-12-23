@@ -314,7 +314,7 @@ export function ConversationalOnboarding({ workspaceName, onComplete, onSkip }: 
 
     for (let i = 0; i < recommendedBundle.modules.length; i++) {
       setBundleProgress({ current: i, total: recommendedBundle.modules.length, installing: true });
-      await installModule(recommendedBundle.modules[i]);
+      await installModule(recommendedBundle.modules[i]!);
     }
 
     setBundleProgress({ current: recommendedBundle.modules.length, total: recommendedBundle.modules.length, installing: false });

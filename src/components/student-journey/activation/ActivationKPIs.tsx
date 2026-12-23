@@ -14,7 +14,7 @@ import type { GrowthMetrics } from "@/types/sjActivation";
 
 interface ActivationKPIsProps {
   metrics: GrowthMetrics;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function ActivationKPIs({ metrics, isLoading }: ActivationKPIsProps) {
@@ -91,7 +91,7 @@ export function ActivationKPIs({ metrics, isLoading }: ActivationKPIsProps) {
         {[...Array(8)].map((_, i) => (
           <Card key={i} className="animate-pulse">
             <CardContent className="pt-4 pb-4">
-              <div className="h-16 bg-muted rounded" />
+              <div className="h-16 bg-muted rounded-xs" />
             </CardContent>
           </Card>
         ))}

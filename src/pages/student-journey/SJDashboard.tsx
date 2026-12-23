@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Plus, Sparkles, RefreshCw } from "lucide-react";
 import { useProfiles } from "@/hooks/useStudentJourney";

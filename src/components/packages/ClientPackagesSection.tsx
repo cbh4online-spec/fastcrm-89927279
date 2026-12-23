@@ -33,9 +33,9 @@ import { PackageAlertCard } from "./PackageAlertCard";
 import type { PackageAlert } from "@/types/entitlement";
 
 interface ClientPackagesSectionProps {
-  contactId?: string;
-  companyId?: string;
-  clientName?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
+  clientName?: string | undefined;
 }
 
 const statusIcons: Record<string, React.ReactNode> = {
@@ -172,7 +172,7 @@ export function ClientPackagesSection({
                     <div className="flex items-center gap-2">
                       <h4 className="font-medium text-sm">{productName}</h4>
                       <Badge variant="default" className="h-5">
-                        {statusIcons.active}
+                        {statusIcons["active"]}
                         <span className="ml-1">Ativo</span>
                       </Badge>
                     </div>
@@ -228,7 +228,7 @@ export function ClientPackagesSection({
               {otherPackages.slice(0, 3).map((pkg) => (
                 <div
                   key={pkg.id}
-                  className="flex items-center justify-between p-2 rounded bg-muted/50 text-sm"
+                  className="flex items-center justify-between p-2 rounded-xs bg-muted/50 text-sm"
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-muted-foreground">{pkg.product?.name}</span>

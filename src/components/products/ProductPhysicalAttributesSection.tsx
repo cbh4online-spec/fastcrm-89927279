@@ -53,7 +53,7 @@ interface Props {
   value: PhysicalAttributesValue;
   onChange: (next: PhysicalAttributesValue) => void;
   /** Por defeito a secção começa fechada quando vazia, aberta quando há dados. */
-  defaultOpen?: boolean;
+  defaultOpen?: boolean | undefined;
 }
 
 export function ProductPhysicalAttributesSection({ value, onChange, defaultOpen }: Props) {
@@ -273,13 +273,13 @@ export function physicalFromProduct(p: Record<string, any> | null | undefined): 
   if (!p) return EMPTY_PHYSICAL;
   const s = (v: unknown) => (v === null || v === undefined ? "" : String(v));
   return {
-    weightNet: s(p.weight_net),
-    weightGross: s(p.weight_gross),
-    volumeValue: s(p.volume_value),
-    volumeUnit: (p.volume_unit ?? "") as VolumeUnit | "",
-    lengthCm: s(p.length_cm),
-    widthCm: s(p.width_cm),
-    heightCm: s(p.height_cm),
-    packageType: s(p.package_type),
+    weightNet: s(p["weight_net"]),
+    weightGross: s(p["weight_gross"]),
+    volumeValue: s(p["volume_value"]),
+    volumeUnit: (p["volume_unit"] ?? "") as VolumeUnit | "",
+    lengthCm: s(p["length_cm"]),
+    widthCm: s(p["width_cm"]),
+    heightCm: s(p["height_cm"]),
+    packageType: s(p["package_type"]),
   };
 }

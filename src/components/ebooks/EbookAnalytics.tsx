@@ -16,7 +16,7 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   LineChart, Line, CartesianGrid, FunnelChart, Funnel, LabelList, Cell,
 } from "recharts";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 
 interface EbookAnalyticsProps {
@@ -333,7 +333,7 @@ export function EbookAnalytics({ ebookId, ebookTitle, onBack }: EbookAnalyticsPr
                                 onClick={async () => {
                                   try {
                                     await createLead.mutateAsync({
-                                      name: r.name || r.email.split("@")[0],
+                                      name: (r.name || r.email.split("@")[0])!,
                                       email: r.email,
                                       source: "ebook" as any,
                                       tags: [`ebook:${ebookTitle}`],
@@ -477,7 +477,7 @@ export function EbookAnalytics({ ebookId, ebookTitle, onBack }: EbookAnalyticsPr
                             for (const r of readersNotInCrm) {
                               try {
                                 await createLead.mutateAsync({
-                                  name: r.name || r.email.split("@")[0],
+                                  name: (r.name || r.email.split("@")[0])!,
                                   email: r.email,
                                   source: "ebook" as any,
                                   tags: [`ebook:${ebookTitle}`],

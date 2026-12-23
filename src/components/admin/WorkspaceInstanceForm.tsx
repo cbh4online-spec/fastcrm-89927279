@@ -41,7 +41,7 @@ type FormValues = z.infer<typeof formSchema>;
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  editInstance?: WorkspaceInstance | null;
+  editInstance?: WorkspaceInstance | null | undefined;
 }
 
 export function WorkspaceInstanceForm({ open, onOpenChange, editInstance }: Props) {

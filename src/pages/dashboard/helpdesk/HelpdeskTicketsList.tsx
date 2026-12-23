@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -99,10 +99,10 @@ export default function HelpdeskTicketsList() {
   }, [tickets, selectedIds]);
 
   const handleBulkUpdate = useCallback(
-    async (updates: { status?: TicketStatus; priority?: TicketPriority; assigned_to?: string }) => {
+    async (updates: { status?: TicketStatus | undefined; priority?: TicketPriority | undefined; assigned_to?: string | undefined }) => {
       const ids = Array.from(selectedIds);
       try {
-        await Promise.all(ids.map((id) => updateTicket.mutateAsync({ id, ...updates })));
+        await Promise.all(ids.map((id) => updateTicket.mutateAsync({ id, ...updates } as never)));
         toast.success(`${ids.length} ticket(s) atualizado(s)`);
         setSelectedIds(new Set());
       } catch {
@@ -234,7 +234,7 @@ export default function HelpdeskTicketsList() {
                     type="checkbox"
                     checked={tickets.length > 0 && selectedIds.size === tickets.length}
                     onChange={toggleSelectAll}
-                    className="rounded border-input"
+                    className="rounded-xs border-input"
                   />
                 </TableHead>
                 <TableHead className="w-[60px]">#</TableHead>
@@ -270,7 +270,7 @@ export default function HelpdeskTicketsList() {
                         type="checkbox"
                         checked={selectedIds.has(ticket.id)}
                         onChange={() => toggleSelect(ticket.id)}
-                        className="rounded border-input"
+                        className="rounded-xs border-input"
                       />
                     </TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">

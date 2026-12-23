@@ -61,10 +61,10 @@ export function useTranscribeAndAnalyze() {
   return useMutation({
     mutationFn: async (input: {
       messageId: string;
-      mediaUrl?: string;
-      conversationId?: string;
-      language?: string;
-      analyze?: boolean;
+      mediaUrl?: string | undefined;
+      conversationId?: string | undefined;
+      language?: string | undefined;
+      analyze?: boolean | undefined;
     }) => {
       const tResp = await supabase.functions.invoke("whatsapp-transcribe-audio", {
         body: {

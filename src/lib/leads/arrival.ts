@@ -16,7 +16,7 @@ let audioContext: AudioContext | null = null;
 /** Dois toques curtos gerados no browser (sem ficheiro de som). Falha em silêncio. */
 export function playArrivalChime() {
   try {
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext | undefined }).webkitAudioContext;
     if (!Ctx) return;
     audioContext ??= new Ctx();
     const ctx = audioContext;
@@ -59,7 +59,7 @@ export async function enableDesktopAlerts(): Promise<DesktopAlertsState> {
 export function showDesktopAlert(title: string, body: string | undefined, onClick: () => void) {
   if (desktopAlertsState() !== "granted" || document.visibilityState === "visible") return;
   try {
-    const notification = new Notification(title, { body, tag: `lead-${title}`, icon: "/favicon.ico" });
+    const notification = new Notification(title, { body, tag: `lead-${title}`, icon: "/favicon.ico" } as never);
     notification.onclick = () => {
       window.focus();
       onClick();
@@ -71,12 +71,12 @@ export function showDesktopAlert(title: string, body: string | undefined, onClic
 }
 
 export type LeadOriginFields = {
-  origin_course?: string | null;
-  origin_campaign?: string | null;
-  origin_adset?: string | null;
-  origin_ad?: string | null;
-  origin_form?: string | null;
-  origin_platform?: string | null;
+  origin_course?: string | null | undefined;
+  origin_campaign?: string | null | undefined;
+  origin_adset?: string | null | undefined;
+  origin_ad?: string | null | undefined;
+  origin_form?: string | null | undefined;
+  origin_platform?: string | null | undefined;
 };
 
 export function hasLeadOrigin(lead: LeadOriginFields | null | undefined): boolean {

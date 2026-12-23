@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 
 interface DeliveryEstimateProps {
   estimate: string;
-  notes?: string | null;
-  className?: string;
-  size?: "sm" | "md";
+  notes?: string | null | undefined;
+  className?: string | undefined;
+  size?: "sm" | "md" | undefined;
 }
 
 export function DeliveryEstimate({ 

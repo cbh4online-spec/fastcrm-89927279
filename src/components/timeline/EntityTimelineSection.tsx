@@ -62,8 +62,8 @@ interface EntityTimelineSectionProps {
   entityType: "lead" | "contact" | "company" | "opportunity";
   entityId: string;
   entityName: string;
-  showHeader?: boolean;
-  maxHeight?: string;
+  showHeader?: boolean | undefined;
+  maxHeight?: string | undefined;
 }
 
 const ACTIVITY_ICONS: Record<string, React.ReactNode> = {
@@ -385,8 +385,8 @@ export function EntityTimelineSection({
       title: string;
       description: string | null;
       date: Date;
-      metadata?: Record<string, unknown>;
-      createdBy?: string | null;
+      metadata?: Record<string, unknown> | undefined;
+      createdBy?: string | null | undefined;
     }> = [];
 
     // Track IDs to prevent duplicates
@@ -425,7 +425,7 @@ export function EntityTimelineSection({
 
     // Add tasks
     const recordedMessages = new Set([...activities, ...crmActivities]
-      .map(a => a.metadata?.message_id).filter((id): id is string => typeof id === "string"));
+      .map(a => a.metadata?.["message_id"]).filter((id): id is string => typeof id === "string"));
     for (const conversation of messageHistory.data ?? []) {
       for (const message of conversation.messages) {
         if (recordedMessages.has(message.id)) continue;
@@ -592,7 +592,7 @@ export function EntityTimelineSection({
         <CardContent className="space-y-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex gap-3">
-              <Skeleton className="w-10 h-10 rounded-full flex-shrink-0" />
+              <Skeleton className="w-10 h-10 rounded-full shrink-0" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3 w-1/2" />
@@ -657,7 +657,7 @@ export function EntityTimelineSection({
               {groupOrder.map((group) => (
                 <div key={group}>
                   {/* Date Group Header */}
-                  <div className="sticky top-0 bg-card/95 backdrop-blur-sm z-10 py-2 mb-3">
+                  <div className="sticky top-0 bg-card/95 backdrop-blur-xs z-10 py-2 mb-3">
                     <Badge variant="outline" className="text-xs font-medium">
                       {group}
                     </Badge>
@@ -668,16 +668,16 @@ export function EntityTimelineSection({
                     {/* Timeline Line */}
                     <div className="absolute left-[11px] top-2 bottom-2 w-0.5 bg-border/50" />
 
-                    {groupedTimeline[group].map((activity, index) => (
+                    {groupedTimeline[group]!.map((activity, index) => (
                       <div key={activity.id} className="relative flex gap-3">
                         {/* Timeline Dot */}
                         <div
                           className={cn(
                             "absolute -left-6 w-6 h-6 rounded-full border-2 flex items-center justify-center",
-                            ACTIVITY_COLORS[activity.type] || ACTIVITY_COLORS.custom
+                            ACTIVITY_COLORS[activity.type] || ACTIVITY_COLORS["custom"]
                           )}
                         >
-                          {ACTIVITY_ICONS[activity.type] || ACTIVITY_ICONS.custom}
+                          {ACTIVITY_ICONS[activity.type] || ACTIVITY_ICONS["custom"]}
                         </div>
 
                         {/* Content */}
@@ -705,13 +705,13 @@ export function EntityTimelineSection({
                           {activity.createdBy && profilesMap[activity.createdBy] && (
                             <div className="flex items-center gap-1.5 mt-1.5">
                               <Avatar className="h-4 w-4">
-                                <AvatarImage src={profilesMap[activity.createdBy].avatar_url || undefined} />
+                                <AvatarImage src={profilesMap[activity.createdBy]!.avatar_url || undefined} />
                                 <AvatarFallback className="text-[8px] bg-muted">
-                                  {profilesMap[activity.createdBy].name.slice(0, 2).toUpperCase()}
+                                  {profilesMap[activity.createdBy]!.name.slice(0, 2).toUpperCase()}
                                 </AvatarFallback>
                               </Avatar>
                               <span className="text-xs text-muted-foreground">
-                                por <span className="font-medium text-foreground/80">{profilesMap[activity.createdBy].name}</span>
+                                por <span className="font-medium text-foreground/80">{profilesMap[activity.createdBy]!.name}</span>
                               </span>
                             </div>
                           )}

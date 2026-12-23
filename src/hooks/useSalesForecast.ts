@@ -21,8 +21,8 @@ import { pt } from "date-fns/locale";
 export type ForecastPeriodFilter = "month" | "quarter" | "year" | "6months";
 
 export interface ForecastFilters {
-  pipelineId?: string;
-  ownerId?: string;
+  pipelineId?: string | undefined;
+  ownerId?: string | undefined;
   period: ForecastPeriodFilter;
 }
 

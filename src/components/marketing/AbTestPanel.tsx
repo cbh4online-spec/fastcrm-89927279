@@ -90,7 +90,7 @@ export function AbTestPanel({ campaignId, currentSubject, recipientCount }: Prop
                   <Label className="text-sm">Tamanho do teste: {testPercentage}%</Label>
                   <Slider
                     value={[testPercentage]}
-                    onValueChange={([v]) => setTestPercentage(v)}
+                    onValueChange={([v]) => setTestPercentage(v!)}
                     min={10}
                     max={40}
                     step={5}

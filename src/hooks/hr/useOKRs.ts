@@ -36,11 +36,11 @@ export interface HROKR {
   created_by: string | null;
   created_at: string;
   updated_at: string;
-  hr_employees?: { full_name: string; avatar_url: string | null } | null;
-  hr_key_results?: HRKeyResult[];
+  hr_employees?: { full_name: string; avatar_url: string | null } | null | undefined;
+  hr_key_results?: HRKeyResult[] | undefined;
 }
 
-export function useOKRs(filters?: { employeeId?: string; type?: string; period?: string; year?: number; status?: string }) {
+export function useOKRs(filters?: { employeeId?: string | undefined; type?: string | undefined; period?: string | undefined; year?: number | undefined; status?: string | undefined }) {
   const { workspaceClient } = useWorkspaceInstance();
   const { currentWorkspace } = useWorkspace();
 
@@ -78,13 +78,13 @@ export function useCreateOKR() {
       employee_id: string;
       type: string;
       objective: string;
-      description?: string;
+      description?: string | undefined;
       period: string;
       year: number;
-      start_date?: string;
-      end_date?: string;
-      parent_okr_id?: string;
-      key_results: { description: string; target_value: number; unit?: string; metric_type?: string }[];
+      start_date?: string | undefined;
+      end_date?: string | undefined;
+      parent_okr_id?: string | undefined;
+      key_results: { description: string; target_value: number; unit?: string | undefined; metric_type?: string | undefined }[];
     }) => {
       if (!currentWorkspace) throw new Error("No workspace");
 

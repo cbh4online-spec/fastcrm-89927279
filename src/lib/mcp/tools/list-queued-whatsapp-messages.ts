@@ -8,7 +8,7 @@ export default defineTool({
   name: "list_queued_whatsapp_messages",
   title: "Ver fila de envio WhatsApp",
   description:
-    "Lista as mensagens WhatsApp que o utilizador pôs em fila pelo conector nos últimos dias: pendentes, enviadas, falhadas e canceladas, com a hora marcada e o motivo de falha. Apenas leitura.",
+    "Lista as mensagens WhatsApp que o utilizador pôs em fila pelo conector nos últimos dias: pendentes, enviadas, falhadas e canceladas, com a hora marcada e o motivo de falha. Inclui as mensagens para grupos (target_type, group_id e nome do grupo) e reply_to_message_id quando a mensagem é uma resposta. Apenas leitura.",
   inputSchema: {
     workspace_id: z.string().uuid().describe("ID do workspace (ver list_workspaces)."),
     status: z.enum(["pending", "sent", "failed", "cancelled"]).optional().describe("Filtrar por estado."),
@@ -22,7 +22,7 @@ export default defineTool({
     let ok = false;
     let auditWorkspace: string | null = null;
     try {
-      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))) return errorResult("Sem acesso a este workspace.");
+      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()!))) return errorResult("Sem acesso a este workspace.");
       auditWorkspace = workspace_id;
       const since = new Date(Date.now() - days * 24 * 60 * 60_000).toISOString();
       const rows = await createSupabaseQueueStore(supabase, ctx.getUserId()!).listMine(workspace_id, since);

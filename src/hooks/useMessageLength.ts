@@ -51,7 +51,7 @@ export function useLeadBehaviorSignals(contactId?: string, leadId?: string) {
 
 export function useComputeSignals() {
   return useMutation({
-    mutationFn: async (params: { workspace_id: string; contact_id?: string; lead_id?: string }) => {
+    mutationFn: async (params: { workspace_id: string; contact_id?: string | undefined; lead_id?: string | undefined }) => {
       const { data, error } = await supabase.functions.invoke('compute-lead-behavior-signals', { body: params });
       if (error) throw error;
       return data;
@@ -64,11 +64,11 @@ export function usePredictLength() {
     mutationFn: async (params: {
       workspace_id: string;
       structure_key: string;
-      channel?: string;
-      pipeline_stage?: string;
-      intent_label?: string;
-      contact_id?: string;
-      lead_id?: string;
+      channel?: string | undefined;
+      pipeline_stage?: string | undefined;
+      intent_label?: string | undefined;
+      contact_id?: string | undefined;
+      lead_id?: string | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke('predict-optimal-length', { body: params });
       if (error) throw error;
@@ -81,12 +81,12 @@ export function useLogLengthEvent() {
   return useMutation({
     mutationFn: async (params: {
       workspace_id: string;
-      conversation_id?: string;
-      template_id?: string;
+      conversation_id?: string | undefined;
+      template_id?: string | undefined;
       structure_key: string;
-      channel?: string;
-      pipeline_stage?: string;
-      intent_label?: string;
+      channel?: string | undefined;
+      pipeline_stage?: string | undefined;
+      intent_label?: string | undefined;
       chosen_length: string;
       char_count: number;
       event_type: 'composed' | 'sent' | 'replied' | 'opportunity_created' | 'deal_won';

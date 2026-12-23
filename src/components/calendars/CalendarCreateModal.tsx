@@ -49,9 +49,9 @@ interface CalendarCreateModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   groups: CalendarGroup[];
-  calendar?: Calendar | null;
+  calendar?: Calendar | null | undefined;
   onSubmit: (data: CreateCalendarData) => Promise<void>;
-  onDelete?: (id: string) => Promise<boolean>;
+  onDelete?: ((id: string) => Promise<boolean>) | undefined;
 }
 
 const colorOptions = [

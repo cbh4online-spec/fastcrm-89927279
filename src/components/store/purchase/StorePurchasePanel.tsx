@@ -17,13 +17,13 @@ interface StorePurchasePanelProps {
   workspaceSlug: string;
   categoryId: string | null;
   price: number;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   onAddToCart: () => void;
-  offerSlot?: ReactNode;
+  offerSlot?: ReactNode | undefined;
   currentProduct: TierProduct | null;
   config: ProductPageConfig;
-  storeName?: string | null;
-  contactEmail?: string | null;
+  storeName?: string | null | undefined;
+  contactEmail?: string | null | undefined;
   directBullets: string[];
 }
 

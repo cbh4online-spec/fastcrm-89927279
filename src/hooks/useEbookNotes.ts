@@ -40,10 +40,10 @@ export function useEbookNotes(ebookId: string | undefined, workspaceId: string |
     mutationFn: async (params: {
       pageNumber: number;
       noteText: string;
-      noteType?: string;
-      highlightText?: string;
-      highlightColor?: string;
-      highlightRange?: Record<string, unknown>;
+      noteType?: string | undefined;
+      highlightText?: string | undefined;
+      highlightColor?: string | undefined;
+      highlightRange?: Record<string, unknown> | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Não autenticado");

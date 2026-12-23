@@ -33,7 +33,7 @@ const STRATEGY_LABELS: Record<AssignmentStrategy, string> = {
 };
 
 interface FormState {
-  id?: string;
+  id?: string | undefined;
   name: string;
   description: string;
   priority: number;
@@ -162,7 +162,7 @@ export function RoutingRulesTab() {
     if (!form.name.trim()) return;
     const payload = { ...form, name: form.name.trim() };
     if (form.id) {
-      await updateMut.mutateAsync({ id: form.id, ...payload });
+      await updateMut.mutateAsync({ ...payload, id: form.id });
     } else {
       await createMut.mutateAsync(payload);
     }

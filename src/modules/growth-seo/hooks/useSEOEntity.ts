@@ -31,10 +31,10 @@ export function useSEOEntity(entityType: EntityType, slug: string, language = 'p
 }
 
 export function useSEOEntitiesList(entityType: EntityType, options?: {
-  language?: string;
-  limit?: number;
-  offset?: number;
-  intent?: string;
+  language?: string | undefined;
+  limit?: number | undefined;
+  offset?: number | undefined;
+  intent?: string | undefined;
 }) {
   const { language = 'pt', limit = 50, offset = 0, intent } = options || {};
 
@@ -78,8 +78,8 @@ export function useSEOComparison(slug: string) {
       
       // Fetch entity_a and entity_b titles
       const [entityARes, entityBRes] = await Promise.all([
-        supabase.from('seo_entities').select('id, title, slug, tldr, entity_type').eq('id', data.entity_a_id).single(),
-        supabase.from('seo_entities').select('id, title, slug, tldr, entity_type').eq('id', data.entity_b_id).single(),
+        supabase.from('seo_entities').select('id, title, slug, tldr, entity_type').eq('id', data.entity_a_id!).single(),
+        supabase.from('seo_entities').select('id, title, slug, tldr, entity_type').eq('id', data.entity_b_id!).single(),
       ]);
 
       // Increment view count (fire and forget)
@@ -100,8 +100,8 @@ export function useSEOComparison(slug: string) {
 }
 
 export function useSEOComparisonsList(options?: {
-  limit?: number;
-  offset?: number;
+  limit?: number | undefined;
+  offset?: number | undefined;
 }) {
   const { limit = 50, offset = 0 } = options || {};
 

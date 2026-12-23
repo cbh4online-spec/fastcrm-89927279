@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Crown, Plus, Pencil, Trash2, Loader2, Package, Image, Percent, DollarSign } from "lucide-react";
 
 interface TierForm {
-  id?: string;
+  id?: string | undefined;
   tier_name: string;
   max_active_listings: number;
   max_photos_per_listing: number;

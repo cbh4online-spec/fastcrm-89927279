@@ -53,7 +53,7 @@ function ReceiptPermissionsContent() {
         const { data: auth } = await supabase.auth.getUser();
         const { error } = await supabase.from("workspace_member_capability_grants").insert({
           workspace_id: wsId!, user_id: userId, capability: "finance.manage", granted_by: auth.user?.id,
-        });
+        } as never);
         if (error) throw error;
       } else {
         const { error } = await supabase.from("workspace_member_capability_grants").delete()

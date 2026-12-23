@@ -28,7 +28,7 @@ export interface PitchShareViewRow {
   last_activity_at: string;
   ended_at: string | null;
   total_seconds: number;
-  slides_seen: Array<{ index: number; id?: string; seconds: number }>;
+  slides_seen: Array<{ index: number; id?: string | undefined; seconds: number }>;
   max_slide_index: number;
   completed: boolean;
 }

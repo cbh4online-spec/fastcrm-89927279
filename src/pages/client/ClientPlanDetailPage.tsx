@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { useSubscriptionPlans, CADENCE_LABELS, PLAN_STATUS_CONFIG, RUN_STATUS_CONFIG } from "@/hooks/client-portal/useSubscriptionPlans";
 import { usePlanActions } from "@/hooks/client-portal/usePlanActions";
@@ -55,7 +55,7 @@ export default function ClientPlanDetailPage() {
     );
   }
 
-  const statusConf = PLAN_STATUS_CONFIG[plan.status] || PLAN_STATUS_CONFIG.draft;
+  const statusConf = PLAN_STATUS_CONFIG[plan.status] || PLAN_STATUS_CONFIG["draft"];
   const recentRuns = (plan.runs || []).sort((a, b) => new Date(b.run_at).getTime() - new Date(a.run_at).getTime()).slice(0, 5);
   const canOptimize = plan.status === "draft" || plan.status === "active";
 
@@ -120,7 +120,7 @@ export default function ClientPlanDetailPage() {
               {CADENCE_LABELS[plan.cadence]} • {plan.approval_mode === "auto" ? "Automático" : "Com aprovação"}
             </p>
           </div>
-          <Badge className={`${statusConf.bgColor} ${statusConf.color} text-sm`}>{statusConf.label}</Badge>
+          <Badge className={`${statusConf!.bgColor} ${statusConf!.color} text-sm`}>{statusConf!.label}</Badge>
         </div>
 
         {/* Actions */}
@@ -220,16 +220,16 @@ export default function ClientPlanDetailPage() {
             ) : (
               <div className="space-y-2">
                 {recentRuns.map((run) => {
-                  const runConf = RUN_STATUS_CONFIG[run.status] || RUN_STATUS_CONFIG.draft;
+                  const runConf = RUN_STATUS_CONFIG[run.status] || RUN_STATUS_CONFIG["draft"];
                   return (
-                    <div key={run.id} className="flex items-center justify-between p-2 border rounded">
+                    <div key={run.id} className="flex items-center justify-between p-2 border rounded-xs">
                       <div>
                         <p className="text-sm">{format(new Date(run.run_at), "dd/MM/yyyy", { locale: pt })}</p>
                         {run.notes && <p className="text-xs text-muted-foreground">{run.notes}</p>}
                       </div>
                       <div className="flex items-center gap-2">
                         {run.amount && <span className="text-sm font-medium">{run.amount.toFixed(2)}€</span>}
-                        <Badge variant="outline" className={runConf.color}>{runConf.label}</Badge>
+                        <Badge variant="outline" className={runConf!.color}>{runConf!.label}</Badge>
                       </div>
                     </div>
                   );

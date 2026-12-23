@@ -3,17 +3,17 @@ import { supabase } from "@/integrations/supabase/client";
 
 interface OptimizeTableInput {
   priceTableId: string;
-  strategy?: "competitive" | "premium" | "volume" | "customer_value";
-  targetMargin?: number;
+  strategy?: "competitive" | "premium" | "volume" | "customer_value" | undefined;
+  targetMargin?: number | undefined;
 }
 
 interface SuggestCustomerPricingInput {
   customerId: string;
-  products?: { id: string; name: string; basePrice: number; cost?: number; category?: string }[];
+  products?: { id: string; name: string; basePrice: number; cost?: number | undefined; category?: string | undefined }[] | undefined;
 }
 
 interface AnalyzeMarginsInput {
-  products: { id: string; name: string; basePrice: number; cost?: number; category?: string }[];
+  products: { id: string; name: string; basePrice: number; cost?: number | undefined; category?: string | undefined }[];
 }
 
 interface BulkAdjustInput {
@@ -41,7 +41,7 @@ interface CustomerPricingResult {
   suggestedDiscountRange: { min: number; max: number };
   pricingStrategy: string;
   reasoning: string;
-  upsellOpportunities?: string[];
+  upsellOpportunities?: string[] | undefined;
   riskLevel: "low" | "medium" | "high";
   productSuggestions?: {
     productName: string;
@@ -49,7 +49,7 @@ interface CustomerPricingResult {
     suggestedPrice: number;
     discountPercent: number;
     justification: string;
-  }[];
+  }[] | undefined;
 }
 
 interface MarginAlert {

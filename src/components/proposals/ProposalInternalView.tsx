@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ComposeEmailDialog } from "@/components/email";
 import { getProposalEmailRecipient } from "@/lib/proposals/emailRecipient";
 import { Card } from "@/components/ui/card";
@@ -61,22 +61,22 @@ import { proposalTotals, proposalTaxRate } from "@/lib/pricing/proposalPricing";
 interface ProposalInternalViewProps {
   proposal: Proposal;
   items?: (PreviewItem & {
-    is_enabled?: boolean;
-    cost_snapshot?: number | null;
-    operational_cost_snapshot?: number | null;
-    product_id?: string | null;
-    product_status?: string | null;
-    sku?: string | null;
-  })[];
-  onItemToggle?: (itemId: string, enabled: boolean) => void;
-  onQuantityChange?: (itemId: string, quantity: number) => void;
-  onPriceChange?: (itemId: string, price: number) => void;
-  onNameChange?: (itemId: string, name: string) => void;
-  onDescriptionChange?: (itemId: string, description: string) => void;
-  onDiscountChange?: (itemId: string, discount: number | undefined) => void;
-  onCostsRefreshed?: () => void;
-  onAccept?: () => void;
-  onRequestChange?: () => void;
+    is_enabled?: boolean | undefined;
+    cost_snapshot?: number | null | undefined;
+    operational_cost_snapshot?: number | null | undefined;
+    product_id?: string | null | undefined;
+    product_status?: string | null | undefined;
+    sku?: string | null | undefined;
+  })[] | undefined;
+  onItemToggle?: ((itemId: string, enabled: boolean) => void) | undefined;
+  onQuantityChange?: ((itemId: string, quantity: number) => void) | undefined;
+  onPriceChange?: ((itemId: string, price: number) => void) | undefined;
+  onNameChange?: ((itemId: string, name: string) => void) | undefined;
+  onDescriptionChange?: ((itemId: string, description: string) => void) | undefined;
+  onDiscountChange?: ((itemId: string, discount: number | undefined) => void) | undefined;
+  onCostsRefreshed?: (() => void) | undefined;
+  onAccept?: (() => void) | undefined;
+  onRequestChange?: (() => void) | undefined;
 }
 
 function formatCurrency(value: number, currency: string = "EUR"): string {
@@ -100,7 +100,7 @@ function DiscountInput({
 }: {
   itemId: string;
   currentUnitPrice: number;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   onApplyPrice: (itemId: string, newPrice: number) => void;
 }) {
   const baselineRef = useRef<number>(currentUnitPrice);
@@ -450,7 +450,7 @@ export function ProposalInternalView({
                                 href={`${getPublicBaseUrl()}/store/${currentWorkspace.slug}/product/${item.product_id}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-muted-foreground hover:text-primary flex-shrink-0"
+                                className="text-muted-foreground hover:text-primary shrink-0"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <ExternalLink className="h-3.5 w-3.5" />

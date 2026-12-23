@@ -37,10 +37,10 @@ export interface ProviderRequestLog {
 }
 
 export interface WebhookLogFilters {
-  eventType?: string;
-  processed?: "all" | "processed" | "errors";
-  phone?: string;
-  provider?: string;
+  eventType?: string | undefined;
+  processed?: "all" | "processed" | "errors" | undefined;
+  phone?: string | undefined;
+  provider?: string | undefined;
 }
 
 export function useWhatsAppWebhookLogs(filters: WebhookLogFilters = {}, limit = 100) {
@@ -135,11 +135,11 @@ export function useSimulateInbound() {
   return useMutation({
     mutationFn: async (input: {
       phone: string;
-      contactName?: string;
-      messageType?: "text" | "image" | "audio" | "document" | "video";
-      text?: string;
-      mediaUrl?: string;
-      mediaMimeType?: string;
+      contactName?: string | undefined;
+      messageType?: "text" | "image" | "audio" | "document" | "video" | undefined;
+      text?: string | undefined;
+      mediaUrl?: string | undefined;
+      mediaMimeType?: string | undefined;
     }) => {
       if (!currentWorkspace) throw new Error("no_workspace");
       const { data, error } = await supabase.functions.invoke("whatsapp-simulate-inbound", {

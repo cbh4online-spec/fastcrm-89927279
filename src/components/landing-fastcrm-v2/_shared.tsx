@@ -11,10 +11,10 @@ export function Section({
   className,
   bleed = false,
 }: {
-  id?: string;
+  id?: string | undefined;
   children: ReactNode;
-  className?: string;
-  bleed?: boolean;
+  className?: string | undefined;
+  bleed?: boolean | undefined;
 }) {
   return (
     <section
@@ -48,10 +48,10 @@ export function SectionHeader({
   subtitle,
   align = "center",
 }: {
-  eyebrow?: string;
+  eyebrow?: string | undefined;
   title: ReactNode;
-  subtitle?: ReactNode;
-  align?: "center" | "left";
+  subtitle?: ReactNode | undefined;
+  align?: "center" | "left" | undefined;
 }) {
   return (
     <motion.div
@@ -87,9 +87,9 @@ export function Reveal({
   y = 24,
 }: {
   children: ReactNode;
-  delay?: number;
-  className?: string;
-  y?: number;
+  delay?: number | undefined;
+  className?: string | undefined;
+  y?: number | undefined;
 }) {
   return (
     <motion.div
@@ -115,12 +115,12 @@ export function AnimatedNumber({
   className,
 }: {
   value: number;
-  prefix?: string;
-  suffix?: string;
-  decimals?: number;
-  duration?: number;
-  locale?: string;
-  className?: string;
+  prefix?: string | undefined;
+  suffix?: string | undefined;
+  decimals?: number | undefined;
+  duration?: number | undefined;
+  locale?: string | undefined;
+  className?: string | undefined;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
@@ -158,8 +158,8 @@ export function BrandGlow({
   className,
   variant = "blue",
 }: {
-  className?: string;
-  variant?: "blue" | "cyan" | "mix";
+  className?: string | undefined;
+  variant?: "blue" | "cyan" | "mix" | undefined;
 }) {
   const bg =
     variant === "cyan"

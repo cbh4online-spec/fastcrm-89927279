@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowLeft, Star, Package } from "lucide-react";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreFooter } from "@/components/store/StoreFooter";
@@ -16,6 +16,9 @@ import { useStoreTierPricing, getStorePrice } from "@/hooks/useStoreTierPricing"
 import { useStoreReviewStats } from "@/hooks/useStoreReviewsWishlist";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 import { usePublicProductVariants } from "@/hooks/useProductVariants";
+import { useStoreAvailabilityDefault } from "@/hooks/useStoreAvailability";
+import { parseStoreOptions, roundMoney, validateStoreOptionSelection } from "@/lib/store/productOptions";
+import { VARIANT_GROUP_ID, variantChoices, withVariantOptions } from "@/lib/store/productVariants";
 import { trackViewItem } from "@/lib/ecommerceTracking";
 import { trackEvent } from "@/lib/analytics";
 import { OfferProductGallery } from "./OfferProductGallery";
@@ -50,7 +53,17 @@ export function StoreSmartOfferPage({ config, product, workspaceSlug }: Props) {
     ? getStorePrice(product.base_price, product.id, tierPricing, product)
     : null;
   const selectedVariant = variants.find((v) => v.id === selection.variantId);
-  const unitPrice = selectedVariant?.price_override ?? basePricing?.price ?? product?.base_price ?? 0;
+  // Mesma regra de preço e disponibilidade da ficha normal e do checkout no servidor
+  const storeAvailabilityDefault = useStoreAvailabilityDefault(product?.workspace_id);
+  const variantGroups = product
+    ? parseStoreOptions(withVariantOptions(product, variants, storeAvailabilityDefault).metadata)
+    : [];
+  const variantLabel = variantChoices(variants).find((c) => c.variant.id === selectedVariant?.id)?.label;
+  const variantCheck = validateStoreOptionSelection(
+    variantGroups,
+    variantLabel ? { [VARIANT_GROUP_ID]: variantLabel } : {},
+  );
+  const unitPrice = roundMoney((basePricing?.price ?? product?.base_price ?? 0) + variantCheck.priceDelta);
   const totalPrice = unitPrice * selection.quantity;
   const isOutOfStock = product?.stock_status === "out_of_stock";
   const isPriceOnRequest = !!product?.price_on_request;
@@ -62,6 +75,9 @@ export function StoreSmartOfferPage({ config, product, workspaceSlug }: Props) {
     price: unitPrice,
     quantity: selection.quantity,
     variantId: selection.variantId,
+    options: variantCheck.options.length > 0 ? variantCheck.options : undefined,
+    variantSku: selectedVariant?.sku,
+    variantMissing: !variantCheck.ok,
     selection: selection.sectorSelections,
   });
 
@@ -164,7 +180,7 @@ export function StoreSmartOfferPage({ config, product, workspaceSlug }: Props) {
 
             {/* Right column — sticky commercial panel (desktop only) */}
             <aside className="hidden lg:col-span-5 lg:block">
-              <div className="sticky top-24 space-y-5 rounded-2xl border bg-card p-6 shadow-sm">
+              <div className="sticky top-24 space-y-5 rounded-2xl border bg-card p-6 shadow-xs">
                 <DesktopHeader
                   headline={headline}
                   subheadline={subheadline}
@@ -238,9 +254,9 @@ export function StoreSmartOfferPage({ config, product, workspaceSlug }: Props) {
           </div>
         </div>
 
-        <StoreFooter workspaceSlug={workspaceSlug} storeName={storeSettings?.store_name} />
+        <StoreFooter workspaceSlug={workspaceSlug} storeName={storeSettings?.store_name!} />
         <StoreCartDrawer workspaceSlug={workspaceSlug} />
-        <StoreCookieConsent />
+        <StoreCookieConsent storeSlug={workspaceSlug} />
 
         {/* Mobile sticky CTA */}
         <OfferStickyCTA
@@ -362,7 +378,7 @@ function PriceBlock({
   priceOnRequest: boolean;
   formatCurrency: (v: number) => string;
   savings: number;
-  savingsText?: string;
+  savingsText?: string | undefined;
 }) {
   if (priceOnRequest) {
     return (

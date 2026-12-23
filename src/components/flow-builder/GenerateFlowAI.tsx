@@ -20,9 +20,9 @@ interface GeneratedFlowResult {
 interface GenerateFlowAIProps {
   onComplete: (data: {
     name: string;
-    description?: string;
-    goalType?: string;
-    triggerChannels?: string[];
+    description?: string | undefined;
+    goalType?: string | undefined;
+    triggerChannels?: string[] | undefined;
   }) => void;
   onCancel: () => void;
 }

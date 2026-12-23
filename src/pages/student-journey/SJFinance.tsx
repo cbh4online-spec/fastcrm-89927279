@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Lock, Search, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -144,7 +144,7 @@ export default function SJFinance() {
         <CardHeader className="space-y-3 pb-3">
           <div className="flex flex-wrap gap-2">
             {[["all", "Todas"], ["due7", "Vence nos próximos 7 dias"], ["overdue", "Em atraso"]].map(([v, l]) => (
-              <Button key={v} size="sm" variant={view === v ? "default" : "outline"} onClick={() => setView(v)}>{l}</Button>
+              <Button key={v} size="sm" variant={view === v ? "default" : "outline"} onClick={() => setView(v!)}>{l}</Button>
             ))}
           </div>
           <div className="flex flex-wrap gap-2">

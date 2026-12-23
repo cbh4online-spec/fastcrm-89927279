@@ -14,17 +14,17 @@
 
 export interface ProductStoreLinkProduct {
   id: string;
-  status?: string | null;
-  store_published?: boolean | null;
-  store_slug?: string | null;
-  ai_commerce_gate_blocked?: boolean | null;
+  status?: string | null | undefined;
+  store_published?: boolean | null | undefined;
+  store_slug?: string | null | undefined;
+  ai_commerce_gate_blocked?: boolean | null | undefined;
 }
 
 export interface ProductStoreLinkContext {
   baseUrl: string;
-  storeSlug?: string | null;
-  workspaceSlug?: string | null;
-  workspaceId?: string | null;
+  storeSlug?: string | null | undefined;
+  workspaceSlug?: string | null | undefined;
+  workspaceId?: string | null | undefined;
 }
 
 export type ProductStoreLinkUnavailableReason =

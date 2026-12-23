@@ -7,7 +7,7 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
  * This allows dashboard widgets to use the same data engine as the AI chat,
  * ensuring consistency between card data and chat answers.
  */
-export function useCommandData(intent: string, options?: { enabled?: boolean; staleTime?: number }) {
+export function useCommandData(intent: string, options?: { enabled?: boolean | undefined; staleTime?: number | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const workspaceId = currentWorkspace?.id;
 

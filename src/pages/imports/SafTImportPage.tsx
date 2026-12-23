@@ -143,10 +143,10 @@ export default function SafTImportPage() {
 }
 
 interface AnalyzeProgress {
-  customers?: number;
-  products?: number;
-  invoices?: number;
-  payments?: number;
+  customers?: number | undefined;
+  products?: number | undefined;
+  invoices?: number | undefined;
+  payments?: number | undefined;
 }
 
 function AnalyzingCard({
@@ -157,12 +157,12 @@ function AnalyzingCard({
   progress,
   onRetry,
 }: {
-  startedAt?: string;
-  lastStepAt?: string;
-  status?: string;
-  error?: string;
-  progress?: AnalyzeProgress;
-  onRetry?: () => void;
+  startedAt?: string | undefined;
+  lastStepAt?: string | undefined;
+  status?: string | undefined;
+  error?: string | undefined;
+  progress?: AnalyzeProgress | undefined;
+  onRetry?: (() => void) | undefined;
 }) {
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {

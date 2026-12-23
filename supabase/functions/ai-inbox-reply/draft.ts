@@ -29,7 +29,7 @@ export type DraftKind = "reply" | "followup";
 export type DraftChannel = "whatsapp" | "telegram";
 export type DraftSource = "autopilot" | "followup" | "flow" | "fixed";
 
-export const AUTOPILOT_DRAFT_VERSION = "2026-12-10.1";
+export const AUTOPILOT_DRAFT_VERSION = "2026-12-11.1";
 
 const DRAFT_TASK: Record<DraftKind, string> = {
   reply:

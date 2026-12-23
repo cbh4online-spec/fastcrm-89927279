@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 interface QuotaIndicatorProps {
   used: number;
   total: number;
-  extraCredits?: number;
-  isFounder?: boolean;
-  className?: string;
+  extraCredits?: number | undefined;
+  isFounder?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function QuotaIndicator({ used, total, extraCredits = 0, isFounder, className }: QuotaIndicatorProps) {

@@ -31,7 +31,7 @@ const CONDITIONS: Record<string, { label: string; icon: React.ReactNode; classNa
 
 interface StoreProductConditionBadgeProps {
   condition: string | null | undefined;
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 export function StoreProductConditionBadge({ condition, compact = true }: StoreProductConditionBadgeProps) {

@@ -1,10 +1,11 @@
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreFooter } from "@/components/store/StoreFooter";
+import { StoreCookieConsent } from "@/components/store/StoreCookieConsent";
 import { StoreProductCard } from "@/components/store/StoreProductCard";
 import { Helmet } from "react-helmet-async";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -174,6 +175,7 @@ export default function StoreSellerPage() {
           categories={[]}
           footerText={storeSettings?.footer_text}
         />
+        <StoreCookieConsent storeSlug={wsSlug} />
       </div>
     </>
   );

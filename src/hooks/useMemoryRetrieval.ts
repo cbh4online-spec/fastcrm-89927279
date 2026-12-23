@@ -11,10 +11,10 @@ import type {
 } from "@/types/agentMemory";
 
 interface UseMemoryRetrievalOptions {
-  autoRetrieve?: boolean;
-  maxResults?: number;
-  minRelevance?: number;
-  includeStrategic?: boolean;
+  autoRetrieve?: boolean | undefined;
+  maxResults?: number | undefined;
+  minRelevance?: number | undefined;
+  includeStrategic?: boolean | undefined;
 }
 
 /**
@@ -193,8 +193,8 @@ export function useMemoryContextBuilder() {
     }: {
       entityId: string;
       entityType: string;
-      queryText?: string;
-      includeStrategic?: boolean;
+      queryText?: string | undefined;
+      includeStrategic?: boolean | undefined;
     }): Promise<{
       memories: EntityMemory[];
       strategicMemories: StrategicMemory[];

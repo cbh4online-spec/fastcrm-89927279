@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useWhatsAppCampaigns, useWhatsAppOptouts } from "@/hooks/useWhatsAppCampaigns";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -144,7 +144,7 @@ export default function WhatsAppCampaignsPage() {
   );
 }
 
-function Stat({ label, value, className }: { label: string; value: number | string; className?: string }) {
+function Stat({ label, value, className }: { label: string; value: number | string; className?: string | undefined }) {
   return (
     <div>
       <div className="text-xs text-muted-foreground">{label}</div>

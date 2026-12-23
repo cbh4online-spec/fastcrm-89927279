@@ -25,6 +25,18 @@ const SPEC_LABEL_MAP: Record<string, string> = {
   tamanho: "Tamanho",
   warranty: "Garantia",
   garantia: "Garantia",
+  gama: "Gama",
+  range: "Gama",
+  uso: "Utilização",
+  utilizacao: "Utilização",
+  utilização: "Utilização",
+  usage: "Utilização",
+  tipo: "Tipo",
+  type: "Tipo",
+  grau: "Grau",
+  grado: "Grau",
+  grade: "Grau",
+  colour: "Cor",
 
   // Eletrónica / Câmaras
   resolution: "Resolução",
@@ -145,10 +157,13 @@ export function humanizeSpecKey(key: string): string {
  * Filtra specs inválidas: valores vazios, null, undefined, ou chaves com texto raw longo.
  */
 export function filterValidSpecs(
-  specs: Record<string, string>
+  specs: Record<string, unknown>
 ): Record<string, string> {
   const filtered: Record<string, string> = {};
-  for (const [key, value] of Object.entries(specs)) {
+  for (const [key, raw] of Object.entries(specs ?? {})) {
+    // Só texto ou números: objetos/listas vindos de importações não se mostram como «[object Object]»
+    if (raw === null || raw === undefined || typeof raw === "object") continue;
+    const value = String(raw);
     // Filtrar valores vazios
     const trimmed = value.trim();
     if (!value || trimmed === "" || trimmed === "null" || trimmed === "undefined") continue;

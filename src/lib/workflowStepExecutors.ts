@@ -8,7 +8,6 @@
  * TypeScript errors will resolve after Supabase types are regenerated.
  */
 
-// @ts-nocheck - Some tables not yet in generated types
 
 import { supabase } from '@/integrations/supabase/client';
 import { registerStepExecutor } from './workflowEngine';
@@ -66,10 +65,10 @@ registerStepExecutor('create_task', async (ctx: StepExecutorContext): Promise<St
   
   const input = interpolateObject(stepConfig.input, accumulatedContext);
   
-  const title = String(input.title || 'Nova Tarefa');
-  const description = input.description ? String(input.description) : undefined;
-  const priority = String(input.priority || 'medium');
-  const dueInHours = Number(input.due_in_hours) || 24;
+  const title = String(input["title"] || 'Nova Tarefa');
+  const description = input["description"] ? String(input["description"]) : undefined;
+  const priority = String(input["priority"] || 'medium');
+  const dueInHours = Number(input["due_in_hours"]) || 24;
   
   const dueDate = new Date();
   dueDate.setHours(dueDate.getHours() + dueInHours);
@@ -88,7 +87,7 @@ registerStepExecutor('create_task', async (ctx: StepExecutorContext): Promise<St
       related_type: entityType || 'general',
       related_id: entityId || '',
       assigned_to: user?.id,
-    })
+    } as never)
     .select()
     .single();
   
@@ -119,7 +118,7 @@ registerStepExecutor('update_stage', async (ctx: StepExecutorContext): Promise<S
   const { stepConfig, entityType, entityId, accumulatedContext } = ctx;
   
   const input = interpolateObject(stepConfig.input, accumulatedContext);
-  const targetStage = String(input.stage);
+  const targetStage = String(input["stage"]);
   
   if (!entityId) {
     return {
@@ -171,7 +170,7 @@ registerStepExecutor('update_stage', async (ctx: StepExecutorContext): Promise<S
   
   return {
     success: true,
-    output: { previous_stage: accumulatedContext.current_stage, new_stage: targetStage },
+    output: { previous_stage: accumulatedContext["current_stage"], new_stage: targetStage },
     contextUpdates: { current_stage: targetStage },
   };
 });
@@ -184,7 +183,7 @@ registerStepExecutor('create_note', async (ctx: StepExecutorContext): Promise<St
   const { stepConfig, workspaceId, entityType, entityId, accumulatedContext } = ctx;
   
   const input = interpolateObject(stepConfig.input, accumulatedContext);
-  const content = String(input.content || input.note || '');
+  const content = String(input["content"] || input["note"] || '');
   
   if (!content) {
     return {
@@ -239,9 +238,9 @@ registerStepExecutor('notify_user', async (ctx: StepExecutorContext): Promise<St
   const { stepConfig, workspaceId, accumulatedContext } = ctx;
   
   const input = interpolateObject(stepConfig.input, accumulatedContext);
-  const message = String(input.message || '');
-  const type = String(input.type || 'info');
-  const targetUserId = input.user_id ? String(input.user_id) : undefined;
+  const message = String(input["message"] || '');
+  const type = String(input["type"] || 'info');
+  const targetUserId = input["user_id"] ? String(input["user_id"]) : undefined;
   
   if (!message) {
     return {
@@ -259,7 +258,7 @@ registerStepExecutor('notify_user', async (ctx: StepExecutorContext): Promise<St
   const userId = targetUserId || user?.id;
   
   const { data, error } = await supabase
-    .from('notifications')
+    .from('notifications' as never)
     .insert({
       workspace_id: workspaceId,
       user_id: userId,
@@ -267,7 +266,7 @@ registerStepExecutor('notify_user', async (ctx: StepExecutorContext): Promise<St
       message,
       type,
       is_read: false,
-    })
+    } as never)
     .select()
     .single();
   
@@ -285,7 +284,7 @@ registerStepExecutor('notify_user', async (ctx: StepExecutorContext): Promise<St
   
   return {
     success: true,
-    output: { notification_id: data.id },
+    output: { notification_id: (data as { id?: string } | null)?.id },
   };
 });
 
@@ -297,8 +296,8 @@ registerStepExecutor('create_activity', async (ctx: StepExecutorContext): Promis
   const { stepConfig, workspaceId, entityType, entityId, accumulatedContext } = ctx;
   
   const input = interpolateObject(stepConfig.input, accumulatedContext);
-  const activityType = String(input.type || 'workflow_execution');
-  const description = String(input.description || '');
+  const activityType = String(input["type"] || 'workflow_execution');
+  const description = String(input["description"] || '');
   
   const { data: { user } } = await supabase.auth.getUser();
   
@@ -342,7 +341,7 @@ registerStepExecutor('delay', async (ctx: StepExecutorContext): Promise<StepExec
   const { stepConfig, accumulatedContext } = ctx;
   
   const input = interpolateObject(stepConfig.input, accumulatedContext);
-  const delayMs = Number(input.delay_ms) || Number(input.seconds) * 1000 || 1000;
+  const delayMs = Number(input["delay_ms"]) || Number(input["seconds"]) * 1000 || 1000;
   
   await new Promise(resolve => setTimeout(resolve, delayMs));
   
@@ -360,10 +359,10 @@ registerStepExecutor('http_call', async (ctx: StepExecutorContext): Promise<Step
   const { stepConfig, accumulatedContext } = ctx;
   
   const input = interpolateObject(stepConfig.input, accumulatedContext);
-  const url = String(input.url);
-  const method = String(input.method || 'POST').toUpperCase();
-  const headers = (input.headers as Record<string, string>) || {};
-  const body = input.body;
+  const url = String(input["url"]);
+  const method = String(input["method"] || 'POST').toUpperCase();
+  const headers = (input["headers"] as Record<string, string>) || {};
+  const body = input["body"];
   
   if (!url) {
     return {
@@ -385,7 +384,7 @@ registerStepExecutor('http_call', async (ctx: StepExecutorContext): Promise<Step
         ...headers,
       },
       body: body ? JSON.stringify(body) : undefined,
-    });
+    } as never);
     
     const responseBody = await response.text();
     let parsedBody: unknown;
@@ -502,10 +501,10 @@ registerStepExecutor('send_email', async (ctx: StepExecutorContext): Promise<Ste
   const { data, error } = await supabase.functions.invoke('send-workflow-email', {
     body: {
       workspaceId,
-      to: input.to,
-      template: input.template,
-      subject: input.subject,
-      body: input.body,
+      to: input["to"],
+      template: input["template"],
+      subject: input["subject"],
+      body: input["body"],
       context: accumulatedContext,
     },
   });
@@ -540,9 +539,9 @@ registerStepExecutor('send_whatsapp', async (ctx: StepExecutorContext): Promise<
   const { data, error } = await supabase.functions.invoke('send-workflow-whatsapp', {
     body: {
       workspaceId,
-      to: input.to,
-      template: input.template,
-      message: input.message,
+      to: input["to"],
+      template: input["template"],
+      message: input["message"],
       context: accumulatedContext,
     },
   });
@@ -585,7 +584,7 @@ registerStepExecutor('update_entity', async (ctx: StepExecutorContext): Promise<
   }
   
   const input = interpolateObject(stepConfig.input, accumulatedContext);
-  const updates = (input.updates as Record<string, unknown>) || input;
+  const updates = (input["updates"] as Record<string, unknown>) || input;
   
   // Remove internal fields
   const { updates: _, ...cleanUpdates } = updates;
@@ -594,16 +593,16 @@ registerStepExecutor('update_entity', async (ctx: StepExecutorContext): Promise<
   
   switch (entityType) {
     case 'lead':
-      updateResult = await supabase.from('leads').update(cleanUpdates).eq('id', entityId);
+      updateResult = await supabase.from('leads').update(cleanUpdates as never).eq('id', entityId);
       break;
     case 'opportunity':
-      updateResult = await supabase.from('opportunities').update(cleanUpdates).eq('id', entityId);
+      updateResult = await supabase.from('opportunities').update(cleanUpdates as never).eq('id', entityId);
       break;
     case 'contact':
-      updateResult = await supabase.from('contacts').update(cleanUpdates).eq('id', entityId);
+      updateResult = await supabase.from('contacts').update(cleanUpdates as never).eq('id', entityId);
       break;
     case 'company':
-      updateResult = await supabase.from('companies').update(cleanUpdates).eq('id', entityId);
+      updateResult = await supabase.from('companies').update(cleanUpdates as never).eq('id', entityId);
       break;
     default:
       return {

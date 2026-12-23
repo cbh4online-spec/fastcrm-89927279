@@ -126,7 +126,7 @@ export function isGlobalAdminRoute(route: RouteEntry | string | undefined): bool
 export function isGlobalAdminPath(pathname: string | undefined): boolean {
   if (!pathname) return false;
   const base = pathname.split("?")[0];
-  return base === "/n" || base === "/n-v2" || base.startsWith("/n/") || base.startsWith("/n-v2/");
+  return base === "/n" || base === "/n-v2" || base!.startsWith("/n/") || base!.startsWith("/n-v2/");
 }
 
 export const MENU_VISIBILITY_LABELS: Record<MenuVisibility, string> = {

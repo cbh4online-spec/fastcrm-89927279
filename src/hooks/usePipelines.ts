@@ -18,9 +18,9 @@ export interface Pipeline {
 
 export interface CreatePipelineInput {
   name: string;
-  type?: string;
-  description?: string;
-  is_default?: boolean;
+  type?: string | undefined;
+  description?: string | undefined;
+  is_default?: boolean | undefined;
 }
 
 export interface UpdatePipelineInput extends Partial<CreatePipelineInput> {
@@ -135,7 +135,7 @@ export function useUpdatePipeline() {
       const { id, ...updates } = input;
       const { data, error } = await workspaceClient
         .from("pipelines")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();

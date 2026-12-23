@@ -2,10 +2,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 interface NexusTableSkeletonProps {
-  rows?: number;
-  cols?: number;
-  showHeader?: boolean;
-  className?: string;
+  rows?: number | undefined;
+  cols?: number | undefined;
+  showHeader?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function NexusTableSkeleton({
@@ -41,9 +41,9 @@ export function NexusTableSkeleton({
 }
 
 interface NexusCardSkeletonProps {
-  showIcon?: boolean;
-  showChart?: boolean;
-  className?: string;
+  showIcon?: boolean | undefined;
+  showChart?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function NexusCardSkeleton({
@@ -53,7 +53,7 @@ export function NexusCardSkeleton({
 }: NexusCardSkeletonProps) {
   return (
     <div className={cn(
-      "p-5 rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm space-y-4",
+      "p-5 rounded-xl border border-border/50 bg-card/80 backdrop-blur-xs space-y-4",
       className
     )}>
       <div className="flex items-start justify-between">
@@ -61,7 +61,7 @@ export function NexusCardSkeleton({
           {showIcon && <Skeleton className="h-10 w-10 rounded-xl" />}
           <Skeleton className="h-4 w-24" />
         </div>
-        {showChart && <Skeleton className="h-12 w-24 rounded" />}
+        {showChart && <Skeleton className="h-12 w-24 rounded-xs" />}
       </div>
       <div className="space-y-2">
         <Skeleton className="h-8 w-20" />
@@ -72,10 +72,10 @@ export function NexusCardSkeleton({
 }
 
 interface NexusListSkeletonProps {
-  items?: number;
-  showAvatar?: boolean;
-  showBadge?: boolean;
-  className?: string;
+  items?: number | undefined;
+  showAvatar?: boolean | undefined;
+  showBadge?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function NexusListSkeleton({

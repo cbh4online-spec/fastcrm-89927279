@@ -82,7 +82,7 @@ export function SendModeSelector({
               <Label className="text-sm">Tamanho do lote: {batchSize}</Label>
               <Slider
                 value={[batchSize]}
-                onValueChange={([v]) => onBatchSizeChange(v)}
+                onValueChange={([v]) => onBatchSizeChange(v!)}
                 min={50}
                 max={500}
                 step={50}

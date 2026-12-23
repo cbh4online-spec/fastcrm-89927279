@@ -202,14 +202,14 @@ export function useCreateObjective() {
   return useMutation({
     mutationFn: async (input: {
       title: string;
-      description?: string;
+      description?: string | undefined;
       objective_type: string;
       target_value: number;
-      unit?: string;
-      period_start?: string;
-      period_end?: string;
-      owner_user_id?: string;
-      priority?: string;
+      unit?: string | undefined;
+      period_start?: string | undefined;
+      period_end?: string | undefined;
+      owner_user_id?: string | undefined;
+      priority?: string | undefined;
     }) => {
       if (!wid) throw new Error("No workspace");
       const { data, error } = await supabase

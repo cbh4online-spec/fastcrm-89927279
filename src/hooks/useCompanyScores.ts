@@ -18,13 +18,13 @@ export function useUpdateCompanyScores() {
     }: {
       companyId: string;
       scores: {
-        icp_fit_score?: number;
-        pare_score?: number;
+        icp_fit_score?: number | undefined;
+        pare_score?: number | undefined;
       };
     }) => {
       const { error } = await workspaceClient
         .from("companies")
-        .update({ ...scores, updated_by: user?.id })
+        .update({ ...scores, updated_by: user?.id } as never)
         .eq("id", companyId);
 
       if (error) throw error;

@@ -4,8 +4,8 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 
 export interface InvoiceSettings {
-  id?: string;
-  workspace_id?: string;
+  id?: string | undefined;
+  workspace_id?: string | undefined;
   invoice_prefix: string;
   next_number: number;
   company_name: string;
@@ -160,13 +160,13 @@ export function useInvoiceSettings() {
       if (existingSettings?.id) {
         const result = await supabase
           .from("invoice_settings")
-          .update(dataToSave)
+          .update(dataToSave as never)
           .eq("id", existingSettings.id);
         error = result.error;
       } else {
         const result = await supabase
           .from("invoice_settings")
-          .insert(dataToSave);
+          .insert(dataToSave as never);
         error = result.error;
       }
 

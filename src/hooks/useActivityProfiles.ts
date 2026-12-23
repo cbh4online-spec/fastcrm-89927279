@@ -51,22 +51,22 @@ function parseActivityProfile(data: any): ActivityProfile {
 function toDbFormat(profile: Partial<ActivityProfile>): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   
-  if (profile.code !== undefined) result.code = profile.code;
-  if (profile.name !== undefined) result.name = profile.name;
-  if (profile.description !== undefined) result.description = profile.description;
-  if (profile.profile_type !== undefined) result.profile_type = profile.profile_type;
-  if (profile.icon !== undefined) result.icon = profile.icon;
-  if (profile.color !== undefined) result.color = profile.color;
-  if (profile.is_active !== undefined) result.is_active = profile.is_active;
-  if (profile.visible_fields !== undefined) result.visible_fields = profile.visible_fields as Json;
-  if (profile.hidden_fields !== undefined) result.hidden_fields = profile.hidden_fields as Json;
-  if (profile.active_modules !== undefined) result.active_modules = profile.active_modules as Json;
-  if (profile.module_settings !== undefined) result.module_settings = profile.module_settings as Json;
-  if (profile.custom_fields_config !== undefined) result.custom_fields_config = profile.custom_fields_config as unknown as Json;
-  if (profile.automation_triggers !== undefined) result.automation_triggers = profile.automation_triggers as unknown as Json;
-  if (profile.kpi_config !== undefined) result.kpi_config = profile.kpi_config as unknown as Json;
-  if (profile.ai_context !== undefined) result.ai_context = profile.ai_context as unknown as Json;
-  if (profile.ai_suggestions_enabled !== undefined) result.ai_suggestions_enabled = profile.ai_suggestions_enabled;
+  if (profile.code !== undefined) result["code"] = profile.code;
+  if (profile.name !== undefined) result["name"] = profile.name;
+  if (profile.description !== undefined) result["description"] = profile.description;
+  if (profile.profile_type !== undefined) result["profile_type"] = profile.profile_type;
+  if (profile.icon !== undefined) result["icon"] = profile.icon;
+  if (profile.color !== undefined) result["color"] = profile.color;
+  if (profile.is_active !== undefined) result["is_active"] = profile.is_active;
+  if (profile.visible_fields !== undefined) result["visible_fields"] = profile.visible_fields as Json;
+  if (profile.hidden_fields !== undefined) result["hidden_fields"] = profile.hidden_fields as Json;
+  if (profile.active_modules !== undefined) result["active_modules"] = profile.active_modules as Json;
+  if (profile.module_settings !== undefined) result["module_settings"] = profile.module_settings as Json;
+  if (profile.custom_fields_config !== undefined) result["custom_fields_config"] = profile.custom_fields_config as unknown as Json;
+  if (profile.automation_triggers !== undefined) result["automation_triggers"] = profile.automation_triggers as unknown as Json;
+  if (profile.kpi_config !== undefined) result["kpi_config"] = profile.kpi_config as unknown as Json;
+  if (profile.ai_context !== undefined) result["ai_context"] = profile.ai_context as unknown as Json;
+  if (profile.ai_suggestions_enabled !== undefined) result["ai_suggestions_enabled"] = profile.ai_suggestions_enabled;
   
   return result;
 }
@@ -214,7 +214,7 @@ export function useInitializeActivityProfiles() {
       // Call the initialization function
       const { error } = await supabase.rpc('initialize_workspace_activity_profiles', {
         p_workspace_id: currentWorkspace.id,
-        p_created_by: null,
+        p_created_by: null!,
       });
 
       if (error) throw error;
@@ -455,6 +455,6 @@ export function getAITerminology(profile: ActivityProfile | null): Record<string
     deal: profile.ai_context.terminology?.deal || 'oportunidade',
     product: profile.ai_context.terminology?.product || 'produto',
     meeting: profile.ai_context.terminology?.meeting || 'reunião',
-    ...profile.ai_context.terminology,
+    ...(profile.ai_context.terminology as Record<string, string> | undefined),
   };
 }

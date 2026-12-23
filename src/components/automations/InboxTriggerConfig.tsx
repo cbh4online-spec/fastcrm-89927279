@@ -13,10 +13,10 @@ import { MessageSquare, Mail, MessageCircle, Instagram, Timer, AlertCircle } fro
 import { AutomationTrigger } from "@/hooks/useAutomations";
 
 export interface InboxTriggerConfig {
-  channels?: string[];
-  no_reply_hours?: number;
-  priority_from?: string;
-  priority_to?: string;
+  channels?: string[] | undefined;
+  no_reply_hours?: number | undefined;
+  priority_from?: string | undefined;
+  priority_to?: string | undefined;
 }
 
 interface InboxTriggerConfigProps {

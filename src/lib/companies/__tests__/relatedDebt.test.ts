@@ -13,7 +13,7 @@ describe("computeRelatedDebt", () => {
       "2026-10-29",
     );
     expect(r).toHaveLength(1);
-    expect(r[0].outstanding).toBeCloseTo(260.25);
-    expect(r[0].overdue).toBeCloseTo(260.25);
+    expect(r[0]!.outstanding).toBeCloseTo(260.25);
+    expect(r[0]!.overdue).toBeCloseTo(260.25);
   });
 });

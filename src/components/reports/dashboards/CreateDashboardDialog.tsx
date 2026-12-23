@@ -8,8 +8,8 @@ import { useState } from "react";
 interface CreateDashboardDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: { name: string; description?: string }) => void;
-  isLoading?: boolean;
+  onSubmit: (data: { name: string; description?: string | undefined }) => void;
+  isLoading?: boolean | undefined;
 }
 
 export function CreateDashboardDialog({ open, onOpenChange, onSubmit, isLoading }: CreateDashboardDialogProps) {

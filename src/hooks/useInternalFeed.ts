@@ -20,7 +20,7 @@ export interface Attachment {
   name: string;
   url: string;
   type: string;
-  size?: number;
+  size?: number | undefined;
 }
 
 export interface Post {
@@ -49,9 +49,9 @@ export interface Post {
     id: string;
     full_name: string;
     avatar_url: string | null;
-  };
-  comments_count?: number;
-  reactions?: PostReaction[];
+  } | undefined;
+  comments_count?: number | undefined;
+  reactions?: PostReaction[] | undefined;
 }
 
 export interface PostComment {
@@ -69,9 +69,9 @@ export interface PostComment {
     id: string;
     full_name: string;
     avatar_url: string | null;
-  };
-  reactions?: PostReaction[];
-  replies?: PostComment[];
+  } | undefined;
+  reactions?: PostReaction[] | undefined;
+  replies?: PostComment[] | undefined;
 }
 
 export interface PostReaction {
@@ -97,14 +97,14 @@ export interface PostMention {
 export interface CreatePostInput {
   feed_type: FeedType;
   post_type: PostType;
-  title?: string;
+  title?: string | undefined;
   content: string;
-  checklist_items?: ChecklistItem[];
-  attachments?: Attachment[];
-  target_team_id?: string;
-  target_user_id?: string;
-  target_client_id?: string;
-  mentions?: string[];
+  checklist_items?: ChecklistItem[] | undefined;
+  attachments?: Attachment[] | undefined;
+  target_team_id?: string | undefined;
+  target_user_id?: string | undefined;
+  target_client_id?: string | undefined;
+  mentions?: string[] | undefined;
 }
 
 export function useInternalFeed(feedType?: FeedType, targetId?: string) {
@@ -201,7 +201,7 @@ export function useInternalFeed(feedType?: FeedType, targetId?: string) {
           target_team_id: input.target_team_id,
           target_user_id: input.target_user_id,
           target_client_id: input.target_client_id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -251,15 +251,15 @@ export function useInternalFeed(feedType?: FeedType, targetId?: string) {
       const updateData: Record<string, unknown> = { ...rest };
       
       if (checklist_items !== undefined) {
-        updateData.checklist_items = checklist_items as unknown as Json;
+        updateData["checklist_items"] = checklist_items as unknown as Json;
       }
       if (attachments !== undefined) {
-        updateData.attachments = attachments as unknown as Json;
+        updateData["attachments"] = attachments as unknown as Json;
       }
 
       const { data, error } = await supabase
         .from('internal_posts')
-        .update(updateData)
+        .update(updateData as never)
         .eq('id', id)
         .select()
         .single();
@@ -345,7 +345,7 @@ export function useInternalFeed(feedType?: FeedType, targetId?: string) {
           is_resolved,
           resolved_at: is_resolved ? new Date().toISOString() : null,
           resolved_by: is_resolved ? user?.id : null,
-        })
+        } as never)
         .eq('id', id);
 
       if (error) throw error;
@@ -490,9 +490,9 @@ export function usePostComments(postId: string | null) {
       mentions,
     }: {
       content: string;
-      parent_comment_id?: string;
-      attachments?: Attachment[];
-      mentions?: string[];
+      parent_comment_id?: string | undefined;
+      attachments?: Attachment[] | undefined;
+      mentions?: string[] | undefined;
     }) => {
       if (!postId || !user?.id) throw new Error('Missing context');
 
@@ -504,7 +504,7 @@ export function usePostComments(postId: string | null) {
           content,
           parent_comment_id,
           attachments: (attachments || []) as unknown as Json,
-        })
+        } as never)
         .select()
         .single();
 

@@ -2,9 +2,9 @@ import { useCommandData } from "@/hooks/useCommandData";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertTriangle, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
-export function PipelineRiskCard({ delay = 0 }: { delay?: number }) {
+export function PipelineRiskCard({ delay = 0 }: { delay?: number | undefined }) {
   const navigate = useNavigate();
 
   const { data, isLoading } = useCommandData("deals em risco", { staleTime: 120_000 });

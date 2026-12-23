@@ -44,7 +44,7 @@ export function VisionSettingsPanel({ vision }: Props) {
           </div>
           <div className="space-y-2">
             <Label className="text-xs">Modo</Label>
-            <Select value={mode} onValueChange={setMode}>
+            <Select value={mode!} onValueChange={setMode}>
               <SelectTrigger className="bg-background"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="solo">Solo</SelectItem>

@@ -20,7 +20,7 @@ interface LayoutsSidebarProps {
 }
 
 const CATEGORY_CONFIG: Record<string, { 
-  icon: React.ComponentType<{ className?: string }>; 
+  icon: React.ComponentType<{ className?: string | undefined }>; 
   label: string;
   color: string;
 }> = {
@@ -62,7 +62,7 @@ export function LayoutsSidebar({ onSelectLayout }: LayoutsSidebarProps) {
           </Button>
           {categories.map((category) => {
             const config = CATEGORY_CONFIG[category];
-            const Icon = config.icon;
+            const Icon = config!.icon;
             return (
               <Button
                 key={category}
@@ -72,7 +72,7 @@ export function LayoutsSidebar({ onSelectLayout }: LayoutsSidebarProps) {
                 onClick={() => setSelectedCategory(category)}
               >
                 <Icon className="h-3 w-3" />
-                {config.label}
+                {config!.label}
               </Button>
             );
           })}

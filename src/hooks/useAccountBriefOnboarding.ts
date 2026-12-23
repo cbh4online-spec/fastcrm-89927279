@@ -22,7 +22,7 @@ export interface OnboardingICP {
 export interface OnboardingAccount {
   name: string;
   domain: string;
-  notes?: string;
+  notes?: string | undefined;
 }
 
 export function useAccountBriefOnboarding() {

@@ -47,15 +47,15 @@ interface EnrichInput {
 
 interface AnalyzeInput {
   username: string;
-  full_name?: string | null;
-  biography?: string | null;
-  external_url?: string | null;
-  followers_count?: number | null;
-  following_count?: number | null;
-  media_count?: number | null;
-  is_business?: boolean | null;
-  is_verified?: boolean | null;
-  category?: string | null;
+  full_name?: string | null | undefined;
+  biography?: string | null | undefined;
+  external_url?: string | null | undefined;
+  followers_count?: number | null | undefined;
+  following_count?: number | null | undefined;
+  media_count?: number | null | undefined;
+  is_business?: boolean | null | undefined;
+  is_verified?: boolean | null | undefined;
+  category?: string | null | undefined;
 }
 
 /** Recolha de dados públicos de Instagram e leitura por IA para uma lead. */

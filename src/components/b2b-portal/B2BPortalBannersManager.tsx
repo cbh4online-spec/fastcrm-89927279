@@ -37,7 +37,7 @@ import {
 } from "lucide-react";
 
 interface Props {
-  workspaceId?: string | null;
+  workspaceId?: string | null | undefined;
 }
 
 const empty = (workspaceId: string, order = 0): Partial<PartnerPortalSlide> => ({
@@ -619,11 +619,11 @@ export function B2BPortalBannersManager({ workspaceId }: Props) {
                 return (
                   <div
                     key={s.id}
-                    className={`group flex items-stretch gap-4 rounded-lg border p-3 transition-all hover:shadow-sm ${
+                    className={`group flex items-stretch gap-4 rounded-lg border p-3 transition-all hover:shadow-xs ${
                       visible ? "bg-card" : "bg-muted/30"
                     }`}
                   >
-                    <div className="relative w-32 h-20 rounded-md overflow-hidden bg-muted flex-shrink-0">
+                    <div className="relative w-32 h-20 rounded-md overflow-hidden bg-muted shrink-0">
                       {s.image_url ? (
                         <img src={s.image_url} alt="" className="w-full h-full object-cover" loading="lazy" />
                       ) : (
@@ -719,7 +719,7 @@ export function B2BPortalBannersManager({ workspaceId }: Props) {
                   <div className="rounded-lg border border-primary/20 bg-gradient-to-br from-primary/5 via-background to-background p-3 space-y-2">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="h-7 w-7 rounded-md bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <div className="h-7 w-7 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                           <Wand2 className="h-4 w-4 text-primary" />
                         </div>
                         <div className="min-w-0">
@@ -864,7 +864,7 @@ export function B2BPortalBannersManager({ workspaceId }: Props) {
                   <div className="rounded-lg border border-primary/20 bg-gradient-to-br from-primary/5 via-background to-background p-3 space-y-2">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="h-7 w-7 rounded-md bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <div className="h-7 w-7 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                           <ImageIcon className="h-4 w-4 text-primary" />
                         </div>
                         <div className="min-w-0">
@@ -1001,7 +1001,7 @@ export function B2BPortalBannersManager({ workspaceId }: Props) {
                   {editing.cta_url && (
                     <p className="text-xs text-muted-foreground flex items-center gap-1">
                       <ExternalLink className="h-3 w-3" />
-                      Links internos começam com <code className="bg-muted px-1 rounded">/client/...</code>
+                      Links internos começam com <code className="bg-muted px-1 rounded-xs">/client/...</code>
                     </p>
                   )}
                 </TabsContent>
@@ -1072,7 +1072,7 @@ export function B2BPortalBannersManager({ workspaceId }: Props) {
               {/* Live preview */}
               <div className="space-y-2">
                 <Label className="text-xs uppercase tracking-wider text-muted-foreground">Preview ao vivo</Label>
-                <div className={`rounded-xl overflow-hidden border shadow-sm ${
+                <div className={`rounded-xl overflow-hidden border shadow-xs ${
                   editing.theme === "dark" ? "bg-slate-900 text-white" : "bg-white text-slate-900"
                 }`}>
                   <div className="aspect-[16/9] bg-muted relative">

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -59,8 +59,8 @@ export default function C2CSponsorPortal() {
     },
     enabled: !!workspaceSlug,
   });
-  const { data: myApps = [], isLoading } = useMyApplications(workspace?.id);
-  const submitApp = useSubmitSponsorApplication(workspace?.id);
+  const { data: myApps = [], isLoading } = useMyApplications(workspace?.id!);
+  const submitApp = useSubmitSponsorApplication(workspace?.id!);
   const checkout = useSponsorCheckout();
 
   const [selectedTier, setSelectedTier] = useState<"bronze" | "silver" | "gold">("bronze");
@@ -85,7 +85,7 @@ export default function C2CSponsorPortal() {
 
   const handleCheckout = (appId: string, tier: string) => {
     if (!workspace) return;
-    checkout.mutate({ workspaceId: workspace.id, applicationId: appId, tier });
+    checkout.mutate({ workspaceId: workspace.id!, applicationId: appId, tier });
   };
 
   if (!user) {
@@ -229,8 +229,8 @@ export default function C2CSponsorPortal() {
             <h2 className="text-xl font-semibold mb-4">As Minhas Candidaturas</h2>
             <div className="space-y-4">
               {myApps.map((app) => {
-                const statusInfo = STATUS_CONFIG[app.status] || STATUS_CONFIG.pending;
-                const StatusIcon = statusInfo.icon;
+                const statusInfo = STATUS_CONFIG[app.status] || STATUS_CONFIG["pending"];
+                const StatusIcon = statusInfo!.icon;
                 return (
                   <Card key={app.id}>
                     <CardContent className="pt-6">
@@ -246,9 +246,9 @@ export default function C2CSponsorPortal() {
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className={`flex items-center gap-1.5 text-sm font-medium ${statusInfo.color}`}>
+                          <span className={`flex items-center gap-1.5 text-sm font-medium ${statusInfo!.color}`}>
                             <StatusIcon className="h-4 w-4" />
-                            {statusInfo.label}
+                            {statusInfo!.label}
                           </span>
                           {app.status === "approved" && !app.stripe_payment_id && (
                             <Button
@@ -263,7 +263,7 @@ export default function C2CSponsorPortal() {
                         </div>
                       </div>
                       {app.status === "rejected" && app.rejection_reason && (
-                        <p className="mt-2 text-sm text-red-600 bg-red-50 dark:bg-red-950/20 p-2 rounded">
+                        <p className="mt-2 text-sm text-red-600 bg-red-50 dark:bg-red-950/20 p-2 rounded-xs">
                           Motivo: {app.rejection_reason}
                         </p>
                       )}

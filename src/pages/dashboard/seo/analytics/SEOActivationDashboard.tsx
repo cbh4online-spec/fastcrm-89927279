@@ -31,8 +31,8 @@ interface KPICardProps {
   title: string;
   value: string;
   icon: React.ElementType;
-  description?: string;
-  isLoading?: boolean;
+  description?: string | undefined;
+  isLoading?: boolean | undefined;
 }
 
 function KPICard({ title, value, icon: Icon, description, isLoading }: KPICardProps) {

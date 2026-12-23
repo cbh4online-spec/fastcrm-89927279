@@ -9,16 +9,16 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-type Employee = { id: string; full_name: string; avatar_url?: string | null };
+type Employee = { id: string; full_name: string; avatar_url?: string | null | undefined };
 
 type FaceVerifyResult = {
   success: boolean;
   verified: boolean;
-  employee_name?: string;
-  action?: string;
-  recorded_at?: string;
-  error?: string;
-  overtime_alert?: { exceeded: boolean; overtime_minutes: number };
+  employee_name?: string | undefined;
+  action?: string | undefined;
+  recorded_at?: string | undefined;
+  error?: string | undefined;
+  overtime_alert?: { exceeded: boolean; overtime_minutes: number } | undefined;
 };
 
 type VerifyState = "idle" | "camera" | "captured" | "verifying" | "success" | "error";
@@ -28,15 +28,15 @@ interface FaceCaptureDialogProps {
   onOpenChange: (open: boolean) => void;
   employees: Employee[];
   /** If provided, skips employee selection */
-  preselectedEmployeeId?: string;
+  preselectedEmployeeId?: string | undefined;
   /** Inline mode for Kiosk (no dialog wrapper) */
-  inline?: boolean;
+  inline?: boolean | undefined;
 }
 
 function FaceCaptureCore({ employees, preselectedEmployeeId, onResult }: {
   employees: Employee[];
-  preselectedEmployeeId?: string;
-  onResult?: (result: FaceVerifyResult | null) => void;
+  preselectedEmployeeId?: string | undefined;
+  onResult?: ((result: FaceVerifyResult | null) => void) | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const queryClient = useQueryClient();
@@ -91,7 +91,7 @@ function FaceCaptureCore({ employees, preselectedEmployeeId, onResult }: {
     ctx.drawImage(video, 0, 0);
     const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
     const base64 = dataUrl.split(",")[1];
-    setCapturedImage(base64);
+    setCapturedImage(base64!);
     setState("captured");
     stopCamera();
   }, [stopCamera]);

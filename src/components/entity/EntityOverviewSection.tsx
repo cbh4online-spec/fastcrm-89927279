@@ -25,15 +25,15 @@ interface EntityOverviewSectionProps {
   entityType: EntityType;
   entity: Entity;
   onGenerateSuggestions: () => void;
-  isGeneratingSuggestions?: boolean;
+  isGeneratingSuggestions?: boolean | undefined;
   recentActivities?: {
     id: string;
     type: string;
     title: string;
     timestamp: Date;
-  }[];
-  onAddNote?: (note: string) => void;
-  isAddingNote?: boolean;
+  }[] | undefined;
+  onAddNote?: ((note: string) => void) | undefined;
+  isAddingNote?: boolean | undefined;
 }
 
 function getTimeAgo(date: Date): string {
@@ -132,7 +132,7 @@ export function EntityOverviewSection({
               <div className="space-y-3">
                 {recentActivities.slice(0, 5).map((activity) => (
                   <div key={activity.id} className="flex items-start gap-3">
-                    <div className="h-2 w-2 rounded-full bg-primary mt-2 flex-shrink-0" />
+                    <div className="h-2 w-2 rounded-full bg-primary mt-2 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm truncate">{activity.title}</p>
                       <p className="text-xs text-muted-foreground">

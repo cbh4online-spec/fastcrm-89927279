@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IXCard } from "@/components/entity/ix/IXCard";
@@ -9,7 +9,7 @@ import { EquipmentStatusBadge } from "../components/EquipmentStatusBadge";
 
 function KpiTile({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+    <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
       <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className="mt-1 text-base font-medium text-foreground">{children}</div>
     </div>

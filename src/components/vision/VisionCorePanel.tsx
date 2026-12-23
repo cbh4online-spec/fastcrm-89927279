@@ -13,7 +13,7 @@ export function VisionCorePanel({ vision }: Props) {
   const { data: wins = [] } = useVisionWins(vision.id);
   const { data: briefings = [] } = useVisionBriefings(vision.id);
 
-  const activeSprint = sprints.find(s => s.status === "active");
+  const activeSprint = sprints.find((s: any) => s.status === "active");
   const metrics = (activeSprint?.metrics as any) || { tasks_done: 0, tasks_total: 0, leads_generated: 0 };
   const sprintProgress = metrics.tasks_total > 0 ? Math.round((metrics.tasks_done / metrics.tasks_total) * 100) : 0;
   const todayBriefing = briefings[0];

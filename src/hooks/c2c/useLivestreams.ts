@@ -26,8 +26,8 @@ export interface Livestream {
   created_at: string;
   updated_at: string;
   // joined from profiles
-  seller_name?: string;
-  seller_avatar?: string;
+  seller_name?: string | undefined;
+  seller_avatar?: string | undefined;
 }
 
 export interface LivestreamMessage {
@@ -38,8 +38,8 @@ export interface LivestreamMessage {
   message_type: "chat" | "system" | "product_highlight" | "pinned";
   is_pinned: boolean;
   created_at: string;
-  user_name?: string;
-  user_avatar?: string;
+  user_name?: string | undefined;
+  user_avatar?: string | undefined;
 }
 
 const sb = supabase as any;
@@ -167,15 +167,15 @@ export function useCreateLivestream() {
   return useMutation({
     mutationFn: async (input: {
       workspace_id: string;
-      workspace_slug?: string;
+      workspace_slug?: string | undefined;
       title: string;
-      description?: string;
-      scheduled_at?: string;
-      category?: string;
-      tags?: string[];
-      thumbnail_url?: string;
-      product_ids?: string[];
-      replay_available?: boolean;
+      description?: string | undefined;
+      scheduled_at?: string | undefined;
+      category?: string | undefined;
+      tags?: string[] | undefined;
+      thumbnail_url?: string | undefined;
+      product_ids?: string[] | undefined;
+      replay_available?: boolean | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Não autenticado");
@@ -265,7 +265,7 @@ export function useEndLive() {
 
 export function useSendLiveMessage() {
   return useMutation({
-    mutationFn: async (input: { livestream_id: string; message: string; message_type?: string }) => {
+    mutationFn: async (input: { livestream_id: string; message: string; message_type?: string | undefined }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Faz login para enviar mensagens");
       const { error } = await sb

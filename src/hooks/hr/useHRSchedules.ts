@@ -23,8 +23,8 @@ export type HRSchedule = {
   custom_start_time: string | null;
   custom_end_time: string | null;
   notes: string | null;
-  hr_employees?: { id: string; full_name: string; avatar_url: string | null };
-  hr_shifts?: { id: string; name: string; start_time: string; end_time: string; color: string };
+  hr_employees?: { id: string; full_name: string; avatar_url: string | null } | undefined;
+  hr_shifts?: { id: string; name: string; start_time: string; end_time: string; color: string } | undefined;
 };
 
 export function useHRShifts() {
@@ -100,7 +100,7 @@ export function useUpsertSchedule() {
   const { currentWorkspace } = useWorkspace();
   const wsId = currentWorkspace?.id;
   return useMutation({
-    mutationFn: async (values: { employee_id: string; shift_id?: string; schedule_date: string; notes?: string }) => {
+    mutationFn: async (values: { employee_id: string; shift_id?: string | undefined; schedule_date: string; notes?: string | undefined }) => {
       const { data, error } = await supabase.from("hr_schedules" as any).upsert(
         { ...values, workspace_id: wsId, updated_at: new Date().toISOString() },
         { onConflict: "employee_id,schedule_date" }

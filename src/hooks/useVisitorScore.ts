@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 interface ScoreEvent {
   type: string;
-  value?: number;
+  value?: number | undefined;
 }
 
 const SCORE_WEIGHTS: Record<string, number> = {

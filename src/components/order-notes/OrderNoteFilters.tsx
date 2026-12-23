@@ -13,8 +13,8 @@ import type { OrderNoteStatus } from "@/types/order-note";
 
 interface OrderNoteFiltersProps {
   onFiltersChange: (filters: {
-    status?: OrderNoteStatus | "all";
-    search?: string;
+    status?: OrderNoteStatus | "all" | undefined;
+    search?: string | undefined;
   }) => void;
 }
 

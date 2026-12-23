@@ -90,7 +90,8 @@ export function WhatsAppZapiQRDialog({ open, onOpenChange }: Props) {
       const t = setTimeout(() => onOpenChange(false), 1500);
       return () => clearTimeout(t);
     }
-  }, [open, isConnected, onOpenChange]);
+    return undefined;
+}, [open, isConnected, onOpenChange]);
 
   // Reset state when dialog closes
   useEffect(() => {
@@ -119,7 +120,7 @@ export function WhatsAppZapiQRDialog({ open, onOpenChange }: Props) {
     instanceId: byoTouched.instanceId ? allErrors.instanceId : undefined,
     instanceToken: byoTouched.instanceToken ? allErrors.instanceToken : undefined,
     clientToken: byoTouched.clientToken ? allErrors.clientToken : undefined,
-  };
+  } as never;
   const isByoValid = Object.keys(allErrors).length === 0;
 
   const handleByoChange = (field: keyof typeof byo, value: string) => {
@@ -132,7 +133,7 @@ export function WhatsAppZapiQRDialog({ open, onOpenChange }: Props) {
 
   const handleConnectMaster = () => {
     connect.mutate(undefined, {
-      onError: (err: Error & { requires_byo?: boolean }) => {
+      onError: (err: Error & { requires_byo?: boolean | undefined }) => {
         if (err.requires_byo) {
           setRequiresByo(true);
           setByoMode(true);
@@ -189,7 +190,7 @@ export function WhatsAppZapiQRDialog({ open, onOpenChange }: Props) {
             <TabsContent value="master" className="space-y-4 pt-4">
               {requiresByo && (
                 <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-2 dark:bg-amber-950/30 dark:border-amber-900/50 dark:text-amber-200">
-                  <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
+                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <p className="font-medium">Modo automático indisponível</p>
                     <p className="text-xs">A conta master não pode criar novas instâncias agora. Use o separador <strong>Credenciais próprias</strong> com uma instância criada no painel Z-API.</p>
@@ -211,7 +212,7 @@ export function WhatsAppZapiQRDialog({ open, onOpenChange }: Props) {
 
             <TabsContent value="byo" className="space-y-3 pt-4">
               <div className="p-3 rounded-lg bg-muted/50 border text-xs text-muted-foreground flex items-start gap-2">
-                <Info className="h-4 w-4 flex-shrink-0 mt-0.5" />
+                <Info className="h-4 w-4 shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <p>Crie uma instância em <a href="https://app.z-api.io" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-0.5">app.z-api.io <ExternalLink className="h-3 w-3" /></a> e copie estes 3 valores do painel da instância.</p>
                 </div>
@@ -232,7 +233,7 @@ export function WhatsAppZapiQRDialog({ open, onOpenChange }: Props) {
                       <li key={f}>
                         <button
                           type="button"
-                          className="underline hover:no-underline focus:outline-none"
+                          className="underline hover:no-underline focus:outline-hidden"
                           onClick={() => {
                             const el = document.getElementById(f) as HTMLInputElement | null;
                             el?.focus();
@@ -314,7 +315,7 @@ export function WhatsAppZapiQRDialog({ open, onOpenChange }: Props) {
 
         {conn?.last_error && status === "error" && (
           <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-sm text-destructive flex items-start gap-2">
-            <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{conn.last_error}</span>
           </div>
         )}

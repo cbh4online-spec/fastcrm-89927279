@@ -12,16 +12,16 @@ type TrendDirection = "up" | "down" | "neutral";
 interface KPICardProps {
   title: string;
   value: string | number;
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   trend?: {
     value: number;
     direction: TrendDirection;
-    label?: string;
-  };
-  description?: string;
-  variant?: "default" | "primary" | "success" | "warning" | "destructive";
-  className?: string;
-  onClick?: () => void;
+    label?: string | undefined;
+  } | undefined;
+  description?: string | undefined;
+  variant?: "default" | "primary" | "success" | "warning" | "destructive" | undefined;
+  className?: string | undefined;
+  onClick?: (() => void) | undefined;
 }
 
 const variantStyles = {
@@ -115,9 +115,9 @@ export const KPICard = memo(function KPICard({
 interface CompactKPIProps {
   label: string;
   value: string | number;
-  icon?: ReactNode;
-  variant?: "default" | "primary" | "success" | "warning" | "destructive";
-  className?: string;
+  icon?: ReactNode | undefined;
+  variant?: "default" | "primary" | "success" | "warning" | "destructive" | undefined;
+  className?: string | undefined;
 }
 
 const compactVariantStyles = {
@@ -153,8 +153,8 @@ export const CompactKPI = memo(function CompactKPI({
 // KPI Grid Layout
 interface KPIGridProps {
   children: ReactNode;
-  columns?: 2 | 3 | 4;
-  className?: string;
+  columns?: 2 | 3 | 4 | undefined;
+  className?: string | undefined;
 }
 
 const gridCols = {

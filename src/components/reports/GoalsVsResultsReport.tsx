@@ -162,7 +162,7 @@ export function GoalsVsResultsReport() {
                 <SelectContent>
                   <SelectItem value="all">Todos os Membros</SelectItem>
                   {members?.map(member => {
-                    const profile = member.profile as { full_name?: string; email?: string } | null;
+                    const profile = member.profile as { full_name?: string | undefined; email?: string | undefined } | null;
                     return (
                       <SelectItem key={member.user_id} value={member.user_id}>
                         {profile?.full_name || profile?.email || member.user_id.slice(0, 8)}

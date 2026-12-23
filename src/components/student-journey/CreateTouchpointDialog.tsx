@@ -24,8 +24,8 @@ import { Loader2 } from "lucide-react";
 interface CreateTouchpointDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  profileId?: string;
-  enrollmentId?: string;
+  profileId?: string | undefined;
+  enrollmentId?: string | undefined;
 }
 
 export function CreateTouchpointDialog({

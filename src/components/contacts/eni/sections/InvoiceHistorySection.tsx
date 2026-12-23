@@ -5,12 +5,12 @@ import { FileText, ExternalLink, Receipt } from "lucide-react";
 import { useInvoices } from "@/hooks/useInvoices";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface InvoiceHistorySectionProps {
-  contactId?: string;
-  companyId?: string;
-  companyName?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
+  companyName?: string | undefined;
 }
 
 export function InvoiceHistorySection({ contactId, companyId, companyName }: InvoiceHistorySectionProps) {
@@ -27,7 +27,7 @@ export function InvoiceHistorySection({ contactId, companyId, companyName }: Inv
     }).format(value);
   };
 
-  const getInvoicePaidAmount = (invoice: { amount_paid?: number | null; total: number; status: string }) => {
+  const getInvoicePaidAmount = (invoice: { amount_paid?: number | null | undefined; total: number; status: string }) => {
     const recordedPaid = Number(invoice.amount_paid) || 0;
     if (recordedPaid > 0) return recordedPaid;
     return invoice.status === "paid" ? Number(invoice.total) || 0 : 0;
@@ -65,7 +65,7 @@ export function InvoiceHistorySection({ contactId, companyId, companyName }: Inv
   // Notas de crédito e recibos não são dívida do cliente.
   const financialInvoices = invoices.filter((invoice) => {
     if (invoice.status === "draft" || invoice.status === "cancelled") return false;
-    const docType = (invoice as { document_type?: string | null }).document_type;
+    const docType = (invoice as { document_type?: string | null | undefined }).document_type;
     return !docType || docType === "invoice" || docType === "debit_note";
   });
 

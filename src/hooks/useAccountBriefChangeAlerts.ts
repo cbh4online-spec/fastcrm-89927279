@@ -20,7 +20,7 @@ export interface ChangeAlert {
     id: string;
     name: string;
     domain: string;
-  };
+  } | undefined;
 }
 
 export function useAccountBriefChangeAlerts(accountId?: string) {

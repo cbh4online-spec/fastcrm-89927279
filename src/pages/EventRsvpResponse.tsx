@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { CheckCircle, XCircle } from "lucide-react";
 
 export default function EventRsvpResponse() {

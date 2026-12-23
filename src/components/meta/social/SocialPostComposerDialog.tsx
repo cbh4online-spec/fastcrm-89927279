@@ -35,9 +35,9 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   pages: SocialPublishingPage[];
   /** Rascunho, publicação agendada ou falhada a editar; sem ele, cria uma publicação nova. */
-  post?: SocialPost | null;
+  post?: SocialPost | null | undefined;
   /** Dia de Lisboa ("YYYY-MM-DD") proposto para o agendamento (clique num dia do calendário). */
-  defaultDate?: string | null;
+  defaultDate?: string | null | undefined;
 };
 
 /** Compositor de publicações: Página, destinos, legenda, ficheiros ou link, pré-visualização e as três ações. */
@@ -139,9 +139,9 @@ export function SocialPostComposerDialog({ open, onOpenChange, pages, post, defa
     setTouched(true);
     for (let index = 0; index < queue.length; index += 1) {
       const file = queue[index];
-      setUpload({ done: index, total: queue.length, name: file.name });
+      setUpload({ done: index, total: queue.length, name: file!.name });
       try {
-        const item = await uploadSocialMedia(workspaceId, user.id, file);
+        const item = await uploadSocialMedia(workspaceId, user.id, file!);
         sessionUploads.current.add(item.path);
         setMedia((prev) => [...prev, item]);
       } catch (err) {
@@ -168,7 +168,7 @@ export function SocialPostComposerDialog({ open, onOpenChange, pages, post, defa
       const next = [...prev];
       const target = index + delta;
       if (target < 0 || target >= next.length) return prev;
-      [next[index], next[target]] = [next[target], next[index]];
+      [next[index], next[target]] = [next[target]!, next[index]!];
       return next;
     });
   };
@@ -503,7 +503,7 @@ export function SocialPostComposerDialog({ open, onOpenChange, pages, post, defa
 }
 
 /** Miniatura de um ficheiro do bucket privado (link assinado); vídeos mostram o primeiro fotograma. */
-export function MediaThumb({ item, url, className }: { item: SocialMediaItem | null | undefined; url?: string; className?: string }) {
+export function MediaThumb({ item, url, className }: { item: SocialMediaItem | null | undefined; url?: string | undefined; className?: string | undefined }) {
   const box = cn("flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground", className);
   if (!item) return <div className={box} aria-hidden="true" />;
   if (!url) return <div className={box} aria-hidden="true">{item.type === "video" ? <Film className="h-5 w-5" /> : <ImagePlus className="h-5 w-5" />}</div>;
@@ -511,7 +511,7 @@ export function MediaThumb({ item, url, className }: { item: SocialMediaItem | n
     return (
       <div className={cn(box, "relative")}>
         <video src={url} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-label="Vídeo da publicação" />
-        <Film className="absolute bottom-1 right-1 h-3.5 w-3.5 text-white drop-shadow" aria-hidden="true" />
+        <Film className="absolute bottom-1 right-1 h-3.5 w-3.5 text-white drop-shadow-sm" aria-hidden="true" />
       </div>
     );
   }

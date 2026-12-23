@@ -20,6 +20,7 @@ interface StoreIdentitySettingsProps {
     footer_text: string;
     show_categories: boolean;
     show_search: boolean;
+    hide_out_of_stock: boolean;
   };
   setForm: React.Dispatch<React.SetStateAction<any>>;
   slugError: string | null;
@@ -123,7 +124,7 @@ export function StoreIdentitySettings({ form, setForm, slugError }: StoreIdentit
             placeholder="loja.minhaempresa.pt"
           />
           <p className="text-xs text-muted-foreground">
-            Para usar um domínio próprio, configure um registo A no seu DNS a apontar para <code className="bg-muted px-1 rounded">185.158.133.1</code>. Deixe vazio para usar o domínio padrão.
+            Para usar um domínio próprio, configure um registo A no seu DNS a apontar para <code className="bg-muted px-1 rounded-xs">185.158.133.1</code>. Deixe vazio para usar o domínio padrão.
           </p>
         </div>
         <Separator />
@@ -138,8 +139,11 @@ export function StoreIdentitySettings({ form, setForm, slugError }: StoreIdentit
         <Separator />
         <div className="flex items-center justify-between">
           <div>
-            <Label>Mostrar Categorias</Label>
-            <p className="text-xs text-muted-foreground">Filtros de categoria na loja</p>
+            <Label>Mostrar cards de categorias</Label>
+            <p className="text-xs text-muted-foreground">
+              Faixa de cards no topo e grelha de categorias na página inicial da loja. O menu «Categorias» e os filtros continuam
+              disponíveis. Para esconder uma categoria em concreto, use Produtos → Categorias → «Visível na loja».
+            </p>
           </div>
           <Switch
             checked={form.show_categories}
@@ -154,6 +158,20 @@ export function StoreIdentitySettings({ form, setForm, slugError }: StoreIdentit
           <Switch
             checked={form.show_search}
             onCheckedChange={(v) => setForm((p: any) => ({ ...p, show_search: v }))}
+          />
+        </div>
+        <div className="flex items-center justify-between">
+          <div>
+            <Label>Esconder produtos sem stock</Label>
+            <p className="text-xs text-muted-foreground">
+              Os produtos esgotados deixam de aparecer na loja (lista, pesquisa e página do produto) e voltam sozinhos
+              quando houver stock. Conta como esgotado: estado «Esgotado», stock controlado a 0, ou todos os fornecedores
+              a indicar sem stock.
+            </p>
+          </div>
+          <Switch
+            checked={form.hide_out_of_stock}
+            onCheckedChange={(v) => setForm((p: typeof form) => ({ ...p, hide_out_of_stock: v }))}
           />
         </div>
       </CardContent>

@@ -37,7 +37,7 @@ type ConversationObjective = Database["public"]["Tables"]["conversation_objectiv
 interface ConversationObjectiveFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  objective?: ConversationObjective | null;
+  objective?: ConversationObjective | null | undefined;
 }
 
 interface FormData {

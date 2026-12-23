@@ -26,7 +26,7 @@ import type { MarketingSegment, SegmentCondition } from '@/types/marketing';
 interface SegmentFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  segment?: MarketingSegment | null;
+  segment?: MarketingSegment | null | undefined;
   onClose: () => void;
 }
 
@@ -106,7 +106,7 @@ export function SegmentFormDialog({
 
   const updateCondition = (index: number, updates: Partial<SegmentCondition>) => {
     const newConditions = [...formData.conditions];
-    newConditions[index] = { ...newConditions[index], ...updates };
+    newConditions[index] = { ...newConditions[index], ...updates } as never;
     setFormData({ ...formData, conditions: newConditions });
   };
 

@@ -35,7 +35,7 @@ interface ProposalTemplateCardProps {
   onToggleActive: (active: boolean) => void;
 }
 
-const blockTypeIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+const blockTypeIcons: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   text: Type,
   image: Image,
   offer: DollarSign,
@@ -70,7 +70,7 @@ export function ProposalTemplateCard({
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+            <div className="shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
               <FileText className="h-5 w-5 text-primary" />
             </div>
             <div className="min-w-0">

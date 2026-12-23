@@ -15,8 +15,8 @@ export interface LinkedInAnalysisData {
   founded_year: number | null;
   employee_count_linkedin: number | null;
   employees_on_linkedin: number | null;
-  key_people: Array<{ name: string; title: string; linkedin_url?: string }>;
-  recent_posts: Array<{ content: string; likes?: number; comments?: number }>;
+  key_people: Array<{ name: string; title: string; linkedin_url?: string | undefined }>;
+  recent_posts: Array<{ content: string; likes?: number | undefined; comments?: number | undefined }>;
   posting_frequency: string | null;
   avg_likes_per_post: number | null;
   avg_comments_per_post: number | null;
@@ -140,10 +140,10 @@ export function useBulkAnalyzeEntityLinkedIn(entityType: EntityType) {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (entities: Array<{ id: string; name: string; linkedin_url?: string | null }>) => {
+    mutationFn: async (entities: Array<{ id: string; name: string; linkedin_url?: string | null | undefined }>) => {
       if (!currentWorkspace?.id) throw new Error('No workspace selected');
 
-      const results: Array<{ entityId: string; success: boolean; error?: string }> = [];
+      const results: Array<{ entityId: string; success: boolean; error?: string | undefined }> = [];
 
       for (const entity of entities) {
         if (!entity.linkedin_url) {

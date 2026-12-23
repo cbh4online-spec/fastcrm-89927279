@@ -85,11 +85,11 @@ export const TAXONOMY_RULES: TaxonomyRule[] = [
  * Procura por ordem: categoria explícita → subcategoria → tipo de produto → nome.
  */
 export function resolveGoogleProductCategory(input: {
-  google_product_category?: string | null;
-  category?: string | null;
-  subcategory?: string | null;
-  product_type?: string | null;
-  name?: string | null;
+  google_product_category?: string | null | undefined;
+  category?: string | null | undefined;
+  subcategory?: string | null | undefined;
+  product_type?: string | null | undefined;
+  name?: string | null | undefined;
 }): string {
   const explicit = String(input.google_product_category ?? "").trim();
   if (explicit) return explicit;

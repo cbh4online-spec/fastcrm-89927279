@@ -14,7 +14,7 @@ import { toast } from "sonner";
 
 interface ProductVideoSearchProps {
   productName: string;
-  sku?: string;
+  sku?: string | undefined;
   videoUrl: string;
   onVideoChange: (url: string) => void;
 }
@@ -22,8 +22,8 @@ interface ProductVideoSearchProps {
 interface VideoResult {
   url: string;
   title: string;
-  thumbnail?: string;
-  duration?: string;
+  thumbnail?: string | undefined;
+  duration?: string | undefined;
   source: string;
 }
 
@@ -163,7 +163,7 @@ export function ProductVideoSearch({
                 <X className="h-4 w-4" />
               </Button>
             </div>
-            <div className="aspect-video rounded overflow-hidden bg-muted">
+            <div className="aspect-video rounded-xs overflow-hidden bg-muted">
               {isDirectVideo ? (
                 <video 
                   src={embedUrl} 
@@ -227,7 +227,7 @@ export function ProductVideoSearch({
                 >
                   <div className="flex gap-3">
                     {video.thumbnail ? (
-                      <div className="w-20 h-14 rounded overflow-hidden bg-muted shrink-0 relative">
+                      <div className="w-20 h-14 rounded-xs overflow-hidden bg-muted shrink-0 relative">
                         <img
                           src={video.thumbnail}
                           alt={video.title}
@@ -238,7 +238,7 @@ export function ProductVideoSearch({
                         </div>
                       </div>
                     ) : (
-                      <div className="w-20 h-14 rounded bg-muted shrink-0 flex items-center justify-center">
+                      <div className="w-20 h-14 rounded-xs bg-muted shrink-0 flex items-center justify-center">
                         <Video className="h-6 w-6 text-muted-foreground" />
                       </div>
                     )}

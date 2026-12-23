@@ -43,7 +43,7 @@ export function useSaveTwilioConnection() {
       isActive = true,
     }: {
       phoneNumber: string;
-      isActive?: boolean;
+      isActive?: boolean | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("No workspace");
 

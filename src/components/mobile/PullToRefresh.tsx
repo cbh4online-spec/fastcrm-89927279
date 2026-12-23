@@ -7,10 +7,10 @@ interface PullToRefreshProps {
   onRefresh: () => Promise<unknown> | void;
   children: ReactNode;
   /** Distance in px to trigger a refresh */
-  threshold?: number;
+  threshold?: number | undefined;
   /** Disable on tablet+/desktop */
-  mobileOnly?: boolean;
-  className?: string;
+  mobileOnly?: boolean | undefined;
+  className?: string | undefined;
 }
 
 /**
@@ -52,12 +52,12 @@ export function PullToRefresh({
       startY.current = null;
       return;
     }
-    startY.current = e.touches[0].clientY;
+    startY.current = e.touches[0]!.clientY;
   }, [refreshing]);
 
   const onTouchMove = useCallback((e: TouchEvent) => {
     if (refreshing || startY.current == null) return;
-    const dy = e.touches[0].clientY - startY.current;
+    const dy = e.touches[0]!.clientY - startY.current;
     if (dy > 0) {
       // Resistance curve so it feels rubbery
       const eased = Math.min(threshold * 1.5, dy * 0.5);
@@ -93,7 +93,7 @@ export function PullToRefresh({
     >
       <div
         aria-hidden
-        className="absolute left-0 right-0 -top-12 flex items-center justify-center transition-opacity"
+        className="pointer-events-none absolute left-0 right-0 -top-12 flex items-center justify-center transition-opacity"
         style={{
           opacity: pull > 10 || refreshing ? 1 : 0,
           transform: `translateY(${Math.min(pull, threshold)}px)`,

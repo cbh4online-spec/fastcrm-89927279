@@ -43,7 +43,7 @@ export function useUpdateOrderShipping(workspaceId?: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ orderId, trackingCode, trackingUrl, shippingCarrier }: {
-      orderId: string; trackingCode: string; trackingUrl?: string; shippingCarrier?: string;
+      orderId: string; trackingCode: string; trackingUrl?: string | undefined; shippingCarrier?: string | undefined;
     }) => {
       const { error } = await supabase
         .from("c2c_orders")

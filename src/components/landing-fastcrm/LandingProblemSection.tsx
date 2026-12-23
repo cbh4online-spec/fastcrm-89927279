@@ -13,10 +13,10 @@ export function LandingProblemSection() {
   const bgY = useTransform(scrollYProgress, [0, 1], ["-5%", "5%"]);
 
   const problems = [
-    { icon: problemIcons[0], text: t("problem.q1"), color: problemColors[0] },
-    { icon: problemIcons[1], text: t("problem.q2"), color: problemColors[1] },
-    { icon: problemIcons[2], text: t("problem.q3"), color: problemColors[2] },
-    { icon: problemIcons[3], text: t("problem.q4"), color: problemColors[3] },
+    { icon: problemIcons[0]!, text: t("problem.q1"), color: problemColors[0] },
+    { icon: problemIcons[1]!, text: t("problem.q2"), color: problemColors[1] },
+    { icon: problemIcons[2]!, text: t("problem.q3"), color: problemColors[2] },
+    { icon: problemIcons[3]!, text: t("problem.q4"), color: problemColors[3] },
   ];
 
   return (

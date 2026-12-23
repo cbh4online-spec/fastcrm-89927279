@@ -26,7 +26,7 @@ export function PitchEditor() {
   const total = activeSlides.length;
   const safeIndex = Math.min(index, total - 1);
   const currentSlide = activeSlides[safeIndex];
-  const Slide = currentSlide.component;
+  const Slide = currentSlide!.component;
 
   // Validação de integridade do array PITCH_SLIDES (corre uma vez)
   const orderIssues = useMemo(() => validateSlideOrder(PITCH_SLIDES), []);
@@ -42,7 +42,7 @@ export function PitchEditor() {
     setPresenting(false);
   };
 
-  const handleExport = async (opts?: { force?: boolean }) => {
+  const handleExport = async (opts?: { force?: boolean | undefined }) => {
     if (!tokens.companyName.trim()) {
       toast.error('Indica o nome da empresa antes de exportar.');
       return;
@@ -86,7 +86,7 @@ export function PitchEditor() {
     <div className="flex h-full bg-muted/30">
       <aside
         className={cn(
-          'border-r bg-card transition-all duration-200 overflow-hidden flex-shrink-0',
+          'border-r bg-card transition-all duration-200 overflow-hidden shrink-0',
           panelOpen ? 'w-[360px]' : 'w-0'
         )}
       >
@@ -113,17 +113,17 @@ export function PitchEditor() {
               {panelOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
             </Button>
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-xs font-mono tabular-nums text-muted-foreground bg-muted px-2 py-0.5 rounded">
+              <span className="text-xs font-mono tabular-nums text-muted-foreground bg-muted px-2 py-0.5 rounded-xs">
                 {String(safeIndex + 1).padStart(2, '0')}/{String(total).padStart(2, '0')}
               </span>
-              <span className="text-sm font-medium truncate">{currentSlide.title}</span>
+              <span className="text-sm font-medium truncate">{currentSlide!.title}</span>
               <span
                 className={cn(
-                  'text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border font-semibold',
-                  CATEGORY_COLOR[currentSlide.category] ?? 'bg-muted text-muted-foreground border-border'
+                  'text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded-xs border font-semibold',
+                  CATEGORY_COLOR[currentSlide!.category] ?? 'bg-muted text-muted-foreground border-border'
                 )}
               >
-                {CATEGORY_LABEL[currentSlide.category] ?? currentSlide.category}
+                {CATEGORY_LABEL[currentSlide!.category] ?? currentSlide!.category}
               </span>
             </div>
           </div>
@@ -170,7 +170,7 @@ export function PitchEditor() {
             )}
             role="alert"
           >
-            <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+            <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
             <div className="flex-1">
               <div className="font-semibold mb-0.5">
                 {hasErrors ? 'Erros de ordem detetados' : 'Avisos de ordem dos slides'} ({orderIssues.length})
@@ -196,13 +196,13 @@ export function PitchEditor() {
                   onClick={() => setIndex(i)}
                   title={`#${i + 1} · ${s.title} · ${CATEGORY_LABEL[s.category] ?? s.category}`}
                   className={cn(
-                    'flex-shrink-0 w-32 rounded-md border-2 overflow-hidden transition relative',
+                    'shrink-0 w-32 rounded-md border-2 overflow-hidden transition relative',
                     isActive ? 'border-primary shadow-md' : 'border-transparent opacity-70 hover:opacity-100 hover:border-border'
                   )}
                 >
                   <div
                     className={cn(
-                      'absolute top-1 left-1 z-10 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border tabular-nums',
+                      'absolute top-1 left-1 z-10 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-xs border tabular-nums',
                       isActive
                         ? 'bg-primary text-primary-foreground border-primary'
                         : 'bg-background/90 text-foreground border-border'

@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { useState, useRef, useCallback, memo } from "react";
 import { useTranslation } from "react-i18next";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -52,8 +53,8 @@ interface OpportunityRowProps {
   onOpportunityClick: (opportunity: Opportunity) => void;
   onMarkAsWon: (id: string) => void;
   onMarkAsLost: (id: string) => void;
-  score?: DealScore;
-  intelligence?: CompactDealIntelligence;
+  score?: DealScore | undefined;
+  intelligence?: CompactDealIntelligence | undefined;
   locale: typeof pt;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   t: any;
@@ -152,7 +153,7 @@ const OpportunityRow = memo(function OpportunityRow({
               {Math.round(score.close_score)} · {getCategoryLabel(score.category)}
             </Badge>
             {score.urgency === "critical" && (
-              <AlertTriangle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+              <AlertTriangle className="w-3.5 h-3.5 text-red-500 shrink-0" />
             )}
           </div>
         ) : (
@@ -217,8 +218,8 @@ interface OpportunityTableViewProps {
   onOpportunityClick: (opportunity: Opportunity) => void;
   onMarkAsWon: (id: string) => void;
   onMarkAsLost: (id: string) => void;
-  scoresMap?: Map<string, DealScore>;
-  healthMap?: Map<string, CompactDealIntelligence>;
+  scoresMap?: Map<string, DealScore> | undefined;
+  healthMap?: Map<string, CompactDealIntelligence> | undefined;
 }
 
 
@@ -350,21 +351,21 @@ export function OpportunityTableView({
     return (
       <>
         {items.length > 0 && (
-          <tr style={{ height: items[0].start }} />
+          <tr style={{ height: items[0]!.start }} />
         )}
         {items.map((virtualRow) => {
           const opp = sortedOpportunities[virtualRow.index];
           return (
             <OpportunityRow
-              key={opp.id}
-              opp={opp}
-              isSelected={selectedIds.includes(opp.id)}
+              key={opp!.id}
+              opp={opp!}
+              isSelected={selectedIds.includes(opp!.id)}
               onSelect={onSelect}
               onOpportunityClick={onOpportunityClick}
               onMarkAsWon={onMarkAsWon}
               onMarkAsLost={onMarkAsLost}
-              score={scoresMap?.get(opp.id)}
-              intelligence={healthMap?.get(opp.id)}
+              score={scoresMap?.get(opp!.id)}
+              intelligence={healthMap?.get(opp!.id)}
               locale={locale}
               t={t}
               formatCurrency={formatCurrency}
@@ -374,7 +375,7 @@ export function OpportunityTableView({
           );
         })}
         {items.length > 0 && (
-          <tr style={{ height: virtualizer.getTotalSize() - (items[items.length - 1].end) }} />
+          <tr style={{ height: virtualizer.getTotalSize() - (items[items.length - 1]!.end) }} />
         )}
       </>
     );

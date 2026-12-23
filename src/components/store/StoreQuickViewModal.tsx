@@ -1,5 +1,6 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ShoppingBag, Minus, Plus, ExternalLink, Star, Check, MessageSquareText } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -9,14 +10,23 @@ import { getStorePrice } from "@/hooks/useStoreTierPricing";
 import { StoreProductBadges } from "@/components/store/StoreProductBadges";
 import { cn } from "@/lib/utils";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
-import type { StoreProduct } from "@/hooks/useStoreProducts";
+import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStoreProducts";
+import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
+
+import { useStoreVariantProductIds } from "@/hooks/useProductVariants";
+import { productHasStoreOptions } from "@/lib/store/productOptions";
+import { useStoreAvailabilityDisplay, useStoreQuoteAboveAmount } from "@/hooks/useStoreAvailability";
+import { requiresQuote } from "@/lib/store/purchaseRules";
+import { useNavigate } from "@/lib/router-compat";
+import { toast } from "sonner";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreQuickViewModalProps {
   product: StoreProduct;
   workspaceSlug: string;
   tierPricing?: any;
-  reviewStats?: Map<string, { sum: number; count: number }>;
+  reviewStats?: Map<string, { sum: number; count: number }> | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -25,19 +35,36 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
   const { addItem } = useStoreCart();
   const [quantity, setQuantity] = useState(1);
   const primaryIndex = product.primary_image_index ?? 0;
+  const categoryLabel = publicCategoryLabel(product, usePublicCategoryVisibility(product.workspace_id));
   const imageUrl = product.images?.[primaryIndex] || product.images?.[0];
-  const isOutOfStock = product.stock_status === "out_of_stock";
+  // Disponibilidade do produto, senão a predefinição da loja do mesmo workspace
+  const availability = useStoreAvailabilityDisplay(product)!;
+  const isOutOfStock = !availability.purchasable;
   const isPriceOnRequest = !!product.price_on_request;
   const pricing = getStorePrice(product.base_price, product.id, tierPricing, product);
   const { price: effectivePrice, isDiscounted, discountLabel } = pricing;
+  // Acima do valor definido pela loja, o produto vende-se por proposta, pedida na ficha.
+  const quoteAboveAmount = useStoreQuoteAboveAmount(product.workspace_id);
+  const quoteOnly = !isPriceOnRequest && requiresQuote(effectivePrice, quoteAboveAmount);
   const productHref = getStorefrontItemPath(workspaceSlug, product as any);
 
   const reviewData = reviewStats?.get(product.id);
   const reviewCount = reviewData?.count || 0;
   const reviewAvg = reviewCount > 0 ? reviewData!.sum / reviewCount : 0;
 
+  const variantProductIds = useStoreVariantProductIds(product.workspace_id);
+  const needsOptions = productHasStoreOptions(product as any) || variantProductIds.has(product.id);
+  const navigate = useNavigate();
+
   const handleAddToCart = () => {
     if (isOutOfStock) return;
+    // Material/Tecido/Tamanho escolhem-se na ficha, antes do carrinho
+    if (needsOptions) {
+      onOpenChange(false);
+      toast.info("Escolha as opções do produto antes de adicionar ao carrinho.");
+      navigate(productHref);
+      return;
+    }
     addItem(
       {
         productId: product.id,
@@ -78,11 +105,12 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
                 stockQuantity={product.stock_quantity}
                 isDiscounted={isDiscounted}
                 compact
+                stockUrgency={availability.showStockUrgency}
               />
             </div>
             {isOutOfStock && (
-              <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
-                <Badge variant="secondary" className="text-sm font-medium px-4 py-1">Esgotado</Badge>
+              <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-xs">
+                <Badge variant="secondary" className="text-sm font-medium px-4 py-1">{availability.label}</Badge>
               </div>
             )}
           </div>
@@ -90,8 +118,8 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
           {/* Info */}
           <div className="p-6 flex flex-col gap-4">
             <DialogHeader className="text-left">
-              {product.category && (
-                <p className="text-[11px] font-semibold text-primary/70 uppercase tracking-widest">{product.category}</p>
+              {categoryLabel && (
+                <p className="text-[11px] font-semibold text-primary/70 uppercase tracking-widest">{categoryLabel}</p>
               )}
               <DialogTitle className="text-xl font-bold leading-tight">{product.name}</DialogTitle>
             </DialogHeader>
@@ -115,10 +143,10 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
             ) : (
               <>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-primary">€{effectivePrice.toFixed(2)}</span>
+                  <span className="text-2xl font-bold text-primary">{formatStorePrice(effectivePrice)}</span>
                   <StoreVatLabel />
                   {isDiscounted && (
-                    <span className="text-sm text-muted-foreground line-through">€{product.base_price.toFixed(2)}</span>
+                    <span className="text-sm text-muted-foreground line-through">{formatStorePrice(product.base_price)}</span>
                   )}
                   {product.billing_type === "recurring" && (
                     <span className="text-xs text-muted-foreground">/mês</span>
@@ -138,7 +166,7 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
               <ul className="space-y-1">
                 {product.benefits.slice(0, 3).map((b, i) => (
                   <li key={i} className="flex items-start gap-1.5 text-xs text-muted-foreground">
-                    <Check className="h-3.5 w-3.5 text-primary mt-0.5 flex-shrink-0" />
+                    <Check className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
                     {b}
                   </li>
                 ))}
@@ -146,11 +174,14 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
             )}
 
             <div className="mt-auto space-y-3">
-              {isPriceOnRequest ? (
+              {availability.detail && (
+                <p className="text-sm font-medium text-foreground">{availability.detail}</p>
+              )}
+              {isPriceOnRequest || quoteOnly ? (
                 <Button variant="outline" className="w-full gap-2" asChild>
                   <Link to={productHref}>
                     <ExternalLink className="h-4 w-4" />
-                    Ver Detalhes e Pedir Preço
+                    {quoteOnly ? "Ver detalhes e pedir proposta" : "Ver Detalhes e Pedir Preço"}
                   </Link>
                 </Button>
               ) : (
@@ -171,7 +202,7 @@ export function StoreQuickViewModal({ product, workspaceSlug, tierPricing, revie
 
                   <Button className="w-full gap-2" onClick={handleAddToCart} disabled={isOutOfStock}>
                     <ShoppingBag className="h-4 w-4" />
-                    Adicionar ao Carrinho
+                    {STORE_ADD_TO_CART_LABEL}
                   </Button>
 
                   <Button variant="outline" className="w-full gap-2" asChild>

@@ -86,7 +86,7 @@ export function useCreateOffer(workspaceId: string | undefined) {
       listingId: string;
       sellerId: string;
       offerPrice: number;
-      message?: string;
+      message?: string | undefined;
     }) => {
       if (!workspaceId || !user) throw new Error("Sem sessão");
       const { data, error } = await supabase
@@ -145,7 +145,7 @@ export function useRespondToOffer() {
     }: {
       offerId: string;
       action: "accepted" | "rejected" | "countered";
-      counterPrice?: number;
+      counterPrice?: number | undefined;
       workspaceId: string;
       buyerId: string;
       listingId: string;
@@ -153,12 +153,12 @@ export function useRespondToOffer() {
       if (!user) throw new Error("Sem sessão");
       const updates: Record<string, unknown> = { status: action, updated_at: new Date().toISOString() };
       if (action === "countered" && counterPrice) {
-        updates.counter_price = counterPrice;
+        updates["counter_price"] = counterPrice;
       }
 
       const { error } = await supabase
         .from("c2c_offers")
-        .update(updates)
+        .update(updates as never)
         .eq("id", offerId);
       if (error) throw error;
 
@@ -177,7 +177,7 @@ export function useRespondToOffer() {
         body: action === "countered" ? `O vendedor fez uma contraproposta de ${counterPrice?.toFixed(2)} €` : undefined,
         listing_id: listingId,
         related_user_id: user.id,
-      });
+      } as never);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["c2c-offers"] });

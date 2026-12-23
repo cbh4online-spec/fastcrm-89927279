@@ -168,11 +168,11 @@ export function AppearanceEditor({ values, onChange }: AppearanceEditorProps) {
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Tamanho Base: {values.font_size_base}px</Label>
-                <Slider min={14} max={20} step={1} value={[values.font_size_base]} onValueChange={([v]) => update("font_size_base", v)} />
+                <Slider min={14} max={20} step={1} value={[values.font_size_base]} onValueChange={([v]) => update("font_size_base", v!)} />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Peso dos Títulos: {values.heading_weight}</Label>
-                <Slider min={400} max={900} step={100} value={[values.heading_weight]} onValueChange={([v]) => update("heading_weight", v)} />
+                <Slider min={400} max={900} step={100} value={[values.heading_weight]} onValueChange={([v]) => update("heading_weight", v!)} />
               </div>
             </AccordionContent>
           </AccordionItem>
@@ -188,7 +188,7 @@ export function AppearanceEditor({ values, onChange }: AppearanceEditorProps) {
             <AccordionContent className="space-y-4 pb-4">
               <div className="space-y-1.5">
                 <Label className="text-xs">Border Radius: {values.border_radius}px</Label>
-                <Slider min={0} max={24} step={2} value={[values.border_radius]} onValueChange={([v]) => update("border_radius", v)} />
+                <Slider min={0} max={24} step={2} value={[values.border_radius]} onValueChange={([v]) => update("border_radius", v!)} />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Padding</Label>
@@ -254,13 +254,13 @@ export function AppearanceEditor({ values, onChange }: AppearanceEditorProps) {
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs">Ângulo: {values.gradient_angle}°</Label>
-                    <Slider min={0} max={360} step={15} value={[values.gradient_angle]} onValueChange={([v]) => update("gradient_angle", v)} />
+                    <Slider min={0} max={360} step={15} value={[values.gradient_angle]} onValueChange={([v]) => update("gradient_angle", v!)} />
                   </div>
                 </>
               )}
               <div className="space-y-1.5">
                 <Label className="text-xs">Opacidade Overlay: {values.overlay_opacity}%</Label>
-                <Slider min={0} max={100} step={5} value={[values.overlay_opacity]} onValueChange={([v]) => update("overlay_opacity", v)} />
+                <Slider min={0} max={100} step={5} value={[values.overlay_opacity]} onValueChange={([v]) => update("overlay_opacity", v!)} />
               </div>
             </AccordionContent>
           </AccordionItem>

@@ -12,8 +12,8 @@ import { Separator } from "@/components/ui/separator";
 export interface ListColumnDef {
   key: string;
   label: string;
-  required?: boolean;
-  defaultVisible?: boolean;
+  required?: boolean | undefined;
+  defaultVisible?: boolean | undefined;
 }
 
 export function getDefaultColumns(defs: ListColumnDef[]): string[] {

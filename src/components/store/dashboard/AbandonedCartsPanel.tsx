@@ -108,7 +108,7 @@ export function AbandonedCartsPanel() {
   );
 }
 
-function KpiCard({ icon, label, value, accent }: { icon: React.ReactNode; label: string; value: string; accent?: boolean }) {
+function KpiCard({ icon, label, value, accent }: { icon: React.ReactNode; label: string; value: string; accent?: boolean | undefined }) {
   return (
     <Card>
       <CardContent className="flex items-center gap-3 p-4">

@@ -1,12 +1,13 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight, Loader2, Check } from "lucide-react";
 import { MQPCStepSKU, type SKUSearchResult } from "./MQPCStepSKU";
 import { MQPCStepImages, type ImageItem } from "./MQPCStepImages";
 import { MQPCStepDetails, type ProductDetails } from "./MQPCStepDetails";
 import { MQPCStepExtras, type ExtrasData } from "./MQPCStepExtras";
-import { useAdminStoreCategories } from "@/hooks/useAdminStoreCategories";
+import { useProductCategoriesList } from "@/hooks/useProductCategories";
+import { findUniqueCategoryByName } from "@/lib/products/categoryOptions";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,7 +20,8 @@ export function MQPCWizard() {
   const [searchParams] = useSearchParams();
   const initialBarcode = searchParams.get("barcode") || "";
   const { currentWorkspace } = useWorkspace();
-  const { data: categories = [] } = useAdminStoreCategories();
+  // Categorias da gestão central (product_categories), as mesmas da ficha e da loja
+  const { data: categories = [] } = useProductCategoriesList();
   const { trackMQPCCreatedDraft, trackMQPCCreatedActive } = useCRMAnalytics();
   const [step, setStep] = useState(0);
   const [creating, setCreating] = useState(false);
@@ -49,12 +51,11 @@ export function MQPCWizard() {
     const name = result.commercialName || result.name || "";
     const price = result.suggestedPrice ? result.suggestedPrice.toString() : "";
 
-    // Match category by name
+    // Match category by name (exact, unique)
     let categoryId = "";
     if (result.category) {
-      const match = categories.find(c =>
-        c.is_active && c.name.toLowerCase().includes(result.category!.toLowerCase())
-      );
+      // Só correspondência exata e única; nunca adivinhar nem criar
+      const match = findUniqueCategoryByName(result.category, categories.filter(c => c.is_active !== false));
       if (match) categoryId = match.id;
     }
 
@@ -87,9 +88,9 @@ export function MQPCWizard() {
   const validateStepImages = () => true;
   const validateStepDetails = () => {
     const errors: Record<string, string> = {};
-    if (!details.name.trim()) errors.name = "Nome é obrigatório";
-    if (!details.price || parseFloat(details.price) <= 0) errors.price = "Preço é obrigatório";
-    if (!details.categoryId) errors.categoryId = "Selecione uma categoria";
+    if (!details.name.trim()) errors["name"] = "Nome é obrigatório";
+    if (!details.price || parseFloat(details.price) <= 0) errors["price"] = "Preço é obrigatório";
+    if (!details.categoryId) errors["categoryId"] = "Selecione uma categoria";
     setDetailErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -148,7 +149,7 @@ export function MQPCWizard() {
           .map((img, i) => {
             const parts = img.storagePath!.split("/");
             const fileName = parts[parts.length - 1];
-            const fileId = fileName.replace(".jpg", "");
+            const fileId = fileName!.replace(".jpg", "");
             return {
               file_id: fileId,
               storage_path: img.storagePath!,
@@ -225,7 +226,7 @@ export function MQPCWizard() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b px-4 py-3 space-y-3">
+      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b px-4 py-3 space-y-3">
         <div className="flex items-center justify-between">
           <Button variant="ghost" size="icon" onClick={goBack}>
             <ArrowLeft className="h-5 w-5" />
@@ -269,7 +270,7 @@ export function MQPCWizard() {
 
       {/* Footer - hidden on SKU step (it has its own buttons) */}
       {step > 0 && (
-        <div className="sticky bottom-0 bg-background/95 backdrop-blur border-t px-4 py-4 safe-area-pb">
+        <div className="sticky bottom-0 bg-background/95 backdrop-blur-sm border-t px-4 py-4 safe-area-pb">
           {step < 3 ? (
             <Button onClick={goNext} className="w-full h-12 text-base gap-2">
               Seguinte

@@ -40,7 +40,7 @@ export function LeadLifecycleSection({ lead, onStatusChange }: LeadLifecycleSect
               className={cn(
                 "flex-1 h-9 rounded-full border text-xs font-medium transition-colors",
                 "inline-flex items-center justify-center gap-1.5",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 isActive && "border-primary bg-primary/10 text-primary",
                 isPast && !isActive && "border-border bg-muted text-foreground",
                 !isPast && !isActive && "border-border bg-background text-muted-foreground hover:text-foreground"

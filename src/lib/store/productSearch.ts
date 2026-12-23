@@ -10,9 +10,9 @@ export function normalizeStorefrontSearchTerm(value?: string): string {
 }
 
 type SearchableProductReference = {
-  sku?: string | null;
-  barcode?: string | null;
-  saft_product_code?: string | null;
+  sku?: string | null | undefined;
+  barcode?: string | null | undefined;
+  saft_product_code?: string | null | undefined;
 };
 
 export function getMatchingProductReference(

@@ -17,14 +17,14 @@ interface AIPreviewDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  description?: string;
-  confidence?: number;
-  reasoning?: string;
+  description?: string | undefined;
+  confidence?: number | undefined;
+  reasoning?: string | undefined;
   children: React.ReactNode;
   onAccept: () => void;
-  onEdit?: () => void;
-  acceptLabel?: string;
-  editLabel?: string;
+  onEdit?: (() => void) | undefined;
+  acceptLabel?: string | undefined;
+  editLabel?: string | undefined;
 }
 
 export function AIPreviewDialog({
@@ -123,8 +123,8 @@ export function AIPreviewDialog({
 
 interface PreviewListProps {
   items: string[];
-  icon?: React.ReactNode;
-  emptyMessage?: string;
+  icon?: React.ReactNode | undefined;
+  emptyMessage?: string | undefined;
 }
 
 export function PreviewList({ items, icon, emptyMessage = "Nenhum item" }: PreviewListProps) {

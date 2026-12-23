@@ -41,8 +41,8 @@ interface ParsedRow {
   rawTags: string;
   e164: string | null;
   status: RowStatus;
-  errorReason?: string;
-  duplicateOfId?: string;
+  errorReason?: string | undefined;
+  duplicateOfId?: string | undefined;
 }
 
 const REQUIRED_FIELDS = ["phone"] as const;

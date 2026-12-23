@@ -34,8 +34,8 @@ export interface BulkEditField {
   key: string;
   label: string;
   type: "text" | "select" | "number" | "boolean";
-  options?: { value: string; label: string }[];
-  section?: string;
+  options?: { value: string; label: string }[] | undefined;
+  section?: string | undefined;
 }
 
 interface BulkEditDialogProps {
@@ -332,7 +332,7 @@ export function BulkEditDialog({
     );
   };
 
-  const sectionsWithFields = sectionOrder.filter((section) => filteredFieldsBySection[section]?.length > 0);
+  const sectionsWithFields = sectionOrder.filter((section) => filteredFieldsBySection[section]!?.length > 0);
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>

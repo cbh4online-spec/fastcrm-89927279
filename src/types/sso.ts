@@ -24,10 +24,10 @@ export interface SSOTokenResponse {
     expires_at: string;
     context: SSOContextPayload;
     nonce: string;
-  };
-  error?: string;
-  code?: string;
-  reason?: string;
+  } | undefined;
+  error?: string | undefined;
+  code?: string | undefined;
+  reason?: string | undefined;
 }
 
 export interface SSOValidateResponse {
@@ -38,9 +38,9 @@ export interface SSOValidateResponse {
     context: SSOContextPayload;
     granted_scopes: string[];
     expires_at: string;
-  };
-  error?: string;
-  code?: string;
+  } | undefined;
+  error?: string | undefined;
+  code?: string | undefined;
 }
 
 export interface ContextBridgeResponse {
@@ -49,17 +49,17 @@ export interface ContextBridgeResponse {
     context: SSOContextPayload;
     granted_scopes: string[];
     session_expires_at: string;
-  };
-  error?: string;
-  code?: string;
+  } | undefined;
+  error?: string | undefined;
+  code?: string | undefined;
 }
 
 export interface ActionExecuteResponse {
   success: boolean;
-  data?: Record<string, unknown>;
-  error?: string;
-  code?: string;
-  details?: string;
+  data?: Record<string, unknown> | undefined;
+  error?: string | undefined;
+  code?: string | undefined;
+  details?: string | undefined;
 }
 
 export type IntegrationMode = 'embed' | 'redirect' | 'headless';
@@ -71,15 +71,15 @@ export interface ModuleFrameConfig {
   workspace_id: string;
   
   // Iframe settings (for embed mode)
-  allow_fullscreen?: boolean;
-  allow_camera?: boolean;
-  allow_microphone?: boolean;
-  sandbox?: string[];
+  allow_fullscreen?: boolean | undefined;
+  allow_camera?: boolean | undefined;
+  allow_microphone?: boolean | undefined;
+  sandbox?: string[] | undefined;
   
   // Callbacks
-  onLoad?: () => void;
-  onError?: (error: string) => void;
-  onMessage?: (message: ModuleMessage) => void;
+  onLoad?: (() => void) | undefined;
+  onError?: ((error: string) => void) | undefined;
+  onMessage?: ((message: ModuleMessage) => void) | undefined;
 }
 
 export interface ModuleMessage {
@@ -118,10 +118,10 @@ export interface ModuleSessionStatus {
 // Access check result
 export interface ModuleAccessCheck {
   allowed: boolean;
-  reason?: string;
-  user_role?: string;
-  module_status?: string;
-  settings?: Record<string, unknown>;
+  reason?: string | undefined;
+  user_role?: string | undefined;
+  module_status?: string | undefined;
+  settings?: Record<string, unknown> | undefined;
 }
 
 // Action types that can be executed via context bridge

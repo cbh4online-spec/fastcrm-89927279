@@ -36,7 +36,7 @@ function lisbonToday() {
 function resolve(choice: Choice): { period: BgiPeriod; anchor: string | null } {
   if (choice === "last_month") {
     const [y, m] = lisbonToday().split("-").map(Number);
-    const py = m === 1 ? y - 1 : y; const pm = m === 1 ? 12 : m - 1;
+    const py = m === 1 ? y! - 1 : y; const pm = m === 1 ? 12 : m! - 1;
     return { period: "month", anchor: `${py}-${String(pm).padStart(2, "0")}-01` };
   }
   return { period: choice === "quarter" ? "quarter" : choice === "year" ? "year" : "month", anchor: null };

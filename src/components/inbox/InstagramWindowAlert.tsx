@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 interface InstagramWindowAlertProps {
   messages: Message[];
   channel: string;
-  onExpiredChange?: (expired: boolean) => void;
+  onExpiredChange?: ((expired: boolean) => void) | undefined;
 }
 
 export function InstagramWindowAlert({ messages, channel, onExpiredChange }: InstagramWindowAlertProps) {
@@ -54,14 +54,14 @@ export function InstagramWindowAlert({ messages, channel, onExpiredChange }: Ins
     >
       {isExpired ? (
         <>
-          <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+          <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>
             Janela de 24h expirada. Não é possível enviar mensagens até o contacto enviar nova mensagem.
           </span>
         </>
       ) : (
         <>
-          <Clock className="w-4 h-4 flex-shrink-0" />
+          <Clock className="w-4 h-4 shrink-0" />
           <span>
             Janela de resposta expira em {remainingHours}h {remainingMins}min.
           </span>

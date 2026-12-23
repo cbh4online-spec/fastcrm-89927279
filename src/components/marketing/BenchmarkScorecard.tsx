@@ -72,7 +72,7 @@ export function BenchmarkScorecard() {
             </h4>
             <div className="space-y-1">
               {benchmarks.topCampaigns.slice(0, 3).map((c: any, i: number) => (
-                <div key={c.id} className="flex items-center justify-between text-xs p-2 rounded bg-muted/30">
+                <div key={c.id} className="flex items-center justify-between text-xs p-2 rounded-xs bg-muted/30">
                   <span className="truncate flex-1">{c.name}</span>
                   <Badge variant="outline" className="text-[10px] ml-2">{c.openRate.toFixed(1)}% abertura</Badge>
                 </div>
@@ -89,7 +89,7 @@ export function BenchmarkScorecard() {
             </h4>
             <div className="space-y-1">
               {benchmarks.worstCampaigns.slice(0, 3).map((c: any, i: number) => (
-                <div key={c.id} className="flex items-center justify-between text-xs p-2 rounded bg-muted/30">
+                <div key={c.id} className="flex items-center justify-between text-xs p-2 rounded-xs bg-muted/30">
                   <span className="truncate flex-1">{c.name}</span>
                   <Badge variant="outline" className="text-[10px] ml-2 text-red-600">{c.openRate.toFixed(1)}% abertura</Badge>
                 </div>

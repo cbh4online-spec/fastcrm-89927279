@@ -11,7 +11,7 @@ import { useCreateSaasCategory, useUpdateSaasCategory, SaasCategory } from "@/ho
 interface SaasCategoryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  category?: SaasCategory | null;
+  category?: SaasCategory | null | undefined;
 }
 
 const defaultColors = [

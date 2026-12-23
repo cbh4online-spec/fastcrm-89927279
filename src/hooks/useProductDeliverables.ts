@@ -56,7 +56,7 @@ export function useCreateDeliverable() {
         product_id: data.product_id,
         deliverable_type: data.deliverable_type,
         label: data.label,
-        config: data.config as unknown as Json,
+        config: (data.config as unknown as Json) as never,
         workspace_id: currentWorkspace?.id!,
       }]);
       if (error) throw error;

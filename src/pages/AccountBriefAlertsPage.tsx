@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAccountBriefChangeAlerts } from "@/hooks/useAccountBriefChangeAlerts";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Bell, BellOff, CheckCheck, Loader2, AlertTriangle, Info, Zap } from "lucide-react";
 import { format } from "date-fns";
 
@@ -50,8 +50,8 @@ export default function AccountBriefAlertsPage() {
           ) : (
             <div className="space-y-2">
               {alerts.map((alert) => {
-                const sev = SEVERITY_CONFIG[alert.severity] || SEVERITY_CONFIG.low;
-                const SevIcon = sev.icon;
+                const sev = SEVERITY_CONFIG[alert.severity] || SEVERITY_CONFIG["low"];
+                const SevIcon = sev!.icon;
                 return (
                   <Card
                     key={alert.id}
@@ -63,7 +63,7 @@ export default function AccountBriefAlertsPage() {
                   >
                     <CardContent className="py-4">
                       <div className="flex items-start gap-3">
-                        <div className={`p-2 rounded-lg ${sev.color} shrink-0 mt-0.5`}>
+                        <div className={`p-2 rounded-lg ${sev!.color} shrink-0 mt-0.5`}>
                           <SevIcon className="w-4 h-4" />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -78,7 +78,7 @@ export default function AccountBriefAlertsPage() {
                             <Badge variant="outline" className="text-xs">
                               {(alert as any).account_brief_accounts?.name || "—"}
                             </Badge>
-                            <Badge className={`text-xs ${sev.color}`}>
+                            <Badge className={`text-xs ${sev!.color}`}>
                               {alert.severity}
                             </Badge>
                             <Badge variant="secondary" className="text-xs">

@@ -29,7 +29,7 @@ export default defineTool({
 
     let ok = false;
     try {
-      if (!(await isWorkspaceMember(supabase, input.workspace_id, ctx.getUserId()))) {
+      if (!(await isWorkspaceMember(supabase, input.workspace_id, ctx.getUserId()!))) {
         return errorResult("Sem acesso a este workspace.");
       }
 

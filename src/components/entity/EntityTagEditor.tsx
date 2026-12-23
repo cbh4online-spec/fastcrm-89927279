@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 interface EntityTagEditorProps {
   value: string[];
   onChange: (tags: string[]) => void;
-  placeholder?: string;
+  placeholder?: string | undefined;
 }
 
 const TAG_COLORS: Record<string, string> = {
@@ -98,7 +98,7 @@ export function EntityTagEditor({ value, onChange, placeholder }: EntityTagEdito
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (highlightIdx >= 0 && highlightIdx < allOptions.length) {
-        addTag(allOptions[highlightIdx].tag.name);
+        addTag(allOptions[highlightIdx]!.tag.name);
       } else if (normalizedInput) {
         addTag(normalizedInput);
       }

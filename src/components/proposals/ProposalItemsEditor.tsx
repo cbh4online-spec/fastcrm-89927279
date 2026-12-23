@@ -29,21 +29,21 @@ import { cn } from "@/lib/utils";
 import { proposalNetUnitPrice } from "@/lib/pricing/proposalPricing";
 
 interface EditableItem {
-  id?: string;
-  product_id?: string | null;
+  id?: string | undefined;
+  product_id?: string | null | undefined;
   name: string;
-  description?: string | null;
+  description?: string | null | undefined;
   quantity: number;
   unit_price: number;
   position: number;
-  is_enabled?: boolean;
-  cost_snapshot?: number | null;
-  operational_cost_snapshot?: number | null;
+  is_enabled?: boolean | undefined;
+  cost_snapshot?: number | null | undefined;
+  operational_cost_snapshot?: number | null | undefined;
 }
 
 interface ProposalItemsEditorProps {
   proposalId: string;
-  onSaved?: () => void;
+  onSaved?: (() => void) | undefined;
 }
 
 export function ProposalItemsEditor({ proposalId, onSaved }: ProposalItemsEditorProps) {
@@ -165,7 +165,7 @@ export function ProposalItemsEditor({ proposalId, onSaved }: ProposalItemsEditor
     setItems((prev) => {
       const newItems = [...prev];
       const [removed] = newItems.splice(fromIndex, 1);
-      newItems.splice(toIndex, 0, removed);
+      newItems.splice(toIndex, 0, removed!);
       return newItems.map((item, idx) => ({ ...item, position: idx }));
     });
     setHasChanges(true);

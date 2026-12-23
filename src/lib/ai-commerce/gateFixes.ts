@@ -70,7 +70,7 @@ function schemaTypeFor(product: CommerceProduct): string {
   return "Product";
 }
 
-function availabilityFor(product: CommerceProduct & { track_stock?: boolean | null; stock_quantity?: number | null }): string | null {
+function availabilityFor(product: CommerceProduct & { track_stock?: boolean | null | undefined; stock_quantity?: number | null | undefined }): string | null {
   if (product.track_stock !== true) return "in_stock";
   const qty = typeof product.stock_quantity === "number" ? product.stock_quantity : null;
   if (qty === null) return null;
@@ -82,7 +82,7 @@ function availabilityFor(product: CommerceProduct & { track_stock?: boolean | nu
  * nada seguro para corrigir.
  */
 export function buildGateFixPlan(
-  product: CommerceProduct & { track_stock?: boolean | null; stock_quantity?: number | null },
+  product: CommerceProduct & { track_stock?: boolean | null | undefined; stock_quantity?: number | null | undefined },
   ai: Partial<ProductAICommerce> | null,
   fixes: GateFixCode[],
   defaults: GateFixDefaults = DEFAULT_GATE_FIX_DEFAULTS,
@@ -93,27 +93,27 @@ export function buildGateFixPlan(
   const wants = (code: GateFixCode) => fixes.includes(code);
 
   if (wants("currency") && !hasText(product.currency, 3) && hasText(defaults.currency, 3)) {
-    productPatch.currency = defaults.currency.trim().toUpperCase();
+    productPatch["currency"] = defaults.currency.trim().toUpperCase();
     applied.push("currency");
   }
 
   if (wants("store_slug") && !hasText(product.store_slug) && hasText(product.name, 3)) {
     const base = slugify(product.name!);
     if (base) {
-      productPatch.store_slug = `${base}-${product.id.slice(0, 6)}`;
+      productPatch["store_slug"] = `${base}-${product.id.slice(0, 6)}`;
       applied.push("store_slug");
     }
   }
 
   if (wants("schema_type") && !hasText(product.schema_type)) {
-    productPatch.schema_type = schemaTypeFor(product);
+    productPatch["schema_type"] = schemaTypeFor(product);
     applied.push("schema_type");
   }
 
   if (wants("availability") && !hasText(product.stock_status)) {
     const availability = availabilityFor(product);
     if (availability) {
-      productPatch.stock_status = availability;
+      productPatch["stock_status"] = availability;
       applied.push("availability");
     }
   }
@@ -121,11 +121,11 @@ export function buildGateFixPlan(
   if (wants("language_country")) {
     let touched = false;
     if (!hasList(product.languages) && hasText(defaults.language)) {
-      productPatch.languages = [defaults.language.trim().toLowerCase()];
+      productPatch["languages"] = [defaults.language.trim().toLowerCase()];
       touched = true;
     }
     if (!hasList(product.countries) && hasText(defaults.country)) {
-      productPatch.countries = [defaults.country.trim().toUpperCase()];
+      productPatch["countries"] = [defaults.country.trim().toUpperCase()];
       touched = true;
     }
     if (touched) applied.push("language_country");
@@ -136,7 +136,7 @@ export function buildGateFixPlan(
     !hasText(ai?.ai_short_description, 40) &&
     hasText(product.short_description, 40)
   ) {
-    aiPatch.ai_short_description = product.short_description!.trim();
+    aiPatch["ai_short_description"] = product.short_description!.trim();
     applied.push("short_description");
   }
 

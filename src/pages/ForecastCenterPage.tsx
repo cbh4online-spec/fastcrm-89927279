@@ -66,11 +66,11 @@ export default function ForecastCenterPage() {
 
   const baseline = baselineRun?.output_snapshot_json as Record<string, any> | null;
   const assumptions = (baselineRun?.assumptions_json as string[]) || [];
-  const risk = getRiskConfig(baseline?.risk_of_miss_target || "");
+  const risk = getRiskConfig(baseline?.["risk_of_miss_target"] || "");
 
   const handleRunBaseline = () => runSimulation.mutate({});
   const handleRunScenario = () =>
-    runSimulation.mutate({ scenario_type: selectedType, inputs: { intensity: intensity[0] } });
+    runSimulation.mutate({ scenario_type: selectedType, inputs: { intensity: intensity[0]! } });
 
   const toggleCompare = (id: string) => {
     setCompareIds((prev) =>
@@ -145,7 +145,7 @@ export default function ForecastCenterPage() {
                         <span className="text-xs text-muted-foreground">Receita 30d</span>
                         <TrendingUp className="h-4 w-4 text-primary" />
                       </div>
-                      <p className="text-2xl font-bold">€{Number(baseline.forecast_revenue_30d).toLocaleString("pt-PT")}</p>
+                      <p className="text-2xl font-bold">€{Number(baseline["forecast_revenue_30d"]).toLocaleString("pt-PT")}</p>
                     </CardContent>
                   </Card>
                   <Card>
@@ -154,7 +154,7 @@ export default function ForecastCenterPage() {
                         <span className="text-xs text-muted-foreground">Deals 30d</span>
                         <Target className="h-4 w-4 text-primary" />
                       </div>
-                      <p className="text-2xl font-bold">{baseline.forecast_deals_30d}</p>
+                      <p className="text-2xl font-bold">{baseline["forecast_deals_30d"]}</p>
                     </CardContent>
                   </Card>
                   <Card>
@@ -163,7 +163,7 @@ export default function ForecastCenterPage() {
                         <span className="text-xs text-muted-foreground">Pipeline Coverage</span>
                         <BarChart3 className="h-4 w-4 text-primary" />
                       </div>
-                      <p className="text-2xl font-bold">{baseline.pipeline_coverage}x</p>
+                      <p className="text-2xl font-bold">{baseline["pipeline_coverage"]}x</p>
                     </CardContent>
                   </Card>
                   <Card>
@@ -183,20 +183,20 @@ export default function ForecastCenterPage() {
                   <Card>
                     <CardContent className="pt-4">
                       <span className="text-xs text-muted-foreground">Receita 90d</span>
-                      <p className="text-xl font-bold mt-1">€{Number(baseline.forecast_revenue_90d).toLocaleString("pt-PT")}</p>
+                      <p className="text-xl font-bold mt-1">€{Number(baseline["forecast_revenue_90d"]).toLocaleString("pt-PT")}</p>
                     </CardContent>
                   </Card>
                   <Card>
                     <CardContent className="pt-4">
                       <span className="text-xs text-muted-foreground">Conversão Estimada</span>
-                      <p className="text-xl font-bold mt-1">{Math.round(baseline.forecast_conversion_rate * 100)}%</p>
+                      <p className="text-xl font-bold mt-1">{Math.round(baseline["forecast_conversion_rate"] * 100)}%</p>
                     </CardContent>
                   </Card>
                   <Card>
                     <CardContent className="pt-4">
                       <span className="text-xs text-muted-foreground">Capacidade de Execução</span>
-                      <p className="text-xl font-bold mt-1">{baseline.execution_capacity_score}/100</p>
-                      <Progress value={baseline.execution_capacity_score} className="mt-2 h-1.5" />
+                      <p className="text-xl font-bold mt-1">{baseline["execution_capacity_score"]}/100</p>
+                      <Progress value={baseline["execution_capacity_score"]} className="mt-2 h-1.5" />
                     </CardContent>
                   </Card>
                 </div>
@@ -358,7 +358,7 @@ export default function ForecastCenterPage() {
                   <Label>Threshold de confiança: {Math.round((settings?.confidence_threshold ?? 0.3) * 100)}%</Label>
                   <Slider
                     value={[Math.round((settings?.confidence_threshold ?? 0.3) * 100)]}
-                    onValueChange={([v]) => upsertSettings.mutate({ confidence_threshold: v / 100 })}
+                    onValueChange={([v]) => upsertSettings.mutate({ confidence_threshold: v! / 100 })}
                     min={10} max={90} step={5}
                   />
                 </div>

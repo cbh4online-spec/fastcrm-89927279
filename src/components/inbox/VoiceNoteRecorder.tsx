@@ -15,7 +15,7 @@ import { useRef, useState } from "react";
 interface VoiceNoteRecorderProps {
   conversationId: string;
   channel: string;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 /**

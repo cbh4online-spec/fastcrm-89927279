@@ -10,7 +10,7 @@ import { useState } from "react";
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  defaultSystemId?: string;
+  defaultSystemId?: string | undefined;
 }
 
 export function SecurityMaintenancePlanDialog({ open, onOpenChange, defaultSystemId }: Props) {

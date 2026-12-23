@@ -26,16 +26,16 @@ function csvLine(values: (string | number | undefined)[]): string {
 // --- Sales Report CSV ---
 
 interface SalesReportData {
-  kpis?: SalesKPI[];
-  leadFlow?: LeadFlowWeek[];
-  sources?: string[];
-  wonRevenueByMonth?: WonRevenueMonth[];
-  funnel?: FunnelData;
-  velocity?: SalesVelocity;
-  topPerformers?: TopPerformer[];
-  sourceBreakdown?: SourceBreakdown[];
-  stageDuration?: StageDurationData[];
-  dealForecast?: DealForecastStage[];
+  kpis?: SalesKPI[] | undefined;
+  leadFlow?: LeadFlowWeek[] | undefined;
+  sources?: string[] | undefined;
+  wonRevenueByMonth?: WonRevenueMonth[] | undefined;
+  funnel?: FunnelData | undefined;
+  velocity?: SalesVelocity | undefined;
+  topPerformers?: TopPerformer[] | undefined;
+  sourceBreakdown?: SourceBreakdown[] | undefined;
+  stageDuration?: StageDurationData[] | undefined;
+  dealForecast?: DealForecastStage[] | undefined;
 }
 
 export function exportSalesReportCSV(data: SalesReportData) {
@@ -253,7 +253,7 @@ export function exportSalesReportPDF(data: SalesReportData) {
 
 // --- Generic widget export for dashboards ---
 
-export function exportWidgetsCSV(dashboardName: string, widgets: { title: string; data?: any[] }[]) {
+export function exportWidgetsCSV(dashboardName: string, widgets: { title: string; data?: any[] | undefined }[]) {
   const BOM = "\uFEFF";
   const lines: string[] = [];
   const date = new Date().toLocaleDateString("pt-PT");

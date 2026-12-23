@@ -31,7 +31,7 @@ interface Props {
   /** HTML inicial do bloco (selecção ou tudo). */
   initialHtml: string;
   /** É super-admin? Se sim mostra toggle de partilha global. */
-  isSuperAdmin?: boolean;
+  isSuperAdmin?: boolean | undefined;
 }
 
 const CATEGORIES: BuilderBlockCategory[] = [

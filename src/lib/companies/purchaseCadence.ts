@@ -27,7 +27,7 @@ export function computePurchaseCadence(input: {
   purchaseDays: number;
   netTotal: number;
   lastValue: number | null;
-  today?: Date;
+  today?: Date | undefined;
 }): PurchaseCadence {
   const { first, last, purchaseDays, netTotal } = input;
   if (!last || purchaseDays < 1) {

@@ -2,7 +2,7 @@ import { CAMPAIGN_SCORING } from '@/types/marketing';
 
 export interface ScoringEvent {
   eventType: string;
-  count?: number;
+  count?: number | undefined;
 }
 
 /**

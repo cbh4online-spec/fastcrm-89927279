@@ -4,10 +4,10 @@ import { LucideIcon, ArrowRight } from "lucide-react";
 
 interface NexusQuickActionProps {
   title: string;
-  description?: string;
+  description?: string | undefined;
   icon: LucideIcon;
   onClick: () => void;
-  accentColor?: "primary" | "emerald" | "violet" | "amber" | "rose";
+  accentColor?: "primary" | "emerald" | "violet" | "amber" | "rose" | undefined;
 }
 
 const colorMap = {
@@ -47,7 +47,7 @@ export function NexusQuickAction({
       onClick={onClick}
       className={cn(
         "group cursor-pointer p-4 transition-all duration-200",
-        "bg-card/80 backdrop-blur-sm border-border/50",
+        "bg-card/80 backdrop-blur-xs border-border/50",
         "hover:shadow-md hover:shadow-black/5",
         colors.border
       )}
@@ -70,7 +70,7 @@ export function NexusQuickAction({
 
 interface NexusQuickActionsGridProps {
   actions: NexusQuickActionProps[];
-  className?: string;
+  className?: string | undefined;
 }
 
 export function NexusQuickActionsGrid({ actions, className }: NexusQuickActionsGridProps) {

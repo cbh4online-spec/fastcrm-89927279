@@ -16,29 +16,29 @@ import {
 import { cn } from "@/lib/utils";
 
 interface CompanyContext {
-  about_us?: string;
-  services?: string;
-  products?: string;
-  clients?: string;
-  team_info?: string;
-  mission_values?: string;
-  differentiators?: string;
-  certifications?: string;
-  target_market?: string;
-  year_founded?: string;
-  extracted_at?: string;
+  about_us?: string | undefined;
+  services?: string | undefined;
+  products?: string | undefined;
+  clients?: string | undefined;
+  team_info?: string | undefined;
+  mission_values?: string | undefined;
+  differentiators?: string | undefined;
+  certifications?: string | undefined;
+  target_market?: string | undefined;
+  year_founded?: string | undefined;
+  extracted_at?: string | undefined;
 }
 
 interface CompanyContextSectionProps {
   companyContext: CompanyContext | null;
-  className?: string;
+  className?: string | undefined;
 }
 
 interface ContextFieldProps {
   icon: React.ElementType;
   label: string;
   value: string | undefined;
-  variant?: "default" | "list";
+  variant?: "default" | "list" | undefined;
 }
 
 function ContextField({ icon: Icon, label, value, variant = "default" }: ContextFieldProps) {

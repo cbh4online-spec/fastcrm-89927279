@@ -72,8 +72,8 @@ export function FinanceTab({
   enrollments, data, isLoading, isError, allowed, contactId,
 }: {
   enrollments: SJEnrollment[];
-  contactId?: string | null;
-  data?: { installments: SjInstallmentRow[]; invoices: SjInvoiceLinkRow[] };
+  contactId?: string | null | undefined;
+  data?: { installments: SjInstallmentRow[]; invoices: SjInvoiceLinkRow[] } | undefined;
   isLoading: boolean; isError: boolean; allowed: boolean;
 }) {
   if (!allowed) return <Card><CardContent className="pt-6"><Empty icon={Lock} text="Sem permissão para ver os dados financeiros." /></CardContent></Card>;

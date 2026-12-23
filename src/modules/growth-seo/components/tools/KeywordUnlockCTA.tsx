@@ -1,14 +1,14 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Lock, Sparkles, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { useTracking } from '../../hooks/useTracking';
 
 interface KeywordUnlockCTAProps {
   totalCount: number;
   visibleCount: number;
   onUnlock: () => void;
-  variant?: 'inline' | 'overlay' | 'banner';
+  variant?: 'inline' | 'overlay' | 'banner' | undefined;
 }
 
 export function KeywordUnlockCTA({ 
@@ -78,7 +78,7 @@ export function KeywordUnlockCTA({
   return (
     <Card className="mt-6 p-6 bg-gradient-to-br from-primary/5 to-transparent border-primary/20">
       <div className="flex flex-col md:flex-row items-center gap-4">
-        <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+        <div className="shrink-0 w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
           <Lock className="w-6 h-6 text-primary" />
         </div>
         <div className="flex-1 text-center md:text-left">

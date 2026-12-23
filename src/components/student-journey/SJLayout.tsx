@@ -2,13 +2,13 @@ import { ReactNode, useState } from "react";
 import { SJSidebar } from "./SJSidebar";
 import { SJCopilotDrawer } from "./SJCopilotDrawer";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { useWorkspaceModules } from "@/hooks/useWorkspaceModules";
 import { Loader2, Lock, GraduationCap, Menu, Sparkles } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 interface SJLayoutProps {
   children: ReactNode;

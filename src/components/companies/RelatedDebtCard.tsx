@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { computeRelatedDebt } from "@/lib/companies/relatedDebt";
@@ -9,7 +9,7 @@ const fmt = (v: number) => new Intl.NumberFormat("pt-PT", { style: "currency", c
 interface Props {
   companyId: string;
   name: string;
-  email?: string | null;
+  email?: string | null | undefined;
 }
 
 /** Mostra dívida em empresas relacionadas (faturas em nome desta ficha, ou mesmo email). */

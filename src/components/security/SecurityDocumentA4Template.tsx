@@ -4,8 +4,8 @@ import { format } from "date-fns";
 interface SecurityDocumentA4TemplateProps {
   documentType: string;
   versionNumber: number;
-  emittedAt?: string | null;
-  companyName?: string;
+  emittedAt?: string | null | undefined;
+  companyName?: string | undefined;
   children: React.ReactNode;
 }
 
@@ -153,7 +153,7 @@ export function DocSection({ title, children }: { title: string; children: React
   );
 }
 
-export function DocFieldGrid({ fields }: { fields: { label: string; value?: string | null }[] }) {
+export function DocFieldGrid({ fields }: { fields: { label: string; value?: string | null | undefined }[] }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px 24px" }}>
       {fields.map((f, i) => (
@@ -171,7 +171,7 @@ export function DocFieldGrid({ fields }: { fields: { label: string; value?: stri
 export function DocEquipmentTable({
   devices,
 }: {
-  devices: { zone?: string; type?: string; brand?: string; model?: string; reference?: string; serial?: string; qty?: number }[];
+  devices: { zone?: string | undefined; type?: string | undefined; brand?: string | undefined; model?: string | undefined; reference?: string | undefined; serial?: string | undefined; qty?: number | undefined }[];
 }) {
   return (
     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px" }}>

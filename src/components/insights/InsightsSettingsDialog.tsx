@@ -133,7 +133,7 @@ export function InsightsSettingsDialog({
                 </div>
                 <Slider
                   value={[settings.refreshInterval]}
-                  onValueChange={([value]) => onSettingsChange({ refreshInterval: value })}
+                  onValueChange={([value]) => onSettingsChange({ refreshInterval: value } as never)}
                   min={1}
                   max={30}
                   step={1}

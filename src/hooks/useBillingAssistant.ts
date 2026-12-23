@@ -22,7 +22,7 @@ interface AssistantContext {
     activeSubscriptions: number;
     pastDueCount: number;
     churnRisk: number;
-  };
+  } | undefined;
 }
 
 export function useBillingAssistant() {
@@ -35,9 +35,9 @@ export function useBillingAssistant() {
   const sendMessage = useCallback(async (
     action: AssistantAction,
     options?: {
-      opportunityId?: string;
-      subscriptionId?: string;
-      userMessage?: string;
+      opportunityId?: string | undefined;
+      subscriptionId?: string | undefined;
+      userMessage?: string | undefined;
     }
   ) => {
     if (!currentWorkspace?.id) {

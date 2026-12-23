@@ -19,7 +19,7 @@ const signalConfig: Record<string, { label: string; className: string }> = {
 };
 
 function AccountRow({ account, rank }: { account: TopGrowthAccount; rank: number }) {
-  const signal = signalConfig[account.buying_signal || "none"] || signalConfig.none;
+  const signal = signalConfig[account.buying_signal || "none"] || signalConfig["none"];
 
   return (
     <div className="flex items-center gap-3 py-3 border-b border-border/40 last:border-0">
@@ -46,8 +46,8 @@ function AccountRow({ account, rank }: { account: TopGrowthAccount; rank: number
         <p className="text-sm font-semibold text-foreground">
           {account.estimated_arr ? formatCurrency(account.estimated_arr) : "—"}
         </p>
-        <Badge variant="outline" className={cn("text-[10px] py-0", signal.className)}>
-          {signal.label}
+        <Badge variant="outline" className={cn("text-[10px] py-0", signal!.className)}>
+          {signal!.label}
         </Badge>
       </div>
     </div>

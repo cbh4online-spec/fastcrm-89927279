@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Textarea } from '@/components/ui/textarea';
@@ -7,9 +8,9 @@ import { useWorkspaceMembers, WorkspaceMember } from '@/hooks/useWorkspaceMember
 interface MentionTextareaProps {
   value: string;
   onChange: (value: string, mentions: string[]) => void;
-  onKeyDown?: (e: React.KeyboardEvent) => void;
-  placeholder?: string;
-  className?: string;
+  onKeyDown?: ((e: React.KeyboardEvent) => void) | undefined;
+  placeholder?: string | undefined;
+  className?: string | undefined;
 }
 
 export function MentionTextarea({ value, onChange, onKeyDown, placeholder, className }: MentionTextareaProps) {
@@ -38,7 +39,7 @@ export function MentionTextarea({ value, onChange, onKeyDown, placeholder, class
     if (lastAt >= 0) {
       const charBefore = lastAt > 0 ? textBefore[lastAt - 1] : ' ';
       const textAfterAt = textBefore.slice(lastAt + 1);
-      const hasSpace = /\s/.test(charBefore) || lastAt === 0;
+      const hasSpace = /\s/.test(charBefore!) || lastAt === 0;
       const noNewline = !textAfterAt.includes('\n');
 
       if (hasSpace && noNewline) {
@@ -92,7 +93,7 @@ export function MentionTextarea({ value, onChange, onKeyDown, placeholder, class
       }
       if (e.key === 'Enter' || e.key === 'Tab') {
         e.preventDefault();
-        insertMention(filtered[dropdownIndex]);
+        insertMention(filtered[dropdownIndex]!);
         return;
       }
       if (e.key === 'Escape') {
@@ -166,7 +167,7 @@ export function renderNoteContent(content: string) {
     }
     parts.push(
       <span key={match.index} className="font-semibold text-primary">
-        @{match[1].trim()}
+        @{match[1]!.trim()}
       </span>
     );
     lastIndex = match.index + match[0].length;

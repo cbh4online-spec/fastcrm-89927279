@@ -40,9 +40,9 @@ interface Props {
   topDeals: any[];
   riskSignals: any[];
   recommendations: any[];
-  workspaceName?: string;
-  pipelineBuckets?: PipelineRiskBucket[];
-  growthData?: GrowthData;
+  workspaceName?: string | undefined;
+  pipelineBuckets?: PipelineRiskBucket[] | undefined;
+  growthData?: GrowthData | undefined;
 }
 
 const PRIMARY: [number, number, number] = [99, 60, 255];
@@ -140,8 +140,8 @@ export function RFCExport({ snapshot, target, topDeals, riskSignals, recommendat
 
         autoTable(doc, {
           startY: y,
-          head: [kpis.map(k => k[0])],
-          body: [kpis.map(k => k[1])],
+          head: [kpis.map(k => k[0]) as never],
+          body: [kpis.map(k => k[1]) as never],
           margin: { left: lm + 2, right: lm + 2 },
           theme: "grid",
           headStyles: { fillColor: PRIMARY, textColor: [255, 255, 255], fontSize: 7, fontStyle: "bold", halign: "center" },
@@ -168,8 +168,8 @@ export function RFCExport({ snapshot, target, topDeals, riskSignals, recommendat
 
         autoTable(doc, {
           startY: y,
-          head: [scenarios.map(s => s[0])],
-          body: [scenarios.map(s => s[1])],
+          head: [scenarios.map(s => s[0]) as never],
+          body: [scenarios.map(s => s[1]) as never],
           margin: { left: lm + 2, right: lm + 2 },
           theme: "grid",
           headStyles: { fillColor: [80, 80, 100], textColor: [255, 255, 255], fontSize: 7, fontStyle: "bold", halign: "center" },

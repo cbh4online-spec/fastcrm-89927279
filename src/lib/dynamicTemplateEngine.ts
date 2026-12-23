@@ -41,7 +41,7 @@ export function listEmptyVariables(
   for (const match of resolved.matchAll(/\{\{([\w.]+)\}\}/g)) {
     const key = match[1];
     if (key === 'else') continue;
-    if (resolveVariable(key, variables) === '') empty.add(key);
+    if (resolveVariable(key!, variables) === '') empty.add(key!);
   }
   return [...empty];
 }
@@ -64,11 +64,11 @@ function resolveConditionals(
     const [fullMatch, conditionStr, innerContent] = match;
     
     // Split by {{else}}
-    const elseParts = innerContent.split(/\{\{else\}\}/);
+    const elseParts = innerContent!.split(/\{\{else\}\}/);
     const trueBranch = elseParts[0] || '';
     const falseBranch = elseParts[1] || '';
 
-    const conditionMet = evaluateCondition(conditionStr.trim(), variables);
+    const conditionMet = evaluateCondition(conditionStr!.trim(), variables);
     const replacement = conditionMet ? trueBranch : falseBranch;
     
     result = result.replace(fullMatch, replacement.trim());
@@ -174,7 +174,7 @@ export function extractConditions(template: string): TemplateCondition[] {
   let match;
 
   while ((match = regex.exec(template)) !== null) {
-    const raw = match[1].trim();
+    const raw = match[1]!.trim();
     const operators = ['>=', '<=', '!=', '==', '>', '<'] as const;
     
     let parsed = false;
@@ -217,7 +217,7 @@ export function validateDynamicTemplate(template: string): string[] {
   const regex = /\{\{#if\s+(.*?)\}\}/g;
   let match;
   while ((match = regex.exec(template)) !== null) {
-    const condition = match[1].trim();
+    const condition = match[1]!.trim();
     if (!condition) {
       errors.push('Condição vazia encontrada em {{#if}}');
     }

@@ -183,17 +183,17 @@ export function useAIChannelAgents(): UseAIChannelAgentsReturn {
     try {
       const updateData: Record<string, unknown> = {};
       
-      if (data.name !== undefined) updateData.name = data.name;
-      if (data.description !== undefined) updateData.description = data.description;
-      if (data.channel !== undefined) updateData.channel = data.channel;
-      if (data.personaId !== undefined) updateData.persona_id = data.personaId;
-      if (data.knowledgeBaseIds !== undefined) updateData.knowledge_base_ids = data.knowledgeBaseIds;
-      if (data.flowId !== undefined) updateData.flow_id = data.flowId;
-      if (data.isActive !== undefined) updateData.is_active = data.isActive;
-      if (data.priority !== undefined) updateData.priority = data.priority;
-      if (data.settings !== undefined) updateData.settings = data.settings;
+      if (data.name !== undefined) updateData["name"] = data.name;
+      if (data.description !== undefined) updateData["description"] = data.description;
+      if (data.channel !== undefined) updateData["channel"] = data.channel;
+      if (data.personaId !== undefined) updateData["persona_id"] = data.personaId;
+      if (data.knowledgeBaseIds !== undefined) updateData["knowledge_base_ids"] = data.knowledgeBaseIds;
+      if (data.flowId !== undefined) updateData["flow_id"] = data.flowId;
+      if (data.isActive !== undefined) updateData["is_active"] = data.isActive;
+      if (data.priority !== undefined) updateData["priority"] = data.priority;
+      if (data.settings !== undefined) updateData["settings"] = data.settings;
       
-      updateData.updated_at = new Date().toISOString();
+      updateData["updated_at"] = new Date().toISOString();
 
       const { error: updateError } = await (supabase
         .from('ai_agents' as any)

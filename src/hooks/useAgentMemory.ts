@@ -12,9 +12,9 @@ import type {
 } from "@/types/agentMemory";
 
 interface UseAgentMemoryOptions {
-  enabled?: boolean;
-  onStoreSuccess?: (memoryId: string) => void;
-  onValidateSuccess?: () => void;
+  enabled?: boolean | undefined;
+  onStoreSuccess?: ((memoryId: string) => void) | undefined;
+  onValidateSuccess?: (() => void) | undefined;
 }
 
 /**
@@ -71,7 +71,7 @@ export function useAgentMemory(
         expiresAt: m.expires_at || undefined,
         createdAt: m.created_at,
         createdBy: m.created_by || undefined,
-      }));
+      })) as never;
     },
     enabled: !!entityId && !!workspaceId && options.enabled !== false,
   });

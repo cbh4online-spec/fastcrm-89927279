@@ -76,7 +76,7 @@ export function CohortEnrollDialog({ open, onOpenChange, cohortId, courseId, enr
                 type="button"
                 onClick={() => setSelected(p.id)}
                 className={cn(
-                  "w-full border-b px-3 py-2 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none",
+                  "w-full border-b px-3 py-2 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-hidden",
                   selected === p.id && "bg-primary/10"
                 )}
               >

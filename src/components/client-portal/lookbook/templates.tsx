@@ -38,8 +38,8 @@ interface ProductBlockProps {
   item: PartnerCatalogPageItem;
   size: "xl" | "lg" | "md" | "sm";
   onAdd: () => void;
-  layout?: "stacked" | "side";
-  align?: "left" | "center" | "right";
+  layout?: "stacked" | "side" | undefined;
+  align?: "left" | "center" | "right" | undefined;
 }
 
 function ProductBlock({ item, size, onAdd, layout = "stacked", align = "left" }: ProductBlockProps) {
@@ -122,7 +122,7 @@ function ProductBlock({ item, size, onAdd, layout = "stacked", align = "left" }:
 }
 
 // ============= Page Header (eyebrow + title + divider) =============
-function PageHeader({ page, align = "left" }: { page: PartnerCatalogPageWithItems; align?: "left" | "center" }) {
+function PageHeader({ page, align = "left" }: { page: PartnerCatalogPageWithItems; align?: "left" | "center" | undefined }) {
   const alignClass = align === "center" ? "items-center text-center" : "items-start text-left";
   return (
     <div className={cn("flex flex-col gap-3 mb-6 md:mb-8", alignClass)}>
@@ -219,11 +219,11 @@ const CategorySpreadTemplate: React.FC<TemplateProps> = ({ page, onAddToCart }) 
         {/* Coluna esquerda */}
         <div className="md:col-span-4 space-y-8 md:space-y-12">
           {items[0] && (
-            <ProductBlock item={items[0]} size="md" onAdd={() => onAddToCart(items[0])} />
+            <ProductBlock item={items[0]} size="md" onAdd={() => onAddToCart(items[0]!)} />
           )}
           {items[1] && (
             <div className="md:pl-8">
-              <ProductBlock item={items[1]} size="md" onAdd={() => onAddToCart(items[1])} />
+              <ProductBlock item={items[1]} size="md" onAdd={() => onAddToCart(items[1]!)} />
             </div>
           )}
         </div>
@@ -231,7 +231,7 @@ const CategorySpreadTemplate: React.FC<TemplateProps> = ({ page, onAddToCart }) 
         {/* Coluna central — destaque grande */}
         <div className="md:col-span-4 flex justify-center md:pt-16">
           {items[2] && (
-            <ProductBlock item={items[2]} size="lg" onAdd={() => onAddToCart(items[2])} align="center" />
+            <ProductBlock item={items[2]} size="lg" onAdd={() => onAddToCart(items[2]!)} align="center" />
           )}
         </div>
 
@@ -239,18 +239,18 @@ const CategorySpreadTemplate: React.FC<TemplateProps> = ({ page, onAddToCart }) 
         <div className="md:col-span-4 space-y-8 md:space-y-12">
           {items[3] && (
             <div className="md:pl-4">
-              <ProductBlock item={items[3]} size="md" onAdd={() => onAddToCart(items[3])} align="right" />
+              <ProductBlock item={items[3]} size="md" onAdd={() => onAddToCart(items[3]!)} align="right" />
             </div>
           )}
           {items[4] && (
-            <ProductBlock item={items[4]} size="md" onAdd={() => onAddToCart(items[4])} align="right" />
+            <ProductBlock item={items[4]} size="md" onAdd={() => onAddToCart(items[4]!)} align="right" />
           )}
         </div>
 
         {/* Item extra no fundo se houver 6º */}
         {items[5] && (
           <div className="md:col-span-12 flex justify-center mt-6 md:mt-8">
-            <ProductBlock item={items[5]} size="md" onAdd={() => onAddToCart(items[5])} align="center" />
+            <ProductBlock item={items[5]} size="md" onAdd={() => onAddToCart(items[5]!)} align="center" />
           </div>
         )}
       </div>

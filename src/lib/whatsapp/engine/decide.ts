@@ -8,12 +8,12 @@ export interface EngineLeadContext {
   leadId: string;
   workspaceId: string;
   /** Momento de referência (default: agora). */
-  now?: Date;
+  now?: Date | undefined;
   createdAt: string | Date;
   /** Última mensagem outbound enviada à lead. */
-  lastOutboundAt?: string | Date | null;
+  lastOutboundAt?: string | Date | null | undefined;
   /** Última mensagem inbound recebida da lead. */
-  lastInboundAt?: string | Date | null;
+  lastInboundAt?: string | Date | null | undefined;
   /** Nº de mensagens outbound da sequência quente já enviadas. */
   outboundCount: number;
   hasReplied: boolean;
@@ -21,18 +21,18 @@ export interface EngineLeadContext {
   optedOut: boolean;
   stopContact: boolean;
   automationActive: boolean;
-  snoozeUntil?: string | Date | null;
+  snoozeUntil?: string | Date | null | undefined;
   hasMeeting: boolean;
   hasProposal: boolean;
-  proposalViewed?: boolean;
-  proposalAcceptedAt?: string | Date | null;
+  proposalViewed?: boolean | undefined;
+  proposalAcceptedAt?: string | Date | null | undefined;
   isLost: boolean;
-  intent?: "postpone" | "objection" | "interested" | null;
-  objetivoCliente?: string | null;
-  problemaPrincipal?: string | null;
-  consequencia?: string | null;
-  timing?: string | null;
-  temperature?: LeadTemperature | null;
+  intent?: "postpone" | "objection" | "interested" | null | undefined;
+  objetivoCliente?: string | null | undefined;
+  problemaPrincipal?: string | null | undefined;
+  consequencia?: string | null | undefined;
+  timing?: string | null | undefined;
+  temperature?: LeadTemperature | null | undefined;
 }
 
 export interface NextBestActionDecision {
@@ -273,7 +273,7 @@ function qualify(code: string, reason: string, priority: number, now: Date): Nex
 }
 
 /** Verificação final antes de qualquer envio automático (anti-corrida). */
-export function canDispatch(ctx: EngineLeadContext): { allowed: boolean; blockReason?: string } {
+export function canDispatch(ctx: EngineLeadContext): { allowed: boolean; blockReason?: string | undefined } {
   if (ctx.stopContact) return { allowed: false, blockReason: "stop_contact" };
   if (ctx.optedOut) return { allowed: false, blockReason: "opted_out" };
   if (!ctx.automationActive) return { allowed: false, blockReason: "automation_paused" };

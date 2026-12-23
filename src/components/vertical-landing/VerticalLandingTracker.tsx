@@ -26,8 +26,8 @@ function getUtmParams(): Record<string, string | null> {
 
 interface Props {
   slug: string;
-  templateId?: string;
-  workspaceId?: string;
+  templateId?: string | undefined;
+  workspaceId?: string | undefined;
 }
 
 export function VerticalLandingTracker({ slug, templateId, workspaceId }: Props) {
@@ -57,11 +57,11 @@ export function VerticalLandingTracker({ slug, templateId, workspaceId }: Props)
         session_id: sessionId,
         referrer: document.referrer || null,
         device_type: getDeviceType(),
-        utm_source: utm.utm_source,
-        utm_medium: utm.utm_medium,
-        utm_campaign: utm.utm_campaign,
-        utm_term: utm.utm_term,
-        utm_content: utm.utm_content,
+        utm_source: utm["utm_source"],
+        utm_medium: utm["utm_medium"],
+        utm_campaign: utm["utm_campaign"],
+        utm_term: utm["utm_term"],
+        utm_content: utm["utm_content"],
         user_agent: navigator.userAgent?.substring(0, 500) || null,
       })
       .then(() => {});
@@ -222,11 +222,11 @@ export function trackVerticalFormSubmit(slug: string, templateId?: string, works
       session_id: sessionId,
       referrer: document.referrer || null,
       device_type: getDeviceType(),
-      utm_source: utm.utm_source,
-      utm_medium: utm.utm_medium,
-      utm_campaign: utm.utm_campaign,
-      utm_term: utm.utm_term,
-      utm_content: utm.utm_content,
+      utm_source: utm["utm_source"],
+      utm_medium: utm["utm_medium"],
+      utm_campaign: utm["utm_campaign"],
+      utm_term: utm["utm_term"],
+      utm_content: utm["utm_content"],
     })
     .then(() => {});
 }

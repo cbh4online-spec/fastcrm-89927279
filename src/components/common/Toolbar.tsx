@@ -32,33 +32,33 @@ interface ColumnOption {
 
 interface ToolbarProps {
   // Search
-  searchValue?: string;
-  searchPlaceholder?: string;
-  onSearchChange?: (value: string) => void;
+  searchValue?: string | undefined;
+  searchPlaceholder?: string | undefined;
+  onSearchChange?: ((value: string) => void) | undefined;
   
   // Filters
-  showFilters?: boolean;
-  filtersActive?: boolean;
-  onToggleFilters?: () => void;
-  onClearFilters?: () => void;
+  showFilters?: boolean | undefined;
+  filtersActive?: boolean | undefined;
+  onToggleFilters?: (() => void) | undefined;
+  onClearFilters?: (() => void) | undefined;
   
   // Sort
-  sortOptions?: SortOption[];
-  sortValue?: string;
-  onSortChange?: (value: string) => void;
+  sortOptions?: SortOption[] | undefined;
+  sortValue?: string | undefined;
+  onSortChange?: ((value: string) => void) | undefined;
   
   // Columns
-  columns?: ColumnOption[];
-  onColumnToggle?: (columnId: string) => void;
+  columns?: ColumnOption[] | undefined;
+  onColumnToggle?: ((columnId: string) => void) | undefined;
   
   // Custom actions
-  leftActions?: ReactNode;
-  rightActions?: ReactNode;
+  leftActions?: ReactNode | undefined;
+  rightActions?: ReactNode | undefined;
   
   // Search ref for keyboard shortcuts
-  searchInputRef?: RefObject<HTMLInputElement | null>;
+  searchInputRef?: RefObject<HTMLInputElement | null> | undefined;
   
-  className?: string;
+  className?: string | undefined;
 }
 
 export function Toolbar({

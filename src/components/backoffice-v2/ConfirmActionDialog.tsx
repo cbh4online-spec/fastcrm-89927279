@@ -11,14 +11,14 @@ interface ConfirmActionDialogProps {
   onConfirm: () => void;
   title: string;
   description: React.ReactNode;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  tone?: Tone;
-  loading?: boolean;
+  confirmLabel?: string | undefined;
+  cancelLabel?: string | undefined;
+  tone?: Tone | undefined;
+  loading?: boolean | undefined;
   /** Bloqueia o botão de confirmar (ex.: validação de campo). */
-  confirmDisabled?: boolean;
+  confirmDisabled?: boolean | undefined;
   /** Conteúdo extra (ex.: lista de impacto, campo motivo). */
-  children?: React.ReactNode;
+  children?: React.ReactNode | undefined;
 }
 
 const toneStyles: Record<Tone, { icon: string; chip: string; btn: string }> = {
@@ -61,7 +61,7 @@ export function ConfirmActionDialog({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-navy/50 backdrop-blur-sm"
+            className="fixed inset-0 z-[60] bg-navy/50 backdrop-blur-xs"
             onClick={loading ? undefined : onClose}
           />
           <div className="pointer-events-none fixed inset-0 z-[70] grid place-items-center p-4">

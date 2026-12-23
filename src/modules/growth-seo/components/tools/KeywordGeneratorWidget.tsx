@@ -11,18 +11,18 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Loader2, Sparkles, Search, AlertCircle } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useKeywordGenerator } from '../../hooks/useKeywordGenerator';
 import { KeywordResultsList } from './KeywordResultsList';
 import { useTracking } from '../../hooks/useTracking';
 
 interface KeywordGeneratorWidgetProps {
-  className?: string;
-  showResults?: boolean;
-  compact?: boolean;
-  initialSeedKeyword?: string;
-  autoFocus?: boolean;
-  placement?: 'hero' | 'inline' | 'page' | 'widget';
+  className?: string | undefined;
+  showResults?: boolean | undefined;
+  compact?: boolean | undefined;
+  initialSeedKeyword?: string | undefined;
+  autoFocus?: boolean | undefined;
+  placement?: 'hero' | 'inline' | 'page' | 'widget' | undefined;
 }
 
 const countries = [

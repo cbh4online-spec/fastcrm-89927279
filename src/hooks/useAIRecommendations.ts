@@ -73,7 +73,7 @@ export function useAIRecommendations(campaignId?: string) {
   });
 
   const generateRecommendation = useMutation({
-    mutationFn: async (input: { action: string; campaignId?: string; campaignData?: any }) => {
+    mutationFn: async (input: { action: string; campaignId?: string | undefined; campaignData?: any }) => {
       const { data, error } = await supabase.functions.invoke('marketing-ai-copilot', {
         body: input,
       });

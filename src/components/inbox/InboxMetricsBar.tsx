@@ -14,8 +14,8 @@ import { SmartAlertsPopover } from "./SmartAlertsPopover";
 import { cn } from "@/lib/utils";
 
 interface InboxMetricsBarProps {
-  onFilterUnread?: () => void;
-  isUnreadActive?: boolean;
+  onFilterUnread?: (() => void) | undefined;
+  isUnreadActive?: boolean | undefined;
 }
 
 export function InboxMetricsBar({ onFilterUnread, isUnreadActive }: InboxMetricsBarProps) {

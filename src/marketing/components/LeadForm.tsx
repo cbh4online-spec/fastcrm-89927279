@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,9 +10,9 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface Props {
-  defaultLeadType?: "demo" | "contact" | "pricing" | "partnership";
-  sourcePage?: string;
-  compact?: boolean;
+  defaultLeadType?: "demo" | "contact" | "pricing" | "partnership" | undefined;
+  sourcePage?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 const SECTORS = [
@@ -72,7 +72,8 @@ export function LeadForm({ defaultLeadType = "demo", sourcePage = "contact", com
     } finally {
       setSubmitting(false);
     }
-  }
+    return undefined;
+}
 
   if (done) {
     return (

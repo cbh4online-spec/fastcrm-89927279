@@ -97,8 +97,8 @@ export interface ContextItem {
   relevanceScore: number;
   timestamp: string;
   isLiveData: boolean;
-  isValidated?: boolean;
-  category?: string;
+  isValidated?: boolean | undefined;
+  category?: string | undefined;
   priority: number; // Computed priority score (0-200)
 }
 
@@ -163,7 +163,7 @@ export interface ContextCollectionResult {
   budget: TokenBudget;
   strategy: ContextStrategy;
   warnings: string[];
-  partialAnalysis?: PartialAnalysisInfo;
+  partialAnalysis?: PartialAnalysisInfo | undefined;
 }
 
 export interface PartialAnalysisInfo {
@@ -255,11 +255,11 @@ export interface MemoryDataForContext {
   id: string;
   content: string;
   memoryType: string;
-  category?: string;
+  category?: string | undefined;
   relevanceScore: number;
   isValidated: boolean;
   createdAt: string;
-  expiresAt?: string;
+  expiresAt?: string | undefined;
 }
 
 export interface ContextBuildRequest {

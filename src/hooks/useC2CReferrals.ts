@@ -67,7 +67,7 @@ export function useCreateReferral() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async ({ programId, workspaceId, email }: { programId: string; workspaceId: string; email?: string }) => {
+    mutationFn: async ({ programId, workspaceId, email }: { programId: string; workspaceId: string; email?: string | undefined }) => {
       if (!user) throw new Error("Necessário login");
       const { data, error } = await (supabase as any)
         .from("c2c_referrals")

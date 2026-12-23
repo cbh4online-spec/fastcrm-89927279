@@ -13,7 +13,7 @@ async function callSync<T>(body: Record<string, unknown>): Promise<T> {
   if (error) {
     let message = "Não foi possível falar com a Meta. Tente de novo dentro de momentos.";
     try {
-      const context = (error as { context?: Response }).context;
+      const context = (error as { context?: Response | undefined }).context;
       const parsed = context ? await context.json() : null;
       if (parsed?.message) message = parsed.message;
     } catch {
@@ -82,7 +82,7 @@ export function useMetaAdAccountsAction() {
     list: (ticket: string) => callSync<{ accounts: MetaAdAccountChoice[] }>({ action: "list_accounts", workspaceId: currentWorkspace?.id, ticket }),
     connect: useMutation({
       mutationFn: (input: { ticket: string; accountIds: string[] }) =>
-        callSync<{ ok: boolean; results: { id: string; name: string | null; ok: boolean; message?: string; saved?: number }[] }>(
+        callSync<{ ok: boolean; results: { id: string; name: string | null; ok: boolean; message?: string | undefined; saved?: number | undefined }[] }>(
           { action: "connect_accounts", workspaceId: currentWorkspace?.id, ...input }),
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["meta-ad-accounts"] });

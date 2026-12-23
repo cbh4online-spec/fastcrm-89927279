@@ -99,7 +99,7 @@ function TemplatePreviewDialog({
         </DialogHeader>
         <div className="flex-1 overflow-auto bg-muted/30 rounded-lg p-4 flex justify-center">
           <div
-            className="bg-background border rounded-lg shadow-sm overflow-hidden transition-all"
+            className="bg-background border rounded-lg shadow-xs overflow-hidden transition-all"
             style={{ width: mobileView ? 375 : '100%', maxWidth: 700 }}
           >
             <iframe
@@ -129,7 +129,7 @@ function TemplateFormDialog({
   open,
   onOpenChange,
 }: {
-  template?: MarketingTemplate | null;
+  template?: MarketingTemplate | null | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {

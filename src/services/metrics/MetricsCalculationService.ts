@@ -36,7 +36,7 @@ interface RawDataSources {
   automations: any[];
   proposals: any[];
   tasks: any[];
-  payments?: any[];
+  payments?: any[] | undefined;
 }
 
 interface CalculationContext {

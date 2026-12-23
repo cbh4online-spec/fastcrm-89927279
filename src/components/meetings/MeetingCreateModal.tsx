@@ -80,8 +80,8 @@ interface MeetingCreateModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   meetingTypes: MeetingType[];
-  meeting?: Meeting | null;
-  defaultDate?: Date;
+  meeting?: Meeting | null | undefined;
+  defaultDate?: Date | undefined;
   onSubmit: (data: CreateMeetingData) => Promise<void>;
 }
 
@@ -107,7 +107,7 @@ export function MeetingCreateModal({
   onSubmit,
 }: MeetingCreateModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [entityValue, setEntityValue] = useState<{ contactId?: string | null; companyId?: string | null; leadId?: string | null }>({
+  const [entityValue, setEntityValue] = useState<{ contactId?: string | null | undefined; companyId?: string | null | undefined; leadId?: string | null | undefined }>({
     contactId: null,
     companyId: null,
     leadId: null,
@@ -215,7 +215,7 @@ export function MeetingCreateModal({
     try {
       const [hours, minutes] = data.start_time.split(':').map(Number);
       const startTime = new Date(data.start_date);
-      startTime.setHours(hours, minutes, 0, 0);
+      startTime.setHours(hours!, minutes, 0, 0);
       const endTime = addMinutes(startTime, data.duration);
 
       let meetingUrl = data.meeting_url;

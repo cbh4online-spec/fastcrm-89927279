@@ -2,7 +2,7 @@ import { useWorkspaceMembers } from "@/hooks/useWorkspaceMembers";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const ROLE_LABELS: Record<string, string> = {
   owner: "Proprietário",

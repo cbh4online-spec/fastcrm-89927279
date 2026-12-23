@@ -27,8 +27,8 @@ import { pt } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
 interface CustomerJourneySectionProps {
-  contactId?: string;
-  companyId?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
 }
 
 export function CustomerJourneySection({ contactId, companyId }: CustomerJourneySectionProps) {
@@ -190,8 +190,8 @@ function getStageDescription(stage: JourneyStage): string {
 
 // Compact version for sidebars
 interface CustomerJourneyBadgeProps {
-  contactId?: string;
-  companyId?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
 }
 
 export function CustomerJourneyBadge({ contactId, companyId }: CustomerJourneyBadgeProps) {

@@ -3,7 +3,7 @@ import { useState, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { fromZonedTime } from "date-fns-tz";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { Phone } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useProductivityHub, UnifiedItem } from "@/hooks/useProductivityHub";
@@ -82,10 +82,10 @@ function FilterChip({
 }: {
   active: boolean;
   onClick: () => void;
-  icon?: typeof Bell;
+  icon?: typeof Bell | undefined;
   label: string;
   count: number | null;
-  tone?: string;
+  tone?: string | undefined;
 }) {
   return (
     <Button
@@ -96,7 +96,7 @@ function FilterChip({
       className={cn(
         "inline-flex h-auto min-h-10 w-max min-w-max shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-2 text-xs transition-colors md:gap-2 md:px-3.5 md:text-sm",
         active
-          ? "border-primary bg-primary text-primary-foreground shadow-sm"
+          ? "border-primary bg-primary text-primary-foreground shadow-xs"
           : "border-border bg-card text-foreground hover:border-primary/40",
       )}
     >
@@ -125,7 +125,7 @@ function AlertRow({
 }) {
   const catCfg = CATEGORY_CONFIG[item.category];
   const CatIcon = catCfg?.icon ?? Info;
-  const sev = SEVERITY_BADGE[item.severity] ?? SEVERITY_BADGE.info;
+  const sev = SEVERITY_BADGE[item.severity] ?? SEVERITY_BADGE["info"];
   // Mesma regra da página de Tarefas (src/lib/tasks/taskDue.ts).
   const isOverdueTask = item.category === "task" && isTaskOverdue({ due_at: item.due_at ?? null });
 
@@ -134,7 +134,7 @@ function AlertRow({
       role="button"
       onClick={() => item.actionUrl && navigate(item.actionUrl)}
       className={cn(
-        "group flex cursor-pointer items-center gap-4 rounded-lg border border-border bg-card px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:shadow-md max-md:grid max-md:grid-cols-[2rem_minmax(0,1fr)] max-md:items-start max-md:gap-x-2 max-md:gap-y-1 max-md:px-3",
+        "group flex cursor-pointer items-center gap-4 rounded-lg border border-border bg-card px-4 py-3 shadow-xs transition-colors hover:border-primary/40 hover:shadow-md max-md:grid max-md:grid-cols-[2rem_minmax(0,1fr)] max-md:items-start max-md:gap-x-2 max-md:gap-y-1 max-md:px-3",
         item.severity === "critical" && "border-destructive/30",
       )}
     >
@@ -145,8 +145,8 @@ function AlertRow({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-2 max-md:flex-col max-md:items-start max-md:gap-1">
           <span className="truncate text-sm font-semibold text-foreground max-md:w-full max-md:whitespace-normal max-md:break-words">{item.title}</span>
-          <Badge variant="outline" className={cn("h-5 shrink-0 text-[10px] font-medium", sev.className)}>
-            {sev.label}
+          <Badge variant="outline" className={cn("h-5 shrink-0 text-[10px] font-medium", sev!.className)}>
+            {sev!.label}
           </Badge>
         </div>
         {item.message && (
@@ -356,7 +356,7 @@ export default function AlertsPage() {
           setPage(0);
         }}
         label="Todos"
-        count={isLoading ? null : counts.all ?? 0}
+        count={isLoading ? null : counts["all"] ?? 0}
       />
       {Object.entries(CATEGORY_CONFIG)
         // Categorias sem itens ficam ocultas (exceto a que está selecionada), para a lista aparecer mais cedo.

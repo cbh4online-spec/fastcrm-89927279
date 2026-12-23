@@ -404,11 +404,11 @@ export function SDRProspectActions({
             <div className="space-y-4">
               <div>
                 <p className="text-xs font-medium text-muted-foreground mb-1">Assunto</p>
-                <p className="text-sm font-medium p-2 rounded bg-muted/50">{previewResult.subject}</p>
+                <p className="text-sm font-medium p-2 rounded-xs bg-muted/50">{previewResult.subject}</p>
               </div>
               <div>
                 <p className="text-xs font-medium text-muted-foreground mb-1">Corpo</p>
-                <div className="text-sm p-3 rounded bg-muted/50 whitespace-pre-wrap">{previewResult.body}</div>
+                <div className="text-sm p-3 rounded-xs bg-muted/50 whitespace-pre-wrap">{previewResult.body}</div>
               </div>
               {previewResult.ai_used && (
                 <Badge variant="outline" className="text-[10px]">

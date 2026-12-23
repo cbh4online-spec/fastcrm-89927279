@@ -15,8 +15,8 @@ import type { VerticalConfig } from "@/config/verticalConfigs";
 
 interface Props {
   config: VerticalConfig;
-  templateId?: string;
-  workspaceId?: string;
+  templateId?: string | undefined;
+  workspaceId?: string | undefined;
 }
 
 export function VerticalLandingTemplate({ config, templateId, workspaceId }: Props) {

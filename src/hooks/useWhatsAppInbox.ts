@@ -20,9 +20,9 @@ export interface WhatsAppInboxConversation {
   ai_priority: string | null;
   ai_intent: string | null;
   ai_sentiment: string | null;
-  contact?: { id: string; name: string | null; phone: string | null } | null;
-  lead?: { id: string; name: string | null; phone: string | null } | null;
-  assignee?: { user_id: string; full_name: string | null; avatar_url: string | null } | null;
+  contact?: { id: string; name: string | null; phone: string | null } | null | undefined;
+  lead?: { id: string; name: string | null; phone: string | null } | null | undefined;
+  assignee?: { user_id: string; full_name: string | null; avatar_url: string | null } | null | undefined;
 }
 
 export interface WhatsAppSlaSettings {
@@ -82,10 +82,10 @@ export function useUpdateWhatsAppSlaSettings() {
 }
 
 export interface WhatsAppInboxFilters {
-  status?: "open" | "closed" | "pending" | "archived" | "all";
-  assigned?: "me" | "unassigned" | "any";
-  slaState?: "all" | "ok" | "warning" | "breached";
-  search?: string;
+  status?: "open" | "closed" | "pending" | "archived" | "all" | undefined;
+  assigned?: "me" | "unassigned" | "any" | undefined;
+  slaState?: "all" | "ok" | "warning" | "breached" | undefined;
+  search?: string | undefined;
 }
 
 export function useWhatsAppInbox(filters: WhatsAppInboxFilters = {}) {

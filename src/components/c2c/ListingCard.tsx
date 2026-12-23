@@ -13,11 +13,11 @@ const dateLocales: Record<string, DateLocale> = { pt, en: enUS, es, fr };
 
 interface ListingCardProps {
   listing: C2CListing;
-  isFavorite?: boolean;
-  onToggleFavorite?: () => void;
-  onClick?: () => void;
-  variant?: "grid" | "carousel";
-  isSponsored?: boolean;
+  isFavorite?: boolean | undefined;
+  onToggleFavorite?: (() => void) | undefined;
+  onClick?: (() => void) | undefined;
+  variant?: "grid" | "carousel" | undefined;
+  isSponsored?: boolean | undefined;
 }
 
 export function ListingCard({ listing, isFavorite, onToggleFavorite, onClick, variant = "grid", isSponsored }: ListingCardProps) {
@@ -56,7 +56,7 @@ export function ListingCard({ listing, isFavorite, onToggleFavorite, onClick, va
       )}>
         {listing.photos && listing.photos.length > 0 ? (
           <OptimizedImage
-            src={getThumbnailUrl(listing.photos[0])}
+            src={getThumbnailUrl(listing.photos[0]!)}
             fallbackSrc={listing.photos[0]}
             alt={listing.title}
             className="w-full h-full group-hover:scale-105 transition-transform duration-500"

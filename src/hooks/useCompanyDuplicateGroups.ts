@@ -26,7 +26,7 @@ function normalizeString(str: string): string {
 
 function extractDomain(input: string): string | null {
   const emailMatch = input.match(/@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
-  if (emailMatch) return emailMatch[1].toLowerCase();
+  if (emailMatch) return emailMatch[1]!.toLowerCase();
   try {
     let url = input.trim();
     if (!url.startsWith("http")) url = `https://${url}`;
@@ -49,15 +49,15 @@ function calculateSimilarity(str1: string, str2: string): number {
       else if (j > 0) {
         let newValue = costs[j - 1];
         if (shorter.charAt(i - 1) !== longer.charAt(j - 1)) {
-          newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+          newValue = Math.min(Math.min(newValue!, lastValue), costs[j]!) + 1;
         }
         costs[j - 1] = lastValue;
-        lastValue = newValue;
+        lastValue = newValue!;
       }
     }
     if (i > 0) costs[longer.length] = lastValue;
   }
-  return (longer.length - costs[longer.length]) / longer.length;
+  return (longer.length - costs[longer.length]!) / longer.length;
 }
 
 async function fetchCompanyRelations(ids: string[]): Promise<Map<string, CompanyWithRelations["relatedCounts"]>> {
@@ -71,15 +71,15 @@ async function fetchCompanyRelations(ids: string[]): Promise<Map<string, Company
     supabase.from("proposals").select("company_id").in("company_id", ids),
   ]);
 
-  contacts.data?.forEach(r => { const c = counts.get(r.company_id); if (c) c.contacts++; });
-  opportunities.data?.forEach(r => { const c = counts.get(r.company_id); if (c) c.opportunities++; });
-  invoices.data?.forEach(r => { const c = counts.get(r.company_id); if (c) c.invoices++; });
-  proposals.data?.forEach(r => { const c = counts.get(r.company_id); if (c) c.proposals++; });
+  contacts.data?.forEach(r => { const c = counts.get(r.company_id!); if (c) c.contacts++; });
+  opportunities.data?.forEach(r => { const c = counts.get(r.company_id!); if (c) c.opportunities++; });
+  invoices.data?.forEach(r => { const c = counts.get(r.company_id!); if (c) c.invoices++; });
+  proposals.data?.forEach(r => { const c = counts.get(r.company_id!); if (c) c.proposals++; });
 
   return counts;
 }
 
-export function useCompanyDuplicateGroups(options?: { enabled?: boolean }) {
+export function useCompanyDuplicateGroups(options?: { enabled?: boolean | undefined }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({
@@ -163,17 +163,17 @@ export function useCompanyDuplicateGroups(options?: { enabled?: boolean }) {
       for (let i = 0; i < companies.length; i++) {
         for (let j = i + 1; j < companies.length; j++) {
           const c1 = companies[i], c2 = companies[j];
-          const pairKey = [c1.id, c2.id].sort().join("_");
+          const pairKey = [c1!.id, c2!.id].sort().join("_");
           if (processedPairs.has(pairKey)) continue;
-          if (c1.name && c2.name) {
-            const similarity = calculateSimilarity(c1.name, c2.name);
+          if (c1!.name && c2!.name) {
+            const similarity = calculateSimilarity(c1!.name, c2!.name);
             if (similarity >= 0.80) {
-              const existing = Array.from(groups.values()).find(g => g.matchType === "name_similarity" && g.companies.some(c => c.id === c1.id || c.id === c2.id));
+              const existing = Array.from(groups.values()).find(g => g.matchType === "name_similarity" && g.companies.some(c => c.id === c1!.id || c.id === c2!.id));
               if (existing) {
-                if (!existing.companies.find(c => c.id === c1.id)) existing.companies.push(c1 as unknown as Company);
-                if (!existing.companies.find(c => c.id === c2.id)) existing.companies.push(c2 as unknown as Company);
+                if (!existing.companies.find(c => c.id === c1!.id)) existing.companies.push(c1 as unknown as Company);
+                if (!existing.companies.find(c => c.id === c2!.id)) existing.companies.push(c2 as unknown as Company);
               } else {
-                groups.set(`name_${c1.id}_${c2.id}`, { matchType: "name_similarity", matchValue: c1.name, companies: [c1 as unknown as Company, c2 as unknown as Company], similarity });
+                groups.set(`name_${c1!.id}_${c2!.id}`, { matchType: "name_similarity", matchValue: c1!.name, companies: [c1 as unknown as Company, c2 as unknown as Company], similarity });
               }
               processedPairs.add(pairKey);
             }

@@ -12,7 +12,7 @@ interface State {
 }
 
 export class ChunkErrorBoundary extends Component<Props, State> {
-  state: State = { hasError: false, reloading: false };
+  override state: State = { hasError: false, reloading: false };
 
   static getDerivedStateFromError(error: Error): State | null {
     if (isChunkLoadError(error)) {
@@ -24,7 +24,7 @@ export class ChunkErrorBoundary extends Component<Props, State> {
 
   private fallbackTimer: number | undefined;
 
-  componentDidCatch(error: Error) {
+  override componentDidCatch(error: Error) {
     if (!isChunkLoadError(error)) return;
 
     this.armFallback();
@@ -33,7 +33,7 @@ export class ChunkErrorBoundary extends Component<Props, State> {
     });
   }
 
-  componentWillUnmount() {
+  override componentWillUnmount() {
     window.clearTimeout(this.fallbackTimer);
   }
 
@@ -49,7 +49,7 @@ export class ChunkErrorBoundary extends Component<Props, State> {
     void recoverFromChunkError(true);
   };
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-background px-6">

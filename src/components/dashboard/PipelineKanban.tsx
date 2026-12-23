@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOpportunities } from "@/hooks/useOpportunities";
 import { usePipelineStages } from "@/hooks/usePipelineStages";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { MoreHorizontal, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatEUR } from "@/lib/currency";
@@ -90,7 +90,7 @@ export function PipelineKanban() {
             const totalValue = stageOpps.reduce((sum, opp) => sum + (opp.value || 0), 0);
 
             return (
-              <div key={stage.id} className="min-w-[240px] flex-shrink-0">
+              <div key={stage.id} className="min-w-[240px] shrink-0">
                 {/* Stage Header */}
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">

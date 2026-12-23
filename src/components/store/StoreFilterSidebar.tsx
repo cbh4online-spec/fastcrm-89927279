@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Sheet,
@@ -19,23 +20,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SlidersHorizontal, X, ChevronDown } from "lucide-react";
+import { SlidersHorizontal, X, ChevronDown, ChevronRight, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { StoreCategory } from "@/hooks/useStoreProducts";
+import { findMenuCategory } from "@/lib/store/categoryTree";
+import { withAttributeValues, type AttributeFacet, type AttributeFilters } from "@/lib/store/attributeFacets";
+import { AttributeValueOptions } from "@/components/store/storefront/AttributeValueOptions";
+import { AttributeRangeOptions } from "@/components/store/storefront/AttributeRangeOptions";
 
 export interface StoreFilters {
-  categoryId?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  inStock?: boolean;
-  condition?: string;
+  categoryId?: string | undefined;
+  minPrice?: number | undefined;
+  maxPrice?: number | undefined;
+  inStock?: boolean | undefined;
+  condition?: string | undefined;
   /** Marcas derivadas das especificações do produto. */
-  brands?: string[];
+  brands?: string[] | undefined;
   /** Apenas produtos com promoção ativa. */
-  onlyPromo?: boolean;
+  onlyPromo?: boolean | undefined;
   /** Avaliação mínima (1–5). */
-  minRating?: number;
-  sortBy?: "price_asc" | "price_desc" | "name" | "newest" | "best_sellers" | "rating" | "discount";
+  minRating?: number | undefined;
+  /** Características (id → valores escolhidos), da categoria escolhida. */
+  attributes?: AttributeFilters | undefined;
+  sortBy?: "price_asc" | "price_desc" | "name" | "newest" | "best_sellers" | "rating" | "discount" | undefined;
 }
 
 interface StoreFilterSidebarProps {
@@ -43,18 +50,26 @@ interface StoreFilterSidebarProps {
   filters: StoreFilters;
   onFiltersChange: (filters: StoreFilters) => void;
   totalProducts: number;
-  maxProductPrice?: number;
-  /** Marcas disponíveis no catálogo carregado. */
-  brandFacets?: { value: string; count: number }[];
+  maxProductPrice?: number | undefined;
+  /** Marcas disponíveis (na categoria escolhida, ou em todo o catálogo). */
+  brandFacets?: { value: string; count: number }[] | undefined;
+  /** Filtros por característica da categoria escolhida. */
+  attributeFacets?: AttributeFacet[] | undefined;
+  /** Aviso quando a categoria é grande demais para ler as características. */
+  attributeHint?: string | null | undefined;
+  /** A ler as características da categoria: mostra um esqueleto no lugar dos filtros. */
+  attributeFacetsLoading?: boolean | undefined;
 }
 
 
-function FilterSection({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+function FilterSection({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean | undefined }) {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
     <div>
       <button
+        type="button"
+        aria-expanded={open}
         onClick={() => setOpen(!open)}
         className="flex items-center justify-between w-full py-2 text-sm font-semibold text-foreground hover:text-primary transition-colors"
       >
@@ -103,10 +118,175 @@ export function countActiveFilters(filters: StoreFilters) {
     filters.onlyPromo,
     filters.minRating,
     ...(filters.brands || []),
+    ...Object.values(filters.attributes || {}).flat(),
   ].filter(Boolean).length;
 }
 
-export function FilterContent({ categories, filters, onFiltersChange, maxProductPrice = 500, brandFacets = [] }: Omit<StoreFilterSidebarProps, "totalProducts">) {
+const CATEGORY_ROW =
+  "flex w-full items-center justify-between gap-2 text-left text-sm py-1.5 px-2 rounded-md transition-colors";
+
+/**
+ * Lista de categorias em árvore. Sem categoria escolhida mostra todas as principais;
+ * com uma escolhida mostra só «Todas as categorias» (voltar), a principal escolhida e
+ * as suas subcategorias, para os filtros por características ficarem à vista.
+ */
+function CategoryTreeList({
+  categories,
+  selectedId,
+  onSelect,
+}: {
+  categories: StoreCategory[];
+  selectedId: string | undefined;
+  onSelect: (id: string | undefined) => void;
+}) {
+  const path = findMenuCategory(categories, selectedId)?.path.map((c) => c.id) || [];
+  const root = categories.find((c) => c.id === path[0]);
+  const [opened, setOpened] = useState<Set<string>>(new Set());
+  const isOpen = (id: string) => path.includes(id) || opened.has(id);
+  const toggle = (id: string) =>
+    setOpened((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const renderLevel = (list: StoreCategory[], depth: number) =>
+    list.map((cat) => {
+      const hasChildren = !!cat.children?.length;
+      const open = hasChildren && isOpen(cat.id);
+      const selected = selectedId === cat.id;
+      return (
+        <div key={cat.id}>
+          <div className="flex items-center" style={{ paddingLeft: depth * 12 }}>
+            <button
+              type="button"
+              className={cn(
+                CATEGORY_ROW,
+                // Categoria escolhida: linhas mais juntas no computador, para os filtros caberem no ecrã.
+                root && "lg:py-1",
+                selected
+                  ? "bg-primary/10 text-primary font-medium"
+                  : path.includes(cat.id)
+                    ? "text-foreground font-medium hover:bg-muted"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted",
+              )}
+              aria-current={selected ? "true" : undefined}
+              onClick={() => onSelect(cat.id)}
+            >
+              <span className="min-w-0 truncate">{cat.name}</span>
+              {typeof cat.product_count === "number" && (
+                <span className="shrink-0 text-[11px] text-muted-foreground/70">{cat.product_count}</span>
+              )}
+            </button>
+            {hasChildren && (
+              <button
+                type="button"
+                aria-label={open ? `Fechar subcategorias de ${cat.name}` : `Ver subcategorias de ${cat.name}`}
+                aria-expanded={open}
+                className="ml-0.5 shrink-0 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                onClick={() => toggle(cat.id)}
+              >
+                <ChevronRight className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-90")} />
+              </button>
+            )}
+          </div>
+          {open && <div className="mt-0.5 space-y-0.5">{renderLevel(cat.children!, depth + 1)}</div>}
+        </div>
+      );
+    });
+
+  return (
+    <div className="space-y-0.5">
+      <button
+        type="button"
+        className={cn(
+          CATEGORY_ROW,
+          !selectedId ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:text-foreground hover:bg-muted",
+        )}
+        onClick={() => onSelect(undefined)}
+      >
+        {root ? (
+          <span className="flex min-w-0 items-center gap-1.5">
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            Todas as categorias
+          </span>
+        ) : (
+          "Todas as categorias"
+        )}
+      </button>
+      {renderLevel(root ? [root] : categories, 0)}
+    </div>
+  );
+}
+
+/** Valores à vista por característica; com mais do que isto aparece «Ver mais». */
+const ATTRIBUTE_VISIBLE_VALUES = 6;
+/** Características abertas à partida (as restantes abrem com um clique ou quando têm escolhas). */
+const ATTRIBUTE_OPEN_SECTIONS = 3;
+
+function AttributeFacetSection({
+  facet,
+  selected,
+  onChange,
+  defaultOpen,
+}: {
+  facet: AttributeFacet;
+  selected: string[];
+  onChange: (values: string[]) => void;
+  defaultOpen: boolean;
+}) {
+  const [showAll, setShowAll] = useState(false);
+  if (facet.kind === "range") {
+    return (
+      <FilterSection
+        title={facet.label}
+        defaultOpen={defaultOpen || selected.length > 0}
+      >
+        <AttributeRangeOptions
+          facet={facet}
+          selected={selected}
+          onChange={onChange}
+        />
+      </FilterSection>
+    );
+  }
+  const hidden = facet.values.length - ATTRIBUTE_VISIBLE_VALUES;
+  // Os escolhidos ficam sempre visíveis, mesmo quando a lista está encolhida.
+  const values = showAll || hidden <= 0
+    ? facet.values
+    : facet.values.filter((v, i) => i < ATTRIBUTE_VISIBLE_VALUES || selected.includes(v.key));
+  return (
+    <FilterSection title={facet.label} defaultOpen={defaultOpen || selected.length > 0}>
+      <AttributeValueOptions
+        values={values}
+        selected={selected}
+        onChange={onChange}
+        className="max-h-72 overflow-y-auto pr-1"
+      />
+      {hidden > 0 && (
+        <button
+          type="button"
+          className="mt-1 text-xs font-medium text-primary hover:underline"
+          onClick={() => setShowAll((v) => !v)}
+        >
+          {showAll ? "Ver menos" : `Ver mais (${hidden})`}
+        </button>
+      )}
+    </FilterSection>
+  );
+}
+
+export function FilterContent({
+  categories,
+  filters,
+  onFiltersChange,
+  maxProductPrice = 500,
+  brandFacets = [],
+  attributeFacets = [],
+  attributeHint,
+  attributeFacetsLoading = false,
+}: Omit<StoreFilterSidebarProps, "totalProducts">) {
   const priceRange = [filters.minPrice ?? 0, filters.maxPrice ?? maxProductPrice];
   const activeCount = countActiveFilters(filters);
 
@@ -129,30 +309,49 @@ export function FilterContent({ categories, filters, onFiltersChange, maxProduct
       )}
 
       <FilterSection title="Categorias">
-        <div className="space-y-2">
-          <button
-            className={cn(
-              "block w-full text-left text-sm py-1.5 px-2 rounded-md transition-colors",
-              !filters.categoryId ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            )}
-            onClick={() => onFiltersChange({ ...filters, categoryId: undefined })}
-          >
-            Todas as categorias
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              className={cn(
-                "block w-full text-left text-sm py-1.5 px-2 rounded-md transition-colors",
-                filters.categoryId === cat.id ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              )}
-              onClick={() => onFiltersChange({ ...filters, categoryId: cat.id })}
-            >
-              {cat.name}
-            </button>
+        <CategoryTreeList
+          categories={categories}
+          selectedId={filters.categoryId}
+          onSelect={(id) => onFiltersChange({ ...filters, categoryId: id })}
+        />
+      </FilterSection>
+
+      {attributeFacets.map((facet, index) => (
+        <div key={`${filters.categoryId}:${facet.id}`}>
+          <Separator />
+          <AttributeFacetSection
+            facet={facet}
+            selected={filters.attributes?.[facet.id] || []}
+            defaultOpen={index < ATTRIBUTE_OPEN_SECTIONS}
+            onChange={(values) =>
+              onFiltersChange({ ...filters, attributes: withAttributeValues(filters.attributes, facet.id, values) })
+            }
+          />
+        </div>
+      ))}
+
+      {attributeFacetsLoading && attributeFacets.length === 0 && (
+        <div role="status" aria-label="A carregar filtros">
+          {[0, 1].map((i) => (
+            <div key={i}>
+              <Separator />
+              <div className="space-y-2.5 py-3" aria-hidden="true">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-3.5 w-36" />
+                <Skeleton className="h-3.5 w-28" />
+                <Skeleton className="h-3.5 w-32" />
+              </div>
+            </div>
           ))}
         </div>
-      </FilterSection>
+      )}
+
+      {attributeHint && (
+        <>
+          <Separator />
+          <p className="py-3 text-xs text-muted-foreground">{attributeHint}</p>
+        </>
+      )}
 
       <Separator />
 
@@ -160,7 +359,7 @@ export function FilterContent({ categories, filters, onFiltersChange, maxProduct
         <div className="px-1 pt-2 space-y-4">
           <Slider
             value={priceRange}
-            onValueChange={([min, max]) => onFiltersChange({ ...filters, minPrice: min || undefined, maxPrice: max >= maxProductPrice ? undefined : max })}
+            onValueChange={([min, max]) => onFiltersChange({ ...filters, minPrice: min || undefined, maxPrice: max! >= maxProductPrice ? undefined : max })}
             max={maxProductPrice}
             min={0}
             step={1}
@@ -168,7 +367,7 @@ export function FilterContent({ categories, filters, onFiltersChange, maxProduct
           />
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span>€{priceRange[0]}</span>
-            <span>€{priceRange[1] >= maxProductPrice ? `${maxProductPrice}+` : priceRange[1]}</span>
+            <span>€{priceRange[1]! >= maxProductPrice ? `${maxProductPrice}+` : priceRange[1]}</span>
           </div>
           <div className="flex flex-wrap gap-1.5 pt-1">
             {QUICK_PRICE_RANGES.map((r) => {
@@ -247,11 +446,19 @@ export function FilterContent({ categories, filters, onFiltersChange, maxProduct
             <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
               {brandFacets.map((b) => {
                 const checked = (filters.brands || []).includes(b.value);
+                const disabled = b.count === 0 && !checked;
                 return (
-                  <label key={b.value} className="flex items-center justify-between gap-2 cursor-pointer py-0.5">
+                  <label
+                    key={b.value}
+                    className={cn(
+                      "flex items-center justify-between gap-2 py-0.5",
+                      disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+                    )}
+                  >
                     <span className="flex items-center gap-2">
                       <Checkbox
                         checked={checked}
+                        disabled={disabled}
                         onCheckedChange={(v) => {
                           const current = filters.brands || [];
                           const next = v === true ? [...current, b.value] : current.filter((x) => x !== b.value);
@@ -308,8 +515,8 @@ export function StoreFilterSidebar(props: StoreFilterSidebarProps) {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden lg:block w-64 flex-shrink-0">
-        <div className="sticky top-36 space-y-4">
+      <aside className="hidden lg:block w-64 shrink-0">
+        <div className="sticky top-36 max-h-[calc(100vh-10rem)] space-y-4 overflow-y-auto pr-1">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-foreground flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4" />

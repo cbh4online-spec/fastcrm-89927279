@@ -22,9 +22,9 @@ export interface AdaptiveAlert {
   level: AlertLevel;
   title: string;
   description: string;
-  actionLabel?: string;
-  actionRoute?: string;
-  metric?: string;
+  actionLabel?: string | undefined;
+  actionRoute?: string | undefined;
+  metric?: string | undefined;
   timestamp: string;
 }
 
@@ -61,7 +61,7 @@ export interface PriorityAction {
   label: string;
   type: 'follow_up' | 'close' | 'rescue' | 'upsell';
   entityName: string;
-  value?: number;
+  value?: number | undefined;
   dueLabel: string;
   priority: 'high' | 'medium' | 'low';
 }

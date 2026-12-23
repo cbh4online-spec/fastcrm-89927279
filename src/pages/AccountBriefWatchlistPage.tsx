@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAccountBriefWatchlist } from "@/hooks/useAccountBriefWatchlist";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Eye, EyeOff, Trash2, Loader2, Clock, Play, Pause, Briefcase } from "lucide-react";
 import { format } from "date-fns";
 

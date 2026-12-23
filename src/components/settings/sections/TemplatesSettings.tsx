@@ -155,7 +155,7 @@ export function TemplatesSettings() {
     }
   };
 
-  const handleAIGenerated = (template: { content: string; subject?: string; suggestedName: string; suggestedGoal?: TemplateGoal }) => {
+  const handleAIGenerated = (template: { content: string; subject?: string | undefined; suggestedName: string; suggestedGoal?: TemplateGoal | undefined }) => {
     setEditingTemplate({
       id: '',
       name: template.suggestedName,

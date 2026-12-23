@@ -1,6 +1,6 @@
 import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -237,7 +237,7 @@ export function QuickOrderMode() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Top bar — sticky */}
-      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b">
+      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-sm supports-[backdrop-filter]:bg-background/80 border-b">
         <div className="flex items-center gap-2 px-3 py-2.5">
           <Button
             variant="ghost"
@@ -401,7 +401,7 @@ export function QuickOrderMode() {
 
       {/* Floating bottom bar */}
       {cartCount > 0 && (
-        <div className="fixed bottom-0 inset-x-0 z-20 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="fixed bottom-0 inset-x-0 z-20 bg-background/95 backdrop-blur-sm supports-[backdrop-filter]:bg-background/80 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <Button
             size="lg"
             className="w-full h-14 text-base font-semibold rounded-xl"

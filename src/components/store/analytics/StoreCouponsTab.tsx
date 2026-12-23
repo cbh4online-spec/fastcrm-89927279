@@ -41,7 +41,7 @@ export function StoreCouponsTab({ couponMetrics }: StoreCouponsTabProps) {
                     {(couponMetrics.data || []).map((c: any) => (
                       <TableRow key={c.id}>
                         <TableCell>
-                          <span className="font-mono font-semibold text-sm bg-muted px-2 py-1 rounded">{c.code}</span>
+                          <span className="font-mono font-semibold text-sm bg-muted px-2 py-1 rounded-xs">{c.code}</span>
                         </TableCell>
                         <TableCell>
                           {c.discountType === "percentage" ? `${c.discountValue}%` : `€${c.discountValue.toFixed(2)}`}

@@ -53,7 +53,7 @@ interface BlockEditorProps {
   onClose: () => void;
   canMoveUp: boolean;
   canMoveDown: boolean;
-  onOpenImageUploader?: () => void;
+  onOpenImageUploader?: (() => void) | undefined;
 }
 
 export function BlockEditor({

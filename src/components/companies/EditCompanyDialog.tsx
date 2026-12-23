@@ -112,21 +112,21 @@ export function EditCompanyDialog({ company, open, onOpenChange }: EditCompanyDi
       await updateCompany.mutateAsync({
         id: company.id,
         name: formData.name.trim(),
-        website: emptyToNull(formData.website),
-        industry: emptyToNull(formData.industry),
-        size: emptyToNull(formData.size),
-        phone: emptyToNull(formData.phone),
-        email: emptyToNull(formData.email),
-        address: emptyToNull(formData.address),
-        notes: emptyToNull(formData.notes),
+        website: emptyToNull(formData.website)!,
+        industry: emptyToNull(formData.industry)!,
+        size: emptyToNull(formData.size)!,
+        phone: emptyToNull(formData.phone)!,
+        email: emptyToNull(formData.email)!,
+        address: emptyToNull(formData.address)!,
+        notes: emptyToNull(formData.notes)!,
         tags: formData.tags
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean),
-        linkedin_url: emptyToNull(formData.linkedin_url),
-        facebook_url: emptyToNull(formData.facebook_url),
-        instagram_url: emptyToNull(formData.instagram_url),
-        twitter_url: emptyToNull(formData.twitter_url),
+        linkedin_url: emptyToNull(formData.linkedin_url)!,
+        facebook_url: emptyToNull(formData.facebook_url)!,
+        instagram_url: emptyToNull(formData.instagram_url)!,
+        twitter_url: emptyToNull(formData.twitter_url)!,
       });
       onOpenChange(false);
     } finally {

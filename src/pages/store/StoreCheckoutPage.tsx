@@ -1,12 +1,19 @@
+import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
+import {
+  EMPTY_STORE_POLICIES,
+  storeLegalLinks,
+} from "@/lib/store/storePolicies";
 import { useState } from "react";
-import { useParams, Link, useSearchParams } from "react-router-dom";
+import { useParams, Link, useSearchParams } from "@/lib/router-compat";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import { Helmet } from "react-helmet-async";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ShoppingBag, CheckCircle2, ChevronRight, Lock } from "lucide-react";
-import { TrustBadges } from "@/components/checkout/TrustBadges";
+import { CheckoutAssurance } from "@/components/store/checkout/CheckoutAssurance";
+import { klarnaProblem } from "@/lib/store/storeKlarna";
+import { revolutPayAvailable } from "@/lib/store/storeRevolutPay";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,6 +21,7 @@ import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 import { Sentry } from "@/lib/sentry";
 import { trackEvent } from "@/lib/analytics";
+import { storeCheckoutMetaSignals } from "@/lib/store/storeMetaPixel";
 import { trackCommerceEvent } from "@/lib/ai-commerce/tracking";
 import { CheckoutLeadStep } from "@/components/store/checkout/CheckoutLeadStep";
 import { CheckoutPaymentStep } from "@/components/store/checkout/CheckoutPaymentStep";
@@ -25,7 +33,11 @@ import { formatMoney } from "@/lib/money";
 import { useStoreCartOffers } from "@/hooks/useStoreCartOffers";
 import { StoreCartComplements } from "@/components/store/StoreCartComplements";
 import { StoreCartStockGuard } from "@/components/store/StoreCartStockGuard";
+import { StoreCartOptionsGuard } from "@/components/store/StoreCartOptionsGuard";
 import type { PaymentMethodType } from "@/components/store/checkout/CheckoutPaymentMethodPicker";
+import { CheckoutIfthenpayPayment, type IfthenpayCheckoutState } from "@/components/store/checkout/CheckoutIfthenpayPayment";
+import { enabledStorePaymentMethods } from "@/lib/store/storePaymentMethods";
+import { shippingAddressProblems, type ShippingAddressField } from "@/lib/store/storeShippingAddress";
 
 export default function StoreCheckoutPage() {
   const { workspaceSlug } = useParams<{ workspaceSlug: string }>();
@@ -37,17 +49,55 @@ export default function StoreCheckoutPage() {
   const storeName = storeSettings?.store_name || "Loja";
   const logoUrl = (storeSettings as any)?.logo_url;
 
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethodType>("stripe_card");
+  const [chosenPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethodType>("stripe_card");
   const [bankTransferOrder, setBankTransferOrder] = useState<{ orderNumber: string; bankDetails: any } | null>(null);
+  const [ifthenpayOrder, setIfthenpayOrder] = useState<IfthenpayCheckoutState | null>(null);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [termsError, setTermsError] = useState<string | null>(null);
 
 
   const form = useCheckoutForm({ wsId, wsSlug, items, subtotal });
   const offers = useStoreCartOffers(wsId, items, { limit: 3 });
+  const { data: policyData } = usePublicStorePolicies(wsId);
+  const privacyHref = storeLegalLinks(
+    wsSlug,
+    policyData?.policies ?? EMPTY_STORE_POLICIES,
+  ).privacy;
   const pricing = useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmail: form.formData.email });
+  const [addressErrors, setAddressErrors] = useState<ShippingAddressField[]>([]);
+  // Envio até à morada (não recolha): a morada completa é pedida aqui e não no pagamento.
+  const addressRequired =
+    pricing.requiresShipping && !!pricing.selectedShippingOption && pricing.selectedShippingOption.serviceType !== "pickup";
 
-  const paymentMethods = (storeSettings as any)?.payment_methods || { stripe_card: true };
+  // Formato antigo (booleanos) e novo ({ enabled, provider }): mesma regra do servidor.
+  const acceptedMethods = enabledStorePaymentMethods((storeSettings as any)?.payment_methods || { stripe_card: true });
+  // Mesma regra do servidor: a Klarna só é oferecida quando pode ser paga.
+  const klarnaNote = acceptedMethods.klarna
+    ? klarnaProblem({
+        total: pricing.finalTotal,
+        currency: items[0]?.currency,
+        country: pricing.requiresShipping ? pricing.shippingCountry : null,
+        recurring: offers.hasRecurring,
+        taxId: form.formData.taxId,
+        company: form.formData.company,
+      })
+    : null;
+  const paymentMethods = {
+    ...acceptedMethods,
+    klarna: acceptedMethods.klarna && !klarnaNote,
+    revolut_pay:
+      acceptedMethods.revolut_pay &&
+      revolutPayAvailable({
+        currency: items[0]?.currency,
+        recurring: offers.hasRecurring,
+      }),
+  };
+  // Se o total, o país ou os dados da empresa mudarem depois da escolha, volta ao cartão.
+  const selectedPaymentMethod: PaymentMethodType =
+    (chosenPaymentMethod === "klarna" && !paymentMethods.klarna) ||
+    (chosenPaymentMethod === "revolut_pay" && !paymentMethods.revolut_pay)
+      ? "stripe_card"
+      : chosenPaymentMethod;
   const bankTransferDetails = (storeSettings as any)?.bank_transfer_details || {};
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -68,6 +118,15 @@ export default function StoreCheckoutPage() {
       );
       return;
     }
+    if (addressRequired) {
+      const problems = shippingAddressProblems(pricing.shippingAddress, pricing.shippingPostalCode, pricing.shippingCountry);
+      setAddressErrors(problems);
+      if (problems.length > 0) {
+        toast.error("Complete a morada de entrega.");
+        document.getElementById(problems[0] === "postal_code" ? "shipping-postal-code" : `shipping-${problems[0]}`)?.focus();
+        return;
+      }
+    }
 
     // Nunca perder a venda: revalidar disponibilidade real antes de pagar.
     const fresh = await offers.refetch();
@@ -77,6 +136,10 @@ export default function StoreCheckoutPage() {
     }
     if (fresh.data.unavailable.length > 0) {
       toast.error("Há artigos indisponíveis. Escolha uma alternativa no resumo para continuar.");
+      return;
+    }
+    if ((fresh.data.optionIssues ?? []).length > 0) {
+      toast.error(fresh.data.optionIssues[0]!.message);
       return;
     }
 
@@ -96,10 +159,24 @@ export default function StoreCheckoutPage() {
       const { data, error } = await supabase.functions.invoke("create-store-checkout", {
         body: {
           workspaceId: wsId,
-          items: items.map((item) => ({ productId: item.productId, quantity: item.quantity, name: item.name, price: item.price })),
+          items: items.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+            name: item.name,
+            // Só informativo: o servidor recalcula o preço a partir da ficha (produto + acréscimos)
+            price: item.price,
+            ...(item.options && item.options.length > 0
+              ? {
+                  // Só o grupo e o valor: o acréscimo é sempre o da ficha, nunca o do browser
+                  options: item.options.map((o) => ({ kind: o.kind, value: o.value, ...(o.group ? { group: o.group } : {}) })),
+                }
+              : {}),
+          })),
           customerName: form.formData.name,
           customerEmail: form.formData.email,
           customerPhone: form.formData.phone || undefined,
+          customerTaxId: form.formData.taxId?.trim() || undefined,
+          customerCompany: form.formData.company?.trim() || undefined,
           contactId: form.contactId || undefined,
           couponCode: pricing.appliedCoupon?.code || undefined,
           giftCardCode: pricing.appliedGiftCard?.code || undefined,
@@ -107,8 +184,22 @@ export default function StoreCheckoutPage() {
           shippingCost: pricing.effectiveShippingCost,
           shippingMethodName: pricing.selectedShippingOption?.name || undefined,
           shippingCountry: pricing.requiresShipping ? pricing.shippingCountry || undefined : undefined,
+          shippingPostalCode: pricing.requiresShipping ? pricing.quotePostalCode || undefined : undefined,
+          // Morada completa: o Stripe recebe-a e só pede o pagamento.
+          ...(addressRequired
+            ? {
+                shippingAddress: {
+                  line1: pricing.shippingAddress.line1.trim(),
+                  line2: pricing.shippingAddress.line2.trim() || undefined,
+                  city: pricing.shippingAddress.city.trim(),
+                },
+              }
+            : {}),
+          // Só os produtos: o preço da montagem é sempre o da ficha/categoria, calculado no servidor
+          ...((pricing.selectedAssemblyIds ?? []).length > 0 ? { assemblyProductIds: pricing.selectedAssemblyIds } : {}),
           abandonedCartId: abandonedCartId || undefined,
           paymentMethod: selectedPaymentMethod,
+            metaSignals: storeCheckoutMetaSignals(),
           successUrl: `${getPublicBaseUrl()}/store/${wsSlug}/success`,
           cancelUrl: `${getPublicBaseUrl()}/store/${wsSlug}/cancel`,
         },
@@ -120,6 +211,17 @@ export default function StoreCheckoutPage() {
       if (data?.paidWithGiftCard) {
         clearCart();
         window.location.href = `/store/${wsSlug}/success?order_id=${data.orderId || ""}`;
+      } else if (data?.ifthenpay && data?.payment) {
+        // Referência / pedido MB WAY criado no servidor com o valor calculado lá.
+        trackEvent("checkout_ifthenpay_created", { workspaceSlug: wsSlug, method: data.payment.method });
+        clearCart();
+        setIfthenpayOrder({
+          orderId: data.orderId,
+          orderNumber: data.orderNumber,
+          statusToken: data.statusToken,
+          payment: data.payment,
+        });
+        form.setIsProcessing(false);
       } else if (data?.bankTransfer) {
         clearCart();
         setBankTransferOrder({
@@ -140,6 +242,25 @@ export default function StoreCheckoutPage() {
       form.setIsProcessing(false);
     }
   };
+
+  if (ifthenpayOrder) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Helmet>
+          <meta name="robots" content="noindex, nofollow" />
+        </Helmet>
+        <StoreHeader workspaceSlug={wsSlug} />
+        <div className="container mx-auto px-4 py-12 max-w-lg space-y-6">
+          <CheckoutIfthenpayPayment state={ifthenpayOrder} />
+          <div className="text-center">
+            <Link to={`/store/${wsSlug}`}>
+              <Button variant="outline" className="gap-2"><ArrowLeft className="h-4 w-4" /> Voltar à Loja</Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Bank transfer confirmation view
   if (bankTransferOrder) {
@@ -200,7 +321,7 @@ export default function StoreCheckoutPage() {
           {/* Checkout header with store branding */}
           <div className="flex items-center gap-3 mb-6">
             {logoUrl && (
-              <img src={logoUrl} alt={storeName} className="h-8 w-8 rounded-lg object-cover border" />
+              <img src={logoUrl} alt={storeName} className="h-10 w-auto max-w-[140px] object-contain rounded-xs" />
             )}
             <div>
               <h1 className="text-xl font-bold">Finalizar Encomenda</h1>
@@ -269,9 +390,11 @@ export default function StoreCheckoutPage() {
                   isStep1Valid={form.isStep1Valid}
                   onFieldChange={form.updateField}
                   onSubmit={form.handleStep1Continue}
+                  privacyHref={privacyHref}
                 />
               ) : (
                 <CheckoutPaymentStep
+                  privacyHref={privacyHref}
                   formData={form.formData}
                   fieldErrors={termsError ? { ...form.fieldErrors, acceptTerms: termsError } : form.fieldErrors}
                   isProcessing={form.isProcessing}
@@ -291,9 +414,23 @@ export default function StoreCheckoutPage() {
                   shippingCountry={pricing.shippingCountry}
                   servedCountries={pricing.servedCountries}
                   onCountryChange={pricing.setShippingCountry}
+                  postalCodeRequired={pricing.postalCodeRequired}
+                  shippingPostalCode={pricing.shippingPostalCode}
+                  onPostalCodeChange={pricing.setShippingPostalCode}
+                  addressRequired={addressRequired}
+                  shippingAddress={pricing.shippingAddress}
+                  onAddressChange={(field, value) => {
+                    pricing.updateShippingAddress(field, value);
+                    if (addressErrors.length > 0) setAddressErrors([]);
+                  }}
+                  addressErrors={addressErrors}
+                  assemblyOffers={pricing.assemblyOffers}
+                  selectedAssemblyIds={pricing.selectedAssemblyIds}
+                  onToggleAssembly={pricing.toggleAssembly}
                   enabledPaymentMethods={paymentMethods}
                   selectedPaymentMethod={selectedPaymentMethod}
                   onSelectPaymentMethod={setSelectedPaymentMethod}
+                  klarnaNote={klarnaNote}
                   acceptTerms={acceptTerms}
                   storeSlug={wsSlug || workspaceSlug}
                   onAcceptTermsChange={(v) => {
@@ -304,12 +441,18 @@ export default function StoreCheckoutPage() {
 
               )}
 
-              {/* Trust badges below form */}
-              <TrustBadges />
+              <CheckoutAssurance
+                workspaceId={wsId || ""}
+                storeSlug={wsSlug}
+                paymentMethods={storeSettings?.payment_methods}
+                sellerName={storeSettings?.seller_legal_name}
+                sellerNif={storeSettings?.seller_tax_id}
+              />
             </div>
 
             {/* Summary sidebar */}
             <div className="lg:col-span-2 space-y-4">
+              <StoreCartOptionsGuard issues={offers.optionIssues ?? []} workspaceSlug={wsSlug} />
               <StoreCartStockGuard
                 unavailable={offers.unavailable}
                 onResolved={() => void offers.refetch()}
@@ -331,8 +474,10 @@ export default function StoreCheckoutPage() {
                 onRemoveGiftCard={() => pricing.setAppliedGiftCard(null)}
                 giftCardAmount={pricing.giftCardAmount}
                 effectiveShippingCost={pricing.effectiveShippingCost}
+                assemblyAmount={pricing.assemblyAmount}
                 selectedCttOptionName={pricing.selectedShippingOption?.name}
                 finalTotal={pricing.finalTotal}
+                deliveryDetails={offers.deliveryDetails}
               />
               {offers.complements.length > 0 && (
                 <div className="rounded-xl border bg-card p-4">

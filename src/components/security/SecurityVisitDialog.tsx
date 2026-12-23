@@ -11,8 +11,8 @@ import { useState } from "react";
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  defaultSystemId?: string;
-  defaultPlanId?: string;
+  defaultSystemId?: string | undefined;
+  defaultPlanId?: string | undefined;
 }
 
 export function SecurityVisitDialog({ open, onOpenChange, defaultSystemId, defaultPlanId }: Props) {

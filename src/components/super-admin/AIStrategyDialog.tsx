@@ -18,7 +18,7 @@ interface AIStrategyDialogProps {
   onOpenChange: (open: boolean) => void;
   action: AIAction | null;
   result: any;
-  onApplyFeatures?: (planKey: string, features: string[]) => void;
+  onApplyFeatures?: ((planKey: string, features: string[]) => void) | undefined;
 }
 
 const actionTitles: Record<AIAction, { title: string; description: string; icon: React.ReactNode }> = {
@@ -55,7 +55,7 @@ export function AIStrategyDialog({ open, onOpenChange, action, result, onApplyFe
 }
 
 // ─── Market Research View ───
-function MarketResearchView({ data, onApplyFeatures }: { data: any; onApplyFeatures?: (planKey: string, features: string[]) => void }) {
+function MarketResearchView({ data, onApplyFeatures }: { data: any; onApplyFeatures?: ((planKey: string, features: string[]) => void) | undefined }) {
   const competitors = data?.competitors || [];
   const gaps = data?.pricing_gaps || [];
   const mustHave = data?.must_have_features || [];
@@ -244,7 +244,7 @@ function MarketResearchView({ data, onApplyFeatures }: { data: any; onApplyFeatu
 }
 
 // ─── Features by Tier View ───
-function FeaturesByTierView({ data, onApply }: { data: any; onApply?: (planKey: string, features: string[]) => void }) {
+function FeaturesByTierView({ data, onApply }: { data: any; onApply?: ((planKey: string, features: string[]) => void) | undefined }) {
   const tiers = data?.tiers || [];
   const planColors: Record<string, string> = {
     start: "hsl(142, 76%, 36%)",

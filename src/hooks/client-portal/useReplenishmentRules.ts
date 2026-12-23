@@ -36,13 +36,13 @@ export function useReplenishmentRules() {
   });
 
   const addRule = useMutation({
-    mutationFn: async (rule: { scope: string; reference_id: string; reorder_threshold_days?: number; min_qty_suggestion?: number }) => {
+    mutationFn: async (rule: { scope: string; reference_id: string; reorder_threshold_days?: number | undefined; min_qty_suggestion?: number | undefined }) => {
       if (!companyId || !workspaceId) throw new Error("No company");
       const { error } = await supabase.from("client_replenishment_rules").insert({
         workspace_id: workspaceId,
         company_id: companyId,
         ...rule,
-      });
+      } as never);
       if (error) throw error;
     },
     onSuccess: () => {

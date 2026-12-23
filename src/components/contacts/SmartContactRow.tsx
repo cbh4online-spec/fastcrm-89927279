@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { SmartContact, NextActionType } from "@/hooks/useSmartContacts";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -46,8 +46,8 @@ interface SmartContactRowProps {
   isSelected: boolean;
   onToggleSelect: () => void;
   onAnalyze: () => void;
-  isAnalyzing?: boolean;
-  showAdvanced?: boolean;
+  isAnalyzing?: boolean | undefined;
+  showAdvanced?: boolean | undefined;
 }
 
 const temperatureConfig = {
@@ -113,7 +113,7 @@ export function SmartContactRow({
   const tempConfig = temperatureConfig[contact.ai_temperature];
   const typeConfig = contactTypeLabels[contact.ai_contact_type || "unknown"];
   const sourceKey = contact.source?.toLowerCase() || "website";
-  const sourceColor = sourceColors[sourceKey] || sourceColors.website;
+  const sourceColor = sourceColors[sourceKey] || sourceColors["website"];
 
   const formatSLA = () => {
     if (contact.hoursSinceLastContact === null) return "—";
@@ -249,9 +249,9 @@ export function SmartContactRow({
 
       {/* Type */}
       <TableCell>
-        <Badge variant="outline" className={cn("text-xs", typeConfig.color)}>
+        <Badge variant="outline" className={cn("text-xs", typeConfig!.color)}>
           <UserCheck className="w-3 h-3 mr-1" />
-          {typeConfig.label}
+          {typeConfig!.label}
         </Badge>
       </TableCell>
 
@@ -343,7 +343,7 @@ export function SmartContactRow({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground max-w-[180px]">
-                      <Sparkles className="w-3 h-3 text-primary flex-shrink-0" />
+                      <Sparkles className="w-3 h-3 text-primary shrink-0" />
                       <span className="truncate">{contact.ai_insight}</span>
                     </div>
                   </TooltipTrigger>

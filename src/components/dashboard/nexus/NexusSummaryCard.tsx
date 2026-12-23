@@ -20,23 +20,23 @@ import { toast } from "sonner";
 interface SummaryItem {
   label: string;
   value: string | number;
-  trend?: number;
-  color?: string;
+  trend?: number | undefined;
+  color?: string | undefined;
 }
 
 interface NexusSummaryCardProps {
   title: string;
-  subtitle?: string;
-  dateRange?: string;
+  subtitle?: string | undefined;
+  dateRange?: string | undefined;
   items: SummaryItem[];
-  children?: React.ReactNode;
-  isLoading?: boolean;
-  className?: string;
-  onDateChange?: (start: Date, end: Date) => void;
-  onExport?: () => void;
-  onRefresh?: () => void;
-  periodStart?: Date;
-  periodEnd?: Date;
+  children?: React.ReactNode | undefined;
+  isLoading?: boolean | undefined;
+  className?: string | undefined;
+  onDateChange?: ((start: Date, end: Date) => void) | undefined;
+  onExport?: (() => void) | undefined;
+  onRefresh?: (() => void) | undefined;
+  periodStart?: Date | undefined;
+  periodEnd?: Date | undefined;
 }
 
 export function NexusSummaryCard({
@@ -84,7 +84,7 @@ export function NexusSummaryCard({
 
   if (isLoading) {
     return (
-      <Card className={cn("border-border/50 bg-card/80 backdrop-blur-sm", className)}>
+      <Card className={cn("border-border/50 bg-card/80 backdrop-blur-xs", className)}>
         <CardHeader className="pb-2 px-5 pt-5">
           <Skeleton className="h-5 w-40" />
         </CardHeader>
@@ -97,7 +97,7 @@ export function NexusSummaryCard({
 
   return (
     <Card className={cn(
-      "border-border/50 bg-card/80 backdrop-blur-sm",
+      "border-border/50 bg-card/80 backdrop-blur-xs",
       "transition-all duration-300 hover:shadow-lg hover:shadow-black/5",
       className
     )}>

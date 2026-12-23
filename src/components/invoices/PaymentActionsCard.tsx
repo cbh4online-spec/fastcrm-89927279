@@ -42,9 +42,9 @@ interface Props {
   invoiceTotal: number;
   amountPaid: number;
   currency: string;
-  customerPhone?: string | null;
-  customerName?: string | null;
-  invoiceNumber?: string | null;
+  customerPhone?: string | null | undefined;
+  customerName?: string | null | undefined;
+  invoiceNumber?: string | null | undefined;
 }
 
 const METHOD_LABELS: Record<IfthenpayMethodId, string> = {

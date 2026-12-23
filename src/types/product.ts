@@ -24,19 +24,19 @@ export interface Product {
   short_description: string | null;
   sku: string | null;
   direct_cost: number | null;
-  direct_cost_mode?: "value" | "percent" | null;
+  direct_cost_mode?: "value" | "percent" | null | undefined;
   operational_cost: number | null;
-  operational_cost_mode?: "value" | "percent" | null;
-  operational_cost_base?: "price" | "direct_cost" | null;
+  operational_cost_mode?: "value" | "percent" | null | undefined;
+  operational_cost_base?: "price" | "direct_cost" | null | undefined;
   commission_default: number | null;
-  commission_mode?: "value" | "percent" | null;
-  commission_base?: "price" | "direct_cost" | null;
+  commission_mode?: "value" | "percent" | null | undefined;
+  commission_base?: "price" | "direct_cost" | null | undefined;
   tax_rate_estimate_pct: number | null;
   /** Se true, `base_price` já inclui IVA. */
-  tax_included?: boolean | null;
-  tax_rate_mode?: "value" | "percent" | null;
+  tax_included?: boolean | null | undefined;
+  tax_rate_mode?: "value" | "percent" | null | undefined;
   target_margin_pct: number | null;
-  target_margin_mode?: "value" | "percent" | null;
+  target_margin_mode?: "value" | "percent" | null | undefined;
   images: string[];
   created_by: string;
   created_at: string;
@@ -65,6 +65,8 @@ export interface Product {
   is_trackable: boolean | null;
   // Technical specifications
   specifications: Record<string, string> | null;
+  /** Conteúdo da embalagem: um item por posição, texto simples. */
+  package_contents?: string[] | null | undefined;
   // Demo video
   demo_video_url: string | null;
   // Labor/service time tracking
@@ -139,77 +141,86 @@ export interface ProductAlert {
 
 export interface CreateProductInput {
   name: string;
-  product_type?: ProductType;
-  status?: ProductStatus;
-  category?: string;
+  product_type?: ProductType | undefined;
+  status?: ProductStatus | undefined;
+  category?: string | null | undefined;
+  /** Categoria escolhida na árvore (product_categories.id); prevalece sobre o texto. */
+  store_category_id?: string | null | undefined;
   base_price: number;
-  currency?: string;
-  billing_type?: BillingType;
-  short_description?: string;
-  sku?: string;
-  direct_cost?: number;
-  direct_cost_mode?: "value" | "percent";
-  operational_cost?: number;
-  operational_cost_mode?: "value" | "percent";
-  operational_cost_base?: "price" | "direct_cost";
-  commission_default?: number;
-  commission_mode?: "value" | "percent";
-  commission_base?: "price" | "direct_cost";
-  tax_rate_estimate_pct?: number;
-  tax_included?: boolean;
-  tax_rate_mode?: "value" | "percent";
-  target_margin_pct?: number;
-  target_margin_mode?: "value" | "percent";
-  images?: string[];
+  currency?: string | undefined;
+  billing_type?: BillingType | undefined;
+  short_description?: string | undefined;
+  sku?: string | undefined;
+  direct_cost?: number | undefined;
+  direct_cost_mode?: "value" | "percent" | undefined;
+  operational_cost?: number | undefined;
+  operational_cost_mode?: "value" | "percent" | undefined;
+  operational_cost_base?: "price" | "direct_cost" | undefined;
+  commission_default?: number | undefined;
+  commission_mode?: "value" | "percent" | undefined;
+  commission_base?: "price" | "direct_cost" | undefined;
+  tax_rate_estimate_pct?: number | undefined;
+  tax_included?: boolean | undefined;
+  tax_rate_mode?: "value" | "percent" | undefined;
+  target_margin_pct?: number | undefined;
+  target_margin_mode?: "value" | "percent" | undefined;
+  images?: string[] | undefined;
   // Phase B fields
-  total_units?: number;
-  unit_name?: string;
-  unit_duration?: number;
-  validity_days?: number;
-  delivery_mode?: string;
-  setup_fee?: number;
-  recurring_fee?: number;
-  billing_frequency?: string;
-  bundle_price_mode?: string;
-  commercial_description?: string;
-  benefits?: string[];
-  conditions?: string;
-  sheet_published?: boolean;
-  sheet_slug?: string;
+  total_units?: number | undefined;
+  unit_name?: string | undefined;
+  unit_duration?: number | undefined;
+  validity_days?: number | undefined;
+  delivery_mode?: string | undefined;
+  setup_fee?: number | undefined;
+  recurring_fee?: number | undefined;
+  billing_frequency?: string | undefined;
+  bundle_price_mode?: string | undefined;
+  commercial_description?: string | undefined;
+  benefits?: string[] | undefined;
+  conditions?: string | undefined;
+  sheet_published?: boolean | undefined;
+  sheet_slug?: string | undefined;
   // Consumption model fields
-  consumption_model?: ConsumptionModel;
-  included_quantity?: number;
-  recommended_frequency?: RecommendedFrequency;
-  typical_duration_days?: number;
-  is_trackable?: boolean;
+  consumption_model?: ConsumptionModel | undefined;
+  included_quantity?: number | undefined;
+  recommended_frequency?: RecommendedFrequency | undefined;
+  typical_duration_days?: number | undefined;
+  is_trackable?: boolean | undefined;
   // Technical specifications
-  specifications?: Record<string, string>;
+  specifications?: Record<string, string> | undefined;
+  /** Conteúdo da embalagem; null limpa o campo numa edição. */
+  package_contents?: string[] | null | undefined;
   // Demo video
-  demo_video_url?: string;
+  demo_video_url?: string | undefined;
   // Labor/service time tracking
-  labor_hours?: number;
-  labor_hourly_rate?: number;
-  labor_included_in_price?: boolean;
-  labor_notes?: string;
+  labor_hours?: number | undefined;
+  labor_hourly_rate?: number | undefined;
+  labor_included_in_price?: boolean | undefined;
+  labor_notes?: string | undefined;
   // B2B Portal visibility
-  b2b_published?: boolean;
+  b2b_published?: boolean | undefined;
   // Barcode / EAN
-  barcode?: string | null;
+  barcode?: string | null | undefined;
   // Store visibility
-  store_published?: boolean;
+  store_published?: boolean | undefined;
   // Transient field — used only during batch import to create product_images
-  image_url?: string;
+  image_url?: string | undefined;
   // Multiple image URLs from CSV import
-  image_urls?: string[];
+  image_urls?: string[] | undefined;
+  // Importação: marca, metadata (ex.: supplier_attributes para diagnóstico)
+  brand?: string | null | undefined;
+  metadata?: Record<string, unknown> | undefined;
+  // Transient field — campos que, num produto existente, só preenchem quando estão vazios
+  import_fill_only?: string[] | undefined;
   // Physical attributes (frascos líquidos, peso, dimensões, embalagem)
-  weight_net?: number | null;
-  weight_gross?: number | null;
-  volume_value?: number | null;
-  volume_unit?: 'ml' | 'L' | 'g' | 'kg' | 'oz' | null;
-  length_cm?: number | null;
-  width_cm?: number | null;
-  height_cm?: number | null;
-  package_type?: string | null;
+  weight_net?: number | null | undefined;
+  weight_gross?: number | null | undefined;
+  volume_value?: number | null | undefined;
+  volume_unit?: 'ml' | 'L' | 'g' | 'kg' | 'oz' | null | undefined;
+  length_cm?: number | null | undefined;
+  width_cm?: number | null | undefined;
+  height_cm?: number | null | undefined;
+  package_type?: string | null | undefined;
 }
 
 export interface UpdateProductInput extends Partial<CreateProductInput> {
@@ -314,7 +325,7 @@ export interface ProductComponent {
   created_at: string;
   updated_at: string;
   // Joined data
-  component?: Product;
+  component?: Product | undefined;
 }
 
 // Client entitlement (session package)
@@ -339,9 +350,9 @@ export interface ClientEntitlement {
   created_at: string;
   updated_at: string;
   // Joined data
-  product?: Product;
-  contact?: { id: string; name: string };
-  company?: { id: string; name: string };
+  product?: Product | undefined;
+  contact?: { id: string; name: string } | undefined;
+  company?: { id: string; name: string } | undefined;
 }
 
 // Session consumption
@@ -391,8 +402,8 @@ export interface ProductProgression {
   created_at: string;
   updated_at: string;
   // Joined data
-  from_product?: Product;
-  to_product?: Product;
+  from_product?: Product | undefined;
+  to_product?: Product | undefined;
 }
 
 // Product image
@@ -408,7 +419,7 @@ export interface ProductImage {
   is_ai_generated: boolean;
   ai_prompt: string | null;
   position: number;
-  is_cover?: boolean;
+  is_cover?: boolean | undefined;
   created_at: string;
 }
 

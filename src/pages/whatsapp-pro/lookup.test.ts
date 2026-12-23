@@ -24,7 +24,7 @@ function mockClient() {
   const from = vi.fn((table: string) => {
     const chain: Record<string, ReturnType<typeof vi.fn>> = {};
     for (const method of ["select", "eq", "is", "or", "in", "limit", "order"]) chain[method] = vi.fn(() => chain);
-    chain.abortSignal = vi.fn(() => Promise.resolve({ data: [], error: null }));
+    chain["abortSignal"] = vi.fn(() => Promise.resolve({ data: [], error: null }));
     chains[table] = chain;
     return chain;
   });
@@ -38,16 +38,16 @@ describe("consulta somente leitura", () => {
     await queryLookup(client, "workspace-atual", "912345678", signal);
     expect(from.mock.calls).toEqual([["contacts"], ["leads"]]);
     for (const table of ["contacts", "leads"]) {
-      expect(chains[table].eq).toHaveBeenCalledWith("workspace_id", "workspace-atual");
-      expect(chains[table].limit).toHaveBeenCalledWith(20);
-      expect(chains[table].abortSignal).toHaveBeenCalledWith(signal);
-      expect(chains[table].is).toHaveBeenCalledWith("archived_at", null);
+      expect(chains[table]!["eq"]).toHaveBeenCalledWith("workspace_id", "workspace-atual");
+      expect(chains[table]!["limit"]).toHaveBeenCalledWith(20);
+      expect(chains[table]!["abortSignal"]).toHaveBeenCalledWith(signal);
+      expect(chains[table]!["is"]).toHaveBeenCalledWith("archived_at", null);
     }
-    expect(chains.contacts.is).toHaveBeenCalledWith("deleted_at", null);
-    expect(chains.contacts.or).toHaveBeenCalledWith("phone.in.(+351912345678,00351912345678,351912345678,912345678),whatsapp_number.in.(+351912345678,00351912345678,351912345678,912345678)");
-    expect(chains.leads.in).toHaveBeenCalledWith("phone", ["+351912345678", "00351912345678", "351912345678", "912345678"]);
-    expect(chains.contacts.select).toHaveBeenCalledWith("id,workspace_id,name,phone,whatsapp_number,company");
-    expect(chains.leads.select).toHaveBeenCalledWith("id,workspace_id,name,phone,status");
+    expect(chains["contacts"]!["is"]).toHaveBeenCalledWith("deleted_at", null);
+    expect(chains["contacts"]!["or"]).toHaveBeenCalledWith("phone.in.(+351912345678,00351912345678,351912345678,912345678),whatsapp_number.in.(+351912345678,00351912345678,351912345678,912345678)");
+    expect(chains["leads"]!["in"]).toHaveBeenCalledWith("phone", ["+351912345678", "00351912345678", "351912345678", "912345678"]);
+    expect(chains["contacts"]!["select"]).toHaveBeenCalledWith("id,workspace_id,name,phone,whatsapp_number,company");
+    expect(chains["leads"]!["select"]).toHaveBeenCalledWith("id,workspace_id,name,phone,status");
   });
   it("não consulta sem workspace ou com telefone inválido", async () => {
     const { client, from } = mockClient();

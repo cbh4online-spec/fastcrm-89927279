@@ -3,7 +3,7 @@ import type { LifecycleStageCounts, LifecycleMetrics } from "@/hooks/useCustomer
 
 interface LifecycleKPIsProps {
   data: LifecycleStageCounts[];
-  metrics?: LifecycleMetrics;
+  metrics?: LifecycleMetrics | undefined;
 }
 
 export function LifecycleKPIs({ data, metrics }: LifecycleKPIsProps) {

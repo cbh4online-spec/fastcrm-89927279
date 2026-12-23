@@ -5,7 +5,7 @@ export interface CategorySuggestion {
   name: string;
   description: string;
   color: string;
-  imageBase64?: string;
+  imageBase64?: string | undefined;
 }
 
 export interface CategoryDetailsResult {
@@ -20,7 +20,7 @@ export function useCategoryAIAssistant() {
       existingCategories,
     }: {
       theme: string;
-      existingCategories?: string[];
+      existingCategories?: string[] | undefined;
     }): Promise<CategorySuggestion> => {
       const { data, error } = await supabase.functions.invoke("ai-product-assistant", {
         body: {
@@ -42,7 +42,7 @@ export function useCategoryAIAssistant() {
       description,
     }: {
       categoryName: string;
-      description?: string;
+      description?: string | undefined;
     }): Promise<{ imageBase64: string }> => {
       const { data, error } = await supabase.functions.invoke("ai-product-assistant", {
         body: {

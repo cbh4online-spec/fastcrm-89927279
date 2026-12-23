@@ -212,7 +212,7 @@ export function TwilioConnectionCard() {
         <div className="pt-2 border-t">
           <p className="text-xs text-muted-foreground">
             Configure o webhook de entrada no painel Twilio apontando para a edge function{" "}
-            <code className="px-1 py-0.5 rounded bg-muted text-[10px] font-mono">
+            <code className="px-1 py-0.5 rounded-xs bg-muted text-[10px] font-mono">
               twilio-webhook
             </code>
             .

@@ -155,20 +155,20 @@ export function useCreateHREmployee() {
   return useMutation({
     mutationFn: async (values: {
       full_name: string;
-      email?: string | null;
-      phone?: string | null;
-      department_id?: string | null;
-      position_id?: string | null;
-      manager_id?: string | null;
-      contract_type?: string | null;
-      contract_type_id?: string | null;
-      employee_number?: string | null;
-      start_date?: string | null;
-      end_date?: string | null;
-      status?: string;
-      weekly_hours?: number;
-      notes?: string | null;
-      job_title?: string | null;
+      email?: string | null | undefined;
+      phone?: string | null | undefined;
+      department_id?: string | null | undefined;
+      position_id?: string | null | undefined;
+      manager_id?: string | null | undefined;
+      contract_type?: string | null | undefined;
+      contract_type_id?: string | null | undefined;
+      employee_number?: string | null | undefined;
+      start_date?: string | null | undefined;
+      end_date?: string | null | undefined;
+      status?: string | undefined;
+      weekly_hours?: number | undefined;
+      notes?: string | null | undefined;
+      job_title?: string | null | undefined;
     }) => {
       const { error } = await supabase
         .from("hr_employees")
@@ -177,7 +177,7 @@ export function useCreateHREmployee() {
           workspace_id: wsId!,
           status: values.status || "active",
           weekly_hours: values.weekly_hours || 40,
-        });
+        } as never);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -194,26 +194,26 @@ export function useUpdateHREmployee() {
   return useMutation({
     mutationFn: async ({ id, ...values }: {
       id: string;
-      full_name?: string;
-      email?: string | null;
-      phone?: string | null;
-      avatar_url?: string | null;
-      department_id?: string | null;
-      position_id?: string | null;
-      manager_id?: string | null;
-      contract_type?: string | null;
-      contract_type_id?: string | null;
-      employee_number?: string | null;
-      start_date?: string | null;
-      end_date?: string | null;
-      status?: string;
-      weekly_hours?: number;
-      notes?: string | null;
-      job_title?: string | null;
+      full_name?: string | undefined;
+      email?: string | null | undefined;
+      phone?: string | null | undefined;
+      avatar_url?: string | null | undefined;
+      department_id?: string | null | undefined;
+      position_id?: string | null | undefined;
+      manager_id?: string | null | undefined;
+      contract_type?: string | null | undefined;
+      contract_type_id?: string | null | undefined;
+      employee_number?: string | null | undefined;
+      start_date?: string | null | undefined;
+      end_date?: string | null | undefined;
+      status?: string | undefined;
+      weekly_hours?: number | undefined;
+      notes?: string | null | undefined;
+      job_title?: string | null | undefined;
     }) => {
       const { error } = await supabase
         .from("hr_employees")
-        .update(values)
+        .update(values as never)
         .eq("id", id);
       if (error) throw error;
     },

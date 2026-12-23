@@ -5,7 +5,7 @@ import { ActivityProfileType } from "@/types/activityProfile";
 
 interface ActivityProfileStepProps {
   value: ActivityProfileType | undefined;
-  suggestedProfile?: ActivityProfileType;
+  suggestedProfile?: ActivityProfileType | undefined;
   onChange: (value: ActivityProfileType) => void;
   onNext: () => void;
   onBack: () => void;

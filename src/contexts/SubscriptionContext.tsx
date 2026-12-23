@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
+import React, { createContext, useContext, useCallback, ReactNode } from "react";
 import { useWorkspace } from "./WorkspaceContext";
 import { useWorkspaceInstance } from "./WorkspaceInstanceContext";
 import { useAuth } from "./AuthContext";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
 
 // Plan definitions
 export type SubscriptionPlan = "starter" | "growth" | "scale";
@@ -152,52 +153,53 @@ const SubscriptionContext = createContext<SubscriptionContextType | undefined>(u
 
 export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const { currentWorkspace } = useWorkspace();
-  const { workspaceClient } = useWorkspaceInstance();
+  const { workspaceClient, isLoading: instanceLoading } = useWorkspaceInstance();
   const { user, session } = useAuth();
   
-  const [state, setState] = useState<SubscriptionState>({
-    plan: "starter",
-    limits: STARTER_LIMITS,
-    subscribed: false,
-    subscriptionEnd: null,
-    cancelAtPeriodEnd: false,
-    isLoading: true,
-    error: null,
+  const enabled = !!currentWorkspace?.id && !!session?.access_token && !instanceLoading;
+  const subscriptionQuery = useQuery({
+    queryKey: ["workspace-subscription", user?.id, currentWorkspace?.id],
+    enabled,
+    staleTime: 55_000,
+    refetchInterval: enabled ? 60_000 : false,
+    refetchOnWindowFocus: false,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const timeout = new AbortController();
+      const abort = () => timeout.abort();
+      signal.addEventListener("abort", abort, { once: true });
+      if (signal.aborted) abort();
+      const timer = setTimeout(abort, 20_000);
+      try {
+        const { data, error } = await workspaceClient.functions.invoke("check-subscription", {
+          body: { workspaceId: currentWorkspace!.id },
+          signal: timeout.signal,
+        });
+        if (error) throw error;
+        // A temporary service failure is not evidence of a downgrade.
+        if (!data || data.internal_error || data.error) {
+          throw new Error("Não foi possível verificar a subscrição. Tente novamente.");
+        }
+        return data;
+      } finally {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", abort);
+      }
+    },
   });
-
+  const data = enabled ? subscriptionQuery.data : undefined;
+  const state: SubscriptionState = {
+    plan: data?.plan || "starter",
+    limits: data?.limits || STARTER_LIMITS,
+    subscribed: data?.subscribed || false,
+    subscriptionEnd: data?.subscription_end || null,
+    cancelAtPeriodEnd: data?.cancel_at_period_end || false,
+    isLoading: instanceLoading || (enabled && subscriptionQuery.isLoading),
+    error: subscriptionQuery.error ? "Não foi possível verificar a subscrição. Tente novamente." : null,
+  };
   const checkSubscription = useCallback(async () => {
-    if (!currentWorkspace?.id || !session?.access_token) {
-      setState(prev => ({ ...prev, isLoading: false }));
-      return;
-    }
-
-    try {
-      setState(prev => ({ ...prev, isLoading: true, error: null }));
-
-      const { data, error } = await workspaceClient.functions.invoke("check-subscription", {
-        body: { workspaceId: currentWorkspace.id },
-      });
-
-      if (error) throw error;
-
-      setState({
-        plan: data.plan || "starter",
-        limits: data.limits || STARTER_LIMITS,
-        subscribed: data.subscribed || false,
-        subscriptionEnd: data.subscription_end || null,
-        cancelAtPeriodEnd: data.cancel_at_period_end || false,
-        isLoading: false,
-        error: null,
-      });
-    } catch (error) {
-      console.error("Error checking subscription:", error);
-      setState(prev => ({
-        ...prev,
-        isLoading: false,
-        error: error instanceof Error ? error.message : "Failed to check subscription",
-      }));
-    }
-  }, [currentWorkspace?.id, session?.access_token, workspaceClient]);
+    if (enabled) await subscriptionQuery.refetch({ cancelRefetch: false });
+  }, [enabled, subscriptionQuery.refetch]);
 
   const createCheckout = useCallback(async (plan: SubscriptionPlan) => {
     if (!currentWorkspace?.id || plan === "starter") return;
@@ -243,17 +245,6 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     const planInfo = PLAN_INFO[requiredPlan];
     return `This feature requires the ${planInfo.name} plan or higher.`;
   }, []);
-
-  // Check subscription on mount and when workspace changes
-  useEffect(() => {
-    checkSubscription();
-  }, [checkSubscription]);
-
-  // Periodic check every minute
-  useEffect(() => {
-    const interval = setInterval(checkSubscription, 60000);
-    return () => clearInterval(interval);
-  }, [checkSubscription]);
 
   return (
     <SubscriptionContext.Provider

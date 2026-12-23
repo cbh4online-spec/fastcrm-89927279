@@ -32,7 +32,7 @@ export function useBgiInsights(period: BgiPeriod, periodStart: string | undefine
       if (!wsId) throw new Error("Workspace não encontrado");
       const { data, error } = await supabase.functions.invoke("bgi-insights", { body: { workspaceId: wsId, period, anchor } });
       if (error) {
-        const ctx = (error as { context?: Response }).context;
+        const ctx = (error as { context?: Response | undefined }).context;
         const body = ctx && typeof ctx.json === "function" ? await ctx.json().catch(() => null) : null;
         throw new Error(body?.message ?? "Não foi possível gerar a análise");
       }

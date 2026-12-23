@@ -23,7 +23,7 @@ type TransactionRow = {
   amount_total: number;
   status: string;
   created_at: string;
-  c2c_listings?: { title?: string | null } | null;
+  c2c_listings?: { title?: string | null | undefined } | null | undefined;
 };
 
 const statusVariant: Record<string, "default" | "secondary" | "outline"> = {
@@ -176,7 +176,7 @@ export default function C2CClientsManagement() {
                             <img src={buyer.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover" />
                           ) : (
                             <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs font-medium">
-                              {(buyer.display_name || "?")[0].toUpperCase()}
+                              {(buyer.display_name || "?")[0]!.toUpperCase()}
                             </div>
                           )}
                           <div>

@@ -73,16 +73,16 @@ export function useUpdateRoutingRule() {
   return useMutation({
     mutationFn: async ({ id, ...updates }: Partial<LeadRoutingRule> & { id: string }) => {
       const updatePayload: Record<string, any> = { updated_at: new Date().toISOString() };
-      if (updates.name !== undefined) updatePayload.name = updates.name;
-      if (updates.score_min !== undefined) updatePayload.score_min = updates.score_min;
-      if (updates.score_max !== undefined) updatePayload.score_max = updates.score_max;
-      if (updates.action_type !== undefined) updatePayload.action_type = updates.action_type;
-      if (updates.action_config !== undefined) updatePayload.action_config = updates.action_config;
-      if (updates.priority !== undefined) updatePayload.priority = updates.priority;
-      if (updates.is_active !== undefined) updatePayload.is_active = updates.is_active;
+      if (updates.name !== undefined) updatePayload["name"] = updates.name;
+      if (updates.score_min !== undefined) updatePayload["score_min"] = updates.score_min;
+      if (updates.score_max !== undefined) updatePayload["score_max"] = updates.score_max;
+      if (updates.action_type !== undefined) updatePayload["action_type"] = updates.action_type;
+      if (updates.action_config !== undefined) updatePayload["action_config"] = updates.action_config;
+      if (updates.priority !== undefined) updatePayload["priority"] = updates.priority;
+      if (updates.is_active !== undefined) updatePayload["is_active"] = updates.is_active;
       const { data, error } = await supabase
         .from("lead_routing_rules")
-        .update(updatePayload)
+        .update(updatePayload as never)
         .eq("id", id)
         .select()
         .single();

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 interface AccountBriefCorporateDataProps {
   accountId: string;
-  accountNif?: string | null;
+  accountNif?: string | null | undefined;
 }
 
 function formatCurrency(value: number | null): string {
@@ -152,9 +152,9 @@ export function AccountBriefCorporateData({ accountId, accountNif }: AccountBrie
                       return (
                         <div key={i} className="flex items-center gap-3 text-sm">
                           <span className="w-12 text-muted-foreground font-mono text-xs">{r.year}</span>
-                          <div className="flex-1 h-6 bg-muted/30 rounded relative overflow-hidden">
+                          <div className="flex-1 h-6 bg-muted/30 rounded-xs relative overflow-hidden">
                             <div
-                              className="h-full bg-indigo-500/20 rounded"
+                              className="h-full bg-indigo-500/20 rounded-xs"
                               style={{ width: `${Math.max(widthPercent, 5)}%` }}
                             />
                             <span className="absolute inset-0 flex items-center px-2 text-xs font-medium">

@@ -112,12 +112,12 @@ export function AIProviderSettings() {
       if (existing) {
         await supabase
           .from("admin_settings")
-          .update({ value, description: "AI Provider configuration" })
+          .update({ value: value as never, description: "AI Provider configuration" })
           .eq("key", "ai_provider_config");
       } else {
         await supabase
           .from("admin_settings")
-          .insert({ key: "ai_provider_config", value, description: "AI Provider configuration" });
+          .insert({ key: "ai_provider_config", value: value as never, description: "AI Provider configuration" });
       }
 
       toast.success("Configuração de IA guardada");

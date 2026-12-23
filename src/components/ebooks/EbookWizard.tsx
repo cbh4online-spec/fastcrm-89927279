@@ -248,7 +248,7 @@ export function EbookWizard({ onComplete, onCancel }: Props) {
                 <Icon className="h-3.5 w-3.5" />
                 {s.label}
               </button>
-              {i < steps.length - 1 && <div className={cn("w-6 h-0.5 rounded", i < step ? "bg-primary" : "bg-border")} />}
+              {i < steps.length - 1 && <div className={cn("w-6 h-0.5 rounded-xs", i < step ? "bg-primary" : "bg-border")} />}
             </div>
           );
         })}

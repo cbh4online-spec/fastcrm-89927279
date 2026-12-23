@@ -12,8 +12,8 @@ import {
 } from '@/types/emailBuilder';
 
 interface UseEmailBuilderOptions {
-  initialDesign?: EmailDesign;
-  onChange?: (design: EmailDesign) => void;
+  initialDesign?: EmailDesign | undefined;
+  onChange?: ((design: EmailDesign) => void) | undefined;
 }
 
 export function useEmailBuilder(options: UseEmailBuilderOptions = {}) {
@@ -91,7 +91,7 @@ export function useEmailBuilder(options: UseEmailBuilderOptions = {}) {
       if (newIndex < 0 || newIndex >= prev.blocks.length) return prev;
       
       const newBlocks = [...prev.blocks];
-      [newBlocks[index], newBlocks[newIndex]] = [newBlocks[newIndex], newBlocks[index]];
+      [newBlocks[index], newBlocks[newIndex]] = [newBlocks[newIndex]!, newBlocks[index]!];
       
       const newDesign = { ...prev, blocks: newBlocks };
       options.onChange?.(newDesign);
@@ -108,7 +108,7 @@ export function useEmailBuilder(options: UseEmailBuilderOptions = {}) {
       
       const newBlocks = [...prev.blocks];
       const [removed] = newBlocks.splice(fromIndex, 1);
-      newBlocks.splice(toIndex, 0, removed);
+      newBlocks.splice(toIndex, 0, removed!);
       
       const newDesign = { ...prev, blocks: newBlocks };
       options.onChange?.(newDesign);

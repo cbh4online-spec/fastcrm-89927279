@@ -317,7 +317,7 @@ export default function ReportsConsumption() {
                   <Skeleton className="h-[250px]" />
                 ) : (
                   <ResponsiveContainer width="100%" height={250}>
-                    <BarChart data={forecast}>
+                    <BarChart data={(forecast)!}>
                       <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                       <XAxis dataKey="period" className="text-xs" />
                       <YAxis className="text-xs" />
@@ -373,7 +373,7 @@ export default function ReportsConsumption() {
                   <div className="space-y-4">
                     {filteredProducts.map((product, i) => (
                       <div key={i} className="flex items-center gap-4 p-3 rounded-lg hover:bg-muted/50 transition-colors">
-                        <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                           <Package className="w-5 h-5 text-primary" />
                         </div>
                         <div className="flex-1 min-w-0">

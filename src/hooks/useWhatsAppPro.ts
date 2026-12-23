@@ -23,7 +23,7 @@ export function useWhatsAppProviderInstance() {
         .order("created_at", { ascending: true })
         .limit(1)
         .maybeSingle();
-      if (error && (error as { code?: string }).code !== "PGRST116") throw error;
+      if (error && (error as { code?: string | undefined }).code !== "PGRST116") throw error;
       return (data ?? null) as {
         id: string;
         workspace_id: string;
@@ -98,7 +98,7 @@ export function useWhatsAppProSend() {
 /**
  * Histórico de produtos partilhados por WhatsApp.
  */
-export function useWhatsAppProductShares(opts?: { contactId?: string; limit?: number }) {
+export function useWhatsAppProductShares(opts?: { contactId?: string | undefined; limit?: number | undefined }) {
   const { currentWorkspace } = useWorkspace();
   return useQuery({
     queryKey: ["whatsapp-product-shares", currentWorkspace?.id, opts?.contactId, opts?.limit],
@@ -164,6 +164,18 @@ export function useWhatsAppProTemplates() {
 /**
  * Eventos WhatsApp Pro recentes (timeline operacional).
  */
+export interface WhatsAppProEvent {
+  id: string;
+  event_type: string;
+  entity_type: string | null;
+  entity_id: string | null;
+  conversation_id: string | null;
+  contact_id: string | null;
+  payload: unknown;
+  created_at: string;
+  created_by: string | null;
+}
+
 export function useWhatsAppProEvents(limit = 50) {
   const { currentWorkspace } = useWorkspace();
   return useQuery({
@@ -177,7 +189,8 @@ export function useWhatsAppProEvents(limit = 50) {
         .order("created_at", { ascending: false })
         .limit(limit);
       if (error) throw error;
-      return data ?? [];
+      // A tabela não está nos tipos gerados: o tipo da linha é explícito para não depender da versão do supabase-js.
+      return (data ?? []) as unknown as WhatsAppProEvent[];
     },
     enabled: !!currentWorkspace,
   });
@@ -192,10 +205,10 @@ export function useRegisterWhatsAppProductShare() {
   return useMutation({
     mutationFn: async (input: {
       productId: string;
-      contactId?: string | null;
-      conversationId?: string | null;
-      messageId?: string | null;
-      providerMessageId?: string | null;
+      contactId?: string | null | undefined;
+      conversationId?: string | null | undefined;
+      messageId?: string | null | undefined;
+      providerMessageId?: string | null | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data: userRes } = await supabase.auth.getUser();

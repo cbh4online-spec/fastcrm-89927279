@@ -3,10 +3,10 @@ import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface CSATWidgetProps {
-  rating?: number | null;
-  onChange?: (rating: number) => void;
-  readOnly?: boolean;
-  size?: "sm" | "md";
+  rating?: number | null | undefined;
+  onChange?: ((rating: number) => void) | undefined;
+  readOnly?: boolean | undefined;
+  size?: "sm" | "md" | undefined;
 }
 
 export function CSATWidget({ rating, onChange, readOnly = false, size = "sm" }: CSATWidgetProps) {

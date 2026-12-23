@@ -3,13 +3,13 @@ import { cn } from "@/lib/utils";
 
 interface IXSectionProps {
   title: string;
-  subtitle?: string;
-  actions?: ReactNode;
+  subtitle?: string | undefined;
+  actions?: ReactNode | undefined;
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
   /** Renderiza o conteúdo sem o "cartão" branco interior — útil para blocos que já têm a sua própria moldura. */
-  bare?: boolean;
-  id?: string;
+  bare?: boolean | undefined;
+  id?: string | undefined;
 }
 
 /**
@@ -44,7 +44,7 @@ export function IXSection({
       {bare ? (
         <div>{children}</div>
       ) : (
-        <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-5 sm:p-6">
+        <div className="rounded-2xl border border-border/60 bg-card shadow-xs p-5 sm:p-6">
           {children}
         </div>
       )}

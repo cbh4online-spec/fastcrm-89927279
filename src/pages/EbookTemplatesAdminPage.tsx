@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Loader2, Search, Copy, Eye, EyeOff, ArrowLeft, LayoutGrid } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { CATEGORY_LABELS } from "@/types/ebook-templates";
 import type { EbookTemplate } from "@/types/ebook-templates";
 import { TemplatePreviewModal } from "@/components/ebooks/templates/TemplatePreviewModal";

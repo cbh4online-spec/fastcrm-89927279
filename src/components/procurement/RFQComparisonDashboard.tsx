@@ -297,7 +297,7 @@ export default function RFQComparisonDashboard({ quotes, items, supplierIds, sup
 
                     return (
                       <TableCell key={sid} className="text-center">
-                        <div className={`space-y-1 rounded p-1.5 ${isBest ? "bg-green-50 dark:bg-green-950/40" : isWorst ? "bg-red-50 dark:bg-red-950/30" : ""}`}>
+                        <div className={`space-y-1 rounded-xs p-1.5 ${isBest ? "bg-green-50 dark:bg-green-950/40" : isWorst ? "bg-red-50 dark:bg-red-950/30" : ""}`}>
                           <div className="font-medium">{formatCurrency(finalPrice)}</div>
                           {discount > 0 && <div className="text-xs text-muted-foreground">-{discount}%</div>}
                           {q.lead_time_days && <div className="text-xs text-muted-foreground">{q.lead_time_days}d</div>}

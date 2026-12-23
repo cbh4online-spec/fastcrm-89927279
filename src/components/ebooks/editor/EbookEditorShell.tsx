@@ -114,7 +114,7 @@ export function EbookEditorShell({ ebookId, onBack }: EbookEditorShellProps) {
     [gs.headingFont, gs.bodyFont].forEach((f: string) => {
       if (f) {
         const match = f.match(/'([^']+)'/);
-        if (match) fonts.add(match[1]);
+        if (match) fonts.add(match[1]!);
       }
     });
     if (fonts.size === 0) return;
@@ -217,7 +217,7 @@ export function EbookEditorShell({ ebookId, onBack }: EbookEditorShellProps) {
     const newIdx = direction === 'up' ? idx - 1 : idx + 1;
     if (newIdx < 0 || newIdx >= ebook.chapters.length) return;
     const updated = [...ebook.chapters];
-    [updated[idx], updated[newIdx]] = [updated[newIdx], updated[idx]];
+    [updated[idx], updated[newIdx]] = [updated[newIdx]!, updated[idx]!];
     saveChapters(updated);
   };
 
@@ -231,7 +231,7 @@ export function EbookEditorShell({ ebookId, onBack }: EbookEditorShellProps) {
     if (dragSourceIndex === targetIndex) return;
     const updated = [...ebook.chapters];
     const [moved] = updated.splice(dragSourceIndex, 1);
-    updated.splice(targetIndex, 0, moved);
+    updated.splice(targetIndex, 0, moved!);
     saveChapters(updated);
     setDragSourceIndex(null); setDragOverIndex(null);
   };

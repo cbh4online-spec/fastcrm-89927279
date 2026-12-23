@@ -65,11 +65,11 @@ interface EmailCanvasProps {
   onReorderBlocks: (fromIndex: number, toIndex: number) => void;
   draggedBlockType: EmailBlockType | null;
   onDropNewBlock: (type: EmailBlockType, index: number) => void;
-  onUpdateBlock?: (blockId: string, updates: Partial<EmailBlock>) => void;
-  onOpenImageUploader?: (blockId: string) => void;
+  onUpdateBlock?: ((blockId: string, updates: Partial<EmailBlock>) => void) | undefined;
+  onOpenImageUploader?: ((blockId: string) => void) | undefined;
 }
 
-const BLOCK_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const BLOCK_ICONS: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   text: Type,
   image: Image,
   button: MousePointer,
@@ -218,8 +218,8 @@ export function EmailCanvas({
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(content.html) }}
             />
             {isSelected && (
-              <div className="absolute inset-0 flex items-center justify-center bg-primary/5 rounded opacity-0 group-hover/text:opacity-100 transition-opacity pointer-events-none">
-                <span className="text-xs text-primary font-medium px-2 py-1 bg-background rounded shadow-sm">
+              <div className="absolute inset-0 flex items-center justify-center bg-primary/5 rounded-xs opacity-0 group-hover/text:opacity-100 transition-opacity pointer-events-none">
+                <span className="text-xs text-primary font-medium px-2 py-1 bg-background rounded-xs shadow-xs">
                   Editar no painel →
                 </span>
               </div>
@@ -234,7 +234,7 @@ export function EmailCanvas({
           <img 
             src={content.src} 
             alt={content.alt} 
-            className="max-w-full h-auto rounded cursor-pointer"
+            className="max-w-full h-auto rounded-xs cursor-pointer"
             style={{ maxWidth: block.styles.maxWidth }}
             onClick={() => onOpenImageUploader?.(block.id)}
           />
@@ -287,7 +287,7 @@ export function EmailCanvas({
         const content = block.content as SpacerBlockContent;
         return (
           <div 
-            className="bg-muted/20 rounded flex items-center justify-center text-xs text-muted-foreground"
+            className="bg-muted/20 rounded-xs flex items-center justify-center text-xs text-muted-foreground"
             style={{ height: content.height }}
           >
             {content.height}
@@ -305,7 +305,7 @@ export function EmailCanvas({
                 className={cn(
                   "flex items-center justify-center transition-transform hover:scale-110",
                   content.iconStyle === 'circle' && 'rounded-full bg-muted p-2',
-                  content.iconStyle === 'square' && 'rounded bg-muted p-2',
+                  content.iconStyle === 'square' && 'rounded-xs bg-muted p-2',
                   content.iconStyle === 'rounded' && 'rounded-lg bg-muted p-2'
                 )}
                 style={{ fontSize: content.iconSize || '24px' }}
@@ -387,7 +387,7 @@ export function EmailCanvas({
     }
   };
 
-  const DropZone = ({ index, isFirst }: { index: number; isFirst?: boolean }) => (
+  const DropZone = ({ index, isFirst }: { index: number; isFirst?: boolean | undefined }) => (
     <div
       className={cn(
         "transition-all duration-200",

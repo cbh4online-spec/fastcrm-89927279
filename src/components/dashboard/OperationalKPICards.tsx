@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,9 +24,9 @@ interface KPICardProps {
   value: number | string;
   microcopy: string;
   icon: React.ElementType;
-  highlight?: boolean;
+  highlight?: boolean | undefined;
   route: string;
-  accentColor?: "default" | "destructive" | "warning" | "success";
+  accentColor?: "default" | "destructive" | "warning" | "success" | undefined;
 }
 
 function formatCurrency(value: number): string {

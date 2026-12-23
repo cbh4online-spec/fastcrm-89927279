@@ -1,4 +1,5 @@
 
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import {
   beginSearch, getSearchContext, prospectingCorsHeaders, searchJson,
   settleSearch, type SearchContext,
@@ -433,7 +434,7 @@ Deno.serve(async (req) => {
           };
           if (searchCountry) searchBody.country = searchCountry;
           
-          const response = await fetch("https://api.firecrawl.dev/v1/search", {
+          const response = await firecrawlFetch("/search", {
             method: "POST",
             headers: {
               Authorization: `Bearer ${FIRECRAWL_API_KEY}`,

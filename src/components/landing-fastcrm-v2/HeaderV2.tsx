@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -69,10 +69,10 @@ export function HeaderV2() {
               Entrar
             </Link>
             <Link
-              to={CTA.href}
+              to={CTA!.href}
               className="group relative inline-flex items-center gap-1.5 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_hsl(218_70%_14%/0.4)] transition-all hover:-translate-y-0.5 hover:bg-navy-900 hover:shadow-[0_12px_28px_-8px_hsl(218_100%_54%/0.5)] whitespace-nowrap"
             >
-              {CTA.label}
+              {CTA!.label}
               <span className="ml-0.5 transition-transform group-hover:translate-x-0.5">→</span>
             </Link>
           </div>
@@ -118,11 +118,11 @@ export function HeaderV2() {
                     Entrar
                   </Link>
                   <Link
-                    to={CTA.href}
+                    to={CTA!.href}
                     onClick={() => setMobileOpen(false)}
                     className="rounded-lg bg-navy px-3 py-2.5 text-center text-sm font-semibold text-white"
                   >
-                    Agendar demo
+                    {CTA!.label}
                   </Link>
                 </div>
               </div>

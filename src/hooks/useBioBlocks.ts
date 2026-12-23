@@ -45,8 +45,8 @@ export function useCreateBioBlock() {
     mutationFn: async (input: {
       bio_page_id: string;
       block_type: string;
-      content?: Record<string, any>;
-      order_index?: number;
+      content?: Record<string, any> | undefined;
+      order_index?: number | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data, error } = await supabase

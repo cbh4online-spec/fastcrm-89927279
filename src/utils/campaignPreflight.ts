@@ -7,7 +7,7 @@ export interface PreflightCheck {
   label: string;
   severity: PreflightSeverity;
   passed: boolean;
-  detail?: string;
+  detail?: string | undefined;
 }
 
 export interface PreflightResult {

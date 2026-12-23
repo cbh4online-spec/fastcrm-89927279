@@ -60,17 +60,17 @@ export type DiscountType = "none" | "fixed" | "percent";
 export interface FunnelDiscount {
   type: DiscountType;
   value: number;
-  label?: string | null;
+  label?: string | null | undefined;
 }
 
 export interface FunnelSettings {
-  products?: FunnelProduct[];
-  currency?: string;
-  price?: number;
-  countdown_seconds?: number | null;
-  scarcity_text?: string | null;
-  require_shipping?: boolean;
-  discount?: FunnelDiscount | null;
+  products?: FunnelProduct[] | undefined;
+  currency?: string | undefined;
+  price?: number | undefined;
+  countdown_seconds?: number | null | undefined;
+  scarcity_text?: string | null | undefined;
+  require_shipping?: boolean | undefined;
+  discount?: FunnelDiscount | null | undefined;
 }
 
 export interface NormalizedFunnelSettings {
@@ -118,8 +118,8 @@ export function readFunnelSettings(raw: any): NormalizedFunnelSettings {
 export interface ExtraLine {
   name: string;
   price: number;
-  quantity?: number;
-  tax_rate?: number;
+  quantity?: number | undefined;
+  tax_rate?: number | undefined;
 }
 
 export interface FunnelTotals {

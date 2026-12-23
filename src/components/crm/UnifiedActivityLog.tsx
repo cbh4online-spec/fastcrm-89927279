@@ -36,14 +36,14 @@ import { useCrmActivities, CrmActivity, ActivityType } from "@/hooks/useCrmActiv
 import { cn } from "@/lib/utils";
 
 interface Props {
-  leadId?: string;
-  opportunityId?: string;
-  conversationId?: string;
-  entityType?: "lead" | "opportunity" | "contact" | "company" | "conversation";
-  entityId?: string;
-  limit?: number;
-  className?: string;
-  compact?: boolean;
+  leadId?: string | undefined;
+  opportunityId?: string | undefined;
+  conversationId?: string | undefined;
+  entityType?: "lead" | "opportunity" | "contact" | "company" | "conversation" | undefined;
+  entityId?: string | undefined;
+  limit?: number | undefined;
+  className?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 const activityIcons: Record<ActivityType, typeof MessageSquare> = {
@@ -121,8 +121,8 @@ function getChannelBadge(channel: string | undefined) {
 }
 
 function getInvolvementBadge(metadata: Record<string, unknown>) {
-  const isAI = metadata?.ai_generated === true || metadata?.ai_assisted === true;
-  const isAutomation = metadata?.automation_rule_id != null;
+  const isAI = metadata?.["ai_generated"] === true || metadata?.["ai_assisted"] === true;
+  const isAutomation = metadata?.["automation_rule_id"] != null;
   
   if (isAI) {
     return (
@@ -218,9 +218,9 @@ export function UnifiedActivityLog({
             const colorClass = activityColors[activity.activity_type] || activityColors.custom;
             const isExpanded = expanded === activity.id;
             const metadata = (activity.metadata || {}) as Record<string, unknown>;
-            const channel = metadata?.channel as string | undefined;
-            const templateId = metadata?.template_id as string | undefined;
-            const templateName = metadata?.template_name as string | undefined;
+            const channel = metadata?.["channel"] as string | undefined;
+            const templateId = metadata?.["template_id"] as string | undefined;
+            const templateName = metadata?.["template_name"] as string | undefined;
 
             return (
               <div
@@ -250,7 +250,7 @@ export function UnifiedActivityLog({
                     <p className="text-sm font-medium text-foreground line-clamp-2 flex-1 min-w-0">
                       {activity.title}
                     </p>
-                    <div className="flex items-center gap-1 flex-shrink-0 flex-wrap">
+                    <div className="flex items-center gap-1 shrink-0 flex-wrap">
                       {getInvolvementBadge(metadata)}
                     </div>
                   </div>
@@ -324,7 +324,7 @@ export function UnifiedActivityLog({
                         <div>
                           <span className="text-muted-foreground">Origem:</span>
                           <span className="ml-1">
-                            {metadata?.ai_generated ? "AI" : metadata?.automation_rule_id ? "Automação" : "Manual"}
+                            {metadata?.["ai_generated"] ? "AI" : metadata?.["automation_rule_id"] ? "Automação" : "Manual"}
                           </span>
                         </div>
                         <div>

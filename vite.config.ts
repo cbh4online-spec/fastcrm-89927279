@@ -1,65 +1,31 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
-import path from "path";
-import { componentTagger } from "lovable-tagger";
+// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
+// or the app will break with duplicate plugins:
+//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
+//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
+//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
+// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
+// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
+// hosting already compresses at the edge.
+// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
-import { VitePWA } from "vite-plugin-pwa";
 
-// https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
-  build: {
-    // The app has thousands of modules. Calculating gzip sizes for every chunk
-    // can exhaust the memory available in Lovable's production builder.
-    reportCompressedSize: false,
+import { apiContractPlugin } from "./scripts/api-contract";
+
+export default defineConfig({
+  tanstackStart: {
+    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+    // nitro/vite builds from this
+    server: { entry: "server" },
   },
-  server: {
-    host: "0.0.0.0",
-    port: 8080,
-    strictPort: true,
-    hmr: {
-      overlay: false,
-      protocol: "wss",
-      clientPort: 443,
+  vite: {
+    // Keeps supabase/functions/mcp/index.ts generated from src/lib/mcp (the MCP server stays an edge function).
+    // apiContractPlugin gera o cliente da app móvel (expo/lib/api.gen.ts) a partir de src/routes/api/public.
+    plugins: [mcpPlugin(), apiContractPlugin()],
+    build: {
+      // The app has thousands of modules. Calculating gzip sizes for every chunk
+      // can exhaust the memory available in Lovable's production builder.
+      reportCompressedSize: false,
     },
   },
-  plugins: [
-    react(),
-    mode === "development" && componentTagger(),
-    mcpPlugin(),
-    VitePWA({
-      // A nova versão ativa-se logo que é instalada. Com "prompt" + skipWaiting
-      // false e sem aviso visível, clientes com um worker antigo ficavam presos
-      // ao HTML antigo (que referencia chunks já removidos) mesmo após reload.
-      registerType: "autoUpdate",
-      devOptions: {
-        enabled: false,
-      },
-      workbox: {
-        navigateFallbackDenylist: [/^\/~oauth/],
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-        // Apaga apenas caches de precache de versões anteriores (Cache Storage);
-        // carrinho e dados do cliente vivem em localStorage e não são tocados.
-        cleanupOutdatedCaches: true,
-        clientsClaim: true,
-        skipWaiting: true,
-      },
-      manifest: {
-        name: "FastCRM",
-        short_name: "FastCRM",
-        theme_color: "#0f172a",
-        background_color: "#ffffff",
-        display: "standalone",
-        icons: [
-          { src: "/pwa-192x192.png", sizes: "192x192", type: "image/png" },
-          { src: "/pwa-512x512.png", sizes: "512x512", type: "image/png" },
-        ],
-      },
-    }),
-  ].filter(Boolean),
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
-    dedupe: ["react", "react-dom", "react/jsx-runtime"],
-  },
-}));
+});

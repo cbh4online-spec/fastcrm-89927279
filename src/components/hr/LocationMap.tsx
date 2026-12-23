@@ -3,8 +3,8 @@ import { ExternalLink, MapPin } from "lucide-react";
 interface LocationMapProps {
   lat: number | null;
   lng: number | null;
-  address?: string | null;
-  label?: string;
+  address?: string | null | undefined;
+  label?: string | undefined;
 }
 
 export function LocationMap({ lat, lng, address, label = "Localização" }: LocationMapProps) {

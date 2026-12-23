@@ -59,8 +59,8 @@ export function useCreateTrafficAlertRule() {
       threshold_value: number;
       comparison_period_hours: number;
       comparison_type: string;
-      notify_email?: string;
-      cooldown_hours?: number;
+      notify_email?: string | undefined;
+      cooldown_hours?: number | undefined;
     }) => {
       const { data: userData } = await supabase.auth.getUser();
       const { error } = await (supabase as any)

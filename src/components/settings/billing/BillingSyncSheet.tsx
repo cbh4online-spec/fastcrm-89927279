@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { RefreshCw, CheckCircle2, AlertTriangle, Loader2, Clock } from "lucide-react";
 import { useBillingSyncRuns, useTriggerBillingSync } from "@/hooks/useBillingSync";
 import type { BillingIntegration } from "@/hooks/useBillingIntegrations";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 interface Props {
   integration: BillingIntegration | null;
@@ -115,7 +115,7 @@ export function BillingSyncSheet({ integration, open, onOpenChange }: Props) {
                     </span>
                   </div>
                   {r.error_message && (
-                    <div className="text-xs text-destructive bg-destructive/5 rounded p-2 mt-1">
+                    <div className="text-xs text-destructive bg-destructive/5 rounded-xs p-2 mt-1">
                       {r.error_message}
                     </div>
                   )}

@@ -11,17 +11,17 @@ export interface AdaptiveNavItem {
   name: string;
   href: string;
   icon: LucideIcon;
-  badgeKey?: string;
-  end?: boolean;
+  badgeKey?: string | undefined;
+  end?: boolean | undefined;
 }
 
 export interface AdaptiveNavSection {
   label: string;
   icon: LucideIcon;
-  collapsible?: boolean;
+  collapsible?: boolean | undefined;
   items: AdaptiveNavItem[];
-  minAge?: number;
-  maxAge?: number;
+  minAge?: number | undefined;
+  maxAge?: number | undefined;
 }
 
 export interface QuickAction {

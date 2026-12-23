@@ -28,9 +28,9 @@ export interface GooglePlaceEnrichmentData {
 
 export interface GooglePlacesSearchInput {
   companyName: string;
-  city?: string;
-  address?: string;
-  placeId?: string;
+  city?: string | undefined;
+  address?: string | undefined;
+  placeId?: string | undefined;
 }
 
 // Map of Google Places fields to company DB fields
@@ -38,7 +38,7 @@ export const GOOGLE_PLACES_FIELD_MAPPING: Record<string, {
   label: string;
   dbKey: string;
   category: "basic" | "location" | "reviews" | "operation" | "media";
-  isCritical?: boolean;
+  isCritical?: boolean | undefined;
 }> = {
   name: { label: "Nome", dbKey: "name", category: "basic", isCritical: true },
   phone: { label: "Telefone", dbKey: "phone", category: "basic" },
@@ -102,7 +102,7 @@ export function useGooglePlacesEnrichment() {
       if (results.length === 0) {
         toast.info("Nenhum resultado encontrado no Google Places");
       } else if (results.length === 1) {
-        setSelectedPlace(results[0]);
+        setSelectedPlace(results[0]!);
       }
 
       return results;

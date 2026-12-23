@@ -32,18 +32,18 @@ export interface WorkflowStep {
   type: WorkflowStepType;
   position: { x: number; y: number };
   data: {
-    trigger?: string;
-    trigger_config?: Record<string, unknown>;
-    action_type?: string;
-    action_config?: Record<string, unknown>;
+    trigger?: string | undefined;
+    trigger_config?: Record<string, unknown> | undefined;
+    action_type?: string | undefined;
+    action_config?: Record<string, unknown> | undefined;
     condition?: {
       field: string;
       operator: string;
       value: string | null;
-    };
-    delay?: WorkflowDelay;
-    branches?: WorkflowBranch[];
-    label?: string;
+    } | undefined;
+    delay?: WorkflowDelay | undefined;
+    branches?: WorkflowBranch[] | undefined;
+    label?: string | undefined;
   };
   nextStepId: string | null;
 }
@@ -81,7 +81,7 @@ export interface AutomationTemplate {
   category: "lead" | "sales" | "follow-up" | "financial" | "onboarding" | "reactivation";
   industry: IndustryType[];
   trigger: string;
-  trigger_config?: Record<string, unknown>;
+  trigger_config?: Record<string, unknown> | undefined;
   conditions: Array<{
     field_name: string;
     operator: string;
@@ -94,7 +94,7 @@ export interface AutomationTemplate {
   icon: string;
   color: string;
   popularity: number;
-  isNew?: boolean;
+  isNew?: boolean | undefined;
 }
 
 // Extended triggers
@@ -197,7 +197,7 @@ export interface TriggerCategory {
     value: ExtendedTrigger;
     label: string;
     description: string;
-    requiresConfig?: boolean;
+    requiresConfig?: boolean | undefined;
   }>;
 }
 
@@ -210,7 +210,7 @@ export interface ActionCategory {
     value: ExtendedAction;
     label: string;
     description: string;
-    requiresConfig?: boolean;
+    requiresConfig?: boolean | undefined;
   }>;
 }
 

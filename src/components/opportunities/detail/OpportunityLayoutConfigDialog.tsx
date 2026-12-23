@@ -61,7 +61,7 @@ function DraggableItem({
       onDrop={onDrop}
       onKeyDown={onKeyDown}
       className={cn(
-        "flex items-center gap-3 px-3 py-2 rounded-md border border-border/50 bg-card cursor-grab active:cursor-grabbing transition-all focus:outline-none focus:ring-2 focus:ring-ring",
+        "flex items-center gap-3 px-3 py-2 rounded-md border border-border/50 bg-card cursor-grab active:cursor-grabbing transition-all focus:outline-hidden focus:ring-2 focus:ring-ring",
         isDragOver && "border-primary/50 bg-primary/5",
         isGrabbed && "ring-2 ring-primary shadow-md bg-primary/5"
       )}
@@ -141,7 +141,7 @@ export function OpportunityLayoutConfigDialog({
         const newIdx = idx + dir;
         if (newIdx < 0 || newIdx >= list.length) return;
         const newList = [...list];
-        [newList[idx], newList[newIdx]] = [newList[newIdx], newList[idx]];
+        [newList[idx], newList[newIdx]] = [newList[newIdx]!, newList[idx]!];
         setList(newList);
         setLiveText(`Moved ${label} to position ${newIdx + 1} of ${list.length}`);
         // Re-focus the moved item after state update

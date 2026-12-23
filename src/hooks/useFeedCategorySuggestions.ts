@@ -9,7 +9,7 @@ export interface CategorySuggestionItem {
   subcategory: string;
   is_new_category: boolean;
   confidence: 'high' | 'medium' | 'low';
-  accepted?: boolean;
+  accepted?: boolean | undefined;
 }
 
 export function useFeedCategorySuggestions() {

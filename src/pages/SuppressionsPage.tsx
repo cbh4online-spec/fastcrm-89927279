@@ -118,7 +118,7 @@ export default function SuppressionsPage() {
       'Email,Motivo,Data',
       ...filtered.map(
         (s) =>
-          `${s.email},${REASON_LABELS[s.reason] || s.reason},${new Date(s.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", "")}`
+          `${s.email},${REASON_LABELS[s.reason] || s.reason},${new Date(s.created_at!).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", "")}`
       ),
     ].join('\n');
     const blob = new Blob([rows], { type: 'text/csv;charset=utf-8;' });
@@ -326,7 +326,7 @@ export default function SuppressionsPage() {
                     —
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                    {formatRelativeTime(s.created_at)}
+                    {formatRelativeTime(s.created_at!)}
                   </TableCell>
                   <TableCell className="text-right">
                     {s.reason === 'manual' ? (

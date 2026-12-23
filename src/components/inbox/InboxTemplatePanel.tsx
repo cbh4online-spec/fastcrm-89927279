@@ -77,17 +77,17 @@ interface InboxTemplatePanelProps {
   channel: string;
   messages: Message[];
   templateContext: VariableContext;
-  leadData?: LeadData;
-  leadId?: string;
-  opportunityData?: OpportunityData;
+  leadData?: LeadData | undefined;
+  leadId?: string | undefined;
+  opportunityData?: OpportunityData | undefined;
   onApply: (content: string, subject?: string) => void;
-  trigger?: React.ReactNode;
-  externalOpen?: boolean;
-  onExternalOpenChange?: (open: boolean) => void;
+  trigger?: React.ReactNode | undefined;
+  externalOpen?: boolean | undefined;
+  onExternalOpenChange?: ((open: boolean) => void) | undefined;
   /** Modelo de comunicação que o utilizador escolheu usar nesta conversa: o painel abre com ele preenchido. */
-  templateToOpenId?: string | null;
+  templateToOpenId?: string | null | undefined;
   /** Chamado depois de o pedido acima ser tratado (aberto ou não encontrado). */
-  onTemplateOpened?: () => void;
+  onTemplateOpened?: (() => void) | undefined;
 }
 
 const channelConfig: Record<string, { icon: React.ElementType; label: string; templateType: TemplateType }> = {
@@ -208,7 +208,7 @@ export function InboxTemplatePanel({
   };
 
   // Get channel config
-  const currentChannel = channelConfig[channel] || channelConfig.email;
+  const currentChannel = (channelConfig[channel] || channelConfig["email"])!;
 
   // Filter templates by channel
   const filteredTemplates = useMemo(() => {
@@ -216,7 +216,7 @@ export function InboxTemplatePanel({
     
     // 1. Templates from `templates` table
     let fromTemplates: Template[] = (templates || []).filter(t => {
-      if (t.type !== currentChannel.templateType && t.type !== "email") return false;
+      if (t.type !== currentChannel!.templateType && t.type !== "email") return false;
       if (query) {
         return (
           t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(query)) ||
@@ -253,7 +253,7 @@ export function InboxTemplatePanel({
     });
 
     return all;
-  }, [templates, commTemplates, currentChannel.templateType, searchQuery, favoriteIds, currentWorkspace?.id]);
+  }, [templates, commTemplates, currentChannel!.templateType, searchQuery, favoriteIds, currentWorkspace?.id]);
 
   // Get favorites
   const favoriteTemplates = useMemo(() => 
@@ -470,7 +470,7 @@ export function InboxTemplatePanel({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 flex-shrink-0"
+                  className="h-7 w-7 shrink-0"
                   onClick={(e) => {
                     e.stopPropagation();
                     toggleFavorite(template.id);
@@ -510,7 +510,7 @@ export function InboxTemplatePanel({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <currentChannel.icon className="w-5 h-5 text-primary" />
-              <SheetTitle>Templates de {currentChannel.label}</SheetTitle>
+              <SheetTitle>Templates de {currentChannel!.label}</SheetTitle>
             </div>
             <Button
               onClick={handleCreateTemplate}
@@ -602,7 +602,7 @@ export function InboxTemplatePanel({
                             <div className="flex items-center gap-1.5">
                               <span className="font-medium text-sm truncate block">{ct.name}</span>
                               {ct.isDynamic && (
-                                <Badge variant="outline" className="text-[10px] py-0 gap-0.5 flex-shrink-0">
+                                <Badge variant="outline" className="text-[10px] py-0 gap-0.5 shrink-0">
                                   <Zap className="h-2.5 w-2.5" />
                                   Dinâmico
                                 </Badge>
@@ -617,7 +617,7 @@ export function InboxTemplatePanel({
                               </Badge>
                             )}
                           </div>
-                          <Badge variant="secondary" className="text-[10px] py-0 flex-shrink-0">
+                          <Badge variant="secondary" className="text-[10px] py-0 shrink-0">
                             {ct.usageCount > 0 ? `${((ct.conversionCount || 0) / ct.usageCount * 100).toFixed(0)}%` : '0%'}
                           </Badge>
                         </div>

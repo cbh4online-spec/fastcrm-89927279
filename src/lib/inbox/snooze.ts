@@ -6,10 +6,10 @@
  * nesse momento; a regra aqui cobre o intervalo até a lista refrescar.
  */
 export interface SnoozableConversation {
-  snoozed_until?: string | null;
-  snoozed_at?: string | null;
-  last_message_at?: string | null;
-  last_message_direction?: string | null;
+  snoozed_until?: string | null | undefined;
+  snoozed_at?: string | null | undefined;
+  last_message_at?: string | null | undefined;
+  last_message_direction?: string | null | undefined;
 }
 
 const time = (value: string | null | undefined): number | null => {
@@ -32,7 +32,7 @@ export function isSnoozed(conversation: SnoozableConversation, now: Date): boole
 }
 
 /** A última mensagem é do cliente: a conversa está à espera de resposta. */
-export function isUnreplied(conversation: { last_message_direction?: string | null }): boolean {
+export function isUnreplied(conversation: { last_message_direction?: string | null | undefined }): boolean {
   return conversation.last_message_direction === "inbound";
 }
 

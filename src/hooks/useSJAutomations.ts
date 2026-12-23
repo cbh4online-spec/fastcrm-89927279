@@ -26,14 +26,14 @@ interface SJAutomationLog {
   automationId: string;
   automationName: string;
   profileId: string;
-  enrollmentId?: string;
+  enrollmentId?: string | undefined;
   triggerType: SJTriggerType;
   triggerData: Record<string, unknown>;
   actionsExecuted: Array<{
     type: SJActionType;
     success: boolean;
-    result?: Record<string, unknown>;
-    error?: string;
+    result?: Record<string, unknown> | undefined;
+    error?: string | undefined;
   }>;
   status: "success" | "partial" | "failed";
   executedAt: string;
@@ -184,21 +184,21 @@ export function useUpdateSJAutomation() {
       if (!workspaceClient) throw new Error("Workspace not available");
 
       const updateData: Record<string, unknown> = {};
-      if (updates.name !== undefined) updateData.name = updates.name;
+      if (updates.name !== undefined) updateData["name"] = updates.name;
       if (updates.description !== undefined)
-        updateData.description = updates.description;
+        updateData["description"] = updates.description;
       if (updates.triggerType !== undefined)
-        updateData.trigger_type = updates.triggerType;
+        updateData["trigger_type"] = updates.triggerType;
       if (updates.triggerConfig !== undefined)
-        updateData.trigger_config = updates.triggerConfig;
+        updateData["trigger_config"] = updates.triggerConfig;
       if (updates.conditions !== undefined)
-        updateData.conditions = updates.conditions;
-      if (updates.actions !== undefined) updateData.actions = updates.actions;
-      if (updates.isActive !== undefined) updateData.is_active = updates.isActive;
+        updateData["conditions"] = updates.conditions;
+      if (updates.actions !== undefined) updateData["actions"] = updates.actions;
+      if (updates.isActive !== undefined) updateData["is_active"] = updates.isActive;
 
       const { data, error } = await workspaceClient
         .from("sj_automations")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();

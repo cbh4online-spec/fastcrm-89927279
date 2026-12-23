@@ -68,9 +68,9 @@ export function VisionSprintTimeline({ visionId }: Props) {
         <Card className="border-dashed border-border/50"><CardContent className="p-8 text-center"><p className="text-sm text-muted-foreground">Ainda sem sprints. Cria o primeiro!</p></CardContent></Card>
       ) : (
         <div className="space-y-4">
-          {sprints.map((sprint) => {
-            const cfg = statusConfig[sprint.status] || statusConfig.planned;
-            const Icon = cfg.icon;
+          {sprints.map((sprint: any) => {
+            const cfg = statusConfig[sprint.status] || statusConfig["planned"];
+            const Icon = cfg!.icon;
             const m = (sprint.metrics as any) || { tasks_done: 0, tasks_total: 0, leads_generated: 0 };
             const progress = m.tasks_total > 0 ? Math.round((m.tasks_done / m.tasks_total) * 100) : 0;
 
@@ -79,7 +79,7 @@ export function VisionSprintTimeline({ visionId }: Props) {
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-3">
-                      <Icon className={`h-5 w-5 ${cfg.color}`} />
+                      <Icon className={`h-5 w-5 ${cfg!.color}`} />
                       <div>
                         <h3 className="text-sm font-semibold text-foreground">{sprint.title}</h3>
                         <p className="text-xs text-muted-foreground">{sprint.goal}</p>
@@ -92,7 +92,7 @@ export function VisionSprintTimeline({ visionId }: Props) {
                       {sprint.status === "active" && (
                         <Button variant="outline" size="sm" className="text-xs" onClick={() => updateSprint.mutate({ id: sprint.id, status: "completed", closed_at: new Date().toISOString() })}>Fechar</Button>
                       )}
-                      <Badge variant={sprint.status === "active" ? "default" : "outline"} className="text-xs">{cfg.label}</Badge>
+                      <Badge variant={sprint.status === "active" ? "default" : "outline"} className="text-xs">{cfg!.label}</Badge>
                     </div>
                   </div>
                   <div className="space-y-2">

@@ -89,8 +89,8 @@ export function ImportHistory() {
           <div className="space-y-3">
             {history.map((record) => {
               const TypeIcon = TYPE_ICONS[record.import_type] || FileSpreadsheet;
-              const statusConfig = STATUS_CONFIG[record.status] || STATUS_CONFIG.pending;
-              const StatusIcon = statusConfig.icon;
+              const statusConfig = STATUS_CONFIG[record.status] || STATUS_CONFIG["pending"];
+              const StatusIcon = statusConfig!.icon;
 
               return (
                 <div
@@ -145,10 +145,10 @@ export function ImportHistory() {
                     {/* Status */}
                     <Badge
                       variant="secondary"
-                      className={`${statusConfig.color} bg-transparent border-0`}
+                      className={`${statusConfig!.color} bg-transparent border-0`}
                     >
                       <StatusIcon className={`h-3 w-3 mr-1 ${record.status === 'processing' ? 'animate-spin' : ''}`} />
-                      {statusConfig.label}
+                      {statusConfig!.label}
                     </Badge>
                   </div>
                 </div>

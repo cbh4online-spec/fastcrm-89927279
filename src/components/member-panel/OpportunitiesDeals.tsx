@@ -15,11 +15,11 @@ import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { OpportunityAtRisk } from '@/hooks/useMemberPanel';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 
 interface OpportunitiesDealsProps {
   opportunities: OpportunityAtRisk[];
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 const formatCurrency = (value: number) => {
@@ -49,7 +49,7 @@ export function OpportunitiesDeals({
     return (
       <Card className="border-0 shadow-lg h-full">
         <CardHeader className="pb-2">
-          <div className="animate-pulse h-6 w-48 bg-muted rounded" />
+          <div className="animate-pulse h-6 w-48 bg-muted rounded-xs" />
         </CardHeader>
         <CardContent className="space-y-3">
           {[1, 2, 3].map(i => (
@@ -122,8 +122,8 @@ export function OpportunitiesDeals({
                     <div
                       className={cn(
                         "p-4 rounded-xl border transition-all hover:shadow-md hover:scale-[1.01]",
-                        colors.bg,
-                        colors.border
+                        colors!.bg,
+                        colors!.border
                       )}
                     >
                       <div className="flex items-start justify-between mb-2">

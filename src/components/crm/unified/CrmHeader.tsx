@@ -27,7 +27,7 @@ import { CrmAdvancedFilters, CrmFilters } from "./CrmAdvancedFilters";
 interface ColumnDef {
   key: string;
   label: string;
-  required?: boolean;
+  required?: boolean | undefined;
 }
 
 interface CrmHeaderProps {
@@ -39,8 +39,8 @@ interface CrmHeaderProps {
   selectedViewId: string | null;
   hasUnsavedChanges: boolean;
   filters: CrmFilters;
-  stages?: { id: string; name: string }[];
-  availableTags?: string[];
+  stages?: { id: string; name: string }[] | undefined;
+  availableTags?: string[] | undefined;
   onEntityChange: (entity: CrmEntityType) => void;
   onViewModeChange: (mode: CrmViewMode) => void;
   onSearchChange: (query: string) => void;

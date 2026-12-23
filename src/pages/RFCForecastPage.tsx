@@ -2,7 +2,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ArrowLeft, TrendingUp, TrendingDown, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -146,7 +146,7 @@ function RFCForecastPage() {
             <CardContent className="px-3 sm:px-6">
               <div className="space-y-2 max-h-[300px] overflow-y-auto">
                 {topDrivers.map((d: any) => (
-                  <div key={d.id} className="flex items-center justify-between gap-2 p-2 rounded bg-muted/20 cursor-pointer hover:bg-muted/40 active:scale-[0.98]" onClick={() => navigate(`/dashboard/opportunities/${d.opportunity_id}`)}>
+                  <div key={d.id} className="flex items-center justify-between gap-2 p-2 rounded-xs bg-muted/20 cursor-pointer hover:bg-muted/40 active:scale-[0.98]" onClick={() => navigate(`/dashboard/opportunities/${d.opportunity_id}`)}>
                     <p className="text-xs font-medium truncate flex-1 min-w-0">{d.opportunities?.title}</p>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-xs font-semibold">{formatCurrency(d.opportunities?.value || 0)}</span>
@@ -170,7 +170,7 @@ function RFCForecastPage() {
           <CardContent className="px-3 sm:px-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {topThreats.map((d: any) => (
-                <div key={d.id} className="flex items-center justify-between gap-2 p-2.5 sm:p-3 rounded bg-red-500/5 border border-red-500/10 cursor-pointer hover:bg-red-500/10 active:scale-[0.98]" onClick={() => navigate(`/dashboard/opportunities/${d.opportunity_id}`)}>
+                <div key={d.id} className="flex items-center justify-between gap-2 p-2.5 sm:p-3 rounded-xs bg-red-500/5 border border-red-500/10 cursor-pointer hover:bg-red-500/10 active:scale-[0.98]" onClick={() => navigate(`/dashboard/opportunities/${d.opportunity_id}`)}>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium truncate">{d.opportunities?.title}</p>
                     <p className="text-[10px] text-muted-foreground line-clamp-1">{d.recommended_action}</p>

@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useKBHelp, KBHelpArticle, KBHelpCategory } from "@/hooks/useKBHelp";
 import ReactMarkdown from "react-markdown";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 
 interface KnowledgeBaseHelpModalProps {
   open: boolean;
@@ -253,7 +253,7 @@ export function KnowledgeBaseHelpModal({ open, onOpenChange }: KnowledgeBaseHelp
                             .slice(0, 6)
                             .map((article) => {
                               const cat = categories.find((c) => c.slug === article!.category_slug);
-                              const typeInfo = TYPE_LABELS[article!.article_type] || TYPE_LABELS.guide;
+                              const typeInfo = TYPE_LABELS[article!.article_type] || TYPE_LABELS["guide"];
                               return (
                                 <button
                                   key={article!.id}
@@ -262,8 +262,8 @@ export function KnowledgeBaseHelpModal({ open, onOpenChange }: KnowledgeBaseHelp
                                 >
                                   <div className="flex items-center gap-1.5 mb-1">
                                     {cat && <span className="text-sm">{cat.icon}</span>}
-                                    <Badge variant="outline" className={`text-[9px] h-3.5 px-1 ${typeInfo.color}`}>
-                                      {typeInfo.label}
+                                    <Badge variant="outline" className={`text-[9px] h-3.5 px-1 ${typeInfo!.color}`}>
+                                      {typeInfo!.label}
                                     </Badge>
                                   </div>
                                   <h5 className="text-xs font-medium line-clamp-2 group-hover:text-primary transition-colors">
@@ -329,7 +329,7 @@ export function KnowledgeBaseHelpModal({ open, onOpenChange }: KnowledgeBaseHelp
                     )}
 
                     {aiAnswer && !isAiLoading && (
-                      <div className="rounded-xl border-2 border-primary/30 bg-gradient-to-br from-primary/5 via-primary/3 to-transparent p-5 space-y-3 shadow-sm">
+                      <div className="rounded-xl border-2 border-primary/30 bg-gradient-to-br from-primary/5 via-primary/3 to-transparent p-5 space-y-3 shadow-xs">
                         <div className="flex items-center gap-2">
                           <div className="h-6 w-6 rounded-md bg-primary/15 flex items-center justify-center">
                             <Sparkles className="h-3.5 w-3.5 text-primary" />
@@ -365,10 +365,10 @@ function ArticleCard({
   onClick,
 }: {
   article: KBHelpArticle;
-  category?: KBHelpCategory;
+  category?: KBHelpCategory | undefined;
   onClick: () => void;
 }) {
-  const typeInfo = TYPE_LABELS[article.article_type] || TYPE_LABELS.guide;
+  const typeInfo = TYPE_LABELS[article.article_type] || TYPE_LABELS["guide"];
 
   return (
     <button
@@ -383,7 +383,7 @@ function ArticleCard({
           </div>
           <p className="text-xs text-muted-foreground line-clamp-2">{article.summary}</p>
           <div className="flex items-center gap-2 mt-2">
-            <Badge variant="outline" className={`text-[10px] h-4 px-1.5 ${typeInfo.color}`}>{typeInfo.label}</Badge>
+            <Badge variant="outline" className={`text-[10px] h-4 px-1.5 ${typeInfo!.color}`}>{typeInfo!.label}</Badge>
             {article.tags.slice(0, 2).map((tag) => (
               <Badge key={tag} variant="secondary" className="text-[10px] h-4 px-1.5">{tag}</Badge>
             ))}
@@ -413,13 +413,13 @@ function ArticleView({
   article: KBHelpArticle;
   relatedArticles: KBHelpArticle[];
   userFeedback: { is_helpful: boolean } | null | undefined;
-  categoryTitle?: string;
+  categoryTitle?: string | undefined;
   onBack: () => void;
   onOpenArticle: (a: KBHelpArticle) => void;
   onSubmitFeedback: (isHelpful: boolean) => void;
   categories: KBHelpCategory[];
 }) {
-  const typeInfo = TYPE_LABELS[article.article_type] || TYPE_LABELS.guide;
+  const typeInfo = TYPE_LABELS[article.article_type] || TYPE_LABELS["guide"];
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
@@ -439,7 +439,7 @@ function ArticleView({
           <span className="text-xs font-medium truncate">{article.title}</span>
         </div>
         <div className="flex items-center gap-2 ml-auto shrink-0">
-          <Badge variant="outline" className={`text-[10px] h-4 px-1.5 ${typeInfo.color}`}>{typeInfo.label}</Badge>
+          <Badge variant="outline" className={`text-[10px] h-4 px-1.5 ${typeInfo!.color}`}>{typeInfo!.label}</Badge>
           <span className="text-[10px] text-muted-foreground">
             {new Date(article.updated_at).toLocaleDateString("pt-PT")}
           </span>
@@ -481,7 +481,7 @@ function ArticleView({
                       </pre>
                     );
                   }
-                  return <code className="bg-secondary text-foreground font-mono text-xs px-1.5 py-0.5 rounded">{children}</code>;
+                  return <code className="bg-secondary text-foreground font-mono text-xs px-1.5 py-0.5 rounded-xs">{children}</code>;
                 },
                 pre: ({ children }) => <>{children}</>,
                 hr: () => <hr className="my-4 border-border" />,
@@ -532,7 +532,7 @@ function ArticleView({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {relatedArticles.map((ra) => {
                   const raCat = categories.find((c) => c.slug === ra.category_slug);
-                  const raType = TYPE_LABELS[ra.article_type] || TYPE_LABELS.guide;
+                  const raType = TYPE_LABELS[ra.article_type] || TYPE_LABELS["guide"];
                   return (
                     <button
                       key={ra.id}
@@ -541,8 +541,8 @@ function ArticleView({
                     >
                       <div className="flex items-center gap-1.5 mb-1.5">
                         {raCat && <span className="text-xs">{raCat.icon}</span>}
-                        <Badge variant="outline" className={`text-[9px] h-3.5 px-1 ${raType.color}`}>
-                          {raType.label}
+                        <Badge variant="outline" className={`text-[9px] h-3.5 px-1 ${raType!.color}`}>
+                          {raType!.label}
                         </Badge>
                       </div>
                       <span className="text-xs font-medium line-clamp-2 group-hover:text-primary transition-colors">

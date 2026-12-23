@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -70,7 +70,7 @@ export default function OnboardingProjectDetailPage() {
               <div><div className="text-xs text-muted-foreground">Progresso interno</div><Progress value={internalProgress} /></div>
               <div className="flex gap-2 mt-1">
                 <Button size="sm" variant="outline" onClick={copyOnboardingLink}><Copy className="h-3 w-3 mr-1" /> Link cliente</Button>
-                <Select value={project.status} onValueChange={(v) => updateStatus.mutate({ id: project.id, status: v })}>
+                <Select value={project.status!} onValueChange={(v) => updateStatus.mutate({ id: project.id, status: v })}>
                   <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {["waiting_customer","in_progress","blocked","ready_for_setup","setup_in_progress","completed","cancelled"].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -116,7 +116,7 @@ export default function OnboardingProjectDetailPage() {
               <CardHeader><CardTitle className="flex items-center gap-2 text-destructive"><AlertTriangle className="h-5 w-5" /> Bloqueios ({blockers.length})</CardTitle></CardHeader>
               <CardContent className="space-y-2">
                 {blockers.map((b: any) => (
-                  <div key={b.id} className="border rounded p-3"><div className="font-medium">{b.title}</div>
+                  <div key={b.id} className="border rounded-xs p-3"><div className="font-medium">{b.title}</div>
                     <p className="text-sm text-muted-foreground">{b.description}</p>
                     <Badge variant="outline" className="mt-1">{b.blocker_type}</Badge>
                   </div>
@@ -134,7 +134,7 @@ export default function OnboardingProjectDetailPage() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2"><span className="font-medium">{it.title}</span>{it.required && <Badge variant="outline" className="text-xs">Obrigatório</Badge>}</div>
                     <p className="text-sm text-muted-foreground">{it.category} · {it.field_type}</p>
-                    {it.response_value && <div className="mt-2 p-2 bg-muted rounded text-sm">{it.response_value}</div>}
+                    {it.response_value && <div className="mt-2 p-2 bg-muted rounded-xs text-sm">{it.response_value}</div>}
                   </div>
                   <div className="flex flex-col gap-1 items-end">
                     <Badge>{it.status}</Badge>

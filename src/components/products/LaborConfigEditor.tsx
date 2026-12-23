@@ -58,9 +58,9 @@ interface LaborConfigEditorProps {
     laborIncludedInPrice: boolean;
     laborNotes: string;
   }) => void;
-  productName?: string;
-  productCategory?: string;
-  productType?: string;
+  productName?: string | undefined;
+  productCategory?: string | undefined;
+  productType?: string | undefined;
 }
 
 export function LaborConfigEditor({
@@ -98,14 +98,14 @@ export function LaborConfigEditor({
           .order("is_default", { ascending: false });
 
         if (error) throw error;
-        setLaborRates(data || []);
+        setLaborRates((data || []) as never);
 
         // Set default rate if no rate is set
         if (!laborHourlyRate && data && data.length > 0) {
           const defaultRate = data.find((r) => r.is_default) || data[0];
           onChange({
             laborHours,
-            laborHourlyRate: defaultRate.hourly_rate,
+            laborHourlyRate: defaultRate!.hourly_rate,
             laborIncludedInPrice,
             laborNotes,
           });
@@ -240,7 +240,7 @@ export function LaborConfigEditor({
             </Button>
           </div>
           {aiSuggestion && (
-            <div className="mt-2 p-2 bg-background rounded text-xs text-muted-foreground">
+            <div className="mt-2 p-2 bg-background rounded-xs text-xs text-muted-foreground">
               <p className="font-medium text-foreground mb-1">
                 Sugestão: {aiSuggestion.hours}h × €{aiSuggestion.rate}/h
               </p>

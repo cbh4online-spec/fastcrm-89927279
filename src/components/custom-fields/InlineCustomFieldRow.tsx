@@ -23,10 +23,10 @@ interface InlineCustomFieldRowProps {
   field: CustomField;
   value: unknown;
   onChange: (value: unknown) => Promise<void>;
-  suggestion?: FieldSuggestion;
-  onAcceptSuggestion?: (value: unknown) => Promise<void>;
-  onRejectSuggestion?: () => void;
-  isAcceptingSuggestion?: boolean;
+  suggestion?: FieldSuggestion | undefined;
+  onAcceptSuggestion?: ((value: unknown) => Promise<void>) | undefined;
+  onRejectSuggestion?: (() => void) | undefined;
+  isAcceptingSuggestion?: boolean | undefined;
 }
 
 export function InlineCustomFieldRow({
@@ -174,7 +174,7 @@ export function InlineCustomFieldRow({
 
   return (
     <div className="flex items-start py-3 border-b border-border/50 last:border-0 group">
-      <div className="w-32 flex-shrink-0 text-sm text-muted-foreground">
+      <div className="w-32 shrink-0 text-sm text-muted-foreground">
         {field.name}
         {field.required && <span className="text-destructive ml-1">*</span>}
       </div>

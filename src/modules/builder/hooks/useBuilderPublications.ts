@@ -37,10 +37,10 @@ export function useBuilderPublications(assetId: string | undefined) {
 export interface PublishInput {
   assetId: string;
   html: string;
-  versionId?: string | null;
-  notes?: string;
-  isRollback?: boolean;
-  rolledBackFrom?: string;
+  versionId?: string | null | undefined;
+  notes?: string | undefined;
+  isRollback?: boolean | undefined;
+  rolledBackFrom?: string | undefined;
 }
 
 export function usePublishBuilderAsset() {
@@ -50,10 +50,10 @@ export function usePublishBuilderAsset() {
       const { data, error } = await supabase.rpc("publish_builder_asset", {
         _asset_id: input.assetId,
         _html: input.html,
-        _version_id: input.versionId ?? null,
-        _notes: input.notes ?? null,
+        _version_id: (input.versionId ?? null)!,
+        _notes: (input.notes ?? null)!,
         _is_rollback: input.isRollback ?? false,
-        _rolled_back_from: input.rolledBackFrom ?? null,
+        _rolled_back_from: (input.rolledBackFrom ?? null)!,
       });
       if (error) throw error;
       return data as unknown as BuilderPublication;
@@ -103,7 +103,7 @@ export function useAddBuilderAssetDomain() {
       assetId: string;
       workspaceId: string;
       hostname: string;
-      pathPrefix?: string;
+      pathPrefix?: string | undefined;
     }) => {
       const { data, error } = await supabase
         .from("builder_asset_domains")

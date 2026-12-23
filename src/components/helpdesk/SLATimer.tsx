@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 
 interface SLATimerProps {
   deadline: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function SLATimer({ deadline, className }: SLATimerProps) {

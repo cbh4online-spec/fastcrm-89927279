@@ -8,7 +8,7 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { OBJECT_REGISTRY } from "@/config/objectRegistry";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Settings, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -91,7 +91,7 @@ export default function VisualDataModelPage() {
     const nodeIds = new Set(allObjects.map((o) => o.id));
 
     const edges: Edge[] = relPairs
-      .filter((p) => nodeIds.has(p.source) && nodeIds.has(p.target))
+      .filter((p) => nodeIds.has(p.source!) && nodeIds.has(p.target!))
       .map((p, i) => ({
         id: `edge-${i}`,
         source: p.source,
@@ -102,7 +102,7 @@ export default function VisualDataModelPage() {
         style: { stroke: "hsl(var(--muted-foreground))", strokeWidth: 1.5, strokeDasharray: "6 3" },
         labelStyle: { fontSize: 11, fill: "hsl(var(--muted-foreground))" },
         labelBgStyle: { fill: "hsl(var(--background))", fillOpacity: 0.9 },
-      }));
+      })) as never;
 
     return { nodes, edges };
   }, [customObjects, relPairs]);

@@ -12,23 +12,23 @@ export interface StyleTokens {
 }
 
 export interface ContentSlots {
-  bookTitle?: boolean;
-  subTitle?: boolean;
-  authorName?: boolean;
-  authorBio?: boolean;
-  heroImage?: boolean;
-  logo?: boolean;
-  ctaText?: boolean;
+  bookTitle?: boolean | undefined;
+  subTitle?: boolean | undefined;
+  authorName?: boolean | undefined;
+  authorBio?: boolean | undefined;
+  heroImage?: boolean | undefined;
+  logo?: boolean | undefined;
+  ctaText?: boolean | undefined;
 }
 
 export interface DefaultContent {
-  bookTitle?: string;
-  subTitle?: string;
-  authorName?: string;
-  authorBio?: string;
-  ctaText?: string;
-  welcomeText?: string;
-  copyrightText?: string;
+  bookTitle?: string | undefined;
+  subTitle?: string | undefined;
+  authorName?: string | undefined;
+  authorBio?: string | undefined;
+  ctaText?: string | undefined;
+  welcomeText?: string | undefined;
+  copyrightText?: string | undefined;
   [key: string]: string | undefined;
 }
 

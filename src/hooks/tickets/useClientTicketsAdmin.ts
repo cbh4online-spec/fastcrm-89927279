@@ -27,11 +27,11 @@ export interface ClientTicketRow {
 }
 
 export interface TicketFilters {
-  status?: string;
-  priority?: string;
-  type?: string;
-  assigned_to?: string;
-  search?: string;
+  status?: string | undefined;
+  priority?: string | undefined;
+  type?: string | undefined;
+  assigned_to?: string | undefined;
+  search?: string | undefined;
 }
 
 export function useClientTicketsAdmin(filters?: TicketFilters) {

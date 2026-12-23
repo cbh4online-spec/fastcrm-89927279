@@ -1,5 +1,26 @@
+import { storeEmailSender } from "../_shared/storeEmailSender.ts";
+import { customerBillingFromInput } from "../_shared/storeCustomerTax.ts";
+import { shippingAddressFromInput, type StoreShippingAddress } from "../_shared/storeShippingAddress.ts";
 import { describeShippingIssue, quoteStoreShipping } from "../_shared/storeShipping.ts";
-import { loadShippingMethods, productRequiresShipping, toShippingLines } from "../_shared/storeShippingData.ts";
+import { loadCategoryParents, loadShippingMethods, productRequiresShipping, toShippingLines } from "../_shared/storeShippingData.ts";
+import { priceSelectedAssembly, quoteStoreAssembly, type AssemblyChargeLine } from "../_shared/storeAssembly.ts";
+import { formatStoreOptions, MAX_OPTION_GROUPS } from "../_shared/storeProductOptions.ts";
+import {
+  ifthenpayReadyFor,
+  makeIfthenpayOrderId,
+  normalizeMbwayPhone,
+  paymentExpiry,
+  publicPaymentView,
+  requestIfthenpayPayment,
+  resolveStorePaymentProvider,
+  type IfthenpayStoreMethod,
+} from "../_shared/storeIfthenpay.ts";
+import { isRecurringBilling, klarnaProblem } from "../_shared/storeKlarna.ts";
+import { revolutPayAvailable } from "../_shared/storeRevolutPay.ts";
+import { buildIfthenpayPaymentEmail } from "../_shared/storeIfthenpayEmail.ts";
+import { Resend } from "../_shared/resendGateway.ts";
+import { saveOrderMetaSignals, sendStorePurchaseToMeta } from "../_shared/storeMetaCapi.ts";
+import { createBrandedCheckoutSession, storeCheckoutBranding } from "../_shared/storeCheckoutBranding.ts";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -93,6 +114,8 @@ Deno.serve(async (req) => {
       customerName,
       customerEmail,
       customerPhone,
+      customerTaxId,
+      customerCompany,
       contactId: providedContactId,
       successUrl,
       cancelUrl,
@@ -100,11 +123,15 @@ Deno.serve(async (req) => {
       shippingCost,
       shippingMethodName,
       shippingCountry,
+      shippingPostalCode,
+      shippingAddress: shippingAddressInput,
       giftCardCode,
       couponCode,
       mode: checkoutMode,
       abandonedCartId,
       paymentMethod: requestedPaymentMethod,
+      assemblyProductIds,
+      metaSignals,
     } = await req.json();
 
     const paymentMethod = requestedPaymentMethod || "stripe_card";
@@ -123,20 +150,32 @@ Deno.serve(async (req) => {
     if (!customerEmail) throw new Error("Customer email is required");
     if (!customerName) throw new Error("Customer name is required");
     if (!customerPhone) throw new Error("Customer phone is required");
+    // Fatura com contribuinte (opcional): NIF português validado aqui, nunca só no browser.
+    const billingInput = customerBillingFromInput(customerTaxId, customerCompany);
+    if (!billingInput.ok) throw new Error(billingInput.error);
+    const customerBilling = billingInput.billing;
 
     // ── FASE A: Server-side product resolution & pricing ──
     const cartItems: CartItem[] = items.map((i: any) => ({
       productId: i.productId,
       quantity: i.quantity,
       name: i.name,
+      // price do browser é ignorado: resolveStoreProducts recalcula a partir da ficha
       price: i.price,
+      options: Array.isArray(i.options) ? i.options.slice(0, MAX_OPTION_GROUPS) : undefined,
     }));
 
-    const { products, normalized } = await resolveStoreProducts(
-      supabaseClient,
-      workspaceId,
-      cartItems,
-    );
+    let resolved: Awaited<ReturnType<typeof resolveStoreProducts>>;
+    try {
+      resolved = await resolveStoreProducts(supabaseClient, workspaceId, cartItems);
+    } catch (resolveError) {
+      // Stock, publicação ou escolhas (Material/Tecido/Tamanho): erro do cliente, não do servidor
+      const msg = resolveError instanceof Error ? resolveError.message : String(resolveError);
+      return new Response(JSON.stringify({ error: msg }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { products, normalized } = resolved;
 
     const currency = normalizeCurrency(products);
     // Bens físicos exigem método de envio válido antes de pagamento/encomenda.
@@ -148,23 +187,63 @@ Deno.serve(async (req) => {
       });
     }
 
-    // ── Get workspace Stripe config ──
-    const { data: stripeConfig, error: configError } = await supabaseClient
-      .from("workspace_stripe_config")
-      .select("stripe_secret_key_encrypted, stripe_publishable_key, is_active, test_mode")
+    // ── Fornecedor do pagamento: decidido pelas definições da loja, nunca pelo browser ──
+    const { data: storePaymentSettings } = await supabaseClient
+      .from("store_settings")
+      .select("payment_methods, store_name, notification_email, logo_url, product_page_config")
       .eq("workspace_id", workspaceId)
-      .eq("is_active", true)
-      .single();
+      .maybeSingle();
+    const providerDecision = resolveStorePaymentProvider(storePaymentSettings?.payment_methods, paymentMethod);
+    if (!providerDecision.ok) {
+      return new Response(JSON.stringify({ error: providerDecision.error }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const paymentProvider = providerDecision.provider;
 
-    if (configError || !stripeConfig?.stripe_secret_key_encrypted) {
-      throw new Error("Stripe não configurado para este workspace");
+    let ifthenpaySettings: Record<string, any> | null = null;
+    if (paymentProvider === "ifthenpay") {
+      const { data } = await supabaseClient
+        .from("ifthenpay_settings")
+        .select("is_active, enabled_methods, mb_key, mbway_key, expiry_days")
+        .eq("workspace_id", workspaceId)
+        .maybeSingle();
+      ifthenpaySettings = data;
+      if (!ifthenpayReadyFor(ifthenpaySettings, paymentMethod as IfthenpayStoreMethod)) {
+        return new Response(JSON.stringify({ error: "Este método de pagamento está temporariamente indisponível" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (paymentMethod === "mbway" && !normalizeMbwayPhone(customerPhone)) {
+        return new Response(JSON.stringify({ error: "Indique um telemóvel português válido para MB WAY" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (giftCardCode) {
+        return new Response(JSON.stringify({ error: "Os Gift Cards só podem ser usados com pagamento por cartão" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
-    logStep("Stripe config loaded", { testMode: stripeConfig.test_mode });
-
-    const stripe = new Stripe(stripeConfig.stripe_secret_key_encrypted, {
-      apiVersion: "2025-08-27.basil",
-    });
+    // A Stripe só é carregada quando é mesmo usada (cartão, ou MB WAY/Multibanco pela Stripe).
+    let stripeClient: Stripe | null = null;
+    const getStripe = async (): Promise<Stripe> => {
+      if (stripeClient) return stripeClient;
+      const { data: stripeConfig, error: configError } = await supabaseClient
+        .from("workspace_stripe_config")
+        .select("stripe_secret_key_encrypted, is_active, test_mode")
+        .eq("workspace_id", workspaceId)
+        .eq("is_active", true)
+        .single();
+      if (configError || !stripeConfig?.stripe_secret_key_encrypted) {
+        throw new Error("Stripe não configurado para este workspace");
+      }
+      logStep("Stripe config loaded", { testMode: stripeConfig.test_mode });
+      stripeClient = new Stripe(stripeConfig.stripe_secret_key_encrypted, { apiVersion: "2025-08-27.basil" });
+      return stripeClient;
+    };
+    if (paymentProvider === "stripe") await getStripe();
 
 
     // ── FASE B: Backend coupon validation ──
@@ -202,15 +281,26 @@ Deno.serve(async (req) => {
     let shippingWeightKg: number | null = null;
     let resolvedShippingMethodName: string | null = null;
     let resolvedShippingCountry: string | null = null;
+    // Código postal usado nos portes (zonas por código postal, ex.: ilhas). O webhook compara-o
+    // com a morada que o cliente der no Stripe e avisa a loja se não bater certo.
+    let resolvedShippingPostalCode: string | null = null;
+    // Morada completa pedida na loja (transporte): o Stripe já não a volta a pedir.
+    let resolvedShippingAddress: StoreShippingAddress | null = null;
+    let resolvedServiceType: "transport" | "pickup" | null = null;
+    const storeMethods = hasPhysicalGoods || (Array.isArray(assemblyProductIds) && assemblyProductIds.length > 0)
+      ? await loadShippingMethods(supabaseClient, workspaceId)
+      : [];
     if (hasPhysicalGoods) {
       const discountPreview = calculateOrderTotals(normalized, validatedCoupon, 0, 0, currency);
       const quote = quoteStoreShipping({
-        methods: await loadShippingMethods(supabaseClient, workspaceId),
+        methods: storeMethods,
         lines: toShippingLines(
-          normalized.map((n) => ({ productId: n.product_id, quantity: n.quantity })),
+          // Disponibilidade da linha já resolvida no servidor (produto + escolhas + loja)
+          normalized.map((n) => ({ productId: n.product_id, quantity: n.quantity, availabilityMode: n.fulfilment ?? "in_stock" })),
           products as any[],
         ),
         country: typeof shippingCountry === "string" ? shippingCountry : null,
+        postalCode: typeof shippingPostalCode === "string" ? shippingPostalCode.slice(0, 16) : null,
         subtotalForFreeShipping: discountPreview.subtotal - discountPreview.discount_amount,
       });
       const chosen = quote.options.find((o) => o.id === String(shippingMethodId));
@@ -230,6 +320,47 @@ Deno.serve(async (req) => {
       shippingWeightKg = quote.totalWeightKg;
       resolvedShippingMethodName = chosen.name;
       resolvedShippingCountry = quote.country;
+      resolvedShippingPostalCode = quote.postalCode ?? null;
+      resolvedServiceType = chosen.serviceType;
+      if (chosen.serviceType === "transport") {
+        resolvedShippingAddress = shippingAddressFromInput(
+          shippingAddressInput,
+          String(customerName ?? ""),
+          // O código postal da morada é sempre o mesmo que calculou os portes.
+          (typeof shippingPostalCode === "string" ? shippingPostalCode : null) ?? quote.postalCode ?? null,
+          quote.country,
+        );
+      }
+    }
+
+    // ── Montagem opcional escolhida pelo cliente ──
+    // Preço da ficha do produto ou da categoria (loja deste workspace), recalculado aqui.
+    // Produto sem preço («Montagem sob orçamento») ou sem método de montagem: recusa, nunca cobra 0 €.
+    let assemblyLines: AssemblyChargeLine[] = [];
+    if (Array.isArray(assemblyProductIds) && assemblyProductIds.length > 0) {
+      const offers = quoteStoreAssembly({
+        methods: storeMethods,
+        lines: normalized.map((n) => {
+          const p = products.find((pr: any) => pr.id === n.product_id) as any;
+          return {
+            productId: n.product_id,
+            name: n.name,
+            quantity: n.quantity,
+            metadata: p?.metadata,
+            availabilityMode: n.fulfilment ?? "in_stock",
+            productType: p?.product_type ?? null,
+            categoryId: p?.category_id ?? null,
+          };
+        }),
+        categoryParents: await loadCategoryParents(supabaseClient, workspaceId),
+      });
+      const priced = priceSelectedAssembly(offers, assemblyProductIds);
+      if (priced.ok === false) {
+        return new Response(JSON.stringify({ error: priced.error }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      assemblyLines = priced.lines;
     }
 
     // ── FASE C: Gift card validation (no immediate debit) ──
@@ -263,6 +394,7 @@ Deno.serve(async (req) => {
       parsedShippingCost,
       0, // no GC yet
       currency,
+      assemblyLines,
     );
 
     // Determine gift card reservation amount
@@ -278,6 +410,7 @@ Deno.serve(async (req) => {
       parsedShippingCost,
       giftCardReserved,
       currency,
+      assemblyLines,
     );
 
     logStep("Final pricing", {
@@ -291,18 +424,45 @@ Deno.serve(async (req) => {
     // ── Determine checkout mode ──
     const hasRecurringProduct = products.some(
       (p: any) =>
-        p.billing_type === "recurring" ||
-        p.billing_type === "subscription" ||
+        isRecurringBilling(p.billing_type) ||
         checkoutMode === "subscription",
     );
     const sessionMode = hasRecurringProduct ? "subscription" : "payment";
-
-    // ── Stripe customer lookup ──
-    const customers = await stripe.customers.list({ email: customerEmail, limit: 1 });
-    let customerId: string | undefined;
-    if (customers.data.length > 0) {
-      customerId = customers.data[0].id;
-      logStep("Found existing Stripe customer", { customerId });
+    if (paymentProvider === "ifthenpay" && hasRecurringProduct) {
+      return new Response(JSON.stringify({ error: "Subscrições só podem ser pagas com cartão" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (paymentProvider === "ifthenpay" && !(breakdown.total_payable > 0)) {
+      return new Response(JSON.stringify({ error: "Valor da encomenda inválido" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (paymentMethod === "revolut_pay" && !revolutPayAvailable({ currency, recurring: hasRecurringProduct })) {
+      return new Response(JSON.stringify({ error: "O Revolut Pay não está disponível para esta encomenda" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    // Klarna: mesmos limites que a loja mostra (valor, país, só particulares), decididos aqui antes de criar a encomenda.
+    if (paymentMethod === "klarna") {
+      const problem = klarnaProblem({
+        total: breakdown.total_payable,
+        currency,
+        country: resolvedShippingCountry,
+        recurring: hasRecurringProduct,
+        taxId: customerTaxId,
+        company: customerCompany,
+      });
+      if (problem) {
+        return new Response(JSON.stringify({ error: `${problem}. Escolha outro método de pagamento.` }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+    if (sessionMode === "subscription" && assemblyLines.length > 0) {
+      return new Response(JSON.stringify({ error: "A montagem não pode ser adicionada a uma subscrição. Contacte a loja." }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     // ── Optional auth ──
@@ -365,7 +525,7 @@ Deno.serve(async (req) => {
           shipping_method_id: hasPhysicalGoods ? shippingMethodId : null,
           shipping_method_name: resolvedShippingMethodName,
           shipping_weight: shippingWeightKg,
-          total: breakdown.subtotal - breakdown.discount_amount + breakdown.shipping_amount,
+          total: breakdown.subtotal - breakdown.discount_amount + breakdown.shipping_amount + (breakdown.assembly_amount ?? 0),
           currency: breakdown.currency,
           status: "paid",
           paid_at: new Date().toISOString(),
@@ -377,10 +537,14 @@ Deno.serve(async (req) => {
           source: "store",
           abandoned_cart_id: abandonedCartId || null,
         })
-        .select("id")
+        .select("id, total, currency, paid_at, customer_email, customer_phone, items")
         .single();
 
       if (orderError) logStep("Order insert error", { message: orderError.message });
+      if (order) {
+        await saveOrderMetaSignals(supabaseClient, { orderId: order.id, workspaceId, input: metaSignals, userAgent: req.headers.get("user-agent") });
+        await sendStorePurchaseToMeta(supabaseClient, workspaceId, order);
+      }
 
       // Create consumed reservation record for audit
       if (order) {
@@ -472,11 +636,17 @@ Deno.serve(async (req) => {
           currency: currency.toLowerCase(),
           product_data: {
             name: product.name,
-            description: product.short_description || undefined,
+            // As escolhas do cliente aparecem na página de pagamento e no recibo da Stripe
+            description: formatStoreOptions(item.options) || product.short_description || undefined,
             ...(imageUrl ? { images: [imageUrl] } : {}),
-            metadata: { product_id: product.id, sku: product.sku || "" },
+            metadata: {
+              product_id: product.id,
+              sku: product.sku || "",
+              ...(item.options?.length ? { options: formatStoreOptions(item.options).slice(0, 450) } : {}),
+            },
           },
-          unit_amount: Math.round(product.base_price * 100),
+          // Preço da linha calculado no servidor (preço do produto c/ IVA + acréscimos das escolhas)
+          unit_amount: Math.round(item.unit_price * 100),
         };
 
         if (sessionMode === "subscription") {
@@ -527,6 +697,20 @@ Deno.serve(async (req) => {
           quantity: 1,
         });
       }
+
+      // Montagem: uma linha à parte por produto (valor calculado no servidor)
+      if (sessionMode === "payment") {
+        for (const a of assemblyLines) {
+          lineItems.push({
+            price_data: {
+              currency: currency.toLowerCase(),
+              product_data: { name: `Montagem — ${a.name}`, metadata: { product_id: a.product_id, service: "assembly" } },
+              unit_amount: Math.round(a.unit_price * 100),
+            },
+            quantity: a.quantity,
+          });
+        }
+      }
     }
 
     const origin = req.headers.get("origin") || "https://fastcrm.lovable.app";
@@ -539,6 +723,8 @@ Deno.serve(async (req) => {
         customer_name: customerName,
         customer_email: customerEmail,
         customer_phone: customerPhone || null,
+        ...(customerBilling ? { billing_address: customerBilling } : {}),
+        ...(resolvedShippingAddress ? { shipping_address: resolvedShippingAddress } : {}),
         user_id: userId,
         contact_id: contactId,
         items: breakdown.items_normalized,
@@ -550,8 +736,10 @@ Deno.serve(async (req) => {
         shipping_weight: shippingWeightKg,
         total: breakdown.total_payable,
         currency: breakdown.currency,
-        status: paymentMethod === "bank_transfer" ? "awaiting_payment" : "pending",
+        status: paymentProvider === "stripe" ? "pending" : "awaiting_payment",
         payment_method: paymentMethod,
+        payment_provider: paymentProvider,
+        ...(paymentProvider === "ifthenpay" ? { payment_status_token: crypto.randomUUID() } : {}),
         coupon_id: breakdown.coupon_id,
         coupon_code: breakdown.coupon_code,
         gift_card_id: giftCardId,
@@ -568,6 +756,7 @@ Deno.serve(async (req) => {
     }
 
     const orderId = order?.id || null;
+    await saveOrderMetaSignals(supabaseClient, { orderId, workspaceId, input: metaSignals, userAgent: req.headers.get("user-agent") });
 
     // ── MARKETPLACE ORDER SPLIT ──
     // Check if any items come from C2C sellers (via c2c_listings)
@@ -672,6 +861,105 @@ Deno.serve(async (req) => {
         .eq("id", reservationId);
     }
 
+    // ── IFTHENPAY: referência Multibanco ou pedido MB WAY com o valor calculado aqui ──
+    if (paymentProvider === "ifthenpay") {
+      if (!orderId) throw new Error("Não foi possível registar a encomenda");
+      const method = paymentMethod as IfthenpayStoreMethod;
+      const { data: orderRow } = await supabaseClient
+        .from("store_orders")
+        .select("order_number, payment_status_token")
+        .eq("id", orderId)
+        .single();
+      const ifthenpayOrderId = makeIfthenpayOrderId();
+      const amount = breakdown.total_payable;
+      const result = await requestIfthenpayPayment(fetch as any, method, ifthenpaySettings!, {
+        orderId: ifthenpayOrderId,
+        amount,
+        description: `Encomenda ${orderRow?.order_number || orderId}`,
+        phone: customerPhone,
+        email: customerEmail,
+      });
+      if (!result.ok) {
+        // A encomenda fica registada como falhada (nunca como paga) e o cliente pode tentar de novo.
+        await supabaseClient.from("store_orders")
+          .update({ status: "failed", updated_at: new Date().toISOString() })
+          .eq("id", orderId).eq("workspace_id", workspaceId).eq("status", "awaiting_payment");
+        logStep("Ifthenpay request failed", { orderId, method, error: result.error });
+        const clientMsg = method === "mbway" && /telem/i.test(result.error || "")
+          ? result.error
+          : "Não foi possível criar o pagamento. Tente novamente ou escolha outro método.";
+        return new Response(JSON.stringify({ error: clientMsg }), {
+          status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const expiresAt = paymentExpiry(method, new Date(), {
+        expiryDays: ifthenpaySettings?.expiry_days,
+        providerExpiry: result.providerExpiry,
+      }).toISOString();
+      const { data: payment, error: payErr } = await supabaseClient
+        .from("ifthenpay_payments")
+        .insert({
+          workspace_id: workspaceId,
+          reference_type: "order",
+          reference_id: orderId,
+          method,
+          amount,
+          currency: breakdown.currency,
+          ifthenpay_order_id: ifthenpayOrderId,
+          status: "pending",
+          mb_expiry_date: method === "multibanco" ? expiresAt : null,
+          ...result.row,
+          metadata: { ...((result.row?.metadata as object) || {}), source: "store_checkout", expires_at: expiresAt },
+        })
+        .select("method, status, amount, currency, mb_entidade, mb_referencia, mbway_phone")
+        .single();
+      if (payErr) throw new Error(`Erro a guardar o pagamento: ${payErr.message}`);
+      await supabaseClient.from("store_orders")
+        .update({ payment_expires_at: expiresAt })
+        .eq("id", orderId).eq("workspace_id", workspaceId);
+      logStep("Ifthenpay payment created", { orderId, method });
+
+      const paymentView = publicPaymentView({ ...payment, expires_at: expiresAt });
+
+      // Dados de pagamento por email ao cliente (uma vez, ao criar o pagamento; nunca bloqueia o checkout).
+      // Valores vindos do pagamento guardado acima, não do browser.
+      try {
+        const email = buildIfthenpayPaymentEmail({
+          orderNumber: String(orderRow?.order_number || orderId),
+          customerName,
+          storeName: storePaymentSettings?.store_name ?? null,
+          payment: paymentView,
+        });
+        if (email && customerEmail && Deno.env.get("RESEND_API_KEY")) {
+          const replyTo = storePaymentSettings?.notification_email;
+          const sent = await new Resend(Deno.env.get("RESEND_API_KEY")).emails.send({
+            from: storeEmailSender(storePaymentSettings?.store_name),
+            to: [customerEmail],
+            ...(replyTo ? { reply_to: replyTo } : {}),
+            subject: email.subject,
+            html: email.html,
+            text: email.text,
+          });
+          logStep(sent.error ? "Payment details email failed (non-blocking)" : "Payment details email sent", {
+            orderId, method, ...(sent.error ? { status: sent.error.statusCode ?? null } : {}),
+          });
+        }
+      } catch (emailError) {
+        logStep("Payment details email error (non-blocking)", { orderId, message: (emailError as Error).message });
+      }
+
+      return new Response(JSON.stringify({
+        ifthenpay: true,
+        orderId,
+        orderNumber: orderRow?.order_number || orderId,
+        statusToken: orderRow?.payment_status_token || null,
+        payment: paymentView,
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
+      });
+    }
+
     // ── BANK TRANSFER: skip Stripe, return order info ──
     if (paymentMethod === "bank_transfer") {
       logStep("Bank transfer order created", { orderId });
@@ -698,6 +986,35 @@ Deno.serve(async (req) => {
     }
 
     // ── Create Stripe Checkout Session ──
+    const stripe = await getStripe();
+    let customerId: string | undefined;
+    if (resolvedShippingAddress) {
+      // Morada já pedida na loja: cliente Stripe novo com essa morada, para o Stripe
+      // não a voltar a pedir. Nunca se altera um cliente existente encontrado pelo
+      // email (quem compra não está autenticado).
+      const addr = {
+        line1: resolvedShippingAddress.line1,
+        line2: resolvedShippingAddress.line2 ?? undefined,
+        city: resolvedShippingAddress.city,
+        postal_code: resolvedShippingAddress.postal_code,
+        country: resolvedShippingAddress.country,
+      };
+      const created = await stripe.customers.create({
+        email: customerEmail,
+        name: customerBilling?.company || customerName || undefined,
+        phone: customerPhone || undefined,
+        address: addr,
+        shipping: { name: resolvedShippingAddress.name || customerName, phone: customerPhone || undefined, address: addr },
+        metadata: { workspace_id: workspaceId, source: "store", store_order_id: orderId || "" },
+      });
+      customerId = created.id;
+      logStep("Stripe customer created with store address", { customerId });
+    } else {
+      const customers = await stripe.customers.list({ email: customerEmail, limit: 1 });
+      customerId = customers.data[0]?.id;
+      if (customerId) logStep("Found existing Stripe customer", { customerId });
+    }
+
     const sessionConfig: Record<string, unknown> = {
       customer: customerId,
       customer_email: customerId ? undefined : customerEmail,
@@ -711,6 +1028,8 @@ Deno.serve(async (req) => {
         customer_name: customerName,
         customer_phone: customerPhone || "",
         customer_email: customerEmail,
+        customer_tax_id: customerBilling?.tax_id || "",
+        shipping_postal_code: resolvedShippingPostalCode || "",
         source: "store",
         store_order_id: orderId || "",
         gift_card_id: giftCardId || "",
@@ -726,16 +1045,24 @@ Deno.serve(async (req) => {
     if (sessionMode === "payment") {
       // O preço dos portes depende do país escolhido no checkout: a morada
       // pedida pelo Stripe fica limitada a esse país.
-      sessionConfig.shipping_address_collection = {
-        allowed_countries: resolvedShippingCountry
-          ? [resolvedShippingCountry]
-          : ["PT", "ES", "FR", "DE", "IT", "GB", "US", "BR"],
-      };
+      // Morada pedida na loja → o Stripe não a pede outra vez. Recolha na loja → sem morada.
+      // Sem morada completa (versão antiga da página), o Stripe continua a pedi-la.
+      if (!resolvedShippingAddress && resolvedServiceType !== "pickup" && hasPhysicalGoods) {
+        sessionConfig.shipping_address_collection = {
+          allowed_countries: resolvedShippingCountry
+            ? [resolvedShippingCountry]
+            : ["PT", "ES", "FR", "DE", "IT", "GB", "US", "BR"],
+        };
+      }
 
       if (paymentMethod === "mbway") {
         sessionConfig.payment_method_types = ["mb_way"];
       } else if (paymentMethod === "multibanco") {
         sessionConfig.payment_method_types = ["multibanco"];
+      } else if (paymentMethod === "klarna") {
+        sessionConfig.payment_method_types = ["klarna"];
+      } else if (paymentMethod === "revolut_pay") {
+        sessionConfig.payment_method_types = ["revolut_pay"];
       } else {
         sessionConfig.payment_method_types = ["card"];
       }
@@ -751,7 +1078,13 @@ Deno.serve(async (req) => {
       };
     }
 
-    const session = await stripe.checkout.sessions.create(sessionConfig as any);
+    // A conta Stripe pode servir vários sites: a marca da loja vai só nesta sessão.
+    const session = await createBrandedCheckoutSession(
+      (config, options) => stripe.checkout.sessions.create(config as any, options as any),
+      sessionConfig,
+      storeCheckoutBranding(storePaymentSettings),
+      (message) => logStep("Store branding rejected by Stripe, using account branding", { message }),
+    );
 
     logStep("Checkout session created", { sessionId: session.id, url: session.url, paymentMethod });
 

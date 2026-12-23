@@ -21,6 +21,9 @@ export const ORDER_EVENT_TYPE_CONFIG: Record<string, { label: string; icon: stri
 
 export const ORDER_STATUS_CONFIG: Record<string, { label: string; color: string }> = {
   pending: { label: "Pendente", color: "bg-yellow-100 text-yellow-800 border-yellow-200" },
+  awaiting_payment: { label: "A aguardar pagamento", color: "bg-amber-100 text-amber-800 border-amber-200" },
+  expired: { label: "Expirada", color: "bg-gray-100 text-gray-700 border-gray-200" },
+  failed: { label: "Falhada", color: "bg-red-100 text-red-800 border-red-200" },
   paid: { label: "Pago", color: "bg-green-100 text-green-800 border-green-200" },
   processing: { label: "Em Preparação", color: "bg-blue-100 text-blue-800 border-blue-200" },
   shipped: { label: "Enviado", color: "bg-purple-100 text-purple-800 border-purple-200" },

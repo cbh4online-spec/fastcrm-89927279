@@ -7,7 +7,7 @@ import { useCompanyOrderNotes } from "@/hooks/useCompanyOrderNotes";
 import { orderNoteStatusConfig } from "@/types/order-note";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 interface CompanyOrderNotesSectionProps {
   companyId: string;

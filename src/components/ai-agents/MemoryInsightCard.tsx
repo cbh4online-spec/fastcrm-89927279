@@ -19,9 +19,9 @@ import {
 
 interface MemoryInsightCardProps {
   memory: EntityMemory;
-  onValidate?: (isValid: boolean) => void;
-  onDelete?: () => void;
-  showDetails?: boolean;
+  onValidate?: ((isValid: boolean) => void) | undefined;
+  onDelete?: (() => void) | undefined;
+  showDetails?: boolean | undefined;
 }
 
 export function MemoryInsightCard({ 
@@ -121,7 +121,7 @@ export function MemoryInsightCard({
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-1 flex-shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           {!memory.isValidated && onValidate && (
             <TooltipProvider>
               <Tooltip>

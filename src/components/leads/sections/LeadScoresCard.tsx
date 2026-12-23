@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 interface LeadScoresCardProps {
   lead: Lead;
-  editable?: boolean;
+  editable?: boolean | undefined;
 }
 
 function ScoreItem({
@@ -23,8 +23,8 @@ function ScoreItem({
   label: string;
   icon: React.ElementType;
   value: number;
-  editable?: boolean;
-  onChange?: (v: number) => void;
+  editable?: boolean | undefined;
+  onChange?: ((v: number) => void) | undefined;
 }) {
   const [editing, setEditing] = useState(false);
 
@@ -59,7 +59,7 @@ function ScoreItem({
             type="button"
             onClick={() => setEditing(true)}
             aria-label={`Editar ${label}`}
-            className="text-sm font-semibold text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+            className="text-sm font-semibold text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
           >
             {value}%
           </button>

@@ -22,7 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { ELEMENT_CATEGORIES, type EmailBlockType } from '@/types/emailBuilder';
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   Type,
   Image,
   MousePointer,
@@ -93,7 +93,7 @@ export function ElementsSidebar({
                         "flex items-center gap-3 p-2.5 rounded-lg border",
                         "bg-card hover:bg-accent cursor-grab active:cursor-grabbing",
                         "transition-all duration-150 select-none group",
-                        "hover:border-primary/30 hover:shadow-sm",
+                        "hover:border-primary/30 hover:shadow-xs",
                         element.premium && "border-amber-200/50 bg-gradient-to-r from-amber-50/50 to-transparent"
                       )}
                       title={element.description}

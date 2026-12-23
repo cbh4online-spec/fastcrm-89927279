@@ -16,8 +16,8 @@ import { toast } from "sonner";
  */
 
 export type WorkspaceMetadataPatch = {
-  name?: string;
-  company_name?: string | null;
+  name?: string | undefined;
+  company_name?: string | null | undefined;
 };
 
 type ActionResponse = {
@@ -30,8 +30,8 @@ type ActionResponse = {
 async function invokeAction(body: {
   workspace_id: string;
   action: "suspend_workspace" | "reactivate_workspace" | "update_metadata";
-  reason?: string;
-  payload?: Record<string, unknown>;
+  reason?: string | undefined;
+  payload?: Record<string, unknown> | undefined;
 }): Promise<ActionResponse> {
   const { data, error } = await supabase.functions.invoke<ActionResponse>(
     "admin-workspace-action",

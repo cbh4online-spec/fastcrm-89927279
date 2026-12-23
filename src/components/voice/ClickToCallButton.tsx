@@ -8,10 +8,10 @@ import { LogCallDialog } from "./LogCallDialog";
 
 interface Props {
   to: string;
-  contactId?: string;
-  variant?: "default" | "outline" | "ghost";
-  size?: "default" | "sm" | "icon";
-  label?: string;
+  contactId?: string | undefined;
+  variant?: "default" | "outline" | "ghost" | undefined;
+  size?: "default" | "sm" | "icon" | undefined;
+  label?: string | undefined;
 }
 
 export function ClickToCallButton({ to, contactId, variant = "outline", size = "sm", label }: Props) {

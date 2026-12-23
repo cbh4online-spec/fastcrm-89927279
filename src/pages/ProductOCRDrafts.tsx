@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { Helmet } from "react-helmet-async";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ type DraftRow = {
   processing_status: string | null;
   wizard_last_saved_at: string | null;
   created_at: string;
-  wizard_state: { step?: number; sheet?: { name?: string } } | null;
+  wizard_state: { step?: number | undefined; sheet?: { name?: string | undefined } | undefined } | null;
 };
 
 export default function ProductOCRDrafts() {

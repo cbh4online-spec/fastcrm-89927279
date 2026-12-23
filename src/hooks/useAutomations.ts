@@ -109,22 +109,22 @@ export interface AutomationRule {
   description: string | null;
   trigger: AutomationTrigger;
   trigger_config?: {
-    delay_hours?: number;
-    delay_days?: number;
-    scheduled_date?: string;
-    no_response_hours?: number;
+    delay_hours?: number | undefined;
+    delay_days?: number | undefined;
+    scheduled_date?: string | undefined;
+    no_response_hours?: number | undefined;
     // Inbox trigger config
-    channels?: string[];
-    no_reply_hours?: number;
-    priority_from?: string;
-    priority_to?: string;
-  };
+    channels?: string[] | undefined;
+    no_reply_hours?: number | undefined;
+    priority_from?: string | undefined;
+    priority_to?: string | undefined;
+  } | undefined;
   is_active: boolean;
   created_by: string;
   created_at: string;
   updated_at: string;
-  conditions?: AutomationCondition[];
-  actions?: AutomationAction[];
+  conditions?: AutomationCondition[] | undefined;
+  actions?: AutomationAction[] | undefined;
 }
 
 export interface AutomationLog {
@@ -138,22 +138,22 @@ export interface AutomationLog {
   error_message: string | null;
   actions_executed: Record<string, unknown>[];
   created_at: string;
-  rule?: Pick<AutomationRule, "id" | "name">;
+  rule?: Pick<AutomationRule, "id" | "name"> | undefined;
 }
 
 export interface CreateRuleInput {
   name: string;
-  description?: string;
+  description?: string | undefined;
   trigger: AutomationTrigger;
-  is_active?: boolean;
+  is_active?: boolean | undefined;
   conditions: Omit<AutomationCondition, "id" | "rule_id" | "created_at">[];
   actions: Omit<AutomationAction, "id" | "rule_id" | "created_at">[];
 }
 
 export interface UpdateRuleInput extends Partial<Omit<CreateRuleInput, "conditions" | "actions">> {
   id: string;
-  conditions?: Omit<AutomationCondition, "id" | "rule_id" | "created_at">[];
-  actions?: Omit<AutomationAction, "id" | "rule_id" | "created_at">[];
+  conditions?: Omit<AutomationCondition, "id" | "rule_id" | "created_at">[] | undefined;
+  actions?: Omit<AutomationAction, "id" | "rule_id" | "created_at">[] | undefined;
 }
 
 export function useAutomationRules() {
@@ -415,10 +415,10 @@ export function useToggleAutomationRule() {
 }
 
 export interface AutomationLogFilters {
-  ruleId?: string;
-  leadId?: string;
-  opportunityId?: string;
-  status?: ExecutionStatus;
+  ruleId?: string | undefined;
+  leadId?: string | undefined;
+  opportunityId?: string | undefined;
+  status?: ExecutionStatus | undefined;
 }
 
 export function useAutomationLogs(ruleId?: string) {
@@ -447,7 +447,7 @@ export function useAutomationLogs(ruleId?: string) {
       const { data, error } = await query;
 
       if (error) throw error;
-      return data as (AutomationLog & { rule?: { id: string; name: string; trigger: string } })[];
+      return data as (AutomationLog & { rule?: { id: string; name: string; trigger: string } | undefined })[];
     },
     enabled: !!currentWorkspace,
   });

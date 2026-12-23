@@ -48,7 +48,7 @@ import {
   Target,
   Flame,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
@@ -62,8 +62,8 @@ function KpiCard({
   icon: any;
   label: string;
   value: string;
-  hint?: string;
-  tone?: "default" | "success" | "warning" | "danger";
+  hint?: string | undefined;
+  tone?: "default" | "success" | "warning" | "danger" | undefined;
 }) {
   const toneClass =
     tone === "success"
@@ -110,7 +110,7 @@ function Heatmap({ data }: { data: { weekday: number; hour: number; count: numbe
   const grid: Record<number, Record<number, number>> = {};
   data.forEach((d) => {
     grid[d.weekday] ??= {};
-    grid[d.weekday][d.hour] = d.count;
+    grid[d.weekday]![d.hour] = d.count;
   });
 
   return (

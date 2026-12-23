@@ -23,7 +23,7 @@ FastCRM é um CRM inteligente com IA, automação e dados, desenhado para PMEs e
 
 ## Módulos principais
 - CRM core: leads, contactos, contas, deals, pipelines, tarefas
-- Comunicações: WhatsApp (API oficial da Meta e GoHighLevel), Email, SMS (Twilio), Voz (3CX/SIP), Telegram
+- Comunicações: WhatsApp (API oficial da Meta), Email, SMS (Twilio), Voz (3CX/SIP), Telegram
 - Faturação: faturas, recibos, recorrências, importação SAF-T, integração e-Fatura
 - Cobranças: aging, DSO, envio automático de lembretes por email e WhatsApp
 - Store/Marketplace: B2C, B2B com preços por cliente, C2C com leilões e lives
@@ -33,15 +33,15 @@ FastCRM é um CRM inteligente com IA, automação e dados, desenhado para PMEs e
 - Analytics: dashboards executivos, KPIs, forecasting
 
 ## Preços (base por utilizador + pack por empresa, faturação anual, sem IVA)
-- FASTCRM START: 19 €/utilizador/mês + 39 €/mês por empresa — CRM completo, pipeline, WhatsApp Pro e automações
-- FASTCRM GROW: 19 €/utilizador/mês + 99 €/mês por empresa — tudo do Start + IA comercial, propostas e faturação certificada, marketing
-- FASTCRM PRO: 29 €/utilizador/mês + 199 €/mês por empresa — todos os módulos, incluindo loja online, portal B2B e marketplace C2C
+- FASTCRM START: 79 €/mês com 2 utilizadores incluídos (12 € por extra) — Contactos e empresas ilimitados, pipeline, integração Meta, email marketing base e app móvel
+- FASTCRM GROW: 179 €/mês com 5 utilizadores incluídos (10 € por extra) — tudo do Start + 150 créditos de IA, WhatsApp Business API, automações, faturação e propostas
+- FASTCRM PRO: 349 €/mês com 10 utilizadores incluídos (8 € por extra) — tudo do Grow + 500 créditos de IA, RH, compras, helpdesk, portal B2B e BI
 - ENTERPRISE: sob consulta — SLA dedicado, integrações à medida, SSO e auditoria avançada
 
 ## Diferenciadores
 - IA nativa via Lovable AI Gateway (sem necessidade de chaves de API)
 - Multi-tenant com isolamento estrito por workspace e Row Level Security
-- Integração GoHighLevel, Stripe, Twilio, Meta (WhatsApp, Messenger, Instagram), Firecrawl, Trigger.dev
+- Integração Stripe, Twilio, Meta (WhatsApp, Messenger, Instagram), Firecrawl, Trigger.dev
 - Marketplace C2C com sistema de boost por créditos e reputação de vendedor
 - Método PARE (Pipeline, Atividade, Receita, Eficiência) como framework de vendas
 
@@ -53,9 +53,9 @@ FastCRM é um CRM inteligente com IA, automação e dados, desenhado para PMEs e
 
 ## FAQ rápido
 - O FastCRM tem versão de teste? Sim, é possível pedir uma demonstração gratuita de 30 minutos em https://fastcrm.metodopare.ai/contacto.
-- Quanto custa o FastCRM? Base de 19 €/utilizador/mês mais um pack por empresa a partir de 39 €/mês (Start). Uma equipa de 3 no Grow paga 156 €/mês.
+- Quanto custa o FastCRM? A partir de 79 €/mês (Start, 2 utilizadores incluídos). Grow 179 €/mês, Pro 349 €/mês. Valores sem IVA.
 - Funciona em mobile? Sim, é PWA instalável em Android e iOS.
-- Suporta WhatsApp Business? Sim, via API oficial do WhatsApp Business da Meta e via GoHighLevel. Contacto WhatsApp: +351 925 990 747.
+- Suporta WhatsApp Business? Sim, via API oficial do WhatsApp Business da Meta. Contacto WhatsApp: +351 925 990 747.
 - Integra com Stripe? Sim, para pagamentos, subscrições e checkout.
 - Tem IA incluída? Sim, via Lovable AI Gateway com modelos Gemini e GPT-5.
 - É RGPD-compliant? Sim, com auditoria, consentimentos e direito ao esquecimento.

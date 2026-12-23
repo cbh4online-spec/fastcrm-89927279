@@ -40,7 +40,7 @@ export function useAccountStatement(params: {
   workspaceId: string | undefined;
   companyId: string | null | undefined;
   contactId: string | null | undefined;
-  enabled?: boolean;
+  enabled?: boolean | undefined;
 }) {
   const { workspaceId, companyId, contactId, enabled = true } = params;
   const filterId = companyId ?? contactId ?? null;

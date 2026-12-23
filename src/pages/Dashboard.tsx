@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { AskProactiveNudge } from "@/components/ask-fastcrm/AskProactiveNudge";
 import { ScrollArea } from "@/components/ui/scroll-area";

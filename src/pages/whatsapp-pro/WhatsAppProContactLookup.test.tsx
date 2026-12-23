@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "@/lib/router-compat-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import WhatsAppProContactLookup from "./WhatsAppProContactLookup";
 
@@ -17,7 +17,18 @@ vi.mock("@/hooks/useCapability", () => ({ useCapability: () => state.canRead }))
 vi.mock("@/components/layout/DashboardLayout", () => ({ DashboardLayout: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock("./lookup", async importOriginal => ({ ...await importOriginal<typeof import("./lookup")>(), queryLookup: state.query }));
 
-const mount = () => render(<MemoryRouter><WhatsAppProContactLookup /></MemoryRouter>);
+// O MemoryRouter (TanStack) faz a primeira renderização de forma assíncrona: esperar que assente.
+const mount = async () => {
+  const view = render(
+    <MemoryRouter>
+      <WhatsAppProContactLookup />
+    </MemoryRouter>,
+  );
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+  });
+  return view;
+};
 const submit = () => {
   fireEvent.change(screen.getByLabelText("Número de telefone"), { target: { value: "912345678" } });
   fireEvent.click(screen.getByRole("button", { name: "Pesquisar" }));
@@ -37,7 +48,7 @@ describe("pesquisa web", () => {
     state.query.mockResolvedValue(response());
   });
   it("consulta apenas após clique e nunca apresenta registos de outro workspace", async () => {
-    mount();
+    await mount();
     expect(state.query).not.toHaveBeenCalled();
     submit();
     await screen.findByText("Resultado A");
@@ -48,7 +59,7 @@ describe("pesquisa web", () => {
   it("limpa telefone e ignora respostas atrasadas após mudar workspace", async () => {
     let resolve: (value: ReturnType<typeof response>) => void = () => {};
     state.query.mockReturnValue(new Promise(r => { resolve = r; }));
-    const view = mount();
+    const view = await mount();
     submit();
     state.workspace.currentWorkspace = { id: "ws-b", name: "Workspace B" };
     view.rerender(<MemoryRouter><WhatsAppProContactLookup /></MemoryRouter>);
@@ -56,21 +67,21 @@ describe("pesquisa web", () => {
     expect(screen.getByLabelText("Número de telefone")).toHaveValue("");
     expect(screen.queryByText("Resultado A")).not.toBeInTheDocument();
   });
-  it("bloqueia pesquisa quando a instância está a carregar ou em erro", () => {
+  it("bloqueia pesquisa quando a instância está a carregar ou em erro", async () => {
     state.instance.error = "resolution_failed";
-    mount();
+    await mount();
     expect(screen.getByRole("button", { name: "Pesquisar" })).toBeDisabled();
     expect(state.query).not.toHaveBeenCalled();
   });
-  it("não monta pesquisa sem capability crm.read", () => {
+  it("não monta pesquisa sem capability crm.read", async () => {
     state.canRead = false;
-    mount();
+    await mount();
     expect(screen.queryByRole("button", { name: "Pesquisar" })).not.toBeInTheDocument();
     expect(state.query).not.toHaveBeenCalled();
   });
   it("uma falha de leitura não é tratada como zero resultados", async () => {
     state.query.mockResolvedValue({ contacts: { data: null, error: { message: "denied" } }, leads: { data: [], error: null } });
-    mount();
+    await mount();
     submit();
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível consultar contactos"));
   });

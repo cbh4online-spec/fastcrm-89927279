@@ -15,7 +15,7 @@ import { generateBlockId } from '@/types/emailBuilder';
 interface CampaignCreationFlowProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initialHtml?: string | null;
+  initialHtml?: string | null | undefined;
 }
 
 interface SavedDesign {
@@ -81,10 +81,10 @@ export function CampaignCreationFlow({
   const handleCreateCampaign = async (metadata: {
     name: string;
     subject: string;
-    previewText?: string;
+    previewText?: string | undefined;
     fromName: string;
-    replyTo?: string;
-    segmentId?: string;
+    replyTo?: string | undefined;
+    segmentId?: string | undefined;
   }) => {
     if (!savedDesign) return;
 

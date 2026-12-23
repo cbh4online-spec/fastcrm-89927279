@@ -16,7 +16,7 @@ export function Slide05HowItWorks({ tokens, pageNumber, total }: { tokens: Pitch
               <div className="font-bold mt-4 text-[#0F172A]" style={{ fontSize: 36 }}>{s.title}</div>
               <div className="text-[#475569] mt-3" style={{ fontSize: 22 }}>{s.text}</div>
               {i < steps.length - 1 && (
-                <div className="absolute top-12 -right-3 w-6 h-1 bg-[#E2E8F0] rounded" />
+                <div className="absolute top-12 -right-3 w-6 h-1 bg-[#E2E8F0] rounded-xs" />
               )}
             </div>
           ))}

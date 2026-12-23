@@ -39,7 +39,7 @@ export function KernelActionsLog() {
         {todayRuns.map((run) => (
           <Card key={run.id} className="border-border/20">
             <CardContent className="py-2 px-3 flex items-center gap-3">
-              {STATUS_ICON[run.status] ?? STATUS_ICON.queued}
+              {STATUS_ICON[run.status] ?? STATUS_ICON["queued"]}
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium truncate">{run.action_key}</p>
                 {run.error && <p className="text-[10px] text-destructive truncate">{run.error}</p>}

@@ -25,13 +25,13 @@ interface C2CQuickCheckoutDialogProps {
     title: string;
     price: number;
     currency: string;
-    photos?: string[] | null;
-    delivery_mode?: string;
+    photos?: string[] | null | undefined;
+    delivery_mode?: string | undefined;
   };
   workspaceId: string;
-  userEmail?: string;
-  userName?: string;
-  isAuthenticated?: boolean;
+  userEmail?: string | undefined;
+  userName?: string | undefined;
+  isAuthenticated?: boolean | undefined;
 }
 
 export function C2CQuickCheckoutDialog({
@@ -261,7 +261,7 @@ export function C2CQuickCheckoutDialog({
             {/* Back + Buy */}
             <div className="flex gap-2">
               {!isAuthenticated && (
-                <Button variant="outline" onClick={() => setStep("info")} className="flex-shrink-0 border-gray-200 text-gray-800 hover:bg-gray-100">
+                <Button variant="outline" onClick={() => setStep("info")} className="shrink-0 border-gray-200 text-gray-800 hover:bg-gray-100">
                   Voltar
                 </Button>
               )}

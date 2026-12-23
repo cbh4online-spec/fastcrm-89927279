@@ -10,10 +10,10 @@ import { cn } from "@/lib/utils";
 interface HREmployeeAvatarUploadProps {
   employeeId: string;
   workspaceId: string;
-  currentAvatarUrl?: string | null;
+  currentAvatarUrl?: string | null | undefined;
   fallbackInitial: string;
-  size?: "sm" | "md" | "lg";
-  disabled?: boolean;
+  size?: "sm" | "md" | "lg" | undefined;
+  disabled?: boolean | undefined;
 }
 
 const SIZE_MAP = {

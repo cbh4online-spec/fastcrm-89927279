@@ -33,17 +33,17 @@ export interface VerificationEvidence {
   verificationType: VerificationType;
   reference: EvidenceReference;
   timestamp: string;
-  rawResponse?: Record<string, unknown>;
+  rawResponse?: Record<string, unknown> | undefined;
   checksPerformed: string[];
-  metadata?: Record<string, unknown>;
+  metadata?: Record<string, unknown> | undefined;
 }
 
 // Verification result - what every check must return
 export interface VerificationResult {
   status: VerificationStatus;
-  evidence?: VerificationEvidence;
-  reason?: string;
-  requiredNextStep?: string;
+  evidence?: VerificationEvidence | undefined;
+  reason?: string | undefined;
+  requiredNextStep?: string | undefined;
   retryable: boolean;
   timestamp: string;
 }
@@ -82,13 +82,13 @@ export interface VerificationGateResult {
     status: 'success' | 'partial' | 'failed';
     evidence: VerificationEvidence[];
     timestamp: string;
-  };
+  } | undefined;
   failureReport?: {
     status: 'not_verified' | 'failed';
     reason: string;
     missingEvidence: string[];
     requiredNextSteps: string[];
-  };
+  } | undefined;
   auditTrail: AuditEntry[];
 }
 
@@ -98,7 +98,7 @@ export interface AuditEntry {
   timestamp: string;
   action: string;
   result: string;
-  details?: Record<string, unknown>;
+  details?: Record<string, unknown> | undefined;
 }
 
 // Database verification params
@@ -111,33 +111,33 @@ export interface DatabaseVerificationParams {
     column: string;
     operator: '=' | '!=' | '>' | '<' | 'is_not_null';
     value?: unknown;
-  }[];
+  }[] | undefined;
 }
 
 // Provider verification params
 export interface ProviderVerificationParams {
   provider: string;
-  messageId?: string;
-  externalId?: string;
+  messageId?: string | undefined;
+  externalId?: string | undefined;
   expectedStatus: string[];
-  endpoint?: string;
+  endpoint?: string | undefined;
 }
 
 // Workflow verification params
 export interface WorkflowVerificationParams {
   runId: string;
-  expectedStepIndex?: number;
+  expectedStepIndex?: number | undefined;
   expectedStatus: 'completed' | 'running' | 'failed';
-  checkOutput?: boolean;
+  checkOutput?: boolean | undefined;
 }
 
 // Job verification params
 export interface JobVerificationParams {
   jobId: string;
-  runId?: string;
+  runId?: string | undefined;
   expectedStatus: 'completed' | 'running' | 'failed' | 'queued';
-  checkLogs?: boolean;
-  checkRetries?: boolean;
+  checkLogs?: boolean | undefined;
+  checkRetries?: boolean | undefined;
 }
 
 // Business rule verification params

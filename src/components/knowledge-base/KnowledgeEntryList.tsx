@@ -42,12 +42,12 @@ import { pt } from 'date-fns/locale';
 
 interface KnowledgeEntryListProps {
   entries: KnowledgeEntry[];
-  isLoading?: boolean;
-  onSelect?: (entry: KnowledgeEntry) => void;
-  onValidate?: (entryId: string) => void;
-  onArchive?: (entryId: string) => void;
-  onDelete?: (entryId: string) => void;
-  onCreateNew?: () => void;
+  isLoading?: boolean | undefined;
+  onSelect?: ((entry: KnowledgeEntry) => void) | undefined;
+  onValidate?: ((entryId: string) => void) | undefined;
+  onArchive?: ((entryId: string) => void) | undefined;
+  onDelete?: ((entryId: string) => void) | undefined;
+  onCreateNew?: (() => void) | undefined;
 }
 
 const getEntryIcon = (type: EntryType) => {
@@ -107,8 +107,8 @@ export function KnowledgeEntryList({
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
               <div key={i} className="p-4 border rounded-lg animate-pulse">
-                <div className="h-5 w-48 bg-muted rounded mb-2" />
-                <div className="h-4 w-full bg-muted rounded" />
+                <div className="h-5 w-48 bg-muted rounded-xs mb-2" />
+                <div className="h-4 w-full bg-muted rounded-xs" />
               </div>
             ))}
           </div>

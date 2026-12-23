@@ -4,8 +4,8 @@ import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { toast } from "sonner";
 
 export interface LeadEnricherSettings {
-  id?: string;
-  workspace_id?: string;
+  id?: string | undefined;
+  workspace_id?: string | undefined;
   google_enabled: boolean;
   linkedin_enabled: boolean;
   webscraping_enabled: boolean;

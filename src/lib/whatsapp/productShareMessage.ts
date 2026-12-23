@@ -12,25 +12,25 @@
 export interface ProductShareRecommendation {
   name: string;
   price: number | null;
-  taxIncluded?: boolean | null;
+  taxIncluded?: boolean | null | undefined;
   link: string | null;
 }
 
 export interface ProductShareMessageInput {
-  contactName?: string | null;
-  productName?: string | null;
-  price?: number | null;
-  taxIncluded?: boolean | null;
-  productLink?: string | null;
-  shortDescription?: string | null;
-  recommendations?: ProductShareRecommendation[];
-  embedLink?: boolean;
+  contactName?: string | null | undefined;
+  productName?: string | null | undefined;
+  price?: number | null | undefined;
+  taxIncluded?: boolean | null | undefined;
+  productLink?: string | null | undefined;
+  shortDescription?: string | null | undefined;
+  recommendations?: ProductShareRecommendation[] | undefined;
+  embedLink?: boolean | undefined;
 }
 
 /** 1234.5 → "1234,50 €" (formato pt-PT, só espaços normais). */
 export function formatEuroPt(value: number): string {
   const [int, dec] = Math.abs(value).toFixed(2).split(".");
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const grouped = int!.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return `${value < 0 ? "-" : ""}${grouped},${dec} €`;
 }
 
@@ -51,7 +51,7 @@ export function resolvePrimaryImage(
   const idx = typeof primaryIndex === "number" ? primaryIndex : 0;
   const candidate = images[idx];
   if (typeof candidate === "string" && /^https?:\/\//i.test(candidate.trim())) return candidate.trim();
-  return valid[0].trim();
+  return valid[0]!.trim();
 }
 
 /**

@@ -30,7 +30,7 @@ function formatCurrency(value: number): string {
   return `€${value.toFixed(0)}`;
 }
 
-function TrendIndicator({ value, size = "sm" }: { value: number; size?: "sm" | "md" }) {
+function TrendIndicator({ value, size = "sm" }: { value: number; size?: "sm" | "md" | undefined }) {
   if (value === 0) return null;
   const isPositive = value > 0;
   const Icon = isPositive ? ArrowUpRight : ArrowDownRight;
@@ -46,8 +46,8 @@ function TrendIndicator({ value, size = "sm" }: { value: number; size?: "sm" | "
 function KPICard({
   title, mainValue, subtitle, trend, icon: Icon, tooltip, accentColor = "primary", isLoading,
 }: {
-  title: string; mainValue: string | number; subtitle?: string; trend?: number;
-  icon: React.ElementType; tooltip: string; accentColor?: "primary" | "emerald" | "amber" | "blue"; isLoading?: boolean;
+  title: string; mainValue: string | number; subtitle?: string | undefined; trend?: number | undefined;
+  icon: React.ElementType; tooltip: string; accentColor?: "primary" | "emerald" | "amber" | "blue" | undefined; isLoading?: boolean | undefined;
 }) {
   const colorClasses = {
     primary: "bg-primary/10 text-primary",

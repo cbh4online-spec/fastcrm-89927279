@@ -5,9 +5,9 @@ import { EbookInlineToolbar } from './EbookInlineToolbar';
 interface EbookRichEditorProps {
   value: string;
   onChange: (value: string) => void;
-  placeholder?: string;
-  className?: string;
-  onAIRewrite?: (selectedText: string) => void;
+  placeholder?: string | undefined;
+  className?: string | undefined;
+  onAIRewrite?: ((selectedText: string) => void) | undefined;
 }
 
 export interface EbookRichEditorHandle {
@@ -41,11 +41,11 @@ function markdownToHtml(md: string): string {
     const line = lines[i];
 
     // --- Code fences ---
-    if (line.trimStart().startsWith('```')) {
+    if (line!.trimStart().startsWith('```')) {
       const codeLines: string[] = [];
       i++;
-      while (i < lines.length && !lines[i].trimStart().startsWith('```')) {
-        codeLines.push(lines[i]);
+      while (i < lines.length && !lines[i]!.trimStart().startsWith('```')) {
+        codeLines.push(lines[i]!);
         i++;
       }
       i++; // skip closing ```
@@ -54,33 +54,33 @@ function markdownToHtml(md: string): string {
     }
 
     // --- Headings ---
-    const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
+    const headingMatch = line!.match(/^(#{1,6})\s+(.+)$/);
     if (headingMatch) {
-      const level = headingMatch[1].length;
-      output.push(`<h${level}>${applyInlineFormatting(headingMatch[2])}</h${level}>`);
+      const level = headingMatch[1]!.length;
+      output.push(`<h${level}>${applyInlineFormatting(headingMatch[2]!)}</h${level}>`);
       i++;
       continue;
     }
 
     // --- HR ---
-    if (/^---+$/.test(line.trim())) {
+    if (/^---+$/.test(line!.trim())) {
       output.push('<hr />');
       i++;
       continue;
     }
 
     // --- Blockquote ---
-    if (line.match(/^>\s/)) {
-      output.push(`<blockquote>${applyInlineFormatting(line.replace(/^>\s/, ''))}</blockquote>`);
+    if (line!.match(/^>\s/)) {
+      output.push(`<blockquote>${applyInlineFormatting(line!.replace(/^>\s/, ''))}</blockquote>`);
       i++;
       continue;
     }
 
     // --- Unordered list ---
-    if (/^\s*[\*\-]\s+/.test(line)) {
+    if (/^\s*[\*\-]\s+/.test(line!)) {
       const items: string[] = [];
-      while (i < lines.length && /^\s*[\*\-]\s+/.test(lines[i])) {
-        items.push(applyInlineFormatting(lines[i].replace(/^\s*[\*\-]\s+/, '')));
+      while (i < lines.length && /^\s*[\*\-]\s+/.test(lines[i]!)) {
+        items.push(applyInlineFormatting(lines[i]!.replace(/^\s*[\*\-]\s+/, '')));
         i++;
       }
       output.push('<ul>' + items.map(item => `<li>${item}</li>`).join('') + '</ul>');
@@ -88,10 +88,10 @@ function markdownToHtml(md: string): string {
     }
 
     // --- Ordered list ---
-    if (/^\s*\d+\.\s+/.test(line)) {
+    if (/^\s*\d+\.\s+/.test(line!)) {
       const items: string[] = [];
-      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
-        items.push(applyInlineFormatting(lines[i].replace(/^\s*\d+\.\s+/, '')));
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i]!)) {
+        items.push(applyInlineFormatting(lines[i]!.replace(/^\s*\d+\.\s+/, '')));
         i++;
       }
       output.push('<ol>' + items.map(item => `<li>${item}</li>`).join('') + '</ol>');
@@ -99,12 +99,12 @@ function markdownToHtml(md: string): string {
     }
 
     // --- GFM Table ---
-    if (line.includes('|') && i + 1 < lines.length && /^\s*\|?\s*[-:]+/.test(lines[i + 1])) {
-      const headerCells = line.split('|').map(c => c.trim()).filter(Boolean);
+    if (line!.includes('|') && i + 1 < lines.length && /^\s*\|?\s*[-:]+/.test(lines[i + 1]!)) {
+      const headerCells = line!.split('|').map(c => c.trim()).filter(Boolean);
       i += 2; // skip header + separator
       const rows: string[][] = [];
-      while (i < lines.length && lines[i].includes('|')) {
-        const cells = lines[i].split('|').map(c => c.trim()).filter(Boolean);
+      while (i < lines.length && lines[i]!.includes('|')) {
+        const cells = lines[i]!.split('|').map(c => c.trim()).filter(Boolean);
         if (cells.length === 0) break;
         rows.push(cells);
         i++;
@@ -121,17 +121,17 @@ function markdownToHtml(md: string): string {
     }
 
     // --- Empty line ---
-    if (line.trim() === '') {
+    if (line!.trim() === '') {
       i++;
       continue;
     }
 
     // --- Paragraph: collect consecutive non-special lines ---
     const paraLines: string[] = [];
-    while (i < lines.length && lines[i].trim() !== '' &&
-      !/^(#{1,6}\s|>\s|\s*[\*\-]\s|\s*\d+\.\s|---+$|```)/.test(lines[i]) &&
-      !(lines[i].includes('|') && i + 1 < lines.length && /^\s*\|?\s*[-:]+/.test(lines[i + 1]))) {
-      paraLines.push(lines[i]);
+    while (i < lines.length && lines[i]!.trim() !== '' &&
+      !/^(#{1,6}\s|>\s|\s*[\*\-]\s|\s*\d+\.\s|---+$|```)/.test(lines[i]!) &&
+      !(lines[i]!.includes('|') && i + 1 < lines.length && /^\s*\|?\s*[-:]+/.test(lines[i + 1]!))) {
+      paraLines.push(lines[i]!);
       i++;
     }
     if (paraLines.length > 0) {
@@ -341,7 +341,7 @@ export const EbookRichEditor = forwardRef<EbookRichEditorHandle, EbookRichEditor
           : "bg-muted/30 text-muted-foreground/50 border border-transparent group-hover/editor:bg-muted/50 group-hover/editor:text-muted-foreground/70"
       )}>
         {isFocused ? (
-          <span>Selecione texto para formatar · <kbd className="px-1 py-0.5 rounded bg-primary/10 text-[10px] font-mono">Ctrl+B</kbd> negrito · <kbd className="px-1 py-0.5 rounded bg-primary/10 text-[10px] font-mono">Ctrl+I</kbd> itálico</span>
+          <span>Selecione texto para formatar · <kbd className="px-1 py-0.5 rounded-xs bg-primary/10 text-[10px] font-mono">Ctrl+B</kbd> negrito · <kbd className="px-1 py-0.5 rounded-xs bg-primary/10 text-[10px] font-mono">Ctrl+I</kbd> itálico</span>
         ) : (
           <span>Clique para editar o conteúdo</span>
         )}
@@ -354,7 +354,7 @@ export const EbookRichEditor = forwardRef<EbookRichEditorHandle, EbookRichEditor
           fontFamily: 'var(--ebook-body-font, inherit)',
         }}
         className={cn(
-          "min-h-[50vh] outline-none text-foreground cursor-text",
+          "min-h-[50vh] outline-hidden text-foreground cursor-text",
           "prose prose-sm max-w-none dark:prose-invert",
           "prose-headings:text-foreground prose-headings:font-bold",
           "[&_h1]:[font-family:var(--ebook-heading-font,inherit)] [&_h2]:[font-family:var(--ebook-heading-font,inherit)] [&_h3]:[font-family:var(--ebook-heading-font,inherit)]",

@@ -103,7 +103,7 @@ export function useUpsertWhatsAppSequence() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: Partial<WhatsAppSequence> & { id?: string }) => {
+    mutationFn: async (input: Partial<WhatsAppSequence> & { id?: string | undefined }) => {
       const payload: any = { ...input, workspace_id: currentWorkspace?.id };
       if (input.id) {
         const { error } = await (supabase as any).from("whatsapp_sequences").update(payload).eq("id", input.id);
@@ -157,7 +157,7 @@ export function useEnrollContactInWhatsAppSequence() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async ({ sequenceId, phone, contactId, name }: { sequenceId: string; phone: string; contactId?: string; name?: string }) => {
+    mutationFn: async ({ sequenceId, phone, contactId, name }: { sequenceId: string; phone: string; contactId?: string | undefined; name?: string | undefined }) => {
       const { error } = await (supabase as any).from("whatsapp_sequence_enrollments").insert({
         workspace_id: currentWorkspace?.id,
         sequence_id: sequenceId,

@@ -7,6 +7,7 @@ import { trackEvent } from "@/lib/analytics";
 import { calcSubtotal, moneyToNumber } from "@/lib/money";
 import { trackStoreEvent } from "@/lib/storeTracking";
 import { trackAddToCart } from "@/lib/ecommerceTracking";
+import { cartLineId, type SelectedStoreOption } from "@/lib/store/productOptions";
 
 export interface CartItem {
   productId: string;
@@ -14,16 +15,44 @@ export interface CartItem {
   price: number;
   currency: string;
   quantity: number;
-  image?: string;
-  sku?: string;
+  image?: string | undefined;
+  sku?: string | undefined;
+  /** SKU do produto (`sku` pode ser o da variante): id no catálogo da Meta. null = produto sem SKU, usa-se o id. */
+  catalogSku?: string | null | undefined;
+  /** Escolhas do cliente (Material, Tecido, Tamanho). Ausente em carrinhos antigos. */
+  options?: SelectedStoreOption[] | undefined;
+  /**
+   * Identificador da linha: o produto, ou produto + escolhas. Linhas guardadas
+   * antes desta versão não o têm e usam o productId (ver lineIdOf).
+   */
+  lineId?: string | undefined;
+  /**
+   * Prazo quando o produto é «Por encomenda» no momento em que foi adicionado
+   * (só para mostrar; o carrinho e o checkout confirmam com o produto atual).
+   */
+  madeToOrderLeadTime?: string | undefined;
+  /** Texto de prazo mostrado quando o artigo foi adicionado (até o carrinho reler os dados atuais). */
+  availabilityDetail?: string | undefined;
 }
+
+/** Identificador estável de uma linha do carrinho (compatível com carrinhos antigos). */
+export function lineIdOf(item: Pick<CartItem, "productId" | "lineId" | "options">): string {
+  return item.lineId || cartLineId(item.productId, item.options);
+}
+
+/** SKU a enviar à Meta; undefined = usa-se o id do produto. Carrinhos antigos só têm `sku`. */
+export const catalogSkuOf = (
+  item: Pick<CartItem, "sku" | "catalogSku">,
+): string | undefined =>
+  item.catalogSku === undefined ? item.sku : item.catalogSku || undefined;
 
 interface StoreCartState {
   items: CartItem[];
   isOpen: boolean;
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
-  removeItem: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  /** Aceita o lineId (ou o productId em linhas sem escolhas). */
+  removeItem: (lineId: string) => void;
+  updateQuantity: (lineId: string, quantity: number) => void;
   clearCart: () => void;
   setIsOpen: (open: boolean) => void;
   /** Derived — kept as number for backward compat */
@@ -52,6 +81,7 @@ function syncToDb(items: CartItem[], subtotal: number) {
           price: i.price,
           quantity: i.quantity,
           sku: i.sku,
+          ...(i.options && i.options.length > 0 ? { options: i.options } : {}),
         }))
       : null;
 
@@ -105,12 +135,14 @@ function createCartStore(wsSlug: string) {
 
         addItem: (item, quantity = 1) => {
           set((state) => {
-            const existing = state.items.find((i) => i.productId === item.productId);
+            const options = item.options && item.options.length > 0 ? item.options : undefined;
+            const lineId = cartLineId(item.productId, options);
+            const existing = state.items.find((i) => lineIdOf(i) === lineId);
             const newItems = existing
               ? state.items.map((i) =>
-                  i.productId === item.productId ? { ...i, quantity: i.quantity + quantity } : i,
+                  lineIdOf(i) === lineId ? { ...i, quantity: i.quantity + quantity } : i,
                 )
-              : [...state.items, { ...item, quantity }];
+              : [...state.items, { ...item, options, lineId, quantity }];
             const derived = computeDerived(newItems);
             debouncedSync(wsSlug, newItems, derived.subtotal);
             trackEvent("add_to_cart", {
@@ -137,16 +169,17 @@ function createCartStore(wsSlug: string) {
               price: item.price,
               quantity,
               currency: item.currency,
-              sku: item.sku,
+              sku: catalogSkuOf(item),
             });
             return { items: newItems, isOpen: true, ...derived };
           });
         },
 
-        removeItem: (productId) => {
+        removeItem: (id) => {
           set((state) => {
-            const removed = state.items.find((i) => i.productId === productId);
-            const newItems = state.items.filter((i) => i.productId !== productId);
+            const removed = state.items.find((i) => lineIdOf(i) === id);
+            const productId = removed?.productId ?? id;
+            const newItems = state.items.filter((i) => lineIdOf(i) !== id);
             const derived = computeDerived(newItems);
             debouncedSync(wsSlug, newItems, derived.subtotal);
             if (removed) {
@@ -168,12 +201,12 @@ function createCartStore(wsSlug: string) {
           });
         },
 
-        updateQuantity: (productId, quantity) => {
+        updateQuantity: (id, quantity) => {
           set((state) => {
             const newItems =
               quantity <= 0
-                ? state.items.filter((i) => i.productId !== productId)
-                : state.items.map((i) => (i.productId === productId ? { ...i, quantity } : i));
+                ? state.items.filter((i) => lineIdOf(i) !== id)
+                : state.items.map((i) => (lineIdOf(i) === id ? { ...i, quantity } : i));
             const derived = computeDerived(newItems);
             debouncedSync(wsSlug, newItems, derived.subtotal);
             return { items: newItems, ...derived };

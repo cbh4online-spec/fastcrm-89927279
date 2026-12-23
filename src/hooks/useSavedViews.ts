@@ -49,10 +49,10 @@ export function useCreateSavedView() {
     mutationFn: async (input: {
       name: string;
       entity_type: string;
-      filters?: Record<string, unknown>;
-      sort_config?: Record<string, unknown>;
-      visible_columns?: string[];
-      view_mode?: "table" | "board";
+      filters?: Record<string, unknown> | undefined;
+      sort_config?: Record<string, unknown> | undefined;
+      visible_columns?: string[] | undefined;
+      view_mode?: "table" | "board" | undefined;
     }) => {
       if (!currentWorkspace) throw new Error("Nenhuma workspace selecionada");
       const userId = (await supabase.auth.getUser()).data.user?.id;

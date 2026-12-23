@@ -10,9 +10,9 @@ import { UseFormReturn } from "react-hook-form";
 
 interface NifLookupFieldProps {
   form: UseFormReturn<any>;
-  nifFieldName?: string;
-  onDataReceived?: (data: NifLookupResult) => void;
-  showStatusAlert?: boolean;
+  nifFieldName?: string | undefined;
+  onDataReceived?: ((data: NifLookupResult) => void) | undefined;
+  showStatusAlert?: boolean | undefined;
 }
 
 export function NifLookupField({
@@ -93,8 +93,8 @@ export function NifLookupField({
 
 interface CaeTagsFieldProps {
   form: UseFormReturn<any>;
-  fieldName?: string;
-  label?: string;
+  fieldName?: string | undefined;
+  label?: string | undefined;
 }
 
 export function CaeTagsField({

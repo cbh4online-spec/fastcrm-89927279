@@ -24,7 +24,7 @@ import {
 interface SaasPricingTableDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  pricingTable?: SaasPricingTable | null;
+  pricingTable?: SaasPricingTable | null | undefined;
 }
 
 const pricingTypes: SaasPricingTable["pricing_type"][] = ["segment", "volume", "promotional", "tiered"];

@@ -12,9 +12,9 @@ const PAGE_SIZE = 6;
 
 interface SemanticSearchBarProps {
   workspaceId: string | undefined;
-  onProductSelect?: (productId: string) => void;
-  placeholder?: string;
-  className?: string;
+  onProductSelect?: ((productId: string) => void) | undefined;
+  placeholder?: string | undefined;
+  className?: string | undefined;
 }
 
 const MIN_QUERY_LENGTH = 2;
@@ -168,7 +168,7 @@ export function SemanticSearchBar({
                       isTop && "bg-primary/5 ring-1 ring-primary/20",
                     )}
                   >
-                    <div className="w-12 h-12 rounded-lg bg-muted overflow-hidden flex-shrink-0">
+                    <div className="w-12 h-12 rounded-lg bg-muted overflow-hidden shrink-0">
                       {imageUrl ? (
                         <img
                           src={imageUrl}
@@ -202,7 +202,7 @@ export function SemanticSearchBar({
                       <Badge
                         variant="outline"
                         className={cn(
-                          "flex-shrink-0",
+                          "shrink-0",
                           relevance >= 70
                             ? "bg-green-50 text-green-700 border-green-200"
                             : relevance >= 40

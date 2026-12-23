@@ -85,7 +85,7 @@ export function PriceTableDetailSheet({ open, onOpenChange, tableId }: PriceTabl
     setAddingProduct(false);
   };
 
-  const handleStartEdit = (item: typeof items extends (infer T)[] ? T : never) => {
+  const handleStartEdit = (item: NonNullable<typeof items>[number]) => {
     setEditingItemId(item.id);
     setEditPrice(item.unit_price.toString());
     setEditDiscount(item.discount_percent.toString());
@@ -328,7 +328,7 @@ export function PriceTableDetailSheet({ open, onOpenChange, tableId }: PriceTabl
                                   size="icon"
                                   variant="ghost"
                                   className="h-8 w-8"
-                                  onClick={() => handleStartEdit(item)}
+                                  onClick={() => handleStartEdit(item as never)}
                                 >
                                   <Edit2 className="h-4 w-4" />
                                 </Button>

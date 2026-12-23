@@ -13,9 +13,9 @@ export interface PlanBreakdown {
   /** Número de utilizadores incluídos (parsed do `sub`). 1 se não detetado. */
   users: number;
   /** "X créditos IA / mês" extraído das features. */
-  aiCreditsLabel?: string;
+  aiCreditsLabel?: string | undefined;
   /** Valor numérico dos créditos IA, se detetado. */
-  aiCreditsCount?: number;
+  aiCreditsCount?: number | undefined;
 }
 
 const NUMERIC_RE = /(\d+[.\d]*)/;
@@ -25,7 +25,7 @@ function parseEur(input: string | undefined): number {
   if (!input) return 0;
   const m = input.match(/€\s*([\d.,]+)/);
   if (!m) return 0;
-  const v = parseFloat(m[1].replace(/\./g, '').replace(',', '.'));
+  const v = parseFloat(m[1]!.replace(/\./g, '').replace(',', '.'));
   return isFinite(v) ? v : 0;
 }
 
@@ -35,18 +35,18 @@ function parseUsers(sub: string | undefined): number {
   if (/ilimitado|unlimited/i.test(sub)) return 1; // tratamos como por-utilizador
   const m = sub.match(/at[ée]\s+(\d+)\s+utilizador/i) || sub.match(/(\d+)\s+utilizador/i);
   if (!m) return 1;
-  const n = parseInt(m[1], 10);
+  const n = parseInt(m[1]!, 10);
   return isFinite(n) && n > 0 ? n : 1;
 }
 
 /** Extrai linha "X créditos IA / mês" das features. */
-function parseAiCredits(features: string[] | undefined): { label?: string; count?: number } {
+function parseAiCredits(features: string[] | undefined): { label?: string | undefined; count?: number | undefined } {
   if (!features) return {};
   const line = features.find((f) => /cr[ée]ditos?\s+ia/i.test(f));
   if (!line) return {};
   const m = line.match(/([\d.\s]+)\s+cr[ée]ditos/i);
   if (!m) return { label: line };
-  const cleaned = m[1].replace(/[.\s]/g, '');
+  const cleaned = m[1]!.replace(/[.\s]/g, '');
   const n = parseInt(cleaned, 10);
   return { label: line, count: isFinite(n) ? n : undefined };
 }
@@ -97,13 +97,13 @@ export function parseAiCreditPacks(priceNote: string | undefined): AiCreditPack[
   if (!priceNote) return undefined;
   const m = priceNote.match(/packs?\s*[:=]\s*([0-9=,;\s.]+)/i);
   if (!m) return undefined;
-  const parts = m[1].split(/[;,]/).map((s) => s.trim()).filter(Boolean);
+  const parts = m[1]!.split(/[;,]/).map((s) => s.trim()).filter(Boolean);
   const packs: AiCreditPack[] = [];
   for (const p of parts) {
     const pm = p.match(/(\d[\d.]*)\s*=\s*(\d[\d.,]*)/);
     if (!pm) continue;
-    const credits = parseInt(pm[1].replace(/\./g, ''), 10);
-    const priceEur = parseFloat(pm[2].replace(/\./g, '').replace(',', '.'));
+    const credits = parseInt(pm[1]!.replace(/\./g, ''), 10);
+    const priceEur = parseFloat(pm[2]!.replace(/\./g, '').replace(',', '.'));
     if (isFinite(credits) && credits > 0 && isFinite(priceEur) && priceEur >= 0) {
       packs.push({ credits, priceEur });
     }

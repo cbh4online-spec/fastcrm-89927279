@@ -1,5 +1,5 @@
 import { useExtensionManifests } from "@/hooks/useExtensionManifests";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Settings, ChevronRight } from "lucide-react";
 
 export function ExtensionSettingsSection() {

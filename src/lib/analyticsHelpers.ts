@@ -90,7 +90,7 @@ export function sanitizeEventData(data: Record<string, unknown>): Record<string,
 
 interface SafePushOptions {
   consentAnalytics: boolean;
-  isProd?: boolean;
+  isProd?: boolean | undefined;
 }
 
 export function safePush(

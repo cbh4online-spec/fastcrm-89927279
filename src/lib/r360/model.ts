@@ -22,7 +22,7 @@ export interface R360Indicator {
   sub: number | null;
   text: string;
   evidence: R360Evidence | null;
-  impact?: number;
+  impact?: number | undefined;
 }
 
 export interface R360Dimension {
@@ -38,9 +38,9 @@ export interface R360NextAction {
   kind: string;
   label: string;
   task: string;
-  because?: string;
+  because?: string | undefined;
   /** O que esta ação resultou nesta organização (a partir de 10 casos). */
-  learned?: { n: number; n_up: number; uplift: number };
+  learned?: { n: number; n_up: number; uplift: number } | undefined;
 }
 
 export interface R360Score {

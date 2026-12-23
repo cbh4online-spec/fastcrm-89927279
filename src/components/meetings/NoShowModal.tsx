@@ -26,9 +26,9 @@ interface NoShowModalProps {
 export function NoShowModal({ isOpen, onClose, meeting, onStatusUpdated }: NoShowModalProps) {
   const { processNoShow, isProcessing } = useMeetingAutomations();
   const [result, setResult] = useState<{
-    rescheduleRequest?: { id: string; reschedule_token: string };
-    message?: string;
-    suggested_slots?: Array<{ date: string; start_time: string; end_time: string }>;
+    rescheduleRequest?: { id: string; reschedule_token: string } | undefined;
+    message?: string | undefined;
+    suggested_slots?: Array<{ date: string; start_time: string; end_time: string }> | undefined;
   } | null>(null);
   const [editedMessage, setEditedMessage] = useState('');
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -155,7 +155,7 @@ export function NoShowModal({ isOpen, onClose, meeting, onStatusUpdated }: NoSho
                   Link de Remarcação (1 clique)
                 </h4>
                 <div className="flex gap-2">
-                  <code className="flex-1 bg-muted p-2 rounded text-sm break-all">
+                  <code className="flex-1 bg-muted p-2 rounded-xs text-sm break-all">
                     {rescheduleLink}
                   </code>
                   <Button

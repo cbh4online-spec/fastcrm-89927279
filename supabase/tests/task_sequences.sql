@@ -49,10 +49,15 @@ BEGIN
  AND (due_at AT TIME ZONE 'Europe/Lisbon')::date=(SELECT (started_at AT TIME ZONE 'Europe/Lisbon')::date+3 FROM public.task_sequence_enrollments WHERE id=tasks.sequence_enrollment_id)
  AND (due_at AT TIME ZONE 'Europe/Lisbon')::time='18:00'::time
  ) THEN RAISE EXCEPTION 'Successor values or Lisbon due date incorrect'; END IF;
- UPDATE public.tasks SET status='pending' WHERE id=first_task;
- UPDATE public.tasks SET status='done' WHERE id=first_task;
+ -- Reopening an earlier step while its successor is pending is refused (one pending task per sequence and record).
+ denied := false;
+ BEGIN UPDATE public.tasks SET status='pending' WHERE id=first_task; EXCEPTION WHEN unique_violation THEN denied := true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Reopening with a pending successor must be refused'; END IF;
  IF (SELECT count(*) FROM public.tasks WHERE chained_from_task_id=first_task)<>1 THEN RAISE EXCEPTION 'Reopening duplicated successor'; END IF;
  IF public.task_sequence_stop(w,'lead',lead_id,sequence_id)<>1 THEN RAISE EXCEPTION 'Stop expected one pending task'; END IF;
+ -- Stopping cancels the pending task (never deletes) and a cancelled task never chains.
+ IF NOT EXISTS (SELECT 1 FROM public.tasks WHERE id=next_task AND status='cancelled') THEN RAISE EXCEPTION 'Stop must cancel the pending task'; END IF;
+ IF EXISTS (SELECT 1 FROM public.tasks WHERE chained_from_task_id=next_task) THEN RAISE EXCEPTION 'Cancelled task chained'; END IF;
  UPDATE public.tasks SET status='done' WHERE id=next_task;
  IF EXISTS (SELECT 1 FROM public.tasks WHERE chained_from_task_id=next_task) THEN RAISE EXCEPTION 'Stopped sequence advanced'; END IF;
  IF public.task_sequence_stop(w,'lead',lead_id,sequence_id)<>0 THEN RAISE EXCEPTION 'Stop not idempotent'; END IF;

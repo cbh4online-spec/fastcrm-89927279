@@ -13,9 +13,9 @@ interface VariantPickerProps {
   variants: PartnerCatalogVariant[];
   selectedId: string | null;
   onChange: (id: string) => void;
-  allowBackorder?: boolean;
+  allowBackorder?: boolean | undefined;
   /** Se true, força o select dropdown mesmo com poucas variantes. */
-  forceSelect?: boolean;
+  forceSelect?: boolean | undefined;
 }
 
 /**

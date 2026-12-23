@@ -17,7 +17,7 @@ interface Props {
     correct_answers: number;
     total_questions: number;
     xp_awarded: number;
-    progression?: { leveled_up: boolean; current_level: number };
+    progression?: { leveled_up: boolean; current_level: number } | undefined;
   } | null>;
   onPassed: () => void;
   onRetry: () => void;
@@ -156,7 +156,7 @@ export function ModuleQuiz({ questions, minScorePercent, xpReward, isSubmitting,
                 >
                   <div
                     className={cn(
-                      "w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0",
+                      "w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0",
                       isSelected ? "border-primary bg-primary" : "border-muted-foreground/30",
                     )}
                   >
@@ -185,7 +185,7 @@ export function ModuleQuiz({ questions, minScorePercent, xpReward, isSubmitting,
               key={i}
               className={cn(
                 "h-2 rounded-full transition-all",
-                i === index ? "w-8 bg-primary" : answers[i] >= 0 ? "w-2 bg-primary/50" : "w-2 bg-muted",
+                i === index ? "w-8 bg-primary" : answers[i]! >= 0 ? "w-2 bg-primary/50" : "w-2 bg-muted",
               )}
             />
           ))}
@@ -201,7 +201,7 @@ export function ModuleQuiz({ questions, minScorePercent, xpReward, isSubmitting,
             Submeter
           </Button>
         ) : (
-          <Button onClick={() => setIndex((i) => Math.min(total - 1, i + 1))} disabled={selected < 0}>
+          <Button onClick={() => setIndex((i) => Math.min(total - 1, i + 1))} disabled={selected! < 0}>
             Seguinte
           </Button>
         )}

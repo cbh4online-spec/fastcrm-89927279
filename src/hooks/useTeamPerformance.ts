@@ -292,7 +292,7 @@ export function useAnalyzeServiceQuality() {
         { body: { conversation_id: conversationId } }
       );
       if (error) throw error;
-      return data as ServiceQualityResult & { fallback?: boolean };
+      return data as ServiceQualityResult & { fallback?: boolean | undefined };
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["agent-performance-realtime"] });

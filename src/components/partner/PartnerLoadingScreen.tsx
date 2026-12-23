@@ -2,9 +2,9 @@ import { Loader2 } from "lucide-react";
 
 interface PartnerLoadingScreenProps {
   /** Mensagem opcional mostrada por baixo do spinner. */
-  message?: string;
+  message?: string | undefined;
   /** Quando true ocupa apenas a área disponível em vez de min-h-screen. */
-  inline?: boolean;
+  inline?: boolean | undefined;
 }
 
 /**

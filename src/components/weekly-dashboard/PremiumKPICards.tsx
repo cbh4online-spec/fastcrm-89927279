@@ -130,7 +130,7 @@ export function PremiumKPICards({ metrics, pipelineValue, isLoading }: Props) {
                 </p>
               )}
             </div>
-            <div className={cn("inline-flex px-1.5 py-0.5 rounded text-[9px] font-semibold", style.badge)}>
+            <div className={cn("inline-flex px-1.5 py-0.5 rounded-xs text-[9px] font-semibold", style.badge)}>
               {style.badgeText}
             </div>
           </div>

@@ -60,7 +60,7 @@ function readLegacySelection(key: string): string[] | null {
   }
 }
 
-function Kpi({ icon: Icon, label, value, hint }: { icon: typeof Wallet; label: string; value: string; hint?: string }) {
+function Kpi({ icon: Icon, label, value, hint }: { icon: typeof Wallet; label: string; value: string; hint?: string | undefined }) {
   return (
     <Card>
       <CardContent className="flex items-start gap-3 p-4">
@@ -361,7 +361,7 @@ export default function ReportsGroup() {
                           <TableCell className="whitespace-nowrap font-medium">{monthLabel(m.month)}</TableCell>
                           {result.byWorkspace.map((w) => (
                             <TableCell key={w.workspaceId} className="text-right tabular-nums text-muted-foreground">
-                              {m.byWorkspace[w.workspaceId] ? formatCurrency(m.byWorkspace[w.workspaceId]) : "—"}
+                              {m.byWorkspace[w.workspaceId] ? formatCurrency(m.byWorkspace[w.workspaceId]!) : "—"}
                             </TableCell>
                           ))}
                           <TableCell className="text-right font-medium tabular-nums">{formatCurrency(m.net)}</TableCell>

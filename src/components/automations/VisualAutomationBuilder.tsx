@@ -74,7 +74,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 // Trigger options with human-readable labels
-const triggerOptions: { value: AutomationTrigger; label: string; humanLabel: string; entity: string; requiresConfig?: boolean }[] = [
+const triggerOptions: { value: AutomationTrigger; label: string; humanLabel: string; entity: string; requiresConfig?: boolean | undefined }[] = [
   { value: "lead_created", label: "Lead Criado", humanLabel: "When a lead is created", entity: "lead" },
   { value: "lead_updated", label: "Lead Atualizado", humanLabel: "When a lead is updated", entity: "lead" },
   { value: "lead_status_changed", label: "Estado do Lead Alterado", humanLabel: "When lead status changes", entity: "lead" },
@@ -307,11 +307,11 @@ type FormValues = z.infer<typeof formSchema>;
 interface FlowNodeProps {
   type: "trigger" | "condition" | "action";
   title: string;
-  subtitle?: string;
-  children?: React.ReactNode;
-  onRemove?: () => void;
-  isFirst?: boolean;
-  isLast?: boolean;
+  subtitle?: string | undefined;
+  children?: React.ReactNode | undefined;
+  onRemove?: (() => void) | undefined;
+  isFirst?: boolean | undefined;
+  isLast?: boolean | undefined;
 }
 
 function FlowNode({ type, title, subtitle, children, onRemove, isFirst, isLast }: FlowNodeProps) {
@@ -385,8 +385,8 @@ function FlowConnector() {
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  editRule?: AutomationRule | null;
-  onDuplicate?: (rule: AutomationRule) => void;
+  editRule?: AutomationRule | null | undefined;
+  onDuplicate?: ((rule: AutomationRule) => void) | undefined;
 }
 
 export function VisualAutomationBuilder({ open, onOpenChange, editRule, onDuplicate }: Props) {
@@ -504,8 +504,8 @@ export function VisualAutomationBuilder({ open, onOpenChange, editRule, onDuplic
     const messagingActions = ["send_template_message", "send_message"];
     for (let i = 0; i < values.actions.length; i++) {
       const action = values.actions[i];
-      if (messagingActions.includes(action.action_type)) {
-        const templateId = (action.config as Record<string, unknown>)?.template_id;
+      if (messagingActions.includes(action!.action_type)) {
+        const templateId = (action!.config as Record<string, unknown>)?.["template_id"];
         if (!templateId) {
           toast.error(`Action ${i + 1}: Messaging actions require a template selection. No message can be sent without a validated template.`);
           return;
@@ -926,7 +926,7 @@ export function VisualAutomationBuilder({ open, onOpenChange, editRule, onDuplic
                     {selectedTrigger === "custom_field_updated" && (
                       <div className="mt-3">
                         <CustomFieldTriggerConfig 
-                          control={form.control} 
+                          control={form.control as never} 
                           name="trigger_config.custom_field_id" 
                         />
                       </div>
@@ -1127,7 +1127,7 @@ export function VisualAutomationBuilder({ open, onOpenChange, editRule, onDuplic
                                       {Object.entries(
                                         actionOptions.reduce((acc, opt) => {
                                           if (!acc[opt.category]) acc[opt.category] = [];
-                                          acc[opt.category].push(opt);
+                                          acc[opt.category]!.push(opt);
                                           return acc;
                                         }, {} as Record<string, typeof actionOptions>)
                                       ).map(([category, options]) => (

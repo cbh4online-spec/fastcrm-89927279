@@ -7,12 +7,12 @@ import { useWorkspace } from '@/contexts/WorkspaceContext';
 export interface SearchableEntity {
   id: string;
   name: string;
-  email?: string | null;
-  phone?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
   type: 'contact' | 'company' | 'lead';
-  avatar_url?: string | null;
-  company?: string | null;
-  website?: string | null;
+  avatar_url?: string | null | undefined;
+  company?: string | null | undefined;
+  website?: string | null | undefined;
 }
 
 interface UseEntitySearchResult {

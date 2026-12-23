@@ -17,14 +17,14 @@ import { toast } from "sonner";
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   onSave: (values: any) => Promise<void>;
 }
 
 interface OrderItem {
   product_id: string;
   product_name: string;
-  variant_id?: string;
+  variant_id?: string | undefined;
   quantity: number;
   unit_price: number;
 }
@@ -56,7 +56,7 @@ export function PurchaseOrderForm({ open, onOpenChange, workspaceId, onSave }: P
       const existingIdx = items.findIndex(i => i.product_id === result.product_id);
       if (existingIdx >= 0) {
         const updated = [...items];
-        updated[existingIdx].quantity += 1;
+        updated[existingIdx]!.quantity += 1;
         setItems(updated);
         toast.success(`+1 ${result.name}`);
       } else {
@@ -79,7 +79,7 @@ export function PurchaseOrderForm({ open, onOpenChange, workspaceId, onSave }: P
   const handleProductSelect = (i: number, productId: string) => {
     const product = (products as any[]).find(p => p.id === productId);
     const updated = [...items];
-    updated[i] = { ...updated[i], product_id: productId, product_name: product?.name || "" };
+    updated[i] = { ...updated[i], product_id: productId, product_name: product?.name || "" } as never;
     setItems(updated);
   };
 

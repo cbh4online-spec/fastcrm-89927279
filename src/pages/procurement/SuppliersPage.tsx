@@ -14,7 +14,8 @@ import { ProcurementEmptyState } from "@/components/procurement/ProcurementEmpty
 import { SupplierImportModal } from "@/components/procurement/SupplierImportModal";
 import { SupplierFeedConfigDialog } from "@/components/procurement/SupplierFeedConfigDialog";
 import { SupplierFeedCard } from "@/components/procurement/SupplierFeedCard";
-import { useSupplierFeeds } from "@/hooks/useSupplierFeeds";
+import { SupplierImageRecoveryDialog } from "@/components/procurement/SupplierImageRecoveryDialog";
+import { useSupplierFeeds, type SupplierFeed } from "@/hooks/useSupplierFeeds";
 import { Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -28,6 +29,7 @@ export default function SuppliersPage() {
   const [showImport, setShowImport] = useState(false);
   const [showFeedDialog, setShowFeedDialog] = useState(false);
   const [editingFeed, setEditingFeed] = useState<any>(null);
+  const [imageFeed, setImageFeed] = useState<SupplierFeed | null>(null);
   const [showSearch, setShowSearch] = useState(false);
 
   return (
@@ -161,6 +163,7 @@ export default function SuppliersPage() {
                     onSync={() => syncNow.mutate(feed.id)}
                     onEdit={() => { setEditingFeed(feed); setShowFeedDialog(true); }}
                     onDelete={() => deleteFeed.mutate(feed.id)}
+                    onRecoverImages={() => setImageFeed(feed)}
                   />
                 ))}
               </div>
@@ -189,6 +192,11 @@ export default function SuppliersPage() {
           onComplete={() => {}}
         />
 
+        <SupplierImageRecoveryDialog
+          feed={imageFeed}
+          open={!!imageFeed}
+          onOpenChange={open => { if (!open) setImageFeed(null); }}
+        />
         <SupplierFeedConfigDialog
           open={showFeedDialog}
           onOpenChange={setShowFeedDialog}

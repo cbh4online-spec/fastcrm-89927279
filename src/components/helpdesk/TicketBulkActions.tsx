@@ -7,7 +7,7 @@ import type { TicketPriority, TicketStatus } from "@/hooks/useHelpdeskTickets";
 interface TicketBulkActionsProps {
   selectedCount: number;
   onClearSelection: () => void;
-  onBulkUpdate: (updates: { status?: TicketStatus; priority?: TicketPriority; assigned_to?: string }) => void;
+  onBulkUpdate: (updates: { status?: TicketStatus | undefined; priority?: TicketPriority | undefined; assigned_to?: string | undefined }) => void;
 }
 
 export function TicketBulkActions({

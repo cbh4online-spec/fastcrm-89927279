@@ -16,7 +16,7 @@ export default defineTool({
     let ok = false;
     let auditWorkspace: string | null = null;
     try {
-      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))) return errorResult("Sem acesso a este workspace.");
+      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()!))) return errorResult("Sem acesso a este workspace.");
       auditWorkspace = workspace_id;
       const result = await supabase.from("task_sequences").select("id,name,description").eq("workspace_id", workspace_id).eq("is_active", true).is("archived_at", null).order("name").limit(100);
       if (result.error) return errorResult("Não foi possível ler as sequências.");

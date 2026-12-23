@@ -6,14 +6,14 @@ import { toMetric } from "./metricUnits";
  * acrescenta as restantes. Nunca substitui um valor já preenchido.
  */
 export interface MergeableSpec {
-  id?: string;
+  id?: string | undefined;
   spec_key: string;
   spec_value: string;
   unit: string;
   spec_group: string;
   display_order: number;
-  isNew?: boolean;
-  source?: "manual" | "ia" | "fabricante";
+  isNew?: boolean | undefined;
+  source?: "manual" | "ia" | "fabricante" | undefined;
 }
 
 export const normalizeSpecKey = (k: string) =>
@@ -36,8 +36,8 @@ export function mergeSpecs(
     if (!key) continue;
     const i = index.get(normalizeSpecKey(key));
     if (i !== undefined) {
-      if (!specs[i].spec_value.trim() && value) {
-        specs[i] = { ...specs[i], spec_value: value, unit: specs[i].unit || String(raw.unit ?? ""), source };
+      if (!specs[i]!.spec_value.trim() && value) {
+        specs[i] = { ...specs[i], spec_value: value, unit: specs[i]!.unit || String(raw.unit ?? ""), source } as never;
         filled++;
       }
       continue;

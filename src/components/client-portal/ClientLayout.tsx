@@ -1,5 +1,5 @@
 import { ReactNode, useState, useEffect, useMemo } from "react";
-import { Link, useLocation, Navigate } from "react-router-dom";
+import { Link, useLocation, Navigate } from "@/lib/router-compat";
 import { 
   LayoutDashboard, 
   Package, 
@@ -49,8 +49,8 @@ interface NavItem {
   path: string;
   icon: typeof LayoutDashboard;
   label: string;
-  showBadge?: "cart" | "favorites";
-  requiredPermission?: "canViewInvoices" | "canViewFinancials" | "canViewContracts" | "canManageTeam" | "canApprove" | "canCreateTickets";
+  showBadge?: "cart" | "favorites" | undefined;
+  requiredPermission?: "canViewInvoices" | "canViewFinancials" | "canViewContracts" | "canManageTeam" | "canApprove" | "canCreateTickets" | undefined;
 }
 
 const allNavItems: NavItem[] = [
@@ -77,9 +77,9 @@ function hexToHsl(hex: string): string | null {
   try {
     const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
     if (!result) return null;
-    let r = parseInt(result[1], 16) / 255;
-    let g = parseInt(result[2], 16) / 255;
-    let b = parseInt(result[3], 16) / 255;
+    let r = parseInt(result[1]!, 16) / 255;
+    let g = parseInt(result[2]!, 16) / 255;
+    let b = parseInt(result[3]!, 16) / 255;
     const max = Math.max(r, g, b), min = Math.min(r, g, b);
     let h = 0, s = 0;
     const l = (max + min) / 2;
@@ -194,7 +194,7 @@ export function ClientLayout({ children }: ClientLayoutProps) {
               <img
                 src={workspaceBranding.logo_url}
                 alt={workspaceBranding.name || "Workspace"}
-                className="h-14 w-auto max-w-[260px] object-contain flex-shrink-0"
+                className="h-14 w-auto max-w-[260px] object-contain shrink-0"
               />
             ) : (
               <>

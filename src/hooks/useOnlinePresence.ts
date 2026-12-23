@@ -50,8 +50,8 @@ export function useOnlinePresence() {
       if (status === "SUBSCRIBED") {
         await ch.track({
           user_id: user.id,
-          full_name: user.user_metadata?.full_name || null,
-          avatar_url: user.user_metadata?.avatar_url || null,
+          full_name: user.user_metadata?.["full_name"] || null,
+          avatar_url: user.user_metadata?.["avatar_url"] || null,
           online_at: new Date().toISOString(),
         });
       }

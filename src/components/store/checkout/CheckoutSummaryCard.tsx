@@ -1,9 +1,12 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Separator } from "@/components/ui/separator";
 import { Package, ShieldCheck, Truck, Tag } from "lucide-react";
-import { formatMoney } from "@/lib/money";
 import type { CartItem } from "@/contexts/StoreCartContext";
 import { CheckoutCouponSection } from "./CheckoutCouponSection";
 import { CheckoutGiftCardSection } from "./CheckoutGiftCardSection";
+import { lineIdOf } from "@/stores/useStoreCartStore";
+import { formatStoreOptions } from "@/lib/store/productOptions";
+import { lineDeliveryDetail } from "@/hooks/useStoreCartOffers";
 
 interface CheckoutSummaryCardProps {
   items: CartItem[];
@@ -22,8 +25,12 @@ interface CheckoutSummaryCardProps {
   onRemoveGiftCard: () => void;
   giftCardAmount: number;
   effectiveShippingCost: number;
-  selectedCttOptionName?: string;
+  /** Montagem escolhida (linha à parte; o servidor recalcula). */
+  assemblyAmount?: number | undefined;
+  selectedCttOptionName?: string | undefined;
   finalTotal: number;
+  /** Produto → texto de prazo atual (null enquanto carrega). */
+  deliveryDetails?: Record<string, string> | null | undefined;
 }
 
 export function CheckoutSummaryCard({
@@ -43,11 +50,13 @@ export function CheckoutSummaryCard({
   onRemoveGiftCard,
   giftCardAmount,
   effectiveShippingCost,
+  assemblyAmount = 0,
   selectedCttOptionName,
   finalTotal,
+  deliveryDetails,
 }: CheckoutSummaryCardProps) {
   return (
-    <div className="rounded-xl border bg-card p-5 shadow-sm space-y-4 sticky top-24">
+    <div className="rounded-xl border bg-card p-5 shadow-xs space-y-4 sticky top-24">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h2 className="font-semibold flex items-center gap-2">
@@ -62,8 +71,8 @@ export function CheckoutSummaryCard({
       {/* Items */}
       <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
         {items.map((item) => (
-          <div key={item.productId} className="flex gap-3 group">
-            <div className="h-16 w-16 rounded-lg bg-muted overflow-hidden flex-shrink-0 border border-border/50">
+          <div key={lineIdOf(item)} className="flex gap-3 group">
+            <div className="h-16 w-16 rounded-lg bg-muted overflow-hidden shrink-0 border border-border/50">
               {item.image ? (
                 <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
               ) : (
@@ -74,9 +83,16 @@ export function CheckoutSummaryCard({
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium line-clamp-2 leading-tight">{item.name}</p>
+              {item.options && item.options.length > 0 && (
+                <p className="text-xs text-muted-foreground mt-0.5">{formatStoreOptions(item.options)}</p>
+              )}
+              {(() => {
+                const detail = lineDeliveryDetail(item, deliveryDetails);
+                return detail ? <p className="text-xs font-medium text-primary mt-0.5">{detail}</p> : null;
+              })()}
               <div className="flex items-center justify-between mt-1">
                 <span className="text-xs text-muted-foreground">Qtd: {item.quantity}</span>
-                <span className="text-sm font-semibold">€{formatMoney(item.price * item.quantity)}</span>
+                <span className="text-sm font-semibold">{formatStorePrice(item.price * item.quantity)}</span>
               </div>
             </div>
           </div>
@@ -109,20 +125,20 @@ export function CheckoutSummaryCard({
       <div className="space-y-2">
         <div className="flex justify-between text-sm">
           <span className="text-muted-foreground">Subtotal</span>
-          <span>€{formatMoney(subtotal)}</span>
+          <span>{formatStorePrice(subtotal)}</span>
         </div>
         {appliedCoupon && (
           <div className="flex justify-between text-sm">
             <span className="text-green-600 flex items-center gap-1">
               <Tag className="h-3 w-3" /> Desconto
             </span>
-            <span className="text-green-600 font-medium">-€{formatMoney(discountAmount)}</span>
+            <span className="text-green-600 font-medium">-{formatStorePrice(discountAmount)}</span>
           </div>
         )}
         {appliedGiftCard && giftCardAmount > 0 && (
           <div className="flex justify-between text-sm">
-            <span className="text-purple-600">Gift Card</span>
-            <span className="text-purple-600 font-medium">-€{formatMoney(giftCardAmount)}</span>
+            <span className="text-purple-600 dark:text-purple-400">Gift Card</span>
+            <span className="text-purple-600 font-medium dark:text-purple-400">-{formatStorePrice(giftCardAmount)}</span>
           </div>
         )}
         {effectiveShippingCost > 0 && selectedCttOptionName && (
@@ -130,7 +146,7 @@ export function CheckoutSummaryCard({
             <span className="text-muted-foreground flex items-center gap-1">
               <Truck className="h-3 w-3" /> {selectedCttOptionName}
             </span>
-            <span>€{formatMoney(effectiveShippingCost)}</span>
+            <span>{formatStorePrice(effectiveShippingCost)}</span>
           </div>
         )}
         {effectiveShippingCost === 0 && step === 2 && selectedCttOptionName && (
@@ -141,6 +157,12 @@ export function CheckoutSummaryCard({
             <span className="text-green-600 font-medium">Grátis</span>
           </div>
         )}
+        {assemblyAmount > 0 && (
+          <div className="flex justify-between text-sm" data-testid="summary-assembly">
+            <span className="text-muted-foreground">Montagem</span>
+            <span>{formatStorePrice(assemblyAmount)}</span>
+          </div>
+        )}
       </div>
 
       <Separator />
@@ -148,7 +170,7 @@ export function CheckoutSummaryCard({
       {/* Total */}
       <div className="flex justify-between items-center">
         <span className="text-base font-bold">Total</span>
-        <span className="text-xl font-bold text-primary">€{formatMoney(finalTotal)}</span>
+        <span className="text-xl font-bold text-primary">{formatStorePrice(finalTotal)}</span>
       </div>
 
       {/* Mini trust indicators */}
@@ -157,10 +179,7 @@ export function CheckoutSummaryCard({
           <ShieldCheck className="h-3 w-3 text-green-600" />
           Compra segura
         </div>
-        <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-          <Truck className="h-3 w-3" />
-          Envio rápido
-        </div>
+        {/* Sem «Envio rápido» genérico: o prazo de cada artigo aparece na sua linha (produto ou loja) */}
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useClientUsers } from "@/hooks/useClientUsers";
 import { useCreateOrderNote } from "@/hooks/useCreateOrderNote";
@@ -117,7 +117,7 @@ export function CreateManualOrderNote() {
   }, []);
 
   // Adicionar várias linhas vindas do OCR
-  const handleAddOCRItems = useCallback((drafts: OCRLineItemDraft[], opts?: { clientUserId?: string }) => {
+  const handleAddOCRItems = useCallback((drafts: OCRLineItemDraft[], opts?: { clientUserId?: string | undefined }) => {
     if (opts?.clientUserId) {
       const c = clients.find((x) => x.id === opts.clientUserId);
       if (c) handleSelectClient(c);
@@ -173,7 +173,7 @@ export function CreateManualOrderNote() {
       if ((direction === "up" && idx === 0) || (direction === "down" && idx === prev.length - 1)) return prev;
       const next = [...prev];
       const swapIdx = direction === "up" ? idx - 1 : idx + 1;
-      [next[idx], next[swapIdx]] = [next[swapIdx], next[idx]];
+      [next[idx], next[swapIdx]] = [next[swapIdx]!, next[idx]!];
       return next;
     });
   }, []);
@@ -347,7 +347,7 @@ export function CreateManualOrderNote() {
                           {item.product_id ? (
                             <div className="flex items-center gap-2">
                               {item.product_image_url ? (
-                                <img src={item.product_image_url} className="w-8 h-8 rounded object-cover" />
+                                <img src={item.product_image_url} className="w-8 h-8 rounded-xs object-cover" />
                               ) : null}
                               <div>
                                 <p className="text-sm font-medium">{item.product_name}</p>

@@ -10,13 +10,13 @@ import { cn } from "@/lib/utils";
 
 interface SectionAIAssistButtonProps {
   onClick: () => void;
-  isLoading?: boolean;
-  disabled?: boolean;
-  label?: string;
-  tooltip?: string;
-  variant?: "default" | "outline" | "ghost";
-  size?: "default" | "sm" | "icon";
-  className?: string;
+  isLoading?: boolean | undefined;
+  disabled?: boolean | undefined;
+  label?: string | undefined;
+  tooltip?: string | undefined;
+  variant?: "default" | "outline" | "ghost" | undefined;
+  size?: "default" | "sm" | "icon" | undefined;
+  className?: string | undefined;
 }
 
 export function SectionAIAssistButton({

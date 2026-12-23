@@ -5,9 +5,9 @@ import { CRITICAL_MODULES } from "@/config/critical-modules";
 import { toast } from "sonner";
 
 interface UseDependencyCacheOptions<T> {
-  ttl?: number;
-  fallbackData?: T;
-  enabled?: boolean;
+  ttl?: number | undefined;
+  fallbackData?: T | undefined;
+  enabled?: boolean | undefined;
 }
 
 export function useDependencyCache<T>(

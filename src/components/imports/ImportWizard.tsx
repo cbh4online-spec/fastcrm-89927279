@@ -39,7 +39,7 @@ interface ParsedData {
   rows: Record<string, string>[];
 }
 
-const fieldMappings: Record<string, { field: string; label: string; required?: boolean }[]> = {
+const fieldMappings: Record<string, { field: string; label: string; required?: boolean | undefined }[]> = {
   contacts: [
     { field: "name", label: "Nome", required: true },
     { field: "email", label: "Email" },
@@ -260,7 +260,7 @@ export function ImportWizard({ file, importType, onClose, onComplete }: ImportWi
       const row = mappedRows[i];
       
       // Skip rows without required fields
-      if (!row.name) {
+      if (!row!["name"]) {
         errors++;
         continue;
       }
@@ -270,11 +270,11 @@ export function ImportWizard({ file, importType, onClose, onComplete }: ImportWi
         const insertData: Record<string, unknown> = {
           workspace_id: currentWorkspace.id,
           created_by: user.id,
-          name: row.name,
+          name: row!["name"],
         };
 
         // Add all mapped fields dynamically
-        Object.entries(row).forEach(([field, value]) => {
+        Object.entries(row as Record<string, string>).forEach(([field, value]) => {
           if (field === "name" || !value) return;
           
           // Handle special field types
@@ -290,8 +290,8 @@ export function ImportWizard({ file, importType, onClose, onComplete }: ImportWi
         });
 
         // Set default status for leads
-        if (importType === "leads" && !insertData.status) {
-          insertData.status = "new";
+        if (importType === "leads" && !insertData["status"]) {
+          insertData["status"] = "new";
         }
 
         const { error } = await supabase

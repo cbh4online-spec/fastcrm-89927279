@@ -17,14 +17,14 @@ interface Recipe {
     name: string;
     description: string;
     priority: number;
-    match_intents?: string[];
-    match_sentiments?: string[];
-    match_channels?: string[];
-    add_tags?: string[];
-    set_priority?: "high" | "medium" | "low";
-    notify_user?: boolean;
+    match_intents?: string[] | undefined;
+    match_sentiments?: string[] | undefined;
+    match_channels?: string[] | undefined;
+    add_tags?: string[] | undefined;
+    set_priority?: "high" | "medium" | "low" | undefined;
+    notify_user?: boolean | undefined;
     assignment_strategy: "least_busy" | "round_robin" | "commercial_profile" | "specific_user";
-    assign_to_profile?: string | null;
+    assign_to_profile?: string | null | undefined;
   };
 }
 

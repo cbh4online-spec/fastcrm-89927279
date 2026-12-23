@@ -102,12 +102,12 @@ export function useCheckAutomationsForAction(
       return rule.trigger_config.priority_to === "high";
     }
 
-    if (actionType === "change_lead_status" && actionData?.status) {
+    if (actionType === "change_lead_status" && actionData?.["status"]) {
       // Check if rule conditions match the new status
       const statusCondition = rule.conditions?.find(
         (c) => c.field_name === "status" && c.operator === "equals"
       );
-      if (statusCondition && statusCondition.value !== actionData.status) {
+      if (statusCondition && statusCondition.value !== actionData["status"]) {
         return false;
       }
     }
@@ -135,12 +135,12 @@ export function useExecuteInboxAction() {
       isAutomatedAction = false,
     }: {
       conversationId: string;
-      leadId?: string | null;
+      leadId?: string | null | undefined;
       actionType: InboxActionType;
-      actionData?: Record<string, unknown>;
-      triggerAutomation?: boolean;
-      automationRuleId?: string;
-      isAutomatedAction?: boolean;
+      actionData?: Record<string, unknown> | undefined;
+      triggerAutomation?: boolean | undefined;
+      automationRuleId?: string | undefined;
+      isAutomatedAction?: boolean | undefined;
     }) => {
       if (!currentWorkspace || !user) throw new Error("Not authenticated");
 
@@ -207,10 +207,10 @@ export function useUpdateConversationPriority() {
       automationRuleId,
     }: {
       conversationId: string;
-      leadId?: string | null;
+      leadId?: string | null | undefined;
       priority: "high" | "medium" | "low";
-      triggerAutomation?: boolean;
-      automationRuleId?: string;
+      triggerAutomation?: boolean | undefined;
+      automationRuleId?: string | undefined;
     }) => {
       // Update conversation priority
       const { error } = await workspaceClient
@@ -259,8 +259,8 @@ export function useUpdateLeadStatusFromInbox() {
       conversationId: string;
       leadId: string;
       status: string;
-      triggerAutomation?: boolean;
-      automationRuleId?: string;
+      triggerAutomation?: boolean | undefined;
+      automationRuleId?: string | undefined;
     }) => {
       // Update lead status
       const { error } = await workspaceClient
@@ -308,9 +308,9 @@ export function useMarkConversationResolved() {
       automationRuleId,
     }: {
       conversationId: string;
-      leadId?: string | null;
-      triggerAutomation?: boolean;
-      automationRuleId?: string;
+      leadId?: string | null | undefined;
+      triggerAutomation?: boolean | undefined;
+      automationRuleId?: string | undefined;
     }) => {
       // Update conversation status
       const { error } = await workspaceClient

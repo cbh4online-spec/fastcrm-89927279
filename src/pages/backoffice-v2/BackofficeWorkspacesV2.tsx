@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -273,7 +273,7 @@ export default function BackofficeWorkspacesV2() {
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-0 z-40 bg-navy/45 backdrop-blur-sm"
+              className="fixed inset-0 z-40 bg-navy/45 backdrop-blur-xs"
               onClick={() => setSelected(null)}
             />
             <motion.aside

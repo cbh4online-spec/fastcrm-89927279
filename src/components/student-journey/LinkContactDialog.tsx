@@ -189,7 +189,7 @@ export function LinkContactDialog({
                     Contacto correspondente já ligado
                   </p>
                   <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">
-                    "{unavailableMatchingContacts[0].name}" já está associado a outro perfil Student Journey.
+                    "{unavailableMatchingContacts[0]!.name}" já está associado a outro perfil Student Journey.
                   </p>
                   <p className="text-xs text-amber-700 dark:text-amber-500 mt-1">
                     Pode criar um novo contacto ou selecionar outro existente.
@@ -206,7 +206,7 @@ export function LinkContactDialog({
               onClick={() => {
                 setTab("link");
                 if (suggestedContacts.length === 1) {
-                  setSelectedContactId(suggestedContacts[0].id);
+                  setSelectedContactId(suggestedContacts[0]!.id);
                 }
               }}
             >
@@ -220,7 +220,7 @@ export function LinkContactDialog({
                   </p>
                   <p className="text-xs text-green-600 dark:text-green-400">
                     {suggestedContacts.length === 1 
-                      ? `"${suggestedContacts[0].name}" corresponde a este perfil`
+                      ? `"${suggestedContacts[0]!.name}" corresponde a este perfil`
                       : `${suggestedContacts.length} contactos correspondem a este perfil`
                     }
                   </p>
@@ -233,7 +233,7 @@ export function LinkContactDialog({
                     e.stopPropagation();
                     setTab("link");
                     if (suggestedContacts.length === 1) {
-                      setSelectedContactId(suggestedContacts[0].id);
+                      setSelectedContactId(suggestedContacts[0]!.id);
                     }
                   }}
                 >

@@ -36,8 +36,8 @@ import { AcquiredProduct } from "@/types/acquiredProduct";
 
 interface ConsumptionLogsPanelProps {
   acquiredProduct: AcquiredProduct;
-  contactId?: string;
-  companyId?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
 }
 
 export function ConsumptionLogsPanel({ 
@@ -249,9 +249,9 @@ export function ConsumptionLogsPanel({
 // Compact version for inline use in product cards
 interface ConsumptionQuickLogProps {
   acquiredProduct: AcquiredProduct;
-  contactId?: string;
-  companyId?: string;
-  onSuccess?: () => void;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
+  onSuccess?: (() => void) | undefined;
 }
 
 export function ConsumptionQuickLog({ 

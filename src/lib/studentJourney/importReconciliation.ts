@@ -48,7 +48,7 @@ export function namesCompatible(a: string | null | undefined, b: string | null |
   if (!ta.length || !tb.length) return false;
   if (ta[0] !== tb[0]) return false;
   if (ta.length === 1 || tb.length === 1) return true;
-  return tb.includes(ta[ta.length - 1]) || ta.includes(tb[tb.length - 1]);
+  return tb.includes(ta[ta.length - 1]!) || ta.includes(tb[tb.length - 1]!);
 }
 
 /** Um telefone colocado no campo de e-mail é pista para revisão, nunca um e-mail. */
@@ -67,7 +67,7 @@ export function splitLabels(cell: string | null | undefined): string[] {
 export interface OccurrenceInput {
   sourceRow: number;               // número da linha no ficheiro (1 = cabeçalho)
   courseCell: string;
-  editionCell?: string;
+  editionCell?: string | undefined;
 }
 
 /**
@@ -80,7 +80,7 @@ export function buildOccurrences({ sourceRow, courseCell, editionCell }: Occurre
   if (!courses.length) return [{ source_row: String(sourceRow), labels: editions }];
   return courses.map((c, i) => {
     const labels = [c];
-    if (editions.length === courses.length) labels.push(editions[i]);
+    if (editions.length === courses.length) labels.push(editions[i]!);
     else if (editions.length) labels.push(...editions); // contagens diferentes → servidor deixa pendente
     return { source_row: courses.length === 1 ? String(sourceRow) : `${sourceRow}#${i + 1}`, labels };
   });
@@ -158,9 +158,9 @@ export interface PreviewRow {
   reasons: string[];
   hints: { code: string; value: string }[];
   contacts: { id: string; name: string; email: string | null; phone: string | null; tax_id: string | null; matched_by: string[]; name_ok: boolean; nif_conflict: boolean }[];
-  profiles: { id: string; full_name: string; email: string | null; phone: string | null; contact_id: string | null; name_ok: boolean; name_only?: boolean; enrollments: number }[];
-  resolution: { pending?: string; contact?: string; profile?: string; legacy?: string | null; decision_id?: string; previous?: boolean };
-  stored_decision: null | { stale?: boolean; id: string; reason?: string; contact?: string; profile?: string; legacy?: string | null };
+  profiles: { id: string; full_name: string; email: string | null; phone: string | null; contact_id: string | null; name_ok: boolean; name_only?: boolean | undefined; enrollments: number }[];
+  resolution: { pending?: string | undefined; contact?: string | undefined; profile?: string | undefined; legacy?: string | null | undefined; decision_id?: string | undefined; previous?: boolean | undefined };
+  stored_decision: null | { stale?: boolean | undefined; id: string; reason?: string | undefined; contact?: string | undefined; profile?: string | undefined; legacy?: string | null | undefined };
   legacy_enrollments: { id: string; pedagogic_status: string | null; admin_status: string | null; financial_status: string | null; created_at: string }[];
   existing_in_cohort: string[];
   label_status: string | null;

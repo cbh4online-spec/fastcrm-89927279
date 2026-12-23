@@ -192,7 +192,7 @@ export function BotSetupWizard({ personas, knowledgeBases, onComplete, onCancel 
                     <span className="text-xs text-muted-foreground">Max tentativas</span>
                     <Badge variant="secondary">{config.handoverMaxRetries}</Badge>
                   </div>
-                  <Slider value={[config.handoverMaxRetries]} onValueChange={([v]) => updateConfig({ handoverMaxRetries: v })} min={1} max={5} step={1} />
+                  <Slider value={[config.handoverMaxRetries]} onValueChange={([v]) => updateConfig({ handoverMaxRetries: v } as never)} min={1} max={5} step={1} />
                 </div>
               )}
             </div>

@@ -5,9 +5,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 interface OptimizedImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
   alt: string;
-  fallbackSrc?: string;
-  aspectRatio?: string;
-  skeletonClassName?: string;
+  fallbackSrc?: string | undefined;
+  aspectRatio?: string | undefined;
+  skeletonClassName?: string | undefined;
 }
 
 export function OptimizedImage({
@@ -30,7 +30,7 @@ export function OptimizedImage({
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry!.isIntersecting) {
           setIsVisible(true);
           observer.disconnect();
         }

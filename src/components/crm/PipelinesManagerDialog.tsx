@@ -190,7 +190,7 @@ export function PipelinesManagerDialog({ open, onOpenChange }: Props) {
                       pipeline={p}
                       onSetDefault={() => handleSetDefault(p)}
                       onDelete={() => setPendingDelete(p)}
-                      onUpdate={(updates) => updatePipeline.mutate({ id: p.id, ...updates })}
+                      onUpdate={(updates) => updatePipeline.mutate({ id: p.id, ...updates } as never)}
                       onSetActive={() => { setActiveId(p.id); }}
                       isActive={activeId === p.id}
                     />
@@ -357,7 +357,7 @@ function PipelineEditPanel({ pipeline, isActive, onSetDefault, onDelete, onUpdat
           )}
         </div>
 
-        <div className="flex items-center gap-1 flex-shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           {editing ? (
             <>
               <Button size="sm" onClick={handleSave}>Guardar</Button>
@@ -460,7 +460,7 @@ function PipelineStagesEditor({ pipelineId }: { pipelineId: string }) {
                     type="color"
                     value={editColor}
                     onChange={(e) => setEditColor(e.target.value)}
-                    className="w-7 h-7 rounded cursor-pointer border-0"
+                    className="w-7 h-7 rounded-xs cursor-pointer border-0"
                   />
                   <Input
                     value={editName}
@@ -508,7 +508,7 @@ function PipelineStagesEditor({ pipelineId }: { pipelineId: string }) {
           type="color"
           value={newColor}
           onChange={(e) => setNewColor(e.target.value)}
-          className="w-9 h-9 rounded cursor-pointer border-0"
+          className="w-9 h-9 rounded-xs cursor-pointer border-0"
         />
         <Input
           placeholder="Nome da nova fase"

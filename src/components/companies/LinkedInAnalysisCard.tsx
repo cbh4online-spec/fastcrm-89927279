@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils";
 
 interface LinkedInAnalysisCardProps {
   companyId: string;
-  linkedinUrl?: string | null;
+  linkedinUrl?: string | null | undefined;
 }
 
 export function LinkedInAnalysisCard({ companyId, linkedinUrl }: LinkedInAnalysisCardProps) {

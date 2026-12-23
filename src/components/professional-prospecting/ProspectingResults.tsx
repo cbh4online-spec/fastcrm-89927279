@@ -46,14 +46,14 @@ interface GeneratedMessage {
   profileId: string;
   message: string;
   message_plain: string;
-  error?: string;
+  error?: string | undefined;
 }
 
 interface ProspectingResultsProps {
   searchId: string | null;
-  onGoToSearch?: () => void;
-  defaultTone?: "formal" | "casual" | "direto";
-  onStartBulkOutreach?: (
+  onGoToSearch?: (() => void) | undefined;
+  defaultTone?: "formal" | "casual" | "direto" | undefined;
+  onStartBulkOutreach?: ((
     profiles: BulkProfile[],
     onMessageGenerated: (msgs: GeneratedMessage[]) => void,
     onGenerationComplete: () => void,
@@ -62,7 +62,7 @@ interface ProspectingResultsProps {
     onMessageGenerated: (msgs: GeneratedMessage[]) => void;
     onGenerationComplete: () => void;
     setProgress: (p: { done: number; total: number }) => void;
-  };
+  }) | undefined;
 }
 
 interface Profile {
@@ -196,7 +196,7 @@ export function ProspectingResults({ searchId, onGoToSearch, defaultTone, onStar
 
   // Convert to lead mutation with enriched data
   const convertMutation = useMutation({
-    mutationFn: async ({ profile, options, allowPossible = false }: { profile: Profile; options: ConversionOptions; allowPossible?: boolean }) => {
+    mutationFn: async ({ profile, options, allowPossible = false }: { profile: Profile; options: ConversionOptions; allowPossible?: boolean | undefined }) => {
       if (!currentWorkspace?.id || !user?.id) throw new Error("Missing context");
       if (isInstanceLoading || instanceError) throw new Error(PROSPECTING_INSTANCE_NOT_READY_MESSAGE);
       if (isSeparateProspectingInstance(instanceData?.supabase_url, import.meta.env.VITE_SUPABASE_URL)) throw new Error(SEPARATE_PROSPECTING_INSTANCE_MESSAGE);
@@ -598,7 +598,7 @@ export function ProspectingResults({ searchId, onGoToSearch, defaultTone, onStar
 
     // Process in mini-batches of 5 for incremental progress
     const BATCH_SIZE = 5;
-    const allResults: Array<{ profileId: string; message: string; message_plain: string; error?: string }> = [];
+    const allResults: Array<{ profileId: string; message: string; message_plain: string; error?: string | undefined }> = [];
 
     try {
       for (let i = 0; i < selectedProfiles.length; i += BATCH_SIZE) {
@@ -864,7 +864,7 @@ export function ProspectingResults({ searchId, onGoToSearch, defaultTone, onStar
           <span className="text-sm text-muted-foreground whitespace-nowrap">Score mín: {minScore}</span>
           <Slider
             value={[minScore]}
-            onValueChange={(v) => setMinScore(v[0])}
+            onValueChange={(v) => setMinScore(v[0]!)}
             min={0}
             max={100}
             step={5}
@@ -981,7 +981,7 @@ export function ProspectingResults({ searchId, onGoToSearch, defaultTone, onStar
                               variant="outline"
                               className={cn(
                                 "gap-1",
-                                PLATFORM_COLORS[profile.platform] || PLATFORM_COLORS.other
+                                PLATFORM_COLORS[profile.platform] || PLATFORM_COLORS["other"]
                               )}
                             >
                               {profile.platform === "instagram" ? (
@@ -1346,7 +1346,7 @@ export function ProspectingResults({ searchId, onGoToSearch, defaultTone, onStar
         <ProspectingMessageDialog
           open={messageDialogOpen}
           onOpenChange={setMessageDialogOpen}
-          profile={messageProfile}
+          profile={messageProfile as never}
           defaultTone={defaultTone}
           onOutreachUpdate={(profileId, step) => {
             queryClient.invalidateQueries({ queryKey: ["prospecting-profiles"] });

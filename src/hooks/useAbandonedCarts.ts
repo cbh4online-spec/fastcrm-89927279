@@ -16,9 +16,9 @@ const sb = supabase as any;
 export type AbandonedCart = NormalisedAbandonedCart;
 
 interface AbandonedCartFilters {
-  status?: string;
-  dateFrom?: string;
-  dateTo?: string;
+  status?: string | undefined;
+  dateFrom?: string | undefined;
+  dateTo?: string | undefined;
 }
 
 /**

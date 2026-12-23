@@ -8,10 +8,10 @@ export type ActionGroup = 'Navigate' | 'Create' | 'Update' | 'Analyze' | 'Automa
 export interface ActionContext {
   workspaceId: string;
   userId: string;
-  activeBlockId?: string;
-  selection?: { blockIds?: string[]; taskIds?: string[] };
-  query?: string;
-  navigate?: (path: string) => void;
+  activeBlockId?: string | undefined;
+  selection?: { blockIds?: string[] | undefined; taskIds?: string[] | undefined } | undefined;
+  query?: string | undefined;
+  navigate?: ((path: string) => void) | undefined;
 }
 
 export interface Action {
@@ -19,13 +19,13 @@ export interface Action {
   title: string;
   group: ActionGroup;
   keywords: string[];
-  description?: string;
-  shortcut?: string[];
+  description?: string | undefined;
+  shortcut?: string[] | undefined;
   requires?: {
-    activeBlock?: boolean;
-    blockTypes?: string[];
-    roles?: string[];
-  };
+    activeBlock?: boolean | undefined;
+    blockTypes?: string[] | undefined;
+    roles?: string[] | undefined;
+  } | undefined;
   run: (ctx: ActionContext, params?: Record<string, unknown>) => Promise<void>;
 }
 
@@ -86,7 +86,7 @@ const actions: Action[] = [
       if (!ctx.activeBlockId) return;
       const { error } = await supabase
         .from('context_blocks')
-        .update({ last_verified_at: new Date().toISOString() } as Record<string, unknown>)
+        .update(({ last_verified_at: new Date().toISOString() } as Record<string, unknown>) as never)
         .eq('id', ctx.activeBlockId);
       if (error) {
         toast.error('Erro ao verificar bloco');

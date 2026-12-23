@@ -15,7 +15,7 @@ export interface FavoriteProtocol {
     short_description: string | null;
     image_url: string | null;
     discount_percentage: number;
-  };
+  } | undefined;
 }
 
 export function useFavoriteProtocols() {
@@ -42,7 +42,7 @@ export function useFavoriteProtocols() {
   const isFavorite = (protocolId: string) => favorites.some((f) => f.protocol_id === protocolId);
 
   const toggleFavorite = useMutation({
-    mutationFn: async ({ protocolId, kitLevel = "basic" }: { protocolId: string; kitLevel?: string }) => {
+    mutationFn: async ({ protocolId, kitLevel = "basic" }: { protocolId: string; kitLevel?: string | undefined }) => {
       if (!companyId || !workspaceId) throw new Error("No company");
       const existing = favorites.find((f) => f.protocol_id === protocolId);
       if (existing) {

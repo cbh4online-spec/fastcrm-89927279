@@ -109,7 +109,7 @@ export function FlowDryRunPanel({ steps, variables, onClose, onStepHighlight }: 
         {responses.map((msg, i) => (
           <div key={i} className={cn('flex gap-2', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
             {msg.role === 'bot' && (
-              <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
                 <Bot className="h-3.5 w-3.5 text-primary" />
               </div>
             )}
@@ -124,7 +124,7 @@ export function FlowDryRunPanel({ steps, variables, onClose, onStepHighlight }: 
               {msg.content}
             </div>
             {msg.role === 'user' && (
-              <div className="h-6 w-6 rounded-full bg-primary flex items-center justify-center flex-shrink-0 mt-0.5">
+              <div className="h-6 w-6 rounded-full bg-primary flex items-center justify-center shrink-0 mt-0.5">
                 <User className="h-3.5 w-3.5 text-primary-foreground" />
               </div>
             )}

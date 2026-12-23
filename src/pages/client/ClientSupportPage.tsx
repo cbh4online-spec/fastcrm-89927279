@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useClientTickets, TicketType, TicketPriority } from "@/hooks/client-portal/useClientTickets";
 import { useClientPermissions } from "@/hooks/client-portal/useClientPermissions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

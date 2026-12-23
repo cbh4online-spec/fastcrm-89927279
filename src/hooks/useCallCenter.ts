@@ -137,7 +137,7 @@ export function useCompleteCallback() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { callback_id: string; outcome: string; notes?: string; create_followup?: boolean }) => {
+    mutationFn: async (input: { callback_id: string; outcome: string; notes?: string | undefined; create_followup?: boolean | undefined }) => {
       const { data, error } = await supabase.functions.invoke("voice-complete-callback", {
         body: { workspace_id: currentWorkspace?.id, ...input },
       });
@@ -156,7 +156,7 @@ export function useMissedCallRecovery() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { call_log_id: string; mode?: "manual" | "automatic" }) => {
+    mutationFn: async (input: { call_log_id: string; mode?: "manual" | "automatic" | undefined }) => {
       const { data, error } = await supabase.functions.invoke("voice-missed-call-recovery", {
         body: { workspace_id: currentWorkspace?.id, ...input },
       });

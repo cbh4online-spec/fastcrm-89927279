@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -229,9 +229,9 @@ export default function EventDetailPage() {
               </Card>
             ) : (
               rsvps!.map((r) => {
-                const st = RSVP_STATUS[r.status] || RSVP_STATUS.invited;
+                const st = RSVP_STATUS[r.status] || RSVP_STATUS["invited"];
                 return (
-                  <Card key={r.id} className="hover:shadow-sm transition-shadow">
+                  <Card key={r.id} className="hover:shadow-xs transition-shadow">
                     <CardContent className="p-4 flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div className="h-9 w-9 rounded-full bg-accent flex items-center justify-center">

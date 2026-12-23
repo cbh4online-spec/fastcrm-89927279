@@ -16,7 +16,7 @@ import { UXFrictionDashboard } from './UXFrictionDashboard';
 import { GrowthRetargetingDashboard } from './GrowthRetargetingDashboard';
 
 interface SEOAnalyticsDashboardsProps {
-  initialTab?: string;
+  initialTab?: string | undefined;
 }
 
 export function SEOAnalyticsDashboards({ initialTab = 'activation' }: SEOAnalyticsDashboardsProps) {

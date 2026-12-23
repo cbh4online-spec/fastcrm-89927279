@@ -65,35 +65,35 @@ import { CommunicationTemplate, TemplateChannel } from "@/types/communicationTem
 import { ComposeEmailDialog } from "@/components/email";
 
 export interface EntityContext {
-  source?: string | null;
-  status?: string | null;
-  tags?: string[];
-  company?: string | null;
-  notes?: string | null;
-  score?: number | null;
-  lifecycle_stage?: string | null;
-  instagram_url?: string | null;
-  website_url?: string | null;
-  created_at?: string | null;
-  last_interaction?: string | null;
-  opportunities?: Array<{ name: string; value?: number; stage?: string }>;
-  custom_fields?: Record<string, unknown>;
+  source?: string | null | undefined;
+  status?: string | null | undefined;
+  tags?: string[] | undefined;
+  company?: string | null | undefined;
+  notes?: string | null | undefined;
+  score?: number | null | undefined;
+  lifecycle_stage?: string | null | undefined;
+  instagram_url?: string | null | undefined;
+  website_url?: string | null | undefined;
+  created_at?: string | null | undefined;
+  last_interaction?: string | null | undefined;
+  opportunities?: Array<{ name: string; value?: number | undefined; stage?: string | undefined }> | undefined;
+  custom_fields?: Record<string, unknown> | undefined;
 }
 
 interface ContactMessagesSectionProps {
   entityType: 'contact' | 'company' | 'lead';
   entityId: string;
   entityName: string;
-  entityEmail?: string | null;
-  entityPhone?: string | null;
-  entityContext?: EntityContext;
+  entityEmail?: string | null | undefined;
+  entityPhone?: string | null | undefined;
+  entityContext?: EntityContext | undefined;
 }
 
 type MessageChannel = 'email' | 'whatsapp' | 'instagram' | 'sms';
 
 interface MessageDraft {
   channel: MessageChannel;
-  subject?: string;
+  subject?: string | undefined;
   content: string;
   isAIDraft: boolean;
 }
@@ -409,11 +409,11 @@ export function ContactMessagesSection({
         { role: 'user', content: draft.content }
       ];
       
-      const result = await suggestReplies(messages);
+      const result = await suggestReplies(messages as never);
       if (result?.suggestions?.[0]) {
         setDraft(prev => ({
           ...prev,
-          content: result.suggestions[0].text,
+          content: result.suggestions[0]!.text,
           isAIDraft: true,
         }));
         toast.success("Mensagem modificada com AI");
@@ -696,7 +696,7 @@ export function ContactMessagesSection({
               <TabsContent value="templates" className="m-0 space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-start gap-2 p-3 bg-blue-500/10 rounded-lg border border-blue-500/20 flex-1">
-                    <FileText className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                    <FileText className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                     <p className="text-xs text-blue-700">
                       Escolha um template e personalize-o. As variáveis serão substituídas automaticamente.
                     </p>
@@ -796,7 +796,7 @@ export function ContactMessagesSection({
               {/* AI Suggestions Tab */}
               <TabsContent value="ai" className="m-0 space-y-4">
                 <div className="flex items-start gap-2 p-3 bg-primary/10 rounded-lg border border-primary/20">
-                  <Sparkles className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                  <Sparkles className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                   <div className="text-xs text-primary">
                     <p className="font-medium mb-1">Mensagem contextualizada com IA</p>
                     <p>A IA utiliza toda a informação deste {entityType === 'lead' ? 'lead' : entityType === 'contact' ? 'contacto' : 'empresa'} para gerar mensagens relevantes e personalizadas.</p>
@@ -974,19 +974,19 @@ export function ContactMessagesSection({
             <CardContent>
               <ul className="space-y-2 text-xs text-muted-foreground">
                 <li className="flex items-start gap-2">
-                  <Check className="h-3 w-3 mt-0.5 text-green-500 flex-shrink-0" />
+                  <Check className="h-3 w-3 mt-0.5 text-green-500 shrink-0" />
                   <span>Forneça contexto adicional para sugestões mais precisas</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="h-3 w-3 mt-0.5 text-green-500 flex-shrink-0" />
+                  <Check className="h-3 w-3 mt-0.5 text-green-500 shrink-0" />
                   <span>Use templates como base e personalize com AI</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="h-3 w-3 mt-0.5 text-green-500 flex-shrink-0" />
+                  <Check className="h-3 w-3 mt-0.5 text-green-500 shrink-0" />
                   <span>Modifique o tom da mensagem para cada situação</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <AlertCircle className="h-3 w-3 mt-0.5 text-amber-500 flex-shrink-0" />
+                  <AlertCircle className="h-3 w-3 mt-0.5 text-amber-500 shrink-0" />
                   <span>Reveja sempre antes de enviar</span>
                 </li>
               </ul>

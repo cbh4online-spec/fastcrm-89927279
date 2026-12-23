@@ -1,7 +1,8 @@
 // Renewal Contracts Module Types
 
 export type RenewalSourceType = 'proposal' | 'order' | 'opportunity' | 'manual';
-export type RenewalContractStatus = 'active' | 'paused' | 'cancelled' | 'expired' | 'churned';
+export type RenewalContractStatus =
+  "active" | "paused" | "cancelled" | "expired";
 export type RenewalRiskLevel = 'low' | 'medium' | 'high';
 export type RenewalBillingType = 'invoice' | 'stripe' | 'external';
 export type RenewalIntervalType = 'monthly' | 'quarterly' | 'semi_annual' | 'yearly' | 'custom';
@@ -12,6 +13,36 @@ export type RenewalUsageType = 'hours' | 'credits' | 'seats_addon';
 export type RenewalEventType = 'created' | 'renewal_due' | 'renewed' | 'invoice_sent' | 'payment_received' | 'overdue' | 'consumption_logged' | 'paused' | 'cancelled';
 
 // --- Main interfaces ---
+
+export interface RenewalStripeState {
+  status: string;
+  last_sync_at: string;
+  cancel_at: string | null;
+  ended_at?: string | null | undefined;
+  open_invoice: {
+    id: string;
+    number: string | null;
+    amount: number;
+    currency: string;
+    status: string;
+    attempts: number;
+    due_date: string | null;
+    url: string | null;
+    count: number;
+  } | null;
+  price_mismatch: { stripe: number; crm: number } | null;
+  interval_mismatch: {
+    stripe: RenewalIntervalType;
+    crm: RenewalIntervalType;
+  } | null;
+}
+
+export interface RenewalAlertPreferences {
+  thresholds?: number[] | undefined;
+  notify_user?: boolean | undefined;
+  notify_client?: boolean | undefined;
+  stripe_cancel_at?: string | undefined;
+}
 
 export interface RenewalContract {
   id: string;
@@ -34,19 +65,22 @@ export interface RenewalContract {
   total_mrr: number;
   risk_level: RenewalRiskLevel;
   reasons_json: {
-    reasons?: string[];
-    suggested_action?: string;
-    updated_at?: string;
+    reasons?: string[] | undefined;
+    suggested_action?: string | undefined;
+    updated_at?: string | undefined;
   } | null;
   stripe_subscription_id: string | null;
   stripe_customer_id: string | null;
   dunning_attempts: number;
+  /** Último estado lido no Stripe. Só o servidor escreve. */
+  stripe_state?: RenewalStripeState | null | undefined;
+  alert_settings?: RenewalAlertPreferences | null | undefined;
   created_at: string;
   updated_at: string;
   // Relations (populated on queries)
-  company?: { id: string; name: string } | null;
-  contact?: { id: string; name: string } | null;
-  items?: RenewalItem[];
+  company?: { id: string; name: string } | null | undefined;
+  contact?: { id: string; name: string } | null | undefined;
+  items?: RenewalItem[] | undefined;
 }
 
 export interface RenewalItem {
@@ -96,35 +130,35 @@ export interface RenewalEvent {
 // --- Input types ---
 
 export interface CreateRenewalContractInput {
-  company_id?: string;
-  contact_id?: string;
-  source_type?: RenewalSourceType;
-  source_id?: string;
-  status?: RenewalContractStatus;
-  billing_type?: RenewalBillingType;
-  currency?: string;
-  payment_terms_days?: number;
-  start_date?: string;
-  next_renewal_date?: string;
-  renewal_interval?: RenewalIntervalType;
-  auto_renew?: boolean;
-  owner_user_id?: string;
-  notes?: string;
+  company_id?: string | undefined;
+  contact_id?: string | undefined;
+  source_type?: RenewalSourceType | undefined;
+  source_id?: string | undefined;
+  status?: RenewalContractStatus | undefined;
+  billing_type?: RenewalBillingType | undefined;
+  currency?: string | undefined;
+  payment_terms_days?: number | undefined;
+  start_date?: string | undefined;
+  next_renewal_date?: string | undefined;
+  renewal_interval?: RenewalIntervalType | undefined;
+  auto_renew?: boolean | undefined;
+  owner_user_id?: string | undefined;
+  notes?: string | undefined;
 }
 
 export interface CreateRenewalItemInput {
   contract_id: string;
   item_type: RenewalItemType;
-  product_id?: string;
+  product_id?: string | undefined;
   name: string;
-  qty?: number;
+  qty?: number | undefined;
   unit_price: number;
-  pricing_model?: RenewalPricingModel;
-  renewal_interval?: RenewalIntervalType;
-  next_renewal_date?: string;
-  end_date?: string;
-  grace_period_days?: number;
-  meta_json?: Record<string, unknown>;
+  pricing_model?: RenewalPricingModel | undefined;
+  renewal_interval?: RenewalIntervalType | undefined;
+  next_renewal_date?: string | undefined;
+  end_date?: string | undefined;
+  grace_period_days?: number | undefined;
+  meta_json?: Record<string, unknown> | undefined;
 }
 
 // --- Discount types ---
@@ -152,25 +186,25 @@ export interface RenewalDiscount {
 
 export interface CreateRenewalDiscountInput {
   contract_id: string;
-  renewal_item_id?: string | null;
+  renewal_item_id?: string | null | undefined;
   name: string;
-  discount_type?: RenewalDiscountType;
+  discount_type?: RenewalDiscountType | undefined;
   discount_value: number;
   start_date: string;
-  end_date?: string | null;
-  max_cycles?: number | null;
-  notes?: string | null;
+  end_date?: string | null | undefined;
+  max_cycles?: number | null | undefined;
+  notes?: string | null | undefined;
 }
 
 export interface LogUsageInput {
   contract_id: string;
   renewal_item_id: string;
-  usage_type?: RenewalUsageType;
+  usage_type?: RenewalUsageType | undefined;
   amount: number;
-  unit?: string;
-  source_type?: string;
-  source_id?: string;
-  description?: string;
+  unit?: string | undefined;
+  source_type?: string | undefined;
+  source_id?: string | undefined;
+  description?: string | undefined;
 }
 
 // --- Display helpers ---
@@ -204,7 +238,6 @@ export const RENEWAL_STATUS_CONFIG: Record<RenewalContractStatus, { label: strin
   paused: { label: 'Pausado', color: 'text-yellow-600', bgColor: 'bg-yellow-50' },
   cancelled: { label: 'Cancelado', color: 'text-red-600', bgColor: 'bg-red-50' },
   expired: { label: 'Expirado', color: 'text-muted-foreground', bgColor: 'bg-muted' },
-  churned: { label: 'Churned', color: 'text-red-700', bgColor: 'bg-red-100' },
 };
 
 export const RENEWAL_ITEM_STATUS_CONFIG: Record<RenewalItemStatus, { label: string; color: string }> = {

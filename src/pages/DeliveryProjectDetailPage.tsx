@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { useState } from "react";
 import { useImplementationProject, useUpdateImplTask, useUpdateChecklistItem, useLogTime, useCreateBlocker, useUpdateProject, useGenerateHandoverSummary, useAnalyzeRisk } from "@/hooks/useImplementationProjects";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

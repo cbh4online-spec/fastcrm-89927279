@@ -29,8 +29,8 @@ export interface ForumTopic {
   comments_enabled: boolean;
   created_at: string;
   updated_at: string;
-  author_name?: string;
-  author_avatar?: string | null;
+  author_name?: string | undefined;
+  author_avatar?: string | null | undefined;
 }
 
 export interface ForumPost {
@@ -42,8 +42,8 @@ export interface ForumPost {
   is_best_answer: boolean;
   moderation_status: string;
   created_at: string;
-  author_name?: string;
-  author_avatar?: string | null;
+  author_name?: string | undefined;
+  author_avatar?: string | null | undefined;
 }
 
 export interface ForumReactionCount {
@@ -51,7 +51,7 @@ export interface ForumReactionCount {
   count: number;
 }
 
-async function enrichWithProfiles<T extends { author_id: string }>(items: T[]): Promise<(T & { author_name?: string; author_avatar?: string | null })[]> {
+async function enrichWithProfiles<T extends { author_id: string }>(items: T[]): Promise<(T & { author_name?: string | undefined; author_avatar?: string | null | undefined })[]> {
   if (items.length === 0) return items;
   const authorIds = [...new Set(items.map(i => i.author_id))];
   const { data: profiles } = await supabase
@@ -190,7 +190,7 @@ export function useCreateForumTopic(workspaceId: string | undefined) {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ title, content, categoryId, commentsEnabled = true }: { title: string; content: string; categoryId?: string; commentsEnabled?: boolean }) => {
+    mutationFn: async ({ title, content, categoryId, commentsEnabled = true }: { title: string; content: string; categoryId?: string | undefined; commentsEnabled?: boolean | undefined }) => {
       if (!workspaceId || !user) throw new Error("Sem sessão");
 
       let moderationStatus = "approved";

@@ -3,7 +3,7 @@ import { ZapiCallButton } from "@/components/whatsapp-pro/ZapiCallButton";
 import { CloudtalkCallButton } from "@/components/integrations/CloudtalkCallButton";
 import { useCallback, useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { useCompanies, useCompany, Company } from "@/hooks/useCompanies";
 import { useEntityNavIds } from "@/hooks/useEntityNavIds";
 import { useEntityListNavigation } from "@/hooks/useEntityListNavigation";
@@ -191,17 +191,17 @@ export function CompanyDetailWithSidebar() {
   const handleNifDataReceived = useCallback(async (data: NifLookupResult) => {
     if (!company) return;
     const updateData: Record<string, unknown> = { id: company.id };
-    if (data.company_name && !company.name) updateData.name = data.company_name;
-    if (data.address) updateData.address = data.address;
-    if (data.email && !company.email) updateData.email = data.email;
-    if (data.phone && !company.phone) updateData.phone = data.phone;
-    if (data.website && !company.website) updateData.website = data.website;
+    if (data.company_name && !company.name) updateData["name"] = data.company_name;
+    if (data.address) updateData["address"] = data.address;
+    if (data.email && !company.email) updateData["email"] = data.email;
+    if (data.phone && !company.phone) updateData["phone"] = data.phone;
+    if (data.website && !company.website) updateData["website"] = data.website;
     // Store full CAE description and codes
-    if (data.cae_description) updateData.cae_description = data.cae_description;
-    if (data.cae_codes && data.cae_codes.length > 0) updateData.cae_codes = data.cae_codes;
+    if (data.cae_description) updateData["cae_description"] = data.cae_description;
+    if (data.cae_codes && data.cae_codes.length > 0) updateData["cae_codes"] = data.cae_codes;
     // Generate short summary for industry field
     if (data.cae_description && !company.industry) {
-      updateData.industry = generateIndustrySummary(data.cae_description);
+      updateData["industry"] = generateIndustrySummary(data.cae_description);
     }
     if (Object.keys(updateData).length > 1) {
       await updateCompany.mutateAsync(updateData as { id: string });
@@ -364,7 +364,7 @@ export function CompanyDetailWithSidebar() {
             {(tab) => {
               switch (tab) {
                 case 'emails':
-                  return <EmailHistorySection entityType="company" entityId={id!} entityEmail={company.email} />;
+                  return <EmailHistorySection entityType="company" entityId={id!} entityEmail={company.email!} />;
                 case 'messages':
                   return <ContactMessagesSection entityType="company" entityId={id!} entityName={company.name} entityEmail={company.email} entityPhone={company.phone} />;
                 case 'scheduling':

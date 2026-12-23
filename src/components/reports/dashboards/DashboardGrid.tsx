@@ -3,7 +3,7 @@ import { WidgetCard } from "./WidgetCard";
 
 interface DashboardGridProps {
   widgets: ReportWidget[];
-  globalFilters?: { dateFrom?: string; dateTo?: string };
+  globalFilters?: { dateFrom?: string | undefined; dateTo?: string | undefined } | undefined;
   onEditWidget: (w: ReportWidget) => void;
   onDuplicateWidget: (w: ReportWidget) => void;
   onDeleteWidget: (w: ReportWidget) => void;

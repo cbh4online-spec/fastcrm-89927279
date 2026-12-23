@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -163,13 +163,13 @@ export default function AIAgentJobDetailPage() {
                 <div className="space-y-1">
                   {executions.map((step, idx) => {
                     const stepType = (step.step_type || 'reasoning') as AgentStepType;
-                    const cfg = stepIcons[stepType] || stepIcons.reasoning;
+                    const cfg = stepIcons[stepType] || stepIcons["reasoning"];
                     const hasError = stepType === 'tool_result' && step.tool_error;
 
                     return (
                       <div key={step.id} className="flex gap-3 py-2 border-b border-border/30 last:border-0">
-                        <div className={`p-1.5 rounded-lg shrink-0 h-fit ${hasError ? 'text-red-500 bg-red-500/10' : cfg.color}`}>
-                          {hasError ? <XCircle className="h-4 w-4" /> : cfg.icon}
+                        <div className={`p-1.5 rounded-lg shrink-0 h-fit ${hasError ? 'text-red-500 bg-red-500/10' : cfg!.color}`}>
+                          {hasError ? <XCircle className="h-4 w-4" /> : cfg!.icon}
                         </div>
                         <div className="flex-1 min-w-0 space-y-1">
                           <div className="flex items-center gap-2">
@@ -185,13 +185,13 @@ export default function AIAgentJobDetailPage() {
                           {stepType === 'tool_call' && step.tool_input && (
                             <details className="text-xs">
                               <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Input JSON</summary>
-                              <pre className="mt-1 bg-muted p-2 rounded overflow-auto max-h-32">{JSON.stringify(step.tool_input, null, 2)}</pre>
+                              <pre className="mt-1 bg-muted p-2 rounded-xs overflow-auto max-h-32">{JSON.stringify(step.tool_input, null, 2)}</pre>
                             </details>
                           )}
                           {stepType === 'tool_result' && step.tool_output && (
                             <details className="text-xs">
                               <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Output JSON</summary>
-                              <pre className="mt-1 bg-muted p-2 rounded overflow-auto max-h-32">{JSON.stringify(step.tool_output, null, 2)}</pre>
+                              <pre className="mt-1 bg-muted p-2 rounded-xs overflow-auto max-h-32">{JSON.stringify(step.tool_output, null, 2)}</pre>
                             </details>
                           )}
                           {step.tool_error && (

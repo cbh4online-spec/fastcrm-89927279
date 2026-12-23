@@ -315,9 +315,9 @@ export function FeatureRegistrySection() {
                       </h4>
                       <div className="space-y-1">
                         {selectedModule.pages.map((p, i) => (
-                          <div key={i} className="flex items-center justify-between p-2 rounded border text-sm">
+                          <div key={i} className="flex items-center justify-between p-2 rounded-xs border text-sm">
                             <span>{p.name}</span>
-                            <code className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">{p.route}</code>
+                            <code className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-xs">{p.route}</code>
                           </div>
                         ))}
                       </div>

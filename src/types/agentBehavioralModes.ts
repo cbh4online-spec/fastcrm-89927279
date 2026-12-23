@@ -48,10 +48,10 @@ export interface BehavioralModeDefinition {
   
   // When to use
   triggers: {
-    entityStages?: string[];
-    confidenceLevels?: ('low' | 'medium' | 'high')[];
-    entityTypes?: string[];
-    dataQuality?: ('poor' | 'fair' | 'good')[];
+    entityStages?: string[] | undefined;
+    confidenceLevels?: ('low' | 'medium' | 'high')[] | undefined;
+    entityTypes?: string[] | undefined;
+    dataQuality?: ('poor' | 'fair' | 'good')[] | undefined;
   };
 }
 
@@ -182,33 +182,33 @@ export interface ModeSelectionContext {
   // Entity context
   entityType: 'lead' | 'opportunity' | 'contact' | 'company';
   entityId: string;
-  pipelineStage?: string;
-  entityAge?: number;  // Days since creation
-  lastActivityDays?: number;
+  pipelineStage?: string | undefined;
+  entityAge?: number | undefined;  // Days since creation
+  lastActivityDays?: number | undefined;
   
   // Data quality
   dataCompleteness: number;  // 0-1
   confidenceLevel: 'low' | 'medium' | 'high';
-  hasConflictingData?: boolean;
+  hasConflictingData?: boolean | undefined;
   
   // Value context
-  dealValue?: number;
-  isHighValue?: boolean;  // Based on workspace thresholds
+  dealValue?: number | undefined;
+  isHighValue?: boolean | undefined;  // Based on workspace thresholds
   
   // User context
   userRole: UserRole;
-  isNewUser?: boolean;
-  recentDismissals?: number;  // Recommendations dismissed recently
+  isNewUser?: boolean | undefined;
+  recentDismissals?: number | undefined;  // Recommendations dismissed recently
   
   // Business context
   businessStrategy: BusinessStrategy;
-  workspaceDefaultMode?: BehavioralMode;
-  userPreferredMode?: BehavioralMode;
+  workspaceDefaultMode?: BehavioralMode | undefined;
+  userPreferredMode?: BehavioralMode | undefined;
   
   // Action context
-  isPreActionCheck?: boolean;
-  actionType?: string;
-  isIrreversible?: boolean;
+  isPreActionCheck?: boolean | undefined;
+  actionType?: string | undefined;
+  isIrreversible?: boolean | undefined;
 }
 
 export interface ModeSelectionResult {
@@ -218,7 +218,7 @@ export interface ModeSelectionResult {
   confidenceInSelection: number;
   alternativeModes: BehavioralMode[];
   wasOverridden: boolean;
-  overrideSource?: 'workspace' | 'user' | 'explicit';
+  overrideSource?: 'workspace' | 'user' | 'explicit' | undefined;
 }
 
 // =============================================================================
@@ -237,10 +237,10 @@ export interface WorkspaceModeSettings {
   
   // Mode overrides by context
   modeOverrides: {
-    newLeads?: BehavioralMode;
-    highValueDeals?: BehavioralMode;
-    stalledOpportunities?: BehavioralMode;
-    preAutomation?: BehavioralMode;
+    newLeads?: BehavioralMode | undefined;
+    highValueDeals?: BehavioralMode | undefined;
+    stalledOpportunities?: BehavioralMode | undefined;
+    preAutomation?: BehavioralMode | undefined;
   };
   
   // Feature flags
@@ -252,7 +252,7 @@ export interface WorkspaceModeSettings {
   allowUserOverride: boolean;
   
   updatedAt: string;
-  updatedBy?: string;
+  updatedBy?: string | undefined;
 }
 
 export const DEFAULT_WORKSPACE_MODE_SETTINGS: Omit<WorkspaceModeSettings, 'workspaceId'> = {
@@ -280,7 +280,7 @@ export interface UserModePreferences {
   userId: string;
   workspaceId: string;
   
-  preferredMode?: BehavioralMode;
+  preferredMode?: BehavioralMode | undefined;
   preferExplicitReasoning: boolean;
   preferConciseOutputs: boolean;
   
@@ -289,7 +289,7 @@ export interface UserModePreferences {
     mode: BehavioralMode;
     reason: string;
     expiresAt: string;
-  };
+  } | undefined;
 }
 
 // =============================================================================
@@ -395,13 +395,13 @@ export interface ModeAnalyticsEvent {
   selectedMode: BehavioralMode;
   selectionReason: string;
   wasOverridden: boolean;
-  overrideSource?: string;
+  overrideSource?: string | undefined;
   
   // Context snapshot
   contextSnapshot: {
     confidenceLevel: string;
     dataCompleteness: number;
-    pipelineStage?: string;
+    pipelineStage?: string | undefined;
     businessStrategy: string;
   };
   

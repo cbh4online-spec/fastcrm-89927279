@@ -12,7 +12,7 @@ function urgencyBorder(policy: any): string {
   return "border-l-blue-500";
 }
 
-export function KernelDecisionsCard({ delay = 0 }: { delay?: number }) {
+export function KernelDecisionsCard({ delay = 0 }: { delay?: number | undefined }) {
   const { openDecisions, isLoading, acceptDecision, rejectDecision, executeDecision } = useKernelDecisions();
   const visible = openDecisions.slice(0, 3);
 

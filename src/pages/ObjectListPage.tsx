@@ -1,4 +1,4 @@
-import { useParams, Navigate } from "react-router-dom";
+import { useParams, Navigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { getObjectConfig } from "@/config/objectRegistry";
 import { SmartContactsTable } from "@/components/contacts/SmartContactsTable";

@@ -9,8 +9,8 @@ import { EmailConnectDialog } from "@/components/inbox/EmailConnectDialog";
 import { useEmailConnections } from "@/hooks/useEmailConnection";
 
 interface EmailChannelSettingsProps {
-  searchQuery?: string;
-  matchedSections?: Set<string>;
+  searchQuery?: string | undefined;
+  matchedSections?: Set<string> | undefined;
 }
 
 export function EmailChannelSettings({ searchQuery, matchedSections }: EmailChannelSettingsProps) {

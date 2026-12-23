@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils";
 
 interface PriceValidationIndicatorProps {
   currentPrice: number;
-  marketMin?: number;
-  marketMax?: number;
-  suggestedPrice?: number;
-  className?: string;
+  marketMin?: number | undefined;
+  marketMax?: number | undefined;
+  suggestedPrice?: number | undefined;
+  className?: string | undefined;
 }
 
 type PriceStatus = "excellent" | "good" | "below" | "above" | "warning" | "unknown";

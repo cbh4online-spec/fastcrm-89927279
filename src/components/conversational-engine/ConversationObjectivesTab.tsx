@@ -80,14 +80,14 @@ export function ConversationObjectivesTab() {
   const handleMoveUp = async (index: number) => {
     if (index === 0) return;
     const newOrder = [...objectives];
-    [newOrder[index - 1], newOrder[index]] = [newOrder[index], newOrder[index - 1]];
+    [newOrder[index - 1], newOrder[index]] = [newOrder[index]!, newOrder[index - 1]!];
     await reorderObjectives(newOrder.map((o) => o.id));
   };
 
   const handleMoveDown = async (index: number) => {
     if (index === objectives.length - 1) return;
     const newOrder = [...objectives];
-    [newOrder[index], newOrder[index + 1]] = [newOrder[index + 1], newOrder[index]];
+    [newOrder[index], newOrder[index + 1]] = [newOrder[index + 1]!, newOrder[index]!];
     await reorderObjectives(newOrder.map((o) => o.id));
   };
 
@@ -207,7 +207,7 @@ export function ConversationObjectivesTab() {
                     )}
                     {/* Progress Bar */}
                     {progressMetrics[objective.id] && (
-                      <ObjectiveProgressBar metrics={progressMetrics[objective.id]} />
+                      <ObjectiveProgressBar metrics={progressMetrics[objective.id]!} />
                     )}
                   </div>
 

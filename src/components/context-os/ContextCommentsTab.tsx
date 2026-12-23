@@ -58,7 +58,7 @@ export function ContextCommentsTab({ blockId }: Props) {
               "bg-muted/10 border border-border/30"
             )}
           >
-            <Avatar className="h-7 w-7 flex-shrink-0">
+            <Avatar className="h-7 w-7 shrink-0">
               <AvatarImage src={c.user_avatar || undefined} />
               <AvatarFallback className="text-[10px] bg-gold/10 text-gold">
                 {(c.user_name || "U").slice(0, 2).toUpperCase()}

@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "FastCRM",
+    "slug": "p3e82dfd95dc34dcea5e95df3fbacfa91",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "p3e82dfd95dc34dcea5e95df3fbacfa91",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.fastcrm.w8xg8k"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font",
+      "expo-secure-store"
+    ],
+    "android": {
+      "package": "app.fastcrm.w8xg8k",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png"
+      }
+    }
+  }
+}

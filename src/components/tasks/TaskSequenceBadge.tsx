@@ -1,14 +1,14 @@
 import { Workflow } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { useTaskSequencesData } from "@/hooks/useTaskSequences";
 import { sequenceLeadPath, taskSequenceBadge, type SequenceTaskLike } from "@/lib/tasks/taskSequence";
 
 interface Props {
   task: SequenceTaskLike;
-  className?: string;
+  className?: string | undefined;
 }
 
 /** «Nome da sequência · Passo 2 de 4». Nada enquanto as sequências carregam ou sem sequência. */

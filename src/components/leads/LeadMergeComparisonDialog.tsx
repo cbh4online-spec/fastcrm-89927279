@@ -78,18 +78,18 @@ export function LeadMergeComparisonDialog({ open, onOpenChange, group }: Props) 
   const [selections, setSelections] = useState<Record<string, string>>(() => {
     const init: Record<string, string> = {};
     for (const fc of FIELD_CONFIGS) {
-      const masterVal = leads.find(l => l.id === masterItem.lead_id)?.[fc.key];
+      const masterVal = leads.find(l => l.id === masterItem!.lead_id)?.[fc.key];
       if (masterVal != null && masterVal !== "") {
-        init[fc.key] = masterItem.lead_id;
+        init[fc.key] = masterItem!.lead_id;
       } else {
-        const other = leads.find(l => l.id !== masterItem.lead_id && l[fc.key] != null && l[fc.key] !== "");
+        const other = leads.find(l => l.id !== masterItem!.lead_id && l[fc.key] != null && l[fc.key] !== "");
         if (other) init[fc.key] = other.id;
       }
     }
     return init;
   });
 
-  const [selectedMaster, setSelectedMaster] = useState(masterItem.lead_id);
+  const [selectedMaster, setSelectedMaster] = useState(masterItem!.lead_id);
 
   const selectField = (fieldKey: string, leadId: string) => {
     setSelections(prev => ({ ...prev, [fieldKey]: leadId }));
@@ -210,7 +210,7 @@ export function LeadMergeComparisonDialog({ open, onOpenChange, group }: Props) 
                     {fields.map(fc => {
                       const Icon = fc.icon;
                       return (
-                        <div key={fc.key} className="grid grid-cols-[140px_1fr_1fr_1fr] gap-2 items-center text-xs py-1.5 px-2 rounded hover:bg-muted/30">
+                        <div key={fc.key} className="grid grid-cols-[140px_1fr_1fr_1fr] gap-2 items-center text-xs py-1.5 px-2 rounded-xs hover:bg-muted/30">
                           <div className="flex items-center gap-1.5 text-muted-foreground font-medium">
                             <Icon className="h-3 w-3" />
                             {fc.label}
@@ -223,7 +223,7 @@ export function LeadMergeComparisonDialog({ open, onOpenChange, group }: Props) 
                               <button
                                 key={lead.id}
                                 className={cn(
-                                  "text-left p-1.5 rounded border transition-colors truncate",
+                                  "text-left p-1.5 rounded-xs border transition-colors truncate",
                                   isSelected
                                     ? "border-primary bg-primary/5 text-foreground"
                                     : "border-transparent hover:border-border text-muted-foreground"

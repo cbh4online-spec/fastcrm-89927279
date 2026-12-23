@@ -16,11 +16,11 @@ import { cn } from '@/lib/utils';
 interface ActivityProfileBadgeProps {
   entityType: 'contact' | 'company';
   entityId: string;
-  currentProfileId?: string | null;
-  currentProfile?: ActivityProfile | null;
-  onProfileChange?: (profileId: string | null) => void;
-  readOnly?: boolean;
-  className?: string;
+  currentProfileId?: string | null | undefined;
+  currentProfile?: ActivityProfile | null | undefined;
+  onProfileChange?: ((profileId: string | null) => void) | undefined;
+  readOnly?: boolean | undefined;
+  className?: string | undefined;
 }
 
 const iconMap: Record<string, React.ReactNode> = {
@@ -130,7 +130,7 @@ export function ActivityProfileBadge({
             className="gap-2"
           >
             <div
-              className="w-3 h-3 rounded-full flex-shrink-0"
+              className="w-3 h-3 rounded-full shrink-0"
               style={{ backgroundColor: profile.color || '#6b7280' }}
             />
             <span className="flex-1">{profile.name}</span>

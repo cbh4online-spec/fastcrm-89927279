@@ -11,52 +11,52 @@
 import type { EngineVariable } from "./render";
 
 export interface ResolveLeadInput {
-  name?: string | null;
-  company_name?: string | null;
-  source?: string | null;
-  tags?: string[] | null;
-  industry?: string | null;
-  notes?: string | null;
+  name?: string | null | undefined;
+  company_name?: string | null | undefined;
+  source?: string | null | undefined;
+  tags?: string[] | null | undefined;
+  industry?: string | null | undefined;
+  notes?: string | null | undefined;
 }
 
 export interface ResolveProfileInput {
-  objetivo_cliente?: string | null;
-  problema_principal?: string | null;
-  consequencia?: string | null;
-  timing?: string | null;
-  objecao_principal?: string | null;
-  metadata?: Record<string, unknown> | null;
+  objetivo_cliente?: string | null | undefined;
+  problema_principal?: string | null | undefined;
+  consequencia?: string | null | undefined;
+  timing?: string | null | undefined;
+  objecao_principal?: string | null | undefined;
+  metadata?: Record<string, unknown> | null | undefined;
 }
 
 export interface ResolveProposalInput {
-  number?: string | null;
-  total?: number | string | null;
-  public_url?: string | null;
+  number?: string | null | undefined;
+  total?: number | string | null | undefined;
+  public_url?: string | null | undefined;
 }
 
 export interface ResolveMeetingInput {
-  start_time?: string | null;
-  duration_minutes?: number | null;
-  meeting_url?: string | null;
+  start_time?: string | null | undefined;
+  duration_minutes?: number | null | undefined;
+  meeting_url?: string | null | undefined;
 }
 
 export interface ResolveContext {
-  lead?: ResolveLeadInput | null;
-  profile?: ResolveProfileInput | null;
-  proposal?: ResolveProposalInput | null;
-  meeting?: ResolveMeetingInput | null;
+  lead?: ResolveLeadInput | null | undefined;
+  profile?: ResolveProfileInput | null | undefined;
+  proposal?: ResolveProposalInput | null | undefined;
+  meeting?: ResolveMeetingInput | null | undefined;
   /** Nome do comercial responsável (utilizador autenticado ou dono da lead). */
-  commercialName?: string | null;
+  commercialName?: string | null | undefined;
   /** Nome da empresa do workspace (remetente). */
-  workspaceName?: string | null;
+  workspaceName?: string | null | undefined;
   /** Produto/serviço de interesse, quando conhecido pelo contexto. */
-  productInterest?: string | null;
+  productInterest?: string | null | undefined;
   /** Link público de agendamento do workspace. */
-  bookingUrl?: string | null;
+  bookingUrl?: string | null | undefined;
   /** Pergunta binária de qualificação definida pelo comercial. */
-  binaryQuestion?: string | null;
+  binaryQuestion?: string | null | undefined;
   /** Duração por omissão das reuniões, em minutos. */
-  defaultMeetingMinutes?: number | null;
+  defaultMeetingMinutes?: number | null | undefined;
 }
 
 type Values = Partial<Record<EngineVariable, string | null>> & Record<string, string | null>;

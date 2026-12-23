@@ -75,7 +75,7 @@ export function PricingRulesManager() {
                       </div>
                       <p className="text-xs text-muted-foreground">
                         {r.discount_type === "percentage" ? `${r.discount_value}%` : `€${r.discount_value}`} desconto
-                        {r.rule_type === "volume" && r.condition_json.min_qty && ` • Min. ${r.condition_json.min_qty} un.`}
+                        {r.rule_type === "volume" && r.condition_json["min_qty"] && ` • Min. ${r.condition_json["min_qty"]} un.`}
                         {r.starts_at && ` • Desde ${format(new Date(r.starts_at), "dd/MM/yyyy")}`}
                         {r.ends_at && ` até ${format(new Date(r.ends_at), "dd/MM/yyyy")}`}
                       </p>
@@ -110,7 +110,7 @@ export function PricingRulesManager() {
               </Select>
             </div>
             {form.rule_type === "volume" && (
-              <div><Label>Quantidade Mínima</Label><Input type="number" value={form.condition_json.min_qty || ""} onChange={e => setForm(f => ({ ...f, condition_json: { ...f.condition_json, min_qty: parseInt(e.target.value) || 0 } }))} /></div>
+              <div><Label>Quantidade Mínima</Label><Input type="number" value={form.condition_json["min_qty"] || ""} onChange={e => setForm(f => ({ ...f, condition_json: { ...f.condition_json, min_qty: parseInt(e.target.value) || 0 } }))} /></div>
             )}
             <div className="grid grid-cols-2 gap-3">
               <div><Label>Tipo Desconto</Label>

@@ -43,14 +43,14 @@ interface Incident {
   description: string;
   status: string;
   workspace_id: string;
-  workspaces?: { name: string };
+  workspaces?: { name: string } | undefined;
   created_at: string;
-  resolved_at?: string;
-  resolution_notes?: string;
+  resolved_at?: string | undefined;
+  resolution_notes?: string | undefined;
 }
 
 interface AlertsSectionProps {
-  initialTab?: "alerts" | "incidents";
+  initialTab?: "alerts" | "incidents" | undefined;
 }
 
 export function AlertsSection({ initialTab = "alerts" }: AlertsSectionProps) {

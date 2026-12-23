@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { runHumanInboxReply, type InboxContext } from "./suggestion.ts";
+import { bookingLinkUrl, runHumanInboxReply, type InboxContext } from "./suggestion.ts";
 import { checkDraftRequest, createReplyDraft, saveFlowDraft, type DraftDb, type DraftRequest } from "./draft.ts";
 
 const corsHeaders = {
@@ -93,6 +93,33 @@ interface FlowEngineResponse {
   collectedVariables?: Record<string, unknown>;
   personaId?: string;
   knowledgeBaseIds?: string[];
+}
+
+// Páginas de agendamento ativas do workspace, para a sugestão poder dar a ligação de marcação.
+// Opcional: qualquer falha devolve lista vazia e a sugestão segue sem ligações.
+async function fetchBookingLinks(
+  // deno-lint-ignore no-explicit-any
+  admin: any,
+  workspaceId: string,
+  workspaceSlug: string | undefined,
+  origin: string | null,
+): Promise<NonNullable<InboxContext["bookingLinks"]>> {
+  const base = (origin && /^https:\/\//.test(origin) ? origin : Deno.env.get("APP_URL")) ?? "";
+  if (!base || !workspaceSlug) return [];
+  try {
+    const { data } = await admin
+      .from("booking_pages")
+      .select("title, slug, duration_minutes")
+      .eq("workspace_id", workspaceId)
+      .eq("is_active", true)
+      .order("updated_at", { ascending: false })
+      .limit(3);
+    return ((data ?? []) as Array<{ title?: string; slug?: string; duration_minutes?: number }>)
+      .filter((p) => p.title && p.slug)
+      .map((p) => ({ title: p.title!, url: bookingLinkUrl(base, workspaceSlug, p.slug!), durationMinutes: p.duration_minutes ?? null }));
+  } catch (_e) {
+    return [];
+  }
 }
 
 // Fetch relevant knowledge entries using semantic search
@@ -320,8 +347,9 @@ Deno.serve(async (req) => {
       }
 
       const ctx: InboxContext = { businessName: "", knowledge: [], persona: null, memories: [] };
-      const { data: ws } = await admin.from("workspaces").select("name").eq("id", workspaceId).maybeSingle();
+      const { data: ws } = await admin.from("workspaces").select("name, slug").eq("id", workspaceId).maybeSingle();
       ctx.businessName = (ws?.name as string | undefined) ?? "";
+      ctx.bookingLinks = await fetchBookingLinks(admin, workspaceId, ws?.slug as string | undefined, req.headers.get("origin"));
       const lastInbound = (messages ?? []).filter((m) => m.direction === "inbound").pop()?.content ?? "";
       if (useKnowledgeBase && lastInbound) {
         const kb = await fetchKnowledgeContext(lastInbound, workspaceId, personaId);
@@ -402,8 +430,10 @@ Deno.serve(async (req) => {
     }
 
     const ctx: InboxContext = { businessName: "", knowledge: [], persona: null, memories: [] };
-    const { data: ws } = await admin.from("workspaces").select("name").eq("id", workspaceId).maybeSingle();
+    const { data: ws } = await admin.from("workspaces").select("name, slug").eq("id", workspaceId).maybeSingle();
     ctx.businessName = (ws?.name as string | undefined) ?? "";
+    // Chamada de servidor (Auto-Pilot): sem origem do browser, só há ligação com APP_URL definido.
+    ctx.bookingLinks = await fetchBookingLinks(admin, workspaceId, ws?.slug as string | undefined, null);
     if (useKnowledgeBase && lastInbound) {
       const kb = await fetchKnowledgeContext(lastInbound, workspaceId, personaId);
       ctx.knowledge = kb.entries;
