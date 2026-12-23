@@ -66,11 +66,16 @@ export const TRACKING_FILTERS = [
 ] as const;
 export type TrackingFilter = (typeof TRACKING_FILTERS)[number];
 
-const minIso = (a: string | null, b: string | null) => (!a ? b : !b ? a : a < b ? a : b);
-const maxIso = (a: string | null, b: string | null) => (!a ? b : !b ? a : a > b ? a : b);
+const minIso = (a: string | null, b: string | null) =>
+  !a ? b : !b ? a : a < b ? a : b;
+const maxIso = (a: string | null, b: string | null) =>
+  !a ? b : !b ? a : a > b ? a : b;
 
 /** Junta o estado do destinatário com o histórico de eventos (contagens, primeira/última abertura, URLs). */
-export function buildTracking(recipients: RecipientRow[], events: EventRow[]): RecipientTracking[] {
+export function buildTracking(
+  recipients: RecipientRow[],
+  events: EventRow[],
+): RecipientTracking[] {
   const byRecipient = new Map<string, EventRow[]>();
   for (const e of events) {
     if (!e.recipient_id) continue;
@@ -79,7 +84,9 @@ export function buildTracking(recipients: RecipientRow[], events: EventRow[]): R
     byRecipient.set(e.recipient_id, list);
   }
   return recipients.map((r) => {
-    const evs = (byRecipient.get(r.id) ?? []).slice().sort((a, b) => a.occurred_at.localeCompare(b.occurred_at));
+    const evs = (byRecipient.get(r.id) ?? [])
+      .slice()
+      .sort((a, b) => a.occurred_at.localeCompare(b.occurred_at));
     let firstOpen: string | null = null;
     let lastOpen: string | null = null;
     let openCount = 0;
@@ -134,7 +141,13 @@ export function buildTracking(recipients: RecipientRow[], events: EventRow[]): R
     }
     // Um clique implica abertura (imagens bloqueadas podem não registar a abertura).
     if (!firstOpen && firstClick) firstOpen = firstClick;
-    if (r.status === "complained") complained = complained ?? r.clicked_at ?? r.opened_at ?? r.delivered_at ?? r.sent_at;
+    if (r.status === "complained")
+      complained =
+        complained ??
+        r.clicked_at ??
+        r.opened_at ??
+        r.delivered_at ??
+        r.sent_at;
     if (r.status === "unsubscribed") unsubscribed = unsubscribed ?? r.sent_at;
     return {
       recipient_id: r.id,
@@ -162,21 +175,35 @@ export function buildTracking(recipients: RecipientRow[], events: EventRow[]): R
   });
 }
 
-export function matchesFilter(t: RecipientTracking, f: TrackingFilter): boolean {
+export function matchesFilter(
+  t: RecipientTracking,
+  f: TrackingFilter,
+): boolean {
   const opened = !!t.first_opened_at;
   const clicked = t.click_count > 0;
   switch (f) {
-    case "todos": return true;
-    case "entregue": return !!t.delivered_at;
-    case "abriu": return opened;
-    case "clicou": return clicked;
-    case "abriu_sem_resposta": return opened && !t.replied_at;
-    case "clicou_sem_resposta": return clicked && !t.replied_at;
-    case "nao_abriu": return !opened && !t.bounced_at;
-    case "respondeu": return !!t.replied_at;
-    case "bounce": return !!t.bounced_at;
-    case "queixa": return !!t.complained_at;
-    case "cancelou": return !!t.unsubscribed_at;
+    case "todos":
+      return true;
+    case "entregue":
+      return !!t.delivered_at;
+    case "abriu":
+      return opened;
+    case "clicou":
+      return clicked;
+    case "abriu_sem_resposta":
+      return opened && !t.replied_at;
+    case "clicou_sem_resposta":
+      return clicked && !t.replied_at;
+    case "nao_abriu":
+      return !opened && !t.bounced_at;
+    case "respondeu":
+      return !!t.replied_at;
+    case "bounce":
+      return !!t.bounced_at;
+    case "queixa":
+      return !!t.complained_at;
+    case "cancelou":
+      return !!t.unsubscribed_at;
   }
 }
 
@@ -187,7 +214,9 @@ export function summarize(rows: RecipientTracking[]) {
     abriram: rows.filter((r) => matchesFilter(r, "abriu")).length,
     clicaram: rows.filter((r) => matchesFilter(r, "clicou")).length,
     responderam: rows.filter((r) => matchesFilter(r, "respondeu")).length,
-    abriram_sem_resposta: rows.filter((r) => matchesFilter(r, "abriu_sem_resposta")).length,
+    abriram_sem_resposta: rows.filter((r) =>
+      matchesFilter(r, "abriu_sem_resposta"),
+    ).length,
     bounces: rows.filter((r) => matchesFilter(r, "bounce")).length,
     queixas: rows.filter((r) => matchesFilter(r, "queixa")).length,
     cancelamentos: rows.filter((r) => matchesFilter(r, "cancelou")).length,
@@ -196,12 +225,16 @@ export function summarize(rows: RecipientTracking[]) {
 
 /** Atividade mais recente primeiro (clique, depois abertura); sem atividade no fim; desempate por email. */
 export function sortByActivity(rows: RecipientTracking[]): RecipientTracking[] {
-  const key = (r: RecipientTracking) => maxIso(r.last_opened_at, r.replied_at) ?? "";
+  const key = (r: RecipientTracking) =>
+    maxIso(r.last_opened_at, r.replied_at) ?? "";
   return rows.slice().sort((a, b) => {
     const ka = key(a);
     const kb = key(b);
     if (ka !== kb) return ka < kb ? 1 : -1;
-    return a.email.localeCompare(b.email) || a.recipient_id.localeCompare(b.recipient_id);
+    return (
+      a.email.localeCompare(b.email) ||
+      a.recipient_id.localeCompare(b.recipient_id)
+    );
   });
 }
 
@@ -214,18 +247,33 @@ export function phoneTail(phone: string | null | undefined): string | null {
 /** Diferença, em minutos, entre a hora de Lisboa e UTC num instante. */
 export function lisbonOffsetMinutes(at: Date): number {
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Europe/Lisbon", hour12: false,
-    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+    timeZone: "Europe/Lisbon",
+    hour12: false,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
   }).formatToParts(at);
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), get("second"));
+  const asUtc = Date.UTC(
+    get("year"),
+    get("month") - 1,
+    get("day"),
+    get("hour") % 24,
+    get("minute"),
+    get("second"),
+  );
   return Math.round((asUtc - at.getTime()) / 60000);
 }
 
 /** Início (00:00, hora de Lisboa) de um dia YYYY-MM-DD, em ISO UTC. */
 export function lisbonDayStartIso(day: string): string {
   const guess = new Date(`${day}T00:00:00Z`);
-  return new Date(guess.getTime() - lisbonOffsetMinutes(guess) * 60000).toISOString();
+  return new Date(
+    guess.getTime() - lisbonOffsetMinutes(guess) * 60000,
+  ).toISOString();
 }
 
 /** Início do dia seguinte (limite exclusivo), em ISO UTC. */
@@ -237,6 +285,7 @@ export function lisbonDayEndExclusiveIso(day: string): string {
 
 export function chunk<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];
-  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  for (let i = 0; i < items.length; i += size)
+    out.push(items.slice(i, i + size));
   return out;
 }

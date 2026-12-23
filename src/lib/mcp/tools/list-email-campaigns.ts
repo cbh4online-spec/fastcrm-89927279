@@ -1,12 +1,24 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { supabaseForUser, unauthenticated, errorResult, jsonResult } from "../supabaseClient";
+import {
+  supabaseForUser,
+  unauthenticated,
+  errorResult,
+  jsonResult,
+} from "../supabaseClient";
 import { auditCall, isWorkspaceMember } from "../safeRead";
 import {
-  buildTracking, chunk, lisbonDayEndExclusiveIso, lisbonDayStartIso, summarize, type RecipientRow,
+  buildTracking,
+  chunk,
+  lisbonDayEndExclusiveIso,
+  lisbonDayStartIso,
+  summarize,
+  type RecipientRow,
 } from "../emailTracking";
 
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data no formato AAAA-MM-DD.");
+const day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Data no formato AAAA-MM-DD.");
 
 export default defineTool({
   name: "list_email_campaigns",
@@ -14,23 +26,59 @@ export default defineTool({
   description:
     "Lista as campanhas de email do módulo Marketing (enviadas pelo Resend), das mais recentes para as mais antigas, com totais por destinatário único: entregues, abriram, clicaram, bounces, queixas e cancelamentos. Inclui também os contadores do painel (que somam eventos repetidos). Só de leitura. Para o detalhe por destinatário use get_email_campaign_tracking.",
   inputSchema: {
-    workspace_id: z.string().uuid().describe("ID do workspace (ver list_workspaces)."),
-    sent_from: day.optional().describe("Só campanhas enviadas a partir deste dia (AAAA-MM-DD, hora de Lisboa)."),
-    sent_to: day.optional().describe("Só campanhas enviadas até este dia, inclusive (AAAA-MM-DD, hora de Lisboa)."),
-    status: z.enum(["draft", "scheduled", "sending", "sent", "paused", "cancelled"]).optional().describe("Estado da campanha."),
-    limit: z.number().int().min(1).max(100).default(25).describe("Resultados por página (máximo 100)."),
-    offset: z.number().int().min(0).max(100000).default(0).describe("Quantas campanhas saltar (paginação)."),
+    workspace_id: z
+      .string()
+      .uuid()
+      .describe("ID do workspace (ver list_workspaces)."),
+    sent_from: day
+      .optional()
+      .describe(
+        "Só campanhas enviadas a partir deste dia (AAAA-MM-DD, hora de Lisboa).",
+      ),
+    sent_to: day
+      .optional()
+      .describe(
+        "Só campanhas enviadas até este dia, inclusive (AAAA-MM-DD, hora de Lisboa).",
+      ),
+    status: z
+      .enum(["draft", "scheduled", "sending", "sent", "paused", "cancelled"])
+      .optional()
+      .describe("Estado da campanha."),
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(100)
+      .default(25)
+      .describe("Resultados por página (máximo 100)."),
+    offset: z
+      .number()
+      .int()
+      .min(0)
+      .max(100000)
+      .default(0)
+      .describe("Quantas campanhas saltar (paginação)."),
   },
-  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  handler: async ({ workspace_id, sent_from, sent_to, status, limit = 25, offset = 0 }, ctx) => {
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  handler: async (
+    { workspace_id, sent_from, sent_to, status, limit = 25, offset = 0 },
+    ctx,
+  ) => {
     if (!ctx.isAuthenticated()) return unauthenticated();
-    if (sent_from && sent_to && sent_from > sent_to) return errorResult("sent_from não pode ser posterior a sent_to.");
+    if (sent_from && sent_to && sent_from > sent_to)
+      return errorResult("sent_from não pode ser posterior a sent_to.");
     const t0 = Date.now();
     const supabase = supabaseForUser(ctx);
     let ok = false;
     let auditWs: string | null = null;
     try {
-      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))) return errorResult("Sem acesso a este workspace.");
+      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId())))
+        return errorResult("Sem acesso a este workspace.");
       auditWs = workspace_id;
       let q = supabase
         .from("marketing_campaigns")
@@ -51,25 +99,41 @@ export default defineTool({
       const campaigns = data ?? [];
 
       // Nomes dos segmentos.
-      const segIds = [...new Set(campaigns.map((c) => c.segment_id).filter((id): id is string => !!id))];
+      const segIds = [
+        ...new Set(
+          campaigns.map((c) => c.segment_id).filter((id): id is string => !!id),
+        ),
+      ];
       const segNames = new Map<string, string>();
       if (segIds.length) {
-        const { data: segs } = await supabase.from("marketing_segments").select("id, name").eq("workspace_id", workspace_id).in("id", segIds);
+        const { data: segs } = await supabase
+          .from("marketing_segments")
+          .select("id, name")
+          .eq("workspace_id", workspace_id)
+          .in("id", segIds);
         for (const s of segs ?? []) segNames.set(s.id, s.name);
       }
 
       // Totais por destinatário único, a partir de marketing_recipients.
       const recipientsByCampaign = new Map<string, RecipientRow[]>();
-      for (const ids of chunk(campaigns.map((c) => c.id), 20)) {
+      for (const ids of chunk(
+        campaigns.map((c) => c.id),
+        20,
+      )) {
         for (let from = 0; from < 50000; from += 1000) {
           const { data: recs, error: rErr } = await supabase
             .from("marketing_recipients")
-            .select("id, campaign_id, lead_id, contact_id, email, name, status, sent_at, delivered_at, opened_at, clicked_at, bounced_at, bounce_type")
+            .select(
+              "id, campaign_id, lead_id, contact_id, email, name, status, sent_at, delivered_at, opened_at, clicked_at, bounced_at, bounce_type",
+            )
             .eq("workspace_id", workspace_id)
             .in("campaign_id", ids)
             .order("id", { ascending: true })
             .range(from, from + 999);
-          if (rErr) return errorResult("Não foi possível ler os destinatários das campanhas.");
+          if (rErr)
+            return errorResult(
+              "Não foi possível ler os destinatários das campanhas.",
+            );
           for (const r of recs ?? []) {
             const list = recipientsByCampaign.get(r.campaign_id) ?? [];
             list.push(r as RecipientRow);
@@ -80,13 +144,17 @@ export default defineTool({
       }
 
       const items = campaigns.map((c) => {
-        const totals = summarize(buildTracking(recipientsByCampaign.get(c.id) ?? [], []));
+        const totals = summarize(
+          buildTracking(recipientsByCampaign.get(c.id) ?? [], []),
+        );
         return {
           id: c.id,
           nome: c.name,
           assunto: c.subject,
           estado: c.status,
-          segmento: c.segment_id ? { id: c.segment_id, nome: segNames.get(c.segment_id) ?? null } : null,
+          segmento: c.segment_id
+            ? { id: c.segment_id, nome: segNames.get(c.segment_id) ?? null }
+            : null,
           responder_para: c.reply_to ?? null,
           scheduled_at: c.scheduled_at ?? null,
           sent_at: c.started_at ?? null,
@@ -115,7 +183,13 @@ export default defineTool({
       ok = true;
       const total = count ?? items.length;
       const next = offset + items.length < total ? offset + items.length : null;
-      return jsonResult({ total, offset, count: items.length, next_offset: next, campaigns: items });
+      return jsonResult({
+        total,
+        offset,
+        count: items.length,
+        next_offset: next,
+        campaigns: items,
+      });
     } catch {
       return errorResult("Não foi possível ler as campanhas.");
     } finally {
