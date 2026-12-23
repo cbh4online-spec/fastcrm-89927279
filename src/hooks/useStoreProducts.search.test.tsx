@@ -16,7 +16,7 @@ vi.mock("@/integrations/supabase/client", () => {
       if (source === "rpc:search_public_store_products") {
         if (results.fail)
           return { data: null, error: { code: "57014" }, count: null };
-        const limit = (args?.p_limit as number | null) ?? Infinity;
+        const limit = (args?.["p_limit"] as number | null) ?? Infinity;
         const found = results.search
           .slice(0, limit)
           .map((product_id) => ({ product_id }));
