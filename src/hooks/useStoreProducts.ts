@@ -135,8 +135,9 @@ interface UseStoreProductsOptions {
 type VariantSearchMatch = { product_id: string; sku: string | null };
 
 /**
- * Pesquisa da loja: cada palavra (2+ letras) tem de aparecer no nome, SKU, código de barras,
- * descrição curta, etiquetas ou SKU de variante, em qualquer ordem e sem distinguir acentos.
+ * Pesquisa da loja: cada palavra tem de aparecer no nome, marca, categoria, SKU, código de barras,
+ * descrição curta, etiquetas ou SKU de variante, em qualquer ordem, sem distinguir acentos nem
+ * singular/plural, com os sinónimos da loja e correção de erros de escrita (só sem resultados).
  * Devolve os IDs por relevância (SKU exato primeiro). `null` = pesquisa indisponível, e a
  * loja volta ao filtro por frase inteira em vez de ficar sem resultados.
  */
@@ -364,7 +365,11 @@ export function useStoreProducts({
         return query.order("id", { ascending: true });
       };
       let rows: StoreProduct[] = [];
-      for (const ids of rankedIds ? chunk(rankedIds, 100) : [null]) {
+      // Sugestões (com `limit`): os mais relevantes vêm primeiro, por isso basta ler até os ter.
+      const stopAt = byRelevance && limit ? limit : Infinity;
+      const blockSize = stopAt === Infinity ? 100 : Math.max(limit! * 2, 20);
+      for (const ids of rankedIds ? chunk(rankedIds, blockSize) : [null]) {
+        if (rows.length >= stopAt) break;
         const result = await fetchAllRows<StoreProduct>((withCount) =>
           buildQuery(ids, withCount),
         );
