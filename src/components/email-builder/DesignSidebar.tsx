@@ -177,7 +177,7 @@ export function DesignSidebar({ globalStyles, onUpdateStyles }: DesignSidebarPro
                 min={400}
                 max={800}
                 step={10}
-                onValueChange={([value]) => onUpdateStyles({ contentWidth: value })}
+                onValueChange={([value]) => onUpdateStyles({ contentWidth: value } as never)}
               />
             </div>
 

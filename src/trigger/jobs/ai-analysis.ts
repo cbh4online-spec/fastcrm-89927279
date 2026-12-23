@@ -65,15 +65,15 @@ export function validateAIAnalysisPayload(payload: unknown): payload is AIAnalys
   
   const p = payload as Record<string, unknown>;
   
-  if (p.jobType !== 'ai-analysis') return false;
-  if (!p.workspaceId || typeof p.workspaceId !== 'string') return false;
-  if (!p.entityType || !['lead', 'opportunity', 'client'].includes(p.entityType as string)) return false;
-  if (!p.entityId || typeof p.entityId !== 'string') return false;
-  if (!p.inputData || typeof p.inputData !== 'object') return false;
+  if (p["jobType"] !== 'ai-analysis') return false;
+  if (!p["workspaceId"] || typeof p["workspaceId"] !== 'string') return false;
+  if (!p["entityType"] || !['lead', 'opportunity', 'client'].includes(p["entityType"] as string)) return false;
+  if (!p["entityId"] || typeof p["entityId"] !== 'string') return false;
+  if (!p["inputData"] || typeof p["inputData"] !== 'object') return false;
   
-  const inputData = p.inputData as Record<string, unknown>;
-  if (!inputData.agentType || typeof inputData.agentType !== 'string') return false;
-  if (!inputData.triggerType) return false;
+  const inputData = p["inputData"] as Record<string, unknown>;
+  if (!inputData["agentType"] || typeof inputData["agentType"] !== 'string') return false;
+  if (!inputData["triggerType"]) return false;
   
   return true;
 }

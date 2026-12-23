@@ -16,7 +16,7 @@ interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
-  recommendation?: AIFunnelRecommendation;
+  recommendation?: AIFunnelRecommendation | undefined;
 }
 
 const QUICK_PROMPTS = [
@@ -117,7 +117,7 @@ export function AIFunnelChat({ onRecommendation }: Props) {
   };
 
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur">
+    <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
       <CardContent className="p-0">
         {/* Quick prompts */}
         <div className="p-4 border-b border-border/50">

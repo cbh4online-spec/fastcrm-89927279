@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,11 @@ import {
 } from "lucide-react";
 import { useProductPdfExport } from "@/hooks/useProductPdfExport";
 
+// Só campos de montra: um visitante sem sessão não pode ler custos nem margens,
+// por isso pedir "*" falha no servidor.
+const PUBLIC_SHEET_FIELDS =
+  "id, workspace_id, name, base_price, currency, category, short_description, commercial_description, benefits, conditions, images, primary_image_index, sku, sheet_slug, sheet_published, workspace:workspaces(id, name)" as const;
+
 export default function PublicProductSheet() {
   const { slug } = useParams<{ slug: string }>();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -33,7 +38,7 @@ export default function PublicProductSheet() {
       // Try by sheet_slug first (published products)
       const { data: bySlug } = await supabase
         .from("products")
-        .select(`*, workspace:workspaces(id, name)`)
+        .select(PUBLIC_SHEET_FIELDS)
         .eq("sheet_slug", slug)
         .eq("sheet_published", true)
         .maybeSingle();
@@ -44,7 +49,7 @@ export default function PublicProductSheet() {
       if (isUuid) {
         const { data: byId, error: idError } = await supabase
           .from("products")
-          .select(`*, workspace:workspaces(id, name)`)
+          .select(PUBLIC_SHEET_FIELDS)
           .eq("id", slug)
           .maybeSingle();
 
@@ -128,7 +133,7 @@ export default function PublicProductSheet() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
       {/* Header */}
-      <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-10">
+      <header className="border-b bg-background/80 backdrop-blur-xs sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Package className="h-6 w-6 text-primary" />
@@ -190,7 +195,7 @@ export default function PublicProductSheet() {
                       <button
                         key={img.id}
                         onClick={() => setCurrentImageIndex(idx)}
-                        className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
+                        className={`shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
                           idx === currentImageIndex
                             ? "border-primary"
                             : "border-transparent opacity-70 hover:opacity-100"
@@ -267,7 +272,7 @@ export default function PublicProductSheet() {
                 <ul className="space-y-2">
                   {benefits.map((benefit: string, idx: number) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                      <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
                       <span>{benefit}</span>
                     </li>
                   ))}

@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -48,7 +48,7 @@ interface NavItem {
   id: SettingsCategory;
   labelKey: string;
   icon: React.ElementType;
-  isPremium?: boolean;
+  isPremium?: boolean | undefined;
 }
 
 interface NavGroup {
@@ -95,8 +95,8 @@ interface SettingsNavigationProps {
   onCategoryChange: (category: SettingsCategory) => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
-  matchedCategories?: Set<SettingsCategory>;
-  matchCount?: number;
+  matchedCategories?: Set<SettingsCategory> | undefined;
+  matchCount?: number | undefined;
 }
 
 export function SettingsNavigation({
@@ -162,10 +162,10 @@ export function SettingsNavigation({
                             : "text-foreground/80 hover:bg-muted hover:text-foreground"
                         )}
                       >
-                        <item.icon className="h-4 w-4 flex-shrink-0" />
+                        <item.icon className="h-4 w-4 shrink-0" />
                         <span className="truncate">{t(item.labelKey)}</span>
                         {item.isPremium && (
-                          <Crown className="h-3 w-3 text-amber-500 ml-auto flex-shrink-0" />
+                          <Crown className="h-3 w-3 text-amber-500 ml-auto shrink-0" />
                         )}
                       </button>
                     );
@@ -183,7 +183,7 @@ export function SettingsNavigation({
                   onClick={() => navigate("/settings/tags")}
                   className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm text-foreground/80 hover:bg-muted hover:text-foreground transition-colors"
                 >
-                  <Tag className="h-4 w-4 flex-shrink-0" />
+                  <Tag className="h-4 w-4 shrink-0" />
                   <span className="truncate">Etiquetas</span>
                 </button>
               </div>

@@ -1,7 +1,7 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { IXCard } from "@/components/entity/ix/IXCard";
 import { Button } from "@/components/ui/button";
@@ -221,7 +221,7 @@ export default function StockCountDetailPage() {
                         <TableCell>
                           <div className="font-medium leading-snug line-clamp-2">{i.product_name}</div>
                           {i.sku && (
-                            <code className="font-mono text-[11px] text-muted-foreground bg-muted/70 rounded px-1.5 py-0.5 mt-1 inline-block">
+                            <code className="font-mono text-[11px] text-muted-foreground bg-muted/70 rounded-xs px-1.5 py-0.5 mt-1 inline-block">
                               {i.sku}
                             </code>
                           )}

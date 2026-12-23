@@ -102,7 +102,7 @@ export function BlockAIRefactorButton({ selection, fullHtml, onPatch }: Props) {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-primary" /> Refactor IA — bloco{" "}
-              <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-muted">{selection.tag}</code>
+              <code className="font-mono text-xs px-1.5 py-0.5 rounded-xs bg-muted">{selection.tag}</code>
             </DialogTitle>
             <DialogDescription>
               A IA reescreve o copy mantendo o layout (tag, classes Tailwind, estrutura). Pré-visualiza antes de aplicar.
@@ -142,7 +142,7 @@ export function BlockAIRefactorButton({ selection, fullHtml, onPatch }: Props) {
                 </div>
                 <iframe
                   srcDoc={`<!doctype html><html><head><script src="https://cdn.tailwindcss.com"></script></head><body class="p-4">${originalOuter ?? ""}</body></html>`}
-                  className="flex-1 w-full border rounded bg-white min-h-[300px]"
+                  className="flex-1 w-full border rounded-xs bg-white min-h-[300px]"
                   sandbox="allow-same-origin"
                   title="Antes"
                 />
@@ -153,7 +153,7 @@ export function BlockAIRefactorButton({ selection, fullHtml, onPatch }: Props) {
                 </div>
                 <iframe
                   srcDoc={`<!doctype html><html><head><script src="https://cdn.tailwindcss.com"></script></head><body class="p-4">${resultHtml}</body></html>`}
-                  className="flex-1 w-full border-2 border-primary/40 rounded bg-white min-h-[300px]"
+                  className="flex-1 w-full border-2 border-primary/40 rounded-xs bg-white min-h-[300px]"
                   sandbox="allow-same-origin"
                   title="Depois"
                 />

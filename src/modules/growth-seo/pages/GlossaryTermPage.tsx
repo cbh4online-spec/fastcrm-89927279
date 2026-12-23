@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { useEffect } from 'react';
 import { SEOPublicLayout } from '../components/layout/SEOPublicLayout';
 import { SEOHead, generateBreadcrumbs } from '../components/seo/SEOHead';
@@ -92,12 +92,12 @@ export default function GlossaryTermPage() {
                           <p className="text-muted-foreground">{example.description}</p>
                         )}
                         {example.input && (
-                          <div className="mt-2 p-2 bg-muted rounded text-sm">
+                          <div className="mt-2 p-2 bg-muted rounded-xs text-sm">
                             <span className="font-medium">Input:</span> {example.input}
                           </div>
                         )}
                         {example.output && (
-                          <div className="mt-2 p-2 bg-green-50 dark:bg-green-950 rounded text-sm">
+                          <div className="mt-2 p-2 bg-green-50 dark:bg-green-950 rounded-xs text-sm">
                             <span className="font-medium">Output:</span> {example.output}
                           </div>
                         )}

@@ -39,7 +39,7 @@ export default function MarketplacePayoutsPage() {
   });
 
   const managePayout = useMutation({
-    mutationFn: async ({ action, payoutId, notes }: { action: string; payoutId: string; notes?: string }) => {
+    mutationFn: async ({ action, payoutId, notes }: { action: string; payoutId: string; notes?: string | undefined }) => {
       const { data, error } = await supabase.functions.invoke("marketplace-manage-payout", {
         body: { action, payout_id: payoutId, workspace_id: wsId, notes },
       });

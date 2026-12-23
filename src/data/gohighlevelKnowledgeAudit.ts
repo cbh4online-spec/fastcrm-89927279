@@ -8,7 +8,7 @@ export interface GoHighLevelKnowledgeBaseAudit {
     richText: number;
     tables: number;
     files: number;
-  };
+  } | undefined;
 }
 
 export interface GoHighLevelKnowledgeGap {

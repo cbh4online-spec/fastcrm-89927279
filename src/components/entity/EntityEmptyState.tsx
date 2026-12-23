@@ -24,8 +24,8 @@ import { MenuSection } from '@/types/entity';
 interface EntityEmptyStateProps {
   section: MenuSection;
   entityName: string;
-  onAction?: () => void;
-  actionLabel?: string;
+  onAction?: (() => void) | undefined;
+  actionLabel?: string | undefined;
 }
 
 const SECTION_CONFIG: Record<MenuSection, {
@@ -33,7 +33,7 @@ const SECTION_CONFIG: Record<MenuSection, {
   title: string;
   description: string;
   suggestion: string;
-  actionLabel?: string;
+  actionLabel?: string | undefined;
 }> = {
   overview: {
     icon: Activity,

@@ -2,14 +2,16 @@ import { Badge } from "@/components/ui/badge";
 import { Flame, Clock, AlertTriangle, Sparkles, Tag } from "lucide-react";
 
 interface StoreProductBadgesProps {
-  createdAt?: string;
-  trackStock?: boolean | null;
-  stockQuantity?: number | null;
-  lowStockThreshold?: number;
-  isDiscounted?: boolean;
-  isFeatured?: boolean | null;
+  createdAt?: string | undefined;
+  trackStock?: boolean | null | undefined;
+  stockQuantity?: number | null | undefined;
+  lowStockThreshold?: number | undefined;
+  isDiscounted?: boolean | undefined;
+  isFeatured?: boolean | null | undefined;
   /** Show compact badges (for cards) or full badges (for product page) */
-  compact?: boolean;
+  compact?: boolean | undefined;
+  /** Falso em produtos «Por encomenda»/indisponíveis: sem avisos de unidades restantes. */
+  stockUrgency?: boolean | undefined;
 }
 
 export function StoreProductBadges({
@@ -20,12 +22,13 @@ export function StoreProductBadges({
   isDiscounted,
   isFeatured,
   compact = true,
+  stockUrgency = true,
 }: StoreProductBadgesProps) {
   const badges: { label: string; icon: React.ReactNode; className: string; priority: number }[] = [];
   const threshold = lowStockThreshold || 5;
 
   // "Última unidade!" — stock_quantity = 1
-  if (trackStock && stockQuantity === 1) {
+  if (stockUrgency && trackStock && stockQuantity === 1) {
     badges.push({
       label: "Última unidade!",
       icon: <AlertTriangle className="h-3 w-3" />,
@@ -34,7 +37,7 @@ export function StoreProductBadges({
     });
   }
   // "Pouco stock" — stock_quantity <= threshold
-  else if (trackStock && stockQuantity != null && stockQuantity > 1 && stockQuantity <= threshold) {
+  else if (stockUrgency && trackStock && stockQuantity != null && stockQuantity > 1 && stockQuantity <= threshold) {
     badges.push({
       label: compact ? `Só ${stockQuantity}!` : `Apenas ${stockQuantity} em stock!`,
       icon: <Flame className="h-3 w-3" />,

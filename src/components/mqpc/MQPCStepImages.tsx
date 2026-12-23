@@ -198,14 +198,14 @@ export function MQPCStepImages({ images, onImagesChange }: MQPCStepImagesProps) 
 
     // Upload each image individually via presigned URL
     for (let i = 0; i < newItems.length; i++) {
-      const result = await uploadSingleImage(newItems[i], presignedUrls[i]);
+      const result = await uploadSingleImage(newItems[i]!, presignedUrls[i]!);
       onImagesChange(
         imagesRef.current.map((img) =>
-          img.id === newItems[i].id ? result : img
+          img.id === newItems[i]!.id ? result : img
         )
       );
       if (!result.error) {
-        const totalUploaded = imagesRef.current.filter((img) => img.url && img.id !== newItems[i].id).length + 1;
+        const totalUploaded = imagesRef.current.filter((img) => img.url && img.id !== newItems[i]!.id).length + 1;
         trackMQPCImageUploadSuccess({ images_count: totalUploaded });
       }
     }
@@ -219,7 +219,7 @@ export function MQPCStepImages({ images, onImagesChange }: MQPCStepImagesProps) 
     const newImages = [...images];
     const targetIndex = direction === "up" ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= newImages.length) return;
-    [newImages[index], newImages[targetIndex]] = [newImages[targetIndex], newImages[index]];
+    [newImages[index], newImages[targetIndex]] = [newImages[targetIndex]!, newImages[index]!];
     onImagesChange(newImages);
   };
 
@@ -237,7 +237,7 @@ export function MQPCStepImages({ images, onImagesChange }: MQPCStepImagesProps) 
         [{ filename: item.file.name, content_type: "image/jpeg", size_bytes: item.file.size }],
         currentWorkspace.id
       );
-      const result = await uploadSingleImage(item, presignedUrls[0]);
+      const result = await uploadSingleImage(item, presignedUrls[0]!);
       onImagesChange(
         imagesRef.current.map((img) => (img.id === id ? result : img))
       );

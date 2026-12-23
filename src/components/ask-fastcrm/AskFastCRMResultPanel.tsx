@@ -24,15 +24,15 @@ const MAX_VISIBLE_ACTIONS = 3;
 interface Props {
   result: AskResult;
   onAction: (action: AskResultAction) => void;
-  onItemClick?: (item: AskResultItem) => void;
-  onDidYouMean?: (text: string) => void;
-  pendingAction?: AskResultAction | null;
-  onConfirmAction?: () => void;
-  onCancelAction?: () => void;
-  selectedItemIndex?: number;
-  onConfirmAutomation?: (preview: AutomationPreview) => void;
-  onCancelAutomation?: () => void;
-  isConfirmingAutomation?: boolean;
+  onItemClick?: ((item: AskResultItem) => void) | undefined;
+  onDidYouMean?: ((text: string) => void) | undefined;
+  pendingAction?: AskResultAction | null | undefined;
+  onConfirmAction?: (() => void) | undefined;
+  onCancelAction?: (() => void) | undefined;
+  selectedItemIndex?: number | undefined;
+  onConfirmAutomation?: ((preview: AutomationPreview) => void) | undefined;
+  onCancelAutomation?: (() => void) | undefined;
+  isConfirmingAutomation?: boolean | undefined;
 }
 
 export function AskFastCRMResultPanel({ result, onAction, onItemClick, onDidYouMean, pendingAction, onConfirmAction, onCancelAction, selectedItemIndex = -1, onConfirmAutomation, onCancelAutomation, isConfirmingAutomation }: Props) {
@@ -104,7 +104,7 @@ export function AskFastCRMResultPanel({ result, onAction, onItemClick, onDidYouM
             <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="text-sm text-foreground font-medium">
-                {t("resultAffect", { count: pendingAction.payload?.deal_ids?.length || 0 })}
+                {t("resultAffect", { count: pendingAction.payload?.["deal_ids"]?.length || 0 })}
               </p>
               {result.items.length > 0 && (
                 <ul className="mt-1.5 space-y-0.5">

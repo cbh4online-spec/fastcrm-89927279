@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, Plus, MoreVertical, Search, CheckCircle2, Clock, XCircle, Pencil, Trash2, Send } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { PlaybookLibraryPanel } from "@/components/whatsapp-pro/PlaybookLibraryPanel";
 import { PlaybookTemplatesList } from "@/components/whatsapp-pro/PlaybookTemplatesList";
 import { MetaOfficialTemplatesPanel } from "@/components/whatsapp-pro/MetaOfficialTemplatesPanel";
@@ -37,7 +37,7 @@ export default function WhatsAppTemplatesPage() {
   const [view, setView] = useState<"mine" | "playbook" | "meta">("mine");
 
   const filtered = useMemo(() => {
-    return (templates || []).filter(t => {
+    return (templates || []).filter((t: any) => {
       if (statusFilter !== "all" && (t.status || "draft") !== statusFilter) return false;
       if (categoryFilter !== "all" && (t.category || "general") !== categoryFilter) return false;
       if (search.trim()) {
@@ -137,7 +137,7 @@ export default function WhatsAppTemplatesPage() {
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filtered.map(t => {
+            {filtered.map((t: any) => {
               const st = STATUS_CONFIG[t.status || "draft"];
               const StIcon = st?.icon || Pencil;
               const vars = detectVariables(t.body);
@@ -193,7 +193,7 @@ export default function WhatsAppTemplatesPage() {
                     )}
 
                     <div className="flex items-center justify-between pt-2 border-t">
-                      <span className={`inline-flex items-center gap-1 text-xs px-2 py-1 rounded ${st?.tone}`}>
+                      <span className={`inline-flex items-center gap-1 text-xs px-2 py-1 rounded-xs ${st?.tone}`}>
                         <StIcon className="h-3 w-3" /> {st?.label}
                       </span>
                       <span className="text-xs text-muted-foreground">{t.usage_count || 0} usos</span>

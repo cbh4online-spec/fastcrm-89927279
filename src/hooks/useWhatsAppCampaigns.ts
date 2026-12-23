@@ -34,10 +34,10 @@ export interface WhatsAppCampaign {
 
 export interface CampaignRecipientInput {
   phone: string;
-  contact_name?: string | null;
-  contact_id?: string | null;
-  lead_id?: string | null;
-  company_id?: string | null;
+  contact_name?: string | null | undefined;
+  contact_id?: string | null | undefined;
+  lead_id?: string | null | undefined;
+  company_id?: string | null | undefined;
 }
 
 export function useWhatsAppCampaigns() {
@@ -64,15 +64,15 @@ export function useWhatsAppCampaigns() {
     mutationFn: async (input: {
       name: string;
       message_text: string;
-      message_type?: string;
-      media_url?: string | null;
-      cta_url?: string | null;
-      cta_label?: string | null;
-      throttle_per_minute?: number;
-      send_window_start?: string;
-      send_window_end?: string;
-      scheduled_at?: string | null;
-      append_optout_footer?: boolean;
+      message_type?: string | undefined;
+      media_url?: string | null | undefined;
+      cta_url?: string | null | undefined;
+      cta_label?: string | null | undefined;
+      throttle_per_minute?: number | undefined;
+      send_window_start?: string | undefined;
+      send_window_end?: string | undefined;
+      scheduled_at?: string | null | undefined;
+      append_optout_footer?: boolean | undefined;
       recipients: CampaignRecipientInput[];
     }) => {
       if (!currentWorkspace) throw new Error("Sem workspace");

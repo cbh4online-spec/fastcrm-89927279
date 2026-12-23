@@ -14,11 +14,11 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   conditions: FilterCondition[];
   /** For custom objects */
-  objectId?: string;
+  objectId?: string | undefined;
   /** For core entities */
-  entityType?: string;
-  visibleFields?: string[];
-  sortConfig?: Record<string, unknown>;
+  entityType?: string | undefined;
+  visibleFields?: string[] | undefined;
+  sortConfig?: Record<string, unknown> | undefined;
 }
 
 export function SaveAsListDialog({ open, onOpenChange, conditions, objectId, entityType, visibleFields, sortConfig }: Props) {
@@ -102,7 +102,7 @@ export function SaveAsListDialog({ open, onOpenChange, conditions, objectId, ent
               Partilhar com workspace
             </label>
           </div>
-          <div className="text-xs text-muted-foreground bg-muted/50 p-2 rounded">
+          <div className="text-xs text-muted-foreground bg-muted/50 p-2 rounded-xs">
             {conditions.length} condição(ões) de filtro serão guardadas. A lista é dinâmica — registos entram e saem automaticamente.
           </div>
         </div>

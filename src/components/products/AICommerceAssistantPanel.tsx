@@ -51,16 +51,16 @@ export interface AICommerceSuggestion extends AICommerceTechnical {
 
 export interface AICommerceDraftInput {
   name: string;
-  sku?: string;
-  brand?: string;
-  category?: string;
-  productType?: string;
-  shortDescription?: string;
-  commercialDescription?: string;
+  sku?: string | undefined;
+  brand?: string | undefined;
+  category?: string | undefined;
+  productType?: string | undefined;
+  shortDescription?: string | undefined;
+  commercialDescription?: string | undefined;
 }
 
 interface Props {
-  productId?: string;
+  productId?: string | undefined;
   draft: AICommerceDraftInput;
   onApplyName: (value: string) => void;
   onApplyCategory: (value: string) => void;
@@ -68,7 +68,7 @@ interface Props {
   /** Recebe o conteúdo estruturado que será guardado no produto + AI Commerce. */
   onApplyStructured: (suggestion: AICommerceSuggestion) => void;
   /** Aplica dados técnicos (marca, modelo, garantia, especificações) na ficha. */
-  onApplyTechnical?: (technical: AICommerceTechnical) => void;
+  onApplyTechnical?: ((technical: AICommerceTechnical) => void) | undefined;
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -147,8 +147,8 @@ export function AICommerceAssistantPanel({
               draft: { ...draft, workspaceId: currentWorkspace?.id },
             },
       });
-      const code = (data as { error?: string } | null)?.error;
-      if (fnError || code || !(data as { suggestion?: AICommerceSuggestion })?.suggestion) {
+      const code = (data as { error?: string | undefined } | null)?.error;
+      if (fnError || code || !(data as { suggestion?: AICommerceSuggestion | undefined })?.suggestion) {
         const message =
           (code && ERROR_MESSAGES[code]) ||
           fnError?.message ||
@@ -179,7 +179,7 @@ export function AICommerceAssistantPanel({
   };
 
   return (
-    <Card className="p-4 space-y-4 rounded-2xl border border-border bg-card shadow-sm">
+    <Card className="p-4 space-y-4 rounded-2xl border border-border bg-card shadow-xs">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-muted-foreground" />
@@ -253,7 +253,7 @@ export function AICommerceAssistantPanel({
 
           {suggestion.ai_title && (
             <Block label="Título comercial">
-              <p className="text-sm bg-muted/50 rounded p-2">{suggestion.ai_title}</p>
+              <p className="text-sm bg-muted/50 rounded-xs p-2">{suggestion.ai_title}</p>
               <Button
                 type="button"
                 variant={applied.has("name") ? "secondary" : "outline"}
@@ -293,7 +293,7 @@ export function AICommerceAssistantPanel({
 
           {suggestion.ai_short_description && (
             <Block label="Descrição curta">
-              <p className="text-sm text-muted-foreground bg-muted/50 rounded p-2">
+              <p className="text-sm text-muted-foreground bg-muted/50 rounded-xs p-2">
                 {suggestion.ai_short_description}
               </p>
               <Button
@@ -319,7 +319,7 @@ export function AICommerceAssistantPanel({
 
           {suggestion.ai_long_description && (
             <Block label="Descrição comercial">
-              <p className="text-xs text-muted-foreground bg-muted/50 rounded p-2 max-h-32 overflow-y-auto whitespace-pre-line">
+              <p className="text-xs text-muted-foreground bg-muted/50 rounded-xs p-2 max-h-32 overflow-y-auto whitespace-pre-line">
                 {suggestion.ai_long_description}
               </p>
             </Block>
@@ -370,7 +370,7 @@ export function AICommerceAssistantPanel({
             <Block label={`FAQ (${suggestion.ai_faq.length})`}>
               <div className="space-y-2">
                 {suggestion.ai_faq.map((f) => (
-                  <div key={f.question} className="rounded border border-border p-2">
+                  <div key={f.question} className="rounded-xs border border-border p-2">
                     <p className="text-xs font-medium">{f.question}</p>
                     <p className="text-xs text-muted-foreground">{f.answer}</p>
                   </div>

@@ -13,23 +13,23 @@ export interface MeetingAutomationEvent {
   trigger_source: 'manual' | 'status_change' | 'scheduled' | 'system';
   status: 'pending' | 'processing' | 'completed' | 'failed' | 'skipped';
   actions_executed: Record<string, unknown>[];
-  error_message?: string;
+  error_message?: string | undefined;
   created_at: string;
-  processed_at?: string;
-  created_by?: string;
+  processed_at?: string | undefined;
+  created_by?: string | undefined;
 }
 
 export interface RescheduleRequest {
   id: string;
   workspace_id: string;
   original_meeting_id: string;
-  new_meeting_id?: string;
+  new_meeting_id?: string | undefined;
   status: 'pending' | 'accepted' | 'declined' | 'expired';
   reschedule_token: string;
   suggested_slots: Array<{ date: string; start_time: string; end_time: string }>;
-  message_sent_at?: string;
-  message_channel?: string;
-  responded_at?: string;
+  message_sent_at?: string | undefined;
+  message_channel?: string | undefined;
+  responded_at?: string | undefined;
   created_at: string;
   expires_at: string;
 }
@@ -44,10 +44,10 @@ export interface InactivityAlert {
   entity_count: number;
   days_inactive: number;
   status: 'pending' | 'sent' | 'acknowledged' | 'dismissed';
-  message?: string;
+  message?: string | undefined;
   created_at: string;
-  sent_at?: string;
-  acknowledged_at?: string;
+  sent_at?: string | undefined;
+  acknowledged_at?: string | undefined;
 }
 
 export interface TeamFeedPost {
@@ -57,7 +57,7 @@ export interface TeamFeedPost {
   post_type: 'meeting_summary' | 'announcement' | 'achievement' | 'update' | 'question';
   title: string;
   content: string;
-  meeting_id?: string;
+  meeting_id?: string | undefined;
   metadata: Record<string, unknown>;
   is_pinned: boolean;
   reactions: Record<string, string[]>;
@@ -75,12 +75,12 @@ export function useMeetingAutomations() {
     meeting: Meeting,
     outcome: MeetingOutcome,
     aiResult: {
-      official_summary?: string;
-      tasks?: Array<{ title: string; description?: string; suggested_due_days?: number }>;
-      followup_email?: { subject: string; body: string };
-      followup_whatsapp?: string;
-      internal_notes?: string;
-      suggested_followup_date?: string;
+      official_summary?: string | undefined;
+      tasks?: Array<{ title: string; description?: string | undefined; suggested_due_days?: number | undefined }> | undefined;
+      followup_email?: { subject: string; body: string } | undefined;
+      followup_whatsapp?: string | undefined;
+      internal_notes?: string | undefined;
+      suggested_followup_date?: string | undefined;
     }
   ) => {
     if (!currentWorkspace?.id || !user?.id) return;
@@ -110,19 +110,19 @@ export function useMeetingAutomations() {
       if (aiResult.tasks && aiResult.tasks.length > 0) {
         const followupTask = aiResult.tasks[0];
         const dueDate = new Date();
-        dueDate.setDate(dueDate.getDate() + (followupTask.suggested_due_days || 1));
+        dueDate.setDate(dueDate.getDate() + (followupTask!.suggested_due_days || 1));
 
         const { error: taskError } = await supabase.rpc('create_meeting_followup_task', {
           p_meeting_id: meeting.id,
-          p_title: followupTask.title,
-          p_description: followupTask.description || null,
+          p_title: followupTask!.title,
+          p_description: (followupTask!.description || null)!,
           p_due_date: dueDate.toISOString().split('T')[0],
-        });
+        } as never);
 
         if (!taskError) {
           actionsExecuted.push({
             action: 'create_followup_task',
-            task_title: followupTask.title,
+            task_title: followupTask!.title,
             due_date: dueDate.toISOString().split('T')[0],
           });
         }
@@ -135,7 +135,7 @@ export function useMeetingAutomations() {
           .insert({
             workspace_id: currentWorkspace.id,
             entity_type: meeting.contact_id ? 'contact' : meeting.lead_id ? 'lead' : 'company',
-            entity_id: meeting.contact_id || meeting.lead_id || meeting.company_id,
+            entity_id: (meeting.contact_id || meeting.lead_id || meeting.company_id)!,
             activity_type: 'meeting',
             title: `Reunião concluída: ${meeting.title}`,
             description: aiResult.official_summary || 'Reunião concluída com sucesso',
@@ -145,7 +145,7 @@ export function useMeetingAutomations() {
               internal_notes: aiResult.internal_notes,
               suggested_followup: aiResult.suggested_followup_date,
             },
-            created_by: user.id,
+            created_by: user.id as never,
           });
 
         if (!activityError) {
@@ -238,7 +238,7 @@ export function useMeetingAutomations() {
               meeting_id: meeting.id,
               reschedule_token: rescheduleRequest?.reschedule_token,
             },
-            created_by: user.id,
+            created_by: user.id as never,
           });
       }
 
@@ -255,7 +255,7 @@ export function useMeetingAutomations() {
           actions_executed: JSON.parse(JSON.stringify(noShowActions)) as any,
           processed_at: new Date().toISOString(),
         })
-        .eq('id', event?.id);
+        .eq('id', event?.id!);
 
       toast.success('Automação de no-show executada');
 
@@ -497,7 +497,7 @@ export function useTeamFeed() {
   const createPost = async (input: {
     title: string;
     content: string;
-    post_type?: TeamFeedPost['post_type'];
+    post_type?: TeamFeedPost['post_type'] | undefined;
   }) => {
     if (!currentWorkspace?.id || !user?.id) {
       toast.error('Sessão inválida');

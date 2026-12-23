@@ -228,7 +228,7 @@ export function WeeklyHistoryCharts() {
           {Array.from({ length: 5 }).map((_, i) => (
             <Card key={i} className="border-border/60">
               <CardContent className="h-[220px] flex items-center justify-center">
-                <div className="h-4 w-24 bg-muted animate-pulse rounded" />
+                <div className="h-4 w-24 bg-muted animate-pulse rounded-xs" />
               </CardContent>
             </Card>
           ))}

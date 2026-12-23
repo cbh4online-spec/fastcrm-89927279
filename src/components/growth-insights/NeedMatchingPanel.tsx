@@ -16,10 +16,10 @@ import { cn } from '@/lib/utils';
 
 interface NeedMatchingPanelProps {
   matches: NeedMatch[];
-  isLoading?: boolean;
-  onAccept?: (match: NeedMatch) => void;
-  onDismiss?: (matchId: string) => void;
-  onViewCustomer?: (customerId: string) => void;
+  isLoading?: boolean | undefined;
+  onAccept?: ((match: NeedMatch) => void) | undefined;
+  onDismiss?: ((matchId: string) => void) | undefined;
+  onViewCustomer?: ((customerId: string) => void) | undefined;
 }
 
 export function NeedMatchingPanel({ 
@@ -42,8 +42,8 @@ export function NeedMatchingPanel({
           <div className="space-y-4">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="p-4 border rounded-lg animate-pulse">
-                <div className="h-4 w-48 bg-muted rounded mb-2" />
-                <div className="h-3 w-64 bg-muted rounded" />
+                <div className="h-4 w-48 bg-muted rounded-xs mb-2" />
+                <div className="h-3 w-64 bg-muted rounded-xs" />
               </div>
             ))}
           </div>
@@ -127,14 +127,14 @@ export function NeedMatchingPanel({
       <div className="flex items-center gap-2 mb-3">
         {match.currentProduct && (
           <>
-            <div className="flex items-center gap-1.5 px-2 py-1 bg-muted rounded text-sm">
+            <div className="flex items-center gap-1.5 px-2 py-1 bg-muted rounded-xs text-sm">
               <Package className="h-3.5 w-3.5" />
               {match.currentProduct}
             </div>
             <ArrowRight className="h-4 w-4 text-muted-foreground" />
           </>
         )}
-        <div className="flex items-center gap-1.5 px-2 py-1 bg-primary/10 text-primary rounded text-sm font-medium">
+        <div className="flex items-center gap-1.5 px-2 py-1 bg-primary/10 text-primary rounded-xs text-sm font-medium">
           <Target className="h-3.5 w-3.5" />
           {match.recommendedProduct}
         </div>

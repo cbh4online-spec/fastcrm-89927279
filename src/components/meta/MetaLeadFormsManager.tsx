@@ -26,17 +26,17 @@ import {
 
 type PageChoice = { id: string; name: string | null };
 type ConnectResult = {
-  ok?: boolean;
-  needsSelection?: boolean;
-  pages?: PageChoice[];
-  ticket?: string;
-  results?: { pageId: string; name: string | null; ok: boolean; message?: string; forms?: number }[];
+  ok?: boolean | undefined;
+  needsSelection?: boolean | undefined;
+  pages?: PageChoice[] | undefined;
+  ticket?: string | undefined;
+  results?: { pageId: string; name: string | null; ok: boolean; message?: string | undefined; forms?: number | undefined }[] | undefined;
   /** Páginas (desta ou de outras organizações do utilizador) que ficaram sem acesso depois desta autorização. */
-  accessWarnings?: MetaAccessWarning[];
+  accessWarnings?: MetaAccessWarning[] | undefined;
   /** Avisos do servidor (ex.: Página reservada a outro workspace), mostrados tal como chegam. */
-  notices?: string[];
+  notices?: string[] | undefined;
 };
-type ImportResult = { imported: number; duplicates: number; ignored: number; failed: number; followups?: number };
+type ImportResult = { imported: number; duplicates: number; ignored: number; failed: number; followups?: number | undefined };
 
 const parseTags = (value: string) =>
   [...new Set(value.split(",").map((tag) => tag.trim()).filter(Boolean))].slice(0, 10);
@@ -447,7 +447,7 @@ export function MetaLeadFormsManager() {
     const denied = params.get("error");
     if (!code && !denied) return;
     handledReturn.current = true;
-    let saved: { state?: string; workspaceId?: string; at?: number; purpose?: string } = {};
+    let saved: { state?: string | undefined; workspaceId?: string | undefined; at?: number | undefined; purpose?: string | undefined } = {};
     try {
       saved = JSON.parse(localStorage.getItem(OAUTH_STATE_KEY) ?? sessionStorage.getItem(OAUTH_STATE_KEY) ?? "{}");
       localStorage.removeItem(OAUTH_STATE_KEY);

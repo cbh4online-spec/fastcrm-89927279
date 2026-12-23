@@ -219,7 +219,7 @@ export function StepPropertiesPanel({ step, variables, onUpdate, onClose }: Step
                 <div className="space-y-2">
                   <Label>Nome da Tag</Label>
                   <Input
-                    value={(localStep.actionConfig as Record<string, string>)?.tag || ''}
+                    value={(localStep.actionConfig as Record<string, string>)?.["tag"] || ''}
                     onChange={(e) => handleChange('actionConfig', { tag: e.target.value })}
                     placeholder="Ex: lead-qualificado"
                   />
@@ -231,7 +231,7 @@ export function StepPropertiesPanel({ step, variables, onUpdate, onClose }: Step
                   <div className="space-y-2">
                     <Label>Campo</Label>
                     <Input
-                      value={(localStep.actionConfig as Record<string, string>)?.field || ''}
+                      value={(localStep.actionConfig as Record<string, string>)?.["field"] || ''}
                       onChange={(e) => handleChange('actionConfig', { 
                         ...(localStep.actionConfig as Record<string, string>), 
                         field: e.target.value 
@@ -242,7 +242,7 @@ export function StepPropertiesPanel({ step, variables, onUpdate, onClose }: Step
                   <div className="space-y-2">
                     <Label>Valor</Label>
                     <Input
-                      value={(localStep.actionConfig as Record<string, string>)?.value || ''}
+                      value={(localStep.actionConfig as Record<string, string>)?.["value"] || ''}
                       onChange={(e) => handleChange('actionConfig', { 
                         ...(localStep.actionConfig as Record<string, string>), 
                         value: e.target.value 
@@ -258,7 +258,7 @@ export function StepPropertiesPanel({ step, variables, onUpdate, onClose }: Step
                   <Label>URL do Webhook</Label>
                   <Input
                     type="url"
-                    value={(localStep.actionConfig as Record<string, string>)?.url || ''}
+                    value={(localStep.actionConfig as Record<string, string>)?.["url"] || ''}
                     onChange={(e) => handleChange('actionConfig', { url: e.target.value })}
                     placeholder="https://..."
                   />

@@ -102,6 +102,15 @@ export const PUBLIC_PRIMARY_NAVIGATION: PublicNavigationItem[] = [
 
 export const PUBLIC_CTA_NAVIGATION: PublicNavigationItem[] = [
   {
+    label: "Experimentar 14 dias grátis",
+    href: "/auth?plano=grow",
+    visibility: "cta",
+    category: "commercial",
+    purpose: "Converter visitantes em contas em teste grátis (14 dias, sem cartão)",
+    seo: "noindex",
+    status: "active",
+  },
+  {
     label: "Agendar demonstração",
     href: "/contacto?tipo=demo",
     visibility: "cta",

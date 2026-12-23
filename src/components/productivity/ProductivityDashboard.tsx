@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Brain, Target, Zap, TrendingUp, Calendar, RefreshCw, CheckCircle2, Download, FileDown, FileSpreadsheet } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { DailyCoachPanel } from '@/components/productivity/DailyCoachPanel';
 import { GoalsManager } from '@/components/productivity/GoalsManager';
 import { DocumentListLayout } from '@/components/documents/listing/DocumentListLayout';
@@ -31,7 +31,7 @@ interface ChipProps {
   onClick: () => void;
   icon: React.ReactNode;
   label: string;
-  count?: number;
+  count?: number | undefined;
 }
 
 function Chip({ active, onClick, icon, label, count }: ChipProps) {
@@ -42,7 +42,7 @@ function Chip({ active, onClick, icon, label, count }: ChipProps) {
       className={cn(
         'inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors',
         active
-          ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+          ? 'border-primary bg-primary text-primary-foreground shadow-xs'
           : 'border-border bg-card text-foreground hover:bg-muted',
       )}
     >
@@ -68,7 +68,7 @@ interface KpiProps {
   hint: string;
   icon: React.ReactNode;
   tone: 'primary' | 'blue' | 'amber' | 'purple' | 'green';
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
 }
 
 const toneStyles: Record<KpiProps['tone'], string> = {
@@ -84,7 +84,7 @@ function Kpi({ label, value, hint, icon, tone, onClick }: KpiProps) {
     <button
       type="button"
       onClick={onClick}
-      className="group flex items-center justify-between rounded-2xl border border-border/60 bg-card p-5 text-left shadow-sm transition-colors hover:border-primary/40"
+      className="group flex items-center justify-between rounded-2xl border border-border/60 bg-card p-5 text-left shadow-xs transition-colors hover:border-primary/40"
     >
       <div className="min-w-0">
         <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
@@ -146,7 +146,7 @@ export function ProductivityDashboard() {
       weeklyMetrics: weeklyData?.metrics,
       weekLabel: weeklyData?.weekLabel,
       workspaceName: currentWorkspace?.name || '',
-      userName: user?.user_metadata?.full_name || '',
+      userName: user?.user_metadata?.["full_name"] || '',
     };
 
     try {
@@ -287,7 +287,7 @@ export function ProductivityDashboard() {
       chips={chips}
       summary={summary}
     >
-      <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm sm:p-6">
+      <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-xs sm:p-6">
         {activeTab === 'coach' && <DailyCoachPanel />}
         {activeTab === 'goals' && <GoalsManager />}
       </div>

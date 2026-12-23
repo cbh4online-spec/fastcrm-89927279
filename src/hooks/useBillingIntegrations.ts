@@ -61,7 +61,7 @@ export function useTestBillingConnection() {
         { body: input },
       );
       if (error) throw error;
-      return data as { ok: boolean; error?: string; account_info?: any };
+      return data as { ok: boolean; error?: string | undefined; account_info?: any };
     },
   });
 }
@@ -75,7 +75,7 @@ export function useRecheckBillingIntegration() {
         { body: { id } },
       );
       if (error) throw error;
-      return data as { ok: boolean; error?: string };
+      return data as { ok: boolean; error?: string | undefined };
     },
     onSuccess: (r) => {
       qc.invalidateQueries({ queryKey: ["billing-integrations"] });
@@ -91,21 +91,21 @@ export function useSaveBillingIntegration() {
   const { currentWorkspace } = useWorkspace();
   return useMutation({
     mutationFn: async (input: {
-      id?: string;
+      id?: string | undefined;
       provider: BillingProvider;
-      display_name?: string;
+      display_name?: string | undefined;
       account_name: string;
-      api_key?: string;
-      config?: Record<string, any>;
-      is_active?: boolean;
-      is_default?: boolean;
+      api_key?: string | undefined;
+      config?: Record<string, any> | undefined;
+      is_active?: boolean | undefined;
+      is_default?: boolean | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke(
         "billing-integration-save",
         { body: { ...input, workspace_id: currentWorkspace!.id } },
       );
       if (error) throw error;
-      const r = data as { ok: boolean; error?: string; id?: string };
+      const r = data as { ok: boolean; error?: string | undefined; id?: string | undefined };
       if (!r.ok) throw new Error(r.error || "Falha ao guardar");
       return r;
     },

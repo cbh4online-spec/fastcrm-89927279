@@ -92,7 +92,7 @@ export function RichTemplateEditor({ value, onChange, textContent, onTextChange 
 
     const newBlocks = [...blocks];
     const swapIndex = direction === 'up' ? index - 1 : index + 1;
-    [newBlocks[index], newBlocks[swapIndex]] = [newBlocks[swapIndex], newBlocks[index]];
+    [newBlocks[index], newBlocks[swapIndex]] = [newBlocks[swapIndex]!, newBlocks[index]!];
     onChange(newBlocks);
   };
 

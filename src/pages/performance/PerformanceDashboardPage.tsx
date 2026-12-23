@@ -12,13 +12,13 @@ import { usePerformanceGoals } from "@/hooks/usePerformanceGoals";
 import { TrendingUp, Target, Trophy, Zap, Users, DollarSign, Calendar, RefreshCw, BarChart3 } from "lucide-react";
 import { MetricWidgets } from "@/components/metrics/MetricWidgets";
 import { useSeedDefaultMetrics } from "@/hooks/useSeedDefaultMetrics";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "react-i18next";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
-interface KpiProps { label: string; value: string | number; icon: React.ReactNode; tone?: "default" | "success" | "primary" | "warning"; }
+interface KpiProps { label: string; value: string | number; icon: React.ReactNode; tone?: "default" | "success" | "primary" | "warning" | undefined; }
 function IXKpi({ label, value, icon, tone = "default" }: KpiProps) {
   const tones: Record<string, string> = {
     default: "bg-muted text-muted-foreground",
@@ -27,7 +27,7 @@ function IXKpi({ label, value, icon, tone = "default" }: KpiProps) {
     warning: "bg-amber-500/10 text-amber-600",
   };
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-sm p-5">
+    <div className="rounded-2xl border border-border bg-card shadow-xs p-5">
       <div className="flex items-center justify-between">
         <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
         <div className={cn("h-8 w-8 rounded-lg flex items-center justify-center", tones[tone])}>{icon}</div>

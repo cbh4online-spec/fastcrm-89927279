@@ -7,7 +7,7 @@ interface StorePersonalizedSectionProps {
   recentlyViewed: RecentlyViewedItem[];
   allProducts: any[];
   workspaceSlug: string;
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   tierPricing?: any;
   reviewStats?: any;
   salesCounts?: any;

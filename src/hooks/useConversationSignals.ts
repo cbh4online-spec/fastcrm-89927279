@@ -18,10 +18,10 @@ export interface ConversationSignals {
   buying_intent_score: number | null;
   urgency_score: number | null;
   signals_data: {
-    key_signals?: string[];
-    objection_handling?: string;
-    positive_indicators?: string[];
-    risk_indicators?: string[];
+    key_signals?: string[] | undefined;
+    objection_handling?: string | undefined;
+    positive_indicators?: string[] | undefined;
+    risk_indicators?: string[] | undefined;
   } | null;
   last_updated: string;
   created_at: string;
@@ -69,9 +69,9 @@ export function useConversationSignals(contactId?: string, leadId?: string, grou
 
     try {
       const body: Record<string, string> = { workspace_id: currentWorkspace.id };
-      if (contactId) body.contact_id = contactId;
-      if (leadId) body.lead_id = leadId;
-      if (groupId) body.group_id = groupId;
+      if (contactId) body["contact_id"] = contactId;
+      if (leadId) body["lead_id"] = leadId;
+      if (groupId) body["group_id"] = groupId;
 
       const { data, error } = await supabase.functions.invoke("compute-conversation-signals", {
         body,

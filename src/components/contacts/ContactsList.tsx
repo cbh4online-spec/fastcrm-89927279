@@ -1,6 +1,6 @@
 import { normalizeSearchTerm, matchesAllWords } from "@/lib/search/normalize";
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useContacts, Contact } from "@/hooks/useContacts";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -159,10 +159,10 @@ export function ContactsList() {
   }, [contacts, statusFilter, tagFilter, searchValue, sortValue]);
 
   // Pagination
-  const totalPages = Math.ceil(filteredContacts.length / pageSize);
+  const totalPages = Math.ceil(filteredContacts.length / pageSize!);
   const paginatedContacts = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredContacts.slice(start, start + pageSize);
+    const start = (currentPage - 1) * pageSize!;
+    return filteredContacts.slice(start, start + pageSize!);
   }, [filteredContacts, currentPage, pageSize]);
 
   // Handlers
@@ -180,10 +180,10 @@ export function ContactsList() {
     const [group, value] = filterId.split("_");
 
     if (group === "status") {
-      setStatusFilter(value);
+      setStatusFilter(value!);
       setTagFilter("all");
     } else if (group === "tag") {
-      setTagFilter(value);
+      setTagFilter(value!);
       setStatusFilter("all");
     }
   };
@@ -543,7 +543,7 @@ export function ContactsList() {
                     setPageSize(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="text-sm border rounded px-2 py-1 bg-background"
+                  className="text-sm border rounded-xs px-2 py-1 bg-background"
                 >
                   {PAGE_SIZE_OPTIONS.map(size => (
                     <option key={size} value={size}>{size} por página</option>

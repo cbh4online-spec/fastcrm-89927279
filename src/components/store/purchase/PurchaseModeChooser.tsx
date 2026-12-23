@@ -1,18 +1,20 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import type { ReactNode } from "react";
 import { Check, Lock, ShoppingBag, Tag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 import { cn } from "@/lib/utils";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface PurchaseModeChooserProps {
   price: number;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   onAddToCart: () => void;
   /** Diálogo de proposta de preço; quando ausente o cartão de oferta não aparece. */
-  offerSlot?: ReactNode;
+  offerSlot?: ReactNode | undefined;
   directBullets: string[];
-  offerBullets?: string[];
+  offerBullets?: string[] | undefined;
 }
 
 /** Passo 1: escolher entre compra direta e propor um preço. */
@@ -46,14 +48,14 @@ export function PurchaseModeChooser({
             Compra segura
           </span>
         </div>
-        <p className="font-semibold">Comprar agora</p>
+        <p className="font-semibold">Compra direta</p>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-2xl font-bold text-primary">
-          <span>€{price.toFixed(2)}</span> <StoreVatLabel />
+          <span>{formatStorePrice(price)}</span> <StoreVatLabel />
         </p>
         <ul className="mt-3 space-y-1.5">
           {directBullets.map((b) => (
             <li key={b} className="flex items-start gap-2 text-xs text-muted-foreground">
-              <Check className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-primary" aria-hidden="true" />
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
               <span className="min-w-0">{b}</span>
             </li>
           ))}
@@ -63,8 +65,8 @@ export function PurchaseModeChooser({
           onClick={onAddToCart}
           disabled={disabled}
         >
-          <ShoppingBag className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-          <span className="min-w-0">Adicionar ao carrinho</span>
+          <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="min-w-0">{STORE_ADD_TO_CART_LABEL}</span>
         </Button>
       </div>
 
@@ -78,12 +80,12 @@ export function PurchaseModeChooser({
           </div>
           <p className="font-semibold">Fazer uma oferta</p>
           <p className="mt-1 text-2xl font-bold text-muted-foreground line-through">
-            €{price.toFixed(2)}
+            {formatStorePrice(price)}
           </p>
           <ul className="mt-3 space-y-1.5">
             {offerBullets.map((b) => (
               <li key={b} className="flex items-start gap-2 text-xs text-muted-foreground">
-                <Check className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-primary" aria-hidden="true" />
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                 <span className="min-w-0">{b}</span>
               </li>
             ))}

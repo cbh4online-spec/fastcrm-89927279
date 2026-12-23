@@ -4,21 +4,21 @@ import { supabase } from "@/integrations/supabase/client";
 interface FlowEngineRequest {
   workspaceId: string;
   conversationId: string;
-  leadId?: string;
+  leadId?: string | undefined;
   userMessage: string;
-  channel?: string;
+  channel?: string | undefined;
 }
 
 interface FlowEngineResponse {
   hasActiveFlow: boolean;
-  flowId?: string;
-  flowName?: string;
-  sessionId?: string;
-  responses?: string[];
-  sessionState?: "active" | "completed" | "handed_off";
-  collectedVariables?: Record<string, unknown>;
-  personaId?: string;
-  knowledgeBaseIds?: string[];
+  flowId?: string | undefined;
+  flowName?: string | undefined;
+  sessionId?: string | undefined;
+  responses?: string[] | undefined;
+  sessionState?: "active" | "completed" | "handed_off" | undefined;
+  collectedVariables?: Record<string, unknown> | undefined;
+  personaId?: string | undefined;
+  knowledgeBaseIds?: string[] | undefined;
 }
 
 interface ActiveSessionData {
@@ -31,7 +31,7 @@ interface ActiveSessionData {
     id: string;
     name: string;
     status: string;
-  } | null;
+  } | null | undefined;
 }
 
 export function useFlowEngine() {

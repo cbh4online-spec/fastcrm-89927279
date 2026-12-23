@@ -26,7 +26,7 @@ interface AutomationRuleDialogProps {
     action_config: Record<string, unknown>;
     is_active: boolean;
   }) => void;
-  editRule?: HelpdeskAutomation | null;
+  editRule?: HelpdeskAutomation | null | undefined;
 }
 
 const PRIORITIES = [
@@ -149,7 +149,7 @@ export function AutomationRuleDialog({ open, onOpenChange, onSave, editRule }: A
               <p className="text-sm text-muted-foreground">Filtre quando esta automação deve ser executada (opcional).</p>
               <div className="space-y-2">
                 <Label>Prioridade</Label>
-                <Select value={conditions.priority || ""} onValueChange={(v) => setConditions((c) => ({ ...c, priority: v }))}>
+                <Select value={conditions["priority"] || ""} onValueChange={(v) => setConditions((c) => ({ ...c, priority: v }))}>
                   <SelectTrigger><SelectValue placeholder="Qualquer" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">Qualquer</SelectItem>
@@ -161,7 +161,7 @@ export function AutomationRuleDialog({ open, onOpenChange, onSave, editRule }: A
               </div>
               <div className="space-y-2">
                 <Label>Tipo</Label>
-                <Select value={conditions.type || ""} onValueChange={(v) => setConditions((c) => ({ ...c, type: v }))}>
+                <Select value={conditions["type"] || ""} onValueChange={(v) => setConditions((c) => ({ ...c, type: v }))}>
                   <SelectTrigger><SelectValue placeholder="Qualquer" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">Qualquer</SelectItem>
@@ -173,7 +173,7 @@ export function AutomationRuleDialog({ open, onOpenChange, onSave, editRule }: A
               </div>
               <div className="space-y-2">
                 <Label>Canal</Label>
-                <Select value={conditions.source || ""} onValueChange={(v) => setConditions((c) => ({ ...c, source: v }))}>
+                <Select value={conditions["source"] || ""} onValueChange={(v) => setConditions((c) => ({ ...c, source: v }))}>
                   <SelectTrigger><SelectValue placeholder="Qualquer" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">Qualquer</SelectItem>
@@ -205,7 +205,7 @@ export function AutomationRuleDialog({ open, onOpenChange, onSave, editRule }: A
               {needsAgentSelect && (
                 <div className="space-y-2">
                   <Label>{actionType === "escalate" ? "Escalar para" : "Atribuir a"}</Label>
-                  <Select value={actionConfig.agent_id || ""} onValueChange={(v) => setActionConfig((c) => ({ ...c, agent_id: v }))}>
+                  <Select value={actionConfig["agent_id"] || ""} onValueChange={(v) => setActionConfig((c) => ({ ...c, agent_id: v }))}>
                     <SelectTrigger><SelectValue placeholder="Selecionar agente..." /></SelectTrigger>
                     <SelectContent>
                       {agents?.map((a) => (
@@ -221,7 +221,7 @@ export function AutomationRuleDialog({ open, onOpenChange, onSave, editRule }: A
               {needsPrioritySelect && (
                 <div className="space-y-2">
                   <Label>Nova prioridade</Label>
-                  <Select value={actionConfig.priority || ""} onValueChange={(v) => setActionConfig((c) => ({ ...c, priority: v }))}>
+                  <Select value={actionConfig["priority"] || ""} onValueChange={(v) => setActionConfig((c) => ({ ...c, priority: v }))}>
                     <SelectTrigger><SelectValue placeholder="Selecionar..." /></SelectTrigger>
                     <SelectContent>
                       {PRIORITIES.map((p) => (
@@ -235,7 +235,7 @@ export function AutomationRuleDialog({ open, onOpenChange, onSave, editRule }: A
               {needsStatusSelect && (
                 <div className="space-y-2">
                   <Label>Novo estado</Label>
-                  <Select value={actionConfig.status || ""} onValueChange={(v) => setActionConfig((c) => ({ ...c, status: v }))}>
+                  <Select value={actionConfig["status"] || ""} onValueChange={(v) => setActionConfig((c) => ({ ...c, status: v }))}>
                     <SelectTrigger><SelectValue placeholder="Selecionar..." /></SelectTrigger>
                     <SelectContent>
                       {STATUSES.map((s) => (
@@ -249,14 +249,14 @@ export function AutomationRuleDialog({ open, onOpenChange, onSave, editRule }: A
               {needsTagInput && (
                 <div className="space-y-2">
                   <Label>Tag a adicionar</Label>
-                  <Input value={actionConfig.tag || ""} onChange={(e) => setActionConfig((c) => ({ ...c, tag: e.target.value }))} placeholder="Ex: vip" />
+                  <Input value={actionConfig["tag"] || ""} onChange={(e) => setActionConfig((c) => ({ ...c, tag: e.target.value }))} placeholder="Ex: vip" />
                 </div>
               )}
 
               {actionType === "send_notification" && (
                 <div className="space-y-2">
                   <Label>Mensagem da notificação</Label>
-                  <Input value={actionConfig.message || ""} onChange={(e) => setActionConfig((c) => ({ ...c, message: e.target.value }))} placeholder="Ex: Novo ticket urgente criado" />
+                  <Input value={actionConfig["message"] || ""} onChange={(e) => setActionConfig((c) => ({ ...c, message: e.target.value }))} placeholder="Ex: Novo ticket urgente criado" />
                 </div>
               )}
 

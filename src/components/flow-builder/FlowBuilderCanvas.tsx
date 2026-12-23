@@ -228,7 +228,7 @@ export function FlowBuilderCanvas({
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
-          onNodeDragStop={onNodeDragStop}
+          onNodeDragStop={onNodeDragStop as never}
           onDragOver={onDragOver}
           onDrop={onDrop}
           nodeTypes={nodeTypes}
@@ -283,7 +283,7 @@ export function FlowBuilderCanvas({
           {/* Empty state */}
           {steps.length === 0 && (
             <Panel position="top-center" className="mt-20">
-              <div className="text-center p-8 bg-background/80 backdrop-blur rounded-lg border">
+              <div className="text-center p-8 bg-background/80 backdrop-blur-sm rounded-lg border">
                 <RotateCcw className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
                 <h3 className="font-semibold">Começa o teu fluxo</h3>
                 <p className="text-sm text-muted-foreground mt-1 mb-4">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -60,7 +60,7 @@ type ShortcutGroup = {
   key: string;
   label: string;
   accent: string;
-  items: { label: string; to: string; icon: React.ComponentType<{ className?: string }> }[];
+  items: { label: string; to: string; icon: React.ComponentType<{ className?: string | undefined }> }[];
 };
 
 const SHORTCUT_GROUPS: ShortcutGroup[] = [
@@ -70,6 +70,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     accent: "bg-emerald-500",
     items: [
       { label: "Inbox WhatsApp", to: "/dashboard/whatsapp-pro/inbox", icon: Inbox },
+      { label: "Respostas para validar", to: "/dashboard/whatsapp-pro/validar", icon: Inbox },
       { label: "Pesquisar contacto", to: "/dashboard/whatsapp-pro/lookup", icon: Users },
       { label: "Mensagens agendadas", to: "/dashboard/whatsapp-pro/scheduled", icon: Clock },
       { label: "Grupos", to: "/dashboard/whatsapp-pro/groups", icon: Users },
@@ -181,7 +182,7 @@ export default function WhatsAppPro() {
           <div className="pointer-events-none absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl" />
           <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20 backdrop-blur-sm">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20 backdrop-blur-xs">
                 <MessageCircle className="h-6 w-6" />
               </div>
               <div className="space-y-1">
@@ -219,7 +220,7 @@ export default function WhatsAppPro() {
               </div>
               <Button
                 onClick={() => navigate("/dashboard/inbox?channel=whatsapp")}
-                className="gap-1.5 bg-white text-emerald-900 hover:bg-emerald-50 shadow-sm"
+                className="gap-1.5 bg-white text-emerald-900 hover:bg-emerald-50 shadow-xs"
               >
                 Abrir Inbox <ArrowUpRight className="h-4 w-4" />
               </Button>
@@ -517,9 +518,9 @@ function KpiCard({
   icon: React.ReactNode;
   label: string;
   value: string;
-  hint?: string;
-  trend?: "up" | "down" | "flat";
-  highlight?: boolean;
+  hint?: string | undefined;
+  trend?: "up" | "down" | "flat" | undefined;
+  highlight?: boolean | undefined;
 }) {
   return (
     <Card

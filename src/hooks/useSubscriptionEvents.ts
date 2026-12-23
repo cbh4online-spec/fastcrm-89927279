@@ -19,11 +19,11 @@ export type SubscriptionEventType =
 export interface CreateSubscriptionEventInput {
   subscription_id: string;
   event_type: SubscriptionEventType;
-  amount?: number;
-  currency?: string;
-  occurred_at?: string;
-  raw_payload?: Json;
-  notes?: string;
+  amount?: number | undefined;
+  currency?: string | undefined;
+  occurred_at?: string | undefined;
+  raw_payload?: Json | undefined;
+  notes?: string | undefined;
 }
 
 export function useCreateSubscriptionEvent() {
@@ -89,9 +89,9 @@ export function useLogSubscriptionEvent() {
       subscriptionId: string,
       eventType: SubscriptionEventType,
       options?: {
-        amount?: number;
-        notes?: string;
-        payload?: Json;
+        amount?: number | undefined;
+        notes?: string | undefined;
+        payload?: Json | undefined;
       }
     ) => {
       createEvent.mutate({

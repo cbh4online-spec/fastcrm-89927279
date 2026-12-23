@@ -62,13 +62,13 @@ import { Message } from "@/hooks/useMessages";
 interface EmailRichComposerProps {
   conversationId: string;
   to: string;
-  defaultSubject?: string;
-  inReplyTo?: string;
-  references?: string[];
-  messages?: Message[];
-  templateContext?: VariableContext;
+  defaultSubject?: string | undefined;
+  inReplyTo?: string | undefined;
+  references?: string[] | undefined;
+  messages?: Message[] | undefined;
+  templateContext?: VariableContext | undefined;
   onClose: () => void;
-  onSent?: () => void;
+  onSent?: (() => void) | undefined;
 }
 
 import { sanitizeHtml } from "@/utils/sanitize";
@@ -443,7 +443,7 @@ export function EmailRichComposer({
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="Escreva o conteúdo do seu email..."
-              className="w-full h-full min-h-[200px] p-3 text-sm resize-none rounded-md border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full h-full min-h-[200px] p-3 text-sm resize-none rounded-md border border-input bg-background focus:outline-hidden focus:ring-2 focus:ring-ring"
             />
           ) : (
             <ScrollArea className="h-full min-h-[200px] rounded-md border bg-white dark:bg-gray-950">

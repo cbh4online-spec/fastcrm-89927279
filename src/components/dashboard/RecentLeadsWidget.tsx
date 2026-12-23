@@ -3,13 +3,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useLeads } from "@/hooks/useLeads";
 import { useCompanies } from "@/hooks/useCompanies";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { MoreHorizontal, ChevronRight } from "lucide-react";
 import { ListSkeleton, EmptyState } from "@/components/design-system";
 
 interface RecentLeadsWidgetProps {
-  maxItems?: number;
-  isLoading?: boolean;
+  maxItems?: number | undefined;
+  isLoading?: boolean | undefined;
 }
 
 export function RecentLeadsWidget({ maxItems = 6, isLoading = false }: RecentLeadsWidgetProps) {
@@ -33,7 +33,7 @@ export function RecentLeadsWidget({ maxItems = 6, isLoading = false }: RecentLea
 
   if (loading) {
     return (
-      <Card className="border shadow-sm">
+      <Card className="border shadow-xs">
         <CardHeader className="pb-3 px-4 pt-4">
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-semibold">Leads Recentes</CardTitle>
@@ -51,7 +51,7 @@ export function RecentLeadsWidget({ maxItems = 6, isLoading = false }: RecentLea
 
   if (recentLeads.length === 0) {
     return (
-      <Card className="border shadow-sm">
+      <Card className="border shadow-xs">
         <CardHeader className="pb-3 px-4 pt-4">
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-semibold">Leads Recentes</CardTitle>
@@ -73,7 +73,7 @@ export function RecentLeadsWidget({ maxItems = 6, isLoading = false }: RecentLea
   }
 
   return (
-    <Card className="border shadow-sm">
+    <Card className="border shadow-xs">
       <CardHeader className="pb-3 px-4 pt-4">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-semibold">Leads Recentes</CardTitle>

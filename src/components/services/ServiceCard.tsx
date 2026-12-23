@@ -31,7 +31,7 @@ interface ServiceCardProps {
   onEdit: (service: Service) => void;
   onDelete: (id: string) => void;
   onToggleStatus: (id: string, isActive: boolean) => void;
-  onDuplicate?: (service: Service) => void;
+  onDuplicate?: ((service: Service) => void) | undefined;
 }
 
 export function ServiceCard({
@@ -90,7 +90,7 @@ export function ServiceCard({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <div
-                className="w-3 h-3 rounded-full flex-shrink-0"
+                className="w-3 h-3 rounded-full shrink-0"
                 style={{ backgroundColor: service.color || '#3B82F6' }}
               />
               <h3 className="font-medium text-foreground truncate">{service.name}</h3>

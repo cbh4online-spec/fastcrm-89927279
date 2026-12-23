@@ -5,16 +5,16 @@ import { cn } from "@/lib/utils";
 
 interface DocumentListLayoutProps {
   title: string;
-  searchValue?: string;
-  onSearchChange?: (v: string) => void;
-  searchPlaceholder?: string;
-  primaryAction?: ReactNode;
-  secondaryAction?: ReactNode;
-  chips?: ReactNode;
-  toolbar?: ReactNode;
-  summary?: ReactNode;
+  searchValue?: string | undefined;
+  onSearchChange?: ((v: string) => void) | undefined;
+  searchPlaceholder?: string | undefined;
+  primaryAction?: ReactNode | undefined;
+  secondaryAction?: ReactNode | undefined;
+  chips?: ReactNode | undefined;
+  toolbar?: ReactNode | undefined;
+  summary?: ReactNode | undefined;
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 /**
@@ -49,7 +49,7 @@ export function DocumentListLayout({
                 value={searchValue ?? ""}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="h-11 sm:h-12 rounded-full border-border bg-card pl-11 pr-4 text-sm shadow-sm focus-visible:ring-primary"
+                className="h-11 sm:h-12 rounded-full border-border bg-card pl-11 pr-4 text-sm shadow-xs focus-visible:ring-primary"
               />
             </div>
           )}

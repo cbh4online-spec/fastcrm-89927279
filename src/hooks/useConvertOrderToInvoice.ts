@@ -7,10 +7,10 @@ import { toast } from "sonner";
 
 interface ConvertToInvoiceInput {
   order: OrderNote;
-  taxRate?: number;
-  notes?: string;
-  terms?: string;
-  dueInDays?: number;
+  taxRate?: number | undefined;
+  notes?: string | undefined;
+  terms?: string | undefined;
+  dueInDays?: number | undefined;
 }
 
 export function useConvertOrderToInvoice() {
@@ -80,7 +80,7 @@ export function useConvertOrderToInvoice() {
           notes: notes || `Fatura gerada a partir da Nota de Encomenda #${order.order_number}`,
           terms: terms || null,
           created_by: userId,
-        })
+        } as never)
         .select()
         .single();
 

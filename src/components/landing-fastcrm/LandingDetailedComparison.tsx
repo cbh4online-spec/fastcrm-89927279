@@ -305,7 +305,7 @@ export function LandingDetailedComparison() {
               </div>
               <div className="p-4 sm:p-5 text-center">
                 <span className="text-sm font-bold uppercase tracking-wide text-[hsl(215,20%,65%)]">
-                  {competitor.name}
+                  {competitor!.name}
                 </span>
               </div>
             </div>
@@ -335,10 +335,10 @@ export function LandingDetailedComparison() {
                       {feat}
                     </div>
                     <div className="p-3 sm:p-4 flex justify-center">
-                      <StatusIcon status={fastcrm[feat]} />
+                      <StatusIcon status={fastcrm[feat]!} />
                     </div>
                     <div className="p-3 sm:p-4 flex justify-center">
-                      <StatusIcon status={competitor.features[feat]} />
+                      <StatusIcon status={competitor!.features[feat]!} />
                     </div>
                   </div>
                 ))}
@@ -357,7 +357,7 @@ export function LandingDetailedComparison() {
               </div>
               <div className="p-4 sm:p-5 flex justify-center">
                 <span className="text-lg font-black text-[hsl(215,20%,55%)]">
-                  {Object.values(competitor.features).filter((v) => v === true).length}/{Object.keys(competitor.features).length}
+                  {Object.values(competitor!.features).filter((v) => v === true).length}/{Object.keys(competitor!.features).length}
                 </span>
               </div>
             </div>

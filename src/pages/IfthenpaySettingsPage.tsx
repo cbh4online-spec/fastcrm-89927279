@@ -9,12 +9,17 @@ import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Copy, RotateCw, ExternalLink, Eye, EyeOff, ShieldCheck, AlertTriangle } from "lucide-react";
+import { Copy, RotateCw, ExternalLink, ShieldCheck, AlertTriangle } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { toast } from "sonner";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useIfthenpaySettings, IFTHENPAY_METHODS, type IfthenpayMethod } from "@/hooks/integrations/useIfthenpaySettings";
+import {
+  buildIfthenpayPatch,
+  describeSecret,
+  type IfthenpaySecretField,
+} from "@/lib/payments/credentialStatus";
 
 export default function IfthenpaySettingsPage() {
   const { currentWorkspace } = useWorkspace();
@@ -24,13 +29,16 @@ export default function IfthenpaySettingsPage() {
     initSettings,
     updateSettings,
     rotateKey,
+    credentials,
     callbackUrl,
     logs,
     logsLoading,
   } = useIfthenpaySettings();
 
-  const [showKeys, setShowKeys] = useState(false);
   const [draft, setDraft] = useState<Record<string, string>>({});
+  const [clearKeys, setClearKeys] = useState<Set<IfthenpaySecretField>>(new Set());
+  // Chave anti-phishing acabada de gerar: só existe nesta sessão do ecrã.
+  const [freshAntiPhishingKey, setFreshAntiPhishingKey] = useState<string | null>(null);
 
   const { isSuperAdmin } = useUserRole();
   const isAdminLikely = isSuperAdmin || currentWorkspace?.role === "owner" || currentWorkspace?.role === "admin";
@@ -48,20 +56,60 @@ export default function IfthenpaySettingsPage() {
     setDraft((d) => ({ ...d, [key]: value }));
   }
 
+  const hasChanges = Object.keys(draft).length > 0 || clearKeys.size > 0;
+
   function saveKeys() {
-    if (Object.keys(draft).length === 0) return;
-    // Normalizar tipos: expiry_days é integer, restantes campos vazios → null
-    const patch: Record<string, any> = {};
-    for (const [k, v] of Object.entries(draft)) {
-      if (k === "expiry_days") {
-        const n = parseInt(v, 10);
-        patch[k] = Number.isFinite(n) && n > 0 ? n : 60;
-      } else {
-        const trimmed = (v ?? "").trim();
-        patch[k] = trimmed === "" ? null : trimmed;
-      }
+    const patch = buildIfthenpayPatch(draft, clearKeys);
+    if (Object.keys(patch).length === 0) {
+      setDraft({});
+      setClearKeys(new Set());
+      return;
     }
-    updateSettings.mutate(patch, { onSuccess: () => setDraft({}) });
+    updateSettings.mutate(patch, {
+      onSuccess: () => {
+        setDraft({});
+        setClearKeys(new Set());
+      },
+    });
+  }
+
+  function toggleClear(field: IfthenpaySecretField) {
+    setClearKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(field)) next.delete(field);
+      else next.add(field);
+      return next;
+    });
+  }
+
+  // Campo de chave só de escrita: o valor guardado nunca chega ao browser.
+  function secretInput(field: IfthenpaySecretField, label: string, className = "md:col-span-2") {
+    const status = credentials?.ifthenpay[field];
+    const clearing = clearKeys.has(field);
+    return (
+      <div className={className}>
+        <Label htmlFor={`ifthenpay-${field}`}>{label}</Label>
+        <Input
+          id={`ifthenpay-${field}`}
+          type="password"
+          autoComplete="off"
+          value={draft[field] ?? ""}
+          disabled={clearing}
+          onChange={(e) => setField(field, e.target.value)}
+          placeholder={status?.configured ? "Deixa vazio para manter a chave atual" : "Cola aqui a chave"}
+        />
+        <div className="flex items-center justify-between mt-1">
+          <p className="text-xs text-muted-foreground" data-testid={`ifthenpay-${field}-status`}>
+            {clearing ? "Vai ser removida ao guardar" : describeSecret(status)}
+          </p>
+          {status?.configured && (
+            <Button type="button" variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => toggleClear(field)}>
+              {clearing ? "Manter" : "Remover"}
+            </Button>
+          )}
+        </div>
+      </div>
+    );
   }
 
   function toggleMethod(method: IfthenpayMethod, on: boolean) {
@@ -184,35 +232,47 @@ export default function IfthenpaySettingsPage() {
 
               <div>
                 <Label className="text-xs uppercase tracking-wide text-muted-foreground">Anti-phishing key</Label>
-                <div className="flex gap-2 mt-1">
-                  <Input
-                    readOnly
-                    type={showKeys ? "text" : "password"}
-                    value={settings.anti_phishing_key}
-                    className="font-mono text-xs"
-                  />
-                  <Button variant="outline" size="icon" onClick={() => setShowKeys(!showKeys)}>
-                    {showKeys ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => copy(settings.anti_phishing_key, "Key copiada")}
-                  >
-                    <Copy className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      if (confirm("Rodar a anti-phishing key invalida o URL antigo. Vais ter de enviar o novo URL à ifthenpay. Continuar?")) {
-                        rotateKey.mutate();
-                      }
-                    }}
-                    disabled={rotateKey.isPending}
-                  >
-                    <RotateCw className="h-4 w-4 mr-2" /> Rodar
-                  </Button>
-                </div>
+                <p className="text-sm mt-1" data-testid="ifthenpay-anti-phishing-status">
+                  {describeSecret(credentials?.ifthenpay.anti_phishing_key)}
+                </p>
+                {freshAntiPhishingKey ? (
+                  <Alert className="mt-2">
+                    <AlertDescription className="space-y-2 text-sm">
+                      <p>
+                        <strong>Nova chave gerada.</strong> Copia-a agora e cola-a no backoffice Ifthenpay:
+                        depois de saíres deste ecrã só ficam visíveis os últimos caracteres.
+                      </p>
+                      <div className="flex gap-2">
+                        <Input readOnly value={freshAntiPhishingKey} className="font-mono text-xs" />
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          aria-label="Copiar chave"
+                          onClick={() => copy(freshAntiPhishingKey, "Chave copiada")}
+                        >
+                          <Copy className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </AlertDescription>
+                  </Alert>
+                ) : (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Por segurança a chave não é mostrada. Se precisares de a voltar a configurar na Ifthenpay,
+                    gera uma nova.
+                  </p>
+                )}
+                <Button
+                  variant="outline"
+                  className="mt-2"
+                  onClick={() => {
+                    if (confirm("Gerar uma nova anti-phishing key invalida a atual: os callbacks da Ifthenpay passam a ser rejeitados até colares a nova chave no backoffice deles. Continuar?")) {
+                      rotateKey.mutate(undefined, { onSuccess: (key) => setFreshAntiPhishingKey(key) });
+                    }
+                  }}
+                  disabled={rotateKey.isPending || !isAdminLikely}
+                >
+                  <RotateCw className="h-4 w-4 mr-2" /> Gerar nova chave
+                </Button>
               </div>
 
               <Alert>
@@ -279,46 +339,11 @@ export default function IfthenpaySettingsPage() {
                     placeholder="ex.: 999"
                   />
                 </div>
-                <div className="md:col-span-2">
-                  <Label>Multibanco — Chave Backoffice (mbKey)</Label>
-                  <Input
-                    type={showKeys ? "text" : "password"}
-                    value={fieldValue("mb_key", settings.mb_key)}
-                    onChange={(e) => setField("mb_key", e.target.value)}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <Label>MB WAY Key</Label>
-                  <Input
-                    type={showKeys ? "text" : "password"}
-                    value={fieldValue("mbway_key", settings.mbway_key)}
-                    onChange={(e) => setField("mbway_key", e.target.value)}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <Label>Cartão de Crédito — Gateway Key</Label>
-                  <Input
-                    type={showKeys ? "text" : "password"}
-                    value={fieldValue("cc_key", settings.cc_key)}
-                    onChange={(e) => setField("cc_key", e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label>Payshop Key (opcional)</Label>
-                  <Input
-                    type={showKeys ? "text" : "password"}
-                    value={fieldValue("payshop_key", settings.payshop_key)}
-                    onChange={(e) => setField("payshop_key", e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label>Pix Key (opcional)</Label>
-                  <Input
-                    type={showKeys ? "text" : "password"}
-                    value={fieldValue("pix_key", settings.pix_key)}
-                    onChange={(e) => setField("pix_key", e.target.value)}
-                  />
-                </div>
+                {secretInput("mb_key", "Multibanco — Chave Backoffice (mbKey)")}
+                {secretInput("mbway_key", "MB WAY Key")}
+                {secretInput("cc_key", "Cartão de Crédito — Gateway Key")}
+                {secretInput("payshop_key", "Payshop Key (opcional)", "")}
+                {secretInput("pix_key", "Pix Key (opcional)", "")}
                 <div>
                   <Label>Validade da referência MB (dias)</Label>
                   <Input
@@ -332,17 +357,16 @@ export default function IfthenpaySettingsPage() {
               </div>
 
               <div className="flex items-center justify-between pt-2">
-                <Button variant="ghost" size="sm" onClick={() => setShowKeys(!showKeys)}>
-                  {showKeys ? <EyeOff className="h-4 w-4 mr-2" /> : <Eye className="h-4 w-4 mr-2" />}
-                  {showKeys ? "Ocultar" : "Mostrar"} chaves
-                </Button>
+                <p className="text-xs text-muted-foreground">
+                  As chaves ficam guardadas só no servidor e nunca voltam a ser mostradas.
+                </p>
                 <div className="flex gap-2">
-                  <Button variant="outline" onClick={() => setDraft({})} disabled={Object.keys(draft).length === 0}>
+                  <Button variant="outline" onClick={() => { setDraft({}); setClearKeys(new Set()); }} disabled={!hasChanges}>
                     Cancelar
                   </Button>
                   <Button
                     onClick={saveKeys}
-                    disabled={Object.keys(draft).length === 0 || updateSettings.isPending}
+                    disabled={!hasChanges || updateSettings.isPending}
                   >
                     Guardar alterações
                   </Button>
@@ -420,7 +444,7 @@ export default function IfthenpaySettingsPage() {
                           </Badge>
                         </TableCell>
                         <TableCell className="font-mono text-xs">
-                          {log.query_params?.orderId || log.query_params?.id || "—"}
+                          {log.query_params?.["orderId"] || log.query_params?.["id"] || "—"}
                         </TableCell>
                         <TableCell className="text-xs">{log.request_ip ?? "—"}</TableCell>
                         <TableCell className="text-xs text-destructive">{log.error_message ?? ""}</TableCell>

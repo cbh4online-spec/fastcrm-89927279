@@ -11,7 +11,7 @@ import { countBodyVariables, CRM_FIELDS } from "../../../../supabase/functions/_
 
 type Props = {
   open: boolean; onOpenChange: (o: boolean) => void; workspaceId: string; template: MetaTemplateRow | null;
-  variables: TemplateVar[]; defaultPhone?: string; contactId?: string | null; test?: boolean;
+  variables: TemplateVar[]; defaultPhone?: string | undefined; contactId?: string | null | undefined; test?: boolean | undefined;
 };
 
 export function SendTemplateDialog({ open, onOpenChange, workspaceId, template, variables, defaultPhone = "", contactId = null, test = false }: Props) {
@@ -56,7 +56,7 @@ export function SendTemplateDialog({ open, onOpenChange, workspaceId, template, 
           {media && (
             <div className="space-y-1">
               <Label htmlFor="st-media">Link https do ficheiro do cabeçalho</Label>
-              <Input id="st-media" value={values.header_link ?? ""} onChange={(e) => setValues((s) => ({ ...s, header_link: e.target.value }))} placeholder="https://…" />
+              <Input id="st-media" value={values["header_link"] ?? ""} onChange={(e) => setValues((s) => ({ ...s, header_link: e.target.value }))} placeholder="https://…" />
             </div>
           )}
         </div>

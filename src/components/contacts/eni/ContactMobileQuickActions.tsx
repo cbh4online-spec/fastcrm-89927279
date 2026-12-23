@@ -9,14 +9,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 
 interface Props {
-  whatsapp?: ReturnType<typeof resolveWhatsAppAvailability> & { status: WhatsAppAvailability };
+  whatsapp?: ReturnType<typeof resolveWhatsAppAvailability> & { status: WhatsAppAvailability } | undefined;
   contactId: string;
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   name: string;
-  phone?: string | null;
-  email?: string | null;
-  lastActivityAt?: string | null;
-  onEmail?: () => void;
+  phone?: string | null | undefined;
+  email?: string | null | undefined;
+  lastActivityAt?: string | null | undefined;
+  onEmail?: (() => void) | undefined;
 }
 
 const QUICK_NOTES = ["Sem resposta", "Reunião feita", "Pediu proposta", "Ligar mais tarde"];
@@ -144,7 +144,7 @@ export function ContactMobileQuickActions({ contactId, workspaceId, name, phone,
   );
 }
 
-function QuickBtn({ icon: Icon, label, href, onClick }: { icon: any; label: string; href?: string; onClick?: () => void }) {
+function QuickBtn({ icon: Icon, label, href, onClick }: { icon: any; label: string; href?: string | undefined; onClick?: (() => void) | undefined }) {
   const disabled = !href && !onClick;
   const cls = "flex flex-col items-center justify-center gap-1 rounded-lg border border-border bg-card py-2 text-[11px] text-foreground active:bg-muted disabled:opacity-40 aria-disabled:opacity-40";
   const inner = <><Icon className="h-4 w-4 text-primary" />{label}</>;

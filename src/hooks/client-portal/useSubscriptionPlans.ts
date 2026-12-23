@@ -8,7 +8,7 @@ export interface B2BPlanItem {
   product_id: string;
   qty: number;
   price_override: number | null;
-  product?: { id: string; name: string; base_price: number; images: string[] | null; sku: string | null };
+  product?: { id: string; name: string; base_price: number; images: string[] | null; sku: string | null } | undefined;
 }
 
 export interface B2BPlanRun {
@@ -35,8 +35,8 @@ export interface B2BSubscriptionPlan {
   next_run_at: string | null;
   created_at: string;
   updated_at: string;
-  items?: B2BPlanItem[];
-  runs?: B2BPlanRun[];
+  items?: B2BPlanItem[] | undefined;
+  runs?: B2BPlanRun[] | undefined;
 }
 
 export const CADENCE_LABELS: Record<string, string> = {
@@ -87,8 +87,8 @@ export function useSubscriptionPlans() {
       name: string;
       cadence: string;
       approval_mode: string;
-      max_cycle_value?: number;
-      items: { product_id: string; qty: number; price_override?: number }[];
+      max_cycle_value?: number | undefined;
+      items: { product_id: string; qty: number; price_override?: number | undefined }[];
     }) => {
       if (!companyId || !workspaceId) throw new Error("No company");
       const { data: plan, error } = await supabase

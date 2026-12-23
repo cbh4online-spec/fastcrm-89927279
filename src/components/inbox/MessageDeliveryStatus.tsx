@@ -11,8 +11,8 @@ export type DeliveryStatus = "pending" | "sent" | "delivered" | "read" | "failed
 
 interface MessageDeliveryStatusProps {
   status: DeliveryStatus;
-  className?: string;
-  showLabel?: boolean;
+  className?: string | undefined;
+  showLabel?: boolean | undefined;
 }
 
 const statusConfig: Record<DeliveryStatus, {
@@ -80,12 +80,12 @@ export function MessageDeliveryStatus({
  * Determines the delivery status from message properties
  */
 export function getDeliveryStatus(message: {
-  read_at?: string | null;
-  delivered_at?: string | null;
-  sent_at?: string | null;
-  created_at?: string;
-  channel_metadata?: Record<string, any>;
-  status?: string;
+  read_at?: string | null | undefined;
+  delivered_at?: string | null | undefined;
+  sent_at?: string | null | undefined;
+  created_at?: string | undefined;
+  channel_metadata?: Record<string, any> | undefined;
+  status?: string | undefined;
 }): DeliveryStatus {
   // Check for explicit failed status
   if (message.status === "failed") {
@@ -98,12 +98,12 @@ export function getDeliveryStatus(message: {
   }
 
   // Check for delivered status (direct field or in channel_metadata)
-  if (message.delivered_at || message.channel_metadata?.delivered_at) {
+  if (message.delivered_at || message.channel_metadata?.["delivered_at"]) {
     return "delivered";
   }
 
   // Check if message was sent
-  if (message.sent_at || message.channel_metadata?.sent_at || message.created_at) {
+  if (message.sent_at || message.channel_metadata?.["sent_at"] || message.created_at) {
     return "sent";
   }
 

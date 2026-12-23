@@ -105,7 +105,7 @@ export function CreateRenewalDiscountDialog({ open, onOpenChange, contractId, it
       name: name.trim(),
       discount_type: discountType,
       discount_value: valueNum,
-      start_date: startDate,
+      start_date: startDate!,
       end_date: endDate || null,
       max_cycles: maxCycles ? Number(maxCycles) : null,
       notes: fullNotes || null,

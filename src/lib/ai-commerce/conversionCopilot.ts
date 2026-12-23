@@ -27,20 +27,20 @@ export interface CopilotFunnelStats {
 export interface CopilotProductInput {
   id: string;
   name: string;
-  sku?: string | null;
+  sku?: string | null | undefined;
   price: number | null;
-  stockStatus?: string | null;
-  storePublished?: boolean | null;
+  stockStatus?: string | null | undefined;
+  storePublished?: boolean | null | undefined;
   readinessScore: number;
   aiEnabled: boolean;
   /** Acessórios/relacionados já configurados para este produto. */
-  hasAccessories?: boolean;
+  hasAccessories?: boolean | undefined;
 }
 
 export interface CopilotRecommendation {
   productId: string;
   productName: string;
-  sku?: string | null;
+  sku?: string | null | undefined;
   kind: CopilotIssueKind;
   severity: CopilotSeverity;
   title: string;
@@ -98,7 +98,7 @@ function toMonthly(value: number, days: number) {
 export function analyzeConversionCopilot(
   products: CopilotProductInput[],
   funnel: Map<string, CopilotFunnelStats>,
-  options: { days: number; targetMonthlyRevenue?: number },
+  options: { days: number; targetMonthlyRevenue?: number | undefined },
 ): CopilotAnalysis {
   const days = options.days > 0 ? options.days : 30;
   const target = options.targetMonthlyRevenue ?? 50000;

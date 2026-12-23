@@ -25,7 +25,8 @@ export function ActivationProvider() {
       const t = setTimeout(() => setWizardOpen(true), 800);
       return () => clearTimeout(t);
     }
-  }, [user, currentWorkspace, isSuperAdmin, state, isLoading]);
+    return undefined;
+}, [user, currentWorkspace, isSuperAdmin, state, isLoading]);
 
   if (!user || !currentWorkspace || isSuperAdmin) return null;
 

@@ -60,7 +60,7 @@ export function LeadFlowChart({ data, sources, isLoading }: Props) {
                   dataKey={source}
                   stackId="leads"
                   fill={SOURCE_COLORS[i % SOURCE_COLORS.length]}
-                  radius={i === (sources.length - 1) ? [4, 4, 0, 0] : undefined}
+                  radius={(i === (sources.length - 1) ? [4, 4, 0, 0] : undefined)!}
                 />
               ))}
             </BarChart>

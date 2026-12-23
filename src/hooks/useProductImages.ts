@@ -51,12 +51,12 @@ export function useAddProductImage() {
     mutationFn: async (input: {
       productId: string;
       url: string;
-      altText?: string;
-      seoFilename?: string;
-      title?: string;
-      caption?: string;
-      isAiGenerated?: boolean;
-      aiPrompt?: string;
+      altText?: string | undefined;
+      seoFilename?: string | undefined;
+      title?: string | undefined;
+      caption?: string | undefined;
+      isAiGenerated?: boolean | undefined;
+      aiPrompt?: string | undefined;
     }) => {
       if (!currentWorkspace?.id) {
         throw new Error("Workspace não encontrado");
@@ -70,7 +70,7 @@ export function useAddProductImage() {
         .order("position", { ascending: false })
         .limit(1);
 
-      const position = existing && existing.length > 0 ? existing[0].position + 1 : 0;
+      const position = existing && existing.length > 0 ? existing[0]!.position + 1 : 0;
 
       const { data, error } = await supabase
         .from("product_images")
@@ -85,7 +85,7 @@ export function useAddProductImage() {
           is_ai_generated: input.isAiGenerated || false,
           ai_prompt: input.aiPrompt,
           position,
-        })
+        } as never)
         .select()
         .single();
 
@@ -110,17 +110,17 @@ export function useUpdateProductImage() {
     mutationFn: async (input: {
       id: string;
       productId: string;
-      altText?: string;
-      position?: number;
+      altText?: string | undefined;
+      position?: number | undefined;
     }) => {
       const updateData: Record<string, any> = {};
 
-      if (input.altText !== undefined) updateData.alt_text = input.altText;
-      if (input.position !== undefined) updateData.position = input.position;
+      if (input.altText !== undefined) updateData["alt_text"] = input.altText;
+      if (input.position !== undefined) updateData["position"] = input.position;
 
       const { data, error } = await supabase
         .from("product_images")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", input.id)
         .select()
         .single();

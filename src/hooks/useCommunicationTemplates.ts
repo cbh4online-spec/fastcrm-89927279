@@ -14,9 +14,9 @@ import { toast } from 'sonner';
 
 // Fetch all templates
 export function useCommunicationTemplates(filters?: {
-  channel?: TemplateChannel;
-  journeyContext?: JourneyContext;
-  isActive?: boolean;
+  channel?: TemplateChannel | undefined;
+  journeyContext?: JourneyContext | undefined;
+  isActive?: boolean | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
 
@@ -198,28 +198,28 @@ export function useUpdateCommunicationTemplate() {
     mutationFn: async ({ id, ...updates }: Partial<CommunicationTemplate> & { id: string }) => {
       const updateData: Record<string, unknown> = {};
 
-      if (updates.name !== undefined) updateData.name = updates.name;
-      if (updates.channel !== undefined) updateData.channel = updates.channel;
-      if (updates.language !== undefined) updateData.language = updates.language;
-      if (updates.journeyContexts !== undefined) updateData.journey_contexts = updates.journeyContexts;
-      if (updates.subject !== undefined) updateData.subject = updates.subject;
-      if (updates.body !== undefined) updateData.body = updates.body;
-      if (updates.bodyHtml !== undefined) updateData.body_html = updates.bodyHtml;
-      if (updates.tone !== undefined) updateData.tone = updates.tone;
-      if (updates.isActive !== undefined) updateData.is_active = updates.isActive;
-      if (updates.structureType !== undefined) updateData.structure_type = updates.structureType;
-      if (updates.cta !== undefined) updateData.cta = updates.cta;
-      if (updates.isDynamic !== undefined) updateData.is_dynamic = updates.isDynamic;
-      if (updates.dynamicRules !== undefined) updateData.dynamic_rules = updates.dynamicRules;
-      if (updates.personalizationLevel !== undefined) updateData.personalization_level = updates.personalizationLevel;
-      if (updates.structureFamilies !== undefined) updateData.structure_families = updates.structureFamilies;
-      if (updates.brandConstraints !== undefined) updateData.brand_constraints = updates.brandConstraints;
-      if (updates.maxLengthByChannel !== undefined) updateData.max_length_by_channel = updates.maxLengthByChannel;
-      if (updates.tags !== undefined) updateData.tags = updates.tags;
+      if (updates.name !== undefined) updateData["name"] = updates.name;
+      if (updates.channel !== undefined) updateData["channel"] = updates.channel;
+      if (updates.language !== undefined) updateData["language"] = updates.language;
+      if (updates.journeyContexts !== undefined) updateData["journey_contexts"] = updates.journeyContexts;
+      if (updates.subject !== undefined) updateData["subject"] = updates.subject;
+      if (updates.body !== undefined) updateData["body"] = updates.body;
+      if (updates.bodyHtml !== undefined) updateData["body_html"] = updates.bodyHtml;
+      if (updates.tone !== undefined) updateData["tone"] = updates.tone;
+      if (updates.isActive !== undefined) updateData["is_active"] = updates.isActive;
+      if (updates.structureType !== undefined) updateData["structure_type"] = updates.structureType;
+      if (updates.cta !== undefined) updateData["cta"] = updates.cta;
+      if (updates.isDynamic !== undefined) updateData["is_dynamic"] = updates.isDynamic;
+      if (updates.dynamicRules !== undefined) updateData["dynamic_rules"] = updates.dynamicRules;
+      if (updates.personalizationLevel !== undefined) updateData["personalization_level"] = updates.personalizationLevel;
+      if (updates.structureFamilies !== undefined) updateData["structure_families"] = updates.structureFamilies;
+      if (updates.brandConstraints !== undefined) updateData["brand_constraints"] = updates.brandConstraints;
+      if (updates.maxLengthByChannel !== undefined) updateData["max_length_by_channel"] = updates.maxLengthByChannel;
+      if (updates.tags !== undefined) updateData["tags"] = updates.tags;
 
       const { data, error } = await supabase
         .from('communication_templates')
-        .update(updateData)
+        .update(updateData as never)
         .eq('id', id)
         .select()
         .single();
@@ -299,7 +299,7 @@ export function useLogTemplateUsage() {
       entityType: 'contact' | 'company' | 'lead';
       entityId: string;
       channel: TemplateChannel;
-      automationId?: string;
+      automationId?: string | undefined;
     }) => {
       if (!currentWorkspace?.id || !user?.id) throw new Error('Not authenticated');
 
@@ -313,7 +313,7 @@ export function useLogTemplateUsage() {
           channel: usage.channel,
           used_by: user.id,
           automation_id: usage.automationId
-        });
+        } as never);
 
       if (error) throw error;
     },

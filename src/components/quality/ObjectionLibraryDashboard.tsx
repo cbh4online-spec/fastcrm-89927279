@@ -64,10 +64,10 @@ export function ObjectionLibraryDashboard() {
             <div className="font-semibold text-sm">{o.title}</div>
             {o.description && <div className="text-xs text-muted-foreground">{o.description}</div>}
             {o.real_example && (
-              <div className="text-xs italic bg-muted/50 p-2 rounded">"{o.real_example}"</div>
+              <div className="text-xs italic bg-muted/50 p-2 rounded-xs">"{o.real_example}"</div>
             )}
             {o.improved_response && (
-              <div className="text-xs bg-primary/5 p-2 rounded border-l-2 border-primary">
+              <div className="text-xs bg-primary/5 p-2 rounded-xs border-l-2 border-primary">
                 <div className="font-medium mb-0.5">Resposta recomendada:</div>
                 {o.improved_response}
               </div>

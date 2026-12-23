@@ -51,7 +51,7 @@ export function MetaOfficialTemplatesPanel() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const notActive = (q.error as { code?: string } | null)?.code === "META_NOT_ALLOWED";
+  const notActive = (q.error as { code?: string | undefined } | null)?.code === "META_NOT_ALLOWED";
   const rows = useMemo(() => {
     const s = search.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     return (q.data?.templates ?? []).filter((t) =>

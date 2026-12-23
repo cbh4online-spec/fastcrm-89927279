@@ -14,9 +14,9 @@ const dateLocales: Record<string, DateLocale> = { pt, en: enUS, es, fr };
 interface MessageThreadFBProps {
   messages: C2CMessage[];
   onSend: (content: string) => void;
-  isSending?: boolean;
-  otherUserName?: string;
-  otherUserAvatar?: string | null;
+  isSending?: boolean | undefined;
+  otherUserName?: string | undefined;
+  otherUserAvatar?: string | null | undefined;
 }
 
 function getDateLabel(dateStr: string, locale: DateLocale): string | null {
@@ -28,24 +28,24 @@ function getDateLabel(dateStr: string, locale: DateLocale): string | null {
 
 function shouldShowDateSeparator(messages: C2CMessage[], idx: number): boolean {
   if (idx === 0) return true;
-  const prev = new Date(messages[idx - 1].created_at).toDateString();
-  const curr = new Date(messages[idx].created_at).toDateString();
+  const prev = new Date(messages[idx - 1]!.created_at).toDateString();
+  const curr = new Date(messages[idx]!.created_at).toDateString();
   return prev !== curr;
 }
 
 function shouldShowAvatar(messages: C2CMessage[], idx: number): boolean {
   if (idx === messages.length - 1) return true;
-  return messages[idx].sender_id !== messages[idx + 1].sender_id;
+  return messages[idx]!.sender_id !== messages[idx + 1]!.sender_id;
 }
 
 function isFirstInGroup(messages: C2CMessage[], idx: number): boolean {
   if (idx === 0) return true;
-  return messages[idx].sender_id !== messages[idx - 1].sender_id;
+  return messages[idx]!.sender_id !== messages[idx - 1]!.sender_id;
 }
 
 function isLastInGroup(messages: C2CMessage[], idx: number): boolean {
   if (idx === messages.length - 1) return true;
-  return messages[idx].sender_id !== messages[idx + 1].sender_id;
+  return messages[idx]!.sender_id !== messages[idx + 1]!.sender_id;
 }
 
 function isEmojiOnly(text: string) {
@@ -168,7 +168,7 @@ export function MessageThreadFB({
             <div key={msg.id}>
               {showDate && (
                 <div className="flex justify-center py-4">
-                  <span className="text-[11px] text-gray-400 font-medium bg-white px-3 py-1 rounded-full shadow-sm border border-gray-100">
+                  <span className="text-[11px] text-gray-400 font-medium bg-white px-3 py-1 rounded-full shadow-xs border border-gray-100">
                     {getDateLabel(msg.created_at, locale)}
                   </span>
                 </div>
@@ -188,7 +188,7 @@ export function MessageThreadFB({
                 {!isOwn && (
                   <div className="w-7 h-7 shrink-0 mb-0.5">
                     {showAvatar ? (
-                      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#09B1BA] to-[#078E96] flex items-center justify-center text-white text-[10px] font-bold overflow-hidden shadow-sm">
+                      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#09B1BA] to-[#078E96] flex items-center justify-center text-white text-[10px] font-bold overflow-hidden shadow-xs">
                         {otherUserAvatar ? (
                           <img src={otherUserAvatar} className="w-full h-full object-cover" alt="" />
                         ) : (
@@ -269,7 +269,7 @@ export function MessageThreadFB({
             placeholder="Aa"
             onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
             disabled={isSending}
-            className="w-full h-9 px-4 rounded-full bg-gray-100 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#09B1BA]/20 transition-all"
+            className="w-full h-9 px-4 rounded-full bg-gray-100 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-hidden focus:ring-2 focus:ring-[#09B1BA]/20 transition-all"
           />
         </div>
 

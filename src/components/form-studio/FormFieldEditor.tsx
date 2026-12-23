@@ -22,7 +22,7 @@ import { FormField, FormFieldType, FIELD_TYPE_LABELS } from '@/types/formSchema'
 import { Plus, X } from 'lucide-react';
 
 interface FormFieldEditorProps {
-  field?: FormField;
+  field?: FormField | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: (field: FormField) => void;
@@ -65,9 +65,9 @@ export function FormFieldEditor({ field, open, onOpenChange, onSave }: FormField
 
   const updateOption = (index: number, key: 'label' | 'value', value: string) => {
     const updated = [...options];
-    updated[index] = { ...updated[index], [key]: value };
-    if (key === 'label' && !updated[index].value) {
-      updated[index].value = value.toLowerCase().replace(/\s+/g, '_');
+    updated[index] = { ...updated[index]!, [key]: value };
+    if (key === 'label' && !updated[index]!.value) {
+      updated[index]!.value = value.toLowerCase().replace(/\s+/g, '_');
     }
     setOptions(updated);
   };

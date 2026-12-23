@@ -67,7 +67,7 @@ export function useSaveOutreachChannelLink() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (input: { enabled: boolean; mode: OutreachLinkMode; instance_ref?: string | null }) => {
+    mutationFn: async (input: { enabled: boolean; mode: OutreachLinkMode; instance_ref?: string | null | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace activo");
       const { error } = await db().from("outreach_channel_links").upsert(
         {
@@ -112,12 +112,12 @@ export function useOutreachZapiDiagnostic(enabled = true) {
 export interface PrepareSendResult {
   success: boolean;
   outcome: "blocked" | "simulated" | "sent";
-  simulated?: boolean;
-  message?: string;
-  reason?: string;
-  failures?: Array<{ id: string; reason: string }>;
-  attemptId?: string | null;
-  instanceRef?: string | null;
+  simulated?: boolean | undefined;
+  message?: string | undefined;
+  reason?: string | undefined;
+  failures?: Array<{ id: string; reason: string }> | undefined;
+  attemptId?: string | null | undefined;
+  instanceRef?: string | null | undefined;
 }
 
 /** "Preparar envio via Z-API" — validação server-side + simulação segura. Nunca envia. */

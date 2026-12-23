@@ -18,13 +18,13 @@ interface ChapterThumbnailProps {
   onDragStart: (e: React.DragEvent, index: number) => void;
   onDragOver: (e: React.DragEvent, index: number) => void;
   onDrop: (e: React.DragEvent, index: number) => void;
-  onDragLeave?: () => void;
-  onDragEnd?: () => void;
-  isDragOver?: boolean;
-  onDuplicate?: () => void;
-  onDelete?: () => void;
-  onMoveUp?: () => void;
-  onMoveDown?: () => void;
+  onDragLeave?: (() => void) | undefined;
+  onDragEnd?: (() => void) | undefined;
+  isDragOver?: boolean | undefined;
+  onDuplicate?: (() => void) | undefined;
+  onDelete?: (() => void) | undefined;
+  onMoveUp?: (() => void) | undefined;
+  onMoveDown?: (() => void) | undefined;
 }
 
 export function ChapterThumbnail({
@@ -127,7 +127,7 @@ export function ChapterThumbnail({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-5 w-5 bg-background/80 hover:bg-background shadow-sm"
+                  className="h-5 w-5 bg-background/80 hover:bg-background shadow-xs"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <MoreVertical className="h-3 w-3" />

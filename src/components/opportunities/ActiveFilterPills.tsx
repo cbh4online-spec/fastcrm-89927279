@@ -23,10 +23,10 @@ const DOT_FIELDS = ["status", "stage", "temperature", "ai_temperature", "client_
 interface ActiveFilterPillsProps {
   conditions: FilterCondition[];
   onRemove: (index: number) => void;
-  onAdd?: () => void;
-  sortField?: string;
-  sortDir?: "asc" | "desc";
-  onClearSort?: () => void;
+  onAdd?: (() => void) | undefined;
+  sortField?: string | undefined;
+  sortDir?: "asc" | "desc" | undefined;
+  onClearSort?: (() => void) | undefined;
 }
 
 const OPERATOR_LABELS: Record<string, string> = {

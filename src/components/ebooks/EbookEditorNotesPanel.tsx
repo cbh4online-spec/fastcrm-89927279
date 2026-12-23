@@ -13,7 +13,7 @@ import { pt } from "date-fns/locale";
 interface EbookEditorNotesPanelProps {
   notes: EbookNote[];
   isLoading: boolean;
-  addNote: UseMutationResult<void, Error, { pageNumber: number; noteText: string; noteType?: string }>;
+  addNote: UseMutationResult<void, Error, { pageNumber: number; noteText: string; noteType?: string | undefined }>;
   updateNote: UseMutationResult<void, Error, { noteId: string; noteText: string }>;
   deleteNote: UseMutationResult<void, Error, string>;
   activeChapterIndex: number;
@@ -206,7 +206,7 @@ export function EbookEditorNotesPanel({
                 </div>
                 {isHighlight && (
                   <div
-                    className="text-[10px] text-muted-foreground px-1.5 py-0.5 rounded italic line-clamp-2"
+                    className="text-[10px] text-muted-foreground px-1.5 py-0.5 rounded-xs italic line-clamp-2"
                     style={{ backgroundColor: `${note.highlight_color || "#fde68a"}33` }}
                   >
                     "{note.highlight_text}"

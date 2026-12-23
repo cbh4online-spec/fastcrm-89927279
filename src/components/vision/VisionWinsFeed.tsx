@@ -100,7 +100,7 @@ export function VisionWinsFeed({ visionId }: Props) {
         <Card className="border-dashed border-border/50"><CardContent className="p-8 text-center"><p className="text-sm text-muted-foreground">Ainda sem vitórias registadas.</p></CardContent></Card>
       ) : (
         <div className="space-y-3">
-          {wins.map((win) => (
+          {wins.map((win: any) => (
             <Card key={win.id} className="border-border/50 hover:border-amber-500/30 transition-colors">
               <CardContent className="p-4">
                 <div className="flex items-start justify-between">

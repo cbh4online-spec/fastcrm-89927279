@@ -1,7 +1,7 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useEffect, useMemo } from "react";
 import { matchesGlobalSearch } from "@/lib/search/globalSearchMatch";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useLeads } from "@/hooks/useLeads";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useContacts } from "@/hooks/useContacts";
@@ -16,9 +16,10 @@ import {
 } from "@/config/routeManifest";
 import { useWorkspaceModules } from "@/hooks/useWorkspaceModules";
 import { useMenuPermissions } from "@/hooks/useMenuPermissions";
+import { useCapability } from "@/hooks/useCapability";
 import { useAppMode } from "@/hooks/useAppMode";
 import { useMenuOverrideMap } from "@/hooks/useWorkspaceMenuOverrides";
-import { resolveRouteVisibility, isGlobalAdminRoute } from "@/config/menuOverrides";
+import { resolveRouteVisibility, isGlobalAdminRoute, canAccessHiddenWorkspaceSettings } from "@/config/menuOverrides";
 import { useUserRole } from "@/hooks/useUserRole";
 import {
   CommandDialog,
@@ -42,7 +43,7 @@ import {
 } from "lucide-react";
 
 interface GlobalSearchProps {
-  trigger?: React.ReactNode;
+  trigger?: React.ReactNode | undefined;
 }
 
 const DEFAULT_GROUPS: TopLevelGroup[] = ["inicio", "clientes", "vendas", "comunicacao"];
@@ -78,6 +79,7 @@ function GlobalSearchDialog({ open, setOpen }: { open: boolean; setOpen: (open: 
 
   const { installedModuleIds } = useWorkspaceModules();
   const { canAccessMenu } = useMenuPermissions();
+  const canManageWorkspace = useCapability("workspace.manage");
   const { mode } = useAppMode();
   const { map: menuOverrideMap, isReady: menuOverridesReady } = useMenuOverrideMap();
   const { isSuperAdmin } = useUserRole();
@@ -85,14 +87,19 @@ function GlobalSearchDialog({ open, setOpen }: { open: boolean; setOpen: (open: 
   // Rotas pesquisáveis, respeitando permissões, módulos e modo. Sem rotas parametrizadas.
   const searchableRoutes = useMemo<RouteEntry[]>(() => {
     if (!menuOverridesReady) return [];
-    return getSearchableRoutes(installedModuleIds, canAccessMenu, mode).filter(
+    return getSearchableRoutes(
+      installedModuleIds,
+      (key) => canAccessMenu(key) || canAccessHiddenWorkspaceSettings(key, canManageWorkspace),
+      mode,
+    ).filter(
       (r) =>
         !!r.href &&
         !r.href.includes(":") &&
         ((isSuperAdmin && isGlobalAdminRoute(r)) ||
+          canAccessHiddenWorkspaceSettings(r.key, canManageWorkspace) ||
           resolveRouteVisibility(menuOverrideMap, r) === "visible"),
     );
-  }, [installedModuleIds, canAccessMenu, mode, menuOverrideMap, menuOverridesReady, isSuperAdmin]);
+  }, [installedModuleIds, canAccessMenu, canManageWorkspace, mode, menuOverrideMap, menuOverridesReady, isSuperAdmin]);
 
   const groupLabelByKey = useMemo(() => {
     const m = new Map<TopLevelGroup, string>();
@@ -442,7 +449,7 @@ export function GlobalSearch({ trigger }: GlobalSearchProps) {
           <Search className="mr-2 h-4 w-4" />
           <span className="hidden lg:inline-flex">Pesquisar...</span>
           <span className="inline-flex lg:hidden">Pesquisar...</span>
-          <kbd className="pointer-events-none absolute right-1.5 top-1.5 hidden h-6 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
+          <kbd className="pointer-events-none absolute right-1.5 top-1.5 hidden h-6 select-none items-center gap-1 rounded-xs border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
             <span className="text-xs">⌘</span>K
           </kbd>
         </Button>

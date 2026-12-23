@@ -1,5 +1,6 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { Card, CardContent } from "@/components/ui/card";
@@ -59,7 +60,7 @@ export default function StoreGiftCardsPage() {
               <Card key={v} className="text-center hover:border-primary transition-colors cursor-default">
                 <CardContent className="pt-6 pb-4">
                   <Gift className="h-8 w-8 mx-auto mb-2 text-primary/60" />
-                  <p className="text-2xl font-bold text-primary">€{v}</p>
+                  <p className="text-2xl font-bold text-primary">{formatStorePrice(v)}</p>
                   <p className="text-xs text-muted-foreground mt-1">Cartão Presente</p>
                 </CardContent>
               </Card>
@@ -96,7 +97,7 @@ export default function StoreGiftCardsPage() {
                   <CheckCircle2 className="h-5 w-5 text-green-600" />
                   <div>
                     <p className="text-sm font-medium text-green-700 dark:text-green-400">Saldo disponível</p>
-                    <p className="text-xl font-bold text-green-700 dark:text-green-400">€{balance.toFixed(2)}</p>
+                    <p className="text-xl font-bold text-green-700 dark:text-green-400">{formatStorePrice(balance)}</p>
                   </div>
                 </div>
               )}

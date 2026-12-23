@@ -194,8 +194,8 @@ export interface SJProfile {
   activation_potential: ActivationPotential;
   next_best_action: string | null;
   // Joined data
-  contact?: { id: string; name: string; email: string | null };
-  enrollments_count?: number;
+  contact?: { id: string; name: string; email: string | null } | undefined;
+  enrollments_count?: number | undefined;
 }
 
 // Specialty (área de formação)
@@ -239,8 +239,8 @@ export interface SJCourse {
   updated_at: string;
   created_by: string | null;
   // Computed
-  cohorts_count?: number;
-  enrollments_count?: number;
+  cohorts_count?: number | undefined;
+  enrollments_count?: number | undefined;
 }
 
 export interface SJCohort {
@@ -257,8 +257,8 @@ export interface SJCohort {
   updated_at: string;
   created_by: string | null;
   // Joined
-  course?: SJCourse;
-  enrollments_count?: number;
+  course?: SJCourse | undefined;
+  enrollments_count?: number | undefined;
 }
 
 export interface SJEnrollment {
@@ -278,9 +278,9 @@ export interface SJEnrollment {
   created_at: string;
   updated_at: string;
   // Joined
-  profile?: SJProfile;
-  course?: SJCourse;
-  cohort?: SJCohort;
+  profile?: SJProfile | undefined;
+  course?: SJCourse | undefined;
+  cohort?: SJCohort | undefined;
 }
 
 export interface SJTouchpoint {
@@ -313,7 +313,7 @@ export interface SJTask {
   updated_at: string;
   created_by: string | null;
   // Joined
-  profile?: SJProfile;
+  profile?: SJProfile | undefined;
 }
 
 export interface SJImportJob {
@@ -382,64 +382,64 @@ export interface SJDashboardMetrics {
 
 export interface CreateProfileData {
   full_name: string;
-  email?: string;
-  phone?: string;
-  lifecycle_stage?: LifecycleStage;
-  primary_interest?: string;
-  interests?: string[];
-  preferred_channel?: PreferredChannel;
-  contact_id?: string;
-  external_ref?: string;
-  owner_user_id?: string;
+  email?: string | undefined;
+  phone?: string | undefined;
+  lifecycle_stage?: LifecycleStage | undefined;
+  primary_interest?: string | undefined;
+  interests?: string[] | undefined;
+  preferred_channel?: PreferredChannel | undefined;
+  contact_id?: string | undefined;
+  external_ref?: string | undefined;
+  owner_user_id?: string | undefined;
 }
 
 export interface CreateCourseData {
   name: string;
-  description?: string;
-  provider?: CourseProvider;
-  provider_course_id?: string;
-  course_type?: CourseType;
-  cohort_enabled?: boolean;
-  start_date?: string;
-  end_date?: string;
-  tags?: string[];
-  is_active?: boolean;
+  description?: string | undefined;
+  provider?: CourseProvider | undefined;
+  provider_course_id?: string | undefined;
+  course_type?: CourseType | undefined;
+  cohort_enabled?: boolean | undefined;
+  start_date?: string | undefined;
+  end_date?: string | undefined;
+  tags?: string[] | undefined;
+  is_active?: boolean | undefined;
 }
 
 export interface CreateCohortData {
   course_id: string;
   name: string;
-  start_date?: string;
-  end_date?: string;
-  capacity?: number;
-  status?: CohortStatus;
+  start_date?: string | undefined;
+  end_date?: string | undefined;
+  capacity?: number | undefined;
+  status?: CohortStatus | undefined;
 }
 
 export interface CreateEnrollmentData {
   profile_id: string;
   course_id: string;
-  cohort_id?: string;
-  status?: EnrollmentStatus;
-  payment_status?: PaymentStatus;
-  source?: EnrollmentSource;
-  notes?: string;
+  cohort_id?: string | undefined;
+  status?: EnrollmentStatus | undefined;
+  payment_status?: PaymentStatus | undefined;
+  source?: EnrollmentSource | undefined;
+  notes?: string | undefined;
 }
 
 export interface CreateTouchpointData {
   profile_id: string;
-  enrollment_id?: string;
+  enrollment_id?: string | undefined;
   touchpoint_type: TouchpointType;
-  outcome?: TouchpointOutcome;
-  message_preview?: string;
-  occurred_at?: string;
-  next_action?: string;
+  outcome?: TouchpointOutcome | undefined;
+  message_preview?: string | undefined;
+  occurred_at?: string | undefined;
+  next_action?: string | undefined;
 }
 
 export interface CreateTaskData {
   title: string;
-  description?: string;
-  profile_id?: string;
-  enrollment_id?: string;
-  due_date?: string;
-  assigned_to?: string;
+  description?: string | undefined;
+  profile_id?: string | undefined;
+  enrollment_id?: string | undefined;
+  due_date?: string | undefined;
+  assigned_to?: string | undefined;
 }

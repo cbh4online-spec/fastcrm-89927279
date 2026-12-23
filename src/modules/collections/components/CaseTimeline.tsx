@@ -9,7 +9,7 @@ import {
 } from "../lib/collectionsFormat";
 import type { CollectionActionRow, CollectionActionType } from "../types/collections";
 
-const ICONS: Record<CollectionActionType, React.ComponentType<{ className?: string }>> = {
+const ICONS: Record<CollectionActionType, React.ComponentType<{ className?: string | undefined }>> = {
   email_sent: Mail,
   whatsapp_sent: MessageSquare,
   sms_sent: Send,
@@ -51,7 +51,7 @@ export function CaseTimeline({
       <ol className="relative space-y-4 border-l border-border pl-6">
         {actions.map((a) => {
           const Icon = ICONS[a.action_type] ?? StickyNote;
-          const delivery = (a.metadata as { delivery?: { status?: string; error?: string; reason?: string } } | null)
+          const delivery = (a.metadata as { delivery?: { status?: string | undefined; error?: string | undefined; reason?: string | undefined } | undefined } | null)
             ?.delivery;
           const deliveryLabel =
             delivery?.status === "sent" ? "Entregue"

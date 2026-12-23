@@ -62,10 +62,10 @@ function healthInfo(notice: IntegrationNotice): { pageId: string; isFailure: boo
   const meta = notice.metadata;
   if (!meta || typeof meta !== "object") return null;
   const record = meta as Record<string, unknown>;
-  if (record.source !== META_HEALTH_SOURCE || record.page_id == null) return null;
+  if (record["source"] !== META_HEALTH_SOURCE || record["page_id"] == null) return null;
   // As falhas trazem sempre a chave error_code (que pode ser null, p. ex. Página sem token);
   // o aviso de ligação reposta não traz a chave.
-  return { pageId: String(record.page_id), isFailure: "error_code" in record };
+  return { pageId: String(record["page_id"]), isFailure: "error_code" in record };
 }
 
 /**
@@ -112,7 +112,7 @@ const SEVERITY_RANK: Record<string, number> = { critical: 0, warning: 1, info: 2
 interface UrgencySortable {
   severity: string;
   created_at: string;
-  due_at?: string | null;
+  due_at?: string | null | undefined;
 }
 
 /**

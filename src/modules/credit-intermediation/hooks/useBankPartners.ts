@@ -7,19 +7,19 @@ import { BankPartner, CreditType, BankTerms, CommissionRate } from "../types";
 
 interface CreateBankPartnerInput {
   name: string;
-  logo_url?: string;
-  contact_name?: string;
-  contact_email?: string;
-  contact_phone?: string;
+  logo_url?: string | undefined;
+  contact_name?: string | undefined;
+  contact_email?: string | undefined;
+  contact_phone?: string | undefined;
   credit_types: CreditType[];
   terms: BankTerms[];
   commission_rates: CommissionRate[];
-  notes?: string;
+  notes?: string | undefined;
 }
 
 interface UpdateBankPartnerInput extends Partial<CreateBankPartnerInput> {
   id: string;
-  is_active?: boolean;
+  is_active?: boolean | undefined;
 }
 
 export function useBankPartners() {

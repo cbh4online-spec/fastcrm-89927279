@@ -24,7 +24,7 @@ import {
   Search,
   Check,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 /**
  * Single source of truth for product publication channels.
@@ -39,17 +39,17 @@ import { Link } from "react-router-dom";
 export interface ProductPublishingPanelProps {
   productId: string | null;
   initial?: {
-    b2b_published?: boolean | null;
-    store_published?: boolean | null;
-    sheet_published?: boolean | null;
-  };
-  onLocalChange?: (next: {
+    b2b_published?: boolean | null | undefined;
+    store_published?: boolean | null | undefined;
+    sheet_published?: boolean | null | undefined;
+  } | undefined;
+  onLocalChange?: ((next: {
     b2b_published: boolean;
     store_published: boolean;
     sheet_published: boolean;
     catalogIds: string[];
-  }) => void;
-  compact?: boolean;
+  }) => void) | undefined;
+  compact?: boolean | undefined;
 }
 
 interface CatalogRow {
@@ -128,9 +128,9 @@ export function ProductPublishingPanel({
   // Mutations (edit mode)
   const saveFlagsMutation = useMutation({
     mutationFn: async (patch: {
-      b2b_published?: boolean;
-      store_published?: boolean;
-      sheet_published?: boolean;
+      b2b_published?: boolean | undefined;
+      store_published?: boolean | undefined;
+      sheet_published?: boolean | undefined;
     }) => {
       if (!productId) throw new Error("Sem produto");
       const { error } = await supabase
@@ -142,6 +142,8 @@ export function ProductPublishingPanel({
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["product-publishing", productId] });
       qc.invalidateQueries({ queryKey: ["products"] });
+      // A ficha (useProduct) decide o botão «Ver na loja online» a partir de store_published.
+      qc.invalidateQueries({ queryKey: ["product", productId] });
       toast.success("Publicação atualizada");
     },
     onError: (e: any) =>
@@ -453,8 +455,8 @@ function ChannelToggle({
   description: string;
   checked: boolean;
   onCheckedChange: (v: boolean) => void;
-  disabled?: boolean;
-  extra?: React.ReactNode;
+  disabled?: boolean | undefined;
+  extra?: React.ReactNode | undefined;
 }) {
   return (
     <Card

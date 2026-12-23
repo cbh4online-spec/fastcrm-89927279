@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { useCompanies, Company } from "@/hooks/useCompanies";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -105,28 +105,28 @@ export function CompanyDetail() {
     
     const updateData: Record<string, unknown> = {};
 
-    if (data.company_name && !company.name) updateData.name = data.company_name;
-    if (data.address) updateData.address = data.address;
-    if (data.email && !company.email) updateData.email = data.email;
-    if (data.phone && !company.phone) updateData.phone = data.phone;
-    if (data.website && !company.website) updateData.website = data.website;
-    if (data.postal_code) updateData.postal_code = data.postal_code;
-    if (data.city) updateData.city = data.city;
-    if (data.region) updateData.region = data.region;
-    if (data.county) updateData.county = data.county;
-    if (data.parish) updateData.parish = data.parish;
-    if (data.cae_description) updateData.cae_description = data.cae_description;
-    if (data.cae_codes && data.cae_codes.length > 0) updateData.cae_codes = data.cae_codes;
-    if (data.legal_nature) updateData.legal_nature = data.legal_nature;
-    if (data.capital_social) updateData.capital_social = data.capital_social;
-    if (data.founding_date) updateData.founding_date = data.founding_date;
-    if (data.company_status) updateData.company_status = data.company_status;
-    if (data.fax) updateData.fax = data.fax;
-    if (data.about) updateData.about = data.about;
-    if (data.activity_description) updateData.activity_description = data.activity_description;
-    if (data.racius_url) updateData.racius_url = data.racius_url;
+    if (data.company_name && !company.name) updateData["name"] = data.company_name;
+    if (data.address) updateData["address"] = data.address;
+    if (data.email && !company.email) updateData["email"] = data.email;
+    if (data.phone && !company.phone) updateData["phone"] = data.phone;
+    if (data.website && !company.website) updateData["website"] = data.website;
+    if (data.postal_code) updateData["postal_code"] = data.postal_code;
+    if (data.city) updateData["city"] = data.city;
+    if (data.region) updateData["region"] = data.region;
+    if (data.county) updateData["county"] = data.county;
+    if (data.parish) updateData["parish"] = data.parish;
+    if (data.cae_description) updateData["cae_description"] = data.cae_description;
+    if (data.cae_codes && data.cae_codes.length > 0) updateData["cae_codes"] = data.cae_codes;
+    if (data.legal_nature) updateData["legal_nature"] = data.legal_nature;
+    if (data.capital_social) updateData["capital_social"] = data.capital_social;
+    if (data.founding_date) updateData["founding_date"] = data.founding_date;
+    if (data.company_status) updateData["company_status"] = data.company_status;
+    if (data.fax) updateData["fax"] = data.fax;
+    if (data.about) updateData["about"] = data.about;
+    if (data.activity_description) updateData["activity_description"] = data.activity_description;
+    if (data.racius_url) updateData["racius_url"] = data.racius_url;
     if (data.cae_description && !company.industry) {
-      updateData.industry = generateIndustrySummary(data.cae_description);
+      updateData["industry"] = generateIndustrySummary(data.cae_description);
     }
 
     console.log("[NIF] Enrichment data to save:", Object.keys(updateData));

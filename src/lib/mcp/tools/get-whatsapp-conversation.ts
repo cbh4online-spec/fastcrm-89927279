@@ -11,7 +11,7 @@ export default defineTool({
   name: "get_whatsapp_conversation",
   title: "Ler conversa WhatsApp",
   description:
-    "Devolve o histórico recente de uma conversa WhatsApp do workspace, identificada por telefone, contacto ou lead. Apenas leitura.",
+    "Devolve o histórico recente de uma conversa WhatsApp do workspace, identificada por telefone, contacto ou lead. Cada mensagem traz message_id, que pode ser usado em reply_to_message_id de queue_whatsapp_message. Apenas leitura.",
   inputSchema: {
     ...targetSchema,
     limit: z.number().int().min(1).max(100).default(25).describe("Número máximo de mensagens (mais recentes)."),

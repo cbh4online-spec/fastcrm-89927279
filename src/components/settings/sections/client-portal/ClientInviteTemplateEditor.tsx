@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 
 interface EmailTemplate {
-  id?: string;
+  id?: string | undefined;
   workspace_id: string;
   template_type: string;
   logo_url: string | null;
@@ -100,7 +100,7 @@ export function ClientInviteTemplateEditor() {
       setTemplate({
         ...existingTemplate,
         features_list: featuresList,
-      });
+      } as never);
     } else if (currentWorkspace?.id && !isLoading) {
       setTemplate({
         ...defaultTemplate,

@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import type { SDRPipelineStage } from "@/hooks/useSDRPipelineStages";
 
 // Icon map for dynamic resolution
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   Users, Search, Mail, MessageSquare, Calendar, Trophy, XCircle, Circle,
 };
 
@@ -32,10 +32,10 @@ interface LegacyStats {
 interface SDRPipelineViewProps {
   stats: LegacyStats;
   /** If provided, uses dynamic stages instead of hardcoded ones */
-  dynamicStages?: SDRPipelineStage[];
+  dynamicStages?: SDRPipelineStage[] | undefined;
   /** Override counts per stage key */
-  counts?: Record<string, number>;
-  onStageClick?: (stageKey: string) => void;
+  counts?: Record<string, number> | undefined;
+  onStageClick?: ((stageKey: string) => void) | undefined;
 }
 
 export function SDRPipelineView({ stats, dynamicStages, counts, onStageClick }: SDRPipelineViewProps) {
@@ -76,7 +76,7 @@ export function SDRPipelineView({ stats, dynamicStages, counts, onStageClick }: 
           const pct = Math.round((count / maxCount) * 100);
           const colorVal = getColorValue(stage.color);
           const Icon = ICON_MAP[stage.icon] || Circle;
-          const prevCount = i > 0 ? getCounts(resolvedStages[i - 1].key) : 0;
+          const prevCount = i > 0 ? getCounts(resolvedStages[i - 1]!.key) : 0;
           const passRate = i > 0 && prevCount > 0 ? ((count / prevCount) * 100).toFixed(0) : null;
 
           return (

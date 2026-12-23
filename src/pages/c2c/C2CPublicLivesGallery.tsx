@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -166,7 +166,7 @@ function PublicLiveGrid({
   lives: PublicLivestream[];
   isLoading: boolean;
   onCardClick: (live: PublicLivestream) => void;
-  emptyText?: string;
+  emptyText?: string | undefined;
 }) {
   if (isLoading) {
     return (
@@ -255,7 +255,7 @@ function PublicLivestreamCard({ livestream, onClick }: { livestream: PublicLives
 
           {isLive && (
             <div className="absolute bottom-3 right-3">
-              <Badge variant="secondary" className="bg-black/60 text-white border-0 gap-1 text-xs backdrop-blur-sm">
+              <Badge variant="secondary" className="bg-black/60 text-white border-0 gap-1 text-xs backdrop-blur-xs">
                 <Eye className="h-3 w-3" />
                 {livestream.viewer_count}
               </Badge>
@@ -273,10 +273,10 @@ function PublicLivestreamCard({ livestream, onClick }: { livestream: PublicLives
 
         <CardContent className="p-4">
           <div className="flex items-start gap-3">
-            <Avatar className="h-9 w-9 flex-shrink-0">
+            <Avatar className="h-9 w-9 shrink-0">
               {livestream.seller_avatar && <AvatarImage src={livestream.seller_avatar} />}
               <AvatarFallback className="text-xs bg-primary/10 text-primary font-bold">
-                {(livestream.seller_name || "V")[0].toUpperCase()}
+                {(livestream.seller_name || "V")[0]!.toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">

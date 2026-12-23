@@ -84,8 +84,8 @@ export interface VoiceScopeResult {
 export interface VoiceTimelinePhase {
   type: "phase" | "milestone";
   title: string;
-  duration?: number;
-  week?: number;
+  duration?: number | undefined;
+  week?: number | undefined;
   description: string;
 }
 
@@ -101,7 +101,7 @@ export interface VoiceConditionsResult {
 
 export interface VoiceReferencesResult {
   projects: Array<{ title: string; description: string }>;
-  testimonial: { quote: string; author: string; company: string; role?: string };
+  testimonial: { quote: string; author: string; company: string; role?: string | undefined };
   certifications: string[];
 }
 
@@ -116,10 +116,10 @@ interface VoiceProposalAssistantProps {
       unit_price: number;
     }>;
   };
-  onScopeGenerated?: (scope: VoiceScopeResult) => void;
-  onTimelineGenerated?: (timeline: VoiceTimelineResult) => void;
-  onConditionsGenerated?: (conditions: VoiceConditionsResult) => void;
-  onReferencesGenerated?: (references: VoiceReferencesResult) => void;
+  onScopeGenerated?: ((scope: VoiceScopeResult) => void) | undefined;
+  onTimelineGenerated?: ((timeline: VoiceTimelineResult) => void) | undefined;
+  onConditionsGenerated?: ((conditions: VoiceConditionsResult) => void) | undefined;
+  onReferencesGenerated?: ((references: VoiceReferencesResult) => void) | undefined;
 }
 
 export function VoiceProposalAssistant({
@@ -255,8 +255,8 @@ export function VoiceProposalAssistant({
   };
 
   const startSpeechRecognition = useCallback(() => {
-    const SpeechRecognitionAPI = (window as Window & { SpeechRecognition?: new () => SpeechRecognitionInstance; webkitSpeechRecognition?: new () => SpeechRecognitionInstance }).SpeechRecognition || 
-      (window as Window & { webkitSpeechRecognition?: new () => SpeechRecognitionInstance }).webkitSpeechRecognition;
+    const SpeechRecognitionAPI = (window as Window & { SpeechRecognition?: (new () => SpeechRecognitionInstance) | undefined; webkitSpeechRecognition?: (new () => SpeechRecognitionInstance) | undefined }).SpeechRecognition || 
+      (window as Window & { webkitSpeechRecognition?: (new () => SpeechRecognitionInstance) | undefined }).webkitSpeechRecognition;
     
     if (!SpeechRecognitionAPI) {
       toast.error("O seu browser não suporta reconhecimento de voz");
@@ -274,8 +274,8 @@ export function VoiceProposalAssistant({
 
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const result = event.results[i];
-        if (result.isFinal) {
-          finalTranscript += result[0].transcript;
+        if (result!.isFinal) {
+          finalTranscript += result![0]!.transcript;
         }
       }
 

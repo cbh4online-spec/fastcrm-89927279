@@ -105,7 +105,7 @@ export function WeeklyTargetsEditor({ open, onOpenChange }: Props) {
         }));
 
       if (inserts.length > 0) {
-        const { error } = await supabase.from("performance_targets").insert(inserts);
+        const { error } = await supabase.from("performance_targets").insert(inserts as never);
         if (error) throw error;
       }
 

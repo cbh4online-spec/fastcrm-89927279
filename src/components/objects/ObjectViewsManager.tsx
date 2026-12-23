@@ -14,7 +14,7 @@ interface Props {
   objectId: string;
   activeViewId: string | null;
   onSelectView: (view: CoreObjectView | null) => void;
-  onFiltersFromView?: (conditions: FilterCondition[]) => void;
+  onFiltersFromView?: ((conditions: FilterCondition[]) => void) | undefined;
 }
 
 function viewHasFilters(view: CoreObjectView): boolean {

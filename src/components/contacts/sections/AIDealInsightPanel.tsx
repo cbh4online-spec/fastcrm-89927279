@@ -23,8 +23,8 @@ import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 interface AIDealInsightPanelProps {
-  contactId?: string;
-  leadId?: string;
+  contactId?: string | undefined;
+  leadId?: string | undefined;
 }
 
 const TEMPERATURE_CONFIG = {
@@ -75,7 +75,7 @@ function ScoreBar({ label, value, icon: Icon, colorClass = "bg-primary" }: {
   label: string;
   value: number | null;
   icon: React.ElementType;
-  colorClass?: string;
+  colorClass?: string | undefined;
 }) {
   const pct = Math.round((value ?? 0) * 100);
   return (

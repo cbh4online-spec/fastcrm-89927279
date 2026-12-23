@@ -26,18 +26,18 @@ export interface ThrottleSettings {
 export interface ThrottleStatus {
   allowed: boolean;
   configured: boolean;
-  paused?: boolean;
-  paused_reason?: string | null;
+  paused?: boolean | undefined;
+  paused_reason?: string | null | undefined;
   sent_today: number;
-  error_today?: number;
+  error_today?: number | undefined;
   limit: number | null;
-  absolute_limit?: number;
-  min_interval?: number;
-  max_interval?: number;
+  absolute_limit?: number | undefined;
+  min_interval?: number | undefined;
+  max_interval?: number | undefined;
   wait_seconds: number;
-  reason?: string | null;
-  warmup_enabled?: boolean;
-  warmup_day?: number | null;
+  reason?: string | null | undefined;
+  warmup_enabled?: boolean | undefined;
+  warmup_day?: number | null | undefined;
 }
 
 export interface DailyCounter {
@@ -110,7 +110,7 @@ export function useUpsertThrottleSettings() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: Partial<ThrottleSettings> & { id?: string }) => {
+    mutationFn: async (input: Partial<ThrottleSettings> & { id?: string | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const payload = { ...input, workspace_id: currentWorkspace.id };
       const { data, error } = input.id
@@ -140,7 +140,7 @@ export function useUpsertThrottleSettings() {
 export function useTogglePause() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { id: string; paused: boolean; reason?: string | null }) => {
+    mutationFn: async (input: { id: string; paused: boolean; reason?: string | null | undefined }) => {
       const { error } = await (supabase as any)
         .from("whatsapp_throttle_settings")
         .update({

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { format, addDays, startOfDay } from 'date-fns';
 import { Loader2, AlertCircle, ArrowRight, ArrowLeft } from 'lucide-react';
@@ -34,7 +34,7 @@ interface BookingPageData {
   availability_id: string | null;
   require_phone: boolean;
   custom_message_label: string | null;
-  custom_fields: { id: string; label: string; type: string; required: boolean; placeholder?: string; options?: string[] }[];
+  custom_fields: { id: string; label: string; type: string; required: boolean; placeholder?: string | undefined; options?: string[] | undefined }[];
   host_user_ids: string[] | null;
 }
 
@@ -53,6 +53,15 @@ const stepAnim = {
   exit: { opacity: 0, x: -24 },
   transition: { duration: 0.3, ease: 'easeInOut' as const },
 };
+
+/** Instante exato (UTC) da hora escolhida, tal como o cliente a vê no ecrã. */
+function slotInstantIso(day: Date, slot: string): string | null {
+  const [h, m] = slot.split(':').map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+  const at = new Date(day);
+  at.setHours(h!, m, 0, 0);
+  return Number.isNaN(at.getTime()) ? null : at.toISOString();
+}
 
 export default function PublicBookingPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -148,7 +157,26 @@ export default function PublicBookingPage() {
   useEffect(() => {
     if (!selectedDate || !page) return;
     setLoadingSlots(true);
+    // Períodos ocupados no Google Calendar do anfitrião, lidos em direto pelo servidor. Se o
+    // Google não responder, a página continua só com os eventos do FastCRM.
+    async function fetchGoogleBusy(): Promise<{ start_time: string; end_time: string }[]> {
+      try {
+        const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+        const res = await fetch(`https://${projectId}.supabase.co/functions/v1/public-booking`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'busy', booking_page_id: page!.id, date: format(selectedDate!, 'yyyy-MM-dd') }),
+        });
+        if (!res.ok) return [];
+        const result = await res.json();
+        return Array.isArray(result?.busy) ? result.busy : [];
+      } catch {
+        return [];
+      }
+    }
+    let cancelled = false;
     async function fetchEvents() {
+      const googleBusyPromise = fetchGoogleBusy();
       const dayStart = startOfDay(selectedDate!);
       const dayEnd = addDays(dayStart, 1);
 
@@ -173,7 +201,9 @@ export default function PublicBookingPage() {
           .in('calendar_id', calendarIds)
           .gte('start_time', dayStart.toISOString())
           .lt('start_time', dayEnd.toISOString());
-        setExistingEvents(data || []);
+        const googleBusy = await googleBusyPromise;
+        if (cancelled) return;
+        setExistingEvents([...(data || []), ...googleBusy]);
       } else {
         // Single calendar mode
         const { data } = await supabase
@@ -182,11 +212,14 @@ export default function PublicBookingPage() {
           .eq('calendar_id', page!.calendar_id)
           .gte('start_time', dayStart.toISOString())
           .lt('start_time', dayEnd.toISOString());
-        setExistingEvents(data || []);
+        const googleBusy = await googleBusyPromise;
+        if (cancelled) return;
+        setExistingEvents([...(data || []), ...googleBusy]);
       }
       setLoadingSlots(false);
     }
     fetchEvents();
+    return () => { cancelled = true; };
   }, [selectedDate, page]);
 
   // Save lead
@@ -244,6 +277,7 @@ export default function PublicBookingPage() {
           lead_id: resolvedLeadId,
           date: format(selectedDate, 'yyyy-MM-dd'),
           start_time: selectedSlot,
+          start_iso: slotInstantIso(selectedDate, selectedSlot),
           guest_name: guestName,
           guest_email: guestEmail,
           guest_phone: guestPhone || null,
@@ -347,7 +381,7 @@ export default function PublicBookingPage() {
 
           {/* ── Right: Booking Card ── */}
           <div>
-            <Card className="rounded-2xl border-border/40 shadow-xl overflow-hidden bg-card/80 backdrop-blur-sm">
+            <Card className="rounded-2xl border-border/40 shadow-xl overflow-hidden bg-card/80 backdrop-blur-xs">
               {/* Card header with stepper */}
               <div className="px-6 pt-6 pb-4 border-b border-border/30">
                 <BookingStepProgress current={step} brandColor={page.brand_color} />

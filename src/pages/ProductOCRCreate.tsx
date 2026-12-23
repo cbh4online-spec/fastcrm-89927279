@@ -29,7 +29,7 @@ import {
   type SalesSupportData,
 } from "@/components/products/ocr/types";
 import { buildSpecsFromStructured } from "@/components/products/ocr/buildSpecsFromStructured";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { useCreditWallet } from "@/hooks/useCreditWallet";
 import { triggerNoCreditsDialog } from "@/hooks/useNoCreditsDialog";
 
@@ -129,11 +129,11 @@ export default function ProductOCRCreate() {
         setStructured(data.ocr_structured_data as unknown as OCRStructuredData);
       }
       const ws = (data.wizard_state ?? null) as null | {
-        step?: number;
-        sheet?: ProductSheetData;
-        content?: ProductContentData;
-        sales?: SalesSupportData;
-        structured?: OCRStructuredData;
+        step?: number | undefined;
+        sheet?: ProductSheetData | undefined;
+        content?: ProductContentData | undefined;
+        sales?: SalesSupportData | undefined;
+        structured?: OCRStructuredData | undefined;
       };
       if (ws) {
         if (ws.sheet) setSheet(normalizeDraftSheet(ws.sheet));
@@ -179,7 +179,7 @@ export default function ProductOCRCreate() {
         .limit(1)
         .maybeSingle();
       if (cancelled || !data) return;
-      const ws = data.wizard_state as { step?: number } | null;
+      const ws = data.wizard_state as { step?: number | undefined } | null;
       const stepNum = ws?.step ?? 1;
       const when = data.wizard_last_saved_at
         ? formatDistanceToNow(new Date(data.wizard_last_saved_at), { locale: pt, addSuffix: true })

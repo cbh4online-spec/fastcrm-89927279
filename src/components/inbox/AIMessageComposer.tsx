@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useImperativeHandle, forwardRef, useCallback } from "react";
+import { useState, useRef, useEffect, useImperativeHandle, forwardRef, useCallback, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -22,6 +22,9 @@ import {
   Languages,
   CheckSquare,
   Zap,
+  Paperclip,
+  Reply,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -35,25 +38,38 @@ import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useCannedShortcut } from "@/hooks/useCannedShortcut";
 import { useAuth } from "@/contexts/AuthContext";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Settings2 } from "lucide-react";
 import { VoiceNoteRecorder } from "./VoiceNoteRecorder";
 import { ConversationSendProductButton } from "./ConversationSendProductButton";
 import { InsertBookingLinkButton } from "./InsertBookingLinkButton";
 import { appendToDraft, getDraft, onComposerInsert, setDraft } from "@/lib/inbox/composerBridge";
+import { clearPendingTemplate, getPendingTemplate, subscribePendingTemplate } from "@/lib/inbox/pendingTemplate";
+import { useCommunicationTemplates } from "@/hooks/useCommunicationTemplates";
+import { WhatsAppAttachmentTray } from "./WhatsAppAttachmentTray";
+import { useWhatsAppAttachmentSender } from "@/hooks/useWhatsAppAttachmentSender";
+import { ScheduleSendPopover } from "@/components/inbox/ScheduleSendPopover";
+import { QuotedMessage } from "@/components/inbox/QuotedMessage";
+import { addAttachments, type PendingAttachment } from "@/lib/whatsapp/attachmentSend";
+import { WA_ATTACHMENT_ACCEPT, WA_ATTACHMENT_MAX_FILES } from "../../../supabase/functions/_shared/whatsappAttachments";
 
 interface AIMessageComposerProps {
   conversationId: string;
   messages: Message[];
-  leadData?: LeadData;
-  opportunityData?: OpportunityData;
+  leadData?: LeadData | undefined;
+  opportunityData?: OpportunityData | undefined;
   channel: string;
   templateContext: VariableContext;
   /** Devolve false (ou lança erro) quando a mensagem não foi enviada, para o rascunho ser mantido. */
   onSend: (message: string) => Promise<boolean | void>;
-  onSendAndResolve?: (message: string) => Promise<boolean | void>;
-  isSending?: boolean;
-  disabled?: boolean;
+  onSendAndResolve?: ((message: string) => Promise<boolean | void>) | undefined;
+  /** Agendar a saída da mensagem (só texto). Devolve true quando ficou agendada. */
+  onSchedule?: ((message: string, scheduledAtIso: string) => Promise<boolean>) | undefined;
+  /** Mensagem a que se está a responder (citada por cima da caixa de escrita). */
+  replyTo?: { author: string; preview: string } | null | undefined;
+  onCancelReply?: (() => void) | undefined;
+  isSending?: boolean | undefined;
+  disabled?: boolean | undefined;
 }
 
 export interface AIMessageComposerRef {
@@ -62,7 +78,7 @@ export interface AIMessageComposerRef {
 }
 
 export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageComposerProps>(
-  ({ conversationId, messages, leadData, opportunityData, channel, templateContext, onSend, onSendAndResolve, isSending, disabled }, ref) => {
+  ({ conversationId, messages, leadData, opportunityData, channel, templateContext, onSend, onSendAndResolve, onSchedule, replyTo, onCancelReply, isSending, disabled }, ref) => {
     // O rascunho pertence à conversa: guarda-se por conversa e repõe-se ao voltar a ela.
     const [message, setMessageState] = useState(() => getDraft(conversationId));
     const setMessage = useCallback(
@@ -84,6 +100,55 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
     const [showTemplateDialog, setShowTemplateDialog] = useState(false);
     const [templateToCreate, setTemplateToCreate] = useState<CommunicationTemplate | null>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+    // Anexos (só WhatsApp): imagens, vídeos e PDF enviados como media pelo fornecedor do workspace.
+    const supportsAttachments = channel === "whatsapp";
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
+    const [attachmentsBusy, setAttachmentsBusy] = useState(false);
+    const attachmentsRef = useRef<PendingAttachment[]>([]);
+    attachmentsRef.current = attachments;
+    const revokePreview = (item: PendingAttachment) => {
+      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+    };
+    // Os anexos pertencem à conversa: ao mudar de conversa (ou sair) são descartados.
+    useEffect(() => {
+      return () => {
+        attachmentsRef.current.forEach(revokePreview);
+        setAttachments([]);
+      };
+    }, [conversationId]);
+    const pendingAttachments = attachments.filter((a) => a.status !== "sent");
+    const hasPendingAttachments = pendingAttachments.length > 0;
+    const sendTextForAttachments = useCallback(async (text: string) => {
+      try {
+        return (await onSend(text)) !== false;
+      } catch {
+        return false;
+      }
+    }, [onSend]);
+    const sendAttachments = useWhatsAppAttachmentSender(conversationId, sendTextForAttachments);
+
+    const handleFilesChosen = (list: FileList | null) => {
+      const files = Array.from(list ?? []);
+      if (!files.length) return;
+      const { next, rejected } = addAttachments(
+        attachmentsRef.current,
+        files,
+        () => crypto.randomUUID(),
+        (file, kind) => (kind === "document" ? null : URL.createObjectURL(file)),
+      );
+      setAttachments(next);
+      rejected.forEach((r) => toast.error(`${r.name}: ${r.message}`));
+    };
+
+    const removeAttachment = (id: string) => {
+      setAttachments((prev) => {
+        const item = prev.find((a) => a.id === id);
+        if (item) revokePreview(item);
+        return prev.filter((a) => a.id !== id);
+      });
+    };
     
     const { isLoading, suggestReplies, modifyReply } = useInboxAI();
     const { trackConversationReplied, trackAISuggestionGenerated, trackAISuggestionAccepted, trackAISuggestionRejected } = useCRMAnalytics();
@@ -91,6 +156,15 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
     const aiSuggestionUsed = useRef(false);
     const aiUsedInReply = useRef(false);
     const templateUsedInReply = useRef(false);
+
+    // Modelo trazido da página de modelos («Usar agora»): fica como oferta nesta conversa e só é
+    // preenchido quando o utilizador carrega em «Usar nesta conversa».
+    const pendingTemplateId = useSyncExternalStore(subscribePendingTemplate, getPendingTemplate, getPendingTemplate);
+    const { data: activeCommTemplates } = useCommunicationTemplates({ isActive: true });
+    const pendingTemplate = pendingTemplateId ? activeCommTemplates?.find((t) => t.id === pendingTemplateId) ?? null : null;
+    const [templateToOpenId, setTemplateToOpenId] = useState<string | null>(null);
+    // Um pedido feito numa conversa não passa para a seguinte.
+    useEffect(() => setTemplateToOpenId(null), [conversationId]);
 
     const { user } = useAuth();
     const agentName =
@@ -220,7 +294,39 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
       textareaRef.current?.focus();
     };
 
+    const handleSendWithAttachments = async () => {
+      if (attachmentsBusy || isSending || disabled) return;
+      setAttachmentsBusy(true);
+      try {
+        const result = await sendAttachments(pendingAttachments, message, (id, patch) =>
+          setAttachments((prev) => prev.map((a) => (a.id === id ? { ...a, ...patch } : a))),
+        );
+        if (result.textDelivered) setMessage("");
+        // Os enviados saem da lista (já aparecem na conversa); os que falharam ficam com o motivo.
+        setAttachments((prev) => {
+          prev.filter((a) => a.status === "sent").forEach(revokePreview);
+          return prev.filter((a) => a.status !== "sent");
+        });
+        if (result.failed > 0) {
+          toast.error(
+            result.failed === 1 ? "1 anexo não foi enviado" : `${result.failed} anexos não foram enviados`,
+            { description: "Veja o motivo junto do ficheiro. Pode tentar de novo ou removê-lo." },
+          );
+        } else if (result.sent > 0) {
+          toast.success(result.sent === 1 ? "Anexo enviado" : `${result.sent} anexos enviados`);
+        } else if (!result.textDelivered) {
+          toast.error("A mensagem não foi enviada; os anexos ficaram por enviar.");
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Falha ao enviar os anexos");
+      } finally {
+        setAttachmentsBusy(false);
+        requestAnimationFrame(() => textareaRef.current?.focus());
+      }
+    };
+
     const handleSend = async () => {
+      if (supportsAttachments && hasPendingAttachments) return handleSendWithAttachments();
       if (!message.trim() || isSending || disabled) return;
       trackConversationReplied({
         response_time_minutes: 0,
@@ -249,6 +355,8 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
     };
 
     const handleSendAndResolve = () => {
+      // Com anexos, envia-os primeiro; a conversa só se resolve depois, à mão.
+      if (supportsAttachments && hasPendingAttachments) return void handleSendWithAttachments();
       if (!onSendAndResolve || !message.trim() || isSending || disabled) return;
       void runSend(() => onSendAndResolve(message.trim()));
     };
@@ -275,7 +383,7 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
         empathetic: "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300",
         professional: "bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300",
       };
-      return colors[tone] || colors.professional;
+      return colors[tone] || colors["professional"];
     };
 
     const getChannelLabel = (ch: string) => {
@@ -292,6 +400,36 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
 
     return (
       <div className="p-3 border-t border-border bg-card space-y-2 max-h-[50vh] flex flex-col">
+        {/* Modelo trazido da página de modelos: oferta explícita, nunca inserção automática */}
+        {pendingTemplateId && activeCommTemplates && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs"
+          >
+            <span className="min-w-0 break-words">
+              {pendingTemplate
+                ? <>Modelo <strong>«{pendingTemplate.name}»</strong> pronto a usar. Só é preenchido se o escolher aqui.</>
+                : "O modelo escolhido já não está disponível (inativo ou eliminado)."}
+            </span>
+            <span className="flex items-center gap-1.5">
+              {pendingTemplate && (
+                <Button
+                  size="sm"
+                  className="h-7 text-xs"
+                  onClick={() => {
+                    setTemplateToOpenId(pendingTemplate.id);
+                    clearPendingTemplate();
+                  }}
+                >
+                  Usar nesta conversa
+                </Button>
+              )}
+              <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => clearPendingTemplate()}>
+                Dispensar
+              </Button>
+            </span>
+          </div>
+        )}
         {/* AI toggle header */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-1.5">
@@ -346,8 +484,9 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
           <div className="flex items-center gap-1.5">
           <InsertBookingLinkButton
             disabled={disabled}
-            onInsert={(url) => {
-              setMessage(appendToDraft(message, url));
+            onInsert={(url, invite) => {
+              // Caixa vazia: o link vai com uma mensagem. Com texto já escrito, junta só o link.
+              setMessage(appendToDraft(message, message.trim() ? url : invite));
               textareaRef.current?.focus();
             }}
           />
@@ -358,6 +497,8 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
             leadData={leadData}
             opportunityData={opportunityData}
             onApply={handleTemplateApply}
+            templateToOpenId={templateToOpenId}
+            onTemplateOpened={() => setTemplateToOpenId(null)}
             trigger={
               <Button variant="outline" size="sm" className="h-7 text-xs gap-1">
                 <FileText className="w-3 h-3" />
@@ -462,7 +603,7 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
 
         {/* AI Suggestions Panel */}
         {showAIPanel && (
-          <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-3 flex-shrink overflow-y-auto max-h-48">
+          <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-3 shrink overflow-y-auto max-h-48">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-primary" />
@@ -545,6 +686,23 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
           </div>
         )}
 
+        {replyTo && (
+          <div className="mb-2 flex items-start gap-2 rounded-md border bg-muted/40 px-3 py-2" role="status">
+            <Reply className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <div className="flex-1 min-w-0">
+              <p className="text-[11px] text-muted-foreground">A responder a</p>
+              <QuotedMessage author={replyTo.author} preview={replyTo.preview} />
+            </div>
+            <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onCancelReply} aria-label="Retirar citação" title="Retirar citação">
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+        )}
+
+        {supportsAttachments && (
+          <WhatsAppAttachmentTray items={attachments} onRemove={removeAttachment} />
+        )}
+
         {/* Message Input */}
         <div className="flex gap-2 relative">
           <Textarea
@@ -625,6 +783,41 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
           )}
           <div className="flex flex-col gap-1 items-stretch">
             <div className="flex items-center gap-1">
+              {supportsAttachments && (
+                <>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    accept={WA_ATTACHMENT_ACCEPT}
+                    className="hidden"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    onChange={(e) => {
+                      handleFilesChosen(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={disabled || isSending || attachmentsBusy || pendingAttachments.length >= WA_ATTACHMENT_MAX_FILES}
+                        aria-label="Anexar ficheiros"
+                      >
+                        <Paperclip className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Anexar imagem (JPEG/PNG até 5 MB), vídeo (MP4/3GP até 16 MB) ou PDF (até 15 MB), até {WA_ATTACHMENT_MAX_FILES}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </>
+              )}
               <ConversationSendProductButton
                 conversationId={conversationId}
                 channel={channel}
@@ -635,12 +828,25 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
                 channel={channel}
                 disabled={disabled || isSending}
               />
+              {onSchedule && (
+                <ScheduleSendPopover
+                  message={message}
+                  disabled={disabled || isSending || attachmentsBusy || hasPendingAttachments}
+                  disabledReason={hasPendingAttachments ? "Só é possível agendar mensagens de texto, sem anexos." : undefined}
+                  onSchedule={async (text, iso) => {
+                    const ok = await onSchedule(text, iso);
+                    if (ok) setMessage("");
+                    return ok;
+                  }}
+                />
+              )}
               <Button
                 onClick={handleSend}
-                disabled={!message.trim() || isSending || disabled}
+                disabled={(!message.trim() && !(supportsAttachments && hasPendingAttachments)) || isSending || disabled || attachmentsBusy}
                 className="h-9 px-4"
+                aria-label={hasPendingAttachments ? "Enviar com anexos" : "Enviar"}
               >
-                {isSending ? (
+                {isSending || attachmentsBusy ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   <Send className="w-4 h-4" />

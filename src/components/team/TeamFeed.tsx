@@ -65,7 +65,7 @@ const postTypeConfig: Record<TeamFeedPost['post_type'], {
 const reactionEmojis = ['👍', '❤️', '🎉', '🚀', '💡'];
 
 interface TeamFeedProps {
-  className?: string;
+  className?: string | undefined;
 }
 
 export function TeamFeed({ className }: TeamFeedProps) {
@@ -114,7 +114,7 @@ export function TeamFeed({ className }: TeamFeedProps) {
 
 interface FeedPostCardProps {
   post: TeamFeedPost;
-  currentUserId?: string;
+  currentUserId?: string | undefined;
   onReaction: (postId: string, emoji: string) => void;
   onComment: (postId: string, content: string) => Promise<boolean>;
 }

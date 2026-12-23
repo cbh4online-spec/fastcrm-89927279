@@ -17,8 +17,8 @@ interface PopupRule {
 }
 
 interface Props {
-  workspaceId?: string;
-  currentPage?: string;
+  workspaceId?: string | undefined;
+  currentPage?: string | undefined;
 }
 
 const SESSION_KEY = "smart_popup_shown";
@@ -44,7 +44,7 @@ export function SmartPopupEngine({ workspaceId, currentPage }: Props) {
   const [submitted, setSubmitted] = useState(false);
   const startTime = useRef(Date.now());
   const scrollRef = useRef(0);
-  const inactivityTimer = useRef<ReturnType<typeof setTimeout>>();
+  const inactivityTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { triggered: exitIntent } = useExitIntent();
 
   // Fetch rules
@@ -123,13 +123,13 @@ export function SmartPopupEngine({ workspaceId, currentPage }: Props) {
     const resetTimer = () => {
       if (inactivityTimer.current) clearTimeout(inactivityTimer.current);
       const rule = inactivityRules[0];
-      const seconds = rule.trigger_value?.seconds || 30;
+      const seconds = rule!.trigger_value?.seconds || 30;
       inactivityTimer.current = setTimeout(() => {
         if (!activePopup && !dismissed) {
           const shown = getShownPopups();
-          if ((shown[rule.id] || 0) < (rule.max_shows_per_session || 1)) {
-            setActivePopup(rule);
-            markShown(rule.id);
+          if ((shown[rule!.id] || 0) < (rule!.max_shows_per_session || 1)) {
+            setActivePopup(rule!);
+            markShown(rule!.id);
           }
         }
       }, seconds * 1000);

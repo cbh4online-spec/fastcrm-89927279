@@ -1,4 +1,4 @@
-export interface LeadKpiRow { ai_temperature?: string | null; estimated_value?: number | string | null; last_contact_at?: string | null; lead_score?: number | null }
+export interface LeadKpiRow { ai_temperature?: string | null | undefined; estimated_value?: number | string | null | undefined; last_contact_at?: string | null | undefined; lead_score?: number | null | undefined }
 /** KPIs calculados sobre as linhas recebidas (a página atual); o âmbito é mostrado ao utilizador. */
 export function computeLeadPageKpis(rows: LeadKpiRow[], now = Date.now()) {
   let hot = 0, pipeline = 0, stale = 0, scored = 0, scoreSum = 0;

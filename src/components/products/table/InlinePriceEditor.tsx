@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 
 interface InlinePriceEditorProps {
   value: number;
-  currency?: string;
+  currency?: string | undefined;
   onSave: (newValue: number) => void;
   formatCurrency: (value: number, currency?: string) => string;
 }
@@ -38,7 +38,7 @@ export function InlinePriceEditor({ value, currency = "EUR", onSave, formatCurre
         type="button"
         onClick={startEdit}
         onFocus={startEdit}
-        className="cursor-text hover:bg-muted hover:ring-1 hover:ring-border px-1 -mx-1 rounded transition-all"
+        className="cursor-text hover:bg-muted hover:ring-1 hover:ring-border px-1 -mx-1 rounded-xs transition-all"
         title="Clique para editar"
       >
         {formatCurrency(value, currency)}

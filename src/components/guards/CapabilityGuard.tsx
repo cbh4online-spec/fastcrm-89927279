@@ -6,7 +6,7 @@ import type { Capability } from "@/lib/permissions/capabilities";
 interface CapabilityGuardProps {
   need: Capability;
   children: ReactNode;
-  fallback?: ReactNode;
+  fallback?: ReactNode | undefined;
 }
 
 /**

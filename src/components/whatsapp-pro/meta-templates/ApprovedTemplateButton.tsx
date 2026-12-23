@@ -8,7 +8,7 @@ import { callMetaTemplates, CATEGORY_LABEL, type ListResult, type MetaTemplateRo
 import { SendTemplateDialog } from "./SendTemplateDialog";
 
 /** Botão «Usar modelo aprovado» para escrever fora das 24 h pela linha oficial. */
-export function ApprovedTemplateButton({ phone, contactId = null }: { phone: string; contactId?: string | null }) {
+export function ApprovedTemplateButton({ phone, contactId = null }: { phone: string; contactId?: string | null | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const wid = currentWorkspace?.id;
   const [chosen, setChosen] = useState<MetaTemplateRow | null>(null);

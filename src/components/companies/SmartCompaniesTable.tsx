@@ -147,7 +147,7 @@ export function SmartCompaniesTable() {
   const syncTags = useSyncLeadTagsToWorkspace();
   const { currentWorkspace } = useWorkspace();
 
-  const handleSaveFinancing = useCallback(async (companyId: string, patch: { plafond?: number | null; rating?: string | null; documentation_status?: string | null; documentation_notes?: string | null }) => {
+  const handleSaveFinancing = useCallback(async (companyId: string, patch: { plafond?: number | null | undefined; rating?: string | null | undefined; documentation_status?: string | null | undefined; documentation_notes?: string | null | undefined }) => {
     if (!currentWorkspace) { toast.error("Sem workspace ativo"); return; }
     // Optimistic UI
     setFinancingMap(prev => {

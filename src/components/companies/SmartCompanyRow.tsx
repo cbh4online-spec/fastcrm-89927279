@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, memo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { stickyCheckboxStyles, stickyNameStyles } from "@/components/common/StickyTable";
 import { Badge } from "@/components/ui/badge";
@@ -54,11 +54,11 @@ interface SmartCompanyRowProps {
   isSelected: boolean;
   onToggleSelect: () => void;
   onAnalyze: () => void;
-  isAnalyzing?: boolean;
+  isAnalyzing?: boolean | undefined;
   columnOrder: string[];
-  onUpdate?: (entityId: string, field: string, value: unknown) => void;
-  financing?: { plafond: number | null; rating: string | null; documentation_status?: string | null; documentation_notes?: string | null };
-  onSaveFinancing?: (companyId: string, patch: { plafond?: number | null; rating?: string | null; documentation_status?: string | null; documentation_notes?: string | null }) => void;
+  onUpdate?: ((entityId: string, field: string, value: unknown) => void) | undefined;
+  financing?: { plafond: number | null; rating: string | null; documentation_status?: string | null | undefined; documentation_notes?: string | null | undefined } | undefined;
+  onSaveFinancing?: ((companyId: string, patch: { plafond?: number | null | undefined; rating?: string | null | undefined; documentation_status?: string | null | undefined; documentation_notes?: string | null | undefined }) => void) | undefined;
 }
 
 const sourceColors: Record<string, string> = {
@@ -80,7 +80,7 @@ const nextActionIcons: Record<NextActionType, React.ReactNode> = {
   research: <Globe className="w-3 h-3" />,
 };
 
-function EditableText({ field, value, entityId, onUpdate, children }: { field: string; value: string | null | undefined; entityId: string; onUpdate?: (entityId: string, field: string, value: unknown) => void; children: React.ReactNode }) {
+function EditableText({ field, value, entityId, onUpdate, children }: { field: string; value: string | null | undefined; entityId: string; onUpdate?: ((entityId: string, field: string, value: unknown) => void) | undefined; children: React.ReactNode }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value || "");
   const ref = useRef<HTMLInputElement>(null);
@@ -89,12 +89,12 @@ function EditableText({ field, value, entityId, onUpdate, children }: { field: s
   if (editing) {
     return (
       <div onClick={e => e.stopPropagation()}>
-        <input ref={ref} className="h-7 w-full min-w-[100px] rounded border border-primary/30 bg-background px-2 text-xs outline-none focus:ring-1 focus:ring-primary/50" value={draft} onChange={e => setDraft(e.target.value)} onBlur={() => { setEditing(false); if (draft !== (value || "")) onUpdate(entityId, field, draft || null); }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); (e.target as HTMLInputElement).blur(); } if (e.key === "Escape") { setEditing(false); setDraft(value || ""); } }} />
+        <input ref={ref} className="h-7 w-full min-w-[100px] rounded-xs border border-primary/30 bg-background px-2 text-xs outline-hidden focus:ring-1 focus:ring-primary/50" value={draft} onChange={e => setDraft(e.target.value)} onBlur={() => { setEditing(false); if (draft !== (value || "")) onUpdate(entityId, field, draft || null); }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); (e.target as HTMLInputElement).blur(); } if (e.key === "Escape") { setEditing(false); setDraft(value || ""); } }} />
       </div>
     );
   }
   return (
-    <div className="group/ec cursor-pointer inline-flex items-center gap-1 rounded px-1 -mx-1 hover:bg-muted/60 transition-colors min-h-[28px]" onClick={e => { e.stopPropagation(); setDraft(value || ""); setEditing(true); }} title="Clique para editar">
+    <div className="group/ec cursor-pointer inline-flex items-center gap-1 rounded-xs px-1 -mx-1 hover:bg-muted/60 transition-colors min-h-[28px]" onClick={e => { e.stopPropagation(); setDraft(value || ""); setEditing(true); }} title="Clique para editar">
       {children}
       <Pencil className="h-3 w-3 text-muted-foreground/30 opacity-0 group-hover/ec:opacity-100 transition-opacity shrink-0" />
     </div>
@@ -149,10 +149,10 @@ export const SmartCompanyRow = memo(function SmartCompanyRow({
   };
 
   const initials = company.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2);
-  const tempConfig = temperatureConfig[company.ai_temperature] || temperatureConfig.cold;
+  const tempConfig = temperatureConfig[company.ai_temperature] || temperatureConfig["cold"];
   const typeConfig = companyTypeLabels[company.ai_company_type || "unknown"];
   const sourceKey = company.source?.toLowerCase() || "website";
-  const sourceColor = sourceColors[sourceKey] || sourceColors.website;
+  const sourceColor = sourceColors[sourceKey] || sourceColors["website"];
 
   const formatSLA = () => {
     if (company.hoursSinceLastContact === null) return "—";
@@ -220,8 +220,8 @@ export const SmartCompanyRow = memo(function SmartCompanyRow({
     temperature: () => (
       <TableCell key="temperature">
         <TooltipProvider><Tooltip><TooltipTrigger asChild>
-          <div className={cn("inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium", tempConfig.bg, tempConfig.color)}>
-            <span>{tempConfig.emoji}</span><span>{tempConfig.label}</span>
+          <div className={cn("inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium", tempConfig!.bg, tempConfig!.color)}>
+            <span>{tempConfig!.emoji}</span><span>{tempConfig!.label}</span>
           </div>
         </TooltipTrigger><TooltipContent><p className="text-xs">{t("tempAutoClassification")}</p></TooltipContent></Tooltip></TooltipProvider>
       </TableCell>
@@ -239,7 +239,7 @@ export const SmartCompanyRow = memo(function SmartCompanyRow({
       </TableCell>
     ),
     type: () => (
-      <TableCell key="type"><Badge variant="outline" className={cn("text-xs", typeConfig.color)}><Building2 className="w-3 h-3 mr-1" />{typeConfig.label}</Badge></TableCell>
+      <TableCell key="type"><Badge variant="outline" className={cn("text-xs", typeConfig!.color)}><Building2 className="w-3 h-3 mr-1" />{typeConfig!.label}</Badge></TableCell>
     ),
     next_action: () => (
       <TableCell key="next_action">
@@ -320,7 +320,7 @@ export const SmartCompanyRow = memo(function SmartCompanyRow({
         {company.ai_insight ? (
           <TooltipProvider><Tooltip><TooltipTrigger asChild>
             <div className="flex items-center gap-1 text-xs text-muted-foreground max-w-[180px]">
-              <Sparkles className="w-3 h-3 text-primary flex-shrink-0" />
+              <Sparkles className="w-3 h-3 text-primary shrink-0" />
               <span className="truncate">{company.ai_insight}</span>
             </div>
           </TooltipTrigger><TooltipContent>
@@ -389,7 +389,7 @@ export const SmartCompanyRow = memo(function SmartCompanyRow({
                     ref={plafondRef}
                     type="number"
                     inputMode="decimal"
-                    className="h-7 w-32 rounded border border-primary/40 bg-background px-2 text-right text-xs outline-none focus:ring-1 focus:ring-primary/50"
+                    className="h-7 w-32 rounded-xs border border-primary/40 bg-background px-2 text-right text-xs outline-hidden focus:ring-1 focus:ring-primary/50"
                     value={plafondDraft}
                     onChange={e => setPlafondDraft(e.target.value)}
                     onBlur={commitPlafond}
@@ -401,7 +401,7 @@ export const SmartCompanyRow = memo(function SmartCompanyRow({
                 </div>
               ) : (
                 <div
-                  className={cn("group/ec inline-flex items-center gap-1 rounded px-1 -mx-1 min-h-[24px]", canEdit && "cursor-pointer hover:bg-muted/60 transition-colors")}
+                  className={cn("group/ec inline-flex items-center gap-1 rounded-xs px-1 -mx-1 min-h-[24px]", canEdit && "cursor-pointer hover:bg-muted/60 transition-colors")}
                   onClick={e => {
                     if (!canEdit) return;
                     e.stopPropagation();
@@ -446,7 +446,7 @@ export const SmartCompanyRow = memo(function SmartCompanyRow({
                   <input
                     ref={notesRef}
                     type="text"
-                    className="h-6 w-full rounded border border-primary/40 bg-background px-2 text-xs outline-none focus:ring-1 focus:ring-primary/50"
+                    className="h-6 w-full rounded-xs border border-primary/40 bg-background px-2 text-xs outline-hidden focus:ring-1 focus:ring-primary/50"
                     value={notesDraft}
                     onChange={e => setNotesDraft(e.target.value)}
                     onBlur={commitNotes}
@@ -503,18 +503,18 @@ export const SmartCompanyRow = memo(function SmartCompanyRow({
           {canEdit ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild onClick={e => e.stopPropagation()}>
-                <button className="inline-flex items-center justify-center min-w-[28px] h-6 rounded border text-xs font-semibold hover:opacity-80 transition-opacity cursor-pointer">
+                <button className="inline-flex items-center justify-center min-w-[28px] h-6 rounded-xs border text-xs font-semibold hover:opacity-80 transition-opacity cursor-pointer">
                   {r ? (
-                    <span className={cn("inline-flex items-center justify-center w-7 h-6 rounded border text-xs font-semibold", cls[r] || "bg-muted text-muted-foreground")}>{r}</span>
+                    <span className={cn("inline-flex items-center justify-center w-7 h-6 rounded-xs border text-xs font-semibold", cls[r] || "bg-muted text-muted-foreground")}>{r}</span>
                   ) : (
-                    <span className="text-xs text-muted-foreground border border-dashed border-muted-foreground/30 rounded px-2 py-0.5">—</span>
+                    <span className="text-xs text-muted-foreground border border-dashed border-muted-foreground/30 rounded-xs px-2 py-0.5">—</span>
                   )}
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" onClick={e => e.stopPropagation()}>
                 {(["A","B","C","D"] as const).map(opt => (
                   <DropdownMenuItem key={opt} onClick={() => { if (opt !== r) onSaveFinancing?.(company.id, { rating: opt }); }}>
-                    <span className={cn("inline-flex items-center justify-center w-7 h-6 rounded border text-xs font-semibold mr-2", cls[opt])}>{opt}</span>
+                    <span className={cn("inline-flex items-center justify-center w-7 h-6 rounded-xs border text-xs font-semibold mr-2", cls[opt])}>{opt}</span>
                     Rating {opt}
                   </DropdownMenuItem>
                 ))}
@@ -529,7 +529,7 @@ export const SmartCompanyRow = memo(function SmartCompanyRow({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : r ? (
-            <span className={cn("inline-flex items-center justify-center w-7 h-6 rounded border text-xs font-semibold", cls[r] || "bg-muted text-muted-foreground")}>{r}</span>
+            <span className={cn("inline-flex items-center justify-center w-7 h-6 rounded-xs border text-xs font-semibold", cls[r] || "bg-muted text-muted-foreground")}>{r}</span>
           ) : <span className="text-xs text-muted-foreground">—</span>}
         </TableCell>
       );
@@ -561,12 +561,12 @@ export const SmartCompanyRow = memo(function SmartCompanyRow({
         weak: { label: "Fraco", color: "text-muted-foreground", bg: "bg-muted" },
         none: { label: "Nenhum", color: "text-muted-foreground", bg: "bg-muted" },
       };
-      const cfg = signalConfig[company.buying_signal || "none"] || signalConfig.none;
+      const cfg = signalConfig[company.buying_signal || "none"] || signalConfig["none"];
       return (
         <TableCell key="buying_signal">
           {company.buying_signal ? (
-            <div className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium", cfg.bg, cfg.color)}>
-              <Signal className="w-3 h-3" />{cfg.label}
+            <div className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium", cfg!.bg, cfg!.color)}>
+              <Signal className="w-3 h-3" />{cfg!.label}
             </div>
           ) : <span className="text-xs text-muted-foreground">—</span>}
         </TableCell>

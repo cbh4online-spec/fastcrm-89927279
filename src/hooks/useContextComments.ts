@@ -12,8 +12,8 @@ export interface ContextBlockComment {
   created_at: string;
   updated_at: string;
   // joined
-  user_name?: string;
-  user_avatar?: string;
+  user_name?: string | undefined;
+  user_avatar?: string | undefined;
 }
 
 export function useContextComments(blockId: string | undefined) {

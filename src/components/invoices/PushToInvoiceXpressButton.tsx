@@ -40,9 +40,9 @@ interface Props {
   invoiceId: string;
   externalProvider: string | null | undefined;
   externalUrl: string | null | undefined;
-  externalState?: string | null;
-  externalSequenceNumber?: string | null;
-  externalStateSyncedAt?: string | null;
+  externalState?: string | null | undefined;
+  externalSequenceNumber?: string | null | undefined;
+  externalStateSyncedAt?: string | null | undefined;
 }
 
 export function PushToInvoiceXpressButton({
@@ -66,7 +66,7 @@ export function PushToInvoiceXpressButton({
         { body: { invoice_id: invoiceId, document_type: documentType } },
       );
       if (error) throw error;
-      const r = data as { ok: boolean; error?: string; external_url?: string };
+      const r = data as { ok: boolean; error?: string | undefined; external_url?: string | undefined };
       if (!r.ok) throw new Error(r.error || "Falha ao enviar para a InvoiceXpress");
       toast.success(`${LABELS[documentType]} criada como rascunho na InvoiceXpress`, {
         action: r.external_url
@@ -90,7 +90,7 @@ export function PushToInvoiceXpressButton({
         { body: { invoice_id: invoiceId } },
       );
       if (error) throw error;
-      const r = data as { ok: boolean; error?: string; results?: Array<{ ok: boolean; state?: string; error?: string }> };
+      const r = data as { ok: boolean; error?: string | undefined; results?: Array<{ ok: boolean; state?: string | undefined; error?: string | undefined }> | undefined };
       if (!r.ok) throw new Error(r.error || "Falha ao sincronizar");
       const first = r.results?.[0];
       if (first?.ok) {

@@ -6,9 +6,9 @@ import { type PricingRule, getMarginStatus, calculateMinPrice } from "@/hooks/us
 interface MarginStatusBadgeProps {
   price: number | null | undefined;
   cost: number | null | undefined;
-  category?: string | null;
+  category?: string | null | undefined;
   rules: PricingRule[];
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 export function MarginStatusBadge({ price, cost, category, rules, compact = true }: MarginStatusBadgeProps) {

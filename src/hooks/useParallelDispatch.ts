@@ -23,9 +23,9 @@ import type { EntityType } from '@/types/trigger';
 
 interface UseParallelDispatchOptions {
   workspaceId: string;
-  config?: Partial<ConcurrencyConfig>;
-  onBatchComplete?: (result: BatchDispatchResult) => void;
-  onError?: (error: Error) => void;
+  config?: Partial<ConcurrencyConfig> | undefined;
+  onBatchComplete?: ((result: BatchDispatchResult) => void) | undefined;
+  onError?: ((error: Error) => void) | undefined;
 }
 
 interface DispatchState {

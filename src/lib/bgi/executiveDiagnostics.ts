@@ -23,10 +23,10 @@ export const DIAG_RANGES: { key: DiagRange; label: string }[] = [
 /** Datas [início, fim) em dias de calendário de Lisboa. `today` = AAAA-MM-DD. */
 export function resolveDiagRange(range: DiagRange, today: string): { start: string; end: string } {
   const [y, m, d] = today.split("-").map(Number);
-  const next = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
-  if (range === "last_year") return { start: `${y - 1}-01-01`, end: `${y}-01-01` };
+  const next = new Date(Date.UTC(y!, m! - 1, d! + 1)).toISOString().slice(0, 10);
+  if (range === "last_year") return { start: `${y! - 1}-01-01`, end: `${y}-01-01` };
   if (range === "last_12m") {
-    const s = new Date(Date.UTC(y - 1, m - 1, d + 1)).toISOString().slice(0, 10);
+    const s = new Date(Date.UTC(y! - 1, m! - 1, d! + 1)).toISOString().slice(0, 10);
     return { start: s, end: next };
   }
   return { start: `${y}-01-01`, end: next };

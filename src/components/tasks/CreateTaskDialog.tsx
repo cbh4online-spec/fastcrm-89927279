@@ -26,7 +26,7 @@ type RelatedType = "contact" | "lead" | "company";
 interface EntityResult {
   id: string;
   name: string;
-  email?: string | null;
+  email?: string | null | undefined;
 }
 
 interface CreateTaskDialogProps {
@@ -34,14 +34,14 @@ interface CreateTaskDialogProps {
   onOpenChange: (open: boolean) => void;
   onCreateTask: (task: {
     title: string;
-    due_at?: string;
-    assigned_to?: string;
-    related_type?: TaskRelatedType;
-    related_id?: string;
-    priority?: TaskPriority;
+    due_at?: string | undefined;
+    assigned_to?: string | undefined;
+    related_type?: TaskRelatedType | undefined;
+    related_id?: string | undefined;
+    priority?: TaskPriority | undefined;
   }) => void;
-  initialTitle?: string;
-  initialDueDays?: number;
+  initialTitle?: string | undefined;
+  initialDueDays?: number | undefined;
   entityName: string;
 }
 

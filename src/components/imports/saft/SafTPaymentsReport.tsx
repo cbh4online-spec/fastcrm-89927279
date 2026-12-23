@@ -47,7 +47,7 @@ export function SafTPaymentsReport({
   isLive = false,
 }: {
   importId: string;
-  isLive?: boolean;
+  isLive?: boolean | undefined;
 }) {
   const { data, isLoading, error } = useSaftPaymentsReport(importId, isLive);
 

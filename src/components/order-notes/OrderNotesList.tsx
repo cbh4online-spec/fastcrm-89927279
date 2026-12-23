@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -29,8 +29,8 @@ const statusMap: Record<string, { label: string; tone: DocumentStatusTone }> = {
 export function OrderNotesList() {
   const navigate = useNavigate();
   const [filters, setFilters] = useState<{
-    status?: OrderNoteStatus | "all";
-    search?: string;
+    status?: OrderNoteStatus | "all" | undefined;
+    search?: string | undefined;
   }>({});
 
   const { orders, loading, error } = useOrderNotes(filters);

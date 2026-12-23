@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { logAIUsage } from '../_shared/ai-instrumentation.ts';
 import { aiGate } from '../_shared/ai-gate.ts';
 import { createClient } from "@supabase/supabase-js";
@@ -243,7 +244,7 @@ Deno.serve(async (req) => {
       if (FIRECRAWL_API_KEY && webscrapingEnabled) {
         try {
           console.log(`[ENRICHER] Searching website for company: "${companyNameInput}"`);
-          const searchResponse = await fetch("https://api.firecrawl.dev/v1/search", {
+          const searchResponse = await firecrawlFetch("/search", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -349,7 +350,7 @@ Deno.serve(async (req) => {
 
         if (FIRECRAWL_API_KEY && webscrapingEnabled) {
           try {
-            const scrapeResponse = await fetch("https://api.firecrawl.dev/v1/scrape", {
+            const scrapeResponse = await firecrawlFetch("/scrape", {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
@@ -504,7 +505,7 @@ Extract ALL available information. Return ONLY a JSON object (no markdown):
           // Search 1: LinkedIn, Facebook, Instagram
           if (missingSocials.linkedin || missingSocials.facebook || missingSocials.instagram) {
             const q1 = `"${companyNameForSearch}" site:linkedin.com OR site:facebook.com OR site:instagram.com`;
-            const res1 = await fetch("https://api.firecrawl.dev/v1/search", {
+            const res1 = await firecrawlFetch("/search", {
               method: "POST",
               headers: { "Content-Type": "application/json", Authorization: `Bearer ${FIRECRAWL_KEY}` },
               body: JSON.stringify({ query: q1, limit: 3 }),
@@ -531,7 +532,7 @@ Extract ALL available information. Return ONLY a JSON object (no markdown):
           // Search 2: Twitter/X (only if still missing)
           if (missingSocials.twitter) {
             const q2 = `"${companyNameForSearch}" site:twitter.com OR site:x.com`;
-            const res2 = await fetch("https://api.firecrawl.dev/v1/search", {
+            const res2 = await firecrawlFetch("/search", {
               method: "POST",
               headers: { "Content-Type": "application/json", Authorization: `Bearer ${FIRECRAWL_KEY}` },
               body: JSON.stringify({ query: q2, limit: 3 }),

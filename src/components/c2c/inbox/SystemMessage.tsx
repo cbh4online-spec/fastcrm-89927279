@@ -7,9 +7,9 @@ interface SystemMessageProps {
 
 export function SystemMessage({ message }: SystemMessageProps) {
   const meta = (message.metadata || {}) as Record<string, unknown>;
-  const offerStatus = meta.offer_status as string | undefined;
-  const listingStatus = meta.listing_status as string | undefined;
-  const offerPrice = meta.offer_price as number | undefined;
+  const offerStatus = meta["offer_status"] as string | undefined;
+  const listingStatus = meta["listing_status"] as string | undefined;
+  const offerPrice = meta["offer_price"] as number | undefined;
 
   let icon = <Info className="h-4 w-4" />;
   let accentClass = "text-muted-foreground";

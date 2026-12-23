@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import { Button } from "@/components/ui/button";
@@ -469,7 +469,7 @@ export default function FastClubLandingPage() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[hsl(215,20%,55%)]">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded bg-primary flex items-center justify-center">
+              <div className="w-6 h-6 rounded-xs bg-primary flex items-center justify-center">
                 <Lock className="w-3 h-3 text-primary-foreground" />
               </div>
               <span className="font-semibold text-[hsl(210,40%,98%)]">FastClub</span>

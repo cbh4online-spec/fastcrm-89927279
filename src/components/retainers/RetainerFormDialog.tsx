@@ -23,7 +23,7 @@ const schema = z.object({
 });
 
 export function RetainerFormDialog({ open, onOpenChange, retainer, onSaved }: {
-  open: boolean; onOpenChange: (o: boolean) => void; retainer?: ServiceRetainer | null; onSaved?: (id: string) => void;
+  open: boolean; onOpenChange: (o: boolean) => void; retainer?: ServiceRetainer | null | undefined; onSaved?: ((id: string) => void) | undefined;
 }) {
   const { currentWorkspace: ws } = useWorkspace();
   const save = useSaveRetainer();

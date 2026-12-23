@@ -20,8 +20,8 @@ const validTransitions: Record<OrderNoteStatus, OrderNoteStatus[]> = {
 interface StatusChangeData {
   orderId: string;
   newStatus: OrderNoteStatus;
-  rejectionReason?: string;
-  sendNotification?: boolean;
+  rejectionReason?: string | undefined;
+  sendNotification?: boolean | undefined;
 }
 
 export function useOrderNoteStatus() {
@@ -61,21 +61,21 @@ export function useOrderNoteStatus() {
 
       // Add specific fields based on status
       if (newStatus === "approved") {
-        updateData.approved_at = new Date().toISOString();
-        updateData.approved_by = user?.id;
+        updateData["approved_at"] = new Date().toISOString();
+        updateData["approved_by"] = user?.id;
       } else if (newStatus === "rejected") {
         if (!rejectionReason?.trim()) {
           throw new Error("Motivo de rejeição é obrigatório");
         }
-        updateData.rejected_at = new Date().toISOString();
-        updateData.rejected_by = user?.id;
-        updateData.rejection_reason = rejectionReason;
+        updateData["rejected_at"] = new Date().toISOString();
+        updateData["rejected_by"] = user?.id;
+        updateData["rejection_reason"] = rejectionReason;
       }
 
       // Update order
       const { error: updateError } = await supabase
         .from("order_notes")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", orderId);
 
       if (updateError) throw updateError;

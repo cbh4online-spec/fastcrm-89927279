@@ -39,7 +39,7 @@ const PROVIDERS: { value: BillingProvider; label: string; supported: boolean }[]
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  editing?: BillingIntegration | null;
+  editing?: BillingIntegration | null | undefined;
 }
 
 export function BillingIntegrationDialog({ open, onOpenChange, editing }: Props) {
@@ -60,7 +60,7 @@ export function BillingIntegrationDialog({ open, onOpenChange, editing }: Props)
       setDisplayName(editing?.display_name || "");
       setAccountName(editing?.account_name || "");
       setApiKey("");
-      setDefaultSerie((editing?.config?.default_serie as string) || "");
+      setDefaultSerie((editing?.config?.["default_serie"] as string) || "");
       setIsActive(editing?.is_active ?? true);
       setIsDefault(editing?.is_default ?? false);
       test.reset();

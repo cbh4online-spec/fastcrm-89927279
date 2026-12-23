@@ -1,7 +1,7 @@
 interface CataloguePrice {
-  base_price?: number | null;
-  tax_included?: boolean | null;
-  tax_rate_estimate_pct?: number | null;
+  base_price?: number | null | undefined;
+  tax_included?: boolean | null | undefined;
+  tax_rate_estimate_pct?: number | null | undefined;
 }
 
 export function proposalTaxRate(product?: CataloguePrice | null): number {
@@ -19,8 +19,8 @@ const cents = (value: number) => Math.round((value + Number.EPSILON) * 100) / 10
 export function proposalTotals(items: ReadonlyArray<{
   unit_price: number;
   quantity: number;
-  is_enabled?: boolean;
-  product?: CataloguePrice | null;
+  is_enabled?: boolean | undefined;
+  product?: CataloguePrice | null | undefined;
 }>) {
   let subtotal = 0;
   let vat = 0;

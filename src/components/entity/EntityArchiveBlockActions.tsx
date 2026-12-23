@@ -8,18 +8,18 @@ import { useEntityArchiveBlock, type ArchivableEntity } from "@/hooks/useEntityA
 interface EntityArchiveBlockActionsProps {
   entity: ArchivableEntity;
   id: string;
-  isBlocked?: boolean | null;
-  archivedAt?: string | null;
-  archiveWarning?: string;
-  onDone?: () => void;
-  withSeparator?: boolean;
+  isBlocked?: boolean | null | undefined;
+  archivedAt?: string | null | undefined;
+  archiveWarning?: string | undefined;
+  onDone?: (() => void) | undefined;
+  withSeparator?: boolean | undefined;
   /**
    * Quando fornecidos, os diálogos NÃO são renderizados aqui — o pai é
    * responsável por os montar fora do `DropdownMenu` (evita o bloqueio de
    * foco do Radix, que impede escrever no campo de motivo).
    */
-  onRequestBlock?: (id: string) => void;
-  onRequestArchive?: (id: string) => void;
+  onRequestBlock?: ((id: string) => void) | undefined;
+  onRequestArchive?: ((id: string) => void) | undefined;
 }
 
 /**
@@ -118,8 +118,8 @@ interface EntityArchiveBlockDialogsProps {
   entity: ArchivableEntity;
   request: EntityActionRequest;
   onOpenChange: (open: boolean) => void;
-  archiveWarning?: string;
-  onDone?: () => void;
+  archiveWarning?: string | undefined;
+  onDone?: (() => void) | undefined;
 }
 
 /** Diálogos montados fora do menu, controlados pelo pai. */

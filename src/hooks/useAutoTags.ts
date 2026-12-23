@@ -31,12 +31,12 @@ export interface TagResult {
 
 export interface ConversationTagContext {
   channel: string;
-  leadStatus?: string;
+  leadStatus?: string | undefined;
   hasOpportunity: boolean;
-  opportunityValue?: number;
-  aiIntent?: string;
-  aiPriority?: string;
-  aiSentiment?: string;
+  opportunityValue?: number | undefined;
+  aiIntent?: string | undefined;
+  aiPriority?: string | undefined;
+  aiSentiment?: string | undefined;
 }
 
 export function useAutoTags() {
@@ -111,7 +111,7 @@ export function useUpdateConversationTags() {
     }: {
       conversationId: string;
       tags: string[];
-      isUserOverride?: boolean;
+      isUserOverride?: boolean | undefined;
     }) => {
       const updateData = isUserOverride
         ? { user_tags: tags }

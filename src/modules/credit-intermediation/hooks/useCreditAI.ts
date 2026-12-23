@@ -13,8 +13,8 @@ import {
 
 interface AnalyzeViabilityInput {
   proposal: CreditProposal;
-  financialProfile?: FinancialProfile;
-  bankPartners?: Array<{ id: string; name: string; terms: unknown[] }>;
+  financialProfile?: FinancialProfile | undefined;
+  bankPartners?: Array<{ id: string; name: string; terms: unknown[] }> | undefined;
 }
 
 interface ExtractDocumentInput {
@@ -27,24 +27,24 @@ interface ExtractedDocumentData {
   document_type: string;
   extracted_fields: Record<string, unknown>;
   confidence: number;
-  warnings?: string[];
+  warnings?: string[] | undefined;
 }
 
 interface ProposalCopilotInput {
   proposal: CreditProposal;
-  financialProfile?: FinancialProfile;
-  question?: string;
-  action?: "optimize" | "next_steps" | "objection_handling" | "comparison";
+  financialProfile?: FinancialProfile | undefined;
+  question?: string | undefined;
+  action?: "optimize" | "next_steps" | "objection_handling" | "comparison" | undefined;
 }
 
 interface CopilotResponse {
   response: string;
-  suggestions?: string[];
+  suggestions?: string[] | undefined;
   actions?: Array<{
     type: string;
     description: string;
     priority: "high" | "medium" | "low";
-  }>;
+  }> | undefined;
 }
 
 export function useCreditAI() {
@@ -104,7 +104,7 @@ export function useCreditAI() {
   const matchBanks = useMutation({
     mutationFn: async (input: {
       proposal: CreditProposal;
-      financialProfile?: FinancialProfile;
+      financialProfile?: FinancialProfile | undefined;
       bankPartners: Array<{ id: string; name: string; terms: unknown[] }>;
     }): Promise<BankRecommendation[]> => {
       const { data, error } = await supabase.functions.invoke("ai-credit-analysis", {
@@ -210,7 +210,7 @@ export function useCreditAI() {
   const getOptimizations = useMutation({
     mutationFn: async (input: {
       proposal: CreditProposal;
-      financialProfile?: FinancialProfile;
+      financialProfile?: FinancialProfile | undefined;
     }): Promise<OptimizationSuggestion[]> => {
       const { data, error } = await supabase.functions.invoke("ai-credit-analysis", {
         body: {

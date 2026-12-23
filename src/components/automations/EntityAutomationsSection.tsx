@@ -33,8 +33,8 @@ import { AutomationRecipesPanel } from "./AutomationRecipesPanel";
 import { AutomationRulesList } from "./AutomationRulesList";
 
 interface EntityAutomationsSectionProps {
-  entityType?: 'lead' | 'contact' | 'company' | 'opportunity';
-  showHeader?: boolean;
+  entityType?: 'lead' | 'contact' | 'company' | 'opportunity' | undefined;
+  showHeader?: boolean | undefined;
 }
 
 export function EntityAutomationsSection({ 
@@ -331,7 +331,7 @@ interface StatsCardProps {
   icon: React.ReactNode;
   trend: string;
   trendType: 'positive' | 'negative' | 'neutral' | 'info';
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
 }
 
 function StatsCard({ title, value, icon, trend, trendType, onClick }: StatsCardProps) {
@@ -372,7 +372,7 @@ interface QuickActionButtonProps {
   icon: React.ReactNode;
   label: string;
   onClick: () => void;
-  loading?: boolean;
+  loading?: boolean | undefined;
 }
 
 function QuickActionButton({ icon, label, onClick, loading }: QuickActionButtonProps) {
@@ -401,7 +401,7 @@ interface InsightItemProps {
 function InsightItem({ icon, text, actionLabel }: InsightItemProps) {
   return (
     <div className="flex items-start gap-3 p-3 rounded-lg bg-card border">
-      <div className="p-1.5 rounded bg-muted mt-0.5">
+      <div className="p-1.5 rounded-xs bg-muted mt-0.5">
         {icon}
       </div>
       <div className="flex-1 min-w-0">

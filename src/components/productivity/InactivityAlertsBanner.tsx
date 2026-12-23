@@ -12,7 +12,7 @@ import { useInactivityAlerts, type InactivityAlert } from '@/hooks/useMeetingAut
 import { cn } from '@/lib/utils';
 
 interface InactivityAlertsBannerProps {
-  className?: string;
+  className?: string | undefined;
 }
 
 const alertTypeConfig: Record<InactivityAlert['alert_type'], {

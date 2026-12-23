@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 interface NoCreditsPurchaseDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  actionLabel?: string;
-  creditsNeeded?: number;
+  actionLabel?: string | undefined;
+  creditsNeeded?: number | undefined;
 }
 
 export function NoCreditsPurchaseDialog({
@@ -88,7 +88,7 @@ export function NoCreditsPurchaseDialog({
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-semibold">{pkg.credits_amount} créditos</p>
                       {i === 0 && (
-                        <span className="text-[10px] font-medium uppercase tracking-wider bg-primary/10 text-primary px-1.5 py-0.5 rounded">
+                        <span className="text-[10px] font-medium uppercase tracking-wider bg-primary/10 text-primary px-1.5 py-0.5 rounded-xs">
                           Popular
                         </span>
                       )}

@@ -52,16 +52,16 @@ export interface RichTextEditorRef {
 }
 
 interface RichTextEditorProps {
-  value?: string;
-  onChange?: (html: string) => void;
-  placeholder?: string;
-  disabled?: boolean;
-  className?: string;
-  minHeight?: string;
-  enableImage?: boolean;
-  onImageUpload?: () => void;
-  maxCharacters?: number;
-  showCharacterCount?: boolean;
+  value?: string | undefined;
+  onChange?: ((html: string) => void) | undefined;
+  placeholder?: string | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
+  minHeight?: string | undefined;
+  enableImage?: boolean | undefined;
+  onImageUpload?: (() => void) | undefined;
+  maxCharacters?: number | undefined;
+  showCharacterCount?: boolean | undefined;
 }
 
 export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>(
@@ -149,7 +149,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
       title,
     }: {
       onClick: () => void;
-      active?: boolean;
+      active?: boolean | undefined;
       children: React.ReactNode;
       title: string;
     }) => (
@@ -158,7 +158,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
         variant="ghost"
         size="icon"
         className={cn(
-          'h-7 w-7 rounded',
+          'h-7 w-7 rounded-xs',
           active && 'bg-accent text-accent-foreground',
         )}
         onMouseDown={(e) => e.preventDefault()}
@@ -225,7 +225,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               const color = window.prompt('Cor (hex):', '#ef4444');
               if (color) editor.chain().focus().setColor(color).run();
             }}
-            active={!!editor.getAttributes('textStyle').color}
+            active={!!editor.getAttributes('textStyle')["color"]}
             title="Cor do texto"
           >
             <Palette className="h-3.5 w-3.5" />
@@ -324,7 +324,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
           className={cn(
             'prose prose-sm max-w-none flex-1',
             'text-foreground',
-            '[&_.tiptap]:outline-none [&_.tiptap]:min-h-[var(--editor-min-h)]',
+            '[&_.tiptap]:outline-hidden [&_.tiptap]:min-h-[var(--editor-min-h)]',
             '[&_p]:m-0 [&_ul]:my-1 [&_ol]:my-1 [&_li]:my-0',
             '[&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:pl-0',
           )}

@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useEffect, useMemo, useState } from "react";
 import { Package, ShoppingBag, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -8,16 +9,17 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
   useStorePurchaseTiers,
-  useStoreShippingBaseline,
+  useStoreShippingEstimate,
   type PurchaseTier,
   type TierProduct,
 } from "./useStorePurchaseTiers";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface BundleTierSelectorProps {
   productId: string;
   workspaceId: string;
   currentProduct: TierProduct | null;
-  onSelectionChange?: (tier: PurchaseTier | null) => void;
+  onSelectionChange?: ((tier: PurchaseTier | null) => void) | undefined;
 }
 
 function imageOf(p: TierProduct) {
@@ -33,8 +35,11 @@ export function BundleTierSelector({
   onSelectionChange,
 }: BundleTierSelectorProps) {
   const { addItem } = useStoreCart();
-  const { data: tiers = [] } = useStorePurchaseTiers({ productId, workspaceId, currentProduct });
-  const { data: shipping } = useStoreShippingBaseline(workspaceId);
+  const { data: tiers = [] } = useStorePurchaseTiers({
+    productId,
+    workspaceId,
+    currentProduct,
+  });
   const [selectedId, setSelectedId] = useState<string>("single");
 
   const selected = useMemo(
@@ -46,13 +51,19 @@ export function BundleTierSelector({
     onSelectionChange?.(selected);
   }, [selected, onSelectionChange]);
 
+  // Mesmo cálculo do checkout (peso, zona e portes grátis), para um código postal do Continente.
+  // Enquanto não houver resposta, ou sem tarifa, não se mostra valor nenhum. O carrinho cobra os
+  // artigos ao preço normal, por isso é esse o valor comparado com o limiar de portes grátis.
+  const { data: shipping } = useStoreShippingEstimate({
+    workspaceId,
+    products: selected?.products ?? [],
+    subtotal: selected?.subtotal ?? 0,
+    enabled: tiers.length >= 2,
+  });
+
   if (tiers.length < 2 || !selected) return null;
 
-  const shippingCost = (() => {
-    if (!shipping) return null;
-    if (shipping.freeThreshold !== null && selected.itemsTotal >= shipping.freeThreshold) return 0;
-    return shipping.basePrice;
-  })();
+  const shippingCost = shipping?.price ?? null;
   const total = selected.itemsTotal + (shippingCost ?? 0);
 
   const addSelection = () => {
@@ -70,14 +81,15 @@ export function BundleTierSelector({
       );
     });
     toast.success(
-      selected.id === "single" ? "Produto adicionado ao carrinho" : "Conjunto adicionado ao carrinho",
+      selected.id === "single"
+        ? "Produto adicionado ao carrinho"
+        : "Conjunto adicionado ao carrinho",
     );
   };
 
   return (
     <div className="@container/tiers space-y-3">
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-2">
-
         {tiers.map((t) => {
           const active = t.id === selected.id;
           return (
@@ -87,8 +99,10 @@ export function BundleTierSelector({
               onClick={() => setSelectedId(t.id)}
               aria-pressed={active}
               className={cn(
-                "relative rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                active ? "border-primary bg-primary/[0.04]" : "hover:border-muted-foreground/40",
+                "relative rounded-xl border p-3 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                active
+                  ? "border-primary bg-primary/[0.04]"
+                  : "hover:border-muted-foreground/40",
               )}
             >
               {t.badge && (
@@ -100,13 +114,16 @@ export function BundleTierSelector({
                 <span
                   className={cn(
                     "flex h-4 w-4 items-center justify-center rounded-full border text-[9px]",
-                    active && "border-primary bg-primary text-primary-foreground",
+                    active &&
+                      "border-primary bg-primary text-primary-foreground",
                   )}
                   aria-hidden="true"
                 >
                   {active ? <Check className="h-2.5 w-2.5" /> : null}
                 </span>
-                <span className="truncate text-xs font-semibold">{t.label}</span>
+                <span className="truncate text-xs font-semibold">
+                  {t.label}
+                </span>
               </div>
               <div className="mt-2 flex -space-x-1.5">
                 {t.products.slice(0, 3).map((p) => {
@@ -117,17 +134,29 @@ export function BundleTierSelector({
                       className="h-8 w-8 overflow-hidden rounded-md border bg-background"
                     >
                       {img ? (
-                        <img src={img} alt="" className="h-full w-full object-cover" loading="lazy" />
+                        <img
+                          src={img}
+                          alt=""
+                          className="h-full w-full object-cover"
+                          loading="lazy"
+                        />
                       ) : (
-                        <Package className="m-1.5 h-5 w-5 text-muted-foreground/40" aria-hidden="true" />
+                        <Package
+                          className="m-1.5 h-5 w-5 text-muted-foreground/40"
+                          aria-hidden="true"
+                        />
                       )}
                     </span>
                   );
                 })}
               </div>
-              <p className="mt-2 text-sm font-bold">€{t.itemsTotal.toFixed(2)}</p>
+              <p className="mt-2 text-sm font-bold">
+                {formatStorePrice(t.itemsTotal)}
+              </p>
               {t.discount > 0 && (
-                <p className="text-[10px] text-destructive">Poupa €{t.discount.toFixed(2)}</p>
+                <p className="text-[10px] text-destructive">
+                  Poupa {formatStorePrice(t.discount)}
+                </p>
               )}
             </button>
           );
@@ -143,26 +172,32 @@ export function BundleTierSelector({
                 {p.name}
               </span>
               <span className="text-xs text-muted-foreground">
-                €{(p.base_price * p.quantity).toFixed(2)}
+                {formatStorePrice(p.base_price * p.quantity)}
               </span>
             </li>
           ))}
         </ul>
         <div className="mt-3 space-y-1 border-t pt-2 text-xs text-muted-foreground">
           <div className="flex justify-between">
-            <span>Itens ({selected.products.reduce((s, p) => s + p.quantity, 0)})</span>
-            <span>€{selected.itemsTotal.toFixed(2)}</span>
+            <span>
+              Itens ({selected.products.reduce((s, p) => s + p.quantity, 0)})
+            </span>
+            <span>{formatStorePrice(selected.itemsTotal)}</span>
           </div>
           {shippingCost !== null && (
             <div className="flex justify-between">
-              <span>Portes</span>
-              <span>{shippingCost === 0 ? "Grátis" : `€${shippingCost.toFixed(2)}`}</span>
+              <span>Portes (Portugal Continental)</span>
+              <span>
+                {shippingCost === 0
+                  ? "Grátis"
+                  : `${formatStorePrice(shippingCost)}`}
+              </span>
             </div>
           )}
           <div className="flex justify-between pt-1 text-base font-bold text-foreground">
             <span>Total</span>
             <span>
-              €{total.toFixed(2)} <StoreVatLabel />
+              {formatStorePrice(total)} <StoreVatLabel />
             </span>
           </div>
         </div>
@@ -170,8 +205,8 @@ export function BundleTierSelector({
           className="mt-3 h-auto min-h-11 w-full gap-2 whitespace-normal rounded-xl px-3 py-2 text-sm leading-tight"
           onClick={addSelection}
         >
-          <ShoppingBag className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-          <span className="min-w-0">Adicionar ao carrinho</span>
+          <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="min-w-0">{STORE_ADD_TO_CART_LABEL}</span>
         </Button>
         {shippingCost !== null && (
           <p className="mt-2 text-[10px] text-muted-foreground">

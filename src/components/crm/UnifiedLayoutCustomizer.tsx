@@ -195,7 +195,7 @@ export function UnifiedLayoutCustomizer({
     setWidgets(prev => {
       const newWidgets = [...prev];
       const [removed] = newWidgets.splice(draggedIndex, 1);
-      newWidgets.splice(index, 0, removed);
+      newWidgets.splice(index, 0, removed!);
       return newWidgets.map((w, i) => ({ ...w, position: i }));
     });
     setDraggedIndex(index);
@@ -210,7 +210,7 @@ export function UnifiedLayoutCustomizer({
     setSidebarModules(prev => {
       const newModules = [...prev];
       const [removed] = newModules.splice(draggedIndex, 1);
-      newModules.splice(index, 0, removed);
+      newModules.splice(index, 0, removed!);
       return newModules.map((m, i) => ({ ...m, position: i }));
     });
     setDraggedIndex(index);
@@ -355,7 +355,7 @@ export function UnifiedLayoutCustomizer({
                           "hover:border-primary/40 cursor-grab active:cursor-grabbing"
                         )}
                       >
-                        <GripVertical className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                        <GripVertical className="w-4 h-4 text-muted-foreground shrink-0" />
                         <div className={cn("p-2 rounded-md", widget.enabled ? "bg-primary/10" : "bg-muted")}>
                           {WIDGET_ICONS[widget.type]}
                         </div>
@@ -365,7 +365,7 @@ export function UnifiedLayoutCustomizer({
                         </div>
                         {definition.hasTimeWindow && widget.enabled && (
                           <Select
-                            value={String(widget.settings.timeWindow || 30)}
+                            value={String(widget.settings["timeWindow"] || 30)}
                             onValueChange={(v) => handleWidgetSettingChange(widget.id, "timeWindow", Number(v))}
                           >
                             <SelectTrigger className="w-24 h-8 text-xs">
@@ -413,7 +413,7 @@ export function UnifiedLayoutCustomizer({
                           "hover:border-primary/40 cursor-grab active:cursor-grabbing"
                         )}
                       >
-                        <GripVertical className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                        <GripVertical className="w-4 h-4 text-muted-foreground shrink-0" />
                         <div className={cn("p-2 rounded-md", module.enabled ? "bg-primary/10" : "bg-muted")}>
                           {SIDEBAR_ICONS[module.type]}
                         </div>
@@ -539,8 +539,8 @@ export function UnifiedLayoutCustomizer({
                     .filter(w => w.enabled)
                     .slice(0, 6)
                     .map((widget, index) => (
-                      <div key={widget.id} className="flex items-center gap-2 p-2 rounded bg-muted/50">
-                        <span className="w-5 h-5 rounded bg-primary/10 flex items-center justify-center text-xs font-medium">
+                      <div key={widget.id} className="flex items-center gap-2 p-2 rounded-xs bg-muted/50">
+                        <span className="w-5 h-5 rounded-xs bg-primary/10 flex items-center justify-center text-xs font-medium">
                           {index + 1}
                         </span>
                         {WIDGET_ICONS[widget.type]}
@@ -553,7 +553,7 @@ export function UnifiedLayoutCustomizer({
           )}
 
           <div className="flex items-start gap-2 p-3 bg-amber-500/10 rounded-lg text-sm">
-            <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
             <span className="text-muted-foreground">
               A sugestão não será aplicada automaticamente. Reveja e confirme antes de guardar.
             </span>

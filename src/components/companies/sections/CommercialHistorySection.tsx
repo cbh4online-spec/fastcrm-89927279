@@ -122,7 +122,7 @@ export function CommercialHistorySection({ company, onFieldChange }: CommercialH
       const manualVal = manualSalesByYear[year];
       combined[year] = {
         invoice: invoiceVal,
-        manual: manualVal,
+        manual: manualVal!,
         total: invoiceVal + (manualVal || 0),
         count: invoiceCount,
       };
@@ -145,7 +145,7 @@ export function CommercialHistorySection({ company, onFieldChange }: CommercialH
       .sort((a, b) => new Date(b.paid_at!).getTime() - new Date(a.paid_at!).getTime());
     
     if (paidInvoices.length > 0) {
-      return paidInvoices[0].paid_at;
+      return paidInvoices[0]!.paid_at;
     }
     
     // Fallback to last sent invoice date
@@ -225,7 +225,7 @@ export function CommercialHistorySection({ company, onFieldChange }: CommercialH
         <div className="divide-y divide-border/50">
           {/* Calculated Category (read-only display) */}
           <div className="flex items-start py-3 border-b border-border/50 group">
-            <div className="w-40 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+            <div className="w-40 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
               <Calculator className="w-4 h-4" />
               Categoria ABC
             </div>
@@ -245,12 +245,12 @@ export function CommercialHistorySection({ company, onFieldChange }: CommercialH
           {/* Year Sales - Combined view */}
           {years.map(year => {
             const yearData = combinedSalesByYear[year];
-            const hasInvoices = yearData.invoice > 0;
+            const hasInvoices = yearData!.invoice > 0;
             const fieldName = yearFieldMap[year];
             
             return (
               <div key={year} className="flex items-start py-3 border-b border-border/50 group">
-                <div className="w-40 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+                <div className="w-40 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
                   <BarChart3 className="w-4 h-4" />
                   Vendas {year}
                 </div>
@@ -259,7 +259,7 @@ export function CommercialHistorySection({ company, onFieldChange }: CommercialH
                   {hasInvoices && (
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <span className="text-sm font-medium text-emerald-600">
-                        {formatCurrency(yearData.invoice)}
+                        {formatCurrency(yearData!.invoice)}
                       </span>
                       <button
                         type="button"
@@ -269,12 +269,12 @@ export function CommercialHistorySection({ company, onFieldChange }: CommercialH
                       >
                         <Badge variant="secondary" className="text-xs gap-1 cursor-pointer hover:bg-secondary/80">
                           <FileText className="w-3 h-3" />
-                          {yearData.count} fatura{yearData.count !== 1 ? 's' : ''}
+                          {yearData!.count} fatura{yearData!.count !== 1 ? 's' : ''}
                         </Badge>
                       </button>
-                      {yearData.count > 0 && (
+                      {yearData!.count > 0 && (
                         <span className="text-xs text-muted-foreground">
-                          · Ticket médio {formatCurrency(yearData.invoice / yearData.count)}
+                          · Ticket médio {formatCurrency(yearData!.invoice / yearData!.count)}
                         </span>
                       )}
                       <span className="text-[10px] text-muted-foreground uppercase tracking-wide">s/ IVA</span>
@@ -291,15 +291,15 @@ export function CommercialHistorySection({ company, onFieldChange }: CommercialH
                       fieldId={`sales_${year}`}
                       fieldType="currency"
                       value={manualSalesByYear[year]}
-                      onChange={(val) => fieldName && onFieldChange(fieldName as keyof Company, val)}
+                      onChange={(val) => (fieldName && onFieldChange(fieldName as keyof Company, val)) as never}
                       placeholder={hasInvoices ? "Adicional..." : "0.00"}
                     />
                   </div>
                   
                   {/* Show combined total if both exist */}
-                  {hasInvoices && yearData.manual && yearData.manual > 0 && (
+                  {hasInvoices && yearData!.manual && yearData!.manual > 0 && (
                     <div className="text-xs text-muted-foreground mt-1">
-                      Total: {formatCurrency(yearData.total)}
+                      Total: {formatCurrency(yearData!.total)}
                     </div>
                   )}
                 </div>
@@ -309,7 +309,7 @@ export function CommercialHistorySection({ company, onFieldChange }: CommercialH
           
           {/* Total Revenue - Calculated automatically */}
           <div className="flex items-start py-3 border-b border-border/50 group">
-            <div className="w-40 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+            <div className="w-40 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
               <DollarSign className="w-4 h-4" />
               Receita Total
             </div>
@@ -326,7 +326,7 @@ export function CommercialHistorySection({ company, onFieldChange }: CommercialH
           
           {/* Average Ticket - Calculated or manual */}
           <div className="flex items-start py-3 border-b border-border/50 group">
-            <div className="w-40 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+            <div className="w-40 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
               <ShoppingCart className="w-4 h-4" />
               Ticket Médio
             </div>
@@ -344,7 +344,7 @@ export function CommercialHistorySection({ company, onFieldChange }: CommercialH
           
           {/* Last Purchase Date */}
           <div className="flex items-start py-3 border-b border-border/50 group">
-            <div className="w-40 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+            <div className="w-40 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
               <Calendar className="w-4 h-4" />
               Última Compra
             </div>
@@ -360,9 +360,9 @@ export function CommercialHistorySection({ company, onFieldChange }: CommercialH
         <div className="mt-4 p-3 rounded-lg bg-muted/50 text-xs text-muted-foreground">
           <p className="font-medium mb-1">Classificação ABC:</p>
           <div className="flex gap-4">
-            <span><Badge variant="outline" className={cn("text-xs mr-1", ABC_COLORS.A)}>A</Badge> ≥ {formatCurrency(ABC_THRESHOLDS.A)}</span>
-            <span><Badge variant="outline" className={cn("text-xs mr-1", ABC_COLORS.B)}>B</Badge> ≥ {formatCurrency(ABC_THRESHOLDS.B)}</span>
-            <span><Badge variant="outline" className={cn("text-xs mr-1", ABC_COLORS.C)}>C</Badge> &lt; {formatCurrency(ABC_THRESHOLDS.B)}</span>
+            <span><Badge variant="outline" className={cn("text-xs mr-1", ABC_COLORS["A"])}>A</Badge> ≥ {formatCurrency(ABC_THRESHOLDS.A)}</span>
+            <span><Badge variant="outline" className={cn("text-xs mr-1", ABC_COLORS["B"])}>B</Badge> ≥ {formatCurrency(ABC_THRESHOLDS.B)}</span>
+            <span><Badge variant="outline" className={cn("text-xs mr-1", ABC_COLORS["C"])}>C</Badge> &lt; {formatCurrency(ABC_THRESHOLDS.B)}</span>
           </div>
         </div>
       </CardContent>
@@ -388,7 +388,7 @@ interface InvoiceRow {
   subtotal: number | null;
   tax_amount: number | null;
   amount_paid: number | null;
-  workspace_id?: string | null;
+  workspace_id?: string | null | undefined;
 }
 
 interface InvoicesDialogProps {
@@ -715,7 +715,7 @@ function InvoicesDialog({ open, onOpenChange, invoices, yearFilter, onYearFilter
                 <Label htmlFor="pay-notes">Comentário <span className="text-red-500">*</span></Label>
                 <textarea
                   id="pay-notes"
-                  className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 min-h-[80px] resize-y"
+                  className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 min-h-[80px] resize-y"
                   placeholder="Descreva o motivo ou observações deste pagamento..."
                   value={paymentNotes}
                   onChange={(e) => setPaymentNotes(e.target.value)}

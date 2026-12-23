@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 
 interface ProtocolCardProps {
   protocol: ProductProtocol;
-  onAddToCart?: () => void;
-  onViewDetails?: () => void;
-  compact?: boolean;
-  className?: string;
+  onAddToCart?: (() => void) | undefined;
+  onViewDetails?: (() => void) | undefined;
+  compact?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function ProtocolCard({

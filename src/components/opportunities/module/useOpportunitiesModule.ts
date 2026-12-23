@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { 
   useOpportunitiesEnhanced, 
@@ -184,7 +184,7 @@ export function useOpportunitiesModule(): OpportunitiesModuleState {
     const map: Record<string, Opportunity[]> = {};
     stages?.forEach((stage) => { map[stage.id] = []; });
     filteredOpportunities?.forEach((opp) => {
-      if (map[opp.stage_id]) map[opp.stage_id].push(opp);
+      if (map[opp.stage_id]) map[opp.stage_id]!.push(opp);
     });
     return map;
   }, [filteredOpportunities, stages]);

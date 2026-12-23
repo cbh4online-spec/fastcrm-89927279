@@ -10,9 +10,9 @@ import type { OutreachEntityType, OutreachEvent, OutreachSuppression } from "../
 const db = () => supabase as any;
 
 export interface OutreachActivityFilters {
-  entityType?: OutreachEntityType | "all";
-  channel?: string | "all";
-  eventType?: string | "all";
+  entityType?: OutreachEntityType | "all" | undefined;
+  channel?: string | "all" | undefined;
+  eventType?: string | "all" | undefined;
 }
 
 export function useOutreachActivityEvents(filters: OutreachActivityFilters, limit = 100) {

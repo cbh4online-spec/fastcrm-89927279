@@ -27,7 +27,7 @@ interface QuotaLimitDialogProps {
   resourceType: keyof typeof RESOURCE_TYPES;
   current: number;
   limit: number;
-  onUpgrade?: () => void;
+  onUpgrade?: (() => void) | undefined;
 }
 
 // Microcopy baseado nas diretrizes UX - nunca usar "erro" ou linguagem técnica
@@ -149,7 +149,7 @@ export function QuotaLimitDialog({
                 <ul className="space-y-1.5">
                   {suggestedPlanInfo.features.slice(0, 3).map((feature, i) => (
                     <li key={i} className="text-sm flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />
                       <span>{feature}</span>
                     </li>
                   ))}

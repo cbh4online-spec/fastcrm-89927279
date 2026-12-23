@@ -6,7 +6,7 @@ import { usePricingRules, getMarginStatus, calculateMinPrice } from "@/hooks/use
 interface MarginProtectionCardProps {
   price: number | null | undefined;
   cost: number | null | undefined;
-  category?: string | null;
+  category?: string | null | undefined;
 }
 
 export function MarginProtectionCard({ price, cost, category }: MarginProtectionCardProps) {

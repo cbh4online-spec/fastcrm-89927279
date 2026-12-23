@@ -1,9 +1,11 @@
+import { useLeadContactPause } from "@/hooks/useLeadContactPause";
+import { ContactPauseBanner } from "@/components/leads/ContactPauseBanner";
 import { UnifiedCallMenu } from "@/components/communications/UnifiedCallMenu";
 import { ZapiCallButton } from "@/components/whatsapp-pro/ZapiCallButton";
 import { CloudtalkCallButton } from "@/components/integrations/CloudtalkCallButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { socialMessageUrl } from '@/lib/social/socialProfiles';
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { useLead, useUpdateLead, useDeleteLead, Lead } from "@/hooks/useLeads";
 import { useEntityNavIds } from "@/hooks/useEntityNavIds";
 import { useEntityListNavigation } from "@/hooks/useEntityListNavigation";
@@ -118,6 +120,7 @@ export function LeadDetailWithSidebar() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: lead, isLoading, isFetching, isPending } = useLead(id);
+  const { data: contactPause } = useLeadContactPause(id);
   const leadNavIds = useEntityNavIds("leads");
   const leadNavigation = useEntityListNavigation("lead", id, undefined, {
     fallbackIds: leadNavIds,
@@ -303,7 +306,7 @@ export function LeadDetailWithSidebar() {
             {(tab) => {
               switch (tab) {
                 case "emails":
-                  return <EmailHistorySection entityType="lead" entityId={id!} entityEmail={lead.email} />;
+                  return <EmailHistorySection entityType="lead" entityId={id!} entityEmail={lead.email!} />;
                 case "messages":
                   return (
                     <ContactMessagesSection
@@ -472,6 +475,7 @@ export function LeadDetailWithSidebar() {
             { label: lead.name },
           ]}
         />
+        <ContactPauseBanner pause={contactPause} showLifted className="mt-3" />
       </div>
 
       <IXEntityHeader

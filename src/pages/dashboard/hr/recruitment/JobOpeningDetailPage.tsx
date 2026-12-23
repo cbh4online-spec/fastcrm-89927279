@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useJobPosting, useUpdateJobPosting } from "@/hooks/hr/useJobPostings";
 import { useCandidates, useUpdateCandidateStage } from "@/hooks/hr/useCandidates";
 import type { CandidateStage } from "@/hooks/hr/useCandidates";

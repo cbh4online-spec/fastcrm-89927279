@@ -6,34 +6,34 @@ import { toast } from "sonner";
 export interface EntityContext {
   entityType: "lead" | "contact" | "company";
   entityId: string;
-  name?: string;
-  email?: string;
-  phone?: string;
-  source?: string;
-  industry?: string;
+  name?: string | undefined;
+  email?: string | undefined;
+  phone?: string | undefined;
+  source?: string | undefined;
+  industry?: string | undefined;
   // Instagram enrichment data
-  instagramFollowers?: number;
-  instagramPosts?: number;
-  instagramBio?: string;
-  instagramCategory?: string;
-  instagramIsVerified?: boolean;
-  instagramIsBusiness?: boolean;
+  instagramFollowers?: number | undefined;
+  instagramPosts?: number | undefined;
+  instagramBio?: string | undefined;
+  instagramCategory?: string | undefined;
+  instagramIsVerified?: boolean | undefined;
+  instagramIsBusiness?: boolean | undefined;
   // AI analysis data
-  inferredProfession?: string;
-  inferredSpecialty?: string;
-  inferredLocation?: string;
-  leadScore?: number;
+  inferredProfession?: string | undefined;
+  inferredSpecialty?: string | undefined;
+  inferredLocation?: string | undefined;
+  leadScore?: number | undefined;
   // Manual notes/requirements
-  notes?: string;
-  requirements?: string;
-  tags?: string[];
+  notes?: string | undefined;
+  requirements?: string | undefined;
+  tags?: string[] | undefined;
 }
 
 export interface ProductSuggestion {
   productId: string;
   matchScore: number;
   reason: string;
-  suggestedApproach?: string;
+  suggestedApproach?: string | undefined;
   product: {
     id: string;
     name: string;
@@ -47,8 +47,8 @@ export interface ProductSuggestion {
 export interface SuggestionsResult {
   success: boolean;
   suggestions: ProductSuggestion[];
-  overallInsight?: string;
-  error?: string;
+  overallInsight?: string | undefined;
+  error?: string | undefined;
 }
 
 export function useEntityProductSuggestions() {

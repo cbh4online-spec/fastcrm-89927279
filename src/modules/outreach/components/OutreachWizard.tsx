@@ -17,7 +17,7 @@ export function OutreachWizard({
   steps: OutreachWizardStep[];
   progress: number;
   onNavigate: (target: OutreachWizardStep["ctaTarget"]) => void;
-  className?: string;
+  className?: string | undefined;
 }) {
   return (
     <section className={cn("rounded-lg border bg-muted/20 p-4 space-y-3", className)} aria-label="Assistente de contacto">

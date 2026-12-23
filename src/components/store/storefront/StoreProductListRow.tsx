@@ -1,20 +1,26 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
+import { toast } from "sonner";
+import { useStoreVariantProductIds } from "@/hooks/useProductVariants";
+import { productHasStoreOptions } from "@/lib/store/productOptions";
+import { useStoreAvailabilityDisplay, useStoreQuoteAboveAmount } from "@/hooks/useStoreAvailability";
+import { requiresQuote, STORE_REQUEST_QUOTE_LABEL } from "@/lib/store/purchaseRules";
 import { motion } from "framer-motion";
-import { Package, ShoppingBag, Star } from "lucide-react";
+import { MessageSquareText, Package, ShoppingBag, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { getStorePrice } from "@/hooks/useStoreTierPricing";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreProductListRowProps {
   product: any;
   workspaceSlug: string;
   tierPricing?: any;
-  reviewStats?: Map<string, { sum: number; count: number }>;
-  salesCounts?: Map<string, number>;
-  index?: number;
+  reviewStats?: Map<string, { sum: number; count: number }> | undefined;
+  salesCounts?: Map<string, number> | undefined;
+  index?: number | undefined;
 }
 
 const eur = (v: number) => new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(v || 0);
@@ -30,12 +36,20 @@ export function StoreProductListRow({
   const { addItem } = useStoreCart();
   const href = getStorefrontItemPath(workspaceSlug, product);
   const imageUrl = product.images?.[product.primary_image_index ?? 0] || product.images?.[0];
-  const isOutOfStock = product.stock_status === "out_of_stock";
+  // Disponibilidade do produto, senão a predefinição da loja do mesmo workspace
+  const availability = useStoreAvailabilityDisplay(product)!;
+  const isOutOfStock = !availability.purchasable;
   const isPriceOnRequest = !!product.price_on_request;
   const { price, isDiscounted } = getStorePrice(product.base_price, product.id, tierPricing, product);
+  // Acima do valor definido pela loja, o produto vende-se por proposta, pedida na ficha.
+  const quoteAboveAmount = useStoreQuoteAboveAmount(product.workspace_id);
+  const quoteOnly = !isPriceOnRequest && requiresQuote(price, quoteAboveAmount);
   const stats = reviewStats?.get(product.id);
   const rating = stats && stats.count > 0 ? stats.sum / stats.count : null;
   const sold = salesCounts?.get(product.id) || 0;
+  const navigate = useNavigate();
+  const variantProductIds = useStoreVariantProductIds(product.workspace_id);
+  const needsOptions = productHasStoreOptions(product) || variantProductIds.has(product.id);
 
   return (
     <motion.div
@@ -75,7 +89,8 @@ export function StoreProductListRow({
               </span>
             )}
             {sold > 0 && <span>{sold} vendidos</span>}
-            {isOutOfStock && <Badge variant="secondary" className="text-[10px]">Esgotado</Badge>}
+            {isOutOfStock && <Badge variant="secondary" className="text-[10px]">{availability.label}</Badge>}
+            {(availability.madeToOrder || availability.level === "quick_delivery") && <Badge variant="outline" className="text-[10px]">{availability.label}</Badge>}
           </div>
         </div>
 
@@ -100,7 +115,18 @@ export function StoreProductListRow({
             <Button
               size="sm"
               className="gap-1.5 rounded-full"
-              onClick={() =>
+              onClick={() => {
+                if (quoteOnly) {
+                  toast.info("Este produto é vendido por proposta. Peça-a na ficha do produto.");
+                  navigate(href);
+                  return;
+                }
+                // Material/Tecido/Tamanho escolhem-se na ficha, antes do carrinho
+                if (needsOptions) {
+                  toast.info("Escolha as opções do produto antes de adicionar ao carrinho.");
+                  navigate(href);
+                  return;
+                }
                 addItem({
                   productId: product.id,
                   name: product.name,
@@ -108,12 +134,11 @@ export function StoreProductListRow({
                   currency: product.currency || "EUR",
                   image: imageUrl,
                   sku: product.sku || undefined,
-                })
-              }
-
+                });
+              }}
             >
-              <ShoppingBag className="h-3.5 w-3.5" />
-              Adicionar
+              {quoteOnly ? <MessageSquareText className="h-3.5 w-3.5" /> : <ShoppingBag className="h-3.5 w-3.5" />}
+              {quoteOnly ? STORE_REQUEST_QUOTE_LABEL : STORE_ADD_TO_CART_LABEL}
             </Button>
           )}
         </div>

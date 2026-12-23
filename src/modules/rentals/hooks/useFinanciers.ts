@@ -22,14 +22,14 @@ export interface Financier {
 
 export interface FinancierInput {
   name: string;
-  tax_id?: string | null;
-  address?: string | null;
-  postal_code?: string | null;
-  city?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  website?: string | null;
-  notes?: string | null;
+  tax_id?: string | null | undefined;
+  address?: string | null | undefined;
+  postal_code?: string | null | undefined;
+  city?: string | null | undefined;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  website?: string | null | undefined;
+  notes?: string | null | undefined;
 }
 
 const SELECT_COLS =
@@ -75,7 +75,7 @@ export function useCreateFinancier() {
           is_financier: true,
           entity_type: "financier",
           ...input,
-        })
+        } as never)
         .select(SELECT_COLS)
         .single();
       if (error) throw error;
@@ -95,7 +95,7 @@ export function useUpdateFinancier() {
     mutationFn: async ({ id, ...patch }: FinancierInput & { id: string }) => {
       const { data, error } = await supabase
         .from("companies")
-        .update(patch)
+        .update(patch as never)
         .eq("id", id)
         .select(SELECT_COLS)
         .single();

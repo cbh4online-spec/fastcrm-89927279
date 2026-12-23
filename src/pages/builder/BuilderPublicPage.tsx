@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -34,7 +34,7 @@ export default function BuilderPublicPage() {
           _hostname: hostname,
           _path: window.location.pathname,
           _slug: slug,
-          _workspace: null,
+          _workspace: null!,
         },
       );
       if (cancelled) return;

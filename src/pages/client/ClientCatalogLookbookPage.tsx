@@ -7,7 +7,7 @@ import { usePartnerCatalogPages } from "@/hooks/usePartnerCatalogPages";
 import { useCart } from "@/contexts/CartContext";
 import { Button } from "@/components/ui/button";
 import { Loader2, LayoutGrid, Sparkles } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 import type { PartnerCatalogPageItem } from "@/types/partnerCatalog";
 

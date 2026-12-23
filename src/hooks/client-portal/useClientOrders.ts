@@ -111,7 +111,7 @@ export function useClientOrders(clientUserId: string | undefined): UseClientOrde
           vat_rate: data.vat_rate ?? 23,
           position: data.position ?? 0,
           notes: data.notes,
-        })
+        } as never)
         .select()
         .single();
 
@@ -134,7 +134,7 @@ export function useClientOrders(clientUserId: string | undefined): UseClientOrde
       installmentData 
     }: { 
       orderId: string; 
-      installmentData?: { requested: boolean; count: number; notes: string } 
+      installmentData?: { requested: boolean; count: number; notes: string } | undefined 
     }) => {
       const { data, error } = await supabase.functions.invoke('order-note-submit', {
         body: { orderId, installmentData }

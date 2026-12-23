@@ -12,10 +12,10 @@ import { Clock, Calendar, Timer } from "lucide-react";
 import { AutomationTrigger } from "@/hooks/useAutomations";
 
 interface TriggerConfig {
-  no_response_hours?: number;
-  scheduled_date?: string;
-  delay_hours?: number;
-  delay_days?: number;
+  no_response_hours?: number | undefined;
+  scheduled_date?: string | undefined;
+  delay_hours?: number | undefined;
+  delay_days?: number | undefined;
 }
 
 interface TimeTriggerConfigProps {

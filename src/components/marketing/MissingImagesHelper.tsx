@@ -10,7 +10,7 @@ export function findLocalImageSources(html: string): string[] {
   const re = /<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(html))) {
-    const src = m[1].trim();
+    const src = m[1]!.trim();
     if (!src || /^(https?:|data:|cid:|\{\{)/i.test(src)) continue;
     found.add(src);
   }

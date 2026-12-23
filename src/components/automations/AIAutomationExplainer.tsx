@@ -151,7 +151,7 @@ export function AIAutomationExplainer({ rule }: AIAutomationExplainerProps) {
               {/* Trigger */}
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded bg-amber-500/10">
+                  <div className="p-1.5 rounded-xs bg-amber-500/10">
                     <Zap className="h-4 w-4 text-amber-600" />
                   </div>
                   <h4 className="font-medium">Quando é acionada?</h4>
@@ -165,7 +165,7 @@ export function AIAutomationExplainer({ rule }: AIAutomationExplainerProps) {
               {rule.conditions && rule.conditions.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded bg-blue-500/10">
+                    <div className="p-1.5 rounded-xs bg-blue-500/10">
                       <Filter className="h-4 w-4 text-blue-600" />
                     </div>
                     <h4 className="font-medium">Quais são as condições?</h4>
@@ -183,7 +183,7 @@ export function AIAutomationExplainer({ rule }: AIAutomationExplainerProps) {
               {/* Actions */}
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded bg-green-500/10">
+                  <div className="p-1.5 rounded-xs bg-green-500/10">
                     <PlayCircle className="h-4 w-4 text-green-600" />
                   </div>
                   <h4 className="font-medium">O que acontece?</h4>

@@ -14,11 +14,11 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   defaults?: {
-    site_id?: string;
-    client_id?: string;
-    contract_id?: string;
-    system_type?: string;
-  };
+    site_id?: string | undefined;
+    client_id?: string | undefined;
+    contract_id?: string | undefined;
+    system_type?: string | undefined;
+  } | undefined;
 }
 
 export function SecuritySystemDialog({ open, onOpenChange, defaults }: Props) {

@@ -152,7 +152,7 @@ export function AutopilotConfigTab() {
               <Label>Delay Mínimo: {formData.response_delay_min}s</Label>
               <Slider
                 value={[formData.response_delay_min || 8]}
-                onValueChange={([v]) => updateField("response_delay_min", v)}
+                onValueChange={([v]) => updateField("response_delay_min", v!)}
                 min={1}
                 max={30}
                 step={1}
@@ -162,7 +162,7 @@ export function AutopilotConfigTab() {
               <Label>Delay Máximo: {formData.response_delay_max}s</Label>
               <Slider
                 value={[formData.response_delay_max || 12]}
-                onValueChange={([v]) => updateField("response_delay_max", v)}
+                onValueChange={([v]) => updateField("response_delay_max", v!)}
                 min={1}
                 max={60}
                 step={1}
@@ -200,7 +200,7 @@ export function AutopilotConfigTab() {
               <Label>Máx. Mensagens por Conversa: {formData.max_messages_per_conversation}</Label>
               <Slider
                 value={[formData.max_messages_per_conversation || 25]}
-                onValueChange={([v]) => updateField("max_messages_per_conversation", v)}
+                onValueChange={([v]) => updateField("max_messages_per_conversation", v!)}
                 min={5}
                 max={100}
                 step={5}
@@ -210,7 +210,7 @@ export function AutopilotConfigTab() {
               <Label>Máx. Mensagens Bot Seguidas: {formData.max_consecutive_bot_messages}</Label>
               <Slider
                 value={[formData.max_consecutive_bot_messages || 3]}
-                onValueChange={([v]) => updateField("max_consecutive_bot_messages", v)}
+                onValueChange={([v]) => updateField("max_consecutive_bot_messages", v!)}
                 min={1}
                 max={10}
                 step={1}
@@ -250,7 +250,7 @@ export function AutopilotConfigTab() {
                 <Label>Horas para Reativar: {formData.reactivation_hours}h</Label>
                 <Slider
                   value={[formData.reactivation_hours || 24]}
-                  onValueChange={([v]) => updateField("reactivation_hours", v)}
+                  onValueChange={([v]) => updateField("reactivation_hours", v!)}
                   min={1}
                   max={72}
                   step={1}

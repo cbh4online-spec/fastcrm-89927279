@@ -6,7 +6,7 @@ import type { CircuitState } from "@/services/circuit-breaker";
 interface CircuitBreakerBadgeProps {
   state: CircuitState;
   moduleId: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 const stateConfig: Record<CircuitState, { icon: typeof CircleCheck; label: string; color: string }> = {

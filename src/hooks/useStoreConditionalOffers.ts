@@ -4,14 +4,14 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 
 export interface ConditionalOfferConditions {
-  client_type?: string[];
-  pipeline_stages?: string[];
-  min_total_spent?: number;
-  segment_ids?: string[];
-  price_tier_ids?: string[];
-  tags?: string[];
-  min_orders?: number;
-  countries?: string[];
+  client_type?: string[] | undefined;
+  pipeline_stages?: string[] | undefined;
+  min_total_spent?: number | undefined;
+  segment_ids?: string[] | undefined;
+  price_tier_ids?: string[] | undefined;
+  tags?: string[] | undefined;
+  min_orders?: number | undefined;
+  countries?: string[] | undefined;
 }
 
 export interface ConditionalOffer {
@@ -294,25 +294,25 @@ export interface ResolvedStoreOffer {
   type: "conditional" | "dynamic" | "ai";
   name: string;
   offer_type: string;
-  discount_percentage?: number;
-  discount_fixed?: number;
-  special_price?: number;
-  product_ids?: string[];
+  discount_percentage?: number | undefined;
+  discount_fixed?: number | undefined;
+  special_price?: number | undefined;
+  product_ids?: string[] | undefined;
   applies_to: string;
 }
 
 export async function resolveOffersForContact(
   workspaceId: string,
   contactContext: {
-    contact_id?: string;
-    email?: string;
-    client_type?: string;
-    pipeline_stage?: string;
-    total_spent?: number;
-    order_count?: number;
-    segment_ids?: string[];
-    price_tier_id?: string;
-    tags?: string[];
+    contact_id?: string | undefined;
+    email?: string | undefined;
+    client_type?: string | undefined;
+    pipeline_stage?: string | undefined;
+    total_spent?: number | undefined;
+    order_count?: number | undefined;
+    segment_ids?: string[] | undefined;
+    price_tier_id?: string | undefined;
+    tags?: string[] | undefined;
   }
 ): Promise<ResolvedStoreOffer[]> {
   const resolved: ResolvedStoreOffer[] = [];

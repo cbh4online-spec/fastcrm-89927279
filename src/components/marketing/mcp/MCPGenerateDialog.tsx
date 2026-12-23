@@ -58,9 +58,9 @@ interface MCPGenerateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   workspaceId: string;
-  defaultTarget?: "page" | "funnel";
-  preselectedImportId?: string;
-  onGenerated?: (type: "page" | "funnel", id: string) => void;
+  defaultTarget?: "page" | "funnel" | undefined;
+  preselectedImportId?: string | undefined;
+  onGenerated?: ((type: "page" | "funnel", id: string) => void) | undefined;
 }
 
 export function MCPGenerateDialog({
@@ -157,7 +157,7 @@ export function MCPGenerateDialog({
                 </SelectTrigger>
                 <SelectContent>
                   {completedImports.map((imp) => {
-                    const meta = imp.normalized_payload_json?.metadata as Record<string, number> | undefined;
+                    const meta = imp.normalized_payload_json?.["metadata"] as Record<string, number> | undefined;
                     return (
                       <SelectItem key={imp.id} value={imp.id}>
                         <span className="flex items-center gap-2">
@@ -166,7 +166,7 @@ export function MCPGenerateDialog({
                           </span>
                           {meta && (
                             <span className="text-xs text-muted-foreground">
-                              ({meta.section_count} secções)
+                              ({meta["section_count"]} secções)
                             </span>
                           )}
                         </span>
@@ -285,7 +285,7 @@ export function MCPGenerateDialog({
                   {normalized.sections?.map((sec, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between px-3 py-1.5 border rounded text-sm"
+                      className="flex items-center justify-between px-3 py-1.5 border rounded-xs text-sm"
                     >
                       <span className="flex items-center gap-2">
                         <Badge variant="outline" className="text-xs">
@@ -312,7 +312,7 @@ export function MCPGenerateDialog({
                     {Object.entries(normalized.tokens.colors).slice(0, 12).map(([name, hex]) => (
                       <div
                         key={name}
-                        className="w-6 h-6 rounded border"
+                        className="w-6 h-6 rounded-xs border"
                         style={{ backgroundColor: hex }}
                         title={`${name}: ${hex}`}
                       />

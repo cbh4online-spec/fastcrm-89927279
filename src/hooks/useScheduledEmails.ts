@@ -5,13 +5,13 @@ import { useAuth } from "@/contexts/AuthContext";
 
 interface ScheduleEmailParams {
   connectionId: string;
-  conversationId?: string;
+  conversationId?: string | undefined;
   recipientEmail: string;
-  recipientName?: string;
+  recipientName?: string | undefined;
   subject: string;
   body: string;
   isHtml: boolean;
-  attachments?: Array<{ name: string; url: string }>;
+  attachments?: Array<{ name: string; url: string }> | undefined;
   scheduledFor: Date;
 }
 

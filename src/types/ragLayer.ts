@@ -16,23 +16,23 @@ export interface RAGQuery {
     entityType: string;
     entityData: Record<string, unknown>;
   };
-  filters?: RAGQueryFilters;
-  limits?: RAGQueryLimits;
+  filters?: RAGQueryFilters | undefined;
+  limits?: RAGQueryLimits | undefined;
 }
 
 export interface RAGQueryFilters {
-  outcome?: 'won' | 'lost' | 'all';
-  industry?: string;
-  dateRange?: { start: string; end: string };
-  minValue?: number;
-  maxValue?: number;
-  source?: string;
+  outcome?: 'won' | 'lost' | 'all' | undefined;
+  industry?: string | undefined;
+  dateRange?: { start: string; end: string } | undefined;
+  minValue?: number | undefined;
+  maxValue?: number | undefined;
+  source?: string | undefined;
 }
 
 export interface RAGQueryLimits {
-  maxChunks?: number;
-  relevanceThreshold?: number;
-  maxTokens?: number;
+  maxChunks?: number | undefined;
+  relevanceThreshold?: number | undefined;
+  maxTokens?: number | undefined;
 }
 
 // =============================================================================
@@ -49,7 +49,7 @@ export interface RAGChunk {
   metadata: Record<string, unknown>;
   relevanceScore: number;
   chunkType: RAGChunkType;
-  tokenCount?: number;
+  tokenCount?: number | undefined;
 }
 
 export interface RAGIndexedChunk {
@@ -61,7 +61,7 @@ export interface RAGIndexedChunk {
   chunkContent: string;
   chunkMetadata: Record<string, unknown>;
   qualityScore: number;
-  embedding?: number[];
+  embedding?: number[] | undefined;
   createdAt: string;
 }
 
@@ -76,19 +76,19 @@ export interface HistoricalOutcome {
   sourceEntityId: string;
   sourceEntityType: string;
   outcome: OutcomeType;
-  outcomeReason?: string;
-  outcomeValue?: number;
-  outcomeDate?: string;
+  outcomeReason?: string | undefined;
+  outcomeValue?: number | undefined;
+  outcomeDate?: string | undefined;
   similarity: number;
   entitySnapshot: Record<string, unknown>;
-  industry?: string;
-  companySize?: string;
-  dealCycleDays?: number;
-  initialStage?: string;
-  finalStage?: string;
-  successFactors?: string[];
-  failureFactors?: string[];
-  lessonsLearned?: string;
+  industry?: string | undefined;
+  companySize?: string | undefined;
+  dealCycleDays?: number | undefined;
+  initialStage?: string | undefined;
+  finalStage?: string | undefined;
+  successFactors?: string[] | undefined;
+  failureFactors?: string[] | undefined;
+  lessonsLearned?: string | undefined;
 }
 
 export interface HistoricalOutcomeInput {
@@ -96,18 +96,18 @@ export interface HistoricalOutcomeInput {
   sourceEntityId: string;
   sourceEntityType: string;
   outcome: OutcomeType;
-  outcomeReason?: string;
-  outcomeValue?: number;
-  outcomeDate?: string;
+  outcomeReason?: string | undefined;
+  outcomeValue?: number | undefined;
+  outcomeDate?: string | undefined;
   entitySnapshot: Record<string, unknown>;
-  industry?: string;
-  companySize?: string;
-  dealCycleDays?: number;
-  initialStage?: string;
-  finalStage?: string;
-  successFactors?: string[];
-  failureFactors?: string[];
-  lessonsLearned?: string;
+  industry?: string | undefined;
+  companySize?: string | undefined;
+  dealCycleDays?: number | undefined;
+  initialStage?: string | undefined;
+  finalStage?: string | undefined;
+  successFactors?: string[] | undefined;
+  failureFactors?: string[] | undefined;
+  lessonsLearned?: string | undefined;
 }
 
 // =============================================================================
@@ -123,8 +123,8 @@ export interface StrategicPattern {
   recommendedActions: string[];
   contraindicatedActions: string[];
   entityTypes: string[];
-  conditions?: Record<string, unknown>;
-  lastOccurrenceAt?: string;
+  conditions?: Record<string, unknown> | undefined;
+  lastOccurrenceAt?: string | undefined;
 }
 
 // =============================================================================
@@ -140,7 +140,7 @@ export interface RAGRetrievalResult {
   totalUsed: number;
   avgRelevance: number;
   retrievalTimeMs: number;
-  warnings?: string[];
+  warnings?: string[] | undefined;
 }
 
 export interface CoarseRetrievalResult {
@@ -298,5 +298,5 @@ export type RAGErrorType =
 export interface RAGError {
   type: RAGErrorType;
   message: string;
-  details?: Record<string, unknown>;
+  details?: Record<string, unknown> | undefined;
 }

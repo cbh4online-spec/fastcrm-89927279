@@ -15,18 +15,18 @@ import {
 
 interface OrderTimelineProps {
   currentStatus: OrderNoteStatus;
-  hasInstallmentRequest?: boolean;
-  submittedAt?: string | null;
-  approvedAt?: string | null;
-  rejectedAt?: string | null;
+  hasInstallmentRequest?: boolean | undefined;
+  submittedAt?: string | null | undefined;
+  approvedAt?: string | null | undefined;
+  rejectedAt?: string | null | undefined;
   createdAt: string;
 }
 
 interface TimelineStep {
   status: OrderNoteStatus;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  date?: string | null;
+  icon: React.ComponentType<{ className?: string | undefined }>;
+  date?: string | null | undefined;
 }
 
 export function OrderTimeline({

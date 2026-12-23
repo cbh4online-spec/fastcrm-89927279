@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation, useParams } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { getVerticalBySlug } from "@/config/verticalConfigs";
 import { VerticalLandingTemplate } from "@/components/vertical-landing/VerticalLandingTemplate";
@@ -30,7 +30,7 @@ function rowToConfig(row: VerticalTemplateRow): VerticalConfig {
 
 export default function VerticalLandingPage() {
   const location = useLocation();
-  const params = useParams<{ slug?: string }>();
+  const params = useParams<{ slug?: string | undefined }>();
   // All verticals use /:slug pattern
   const slug = params.slug || location.pathname.replace("/", "");
   const staticConfig = getVerticalBySlug(slug);

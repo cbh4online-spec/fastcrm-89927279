@@ -30,7 +30,7 @@ import { AGENT_CHANNELS, type AIChannelAgent, type AgentChannel } from "@/types/
 
 
 interface AgentFullFormProps {
-  agent?: AIChannelAgent;
+  agent?: AIChannelAgent | undefined;
   personas: Array<{ id: string; name: string }>;
   knowledgeBases: Array<{ id: string; name: string }>;
   flows: Array<{ id: string; name: string }>;
@@ -76,23 +76,23 @@ export function AgentFullForm({
 
   // Autopilot Settings - cast settings to expected shape
   const settings = agent?.settings as {
-    autopilotEnabled?: boolean;
-    responseDelayMs?: number;
-    maxMessagesPerConversation?: number;
-    typingIndicator?: boolean;
-    respectWorkingHours?: boolean;
-    workingHoursStart?: string;
-    workingHoursEnd?: string;
-    workingDays?: number[];
-    outOfHoursMessage?: string | null;
-    autoHandoffEnabled?: boolean;
-    handoffIntents?: string[];
-    handoffIntentThreshold?: number;
-    handoffKeywords?: string[];
-    handoffOnNegativeSentiment?: boolean;
-    handoffAfterBotMessages?: number | null;
-    handoffNotificationMessage?: string | null;
-    handoffAssignToUserId?: string | null;
+    autopilotEnabled?: boolean | undefined;
+    responseDelayMs?: number | undefined;
+    maxMessagesPerConversation?: number | undefined;
+    typingIndicator?: boolean | undefined;
+    respectWorkingHours?: boolean | undefined;
+    workingHoursStart?: string | undefined;
+    workingHoursEnd?: string | undefined;
+    workingDays?: number[] | undefined;
+    outOfHoursMessage?: string | null | undefined;
+    autoHandoffEnabled?: boolean | undefined;
+    handoffIntents?: string[] | undefined;
+    handoffIntentThreshold?: number | undefined;
+    handoffKeywords?: string[] | undefined;
+    handoffOnNegativeSentiment?: boolean | undefined;
+    handoffAfterBotMessages?: number | null | undefined;
+    handoffNotificationMessage?: string | null | undefined;
+    handoffAssignToUserId?: string | null | undefined;
   } | undefined;
   
   const [autopilotEnabled, setAutopilotEnabled] = useState<boolean>(settings?.autopilotEnabled ?? false);
@@ -219,7 +219,7 @@ export function AgentFullForm({
                   {Object.entries(AGENT_CHANNELS).map(([key, config]) => (
                     <SelectItem key={key} value={key}>
                       <div className="flex items-center gap-2">
-                        <div className={`h-4 w-4 rounded ${config.bgColor}`} />
+                        <div className={`h-4 w-4 rounded-xs ${config.bgColor}`} />
                         {config.label}
                       </div>
                     </SelectItem>
@@ -340,7 +340,7 @@ export function AgentFullForm({
               </div>
               <Slider
                 value={[responseDelayMin]}
-                onValueChange={(values: number[]) => setResponseDelayMin(values[0])}
+                onValueChange={(values: number[]) => setResponseDelayMin(values[0]!)}
                 min={1}
                 max={30}
                 step={1}
@@ -363,7 +363,7 @@ export function AgentFullForm({
               </div>
               <Slider
                 value={[maxMessages]}
-                onValueChange={([v]) => setMaxMessages(v)}
+                onValueChange={([v]) => setMaxMessages(v!)}
                 min={5}
                 max={100}
                 step={5}
@@ -503,7 +503,7 @@ export function AgentFullForm({
               </div>
               <Slider
                 value={[handoffThreshold]}
-                onValueChange={([v]) => setHandoffThreshold(v)}
+                onValueChange={([v]) => setHandoffThreshold(v!)}
                 min={50}
                 max={95}
                 step={5}
@@ -542,7 +542,7 @@ export function AgentFullForm({
               </div>
               <Slider
                 value={[handoffAfterBotMessages]}
-                onValueChange={([v]) => setHandoffAfterBotMessages(v)}
+                onValueChange={([v]) => setHandoffAfterBotMessages(v!)}
                 min={0}
                 max={20}
                 step={1}

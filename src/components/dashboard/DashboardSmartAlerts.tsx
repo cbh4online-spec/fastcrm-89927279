@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,8 +13,8 @@ import {
 import { useTranslation } from "react-i18next";
 
 interface DashboardSmartAlertsProps {
-  className?: string;
-  maxAlerts?: number;
+  className?: string | undefined;
+  maxAlerts?: number | undefined;
 }
 
 export function DashboardSmartAlerts({ className, maxAlerts = 5 }: DashboardSmartAlertsProps) {
@@ -101,7 +101,7 @@ export function DashboardSmartAlerts({ className, maxAlerts = 5 }: DashboardSmar
                     alert.severity === "critical" && "bg-red-50/50 dark:bg-red-900/10 -mx-4 px-4"
                   )}
                 >
-                  <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-lg flex-shrink-0", config.bgColor, config.borderColor, "border")}>
+                  <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-lg shrink-0", config.bgColor, config.borderColor, "border")}>
                     {config.icon}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -110,7 +110,7 @@ export function DashboardSmartAlerts({ className, maxAlerts = 5 }: DashboardSmar
                         <p className={cn("text-sm font-medium", config.color)}>{alert.title}</p>
                         <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{alert.description}</p>
                       </div>
-                      <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" onClick={() => dismissAlert.mutate(alert.id)}>
+                      <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" onClick={() => dismissAlert.mutate(alert.id)}>
                         <X className="w-3 h-3" />
                       </Button>
                     </div>

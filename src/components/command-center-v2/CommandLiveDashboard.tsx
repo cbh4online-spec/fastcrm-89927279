@@ -9,8 +9,8 @@ interface MiniKPI {
   label: string;
   value: string;
   icon: any;
-  trend?: "up" | "down" | "neutral";
-  status?: "green" | "yellow" | "red" | "neutral";
+  trend?: "up" | "down" | "neutral" | undefined;
+  status?: "green" | "yellow" | "red" | "neutral" | undefined;
 }
 
 export function CommandLiveDashboard() {

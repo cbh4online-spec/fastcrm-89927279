@@ -4,7 +4,7 @@ import type { StoreCategory } from "@/hooks/useStoreProducts";
 
 interface StoreCategoryCarouselProps {
   categories: StoreCategory[];
-  selectedCategoryId?: string;
+  selectedCategoryId?: string | undefined;
   onSelectCategory: (id?: string) => void;
 }
 
@@ -30,7 +30,7 @@ export function StoreCategoryCarousel({ categories, selectedCategoryId, onSelect
             {/* "Todos" card */}
             <button
               onClick={() => onSelectCategory(undefined)}
-              className={`flex-shrink-0 snap-start relative w-[140px] h-[80px] rounded-xl overflow-hidden transition-all duration-200 ${
+              className={`shrink-0 snap-start relative w-[140px] h-[80px] rounded-xl overflow-hidden transition-all duration-200 ${
                 !selectedCategoryId
                   ? "ring-2 ring-primary ring-offset-2 ring-offset-background scale-[1.03]"
                   : "hover:scale-[1.02]"
@@ -47,7 +47,7 @@ export function StoreCategoryCarousel({ categories, selectedCategoryId, onSelect
               <button
                 key={cat.id}
                 onClick={() => onSelectCategory(cat.id)}
-                className={`flex-shrink-0 snap-start relative w-[140px] h-[80px] rounded-xl overflow-hidden transition-all duration-200 ${
+                className={`shrink-0 snap-start relative w-[140px] h-[80px] rounded-xl overflow-hidden transition-all duration-200 ${
                   selectedCategoryId === cat.id
                     ? "ring-2 ring-primary ring-offset-2 ring-offset-background scale-[1.03]"
                     : "hover:scale-[1.02]"
@@ -76,7 +76,7 @@ export function StoreCategoryCarousel({ categories, selectedCategoryId, onSelect
                     {cat.name}
                   </span>
                   {cat.product_count != null && cat.product_count > 0 && (
-                    <span className="text-[10px] font-medium text-white/80 drop-shadow-sm">
+                    <span className="text-[10px] font-medium text-white/80 drop-shadow-xs">
                       {cat.product_count} produto{cat.product_count !== 1 ? "s" : ""}
                     </span>
                   )}

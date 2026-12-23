@@ -25,8 +25,8 @@ interface CreateOpportunityDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   enrollment: SJEnrollment;
-  contactId?: string;
-  companyId?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
 }
 
 const BILLING_TYPES = [

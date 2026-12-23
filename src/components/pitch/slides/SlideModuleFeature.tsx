@@ -48,7 +48,7 @@ export function SlideModuleFeature({
                 <div className="text-[10px] uppercase tracking-[0.2em] text-[#22D3EE] font-bold">
                   Investimento
                 </div>
-                <div className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#22D3EE] text-[#0F172A]">
+                <div className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-xs bg-[#22D3EE] text-[#0F172A]">
                   {tierName}
                 </div>
               </div>
@@ -81,7 +81,7 @@ export function SlideModuleFeature({
           >
             {stats.slice(0, 4).map((s, i) => (
               <div key={i} className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-6 flex items-end gap-4">
-                <div className="w-1 self-stretch rounded bg-[#22D3EE]" />
+                <div className="w-1 self-stretch rounded-xs bg-[#22D3EE]" />
                 <div>
                   <div className="font-black text-[#0F172A]" style={{ fontSize: 56 }}>{s.value}</div>
                   <div className="text-[#0F172A] font-semibold mt-1" style={{ fontSize: 18 }}>{s.label}</div>

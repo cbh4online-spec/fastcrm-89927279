@@ -41,27 +41,27 @@ export function useCompaniesFinancials() {
       if (error) throw error;
       const map = new Map<string, CompanyFinancials>();
       for (const row of (data ?? []) as Record<string, unknown>[]) {
-        const id = String(row.company_id);
+        const id = String(row["company_id"]);
         map.set(id, {
           company_id: id,
-          invoice_count: num(row.invoice_count),
-          net_total: num(row.net_total),
-          gross_total: num(row.gross_total),
-          paid_total: num(row.paid_total),
-          pending_total: num(row.pending_total),
-          overdue_total: num(row.overdue_total),
-          sales_2023: num(row.sales_2023),
-          sales_2024: num(row.sales_2024),
-          sales_2025: num(row.sales_2025),
-          sales_2026: num(row.sales_2026),
-          last_invoice_date: (row.last_invoice_date as string) ?? null,
-          first_invoice_date: (row.first_invoice_date as string) ?? null,
+          invoice_count: num(row["invoice_count"]),
+          net_total: num(row["net_total"]),
+          gross_total: num(row["gross_total"]),
+          paid_total: num(row["paid_total"]),
+          pending_total: num(row["pending_total"]),
+          overdue_total: num(row["overdue_total"]),
+          sales_2023: num(row["sales_2023"]),
+          sales_2024: num(row["sales_2024"]),
+          sales_2025: num(row["sales_2025"]),
+          sales_2026: num(row["sales_2026"]),
+          last_invoice_date: (row["last_invoice_date"] as string) ?? null,
+          first_invoice_date: (row["first_invoice_date"] as string) ?? null,
           cadence: computePurchaseCadence({
-            first: (row.first_invoice_date as string) ?? null,
-            last: (row.last_invoice_date as string) ?? null,
-            purchaseDays: num(row.purchase_days),
-            netTotal: num(row.net_total),
-            lastValue: row.last_invoice_net == null ? null : num(row.last_invoice_net),
+            first: (row["first_invoice_date"] as string) ?? null,
+            last: (row["last_invoice_date"] as string) ?? null,
+            purchaseDays: num(row["purchase_days"]),
+            netTotal: num(row["net_total"]),
+            lastValue: row["last_invoice_net"] == null ? null : num(row["last_invoice_net"]),
           }),
         });
       }
@@ -100,12 +100,12 @@ export function useCompaniesYearFinancials(year: number | null) {
       if (error) throw error;
       const map = new Map<string, CompanyYearFinancials>();
       for (const row of (data ?? []) as Record<string, unknown>[]) {
-        map.set(String(row.company_id), {
-          invoice_count: num(row.invoice_count),
-          net_total: num(row.net_total),
-          paid_total: num(row.paid_total),
-          pending_total: num(row.pending_total),
-          overdue_total: num(row.overdue_total),
+        map.set(String(row["company_id"]), {
+          invoice_count: num(row["invoice_count"]),
+          net_total: num(row["net_total"]),
+          paid_total: num(row["paid_total"]),
+          pending_total: num(row["pending_total"]),
+          overdue_total: num(row["overdue_total"]),
         });
       }
       return map;

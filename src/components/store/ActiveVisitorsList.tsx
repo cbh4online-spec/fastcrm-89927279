@@ -12,7 +12,7 @@ import { getTemperature, getTemperatureLabel, getTemperatureColor, type VisitorT
 import { VisitorIntelPanel } from "./VisitorIntelPanel";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 
-const DEVICE_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
+const DEVICE_ICON: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   desktop: Monitor,
   mobile: Smartphone,
   tablet: Tablet,
@@ -89,7 +89,7 @@ export function ActiveVisitorsList() {
 
   if (!workspaceId) return null;
 
-  const filters: { key: FilterType; label: string; count?: number }[] = [
+  const filters: { key: FilterType; label: string; count?: number | undefined }[] = [
     { key: "all", label: "Todos", count: stats.total },
     { key: "hot", label: "Quentes", count: stats.hot },
     { key: "cart", label: "Carrinho", count: stats.withCart },
@@ -141,7 +141,7 @@ export function ActiveVisitorsList() {
         {isLoading ? (
           <div className="space-y-2">
             {[1, 2, 3].map(i => (
-              <div key={i} className="h-12 bg-muted/20 rounded animate-pulse" />
+              <div key={i} className="h-12 bg-muted/20 rounded-xs animate-pulse" />
             ))}
           </div>
         ) : stats.total === 0 ? (
@@ -205,7 +205,7 @@ export function ActiveVisitorsList() {
                                   {intentInfo && (
                                     <>
                                       <span>•</span>
-                                      <span className={`inline-flex items-center gap-0.5 px-1 py-px rounded text-[9px] border ${intentInfo.color}`}>
+                                      <span className={`inline-flex items-center gap-0.5 px-1 py-px rounded-xs text-[9px] border ${intentInfo.color}`}>
                                         <Brain className="h-2.5 w-2.5" />
                                         {intentInfo.label}
                                       </span>

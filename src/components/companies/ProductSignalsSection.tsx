@@ -41,7 +41,7 @@ export function ProductSignalsSection({ companyId, workspaceId }: Props) {
         .from("product_signals")
         .select("*")
         .eq("workspace_id", workspaceId)
-        .in("email", emails)
+        .in("email", emails as never)
         .order("created_at", { ascending: false })
         .limit(20);
 
@@ -60,7 +60,7 @@ export function ProductSignalsSection({ companyId, workspaceId }: Props) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="h-20 bg-muted/50 rounded animate-pulse" />
+          <div className="h-20 bg-muted/50 rounded-xs animate-pulse" />
         </CardContent>
       </Card>
     );
@@ -100,15 +100,15 @@ export function ProductSignalsSection({ companyId, workspaceId }: Props) {
       <CardContent className="space-y-4">
         {/* Aggregate */}
         <div className="grid grid-cols-3 gap-2">
-          <div className="text-center p-2 bg-muted/40 rounded">
+          <div className="text-center p-2 bg-muted/40 rounded-xs">
             <p className="text-lg font-bold">{aggregated.signups}</p>
             <p className="text-[10px] text-muted-foreground">Signups</p>
           </div>
-          <div className="text-center p-2 bg-muted/40 rounded">
+          <div className="text-center p-2 bg-muted/40 rounded-xs">
             <p className="text-lg font-bold">{aggregated.activations}</p>
             <p className="text-[10px] text-muted-foreground">Activated</p>
           </div>
-          <div className="text-center p-2 bg-muted/40 rounded">
+          <div className="text-center p-2 bg-muted/40 rounded-xs">
             <p className="text-lg font-bold">{aggregated.upgrades}</p>
             <p className="text-[10px] text-muted-foreground">Upgrades</p>
           </div>

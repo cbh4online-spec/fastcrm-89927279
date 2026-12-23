@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -101,7 +101,7 @@ export default function FastClubPage() {
   const filteredTabs = allTabs.filter(t => visibleTabs[t.key] !== false);
 
   const tierInfo = loyaltyProfile ? getTierProgress(loyaltyProfile.lifetime_points) : getTierProgress(0);
-  const tier = tierConfig[tierInfo.tier] || tierConfig.bronze;
+  const tier = tierConfig[tierInfo.tier] || tierConfig["bronze"];
 
   const filteredTopics = searchQuery
     ? topics.filter(t => t.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) || t.content.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)))
@@ -200,13 +200,13 @@ export default function FastClubPage() {
             <div className="rounded-2xl border bg-card shadow-lg p-5">
               <div className="flex flex-col sm:flex-row gap-4">
                 <div className="flex items-center gap-4 flex-1">
-                  <div className={cn("h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 bg-gradient-to-br text-white shadow-md", tier.gradient)}>
-                    {tier.icon}
+                  <div className={cn("h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 bg-gradient-to-br text-white shadow-md", tier!.gradient)}>
+                    {tier!.icon}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1.5">
-                      <h3 className="font-bold text-base">Nível {tier.label}</h3>
-                      <Badge className={cn("text-[10px] border", tier.bg)}>{tier.label}</Badge>
+                      <h3 className="font-bold text-base">Nível {tier!.label}</h3>
+                      <Badge className={cn("text-[10px] border", tier!.bg)}>{tier!.label}</Badge>
                     </div>
                     <div className="flex items-baseline gap-1.5 mb-2">
                       <span className="text-2xl font-extrabold text-foreground">{loyaltyProfile?.balance || 0}</span>
@@ -215,7 +215,7 @@ export default function FastClubPage() {
                     {tierInfo.next && (
                       <div className="space-y-1">
                         <div className="flex justify-between text-[10px] text-muted-foreground">
-                          <span>{tier.label}</span>
+                          <span>{tier!.label}</span>
                           <span>{tierConfig[tierInfo.next]?.label}</span>
                         </div>
                         <Progress value={tierInfo.progress} className="h-1.5" />

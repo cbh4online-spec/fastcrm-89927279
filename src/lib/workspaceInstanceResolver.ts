@@ -22,13 +22,13 @@ export interface ControlPlaneWorkspace {
   status: WorkspaceStatus;
   supabase_url: string;
   supabase_anon_key: string;
-  metadata?: Record<string, unknown>;
+  metadata?: Record<string, unknown> | undefined;
 }
 
 export interface ControlPlaneResponse {
   success: boolean;
-  workspace?: ControlPlaneWorkspace;
-  error?: string;
+  workspace?: ControlPlaneWorkspace | undefined;
+  error?: string | undefined;
 }
 
 export interface ResolveTargetDeps {
@@ -52,7 +52,7 @@ export interface ResolveTargetResult {
   instance: WorkspaceInstanceData | null;
   status: WorkspaceStatus;
   source: "control-plane" | "local" | "main-fallback";
-  error?: string;
+  error?: string | undefined;
 }
 
 /**

@@ -176,7 +176,7 @@ export function ConvertProfileDialog({
 
                 {includeInstagramData && (
                   <div className="pl-6 space-y-2 text-sm">
-                    <div className="grid grid-cols-3 gap-2 p-2 bg-gradient-to-r from-pink-500/10 to-purple-500/10 rounded">
+                    <div className="grid grid-cols-3 gap-2 p-2 bg-gradient-to-r from-pink-500/10 to-purple-500/10 rounded-xs">
                       <div className="text-center">
                         <div className="font-bold">{profile.instagram_posts_count?.toLocaleString() || 0}</div>
                         <div className="text-xs text-muted-foreground">Posts</div>

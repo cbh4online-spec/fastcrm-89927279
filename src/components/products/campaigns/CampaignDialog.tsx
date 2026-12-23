@@ -14,7 +14,7 @@ import { MECHANIC_META } from "./CampaignsManager";
 
 interface Props {
   open: boolean;
-  campaign?: Campaign | null;
+  campaign?: Campaign | null | undefined;
   onClose: () => void;
 }
 

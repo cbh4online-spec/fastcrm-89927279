@@ -65,18 +65,18 @@ export interface ExtractedEntity {
 
 export interface UploadDocumentParams {
   file: File;
-  source?: string;
-  tags?: string[];
-  extractionTemplateId?: string;
-  priority?: "low" | "normal" | "high";
+  source?: string | undefined;
+  tags?: string[] | undefined;
+  extractionTemplateId?: string | undefined;
+  priority?: "low" | "normal" | "high" | undefined;
 }
 
 export interface DocumentFilters {
-  status?: JobStatus | JobStatus[];
-  documentType?: string;
-  dateFrom?: Date;
-  dateTo?: Date;
-  search?: string;
+  status?: JobStatus | JobStatus[] | undefined;
+  documentType?: string | undefined;
+  dateFrom?: Date | undefined;
+  dateTo?: Date | undefined;
+  search?: string | undefined;
 }
 
 // ============================================================================
@@ -200,7 +200,7 @@ export function useDocumentStats() {
         byStatus,
         byType,
         last30Days,
-        successRate: total > 0 ? ((byStatus.completed || 0) / total) * 100 : 0,
+        successRate: total > 0 ? ((byStatus["completed"] || 0) / total) * 100 : 0,
       };
     },
     enabled: !!currentWorkspace?.id,

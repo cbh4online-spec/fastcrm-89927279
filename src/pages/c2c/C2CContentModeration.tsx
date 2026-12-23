@@ -56,10 +56,10 @@ function useFlaggedListings(workspaceId?: string) {
 function useModerateReport(workspaceId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ reportId, status, action }: { reportId: string; status: string; action?: string }) => {
+    mutationFn: async ({ reportId, status, action }: { reportId: string; status: string; action?: string | undefined }) => {
       const { error } = await supabase
         .from("c2c_reports")
-        .update({ status, reviewed_at: new Date().toISOString(), reviewed_by: (await supabase.auth.getUser()).data.user?.id })
+        .update({ status, reviewed_at: new Date().toISOString(), reviewed_by: (await supabase.auth.getUser()).data.user?.id } as never)
         .eq("id", reportId);
       if (error) throw error;
     },
@@ -73,7 +73,7 @@ function useModerateReport(workspaceId?: string) {
 function useModerateListing(workspaceId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ listingId, moderationStatus, listingStatus }: { listingId: string; moderationStatus: string; listingStatus?: string }) => {
+    mutationFn: async ({ listingId, moderationStatus, listingStatus }: { listingId: string; moderationStatus: string; listingStatus?: string | undefined }) => {
       const updates: any = { moderation_status: moderationStatus };
       if (listingStatus) updates.status = listingStatus;
       const { error } = await supabase.from("c2c_listings").update(updates).eq("id", listingId);

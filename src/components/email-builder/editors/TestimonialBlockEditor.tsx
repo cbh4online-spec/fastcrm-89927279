@@ -8,7 +8,7 @@ import type { TestimonialBlockContent } from '@/types/emailBuilder';
 interface TestimonialBlockEditorProps {
   content: TestimonialBlockContent;
   onUpdate: (updates: Partial<TestimonialBlockContent>) => void;
-  onOpenImageUploader?: () => void;
+  onOpenImageUploader?: (() => void) | undefined;
 }
 
 export function TestimonialBlockEditor({ content, onUpdate, onOpenImageUploader }: TestimonialBlockEditorProps) {
@@ -66,7 +66,7 @@ export function TestimonialBlockEditor({ content, onUpdate, onOpenImageUploader 
               key={star}
               type="button"
               onClick={() => onUpdate({ rating: star })}
-              className="p-1 hover:bg-muted rounded transition-colors"
+              className="p-1 hover:bg-muted rounded-xs transition-colors"
             >
               <Star
                 className={`h-5 w-5 ${

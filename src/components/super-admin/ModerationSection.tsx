@@ -103,8 +103,8 @@ export function ModerationSection() {
           ) : (
             <div className="space-y-3">
               {queue.map((item) => {
-                const st = statusConfig[item.status || "pending"] || statusConfig.pending;
-                const StIcon = st.icon;
+                const st = statusConfig[item.status || "pending"] || statusConfig["pending"];
+                const StIcon = st!.icon;
                 return (
                   <Card key={item.id}>
                     <CardContent className="p-4">
@@ -114,9 +114,9 @@ export function ModerationSection() {
                             <Badge variant="outline" className="text-xs">
                               {entityTypeLabels[item.entity_type] || item.entity_type}
                             </Badge>
-                            <Badge variant={st.variant} className="text-xs flex items-center gap-1">
+                            <Badge variant={st!.variant} className="text-xs flex items-center gap-1">
                               <StIcon className="h-3 w-3" />
-                              {st.label}
+                              {st!.label}
                             </Badge>
                             <span className="text-xs text-muted-foreground">
                               {format(new Date(item.created_at), "d MMM yyyy, HH:mm", { locale: pt })}
@@ -130,7 +130,7 @@ export function ModerationSection() {
                           )}
                         </div>
                         {item.status === "pending" && (
-                          <div className="flex gap-2 flex-shrink-0">
+                          <div className="flex gap-2 shrink-0">
                             <Button
                               size="sm"
                               variant="outline"

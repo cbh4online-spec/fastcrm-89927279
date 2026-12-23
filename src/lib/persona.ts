@@ -7,7 +7,7 @@ import type { AIPersona } from '@/types/ai-assistants';
  */
 export async function resolvePersonaForContext(
   workspaceId: string,
-  context: { channel?: string; is_b2b_portal?: boolean }
+  context: { channel?: string | undefined; is_b2b_portal?: boolean | undefined }
 ): Promise<AIPersona | null> {
   let query = (supabase as any)
     .from('ai_personas')

@@ -46,7 +46,7 @@ interface MeetingCloseModalProps {
     nextSteps?: string,
     followUpDate?: string
   ) => Promise<void>;
-  onCreateTask?: (title: string, description?: string, dueDate?: string) => Promise<void>;
+  onCreateTask?: ((title: string, description?: string, dueDate?: string) => Promise<void>) | undefined;
 }
 
 interface AICloseResult {
@@ -301,7 +301,7 @@ export function MeetingCloseModal({
                 <div className="space-y-3">
                   {bullets.map((bullet, index) => (
                     <div key={index} className="flex items-start gap-2">
-                      <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-sm font-medium text-primary flex-shrink-0 mt-2">
+                      <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-sm font-medium text-primary shrink-0 mt-2">
                         {index + 1}
                       </div>
                       <Textarea
@@ -382,7 +382,7 @@ export function MeetingCloseModal({
                           <ul className="space-y-1">
                             {aiResult.key_decisions.map((decision, i) => (
                               <li key={i} className="text-sm flex items-start gap-2">
-                                <CheckCircle className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
+                                <CheckCircle className="h-4 w-4 text-green-500 mt-0.5 shrink-0" />
                                 {decision}
                               </li>
                             ))}
@@ -400,7 +400,7 @@ export function MeetingCloseModal({
                           <ol className="space-y-1">
                             {aiResult.next_steps.map((step, i) => (
                               <li key={i} className="text-sm flex items-start gap-2">
-                                <span className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-xs font-medium text-primary flex-shrink-0">
+                                <span className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-xs font-medium text-primary shrink-0">
                                   {i + 1}
                                 </span>
                                 {step}

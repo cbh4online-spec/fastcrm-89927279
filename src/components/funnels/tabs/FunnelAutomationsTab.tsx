@@ -170,7 +170,7 @@ export function FunnelAutomationsTab({ funnelId }: Props) {
         </Card>
       ) : (
         <div className="space-y-3">
-          {automations.map((auto) => {
+          {automations.map((auto: any) => {
             const ChannelIcon = getChannelIcon(auto.channel);
             const triggerLabel = TRIGGERS.find((t) => t.value === auto.trigger_event)?.label || auto.trigger_event;
             const actionLabel = ACTIONS.find((a) => a.value === auto.action_type)?.label || auto.action_type;

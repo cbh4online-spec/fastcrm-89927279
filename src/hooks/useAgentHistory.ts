@@ -10,9 +10,9 @@ import type {
 } from "@/types/aiAgents";
 
 interface UseAgentHistoryOptions {
-  agentType?: AgentType;
-  limit?: number;
-  includeReasoningTrace?: boolean;
+  agentType?: AgentType | undefined;
+  limit?: number | undefined;
+  includeReasoningTrace?: boolean | undefined;
 }
 
 /**
@@ -150,7 +150,7 @@ export function useAgentStats() {
         byAgentType[e.agent_type as AgentType]++;
         
         if (e.confidence_level) {
-          byConfidence[e.confidence_level]++;
+          byConfidence[e.confidence_level]!++;
         }
         
         if (e.duration_ms) {

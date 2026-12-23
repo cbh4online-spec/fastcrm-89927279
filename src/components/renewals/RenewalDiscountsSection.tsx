@@ -19,8 +19,8 @@ interface Props {
 function isDiscountActive(d: RenewalDiscount): boolean {
   if (!d.is_active) return false;
   const today = new Date().toISOString().split("T")[0];
-  if (d.start_date > today) return false;
-  if (d.end_date && d.end_date < today) return false;
+  if (d.start_date > today!) return false;
+  if (d.end_date && d.end_date < today!) return false;
   if (d.max_cycles && d.cycles_used >= d.max_cycles) return false;
   return true;
 }
@@ -28,7 +28,7 @@ function isDiscountActive(d: RenewalDiscount): boolean {
 function isDiscountFuture(d: RenewalDiscount): boolean {
   if (!d.is_active) return false;
   const today = new Date().toISOString().split("T")[0];
-  return d.start_date > today;
+  return d.start_date > today!;
 }
 
 type FilterTab = "all" | "active" | "expired";

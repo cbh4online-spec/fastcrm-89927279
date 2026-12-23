@@ -104,9 +104,9 @@ function MonthView({ currentDate, events, getCalendarColor, onDayClick, onEventC
   };
 
   return (
-    <div className="h-full min-h-0 flex flex-col rounded-2xl overflow-hidden border border-border/50 bg-card/50 backdrop-blur-sm shadow-xl">
+    <div className="h-full min-h-0 flex flex-col rounded-2xl overflow-hidden border border-border/50 bg-card/50 backdrop-blur-xs shadow-xl">
       {/* Week day headers */}
-      <div className="grid grid-cols-7 bg-muted/30 backdrop-blur-sm">
+      <div className="grid grid-cols-7 bg-muted/30 backdrop-blur-xs">
         {weekDays.map(day => (
           <div key={day} className="text-center py-3 text-sm font-semibold text-muted-foreground uppercase tracking-wider">
             {day}
@@ -203,7 +203,7 @@ function WeekView({ currentDate, events, getCalendarColor, onTimeClick, onEventC
   };
 
   return (
-    <div className="h-full overflow-auto rounded-2xl border border-border/50 bg-card/50 backdrop-blur-sm shadow-xl">
+    <div className="h-full overflow-auto rounded-2xl border border-border/50 bg-card/50 backdrop-blur-xs shadow-xl">
       <div className="min-w-[800px]">
         {/* Header with days */}
         <div className="grid grid-cols-[60px_repeat(7,1fr)] sticky top-0 bg-muted/50 backdrop-blur-xl z-10 border-b border-border/50">
@@ -308,7 +308,7 @@ function DayView({ currentDate, events, getCalendarColor, onTimeClick, onEventCl
   };
 
   return (
-    <div className="h-full overflow-auto rounded-2xl border border-border/50 bg-card/50 backdrop-blur-sm shadow-xl">
+    <div className="h-full overflow-auto rounded-2xl border border-border/50 bg-card/50 backdrop-blur-xs shadow-xl">
       <div className="grid grid-cols-[80px_1fr]">
         {hours.map(hour => {
           const hourEvents = getEventsForHour(hour);

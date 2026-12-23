@@ -54,7 +54,7 @@ export function ProductFinancialSection({ product }: ProductFinancialSectionProp
     value: number;
     percentage: number;
     tooltip: string;
-    target?: number | null;
+    target?: number | null | undefined;
   }) => {
     const colorClass = getMarginColor(percentage, target);
     const bgColorClass = getMarginBgColor(percentage, target);

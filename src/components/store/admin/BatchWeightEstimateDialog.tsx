@@ -25,9 +25,9 @@ interface BatchWeightEstimateDialogProps {
 interface BatchResult {
   id: string;
   name: string;
-  weight_kg?: number;
-  confidence?: string;
-  reasoning?: string;
+  weight_kg?: number | undefined;
+  confidence?: string | undefined;
+  reasoning?: string | undefined;
   status: string;
 }
 

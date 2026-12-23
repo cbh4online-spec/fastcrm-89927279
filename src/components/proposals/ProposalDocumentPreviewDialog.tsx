@@ -69,31 +69,31 @@ const convertImageToDataUrl = (imgSrc: string): Promise<string | null> => {
 interface WorkspaceData {
   id: string;
   name: string;
-  company_name?: string | null;
-  logo_url?: string | null;
-  billing_address?: string | null;
-  billing_city?: string | null;
-  billing_postal_code?: string | null;
-  phone?: string | null;
-  website?: string | null;
-  billing_email?: string | null;
-  tax_id?: string | null;
-  company_iban?: string | null;
-  signature_name?: string | null;
-  signature_title?: string | null;
-  payment_info?: string | null;
+  company_name?: string | null | undefined;
+  logo_url?: string | null | undefined;
+  billing_address?: string | null | undefined;
+  billing_city?: string | null | undefined;
+  billing_postal_code?: string | null | undefined;
+  phone?: string | null | undefined;
+  website?: string | null | undefined;
+  billing_email?: string | null | undefined;
+  tax_id?: string | null | undefined;
+  company_iban?: string | null | undefined;
+  signature_name?: string | null | undefined;
+  signature_title?: string | null | undefined;
+  payment_info?: string | null | undefined;
 }
 
 interface ProposalDocumentPreviewDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   proposal: Proposal;
-  items: (PreviewItem & { is_enabled?: boolean })[];
+  items: (PreviewItem & { is_enabled?: boolean | undefined })[];
   workspace: WorkspaceData | null;
   // New props for additional sections
-  scopeData?: ScopeData;
-  timelineData?: TimelineData;
-  referencesData?: ReferencesData;
+  scopeData?: ScopeData | undefined;
+  timelineData?: TimelineData | undefined;
+  referencesData?: ReferencesData | undefined;
 }
 
 // A4 dimensions at 96 DPI
@@ -369,7 +369,7 @@ export function ProposalDocumentPreviewDialog({
             <DialogPrimitive.Title>Pré-visualização da Proposta</DialogPrimitive.Title>
           </VisuallyHidden.Root>
           {/* Header Bar */}
-          <div className="flex-shrink-0 bg-background border-b shadow-sm print:hidden">
+          <div className="shrink-0 bg-background border-b shadow-xs print:hidden">
             <div className="flex items-center justify-between px-4 py-3 max-w-7xl mx-auto w-full">
               {/* Left - Back button */}
               <Button 
@@ -474,7 +474,7 @@ export function ProposalDocumentPreviewDialog({
                         transform: 'translateY(-50%)'
                       }}
                     >
-                      <div className="flex items-center gap-3 bg-amber-100 border border-amber-300 rounded-full px-4 py-1.5 shadow-sm">
+                      <div className="flex items-center gap-3 bg-amber-100 border border-amber-300 rounded-full px-4 py-1.5 shadow-xs">
                         <div className="h-px w-8 bg-amber-400" />
                         <span className="text-xs font-medium text-amber-700">
                           Página {i + 2}

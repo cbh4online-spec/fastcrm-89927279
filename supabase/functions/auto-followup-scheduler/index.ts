@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { notifyDraftReady, requestAutopilotDraft } from "../_shared/autopilot-drafts.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -84,22 +85,49 @@ Deno.serve(async (req) => {
           }
         }
 
-        // 5. Trigger follow-up message via ai-inbox-reply
+        // 5. Rascunho de seguimento pela porta LLM. NUNCA envia: fica em ai_reply_drafts e uma
+        //    pessoa revê e envia na conversa. Antes o pedido ia sem `action` nem mensagens, por
+        //    isso ai-inbox-reply respondia 400 depois de gastar quota e nada era gerado.
+        const { data: conv } = await supabaseAdmin
+          .from("conversations")
+          .select("id, workspace_id, channel, lead_id, assigned_to")
+          .eq("id", item.conversation_id)
+          .eq("workspace_id", item.workspace_id)
+          .maybeSingle();
+        if (!conv || conv.channel !== "whatsapp") {
+          // Só WhatsApp tem rascunhos e revisão na conversa; outros canais ficam por tratar.
+          await supabaseAdmin.from("followup_queue").update({ status: "cancelled" }).eq("id", item.id);
+          cancelled++;
+          continue;
+        }
+        const { data: recent } = await supabaseAdmin
+          .from("messages")
+          .select("content, direction, sent_at")
+          .eq("conversation_id", item.conversation_id)
+          .order("sent_at", { ascending: false })
+          .limit(20);
         const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-        await fetch(`${supabaseUrl}/functions/v1/ai-inbox-reply`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            workspace_id: item.workspace_id,
-            conversation_id: item.conversation_id,
-            bot_id: item.bot_id,
-            is_followup: true,
-            followup_step: item.step_index,
-          }),
-        });
+        const draft = await requestAutopilotDraft({
+          workspaceId: item.workspace_id,
+          channel: "whatsapp",
+          source: "followup",
+          kind: "followup",
+          conversationId: item.conversation_id,
+          leadId: conv.lead_id ?? null,
+          followupQueueId: item.id,
+          messages: (recent ?? []).reverse()
+            .filter((m: any) => typeof m.content === "string" && m.content.trim())
+            .map((m: any) => ({ direction: m.direction === "inbound" ? "inbound" : "outbound", content: m.content })),
+          useConversationalFlows: false,
+        }, { supabaseUrl, serviceRoleKey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")! }, (u, init) => fetch(u, init));
+        if (draft.status === "drafted" && draft.draftId) {
+          await notifyDraftReady(supabaseAdmin as any, {
+            workspaceId: item.workspace_id, draftId: draft.draftId, channel: "whatsapp", source: "followup",
+            assignedTo: conv.assigned_to ?? null, conversationId: item.conversation_id,
+          });
+        } else {
+          console.warn("[FOLLOWUP] no draft", { status: draft.status, error: draft.error });
+        }
 
         // 6. Calculate next step
         const cadence = policy.cadence as any;
@@ -128,6 +156,6 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ processed, cancelled, deferred }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {
     console.error("auto-followup-scheduler error:", e);
-    return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "error" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });

@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   currentStatus: string;
-  escalationLevel?: number;
-  slaResponseMet?: boolean | null;
-  slaResolutionMet?: boolean | null;
+  escalationLevel?: number | undefined;
+  slaResponseMet?: boolean | null | undefined;
+  slaResolutionMet?: boolean | null | undefined;
 }
 
 const STEPS = [
@@ -41,8 +41,8 @@ export function OccurrenceWorkflowStepper({ currentStatus, escalationLevel = 0, 
         {visibleSteps.map((step, idx) => {
           const stepIndex = STATUS_ORDER[step.key];
           const isActive = step.key === currentStatus;
-          const isCompleted = !isCancelled && currentIndex > stepIndex;
-          const isFuture = !isCancelled && currentIndex < stepIndex;
+          const isCompleted = !isCancelled && currentIndex > stepIndex!;
+          const isFuture = !isCancelled && currentIndex < stepIndex!;
           const Icon = step.icon;
 
           return (

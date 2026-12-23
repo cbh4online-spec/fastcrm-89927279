@@ -114,7 +114,7 @@ export function ContactMobileCard({ contact, isSelected, onSelect, onClick, onDe
 
 interface OpportunityCardProps {
   opportunity: Opportunity;
-  stage?: PipelineStage;
+  stage?: PipelineStage | undefined;
   isSelected: boolean;
   onSelect: (id: string, checked: boolean) => void;
   onClick: (id: string) => void;

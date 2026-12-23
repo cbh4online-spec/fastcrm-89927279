@@ -65,13 +65,13 @@ interface CalendarEventModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   calendars: CalendarType[];
-  event?: CalendarEvent | null;
-  defaultDate?: Date;
+  event?: CalendarEvent | null | undefined;
+  defaultDate?: Date | undefined;
   onSubmit: (data: CreateEventData) => Promise<void>;
-  onDelete?: (id: string) => Promise<void>;
-  defaultContactId?: string | null;
-  defaultCompanyId?: string | null;
-  defaultLeadId?: string | null;
+  onDelete?: ((id: string) => Promise<void>) | undefined;
+  defaultContactId?: string | null | undefined;
+  defaultCompanyId?: string | null | undefined;
+  defaultLeadId?: string | null | undefined;
 }
 
 export function CalendarEventModal({
@@ -92,7 +92,7 @@ export function CalendarEventModal({
   const { data: whatsappProvider } = useWhatsAppProviderInstance();
   const sendWhatsApp = useWhatsAppProSend();
   const [contactPhone, setContactPhone] = useState<string | null>(null);
-  const [entityValue, setEntityValue] = useState<{ contactId?: string | null; companyId?: string | null; leadId?: string | null }>({
+  const [entityValue, setEntityValue] = useState<{ contactId?: string | null | undefined; companyId?: string | null | undefined; leadId?: string | null | undefined }>({
     contactId: defaultContactId || null,
     companyId: defaultCompanyId || null,
     leadId: defaultLeadId || null,
@@ -233,10 +233,10 @@ export function CalendarEventModal({
       const [endHour, endMin] = data.end_time.split(':').map(Number);
 
       const startTime = new Date(data.start_date);
-      startTime.setHours(startHour, startMin, 0, 0);
+      startTime.setHours(startHour!, startMin, 0, 0);
 
       const endTime = new Date(data.end_date);
-      endTime.setHours(endHour, endMin, 0, 0);
+      endTime.setHours(endHour!, endMin, 0, 0);
 
       let meetingUrl = data.meeting_url;
 

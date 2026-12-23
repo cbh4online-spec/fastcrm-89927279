@@ -14,7 +14,7 @@ import { normalizePhone } from "@/integrations/voice/utils/phone";
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  initial?: VoiceNumber | null;
+  initial?: VoiceNumber | null | undefined;
 }
 
 export function VoiceNumberDialog({ open, onOpenChange, initial }: Props) {

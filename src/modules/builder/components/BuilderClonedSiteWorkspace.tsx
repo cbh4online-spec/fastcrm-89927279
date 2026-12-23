@@ -161,7 +161,7 @@ export function BuilderClonedSiteWorkspace({ assetId, workspaceId }: Props) {
     const home = pages.find((p) => p.is_home && p.status === "completed");
     const firstDone = pages.find((p) => p.status === "completed");
     const fallback = home ?? firstDone ?? pages[0];
-    setSelectedId(fallback.id);
+    setSelectedId(fallback!.id);
   }, [pages, selectedId]);
 
   const selected = pages.find((p) => p.id === selectedId) ?? null;
@@ -241,7 +241,7 @@ export function BuilderClonedSiteWorkspace({ assetId, workspaceId }: Props) {
         forceOpen={tutorialOpen}
         onClose={() => setTutorialOpen(false)}
       />
-      <ResizablePanelGroup direction="horizontal" className="h-full rounded-lg border">
+      <ResizablePanelGroup orientation="horizontal" className="h-full rounded-lg border">
       {/* Sidebar páginas */}
       <ResizablePanel defaultSize={22} minSize={16} maxSize={35}>
         <div className="flex flex-col h-full bg-muted/20">
@@ -515,7 +515,7 @@ export function BuilderClonedSiteWorkspace({ assetId, workspaceId }: Props) {
                 />
               </div>
             ) : (
-              <ResizablePanelGroup direction="horizontal" className="flex-1">
+              <ResizablePanelGroup orientation="horizontal" className="flex-1">
                 <ResizablePanel defaultSize={45} minSize={25}>
                   <BuilderCodeEditor
                     value={draftHtml}

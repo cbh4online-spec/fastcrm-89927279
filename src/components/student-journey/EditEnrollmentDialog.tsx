@@ -155,7 +155,7 @@ export function EditEnrollmentDialog({
             </div>
             <Slider
               value={[progressPercent]}
-              onValueChange={(v) => setProgressPercent(v[0])}
+              onValueChange={(v) => setProgressPercent(v[0]!)}
               max={100}
               step={1}
             />

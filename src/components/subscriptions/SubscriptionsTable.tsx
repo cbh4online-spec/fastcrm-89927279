@@ -63,7 +63,7 @@ import { ManageSubscriptionSheet } from "./ManageSubscriptionSheet";
 import { toast } from "sonner";
 
 interface SubscriptionsTableProps {
-  onSelectSubscription?: (subscription: Subscription) => void;
+  onSelectSubscription?: ((subscription: Subscription) => void) | undefined;
 }
 
 export function SubscriptionsTable({ onSelectSubscription }: SubscriptionsTableProps) {

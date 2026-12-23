@@ -8,17 +8,17 @@ import { emitKernelEvent } from "@/lib/kernelEmitter";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface CompanyContext {
-  about_us?: string;
-  services?: string;
-  products?: string;
-  clients?: string;
-  team_info?: string;
-  mission_values?: string;
-  differentiators?: string;
-  certifications?: string;
-  target_market?: string;
-  year_founded?: string;
-  extracted_at?: string;
+  about_us?: string | undefined;
+  services?: string | undefined;
+  products?: string | undefined;
+  clients?: string | undefined;
+  team_info?: string | undefined;
+  mission_values?: string | undefined;
+  differentiators?: string | undefined;
+  certifications?: string | undefined;
+  target_market?: string | undefined;
+  year_founded?: string | undefined;
+  extracted_at?: string | undefined;
 }
 
 export interface Company {
@@ -48,7 +48,7 @@ export interface Company {
   preferred_payment_method: string | null;
   credit_active: boolean | null;
   activity_profile_id: string | null;
-  profile_field_values?: Record<string, unknown>;
+  profile_field_values?: Record<string, unknown> | undefined;
   // Commercial history fields
   sales_2023: number | null;
   sales_2024: number | null;
@@ -110,43 +110,43 @@ export interface Company {
 
 export interface CreateCompanyData {
   name: string;
-  tax_id?: string;
-  client_number?: string;
-  website?: string;
-  industry?: string;
-  size?: string;
-  phone?: string;
-  email?: string;
-  address?: string;
-  notes?: string;
-  tags?: string[];
-  linkedin_url?: string;
-  facebook_url?: string;
-  instagram_url?: string;
-  twitter_url?: string;
-  entity_type?: string;
-  payment_conditions?: string;
-  credit_limit?: number;
-  preferred_payment_method?: string;
-  credit_active?: boolean;
-  activity_profile_id?: string;
-  profile_field_values?: Record<string, unknown>;
+  tax_id?: string | undefined;
+  client_number?: string | undefined;
+  website?: string | undefined;
+  industry?: string | undefined;
+  size?: string | undefined;
+  phone?: string | undefined;
+  email?: string | undefined;
+  address?: string | undefined;
+  notes?: string | undefined;
+  tags?: string[] | undefined;
+  linkedin_url?: string | undefined;
+  facebook_url?: string | undefined;
+  instagram_url?: string | undefined;
+  twitter_url?: string | undefined;
+  entity_type?: string | undefined;
+  payment_conditions?: string | undefined;
+  credit_limit?: number | undefined;
+  preferred_payment_method?: string | undefined;
+  credit_active?: boolean | undefined;
+  activity_profile_id?: string | undefined;
+  profile_field_values?: Record<string, unknown> | undefined;
   // NIF enrichment fields
-  postal_code?: string;
-  city?: string;
-  cae_codes?: string[];
-  cae_description?: string;
-  capital_social?: string;
-  legal_nature?: string;
-  founding_date?: string;
-  fax?: string;
-  about?: string;
-  activity_description?: string;
-  racius_url?: string;
-  region?: string;
-  county?: string;
-  parish?: string;
-  company_status?: string;
+  postal_code?: string | undefined;
+  city?: string | undefined;
+  cae_codes?: string[] | undefined;
+  cae_description?: string | undefined;
+  capital_social?: string | undefined;
+  legal_nature?: string | undefined;
+  founding_date?: string | undefined;
+  fax?: string | undefined;
+  about?: string | undefined;
+  activity_description?: string | undefined;
+  racius_url?: string | undefined;
+  region?: string | undefined;
+  county?: string | undefined;
+  parish?: string | undefined;
+  company_status?: string | undefined;
 }
 
 export interface UpdateCompanyData extends Partial<CreateCompanyData> {
@@ -155,7 +155,7 @@ export interface UpdateCompanyData extends Partial<CreateCompanyData> {
 
 export type CompaniesArchiveState = "active" | "archived" | "all";
 
-export function useCompanies(options?: { archiveState?: CompaniesArchiveState }) {
+export function useCompanies(options?: { archiveState?: CompaniesArchiveState | undefined }) {
   const archiveState = options?.archiveState ?? "active";
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
@@ -275,35 +275,35 @@ export function useCompanies(options?: { archiveState?: CompaniesArchiveState })
     mutationFn: async ({ id, ...data }: UpdateCompanyData) => {
       // Build update object only with defined fields
       const updateData: Record<string, unknown> = { updated_by: user?.id };
-      if (data.name !== undefined) updateData.name = data.name;
-      if (data.tax_id !== undefined) updateData.tax_id = data.tax_id;
-      if (data.client_number !== undefined) updateData.client_number = data.client_number;
-      if (data.website !== undefined) updateData.website = data.website;
-      if (data.industry !== undefined) updateData.industry = data.industry;
-      if (data.size !== undefined) updateData.size = data.size;
-      if (data.phone !== undefined) updateData.phone = data.phone;
-      if (data.email !== undefined) updateData.email = data.email;
-      if (data.address !== undefined) updateData.address = data.address;
-      if (data.notes !== undefined) updateData.notes = data.notes;
-      if (data.tags !== undefined) updateData.tags = data.tags;
-      if (data.linkedin_url !== undefined) updateData.linkedin_url = data.linkedin_url;
-      if (data.facebook_url !== undefined) updateData.facebook_url = data.facebook_url;
-      if (data.instagram_url !== undefined) updateData.instagram_url = data.instagram_url;
-      if (data.twitter_url !== undefined) updateData.twitter_url = data.twitter_url;
-      if (data.entity_type !== undefined) updateData.entity_type = data.entity_type;
-      if (data.payment_conditions !== undefined) updateData.payment_conditions = data.payment_conditions;
-      if (data.credit_limit !== undefined) updateData.credit_limit = data.credit_limit;
-      if (data.preferred_payment_method !== undefined) updateData.preferred_payment_method = data.preferred_payment_method;
-      if (data.credit_active !== undefined) updateData.credit_active = data.credit_active;
+      if (data.name !== undefined) updateData["name"] = data.name;
+      if (data.tax_id !== undefined) updateData["tax_id"] = data.tax_id;
+      if (data.client_number !== undefined) updateData["client_number"] = data.client_number;
+      if (data.website !== undefined) updateData["website"] = data.website;
+      if (data.industry !== undefined) updateData["industry"] = data.industry;
+      if (data.size !== undefined) updateData["size"] = data.size;
+      if (data.phone !== undefined) updateData["phone"] = data.phone;
+      if (data.email !== undefined) updateData["email"] = data.email;
+      if (data.address !== undefined) updateData["address"] = data.address;
+      if (data.notes !== undefined) updateData["notes"] = data.notes;
+      if (data.tags !== undefined) updateData["tags"] = data.tags;
+      if (data.linkedin_url !== undefined) updateData["linkedin_url"] = data.linkedin_url;
+      if (data.facebook_url !== undefined) updateData["facebook_url"] = data.facebook_url;
+      if (data.instagram_url !== undefined) updateData["instagram_url"] = data.instagram_url;
+      if (data.twitter_url !== undefined) updateData["twitter_url"] = data.twitter_url;
+      if (data.entity_type !== undefined) updateData["entity_type"] = data.entity_type;
+      if (data.payment_conditions !== undefined) updateData["payment_conditions"] = data.payment_conditions;
+      if (data.credit_limit !== undefined) updateData["credit_limit"] = data.credit_limit;
+      if (data.preferred_payment_method !== undefined) updateData["preferred_payment_method"] = data.preferred_payment_method;
+      if (data.credit_active !== undefined) updateData["credit_active"] = data.credit_active;
       // Commercial history fields
-      if ((data as any).sales_2023 !== undefined) updateData.sales_2023 = (data as any).sales_2023;
-      if ((data as any).sales_2024 !== undefined) updateData.sales_2024 = (data as any).sales_2024;
-      if ((data as any).sales_2025 !== undefined) updateData.sales_2025 = (data as any).sales_2025;
-      if ((data as any).sales_2026 !== undefined) updateData.sales_2026 = (data as any).sales_2026;
-      if ((data as any).total_revenue !== undefined) updateData.total_revenue = (data as any).total_revenue;
-      if ((data as any).average_ticket !== undefined) updateData.average_ticket = (data as any).average_ticket;
-      if ((data as any).last_purchase_date !== undefined) updateData.last_purchase_date = (data as any).last_purchase_date;
-      if ((data as any).abc_category !== undefined) updateData.abc_category = (data as any).abc_category;
+      if ((data as any).sales_2023 !== undefined) updateData["sales_2023"] = (data as any).sales_2023;
+      if ((data as any).sales_2024 !== undefined) updateData["sales_2024"] = (data as any).sales_2024;
+      if ((data as any).sales_2025 !== undefined) updateData["sales_2025"] = (data as any).sales_2025;
+      if ((data as any).sales_2026 !== undefined) updateData["sales_2026"] = (data as any).sales_2026;
+      if ((data as any).total_revenue !== undefined) updateData["total_revenue"] = (data as any).total_revenue;
+      if ((data as any).average_ticket !== undefined) updateData["average_ticket"] = (data as any).average_ticket;
+      if ((data as any).last_purchase_date !== undefined) updateData["last_purchase_date"] = (data as any).last_purchase_date;
+      if ((data as any).abc_category !== undefined) updateData["abc_category"] = (data as any).abc_category;
       // New Core Object fields - pass through any extra fields
       const extraFields = ['legal_name','domain','description','categories','founded_year','annual_revenue_range','funding_amount','business_model','country','timezone','connection_strength','icp_fit_score','pare_score','account_value_estimate','estimated_ltv','primary_use_case','decision_maker_role','priority_level','ai_summary','ai_tags','ai_pain_points','ai_opportunities','ai_risk_flags','custom_fields','company_status','postal_code','city','region','county','parish','cae_codes','cae_description','capital_social','legal_nature','founding_date','fax','about','activity_description','racius_url','avatar_url'];
       for (const f of extraFields) {
@@ -312,7 +312,7 @@ export function useCompanies(options?: { archiveState?: CompaniesArchiveState })
 
       const { data: company, error } = await workspaceClient
         .from("companies")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();
@@ -364,7 +364,7 @@ export function useCompanies(options?: { archiveState?: CompaniesArchiveState })
     mutationFn: async (id: string) => {
       const { error } = await workspaceClient
         .from("companies")
-        .update({ deleted_at: new Date().toISOString(), updated_by: user?.id })
+        .update({ deleted_at: new Date().toISOString(), updated_by: user?.id } as never)
         .eq("id", id);
 
       if (error) throw error;
@@ -396,7 +396,7 @@ export function useCompanies(options?: { archiveState?: CompaniesArchiveState })
     mutationFn: async (id: string) => {
       const { error } = await workspaceClient
         .from("companies")
-        .update({ deleted_at: null, updated_by: user?.id })
+        .update({ deleted_at: null, updated_by: user?.id } as never)
         .eq("id", id);
 
       if (error) throw error;
@@ -433,7 +433,7 @@ export function useCompanies(options?: { archiveState?: CompaniesArchiveState })
           .single();
         const existing: string[] = (current as any)?.tags || [];
         const merged = [...new Set([...existing, ...tags])];
-        await workspaceClient.from("companies").update({ tags: merged, updated_by: user?.id }).eq("id", id);
+        await workspaceClient.from("companies").update({ tags: merged, updated_by: user?.id } as never).eq("id", id);
       }
     },
     onSuccess: () => {
@@ -448,7 +448,7 @@ export function useCompanies(options?: { archiveState?: CompaniesArchiveState })
     mutationFn: async ({ ids, changes }: { ids: string[]; changes: Record<string, unknown> }) => {
       const { error } = await workspaceClient
         .from("companies")
-        .update({ ...changes, updated_by: user?.id })
+        .update({ ...changes, updated_by: user?.id } as never)
         .in("id", ids);
       if (error) throw error;
     },

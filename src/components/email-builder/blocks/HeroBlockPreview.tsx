@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 interface HeroBlockPreviewProps {
   content: HeroBlockContent;
-  isEditing?: boolean;
+  isEditing?: boolean | undefined;
 }
 
 export function HeroBlockPreview({ content, isEditing }: HeroBlockPreviewProps) {

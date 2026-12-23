@@ -4,8 +4,8 @@ import { Clock, CheckCircle, XCircle, Package, FileText, Ban, Send, AlertTriangl
 
 interface OrderNoteStatusBadgeProps {
   status: OrderNoteStatus;
-  showIcon?: boolean;
-  size?: "sm" | "md" | "lg";
+  showIcon?: boolean | undefined;
+  size?: "sm" | "md" | "lg" | undefined;
 }
 
 const statusIcons: Record<OrderNoteStatus, React.ReactNode> = {

@@ -37,25 +37,25 @@ export interface ConsumptionLog {
     id: string;
     name: string;
     category: string | null;
-  };
+  } | undefined;
   contact?: {
     id: string;
     name: string;
-  };
+  } | undefined;
   company?: {
     id: string;
     name: string;
-  };
+  } | undefined;
 }
 
 export interface CreateConsumptionLogInput {
-  contactId?: string;
-  companyId?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
   productId: string;
   acquiredProductId: string;
-  consumptionType?: ConsumptionType;
-  quantity?: number;
-  consumptionDate?: string;
-  notes?: string;
-  source?: ConsumptionSource;
+  consumptionType?: ConsumptionType | undefined;
+  quantity?: number | undefined;
+  consumptionDate?: string | undefined;
+  notes?: string | undefined;
+  source?: ConsumptionSource | undefined;
 }

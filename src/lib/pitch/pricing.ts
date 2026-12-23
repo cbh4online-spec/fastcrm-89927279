@@ -115,7 +115,7 @@ export function setCurrencyRate(code: string, rate: number): void {
 export function resetCurrencyRate(code: string): void {
   const c = (code || '').trim().toUpperCase();
   if (!c || !BUILT_IN_CURRENCIES[c]) return;
-  CURRENCIES[c] = { ...CURRENCIES[c], rate: BUILT_IN_CURRENCIES[c].rate };
+  CURRENCIES[c] = { ...CURRENCIES[c], rate: BUILT_IN_CURRENCIES[c].rate } as never;
 }
 
 /** Default rate for a built-in currency (or current rate for custom ones). */
@@ -126,8 +126,8 @@ export function getDefaultRate(code: string): number {
 
 /** Safe lookup with fallback to EUR for unknown codes. */
 export function getCurrencyMeta(code: PitchCurrency | undefined): CurrencyMeta {
-  if (!code) return CURRENCIES.EUR;
-  return CURRENCIES[code] || CURRENCIES.EUR;
+  if (!code) return CURRENCIES["EUR"]!;
+  return (CURRENCIES[code] || CURRENCIES["EUR"])!;
 }
 
 /** All currently registered currency codes (built-ins first, then custom). */
@@ -213,7 +213,7 @@ function classifySegment(text: string): PriceSegmentKind {
 function extractEur(text: string): number {
   const m = text.match(/€\s*(\d+(?:[.,]\d+)?)/);
   if (!m) return 0;
-  const v = parseFloat(m[1].replace(',', '.'));
+  const v = parseFloat(m[1]!.replace(',', '.'));
   return isFinite(v) ? v : 0;
 }
 

@@ -10,12 +10,12 @@ export type CollectionActionType = CollectionActionRow["action_type"];
 export type CollectionChannel = NonNullable<CollectionActionRow["channel"]>;
 
 export interface CollectionCaseListFilters {
-  status?: CollectionStatus[];
-  assignedTo?: string | null;
-  minOverdueDays?: number;
-  minAmount?: number;
-  search?: string;
-  orderBy?: "total_due" | "oldest_due_date" | "updated_at";
+  status?: CollectionStatus[] | undefined;
+  assignedTo?: string | null | undefined;
+  minOverdueDays?: number | undefined;
+  minAmount?: number | undefined;
+  search?: string | undefined;
+  orderBy?: "total_due" | "oldest_due_date" | "updated_at" | undefined;
 }
 
 export interface CaseWithInvoices extends CollectionCaseRow {
@@ -29,7 +29,7 @@ export interface CaseWithInvoices extends CollectionCaseRow {
         total: number;
         amount_paid: number | null;
         status: string;
-      } | null;
+      } | null | undefined;
     }
   >;
 }

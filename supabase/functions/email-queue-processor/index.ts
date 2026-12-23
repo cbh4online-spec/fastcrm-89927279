@@ -40,6 +40,7 @@ Deno.serve(async (req) => {
 
     let sent = 0;
     let failed = 0;
+    let rateLimited = false;
     const senderCache = new Map<string, { email: string; fromName: string | null; replyTo: string | null }>();
 
     for (const item of queueItems) {
@@ -81,7 +82,7 @@ Deno.serve(async (req) => {
           }),
         });
 
-        const result = await response.json();
+        const result = await response.json().catch(() => ({} as Record<string, unknown>));
 
         if (response.ok && result.id) {
           await supabase.from("campaign_send_queue").update({
@@ -114,6 +115,12 @@ Deno.serve(async (req) => {
             p_entity_id: item.campaign_id,
           });
           if (recErr) console.error("cost_guard_record_event failed:", recErr.message);
+        } else if (response.status === 429) {
+          // O fornecedor recusou por excesso de pedidos: o email não saiu. Volta à fila
+          // e o resto do lote fica para a próxima execução, em vez de falhar de vez.
+          await supabase.from("campaign_send_queue").update({ status: "pending" }).eq("id", item.id);
+          rateLimited = true;
+          break;
         } else {
           await supabase.from("campaign_send_queue").update({
             status: "failed",
@@ -157,7 +164,7 @@ Deno.serve(async (req) => {
       }).eq("id", cid);
     }
 
-    return new Response(JSON.stringify({ processed: queueItems.length, sent, failed }), {
+    return new Response(JSON.stringify({ processed: queueItems.length, sent, failed, rate_limited: rateLimited }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
 

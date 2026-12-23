@@ -18,3 +18,5 @@ export function buildExistingProductPatch(
   }
   return patch;
 }
+
+export { applyImportPrecedence, type ExistingProductSnapshot } from "./supplierAttributes";

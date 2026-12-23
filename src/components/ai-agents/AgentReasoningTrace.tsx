@@ -12,7 +12,7 @@ import {
 
 interface AgentReasoningTraceProps {
   steps: ReasoningStep[];
-  className?: string;
+  className?: string | undefined;
 }
 
 const toolIcons: Record<string, React.ElementType> = {

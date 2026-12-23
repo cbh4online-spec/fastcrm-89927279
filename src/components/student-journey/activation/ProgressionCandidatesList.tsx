@@ -14,7 +14,7 @@ import {
   Sparkles
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { PROGRESSION_TYPE_CONFIG, PRIORITY_CONFIG } from "@/types/sjActivation";
 import type { ProgressionCandidate } from "@/types/sjActivation";
 import { format, parseISO } from "date-fns";
@@ -22,7 +22,7 @@ import { pt } from "date-fns/locale";
 
 interface ProgressionCandidatesListProps {
   candidates: ProgressionCandidate[];
-  maxItems?: number;
+  maxItems?: number | undefined;
 }
 
 export function ProgressionCandidatesList({ candidates, maxItems = 8 }: ProgressionCandidatesListProps) {

@@ -1,9 +1,11 @@
-import { useParams, Link } from "react-router-dom";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
+import { useParams, Link } from "@/lib/router-compat";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import { Helmet } from "react-helmet-async";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreCartDrawer } from "@/components/store/StoreCartDrawer";
 import { StoreFooter } from "@/components/store/StoreFooter";
+import { StoreCookieConsent } from "@/components/store/StoreCookieConsent";
 import { useMyReferralCode, useMyReferrals, useReferralSettings } from "@/hooks/useStoreReferrals";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { Button } from "@/components/ui/button";
@@ -109,7 +111,7 @@ export default function StoreReferralPage() {
                         {settings.referee_discount_percent
                           ? `O amigo ganha ${settings.referee_discount_percent}% de desconto`
                           : settings.referee_discount_amount
-                          ? `O amigo ganha €${Number(settings.referee_discount_amount).toFixed(2)} de desconto`
+                          ? `O amigo ganha ${formatStorePrice(Number(settings.referee_discount_amount))} de desconto`
                           : "O amigo faz a primeira compra"}
                       </p>
                     </div>
@@ -234,6 +236,7 @@ export default function StoreReferralPage() {
         </main>
 
         <StoreFooter workspaceSlug={wsSlug} storeName="Loja" />
+        <StoreCookieConsent storeSlug={wsSlug} />
       </div>
     </>
   );

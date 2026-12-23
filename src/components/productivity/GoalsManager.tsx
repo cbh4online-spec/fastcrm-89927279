@@ -149,7 +149,7 @@ const STATUS_CONFIG: Record<GoalStatus, { label: string; color: string }> = {
   failed: { label: 'Falhada', color: 'bg-red-500' },
 };
 
-function CreateGoalModal({ defaultPeriod }: { defaultPeriod?: GoalPeriod }) {
+function CreateGoalModal({ defaultPeriod }: { defaultPeriod?: GoalPeriod | undefined }) {
   const { createGoal } = useProductivityCoach();
   const { currentWorkspace } = useWorkspace();
   const { isSuperAdmin } = useUserRole();
@@ -820,7 +820,7 @@ interface GoalCardProps {
   onUpdate: (updates: Partial<ProductivityGoal>) => void;
   onDelete: () => void;
   canManage: boolean;
-  assignedMember?: WorkspaceMember | null;
+  assignedMember?: WorkspaceMember | null | undefined;
   members: WorkspaceMember[];
 }
 
@@ -1015,7 +1015,7 @@ export function GoalsManager() {
           className={cn(
             'px-3 py-1.5 text-sm font-medium rounded-md transition-all flex items-center gap-1.5',
             scopeFilter === 'all' 
-              ? 'bg-background shadow-sm text-foreground' 
+              ? 'bg-background shadow-xs text-foreground' 
               : 'text-muted-foreground hover:text-foreground'
           )}
         >
@@ -1032,7 +1032,7 @@ export function GoalsManager() {
           className={cn(
             'px-3 py-1.5 text-sm font-medium rounded-md transition-all flex items-center gap-1.5',
             scopeFilter === 'mine' 
-              ? 'bg-background shadow-sm text-foreground' 
+              ? 'bg-background shadow-xs text-foreground' 
               : 'text-muted-foreground hover:text-foreground'
           )}
         >
@@ -1049,7 +1049,7 @@ export function GoalsManager() {
           className={cn(
             'px-3 py-1.5 text-sm font-medium rounded-md transition-all flex items-center gap-1.5',
             scopeFilter === 'team' 
-              ? 'bg-emerald-500/10 shadow-sm text-emerald-600 border border-emerald-500/30' 
+              ? 'bg-emerald-500/10 shadow-xs text-emerald-600 border border-emerald-500/30' 
               : 'text-muted-foreground hover:text-foreground'
           )}
         >
@@ -1069,7 +1069,7 @@ export function GoalsManager() {
             const Icon = config.icon;
             const count = goals.filter((g) => g.period === key).length;
             return (
-              <TabsTrigger key={key} value={key} className="gap-1.5 flex-1 min-w-[100px] data-[state=active]:bg-background data-[state=active]:shadow-sm">
+              <TabsTrigger key={key} value={key} className="gap-1.5 flex-1 min-w-[100px] data-[state=active]:bg-background data-[state=active]:shadow-xs">
                 <Icon className="h-4 w-4" />
                 <span className="hidden sm:inline">{config.label}</span>
                 {count > 0 && (

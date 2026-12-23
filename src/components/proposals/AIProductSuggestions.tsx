@@ -10,10 +10,10 @@ import type { Product } from "@/types/product";
 import { useSuggestProposalProducts } from "@/hooks/useProposalItems";
 
 interface AIProductSuggestionsProps {
-  opportunityTitle?: string;
-  opportunityValue?: number;
-  leadName?: string;
-  companyName?: string;
+  opportunityTitle?: string | undefined;
+  opportunityValue?: number | undefined;
+  leadName?: string | undefined;
+  companyName?: string | undefined;
   existingProductIds: string[];
   onAddProduct: (product: Product) => void;
 }

@@ -28,34 +28,34 @@ export interface EmailConnection {
 
 interface ConnectEmailParams {
   emailAddress: string;
-  displayName?: string;
+  displayName?: string | undefined;
   provider: EmailProvider;
   authType: EmailAuthType;
-  appPassword?: string;
+  appPassword?: string | undefined;
   customConfig?: {
     imapHost: string;
     imapPort: number;
     smtpHost: string;
     smtpPort: number;
-  };
+  } | undefined;
 }
 
 interface UpdateEmailParams {
   connectionId: string;
-  displayName?: string;
-  newPassword?: string;
-  isActive?: boolean;
+  displayName?: string | undefined;
+  newPassword?: string | undefined;
+  isActive?: boolean | undefined;
   serverConfig?: {
     imapHost: string;
     imapPort: number;
     smtpHost: string;
     smtpPort: number;
-  };
+  } | undefined;
 }
 
 interface DisconnectEmailParams {
   connectionId: string;
-  deleteData?: boolean;
+  deleteData?: boolean | undefined;
 }
 
 export function useEmailConnections() {
@@ -337,9 +337,9 @@ export function useSendEmail() {
       to: string;
       subject: string;
       body: string;
-      isHtml?: boolean;
-      inReplyTo?: string;
-      references?: string[];
+      isHtml?: boolean | undefined;
+      inReplyTo?: string | undefined;
+      references?: string[] | undefined;
     }) => {
       if (!currentWorkspace) throw new Error("No workspace selected");
 

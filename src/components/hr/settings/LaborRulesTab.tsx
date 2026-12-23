@@ -159,8 +159,8 @@ function Field({
   label: string;
   value: number;
   onChange: (v: number) => void;
-  suffix?: string;
-  step?: number;
+  suffix?: string | undefined;
+  step?: number | undefined;
 }) {
   return (
     <div className="space-y-1.5">

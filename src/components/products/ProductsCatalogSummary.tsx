@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -15,10 +15,10 @@ import {
 } from "recharts";
 import { IXCard } from "@/components/entity/ix/IXCard";
 import { cn } from "@/lib/utils";
-import type { Product } from "@/types/product";
+import type { CatalogStats } from "@/lib/products/catalogRead";
 
 interface Props {
-  products: Product[];
+  stats: CatalogStats | undefined;
   formatCurrency: (value: number, currency?: string) => string;
   productIndicators: {
     total: number;
@@ -27,12 +27,12 @@ interface Props {
     negativeMargin: number;
     lowMargin: number;
     noImage: number;
-    pendingUpdate?: number;
+    pendingUpdate?: number | undefined;
   };
-  activeFilterId?: string;
+  activeFilterId?: string | undefined;
   onFilterSelect: (filterId: string) => void;
   /** Quando false, oculta KPIs/chips/gráficos de custo e margem (ex.: agentes). */
-  canViewCostMargin?: boolean;
+  canViewCostMargin?: boolean | undefined;
 }
 
 const CHART_COLORS = [
@@ -49,9 +49,9 @@ const CHART_COLORS = [
 interface KpiTileProps {
   label: string;
   value: string | number;
-  hint?: string;
+  hint?: string | undefined;
   icon: React.ReactNode;
-  tone?: "neutral" | "success" | "warning" | "danger";
+  tone?: "neutral" | "success" | "warning" | "danger" | undefined;
 }
 
 function KpiTile({ label, value, hint, icon, tone = "neutral" }: KpiTileProps) {
@@ -73,7 +73,7 @@ function KpiTile({ label, value, hint, icon, tone = "neutral" }: KpiTileProps) {
 }
 
 export function ProductsCatalogSummary({
-  products,
+  stats,
   formatCurrency,
   productIndicators,
   activeFilterId,
@@ -82,50 +82,7 @@ export function ProductsCatalogSummary({
 }: Props) {
   const [detailOpen, setDetailOpen] = useState(false);
 
-  const stats = useMemo(() => {
-    if (!products.length) return null;
-    const totalValue = products.reduce((sum, p) => sum + (p.base_price || 0), 0);
-    const withMargin = products.filter(p => p.base_price && p.direct_cost && p.base_price > 0);
-    const totalRevenue = withMargin.reduce((s, p) => s + p.base_price, 0);
-    const totalCost = withMargin.reduce((s, p) => s + (p.direct_cost || 0), 0);
-    const avgMargin = totalRevenue > 0 ? ((totalRevenue - totalCost) / totalRevenue) * 100 : 0;
-
-    const total = products.length;
-    const withPrice = products.filter(p => p.base_price > 0).length;
-    const withCostCount = products.filter(p => p.direct_cost && p.direct_cost > 0).length;
-    const withImage = products.filter(p => (p.images && p.images.length > 0) || ((p as any).product_images?.length > 0)).length;
-    const withCategory = products.filter(p => p.category && p.category.trim()).length;
-    const withSKU = products.filter(p => p.sku && p.sku.trim()).length;
-    const healthScore = Math.round(
-      ((withPrice / total) * 25 +
-        (withCostCount / total) * 25 +
-        (withImage / total) * 20 +
-        (withCategory / total) * 15 +
-        (withSKU / total) * 15)
-    );
-
-    const catMap = new Map<string, number>();
-    products.forEach(p => {
-      const cat = p.category?.trim() || "Sem categoria";
-      catMap.set(cat, (catMap.get(cat) || 0) + 1);
-    });
-    const byCategory = Array.from(catMap.entries())
-      .map(([name, value]) => ({ name, value }))
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 8);
-
-    const topMargin = withMargin
-      .map(p => ({
-        name: p.name.length > 25 ? p.name.slice(0, 25) + "…" : p.name,
-        margin: Math.round(((p.base_price - (p.direct_cost ?? 0)) / p.base_price) * 100),
-      }))
-      .sort((a, b) => b.margin - a.margin)
-      .slice(0, 10);
-
-    return { totalValue, avgMargin, healthScore, total, byCategory, topMargin, withCostCount, withImage, withCategory, withPrice };
-  }, [products]);
-
-  if (!stats) return null;
+  if (!stats || !stats.total) return null;
 
   const issueChips = [
     { id: "smart_no_price", label: "Sem preço", count: productIndicators.noPrice, icon: <DollarSign className="h-3 w-3" /> },

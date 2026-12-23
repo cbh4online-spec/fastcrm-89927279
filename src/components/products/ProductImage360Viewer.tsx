@@ -15,7 +15,7 @@ import {
 
 interface ProductImage360ViewerProps {
   images: string[];
-  productName?: string;
+  productName?: string | undefined;
 }
 
 export function ProductImage360Viewer({ images, productName }: ProductImage360ViewerProps) {
@@ -100,11 +100,11 @@ export function ProductImage360Viewer({ images, productName }: ProductImage360Vi
 
   // Touch events
   const handleTouchStart = (e: React.TouchEvent) => {
-    handleDragStart(e.touches[0].clientX);
+    handleDragStart(e.touches[0]!.clientX);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    handleDragMove(e.touches[0].clientX);
+    handleDragMove(e.touches[0]!.clientX);
   };
 
   const handleTouchEnd = () => {
@@ -130,11 +130,11 @@ export function ProductImage360Viewer({ images, productName }: ProductImage360Vi
     return null;
   }
 
-  const ViewerContent = ({ fullscreen = false }: { fullscreen?: boolean }) => (
+  const ViewerContent = ({ fullscreen = false }: { fullscreen?: boolean | undefined }) => (
     <div className={`relative ${fullscreen ? 'h-full' : ''}`}>
       <div
         ref={containerRef}
-        className={`relative ${fullscreen ? 'h-full' : 'aspect-square'} rounded overflow-hidden bg-muted select-none cursor-grab active:cursor-grabbing`}
+        className={`relative ${fullscreen ? 'h-full' : 'aspect-square'} rounded-xs overflow-hidden bg-muted select-none cursor-grab active:cursor-grabbing`}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -152,7 +152,7 @@ export function ProductImage360Viewer({ images, productName }: ProductImage360Vi
         
         {/* Overlay with 360 indicator */}
         <div className="absolute top-2 left-2">
-          <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm">
+          <Badge variant="secondary" className="bg-background/80 backdrop-blur-xs">
             <RotateCw className="h-3 w-3 mr-1" />
             360°
           </Badge>
@@ -160,7 +160,7 @@ export function ProductImage360Viewer({ images, productName }: ProductImage360Vi
 
         {/* Frame counter */}
         <div className="absolute bottom-2 left-2">
-          <Badge variant="outline" className="bg-background/80 backdrop-blur-sm text-xs">
+          <Badge variant="outline" className="bg-background/80 backdrop-blur-xs text-xs">
             {currentIndex + 1} / {images.length}
           </Badge>
         </div>
@@ -171,7 +171,7 @@ export function ProductImage360Viewer({ images, productName }: ProductImage360Vi
             type="button"
             variant="ghost"
             size="sm"
-            className="absolute top-2 right-2 h-8 w-8 p-0 bg-background/80 backdrop-blur-sm hover:bg-background"
+            className="absolute top-2 right-2 h-8 w-8 p-0 bg-background/80 backdrop-blur-xs hover:bg-background"
             onClick={() => setIsFullscreen(true)}
           >
             <Maximize2 className="h-4 w-4" />
@@ -183,7 +183,7 @@ export function ProductImage360Viewer({ images, productName }: ProductImage360Vi
           type="button"
           variant="ghost"
           size="sm"
-          className="absolute left-2 top-1/2 -translate-y-1/2 h-10 w-10 p-0 bg-background/80 backdrop-blur-sm hover:bg-background rounded-full"
+          className="absolute left-2 top-1/2 -translate-y-1/2 h-10 w-10 p-0 bg-background/80 backdrop-blur-xs hover:bg-background rounded-full"
           onClick={goToPrevious}
         >
           <ChevronLeft className="h-6 w-6" />
@@ -192,7 +192,7 @@ export function ProductImage360Viewer({ images, productName }: ProductImage360Vi
           type="button"
           variant="ghost"
           size="sm"
-          className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 p-0 bg-background/80 backdrop-blur-sm hover:bg-background rounded-full"
+          className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 p-0 bg-background/80 backdrop-blur-xs hover:bg-background rounded-full"
           onClick={goToNext}
         >
           <ChevronRightIcon className="h-6 w-6" />
@@ -235,7 +235,7 @@ export function ProductImage360Viewer({ images, productName }: ProductImage360Vi
               setCurrentIndex(idx);
               setIsPlaying(false);
             }}
-            className={`shrink-0 w-12 h-12 rounded border-2 overflow-hidden transition-colors ${
+            className={`shrink-0 w-12 h-12 rounded-xs border-2 overflow-hidden transition-colors ${
               idx === currentIndex ? 'border-primary' : 'border-transparent hover:border-muted-foreground/30'
             }`}
           >

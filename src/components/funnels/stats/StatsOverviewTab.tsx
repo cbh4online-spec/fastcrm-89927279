@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,13 +25,13 @@ interface Props {
   sources: SourceData[];
   onAnalyzeAI: () => void;
   aiLoading: boolean;
-  templateSlug?: string;
+  templateSlug?: string | undefined;
 }
 
 function KPICard({ title, value, subtitle, icon: Icon, tooltip, trend, belowBenchmark, onClick }: {
-  title: string; value: string; subtitle?: string;
-  icon: any; tooltip: string; trend: KPITrend; belowBenchmark?: boolean;
-  onClick?: () => void;
+  title: string; value: string; subtitle?: string | undefined;
+  icon: any; tooltip: string; trend: KPITrend; belowBenchmark?: boolean | undefined;
+  onClick?: (() => void) | undefined;
 }) {
   const trendColor = trend.direction === "up" ? "text-emerald-400" : trend.direction === "down" ? "text-red-400" : "text-muted-foreground";
   const TrendIcon = trend.direction === "up" ? ArrowUpRight : trend.direction === "down" ? ArrowDownRight : Minus;
@@ -124,7 +124,7 @@ function ConversionFunnel({ totalViews, totalUnique, totalSubmissions }: { total
     { name: "Submissões", value: totalSubmissions },
   ];
 
-  const max = steps[0].value || 1;
+  const max = steps[0]!.value || 1;
 
   return (
     <Card className="border-white/[0.08] rounded-xl">
@@ -138,7 +138,7 @@ function ConversionFunnel({ totalViews, totalUnique, totalSubmissions }: { total
         <div className="space-y-1 py-2">
           {steps.map((step, i) => {
             const widthPct = Math.max((step.value / max) * 100, 8);
-            const prevValue = i > 0 ? steps[i - 1].value : step.value;
+            const prevValue = i > 0 ? steps[i - 1]!.value : step.value;
             const dropCount = i > 0 ? prevValue - step.value : 0;
             const dropPct = prevValue > 0 ? Math.round((dropCount / prevValue) * 100) : 0;
             const stepPct = Math.round((step.value / max) * 100);
@@ -217,12 +217,12 @@ function BenchmarkComparison({ userRate }: { userRate: number }) {
                     />
                   )}
                 </div>
-                <span className={`text-xs tabular-nums px-2 py-0.5 rounded ${badge}`}>{rate}%</span>
+                <span className={`text-xs tabular-nums px-2 py-0.5 rounded-xs ${badge}`}>{rate}%</span>
               </div>
             );
           })}
           <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
-            <div className="w-3 h-0.5 bg-amber-400 rounded" />
+            <div className="w-3 h-0.5 bg-amber-400 rounded-xs" />
             A tua taxa: {userRate.toFixed(1)}%
           </p>
         </div>
@@ -247,27 +247,27 @@ export function StatsOverviewTab(props: Props) {
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <KPICard
           title="Visitantes" value={totalViews.toLocaleString()} subtitle={`${totalUnique} únicos`}
-          icon={Eye} tooltip={KPI_TOOLTIPS.visitors} trend={viewTrend}
+          icon={Eye} tooltip={KPI_TOOLTIPS["visitors"]!} trend={viewTrend}
         />
         <KPICard
           title="Conversão" value={`${conversionRate.toFixed(1)}%`} subtitle={`Benchmark: ${DEFAULT_BENCHMARK}%`}
-          icon={Target} tooltip={KPI_TOOLTIPS.conversion} trend={convTrend}
+          icon={Target} tooltip={KPI_TOOLTIPS["conversion"]!} trend={convTrend}
           belowBenchmark={conversionRate < DEFAULT_BENCHMARK && totalViews > 10}
         />
         <KPICard
           title="Submissões" value={totalSubmissions.toLocaleString()}
-          icon={Users} tooltip={KPI_TOOLTIPS.submissions} trend={convTrend}
+          icon={Users} tooltip={KPI_TOOLTIPS["submissions"]!} trend={convTrend}
           onClick={totalSubmissions > 0 && templateSlug ? () => navigate(`/dashboard/leads?source=${encodeURIComponent(`Landing Vertical: ${templateSlug}`)}`) : undefined}
         />
         <KPICard
           title="Bounce Rate" value={`${bounceRate.toFixed(1)}%`}
-          icon={TrendingUp} tooltip={KPI_TOOLTIPS.bounce}
+          icon={TrendingUp} tooltip={KPI_TOOLTIPS["bounce"]!}
           trend={{ ...bounceTrend, direction: bounceTrend.direction === "up" ? "down" : bounceTrend.direction === "down" ? "up" : "stable" }}
           belowBenchmark={bounceRate > 70}
         />
         <KPICard
           title="Sessões" value={totalUnique.toLocaleString()} subtitle={`${events.length} eventos`}
-          icon={Zap} tooltip={KPI_TOOLTIPS.sessions} trend={viewTrend}
+          icon={Zap} tooltip={KPI_TOOLTIPS["sessions"]!} trend={viewTrend}
         />
       </div>
 

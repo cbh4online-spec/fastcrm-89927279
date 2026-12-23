@@ -145,8 +145,8 @@ export function useConsumptionStats(acquiredProductId: string | undefined) {
       
       const totalConsumed = data.reduce((sum, log) => sum + log.quantity, 0);
       const logCount = data.length;
-      const lastConsumption = data.length > 0 ? data[data.length - 1].consumption_date : null;
-      const firstConsumption = data.length > 0 ? data[0].consumption_date : null;
+      const lastConsumption = data.length > 0 ? data[data.length - 1]!.consumption_date : null;
+      const firstConsumption = data.length > 0 ? data[0]!.consumption_date : null;
       
       // Calculate average frequency (days between consumptions)
       let avgFrequencyDays = null;

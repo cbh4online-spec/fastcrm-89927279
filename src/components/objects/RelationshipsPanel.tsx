@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { getIconByName } from "@/lib/icons";
 import { Link2, Plus, X, Loader2, Unlink, User, Building2, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -19,8 +19,8 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 
 interface Props {
   recordId: string;
-  objectId?: string;
-  entityType?: string;
+  objectId?: string | undefined;
+  entityType?: string | undefined;
 }
 
 // Core object definitions for relationship form
@@ -157,7 +157,7 @@ export function RelationshipsPanel({ recordId, objectId, entityType }: Props) {
                       </Badge>
                       <button
                         onClick={() => deleteRelationship.mutate({ id: rel.id, recordId })}
-                        className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-destructive/10 transition-opacity duration-150"
+                        className="opacity-0 group-hover:opacity-100 p-0.5 rounded-xs hover:bg-destructive/10 transition-opacity duration-150"
                       >
                         <Unlink className="h-3 w-3 text-muted-foreground hover:text-destructive" />
                       </button>

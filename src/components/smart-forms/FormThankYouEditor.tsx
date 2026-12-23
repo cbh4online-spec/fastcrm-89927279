@@ -7,11 +7,11 @@ import { PartyPopper } from 'lucide-react';
 
 interface ThankYouConfig {
   message: string;
-  redirectUrl?: string;
+  redirectUrl?: string | undefined;
   showCta: boolean;
-  ctaText?: string;
-  ctaUrl?: string;
-  calendarUrl?: string;
+  ctaText?: string | undefined;
+  ctaUrl?: string | undefined;
+  calendarUrl?: string | undefined;
 }
 
 interface FormThankYouEditorProps {

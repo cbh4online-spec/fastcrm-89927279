@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { Archive, Pencil, Plus, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -51,7 +51,7 @@ export function TaskSequencesPanel({ registerLeaveGuard }: { registerLeaveGuard:
     if (!editorId || editorDraft || isLoading || !data) return;
     if (editorId === "nova") { setEditorDraft({ name: "", description: "", steps: [] }); return; }
     const sequence = data.sequences.find((row) => row.id === editorId);
-    if (sequence) setEditorDraft({ id: sequence.id, name: sequence.name, description: sequence.description ?? "", steps: data.steps.filter((step) => step.sequence_id === sequence.id).sort((a, b) => a.position - b.position).map((step) => ({ ...step, key: step.id, channel: step.channel as SequenceChannel, description_template: step.description_template ?? "", message_subject: step.message_subject ?? "", message_body: step.message_body ?? "", whatsapp_template_name: step.whatsapp_template_name ?? "", whatsapp_template_language: step.whatsapp_template_language ?? "pt_PT", due_time: step.due_time.slice(0, 5), priority: step.priority as TaskPriority })) });
+    if (sequence) setEditorDraft({ id: sequence.id, name: sequence.name, description: sequence.description ?? "", steps: data.steps.filter((step) => step.sequence_id === sequence.id).sort((a, b) => a.position - b.position).map((step) => ({ ...step, key: step.id, channel: step.channel as SequenceChannel, description_template: step.description_template ?? "", message_subject: step.message_subject ?? "", message_body: step.message_body ?? "", message_variants: step.message_variants ?? [], whatsapp_template_name: step.whatsapp_template_name ?? "", whatsapp_template_language: step.whatsapp_template_language ?? "pt_PT", due_time: step.due_time.slice(0, 5), priority: step.priority as TaskPriority })) });
   }, [editorId, editorDraft, data, isLoading]);
   useEffect(() => () => registerLeaveGuard(null), [registerLeaveGuard]);
   const closeEditor = () => { registerGuard(null); setEditorDraft(null); setLiveDraft(null); setEditorId(null); updateEditorUrl(null); };

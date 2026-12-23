@@ -73,31 +73,31 @@ export function useAIShipping() {
   };
 
   const suggestMethods = async (context: {
-    country?: string;
-    product_types?: string;
-    avg_weight?: string;
-    target_markets?: string;
-    existing_methods?: number;
+    country?: string | undefined;
+    product_types?: string | undefined;
+    avg_weight?: string | undefined;
+    target_markets?: string | undefined;
+    existing_methods?: number | undefined;
   }): Promise<AISuggestedMethod[] | null> => {
     return invoke("suggest_methods", context);
   };
 
   const suggestPrices = async (context: {
-    method_name?: string;
-    country?: string;
-    product_types?: string;
-    avg_weight?: string;
-    target_markets?: string;
-    current_price?: number;
+    method_name?: string | undefined;
+    country?: string | undefined;
+    product_types?: string | undefined;
+    avg_weight?: string | undefined;
+    target_markets?: string | undefined;
+    current_price?: number | undefined;
   }): Promise<AIPriceSuggestion | null> => {
     return invoke("suggest_prices", context);
   };
 
   const optimizeZones = async (context: {
-    method_name?: string;
-    country?: string;
-    product_types?: string;
-    current_zones?: unknown[];
+    method_name?: string | undefined;
+    country?: string | undefined;
+    product_types?: string | undefined;
+    current_zones?: unknown[] | undefined;
   }): Promise<AIZoneOptimization | null> => {
     return invoke("optimize_zones", context);
   };

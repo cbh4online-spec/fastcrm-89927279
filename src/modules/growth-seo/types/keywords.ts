@@ -4,10 +4,10 @@
 
 export interface GenerateKeywordsRequest {
   seed_keyword: string;
-  country?: string;
-  language?: string;
-  include_questions?: boolean;
-  include_long_tail?: boolean;
+  country?: string | undefined;
+  language?: string | undefined;
+  include_questions?: boolean | undefined;
+  include_long_tail?: boolean | undefined;
 }
 
 export type KeywordType = 'main' | 'long-tail' | 'question';
@@ -21,7 +21,7 @@ export interface KeywordResult {
   estimated_volume: VolumeIndicator;
   difficulty: DifficultyIndicator;
   intent: 'informational' | 'commercial' | 'transactional';
-  cpc_indicator?: CPCIndicator;
+  cpc_indicator?: CPCIndicator | undefined;
 }
 
 export interface KeywordCategories {
@@ -36,7 +36,7 @@ export interface GenerateKeywordsResponse {
   total_count: number;
   keywords: KeywordCategories;
   preview_limit: number;
-  error?: string;
+  error?: string | undefined;
 }
 
 export interface KeywordGeneratorState {

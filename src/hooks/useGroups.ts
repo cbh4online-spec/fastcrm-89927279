@@ -20,7 +20,7 @@ export interface Group {
   created_by: string | null;
   created_at: string;
   updated_at: string;
-  member_count?: number;
+  member_count?: number | undefined;
 }
 
 export interface GroupMessage {
@@ -38,7 +38,7 @@ export interface GroupMessage {
   is_pinned: boolean;
   is_deleted: boolean;
   created_at: string;
-  profile?: { full_name: string | null; avatar_url: string | null } | null;
+  profile?: { full_name: string | null; avatar_url: string | null } | null | undefined;
 }
 
 export interface GroupMember {
@@ -52,8 +52,8 @@ export interface GroupMember {
   role: string;
   is_muted: boolean;
   joined_at: string;
-  profile?: { full_name: string | null; avatar_url: string | null; email: string | null } | null;
-  contact?: { name: string | null; email: string | null } | null;
+  profile?: { full_name: string | null; avatar_url: string | null; email: string | null } | null | undefined;
+  contact?: { name: string | null; email: string | null } | null | undefined;
 }
 
 export function useGroups(purpose?: string) {
@@ -240,8 +240,8 @@ export function useSendGroupMessage() {
     }: {
       groupId: string;
       content: string;
-      contentType?: string;
-      productId?: string;
+      contentType?: string | undefined;
+      productId?: string | undefined;
     }) => {
       const userId = (await supabase.auth.getUser()).data.user?.id;
 

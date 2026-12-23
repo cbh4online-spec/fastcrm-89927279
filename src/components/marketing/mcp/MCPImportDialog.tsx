@@ -41,7 +41,7 @@ export function MCPImportDialog({ open, onOpenChange, workspaceId }: MCPImportDi
   const [providerId, setProviderId] = useState("");
   const [importType, setImportType] = useState("");
   const [externalRef, setExternalRef] = useState("");
-  const [result, setResult] = useState<{ status: string; normalized?: NormalizedPayload; error?: string } | null>(null);
+  const [result, setResult] = useState<{ status: string; normalized?: NormalizedPayload | undefined; error?: string | undefined } | null>(null);
 
   const { data: providers } = useMCPProviders(workspaceId);
   const importMutation = useImportFromMCP(workspaceId);

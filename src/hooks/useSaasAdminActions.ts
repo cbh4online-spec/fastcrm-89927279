@@ -22,11 +22,11 @@ export const SAAS_STATUS_OPTIONS = [
 export interface ChangePlanInput {
   workspaceId: string;
   plan: string;
-  subStatus?: string;
+  subStatus?: string | undefined;
   /** ISO string */
-  trialEnd?: string;
+  trialEnd?: string | undefined;
   /** ISO string */
-  periodEnd?: string;
+  periodEnd?: string | undefined;
 }
 
 export interface AssignCreditsInput {
@@ -65,18 +65,18 @@ export function useSaasAdminActions() {
         plan,
         updated_at: new Date().toISOString(),
       };
-      if (subStatus) updateData.status = subStatus;
+      if (subStatus) updateData["status"] = subStatus;
       if (subStatus === "trialing") {
-        updateData.trial_started_at = new Date().toISOString();
-        updateData.trial_ends_at =
+        updateData["trial_started_at"] = new Date().toISOString();
+        updateData["trial_ends_at"] =
           trialEnd || new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
-        updateData.current_period_end = updateData.trial_ends_at;
+        updateData["current_period_end"] = updateData["trial_ends_at"];
       } else {
         if (trialEnd === "") {
-          updateData.trial_ends_at = null;
-          updateData.trial_started_at = null;
+          updateData["trial_ends_at"] = null;
+          updateData["trial_started_at"] = null;
         }
-        if (periodEnd) updateData.current_period_end = periodEnd;
+        if (periodEnd) updateData["current_period_end"] = periodEnd;
       }
 
       if (existingSub) {
@@ -141,7 +141,7 @@ export function useSaasAdminActions() {
       if (error) {
         let message = error.message;
         try {
-          const ctx = await (error as { context?: Response }).context?.json?.();
+          const ctx = await (error as { context?: Response | undefined }).context?.json?.();
           if (ctx?.message) message = ctx.message;
           else if (ctx?.error === "forbidden") message = "Permissão negada: apenas super admins podem atribuir créditos";
           else if (ctx?.error === "invalid_amount") message = "Quantidade de créditos inválida";

@@ -10,7 +10,7 @@ interface AggregatedKPI {
   icon: any;
   iconBg: string;
   iconColor: string;
-  trend?: { direction: "up" | "down" | "stable"; value: number };
+  trend?: { direction: "up" | "down" | "stable"; value: number } | undefined;
 }
 
 export function FunnelsHomeDashboard() {
@@ -70,7 +70,7 @@ export function FunnelsHomeDashboard() {
       {cards.map((card) => {
         const Icon = card.icon;
         return (
-          <Card key={card.label} className="bg-card/50 backdrop-blur border-border/50">
+          <Card key={card.label} className="bg-card/50 backdrop-blur-sm border-border/50">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
                 <div className={`w-10 h-10 rounded-lg ${card.iconBg} flex items-center justify-center`}>

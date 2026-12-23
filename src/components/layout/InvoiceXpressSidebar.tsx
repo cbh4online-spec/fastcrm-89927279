@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -28,7 +28,7 @@ import { openShortcutsHelp } from "@/hooks/useGlobalShortcutsHelp";
 interface InvoiceXpressSidebarProps {
   open: boolean;
   onClose: () => void;
-  onOpen?: () => void;
+  onOpen?: (() => void) | undefined;
 }
 
 const ROUTE_INDEX: Record<string, RouteEntry> = ROUTE_MANIFEST.reduce(
@@ -67,9 +67,9 @@ function ThemeSwitcher() {
             aria-pressed={active}
             onClick={() => setTheme(opt.key)}
             className={cn(
-              "flex-1 flex items-center justify-center h-7 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+              "flex-1 flex items-center justify-center h-7 rounded-full transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring",
               active
-                ? "bg-background text-sidebar-foreground shadow-sm"
+                ? "bg-background text-sidebar-foreground shadow-xs"
                 : "text-sidebar-foreground/55 hover:text-sidebar-foreground",
             )}
           >
@@ -170,7 +170,7 @@ export function InvoiceXpressSidebar({ open, onClose }: InvoiceXpressSidebarProp
             className={cn(
               "flex-1 flex items-center gap-3 pl-3 pr-2 py-2 rounded-full text-[13.5px] font-semibold transition-colors",
               primaryActive
-                ? "bg-[hsl(var(--sidebar-active-bg))] text-[hsl(var(--sidebar-active-fg))] shadow-sm"
+                ? "bg-[hsl(var(--sidebar-active-bg))] text-[hsl(var(--sidebar-active-fg))] shadow-xs"
                 : "text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-foreground",
             )}
           >
@@ -234,7 +234,7 @@ export function InvoiceXpressSidebar({ open, onClose }: InvoiceXpressSidebarProp
       {/* Mobile overlay */}
       {open && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 lg:hidden"
           onClick={onClose}
         />
       )}
@@ -268,7 +268,7 @@ export function InvoiceXpressSidebar({ open, onClose }: InvoiceXpressSidebarProp
             </p>
             <button
               onClick={onClose}
-              className="lg:hidden p-1 rounded hover:bg-sidebar-accent text-sidebar-foreground/50"
+              className="lg:hidden p-1 rounded-xs hover:bg-sidebar-accent text-sidebar-foreground/50"
               aria-label="Fechar menu"
             >
               <X className="w-4 h-4" />
@@ -322,10 +322,10 @@ export function InvoiceXpressSidebar({ open, onClose }: InvoiceXpressSidebarProp
             <button
               type="button"
               onClick={() => openShortcutsHelp()}
-              className="w-full flex items-center justify-center gap-1.5 text-[11px] text-sidebar-foreground/55 hover:text-sidebar-foreground transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+              className="w-full flex items-center justify-center gap-1.5 text-[11px] text-sidebar-foreground/55 hover:text-sidebar-foreground transition-colors rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
             >
               <span>Prima</span>
-              <kbd className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded border border-sidebar-border bg-sidebar-accent text-[10px] font-semibold text-sidebar-foreground/70">
+              <kbd className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-xs border border-sidebar-border bg-sidebar-accent text-[10px] font-semibold text-sidebar-foreground/70">
                 ?
               </kbd>
               <span>para ver os atalhos</span>

@@ -75,7 +75,7 @@ export function useCustomerSuccess() {
   });
 
   const generateSummary = useMutation({
-    mutationFn: async (vars: { customer_account_id: string; mode?: "summary" | "retention" }) => {
+    mutationFn: async (vars: { customer_account_id: string; mode?: "summary" | "retention" | undefined }) => {
       const { data, error } = await supabase.functions.invoke("customer-success-generate-summary", { body: vars });
       if (error) throw error;
       return data;

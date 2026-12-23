@@ -42,6 +42,7 @@ import {
   Trophy, Flame, Star, Tv, Wrench, FileCheck, AlertTriangle, Landmark,
   Eye, Rocket, ShoppingBasket, UserCog, Gavel, Boxes, ChefHat, Heart, Repeat,
   Wand2, HandCoins, Euro,
+  LayoutTemplate,
 } from "lucide-react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -84,22 +85,22 @@ export interface RouteEntry {
   icon: LucideIcon;
   group: NavGroup;
   /** If true, only exact pathname match counts as active */
-  end?: boolean;
+  end?: boolean | undefined;
   /** Marketplace module slug — item hidden when module not installed */
-  moduleSlug?: string;
+  moduleSlug?: string | undefined;
   /** Permission key from useMenuPermissions */
-  menuKey?: string;
+  menuKey?: string | undefined;
   /** Badge data key */
-  badgeKey?: string;
+  badgeKey?: string | undefined;
   status: "active" | "hidden" | "disabled";
   visibleInSidebar: boolean;
   visibleInSearch: boolean;
   /** Pro / Agency badge */
-  isPro?: boolean;
+  isPro?: boolean | undefined;
   /** Beta badge */
-  isBeta?: boolean;
+  isBeta?: boolean | undefined;
   /** Fallback route when target doesn't exist */
-  fallbackRoute?: string;
+  fallbackRoute?: string | undefined;
 }
 
 // ─── Group Metadata ──────────────────────────────────────────────────────────
@@ -313,6 +314,7 @@ export const ROUTE_MANIFEST: RouteEntry[] = [
   e("store-reviews",    "Avaliações",     "/dashboard/store-reviews",    MessageSquare,"loja-online", { moduleSlug: "online-store" }),
   e("store-returns",   "Devoluções",     "/dashboard/store-returns",    RotateCcw,    "loja-online", { moduleSlug: "online-store" }),
   e("store-analytics",  "Analíticas",     "/dashboard/store-analytics",  BarChart3,    "loja-online", { moduleSlug: "online-store" }),
+  e("store-templates",  "Templates da loja", "/dashboard/store-templates", LayoutTemplate, "loja-online", { moduleSlug: "online-store" }),
   e("store-settings",   "Definições",     "/dashboard/store-settings",   Settings,     "loja-online", { moduleSlug: "online-store" }),
   e("ai-commerce",      "AI Commerce",    "/dashboard/ai-commerce",      Sparkles,     "loja-online", { moduleSlug: "ai-commerce" }),
 
@@ -460,8 +462,8 @@ export const ROUTE_MANIFEST: RouteEntry[] = [
   e("credits-history",       "Histórico de Créditos", "/dashboard/credits",     Coins,        "administracao"),
   e("settings-integrations", "Integrações & API",     "/settings/integrations",      Plug,         "administracao", { menuKey: "integrations" }),
   e("settings-billing-integrations", "Programas de Faturação", "/settings/billing-integrations", Receipt, "administracao", { menuKey: "integrations" }),
-  e("settings-receipt-permissions", "Permissões de recibos", "/settings/receipt-permissions", ShieldCheck, "administracao", { menuKey: "billing" }),
-  e("settings-payment-gateways", "Gateways de Pagamento", "/settings/payment-gateways", CreditCard, "administracao", { menuKey: "billing" }),
+  e("settings-receipt-permissions", "Permissões de recibos", "/settings/receipt-permissions", ShieldCheck, "administracao", { menuKey: "settings" }),
+  e("settings-payment-gateways", "Gateways de Pagamento", "/settings/payment-gateways", CreditCard, "administracao", { menuKey: "integrations" }),
   e("settings-workspace",    "Workspace",       "/settings/workspace",         FolderCog,    "administracao"),
   e("settings-roles",        "Papéis",          "/settings/roles",             ShieldCheck,  "administracao"),
   e("marketplace",           "Marketplace",     "/dashboard/marketplace",      Puzzle,       "administracao"),
@@ -569,7 +571,7 @@ export interface MegaGroupMeta {
   icon: LucideIcon;
   navGroups: NavGroup[];
   /** Descrição curta (UX/Settings) */
-  description?: string;
+  description?: string | undefined;
 }
 
 export const MEGA_GROUPS: MegaGroupMeta[] = [
@@ -635,9 +637,9 @@ export interface TopLevelGroupMeta {
   /** NavGroups agregados neste grupo-topo. */
   navGroups: NavGroup[];
   /** Route keys extra a incluir (não pertencem a `navGroups` mas fazem parte semanticamente). */
-  includeRouteKeys?: string[];
+  includeRouteKeys?: string[] | undefined;
   /** Route keys a excluir (mesmo pertencendo a `navGroups`). */
-  excludeRouteKeys?: string[];
+  excludeRouteKeys?: string[] | undefined;
 }
 
 // Route keys de produtos, actualmente no NavGroup "vendas", que passam para "Produtos".

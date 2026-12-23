@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { createClient } from "@supabase/supabase-js";
 import { corsHeaders } from "../_shared/cors.ts";
 
@@ -98,7 +99,7 @@ Deno.serve(async (req) => {
     console.log(`[corporate] Searching Racius: ${searchQuery}`);
 
     try {
-      const searchRes = await fetch("https://api.firecrawl.dev/v1/search", {
+      const searchRes = await firecrawlFetch("/search", {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${firecrawlKey}`,
@@ -141,7 +142,7 @@ Deno.serve(async (req) => {
     // Step 2: Scrape full page
     let markdown = "";
     try {
-      const scrapeRes = await fetch("https://api.firecrawl.dev/v1/scrape", {
+      const scrapeRes = await firecrawlFetch("/scrape", {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${firecrawlKey}`,

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { MessageCircle, Copy, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ export function CopilotActionContent({ content }: { content: string }) {
   let last = 0;
   for (const m of content.matchAll(RE)) {
     parts.push(content.slice(last, m.index));
-    parts.push({ id: m[1].trim(), name: m[2].trim(), phone: m[3].trim(), text: m[4].trim() });
+    parts.push({ id: m[1]!.trim(), name: m[2]!.trim(), phone: m[3]!.trim(), text: m[4]!.trim() });
     last = (m.index ?? 0) + m[0].length;
   }
   parts.push(content.slice(last));

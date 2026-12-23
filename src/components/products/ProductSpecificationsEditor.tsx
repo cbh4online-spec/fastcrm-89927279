@@ -170,9 +170,9 @@ const FIELD_LABELS: Record<string, string> = {
 interface ProductSpecificationsEditorProps {
   specifications: Record<string, string>;
   onChange: (specs: Record<string, string>) => void;
-  suggestedCategory?: string;
-  isAutoFilled?: boolean;
-  suggestedSpecs?: Record<string, string>; // New: specs found from search but not yet added
+  suggestedCategory?: string | undefined;
+  isAutoFilled?: boolean | undefined;
+  suggestedSpecs?: Record<string, string> | undefined; // New: specs found from search but not yet added
 }
 
 export function ProductSpecificationsEditor({
@@ -202,22 +202,22 @@ export function ProductSpecificationsEditor({
         suggestedCategory?.toLowerCase().includes("cctv") ||
         suggestedCategory?.toLowerCase().includes("videovigilância") ||
         suggestedCategory?.toLowerCase().includes("segurança")) {
-      return PREDEFINED_FIELDS.cameras;
+      return PREDEFINED_FIELDS["cameras"];
     }
     if (suggestedCategory?.toLowerCase().includes("software") || 
         suggestedCategory?.toLowerCase().includes("digital")) {
-      return PREDEFINED_FIELDS.software;
+      return PREDEFINED_FIELDS["software"];
     }
     if (suggestedCategory?.toLowerCase().includes("serviço") || 
         suggestedCategory?.toLowerCase().includes("formação") ||
         suggestedCategory?.toLowerCase().includes("consultoria")) {
-      return PREDEFINED_FIELDS.services;
+      return PREDEFINED_FIELDS["services"];
     }
     if (suggestedCategory?.toLowerCase().includes("eletrónic") ||
         suggestedCategory?.toLowerCase().includes("electronic")) {
-      return PREDEFINED_FIELDS.electronics;
+      return PREDEFINED_FIELDS["electronics"];
     }
-    return PREDEFINED_FIELDS.default;
+    return PREDEFINED_FIELDS["default"];
   };
 
   const suggestedFields = getSuggestedFields();
@@ -231,7 +231,7 @@ export function ProductSpecificationsEditor({
     : [];
 
   // Only show predefined fields that have no value AND aren't in suggested specs
-  const availableFields = suggestedFields.filter(f => 
+  const availableFields = suggestedFields!.filter(f => 
     !existingKeys.includes(f) && 
     !newSuggestedSpecs.some(([key]) => key === f)
   );
@@ -459,7 +459,7 @@ export function ProductSpecificationsEditor({
                       variant="ghost"
                       size="sm"
                       className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => handleStartEdit(key, specifications[key])}
+                      onClick={() => handleStartEdit(key, specifications[key]!)}
                     >
                       <Edit2 className="h-3 w-3" />
                     </Button>

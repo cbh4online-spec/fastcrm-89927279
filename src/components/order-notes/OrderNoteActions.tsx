@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,7 +28,7 @@ import {
 
 interface OrderNoteActionsProps {
   order: OrderNote;
-  onSuccess?: () => void;
+  onSuccess?: (() => void) | undefined;
 }
 
 export function OrderNoteActions({ order, onSuccess }: OrderNoteActionsProps) {

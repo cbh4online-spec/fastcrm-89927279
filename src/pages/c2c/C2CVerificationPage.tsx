@@ -83,7 +83,7 @@ export default function C2CVerificationPage() {
                         <span className="font-medium text-sm">
                           {req.c2c_sellers?.display_name || "Vendedor"}
                         </span>
-                        <Badge className={statusColors.pending}>{req.status}</Badge>
+                        <Badge className={statusColors["pending"]}>{req.status}</Badge>
                       </div>
                       <div className="text-xs text-muted-foreground space-y-1">
                         <p><FileText className="h-3 w-3 inline mr-1" /> Tipo: {req.document_type}</p>

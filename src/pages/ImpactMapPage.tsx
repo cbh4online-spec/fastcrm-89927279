@@ -10,7 +10,7 @@ import { useKernelEntities, useKernelLinks } from '@/hooks/useKernelEntities';
 import { ImpactMapNode, type ImpactMapNodeData } from '@/components/impact-map/ImpactMapNode';
 import { ImpactMapSidebar } from '@/components/impact-map/ImpactMapSidebar';
 import { ImpactMapLegend } from '@/components/impact-map/ImpactMapLegend';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import {
   Loader2, Network, RotateCcw, Layers, History,
   MousePointerClick, Eye, Zap, CheckCircle2, AlertTriangle, XCircle, Circle, GitBranch,
@@ -248,7 +248,7 @@ export default function ImpactMapPage() {
                         <button
                           key={s.id}
                           onClick={() => restoreSnapshot(s)}
-                          className="w-full text-left px-2 py-1.5 rounded text-xs hover:bg-muted/50 transition-colors"
+                          className="w-full text-left px-2 py-1.5 rounded-xs text-xs hover:bg-muted/50 transition-colors"
                         >
                           <span className="font-medium text-foreground">{s.source_block_id.slice(0, 8)}…</span>
                           <span className="text-muted-foreground ml-1">
@@ -394,7 +394,7 @@ export default function ImpactMapPage() {
               edges={activeView.edges}
               nodeTypes={nodeTypes}
               nodesConnectable={false}
-              onNodeDragStop={handleNodeDragStop}
+              onNodeDragStop={handleNodeDragStop as never}
               fitView
               fitViewOptions={{ padding: 0.3 }}
               proOptions={{ hideAttribution: true }}

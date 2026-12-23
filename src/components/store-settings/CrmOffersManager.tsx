@@ -279,7 +279,7 @@ function AIOffersTab() {
       ) : (
         <div className="space-y-3">
           {(offers || []).map((offer) => {
-            const st = statusConfig[offer.status] || statusConfig.pending;
+            const st = (statusConfig[offer.status] || statusConfig["pending"])!;
             return (
               <Card key={offer.id}>
                 <CardContent className="p-4">
@@ -287,9 +287,9 @@ function AIOffersTab() {
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <h4 className="font-medium text-sm">{offer.title}</h4>
-                        <Badge variant="outline" className={cn("text-[10px]", st.color)}>
+                        <Badge variant="outline" className={cn("text-[10px]", st!.color)}>
                           <st.icon className="h-3 w-3 mr-1" />
-                          {st.label}
+                          {st!.label}
                         </Badge>
                         {offer.confidence_score && (
                           <Badge variant="outline" className="text-[10px]">
@@ -344,10 +344,10 @@ function CreateConditionalOfferForm({ onSubmit, isLoading }: { onSubmit: (data: 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const conditions: Record<string, any> = {};
-    if (clientType) conditions.client_type = [clientType];
-    if (pipelineStage) conditions.pipeline_stages = [pipelineStage];
-    if (minSpent) conditions.min_total_spent = Number(minSpent);
-    if (minOrders) conditions.min_orders = Number(minOrders);
+    if (clientType) conditions["client_type"] = [clientType];
+    if (pipelineStage) conditions["pipeline_stages"] = [pipelineStage];
+    if (minSpent) conditions["min_total_spent"] = Number(minSpent);
+    if (minOrders) conditions["min_orders"] = Number(minOrders);
 
     onSubmit({
       name,

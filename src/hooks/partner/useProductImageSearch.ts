@@ -4,15 +4,15 @@ import { supabase } from "@/integrations/supabase/client";
 export interface ProductImageCandidate {
   url: string;
   source_url: string;
-  source_title?: string;
+  source_title?: string | undefined;
 }
 
 interface ProductImageSearchResult {
   success: boolean;
   candidates: ProductImageCandidate[];
-  fallback?: boolean;
-  error?: string;
-  warning?: string;
+  fallback?: boolean | undefined;
+  error?: string | undefined;
+  warning?: string | undefined;
 }
 
 /**

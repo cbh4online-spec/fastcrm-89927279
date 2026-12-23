@@ -6,8 +6,8 @@
 export interface PlanPriceInput {
   monthly_price: number | null;
   annual_price: number | null;
-  seat_price_monthly?: number | null;
-  seat_price_annual?: number | null;
+  seat_price_monthly?: number | null | undefined;
+  seat_price_annual?: number | null | undefined;
 }
 
 export interface PlanPriceDisplay {

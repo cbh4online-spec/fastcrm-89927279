@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,9 +20,9 @@ import {
 } from "lucide-react";
 
 interface SJSidebarProps {
-  onOpenAssistant?: () => void;
-  onNavigate?: () => void;
-  className?: string;
+  onOpenAssistant?: (() => void) | undefined;
+  onNavigate?: (() => void) | undefined;
+  className?: string | undefined;
 }
 
 const menuItems = [

@@ -23,10 +23,10 @@ const ARTICLE_TYPES = [
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  article?: KBArticle | null;
+  article?: KBArticle | null | undefined;
   categories: KBCategory[];
-  onSave: (data: ArticleFormData & { id?: string }) => void;
-  isSaving?: boolean;
+  onSave: (data: ArticleFormData & { id?: string | undefined }) => void;
+  isSaving?: boolean | undefined;
 }
 
 export function KBArticleEditor({ open, onOpenChange, article, categories, onSave, isSaving }: Props) {

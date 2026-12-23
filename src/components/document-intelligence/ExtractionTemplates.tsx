@@ -187,7 +187,8 @@ function CreateTemplateDialog({
     setName("");
     setDocType("invoice");
     setFields([{ name: "", type: "string", description: "", required: true }]);
-  };
+    return undefined;
+};
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -345,7 +346,7 @@ export function ExtractionTemplatesTab() {
         <div className="grid gap-3 md:grid-cols-2">
           <AnimatePresence>
             {templates.map((tmpl) => {
-              const schema = tmpl.extraction_schema as { fields?: SchemaField[] } | null;
+              const schema = tmpl.extraction_schema as { fields?: SchemaField[] | undefined } | null;
               const fieldCount = schema?.fields?.length ?? 0;
 
               return (

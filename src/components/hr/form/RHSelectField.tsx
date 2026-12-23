@@ -11,12 +11,12 @@ interface RHSelectFieldProps {
   name: string;
   label: string;
   options: SelectOption[];
-  placeholder?: string;
-  required?: boolean;
-  disabled?: boolean;
-  allowNone?: boolean;
-  noneLabel?: string;
-  className?: string;
+  placeholder?: string | undefined;
+  required?: boolean | undefined;
+  disabled?: boolean | undefined;
+  allowNone?: boolean | undefined;
+  noneLabel?: string | undefined;
+  className?: string | undefined;
 }
 
 export function RHSelectField({

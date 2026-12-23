@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -18,8 +18,8 @@ interface InviteData {
   role: string;
   status: string;
   expires_at: string;
-  workspace_name?: string;
-  workspace_ui_mode?: string;
+  workspace_name?: string | undefined;
+  workspace_ui_mode?: string | undefined;
 }
 
 export default function AcceptWorkspaceInvite() {

@@ -11,7 +11,7 @@ export interface QuickVariableDef {
   label: string;
   example: string;
   category: "contacto" | "produto" | "loja" | "data" | "remetente";
-  description?: string;
+  description?: string | undefined;
 }
 
 export const QUICK_VARIABLES: QuickVariableDef[] = [
@@ -41,12 +41,12 @@ export const QUICK_VARIABLE_REGEX = /\{\{\s*([\w.-]+)\s*\}\}/g;
 
 /** Contexto que pode ser fornecido ao renderer (todos os campos opcionais). */
 export interface QuickVariableContext {
-  contact?: { name?: string | null; email?: string | null; phone?: string | null; company?: string | null };
-  product?: { name?: string | null; price?: string | null; promoPrice?: string | null; url?: string | null; coupon?: string | null };
-  workspace?: { name?: string | null; address?: string | null };
-  user?: { name?: string | null };
+  contact?: { name?: string | null | undefined; email?: string | null | undefined; phone?: string | null | undefined; company?: string | null | undefined } | undefined;
+  product?: { name?: string | null | undefined; price?: string | null | undefined; promoPrice?: string | null | undefined; url?: string | null | undefined; coupon?: string | null | undefined } | undefined;
+  workspace?: { name?: string | null | undefined; address?: string | null | undefined } | undefined;
+  user?: { name?: string | null | undefined } | undefined;
   /** Overrides explícitos ganham prioridade absoluta sobre tudo o resto. */
-  overrides?: Record<string, string>;
+  overrides?: Record<string, string> | undefined;
 }
 
 function saudacao(d = new Date()): string {
@@ -117,7 +117,7 @@ export function detectQuickVariables(body: string): string[] {
   const found = new Set<string>();
   let m: RegExpExecArray | null;
   const re = new RegExp(QUICK_VARIABLE_REGEX.source, "g");
-  while ((m = re.exec(body))) found.add(m[1]);
+  while ((m = re.exec(body))) found.add(m[1]!);
   return Array.from(found);
 }
 
@@ -135,7 +135,7 @@ export interface QuickTemplateSeed {
   name: string;
   category: string;
   body: string;
-  tags?: string[];
+  tags?: string[] | undefined;
 }
 
 export const QUICK_TEMPLATE_SEEDS: QuickTemplateSeed[] = [

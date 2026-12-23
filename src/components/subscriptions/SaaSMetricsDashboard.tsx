@@ -17,8 +17,8 @@ import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 
 interface SaaSMetricsDashboardProps {
-  className?: string;
-  compact?: boolean;
+  className?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 export function SaaSMetricsDashboard({ className, compact = false }: SaaSMetricsDashboardProps) {

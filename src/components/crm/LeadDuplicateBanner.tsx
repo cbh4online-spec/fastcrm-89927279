@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Copy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -29,7 +29,7 @@ const DETAIL_LABEL: Record<string, string> = {
 };
 
 /** Aviso no topo da ficha: a mesma pessoa já existe como contacto, empresa ou outra lead (mesmo email ou telefone). */
-export function LeadDuplicateBanner({ leadId, email, phone }: { leadId: string; email?: string | null; phone?: string | null }) {
+export function LeadDuplicateBanner({ leadId, email, phone }: { leadId: string; email?: string | null | undefined; phone?: string | null | undefined }) {
   const { data = [] } = useQuery({
     queryKey: ["lead-duplicates", leadId, email ?? "", phone ?? ""],
     enabled: !!leadId && !!(email || phone),

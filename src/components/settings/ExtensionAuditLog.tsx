@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, ExternalLink, Shield } from "lucide-react";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 export function ExtensionAuditLog() {
   const { data: logs, isLoading } = useExtensionAuditLog();

@@ -94,7 +94,7 @@ export function StatsFormsTab({ events }: Props) {
     );
   }
 
-  const worstField = fieldStats.reduce((a, b) => a.abandons > b.abandons ? a : b, fieldStats[0]);
+  const worstField = fieldStats.reduce((a, b) => a!.abandons > b.abandons ? a : b, fieldStats[0]);
 
   return (
     <div className="space-y-4">
@@ -127,14 +127,14 @@ export function StatsFormsTab({ events }: Props) {
       </div>
 
       {/* Worst field insight */}
-      {worstField.abandons > 0 && (
+      {worstField!.abandons > 0 && (
         <Card className="border-amber-500/30 bg-amber-500/5">
           <CardContent className="pt-4 pb-3 flex items-start gap-3">
             <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-medium">Campo problemático: <span className="text-amber-400">{worstField.fieldName}</span></p>
+              <p className="text-sm font-medium">Campo problemático: <span className="text-amber-400">{worstField!.fieldName}</span></p>
               <p className="text-xs text-muted-foreground mt-1">
-                {worstField.abandons} abandonos neste campo ({worstField.dropOffPct.toFixed(1)}% do total). 
+                {worstField!.abandons} abandonos neste campo ({worstField!.dropOffPct.toFixed(1)}% do total). 
                 Considera simplificar ou tornar opcional.
               </p>
             </div>

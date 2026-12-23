@@ -12,20 +12,20 @@ import { useToast } from "@/hooks/use-toast";
 
 interface SKUSearchPanelProps {
   sku: string;
-  searchTrigger?: number; // External trigger to start search
+  searchTrigger?: number | undefined; // External trigger to start search
   onApplyName: (name: string) => void;
   onApplyDescription: (description: string) => void;
   onApplyCategory: (category: string) => void;
-  onApplyImages?: (images: string[]) => void;
-  onImagesFound?: (images: string[]) => void;
-  onApplySpecifications?: (specs: Record<string, string>) => void;
+  onApplyImages?: ((images: string[]) => void) | undefined;
+  onImagesFound?: ((images: string[]) => void) | undefined;
+  onApplySpecifications?: ((specs: Record<string, string>) => void) | undefined;
   /** Nunca inclui preços: o preço é sempre definido manualmente. */
   onApplyAll: (data: {
-    name?: string;
-    description?: string;
-    category?: string;
-    images?: string[];
-    specifications?: Record<string, string>;
+    name?: string | undefined;
+    description?: string | undefined;
+    category?: string | undefined;
+    images?: string[] | undefined;
+    specifications?: Record<string, string> | undefined;
   }) => void;
 }
 
@@ -237,7 +237,7 @@ export function SKUSearchPanel({
           <div className="space-y-4">
             {/* Product Found Header */}
             <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
-              <div className="p-2 bg-primary/10 rounded">
+              <div className="p-2 bg-primary/10 rounded-xs">
                 <Package className="h-8 w-8 text-primary" />
               </div>
               <div className="flex-1 min-w-0">
@@ -292,7 +292,7 @@ export function SKUSearchPanel({
                         rel="noopener noreferrer"
                         className="shrink-0"
                       >
-                        <div className="h-16 w-16 rounded border bg-muted/50 overflow-hidden hover:border-primary transition-colors">
+                        <div className="h-16 w-16 rounded-xs border bg-muted/50 overflow-hidden hover:border-primary transition-colors">
                           <img
                             src={img}
                             alt={`Produto ${idx + 1}`}
@@ -331,7 +331,7 @@ export function SKUSearchPanel({
                   </Tabs>
                 )}
               </div>
-              <div className="bg-muted/50 rounded p-3 text-sm">
+              <div className="bg-muted/50 rounded-xs p-3 text-sm">
                 {getCurrentName()}
               </div>
               <Button
@@ -367,7 +367,7 @@ export function SKUSearchPanel({
                   </Tabs>
                 )}
               </div>
-              <div className="bg-muted/50 rounded p-3 text-sm whitespace-pre-line">
+              <div className="bg-muted/50 rounded-xs p-3 text-sm whitespace-pre-line">
                 {getCurrentDescription()}
               </div>
               <Button
@@ -394,7 +394,7 @@ export function SKUSearchPanel({
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="mt-2 space-y-2">
-                  <div className="grid grid-cols-2 gap-2 text-xs bg-muted/50 rounded p-3">
+                  <div className="grid grid-cols-2 gap-2 text-xs bg-muted/50 rounded-xs p-3">
                     {Object.entries(searchBySKU.data.specifications || {}).map(([key, value]) => 
                       value ? (
                         <div key={key} className="flex flex-col">

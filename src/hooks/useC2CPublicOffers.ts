@@ -8,11 +8,11 @@ interface CreatePublicOfferInput {
   seller_id: string;
   customer_name: string;
   customer_email: string;
-  customer_phone?: string;
+  customer_phone?: string | undefined;
   offered_price: number;
   original_price: number;
   currency: string;
-  message?: string;
+  message?: string | undefined;
 }
 
 export function useCreateC2CPublicOffer() {

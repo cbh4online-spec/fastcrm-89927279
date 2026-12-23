@@ -73,7 +73,7 @@ export default function PerformanceSettingsPage() {
                   value={[value * 100]}
                   max={100}
                   step={5}
-                  onValueChange={([v]) => setWeights(w => ({ ...w, [key]: v / 100 }))}
+                  onValueChange={([v]) => setWeights(w => ({ ...w, [key]: v! / 100 }))}
                 />
               </div>
             ))}

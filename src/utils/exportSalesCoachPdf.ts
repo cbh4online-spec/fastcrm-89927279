@@ -79,7 +79,7 @@ export function exportSalesCoachPdf(data: ExportData) {
     y += lines.length * lineH + 2;
   }
 
-  function addKpiRow(items: Array<{ label: string; value: string; color?: [number, number, number] }>) {
+  function addKpiRow(items: Array<{ label: string; value: string; color?: [number, number, number] | undefined }>) {
     checkPageBreak(16);
     const boxW = contentW / items.length;
     items.forEach((item, i) => {

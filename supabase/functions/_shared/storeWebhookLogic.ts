@@ -13,11 +13,11 @@ export const PAYABLE_FROM_STATUSES = ["pending"] as const;
 
 export interface SessionFacts {
   id: string;
-  mode?: string | null;
-  payment_status?: string | null;
-  amount_total?: number | null;
-  currency?: string | null;
-  metadata?: Record<string, string> | null;
+  mode?: string | null | undefined;
+  payment_status?: string | null | undefined;
+  amount_total?: number | null | undefined;
+  currency?: string | null | undefined;
+  metadata?: Record<string, string> | null | undefined;
 }
 
 export interface OrderFacts {
@@ -60,8 +60,8 @@ export function validateSessionAgainstOrder(
   workspaceId: string,
 ): ValidationResult {
   if (order.workspace_id !== workspaceId) return { ok: false, reason: "workspace_mismatch" };
-  if (session.metadata?.workspace_id !== workspaceId) return { ok: false, reason: "metadata_workspace_mismatch" };
-  if (session.metadata?.store_order_id && session.metadata.store_order_id !== order.id) {
+  if (session.metadata?.["workspace_id"] !== workspaceId) return { ok: false, reason: "metadata_workspace_mismatch" };
+  if (session.metadata?.["store_order_id"] && session.metadata["store_order_id"] !== order.id) {
     return { ok: false, reason: "order_mismatch" };
   }
   if (order.stripe_session_id && order.stripe_session_id !== session.id) {

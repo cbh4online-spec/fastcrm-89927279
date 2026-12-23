@@ -317,7 +317,7 @@ function HealthScoreCard({ healthScore }: { healthScore: NonNullable<ReturnType<
           <div className="col-span-2">
             <div className="grid grid-cols-2 gap-2">
               {healthScore.components.map(comp => (
-                <div key={comp.name} className="flex items-center justify-between p-2 bg-muted/50 rounded">
+                <div key={comp.name} className="flex items-center justify-between p-2 bg-muted/50 rounded-xs">
                   <span className="text-sm">{comp.name}</span>
                   <div className="flex items-center gap-2">
                     <Progress value={comp.score} className="w-20 h-2" />
@@ -378,7 +378,7 @@ function RobustnessScoreCard({ robustnessScore }: { robustnessScore: NonNullable
           <div className="col-span-2">
             <div className="grid grid-cols-2 gap-2">
               {Object.entries(robustnessScore.byAttackType).map(([type, score]) => (
-                <div key={type} className="flex items-center justify-between p-2 bg-muted/50 rounded">
+                <div key={type} className="flex items-center justify-between p-2 bg-muted/50 rounded-xs">
                   <span className="text-sm">{type.replace(/_/g, ' ')}</span>
                   <div className="flex items-center gap-2">
                     <Progress 
@@ -491,7 +491,7 @@ function TestResultCard({ result }: { result: TestRun }) {
 
       {/* Flaky warning */}
       {result.verdict.isFlaky && (
-        <div className="mt-3 p-2 bg-yellow-50 border border-yellow-200 rounded text-sm text-yellow-800">
+        <div className="mt-3 p-2 bg-yellow-50 border border-yellow-200 rounded-xs text-sm text-yellow-800">
           <AlertTriangle className="w-4 h-4 inline-block mr-1" />
           This test is flaky (inconsistent results). 
           {result.verdict.flakyExpectations && (

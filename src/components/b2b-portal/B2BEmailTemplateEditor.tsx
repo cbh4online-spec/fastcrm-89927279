@@ -17,7 +17,7 @@ interface B2BEmailTemplateEditorProps {
     id: string;
     subject_template: string | null;
     body_template: string | null;
-  } | null;
+  } | null | undefined;
   onSave: (data: { subject: string; body: string }) => Promise<void>;
   onClose: () => void;
   isSaving: boolean;

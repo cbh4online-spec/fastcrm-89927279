@@ -35,7 +35,7 @@ interface CrmBoardViewProps {
   opportunities: Opportunity[];
   stages: PipelineStage[];
   onRowClick: (id: string) => void;
-  onQuickAction?: (action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void;
+  onQuickAction?: ((action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void) | undefined;
 }
 
 export function CrmBoardView({
@@ -62,7 +62,7 @@ export function CrmBoardView({
     });
     opportunities?.forEach((opp) => {
       if (map[opp.stage_id]) {
-        map[opp.stage_id].push(opp);
+        map[opp.stage_id]!.push(opp);
       }
     });
     return map;
@@ -78,13 +78,13 @@ export function CrmBoardView({
     contacts.forEach((contact) => {
       const tags = contact.tags?.map(t => t.toLowerCase()) || [];
       if (tags.includes("inactive") || tags.includes("inativo")) {
-        map["inactive"].push(contact);
+        map["inactive"]!.push(contact);
       } else if (tags.includes("qualified") || tags.includes("qualificado")) {
-        map["qualified"].push(contact);
+        map["qualified"]!.push(contact);
       } else if (tags.includes("contacted") || tags.includes("contactado")) {
-        map["contacted"].push(contact);
+        map["contacted"]!.push(contact);
       } else {
-        map["new"].push(contact);
+        map["new"]!.push(contact);
       }
     });
     return map;
@@ -120,11 +120,11 @@ export function CrmBoardView({
   const touchEndX = useRef<number>(0);
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
+    touchStartX.current = e.touches[0]!.clientX;
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndX.current = e.touches[0].clientX;
+    touchEndX.current = e.touches[0]!.clientX;
   };
 
   const handleTouchEnd = () => {
@@ -193,7 +193,7 @@ export function CrmBoardView({
                     className={cn(
                       "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-all",
                       index === activeStageIndex
-                        ? "bg-primary text-primary-foreground shadow-sm"
+                        ? "bg-primary text-primary-foreground shadow-xs"
                         : "bg-muted hover:bg-muted/80 text-muted-foreground"
                     )}
                   >
@@ -225,7 +225,7 @@ export function CrmBoardView({
                   style={{ transform: `translateX(-${activeStageIndex * 100}%)` }}
                 >
                   {stages.map((stage) => (
-                    <div key={stage.id} className="w-full flex-shrink-0 px-2">
+                    <div key={stage.id} className="w-full shrink-0 px-2">
                       <MobileOpportunityColumn
                         stage={stage}
                         opportunities={opportunitiesByStage[stage.id] || []}
@@ -349,7 +349,7 @@ export function CrmBoardView({
                   className={cn(
                     "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-all",
                     index === activeStageIndex
-                      ? "bg-primary text-primary-foreground shadow-sm"
+                      ? "bg-primary text-primary-foreground shadow-xs"
                       : "bg-muted hover:bg-muted/80 text-muted-foreground"
                   )}
                 >
@@ -380,7 +380,7 @@ export function CrmBoardView({
                 style={{ transform: `translateX(-${activeStageIndex * 100}%)` }}
               >
                 {CONTACT_STATUSES.map((status) => (
-                  <div key={status.id} className="w-full flex-shrink-0 px-2">
+                  <div key={status.id} className="w-full shrink-0 px-2">
                     <MobileContactColumn
                       status={status}
                       contacts={contactsByStatus[status.id] || []}
@@ -475,9 +475,9 @@ interface MobileOpportunityColumnProps {
   stage: PipelineStage;
   opportunities: Opportunity[];
   onCardClick: (id: string) => void;
-  onQuickAction?: (action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void;
-  onMoveToStage?: (oppId: string, stageId: string) => void;
-  allStages?: PipelineStage[];
+  onQuickAction?: ((action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void) | undefined;
+  onMoveToStage?: ((oppId: string, stageId: string) => void) | undefined;
+  allStages?: PipelineStage[] | undefined;
 }
 
 function MobileOpportunityColumn({
@@ -529,7 +529,7 @@ function MobileOpportunityColumn({
                     <div className="flex items-start justify-between gap-2">
                       <h4 className="font-medium line-clamp-2">{opp.title}</h4>
                       <div className={cn(
-                        "w-2 h-2 rounded-full flex-shrink-0 mt-1.5",
+                        "w-2 h-2 rounded-full shrink-0 mt-1.5",
                         health.status === "healthy" && "bg-green-500",
                         health.status === "warning" && "bg-amber-500",
                         health.status === "critical" && "bg-red-500"
@@ -562,7 +562,7 @@ function MobileOpportunityColumn({
                             key={s.id}
                             variant="ghost"
                             size="sm"
-                            className="h-7 text-xs px-2 flex-shrink-0"
+                            className="h-7 text-xs px-2 shrink-0"
                             onClick={(e) => {
                               e.stopPropagation();
                               onMoveToStage(opp.id, s.id);
@@ -620,7 +620,7 @@ interface MobileContactColumnProps {
   status: { id: string; name: string; color: string; description: string };
   contacts: Contact[];
   onCardClick: (id: string) => void;
-  onQuickAction?: (action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void;
+  onQuickAction?: ((action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void) | undefined;
 }
 
 function MobileContactColumn({
@@ -735,7 +735,7 @@ interface MobileListViewProps {
   stages: PipelineStage[];
   opportunitiesByStage: Record<string, Opportunity[]>;
   onCardClick: (id: string) => void;
-  onQuickAction?: (action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void;
+  onQuickAction?: ((action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void) | undefined;
   entityType: CrmEntityType;
 }
 
@@ -795,7 +795,7 @@ function MobileListView({
                         className="w-full p-3 text-left hover:bg-muted/30 transition-colors flex items-center gap-3"
                       >
                         <div className={cn(
-                          "w-2 h-2 rounded-full flex-shrink-0",
+                          "w-2 h-2 rounded-full shrink-0",
                           health.status === "healthy" && "bg-green-500",
                           health.status === "warning" && "bg-amber-500",
                           health.status === "critical" && "bg-red-500"
@@ -806,7 +806,7 @@ function MobileListView({
                             <div className="text-sm text-muted-foreground truncate">{opp.lead.name}</div>
                           )}
                         </div>
-                        <div className="text-right flex-shrink-0">
+                        <div className="text-right shrink-0">
                           <div className="font-medium text-primary">
                             {Number(opp.value).toLocaleString("pt-PT")} €
                           </div>
@@ -829,7 +829,7 @@ interface MobileContactListViewProps {
   statuses: typeof CONTACT_STATUSES;
   contactsByStatus: Record<string, Contact[]>;
   onCardClick: (id: string) => void;
-  onQuickAction?: (action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void;
+  onQuickAction?: ((action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void) | undefined;
 }
 
 function MobileContactListView({
@@ -879,7 +879,7 @@ function MobileContactListView({
                       onClick={() => onCardClick(contact.id)}
                       className="w-full p-3 text-left hover:bg-muted/30 transition-colors flex items-center gap-3"
                     >
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                         <User className="w-4 h-4 text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -909,7 +909,7 @@ interface OpportunityColumnProps {
   onDragEnd: () => void;
   draggedId: string | null;
   onCardClick: (id: string) => void;
-  onQuickAction?: (action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void;
+  onQuickAction?: ((action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void) | undefined;
 }
 
 function OpportunityColumn({
@@ -944,7 +944,7 @@ function OpportunityColumn({
 
   return (
     <div
-      className="flex-shrink-0 w-72 lg:w-80 flex flex-col rounded-lg bg-muted/30 border border-border transition-all"
+      className="shrink-0 w-72 lg:w-80 flex flex-col rounded-lg bg-muted/30 border border-border transition-all"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -996,7 +996,7 @@ function OpportunityColumn({
                 >
                   <CardContent className="p-3">
                     <div className="flex items-start gap-2">
-                      <GripVertical className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                      <GripVertical className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
                       <div className="flex-1 min-w-0 space-y-2">
                         {/* Title and Health Indicator */}
                         <div className="flex items-start justify-between gap-2">
@@ -1004,7 +1004,7 @@ function OpportunityColumn({
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <div className={cn(
-                                "flex-shrink-0 w-2 h-2 rounded-full mt-1.5",
+                                "shrink-0 w-2 h-2 rounded-full mt-1.5",
                                 health.status === "healthy" && "bg-green-500",
                                 health.status === "warning" && "bg-amber-500",
                                 health.status === "critical" && "bg-red-500"
@@ -1091,12 +1091,12 @@ interface ContactColumnProps {
   status: { id: string; name: string; color: string; description: string };
   contacts: Contact[];
   onCardClick: (id: string) => void;
-  onQuickAction?: (action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void;
+  onQuickAction?: ((action: "reply" | "task" | "opportunity", entityId: string, entityType: CrmEntityType) => void) | undefined;
 }
 
 function ContactColumn({ status, contacts, onCardClick, onQuickAction }: ContactColumnProps) {
   return (
-    <div className="flex-shrink-0 w-72 lg:w-80 flex flex-col rounded-lg bg-muted/30 border border-border">
+    <div className="shrink-0 w-72 lg:w-80 flex flex-col rounded-lg bg-muted/30 border border-border">
       <div className="p-3 border-b border-border">
         <div className="flex items-center gap-2 mb-1">
           <div

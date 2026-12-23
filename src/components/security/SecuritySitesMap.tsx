@@ -4,19 +4,19 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MapPin, ExternalLink, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface Site {
   id: string;
   site_name: string;
-  address_line_1?: string | null;
-  locality?: string | null;
-  district?: string | null;
-  postal_code?: string | null;
-  establishment_type?: string | null;
-  latitude?: number | null;
-  longitude?: number | null;
-  onsite_responsible_name?: string | null;
+  address_line_1?: string | null | undefined;
+  locality?: string | null | undefined;
+  district?: string | null | undefined;
+  postal_code?: string | null | undefined;
+  establishment_type?: string | null | undefined;
+  latitude?: number | null | undefined;
+  longitude?: number | null | undefined;
+  onsite_responsible_name?: string | null | undefined;
 }
 
 interface SecuritySitesMapProps {
@@ -153,7 +153,7 @@ export function SecuritySitesMap({ sites }: SecuritySitesMapProps) {
                     .join(", ")}
                 </p>
                 {selectedSite.establishment_type && (
-                  <span className="inline-block mt-1 text-[10px] px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded">
+                  <span className="inline-block mt-1 text-[10px] px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded-xs">
                     {selectedSite.establishment_type}
                   </span>
                 )}

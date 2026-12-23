@@ -5,7 +5,7 @@ export const STATUS_LABEL: Record<ObjectiveStatus, string> = {
   achieved: "Atingido", on_track: "No caminho", at_risk: "Em risco", behind: "Atrasado", no_data: "Sem dados",
 };
 
-const ymdToUtc = (ymd: string) => { const [y, m, d] = ymd.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+const ymdToUtc = (ymd: string) => { const [y, m, d] = ymd.split("-").map(Number); return Date.UTC(y!, m! - 1, d); };
 
 /** Dias de calendário (Lisboa) decorridos, incluindo hoje, numa janela [start, end). */
 export function periodDays(start: string, end: string, todayYmd: string) {
@@ -15,8 +15,8 @@ export function periodDays(start: string, end: string, todayYmd: string) {
 }
 
 export function evaluateObjective(input: {
-  current: number | null | undefined; target: number; direction?: ObjectiveDirection;
-  start: string; end: string; todayYmd: string; cumulative?: boolean;
+  current: number | null | undefined; target: number; direction?: ObjectiveDirection | undefined;
+  start: string; end: string; todayYmd: string; cumulative?: boolean | undefined;
 }) {
   const { current, target, direction = "gte", start, end, todayYmd, cumulative = true } = input;
   const { elapsed, total } = periodDays(start, end, todayYmd);

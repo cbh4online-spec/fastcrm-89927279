@@ -14,9 +14,9 @@ import {
 
 interface CampaignQueueStatusProps {
   campaignId: string;
-  isPaused?: boolean;
-  onPause?: () => void;
-  onResume?: () => void;
+  isPaused?: boolean | undefined;
+  onPause?: (() => void) | undefined;
+  onResume?: (() => void) | undefined;
 }
 
 export function CampaignQueueStatus({

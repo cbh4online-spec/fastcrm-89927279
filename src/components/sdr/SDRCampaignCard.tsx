@@ -10,7 +10,7 @@ interface SDRCampaignCardProps {
   onSelect: (id: string) => void;
   onToggleStatus: (id: string, newStatus: "active" | "paused") => void;
   onDelete: (id: string) => void;
-  onOpenSettings?: (id: string) => void;
+  onOpenSettings?: ((id: string) => void) | undefined;
 }
 
 const statusConfig: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
@@ -21,7 +21,7 @@ const statusConfig: Record<string, { label: string; variant: "default" | "second
 };
 
 export function SDRCampaignCard({ campaign, onSelect, onToggleStatus, onDelete, onOpenSettings }: SDRCampaignCardProps) {
-  const sc = statusConfig[campaign.status] || statusConfig.draft;
+  const sc = statusConfig[campaign.status] || statusConfig["draft"];
   const replyRate = campaign.total_enrolled > 0
     ? ((campaign.total_replied / campaign.total_enrolled) * 100).toFixed(1)
     : "0.0";
@@ -39,7 +39,7 @@ export function SDRCampaignCard({ campaign, onSelect, onToggleStatus, onDelete, 
           )}
         </div>
         <div className="flex items-center gap-1">
-          <Badge variant={sc.variant}>{sc.label}</Badge>
+          <Badge variant={sc!.variant}>{sc!.label}</Badge>
           {onOpenSettings && (
             <Button
               variant="ghost"

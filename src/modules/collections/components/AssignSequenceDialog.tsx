@@ -9,7 +9,7 @@ interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   caseId: string;
-  currentSequenceId?: string | null;
+  currentSequenceId?: string | null | undefined;
 }
 
 export function AssignSequenceDialog({ open, onOpenChange, caseId, currentSequenceId }: Props) {

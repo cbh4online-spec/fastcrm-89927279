@@ -29,9 +29,9 @@ import type {
 } from '@/types/verificationGate';
 
 interface UseVerificationGateOptions {
-  config?: Partial<VerificationGateConfig>;
-  onVerified?: (result: VerificationGateResult) => void;
-  onFailed?: (result: VerificationGateResult) => void;
+  config?: Partial<VerificationGateConfig> | undefined;
+  onVerified?: ((result: VerificationGateResult) => void) | undefined;
+  onFailed?: ((result: VerificationGateResult) => void) | undefined;
 }
 
 export function useVerificationGate(options: UseVerificationGateOptions = {}) {

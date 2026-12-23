@@ -122,7 +122,7 @@ export default function BlogCalendar({ onEdit }: BlogCalendarProps) {
                     className="w-full text-left"
                   >
                     <div className="flex items-center gap-1 text-[10px] leading-tight">
-                      <div className={`h-1.5 w-1.5 rounded-full flex-shrink-0 ${statusColors[a.status]}`} />
+                      <div className={`h-1.5 w-1.5 rounded-full shrink-0 ${statusColors[a.status]}`} />
                       <span className="truncate text-foreground">{a.title}</span>
                     </div>
                   </button>

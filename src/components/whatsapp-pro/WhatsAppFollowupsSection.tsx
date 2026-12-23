@@ -22,7 +22,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   useWhatsAppFollowups,
   useUpdateFollowupStatus,
@@ -47,8 +47,8 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 
 interface Props {
-  conversationId?: string | null;
-  defaultFilter?: "open" | "today" | "overdue" | "completed" | "all";
+  conversationId?: string | null | undefined;
+  defaultFilter?: "open" | "today" | "overdue" | "completed" | "all" | undefined;
 }
 
 export function WhatsAppFollowupsSection({

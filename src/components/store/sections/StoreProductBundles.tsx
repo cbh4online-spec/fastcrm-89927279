@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useStoreCart } from "@/contexts/StoreCartContext";
@@ -6,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Package, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreProductBundlesProps {
   productId: string;
@@ -61,7 +63,7 @@ export function StoreProductBundles({ productId, workspaceId }: StoreProductBund
 
       const productIds = [...new Set((items || []).map((i: any) => i.product_id))];
       const { data: products, error: pErr } = await (supabase as any)
-        .from("products")
+        .from("public_store_products")
         .select("id, name, base_price, currency, images, primary_image_index, sku, stock_status")
         .in("id", productIds)
         .eq("store_published", true)
@@ -125,7 +127,7 @@ export function StoreProductBundles({ productId, workspaceId }: StoreProductBund
               </div>
               {b.discount > 0 && (
                 <Badge className="border-0 bg-destructive/10 text-destructive">
-                  Poupa €{b.discount.toFixed(2)}
+                  Poupa {formatStorePrice(b.discount)}
                 </Badge>
               )}
             </div>
@@ -136,7 +138,7 @@ export function StoreProductBundles({ productId, workspaceId }: StoreProductBund
                 const img = p.images?.[idx] || p.images?.[0];
                 return (
                   <li key={p.id} className="flex items-center gap-3 text-sm">
-                    <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-lg border bg-muted">
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border bg-muted">
                       {img ? (
                         <img src={img} alt={p.name} className="h-full w-full object-cover" loading="lazy" />
                       ) : (
@@ -147,7 +149,7 @@ export function StoreProductBundles({ productId, workspaceId }: StoreProductBund
                       {p.quantity > 1 ? `${p.quantity}× ` : ""}
                       {p.name}
                     </span>
-                    <span className="text-muted-foreground">€{(p.base_price * p.quantity).toFixed(2)}</span>
+                    <span className="text-muted-foreground">{formatStorePrice((p.base_price * p.quantity))}</span>
                   </li>
                 );
               })}
@@ -157,15 +159,15 @@ export function StoreProductBundles({ productId, workspaceId }: StoreProductBund
               <div>
                 {b.discount > 0 && (
                   <span className="mr-2 text-sm text-muted-foreground line-through">
-                    €{b.subtotal.toFixed(2)}
+                    {formatStorePrice(b.subtotal)}
                   </span>
                 )}
-                <span className="text-lg font-bold text-primary">€{b.total.toFixed(2)}</span>{" "}
+                <span className="text-lg font-bold text-primary">{formatStorePrice(b.total)}</span>{" "}
                 <StoreVatLabel />
               </div>
               <Button size="sm" className="gap-2" onClick={() => addBundle(b)}>
                 <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                Comprar pack
+                {STORE_ADD_TO_CART_LABEL}
               </Button>
             </div>
           </div>

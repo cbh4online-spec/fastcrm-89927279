@@ -35,17 +35,17 @@ export interface IfthenpayPayment {
 export interface CreateIfthenpayPaymentInput {
   method: IfthenpayMethodId;
   amount: number;
-  currency?: string;
+  currency?: string | undefined;
   reference_type: "order" | "invoice" | "subscription" | "manual";
-  reference_id?: string | null;
-  description?: string;
-  mbway_phone?: string;
-  return_url?: string;
-  cancel_url?: string;
-  expires_in_days?: number;
+  reference_id?: string | null | undefined;
+  description?: string | undefined;
+  mbway_phone?: string | undefined;
+  return_url?: string | undefined;
+  cancel_url?: string | undefined;
+  expires_in_days?: number | undefined;
 }
 
-export function useIfthenpayPayments(filters?: { reference_type?: string; reference_id?: string }) {
+export function useIfthenpayPayments(filters?: { reference_type?: string | undefined; reference_id?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const wid = currentWorkspace?.id;
 
@@ -79,7 +79,7 @@ export function useCreateIfthenpayPayment() {
         body: { workspace_id: currentWorkspace.id, ...input },
       });
       if (error) throw error;
-      const r = data as { ok: boolean; error?: string; payment?: IfthenpayPayment };
+      const r = data as { ok: boolean; error?: string | undefined; payment?: IfthenpayPayment | undefined };
       if (!r?.ok || !r.payment) throw new Error(r?.error || "Falha ao criar pagamento");
       return r.payment;
     },

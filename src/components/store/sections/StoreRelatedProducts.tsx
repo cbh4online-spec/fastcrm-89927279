@@ -1,6 +1,8 @@
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Package } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
@@ -17,9 +19,9 @@ interface StoreRelatedProductsProps {
   workspaceId: string;
   workspaceSlug: string;
   /** Preço do produto principal — usado para ordenar up-sell vs down-sell. */
-  sourcePrice?: number | null;
+  sourcePrice?: number | null | undefined;
   /** Produto principal disponível? Se não, prioriza alternativas (nunca perder a venda). */
-  sourceAvailable?: boolean;
+  sourceAvailable?: boolean | undefined;
 }
 
 export function StoreRelatedProducts({ productId, categoryId, workspaceId, workspaceSlug, sourcePrice = null, sourceAvailable = true }: StoreRelatedProductsProps) {
@@ -38,8 +40,7 @@ export function StoreRelatedProducts({ productId, categoryId, workspaceId, works
 
       if (relations && relations.length > 0) {
         const targetIds = relations.map((r: any) => r.target_product_id);
-        const { data: prods } = await supabase
-          .from("products")
+        const { data: prods } = await publicStoreProducts()
           .select("id, store_slug, name, base_price, images, primary_image_index, category, stock_status")
           .in("id", targetIds)
           .eq("store_published", true)
@@ -91,8 +92,7 @@ export function StoreRelatedProducts({ productId, categoryId, workspaceId, works
 
       // Fallback: same category
       if (!categoryId) return [];
-      const { data } = await supabase
-        .from("products")
+      const { data } = await publicStoreProducts()
         .select("id, store_slug, name, base_price, images, primary_image_index, category")
         .eq("workspace_id", workspaceId)
         .eq("store_category_id", categoryId)
@@ -122,7 +122,7 @@ export function StoreRelatedProducts({ productId, categoryId, workspaceId, works
               <Link
                 key={p.id}
                 to={`/store/${workspaceSlug}/product/${(p as any).store_slug || p.id}`}
-                className="flex-shrink-0 w-40 group"
+                className="shrink-0 w-40 group"
               >
                 <div className="h-40 w-40 rounded-lg overflow-hidden bg-muted border transition-shadow group-hover:shadow-md">
                   {img ? (
@@ -135,7 +135,7 @@ export function StoreRelatedProducts({ productId, categoryId, workspaceId, works
                 </div>
                 <div className="mt-2 space-y-0.5">
                   <p className="text-sm font-medium line-clamp-2 group-hover:text-primary transition-colors">{p.name}</p>
-                  <p className="text-sm font-bold text-primary">€{p.base_price.toFixed(2)} <StoreVatLabel /></p>
+                  <p className="text-sm font-bold text-primary">{formatStorePrice(p.base_price)} <StoreVatLabel /></p>
                 </div>
               </Link>
             );

@@ -116,7 +116,7 @@ export function useSeedWhatsAppPlaybook() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (opts?: { overwrite?: boolean }) => {
+    mutationFn: async (opts?: { overwrite?: boolean | undefined }) => {
       const wid = currentWorkspace?.id;
       if (!wid) throw new Error("Sem workspace ativo");
 
@@ -158,7 +158,7 @@ export function useRecommendNextBestActions() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (vars?: { leadIds?: string[]; limit?: number }) => {
+    mutationFn: async (vars?: { leadIds?: string[] | undefined; limit?: number | undefined }) => {
       const wid = currentWorkspace?.id;
       if (!wid) throw new Error("Sem workspace ativo");
       const { data, error } = await supabase.functions.invoke("whatsapp-engine-recommend", {

@@ -15,8 +15,8 @@ interface Props {
     invalid_count: number;
     suppression_count: number;
     validation_run_at: string;
-  };
-  onValidated?: () => void;
+  } | undefined;
+  onValidated?: (() => void) | undefined;
 }
 
 export function ValidationPanel({ campaignId, recipientCount, validationData, onValidated }: Props) {

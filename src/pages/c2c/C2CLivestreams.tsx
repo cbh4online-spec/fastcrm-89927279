@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -140,7 +140,7 @@ function LiveGrid({
 }: {
   lives: any[];
   isLoading: boolean;
-  emptyText?: string;
+  emptyText?: string | undefined;
 }) {
   if (isLoading) {
     return (

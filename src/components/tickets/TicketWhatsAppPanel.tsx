@@ -7,7 +7,7 @@ import { Sparkles, Send, Loader2, MessageCircle, ExternalLink } from "lucide-rea
 import { useReplyTicketWhatsApp, useTriageTicket, useSupportTicketEvents } from "@/hooks/useSupportTickets";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 interface Props {
   ticketId: string;
@@ -22,9 +22,9 @@ export function TicketWhatsAppPanel({ ticketId, conversationId, aiSummary, aiRec
   const sendReply = useReplyTicketWhatsApp();
   const { data: events = [] } = useSupportTicketEvents(ticketId);
 
-  const recommendedReply = aiRecommendation?.recommended_response as string | undefined;
-  const steps = (aiRecommendation?.resolution_steps as string[] | undefined) ?? [];
-  const escalationRisk = aiRecommendation?.escalation_risk as string | undefined;
+  const recommendedReply = aiRecommendation?.["recommended_response"] as string | undefined;
+  const steps = (aiRecommendation?.["resolution_steps"] as string[] | undefined) ?? [];
+  const escalationRisk = aiRecommendation?.["escalation_risk"] as string | undefined;
 
   const onTriage = () => triage.mutate(ticketId);
   const onSend = () => {
@@ -97,7 +97,7 @@ export function TicketWhatsAppPanel({ ticketId, conversationId, aiSummary, aiRec
         </div>
 
         {!conversationId && (
-          <p className="text-xs text-amber-600 bg-amber-500/10 rounded px-2 py-1">
+          <p className="text-xs text-amber-600 bg-amber-500/10 rounded-xs px-2 py-1">
             Sem conversa associada — não é possível responder por WhatsApp.
           </p>
         )}

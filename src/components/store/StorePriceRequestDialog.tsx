@@ -18,7 +18,7 @@ interface StorePriceRequestDialogProps {
   productId: string;
   productName: string;
   workspaceId: string;
-  trigger?: React.ReactNode;
+  trigger?: React.ReactNode | undefined;
 }
 
 export function StorePriceRequestDialog({

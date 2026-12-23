@@ -8,17 +8,17 @@ export interface AutomationTemplateConfig {
   template_id: string;
   channel: string;
   on_missing_fields: "stop_automation" | "create_task" | "skip_and_log";
-  task_title?: string;
+  task_title?: string | undefined;
 }
 
 export interface TemplateRenderResult {
   success: boolean;
-  renderedContent?: string;
-  renderedSubject?: string;
+  renderedContent?: string | undefined;
+  renderedSubject?: string | undefined;
   missingVariables: string[];
   action: "sent" | "task_created" | "skipped" | "stopped";
-  taskTitle?: string;
-  error?: string;
+  taskTitle?: string | undefined;
+  error?: string | undefined;
 }
 
 /**
@@ -27,8 +27,8 @@ export interface TemplateRenderResult {
 export function buildContextFromTriggerData(
   entityType: string,
   entityData: Record<string, unknown>,
-  userData?: { id?: string; email?: string; full_name?: string },
-  workspaceData?: { name?: string; email?: string; phone?: string; website?: string }
+  userData?: { id?: string | undefined; email?: string | undefined; full_name?: string | undefined },
+  workspaceData?: { name?: string | undefined; email?: string | undefined; phone?: string | undefined; website?: string | undefined }
 ): VariableContext {
   const context: VariableContext = {};
 
@@ -36,61 +36,61 @@ export function buildContextFromTriggerData(
   switch (entityType) {
     case "lead":
       context.lead = {
-        id: entityData.id as string,
-        name: entityData.name as string,
-        email: entityData.email as string,
-        phone: entityData.phone as string,
-        source: entityData.source as string,
-        status: entityData.status as string,
-        created_at: entityData.created_at as string,
+        id: entityData["id"] as string,
+        name: entityData["name"] as string,
+        email: entityData["email"] as string,
+        phone: entityData["phone"] as string,
+        source: entityData["source"] as string,
+        status: entityData["status"] as string,
+        created_at: entityData["created_at"] as string,
       };
       break;
 
     case "opportunity":
       context.opportunity = {
-        id: entityData.id as string,
-        title: entityData.title as string,
-        value: entityData.value as number,
-        status: entityData.status as string,
-        stage: entityData.stage_name as string,
-        expected_close_date: entityData.expected_close_date as string,
-        notes: entityData.notes as string,
+        id: entityData["id"] as string,
+        title: entityData["title"] as string,
+        value: entityData["value"] as number,
+        status: entityData["status"] as string,
+        stage: entityData["stage_name"] as string,
+        expected_close_date: entityData["expected_close_date"] as string,
+        notes: entityData["notes"] as string,
       };
       // If lead data is available in opportunity context
-      if (entityData.lead) {
-        const lead = entityData.lead as Record<string, unknown>;
+      if (entityData["lead"]) {
+        const lead = entityData["lead"] as Record<string, unknown>;
         context.lead = {
-          id: lead.id as string,
-          name: lead.name as string,
-          email: lead.email as string,
-          phone: lead.phone as string,
-          source: lead.source as string,
-          status: lead.status as string,
+          id: lead["id"] as string,
+          name: lead["name"] as string,
+          email: lead["email"] as string,
+          phone: lead["phone"] as string,
+          source: lead["source"] as string,
+          status: lead["status"] as string,
         };
       }
       break;
 
     case "contact":
       context.contact = {
-        id: entityData.id as string,
-        name: entityData.name as string,
-        email: entityData.email as string,
-        phone: entityData.phone as string,
-        company: entityData.company as string,
-        job_title: entityData.job_title as string,
+        id: entityData["id"] as string,
+        name: entityData["name"] as string,
+        email: entityData["email"] as string,
+        phone: entityData["phone"] as string,
+        company: entityData["company"] as string,
+        job_title: entityData["job_title"] as string,
       };
       break;
 
     case "company":
       context.company = {
-        id: entityData.id as string,
-        name: entityData.name as string,
-        email: entityData.email as string,
-        phone: entityData.phone as string,
-        industry: entityData.industry as string,
-        size: entityData.size as string,
-        website: entityData.website as string,
-        address: entityData.address as string,
+        id: entityData["id"] as string,
+        name: entityData["name"] as string,
+        email: entityData["email"] as string,
+        phone: entityData["phone"] as string,
+        industry: entityData["industry"] as string,
+        size: entityData["size"] as string,
+        website: entityData["website"] as string,
+        address: entityData["address"] as string,
       };
       break;
   }
@@ -127,8 +127,8 @@ export function renderAutomationTemplate(
     id: string;
     name: string;
     content: string;
-    subject?: string | null;
-    required_variables?: string[];
+    subject?: string | null | undefined;
+    required_variables?: string[] | undefined;
   },
   context: VariableContext,
   config: AutomationTemplateConfig

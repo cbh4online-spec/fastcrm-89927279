@@ -13,9 +13,9 @@ import type {
 
 interface UseModuleSSOOptions {
   moduleId: string;
-  integrationMode?: IntegrationMode;
-  onSuccess?: (context: SSOContextPayload, token: string) => void;
-  onError?: (error: string, code?: SSOErrorCode) => void;
+  integrationMode?: IntegrationMode | undefined;
+  onSuccess?: ((context: SSOContextPayload, token: string) => void) | undefined;
+  onError?: ((error: string, code?: SSOErrorCode) => void) | undefined;
 }
 
 interface UseModuleSSOReturn {

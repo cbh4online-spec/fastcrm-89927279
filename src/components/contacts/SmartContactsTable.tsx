@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import React, { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { useSmartContacts, useAnalyzeContact, useBulkAnalyzeContacts, SmartContactsFilters, SmartContact } from "@/hooks/useSmartContacts";
 import { SmartListsPanel } from "@/components/objects/SmartListsPanel";
@@ -783,7 +783,7 @@ export function SmartContactsTable() {
 
         {activeTab === "contacts" && (
         <React.Fragment>
-        <div className="mt-4 rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden flex-1 min-w-0 shadow-sm">
+        <div className="mt-4 rounded-xl border border-border/50 bg-card/80 backdrop-blur-xs overflow-hidden flex-1 min-w-0 shadow-xs">
           <StickyTableWrapper minWidth={`${Math.max(1200, totalColumns * 120)}px`}>
             <TableHeader>
               <TableRow>
@@ -869,7 +869,7 @@ export function SmartContactsTable() {
                       <TableCell className={stickyNameStyles}>
                         <div className="flex items-center gap-3">
                           <div className="relative">
-                            <Avatar className="h-9 w-9 ring-2 ring-background shadow-sm">
+                            <Avatar className="h-9 w-9 ring-2 ring-background shadow-xs">
                               <AvatarFallback className={cn(
                                 "bg-gradient-to-br text-white text-xs font-semibold",
                                 tempGradient
@@ -964,7 +964,7 @@ export function SmartContactsTable() {
 
         {/* Pagination */}
         {totalContacts > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 p-3 rounded-xl bg-card/50 backdrop-blur-sm border border-border/50">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 p-3 rounded-xl bg-card/50 backdrop-blur-xs border border-border/50">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <span>{t("show")}</span>
               <Select value={pageSize.toString()} onValueChange={handlePageSizeChange}>

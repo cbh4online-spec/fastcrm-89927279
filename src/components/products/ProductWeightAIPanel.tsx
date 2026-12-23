@@ -11,10 +11,10 @@ import { toast } from "sonner";
 interface ProductWeightAIPanelProps {
   productId: string;
   productName: string;
-  sku?: string | null;
-  category?: string | null;
-  description?: string | null;
-  currentWeight?: number | null;
+  sku?: string | null | undefined;
+  category?: string | null | undefined;
+  description?: string | null | undefined;
+  currentWeight?: number | null | undefined;
 }
 
 interface WeightEstimation {

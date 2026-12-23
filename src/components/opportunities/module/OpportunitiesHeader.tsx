@@ -76,7 +76,7 @@ export function OpportunitiesHeader({ state }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between flex-shrink-0">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between shrink-0">
       <div className="space-y-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{t("pipelineTitle", "Pipeline")}</h1>

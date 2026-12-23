@@ -20,11 +20,11 @@ import { useAgentBehavioralMode } from "./useAgentBehavioralMode";
 import type { BehavioralMode, ModeSelectionContext, ModeSelectionResult } from "@/types/agentBehavioralModes";
 
 interface UseAgentAnalysisOptions {
-  onSuccess?: (response: AgentResponse) => void;
-  onError?: (error: Error) => void;
-  skipRateLimit?: boolean;
-  behavioralContext?: Partial<ModeSelectionContext>;
-  forceMode?: BehavioralMode;
+  onSuccess?: ((response: AgentResponse) => void) | undefined;
+  onError?: ((error: Error) => void) | undefined;
+  skipRateLimit?: boolean | undefined;
+  behavioralContext?: Partial<ModeSelectionContext> | undefined;
+  forceMode?: BehavioralMode | undefined;
 }
 
 /**

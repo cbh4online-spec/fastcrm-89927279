@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { LayoutGroup } from "framer-motion";
 import { OpportunityKanbanColumn } from "../OpportunityKanbanColumn";

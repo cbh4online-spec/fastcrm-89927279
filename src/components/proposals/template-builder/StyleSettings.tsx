@@ -109,7 +109,7 @@ export function StyleSettings({ styles, onChange }: StyleSettingsProps) {
                 type="color"
                 value={(s as Record<string, string>)[key]}
                 onChange={(e) => update({ [key]: e.target.value } as Partial<TemplateStyles>)}
-                className="w-6 h-6 rounded border cursor-pointer"
+                className="w-6 h-6 rounded-xs border cursor-pointer"
               />
               <span className="text-[11px]">{label}</span>
             </div>

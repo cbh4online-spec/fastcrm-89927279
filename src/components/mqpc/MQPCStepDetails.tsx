@@ -1,14 +1,8 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { useAdminStoreCategories } from "@/hooks/useAdminStoreCategories";
+import { useProductCategoriesList } from "@/hooks/useProductCategories";
+import { ProductCategoryPicker } from "@/components/products/ProductCategoryPicker";
 
 interface ProductDetails {
   name: string;
@@ -21,7 +15,7 @@ interface MQPCStepDetailsProps {
   details: ProductDetails;
   onDetailsChange: (details: ProductDetails) => void;
   errors: Record<string, string>;
-  aiPrefilled?: boolean;
+  aiPrefilled?: boolean | undefined;
 }
 
 function slugify(text: string): string {
@@ -34,7 +28,8 @@ function slugify(text: string): string {
 }
 
 export function MQPCStepDetails({ details, onDetailsChange, errors, aiPrefilled }: MQPCStepDetailsProps) {
-  const { data: categories = [] } = useAdminStoreCategories();
+  const { data: categories = [] } = useProductCategoriesList();
+  const categoryName = categories.find((c) => c.id === details.categoryId)?.name ?? "";
 
   const update = (field: keyof ProductDetails, value: string | boolean) => {
     onDetailsChange({ ...details, [field]: value });
@@ -62,10 +57,10 @@ export function MQPCStepDetails({ details, onDetailsChange, errors, aiPrefilled 
             placeholder="Ex: Câmara IP 4MP"
             value={details.name}
             onChange={(e) => update("name", e.target.value)}
-            className={errors.name ? "border-destructive" : ""}
+            className={errors["name"] ? "border-destructive" : ""}
             autoFocus
           />
-          {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
+          {errors["name"] && <p className="text-xs text-destructive">{errors["name"]}</p>}
           {details.name && (
             <p className="text-xs text-muted-foreground">
               Slug: {slugify(details.name)}
@@ -84,29 +79,22 @@ export function MQPCStepDetails({ details, onDetailsChange, errors, aiPrefilled 
             placeholder="0.00"
             value={details.price}
             onChange={(e) => update("price", e.target.value)}
-            className={`text-lg font-semibold ${errors.price ? "border-destructive" : ""}`}
+            className={`text-lg font-semibold ${errors["price"] ? "border-destructive" : ""}`}
           />
-          {errors.price && <p className="text-xs text-destructive">{errors.price}</p>}
+          {errors["price"] && <p className="text-xs text-destructive">{errors["price"]}</p>}
         </div>
 
         <div className="space-y-2">
-          <Label>Categoria *</Label>
-          <Select
-            value={details.categoryId}
-            onValueChange={(v) => update("categoryId", v)}
-          >
-            <SelectTrigger className={errors.categoryId ? "border-destructive" : ""}>
-              <SelectValue placeholder="Selecionar categoria" />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.filter(c => c.is_active).map((cat) => (
-                <SelectItem key={cat.id} value={cat.id}>
-                  {cat.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {errors.categoryId && <p className="text-xs text-destructive">{errors.categoryId}</p>}
+          <Label htmlFor="mqpc-category">Categoria *</Label>
+          <div className={errors["categoryId"] ? "rounded-md ring-1 ring-destructive" : ""}>
+            <ProductCategoryPicker
+              id="mqpc-category"
+              value={categoryName}
+              categoryId={details.categoryId || null}
+              onChange={(_name, id) => update("categoryId", id ?? "")}
+            />
+          </div>
+          {errors["categoryId"] && <p className="text-xs text-destructive">{errors["categoryId"]}</p>}
         </div>
 
         <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50 border">

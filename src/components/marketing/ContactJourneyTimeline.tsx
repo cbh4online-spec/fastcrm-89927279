@@ -14,7 +14,7 @@ interface TimelineEvent {
   type: string;
   date: string;
   label: string;
-  detail?: string;
+  detail?: string | undefined;
 }
 
 export function ContactJourneyTimeline() {
@@ -68,7 +68,7 @@ export function ContactJourneyTimeline() {
       clicks?.forEach(c => {
         timeline.push({
           type: 'link_click',
-          date: c.clicked_at,
+          date: c.clicked_at!,
           label: `Clicou: ${c.link_label || c.link_url}`,
           detail: c.link_url,
         });

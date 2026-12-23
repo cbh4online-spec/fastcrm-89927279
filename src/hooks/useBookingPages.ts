@@ -8,8 +8,8 @@ export interface BookingCustomField {
   label: string;
   type: 'text' | 'textarea' | 'number' | 'select';
   required: boolean;
-  placeholder?: string;
-  options?: string[]; // for select type
+  placeholder?: string | undefined;
+  options?: string[] | undefined; // for select type
 }
 
 export interface BookingPage {

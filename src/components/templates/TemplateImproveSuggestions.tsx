@@ -33,7 +33,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 interface Improvement {
   type: 'clarity' | 'cta' | 'tone' | 'length' | 'structure';
-  original?: string;
+  original?: string | undefined;
   improved: string;
   reason: string;
 }
@@ -52,8 +52,8 @@ interface CTASuggestion {
 
 interface TemplateImproveSuggestionsProps {
   template: Template;
-  onApplyImprovement?: (content: string, subject?: string) => void;
-  trigger?: React.ReactNode;
+  onApplyImprovement?: ((content: string, subject?: string) => void) | undefined;
+  trigger?: React.ReactNode | undefined;
 }
 
 const typeLabels: Record<string, string> = {
@@ -80,10 +80,10 @@ export function TemplateImproveSuggestions({
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [improvements, setImprovements] = useState<{
-    improvedContent?: string;
-    improvedSubject?: string;
-    changes?: Improvement[];
-    alternativeVersion?: string;
+    improvedContent?: string | undefined;
+    improvedSubject?: string | undefined;
+    changes?: Improvement[] | undefined;
+    alternativeVersion?: string | undefined;
   } | null>(null);
   const [subjectSuggestions, setSubjectSuggestions] = useState<{
     suggestions: SubjectSuggestion[];

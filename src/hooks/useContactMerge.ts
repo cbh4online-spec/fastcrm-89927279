@@ -83,7 +83,7 @@ export function useContactMerge() {
 
       await supabase
         .from("contacts")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", primaryContactId);
 
       // Migrate all references from duplicates to primary

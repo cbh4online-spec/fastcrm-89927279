@@ -21,9 +21,9 @@ import { MeetingLiveRecorder } from "./MeetingLiveRecorder";
 
 interface Props {
   meetingId: string;
-  meetingTitle?: string;
-  workspaceId?: string;
-  onBack?: () => void;
+  meetingTitle?: string | undefined;
+  workspaceId?: string | undefined;
+  onBack?: (() => void) | undefined;
 }
 
 function formatDuration(seconds: number | null): string {

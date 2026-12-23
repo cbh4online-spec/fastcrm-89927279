@@ -9,10 +9,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface EbookBlockToolbarProps {
   onInsertBlock: (html: string) => void;
-  onUndo?: () => void;
-  onRedo?: () => void;
-  onUploadImage?: (file: File) => Promise<string | null>;
-  onGenerateImageAI?: (prompt: string) => Promise<string | null>;
+  onUndo?: (() => void) | undefined;
+  onRedo?: (() => void) | undefined;
+  onUploadImage?: ((file: File) => Promise<string | null>) | undefined;
+  onGenerateImageAI?: ((prompt: string) => Promise<string | null>) | undefined;
 }
 
 const TEXT_BLOCKS = [

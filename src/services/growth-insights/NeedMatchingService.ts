@@ -47,17 +47,17 @@ export class NeedMatchingService {
       for (let i = 0; i < sortedProducts.length - 1; i++) {
         const from = sortedProducts[i];
         const to = sortedProducts[i + 1];
-        const key = `${from.productName}|${to.productName}`;
+        const key = `${from!.productName}|${to!.productName}`;
         const days = this.daysBetween(
-          new Date(from.purchaseDate),
-          new Date(to.purchaseDate)
+          new Date(from!.purchaseDate),
+          new Date(to!.purchaseDate)
         );
 
-        const existing = sequenceCounts.get(key) || { count: 0, totalDays: 0, toProduct: to.productName };
+        const existing = sequenceCounts.get(key) || { count: 0, totalDays: 0, toProduct: to!.productName };
         sequenceCounts.set(key, {
           count: existing.count + 1,
           totalDays: existing.totalDays + days,
-          toProduct: to.productName
+          toProduct: to!.productName
         });
       }
     }
@@ -76,7 +76,7 @@ export class NeedMatchingService {
         };
       })
       .filter(seq => seq.occurrences >= 2)
-      .sort((a, b) => b.confidence - a.confidence);
+      .sort((a, b) => b.confidence - a.confidence) as never;
   }
 
   /**
@@ -84,7 +84,7 @@ export class NeedMatchingService {
    */
   findAllNeedMatches(
     customers: TopCustomer[],
-    products: Array<{ id: string; name: string; category?: string }>
+    products: Array<{ id: string; name: string; category?: string | undefined }>
   ): NeedMatch[] {
     const matches: NeedMatch[] = [];
 
@@ -101,7 +101,7 @@ export class NeedMatchingService {
    */
   findCustomerNeedMatches(
     customer: TopCustomer,
-    products: Array<{ id: string; name: string; category?: string }>
+    products: Array<{ id: string; name: string; category?: string | undefined }>
   ): NeedMatch[] {
     const matches: NeedMatch[] = [];
     const purchasedIds = new Set(customer.products.map(p => p.productId));
@@ -157,7 +157,7 @@ export class NeedMatchingService {
 
   private findPatternBasedMatches(
     customer: TopCustomer,
-    products: Array<{ id: string; name: string; category?: string }>,
+    products: Array<{ id: string; name: string; category?: string | undefined }>,
     purchasedIds: Set<string>
   ): NeedMatch[] {
     const matches: NeedMatch[] = [];
@@ -209,7 +209,7 @@ export class NeedMatchingService {
 
   private findTimeBasedMatches(
     customer: TopCustomer,
-    products: Array<{ id: string; name: string; category?: string }>
+    products: Array<{ id: string; name: string; category?: string | undefined }>
   ): NeedMatch[] {
     const matches: NeedMatch[] = [];
     

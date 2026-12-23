@@ -29,7 +29,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 
 interface SDRStageSettingsProps {
-  campaignId?: string | null;
+  campaignId?: string | null | undefined;
 }
 
 const PROTECTED_KEYS = ["enrolled", "converted"];

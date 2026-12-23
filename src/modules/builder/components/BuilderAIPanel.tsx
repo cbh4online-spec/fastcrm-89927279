@@ -21,8 +21,8 @@ import type { BuilderPatch } from "../lib/builderHtmlPatch";
 import { BuilderAIChatPanel } from "./BuilderAIChatPanel";
 
 interface Props {
-  assetId?: string;
-  workspaceId?: string;
+  assetId?: string | undefined;
+  workspaceId?: string | undefined;
   assetType: string; // 'landing' | 'email' | ...
   fullHtml: string;
   selection: VisualSelection | null;
@@ -243,14 +243,14 @@ export function BuilderAIPanel({ assetId, workspaceId, assetType, fullHtml, sele
           <div className="flex gap-1 p-1 bg-muted rounded-md text-xs">
             <button
               type="button"
-              className="flex-1 rounded px-2 py-1 bg-background shadow-sm font-medium"
+              className="flex-1 rounded-xs px-2 py-1 bg-background shadow-xs font-medium"
               onClick={() => setMode("chat")}
             >
               Chat IA
             </button>
             <button
               type="button"
-              className="flex-1 rounded px-2 py-1 text-muted-foreground hover:text-foreground"
+              className="flex-1 rounded-xs px-2 py-1 text-muted-foreground hover:text-foreground"
               onClick={() => setMode("tools")}
             >
               Ferramentas
@@ -280,14 +280,14 @@ export function BuilderAIPanel({ assetId, workspaceId, assetType, fullHtml, sele
           <div className="flex gap-1 p-1 bg-muted rounded-md text-xs">
             <button
               type="button"
-              className="flex-1 rounded px-2 py-1 text-muted-foreground hover:text-foreground"
+              className="flex-1 rounded-xs px-2 py-1 text-muted-foreground hover:text-foreground"
               onClick={() => setMode("chat")}
             >
               Chat IA
             </button>
             <button
               type="button"
-              className="flex-1 rounded px-2 py-1 bg-background shadow-sm font-medium"
+              className="flex-1 rounded-xs px-2 py-1 bg-background shadow-xs font-medium"
               onClick={() => setMode("tools")}
             >
               Ferramentas
@@ -440,7 +440,7 @@ export function BuilderAIPanel({ assetId, workspaceId, assetType, fullHtml, sele
               <div className="text-xs font-medium text-muted-foreground mb-1 px-1">Antes (actual)</div>
               <iframe
                 srcDoc={`<!doctype html><html><head><script src="https://cdn.tailwindcss.com"></script></head><body>${fullHtml || '<div class="p-8 text-gray-400 text-center">Vazio</div>'}</body></html>`}
-                className="flex-1 w-full border rounded bg-white min-h-[400px]"
+                className="flex-1 w-full border rounded-xs bg-white min-h-[400px]"
                 sandbox="allow-same-origin"
                 title="Antes"
               />
@@ -449,7 +449,7 @@ export function BuilderAIPanel({ assetId, workspaceId, assetType, fullHtml, sele
               <div className="text-xs font-medium text-primary mb-1 px-1">Depois (gerado)</div>
               <iframe
                 srcDoc={`<!doctype html><html><head><script src="https://cdn.tailwindcss.com"></script></head><body>${previewHtml ?? ''}</body></html>`}
-                className="flex-1 w-full border-2 border-primary/40 rounded bg-white min-h-[400px]"
+                className="flex-1 w-full border-2 border-primary/40 rounded-xs bg-white min-h-[400px]"
                 sandbox="allow-same-origin"
                 title="Depois"
               />
@@ -487,7 +487,7 @@ export function BuilderAIPanel({ assetId, workspaceId, assetType, fullHtml, sele
                   </div>
                   <iframe
                     srcDoc={`<!doctype html><html><head><script src="https://cdn.tailwindcss.com"></script></head><body class="p-4">${v.html}</body></html>`}
-                    className="w-full h-48 border rounded bg-white"
+                    className="w-full h-48 border rounded-xs bg-white"
                     sandbox="allow-same-origin"
                     title={`Variante ${i}`}
                   />
@@ -518,7 +518,7 @@ export function BuilderAIPanel({ assetId, workspaceId, assetType, fullHtml, sele
             </Button>
             {imageResult && (
               <div className="space-y-2">
-                <img src={imageResult} alt="Generated" className="w-full max-h-80 object-contain border rounded bg-muted" />
+                <img src={imageResult} alt="Generated" className="w-full max-h-80 object-contain border rounded-xs bg-muted" />
                 <p className="text-xs text-muted-foreground break-all">A imagem é um data-URL embebido. Aplicar a uma {`<img>`} guarda-a inline no HTML.</p>
               </div>
             )}

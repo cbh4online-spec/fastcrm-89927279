@@ -10,7 +10,7 @@ describe("Fase D — plano e pagamentos", () => {
   });
   it("pagamento parcial de 100 € numa prestação de 300 € deixa 200 € em aberto e estado Parcial", () => {
     const inst = allocatePayment([{ amount: 300, due_date: "2026-12-01" }], 100);
-    expect(inst[0].paid_amount).toBe(100);
+    expect(inst[0]!.paid_amount).toBe(100);
     expect(computeEnrollmentFinance(300, inst, [], "2026-11-03").open).toBe(200);
     expect(deriveFinancialStatus(inst, "2026-11-03")).toBe("parcial");
   });

@@ -12,11 +12,11 @@ import type { Product } from "@/types/product";
 
 interface ProductCardProps {
   product: Product;
-  isSelected?: boolean;
-  quantity?: number;
+  isSelected?: boolean | undefined;
+  quantity?: number | undefined;
   onClick: () => void;
-  onIncrement?: () => void;
-  onDecrement?: () => void;
+  onIncrement?: (() => void) | undefined;
+  onDecrement?: (() => void) | undefined;
 }
 
 // Icon mapping for dynamic product types
@@ -63,7 +63,7 @@ const productTypeIcons: Record<string, string> = {
 
 function getIcon(productType: string): React.ElementType {
   const iconName = productTypeIcons[productType];
-  return iconMap[iconName] || Package;
+  return iconMap[iconName!] || Package;
 }
 
 const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
@@ -89,7 +89,7 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
     // Thumbnail component
     const ImageThumbnail = () => (
       <div 
-        className="w-12 h-12 rounded-lg overflow-hidden bg-muted flex-shrink-0 cursor-zoom-in border border-border/50"
+        className="w-12 h-12 rounded-lg overflow-hidden bg-muted shrink-0 cursor-zoom-in border border-border/50"
         onClick={(e) => {
           e.stopPropagation();
           setZoomOpen(true);
@@ -168,10 +168,10 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
                     <img
                       src={primaryImageUrl}
                       alt={product.name}
-                      className="w-full h-full object-contain rounded"
+                      className="w-full h-full object-contain rounded-xs"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-muted rounded">
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-muted rounded-xs">
                       <Package className="h-12 w-12 text-muted-foreground" />
                       <span className="text-xs text-muted-foreground mt-2">Sem imagem</span>
                     </div>
@@ -188,7 +188,7 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
             <div className="flex flex-col flex-1 min-w-0">
               {/* Type icon and category */}
               <div className="flex items-start justify-between mb-1">
-                <div className={cn("p-1 rounded", colorClass)}>
+                <div className={cn("p-1 rounded-xs", colorClass)}>
                   <Icon className="h-3 w-3" />
                 </div>
                 {product.category && (

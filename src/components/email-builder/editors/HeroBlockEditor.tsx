@@ -15,7 +15,7 @@ import type { HeroBlockContent } from '@/types/emailBuilder';
 interface HeroBlockEditorProps {
   content: HeroBlockContent;
   onUpdate: (updates: Partial<HeroBlockContent>) => void;
-  onOpenImageUploader?: () => void;
+  onOpenImageUploader?: (() => void) | undefined;
 }
 
 export function HeroBlockEditor({ content, onUpdate, onOpenImageUploader }: HeroBlockEditorProps) {
@@ -144,7 +144,7 @@ export function HeroBlockEditor({ content, onUpdate, onOpenImageUploader }: Hero
             min={0}
             max={100}
             step={5}
-            onValueChange={([value]) => onUpdate({ overlayOpacity: value / 100 })}
+            onValueChange={([value]) => onUpdate({ overlayOpacity: value! / 100 })}
           />
         </div>
       </div>

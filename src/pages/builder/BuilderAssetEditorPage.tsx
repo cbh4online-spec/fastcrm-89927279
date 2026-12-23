@@ -1,5 +1,6 @@
+import type { JSX } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import {
   ArrowLeft,
@@ -309,7 +310,8 @@ export default function BuilderAssetEditorPage() {
       toast.success(labels[action] ?? "Alteração aplicada", {
         description: `Podes desfazer com ${MOD}+Z.`,
       });
-    },
+      return undefined;
+},
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [commitHtml],
   );
@@ -402,7 +404,7 @@ export default function BuilderAssetEditorPage() {
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
-  const sidePanelTabs: { key: SidePanel; label: string; icon: typeof Blocks; visualOnly?: boolean }[] =
+  const sidePanelTabs: { key: SidePanel; label: string; icon: typeof Blocks; visualOnly?: boolean | undefined }[] =
     [
       { key: "properties", label: "Propriedades", icon: SlidersHorizontal, visualOnly: true },
       { key: "seo", label: "SEO", icon: Search },
@@ -587,10 +589,10 @@ export default function BuilderAssetEditorPage() {
                 </p>
               </div>
             </div>
-          ) : (asset.metadata as Record<string, unknown> | null)?.is_cloned_site ? (
+          ) : (asset.metadata as Record<string, unknown> | null)?.["is_cloned_site"] ? (
             <BuilderClonedSiteWorkspace assetId={asset.id} workspaceId={asset.workspace_id} />
           ) : (
-            <ResizablePanelGroup direction="horizontal" className="h-full rounded-lg">
+            <ResizablePanelGroup orientation="horizontal" className="h-full rounded-lg">
               {editMode === "visual" && blocksOpen && (
                 <>
                   <ResizablePanel defaultSize={20} minSize={15} maxSize={30}>
@@ -774,8 +776,8 @@ function PanelTab({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "flex-1 min-w-[72px] px-2 py-1.5 rounded flex items-center justify-center gap-1.5 transition-colors",
-        active ? "bg-background shadow-sm font-medium" : "text-muted-foreground hover:text-foreground",
+        "flex-1 min-w-[72px] px-2 py-1.5 rounded-xs flex items-center justify-center gap-1.5 transition-colors",
+        active ? "bg-background shadow-xs font-medium" : "text-muted-foreground hover:text-foreground",
       )}
     >
       <Icon className="h-3.5 w-3.5" /> {label}

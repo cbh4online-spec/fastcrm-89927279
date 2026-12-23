@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback, DragEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { SmartLead } from "@/hooks/useSmartLeads";
 import { useUpdateLead } from "@/hooks/useLeads";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -16,7 +16,7 @@ interface KanbanColumn {
   key: string;
   label: string;
   color: string;
-  icon?: React.ReactNode;
+  icon?: React.ReactNode | undefined;
 }
 
 const STATUS_COLUMNS: KanbanColumn[] = [
@@ -74,7 +74,7 @@ export function LeadsKanbanView({ leads, isLoading }: LeadsKanbanViewProps) {
       if (groups[group]) groups[group].push(lead);
       else if (columns.length > 0) {
         // fallback to last column
-        groups[columns[columns.length - 1].key]?.push(lead);
+        groups[columns[columns.length - 1]!.key]?.push(lead);
       }
     }
     return groups;
@@ -165,7 +165,7 @@ export function LeadsKanbanView({ leads, isLoading }: LeadsKanbanViewProps) {
                         draggable
                         onDragStart={(e) => handleDragStart(e, lead.id)}
                         onClick={() => navigate(`/dashboard/leads/${lead.id}`)}
-                        className="group bg-card rounded-md border p-3 cursor-pointer hover:border-primary/40 hover:shadow-sm transition-all"
+                        className="group bg-card rounded-md border p-3 cursor-pointer hover:border-primary/40 hover:shadow-xs transition-all"
                       >
                         <div className="flex items-start gap-2.5">
                           <GripVertical className="h-4 w-4 text-muted-foreground/40 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab shrink-0" />

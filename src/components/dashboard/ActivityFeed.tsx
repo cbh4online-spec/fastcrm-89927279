@@ -40,8 +40,8 @@ const activityColors: Record<string, string> = {
 };
 
 interface ActivityFeedProps {
-  maxItems?: number;
-  isLoading?: boolean;
+  maxItems?: number | undefined;
+  isLoading?: boolean | undefined;
 }
 
 export function ActivityFeed({ maxItems = 6, isLoading = false }: ActivityFeedProps) {
@@ -121,7 +121,7 @@ export function ActivityFeed({ maxItems = 6, isLoading = false }: ActivityFeedPr
                   <p className="text-sm font-medium truncate">{activity.title}</p>
                 </div>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <div className={`p-1 rounded ${colorClass}`}>
+                  <div className={`p-1 rounded-xs ${colorClass}`}>
                     <Icon className="w-3 h-3" />
                   </div>
                   <span className="text-xs text-muted-foreground">

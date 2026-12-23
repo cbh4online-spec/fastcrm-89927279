@@ -16,7 +16,7 @@ export interface InstalledModule {
   current_period_end: string | null;
   cancel_at_period_end: boolean;
   settings: Json | null;
-  module_slug?: string;
+  module_slug?: string | undefined;
 }
 
 async function fetchModules(workspaceId: string): Promise<InstalledModule[]> {
@@ -44,7 +44,7 @@ async function fetchModules(workspaceId: string): Promise<InstalledModule[]> {
   return workspaceModules.map((m) => ({
     ...m,
     module_slug: slugMap.get(m.module_id) || undefined,
-  }));
+  })) as never;
 }
 
 export function useWorkspaceModules() {

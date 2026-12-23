@@ -16,8 +16,8 @@ import { IPRestrictionsDialog } from "../security/IPRestrictionsDialog";
 import { ProductFieldPermissionsDialog } from "../security/ProductFieldPermissionsDialog";
 
 interface SecuritySettingsProps {
-  searchQuery?: string;
-  matchedSections?: Set<string>;
+  searchQuery?: string | undefined;
+  matchedSections?: Set<string> | undefined;
 }
 
 export function SecuritySettings({ searchQuery = "", matchedSections }: SecuritySettingsProps) {

@@ -41,8 +41,8 @@ const STEPS: Step[] = [
 
 interface Props {
   /** Forçar visível independentemente do storage (para botão de ajuda). */
-  forceOpen?: boolean;
-  onClose?: () => void;
+  forceOpen?: boolean | undefined;
+  onClose?: (() => void) | undefined;
 }
 
 export function BuilderClonedSiteTutorial({ forceOpen, onClose }: Props) {
@@ -79,7 +79,7 @@ export function BuilderClonedSiteTutorial({ forceOpen, onClose }: Props) {
   if (!open) return null;
 
   const s = STEPS[step];
-  const Icon = s.icon;
+  const Icon = s!.icon;
   const isLast = step === STEPS.length - 1;
 
   return (
@@ -111,9 +111,9 @@ export function BuilderClonedSiteTutorial({ forceOpen, onClose }: Props) {
         <div className="rounded-md border bg-muted/30 p-3">
           <div className="flex items-center gap-2 mb-1.5">
             <Icon className="h-4 w-4 text-primary shrink-0" />
-            <h4 className="text-sm font-medium">{s.title}</h4>
+            <h4 className="text-sm font-medium">{s!.title}</h4>
           </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">{s.body}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">{s!.body}</p>
         </div>
 
         {/* dots */}

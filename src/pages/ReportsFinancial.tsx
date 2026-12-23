@@ -37,7 +37,7 @@ function fmtEURShort(v: number): string {
 
 type Period = "month" | "quarter" | "year" | "custom";
 
-function rangeForPeriod(p: Period): { from?: string; to?: string } {
+function rangeForPeriod(p: Period): { from?: string | undefined; to?: string | undefined } {
   const now = new Date();
   const to = now.toISOString().slice(0, 10);
   if (p === "month") {
@@ -101,9 +101,9 @@ export default function ReportsFinancial() {
     if (m.length < 2) return { invoiced: 0, received: 0, lastLabel: "" };
     const last = m[m.length - 1];
     const prev = m[m.length - 2];
-    const inv = prev.invoiced > 0 ? ((last.invoiced - prev.invoiced) / prev.invoiced) * 100 : 0;
-    const rec = prev.received > 0 ? ((last.received - prev.received) / prev.received) * 100 : 0;
-    return { invoiced: inv, received: rec, lastLabel: last.label };
+    const inv = prev!.invoiced > 0 ? ((last!.invoiced - prev!.invoiced) / prev!.invoiced) * 100 : 0;
+    const rec = prev!.received > 0 ? ((last!.received - prev!.received) / prev!.received) * 100 : 0;
+    return { invoiced: inv, received: rec, lastLabel: last!.label };
   }, [data]);
 
   const topClientMax = data?.topClients[0]?.total || 0;
@@ -180,7 +180,7 @@ export default function ReportsFinancial() {
 
 
         {/* FILTERS BAR */}
-        <Card className="rounded-2xl shadow-sm">
+        <Card className="rounded-2xl shadow-xs">
           <CardContent className="p-4 space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               <Tabs value={period} onValueChange={(v) => setPeriod(v as Period)}>
@@ -403,7 +403,7 @@ export default function ReportsFinancial() {
         </div>
 
         {/* Monthly evolution */}
-        <Card className="rounded-2xl shadow-sm overflow-hidden">
+        <Card className="rounded-2xl shadow-xs overflow-hidden">
           <CardHeader className="flex flex-row items-start justify-between space-y-0">
             <div>
               <CardTitle className="text-base flex items-center gap-2">
@@ -449,7 +449,7 @@ export default function ReportsFinancial() {
 
         {/* Top clients + Top products */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="rounded-2xl shadow-sm">
+          <Card className="rounded-2xl shadow-xs">
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <Users className="h-4 w-4 text-primary" /> Top 10 Clientes
@@ -493,7 +493,7 @@ export default function ReportsFinancial() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl shadow-sm">
+          <Card className="rounded-2xl shadow-xs">
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <Package className="h-4 w-4 text-primary" /> Top 10 Produtos
@@ -536,7 +536,7 @@ export default function ReportsFinancial() {
         </div>
 
         {/* Aging */}
-        <Card className="rounded-2xl shadow-sm">
+        <Card className="rounded-2xl shadow-xs">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
               <Clock className="h-4 w-4 text-amber-600" /> Aging de Contas a Receber
@@ -611,9 +611,9 @@ export default function ReportsFinancial() {
 function BigKPI({
   title, value, subtitle, icon: Icon, tone, trend, trendLabel, progress,
 }: {
-  title: string; value: string; subtitle?: string; icon: any;
+  title: string; value: string; subtitle?: string | undefined; icon: any;
   tone: "primary" | "emerald" | "amber" | "destructive";
-  trend?: number; trendLabel?: string; progress?: number;
+  trend?: number | undefined; trendLabel?: string | undefined; progress?: number | undefined;
 }) {
   const trendColor = {
     primary: "text-primary",
@@ -625,7 +625,7 @@ function BigKPI({
   const trendUp = (trend || 0) >= 0;
 
   return (
-    <Card className="rounded-2xl shadow-sm">
+    <Card className="rounded-2xl shadow-xs">
       <CardContent className="p-5 space-y-3">
         <div className="flex items-start justify-between">
           <div className="h-9 w-9 rounded-lg grid place-items-center bg-muted text-muted-foreground">
@@ -658,9 +658,9 @@ function BigKPI({
   );
 }
 
-function MiniStat({ icon: Icon, label, value, accent }: { icon: any; label: string; value: string; accent?: "emerald" }) {
+function MiniStat({ icon: Icon, label, value, accent }: { icon: any; label: string; value: string; accent?: "emerald" | undefined }) {
   return (
-    <Card className="rounded-2xl shadow-sm">
+    <Card className="rounded-2xl shadow-xs">
       <CardContent className="p-3 flex items-center gap-3">
         <div className={cn(
           "h-9 w-9 rounded-lg grid place-items-center",

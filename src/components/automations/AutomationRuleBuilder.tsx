@@ -57,7 +57,7 @@ import {
 } from "@/lib/automationSafety";
 
 // Extended trigger options with new types
-const triggerOptions: { value: AutomationTrigger; label: string; entity: string; requiresConfig?: boolean }[] = [
+const triggerOptions: { value: AutomationTrigger; label: string; entity: string; requiresConfig?: boolean | undefined }[] = [
   // Lead triggers
   { value: "lead_created", label: "Lead Criado", entity: "lead" },
   { value: "lead_updated", label: "Lead Atualizado", entity: "lead" },
@@ -372,7 +372,7 @@ function SafetyWarnings({
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  editRule?: AutomationRule | null;
+  editRule?: AutomationRule | null | undefined;
 }
 
 export function AutomationRuleBuilder({ open, onOpenChange, editRule }: Props) {
@@ -473,8 +473,8 @@ export function AutomationRuleBuilder({ open, onOpenChange, editRule }: Props) {
     const messagingActions = ["send_template_message", "send_message"];
     for (let i = 0; i < values.actions.length; i++) {
       const action = values.actions[i];
-      if (messagingActions.includes(action.action_type)) {
-        const templateId = (action.config as Record<string, unknown>)?.template_id;
+      if (messagingActions.includes(action!.action_type)) {
+        const templateId = (action!.config as Record<string, unknown>)?.["template_id"];
         if (!templateId) {
           form.setError(`actions.${i}.config.template_id`, {
             type: "manual",
@@ -640,7 +640,7 @@ export function AutomationRuleBuilder({ open, onOpenChange, editRule }: Props) {
               {selectedTrigger === "custom_field_updated" && (
                 <div className="mt-4">
                   <CustomFieldTriggerConfig 
-                    control={form.control} 
+                    control={form.control as never} 
                     name="trigger_config.custom_field_id" 
                   />
                 </div>
@@ -820,7 +820,7 @@ export function AutomationRuleBuilder({ open, onOpenChange, editRule }: Props) {
                                         <SelectItem value="false">Falso</SelectItem>
                                       </SelectContent>
                                     </Select>
-                                  ) : fieldInfo?.type === "select" && fieldInfo.isCustom && (fieldInfo as { customField?: CustomField }).customField?.options ? (
+                                  ) : fieldInfo?.type === "select" && fieldInfo.isCustom && (fieldInfo as { customField?: CustomField | undefined }).customField?.options ? (
                                     <Select 
                                       onValueChange={field.onChange} 
                                       value={field.value || ""}
@@ -829,7 +829,7 @@ export function AutomationRuleBuilder({ open, onOpenChange, editRule }: Props) {
                                         <SelectValue placeholder="Selecionar" />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        {((fieldInfo as { customField?: CustomField }).customField?.options as string[])?.map((opt: string) => (
+                                        {((fieldInfo as { customField?: CustomField | undefined }).customField?.options as string[])?.map((opt: string) => (
                                           <SelectItem key={opt} value={opt}>
                                             {opt}
                                           </SelectItem>
@@ -1341,7 +1341,7 @@ export function AutomationRuleBuilder({ open, onOpenChange, editRule }: Props) {
 
             {/* Safety Notice */}
             <div className="flex items-start gap-2 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-sm">
-              <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
+              <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
               <div className="text-muted-foreground">
                 <strong className="text-foreground">Nota de segurança:</strong> Automações não sobrescrevem campos silenciosamente. 
                 Todas as execuções são registadas nos logs. Evite criar regras que possam disparar-se mutuamente.

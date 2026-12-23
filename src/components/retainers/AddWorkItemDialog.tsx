@@ -10,7 +10,7 @@ export type WorkItem = { id: string; label: string; sameCompany: boolean };
 
 /** Uma só janela para criar um projeto/ticket novo já ligado à avença, ou ligar um existente. */
 export function AddWorkItemDialog({ open, onOpenChange, kind, companyName, items, creating, onCreate, onPick }: {
-  open: boolean; onOpenChange: (o: boolean) => void; kind: "project" | "ticket"; companyName?: string | null;
+  open: boolean; onOpenChange: (o: boolean) => void; kind: "project" | "ticket"; companyName?: string | null | undefined;
   items: WorkItem[]; creating: boolean; onCreate: (title: string) => void; onPick: (item: WorkItem) => void;
 }) {
   const [tab, setTab] = useState<"new" | "existing">("new");

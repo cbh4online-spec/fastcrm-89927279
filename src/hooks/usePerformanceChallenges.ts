@@ -28,8 +28,8 @@ export interface ChallengeParticipant {
   rank_position: number | null;
   points: number;
   updated_at: string;
-  user_name?: string;
-  avatar_url?: string | null;
+  user_name?: string | undefined;
+  avatar_url?: string | null | undefined;
 }
 
 export function usePerformanceChallenges(status?: string) {

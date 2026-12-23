@@ -17,10 +17,10 @@ interface ModuleCreditBalanceData {
 
 interface ModuleCreditBalanceProps {
   balance: ModuleCreditBalanceData | null;
-  isLoading?: boolean;
-  onPurchaseCredits?: () => void;
-  compact?: boolean;
-  className?: string;
+  isLoading?: boolean | undefined;
+  onPurchaseCredits?: (() => void) | undefined;
+  compact?: boolean | undefined;
+  className?: string | undefined;
 }
 
 /** @deprecated This component is kept for backward compatibility. */

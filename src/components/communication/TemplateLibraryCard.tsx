@@ -17,7 +17,7 @@ interface TemplateLibraryCardProps {
   template: LibraryTemplate;
   isSelected: boolean;
   onClick: () => void;
-  onHover?: () => void;
+  onHover?: (() => void) | undefined;
 }
 
 export function TemplateLibraryCard({ template, isSelected, onClick, onHover }: TemplateLibraryCardProps) {

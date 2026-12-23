@@ -35,7 +35,7 @@ const REVIEW_STATUS_MAP: Record<string, { label: string; variant: "default" | "s
   completed: { label: "Concluída", variant: "default" },
 };
 
-function RatingStars({ value, onChange, readOnly = false }: { value: number; onChange?: (v: number) => void; readOnly?: boolean }) {
+function RatingStars({ value, onChange, readOnly = false }: { value: number; onChange?: ((v: number) => void) | undefined; readOnly?: boolean | undefined }) {
   return (
     <div className="flex gap-1">
       {[1, 2, 3, 4, 5].map((star) => (
@@ -152,7 +152,7 @@ function CycleReviews({ cycleId }: { cycleId: string }) {
   return (
     <div className="ml-4 space-y-2">
       {reviews?.map((review) => {
-        const statusInfo = REVIEW_STATUS_MAP[review.status] || REVIEW_STATUS_MAP.pending_self;
+        const statusInfo = REVIEW_STATUS_MAP[review.status] || REVIEW_STATUS_MAP["pending_self"];
         const isExpanded = selectedReview === review.id;
         return (
           <div key={review.id}>
@@ -170,7 +170,7 @@ function CycleReviews({ cycleId }: { cycleId: string }) {
                 </div>
                 <div className="flex items-center gap-2">
                   {review.self_rating && <RatingStars value={review.self_rating} readOnly />}
-                  <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+                  <Badge variant={statusInfo!.variant}>{statusInfo!.label}</Badge>
                 </div>
               </CardContent>
             </Card>

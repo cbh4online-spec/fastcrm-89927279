@@ -155,7 +155,7 @@ export function NurtureDashboard() {
                 </TableHeader>
                 <TableBody>
                   {items.map((item) => {
-                    const cfg = statusConfig[item.status] || statusConfig.pending;
+                    const cfg = statusConfig[item.status] || statusConfig["pending"];
                     return (
                       <TableRow key={item.id}>
                         <TableCell className="font-medium text-sm">{item.recipient_email}</TableCell>
@@ -175,7 +175,7 @@ export function NurtureDashboard() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={cfg.variant}>{cfg.label}</Badge>
+                          <Badge variant={cfg!.variant}>{cfg!.label}</Badge>
                         </TableCell>
                         <TableCell className="text-sm">
                           {item.status === "pending" && item.next_send_at ? (

@@ -7,10 +7,10 @@ interface UsageProgressBarProps {
   label: string;
   current: number;
   limit: number;
-  icon?: React.ReactNode;
-  showPercent?: boolean;
-  compact?: boolean;
-  className?: string;
+  icon?: React.ReactNode | undefined;
+  showPercent?: boolean | undefined;
+  compact?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function UsageProgressBar({

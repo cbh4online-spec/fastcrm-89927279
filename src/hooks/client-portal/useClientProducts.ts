@@ -14,47 +14,47 @@ interface Product {
   effective_price: number;
   has_discount: boolean;
   category: string | null;
-  subcategory?: string | null;
-  line?: string | null;
+  subcategory?: string | null | undefined;
+  line?: string | null | undefined;
   images: string[] | null;
   primary_image_index: number | null;
   specifications: Record<string, any> | null;
   status: string;
   workspace_id: string;
-  benefits?: string[] | null;
-  conditions?: string | null;
-  tags?: string[] | null;
-  recommended_frequency?: string | null;
-  typical_duration_days?: number | null;
-  included_quantity?: number | null;
-  unit_name?: string | null;
-  pack_size?: number | null;
-  min_order_quantity?: number | null;
-  order_multiple?: number | null;
-  delivery_estimate?: string | null;
-  stock_status?: string | null;
-  weight_net?: number | null;
-  weight_gross?: number | null;
-  volume_value?: number | null;
-  volume_unit?: string | null;
-  length_cm?: number | null;
-  width_cm?: number | null;
-  height_cm?: number | null;
-  package_type?: string | null;
-  barcode?: string | null;
-  demo_video_url?: string | null;
-  brand_logo_url?: string | null;
-  compare_at_price?: number | null;
-  promo_label?: string | null;
+  benefits?: string[] | null | undefined;
+  conditions?: string | null | undefined;
+  tags?: string[] | null | undefined;
+  recommended_frequency?: string | null | undefined;
+  typical_duration_days?: number | null | undefined;
+  included_quantity?: number | null | undefined;
+  unit_name?: string | null | undefined;
+  pack_size?: number | null | undefined;
+  min_order_quantity?: number | null | undefined;
+  order_multiple?: number | null | undefined;
+  delivery_estimate?: string | null | undefined;
+  stock_status?: string | null | undefined;
+  weight_net?: number | null | undefined;
+  weight_gross?: number | null | undefined;
+  volume_value?: number | null | undefined;
+  volume_unit?: string | null | undefined;
+  length_cm?: number | null | undefined;
+  width_cm?: number | null | undefined;
+  height_cm?: number | null | undefined;
+  package_type?: string | null | undefined;
+  barcode?: string | null | undefined;
+  demo_video_url?: string | null | undefined;
+  brand_logo_url?: string | null | undefined;
+  compare_at_price?: number | null | undefined;
+  promo_label?: string | null | undefined;
 }
 
 interface ProductFilters {
-  search?: string;
-  category?: string;
-  function?: string;
-  pathology?: string;
-  line?: string;
-  tag?: string;
+  search?: string | undefined;
+  category?: string | undefined;
+  function?: string | undefined;
+  pathology?: string | undefined;
+  line?: string | undefined;
+  tag?: string | undefined;
 }
 
 interface UseClientProductsReturn {
@@ -180,7 +180,7 @@ export function useClientProducts(
         for (const row of (relImages || []) as any[]) {
           if (!row.url) continue;
           if (!imagesByProduct[row.product_id]) imagesByProduct[row.product_id] = [];
-          imagesByProduct[row.product_id].push(row.url);
+          imagesByProduct[row.product_id]!.push(row.url);
         }
       }
 
@@ -189,7 +189,7 @@ export function useClientProducts(
         const tierPrice = tierPrices.find(tp => tp.product_id === product.id);
         const effectivePrice = getEffectivePrice(
           product.base_price,
-          tierData,
+          tierData!,
           tierPrice || null
         );
 

@@ -109,4 +109,4 @@ export const ACTIVE_PRESS = "active:scale-[0.98] active:transition-transform act
 
 /** Focus ring premium consistente com o design system */
 export const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/15 focus-visible:ring-offset-1 focus-visible:ring-offset-white";
+  "focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-brand/15 focus-visible:ring-offset-1 focus-visible:ring-offset-white";

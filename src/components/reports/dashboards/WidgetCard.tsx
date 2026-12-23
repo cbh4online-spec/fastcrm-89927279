@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 interface WidgetCardProps {
   widget: ReportWidget;
-  globalFilters?: { dateFrom?: string; dateTo?: string };
+  globalFilters?: { dateFrom?: string | undefined; dateTo?: string | undefined } | undefined;
   onEdit: (widget: ReportWidget) => void;
   onDuplicate: (widget: ReportWidget) => void;
   onDelete: (widget: ReportWidget) => void;
@@ -27,7 +27,7 @@ export function WidgetCard({ widget, globalFilters, onEdit, onDuplicate, onDelet
   const { data, isLoading } = useWidgetData(widget, globalFilters);
 
   return (
-    <Card className={cn("flex flex-col", SIZE_MAP[widget.layout_size] || SIZE_MAP.md)}>
+    <Card className={cn("flex flex-col", SIZE_MAP[widget.layout_size] || SIZE_MAP["md"])}>
       <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
         <CardTitle className="text-sm font-medium">{widget.title}</CardTitle>
         <DropdownMenu>
@@ -51,7 +51,7 @@ export function WidgetCard({ widget, globalFilters, onEdit, onDuplicate, onDelet
       </CardHeader>
       <CardContent className="flex-1 min-h-[220px]">
         {isLoading ? (
-          <Skeleton className="w-full h-full min-h-[200px] rounded" />
+          <Skeleton className="w-full h-full min-h-[200px] rounded-xs" />
         ) : (
           <WidgetRenderer chartType={widget.chart_type} data={data || []} />
         )}

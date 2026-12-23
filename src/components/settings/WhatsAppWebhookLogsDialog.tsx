@@ -55,7 +55,7 @@ export function WhatsAppWebhookLogsDialog({ open, onOpenChange }: Props) {
                   {log.error_message && (
                     <div className="text-xs text-destructive mb-1">{log.error_message}</div>
                   )}
-                  <pre className="text-xs text-muted-foreground bg-muted/40 rounded p-2 overflow-x-auto max-h-32">
+                  <pre className="text-xs text-muted-foreground bg-muted/40 rounded-xs p-2 overflow-x-auto max-h-32">
                     {JSON.stringify(log.payload, null, 2).slice(0, 600)}
                   </pre>
                 </div>

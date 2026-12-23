@@ -1,7 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface PageSkeletonProps {
-  variant?: 'list' | 'detail' | 'comparison';
+  variant?: 'list' | 'detail' | 'comparison' | undefined;
 }
 
 export function PageSkeleton({ variant = 'detail' }: PageSkeletonProps) {

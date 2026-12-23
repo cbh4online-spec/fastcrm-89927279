@@ -3,6 +3,7 @@
  * Shows native automation templates with their triggers, conditions, and actions
  */
 
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -82,10 +83,10 @@ function categorizeAutomation(automation: typeof DEFAULT_SJ_AUTOMATIONS[0]): key
 }
 
 interface AutomationCardProps {
-  automation: typeof DEFAULT_SJ_AUTOMATIONS[0] & { id?: string; isActive?: boolean };
-  isInstalled?: boolean;
-  onToggle?: (id: string, isActive: boolean) => void;
-  isToggling?: boolean;
+  automation: typeof DEFAULT_SJ_AUTOMATIONS[0] & { id?: string | undefined; isActive?: boolean | undefined };
+  isInstalled?: boolean | undefined;
+  onToggle?: ((id: string, isActive: boolean) => void) | undefined;
+  isToggling?: boolean | undefined;
 }
 
 function AutomationCard({ automation, isInstalled, onToggle, isToggling }: AutomationCardProps) {
@@ -152,7 +153,7 @@ function AutomationCard({ automation, isInstalled, onToggle, isToggling }: Autom
                 </h4>
                 <div className="space-y-1">
                   {automation.conditions.map((condition, idx) => (
-                    <div key={idx} className="text-sm text-muted-foreground bg-muted/50 px-3 py-1.5 rounded">
+                    <div key={idx} className="text-sm text-muted-foreground bg-muted/50 px-3 py-1.5 rounded-xs">
                       {condition.field} {condition.operator} {String(condition.value)}
                     </div>
                   ))}
@@ -172,22 +173,22 @@ function AutomationCard({ automation, isInstalled, onToggle, isToggling }: Autom
                   return (
                     <div key={idx} className="text-sm border-l-2 border-primary/30 pl-3 py-1">
                       <span className="font-medium">{actionLabel}</span>
-                      {action.config.title && (
+                      {(action.config["title"] && (
                         <p className="text-muted-foreground mt-0.5">
-                          {String(action.config.title)}
+                          {String(action.config["title"])}
                         </p>
-                      )}
-                      {action.config.newStage && (
+                      )) as ReactNode}
+                      {(action.config["newStage"] && (
                         <p className="text-muted-foreground mt-0.5">
-                          → {String(action.config.newStage)}
+                          → {String(action.config["newStage"])}
                         </p>
-                      )}
-                      {action.config.daysFromNow && (
+                      )) as ReactNode}
+                      {(action.config["daysFromNow"] && (
                         <p className="text-muted-foreground mt-0.5">
                           <Calendar className="h-3 w-3 inline mr-1" />
-                          Em {String(action.config.daysFromNow)} dias
+                          Em {String(action.config["daysFromNow"])} dias
                         </p>
-                      )}
+                      )) as ReactNode}
                     </div>
                   );
                 })}

@@ -45,8 +45,8 @@ export interface JobLike {
   error: string | null;
   found_count: number;
   updated_at: string;
-  provider?: string | null;
-  listing_note?: string | null;
+  provider?: string | null | undefined;
+  listing_note?: string | null | undefined;
 }
 
 export type JobDisplayKind =

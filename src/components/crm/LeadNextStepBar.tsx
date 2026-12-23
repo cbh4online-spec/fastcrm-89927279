@@ -118,17 +118,29 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
     run(async () => {
       const fx = outcomeEffects(outcome, leadStatus);
       const inSequence = Boolean(task && isRunningSequenceTask(task));
-      // «Sem interesse» numa sequência em curso: parar primeiro, para não nascer um novo passo.
-      if (inSequence && outcome === "not_interested" && task?.sequence_id) {
+      // «Sem interesse» e «Atendeu e quer avançar» numa sequência em curso: parar primeiro, para não nascer
+      // um novo passo (por exemplo a última mensagem automática) para quem já respondeu.
+      const stopsSequence = inSequence && (outcome === "not_interested" || outcome === "answered");
+      if (stopsSequence && task?.sequence_id) {
         await stopSequence.mutateAsync({ relatedType: "lead", relatedId: leadId, sequenceId: task.sequence_id, sequenceName: sequenceName(task.sequence_id), silent: true });
+      }
+      // «Sem interesse» ativa a pausa de contacto (para sequências e cancela a fila WhatsApp).
+      if (outcome === "not_interested") {
+        const pause = await supabase.rpc("lead_apply_contact_pause", { p_lead_id: leadId, p_reason: "not_interested" });
+        if (pause.error) throw new Error("Não foi possível ativar a pausa de contacto desta lead.");
       }
       await addNote(`Contacto: ${OUTCOME_LABEL[outcome]}${reason ? ` — ${reason}` : ""}`);
       const completed = task
-        ? await updateTask.mutateAsync({ id: task.id, status: "done", suppressSequenceNotice: inSequence && outcome === "not_interested" })
+        ? await updateTask.mutateAsync({ id: task.id, status: "done", suppressSequenceNotice: stopsSequence })
         : null;
       if (fx.newStatus) await onStatusChange(fx.newStatus);
       if (inSequence && outcome === "not_interested") {
         toast.success(`Registado. A sequência «${sequenceName(task?.sequence_id)}» foi parada.`);
+        return;
+      }
+      if (inSequence && outcome === "answered") {
+        setAskNext(true);
+        toast.success(`Registado. A sequência «${sequenceName(task?.sequence_id)}» foi parada. Escolha o próximo passo.`);
         return;
       }
       // A sequência já marcou o passo seguinte; o aviso comum informa o utilizador.
@@ -136,7 +148,7 @@ export function LeadNextStepBar({ leadId, leadName, leadStatus, assignedTo, onSt
       if (fx.askWhen) {
         setAskNext(false);
         setAskWhen(fx.askWhen);
-        setCustomWhen(toDateTimeLocalValue(whenOptions(new Date())[0].at));
+        setCustomWhen(toDateTimeLocalValue(whenOptions(new Date())[0]!.at));
         toast.success(outcome === "no_answer" ? "Registado. Quando quer voltar a tentar?" : "Registado. Quando quer voltar a ligar?");
       } else if (fx.followUp) {
         const f = await createFollowUp(fx.followUp);

@@ -36,28 +36,28 @@ import { cn } from "@/lib/utils";
 interface CompareSourcesDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initialSku?: string;
+  initialSku?: string | undefined;
 }
 
 interface SourceResult {
   source: string;
   url: string;
-  name?: string;
-  price?: number;
-  currency?: string;
-  description?: string;
-  imageUrl?: string;
-  inStock?: boolean;
-  rating?: number;
-  reviews?: number;
+  name?: string | undefined;
+  price?: number | undefined;
+  currency?: string | undefined;
+  description?: string | undefined;
+  imageUrl?: string | undefined;
+  inStock?: boolean | undefined;
+  rating?: number | undefined;
+  reviews?: number | undefined;
 }
 
 interface CompareResult {
   sku: string;
   sources: SourceResult[];
-  lowestPrice?: { source: string; price: number };
-  highestPrice?: { source: string; price: number };
-  averagePrice?: number;
+  lowestPrice?: { source: string; price: number } | undefined;
+  highestPrice?: { source: string; price: number } | undefined;
+  averagePrice?: number | undefined;
 }
 
 const SOURCE_ICONS: Record<string, string> = {
@@ -121,7 +121,7 @@ export function CompareSourcesDialog({
     for (const [key, icon] of Object.entries(SOURCE_ICONS)) {
       if (lowerSource.includes(key)) return icon;
     }
-    return SOURCE_ICONS.default;
+    return SOURCE_ICONS["default"];
   };
 
   const formatPrice = (price?: number, currency = "EUR") => {
@@ -296,7 +296,7 @@ export function CompareSourcesDialog({
                             <TableCell>
                               <div className="flex items-start gap-3">
                                 {source.imageUrl && (
-                                  <div className="h-12 w-12 rounded border bg-muted/50 overflow-hidden shrink-0">
+                                  <div className="h-12 w-12 rounded-xs border bg-muted/50 overflow-hidden shrink-0">
                                     <img
                                       src={source.imageUrl}
                                       alt={source.name}

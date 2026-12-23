@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Plus, Zap, ScanText } from "lucide-react";
 import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";

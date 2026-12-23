@@ -32,16 +32,16 @@ import { CreateOpportunityFromInboxDialog } from "./CreateOpportunityFromInboxDi
 import { ScheduleFollowupDialog } from "./ScheduleFollowupDialog";
 import { CreateProposalDialog } from "@/components/proposals/CreateProposalDialog";
 import { AITemplateGenerator } from "@/components/templates/AITemplateGenerator";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface InboxActionsMenuProps {
   conversationId: string;
   leadId: string | null;
   leadName: string | null;
-  opportunityId?: string | null;
-  currentPriority?: string | null;
-  currentLeadStatus?: string | null;
-  conversationContext?: string;
+  opportunityId?: string | null | undefined;
+  currentPriority?: string | null | undefined;
+  currentLeadStatus?: string | null | undefined;
+  conversationContext?: string | undefined;
 }
 
 export function InboxActionsMenu({

@@ -65,7 +65,7 @@ export function AdvancedAnalyticsPanel() {
       ];
 
       events.forEach(evt => {
-        const sendTime = campaignSendTimes.get(evt.campaign_id);
+        const sendTime = campaignSendTimes.get(evt.campaign_id!);
         if (!sendTime) return;
         const hoursAfter = (new Date(evt.occurred_at).getTime() - sendTime.getTime()) / (1000 * 60 * 60);
         
@@ -107,7 +107,7 @@ export function AdvancedAnalyticsPanel() {
       
       events?.forEach(e => {
         const h = new Date(e.occurred_at).getHours();
-        hours[h].opens++;
+        hours[h]!.opens++;
       });
 
       return hours;

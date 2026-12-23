@@ -14,7 +14,7 @@ export function Slide12Results({ tokens, pageNumber, total }: { tokens: PitchTok
         <SlideHeader dark eyebrow={c.eyebrow} title={title} subtitle={subtitle} />
         <div className="grid grid-cols-4 gap-6 mt-12">
           {stats.map((k, i) => (
-            <div key={i} className="rounded-2xl p-10 bg-white/5 border border-white/10 backdrop-blur-sm">
+            <div key={i} className="rounded-2xl p-10 bg-white/5 border border-white/10 backdrop-blur-xs">
               <div className="font-black text-[#22D3EE]" style={{ fontSize: 88, lineHeight: 1 }}>{k.value}</div>
               <div className="font-semibold mt-4 text-white" style={{ fontSize: 26 }}>{k.label}</div>
               {k.sub && <div className="text-white/60 mt-2" style={{ fontSize: 18 }}>{k.sub}</div>}

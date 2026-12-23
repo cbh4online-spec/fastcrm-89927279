@@ -26,7 +26,7 @@ const ALIGN: Array<{ value: string; icon: typeof AlignLeft }> = [
 function px(value: string | undefined): string {
   if (!value) return "";
   const m = value.match(/^(-?\d+(?:\.\d+)?)/);
-  return m ? m[1] : "";
+  return m ? m[1]! : "";
 }
 
 function toPx(n: string): string {
@@ -66,9 +66,9 @@ export function BuilderPropertiesPanel({ selection, fullHtml, onPatch, onClear }
 
   return (
     <div className="h-full flex flex-col">
-      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b bg-background/60 backdrop-blur shrink-0">
+      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b bg-background/60 backdrop-blur-sm shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[10px] uppercase tracking-wide font-mono px-1.5 py-0.5 rounded bg-primary/10 text-primary shrink-0">
+          <span className="text-[10px] uppercase tracking-wide font-mono px-1.5 py-0.5 rounded-xs bg-primary/10 text-primary shrink-0">
             {tag}
           </span>
           <span className="text-xs text-muted-foreground truncate">#{bid}</span>
@@ -104,23 +104,23 @@ export function BuilderPropertiesPanel({ selection, fullHtml, onPatch, onClear }
             {isImage && (
               <>
                 <Field label="URL da imagem (src)">
-                  <Input value={attrs.src || ""} onChange={(e) => setAttr("src", e.target.value)} />
+                  <Input value={attrs["src"] || ""} onChange={(e) => setAttr("src", e.target.value)} />
                 </Field>
                 <Field label="Texto alternativo (alt)">
-                  <Input value={attrs.alt || ""} onChange={(e) => setAttr("alt", e.target.value)} />
+                  <Input value={attrs["alt"] || ""} onChange={(e) => setAttr("alt", e.target.value)} />
                 </Field>
               </>
             )}
 
             {isLink && (
               <Field label="Link (href)">
-                <Input value={attrs.href || ""} onChange={(e) => setAttr("href", e.target.value)} />
+                <Input value={attrs["href"] || ""} onChange={(e) => setAttr("href", e.target.value)} />
               </Field>
             )}
 
             {("title" in attrs || isLink || isImage) && (
               <Field label="Title">
-                <Input value={attrs.title || ""} onChange={(e) => setAttr("title", e.target.value)} />
+                <Input value={attrs["title"] || ""} onChange={(e) => setAttr("title", e.target.value)} />
               </Field>
             )}
           </TabsContent>
@@ -129,14 +129,14 @@ export function BuilderPropertiesPanel({ selection, fullHtml, onPatch, onClear }
             <div className="grid grid-cols-2 gap-2">
               <Field label="Cor texto">
                 <ColorInput
-                  value={normalizeColor(computed.color)}
+                  value={normalizeColor(computed["color"])}
                   onChange={(v) => setStyle({ color: v })}
                   onClear={() => setStyle({ color: null })}
                 />
               </Field>
               <Field label="Fundo">
                 <ColorInput
-                  value={normalizeColor(computed.backgroundColor)}
+                  value={normalizeColor(computed["backgroundColor"])}
                   onChange={(v) => setStyle({ backgroundColor: v })}
                   onClear={() => setStyle({ backgroundColor: null })}
                 />
@@ -147,14 +147,14 @@ export function BuilderPropertiesPanel({ selection, fullHtml, onPatch, onClear }
               <Field label="Tamanho (px)">
                 <Input
                   type="number"
-                  value={px(computed.fontSize)}
+                  value={px(computed["fontSize"])}
                   onChange={(e) => setStyle({ fontSize: toPx(e.target.value) })}
                 />
               </Field>
               <Field label="Peso">
                 <select
                   className="w-full h-9 rounded-md border bg-background px-2 text-sm"
-                  value={computed.fontWeight || "400"}
+                  value={computed["fontWeight"] || "400"}
                   onChange={(e) => setStyle({ fontWeight: e.target.value })}
                 >
                   {FONT_WEIGHTS.map((w) => (
@@ -170,7 +170,7 @@ export function BuilderPropertiesPanel({ selection, fullHtml, onPatch, onClear }
                   <Button
                     key={value}
                     type="button"
-                    variant={computed.textAlign === value ? "secondary" : "outline"}
+                    variant={computed["textAlign"] === value ? "secondary" : "outline"}
                     size="icon"
                     className="h-8 w-8"
                     onClick={() => setStyle({ textAlign: value })}
@@ -184,14 +184,14 @@ export function BuilderPropertiesPanel({ selection, fullHtml, onPatch, onClear }
             <div className="grid grid-cols-2 gap-2">
               <Field label="Line-height">
                 <Input
-                  value={computed.lineHeight === "normal" ? "" : px(computed.lineHeight)}
+                  value={computed["lineHeight"] === "normal" ? "" : px(computed["lineHeight"])}
                   placeholder="auto"
                   onChange={(e) => setStyle({ lineHeight: e.target.value ? toPx(e.target.value) : null })}
                 />
               </Field>
               <Field label="Letter-spacing">
                 <Input
-                  value={computed.letterSpacing === "normal" ? "" : px(computed.letterSpacing)}
+                  value={computed["letterSpacing"] === "normal" ? "" : px(computed["letterSpacing"])}
                   placeholder="0"
                   onChange={(e) => setStyle({ letterSpacing: e.target.value ? toPx(e.target.value) : null })}
                 />
@@ -204,10 +204,10 @@ export function BuilderPropertiesPanel({ selection, fullHtml, onPatch, onClear }
               <Label className="text-xs mb-2 block">Padding (px)</Label>
               <BoxInput
                 values={{
-                  top: px(computed.paddingTop),
-                  right: px(computed.paddingRight),
-                  bottom: px(computed.paddingBottom),
-                  left: px(computed.paddingLeft),
+                  top: px(computed["paddingTop"]),
+                  right: px(computed["paddingRight"]),
+                  bottom: px(computed["paddingBottom"]),
+                  left: px(computed["paddingLeft"]),
                 }}
                 onChange={(side, v) =>
                   setStyle({ [`padding${cap(side)}`]: v ? toPx(v) : null })
@@ -219,10 +219,10 @@ export function BuilderPropertiesPanel({ selection, fullHtml, onPatch, onClear }
               <Label className="text-xs mb-2 block">Margin (px)</Label>
               <BoxInput
                 values={{
-                  top: px(computed.marginTop),
-                  right: px(computed.marginRight),
-                  bottom: px(computed.marginBottom),
-                  left: px(computed.marginLeft),
+                  top: px(computed["marginTop"]),
+                  right: px(computed["marginRight"]),
+                  bottom: px(computed["marginBottom"]),
+                  left: px(computed["marginLeft"]),
                 }}
                 onChange={(side, v) =>
                   setStyle({ [`margin${cap(side)}`]: v ? toPx(v) : null })
@@ -233,7 +233,7 @@ export function BuilderPropertiesPanel({ selection, fullHtml, onPatch, onClear }
             <Field label="Border radius (px)">
               <Input
                 type="number"
-                value={px(computed.borderRadius)}
+                value={px(computed["borderRadius"])}
                 onChange={(e) => setStyle({ borderRadius: e.target.value ? toPx(e.target.value) : null })}
               />
             </Field>

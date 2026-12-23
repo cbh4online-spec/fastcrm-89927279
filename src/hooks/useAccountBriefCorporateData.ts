@@ -74,7 +74,7 @@ export function useAccountBriefCorporateData(accountId: string | undefined) {
   });
 
   const lookupCorporate = useMutation({
-    mutationFn: async ({ nif }: { nif?: string } = {}) => {
+    mutationFn: async ({ nif }: { nif?: string | undefined } = {}) => {
       if (!accountId || !workspaceId) throw new Error("Dados insuficientes");
       const { data, error } = await supabase.functions.invoke("account-brief-corporate-lookup", {
         body: { accountId, workspaceId, nif },

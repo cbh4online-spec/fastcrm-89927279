@@ -28,8 +28,8 @@ export function CreditPurchasePanel() {
           <Card key={i} className="animate-pulse">
             <CardHeader className="h-24 bg-muted/30" />
             <CardContent className="space-y-3 pt-4">
-              <div className="h-6 bg-muted/30 rounded w-1/2" />
-              <div className="h-10 bg-muted/30 rounded" />
+              <div className="h-6 bg-muted/30 rounded-xs w-1/2" />
+              <div className="h-10 bg-muted/30 rounded-xs" />
             </CardContent>
           </Card>
         ))}

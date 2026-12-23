@@ -19,11 +19,11 @@ export interface ComposeEmailDialogProps {
     entityType: 'contact' | 'company' | 'lead';
     entityId: string;
   };
-  defaultSubject?: string;
-  defaultBody?: string;
-  templateContext?: VariableContext;
-  onSent?: () => void;
-  autoCreateContact?: boolean;
+  defaultSubject?: string | undefined;
+  defaultBody?: string | undefined;
+  templateContext?: VariableContext | undefined;
+  onSent?: (() => void) | undefined;
+  autoCreateContact?: boolean | undefined;
 }
 
 export function ComposeEmailDialog({

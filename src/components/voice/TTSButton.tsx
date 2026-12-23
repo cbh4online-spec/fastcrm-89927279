@@ -6,10 +6,10 @@ import { useTTS } from "@/hooks/useVoice";
 
 interface TTSButtonProps {
   text: string;
-  sourceType?: "summary" | "copilot" | "custom";
-  sourceId?: string;
-  label?: string;
-  compact?: boolean;
+  sourceType?: "summary" | "copilot" | "custom" | undefined;
+  sourceId?: string | undefined;
+  label?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 export function TTSButton({

@@ -530,7 +530,7 @@ export default function ProductAuditPage() {
               </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {ROUTES_TO_TEST.map((r) => (
-                  <label key={r} className="flex items-center gap-2 p-2 rounded hover:bg-muted/50 cursor-pointer">
+                  <label key={r} className="flex items-center gap-2 p-2 rounded-xs hover:bg-muted/50 cursor-pointer">
                     <Checkbox
                       checked={!!routeChecks[r]}
                       onCheckedChange={(v) => setRouteChecks((p) => ({ ...p, [r]: !!v }))}
@@ -559,7 +559,7 @@ export default function ProductAuditPage() {
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {c.items.map((it) => (
-                    <label key={it} className="flex items-start gap-2 p-2 rounded hover:bg-muted/50 cursor-pointer">
+                    <label key={it} className="flex items-start gap-2 p-2 rounded-xs hover:bg-muted/50 cursor-pointer">
                       <Checkbox
                         checked={!!c.state[it]}
                         onCheckedChange={(v) => c.set((p: any) => ({ ...p, [it]: !!v }))}
@@ -599,12 +599,12 @@ export default function ProductAuditPage() {
               <CardHeader><CardTitle>Resumo</CardTitle></CardHeader>
               <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
                 {STATUS_OPTIONS.map((s) => (
-                  <div key={s} className="p-3 rounded border">
+                  <div key={s} className="p-3 rounded-xs border">
                     <div className="text-muted-foreground text-xs">{s}</div>
                     <div className="text-2xl font-bold">{summary[s]}</div>
                   </div>
                 ))}
-                <div className="p-3 rounded border bg-primary/5 col-span-2 md:col-span-3">
+                <div className="p-3 rounded-xs border bg-primary/5 col-span-2 md:col-span-3">
                   <div className="text-xs text-muted-foreground">Validados manualmente</div>
                   <div className="text-2xl font-bold">{validatedCount} / {MODULES.length}</div>
                 </div>
@@ -651,7 +651,7 @@ export default function ProductAuditPage() {
                     <li>P3: manter Voice Recording desligado até decisão de compliance por workspace.</li>
                   </ul>
                 </div>
-                <div className="p-3 rounded border bg-muted/30">
+                <div className="p-3 rounded-xs border bg-muted/30">
                   <div className="font-semibold">Alternativas</div>
                   <ul className="list-disc list-inside mt-1">
                     <li>Avançar para Fase 2B se a demo crítica não envolver canais reais.</li>

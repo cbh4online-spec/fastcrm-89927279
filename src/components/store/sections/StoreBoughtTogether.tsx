@@ -1,3 +1,5 @@
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,8 +36,7 @@ export function StoreBoughtTogether({ productId, categoryId, workspaceId, curren
 
       if (relations && relations.length > 0) {
         const targetIds = relations.map((r: any) => r.target_product_id);
-        const { data: prods } = await supabase
-          .from("products")
+        const { data: prods } = await publicStoreProducts()
           .select("id, name, base_price, currency, images, primary_image_index, sku")
           .in("id", targetIds)
           .eq("store_published", true)
@@ -51,8 +52,7 @@ export function StoreBoughtTogether({ productId, categoryId, workspaceId, curren
 
       // Fallback: same category
       if (!categoryId) return [];
-      const { data } = await supabase
-        .from("products")
+      const { data } = await publicStoreProducts()
         .select("id, name, base_price, currency, images, primary_image_index, sku")
         .eq("workspace_id", workspaceId)
         .eq("store_category_id", categoryId)
@@ -127,7 +127,7 @@ export function StoreBoughtTogether({ productId, categoryId, workspaceId, curren
           const isChecked = selected.has(p.id);
           return (
             <div key={p.id} className="flex items-center gap-3">
-              {i > 0 && <Plus className="h-5 w-5 text-muted-foreground flex-shrink-0" />}
+              {i > 0 && <Plus className="h-5 w-5 text-muted-foreground shrink-0" />}
               <label className="w-28 space-y-1.5 text-center cursor-pointer group">
                 <div className={`relative h-28 w-28 rounded-lg overflow-hidden bg-muted border mx-auto transition-all ${isChecked ? "ring-2 ring-primary border-primary" : "opacity-60"}`}>
                   {img ? (
@@ -146,7 +146,7 @@ export function StoreBoughtTogether({ productId, categoryId, workspaceId, curren
                   </div>
                 </div>
                 <p className="text-xs line-clamp-2 font-medium">{p.name}</p>
-                <p className="text-xs font-semibold text-primary">€{p.base_price.toFixed(2)} <StoreVatLabel /></p>
+                <p className="text-xs font-semibold text-primary">{formatStorePrice(p.base_price)} <StoreVatLabel /></p>
               </label>
             </div>
           );
@@ -154,7 +154,7 @@ export function StoreBoughtTogether({ productId, categoryId, workspaceId, curren
 
         <div className="ml-4 border-l pl-4 space-y-2">
           <p className="text-sm text-muted-foreground">Total do bundle</p>
-          <p className="text-xl font-bold text-primary">€{bundlePrice.toFixed(2)}</p>
+          <p className="text-xl font-bold text-primary">{formatStorePrice(bundlePrice)}</p>
           <p className="text-[11px] text-muted-foreground">
             {selectedItems.length} de {related.length} selecionado{selectedItems.length !== 1 ? "s" : ""}
           </p>

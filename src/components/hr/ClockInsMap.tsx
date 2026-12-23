@@ -52,7 +52,7 @@ export default function ClockInsMap({ sessions }: Props) {
   const employeeColors = useMemo(() => {
     const map = new Map<string, string>();
     const uniqueIds = [...new Set(sessionsWithGps.map((s) => s.employee_id))];
-    uniqueIds.forEach((id, i) => map.set(id, COLORS[i % COLORS.length]));
+    uniqueIds.forEach((id, i) => map.set(id, COLORS[i % COLORS.length]!));
     return map;
   }, [sessionsWithGps]);
 
@@ -102,7 +102,7 @@ export default function ClockInsMap({ sessions }: Props) {
                     <Marker
                       key={s.id}
                       position={[s.clock_in_lat!, s.clock_in_lng!]}
-                      icon={createColorIcon(color)}
+                      icon={createColorIcon(color!)}
                     >
                       <Popup>
                         <div className="text-sm space-y-1 min-w-[160px]">

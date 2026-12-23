@@ -34,20 +34,20 @@ import {
 export interface BulkTagsTarget {
   id: string;
   name: string;
-  sku?: string | null;
-  brand?: string | null;
-  manufacturer?: string | null;
-  model?: string | null;
-  category?: string | null;
-  subcategory?: string | null;
-  specifications?: Record<string, string> | null;
+  sku?: string | null | undefined;
+  brand?: string | null | undefined;
+  manufacturer?: string | null | undefined;
+  model?: string | null | undefined;
+  category?: string | null | undefined;
+  subcategory?: string | null | undefined;
+  specifications?: Record<string, string> | null | undefined;
 }
 
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   targets: BulkTagsTarget[];
-  onComplete?: () => void;
+  onComplete?: (() => void) | undefined;
 }
 
 const PURPOSES: { id: TagPurpose; label: string; hint: string }[] = [

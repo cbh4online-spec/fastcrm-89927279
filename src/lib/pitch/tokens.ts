@@ -24,27 +24,27 @@ export interface PitchTokens {
   tone: PitchTone;
   pricingPlans: PitchPricingPlan[];
   /** Per-slide content overrides keyed by slide id. */
-  slideOverrides?: SlideContentMap;
+  slideOverrides?: SlideContentMap | undefined;
   /** Slides included in the deck. If empty/undefined, all slides are shown. */
-  enabledSlides?: string[];
+  enabledSlides?: string[] | undefined;
   /** Display currency for module prices. Defaults to EUR. */
-  currency?: PitchCurrency;
+  currency?: PitchCurrency | undefined;
   /** Billing interval used to compute module prices. Defaults to monthly. */
-  billingInterval?: PitchBillingInterval;
+  billingInterval?: PitchBillingInterval | undefined;
   /** Pricing tier applied to module prices (Grow / Pro / Enterprise). */
-  tier?: PitchTier;
+  tier?: PitchTier | undefined;
   /**
    * User-defined currencies registered for this pitch (e.g. CAD, AUD, JPY).
    * Merged into the runtime registry on panel mount; built-in currencies
    * (EUR/USD/GBP/BRL) are immutable and cannot be overridden.
    */
-  customCurrencies?: CurrencyMeta[];
+  customCurrencies?: CurrencyMeta[] | undefined;
   /**
    * Per-currency FX rate overrides (1 EUR = N units). Edited from the
    * "Taxas de câmbio" screen and applied to the runtime registry on mount.
    * Keys are uppercase ISO codes (e.g. "USD"). EUR is always 1.
    */
-  customRates?: Record<string, number>;
+  customRates?: Record<string, number> | undefined;
 }
 
 export const DEFAULT_PRICING_PLANS: PitchPricingPlan[] = [

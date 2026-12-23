@@ -15,13 +15,13 @@ describe("historicalImport", () => {
   it("sem informação financeira fica desconhecido, nunca 'não pago'", () => {
     expect(normalizeFinancial("")).toBeNull();
     const r = prepareRows([{ N: "Ana", F: "FBTC" }], { full_name: "N", course_label: "F" });
-    expect(r.valid[0].financial_status).toBeNull();
-    expect(r.valid[0].agreed_amount).toBeNull();
+    expect(r.valid[0]!.financial_status).toBeNull();
+    expect(r.valid[0]!.agreed_amount).toBeNull();
   });
   it("lê valores e datas portuguesas sem inventar dias", () => {
     expect(parseAmount("1.250,50 €")).toBe(1250.5);
     expect(parseDate("05/03/2024")).toBe("2024-03-05");
-    expect(prepareRows([{ N: "Ana", F: "FBTC" }], { full_name: "N", course_label: "F" }).valid[0].completed_at).toBeNull();
+    expect(prepareRows([{ N: "Ana", F: "FBTC" }], { full_name: "N", course_label: "F" }).valid[0]!.completed_at).toBeNull();
   });
   it("cada formação de uma célula é uma ocorrência própria", () => {
     const r = prepareRows([{ N: "Ana", F: "FBTC; FATC", E: "PORTO24/1; LISBOA23/2" }], { full_name: "N", course_label: "F", edition_label: "E" });
@@ -30,7 +30,7 @@ describe("historicalImport", () => {
   it("bloqueia linhas sem nome e guarda as células de origem", () => {
     const r = prepareRows([{ N: "", F: "x" }, { N: "Rui", F: "FBTC" }], { full_name: "N", course_label: "F" });
     expect(r.issues.filter((i) => i.blocking)).toHaveLength(1);
-    expect(r.valid[0].cells).toEqual({ N: "Rui", F: "FBTC" });
+    expect(r.valid[0]!.cells).toEqual({ N: "Rui", F: "FBTC" });
   });
   it("seleciona apenas ocorrências integralmente mapeadas para o curso e edição escolhidos", () => {
     const rows = prepareRows([
@@ -51,13 +51,13 @@ describe("historicalImport", () => {
   });
   it("uma designação desconhecida impede a ocorrência mesmo junto de designações corretas", () => {
     const [row] = prepareRows([{ N: "Ana", F: "FBTC", E: "PORTO24/1; DESCONHECIDA" }], { full_name: "N", course_label: "F", edition_label: "E" }).valid;
-    const selected = partitionRowsForEdition([row], [
+    const selected = partitionRowsForEdition([row!], [
       { label_norm: "fbtc", course_id: "course-a", cohort_id: "cohort-a" },
       { label_norm: "porto24 1", course_id: "course-a", cohort_id: "cohort-a" },
     ], "course-a", "cohort-a");
     expect(selected.eligible).toHaveLength(0);
     expect(selected.otherEditions).toHaveLength(0);
-    expect(selected.unmapped[0].missingLabels).toEqual(["DESCONHECIDA"]);
+    expect(selected.unmapped[0]!.missingLabels).toEqual(["DESCONHECIDA"]);
   });
   it("exige curso e edição corretos e mantém ocorrências sem designação visíveis como aviso", () => {
     const rows = prepareRows([

@@ -28,9 +28,9 @@ describe("adiar conversas", () => {
     const options = snoozeOptions(now); // segunda-feira, 7 de dezembro de 2026
     expect(options.map((o) => o.id)).toEqual(["1h", "3h", "tomorrow", "next_week"]);
     expect(options.every((o) => o.until.getTime() > now.getTime())).toBe(true);
-    const tomorrow = options[2].until;
+    const tomorrow = options[2]!.until;
     expect([tomorrow.getDate(), tomorrow.getHours()]).toEqual([8, 9]);
-    const monday = options[3].until;
+    const monday = options[3]!.until;
     expect([monday.getDay(), monday.getDate(), monday.getHours()]).toEqual([1, 14, 9]);
   });
 

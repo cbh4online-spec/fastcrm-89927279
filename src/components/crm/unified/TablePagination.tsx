@@ -13,7 +13,7 @@ interface TablePaginationProps {
   totalPages: number;
   totalItems: number;
   pageSize: number;
-  pageSizeOptions?: number[];
+  pageSizeOptions?: number[] | undefined;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 }

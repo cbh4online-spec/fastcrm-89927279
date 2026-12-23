@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useClientTickets, useTicketMessages } from "@/hooks/client-portal/useClientTickets";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -168,7 +168,7 @@ export default function ClientTicketDetailPage() {
 
           {isClosed && (
             <p className="text-center text-muted-foreground text-sm py-4 border-t">
-              Este ticket está {statusLabels[ticket.status].toLowerCase()}.
+              Este ticket está {statusLabels[ticket.status]!.toLowerCase()}.
             </p>
           )}
         </CardContent>

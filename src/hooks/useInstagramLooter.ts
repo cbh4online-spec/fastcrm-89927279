@@ -27,7 +27,7 @@ export interface IGSearchResult {
   profile_pic_url: string;
   is_verified: boolean;
   is_private: boolean;
-  follower_count?: number;
+  follower_count?: number | undefined;
 }
 
 export interface IGProfileInsight {
@@ -271,7 +271,7 @@ export function useInstagramLooter() {
         .select("*")
         .eq("workspace_id", currentWorkspace.id)
         .eq("user_id", user.id)
-        .eq("usage_date", today)
+        .eq("usage_date", today!)
         .maybeSingle();
 
       return data;
@@ -388,10 +388,10 @@ export function useInstagramLooter() {
   const createCollection = useMutation({
     mutationFn: async ({ name, description, color, icon, tags }: {
       name: string;
-      description?: string;
-      color?: string;
-      icon?: string;
-      tags?: string[];
+      description?: string | undefined;
+      color?: string | undefined;
+      icon?: string | undefined;
+      tags?: string[] | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("No workspace");
       const { data: { user } } = await supabase.auth.getUser();
@@ -407,7 +407,7 @@ export function useInstagramLooter() {
           icon: icon || "folder",
           tags,
           created_by: user.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -428,8 +428,8 @@ export function useInstagramLooter() {
     mutationFn: async ({ collectionId, profileId, notes, tags }: {
       collectionId: string;
       profileId: string;
-      notes?: string;
-      tags?: string[];
+      notes?: string | undefined;
+      tags?: string[] | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
@@ -443,7 +443,7 @@ export function useInstagramLooter() {
           notes,
           tags,
           added_by: user.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -462,18 +462,18 @@ export function useInstagramLooter() {
   // Analyze profile with AI
   const analyzeProfile = async (profileData: {
     username: string;
-    full_name?: string;
-    biography?: string;
-    external_url?: string;
-    followers_count?: number;
-    following_count?: number;
-    media_count?: number;
-    is_business?: boolean;
-    is_verified?: boolean;
-    category?: string;
-    recent_captions?: string[];
-    recent_hashtags?: string[];
-    city_name?: string;
+    full_name?: string | undefined;
+    biography?: string | undefined;
+    external_url?: string | undefined;
+    followers_count?: number | undefined;
+    following_count?: number | undefined;
+    media_count?: number | undefined;
+    is_business?: boolean | undefined;
+    is_verified?: boolean | undefined;
+    category?: string | undefined;
+    recent_captions?: string[] | undefined;
+    recent_hashtags?: string[] | undefined;
+    city_name?: string | undefined;
   }) => {
     setIsLoading(true);
     try {
@@ -487,9 +487,9 @@ export function useInstagramLooter() {
   // Analyze media with AI
   const analyzeMedia = async (mediaData: {
     caption: string;
-    hashtags?: string[];
-    posted_at?: string;
-    niche_context?: string;
+    hashtags?: string[] | undefined;
+    posted_at?: string | undefined;
+    niche_context?: string | undefined;
   }) => {
     setIsLoading(true);
     try {

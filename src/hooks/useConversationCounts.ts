@@ -19,8 +19,8 @@ export interface ConversationCounts {
 }
 
 interface CountFilters {
-  status?: ConversationStatus;
-  lastMessageDirection?: "inbound" | "outbound";
+  status?: ConversationStatus | undefined;
+  lastMessageDirection?: "inbound" | "outbound" | undefined;
 }
 
 /**

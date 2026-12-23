@@ -36,7 +36,7 @@ export function useCreateWorkspaceTag() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ name, color }: { name: string; color?: string }) => {
+    mutationFn: async ({ name, color }: { name: string; color?: string | undefined }) => {
       const { data, error } = await (supabase as any)
         .from("workspace_tags")
         .insert({
@@ -68,10 +68,10 @@ export function useUpdateWorkspaceTag() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, name, color }: { id: string; name?: string; color?: string | null }) => {
+    mutationFn: async ({ id, name, color }: { id: string; name?: string | undefined; color?: string | null | undefined }) => {
       const updates: Record<string, unknown> = {};
-      if (name !== undefined) updates.name = name.trim().toLowerCase();
-      if (color !== undefined) updates.color = color;
+      if (name !== undefined) updates["name"] = name.trim().toLowerCase();
+      if (color !== undefined) updates["color"] = color;
       const { error } = await (supabase as any)
         .from("workspace_tags")
         .update(updates)

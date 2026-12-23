@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 
 interface LinkedConversationsCardProps {
@@ -84,7 +84,7 @@ export function LinkedConversationsCard({ entityType, entityId }: LinkedConversa
                   onClick={() => handleOpenConversation(conv.id)}
                   className="w-full text-left p-2.5 rounded-lg hover:bg-muted/50 transition-colors group flex items-start gap-2.5"
                 >
-                  <ChannelIcon className="h-4 w-4 mt-0.5 text-muted-foreground flex-shrink-0" />
+                  <ChannelIcon className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 mb-0.5">
                       <Badge variant="outline" className="text-[10px] px-1.5 py-0">
@@ -104,7 +104,7 @@ export function LinkedConversationsCard({ entityType, entityId }: LinkedConversa
                       {conv.last_message_preview || "Sem mensagens"}
                     </p>
                   </div>
-                  <ExternalLink className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity mt-1 flex-shrink-0" />
+                  <ExternalLink className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity mt-1 shrink-0" />
                 </button>
               );
             })}

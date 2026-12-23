@@ -44,14 +44,14 @@ export interface PriceTableItem {
 
 export interface CreatePriceTableInput {
   name: string;
-  description?: string;
+  description?: string | undefined;
   table_type: PriceTableType;
-  customer_segment?: string;
-  valid_from?: string;
-  valid_until?: string;
-  is_active?: boolean;
-  is_default?: boolean;
-  priority?: number;
+  customer_segment?: string | undefined;
+  valid_from?: string | undefined;
+  valid_until?: string | undefined;
+  is_active?: boolean | undefined;
+  is_default?: boolean | undefined;
+  priority?: number | undefined;
 }
 
 export interface UpdatePriceTableInput extends Partial<CreatePriceTableInput> {
@@ -62,16 +62,16 @@ export interface CreatePriceTableItemInput {
   price_table_id: string;
   product_id: string;
   unit_price: number;
-  discount_percent?: number;
-  volume_tiers?: VolumeTier[];
-  notes?: string;
+  discount_percent?: number | undefined;
+  volume_tiers?: VolumeTier[] | undefined;
+  notes?: string | undefined;
 }
 
 export interface UpdatePriceTableItemInput {
   id: string;
-  unit_price?: number;
-  discount_percent?: number;
-  notes?: string;
+  unit_price?: number | undefined;
+  discount_percent?: number | undefined;
+  notes?: string | undefined;
 }
 
 export const tableTypeLabels: Record<PriceTableType, string> = {
@@ -168,7 +168,7 @@ export function useCreatePriceTable() {
           ...input,
           workspace_id: currentWorkspace.id,
           created_by: user?.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -199,7 +199,7 @@ export function useUpdatePriceTable() {
         .update({
           ...input,
           updated_at: new Date().toISOString(),
-        })
+        } as never)
         .eq("id", id)
         .select()
         .single();
@@ -256,7 +256,7 @@ export function useCreatePriceTableItem() {
       
       const { data, error } = await supabase
         .from("price_table_items")
-        .insert(insertData)
+        .insert(insertData as never)
         .select()
         .single();
 
@@ -287,7 +287,7 @@ export function useUpdatePriceTableItem() {
         .update({
           ...input,
           updated_at: new Date().toISOString(),
-        })
+        } as never)
         .eq("id", id)
         .select()
         .single();

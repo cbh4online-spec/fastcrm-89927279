@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -529,7 +529,7 @@ export default function C2CEditListing() {
                       >
                         <X className="h-3 w-3" />
                       </button>
-                      <div className="absolute bottom-1 left-1 bg-background/80 rounded px-1.5 py-0.5">
+                      <div className="absolute bottom-1 left-1 bg-background/80 rounded-xs px-1.5 py-0.5">
                         <span className="text-[10px] font-medium">Vídeo</span>
                       </div>
                     </div>

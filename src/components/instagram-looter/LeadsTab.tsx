@@ -21,7 +21,7 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useQuery } from "@tanstack/react-query";
 import { format, subDays, startOfDay, endOfDay } from "date-fns";
 import { pt } from "date-fns/locale";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface GeneratedLead {
   id: string;
@@ -303,7 +303,7 @@ export function LeadsTab() {
 
                       {/* CRM Lead link */}
                       {lead.crm_lead && (
-                        <div className="mt-2 p-2 bg-muted/50 rounded text-xs">
+                        <div className="mt-2 p-2 bg-muted/50 rounded-xs text-xs">
                           <span className="text-muted-foreground">Lead CRM: </span>
                           <button 
                             className="text-primary hover:underline font-medium"

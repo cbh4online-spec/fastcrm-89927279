@@ -25,7 +25,7 @@ export function useJobs() {
   });
 
   const createJob = useMutation({
-    mutationFn: async (job: { type: string; payload_json?: Record<string, unknown>; run_after?: string }) => {
+    mutationFn: async (job: { type: string; payload_json?: Record<string, unknown> | undefined; run_after?: string | undefined }) => {
       if (!workspaceId) throw new Error('No workspace');
       const { error } = await supabase.from('jobs' as any).insert({
         workspace_id: workspaceId,

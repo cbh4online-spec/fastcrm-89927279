@@ -10,7 +10,7 @@ export interface TicketHistoryEntry {
   new_value: string | null;
   changed_by: string | null;
   created_at: string;
-  profile?: { full_name: string | null; avatar_url: string | null } | null;
+  profile?: { full_name: string | null; avatar_url: string | null } | null | undefined;
 }
 
 export function useHelpdeskHistory(ticketId: string | undefined) {
@@ -51,8 +51,8 @@ export function useHelpdeskHistory(ticketId: string | undefined) {
       ticket_id: string;
       workspace_id: string;
       field_changed: string;
-      old_value?: string | null;
-      new_value?: string | null;
+      old_value?: string | null | undefined;
+      new_value?: string | null | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const { error } = await supabase

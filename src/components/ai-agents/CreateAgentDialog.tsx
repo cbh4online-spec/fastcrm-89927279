@@ -22,12 +22,12 @@ import type { AIChannelAgent, CreateAIAgentData } from '@/types/aiChannelAgents'
 interface CreateAgentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  agent?: AIChannelAgent | null;
+  agent?: AIChannelAgent | null | undefined;
   personas: Array<{ id: string; name: string; toneOfVoice: string }>;
   knowledgeBases: Array<{ id: string; name: string }>;
   flows: Array<{ id: string; name: string }>;
   onSubmit: (data: CreateAIAgentData) => Promise<void>;
-  onDelete?: (agent: AIChannelAgent) => Promise<void>;
+  onDelete?: ((agent: AIChannelAgent) => Promise<void>) | undefined;
 }
 
 export function CreateAgentDialog({

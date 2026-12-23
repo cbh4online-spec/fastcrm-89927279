@@ -19,9 +19,9 @@ interface CalendarSidebarProps {
   onDeselectAll: () => void;
   onCreateCalendar: () => void;
   onEditCalendar: (calendar: CalendarType) => void;
-  virtualCalendarIds?: string[];
-  selectedCategories?: string[];
-  onToggleCategory?: (key: string) => void;
+  virtualCalendarIds?: string[] | undefined;
+  selectedCategories?: string[] | undefined;
+  onToggleCategory?: ((key: string) => void) | undefined;
 }
 
 const calendarTypeLabels = {
@@ -69,7 +69,7 @@ export function CalendarSidebar({
   const allSelected = realCalendars.filter(c => c.status === 'active').length === selectedCalendarIds.filter(id => !virtualCalendarIds.includes(id)).length;
 
   return (
-    <div className="w-64 border-r border-border/50 bg-gradient-to-b from-card/80 to-card/60 backdrop-blur-sm p-4 flex flex-col h-full">
+    <div className="w-64 border-r border-border/50 bg-gradient-to-b from-card/80 to-card/60 backdrop-blur-xs p-4 flex flex-col h-full">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -110,7 +110,7 @@ export function CalendarSidebar({
 
       <div className="flex-1 overflow-y-auto space-y-2">
         {/* Ungrouped calendars */}
-        {groupedCalendars['ungrouped']?.length > 0 && (
+        {groupedCalendars['ungrouped']!?.length > 0 && (
           <Collapsible
             open={expandedGroups.includes('ungrouped')}
             onOpenChange={() => toggleGroup('ungrouped')}
@@ -127,11 +127,11 @@ export function CalendarSidebar({
                 variant="secondary" 
                 className="ml-auto text-xs rounded-lg bg-muted/80"
               >
-                {groupedCalendars['ungrouped'].length}
+                {groupedCalendars['ungrouped']!.length}
               </Badge>
             </CollapsibleTrigger>
             <CollapsibleContent className="pl-4 space-y-1 mt-1">
-              {groupedCalendars['ungrouped'].map(calendar => (
+              {groupedCalendars['ungrouped']!.map(calendar => (
                 <CalendarItem
                   key={calendar.id}
                   calendar={calendar}
@@ -233,7 +233,7 @@ export function CalendarSidebar({
 
         {/* Google Calendar sync for first active calendar */}
         {realCalendars.length > 0 && (
-          <GoogleCalendarConnect calendarId={realCalendars[0].id} className="px-3" />
+          <GoogleCalendarConnect calendarId={realCalendars[0]!.id} className="px-3" />
         )}
 
         {/* Category color legend */}
@@ -292,7 +292,7 @@ interface CalendarItemProps {
   isSelected: boolean;
   onToggle: () => void;
   onEdit: () => void;
-  hideSettings?: boolean;
+  hideSettings?: boolean | undefined;
 }
 
 function CalendarItem({ calendar, isSelected, onToggle, onEdit, hideSettings }: CalendarItemProps) {
@@ -300,7 +300,7 @@ function CalendarItem({ calendar, isSelected, onToggle, onEdit, hideSettings }: 
     <div
       className={cn(
         "flex items-center gap-3 py-2 px-3 rounded-xl group transition-all duration-200",
-        "hover:bg-accent/40 hover:shadow-sm",
+        "hover:bg-accent/40 hover:shadow-xs",
         calendar.status === 'inactive' && "opacity-50"
       )}
     >

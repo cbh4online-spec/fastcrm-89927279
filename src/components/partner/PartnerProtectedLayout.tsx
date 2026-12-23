@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet } from "@/lib/router-compat";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePartnerAuth } from "@/hooks/partner/usePartnerAuth";

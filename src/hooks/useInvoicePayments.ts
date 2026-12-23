@@ -22,9 +22,9 @@ export interface RegisterPaymentInput {
   invoice_id: string;
   amount: number;
   payment_date: string;
-  payment_method?: string;
-  reference?: string;
-  notes?: string;
+  payment_method?: string | undefined;
+  reference?: string | undefined;
+  notes?: string | undefined;
 }
 
 export function useInvoicePayments(invoiceId: string | undefined) {
@@ -152,7 +152,7 @@ export function useDeleteInvoicePayment() {
   const workspaceClient = useWorkspaceInstance().workspaceClient as any;
 
   return useMutation({
-    mutationFn: async ({ id, reason }: { id: string; invoice_id: string; reason?: string }) => {
+    mutationFn: async ({ id, reason }: { id: string; invoice_id: string; reason?: string | undefined }) => {
       if (!currentWorkspace) throw new Error("Sem espaço de trabalho");
       if (!isValidChangeReason(reason)) throw new Error("Indique o motivo (mínimo 3 caracteres)");
       const { error } = await workspaceClient.rpc("void_invoice_payment", { _id: id, _reason: reason!.trim().slice(0, 500) });

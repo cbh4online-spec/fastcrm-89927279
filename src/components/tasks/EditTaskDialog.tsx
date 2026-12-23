@@ -26,7 +26,7 @@ interface EditTaskDialogProps {
   task: Task | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (id: string, updates: { title?: string; due_at?: string | null; assigned_to?: string | null; priority?: TaskPriority }) => void;
+  onSave: (id: string, updates: { title?: string | undefined; due_at?: string | null | undefined; assigned_to?: string | null | undefined; priority?: TaskPriority | undefined }) => void;
   onDelete: (id: string) => void;
 }
 

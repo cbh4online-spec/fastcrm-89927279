@@ -10,19 +10,19 @@ import type { ContentBlock } from "@/types/proposal";
 
 interface AIProposalGeneratorProps {
   onProposalGenerated: (data: GeneratedProposalData) => void;
-  contactName?: string;
-  companyName?: string;
-  conversationContext?: string;
-  opportunityTitle?: string;
-  opportunityValue?: number;
+  contactName?: string | undefined;
+  companyName?: string | undefined;
+  conversationContext?: string | undefined;
+  opportunityTitle?: string | undefined;
+  opportunityValue?: number | undefined;
 }
 
 export interface GeneratedProposalData {
   title: string;
   blocks: ContentBlock[];
   ctaText: string;
-  suggestedPrice?: number;
-  suggestedOpportunityId?: string;
+  suggestedPrice?: number | undefined;
+  suggestedOpportunityId?: string | undefined;
   tone: string;
 }
 
@@ -109,8 +109,8 @@ export function AIProposalGenerator({
   const buildBlocksFromResult = (result: Record<string, unknown>): ContentBlock[] => {
     const blocks: ContentBlock[] = [];
 
-    if (result.intro) {
-      const intro = result.intro as { title?: string; body?: string };
+    if (result["intro"]) {
+      const intro = result["intro"] as { title?: string | undefined; body?: string | undefined };
       blocks.push({
         id: "intro",
         type: "text",
@@ -122,8 +122,8 @@ export function AIProposalGenerator({
       });
     }
 
-    if (result.problem) {
-      const problem = result.problem as { title?: string; body?: string };
+    if (result["problem"]) {
+      const problem = result["problem"] as { title?: string | undefined; body?: string | undefined };
       blocks.push({
         id: "problem",
         type: "text",
@@ -135,8 +135,8 @@ export function AIProposalGenerator({
       });
     }
 
-    if (result.solution) {
-      const solution = result.solution as { title?: string; body?: string };
+    if (result["solution"]) {
+      const solution = result["solution"] as { title?: string | undefined; body?: string | undefined };
       blocks.push({
         id: "solution",
         type: "text",
@@ -148,11 +148,11 @@ export function AIProposalGenerator({
       });
     }
 
-    if (result.offer) {
-      const offer = result.offer as { 
-        title?: string; 
-        description?: string; 
-        features?: string[];
+    if (result["offer"]) {
+      const offer = result["offer"] as { 
+        title?: string | undefined; 
+        description?: string | undefined; 
+        features?: string[] | undefined;
       };
       blocks.push({
         id: "offer",
@@ -160,8 +160,8 @@ export function AIProposalGenerator({
         content: {
           title: offer.title || "O Que Está Incluído",
           description: offer.description || "",
-          price: result.suggestedPrice 
-            ? `€${(result.suggestedPrice as number).toLocaleString("pt-PT")}`
+          price: result["suggestedPrice"] 
+            ? `€${(result["suggestedPrice"] as number).toLocaleString("pt-PT")}`
             : "{{opportunity.value}}",
           features: offer.features || [],
         },
@@ -169,10 +169,10 @@ export function AIProposalGenerator({
       });
     }
 
-    if (result.benefits) {
-      const benefits = result.benefits as { 
-        title?: string; 
-        items?: Array<{ title: string; description: string }>;
+    if (result["benefits"]) {
+      const benefits = result["benefits"] as { 
+        title?: string | undefined; 
+        items?: Array<{ title: string; description: string }> | undefined;
       };
       blocks.push({
         id: "benefits",
@@ -187,8 +187,8 @@ export function AIProposalGenerator({
       });
     }
 
-    if (result.guarantee) {
-      const guarantee = result.guarantee as { title?: string; body?: string };
+    if (result["guarantee"]) {
+      const guarantee = result["guarantee"] as { title?: string | undefined; body?: string | undefined };
       blocks.push({
         id: "guarantee",
         type: "text",
@@ -205,7 +205,7 @@ export function AIProposalGenerator({
       id: "cta",
       type: "cta",
       content: {
-        text: (result.cta as { text?: string })?.text || "Aceitar Proposta",
+        text: (result["cta"] as { text?: string | undefined })?.text || "Aceitar Proposta",
         style: "primary",
       },
       order: blocks.length,
@@ -301,9 +301,9 @@ export function AIProposalGenerator({
                   <div key={i} className="flex items-start gap-2">
                     <Check className="h-4 w-4 text-green-500 mt-0.5 shrink-0" />
                     <span>
-                      {block.type === "text" && (block.content as { title?: string }).title}
+                      {block.type === "text" && (block.content as { title?: string | undefined }).title}
                       {block.type === "offer" && "Oferta com entregáveis"}
-                      {block.type === "cta" && `CTA: "${(block.content as { text?: string }).text}"`}
+                      {block.type === "cta" && `CTA: "${(block.content as { text?: string | undefined }).text}"`}
                     </span>
                   </div>
                 ))}

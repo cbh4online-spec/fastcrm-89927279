@@ -37,16 +37,16 @@ interface ConversationContext {
     content: string;
     sent_at: string;
   }>;
-  leadName?: string;
-  leadEmail?: string;
-  channel?: string;
-  aiIntent?: string;
-  aiSentiment?: string;
+  leadName?: string | undefined;
+  leadEmail?: string | undefined;
+  channel?: string | undefined;
+  aiIntent?: string | undefined;
+  aiSentiment?: string | undefined;
 }
 
 interface Props {
-  conversation?: ConversationContext;
-  onCreated?: () => void;
+  conversation?: ConversationContext | undefined;
+  onCreated?: (() => void) | undefined;
 }
 
 export function ConversationAutomationHelper({ conversation, onCreated }: Props) {
@@ -56,7 +56,7 @@ export function ConversationAutomationHelper({ conversation, onCreated }: Props)
     name: string;
     description: string;
     trigger: string;
-    trigger_config?: Record<string, unknown>;
+    trigger_config?: Record<string, unknown> | undefined;
     conditions: Array<{ field_name: string; operator: string; value: string | null }>;
     actions: Array<{ action_type: string; config: Record<string, unknown> }>;
     explanation: string;
@@ -217,7 +217,7 @@ export function ConversationAutomationHelper({ conversation, onCreated }: Props)
                   <div className="space-y-3">
                     {/* Trigger */}
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded bg-amber-500/10">
+                      <div className="p-2 rounded-xs bg-amber-500/10">
                         <Zap className="h-4 w-4 text-amber-600" />
                       </div>
                       <div>
@@ -232,7 +232,7 @@ export function ConversationAutomationHelper({ conversation, onCreated }: Props)
                     {generatedAutomation.conditions.length > 0 && (
                       <>
                         <div className="flex items-center gap-3">
-                          <div className="p-2 rounded bg-blue-500/10">
+                          <div className="p-2 rounded-xs bg-blue-500/10">
                             <Filter className="h-4 w-4 text-blue-600" />
                           </div>
                           <div>
@@ -252,7 +252,7 @@ export function ConversationAutomationHelper({ conversation, onCreated }: Props)
 
                     {/* Actions */}
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded bg-green-500/10">
+                      <div className="p-2 rounded-xs bg-green-500/10">
                         <PlayCircle className="h-4 w-4 text-green-600" />
                       </div>
                       <div>

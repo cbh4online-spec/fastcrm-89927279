@@ -31,11 +31,11 @@ interface EntitySchedulingSectionProps {
   entityType: 'lead' | 'contact' | 'company';
   entityId: string;
   entityName: string;
-  entityEmail?: string | null;
-  entityPhone?: string | null;
+  entityEmail?: string | null | undefined;
+  entityPhone?: string | null | undefined;
 }
 
-const statusConfig: Record<MeetingStatus, { label: string; color: string; icon: React.ComponentType<{ className?: string }> }> = {
+const statusConfig: Record<MeetingStatus, { label: string; color: string; icon: React.ComponentType<{ className?: string | undefined }> }> = {
   pending: { label: 'Pendente', color: 'bg-amber-500/10 text-amber-600 border-amber-500/30', icon: Clock },
   confirmed: { label: 'Confirmada', color: 'bg-blue-500/10 text-blue-600 border-blue-500/30', icon: CheckCircle2 },
   completed: { label: 'Concluída', color: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30', icon: CheckCircle2 },
@@ -43,7 +43,7 @@ const statusConfig: Record<MeetingStatus, { label: string; color: string; icon: 
   no_show: { label: 'Sem comparência', color: 'bg-orange-500/10 text-orange-600 border-orange-500/30', icon: AlertCircle },
 };
 
-const modeIcons: Record<MeetingMode, React.ComponentType<{ className?: string }>> = {
+const modeIcons: Record<MeetingMode, React.ComponentType<{ className?: string | undefined }>> = {
   online: Video,
   in_person: MapPin,
   phone: Phone,

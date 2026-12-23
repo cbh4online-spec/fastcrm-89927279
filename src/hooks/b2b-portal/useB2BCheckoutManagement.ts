@@ -8,7 +8,7 @@ const sb = supabase as any;
 // SETTINGS — continua em b2b_checkout_settings (apenas configuração visual)
 // =========================================================================
 export interface B2BCheckoutSettings {
-  id?: string;
+  id?: string | undefined;
   workspace_id: string;
   show_related: boolean;
   show_kit: boolean;
@@ -75,7 +75,7 @@ export function useB2BCheckoutSettings(workspaceId: string | undefined) {
 // Filtramos por visibility_b2b=true e status='active' para o checkout B2B.
 // =========================================================================
 export interface B2BKitItem {
-  id?: string;
+  id?: string | undefined;
   product_id: string;
   quantity: number;
 }
@@ -259,7 +259,7 @@ export function useB2BCrossSells(workspaceId: string | undefined) {
 
   const upsertMany = useMutation({
     mutationFn: async (
-      rows: { source_product_id: string; target_product_id: string; weight?: number; reason?: string | null }[],
+      rows: { source_product_id: string; target_product_id: string; weight?: number | undefined; reason?: string | null | undefined }[],
     ) => {
       if (!workspaceId) throw new Error("workspace_id em falta");
       const payload = rows

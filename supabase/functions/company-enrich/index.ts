@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { logAIUsage } from '../_shared/ai-instrumentation.ts';
 import { aiGate } from '../_shared/ai-gate.ts';
 
@@ -258,7 +259,7 @@ async function searchSocialMedia(
     console.log("Searching social media for:", companyName);
     
     // Search for LinkedIn
-    const linkedinSearch = await fetch("https://api.firecrawl.dev/v1/search", {
+    const linkedinSearch = await firecrawlFetch("/search", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,
@@ -282,7 +283,7 @@ async function searchSocialMedia(
     }
     
     // Search for Facebook
-    const facebookSearch = await fetch("https://api.firecrawl.dev/v1/search", {
+    const facebookSearch = await firecrawlFetch("/search", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,
@@ -306,7 +307,7 @@ async function searchSocialMedia(
     }
     
     // Search for Instagram
-    const instagramSearch = await fetch("https://api.firecrawl.dev/v1/search", {
+    const instagramSearch = await firecrawlFetch("/search", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,
@@ -330,7 +331,7 @@ async function searchSocialMedia(
     }
     
     // Search for YouTube
-    const youtubeSearch = await fetch("https://api.firecrawl.dev/v1/search", {
+    const youtubeSearch = await firecrawlFetch("/search", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,
@@ -354,7 +355,7 @@ async function searchSocialMedia(
     }
     
     // Search for TikTok
-    const tiktokSearch = await fetch("https://api.firecrawl.dev/v1/search", {
+    const tiktokSearch = await firecrawlFetch("/search", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,
@@ -378,7 +379,7 @@ async function searchSocialMedia(
     }
     
     // Search for Pinterest
-    const pinterestSearch = await fetch("https://api.firecrawl.dev/v1/search", {
+    const pinterestSearch = await firecrawlFetch("/search", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,
@@ -458,7 +459,7 @@ async function enrichFromWebsite(
   console.log("Enriching company from:", normalizedUrl);
 
   // Scrape the main page
-  const scrapeResponse = await fetch("https://api.firecrawl.dev/v1/scrape", {
+  const scrapeResponse = await firecrawlFetch("/scrape", {
     method: "POST",
     headers: {
       "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,
@@ -500,7 +501,7 @@ async function enrichFromWebsite(
       
       console.log("Attempting to scrape contact page:", fullContactUrl);
       
-      const contactResponse = await fetch("https://api.firecrawl.dev/v1/scrape", {
+      const contactResponse = await firecrawlFetch("/scrape", {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,
@@ -530,7 +531,7 @@ async function enrichFromWebsite(
     for (const path of commonPaths) {
       try {
         const testUrl = `${baseUrl.origin}${path}`;
-        const testResponse = await fetch("https://api.firecrawl.dev/v1/scrape", {
+        const testResponse = await firecrawlFetch("/scrape", {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,

@@ -28,7 +28,7 @@ export interface WorkspaceBundle {
   status: string;
   purchased_at: string;
   expires_at: string | null;
-  bundle?: MarketplaceBundle;
+  bundle?: MarketplaceBundle | undefined;
 }
 
 export function useMarketplaceBundles() {

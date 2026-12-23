@@ -17,7 +17,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { formatRelativeTime } from "@/lib/formatters";
 import { useEntityMessages, EntityConversation } from "@/hooks/useEntityMessages";
@@ -46,7 +46,7 @@ function ConversationThread({ conversation }: { conversation: EntityConversation
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger asChild>
         <Button variant="ghost" className="w-full h-auto text-left p-3 rounded-lg border hover:bg-muted/50 transition-colors flex items-center gap-3 whitespace-normal">
-          <ChannelIcon className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
+          <ChannelIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-0.5">
               <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0", config.color)}>
@@ -71,7 +71,7 @@ function ConversationThread({ conversation }: { conversation: EntityConversation
             </p>
           </div>
           <ChevronDown className={cn(
-            "h-4 w-4 text-muted-foreground transition-transform flex-shrink-0",
+            "h-4 w-4 text-muted-foreground transition-transform shrink-0",
             isOpen && "rotate-180"
           )} />
         </Button>

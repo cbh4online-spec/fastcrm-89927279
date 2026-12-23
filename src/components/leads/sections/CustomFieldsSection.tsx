@@ -8,7 +8,7 @@ import {
   useSetCustomFieldValue,
   CustomField 
 } from "@/hooks/useCustomFields";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 
 interface CustomFieldsSectionProps {

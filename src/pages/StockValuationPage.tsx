@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -886,8 +886,8 @@ function AdvancedFiltersSheet({
                 value={[costMin, costMax]}
                 onValueChange={(v) => setLocal({
                   ...local,
-                  costMin: v[0] > 0 ? v[0] : null,
-                  costMax: v[1] < bounds.maxCost ? v[1] : null,
+                  costMin: (v[0]! > 0 ? v[0] : null)!,
+                  costMax: (v[1]! < bounds.maxCost ? v[1] : null)!,
                 })}
               />
             </div>
@@ -902,8 +902,8 @@ function AdvancedFiltersSheet({
                 value={[saleMin, saleMax]}
                 onValueChange={(v) => setLocal({
                   ...local,
-                  saleMin: v[0] > 0 ? v[0] : null,
-                  saleMax: v[1] < bounds.maxSale ? v[1] : null,
+                  saleMin: (v[0]! > 0 ? v[0] : null)!,
+                  saleMax: (v[1]! < bounds.maxSale ? v[1] : null)!,
                 })}
               />
             </div>
@@ -969,11 +969,11 @@ function AdvancedFiltersSheet({
 function KpiTile({
   title, value, icon: Icon, hint, loading, valueTone = "default",
 }: {
-  title: string; value: string; icon: any; hint?: string; loading?: boolean;
-  valueTone?: "default" | "danger";
+  title: string; value: string; icon: any; hint?: string | undefined; loading?: boolean | undefined;
+  valueTone?: "default" | "danger" | undefined;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1.5 min-w-0">
           <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">{title}</p>
@@ -995,7 +995,7 @@ function KpiTile({
 // ===== Cabeçalho ordenável =====
 function SortLabel({
   label, active, dir, align = "left",
-}: { label: string; active: boolean; dir: "asc" | "desc"; align?: "left" | "right" }) {
+}: { label: string; active: boolean; dir: "asc" | "desc"; align?: "left" | "right" | undefined }) {
   return (
     <span className={`inline-flex items-center gap-1 ${align === "right" ? "justify-end w-full" : ""}`}>
       {label}
@@ -1005,7 +1005,7 @@ function SortLabel({
 }
 
 // ===== Célula de produto + SKU =====
-function ProductCell({ name, sku, compact = false }: { name: string; sku?: string | null; compact?: boolean }) {
+function ProductCell({ name, sku, compact = false }: { name: string; sku?: string | null | undefined; compact?: boolean | undefined }) {
   const copySku = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -1031,14 +1031,14 @@ function ProductCell({ name, sku, compact = false }: { name: string; sku?: strin
       </a>
       {sku ? (
         <div className="mt-1 flex items-center gap-1 min-w-0">
-          <code className="font-mono text-[11px] text-muted-foreground bg-muted/70 rounded px-1.5 py-0.5 truncate max-w-[220px]" title={sku}>
+          <code className="font-mono text-[11px] text-muted-foreground bg-muted/70 rounded-xs px-1.5 py-0.5 truncate max-w-[220px]" title={sku}>
             {sku}
           </code>
           <button
             type="button"
             onClick={copySku}
             aria-label={`Copiar SKU ${sku}`}
-            className="text-muted-foreground hover:text-foreground shrink-0 rounded p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-muted-foreground hover:text-foreground shrink-0 rounded-xs p-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Copy className="h-3 w-3" />
           </button>

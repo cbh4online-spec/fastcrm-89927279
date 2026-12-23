@@ -95,7 +95,7 @@ function getStatus(score: number, max: number): QualityFactor['status'] {
   return 'poor';
 }
 
-function evaluateTitle(title: string): { factor: QualityFactor; suggestion?: string } {
+function evaluateTitle(title: string): { factor: QualityFactor; suggestion?: string | undefined } {
   const maxScore = 15;
   let score = 0;
   let suggestion: string | undefined;
@@ -126,7 +126,7 @@ function evaluateTitle(title: string): { factor: QualityFactor; suggestion?: str
   };
 }
 
-function evaluateMetaDescription(meta: string | null): { factor: QualityFactor; suggestion?: string } {
+function evaluateMetaDescription(meta: string | null): { factor: QualityFactor; suggestion?: string | undefined } {
   const maxScore = 15;
   let score = 0;
   let suggestion: string | undefined;
@@ -160,7 +160,7 @@ function evaluateMetaDescription(meta: string | null): { factor: QualityFactor; 
   };
 }
 
-function evaluateH1(h1: string | null, title: string): { factor: QualityFactor; suggestion?: string } {
+function evaluateH1(h1: string | null, title: string): { factor: QualityFactor; suggestion?: string | undefined } {
   const maxScore = 10;
   let score = 0;
   let suggestion: string | undefined;
@@ -191,7 +191,7 @@ function evaluateH1(h1: string | null, title: string): { factor: QualityFactor; 
   };
 }
 
-function evaluateContent(content: SEOContent): { factor: QualityFactor; suggestion?: string } {
+function evaluateContent(content: SEOContent): { factor: QualityFactor; suggestion?: string | undefined } {
   const maxScore = 20;
   let score = 0;
   let suggestion: string | undefined;
@@ -249,7 +249,7 @@ function evaluateContent(content: SEOContent): { factor: QualityFactor; suggesti
   };
 }
 
-function evaluateFAQs(faqs?: Array<{ question: string; answer: string }>): { factor: QualityFactor; suggestion?: string } {
+function evaluateFAQs(faqs?: Array<{ question: string; answer: string }>): { factor: QualityFactor; suggestion?: string | undefined } {
   const maxScore = 15;
   let score = 0;
   let suggestion: string | undefined;
@@ -292,7 +292,7 @@ function evaluateFAQs(faqs?: Array<{ question: string; answer: string }>): { fac
   };
 }
 
-function evaluateSchemaMarkup(schema: Record<string, unknown> | null): { factor: QualityFactor; suggestion?: string } {
+function evaluateSchemaMarkup(schema: Record<string, unknown> | null): { factor: QualityFactor; suggestion?: string | undefined } {
   const maxScore = 10;
   let score = 0;
   let suggestion: string | undefined;
@@ -327,7 +327,7 @@ function evaluateSchemaMarkup(schema: Record<string, unknown> | null): { factor:
   };
 }
 
-function evaluateTLDR(tldr: string | null): { factor: QualityFactor; suggestion?: string } {
+function evaluateTLDR(tldr: string | null): { factor: QualityFactor; suggestion?: string | undefined } {
   const maxScore = 10;
   let score = 0;
   let suggestion: string | undefined;
@@ -358,7 +358,7 @@ function evaluateTLDR(tldr: string | null): { factor: QualityFactor; suggestion?
   };
 }
 
-function evaluateCTA(cta?: { type: string; text: string; url: string }): { factor: QualityFactor; suggestion?: string } {
+function evaluateCTA(cta?: { type: string; text: string; url: string }): { factor: QualityFactor; suggestion?: string | undefined } {
   const maxScore = 5;
   let score = 0;
   let suggestion: string | undefined;

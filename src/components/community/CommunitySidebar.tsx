@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 interface CommunitySidebarProps {
   workspaceId: string | undefined;
-  onInviteClick?: () => void;
+  onInviteClick?: (() => void) | undefined;
 }
 
 export function CommunitySidebar({ workspaceId, onInviteClick }: CommunitySidebarProps) {

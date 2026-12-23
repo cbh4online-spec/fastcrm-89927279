@@ -81,30 +81,30 @@ export function useAISuggestionsHistory() {
       const byField: SuggestionStats["byField"] = {};
       suggestions.forEach(s => {
         const fieldKey = s.field_name;
-        if (!byField[fieldKey]) {
-          byField[fieldKey] = { total: 0, accepted: 0, rejected: 0, acceptanceRate: 0, avgConfidence: 0 };
+        if (!byField[fieldKey!]) {
+          byField[fieldKey!] = { total: 0, accepted: 0, rejected: 0, acceptanceRate: 0, avgConfidence: 0 };
         }
-        byField[fieldKey].total++;
-        if (s.status === "accepted") byField[fieldKey].accepted++;
-        if (s.status === "rejected") byField[fieldKey].rejected++;
-        byField[fieldKey].avgConfidence += Number(s.confidence);
+        byField[fieldKey!]!.total++;
+        if (s.status === "accepted") byField[fieldKey!]!.accepted++;
+        if (s.status === "rejected") byField[fieldKey!]!.rejected++;
+        byField[fieldKey!]!.avgConfidence += Number(s.confidence);
       });
 
       Object.keys(byField).forEach(key => {
         const field = byField[key];
-        const reviewed = field.accepted + field.rejected;
-        field.acceptanceRate = reviewed > 0 ? (field.accepted / reviewed) * 100 : 0;
-        field.avgConfidence = field.total > 0 ? field.avgConfidence / field.total : 0;
+        const reviewed = field!.accepted + field!.rejected;
+        field!.acceptanceRate = reviewed > 0 ? (field!.accepted / reviewed) * 100 : 0;
+        field!.avgConfidence = field!.total > 0 ? field!.avgConfidence / field!.total : 0;
       });
 
       const byEntityType: SuggestionStats["byEntityType"] = {};
       suggestions.forEach(s => {
-        if (!byEntityType[s.entity_type]) {
-          byEntityType[s.entity_type] = { total: 0, accepted: 0, rejected: 0 };
+        if (!byEntityType[s.entity_type!]) {
+          byEntityType[s.entity_type!] = { total: 0, accepted: 0, rejected: 0 };
         }
-        byEntityType[s.entity_type].total++;
-        if (s.status === "accepted") byEntityType[s.entity_type].accepted++;
-        if (s.status === "rejected") byEntityType[s.entity_type].rejected++;
+        byEntityType[s.entity_type!]!.total++;
+        if (s.status === "accepted") byEntityType[s.entity_type!]!.accepted++;
+        if (s.status === "rejected") byEntityType[s.entity_type!]!.rejected++;
       });
 
       const byConfidenceRange: SuggestionStats["byConfidenceRange"] = {
@@ -146,7 +146,7 @@ export function useAISuggestionsHistory() {
           status: s.status,
           created_at: s.created_at,
           reviewed_at: s.reviewed_at,
-        })),
+        })) as never,
       };
     },
     enabled: !!currentWorkspace?.id,

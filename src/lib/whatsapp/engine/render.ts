@@ -44,9 +44,9 @@ export interface RenderInput {
   /** Valores conhecidos (podem vir vazios/nulos). */
   values: Record<string, string | null | undefined>;
   /** Fallbacks seguros previamente definidos no playbook. */
-  fallbacks?: Record<string, string>;
+  fallbacks?: Record<string, string> | undefined;
   /** Variáveis obrigatórias declaradas no playbook. */
-  requiredVariables?: string[];
+  requiredVariables?: string[] | undefined;
 }
 
 export interface RenderResult {
@@ -63,7 +63,7 @@ export function detectVariables(body: string): string[] {
   const found = new Set<string>();
   let m: RegExpExecArray | null;
   const re = new RegExp(VARIABLE_REGEX.source, "g");
-  while ((m = re.exec(body))) found.add(m[1]);
+  while ((m = re.exec(body))) found.add(m[1]!);
   return Array.from(found);
 }
 

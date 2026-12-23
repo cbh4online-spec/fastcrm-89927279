@@ -19,7 +19,7 @@ export interface ProposalStep {
   id: string;
   label: string;
   icon: LucideIcon;
-  description?: string;
+  description?: string | undefined;
 }
 
 export const PROPOSAL_STEPS: ProposalStep[] = [
@@ -64,7 +64,7 @@ export const PROPOSAL_STEPS: ProposalStep[] = [
 interface ProposalStepNavigationProps {
   currentStep: number;
   onStepChange: (step: number) => void;
-  completedSteps?: Set<number>;
+  completedSteps?: Set<number> | undefined;
 }
 
 export function ProposalStepNavigation({
@@ -87,7 +87,7 @@ export function ProposalStepNavigation({
             Passo {currentStep + 1} de {PROPOSAL_STEPS.length}
           </span>
           <span className="text-sm text-muted-foreground">
-            {PROPOSAL_STEPS[currentStep].label}
+            {PROPOSAL_STEPS[currentStep]!.label}
           </span>
         </div>
         

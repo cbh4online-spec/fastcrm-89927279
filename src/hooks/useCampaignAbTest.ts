@@ -28,9 +28,9 @@ export interface CampaignAbTest {
 interface AbTestConfig {
   variant_a_subject: string;
   variant_b_subject: string;
-  test_percentage?: number;
-  wait_hours?: number;
-  winner_metric?: string;
+  test_percentage?: number | undefined;
+  wait_hours?: number | undefined;
+  winner_metric?: string | undefined;
 }
 
 export function useCampaignAbTest(campaignId: string | undefined) {
@@ -66,7 +66,7 @@ export function useCampaignAbTest(campaignId: string | undefined) {
         campaign_id: campaignId,
         workspace_id: currentWorkspace.id,
         ...config,
-      }).select().single();
+      } as never).select().single();
       if (error) throw error;
 
       await supabase.from('marketing_campaigns').update({ ab_test_id: data.id }).eq('id', campaignId);

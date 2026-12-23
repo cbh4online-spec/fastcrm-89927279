@@ -11,7 +11,7 @@ function PartnerVisionDetail({ vision }: { vision: any }) {
   const { data: briefings = [] } = useVisionBriefings(vision.id);
   const { data: wins = [] } = useVisionWins(vision.id);
 
-  const activeSprint = sprints.find((s) => s.status === "active");
+  const activeSprint = sprints.find((s: any) => s.status === "active");
   const recentBriefings = briefings.slice(0, 5);
   const recentWins = wins.slice(0, 5);
 
@@ -47,8 +47,8 @@ function PartnerVisionDetail({ vision }: { vision: any }) {
           </CardHeader>
           <CardContent className="pt-0">
             <div className="space-y-2">
-              {recentBriefings.map((b) => (
-                <div key={b.id} className="flex items-center justify-between p-2 rounded bg-muted/30">
+              {recentBriefings.map((b: any) => (
+                <div key={b.id} className="flex items-center justify-between p-2 rounded-xs bg-muted/30">
                   <div>
                     <p className="text-xs font-medium text-foreground">{b.date}</p>
                     <p className="text-[10px] text-muted-foreground">
@@ -75,8 +75,8 @@ function PartnerVisionDetail({ vision }: { vision: any }) {
           </CardHeader>
           <CardContent className="pt-0">
             <div className="space-y-2">
-              {recentWins.map((w) => (
-                <div key={w.id} className="p-2 rounded bg-muted/30">
+              {recentWins.map((w: any) => (
+                <div key={w.id} className="p-2 rounded-xs bg-muted/30">
                   <p className="text-xs font-medium text-foreground">{w.title}</p>
                   <div className="flex items-center gap-2 mt-1">
                     <Badge variant="outline" className="text-[10px]">{w.category || "geral"}</Badge>

@@ -6,7 +6,7 @@ import {
   Calendar, ChevronRight, AlertCircle, 
   CheckCircle2, Clock 
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { format, parseISO, isPast, isToday, isTomorrow, differenceInDays } from "date-fns";
 import { pt } from "date-fns/locale";
 import type { SJProfile } from "@/types/studentJourney";
@@ -15,7 +15,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface WeeklyContactsProps {
   profiles: SJProfile[];
-  maxItems?: number;
+  maxItems?: number | undefined;
 }
 
 export function WeeklyContacts({ profiles, maxItems = 6 }: WeeklyContactsProps) {

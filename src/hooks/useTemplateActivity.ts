@@ -17,8 +17,8 @@ export interface TemplateActivityLog {
   user_id: string;
   channel: string;
   created_at: string;
-  template_version?: number;
-  template_name?: string;
+  template_version?: number | undefined;
+  template_name?: string | undefined;
 }
 
 export function useTemplateActivityLogs(entityType?: string, entityId?: string) {
@@ -69,12 +69,12 @@ export function useLogTemplateActivity() {
       entityType: string;
       entityId: string;
       renderedContent: string;
-      renderedSubject?: string;
+      renderedSubject?: string | undefined;
       variablesUsed: Record<string, string>;
       missingVariables: string[];
       channel: string;
-      templateVersion?: number;
-      templateName?: string;
+      templateVersion?: number | undefined;
+      templateName?: string | undefined;
     }) => {
       if (!currentWorkspace || !user) throw new Error('No workspace or user');
 
@@ -155,9 +155,9 @@ export function useApplyTemplate() {
       entityType: string;
       entityId: string;
       renderedContent: string;
-      renderedSubject?: string;
+      renderedSubject?: string | undefined;
       variablesUsed: Record<string, string>;
-      missingVariables?: string[];
+      missingVariables?: string[] | undefined;
     }) => {
       // Log the activity
       await logActivity.mutateAsync({

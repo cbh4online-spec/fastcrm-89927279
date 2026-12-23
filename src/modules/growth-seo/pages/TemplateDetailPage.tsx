@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { useEffect, useRef } from 'react';
 import { SEOPublicLayout } from '../components/layout/SEOPublicLayout';
 import { SEOHead, generateBreadcrumbs } from '../components/seo/SEOHead';
@@ -170,7 +170,7 @@ export default function TemplateDetailPage() {
                     <Card key={index}>
                       <CardContent className="pt-4">
                         <div className="flex gap-4">
-                          <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                          <CheckCircle className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
                           <div>
                             <p className="font-medium">{example.title}</p>
                             {example.description && (

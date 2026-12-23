@@ -7,10 +7,10 @@ import { toast } from "sonner";
 interface EntityOption {
   id: string;
   name: string;
-  email?: string | null;
-  phone?: string | null;
-  company?: string | null;
-  website?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  company?: string | null | undefined;
+  website?: string | null | undefined;
 }
 
 interface OpportunityAssociationsSectionProps {
@@ -19,9 +19,9 @@ interface OpportunityAssociationsSectionProps {
   contacts: EntityOption[];
   companies: EntityOption[];
   onUpdate: (updates: { id: string } & Record<string, unknown>) => Promise<void>;
-  isLoadingLeads?: boolean;
-  isLoadingContacts?: boolean;
-  isLoadingCompanies?: boolean;
+  isLoadingLeads?: boolean | undefined;
+  isLoadingContacts?: boolean | undefined;
+  isLoadingCompanies?: boolean | undefined;
 }
 
 export function OpportunityAssociationsSection({

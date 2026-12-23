@@ -181,7 +181,7 @@ export default function SystemHealthPage() {
                         )}
                       </div>
                       {mod.last_error && (
-                        <div className="flex items-start gap-1.5 p-2 rounded bg-destructive/5 text-destructive">
+                        <div className="flex items-start gap-1.5 p-2 rounded-xs bg-destructive/5 text-destructive">
                           <AlertTriangle className="h-3 w-3 mt-0.5 shrink-0" />
                           <span className="line-clamp-2">{mod.last_error}</span>
                         </div>
@@ -287,7 +287,7 @@ export default function SystemHealthPage() {
                       {isExpanded && runFailures.length > 0 && (
                         <div className="mt-3 space-y-1.5 pl-7">
                           {runFailures.map((f) => (
-                            <div key={f.id} className="flex items-start gap-2 text-xs p-2 rounded bg-destructive/5">
+                            <div key={f.id} className="flex items-start gap-2 text-xs p-2 rounded-xs bg-destructive/5">
                               <XCircle className="h-3 w-3 text-destructive mt-0.5 shrink-0" />
                               <div>
                                 <span className="font-medium">{f.module_id}</span>

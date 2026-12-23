@@ -62,7 +62,7 @@ export function useSubmitReview() {
       listing_id: string;
       seller_id: string;
       rating: number;
-      comment?: string;
+      comment?: string | undefined;
     }) => {
       if (!user) throw new Error("Não autenticado");
       const { data: review, error } = await supabase.from("c2c_reviews").insert({

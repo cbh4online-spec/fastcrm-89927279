@@ -19,7 +19,7 @@ export interface PartnerCatalogVariant {
   pack_size: number | null;
   images: string[] | null;
   /** Preenchido em runtime depois de calcular o preço por variante via RPC. */
-  pricing?: ComputedPartnerPrice;
+  pricing?: ComputedPartnerPrice | undefined;
 }
 
 export interface PartnerCatalogProduct {
@@ -46,15 +46,15 @@ export interface PartnerCatalogProduct {
   variant_display_mode: "grouped" | "separate";
   /** Quando o produto é pai e a categoria está em modo grouped, traz aqui as variantes. */
   variants: PartnerCatalogVariant[];
-  pricing?: ComputedPartnerPrice;
+  pricing?: ComputedPartnerPrice | undefined;
 }
 
 interface UsePartnerCatalogOptions {
   workspaceId: string | undefined;
   partnerAccountId: string | undefined;
-  search?: string;
-  category?: string;
-  brand?: string;
+  search?: string | undefined;
+  category?: string | undefined;
+  brand?: string | undefined;
 }
 
 /**

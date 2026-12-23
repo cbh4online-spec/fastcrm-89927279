@@ -129,7 +129,7 @@ export function useCreateCustomDomain() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { domain: string; subdomain?: string; root_domain?: string }) => {
+    mutationFn: async (input: { domain: string; subdomain?: string | undefined; root_domain?: string | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data, error } = await supabase
         .from("custom_domains")
@@ -182,7 +182,7 @@ export interface AIFunnelSession {
 export function useCreateCaptureType() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { key: string; label: string; description?: string; icon?: string }) => {
+    mutationFn: async (input: { key: string; label: string; description?: string | undefined; icon?: string | undefined }) => {
       const { data, error } = await supabase
         .from("capture_types")
         .insert(input)
@@ -258,7 +258,7 @@ export function useCreateAIFunnelSession() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { mode: string; user_prompt?: string }) => {
+    mutationFn: async (input: { mode: string; user_prompt?: string | undefined }) => {
       const { data: user } = await supabase.auth.getUser();
       if (!user.user || !currentWorkspace?.id) throw new Error("Não autenticado");
       const { data, error } = await supabase

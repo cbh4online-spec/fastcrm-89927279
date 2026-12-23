@@ -16,25 +16,25 @@ export interface FormFieldConfig {
   label: string;
   type: "text" | "email" | "phone" | "select" | "textarea" | "checkbox" | "radio" | "hidden" | "consent" | "marketing_opt_in";
   required: boolean;
-  placeholder?: string;
-  options?: string[];
+  placeholder?: string | undefined;
+  options?: string[] | undefined;
 }
 
 interface FunnelStepFormProps {
   fields: FormFieldConfig[];
-  ctaText?: string;
-  ctaColor?: string;
-  consentRequired?: boolean;
-  consentText?: string;
-  privacyPolicyUrl?: string;
-  marketingOptInEnabled?: boolean;
-  marketingOptInLabel?: string;
+  ctaText?: string | undefined;
+  ctaColor?: string | undefined;
+  consentRequired?: boolean | undefined;
+  consentText?: string | undefined;
+  privacyPolicyUrl?: string | undefined;
+  marketingOptInEnabled?: boolean | undefined;
+  marketingOptInLabel?: string | undefined;
   onSubmit: (data: Record<string, unknown>) => Promise<void>;
-  onFormStarted?: () => void;
-  onFieldFocus?: (fieldName: string, fieldOrder: number) => void;
-  onFieldBlur?: (fieldName: string, fieldOrder: number, timeMs: number) => void;
-  onFormAbandon?: (lastField: string) => void;
-  submitted?: boolean;
+  onFormStarted?: (() => void) | undefined;
+  onFieldFocus?: ((fieldName: string, fieldOrder: number) => void) | undefined;
+  onFieldBlur?: ((fieldName: string, fieldOrder: number, timeMs: number) => void) | undefined;
+  onFormAbandon?: ((lastField: string) => void) | undefined;
+  submitted?: boolean | undefined;
 }
 
 function buildSchema(fields: FormFieldConfig[], consentRequired?: boolean) {
@@ -151,8 +151,8 @@ export function FunnelStepForm({
 
   const doSubmit = async (data: Record<string, unknown>) => {
     // Check honeypot
-    if (data.__hp) return;
-    delete data.__hp;
+    if (data["__hp"]) return;
+    delete data["__hp"];
 
     try {
       formSubmittedRef.current = true;

@@ -60,12 +60,12 @@ export function monthKey(date = new Date()): string {
 
 export function shiftMonth(key: string, delta: number): string {
   const [y, m] = key.split("-").map(Number);
-  return monthKey(new Date(y, m - 1 + delta, 1));
+  return monthKey(new Date(y!, m! - 1 + delta, 1));
 }
 
 export function monthLabel(key: string): string {
   const [y, m] = key.split("-").map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString("pt-PT", { month: "long", year: "numeric" });
+  return new Date(y!, m! - 1, 1).toLocaleDateString("pt-PT", { month: "long", year: "numeric" });
 }
 
 const toNumber = (value: unknown): number => (typeof value === "number" ? value : Number(value ?? 0) || 0);
@@ -77,26 +77,26 @@ export function parseAdsRows(value: unknown): AdsResultRow[] {
   return rows
     .filter((row): row is Record<string, unknown> => !!row && typeof row === "object" && typeof (row as { label?: unknown }).label === "string")
     .map((row) => ({
-      label: row.label as string,
-      spend: toNumber(row.spend),
-      spend_auto: toNumber(row.spend_auto),
-      spend_manual: toNumber(row.spend_manual),
-      meta_leads: toNumber(row.meta_leads),
-      leads: toNumber(row.leads),
-      contacted: toNumber(row.contacted),
-      waiting_24h: toNumber(row.waiting_24h),
-      unopened: toNumber(row.unopened),
-      median_response_min: row.median_response_min == null ? null : toNumber(row.median_response_min),
-      hot: toNumber(row.hot),
-      warm: toNumber(row.warm),
-      cold: toNumber(row.cold),
-      negotiating: toNumber(row.negotiating),
-      won: toNumber(row.won),
-      lost: toNumber(row.lost),
-      revenue: toNumber(row.revenue),
-      cost_per_lead: row.cost_per_lead == null ? null : toNumber(row.cost_per_lead),
-      cost_per_sale: row.cost_per_sale == null ? null : toNumber(row.cost_per_sale),
-      roas: row.roas == null ? null : toNumber(row.roas),
+      label: row["label"] as string,
+      spend: toNumber(row["spend"]),
+      spend_auto: toNumber(row["spend_auto"]),
+      spend_manual: toNumber(row["spend_manual"]),
+      meta_leads: toNumber(row["meta_leads"]),
+      leads: toNumber(row["leads"]),
+      contacted: toNumber(row["contacted"]),
+      waiting_24h: toNumber(row["waiting_24h"]),
+      unopened: toNumber(row["unopened"]),
+      median_response_min: row["median_response_min"] == null ? null : toNumber(row["median_response_min"]),
+      hot: toNumber(row["hot"]),
+      warm: toNumber(row["warm"]),
+      cold: toNumber(row["cold"]),
+      negotiating: toNumber(row["negotiating"]),
+      won: toNumber(row["won"]),
+      lost: toNumber(row["lost"]),
+      revenue: toNumber(row["revenue"]),
+      cost_per_lead: row["cost_per_lead"] == null ? null : toNumber(row["cost_per_lead"]),
+      cost_per_sale: row["cost_per_sale"] == null ? null : toNumber(row["cost_per_sale"]),
+      roas: row["roas"] == null ? null : toNumber(row["roas"]),
     }));
 }
 

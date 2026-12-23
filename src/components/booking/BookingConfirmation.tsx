@@ -13,13 +13,13 @@ interface Props {
   selectedSlot: string;
   durationMinutes: number;
   brandColor: string;
-  meetingUrl?: string | null;
+  meetingUrl?: string | null | undefined;
 }
 
 function generateGoogleCalendarUrl(title: string, date: Date, time: string, durationMin: number) {
   const [h, m] = time.split(':').map(Number);
   const start = new Date(date);
-  start.setHours(h, m, 0, 0);
+  start.setHours(h!, m, 0, 0);
   const end = new Date(start.getTime() + durationMin * 60000);
   const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${fmt(start)}/${fmt(end)}`;
@@ -28,7 +28,7 @@ function generateGoogleCalendarUrl(title: string, date: Date, time: string, dura
 function generateOutlookUrl(title: string, date: Date, time: string, durationMin: number) {
   const [h, m] = time.split(':').map(Number);
   const start = new Date(date);
-  start.setHours(h, m, 0, 0);
+  start.setHours(h!, m, 0, 0);
   const end = new Date(start.getTime() + durationMin * 60000);
   return `https://outlook.live.com/calendar/0/deeplink/compose?subject=${encodeURIComponent(title)}&startdt=${start.toISOString()}&enddt=${end.toISOString()}`;
 }

@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecuritySite } from "@/hooks/security/useSecuritySites";
@@ -99,7 +99,7 @@ export default function SecuritySiteDetailPage() {
                   {systems.map((sys: any) => (
                     <div
                       key={sys.id}
-                      className="flex items-center justify-between p-2 rounded border cursor-pointer hover:bg-muted/50"
+                      className="flex items-center justify-between p-2 rounded-xs border cursor-pointer hover:bg-muted/50"
                       onClick={() => navigate(`/dashboard/security/systems/${sys.id}`)}
                     >
                       <div>

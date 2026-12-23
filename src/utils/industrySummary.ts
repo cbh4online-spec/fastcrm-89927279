@@ -6,7 +6,7 @@ export function generateIndustrySummary(caeDescription: string | null | undefine
   if (!caeDescription) return '';
   
   // Get the first activity (before the first ";" or line break)
-  const firstActivity = caeDescription.split(/[;\n]/)[0].trim();
+  const firstActivity = caeDescription.split(/[;\n]/)[0]!.trim();
   
   // Remove the CAE code prefix if present (e.g., "79110 - Agências de viagens" -> "Agências de viagens")
   const withoutCode = firstActivity.replace(/^\d+\s*[-–]\s*/, '').trim();

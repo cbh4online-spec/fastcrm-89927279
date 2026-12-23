@@ -3,16 +3,16 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2, Sparkles, Lock } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { useTracking } from '../../../hooks/useTracking';
 
 interface ToolWidgetProps {
   toolId: string;
   toolName: string;
-  placeholder?: string;
-  maxInputLength?: number;
-  showPreview?: boolean;
-  className?: string;
+  placeholder?: string | undefined;
+  maxInputLength?: number | undefined;
+  showPreview?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function ToolWidget({ 
@@ -109,7 +109,7 @@ export function ToolWidget({
             </div>
             <p className="text-sm">{result}</p>
             
-            <div className="mt-4 p-3 bg-background rounded border border-dashed flex items-center gap-3">
+            <div className="mt-4 p-3 bg-background rounded-xs border border-dashed flex items-center gap-3">
               <Lock className="w-4 h-4 text-muted-foreground shrink-0" />
               <div className="flex-1">
                 <p className="text-sm font-medium">Quer o resultado completo?</p>

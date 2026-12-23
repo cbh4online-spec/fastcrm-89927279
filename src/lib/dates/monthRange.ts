@@ -11,7 +11,7 @@ const MONTHS_PT = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho"
 export function periodLabel(from?: string, to?: string): string {
   if (from && to) {
     const [y, m] = from.split("-").map(Number);
-    if (from.endsWith("-01") && monthRange(y, m).to === to) return `${MONTHS_PT[m - 1]} ${y}`;
+    if (from.endsWith("-01") && monthRange(y!, m!).to === to) return `${MONTHS_PT[m! - 1]} ${y}`;
   }
   const fmt = (d: string) => d.split("-").reverse().join("/");
   if (from && to) return `${fmt(from)} – ${fmt(to)}`;

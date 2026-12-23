@@ -21,14 +21,14 @@ const VIEW_DOT_COLORS = [
 function hashColor(name: string): string {
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  return VIEW_DOT_COLORS[Math.abs(hash) % VIEW_DOT_COLORS.length];
+  return VIEW_DOT_COLORS[Math.abs(hash) % VIEW_DOT_COLORS.length]!;
 }
 
 interface DealViewSelectorDropdownProps {
   activeViewId: string | null;
   onSelectView: (view: SavedView | null) => void;
   onCreateView: () => void;
-  onRenameView?: (view: SavedView) => void;
+  onRenameView?: ((view: SavedView) => void) | undefined;
 }
 
 export function DealViewSelectorDropdown({ activeViewId, onSelectView, onCreateView, onRenameView }: DealViewSelectorDropdownProps) {
@@ -76,7 +76,7 @@ export function DealViewSelectorDropdown({ activeViewId, onSelectView, onCreateV
                   !activeViewId && "bg-accent"
                 )}
               >
-                <LayoutGrid className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                <LayoutGrid className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                 <span className="flex-1 text-sm">{t("sidebarAllDeals")}</span>
               </CommandItem>
 
@@ -91,15 +91,15 @@ export function DealViewSelectorDropdown({ activeViewId, onSelectView, onCreateV
                   )}
                 >
                   {view.icon ? (
-                    <span className="flex-shrink-0 text-sm">{view.icon}</span>
+                    <span className="shrink-0 text-sm">{view.icon}</span>
                   ) : (
-                    <div className={cn("w-2.5 h-2.5 rounded-full flex-shrink-0", hashColor(view.name))} />
+                    <div className={cn("w-2.5 h-2.5 rounded-full shrink-0", hashColor(view.name))} />
                   )}
                   <span className="flex-1 text-sm truncate">{view.name}</span>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <button
-                        className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-muted rounded transition-opacity"
+                        className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-muted rounded-xs transition-opacity"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground" />

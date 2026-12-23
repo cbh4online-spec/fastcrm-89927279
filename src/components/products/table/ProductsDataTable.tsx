@@ -59,12 +59,12 @@ interface ProductsDataTableProps {
   getBillingTypeLabel: (code: string) => string;
   formatCurrency: (value: number, currency?: string) => string;
   toggleStorePublished: { mutate: (args: { id: string; published: boolean }) => void };
-  onInlinePriceUpdate?: (id: string, field: string, value: string | number | null) => void;
+  onInlinePriceUpdate?: ((id: string, field: string, value: string | number | null) => void) | undefined;
   /** True when search/filters are active but returned 0 results */
-  isFilteredEmpty?: boolean;
-  onClearFilters?: () => void;
-  pricingRules?: import("@/hooks/useProductPricingIntelligence").PricingRule[];
-  productTypesConfig?: { code: string; label: string; is_active?: boolean }[];
+  isFilteredEmpty?: boolean | undefined;
+  onClearFilters?: (() => void) | undefined;
+  pricingRules?: import("@/hooks/useProductPricingIntelligence").PricingRule[] | undefined;
+  productTypesConfig?: { code: string; label: string; is_active?: boolean | undefined }[] | undefined;
 }
 
 function RenderProductCell({
@@ -92,16 +92,16 @@ function RenderProductCell({
           className="flex items-center gap-2 font-medium text-left hover:text-primary hover:underline transition-colors"
         >
           {(product.images?.[0] || (product as any).product_images?.[0]?.url) ? (
-            <img src={product.images?.[0] || (product as any).product_images?.[0]?.url} alt={product.name} className="w-8 h-8 rounded object-cover flex-shrink-0" />
+            <img src={product.images?.[0] || (product as any).product_images?.[0]?.url} alt={product.name} className="w-8 h-8 rounded-xs object-cover shrink-0" />
           ) : (
-            <div className="w-8 h-8 rounded bg-muted flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-xs bg-muted flex items-center justify-center shrink-0">
               <ImageOff className="h-3.5 w-3.5 text-muted-foreground" />
             </div>
           )}
           <span className="truncate">{product.name}</span>
-          {hasNoPrice && <span className="flex-shrink-0 w-2 h-2 rounded-full bg-destructive" title="Sem preço definido" />}
-          {hasNegativeMargin && <span className="flex-shrink-0" title="Margem negativa"><TrendingDown className="h-3 w-3 text-destructive" /></span>}
-          {hasLowMargin && !hasNegativeMargin && <span className="flex-shrink-0 w-2 h-2 rounded-full bg-warning" title="Margem baixa (<15%)" />}
+          {hasNoPrice && <span className="shrink-0 w-2 h-2 rounded-full bg-destructive" title="Sem preço definido" />}
+          {hasNegativeMargin && <span className="shrink-0" title="Margem negativa"><TrendingDown className="h-3 w-3 text-destructive" /></span>}
+          {hasLowMargin && !hasNegativeMargin && <span className="shrink-0 w-2 h-2 rounded-full bg-warning" title="Margem baixa (<15%)" />}
         </button>
       );
     }
@@ -555,7 +555,7 @@ export function ProductsDataTable({
                         const product = products[virtualRow.index];
                         return (
                           <div
-                            key={product.id}
+                            key={product!.id}
                             data-index={virtualRow.index}
                             ref={virtualizer.measureElement}
                             className="group/row flex items-center border-b border-border hover:bg-muted/50 transition-colors"
@@ -570,32 +570,32 @@ export function ProductsDataTable({
                               isolation: "isolate",
                             }}
                           >
-                            <div className="flex items-center px-4 flex-shrink-0" style={{ width: 50, minWidth: 50 }}>
+                            <div className="flex items-center px-4 shrink-0" style={{ width: 50, minWidth: 50 }}>
                               <Checkbox
-                                checked={selectedIds.includes(product.id)}
-                                onCheckedChange={(checked) => onSelectOne(product.id, checked as boolean)}
-                                aria-label={`Selecionar ${product.name}`}
+                                checked={selectedIds.includes(product!.id)}
+                                onCheckedChange={(checked) => onSelectOne(product!.id, checked as boolean)}
+                                aria-label={`Selecionar ${product!.name}`}
                               />
                             </div>
                             {visibleCols.map((colId) => {
                               const w = colWidths.getWidth(colId);
-                              const tooltipText = getCellTooltipText(product, colId, helpers);
+                              const tooltipText = getCellTooltipText(product!, colId, helpers);
                               return (
                                 <div
                                   key={colId}
                                   data-col-id={colId}
-                                  className="flex items-center px-4 text-sm flex-shrink-0 min-w-0"
+                                  className="flex items-center px-4 text-sm shrink-0 min-w-0"
                                   style={{ width: w, minWidth: w, maxWidth: w }}
                                   title={tooltipText || undefined}
                                 >
                                   <div className="min-w-0 w-full overflow-hidden text-ellipsis whitespace-nowrap [&>*]:max-w-full [&>*]:truncate">
-                                    <RenderProductCell product={product} columnId={colId} helpers={helpers} />
+                                    <RenderProductCell product={product!} columnId={colId} helpers={helpers} />
                                   </div>
                                 </div>
                               );
                             })}
                             <div
-                              className="sticky right-0 ml-auto flex items-center justify-center bg-background group-hover/row:bg-muted/50 border-l border-border shadow-[-4px_0_8px_-4px_hsl(var(--foreground)/0.12)] flex-shrink-0 transition-colors"
+                              className="sticky right-0 ml-auto flex items-center justify-center bg-background group-hover/row:bg-muted/50 border-l border-border shadow-[-4px_0_8px_-4px_hsl(var(--foreground)/0.12)] shrink-0 transition-colors"
                               style={{ width: 56, minWidth: 56, maxWidth: 56, height: ROW_HEIGHT, zIndex: 20 }}
                             >
                               <DropdownMenu>
@@ -603,28 +603,28 @@ export function ProductsDataTable({
                                   <Button
                                     variant="ghost"
                                     size="icon"
-                                    aria-label={`Ações para ${product.name}`}
+                                    aria-label={`Ações para ${product!.name}`}
                                     className="h-8 w-8 rounded-md hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[state=open]:bg-accent data-[state=open]:text-accent-foreground"
                                   >
                                     <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="w-48">
-                                  <DropdownMenuItem onClick={() => onOpenDetail(product)}>
+                                  <DropdownMenuItem onClick={() => onOpenDetail(product!)}>
                                     <Eye className="h-4 w-4 mr-2" aria-hidden="true" /> Ver detalhes
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => onEdit(product)}>
+                                  <DropdownMenuItem onClick={() => onEdit(product!)}>
                                     <Edit className="h-4 w-4 mr-2" aria-hidden="true" /> Editar
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => onArchive(product)}>
-                                    {product.status === "active" ? (
+                                  <DropdownMenuItem onClick={() => onArchive(product!)}>
+                                    {product!.status === "active" ? (
                                       <><Archive className="h-4 w-4 mr-2" aria-hidden="true" /> Arquivar</>
                                     ) : (
                                       <><RotateCcw className="h-4 w-4 mr-2" aria-hidden="true" /> Reativar</>
                                     )}
                                   </DropdownMenuItem>
                                   <DropdownMenuSeparator />
-                                  <DropdownMenuItem onClick={() => onDelete(product)} className="text-destructive focus:text-destructive">
+                                  <DropdownMenuItem onClick={() => onDelete(product!)} className="text-destructive focus:text-destructive">
                                     <Trash2 className="h-4 w-4 mr-2" aria-hidden="true" /> Eliminar
                                   </DropdownMenuItem>
                                 </DropdownMenuContent>

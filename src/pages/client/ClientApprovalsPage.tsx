@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { useClientPermissions } from "@/hooks/client-portal/useClientPermissions";
 import { useClientApprovals, ApprovalRequest } from "@/hooks/client-portal/useClientApprovals";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -111,20 +111,20 @@ export default function ClientApprovalsPage() {
               <div className="grid gap-3">
                 {filtered.map((req) => {
                   const statusCfg = STATUS_CONFIG[req.status];
-                  const StatusIcon = statusCfg.icon;
+                  const StatusIcon = statusCfg!.icon;
 
                   return (
                     <Card key={req.id} className="hover:shadow-md transition-shadow">
                       <CardContent className="flex items-center justify-between py-4">
                         <div className="flex items-center gap-4 flex-1">
-                          <div className={`h-10 w-10 rounded-full flex items-center justify-center ${statusCfg.className}`}>
+                          <div className={`h-10 w-10 rounded-full flex items-center justify-center ${statusCfg!.className}`}>
                             <StatusIcon className="h-5 w-5" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
                               <p className="font-medium">{TYPE_LABELS[req.approval_type] || req.approval_type}</p>
-                              <Badge variant="outline" className={statusCfg.className}>
-                                {statusCfg.label}
+                              <Badge variant="outline" className={statusCfg!.className}>
+                                {statusCfg!.label}
                               </Badge>
                             </div>
                             <p className="text-sm text-muted-foreground">

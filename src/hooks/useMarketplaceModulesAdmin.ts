@@ -22,9 +22,9 @@ export interface MarketplaceModuleAdmin {
 }
 
 export interface ModulePricing {
-  base_price?: number;
-  trial_days?: number;
-  currency?: string;
+  base_price?: number | undefined;
+  trial_days?: number | undefined;
+  currency?: string | undefined;
   [key: string]: unknown;
 }
 
@@ -56,7 +56,7 @@ export function useMarketplaceModulesAdmin() {
     mutationFn: async ({ id, ...updates }: { id: string } & Record<string, unknown>) => {
       const { error } = await supabase
         .from("marketplace_modules")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id);
 
       if (error) throw error;

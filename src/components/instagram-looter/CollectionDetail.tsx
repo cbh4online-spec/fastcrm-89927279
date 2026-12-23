@@ -50,7 +50,7 @@ interface CollectionDetailProps {
     created_at: string;
   };
   onBack: () => void;
-  onProfileSelect?: (profile: any) => void;
+  onProfileSelect?: ((profile: any) => void) | undefined;
 }
 
 interface CollectionItem {
@@ -71,7 +71,7 @@ interface CollectionItem {
     media_count: number | null;
     is_verified: boolean | null;
     biography: string | null;
-  } | null;
+  } | null | undefined;
   media?: {
     id: string;
     media_type: string | null;
@@ -79,7 +79,7 @@ interface CollectionItem {
     thumbnail_url: string | null;
     likes_count: number | null;
     comments_count: number | null;
-  } | null;
+  } | null | undefined;
 }
 
 export function CollectionDetail({ collection, onBack, onProfileSelect }: CollectionDetailProps) {
@@ -283,7 +283,7 @@ export function CollectionDetail({ collection, onBack, onProfileSelect }: Collec
                             </div>
 
                             {item.notes && (
-                              <div className="mt-2 p-2 bg-muted/50 rounded text-xs">
+                              <div className="mt-2 p-2 bg-muted/50 rounded-xs text-xs">
                                 <StickyNote className="h-3 w-3 inline mr-1" />
                                 {item.notes}
                               </div>
@@ -325,7 +325,7 @@ export function CollectionDetail({ collection, onBack, onProfileSelect }: Collec
                         </div>
                       ) : item.item_type === "media" && item.media ? (
                         <div className="flex items-start gap-4">
-                          <div className="w-20 h-20 bg-muted rounded overflow-hidden flex-shrink-0">
+                          <div className="w-20 h-20 bg-muted rounded-xs overflow-hidden shrink-0">
                             {item.media.thumbnail_url ? (
                               <img 
                                 src={item.media.thumbnail_url} 
@@ -359,7 +359,7 @@ export function CollectionDetail({ collection, onBack, onProfileSelect }: Collec
                             </div>
 
                             {item.notes && (
-                              <div className="mt-2 p-2 bg-muted/50 rounded text-xs">
+                              <div className="mt-2 p-2 bg-muted/50 rounded-xs text-xs">
                                 <StickyNote className="h-3 w-3 inline mr-1" />
                                 {item.notes}
                               </div>

@@ -152,9 +152,9 @@ export function LandingPagesList() {
                 </p>
                 {kpis?.[vertical.slug] && (
                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{kpis[vertical.slug].views}</span>
-                    <span className="flex items-center gap-1"><FileText className="h-3 w-3" />{kpis[vertical.slug].submissions}</span>
-                    <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" />{kpis[vertical.slug].conversionRate.toFixed(1)}%</span>
+                    <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{kpis[vertical.slug]!.views}</span>
+                    <span className="flex items-center gap-1"><FileText className="h-3 w-3" />{kpis[vertical.slug]!.submissions}</span>
+                    <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" />{kpis[vertical.slug]!.conversionRate.toFixed(1)}%</span>
                   </div>
                 )}
                 <div className="flex items-center gap-2">
@@ -215,9 +215,9 @@ export function LandingPagesList() {
                 </p>
                 {kpis?.[tpl.slug] && (
                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{kpis[tpl.slug].views}</span>
-                    <span className="flex items-center gap-1"><FileText className="h-3 w-3" />{kpis[tpl.slug].submissions}</span>
-                    <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" />{kpis[tpl.slug].conversionRate.toFixed(1)}%</span>
+                    <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{kpis[tpl.slug]!.views}</span>
+                    <span className="flex items-center gap-1"><FileText className="h-3 w-3" />{kpis[tpl.slug]!.submissions}</span>
+                    <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" />{kpis[tpl.slug]!.conversionRate.toFixed(1)}%</span>
                   </div>
                 )}
                 <div className="flex items-center gap-2">
@@ -286,8 +286,8 @@ export function LandingPagesList() {
             <Card key={i} className="animate-pulse">
               <CardHeader className="h-24 bg-muted" />
               <CardContent className="space-y-2 pt-4">
-                <div className="h-4 bg-muted rounded w-3/4" />
-                <div className="h-3 bg-muted rounded w-1/2" />
+                <div className="h-4 bg-muted rounded-xs w-3/4" />
+                <div className="h-3 bg-muted rounded-xs w-1/2" />
               </CardContent>
             </Card>
           ))}

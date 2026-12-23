@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { 
   Users, 
   Target, 
@@ -18,8 +18,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 interface CoreKPIGridProps {
   kpis: CoreKPIs | null;
-  isLoading?: boolean;
-  compact?: boolean;
+  isLoading?: boolean | undefined;
+  compact?: boolean | undefined;
 }
 
 interface KPIConfig {
@@ -27,12 +27,12 @@ interface KPIConfig {
   label: string;
   value: number;
   format: "number" | "currency" | "percentage" | "time" | "days";
-  trend?: TrendDirection;
+  trend?: TrendDirection | undefined;
   icon: React.ReactNode;
   description: string;
-  route?: string;
+  route?: string | undefined;
   category: "leads" | "opportunities" | "efficiency";
-  highlight?: boolean;
+  highlight?: boolean | undefined;
 }
 
 export function CoreKPIGrid({ kpis, isLoading, compact }: CoreKPIGridProps) {

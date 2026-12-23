@@ -18,7 +18,7 @@ interface CategoryOption {
   id: FlowCategory;
   label: string;
   description: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string | undefined }>;
   suggestedName: string;
   suggestedChannels: string[];
   suggestedGoal: string;
@@ -99,11 +99,11 @@ const STEPS_CONFIG = [
 
 export interface WizardResult {
   name: string;
-  description?: string;
-  goalType?: string;
-  personaId?: string;
-  knowledgeBaseIds?: string[];
-  triggerChannels?: string[];
+  description?: string | undefined;
+  goalType?: string | undefined;
+  personaId?: string | undefined;
+  knowledgeBaseIds?: string[] | undefined;
+  triggerChannels?: string[] | undefined;
 }
 
 interface FlowWizardStepsProps {
@@ -174,7 +174,7 @@ export function FlowWizardSteps({ personas, knowledgeBases, onComplete, onCancel
             </span>
             {i < STEPS_CONFIG.length - 1 && (
               <div className={cn(
-                "flex-1 h-0.5 mx-2 rounded",
+                "flex-1 h-0.5 mx-2 rounded-xs",
                 step > s.number ? "bg-primary" : "bg-muted"
               )} />
             )}

@@ -18,9 +18,9 @@ import { cn } from '@/lib/utils';
 
 interface TopCustomersCardProps {
   customers: TopCustomer[];
-  isLoading?: boolean;
-  onViewCustomer?: (customerId: string) => void;
-  onContactCustomer?: (customerId: string, method: 'email' | 'phone') => void;
+  isLoading?: boolean | undefined;
+  onViewCustomer?: ((customerId: string) => void) | undefined;
+  onContactCustomer?: ((customerId: string, method: 'email' | 'phone') => void) | undefined;
 }
 
 export function TopCustomersCard({ 
@@ -44,10 +44,10 @@ export function TopCustomersCard({
               <div key={i} className="flex items-center gap-3 animate-pulse">
                 <div className="w-8 h-8 rounded-full bg-muted" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-4 w-32 bg-muted rounded" />
-                  <div className="h-3 w-24 bg-muted rounded" />
+                  <div className="h-4 w-32 bg-muted rounded-xs" />
+                  <div className="h-3 w-24 bg-muted rounded-xs" />
                 </div>
-                <div className="h-4 w-20 bg-muted rounded" />
+                <div className="h-4 w-20 bg-muted rounded-xs" />
               </div>
             ))}
           </div>

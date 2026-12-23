@@ -74,12 +74,12 @@ export interface ProviderRuntimeConfig {
   providerName: VoiceProviderName;
   providerInstanceId: string;
   workspaceId: string;
-  baseUrl?: string | null;
-  accountId?: string | null;
-  apiKey?: string | null;
-  apiToken?: string | null;
-  authType?: string | null;
-  webhookToken?: string | null;
+  baseUrl?: string | null | undefined;
+  accountId?: string | null | undefined;
+  apiKey?: string | null | undefined;
+  apiToken?: string | null | undefined;
+  authType?: string | null | undefined;
+  webhookToken?: string | null | undefined;
   defaultCountry: string;
   defaultCountryCode: string;
   defaultCurrency: string;
@@ -91,66 +91,66 @@ export interface ClickToCallInput {
   workspaceId: string;
   fromNumber: string;
   toNumber: string;
-  contactId?: string | null;
-  record?: boolean;
-  context?: Record<string, unknown>;
+  contactId?: string | null | undefined;
+  record?: boolean | undefined;
+  context?: Record<string, unknown> | undefined;
 }
 
 export interface ClickToCallResult {
   success: boolean;
-  providerCallId?: string;
+  providerCallId?: string | undefined;
   status: CallStatus;
-  durationSeconds?: number;
-  startedAt?: string;
-  endedAt?: string;
-  message?: string;
-  isMock?: boolean;
+  durationSeconds?: number | undefined;
+  startedAt?: string | undefined;
+  endedAt?: string | undefined;
+  message?: string | undefined;
+  isMock?: boolean | undefined;
   raw?: unknown;
 }
 
 export interface NormalizedCallEvent {
   providerCallId: string;
-  parentProviderCallId?: string;
+  parentProviderCallId?: string | undefined;
   eventType: CallEventType;
   direction: CallDirection;
   status: CallStatus;
-  fromNumber?: string;
-  toNumber?: string;
-  startedAt?: string;
-  answeredAt?: string;
-  endedAt?: string;
-  durationSeconds?: number;
-  ringDurationSeconds?: number;
-  recordingUrl?: string;
-  recordingProviderId?: string;
-  recordingDurationSeconds?: number;
-  providerRawStatus?: string;
+  fromNumber?: string | undefined;
+  toNumber?: string | undefined;
+  startedAt?: string | undefined;
+  answeredAt?: string | undefined;
+  endedAt?: string | undefined;
+  durationSeconds?: number | undefined;
+  ringDurationSeconds?: number | undefined;
+  recordingUrl?: string | undefined;
+  recordingProviderId?: string | undefined;
+  recordingDurationSeconds?: number | undefined;
+  providerRawStatus?: string | undefined;
   raw: unknown;
 }
 
 export interface ConnectionTestResult {
   ok: boolean;
   message: string;
-  latencyMs?: number;
-  detectedCapabilities?: Partial<VoiceCapabilities>;
+  latencyMs?: number | undefined;
+  detectedCapabilities?: Partial<VoiceCapabilities> | undefined;
 }
 
 export interface CostEstimateInput {
   country: string;
-  destinationType?: "fixed" | "mobile" | "toll_free" | "international" | "unknown";
-  direction?: "inbound" | "outbound";
-  durationSeconds?: number;
-  costPerMinute?: number;
-  connectionFee?: number;
-  billingIncrementSeconds?: number;
-  currency?: string;
+  destinationType?: "fixed" | "mobile" | "toll_free" | "international" | "unknown" | undefined;
+  direction?: "inbound" | "outbound" | undefined;
+  durationSeconds?: number | undefined;
+  costPerMinute?: number | undefined;
+  connectionFee?: number | undefined;
+  billingIncrementSeconds?: number | undefined;
+  currency?: string | undefined;
 }
 
 export interface CostEstimateResult {
   amount: number | null;
   currency: string;
-  breakdown?: Record<string, unknown>;
-  message?: string;
+  breakdown?: Record<string, unknown> | undefined;
+  message?: string | undefined;
 }
 
 export interface VoiceProviderAdapter {
@@ -158,12 +158,12 @@ export interface VoiceProviderAdapter {
   readonly capabilities: VoiceCapabilities;
   testConnection(config: ProviderRuntimeConfig): Promise<ConnectionTestResult>;
   clickToCall(input: ClickToCallInput, config: ProviderRuntimeConfig): Promise<ClickToCallResult>;
-  endCall(providerCallId: string, config: ProviderRuntimeConfig): Promise<{ success: boolean; message?: string }>;
+  endCall(providerCallId: string, config: ProviderRuntimeConfig): Promise<{ success: boolean; message?: string | undefined }>;
   getCallStatus(providerCallId: string, config: ProviderRuntimeConfig): Promise<{ status: CallStatus; raw?: unknown }>;
   parseIncomingWebhook(payload: unknown, headers: Record<string, string>, config: ProviderRuntimeConfig): NormalizedCallEvent | null;
   parseStatusWebhook(payload: unknown, headers: Record<string, string>, config: ProviderRuntimeConfig): NormalizedCallEvent | null;
   parseRecordingWebhook(payload: unknown, headers: Record<string, string>, config: ProviderRuntimeConfig): NormalizedCallEvent | null;
-  getRecording(providerCallId: string, config: ProviderRuntimeConfig): Promise<{ url?: string; status: string; durationSeconds?: number }>;
+  getRecording(providerCallId: string, config: ProviderRuntimeConfig): Promise<{ url?: string | undefined; status: string; durationSeconds?: number | undefined }>;
   estimateCost(input: CostEstimateInput): CostEstimateResult;
   getCapabilities(): VoiceCapabilities;
   normalizePhoneNumber(number: string, country?: string): string;

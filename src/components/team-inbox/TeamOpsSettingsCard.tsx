@@ -129,7 +129,7 @@ function SettingRow({
   onCheckedChange,
 }: {
   label: string;
-  description?: string;
+  description?: string | undefined;
   checked: boolean;
   onCheckedChange: (v: boolean) => void;
 }) {

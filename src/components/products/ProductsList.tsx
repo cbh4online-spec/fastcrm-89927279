@@ -1,5 +1,5 @@
 import { useMemo, useState, useCallback, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,7 +23,7 @@ import {
   Plus, PanelLeft, PanelLeftClose, Store, RefreshCw,
   Upload, ScanLine, Columns, AlertTriangle, Trash2,
   Package, Repeat, FileBox, Tag, CircleDollarSign,
-  Calendar, Layers, Download, ScanText, MoreHorizontal,
+  Calendar, Layers, Download, ScanText, MoreHorizontal, Link2,
 } from "lucide-react";
 import { Toolbar } from "@/components/common/Toolbar";
 import { BarcodeScannerModal } from "@/components/barcode/BarcodeScannerModal";
@@ -58,6 +58,7 @@ import { BulkAICommerceDialog } from "@/components/ai-commerce/BulkAICommerceDia
 import { BulkSourcedFillDialog } from "@/components/products/engine/BulkSourcedFillDialog";
 import { BulkImageFillDialog } from "@/components/products/BulkImageFillDialog";
 import { BulkTagsDialog } from "@/components/products/BulkTagsDialog";
+import { BulkRelationsDialog } from "@/components/products/relations/BulkRelationsDialog";
 import { useProductsListState, PRODUCT_COLUMNS, pageTabs, sortOptions } from "./hooks/useProductsListState";
 
 import { usePageElementVisibility } from "@/hooks/usePageElementVisibility";
@@ -80,6 +81,7 @@ export function ProductsList() {
   const [bulkSourcedFillOpen, setBulkSourcedFillOpen] = useState(false);
   const [bulkImagesOpen, setBulkImagesOpen] = useState(false);
   const [bulkTagsOpen, setBulkTagsOpen] = useState(false);
+  const [bulkRelationsOpen, setBulkRelationsOpen] = useState(false);
 
   const isMobile = useIsMobile();
   const canViewCostMargin = useCanViewCostMargin();
@@ -254,6 +256,7 @@ export function ProductsList() {
   if (isMobile && state.activeTab === "products") {
     return (
       <>
+        {state.catalogError && <div role="alert" className="p-3 text-destructive">Não foi possível carregar o catálogo. <Button variant="outline" onClick={state.refetch}>Tentar novamente</Button></div>}
         <MobileProductsView
           products={state.filteredProducts}
           isLoading={state.isLoading}
@@ -262,6 +265,9 @@ export function ProductsList() {
           formatCurrency={state.formatCurrency}
           getProductTypeLabel={state.getProductTypeLabel}
           totalCount={state.totalProducts}
+          quickFilter={state.quickFilter} onQuickFilterChange={state.setQuickFilter}
+          currentPage={state.currentPage} totalPages={state.totalPages} pageSize={state.pageSize}
+          onPageChange={state.setCurrentPage} onPageSizeChange={state.setPageSize}
           onOpenProduct={(p) => state.setDetailProduct(p)}
           onEditProduct={(p) => state.setEditProduct(p)}
           onArchiveProduct={(p) => state.handleArchive(p)}
@@ -272,12 +278,12 @@ export function ProductsList() {
         />
 
         {/* Dialogs partilhados */}
-        <CreateProductDialog open={state.createOpen} onOpenChange={state.setCreateOpen} />
-        <CreateProductDialog
+        {state.createOpen && <CreateProductDialog open={state.createOpen} onOpenChange={state.setCreateOpen} />}
+        {state.editProduct && <CreateProductDialog
           open={!!state.editProduct}
           onOpenChange={(open) => !open && state.setEditProduct(null)}
           product={state.editProduct ?? undefined}
-        />
+        />}
         <MobileProductDetailSheet
           productId={state.detailProduct?.id ?? null}
           open={!!state.detailProduct}
@@ -295,7 +301,8 @@ export function ProductsList() {
           }}
           formatCurrency={state.formatCurrency}
         />
-        <BatchSKUImportDialog open={state.batchImportOpen} onOpenChange={state.setBatchImportOpen} />
+        {state.batchImportOpen && <BatchSKUImportDialog open={state.batchImportOpen} onOpenChange={state.setBatchImportOpen} />}
+        {bulkRelationsOpen && <BulkRelationsDialog open={bulkRelationsOpen} onOpenChange={setBulkRelationsOpen} />}
 
         <AlertDialog
           open={!!state.deleteConfirmProduct}
@@ -406,6 +413,9 @@ export function ProductsList() {
                     <DropdownMenuItem onClick={() => setExportOpen(true)}>
                       <Download className="h-4 w-4 mr-2" /> Exportar
                     </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setBulkRelationsOpen(true)}>
+                      <Link2 className="h-4 w-4 mr-2" /> Gerir relações em massa
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -423,6 +433,7 @@ export function ProductsList() {
 
         {state.activeTab === "products" && (
           <>
+            {state.catalogError && <div role="alert" className="rounded-lg border border-destructive p-3 text-sm">Não foi possível carregar o catálogo completo. <Button variant="outline" onClick={state.refetch}>Tentar novamente</Button></div>}
             <Toolbar
               searchValue={state.searchValue}
               searchPlaceholder="Pesquisar produtos..."
@@ -491,9 +502,9 @@ export function ProductsList() {
               }
             />
 
-            {state.products && state.products.length > 0 && (
+            {state.catalogStats && (
               <ProductsCatalogSummary
-                products={state.products}
+                stats={state.catalogStats}
                 formatCurrency={state.formatCurrency}
                 productIndicators={state.productIndicators}
                 activeFilterId={state.activeFilterId}
@@ -502,7 +513,7 @@ export function ProductsList() {
               />
             )}
 
-            <ProductBulkActions
+            {state.selectionLoading ? <p role="status" className="text-sm text-muted-foreground">A carregar produtos selecionados…</p> : <ProductBulkActions
               selectedIds={state.selectedIds}
               bulkDeleteOpen={state.bulkDeleteOpen}
               setBulkDeleteOpen={state.setBulkDeleteOpen}
@@ -523,7 +534,7 @@ export function ProductsList() {
               onBulkMarketResearch={() => setBulkMarketOpen(true)}
               filteredCount={state.totalProducts}
               onSelectAllFiltered={state.handleSelectAllFiltered}
-            />
+            />}
 
 
             <ProductsDataTable
@@ -576,12 +587,12 @@ export function ProductsList() {
       </div>
 
       {/* Dialogs */}
-      <CreateProductDialog open={state.createOpen} onOpenChange={state.setCreateOpen} />
-      <CreateProductDialog
+      {state.createOpen && <CreateProductDialog open={state.createOpen} onOpenChange={state.setCreateOpen} />}
+      {state.editProduct && <CreateProductDialog
         open={!!state.editProduct}
         onOpenChange={(open) => !open && state.setEditProduct(null)}
         product={state.editProduct ?? undefined}
-      />
+      />}
       {state.detailProduct && (
         <ProductDetailDialog
           open={!!state.detailProduct}
@@ -589,13 +600,15 @@ export function ProductsList() {
           productId={state.detailProduct.id}
         />
       )}
-      <BatchSKUImportDialog open={state.batchImportOpen} onOpenChange={state.setBatchImportOpen} />
-      <ProductImportWizard open={importWizardOpen} onOpenChange={setImportWizardOpen} />
+      {state.batchImportOpen && <BatchSKUImportDialog open={state.batchImportOpen} onOpenChange={state.setBatchImportOpen} />}
+      {importWizardOpen && <ProductImportWizard open={importWizardOpen} onOpenChange={setImportWizardOpen} />}
       <ProductsExportDialog
         open={exportOpen}
         onOpenChange={setExportOpen}
         products={state.products || []}
         filteredProducts={state.filteredProducts}
+        filteredCount={state.totalProducts} totalCount={state.catalogStats?.total}
+        loadProducts={state.loadExportProducts}
         formatCurrency={state.formatCurrency}
         getProductTypeLabel={state.getProductTypeLabel}
         getBillingTypeLabel={state.getBillingTypeLabel}
@@ -613,14 +626,14 @@ export function ProductsList() {
         open={bulkMarketOpen}
         onOpenChange={setBulkMarketOpen}
         workspaceId={state.currentWorkspace?.id}
-        products={(state.filteredProducts || []).filter((p) => state.selectedIds.includes(p.id))}
+        products={(state.products || []).filter((p) => state.selectedIds.includes(p.id))}
         onComplete={() => state.setSelectedIds([])}
       />
 
       <BulkImageFillDialog
         open={bulkImagesOpen}
         onOpenChange={setBulkImagesOpen}
-        targets={(state.filteredProducts || [])
+        targets={(state.products || [])
           .filter((p) => state.selectedIds.includes(p.id))
           .map((p) => {
             const anyP = p as any;
@@ -646,7 +659,7 @@ export function ProductsList() {
       <BulkAICommerceDialog
         open={bulkEnrichOpen}
         onOpenChange={setBulkEnrichOpen}
-        targets={(state.filteredProducts || [])
+        targets={(state.products || [])
           .filter((p) => state.selectedIds.includes(p.id))
           .map((p) => ({ id: p.id, name: p.name, sku: p.sku ?? undefined }))}
       />
@@ -654,7 +667,7 @@ export function ProductsList() {
       <BulkTagsDialog
         open={bulkTagsOpen}
         onOpenChange={setBulkTagsOpen}
-        targets={(state.filteredProducts || [])
+        targets={(state.products || [])
           .filter((p) => state.selectedIds.includes(p.id))
           .map((p) => {
             const anyP = p as any;

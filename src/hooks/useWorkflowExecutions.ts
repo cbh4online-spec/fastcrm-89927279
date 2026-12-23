@@ -13,14 +13,14 @@ export interface WorkflowExecutionSummary {
   workflow_version: number;
   status: 'pending' | 'queued' | 'running' | 'completed' | 'failed' | 'partial' | 'cancelled';
   trigger_type: string;
-  trigger_source?: string;
-  entity_type?: string;
-  entity_id?: string;
-  initiated_by?: string;
-  started_at?: string;
-  completed_at?: string;
-  total_duration_ms?: number;
-  error_message?: string;
+  trigger_source?: string | undefined;
+  entity_type?: string | undefined;
+  entity_id?: string | undefined;
+  initiated_by?: string | undefined;
+  started_at?: string | undefined;
+  completed_at?: string | undefined;
+  total_duration_ms?: number | undefined;
+  error_message?: string | undefined;
   created_at: string;
 }
 
@@ -30,18 +30,18 @@ export interface WorkflowStepSummary {
   step_code: string;
   step_type: string;
   status: 'pending' | 'running' | 'completed' | 'failed' | 'skipped';
-  started_at?: string;
-  completed_at?: string;
-  duration_ms?: number;
+  started_at?: string | undefined;
+  completed_at?: string | undefined;
+  duration_ms?: number | undefined;
   retry_count: number;
-  error_message?: string;
+  error_message?: string | undefined;
 }
 
 export function useWorkflowExecutions(options?: {
-  status?: string;
-  entityType?: string;
-  entityId?: string;
-  limit?: number;
+  status?: string | undefined;
+  entityType?: string | undefined;
+  entityId?: string | undefined;
+  limit?: number | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const { status, entityType, entityId, limit = 20 } = options || {};

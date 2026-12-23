@@ -64,7 +64,7 @@ export interface CompositeComponent {
   unit_cost_snapshot: number | null;
   unit_price_snapshot: number | null;
   notes: string | null;
-  product?: { id: string; name: string; sku: string | null; base_price: number; direct_cost?: number | null; avg_cost?: number | null; images: any };
+  product?: { id: string; name: string; sku: string | null; base_price: number; direct_cost?: number | null | undefined; avg_cost?: number | null | undefined; images: any } | undefined;
 }
 
 export interface CompositeGroup {
@@ -89,8 +89,8 @@ export interface CompositeSubstitute {
   reason: string | null;
   estimated_margin_pct: number | null;
   is_active: boolean;
-  original_product?: { id: string; name: string };
-  substitute_product?: { id: string; name: string; base_price: number };
+  original_product?: { id: string; name: string } | undefined;
+  substitute_product?: { id: string; name: string; base_price: number } | undefined;
 }
 
 export interface AISuggestion {
@@ -265,7 +265,7 @@ export function useCompositeComponents(kitId: string | undefined) {
 export function useAddComponent() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { kit_id: string; product_id: string; quantity: number; is_required?: boolean; allows_substitution?: boolean; group_id?: string | null; sort_order?: number; notes?: string }) => {
+    mutationFn: async (input: { kit_id: string; product_id: string; quantity: number; is_required?: boolean | undefined; allows_substitution?: boolean | undefined; group_id?: string | null | undefined; sort_order?: number | undefined; notes?: string | undefined }) => {
       // Snapshot price/cost
       const { data: prod } = await supabase
         .from("products")
@@ -396,7 +396,7 @@ export function useAddSubstitute() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { kit_id: string; original_product_id: string; substitute_product_id: string; priority?: number; reason?: string }) => {
+    mutationFn: async (input: { kit_id: string; original_product_id: string; substitute_product_id: string; priority?: number | undefined; reason?: string | undefined }) => {
       const { error } = await supabase.from("composite_product_substitutes").insert({
         workspace_id: currentWorkspace!.id,
         ...input,
@@ -462,7 +462,7 @@ export function useCreateSimulation() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { kit_id: string; expected_quantity: number; total_cost: number; total_revenue: number; margin_pct: number; missing_components?: any; required_stock?: any; margin_risk?: string; recommendation?: string; inputs?: any }) => {
+    mutationFn: async (input: { kit_id: string; expected_quantity: number; total_cost: number; total_revenue: number; margin_pct: number; missing_components?: any; required_stock?: any; margin_risk?: string | undefined; recommendation?: string | undefined; inputs?: any }) => {
       const { data: u } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from("composite_product_simulations")
@@ -485,7 +485,7 @@ export function useCreateSimulation() {
 }
 
 // ============ AI Suggestions ============
-export function useAISuggestions(filters?: { status?: string }) {
+export function useAISuggestions(filters?: { status?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   return useQuery({
     queryKey: ["composite-ai-suggestions", currentWorkspace?.id, filters?.status],

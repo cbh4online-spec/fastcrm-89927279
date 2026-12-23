@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -5,20 +6,32 @@ import { useStoreCompare } from "@/contexts/StoreCompareContext";
 import { Star, Check, X, Package, ShoppingBag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStoreCart } from "@/contexts/StoreCartContext";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
+import { availabilitySummary, storeAvailabilityDisplay } from "@/lib/store/storeAvailability";
+import { useStoreAvailabilityDefault } from "@/hooks/useStoreAvailability";
+import { useStoreVariantProductIds } from "@/hooks/useProductVariants";
+import { productHasStoreOptions } from "@/lib/store/productOptions";
+import { usePublicCategoryVisibility } from "@/hooks/useStoreProducts";
+import { publicCategoryLabel } from "@/lib/store/categoryTree";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreCompareModalProps {
   workspaceSlug: string;
   tierPricing?: any;
-  reviewStats?: Map<string, { sum: number; count: number }>;
+  reviewStats?: Map<string, { sum: number; count: number }> | undefined;
 }
 
 export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: StoreCompareModalProps) {
   const { items, removeItem, isOpen, setIsOpen } = useStoreCompare();
+  const categoryVisibility = usePublicCategoryVisibility((items[0] as any)?.workspace_id);
   const { addItem: addToCart } = useStoreCart();
+  const navigate = useNavigate();
+  // A comparação é sempre dentro da mesma loja (workspace)
+  const storeDefault = useStoreAvailabilityDefault(items[0]?.workspace_id);
+  const variantProductIds = useStoreVariantProductIds(items[0]?.workspace_id);
 
   // Fetch spec attributes for all compared products
   const productIds = items.map(p => p.id);
@@ -59,27 +72,26 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
   });
 
   // Merge: base rows + legacy specs + structured specs
-  const comparisonRows: { label: string; values: (string | null)[]; group?: string }[] = [
+  const comparisonRows: { label: string; values: (string | null)[]; group?: string | undefined }[] = [
     {
       label: "Preço",
-      values: items.map((p) => `€${p.base_price.toFixed(2)}`),
+      values: items.map((p) => `${formatStorePrice(p.base_price)}`),
     },
     {
       label: "Categoria",
-      values: items.map((p) => p.category || "—"),
+      values: items.map((p) => publicCategoryLabel(p as any, categoryVisibility) || "—"),
     },
     {
       label: "Tipo",
       values: items.map((p) => p.billing_type === "recurring" ? "Subscrição" : "Compra única"),
     },
     {
-      label: "Stock",
-      values: items.map((p) =>
-        p.stock_status === "out_of_stock"
-          ? "Esgotado"
-          : p.track_stock && p.stock_quantity != null
-          ? `${p.stock_quantity} unid.`
-          : "Disponível"
+      label: "Disponibilidade",
+      values: items.map((p) => {
+        const d = storeAvailabilityDisplay(p, storeDefault);
+        // Estado + prazo do produto ou da loja (ou «prazo a confirmar»); nunca um prazo calculado
+        return availabilitySummary(d);
+      }
       ),
     },
   ];
@@ -168,7 +180,7 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
                           {product.name}
                         </Link>
                         <p className="text-lg font-bold text-primary">
-                          €{product.base_price.toFixed(2)}
+                          {formatStorePrice(product.base_price)}
                         </p>
                         <div className="flex gap-2 justify-center">
                           <Button
@@ -176,6 +188,12 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
                             variant="outline"
                             className="text-xs"
                             onClick={() => {
+                              // Material/Tecido/Tamanho escolhem-se na ficha do produto
+                              if (productHasStoreOptions(product) || variantProductIds.has(product.id)) {
+                                setIsOpen(false);
+                                navigate(productHref);
+                                return;
+                              }
                               addToCart({
                                 productId: product.id,
                                 name: product.name,
@@ -185,10 +203,10 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
                                 sku: product.sku || undefined,
                               });
                             }}
-                            disabled={product.stock_status === "out_of_stock"}
+                            disabled={!storeAvailabilityDisplay(product, storeDefault).purchasable}
                           >
                             <ShoppingBag className="h-3.5 w-3.5 mr-1" />
-                            Adicionar
+                            {STORE_ADD_TO_CART_LABEL}
                           </Button>
                           <Button
                             size="sm"
@@ -292,7 +310,7 @@ export function StoreCompareModal({ workspaceSlug, tierPricing, reviewStats }: S
                       <ul className="space-y-1">
                         {product.benefits.map((b, i) => (
                           <li key={i} className="flex items-start gap-1.5 text-xs text-muted-foreground">
-                            <Check className="h-3.5 w-3.5 text-primary flex-shrink-0 mt-0.5" />
+                            <Check className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
                             {b}
                           </li>
                         ))}

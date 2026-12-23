@@ -1,4 +1,4 @@
-import { Outlet, NavLink, useLocation } from "react-router-dom";
+import { Outlet, NavLink, useLocation } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Link2, Users, MessageSquare, Activity, Settings2, ClipboardList, Megaphone, Send,
@@ -16,7 +16,7 @@ const navItems = [
   { label: "Mapeamento", href: "/dashboard/meta/field-mapping", icon: Settings2 },
 ];
 
-export function MetaModuleLayout({ children }: { children?: React.ReactNode }) {
+export function MetaModuleLayout({ children }: { children?: React.ReactNode | undefined }) {
   const location = useLocation();
 
   return (

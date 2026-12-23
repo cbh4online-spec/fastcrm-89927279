@@ -20,6 +20,19 @@ import { buildElementKey, type PageElementKind } from "@/config/pageElements";
 export type MenuVisibility = "visible" | "locked" | "hidden";
 export type MenuItemType = "top_group" | "nav_group" | "route" | "element";
 
+/** Definições indispensáveis para quem administra o workspace ativo. */
+export const WORKSPACE_SETTINGS_ROUTE_KEYS = new Set([
+  "settings-main",
+  "settings-workspace",
+]);
+
+export function canAccessHiddenWorkspaceSettings(
+  routeKey: string,
+  canManageWorkspace: boolean,
+): boolean {
+  return canManageWorkspace && WORKSPACE_SETTINGS_ROUTE_KEYS.has(routeKey);
+}
+
 export interface MenuOverride {
   item_type: MenuItemType;
   item_key: string;
@@ -113,7 +126,7 @@ export function isGlobalAdminRoute(route: RouteEntry | string | undefined): bool
 export function isGlobalAdminPath(pathname: string | undefined): boolean {
   if (!pathname) return false;
   const base = pathname.split("?")[0];
-  return base === "/n" || base === "/n-v2" || base.startsWith("/n/") || base.startsWith("/n-v2/");
+  return base === "/n" || base === "/n-v2" || base!.startsWith("/n/") || base!.startsWith("/n-v2/");
 }
 
 export const MENU_VISIBILITY_LABELS: Record<MenuVisibility, string> = {

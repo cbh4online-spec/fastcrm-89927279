@@ -35,8 +35,8 @@ export interface PartnerAccount {
   created_at: string;
   updated_at: string;
   // Joined
-  tier?: PartnerTier;
-  price_list?: PartnerPriceList;
+  tier?: PartnerTier | undefined;
+  price_list?: PartnerPriceList | undefined;
 }
 
 export interface PartnerUser {
@@ -53,7 +53,7 @@ export interface PartnerUser {
   created_at: string;
   updated_at: string;
   // Joined
-  partner_account?: PartnerAccount;
+  partner_account?: PartnerAccount | undefined;
 }
 
 export interface PartnerTier {
@@ -135,7 +135,7 @@ export interface PartnerOrderHeader {
   created_at: string;
   updated_at: string;
   // Joined
-  items?: PartnerOrderItem[];
+  items?: PartnerOrderItem[] | undefined;
 }
 
 export interface PartnerOrderItem {
@@ -177,7 +177,7 @@ export interface PartnerCartItem {
   /** ID do produto pai (sempre o id em `products`). FK válido em partner_order_items.product_id */
   product_id: string;
   /** ID da variante real em `product_variants`, quando aplicável. */
-  variant_id?: string | null;
+  variant_id?: string | null | undefined;
   product_name: string;
   sku: string | null;
   quantity: number;
@@ -188,15 +188,15 @@ export interface PartnerCartItem {
   moq: number;
   image_url: string | null;
   /** Mantido por compat: quando é variante, repete o id do pai. */
-  parent_product_id?: string | null;
+  parent_product_id?: string | null | undefined;
   /** Quando é variante: rótulo legível (ex: "50ml") */
-  variant_label?: string | null;
+  variant_label?: string | null | undefined;
   /** Quando é variante: atributos snapshot (ex: { volume_ml: 50 }) */
-  variant_attributes?: Record<string, string | number | boolean | null>;
+  variant_attributes?: Record<string, string | number | boolean | null> | undefined;
   /** Permite venda sem stock — propaga para o decremento atómico. */
-  allow_backorder?: boolean;
+  allow_backorder?: boolean | undefined;
   /** Indica se a variante tem controlo de stock activo. */
-  track_stock?: boolean;
+  track_stock?: boolean | undefined;
 }
 
 /** Helper canónico para chave de deduplicação no carrinho. */

@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -70,7 +70,7 @@ export default function C2CPublicLivestreamViewer() {
       {
         room_name: live.livekit_room_name,
         participant_identity: user.id,
-        participant_name: user.user_metadata?.full_name || user.email || "Anónimo",
+        participant_name: user.user_metadata?.["full_name"] || user.email || "Anónimo",
         is_publisher: isBroadcaster,
       },
       {
@@ -153,7 +153,7 @@ export default function C2CPublicLivestreamViewer() {
   return (
     <div className="min-h-screen bg-black/95">
       {/* Top bar */}
-      <div className="bg-black/80 backdrop-blur-sm border-b border-white/10 px-4 py-2 flex items-center justify-between">
+      <div className="bg-black/80 backdrop-blur-xs border-b border-white/10 px-4 py-2 flex items-center justify-between">
         <Button
           variant="ghost"
           size="sm"
@@ -248,7 +248,7 @@ export default function C2CPublicLivestreamViewer() {
             {/* Viewer count overlay */}
             {isLive && (
               <div className="absolute top-4 right-4">
-                <Badge className="bg-black/60 text-white border-0 gap-1.5 backdrop-blur-sm">
+                <Badge className="bg-black/60 text-white border-0 gap-1.5 backdrop-blur-xs">
                   <Eye className="h-3 w-3" />
                   {viewerCount || live.viewer_count} a ver
                 </Badge>
@@ -261,7 +261,7 @@ export default function C2CPublicLivestreamViewer() {
             <div className="flex items-center gap-3">
               <Avatar className="h-10 w-10">
                 <AvatarFallback className="bg-primary/20 text-primary font-bold">
-                  {(live.seller_name || "V")[0].toUpperCase()}
+                  {(live.seller_name || "V")[0]!.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">

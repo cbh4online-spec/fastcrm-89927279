@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   content: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 /**

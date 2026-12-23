@@ -10,10 +10,10 @@ import { JOURNEY_STATE_CONFIG } from "@/types/sjJourney";
 
 interface JourneyFunnelProps {
   stats: JourneyFunnelStats;
-  onStateClick?: (state: JourneyState) => void;
+  onStateClick?: ((state: JourneyState) => void) | undefined;
 }
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   UserPlus,
   UserCheck,
   BookOpen,

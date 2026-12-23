@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 
 interface StoreProductDescriptionProps {
   description: string;
-  maxCollapsedLength?: number;
+  maxCollapsedLength?: number | undefined;
+  /** false = texto sempre completo e sem título próprio (dentro de um separador). */
+  collapsible?: boolean | undefined;
 }
 
 /**
@@ -18,10 +20,11 @@ interface StoreProductDescriptionProps {
 export function StoreProductDescription({
   description,
   maxCollapsedLength = 200,
+  collapsible = true,
 }: StoreProductDescriptionProps) {
   const [expanded, setExpanded] = useState(false);
   const safeDescription = typeof description === "string" ? description : "";
-  const isLong = safeDescription.length > maxCollapsedLength;
+  const isLong = collapsible && safeDescription.length > maxCollapsedLength;
 
   const formattedHtml = useMemo(() => {
     let text = safeDescription;
@@ -55,7 +58,7 @@ export function StoreProductDescription({
 
   return (
     <div>
-      <h2 className="text-lg font-semibold mb-3">Descrição</h2>
+      {collapsible && <h2 className="text-lg font-semibold mb-3">Descrição</h2>}
       <div className="relative">
         <div
           className={cn(

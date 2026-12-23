@@ -8,7 +8,7 @@ interface OrderItem {
   name: string;
   quantity: number;
   price: number;
-  image?: string;
+  image?: string | undefined;
 }
 
 export interface StoreKPIs {
@@ -36,14 +36,14 @@ export interface DailyRevenue {
 export interface TopProduct {
   productId: string;
   name: string;
-  image?: string;
+  image?: string | undefined;
   totalQuantity: number;
   totalRevenue: number;
-  views?: number;
-  conversionRate?: number;
-  stockQuantity?: number;
-  stockStatus?: string;
-  trackStock?: boolean;
+  views?: number | undefined;
+  conversionRate?: number | undefined;
+  stockQuantity?: number | undefined;
+  stockStatus?: string | undefined;
+  trackStock?: boolean | undefined;
 }
 
 export interface RecentOrder {
@@ -88,10 +88,10 @@ export interface HeatmapCell {
 export interface InventoryAlert {
   productId: string;
   name: string;
-  image?: string;
+  image?: string | undefined;
   stockQuantity: number;
   stockStatus: string;
-  category?: string;
+  category?: string | undefined;
 }
 
 export interface CustomerLTV {
@@ -498,7 +498,7 @@ export function useStoreAnalytics(days: number = 30) {
       (products || []).forEach(p => {
         const qty = p.stock_quantity ?? 0;
         const status = p.stock_status || "available";
-        const threshold = (p as Record<string, unknown>).low_stock_threshold as number || 5;
+        const threshold = (p as Record<string, unknown>)["low_stock_threshold"] as number || 5;
         if (status === "out_of_stock" || qty <= 0) {
           outOfStock++;
         } else if (status === "limited" || qty <= threshold) {
@@ -507,7 +507,7 @@ export function useStoreAnalytics(days: number = 30) {
           inStock++;
         }
 
-        if (status === "out_of_stock" || qty <= ((p as Record<string, unknown>).low_stock_threshold as number || 5)) {
+        if (status === "out_of_stock" || qty <= ((p as Record<string, unknown>)["low_stock_threshold"] as number || 5)) {
           const imgIdx = p.primary_image_index ?? 0;
           alerts.push({
             productId: p.id,
@@ -515,7 +515,7 @@ export function useStoreAnalytics(days: number = 30) {
             image: p.images?.[imgIdx] || p.images?.[0],
             stockQuantity: qty,
             stockStatus: status,
-            category: p.category,
+            category: p.category!,
           });
         }
       });
@@ -550,7 +550,7 @@ export function useStoreAnalytics(days: number = 30) {
         const day = format(new Date(o.created_at), "yyyy-MM-dd");
         const existing = dayMap.get(day);
         if (existing && existing[o.status] !== undefined) {
-          existing[o.status] += 1;
+          existing[o.status]! += 1;
         }
       });
 
@@ -597,7 +597,7 @@ export function useStoreAnalytics(days: number = 30) {
         const sortedDates = c.dates.sort();
         const firstOrder = sortedDates[0];
         const lastOrder = sortedDates[sortedDates.length - 1];
-        const lifespanMs = new Date(lastOrder).getTime() - new Date(firstOrder).getTime();
+        const lifespanMs = new Date(lastOrder!).getTime() - new Date(firstOrder!).getTime();
         const lifespanDays = Math.max(1, Math.ceil(lifespanMs / (1000 * 60 * 60 * 24)));
         const lifespanMonths = Math.max(1, lifespanDays / 30);
         const purchaseFrequency = c.totals.length / lifespanMonths;
@@ -617,7 +617,7 @@ export function useStoreAnalytics(days: number = 30) {
           purchaseFrequency,
           estimatedLTV,
         };
-      }).sort((a, b) => b.estimatedLTV - a.estimatedLTV).slice(0, 20);
+      }).sort((a, b) => b.estimatedLTV - a.estimatedLTV).slice(0, 20) as never;
     },
     enabled: !!wsId,
   });

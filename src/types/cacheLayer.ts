@@ -79,8 +79,8 @@ export type CacheMissReason =
 
 export interface CacheCheckResult {
   hit: boolean;
-  entry?: CacheEntry;
-  reason?: CacheMissReason;
+  entry?: CacheEntry | undefined;
+  reason?: CacheMissReason | undefined;
   lookupTimeMs: number;
 }
 
@@ -90,7 +90,7 @@ export interface CacheCheckResult {
 
 export interface CacheEligibility {
   eligible: boolean;
-  reason?: string;
+  reason?: string | undefined;
   suggestedTTLHours: number;
 }
 
@@ -220,9 +220,9 @@ export interface CacheLookupParams {
 }
 
 export interface CacheInvalidateParams {
-  entityId?: string;
-  agentType?: AgentType;
-  workspaceId?: string;
+  entityId?: string | undefined;
+  agentType?: AgentType | undefined;
+  workspaceId?: string | undefined;
   reason: string;
 }
 
@@ -233,20 +233,20 @@ export interface CacheInvalidateParams {
 export interface CacheLayerResult {
   fromCache: boolean;
   cacheKey: string;
-  response?: AgentOutput;
+  response?: AgentOutput | undefined;
   lookupTimeMs: number;
-  reason?: CacheMissReason;
+  reason?: CacheMissReason | undefined;
   
   // Only present if cache hit
-  tokensSaved?: number;
-  originalDurationMs?: number;
+  tokensSaved?: number | undefined;
+  originalDurationMs?: number | undefined;
 }
 
 export interface CacheOperationResult {
   success: boolean;
   operation: 'store' | 'lookup' | 'invalidate';
-  cacheKey?: string;
-  error?: string;
+  cacheKey?: string | undefined;
+  error?: string | undefined;
   durationMs: number;
 }
 

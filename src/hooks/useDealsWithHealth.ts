@@ -5,12 +5,12 @@ import { useOpportunities } from "@/hooks/useOpportunities";
 
 export interface DealWithHealth {
   [key: string]: any;
-  health_score?: number;
-  health_label?: string;
-  top_reason?: string | null;
-  confidence?: number;
-  stage_days?: number | null;
-  last_activity_days?: number | null;
+  health_score?: number | undefined;
+  health_label?: string | undefined;
+  top_reason?: string | null | undefined;
+  confidence?: number | undefined;
+  stage_days?: number | null | undefined;
+  last_activity_days?: number | null | undefined;
 }
 
 export function useDealsWithHealth() {
@@ -32,7 +32,7 @@ export function useDealsWithHealth() {
       });
 
       if (error) throw error;
-      return (data?.items || {}) as Record<string, { health_score: number; health_label: string; top_reason: string | null; confidence?: number; stage_days?: number | null; last_activity_days?: number | null }>;
+      return (data?.items || {}) as Record<string, { health_score: number; health_label: string; top_reason: string | null; confidence?: number | undefined; stage_days?: number | null | undefined; last_activity_days?: number | null | undefined }>;
     },
     enabled: !!currentWorkspace?.id && dealIds.length > 0,
     staleTime: 5 * 60 * 1000,

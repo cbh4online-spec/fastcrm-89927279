@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { STARTER_PACKS, getStarterPack } from "@/config/businessModelStarterPacks";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { validateNif, formatNif } from "@/utils/nif";
 
@@ -111,9 +112,23 @@ export function B2BDetailsForm({ initial, onBack, onNext }: Props) {
           <Select value={v.business_type} onValueChange={(val) => setV({ ...v, business_type: val })}>
             <SelectTrigger><SelectValue placeholder="Seleciona um setor" /></SelectTrigger>
             <SelectContent>
-              {BUSINESS_TYPES.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+              <SelectGroup>
+                <SelectLabel>Com arranque pronto</SelectLabel>
+                {STARTER_PACKS.map((p) => (
+                  <SelectItem key={p.id} value={p.label}>{p.label}</SelectItem>
+                ))}
+              </SelectGroup>
+              <SelectGroup>
+                <SelectLabel>Outros setores</SelectLabel>
+                {BUSINESS_TYPES.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+              </SelectGroup>
             </SelectContent>
           </Select>
+          {getStarterPack(v.business_type) && (
+            <p className="text-xs text-muted-foreground">
+              Vamos deixar o funil, os campos, um formulário de entrada e automações sugeridas prontos para este modelo.
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">

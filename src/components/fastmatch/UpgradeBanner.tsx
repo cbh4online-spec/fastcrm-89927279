@@ -3,7 +3,7 @@ import { ArrowUpRight, Coins } from "lucide-react";
 import { triggerNoCreditsDialog } from "@/hooks/useNoCreditsDialog";
 
 interface UpgradeBannerProps {
-  className?: string;
+  className?: string | undefined;
 }
 
 export function UpgradeBanner({ className }: UpgradeBannerProps) {

@@ -162,7 +162,7 @@ export function useGeneratePersona() {
     mutationFn: async ({ description, workspaceId, save }: {
       description: string;
       workspaceId: string;
-      save?: boolean;
+      save?: boolean | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke('ai-persona-generate', {
         body: { workspace_id: workspaceId, description, save },
@@ -179,7 +179,7 @@ export function usePersonaChat() {
       personaId: string;
       workspaceId: string;
       messages: Array<{ role: 'user' | 'assistant'; content: string }>;
-      context?: Record<string, unknown>;
+      context?: Record<string, unknown> | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke('ai-persona-chat', {
         body: { persona_id: personaId, workspace_id: workspaceId, messages, context },

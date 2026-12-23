@@ -35,8 +35,8 @@ import { useUpdateAutomationState } from "@/hooks/useAutomationSafety";
 interface Props {
   ruleId: string;
   currentState: AutomationState;
-  hasErrors?: boolean;
-  compact?: boolean;
+  hasErrors?: boolean | undefined;
+  compact?: boolean | undefined;
 }
 
 const stateIcons: Record<AutomationState, React.ReactNode> = {

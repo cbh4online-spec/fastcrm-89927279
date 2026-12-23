@@ -17,7 +17,7 @@ import type { Product } from "@/types/product";
 interface Props {
   products: Product[];
   formatCurrency: (value: number, currency?: string) => string;
-  onFilterSelect?: (filterId: string) => void;
+  onFilterSelect?: ((filterId: string) => void) | undefined;
 }
 
 interface AutomationAlert {
@@ -27,7 +27,7 @@ interface AutomationAlert {
   title: string;
   description: string;
   count: number;
-  filterId?: string;
+  filterId?: string | undefined;
 }
 
 const DISMISSED_KEY = "catalog-automation-dismissed";
@@ -182,7 +182,7 @@ export function CatalogAutomations({ products, formatCurrency, onFilterSelect }:
                   <TooltipTrigger asChild>
                     <button
                       onClick={e => { e.stopPropagation(); dismiss(alert.id); }}
-                      className="p-1 hover:bg-muted rounded"
+                      className="p-1 hover:bg-muted rounded-xs"
                     >
                       <X className="h-3 w-3 text-muted-foreground" />
                     </button>

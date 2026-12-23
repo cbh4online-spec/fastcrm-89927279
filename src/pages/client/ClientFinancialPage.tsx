@@ -2,7 +2,7 @@ import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { useClientPermissions } from "@/hooks/client-portal/useClientPermissions";
 import { useClientInvoices } from "@/hooks/client-portal/useClientInvoices";
 import { useClientAuth } from "@/hooks/client-portal/useClientAuth";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrendingUp, Loader2, DollarSign, Clock, AlertTriangle, CreditCard } from "lucide-react";
 import { useMemo } from "react";

@@ -56,7 +56,7 @@ export interface DataPermission {
   read: boolean;
   write: boolean;
   delete: boolean;
-  fields?: string[]; // Specific fields allowed (null = all)
+  fields?: string[] | undefined; // Specific fields allowed (null = all)
 }
 
 export interface ModulePermissions {
@@ -76,21 +76,21 @@ export interface ModulePricing {
   currency: string;
   
   // Usage-based pricing
-  usage_unit?: string; // "call", "record", "message", etc.
-  price_per_unit?: number;
-  included_units?: number;
+  usage_unit?: string | undefined; // "call", "record", "message", etc.
+  price_per_unit?: number | undefined;
+  included_units?: number | undefined;
   
   // Preço por plano: [START, GROW, PRO]; 0 = incluído no plano
-  by_plan_level?: number[];
-  plan_note?: string;
+  by_plan_level?: number[] | undefined;
+  plan_note?: string | undefined;
 
   // Credits system
-  credits_included?: number;
-  price_per_credit?: number;
+  credits_included?: number | undefined;
+  price_per_credit?: number | undefined;
   
   // Trial
-  trial_days?: number;
-  trial_credits?: number;
+  trial_days?: number | undefined;
+  trial_credits?: number | undefined;
 }
 
 export interface ModuleUsage {
@@ -121,7 +121,7 @@ export interface EmbeddedAppConfig {
   
   // SSO Configuration
   sso_enabled: boolean;
-  sso_provider?: "jwt" | "oauth2" | "saml";
+  sso_provider?: "jwt" | "oauth2" | "saml" | undefined;
   
   // Context passed to app
   context_includes: {
@@ -140,7 +140,7 @@ export interface EmbeddedAppConfig {
     allow_camera: boolean;
     allow_microphone: boolean;
     sandbox_flags: string[];
-  };
+  } | undefined;
 }
 
 // === MAIN MODULE INTERFACE ===
@@ -155,9 +155,9 @@ export interface MarketplaceModule {
   description: string;
   category: ModuleCategory;
   icon: string; // Lucide icon name
-  cover_image?: string;
-  screenshots?: string[];
-  video_url?: string;
+  cover_image?: string | undefined;
+  screenshots?: string[] | undefined;
+  video_url?: string | undefined;
   
   // Business value (shown to customer)
   target_audience: string;
@@ -170,7 +170,7 @@ export interface MarketplaceModule {
   version: string;
   
   // App configuration (for embedded apps)
-  embedded_config?: EmbeddedAppConfig;
+  embedded_config?: EmbeddedAppConfig | undefined;
   
   // Permissions
   permissions: ModulePermissions;
@@ -182,14 +182,14 @@ export interface MarketplaceModule {
   publisher: string; // "FastCRM" or partner name
   is_featured: boolean;
   is_new: boolean;
-  rating?: number;
-  reviews_count?: number;
+  rating?: number | undefined;
+  reviews_count?: number | undefined;
   installs_count: number;
   
   // Timestamps
   created_at: string;
   updated_at: string;
-  published_at?: string;
+  published_at?: string | undefined;
 }
 
 // === WORKSPACE MODULE (Installed) ===
@@ -204,7 +204,7 @@ export interface WorkspaceModule {
   
   // Subscription
   subscribed_at: string;
-  trial_ends_at?: string;
+  trial_ends_at?: string | undefined;
   current_period_start: string;
   current_period_end: string;
   cancel_at_period_end: boolean;

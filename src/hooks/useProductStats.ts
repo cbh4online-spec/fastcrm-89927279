@@ -2,6 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import type { ProductUsageStats, ProductAlert, Product } from "@/types/product";
+import {
+  computeProductInvoiceSales,
+  PRODUCT_SALE_INVOICE_STATUSES,
+  type ProductSaleLine,
+} from "@/lib/products/productInvoiceSales";
 
 export function useProductStats(productId: string | undefined) {
   const { currentWorkspace } = useWorkspace();
@@ -20,6 +25,41 @@ export function useProductStats(productId: string | undefined) {
 
       if (error && error.code !== "PGRST116") throw error;
       return data as ProductUsageStats | null;
+    },
+    enabled: !!productId && !!currentWorkspace?.id,
+  });
+}
+
+/**
+ * Vendas do produto a partir das faturas emitidas do workspace atual
+ * (Receita, Vendas e Ticket médio da ficha). A vista product_usage_stats
+ * só conta propostas aceites, por isso uma venda faturada ficava a zero.
+ */
+export function useProductInvoiceSales(productId: string | undefined) {
+  const { currentWorkspace } = useWorkspace();
+
+  return useQuery({
+    queryKey: ["product-invoice-sales", currentWorkspace?.id, productId],
+    queryFn: async () => {
+      if (!productId || !currentWorkspace?.id) return null;
+      const PAGE = 1000;
+      const lines: ProductSaleLine[] = [];
+      for (let page = 0; page < 20; page++) {
+        const { data, error } = await supabase
+          .from("invoice_items")
+          .select(
+            "invoice_id, quantity, unit_price, discount_percent, net_total, invoice:invoices!inner(status, document_type, issue_date, workspace_id)",
+          )
+          .eq("product_id", productId)
+          .eq("invoice.workspace_id", currentWorkspace.id)
+          .in("invoice.status", [...PRODUCT_SALE_INVOICE_STATUSES])
+          .order("id")
+          .range(page * PAGE, page * PAGE + PAGE - 1);
+        if (error) throw error;
+        lines.push(...((data || []) as unknown as ProductSaleLine[]));
+        if (!data || data.length < PAGE) break;
+      }
+      return computeProductInvoiceSales(lines);
     },
     enabled: !!productId && !!currentWorkspace?.id,
   });

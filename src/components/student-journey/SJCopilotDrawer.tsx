@@ -41,10 +41,10 @@ import { toast } from "sonner";
 interface SJCopilotDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  studentId?: string;
-  cohortId?: string;
-  enrollmentId?: string;
-  onAutomationGenerated?: (automation: GeneratedAutomation) => void;
+  studentId?: string | undefined;
+  cohortId?: string | undefined;
+  enrollmentId?: string | undefined;
+  onAutomationGenerated?: ((automation: GeneratedAutomation) => void) | undefined;
 }
 
 export function SJCopilotDrawer({

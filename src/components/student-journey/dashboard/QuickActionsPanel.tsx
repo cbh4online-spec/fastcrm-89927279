@@ -17,7 +17,7 @@ import {
   Star,
 } from "lucide-react";
 import { useJourneyTransitions } from "@/hooks/useJourneyTransitions";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { JOURNEY_STATE_CONFIG } from "@/types/sjJourney";
 
 export function QuickActionsPanel() {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -111,20 +111,20 @@ export default function PublicOnboardingPortalPage() {
           <TabsContent value="checklist" className="space-y-3">
             {items.length === 0 ? <p className="text-muted-foreground text-center py-8">Sem itens pendentes</p> :
               items.map((it: any) => {
-                const badge = STATUS_BADGE[it.status] ?? STATUS_BADGE.pending;
+                const badge = STATUS_BADGE[it.status] ?? STATUS_BADGE["pending"];
                 const editable = ["pending", "rejected"].includes(it.status);
                 return (
                   <Card key={it.id}>
                     <CardHeader className="pb-2">
                       <div className="flex items-start justify-between gap-2">
                         <CardTitle className="text-base">{it.title} {it.required && <span className="text-destructive">*</span>}</CardTitle>
-                        <Badge variant={badge.variant}>{badge.label}</Badge>
+                        <Badge variant={badge!.variant}>{badge!.label}</Badge>
                       </div>
                       {it.description && <p className="text-sm text-muted-foreground">{it.description}</p>}
                     </CardHeader>
                     <CardContent className="space-y-2">
                       {it.rejection_reason && (
-                        <div className="text-sm text-destructive bg-destructive/10 p-2 rounded">⚠ {it.rejection_reason}</div>
+                        <div className="text-sm text-destructive bg-destructive/10 p-2 rounded-xs">⚠ {it.rejection_reason}</div>
                       )}
                       {editable ? (
                         <div className="space-y-2">
@@ -138,7 +138,7 @@ export default function PublicOnboardingPortalPage() {
                           <Button size="sm" onClick={() => submitItem(it.id)}>Submeter</Button>
                         </div>
                       ) : (
-                        it.response_value && <div className="text-sm bg-muted p-2 rounded">{it.response_value}</div>
+                        it.response_value && <div className="text-sm bg-muted p-2 rounded-xs">{it.response_value}</div>
                       )}
                     </CardContent>
                   </Card>

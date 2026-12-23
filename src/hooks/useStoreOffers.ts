@@ -49,7 +49,7 @@ export function useCreateStoreOffer() {
       offered_price: number;
       original_price: number;
       currency: string;
-      message?: string;
+      message?: string | undefined;
     }) => {
       const { data, error } = await supabase
         .from("store_offers" as any)
@@ -85,9 +85,9 @@ export function useRespondToOffer() {
       offerId: string;
       workspaceId: string;
       action: "accepted" | "rejected" | "countered";
-      counterPrice?: number;
-      adminMessage?: string;
-      productId?: string;
+      counterPrice?: number | undefined;
+      adminMessage?: string | undefined;
+      productId?: string | undefined;
     }) => {
       const update: Record<string, any> = {
         status: action,
@@ -95,11 +95,11 @@ export function useRespondToOffer() {
       };
 
       if (action === "countered" && counterPrice) {
-        update.counter_price = counterPrice;
+        update["counter_price"] = counterPrice;
       }
 
       if (action === "accepted") {
-        update.coupon_code = generateCouponCode();
+        update["coupon_code"] = generateCouponCode();
       }
 
       const { error } = await supabase

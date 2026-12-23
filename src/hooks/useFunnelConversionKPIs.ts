@@ -49,7 +49,7 @@ export function useFunnelConversionKPIs(funnelId: string | null, dateFrom?: stri
         if (ev.session_id) sessions.add(ev.session_id);
         if (ev.step_id) {
           if (!byStep[ev.step_id]) byStep[ev.step_id] = {};
-          byStep[ev.step_id][ev.event_type] = (byStep[ev.step_id][ev.event_type] || 0) + 1;
+          byStep[ev.step_id]![ev.event_type] = (byStep[ev.step_id]![ev.event_type] || 0) + 1;
         }
       }
 

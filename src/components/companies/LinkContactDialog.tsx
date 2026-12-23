@@ -33,13 +33,13 @@ interface LinkContactDialogProps {
   onOpenChange: (open: boolean) => void;
   companyId: string;
   companyName: string;
-  companyEmail?: string | null;
-  companyWebsite?: string | null;
+  companyEmail?: string | null | undefined;
+  companyWebsite?: string | null | undefined;
   prefillData?: {
-    name?: string;
-    job_title?: string;
-    linkedin_url?: string;
-  };
+    name?: string | undefined;
+    job_title?: string | undefined;
+    linkedin_url?: string | undefined;
+  } | undefined;
 }
 
 interface AvailableContact {
@@ -315,8 +315,8 @@ interface ContactRowProps {
   getInitials: (name: string) => string;
   onLink: (contactId: string) => void;
   isLinking: boolean;
-  showCompany?: boolean;
-  highlight?: boolean;
+  showCompany?: boolean | undefined;
+  highlight?: boolean | undefined;
 }
 
 function ContactRow({ contact, getInitials, onLink, isLinking, showCompany, highlight }: ContactRowProps) {

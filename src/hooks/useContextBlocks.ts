@@ -35,7 +35,7 @@ export interface ContextBlock {
   updated_by: string | null;
   created_at: string;
   updated_at: string;
-  fields?: ContextField[];
+  fields?: ContextField[] | undefined;
 }
 
 export const BLOCK_META: Record<ContextBlockType, { icon: string; label: string; labelPt: string }> = {
@@ -125,7 +125,7 @@ async function enrichBlocks(blocks: any[]): Promise<ContextBlock[]> {
   const fieldsByBlock: Record<string, ContextField[]> = {};
   (fields as any[] || []).forEach((f: any) => {
     if (!fieldsByBlock[f.block_id]) fieldsByBlock[f.block_id] = [];
-    fieldsByBlock[f.block_id].push(f as ContextField);
+    fieldsByBlock[f.block_id]!.push(f as ContextField);
   });
 
   return blocks.map(b => ({
@@ -140,7 +140,7 @@ export function useUpsertContextField() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async ({ fieldId, value, blockId }: { fieldId: string; value: any; blockId?: string }) => {
+    mutationFn: async ({ fieldId, value, blockId }: { fieldId: string; value: any; blockId?: string | undefined }) => {
       const { error } = await supabase
         .from("context_fields" as any)
         .update({ field_value: value, updated_at: new Date().toISOString() } as any)

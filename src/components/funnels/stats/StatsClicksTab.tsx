@@ -145,7 +145,7 @@ export function StatsClicksTab({ events }: Props) {
                 );
               })}
               {/* Legend */}
-              <div className="absolute bottom-2 right-2 flex items-center gap-1 text-[10px] text-muted-foreground bg-background/80 px-2 py-1 rounded">
+              <div className="absolute bottom-2 right-2 flex items-center gap-1 text-[10px] text-muted-foreground bg-background/80 px-2 py-1 rounded-xs">
                 <span>Menos</span>
                 <div className="flex gap-0.5">
                   {[0.2, 0.4, 0.6, 0.8].map(o => (

@@ -60,24 +60,24 @@ export interface ChannelCapabilities {
 export interface OutgoingMessage {
   workspaceId: string;
   channelType: CommunicationChannelType;
-  conversationId?: string | null;
-  contactId?: string | null;
+  conversationId?: string | null | undefined;
+  contactId?: string | null | undefined;
   to: string; // phone, email, page id, etc.
-  subject?: string;
-  text?: string;
-  htmlContent?: string;
-  mediaUrl?: string;
-  mediaMimeType?: string;
-  attachments?: Array<{ url: string; mimeType?: string; fileName?: string }>;
-  productId?: string;
-  templateId?: string;
-  metadata?: Record<string, unknown>;
+  subject?: string | undefined;
+  text?: string | undefined;
+  htmlContent?: string | undefined;
+  mediaUrl?: string | undefined;
+  mediaMimeType?: string | undefined;
+  attachments?: Array<{ url: string; mimeType?: string | undefined; fileName?: string | undefined }> | undefined;
+  productId?: string | undefined;
+  templateId?: string | undefined;
+  metadata?: Record<string, unknown> | undefined;
 }
 
 export interface SendResult {
   success: boolean;
-  externalMessageId?: string | null;
-  error?: string;
+  externalMessageId?: string | null | undefined;
+  error?: string | undefined;
   rawResponse?: unknown;
 }
 
@@ -86,15 +86,15 @@ export interface IncomingMessage {
   externalMessageId: string;
   externalThreadId: string;
   from: string;
-  fromName?: string;
-  to?: string;
-  subject?: string;
+  fromName?: string | undefined;
+  to?: string | undefined;
+  subject?: string | undefined;
   messageType: CommunicationMessageType;
-  text?: string;
-  htmlContent?: string;
-  mediaUrl?: string;
-  mediaMimeType?: string;
-  attachments?: Array<{ url: string; mimeType?: string; fileName?: string }>;
+  text?: string | undefined;
+  htmlContent?: string | undefined;
+  mediaUrl?: string | undefined;
+  mediaMimeType?: string | undefined;
+  attachments?: Array<{ url: string; mimeType?: string | undefined; fileName?: string | undefined }> | undefined;
   receivedAt: Date;
   raw: unknown;
 }
@@ -110,7 +110,7 @@ export interface IncomingStatus {
 export interface ConnectionTestResult {
   ok: boolean;
   message: string;
-  latencyMs?: number;
+  latencyMs?: number | undefined;
 }
 
 export interface CommunicationChannelAdapter {

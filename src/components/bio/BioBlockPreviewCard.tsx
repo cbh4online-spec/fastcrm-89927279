@@ -50,7 +50,7 @@ const GRADIENT_VARIANTS = [
 
 function getGradient(primaryColor: string, variantIndex: number): string {
   const { h, s, l } = hexToHSL(primaryColor || "#3b82f6");
-  const fn = GRADIENT_VARIANTS[variantIndex % GRADIENT_VARIANTS.length];
+  const fn = GRADIENT_VARIANTS[variantIndex % GRADIENT_VARIANTS.length]!;
   return fn(h, s, l);
 }
 
@@ -66,11 +66,11 @@ function getSubtleColor(primaryColor: string): string {
 
 export function BioBlockPreviewCard({ block, primaryColor, index }: BioBlockPreviewCardProps) {
   const content = block.content as Record<string, any>;
-  const variantIndex = content.gradient_variant ?? index;
+  const variantIndex = content["gradient_variant"] ?? index;
   const gradient = getGradient(primaryColor, variantIndex);
   const textColor = getContrastColor(primaryColor);
   const subtleColor = getSubtleColor(primaryColor);
-  const bgImage = content.bg_image;
+  const bgImage = content["bg_image"];
 
   const cardStyle: React.CSSProperties = {
     background: bgImage ? undefined : gradient,
@@ -81,16 +81,16 @@ export function BioBlockPreviewCard({ block, primaryColor, index }: BioBlockPrev
 
   switch (block.block_type) {
     case "hero": {
-      const HeroIcon = getIconByName(content.icon || "Sparkles");
+      const HeroIcon = getIconByName(content["icon"] || "Sparkles");
       const { h, s, l } = hexToHSL(primaryColor || "#3b82f6");
       const iconGradient = `linear-gradient(135deg, hsl(${h}, ${Math.min(s + 10, 100)}%, ${Math.min(l + 10, 80)}%) 0%, hsl(${(h + 20) % 360}, ${s}%, ${Math.max(l - 10, 20)}%) 100%)`;
-      const heroMediaType = content.hero_media_type || "icon";
-      const heroImage = content.hero_image;
+      const heroMediaType = content["hero_media_type"] || "icon";
+      const heroImage = content["hero_image"];
 
       const renderHeroMedia = () => {
         if (heroMediaType === "avatar" && heroImage) {
           return (
-            <div className="mx-auto -mt-4 mb-3 flex h-20 w-20 items-center justify-center rounded-full backdrop-blur-sm"
+            <div className="mx-auto -mt-4 mb-3 flex h-20 w-20 items-center justify-center rounded-full backdrop-blur-xs"
               style={{ border: `3px solid ${primaryColor}25`, boxShadow: `0 0 30px 8px ${primaryColor}20` }}
             >
               <img src={heroImage} alt="Avatar" className="h-14 w-14 rounded-full object-cover shadow-2xl" style={{ boxShadow: `0 8px 25px -3px ${primaryColor}50` }} />
@@ -106,7 +106,7 @@ export function BioBlockPreviewCard({ block, primaryColor, index }: BioBlockPrev
         }
         // Default: icon
         return (
-          <div className="mx-auto -mt-4 mb-3 flex h-20 w-20 items-center justify-center rounded-full backdrop-blur-sm animate-pulse-glow"
+          <div className="mx-auto -mt-4 mb-3 flex h-20 w-20 items-center justify-center rounded-full backdrop-blur-xs animate-pulse-glow"
             style={{ border: `3px solid ${primaryColor}25`, boxShadow: `0 0 30px 8px ${primaryColor}20` }}
           >
             <div className="flex h-14 w-14 items-center justify-center rounded-full shadow-2xl"
@@ -125,17 +125,17 @@ export function BioBlockPreviewCard({ block, primaryColor, index }: BioBlockPrev
         <div className="rounded-3xl p-4 pt-2 shadow-lg text-center" style={cardStyle}>
           {renderHeroMedia()}
           <h2 className="text-xl font-extrabold leading-tight mb-1.5" style={{ color: bgImage ? "#fff" : textColor }}>
-            {content.title || "Título Principal"}
+            {content["title"] || "Título Principal"}
           </h2>
           <p className="text-sm mb-3 leading-relaxed" style={{ color: bgImage ? "rgba(255,255,255,0.8)" : subtleColor }}>
-            {content.subtitle || "Subtítulo descritivo aqui"}
+            {content["subtitle"] || "Subtítulo descritivo aqui"}
           </p>
-          {(content.cta_text || content.cta_url) && (
+          {(content["cta_text"] || content["cta_url"]) && (
             <button
               className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold shadow-md transition-transform hover:scale-105"
               style={{ backgroundColor: bgImage ? "#fff" : textColor, color: bgImage ? "#000" : primaryColor }}
             >
-              {content.cta_text || "Saiba Mais"}
+              {content["cta_text"] || "Saiba Mais"}
               <ArrowRight className="h-4 w-4" />
             </button>
           )}
@@ -147,17 +147,17 @@ export function BioBlockPreviewCard({ block, primaryColor, index }: BioBlockPrev
       return (
         <div className="rounded-3xl p-6 shadow-lg" style={cardStyle}>
           <h3 className="text-lg font-bold mb-1" style={{ color: bgImage ? "#fff" : textColor }}>
-            {content.title || "Feature"}
+            {content["title"] || "Feature"}
           </h3>
           <p className="text-xs leading-relaxed" style={{ color: bgImage ? "rgba(255,255,255,0.8)" : subtleColor }}>
-            {content.description || content.subtitle || "Descrição da feature"}
+            {content["description"] || content["subtitle"] || "Descrição da feature"}
           </p>
-          {content.cta_text && (
+          {content["cta_text"] && (
             <button
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold shadow-sm transition-transform hover:scale-105"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold shadow-xs transition-transform hover:scale-105"
               style={{ backgroundColor: bgImage ? "#fff" : textColor, color: bgImage ? "#000" : primaryColor }}
             >
-              {content.cta_text}
+              {content["cta_text"]}
               <ChevronRight className="h-3 w-3" />
             </button>
           )}
@@ -176,7 +176,7 @@ export function BioBlockPreviewCard({ block, primaryColor, index }: BioBlockPrev
               className="font-bold text-base"
               style={{ color: block.block_type === "button" ? textColor : primaryColor }}
             >
-              {content.text || "Link"}
+              {content["text"] || "Link"}
             </span>
             <ArrowRight
               className="h-4 w-4"
@@ -189,14 +189,14 @@ export function BioBlockPreviewCard({ block, primaryColor, index }: BioBlockPrev
     case "text":
       return (
         <div className="rounded-2xl p-5">
-          <p className="text-sm leading-relaxed text-foreground">{content.text || "Texto..."}</p>
+          <p className="text-sm leading-relaxed text-foreground">{content["text"] || "Texto..."}</p>
         </div>
       );
 
     case "image":
-      return content.url ? (
+      return content["url"] ? (
         <div className="rounded-3xl overflow-hidden shadow-lg">
-          <img src={content.url} alt={content.alt || ""} className="w-full object-cover max-h-52" />
+          <img src={content["url"]} alt={content["alt"] || ""} className="w-full object-cover max-h-52" />
         </div>
       ) : (
         <div className="rounded-3xl h-32 flex items-center justify-center shadow-lg" style={cardStyle}>
@@ -211,7 +211,7 @@ export function BioBlockPreviewCard({ block, primaryColor, index }: BioBlockPrev
             <Play className="h-5 w-5" style={{ color: primaryColor }} />
           </div>
           <span className="font-bold text-sm" style={{ color: textColor }}>
-            {content.title || "Vídeo"}
+            {content["title"] || "Vídeo"}
           </span>
         </div>
       );
@@ -219,8 +219,8 @@ export function BioBlockPreviewCard({ block, primaryColor, index }: BioBlockPrev
     case "social": {
       // Extract platforms from both formats
       const platforms: string[] = [];
-      if (Array.isArray(content.links)) {
-        content.links.forEach((l: any) => { if (l.platform) platforms.push(l.platform); });
+      if (Array.isArray(content["links"])) {
+        content["links"].forEach((l: any) => { if (l.platform) platforms.push(l.platform); });
       }
       ["instagram", "facebook", "linkedin", "twitter", "youtube", "tiktok", "website"].forEach(k => {
         if (content[k] && !platforms.includes(k)) platforms.push(k);
@@ -229,7 +229,7 @@ export function BioBlockPreviewCard({ block, primaryColor, index }: BioBlockPrev
         <div className="rounded-2xl p-5 flex items-center justify-center gap-3" style={{ background: `${primaryColor}10` }}>
           <Share2 className="h-5 w-5" style={{ color: primaryColor }} />
           <span className="text-sm font-medium" style={{ color: primaryColor }}>
-            {content.title || "Redes Sociais"}{platforms.length > 0 ? ` (${platforms.length})` : ""}
+            {content["title"] || "Redes Sociais"}{platforms.length > 0 ? ` (${platforms.length})` : ""}
           </span>
         </div>
       );
@@ -239,7 +239,7 @@ export function BioBlockPreviewCard({ block, primaryColor, index }: BioBlockPrev
       return (
         <div className="rounded-2xl p-5 shadow-lg flex items-center gap-3" style={{ background: "linear-gradient(135deg, #25D366 0%, #128C7E 100%)" }}>
           <MessageCircle className="h-5 w-5 text-white" />
-          <span className="font-bold text-sm text-white">{content.text || "WhatsApp"}</span>
+          <span className="font-bold text-sm text-white">{content["text"] || "WhatsApp"}</span>
         </div>
       );
 
@@ -247,12 +247,12 @@ export function BioBlockPreviewCard({ block, primaryColor, index }: BioBlockPrev
       return (
         <div className="rounded-2xl p-5 shadow-lg flex items-center gap-3" style={cardStyle}>
           <Calendar className="h-5 w-5" style={{ color: textColor }} />
-          <span className="font-bold text-sm" style={{ color: textColor }}>{content.title || "Agendar"}</span>
+          <span className="font-bold text-sm" style={{ color: textColor }}>{content["title"] || "Agendar"}</span>
         </div>
       );
 
     case "faq": {
-      const faqItems = content.items || (content.question ? [{ question: content.question, answer: content.answer }] : []);
+      const faqItems = content["items"] || (content["question"] ? [{ question: content["question"], answer: content["answer"] }] : []);
       return (
         <div className="rounded-2xl p-5 shadow-lg" style={cardStyle}>
           <div className="flex items-center gap-2 mb-2">
@@ -275,12 +275,12 @@ export function BioBlockPreviewCard({ block, primaryColor, index }: BioBlockPrev
     case "testimonials": {
       // Support both formats: simple (text+author) and array (testimonials[])
       const testimonials: { text: string; author: string }[] = [];
-      if (content.testimonials && Array.isArray(content.testimonials)) {
-        content.testimonials.slice(0, 3).forEach((t: any) => {
+      if (content["testimonials"] && Array.isArray(content["testimonials"])) {
+        content["testimonials"].slice(0, 3).forEach((t: any) => {
           testimonials.push({ text: t.text || "", author: t.name || t.author || "Cliente" });
         });
       } else {
-        testimonials.push({ text: content.text || "Depoimento incrível...", author: content.author || "Cliente" });
+        testimonials.push({ text: content["text"] || "Depoimento incrível...", author: content["author"] || "Cliente" });
       }
       return (
         <div className="rounded-3xl p-6 shadow-lg space-y-4" style={cardStyle}>

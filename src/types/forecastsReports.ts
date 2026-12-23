@@ -85,21 +85,21 @@ export interface ReportAIInsight {
   title: string;
   description: string;
   explanation: string; // AI reasoning
-  impact?: number; // monetary impact
-  suggestion?: string;
-  affectedClients?: number;
+  impact?: number | undefined; // monetary impact
+  suggestion?: string | undefined;
+  affectedClients?: number | undefined;
 }
 
 // Filter Types
 export interface ReportFilters {
-  productType?: string;
-  owner?: string;
-  industry?: string;
-  journeyStage?: string;
+  productType?: string | undefined;
+  owner?: string | undefined;
+  industry?: string | undefined;
+  journeyStage?: string | undefined;
   dateRange?: {
     start: string;
     end: string;
-  };
+  } | undefined;
 }
 
 // Report Alert Types
@@ -118,7 +118,7 @@ export interface ReportAlert {
   actions?: {
     createTask: boolean;
     triggerAutomation: boolean;
-  };
+  } | undefined;
 }
 
 // Scenario Analysis

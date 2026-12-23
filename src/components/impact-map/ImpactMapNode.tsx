@@ -33,17 +33,17 @@ const HEALTH_STATE_CONFIG: Record<string, { icon: typeof CheckCircle2; color: st
 export interface ImpactMapNodeData {
   label: string;
   blockType: string;
-  contextScore?: number;
-  fillPercent?: number;
-  healthState?: 'filled' | 'aging' | 'stale' | 'empty';
-  driftSeverity?: string;
-  driftScore?: number;
-  staleDays?: number;
-  isImpacted?: boolean;
-  isSource?: boolean;
-  isStale?: boolean;
-  impactDirection?: string;
-  dependencyCount?: number;
+  contextScore?: number | undefined;
+  fillPercent?: number | undefined;
+  healthState?: 'filled' | 'aging' | 'stale' | 'empty' | undefined;
+  driftSeverity?: string | undefined;
+  driftScore?: number | undefined;
+  staleDays?: number | undefined;
+  isImpacted?: boolean | undefined;
+  isSource?: boolean | undefined;
+  isStale?: boolean | undefined;
+  impactDirection?: string | undefined;
+  dependencyCount?: number | undefined;
   onSimulate: (id: string) => void;
   onSelect: (id: string) => void;
   [key: string]: unknown;

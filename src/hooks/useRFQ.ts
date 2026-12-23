@@ -108,7 +108,7 @@ export function useRFQDetail(rfqId: string | undefined) {
 export function useCreateRFQFromNeeds() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { project_id: string; workspace_id: string; supplier_ids: string[]; title?: string; due_date?: string }) => {
+    mutationFn: async (input: { project_id: string; workspace_id: string; supplier_ids: string[]; title?: string | undefined; due_date?: string | undefined }) => {
       const { data, error } = await supabase.functions.invoke("rfq-create-from-needs", { body: input });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -147,8 +147,8 @@ export function useAddRFQQuote() {
   return useMutation({
     mutationFn: async (input: {
       workspace_id: string; rfq_id: string; rfq_item_id: string; supplier_id: string;
-      unit_price: number; lead_time_days?: number; min_order_qty?: number; notes?: string;
-      discount_percent?: number; vat_percent?: number;
+      unit_price: number; lead_time_days?: number | undefined; min_order_qty?: number | undefined; notes?: string | undefined;
+      discount_percent?: number | undefined; vat_percent?: number | undefined;
     }) => {
       const { error } = await supabase.from("rfq_quotes").insert({
         workspace_id: input.workspace_id,
