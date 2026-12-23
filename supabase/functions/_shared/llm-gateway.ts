@@ -94,7 +94,7 @@ export class LLMValidationError extends Error {
   }
 }
 
-type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{
+type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal | undefined }) => Promise<{
   ok: boolean;
   status: number;
   json(): Promise<unknown>;
@@ -108,7 +108,7 @@ type FetchLike = (url: string, init: { method: string; headers: Record<string, s
  */
 export function resolveModel(model: string): { provider: ProviderId; model: string } {
   const direct = model.match(/^(anthropic|openai):(.+)$/);
-  if (direct) return { provider: direct[1] as ProviderId, model: direct[2] };
+  if (direct?.[2]) return { provider: direct[1] as ProviderId, model: direct[2] };
   return { provider: "lovable", model };
 }
 

@@ -103,7 +103,7 @@ describe("0309 crm_extraction_*", () => {
       asUser(MEMBER, () =>
         db.query(
           `UPDATE public.crm_extraction_suggestions SET status = 'accepted' WHERE id = $1`,
-          [rows[0].id],
+          [rows[0]!.id],
         ),
       ),
     ).rejects.toThrow(/permission denied/);
@@ -111,7 +111,7 @@ describe("0309 crm_extraction_*", () => {
       asUser(MEMBER, () =>
         db.query(
           `DELETE FROM public.crm_extraction_suggestions WHERE id = $1`,
-          [rows[0].id],
+          [rows[0]!.id],
         ),
       ),
     ).rejects.toThrow(/permission denied/);
@@ -122,7 +122,7 @@ describe("0309 crm_extraction_*", () => {
     await expect(insertSuggestion(WS, CONV)).rejects.toThrow(/duplicate key/);
     await db.query(
       `UPDATE public.crm_extraction_suggestions SET status = 'rejected' WHERE id = $1`,
-      [rows[0].id],
+      [rows[0]!.id],
     );
     await expect(insertSuggestion(WS, CONV)).resolves.toBeDefined();
   });
@@ -158,8 +158,8 @@ describe("0309 crm_extraction_*", () => {
     }>(
       `SELECT enabled, include_groups, entity_types FROM public.crm_extraction_settings`,
     );
-    expect(row.rows[0].enabled).toBe(true);
-    expect(row.rows[0].entity_types).toEqual([
+    expect(row.rows[0]!.enabled).toBe(true);
+    expect(row.rows[0]!.entity_types).toEqual([
       "company",
       "contact",
       "opportunity",

@@ -46,7 +46,7 @@ export const MAX_CANDIDATES = 8;
 export interface ExtractInput {
   businessName: string;
   isGroup: boolean;
-  groupName?: string;
+  groupName?: string | undefined;
   /** Tipos que o workspace quer identificar. */
   kinds: EntityKind[];
   /** Mensagens por ordem cronológica; `index` é o que o modelo cita em `evidence`. */
@@ -71,9 +71,9 @@ export interface ModelCandidate {
   mention_only: boolean;
   is_sender: boolean;
   links: {
-    company_ref?: string;
-    contact_ref?: string;
-    opportunity_ref?: string;
+    company_ref?: string | undefined;
+    contact_ref?: string | undefined;
+    opportunity_ref?: string | undefined;
   };
 }
 
@@ -266,45 +266,44 @@ export function validateExtractOutput(
   )) {
     if (!c || typeof c !== "object") continue;
     const x = c as Record<string, unknown>;
-    const kind = x.kind as EntityKind;
+    const kind = x["kind"] as EntityKind;
     if (!ENTITY_KINDS.includes(kind)) continue;
     const fields: ModelCandidate["fields"] = {};
     const rawFields = (
-      x.fields && typeof x.fields === "object" ? x.fields : {}
+      x["fields"] && typeof x["fields"] === "object" ? x["fields"] : {}
     ) as Record<string, unknown>;
     for (const f of ALLOWED_FIELDS[kind]) {
       const v = cleanField(f, rawFields[f]);
       if (v) fields[f] = v;
     }
     if (!fields[REQUIRED_FIELD[kind]]) continue;
-    const evidence = (Array.isArray(x.evidence) ? x.evidence : [])
+    const evidence = (Array.isArray(x["evidence"]) ? x["evidence"] : [])
       .map((n) => Number(n))
       .filter((n) => Number.isInteger(n) && n >= 0 && n < messageCount);
     if (evidence.length === 0) continue;
     const confidence =
-      typeof x.confidence === "number" && Number.isFinite(x.confidence)
-        ? Math.min(1, Math.max(0, x.confidence))
+      typeof x["confidence"] === "number" && Number.isFinite(x["confidence"])
+        ? Math.min(1, Math.max(0, x["confidence"]))
         : 0;
-    let ref = cut(x.ref, 20) || `${kind}-${out.length + 1}`;
+    let ref = cut(x["ref"], 20) || `${kind}-${out.length + 1}`;
     if (seenRefs.has(ref)) ref = `${ref}-${out.length + 1}`;
     seenRefs.add(ref);
-    const l = (x.links && typeof x.links === "object" ? x.links : {}) as Record<
-      string,
-      unknown
-    >;
+    const l = (
+      x["links"] && typeof x["links"] === "object" ? x["links"] : {}
+    ) as Record<string, unknown>;
     out.push({
       ref,
       kind,
       fields,
       confidence,
-      reason: cut(x.reason, 300) || "Sem motivo indicado.",
+      reason: cut(x["reason"], 300) || "Sem motivo indicado.",
       evidence: [...new Set(evidence)].slice(0, 5),
-      mention_only: x.mention_only === true,
-      is_sender: kind === "contact" && x.is_sender === true,
+      mention_only: x["mention_only"] === true,
+      is_sender: kind === "contact" && x["is_sender"] === true,
       links: {
-        company_ref: cut(l.company_ref, 20) || undefined,
-        contact_ref: cut(l.contact_ref, 20) || undefined,
-        opportunity_ref: cut(l.opportunity_ref, 20) || undefined,
+        company_ref: cut(l["company_ref"], 20) || undefined,
+        contact_ref: cut(l["contact_ref"], 20) || undefined,
+        opportunity_ref: cut(l["opportunity_ref"], 20) || undefined,
       },
     });
   }

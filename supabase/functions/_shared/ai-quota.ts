@@ -72,7 +72,7 @@ export async function reserveAIQuota(
 export async function commitAIQuota(
   supabase: RpcClient,
   reservationId: string,
-  tokens?: { input?: number; output?: number },
+  tokens?: { input?: number | undefined; output?: number | undefined },
 ): Promise<boolean> {
   const { data, error } = await supabase.rpc("ai_quota_commit", {
     p_reservation_id: reservationId,

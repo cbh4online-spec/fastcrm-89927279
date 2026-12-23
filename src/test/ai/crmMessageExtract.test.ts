@@ -89,7 +89,7 @@ const rows: MessageRow[] = [
 const settings = normalizeSettings({ enabled: true });
 
 function ctx(over: Partial<BuildContext> = {}): BuildContext {
-  const window = selectWindow(rows, rows[2].id);
+  const window = selectWindow(rows, rows[2]!.id);
   let n = 0;
   return {
     workspaceId: WS,
@@ -226,8 +226,8 @@ function fakeFetch(args: unknown) {
 
 describe("contexto enviado ao modelo", () => {
   it("janela: a mensagem em foco e as anteriores das últimas 72 h, nunca as seguintes", () => {
-    const w = selectWindow(rows, rows[2].id);
-    expect(w.map((m) => m.id)).toEqual([rows[1].id, rows[2].id]);
+    const w = selectWindow(rows, rows[2]!.id);
+    expect(w.map((m) => m.id)).toEqual([rows[1]!.id, rows[2]!.id]);
   });
 
   it("remetentes por primeiro nome ou «Participante N», sem telefones; a porta tira o telefone do texto", async () => {
@@ -238,7 +238,7 @@ describe("contexto enviado ao modelo", () => {
       window: c.window,
       senders: c.senders,
       kinds: settings.entity_types,
-      focusId: rows[2].id,
+      focusId: rows[2]!.id,
     });
     expect(input.isGroup).toBe(true);
     expect(input.groupName).toBe("Salões de Sucesso");
@@ -246,7 +246,7 @@ describe("contexto enviado ao modelo", () => {
       "Rui (participante 1)",
       "Ana (participante 2)",
     ]);
-    expect(input.messages[1].focus).toBe(true);
+    expect(input.messages[1]!.focus).toBe(true);
 
     const f = fakeFetch(goodOutput);
     const d = fakeDb();
@@ -339,8 +339,8 @@ describe("validação da resposta do modelo", () => {
       2,
     )!;
     expect(out.candidates.map((c) => c.ref)).toEqual(["f"]);
-    expect(out.candidates[0].fields).not.toHaveProperty("email");
-    expect(out.candidates[0].confidence).toBe(1);
+    expect(out.candidates[0]!.fields).not.toHaveProperty("email");
+    expect(out.candidates[0]!.confidence).toBe(1);
   });
 
   it("forma geral errada é resposta inválida: a porta termina o fluxo sem gravar nada", async () => {
@@ -352,7 +352,7 @@ describe("validação da resposta do modelo", () => {
       window: c.window,
       senders: c.senders,
       kinds: settings.entity_types,
-      focusId: rows[2].id,
+      focusId: rows[2]!.id,
     });
     await expect(
       runLLMTask(
@@ -382,24 +382,27 @@ describe("extração correta e origem", () => {
       ["task", "create"],
     ]);
     const [company, contact, opp, task] = s;
-    expect(company.source).toMatchObject({
+    expect(company!.source).toMatchObject({
       is_group: true,
       group_name: "Salões de Sucesso",
-      message_id: rows[2].id,
-      sent_at: rows[2].sent_at,
+      message_id: rows[2]!.id,
+      sent_at: rows[2]!.sent_at,
       sender_label: "Ana (participante 2)",
     });
-    expect(company.source.excerpt).toContain("Beautyli Headspa");
-    expect(company.source.excerpt).not.toMatch(/912/); // excerto guardado sem telefone
-    expect(company.proposed.industry.basis).toBe("inferred");
+    expect(company!.source.excerpt).toContain("Beautyli Headspa");
+    expect(company!.source.excerpt).not.toMatch(/912/); // excerto guardado sem telefone
+    expect(company!.proposed["industry"]!.basis).toBe("inferred");
     // Telefone do contacto vem do remetente (metadados), não do modelo.
-    expect(contact.proposed.phone).toEqual({
+    expect(contact!.proposed["phone"]).toEqual({
       value: "351912345678",
       basis: "metadata",
     });
-    expect(contact.link_refs.company).toBe(company.id);
-    expect(opp.link_refs).toEqual({ company: company.id, contact: contact.id });
-    expect(task.link_refs.opportunity).toBe(opp.id);
+    expect(contact!.link_refs.company).toBe(company!.id);
+    expect(opp!.link_refs).toEqual({
+      company: company!.id,
+      contact: contact!.id,
+    });
+    expect(task!.link_refs.opportunity).toBe(opp!.id);
     expect(
       s.every(
         (r) =>
@@ -408,7 +411,7 @@ describe("extração correta e origem", () => {
           r.created_by === USER,
       ),
     ).toBe(true);
-    expect(sourceLabel(company.source as never)).toMatch(
+    expect(sourceLabel(company!.source as never)).toMatch(
       /^Grupo «Salões de Sucesso» · Ana \(participante 2\) · /,
     );
   });
@@ -434,10 +437,10 @@ describe("baixa confiança e menções isoladas", () => {
       validateExtractOutput(mentionOnly, 2)!,
       ctx(),
     );
-    expect(s[0].confidence).toBe(0.4);
-    expect(s[0].mention_only).toBe(true);
-    expect(s[0].low_confidence).toBe(true);
-    expect(confidenceLabel(s[0].confidence).tone).toBe("low");
+    expect(s[0]!.confidence).toBe(0.4);
+    expect(s[0]!.mention_only).toBe(true);
+    expect(s[0]!.low_confidence).toBe(true);
+    expect(confidenceLabel(s[0]!.confidence).tone).toBe("low");
   });
 
   it("abaixo do mínimo do workspace é descartada", () => {
@@ -449,7 +452,7 @@ describe("baixa confiança e menções isoladas", () => {
       strict,
     );
     expect(s).toEqual([]);
-    expect(discarded[0].reason).toBe("below_min_confidence");
+    expect(discarded[0]!.reason).toBe("below_min_confidence");
   });
 
   it("só os tipos escolhidos pelo workspace são propostos", () => {
@@ -544,7 +547,7 @@ describe("duplicados", () => {
       { kind: "company", id: "2", name: "Beautyli Headspa Lisboa", values: {} },
     ];
     expect(findMatch("company", "Beautyli Headspa", [], pool)).toBeNull();
-    expect(findMatch("company", "Beautyli Headspa", [], [pool[1]])?.id).toBe(
+    expect(findMatch("company", "Beautyli Headspa", [], [pool[1]!])?.id).toBe(
       "2",
     );
     expect(
@@ -580,7 +583,7 @@ describe("decisão do utilizador", () => {
   const now = new Date("2026-12-14T10:00:00Z");
 
   it("aceitar empresa: insere no workspace da sugestão, com a origem nas notas", () => {
-    const p = planApply(company, { userId: USER, now, linked: {} });
+    const p = planApply(company!, { userId: USER, now, linked: {} });
     expect(p).toMatchObject({ ok: true, table: "companies", op: "insert" });
     if (p.ok && p.op === "insert") {
       expect(p.values).toMatchObject({
@@ -590,14 +593,14 @@ describe("decisão do utilizador", () => {
         city: "Braga",
         source: "whatsapp",
       });
-      expect(String(p.values.notes)).toMatch(
+      expect(String(p.values["notes"])).toMatch(
         /Origem: grupo «Salões de Sucesso», mensagem de Ana \(participante 2\)/,
       );
     }
   });
 
   it("editar antes de aceitar: o valor editado substitui o proposto e conta como edição", () => {
-    const p = planApply(contact, {
+    const p = planApply(contact!, {
       userId: USER,
       now,
       linked: { company: "co-new" },
@@ -615,25 +618,25 @@ describe("decisão do utilizador", () => {
   });
 
   it("edições a campos fora da lista são ignoradas", () => {
-    const p = planApply(company, {
+    const p = planApply(company!, {
       userId: USER,
       now,
       linked: {},
       edits: { workspace_id: WS2, owner_id: "x" } as never,
     });
-    expect(p.ok && p.op === "insert" && p.values.workspace_id).toBe(WS);
+    expect(p.ok && p.op === "insert" && p.values["workspace_id"]).toBe(WS);
   });
 
   it("rejeitada ou já decidida não pode ser aplicada", () => {
     expect(
       planApply(
-        { ...company, status: "rejected" },
+        { ...company!, status: "rejected" },
         { userId: USER, now, linked: {} },
       ),
     ).toMatchObject({ ok: false, code: "already_decided" });
     expect(
       planApply(
-        { ...company, status: "accepted" },
+        { ...company!, status: "accepted" },
         { userId: USER, now, linked: {} },
       ),
     ).toMatchObject({ ok: false, code: "already_decided" });
@@ -641,7 +644,7 @@ describe("decisão do utilizador", () => {
 
   it("atualizar nunca sobrescreve um campo que entretanto foi preenchido", () => {
     const upd: StoredSuggestion = {
-      ...company,
+      ...company!,
       action: "update",
       target_id: "co-1",
       proposed: {
@@ -665,11 +668,11 @@ describe("decisão do utilizador", () => {
   });
 
   it("oportunidade: etapa do pipeline por omissão, dono = quem aceita, conversa de origem", () => {
-    expect(planApply(opp, { userId: USER, now, linked: {} })).toMatchObject({
+    expect(planApply(opp!, { userId: USER, now, linked: {} })).toMatchObject({
       ok: false,
       code: "no_pipeline",
     });
-    const p = planApply(opp, {
+    const p = planApply(opp!, {
       userId: USER,
       now,
       linked: { company: "co-1", contact: "ct-1" },
@@ -687,11 +690,11 @@ describe("decisão do utilizador", () => {
   });
 
   it("tarefa precisa de um registo aceite antes; liga-se à oportunidade primeiro", () => {
-    expect(planApply(task, { userId: USER, now, linked: {} })).toMatchObject({
+    expect(planApply(task!, { userId: USER, now, linked: {} })).toMatchObject({
       ok: false,
       code: "related_required",
     });
-    const p = planApply(task, {
+    const p = planApply(task!, {
       userId: USER,
       now,
       linked: { opportunity: "op-1", company: "co-1" },
@@ -709,7 +712,7 @@ describe("decisão do utilizador", () => {
       blockedReason(
         task as never,
         all.map((s: { id: string }) =>
-          s.id === opp.id ? { ...s, status: "accepted" } : s,
+          s.id === opp!.id ? { ...s, status: "accepted" } : s,
         ) as never,
       ),
     ).toBeNull();
@@ -769,7 +772,7 @@ describe("regras do workspace e isolamento", () => {
       now: new Date(),
       linked: {},
     });
-    expect(p.ok && p.op === "insert" && p.values.workspace_id).toBe(WS2);
+    expect(p.ok && p.op === "insert" && p.values["workspace_id"]).toBe(WS2);
   });
 
   it("existentes de outro tipo nunca contam como duplicado", () => {

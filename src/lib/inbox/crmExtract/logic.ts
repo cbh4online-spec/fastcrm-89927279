@@ -83,7 +83,7 @@ export const groupKey = (id: string | null | undefined) =>
 
 export function isGroupConversation(c: ConversationInfo): boolean {
   const m = c.channel_metadata ?? {};
-  return m.is_group === true || m.is_group === "true";
+  return m["is_group"] === true || m["is_group"] === "true";
 }
 
 /** Decide se a conversa pode ser analisada. Devolve null (pode) ou o motivo, em português. */
@@ -115,7 +115,7 @@ export function checkAllowed(
       };
     if (s.allowed_group_ids.length > 0) {
       const key = groupKey(
-        (c.channel_metadata?.group_id as string | undefined) ??
+        (c.channel_metadata?.["group_id"] as string | undefined) ??
           c.external_thread_id,
       );
       if (!s.allowed_group_ids.map(groupKey).includes(key))
@@ -170,8 +170,9 @@ export function selectWindow(
   hours = 72,
 ): MessageRow[] {
   const i = rows.findIndex((r) => r.id === focusId);
-  if (i < 0) return [];
-  const focusAt = new Date(rows[i].sent_at).getTime();
+  const focus = rows[i];
+  if (!focus) return [];
+  const focusAt = new Date(focus.sent_at).getTime();
   const earlier = rows
     .slice(0, i)
     .filter(
@@ -180,7 +181,7 @@ export function selectWindow(
         focusAt - new Date(r.sent_at).getTime() <= hours * 3600_000,
     )
     .slice(-(MAX_CONTEXT_MESSAGES - 1));
-  return [...earlier, rows[i]];
+  return [...earlier, focus];
 }
 
 export function describeSenders(
@@ -199,15 +200,16 @@ export function describeSenders(
     }
     const meta = m.metadata ?? {};
     const name =
-      typeof meta.participant_name === "string" && meta.participant_name.trim()
-        ? meta.participant_name.trim()
+      typeof meta["participant_name"] === "string" &&
+      meta["participant_name"].trim()
+        ? meta["participant_name"].trim()
         : null;
     const phone =
-      typeof meta.participant_phone === "string" &&
-      meta.participant_phone.trim()
-        ? meta.participant_phone.trim()
+      typeof meta["participant_phone"] === "string" &&
+      meta["participant_phone"].trim()
+        ? meta["participant_phone"].trim()
         : null;
-    const key = String(meta.participant_id_raw ?? phone ?? name ?? m.id);
+    const key = String(meta["participant_id_raw"] ?? phone ?? name ?? m.id);
     if (!byParticipant.has(key)) byParticipant.set(key, byParticipant.size + 1);
     // Um nome de perfil que é só um número de telefone não serve de rótulo.
     const first = name && !/\d{5,}/.test(name) ? name.split(/\s+/)[0] : null;
@@ -230,7 +232,7 @@ export function buildExtractInput(opts: {
   focusId: string;
 }): ExtractInput {
   const isGroup = isGroupConversation(opts.conversation);
-  const gname = opts.conversation.channel_metadata?.group_name;
+  const gname = opts.conversation.channel_metadata?.["group_name"];
   return {
     businessName: opts.businessName.slice(0, 120) || "a nossa empresa",
     isGroup,
@@ -301,14 +303,14 @@ export function findMatch(
         phoneOptOutVariants(p).some((v) => set.has(v)),
       ),
     );
-    if (byPhone.length === 1)
-      return { id: byPhone[0].id, name: byPhone[0].name, matchedBy: "phone" };
+    const [only] = byPhone;
+    if (only && byPhone.length === 1)
+      return { id: only.id, name: only.name, matchedBy: "phone" };
   }
   const n = normalizeName(name);
   if (!n) return null;
-  const exact = pool.filter((e) => normalizeName(e.name) === n);
-  if (exact.length >= 1)
-    return { id: exact[0].id, name: exact[0].name, matchedBy: "name" };
+  const exact = pool.find((e) => normalizeName(e.name) === n);
+  if (exact) return { id: exact.id, name: exact.name, matchedBy: "name" };
   const contains = pool.filter((e) => {
     const m = normalizeName(e.name);
     const [shorter, longer] = m.length <= n.length ? [m, n] : [n, m];
@@ -317,8 +319,9 @@ export function findMatch(
       ` ${longer} `.includes(` ${shorter} `)
     );
   });
-  return contains.length === 1
-    ? { id: contains[0].id, name: contains[0].name, matchedBy: "name" }
+  const [only] = contains;
+  return only && contains.length === 1
+    ? { id: only.id, name: only.name, matchedBy: "name" }
     : null;
 }
 
@@ -327,8 +330,7 @@ export function searchTerm(name: string): string | null {
   const words = normalizeName(name)
     .split(" ")
     .filter((w) => w.length >= 3);
-  if (!words.length) return null;
-  return words.sort((a, b) => b.length - a.length)[0];
+  return words.sort((a, b) => b.length - a.length)[0] ?? null;
 }
 
 // ── Sugestões ────────────────────────────────────────────────────────────────
@@ -401,7 +403,7 @@ export interface BuildContext {
 }
 
 function candidateName(c: ModelCandidate): string {
-  const f = c.fields.name ?? c.fields.title;
+  const f = c.fields["name"] ?? c.fields["title"];
   return f ? String(f.value) : "";
 }
 
@@ -447,8 +449,8 @@ export function buildSuggestions(
       continue;
     }
 
-    const evidenceRows = c.evidence.map((i) => ctx.window[i]).filter(Boolean);
-    const anchorIdx = c.evidence[c.evidence.length - 1];
+    const evidenceRows = c.evidence.flatMap((i) => ctx.window[i] ?? []);
+    const anchorIdx = c.evidence[c.evidence.length - 1] ?? -1;
     const anchor = ctx.window[anchorIdx];
     const sender = ctx.senders[anchorIdx];
 
@@ -460,7 +462,7 @@ export function buildSuggestions(
     let phoneVariants: string[] = [];
     if (c.kind === "contact" && c.is_sender && sender?.phone) {
       phoneVariants = phoneOptOutVariants(sender.phone);
-      proposed.phone = {
+      proposed["phone"] = {
         value: sender.phone.replace(/[^\d+]/g, ""),
         basis: "metadata",
       };
@@ -501,12 +503,12 @@ export function buildSuggestions(
         is_group: isGroup,
         group_id: isGroup
           ? String(
-              meta.group_id ?? ctx.conversation.external_thread_id ?? "",
+              meta["group_id"] ?? ctx.conversation.external_thread_id ?? "",
             ) || null
           : null,
         group_name:
-          isGroup && typeof meta.group_name === "string"
-            ? meta.group_name
+          isGroup && typeof meta["group_name"] === "string"
+            ? meta["group_name"]
             : null,
         message_id: anchor?.id ?? "",
         sent_at: anchor?.sent_at ?? "",
@@ -540,16 +542,14 @@ export function buildSuggestions(
   // Ligações entre sugestões desta análise (refs do modelo → ids das linhas).
   for (const { c, row } of kept) {
     const l = c.links;
-    if (l.company_ref && refToId.has(l.company_ref) && l.company_ref !== c.ref)
-      row.link_refs.company = refToId.get(l.company_ref);
-    if (l.contact_ref && refToId.has(l.contact_ref) && l.contact_ref !== c.ref)
-      row.link_refs.contact = refToId.get(l.contact_ref);
-    if (
-      l.opportunity_ref &&
-      refToId.has(l.opportunity_ref) &&
-      l.opportunity_ref !== c.ref
-    )
-      row.link_refs.opportunity = refToId.get(l.opportunity_ref);
+    const idOf = (ref: string | undefined) =>
+      ref && ref !== c.ref ? refToId.get(ref) : undefined;
+    const company = idOf(l.company_ref);
+    const contact = idOf(l.contact_ref);
+    const opportunity = idOf(l.opportunity_ref);
+    if (company) row.link_refs.company = company;
+    if (contact) row.link_refs.contact = contact;
+    if (opportunity) row.link_refs.opportunity = opportunity;
   }
   return { rows, discarded };
 }
@@ -573,7 +573,7 @@ export interface ApplyContext {
   userId: string;
   now: Date;
   /** Edições da pessoa: campo → novo valor (string vazia = tirar o campo). */
-  edits?: Record<string, string | number | null>;
+  edits?: Record<string, string | number | null> | undefined;
   /** Valores atuais do registo alvo (relidos com o JWT da pessoa, no momento de aceitar). */
   currentTarget?: Record<string, unknown> | null;
   /** Registos já resolvidos das sugestões ligadas (aceites antes ou correspondências existentes). */
@@ -700,7 +700,7 @@ export function planApply(s: StoredSuggestion, ctx: ApplyContext): ApplyPlan {
         edited,
       };
     }
-    const name = String(values.name ?? "").trim();
+    const name = String(values["name"] ?? "").trim();
     if (!name)
       return {
         ok: false,
@@ -717,11 +717,11 @@ export function planApply(s: StoredSuggestion, ctx: ApplyContext): ApplyPlan {
           workspace_id: ws,
           created_by: ctx.userId,
           name,
-          industry: values.industry ?? null,
-          city: values.city ?? null,
-          website: values.website ?? null,
+          industry: values["industry"] ?? null,
+          city: values["city"] ?? null,
+          website: values["website"] ?? null,
           source: "whatsapp",
-          notes: values.need ? `${values.need}\n${note}` : note,
+          notes: values["need"] ? `${values["need"]}\n${note}` : note,
         },
       };
     }
@@ -737,9 +737,9 @@ export function planApply(s: StoredSuggestion, ctx: ApplyContext): ApplyPlan {
         name,
         first_name: first,
         last_name: rest.join(" ") || null,
-        job_title: values.job_title ?? null,
-        city: values.city ?? null,
-        phone: values.phone ?? null,
+        job_title: values["job_title"] ?? null,
+        city: values["city"] ?? null,
+        phone: values["phone"] ?? null,
         company_id: ctx.linked.company ?? null,
         source: "whatsapp",
         notes: note,
@@ -748,7 +748,7 @@ export function planApply(s: StoredSuggestion, ctx: ApplyContext): ApplyPlan {
   }
 
   if (s.kind === "opportunity") {
-    const title = String(values.title ?? "").trim();
+    const title = String(values["title"] ?? "").trim();
     if (!title)
       return {
         ok: false,
@@ -773,18 +773,18 @@ export function planApply(s: StoredSuggestion, ctx: ApplyContext): ApplyPlan {
         title,
         stage_id: ctx.defaultStageId,
         status: "open",
-        value: num(values.value) ?? 0,
+        value: num(values["value"]) ?? 0,
         company_id: ctx.linked.company ?? null,
         contact_id: ctx.linked.contact ?? null,
         source: "whatsapp",
         source_conversation_id: s.conversation_id,
-        notes: values.need ? `${values.need}\n${note}` : note,
+        notes: values["need"] ? `${values["need"]}\n${note}` : note,
       },
     };
   }
 
   // Tarefa: precisa de um registo a que pertencer (oportunidade > contacto > empresa).
-  const title = String(values.title ?? "").trim();
+  const title = String(values["title"] ?? "").trim();
   if (!title)
     return {
       ok: false,
@@ -807,7 +807,7 @@ export function planApply(s: StoredSuggestion, ctx: ApplyContext): ApplyPlan {
     };
   const days = Math.min(
     60,
-    Math.max(1, Math.round(num(values.due_in_days) ?? 2)),
+    Math.max(1, Math.round(num(values["due_in_days"]) ?? 2)),
   );
   return {
     ok: true,
@@ -819,7 +819,9 @@ export function planApply(s: StoredSuggestion, ctx: ApplyContext): ApplyPlan {
       created_by: ctx.userId,
       assigned_to: ctx.userId,
       title,
-      description: values.description ? `${values.description}\n${note}` : note,
+      description: values["description"]
+        ? `${values["description"]}\n${note}`
+        : note,
       priority: "medium",
       status: "pending",
       ...related,

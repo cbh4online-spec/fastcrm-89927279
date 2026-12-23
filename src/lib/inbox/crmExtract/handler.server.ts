@@ -162,8 +162,8 @@ async function loadExisting(
 }
 
 async function analyze(admin: Db, req: Request, body: Record<string, unknown>) {
-  const conversationId = String(body.conversationId ?? "");
-  const messageId = String(body.messageId ?? "");
+  const conversationId = String(body["conversationId"] ?? "");
+  const messageId = String(body["messageId"] ?? "");
   if (!UUID.test(conversationId) || !UUID.test(messageId))
     return json(
       { error: "invalid_input", message: "Conversa ou mensagem inválida." },
@@ -235,7 +235,7 @@ async function analyze(admin: Db, req: Request, body: Record<string, unknown>) {
     .limit(40);
   const rows = ((msgs ?? []) as MessageRow[]).reverse();
   const window = selectWindow(rows, messageId);
-  if (!window.length || !(window[window.length - 1].content ?? "").trim()) {
+  if (!window.length || !(window.at(-1)?.content ?? "").trim()) {
     return json(
       {
         error: "no_text",
@@ -250,8 +250,8 @@ async function analyze(admin: Db, req: Request, body: Record<string, unknown>) {
   let dmPhone: string | null = null;
   if (!isGroup) {
     const meta = (conv.channel_metadata ?? {}) as Record<string, unknown>;
-    dmPhone = typeof meta.phone === "string" ? meta.phone : null;
-    dmName = typeof meta.push_name === "string" ? meta.push_name : null;
+    dmPhone = typeof meta["phone"] === "string" ? meta["phone"] : null;
+    dmName = typeof meta["push_name"] === "string" ? meta["push_name"] : null;
   }
   const senders = describeSenders(window, isGroup, dmName, dmPhone);
   const { data: ws } = await admin
@@ -292,7 +292,7 @@ async function analyze(admin: Db, req: Request, body: Record<string, unknown>) {
 
   const names = result.output.candidates
     .filter((c) => c.kind === "company" || c.kind === "contact")
-    .map((c) => String(c.fields.name?.value ?? ""));
+    .map((c) => String(c.fields["name"]?.value ?? ""));
   const phones = senders.map((s) => s.phone).filter((p): p is string => !!p);
   const existing = await loadExisting(admin, conv.workspace_id, names, phones);
   const { data: pending } = await admin
@@ -351,8 +351,8 @@ async function decide(
   body: Record<string, unknown>,
   authHeader: string,
 ) {
-  const suggestionId = String(body.suggestionId ?? "");
-  const decision = body.decision;
+  const suggestionId = String(body["suggestionId"] ?? "");
+  const decision = body["decision"];
   if (
     !UUID.test(suggestionId) ||
     (decision !== "accept" && decision !== "reject")
@@ -438,8 +438,8 @@ async function decide(
     .eq("id", sug.conversation_id)
     .maybeSingle();
   if (conv && conv.workspace_id === sug.workspace_id) {
-    linked.contact ??= conv.contact_id ?? null;
-    linked.company ??= conv.company_id ?? null;
+    linked["contact"] ??= conv.contact_id ?? null;
+    linked["company"] ??= conv.company_id ?? null;
   }
 
   let currentTarget: Record<string, unknown> | null = null;
@@ -487,8 +487,8 @@ async function decide(
   }
 
   const edits =
-    body.edits && typeof body.edits === "object"
-      ? (body.edits as Record<string, string | number | null>)
+    body["edits"] && typeof body["edits"] === "object"
+      ? (body["edits"] as Record<string, string | number | null>)
       : undefined;
   const plan = planApply(sug, {
     userId: auth.userId,
@@ -604,8 +604,8 @@ export async function handleCrmExtractRequest(
   }
   try {
     const admin = await getAdmin();
-    if (body.action === "analyze") return await analyze(admin, req, body);
-    if (body.action === "decide")
+    if (body["action"] === "analyze") return await analyze(admin, req, body);
+    if (body["action"] === "decide")
       return await decide(admin, req, body, authHeader);
     return json({ error: "invalid_action", message: "Ação inválida." }, 400);
   } catch (e) {

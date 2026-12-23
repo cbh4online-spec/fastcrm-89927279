@@ -67,8 +67,10 @@ const KINDS: ExtractionKind[] = ["company", "contact", "opportunity", "task"];
 function senderOf(m: PanelMessage): string {
   const meta = (m.metadata ?? {}) as Record<string, unknown>;
   const n =
-    typeof meta.participant_name === "string" ? meta.participant_name : "";
-  return n && !/\d{5,}/.test(n) ? n.split(/\s+/)[0] : "Mensagem";
+    typeof meta["participant_name"] === "string"
+      ? meta["participant_name"]
+      : "";
+  return n && !/\d{5,}/.test(n) ? (n.split(/\s+/)[0] ?? n) : "Mensagem";
 }
 
 /**

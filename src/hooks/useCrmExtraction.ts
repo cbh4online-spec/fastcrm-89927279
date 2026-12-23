@@ -73,7 +73,7 @@ export function useDecideCrmSuggestion(conversationId: string | null) {
     mutationFn: (vars: {
       suggestionId: string;
       decision: "accept" | "reject";
-      edits?: Record<string, string | number | null>;
+      edits?: Record<string, string | number | null> | undefined;
     }) => invoke({ action: "decide", ...vars }),
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: crmExtractionKey(conversationId) });
