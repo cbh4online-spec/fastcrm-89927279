@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS public.crm_extraction_settings (
 );
 
 COMMENT ON TABLE public.crm_extraction_settings IS
-  'Regras por workspace da extração CRM a partir de mensagens (0309): canais, grupos, tipos, confiança mínima. Desligado por omissão.';
+  'Regras por workspace da extração CRM a partir de mensagens (0311): canais, grupos, tipos, confiança mínima. Desligado por omissão.';
 
 ALTER TABLE public.crm_extraction_settings ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.crm_extraction_settings FROM anon;
@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS public.crm_extraction_suggestions (
 );
 
 COMMENT ON TABLE public.crm_extraction_suggestions IS
-  'Propostas de registos CRM tiradas de mensagens (0309). Origem em source; escrita só pela função crm-message-extract; nada entra no CRM sem uma pessoa aceitar.';
+  'Propostas de registos CRM tiradas de mensagens (0311). Origem em source; escrita só pela função crm-message-extract; nada entra no CRM sem uma pessoa aceitar.';
 
 -- Uma proposta pendente por conversa + tipo + nome normalizado (repetir a análise não duplica).
 CREATE UNIQUE INDEX IF NOT EXISTS crm_extraction_suggestions_pending_uniq

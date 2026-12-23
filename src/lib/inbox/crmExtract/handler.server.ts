@@ -94,7 +94,7 @@ function gatewayError(e: unknown) {
   });
 }
 
-// Tabelas novas (0309) ainda fora dos tipos gerados.
+// Tabelas novas (0311) ainda fora dos tipos gerados.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any;
 

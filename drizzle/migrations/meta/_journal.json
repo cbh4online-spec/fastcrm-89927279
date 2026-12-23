@@ -2152,10 +2152,24 @@
       "breakpoints": true
     },
     {
-      "idx": 309,
+      "idx": 307,
       "version": "7",
-      "when": 1798044860002,
-      "tag": "0309_crm_message_extraction",
+      "when": 1797984000002,
+      "tag": "0307_store_search_typos_relevance",
+      "breakpoints": true
+    },
+    {
+      "idx": 308,
+      "version": "7",
+      "when": 1798046244369,
+      "tag": "0308_run_pending_0307_schema_reload",
+      "breakpoints": true
+    },
+    {
+      "idx": 311,
+      "version": "7",
+      "when": 1798046244372,
+      "tag": "0311_crm_message_extraction",
       "breakpoints": true
     }
   ]

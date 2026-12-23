@@ -8,7 +8,7 @@ import type {
 } from "@/lib/inbox/crmExtraction";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = supabase as any; // tabelas novas (0309) ainda fora dos tipos gerados
+const db = supabase as any; // tabelas novas (0311) ainda fora dos tipos gerados
 
 async function invoke(body: Record<string, unknown>) {
   const { data: auth } = await supabase.auth.getSession();
@@ -48,7 +48,7 @@ export function useCrmExtractionSuggestions(conversationId: string | null) {
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) {
-        // Migração 0309 por aplicar: o painel fica vazio em vez de partir a Caixa de Entrada.
+        // Migração 0311 por aplicar: o painel fica vazio em vez de partir a Caixa de Entrada.
         if (/crm_extraction_suggestions/.test(error.message ?? "")) return [];
         throw error;
       }
