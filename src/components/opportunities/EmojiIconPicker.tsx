@@ -17,7 +17,7 @@ const VIEW_DOT_COLORS = [
 function hashColor(name: string): string {
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  return VIEW_DOT_COLORS[Math.abs(hash) % VIEW_DOT_COLORS.length];
+  return VIEW_DOT_COLORS[Math.abs(hash) % VIEW_DOT_COLORS.length]!;
 }
 
 const EMOJI_CATEGORIES = [
@@ -42,7 +42,7 @@ export function EmojiIconPicker({ currentIcon, viewName, onSelect }: EmojiIconPi
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex-shrink-0 h-8 w-8 flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent/50 transition-colors"
+          className="shrink-0 h-8 w-8 flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent/50 transition-colors"
           onClick={(e) => e.stopPropagation()}
         >
           {currentIcon ? (
@@ -71,7 +71,7 @@ export function EmojiIconPicker({ currentIcon, viewName, onSelect }: EmojiIconPi
                     key={emoji}
                     type="button"
                     className={cn(
-                      "h-7 w-7 flex items-center justify-center rounded hover:bg-accent transition-colors text-base",
+                      "h-7 w-7 flex items-center justify-center rounded-xs hover:bg-accent transition-colors text-base",
                       currentIcon === emoji && "bg-accent ring-1 ring-primary"
                     )}
                     onClick={() => {
@@ -88,7 +88,7 @@ export function EmojiIconPicker({ currentIcon, viewName, onSelect }: EmojiIconPi
           <div className="border-t border-border pt-1.5">
             <button
               type="button"
-              className="w-full flex items-center gap-1.5 px-2 py-1 rounded text-xs text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
+              className="w-full flex items-center gap-1.5 px-2 py-1 rounded-xs text-xs text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
               onClick={() => {
                 onSelect(null);
                 setOpen(false);

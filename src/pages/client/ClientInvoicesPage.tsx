@@ -2,7 +2,7 @@ import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { useClientPermissions } from "@/hooks/client-portal/useClientPermissions";
 import { useClientInvoices } from "@/hooks/client-portal/useClientInvoices";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -95,7 +95,7 @@ export default function ClientInvoicesPage() {
         ) : (
           <div className="grid gap-3">
             {filtered.map((inv) => {
-              const statusCfg = STATUS_MAP[inv.status] ?? STATUS_MAP.pending;
+              const statusCfg = STATUS_MAP[inv.status] ?? STATUS_MAP["pending"];
               const isOverdue =
                 inv.status !== "paid" &&
                 inv.status !== "cancelled" &&
@@ -114,8 +114,8 @@ export default function ClientInvoicesPage() {
                           <Badge variant="outline" className="text-xs">
                             {inv.document_type === "credit_note" ? "Nota Crédito" : "Fatura"}
                           </Badge>
-                          <Badge variant="secondary" className={isOverdue ? "bg-red-100 text-red-800" : statusCfg.className}>
-                            {isOverdue ? "Vencida" : statusCfg.label}
+                          <Badge variant="secondary" className={isOverdue ? "bg-red-100 text-red-800" : statusCfg!.className}>
+                            {isOverdue ? "Vencida" : statusCfg!.label}
                           </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground">

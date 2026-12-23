@@ -27,7 +27,7 @@ export interface LeadNBARow {
   confidence: string;
   due_at: string | null;
   status: string;
-  suggested_payload_json: { template_code?: string | null; phone?: string | null } | null;
+  suggested_payload_json: { template_code?: string | null | undefined; phone?: string | null | undefined } | null;
   created_at: string;
 }
 
@@ -120,7 +120,7 @@ export function useLeadNextBestAction(leadId: string | null | undefined) {
       profile: d.profile as any,
       meeting: d.meeting as any,
       commercialName:
-        (user?.user_metadata?.full_name as string | undefined) ?? user?.email?.split("@")[0] ?? null,
+        (user?.user_metadata?.["full_name"] as string | undefined) ?? user?.email?.split("@")[0] ?? null,
       workspaceName: currentWorkspace?.name ?? null,
       defaultMeetingMinutes: 15,
     });

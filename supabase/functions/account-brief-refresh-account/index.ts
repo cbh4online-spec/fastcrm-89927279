@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { corsHeaders } from "../_shared/cors.ts";
+import { authorizeRequest, denyResponse } from "../_shared/authz.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -15,6 +16,10 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+    // Só chamadas internas (service role) ou membros do workspace com crm.write.
+    const authz = await authorizeRequest(supabase, req, workspaceId, "crm.write");
+    if (!authz.ok) return denyResponse(authz, corsHeaders);
 
     // Get account
     const { data: account, error: accError } = await supabase

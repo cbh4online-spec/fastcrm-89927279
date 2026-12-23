@@ -6,7 +6,7 @@ import { useActivityProfileContext } from '@/contexts/ActivityProfileContext';
 
 interface ProfileCustomFieldsSectionProps {
   entityType: 'contact' | 'company';
-  profileType?: ActivityProfileType;
+  profileType?: ActivityProfileType | undefined;
   values: Record<string, unknown>;
   onFieldChange: (fieldName: string, value: unknown) => Promise<void>;
 }

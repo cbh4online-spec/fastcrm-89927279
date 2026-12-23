@@ -42,7 +42,7 @@ export function useSubmitReview() {
       connectionId: string;
       reviewedProfileId: string;
       rating: number;
-      comment?: string;
+      comment?: string | undefined;
     }) => {
       if (!profile || !currentWorkspace) throw new Error("Not authenticated");
 

@@ -1,18 +1,18 @@
 import { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { haptics } from "@/hooks/useHaptics";
 
 interface MobilePageHeaderProps {
   title: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
   /** Show back button. If `onBack` is omitted, navigates(-1). */
-  back?: boolean;
-  onBack?: () => void;
-  right?: ReactNode;
-  className?: string;
+  back?: boolean | undefined;
+  onBack?: (() => void) | undefined;
+  right?: ReactNode | undefined;
+  className?: string | undefined;
 }
 
 /**

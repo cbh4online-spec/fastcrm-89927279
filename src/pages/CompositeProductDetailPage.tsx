@@ -1,4 +1,5 @@
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { useNavigate, useParams, Link } from "@/lib/router-compat";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -269,7 +270,7 @@ function SubstitutesPanel({ kitId }: { kitId: string }) {
     queryKey: ["sub-products", currentWorkspace?.id, search],
     queryFn: async () => {
       let q = supabase.from("products").select("id, name, sku").eq("workspace_id", currentWorkspace!.id).limit(20);
-      if (search.trim()) q = q.ilike("name", `%${search.trim()}%`);
+      if (search.trim()) q = q.ilike("name", `%${escapeIlikeTerm(search.trim())}%`);
       const { data, error } = await q;
       if (error) throw error;
       return data || [];

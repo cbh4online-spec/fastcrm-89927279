@@ -61,7 +61,7 @@ function mapCampaign(row: any): MarketingCampaign {
   };
 }
 
-export function useMarketingCampaigns(filters?: { status?: CampaignStatus }) {
+export function useMarketingCampaigns(filters?: { status?: CampaignStatus | undefined }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({
@@ -122,14 +122,16 @@ export function useCreateCampaign() {
     mutationFn: async (data: {
       name: string;
       subject: string;
-      previewText?: string;
+      previewText?: string | undefined;
       fromName: string;
-      replyTo?: string;
+      replyTo?: string | undefined;
       bodyHtml: string;
-      bodyText?: string;
-      designJson?: Record<string, unknown> | null;
-      templateId?: string;
-      segmentId?: string;
+      bodyText?: string | undefined;
+      designJson?: Record<string, unknown> | null | undefined;
+      templateId?: string | undefined;
+      segmentId?: string | undefined;
+      /** ISO em UTC. Com valor, a campanha fica agendada e o servidor envia à hora marcada. */
+      scheduledAt?: string | undefined;
     }) => {
       const { data: user } = await supabase.auth.getUser();
       if (!user.user || !currentWorkspace?.id) {
@@ -151,8 +153,9 @@ export function useCreateCampaign() {
           template_id: data.templateId,
           segment_id: data.segmentId,
           created_by: user.user.id,
-          status: 'draft',
-        })
+          status: data.scheduledAt ? 'scheduled' : 'draft',
+          scheduled_at: data.scheduledAt ?? null,
+        } as never)
         .select()
         .single();
 
@@ -161,7 +164,7 @@ export function useCreateCampaign() {
     },
     onSuccess: (campaign) => {
       queryClient.invalidateQueries({ queryKey: ['marketing-campaigns'] });
-      toast.success('Campanha criada com sucesso');
+      toast.success(campaign.status === 'scheduled' ? 'Campanha agendada com sucesso' : 'Campanha criada com sucesso');
       console.log('[EMAIL-MKT] CREATED', { campaign_id: campaign.id, name: campaign.name });
       if (currentWorkspace?.id) {
         emitKernelEvent({
@@ -191,28 +194,28 @@ export function useUpdateCampaign() {
       ...data
     }: {
       id: string;
-      name?: string;
-      subject?: string;
-      previewText?: string;
-      fromName?: string;
-      replyTo?: string;
-      bodyHtml?: string;
-      bodyText?: string;
-      designJson?: Record<string, unknown> | null;
-      templateId?: string;
-      segmentId?: string;
-      status?: CampaignStatus;
-      scheduledAt?: string;
-      sendMode?: string;
-      batchSize?: number;
-      batchIntervalMinutes?: number;
-      reviewedAt?: string | null;
-      reviewedBy?: string | null;
-      approvedAt?: string | null;
-      approvedBy?: string | null;
-      rejectionReason?: string | null;
-      testSentAt?: string | null;
-      testSentBy?: string | null;
+      name?: string | undefined;
+      subject?: string | undefined;
+      previewText?: string | undefined;
+      fromName?: string | undefined;
+      replyTo?: string | undefined;
+      bodyHtml?: string | undefined;
+      bodyText?: string | undefined;
+      designJson?: Record<string, unknown> | null | undefined;
+      templateId?: string | undefined;
+      segmentId?: string | undefined;
+      status?: CampaignStatus | undefined;
+      scheduledAt?: string | null | undefined;
+      sendMode?: string | undefined;
+      batchSize?: number | undefined;
+      batchIntervalMinutes?: number | undefined;
+      reviewedAt?: string | null | undefined;
+      reviewedBy?: string | null | undefined;
+      approvedAt?: string | null | undefined;
+      approvedBy?: string | null | undefined;
+      rejectionReason?: string | null | undefined;
+      testSentAt?: string | null | undefined;
+      testSentBy?: string | null | undefined;
     }) => {
       const updateData: any = {};
       
@@ -269,6 +272,53 @@ export function useUpdateCampaign() {
     onError: (error) => {
       console.warn('[EMAIL-MKT] UPDATE_FAILED', { error: (error as Error).message });
       toast.error('Erro ao atualizar campanha');
+    },
+  });
+}
+
+/**
+ * Agenda, reagenda ou cancela o agendamento de uma campanha.
+ *
+ * A alteração só é gravada se a campanha ainda estiver no estado esperado: se o agendador
+ * já a tiver reclamado (status "sending"), nada muda e o utilizador é avisado. Sem esta
+ * condição, reagendar a meio do envio devolveria a campanha a "scheduled" e ela sairia duas vezes.
+ */
+export function useScheduleCampaign() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, scheduledAt }: { id: string; scheduledAt: string | null }) => {
+      const allowedFrom = scheduledAt ? ['draft', 'scheduled'] : ['scheduled'];
+      const { data, error } = await supabase
+        .from('marketing_campaigns')
+        .update(
+          scheduledAt
+            ? { status: 'scheduled', scheduled_at: scheduledAt }
+            : { status: 'draft', scheduled_at: null },
+        )
+        .eq('id', id)
+        .in('status', allowedFrom)
+        .select();
+
+      if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error('SCHEDULE_CONFLICT');
+      }
+      return mapCampaign(data[0]);
+    },
+    onSuccess: (campaign, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['marketing-campaigns'] });
+      queryClient.invalidateQueries({ queryKey: ['marketing-campaign', variables.id] });
+      toast.success(variables.scheduledAt ? 'Envio agendado' : 'Agendamento cancelado');
+      console.log('[EMAIL-MKT] SCHEDULE_CHANGED', { campaign_id: campaign.id, scheduled: Boolean(variables.scheduledAt) });
+    },
+    onError: (error, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['marketing-campaigns'] });
+      if ((error as Error).message === 'SCHEDULE_CONFLICT') {
+        toast.error('O envio desta campanha já começou ou o estado mudou. Atualize a lista.');
+      } else {
+        toast.error(variables.scheduledAt ? 'Não foi possível agendar a campanha' : 'Não foi possível cancelar o agendamento');
+      }
     },
   });
 }

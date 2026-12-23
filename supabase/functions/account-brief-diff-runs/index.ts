@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { corsHeaders } from "../_shared/cors.ts";
+import { authorizeRequest, denyResponse } from "../_shared/authz.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -13,6 +14,23 @@ Deno.serve(async (req) => {
     }
 
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+    // Só chamadas internas (service role) ou membros do workspace com crm.write.
+    const authz = await authorizeRequest(supabase, req, workspaceId, "crm.write");
+    if (!authz.ok) return denyResponse(authz, corsHeaders);
+
+    // A conta tem de pertencer ao workspace autorizado.
+    const { data: ownedAccount } = await supabase
+      .from("account_brief_accounts")
+      .select("id")
+      .eq("id", accountId)
+      .eq("workspace_id", workspaceId)
+      .maybeSingle();
+    if (!ownedAccount) {
+      return new Response(JSON.stringify({ error: "Conta não encontrada" }), {
+        status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Get current and previous briefs
     const { data: briefs } = await supabase

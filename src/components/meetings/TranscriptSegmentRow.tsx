@@ -32,9 +32,9 @@ function formatTimestamp(ms: number): string {
 
 interface Props {
   segment: TranscriptSegment;
-  highlight?: TranscriptHighlight;
+  highlight?: TranscriptHighlight | undefined;
   speakerIndex: number;
-  id?: string;
+  id?: string | undefined;
 }
 
 export function TranscriptSegmentRow({ segment, highlight, speakerIndex, id }: Props) {
@@ -57,12 +57,12 @@ export function TranscriptSegmentRow({ segment, highlight, speakerIndex, id }: P
       )}
     >
       {/* Timestamp */}
-      <div className="w-14 flex-shrink-0 text-xs font-mono text-muted-foreground pt-1">
+      <div className="w-14 shrink-0 text-xs font-mono text-muted-foreground pt-1">
         {formatTimestamp(segment.start_time_ms)}
       </div>
 
       {/* Speaker avatar */}
-      <Avatar className="h-7 w-7 flex-shrink-0">
+      <Avatar className="h-7 w-7 shrink-0">
         <AvatarFallback className={cn("text-xs font-medium", colorSet)}>
           {segment.speaker_label.charAt(0).toUpperCase()}
         </AvatarFallback>
@@ -88,7 +88,7 @@ export function TranscriptSegmentRow({ segment, highlight, speakerIndex, id }: P
         {/* Inline highlight card */}
         {highlight && HIcon && hConfig && (
           <div className={cn("flex items-start gap-2 p-2 rounded-md mt-1 border", hConfig.colorClass)}>
-            <HIcon className="h-4 w-4 mt-0.5 flex-shrink-0" />
+            <HIcon className="h-4 w-4 mt-0.5 shrink-0" />
             <div className="min-w-0">
               <div className="text-xs font-semibold">
                 {t(`transcript_${highlight.highlight_type}`, highlight.highlight_type)}: {highlight.title}

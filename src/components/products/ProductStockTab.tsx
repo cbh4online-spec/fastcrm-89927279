@@ -59,10 +59,10 @@ interface ProductStockTabProps {
   product: {
     id: string;
     name: string;
-    track_stock?: boolean | null;
-    stock_quantity?: number | null;
-    stock_reserved?: number | null;
-    low_stock_threshold?: number | null;
+    track_stock?: boolean | null | undefined;
+    stock_quantity?: number | null | undefined;
+    stock_reserved?: number | null | undefined;
+    low_stock_threshold?: number | null | undefined;
   };
 }
 

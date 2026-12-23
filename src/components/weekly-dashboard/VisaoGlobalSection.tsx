@@ -99,7 +99,7 @@ function KpiCard({
 }: {
   label: string;
   value: number;
-  delta?: number;
+  delta?: number | undefined;
 }) {
   return (
     <Card className="p-5 flex flex-col gap-2">

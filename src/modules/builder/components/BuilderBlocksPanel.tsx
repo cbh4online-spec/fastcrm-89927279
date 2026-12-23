@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useMemo, useState } from "react";
 import { Search, Copy, Plus, Trash2, Globe, Building2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -38,9 +39,9 @@ interface Props {
   /** Insere o HTML do bloco no editor (no cursor ou no fim). */
   onInsert: (html: string) => void;
   /** Arrasto iniciado a partir de um bloco (payload HTML). */
-  onDragStartBlock?: (html: string, name: string) => void;
+  onDragStartBlock?: ((html: string, name: string) => void) | undefined;
   /** Arrasto terminado (largado ou cancelado). */
-  onDragEndBlock?: () => void;
+  onDragEndBlock?: (() => void) | undefined;
 }
 
 const CATEGORIES: ("all" | BuilderBlockCategory)[] = [
@@ -60,7 +61,7 @@ export function BuilderBlocksPanel({ onInsert, onDragStartBlock, onDragEndBlock 
   const filteredBuiltins = useMemo(() => {
     return BUILTIN_BLOCKS.filter((b) => {
       if (category !== "all" && b.category !== category) return false;
-      if (query && !`${b.name} ${b.description}`.toLowerCase().includes(query.toLowerCase())) return false;
+      if (query && !`${b.name} ${b.description}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(query))) return false;
       return true;
     });
   }, [query, category]);
@@ -69,7 +70,7 @@ export function BuilderBlocksPanel({ onInsert, onDragStartBlock, onDragEndBlock 
     const list = library.data ?? [];
     return list.filter((b) => {
       if (category !== "all" && b.category !== category) return false;
-      if (query && !`${b.name} ${b.description ?? ""}`.toLowerCase().includes(query.toLowerCase())) return false;
+      if (query && !`${b.name} ${b.description ?? ""}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(query))) return false;
       return true;
     });
   }, [library.data, query, category]);
@@ -104,13 +105,13 @@ export function BuilderBlocksPanel({ onInsert, onDragStartBlock, onDragEndBlock 
         </div>
         <div className="flex gap-1 p-0.5 bg-muted rounded-md text-xs">
           <button
-            className={`flex-1 px-2 py-1 rounded ${tab === "builtin" ? "bg-background shadow-sm font-medium" : "text-muted-foreground"}`}
+            className={`flex-1 px-2 py-1 rounded-xs ${tab === "builtin" ? "bg-background shadow-xs font-medium" : "text-muted-foreground"}`}
             onClick={() => setTab("builtin")}
           >
             Built-in
           </button>
           <button
-            className={`flex-1 px-2 py-1 rounded ${tab === "library" ? "bg-background shadow-sm font-medium" : "text-muted-foreground"}`}
+            className={`flex-1 px-2 py-1 rounded-xs ${tab === "library" ? "bg-background shadow-xs font-medium" : "text-muted-foreground"}`}
             onClick={() => setTab("library")}
           >
             Workspace
@@ -227,12 +228,12 @@ interface BlockCardProps {
   description: string;
   category: BuilderBlockCategory | string;
   html: string;
-  scope?: "workspace" | "global";
+  scope?: "workspace" | "global" | undefined;
   onInsert: () => void;
   onCopy: () => void;
-  onDelete?: () => void;
-  onDragStart?: () => void;
-  onDragEnd?: () => void;
+  onDelete?: (() => void) | undefined;
+  onDragStart?: (() => void) | undefined;
+  onDragEnd?: (() => void) | undefined;
 }
 
 function BlockCard({

@@ -22,6 +22,7 @@ import { AddMemberDialog } from "./AddMemberDialog";
 import { ProductPickerButton } from "./ProductPickerButton";
 import { ProductMessageCard } from "./ProductMessageCard";
 import { TelegramChatPicker } from "./TelegramChatPicker";
+import { AutopilotDraftBanner } from "@/components/inbox/AutopilotDraftBanner";
 import { BotControlPanel } from "./BotControlPanel";
 import { GroupSignalsPanel } from "./GroupSignalsPanel";
 import { AutopilotMonitorPanel } from "@/components/settings/sections/AutopilotMonitorPanel";
@@ -326,7 +327,7 @@ export function GroupChat({ group, onBack }: GroupChatProps) {
               const senderName = msg.profile?.full_name || msg.sender_name || "Desconhecido";
               return (
                 <div key={msg.id} className={`flex gap-3 ${isMe ? "flex-row-reverse" : ""}`}>
-                  <Avatar className="h-8 w-8 flex-shrink-0">
+                  <Avatar className="h-8 w-8 shrink-0">
                     <AvatarFallback className="text-xs">{senderName[0]?.toUpperCase()}</AvatarFallback>
                   </Avatar>
                   <div className={`max-w-[70%] rounded-lg px-4 py-2 ${isMe ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
@@ -350,6 +351,7 @@ export function GroupChat({ group, onBack }: GroupChatProps) {
       </ScrollArea>
 
       {/* Composer */}
+      <AutopilotDraftBanner target={{ groupId: group.id }} onUse={(t) => setText(t)} />
       <div className="border-t p-4 bg-card">
         <div className="flex items-center gap-2">
           <ProductPickerButton onSelect={handleSendProduct} disabled={sendMessage.isPending} />

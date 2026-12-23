@@ -4,8 +4,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 interface ModuleUsageChartProps {
   stats: Record<string, unknown> | null;
-  isLoading?: boolean;
-  className?: string;
+  isLoading?: boolean | undefined;
+  className?: string | undefined;
 }
 
 /** @deprecated Usage chart for credits is deprecated. Kept for backward compatibility. */

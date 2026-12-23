@@ -1,24 +1,27 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useEffect, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { StoreProduct } from "@/hooks/useStoreProducts";
+import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStoreProducts";
+import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 
 interface StoreHeroCarouselProps {
   products: StoreProduct[];
   workspaceSlug: string;
   storeName: string;
-  storeDescription?: string | null;
-  bannerUrl?: string | null;
+  storeDescription?: string | null | undefined;
+  bannerUrl?: string | null | undefined;
 }
 
 const SLIDE_DURATION = 6000;
 
 export function StoreHeroCarousel({ products, workspaceSlug, storeName, storeDescription, bannerUrl }: StoreHeroCarouselProps) {
   const slides = products.slice(0, 5);
+  const categoryVisibility = usePublicCategoryVisibility(slides[0]?.workspace_id);
   const [current, setCurrent] = useState(0);
   const [progress, setProgress] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -56,8 +59,8 @@ export function StoreHeroCarousel({ products, workspaceSlug, storeName, storeDes
     return (
       <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-primary/70 text-primary-foreground">
         <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-72 h-72 bg-white rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full translate-x-1/3 translate-y-1/3 blur-3xl" />
+          <div className="light absolute top-0 left-0 w-72 h-72 bg-white rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
+          <div className="light absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full translate-x-1/3 translate-y-1/3 blur-3xl" />
         </div>
         {bannerUrl && (
           <div className="absolute inset-0">
@@ -105,22 +108,22 @@ export function StoreHeroCarousel({ products, workspaceSlug, storeName, storeDes
               className="space-y-5"
             >
               <span className="inline-block text-xs font-semibold uppercase tracking-widest text-primary/80">
-                {activeProduct.category || "Destaque"}
+                {publicCategoryLabel(activeProduct!, categoryVisibility) || "Destaque"}
               </span>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground tracking-tight leading-[1.1]">
-                {activeProduct.name}
+                {activeProduct!.name}
               </h2>
-              {activeProduct.short_description && (
+              {activeProduct!.short_description && (
                 <p className="text-base md:text-lg text-muted-foreground max-w-md leading-relaxed line-clamp-3">
-                  {activeProduct.short_description}
+                  {activeProduct!.short_description}
                 </p>
               )}
               <div className="flex items-center gap-4 pt-2">
                 <span className="text-2xl md:text-3xl font-bold text-primary">
-                  €{activeProduct.base_price.toFixed(2)} <StoreVatLabel className="text-xs text-muted-foreground" />
+                  {formatStorePrice(activeProduct!.base_price)} <StoreVatLabel className="text-xs text-muted-foreground" />
                 </span>
                 <Button asChild size="lg" className="gap-2 font-semibold shadow-lg hover:shadow-xl transition-all rounded-full px-8">
-                  <Link to={`/store/${workspaceSlug}/product/${(activeProduct as any).store_slug || activeProduct.id}`}>
+                  <Link to={`/store/${workspaceSlug}/product/${(activeProduct as any).store_slug || activeProduct!.id}`}>
                     Ver Produto <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
@@ -163,14 +166,14 @@ export function StoreHeroCarousel({ products, workspaceSlug, storeName, storeDes
               <>
                 <button
                   onClick={prev}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 h-10 w-10 rounded-full bg-background/80 backdrop-blur-sm border shadow-md flex items-center justify-center hover:bg-background transition-colors"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 h-10 w-10 rounded-full bg-background/80 backdrop-blur-xs border shadow-md flex items-center justify-center hover:bg-background transition-colors"
                   aria-label="Slide anterior"
                 >
                   <ChevronLeft className="h-5 w-5 text-foreground" />
                 </button>
                 <button
                   onClick={next}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 h-10 w-10 rounded-full bg-background/80 backdrop-blur-sm border shadow-md flex items-center justify-center hover:bg-background transition-colors"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 h-10 w-10 rounded-full bg-background/80 backdrop-blur-xs border shadow-md flex items-center justify-center hover:bg-background transition-colors"
                   aria-label="Próximo slide"
                 >
                   <ChevronRight className="h-5 w-5 text-foreground" />

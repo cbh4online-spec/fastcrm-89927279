@@ -32,8 +32,8 @@ export default function AtualizacoesPage() {
         const meta = s.metadata as Record<string, unknown> | null;
         return {
           title: s.title ?? "",
-          type: (meta?.type as string) ?? "Melhoria",
-          date: (meta?.date as string) ?? "",
+          type: (meta?.["type"] as string) ?? "Melhoria",
+          date: (meta?.["date"] as string) ?? "",
           description: s.content ?? "",
         };
       });

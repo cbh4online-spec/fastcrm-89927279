@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +15,7 @@ export function ObjectionLibraryDashboard() {
   const types = Array.from(new Set(items.map((i) => i.objection_type)));
   const filtered = items.filter((i) => {
     if (type !== "all" && i.objection_type !== type) return false;
-    if (search && !`${i.title} ${i.description ?? ""}`.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search && !`${i.title} ${i.description ?? ""}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))) return false;
     return true;
   });
 
@@ -63,10 +64,10 @@ export function ObjectionLibraryDashboard() {
             <div className="font-semibold text-sm">{o.title}</div>
             {o.description && <div className="text-xs text-muted-foreground">{o.description}</div>}
             {o.real_example && (
-              <div className="text-xs italic bg-muted/50 p-2 rounded">"{o.real_example}"</div>
+              <div className="text-xs italic bg-muted/50 p-2 rounded-xs">"{o.real_example}"</div>
             )}
             {o.improved_response && (
-              <div className="text-xs bg-primary/5 p-2 rounded border-l-2 border-primary">
+              <div className="text-xs bg-primary/5 p-2 rounded-xs border-l-2 border-primary">
                 <div className="font-medium mb-0.5">Resposta recomendada:</div>
                 {o.improved_response}
               </div>

@@ -23,27 +23,27 @@ export interface ModifyReplyResult {
 
 export interface PersonalizeTemplateResult {
   personalizedText: string;
-  subject?: string;
-  filledVariables?: string[];
-  missingVariables?: string[];
+  subject?: string | undefined;
+  filledVariables?: string[] | undefined;
+  missingVariables?: string[] | undefined;
 }
 
 export interface LeadData {
-  id?: string;
-  name?: string;
-  email?: string;
-  phone?: string;
-  status?: string;
-  source?: string;
-  tags?: string[];
+  id?: string | undefined;
+  name?: string | undefined;
+  email?: string | undefined;
+  phone?: string | undefined;
+  status?: string | undefined;
+  source?: string | undefined;
+  tags?: string[] | undefined;
 }
 
 export interface OpportunityData {
-  id?: string;
-  title?: string;
-  value?: number;
-  stage?: string;
-  status?: string;
+  id?: string | undefined;
+  title?: string | undefined;
+  value?: number | undefined;
+  stage?: string | undefined;
+  status?: string | undefined;
 }
 
 export type ModifyAction = "shorten" | "direct" | "rewrite" | "formal" | "friendly" | "commercial";
@@ -64,15 +64,15 @@ export function useInboxAI() {
   const callInboxAI = useCallback(async <T>(
     action: "suggest_reply" | "modify_reply" | "use_template",
     payload: {
-      messages?: { role: string; content: string; direction?: string }[];
-      leadData?: LeadData;
-      opportunityData?: OpportunityData;
-      channel?: string;
-      template?: { id?: string; name?: string; content?: string; subject?: string; tone?: string; goal?: string };
-      currentReply?: string;
-      modifyAction?: ModifyAction;
-      personaId?: string;
-      useKnowledgeBase?: boolean;
+      messages?: { role: string; content: string; direction?: string | undefined }[] | undefined;
+      leadData?: LeadData | undefined;
+      opportunityData?: OpportunityData | undefined;
+      channel?: string | undefined;
+      template?: { id?: string | undefined; name?: string | undefined; content?: string | undefined; subject?: string | undefined; tone?: string | undefined; goal?: string | undefined } | undefined;
+      currentReply?: string | undefined;
+      modifyAction?: ModifyAction | undefined;
+      personaId?: string | undefined;
+      useKnowledgeBase?: boolean | undefined;
     }
   ): Promise<T | null> => {
     setIsLoading(true);
@@ -90,11 +90,21 @@ export function useInboxAI() {
       });
 
       if (fnError) {
-        throw new Error(fnError.message);
+        // Em 4xx/5xx o corpo traz `message` em português; usa-o em vez do texto genérico.
+        const ctx = (fnError as { context?: { json?: (() => Promise<unknown>) | undefined } | undefined }).context;
+        const body = ctx?.json ? await ctx.json().catch(() => null) as { message?: string | undefined } | null : null;
+        throw new Error(body?.message || fnError.message);
       }
 
       if (data?.error) {
-        if (data.error.includes("Rate limit")) {
+        if (data.error === "quota_exceeded") {
+          toast.error("Limite de pedidos de IA do plano atingido", {
+            description: "Este workspace já usou os pedidos de IA incluídos no plano. Pode continuar a responder manualmente.",
+          });
+        } else if (typeof data.message === "string" && data.message) {
+          // Respostas da porta LLM (recusa, resposta inválida, orçamento, acesso): texto em PT.
+          toast.error(data.message);
+        } else if (data.error.includes("Rate limit")) {
           toast.error("Limite de pedidos AI atingido. Tente novamente mais tarde.");
         } else if (data.error.includes("credits")) {
           toast.error("Créditos AI esgotados. Adicione créditos para continuar.");
@@ -131,7 +141,7 @@ export function useInboxAI() {
       leadData?: LeadData,
       opportunityData?: OpportunityData,
       channel?: string,
-      options?: { personaId?: string; useKnowledgeBase?: boolean }
+      options?: { personaId?: string | undefined; useKnowledgeBase?: boolean | undefined }
     ) => {
       const formattedMessages = messages.map(m => ({
         role: m.direction === "inbound" ? "user" : "assistant",
@@ -157,7 +167,7 @@ export function useInboxAI() {
       modifyAction: ModifyAction,
       messages?: Message[],
       channel?: string,
-      options?: { personaId?: string; useKnowledgeBase?: boolean }
+      options?: { personaId?: string | undefined; useKnowledgeBase?: boolean | undefined }
     ) => {
       const formattedMessages = messages?.map(m => ({
         role: m.direction === "inbound" ? "user" : "assistant",
@@ -184,7 +194,7 @@ export function useInboxAI() {
       leadData?: LeadData,
       opportunityData?: OpportunityData,
       channel?: string,
-      options?: { personaId?: string; useKnowledgeBase?: boolean }
+      options?: { personaId?: string | undefined; useKnowledgeBase?: boolean | undefined }
     ) => {
       const formattedMessages = messages.map(m => ({
         role: m.direction === "inbound" ? "user" : "assistant",

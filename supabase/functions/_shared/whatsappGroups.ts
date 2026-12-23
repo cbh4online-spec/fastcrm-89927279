@@ -91,6 +91,8 @@ export function isGroupJid(raw: unknown): boolean {
   const s = str(raw);
   if (!s) return false;
   if (s.endsWith(GROUP_JID_SUFFIX)) return true;
+  // Formato Z-API atual: `<id>-group` (ex.: 120363019502650977-group).
+  if (/^\d{5,}-group$/.test(s)) return true;
   return /^\d{5,}-\d{5,}$/.test(s);
 }
 

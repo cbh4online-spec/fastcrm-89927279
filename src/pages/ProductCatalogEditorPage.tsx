@@ -1,5 +1,5 @@
 import { useState, useMemo, forwardRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -148,7 +148,7 @@ export default function ProductCatalogEditorPage() {
                       <CardContent className="p-3 flex items-center gap-3">
                         <GripVertical className="h-4 w-4 text-muted-foreground/40" />
                         {item.product?.images?.[0] && (
-                          <img src={item.product.images[0]} alt="" className="w-10 h-10 rounded object-cover" />
+                          <img src={item.product.images[0]} alt="" className="w-10 h-10 rounded-xs object-cover" />
                         )}
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">{item.custom_title || item.product?.name}</p>
@@ -191,7 +191,7 @@ export default function ProductCatalogEditorPage() {
                 <CatalogStyleEditor
                   styleTokens={styleTokens}
                   settings={settings}
-                  onStyleChange={handleStyleChange}
+                  onStyleChange={handleStyleChange as never}
                   onSettingsChange={handleSettingsChange}
                 />
               </div>
@@ -205,10 +205,10 @@ export default function ProductCatalogEditorPage() {
         <DialogContent className="max-w-[95vw] w-[95vw] h-[90vh] max-h-[90vh] p-0 border-0 rounded-xl bg-slate-950 [&>button]:text-white [&>button]:z-50">
           <div className="w-full h-full flex items-center justify-center p-8"
             style={{
-              "--ebook-primary": styleTokens.primaryColor || "#1a1a2e",
-              "--ebook-secondary": styleTokens.secondaryColor || "#16213e",
-              "--ebook-accent": styleTokens.accentColor || "#e94560",
-              "--ebook-bg": styleTokens.backgroundColor || "#ffffff",
+              "--ebook-primary": styleTokens["primaryColor"] || "#1a1a2e",
+              "--ebook-secondary": styleTokens["secondaryColor"] || "#16213e",
+              "--ebook-accent": styleTokens["accentColor"] || "#e94560",
+              "--ebook-bg": styleTokens["backgroundColor"] || "#ffffff",
             } as React.CSSProperties}
           >
             {/* @ts-ignore */}

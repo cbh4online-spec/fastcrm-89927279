@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -17,7 +18,7 @@ import type { ProposalTemplate, ContentBlock } from "@/types/proposal";
 interface ProposalTemplateFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  template?: ProposalTemplate | null;
+  template?: ProposalTemplate | null | undefined;
   onSave: (data: {
     name: string;
     description: string;
@@ -25,7 +26,7 @@ interface ProposalTemplateFormDialogProps {
     cta_text: string;
     cta_color: string;
   }) => Promise<void>;
-  isSaving?: boolean;
+  isSaving?: boolean | undefined;
 }
 
 export function ProposalTemplateFormDialog({
@@ -216,24 +217,24 @@ function PreviewBlock({ block }: { block: ContentBlock }) {
     case "text":
       return (
         <div className="space-y-2">
-          {content.title && (
-            <h3 className="text-lg font-semibold">{content.title as string}</h3>
-          )}
-          {content.body && (
+          {(content["title"] && (
+            <h3 className="text-lg font-semibold">{content["title"] as string}</h3>
+          )) as ReactNode}
+          {(content["body"] && (
             <p className="text-muted-foreground whitespace-pre-wrap">
-              {content.body as string}
+              {content["body"] as string}
             </p>
-          )}
+          )) as ReactNode}
         </div>
       );
 
     case "image":
       return (
         <div className="space-y-2">
-          {content.url ? (
+          {content["url"] ? (
             <img
-              src={content.url as string}
-              alt={(content.alt as string) || ""}
+              src={content["url"] as string}
+              alt={(content["alt"] as string) || ""}
               className="max-w-full h-auto rounded-lg"
             />
           ) : (
@@ -241,28 +242,28 @@ function PreviewBlock({ block }: { block: ContentBlock }) {
               Imagem
             </div>
           )}
-          {content.caption && (
+          {(content["caption"] && (
             <p className="text-sm text-muted-foreground text-center">
-              {content.caption as string}
+              {content["caption"] as string}
             </p>
-          )}
+          )) as ReactNode}
         </div>
       );
 
     case "offer":
       return (
         <div className="border rounded-lg p-4 space-y-3">
-          {content.title && (
-            <h3 className="text-lg font-semibold">{content.title as string}</h3>
-          )}
-          {content.description && (
+          {(content["title"] && (
+            <h3 className="text-lg font-semibold">{content["title"] as string}</h3>
+          )) as ReactNode}
+          {(content["description"] && (
             <p className="text-muted-foreground">
-              {content.description as string}
+              {content["description"] as string}
             </p>
-          )}
-          {(content.features as string[])?.length > 0 && (
+          )) as ReactNode}
+          {(content["features"] as string[])?.length > 0 && (
             <ul className="space-y-1">
-              {(content.features as string[]).map((f, i) => (
+              {(content["features"] as string[]).map((f, i) => (
                 <li key={i} className="flex items-center gap-2 text-sm">
                   <span className="text-green-500">✓</span>
                   {f}
@@ -270,21 +271,21 @@ function PreviewBlock({ block }: { block: ContentBlock }) {
               ))}
             </ul>
           )}
-          {content.price && (
+          {(content["price"] && (
             <p className="text-2xl font-bold text-primary">
-              {content.price as string}
+              {content["price"] as string}
             </p>
-          )}
+          )) as ReactNode}
         </div>
       );
 
     case "testimonials":
       return (
         <div className="space-y-3">
-          {content.title && (
-            <h3 className="text-lg font-semibold">{content.title as string}</h3>
-          )}
-          {(content.items as Array<{ author: string; text: string; role?: string }>)?.map(
+          {(content["title"] && (
+            <h3 className="text-lg font-semibold">{content["title"] as string}</h3>
+          )) as ReactNode}
+          {(content["items"] as Array<{ author: string; text: string; role?: string | undefined }>)?.map(
             (item, i) => (
               <blockquote key={i} className="border-l-2 pl-4 italic">
                 <p>"{item.text}"</p>
@@ -301,10 +302,10 @@ function PreviewBlock({ block }: { block: ContentBlock }) {
     case "faq":
       return (
         <div className="space-y-3">
-          {content.title && (
-            <h3 className="text-lg font-semibold">{content.title as string}</h3>
-          )}
-          {(content.items as Array<{ question: string; answer: string }>)?.map(
+          {(content["title"] && (
+            <h3 className="text-lg font-semibold">{content["title"] as string}</h3>
+          )) as ReactNode}
+          {(content["items"] as Array<{ question: string; answer: string }>)?.map(
             (item, i) => (
               <div key={i} className="space-y-1">
                 <p className="font-medium">{item.question}</p>
@@ -316,9 +317,9 @@ function PreviewBlock({ block }: { block: ContentBlock }) {
       );
 
     case "divider":
-      return content.style === "dots" ? (
+      return content["style"] === "dots" ? (
         <div className="text-center text-muted-foreground">• • •</div>
-      ) : content.style === "space" ? (
+      ) : content["style"] === "space" ? (
         <div className="h-8" />
       ) : (
         <hr className="border-muted" />
@@ -327,8 +328,8 @@ function PreviewBlock({ block }: { block: ContentBlock }) {
     case "cta":
       return (
         <div className="text-center">
-          <Button variant={content.style === "outline" ? "outline" : "default"}>
-            {(content.text as string) || "Botão"}
+          <Button variant={content["style"] === "outline" ? "outline" : "default"}>
+            {(content["text"] as string) || "Botão"}
           </Button>
         </div>
       );

@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { authorizeRequest, denyResponse } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,6 +8,18 @@ const corsHeaders = {
 
 const logStep = (step: string, details?: unknown) => {
   console.log(`[MARKETPLACE] ${step}${details ? ` - ${JSON.stringify(details)}` : ""}`);
+};
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
+const PAYOUT_ACTIONS: Record<string, string> = {
+  mark_paid: "paid",
+  mark_failed: "failed",
+  reverse: "reversed",
 };
 
 Deno.serve(async (req) => {
@@ -20,49 +33,43 @@ Deno.serve(async (req) => {
 
   try {
     const { action, payout_id, workspace_id } = await req.json();
-    logStep("Request", { action, payout_id, workspace_id });
 
-    if (action === "mark_paid") {
-      const { error } = await supabase
+    // Só quem gere as finanças do workspace pode alterar ou exportar payouts.
+    const authz = await authorizeRequest(supabase, req, workspace_id, "finance.manage");
+    if (!authz.ok) return denyResponse(authz, corsHeaders);
+
+    logStep("Request", { action, payout_id, workspace_id, internal: authz.internal });
+
+    if (action in PAYOUT_ACTIONS) {
+      if (!payout_id) return json({ error: "payout_id required" }, 400);
+
+      const newStatus = PAYOUT_ACTIONS[action];
+      const patch: Record<string, unknown> = { status: newStatus };
+      if (newStatus === "paid") patch.paid_at = new Date().toISOString();
+
+      // O payout tem de pertencer ao workspace autorizado.
+      const { data: updated, error } = await supabase
         .from("c2c_payouts")
-        .update({ status: "paid", paid_at: new Date().toISOString() })
-        .eq("id", payout_id);
+        .update(patch)
+        .eq("id", payout_id)
+        .eq("workspace_id", workspace_id)
+        .select("id");
 
       if (error) throw new Error(error.message);
+      if (!updated || updated.length === 0) {
+        return json({ error: "Payout not found in this workspace" }, 404);
+      }
 
-      await supabase
-        .from("c2c_affiliate_attributions")
-        .update({ status: "paid", paid_at: new Date().toISOString() })
-        .eq("status", "approved");
+      if (newStatus === "paid") {
+        await supabase
+          .from("c2c_affiliate_attributions")
+          .update({ status: "paid", paid_at: new Date().toISOString() })
+          .eq("workspace_id", workspace_id)
+          .eq("status", "approved");
+      }
 
-      logStep("Payout marked as paid", { payout_id });
-      return new Response(JSON.stringify({ success: true }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    if (action === "mark_failed") {
-      await supabase
-        .from("c2c_payouts")
-        .update({ status: "failed" })
-        .eq("id", payout_id);
-
-      logStep("Payout marked as failed", { payout_id });
-      return new Response(JSON.stringify({ success: true }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    if (action === "reverse") {
-      await supabase
-        .from("c2c_payouts")
-        .update({ status: "reversed" })
-        .eq("id", payout_id);
-
-      logStep("Payout reversed", { payout_id });
-      return new Response(JSON.stringify({ success: true }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      logStep(`Payout ${newStatus}`, { payout_id });
+      return json({ success: true });
     }
 
     if (action === "export_csv") {
@@ -92,14 +99,10 @@ Deno.serve(async (req) => {
       });
     }
 
-    return new Response(JSON.stringify({ error: "Invalid action" }), {
-      status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json({ error: "Invalid action" }, 400);
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     logStep("ERROR", { message: msg });
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json({ error: msg }, 500);
   }
 });

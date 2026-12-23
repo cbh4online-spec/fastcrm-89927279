@@ -1,3 +1,4 @@
+import { throwIfSendRefused } from "@/lib/whatsapp/sendControlRefusal";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
@@ -12,10 +13,13 @@ import { WhatsAppWebFallbackError, readFunctionError } from "@/lib/whatsapp/send
 export type MessageDirection = "inbound" | "outbound";
 
 export interface MessageAttachment {
-  type: "image" | "file" | "audio" | "video";
-  url: string;
-  name?: string;
-  size?: number;
+  type: "image" | "file" | "audio" | "video" | "link";
+  url: string | null;
+  name?: string | undefined;
+  size?: number | undefined;
+  mime?: string | undefined;
+  /** Cópia guardada no bucket privado `inbox-media` (abre-se por endereço assinado). */
+  storage_path?: string | undefined;
 }
 
 export interface Message {
@@ -119,12 +123,15 @@ export function useSendMessage() {
       attachments = [],
       isAutomated = false,
       skipSafetyCheck = false,
+      replyToMessageId = null,
     }: {
       conversationId: string;
       content: string;
-      attachments?: MessageAttachment[];
-      isAutomated?: boolean;
-      skipSafetyCheck?: boolean;
+      attachments?: MessageAttachment[] | undefined;
+      isAutomated?: boolean | undefined;
+      skipSafetyCheck?: boolean | undefined;
+      /** messageId da Z-API da mensagem a citar (WhatsApp). */
+      replyToMessageId?: string | null | undefined;
     }) => {
       if (!currentWorkspace || !user) throw new Error("Not authenticated");
 
@@ -139,51 +146,29 @@ export function useSendMessage() {
       // Get conversation to check channel and email details
       const { data: conversation, error: convError } = await workspaceClient
         .from("conversations")
-        .select("channel, channel_metadata, external_thread_id, lead:leads(email, ghl_contact_id, phone), contact:contacts(email, ghl_contact_id, phone)")
+        .select("channel, channel_metadata, external_thread_id, lead:leads(email, phone), contact:contacts(email, phone)")
         .eq("id", conversationId)
         .single();
 
       if (convError) throw convError;
 
-      // Check if this is a GHL-linked conversation (SMS/WhatsApp/Messenger/Instagram from GHL)
       const channelMeta = conversation.channel_metadata as Record<string, unknown> | null;
       const pickOne = <T,>(v: unknown) => (Array.isArray(v) ? (v[0] as T) : (v as T)) ?? null;
-      type Party = { email: string | null; ghl_contact_id: string | null; phone: string | null };
+      type Party = { email: string | null; phone: string | null };
       const lead = pickOne<Party>(conversation.lead);
-      const contact = pickOne<Party>((conversation as { contact?: unknown }).contact);
-      const threadIsGHL =
-        typeof conversation.external_thread_id === "string" && conversation.external_thread_id.startsWith("ghl_");
-      const metaIsGHL = Boolean(
-        channelMeta?.source === "ghl" || channelMeta?.source === "ghl_sync" || channelMeta?.ghl_contact_id
-      );
-      // WhatsApp: só é GHL se a própria conversa veio do GHL. Conversas guardadas pela
-      // extensão (thread = número) não podem ser desviadas para o GHL só porque o
-      // contacto tem ghl_contact_id — isso causava CHANNEL_NOT_ACTIVE (403).
-      const isGHLConversation =
-        conversation.channel === "whatsapp"
-          ? metaIsGHL || threadIsGHL
-          : Boolean(metaIsGHL || threadIsGHL || lead?.ghl_contact_id || contact?.ghl_contact_id);
 
-
-      // For GHL-linked conversations (SMS, WhatsApp, Instagram, Messenger, Facebook, or "other" with GHL metadata), use the GHL send function
-      if (isGHLConversation && ["sms", "whatsapp", "instagram", "messenger", "facebook", "other"].includes(conversation.channel)) {
-        const { data, error } = await mainClient.functions.invoke("ghl-send-message", {
-          body: { conversationId, message: content, channel: conversation.channel },
+      // Messenger e Instagram de uma Página ligada em Meta → Formulários: a função envia e guarda a mensagem.
+      if (["messenger", "instagram"].includes(conversation.channel) && channelMeta?.["source"] === "meta_page") {
+        const { data, error } = await mainClient.functions.invoke("meta-messages-send", {
+          body: { conversationId, message: content },
         });
-
         if (error) {
-          const { message, code } = await readFunctionError(error, "Falha ao enviar mensagem");
-          const ghlPhone = (channelMeta?.phone as string) || contact?.phone || lead?.phone || "";
-          if (code === "CHANNEL_NOT_ACTIVE" && conversation.channel === "whatsapp" && ghlPhone) {
-            throw new WhatsAppWebFallbackError(ghlPhone, content, "canal inativo no GoHighLevel");
-          }
+          const { message } = await readFunctionError(error, "Falha ao enviar mensagem");
           throw new Error(message);
         }
-        if (data?.error) throw new Error(data.error);
-
-        // Message is saved by the edge function
+        if (data?.error) throw new Error(data.message || data.error);
         return {
-          id: data.messageId || crypto.randomUUID(),
+          id: data?.messageId || crypto.randomUUID(),
           conversation_id: conversationId,
           workspace_id: currentWorkspace.id,
           direction: "outbound" as MessageDirection,
@@ -201,11 +186,11 @@ export function useSendMessage() {
       }
 
       // For WhatsApp (Z-API primary, supports DMs and groups)
-      if (conversation.channel === "whatsapp" && !isGHLConversation) {
+      if (conversation.channel === "whatsapp") {
         const isGroup = (channelMeta as any)?.is_group === true;
         const groupId = (channelMeta as any)?.group_id as string | undefined;
         const recipientPhone =
-          (channelMeta?.phone as string) ||
+          (channelMeta?.["phone"] as string) ||
           (lead as any)?.phone ||
           (!isGroup ? conversation.external_thread_id : "") ||
           "";
@@ -225,6 +210,8 @@ export function useSendMessage() {
             ...(isGroup ? { groupId } : { phone: recipientPhone }),
             messageType: "text",
             text: content,
+            ...(replyToMessageId ? { replyToMessageId } : {}),
+            metadata: { source: "inbox" },
           },
         });
 
@@ -232,6 +219,7 @@ export function useSendMessage() {
           const { message } = await readFunctionError(error, "Falha ao enviar mensagem WhatsApp");
           throw new Error(message);
         }
+        throwIfSendRefused(data);
         if (data?.error) {
           if (data?.fallback && !isGroup && recipientPhone) {
             throw new WhatsAppWebFallbackError(String(recipientPhone), content, String(data.error));
@@ -259,10 +247,10 @@ export function useSendMessage() {
       }
 
       // For SMS via Twilio (source = "twilio" in channel_metadata)
-      const isTwilioConversation = conversation.channel === "sms" && channelMeta?.source === "twilio";
+      const isTwilioConversation = conversation.channel === "sms" && channelMeta?.["source"] === "twilio";
       if (isTwilioConversation) {
         const recipientPhone =
-          (channelMeta?.phone as string) ||
+          (channelMeta?.["phone"] as string) ||
           (lead as any)?.phone ||
           "";
 
@@ -339,7 +327,7 @@ export function useSendMessage() {
           delivered_at: new Date().toISOString(),
           read_at: null,
           created_at: new Date().toISOString(),
-        } as Message;
+        } as unknown as Message;
       }
 
       // For Email, use the email-send edge function with SMTP
@@ -357,14 +345,21 @@ export function useSendMessage() {
 
         // Get recipient email from lead or channel_metadata
         const channelMeta = conversation.channel_metadata as Record<string, unknown> | null;
-        const recipientEmail = (conversation.lead as any)?.email || (channelMeta?.from_email as string);
+        // Lead, depois contacto, depois o destinatário guardado ao iniciar a conversa (recipient_email),
+        // depois o remetente. Nunca to_email: nas conversas recebidas é a caixa do próprio workspace.
+        const contactParty = pickOne<Party>((conversation as { contact?: unknown }).contact);
+        const recipientEmail =
+          lead?.email ||
+          contactParty?.email ||
+          (channelMeta?.["recipient_email"] as string | undefined) ||
+          (channelMeta?.["from_email"] as string | undefined);
         
         if (!recipientEmail) {
           throw new Error("Não foi possível determinar o email de destino");
         }
 
         // Get subject from channel_metadata
-        const subject = (channelMeta?.subject as string) || "Re: Conversa";
+        const subject = (channelMeta?.["subject"] as string) || "Re: Conversa";
 
         // Get last inbound message for threading
         const { data: lastInbound } = await workspaceClient
@@ -449,7 +444,7 @@ export function useSendMessage() {
       const providerChannels = ["messenger", "facebook", "instagram", "whatsapp", "sms"];
       if (providerChannels.includes(conversation.channel)) {
         throw new Error(
-          "Esta conversa não está ligada a nenhum canal de envio configurado. Ligue o canal (GoHighLevel/Meta) antes de responder."
+          "Esta conversa não está ligada a nenhum canal de envio configurado. Ligue o canal (Meta/WhatsApp) antes de responder."
         );
       }
 

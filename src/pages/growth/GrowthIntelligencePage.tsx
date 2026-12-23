@@ -115,7 +115,7 @@ function TemplatePicker() {
             onClick={() => save.mutate(selected, {
               onSuccess: () => toast.success("Modelos guardados"),
               onError: (e) => {
-                const code = (e as { code?: string } | null)?.code;
+                const code = (e as { code?: string | undefined } | null)?.code;
                 toast.error(code === "42501"
                   ? "Sem permissão para guardar. Só gestores da organização podem alterar os modelos."
                   : "Não foi possível guardar os modelos. Tente novamente.");

@@ -35,9 +35,9 @@ export function useSubmitVerification() {
       user_id: string;
       document_type: string;
       document_urls: string[];
-      business_name?: string;
-      tax_id?: string;
-      notes?: string;
+      business_name?: string | undefined;
+      tax_id?: string | undefined;
+      notes?: string | undefined;
     }) => {
       const { data, error } = await supabase
         .from("c2c_verification_requests")
@@ -78,7 +78,7 @@ export function useReviewVerification() {
     mutationFn: async ({ requestId, status, rejectionReason, sellerId }: {
       requestId: string;
       status: "approved" | "rejected";
-      rejectionReason?: string;
+      rejectionReason?: string | undefined;
       sellerId: string;
     }) => {
       const { data: userData } = await supabase.auth.getUser();

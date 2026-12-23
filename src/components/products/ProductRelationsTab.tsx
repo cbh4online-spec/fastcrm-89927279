@@ -1,3 +1,4 @@
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -143,10 +144,10 @@ const allTypes: RelationType[] = [
   "related",
 ];
 
-function ProductThumb({ images, name }: { images?: string[] | null; name: string }) {
+function ProductThumb({ images, name }: { images?: string[] | null | undefined; name: string }) {
   const img = images?.[0];
   return (
-    <div className="h-12 w-12 rounded-lg overflow-hidden bg-muted/60 flex-shrink-0 border border-border/50">
+    <div className="h-12 w-12 rounded-lg overflow-hidden bg-muted/60 shrink-0 border border-border/50">
       {img ? (
         <img src={img} alt={name} className="h-full w-full object-cover" />
       ) : (
@@ -250,8 +251,8 @@ export function ProductRelationsTab({ product }: ProductRelationsTabProps) {
         .limit(10);
 
       const [byName, bySku] = await Promise.all([
-        baseQuery().ilike("name", `%${debouncedSearch}%`),
-        baseQuery().ilike("sku", `%${debouncedSearch}%`),
+        baseQuery().ilike("name", `%${escapeIlikeTerm(debouncedSearch)}%`),
+        baseQuery().ilike("sku", `%${escapeIlikeTerm(debouncedSearch)}%`),
       ]);
 
       // Merge and deduplicate
@@ -279,7 +280,7 @@ export function ProductRelationsTab({ product }: ProductRelationsTabProps) {
       targetId: string;
       type: RelationType;
       reasonText: string;
-      targetPrice?: number | null;
+      targetPrice?: number | null | undefined;
     }) => {
       const { error } = await workspaceClient
         .from("product_relations")
@@ -552,7 +553,7 @@ export function ProductRelationsTab({ product }: ProductRelationsTabProps) {
                   <Icon className="h-3 w-3" />
                   {cfg.label}
                   <span className="opacity-60">
-                    ({groupedOutgoing[type].length})
+                    ({groupedOutgoing[type]!.length})
                   </span>
                 </button>
               );
@@ -927,7 +928,7 @@ export function ProductRelationsTab({ product }: ProductRelationsTabProps) {
                 {!selectedProduct &&
                   filteredSearch.length > 0 &&
                   searchTerm.length >= 2 && (
-                    <div className="mt-2 border rounded-lg divide-y max-h-52 overflow-y-auto shadow-sm">
+                    <div className="mt-2 border rounded-lg divide-y max-h-52 overflow-y-auto shadow-xs">
                       {filteredSearch.map((p: any) => (
                         <button
                           key={p.id}

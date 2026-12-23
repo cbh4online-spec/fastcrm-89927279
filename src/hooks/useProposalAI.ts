@@ -7,8 +7,8 @@ interface ProposalItem {
   name: string;
   quantity: number;
   unit_price: number;
-  description?: string;
-  category?: string;
+  description?: string | undefined;
+  category?: string | undefined;
 }
 
 interface ProposalData {
@@ -23,14 +23,14 @@ interface OpportunityData {
   title: string;
   value: number;
   stage: string;
-  lead?: { name: string; company?: string };
+  lead?: { name: string; company?: string | undefined } | undefined;
 }
 
 interface ClientData {
   name: string;
   type: "contact" | "company";
-  industry?: string;
-  previousProposals?: number;
+  industry?: string | undefined;
+  previousProposals?: number | undefined;
 }
 
 export interface AnalysisResult {
@@ -70,8 +70,8 @@ export interface TimelineResult {
   phases: Array<{
     type: "phase" | "milestone";
     title: string;
-    duration?: number;
-    week?: number;
+    duration?: number | undefined;
+    week?: number | undefined;
     description: string;
   }>;
   totalDuration: number;

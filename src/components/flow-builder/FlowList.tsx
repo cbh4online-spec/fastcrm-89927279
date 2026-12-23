@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from 'react';
 import { Plus, Workflow, MoreVertical, Play, Pause, Trash2, Edit, ChevronRight } from 'lucide-react';
 import { ConversationalFlow, FlowStatus, GOAL_TYPE_CONFIG, GoalType } from '@/types/conversational-flows';
@@ -39,8 +40,8 @@ export function FlowList({
   const [search, setSearch] = useState('');
 
   const filteredFlows = flows.filter(f => 
-    f.name.toLowerCase().includes(search.toLowerCase()) ||
-    f.description?.toLowerCase().includes(search.toLowerCase())
+    f.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+    f.description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   return (
@@ -69,8 +70,8 @@ export function FlowList({
             {[1, 2, 3].map(i => (
               <Card key={i} className="animate-pulse">
                 <CardContent className="p-3">
-                  <div className="h-4 bg-muted rounded w-3/4 mb-2" />
-                  <div className="h-3 bg-muted rounded w-1/2" />
+                  <div className="h-4 bg-muted rounded-xs w-3/4 mb-2" />
+                  <div className="h-3 bg-muted rounded-xs w-1/2" />
                 </CardContent>
               </Card>
             ))}
@@ -105,7 +106,7 @@ export function FlowList({
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <Workflow className="h-4 w-4 text-primary flex-shrink-0" />
+                        <Workflow className="h-4 w-4 text-primary shrink-0" />
                         <span className="font-medium text-sm truncate">{flow.name}</span>
                       </div>
                       {flow.description && (

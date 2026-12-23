@@ -20,11 +20,11 @@ interface SupplierImportModalProps {
 
 interface ParsedRow {
   name: string;
-  email?: string;
-  vat_number?: string;
-  phone?: string;
-  category?: string;
-  address?: string;
+  email?: string | undefined;
+  vat_number?: string | undefined;
+  phone?: string | undefined;
+  category?: string | undefined;
+  address?: string | undefined;
   valid: boolean;
   errors: string[];
 }
@@ -42,12 +42,12 @@ export function SupplierImportModal({ open, onOpenChange, workspaceId, onComplet
   };
 
   const validateRow = (raw: Record<string, any>): ParsedRow => {
-    const name = (raw.name || raw.Name || raw.nome || raw.Nome || raw.supplier || raw.Supplier || "").toString().trim();
-    const email = (raw.email || raw.Email || "").toString().trim();
-    const vat_number = (raw.vat_number || raw.nif || raw.NIF || raw.VAT || raw.vat || "").toString().trim();
-    const phone = (raw.phone || raw.Phone || raw.telefone || raw.Telefone || "").toString().trim();
-    const category = (raw.category || raw.Category || raw.categoria || raw.Categoria || "").toString().trim();
-    const address = (raw.address || raw.Address || raw.morada || raw.Morada || "").toString().trim();
+    const name = (raw["name"] || raw["Name"] || raw["nome"] || raw["Nome"] || raw["supplier"] || raw["Supplier"] || "").toString().trim();
+    const email = (raw["email"] || raw["Email"] || "").toString().trim();
+    const vat_number = (raw["vat_number"] || raw["nif"] || raw["NIF"] || raw["VAT"] || raw["vat"] || "").toString().trim();
+    const phone = (raw["phone"] || raw["Phone"] || raw["telefone"] || raw["Telefone"] || "").toString().trim();
+    const category = (raw["category"] || raw["Category"] || raw["categoria"] || raw["Categoria"] || "").toString().trim();
+    const address = (raw["address"] || raw["Address"] || raw["morada"] || raw["Morada"] || "").toString().trim();
 
     const errors: string[] = [];
     if (!name) errors.push(t("nameRequired"));
@@ -94,7 +94,7 @@ export function SupplierImportModal({ open, onOpenChange, workspaceId, onComplet
         category: row.category,
         address: row.address,
         status: "active",
-      });
+      } as never);
       if (!error) count++;
     }
 

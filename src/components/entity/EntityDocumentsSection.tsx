@@ -65,7 +65,7 @@ function useEntityDocuments(entityType: string, entityId: string) {
   });
 
   const upload = useMutation({
-    mutationFn: async ({ file, documentType, notes, folder }: { file: File; documentType: string; notes?: string; folder?: string | null }) => {
+    mutationFn: async ({ file, documentType, notes, folder }: { file: File; documentType: string; notes?: string | undefined; folder?: string | null | undefined }) => {
       if (!currentWorkspace?.id) throw new Error('No workspace');
       const filePath = `${currentWorkspace.id}/${entityType}/${entityId}/${Date.now()}_${file.name}`;
       
@@ -230,7 +230,7 @@ function DocumentRow({ doc, remove }: { doc: EntityDocument; remove: (doc: Entit
               <span>{formatFileSize(doc.file_size)}</span>
               <span className="flex items-center gap-1">
                 <Calendar className="h-3 w-3" />
-                {new Date(doc.created_at).toLocaleDateString('pt-PT')}
+                {new Date(doc.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
               </span>
             </div>
           </div>
@@ -401,7 +401,7 @@ export function EntityDocumentsSection({ entityType, entityId }: EntityDocuments
     documents.forEach(doc => {
       if (doc.folder) {
         if (!groups[doc.folder]) groups[doc.folder] = [];
-        groups[doc.folder].push(doc);
+        groups[doc.folder]!.push(doc);
       } else {
         root.push(doc);
       }

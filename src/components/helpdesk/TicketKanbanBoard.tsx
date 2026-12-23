@@ -18,7 +18,7 @@ import { SLATimer } from "./SLATimer";
 import { cn } from "@/lib/utils";
 import type { SupportTicket, TicketStatus } from "@/hooks/useHelpdeskTickets";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Flag } from "lucide-react";
 
 const KANBAN_COLUMNS: { id: TicketStatus; label: string; color: string }[] = [
@@ -68,7 +68,7 @@ function KanbanCard({
       {...attributes}
       {...listeners}
       className={cn(
-        "rounded-lg border bg-card p-3 cursor-grab active:cursor-grabbing shadow-sm hover:shadow-md transition-shadow",
+        "rounded-lg border bg-card p-3 cursor-grab active:cursor-grabbing shadow-xs hover:shadow-md transition-shadow",
         isDragging && "opacity-50",
         isSelected && "ring-2 ring-primary"
       )}
@@ -81,7 +81,7 @@ function KanbanCard({
             e.stopPropagation();
             onToggleSelect(ticket.id);
           }}
-          className="mt-0.5 rounded border-input"
+          className="mt-0.5 rounded-xs border-input"
           onClick={(e) => e.stopPropagation()}
         />
         <div
@@ -183,7 +183,7 @@ export function TicketKanbanBoard({
     KANBAN_COLUMNS.forEach((c) => (map[c.id] = []));
     tickets.forEach((t) => {
       if (map[t.status]) {
-        map[t.status].push(t);
+        map[t.status]!.push(t);
       }
     });
     return map;

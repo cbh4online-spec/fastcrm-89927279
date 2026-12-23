@@ -43,7 +43,7 @@ const EVENT_CONFIG: Record<string, { icon: typeof CheckCircle2; color: string; l
 
 interface SubscriptionTimelineProps {
   subscriptionId: string;
-  maxItems?: number;
+  maxItems?: number | undefined;
 }
 
 export function SubscriptionTimeline({

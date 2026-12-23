@@ -62,7 +62,7 @@ export function useClientTickets() {
   const createTicket = useMutation({
     mutationFn: async (input: {
       subject: string;
-      description?: string;
+      description?: string | undefined;
       type: TicketType;
       priority: TicketPriority;
     }) => {

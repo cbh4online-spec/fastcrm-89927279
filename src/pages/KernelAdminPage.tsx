@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -158,7 +159,7 @@ function EventStreamPanel() {
                   <Row label="Correlation ID" value={selected.correlation_id ?? '—'} />
                   <div>
                     <div className="text-xs text-muted-foreground mb-1">Payload</div>
-                    <pre className="bg-muted p-3 rounded text-xs overflow-auto max-h-96">{JSON.stringify(selected.payload, null, 2)}</pre>
+                    <pre className="bg-muted p-3 rounded-xs text-xs overflow-auto max-h-96">{JSON.stringify(selected.payload, null, 2)}</pre>
                   </div>
                 </div>
               </>
@@ -178,7 +179,7 @@ function Row({ label, value }: { label: string; value: any }) {
 function RegistryPanel() {
   const { data = [], isLoading } = useEventRegistryFull();
   const [q, setQ] = useState('');
-  const filtered = data.filter((r: any) => !q || r.event_type?.toLowerCase().includes(q.toLowerCase()));
+  const filtered = data.filter((r: any) => !q || r.event_type?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(q)));
 
   return (
     <Card>

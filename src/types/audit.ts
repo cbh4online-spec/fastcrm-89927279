@@ -69,10 +69,6 @@ export const EDGE_FUNCTION_CATEGORIES: Record<string, string[]> = {
     "analyze-linkedin", "analyze-entity-linkedin", "analyze-social-complete",
     "analyze-social-hybrid", "analyze-social-manual", "social-media-analysis"
   ],
-  "GoHighLevel (GHL)": [
-    "ghl-send-message", "ghl-sync-contacts", "ghl-sync-conversations",
-    "ghl-webhook-contact", "ghl-webhook-message"
-  ],
   "Pagamentos & Billing": [
     "billing-assistant", "bundle-checkout", "create-checkout", "customer-portal",
     "check-renewals", "check-subscription", "proposal-checkout", "proposal-webhook",
@@ -330,26 +326,26 @@ const CORE_MODULE_ENRICHMENT: Record<string, { objective: string; components: st
 export function buildAuditModules(marketplaceModules: MarketplaceModuleRow[]): AuditModule[] {
   // Start with core modules that are always present (not in marketplace)
   const coreModules: AuditModule[] = [
-    { name: "CRM Core", ...CORE_MODULE_ENRICHMENT["crm-core"] },
-    { name: "Vendas & Faturação", ...CORE_MODULE_ENRICHMENT["vendas-faturacao"] },
-    { name: "Automações", ...CORE_MODULE_ENRICHMENT["automacoes"] },
-    { name: "Calendário & Agendamento", ...CORE_MODULE_ENRICHMENT["calendario"] },
-    { name: "Comunicação", ...CORE_MODULE_ENRICHMENT["comunicacao"] },
-    { name: "Intermediação de Crédito", ...CORE_MODULE_ENRICHMENT["credito"] },
-    { name: "SEO & Growth", ...CORE_MODULE_ENRICHMENT["seo-growth"] },
-    { name: "Marketplace de Módulos", ...CORE_MODULE_ENRICHMENT["marketplace"] },
-    { name: "Super Admin", ...CORE_MODULE_ENRICHMENT["super-admin"] },
-    { name: "Notas de Encomenda", ...CORE_MODULE_ENRICHMENT["notas-encomenda"] },
-    { name: "Formulários Inteligentes", ...CORE_MODULE_ENRICHMENT["formularios"] },
-    { name: "Produtividade", ...CORE_MODULE_ENRICHMENT["produtividade"] },
-    { name: "Pacotes & Bundles", ...CORE_MODULE_ENRICHMENT["pacotes"] },
-    { name: "Portal do Cliente", ...CORE_MODULE_ENRICHMENT["portal-cliente"] },
-    { name: "Relatórios & KPIs", ...CORE_MODULE_ENRICHMENT["relatorios"] },
-    { name: "Perfis de Actividade", ...CORE_MODULE_ENRICHMENT["perfis-actividade"] },
-    { name: "Vídeo & Reuniões", ...CORE_MODULE_ENRICHMENT["video-reunioes"] },
-    { name: "Landing Pages", ...CORE_MODULE_ENRICHMENT["landing-pages"] },
-    { name: "Student Journey (São João)", ...CORE_MODULE_ENRICHMENT["student-journey"] },
-    { name: "Fichas de Produto Públicas", ...CORE_MODULE_ENRICHMENT["fichas-produto"] },
+    { name: "CRM Core", ...CORE_MODULE_ENRICHMENT["crm-core"] } as never,
+    { name: "Vendas & Faturação", ...CORE_MODULE_ENRICHMENT["vendas-faturacao"] } as never,
+    { name: "Automações", ...CORE_MODULE_ENRICHMENT["automacoes"] } as never,
+    { name: "Calendário & Agendamento", ...CORE_MODULE_ENRICHMENT["calendario"] } as never,
+    { name: "Comunicação", ...CORE_MODULE_ENRICHMENT["comunicacao"] } as never,
+    { name: "Intermediação de Crédito", ...CORE_MODULE_ENRICHMENT["credito"] } as never,
+    { name: "SEO & Growth", ...CORE_MODULE_ENRICHMENT["seo-growth"] } as never,
+    { name: "Marketplace de Módulos", ...CORE_MODULE_ENRICHMENT["marketplace"] } as never,
+    { name: "Super Admin", ...CORE_MODULE_ENRICHMENT["super-admin"] } as never,
+    { name: "Notas de Encomenda", ...CORE_MODULE_ENRICHMENT["notas-encomenda"] } as never,
+    { name: "Formulários Inteligentes", ...CORE_MODULE_ENRICHMENT["formularios"] } as never,
+    { name: "Produtividade", ...CORE_MODULE_ENRICHMENT["produtividade"] } as never,
+    { name: "Pacotes & Bundles", ...CORE_MODULE_ENRICHMENT["pacotes"] } as never,
+    { name: "Portal do Cliente", ...CORE_MODULE_ENRICHMENT["portal-cliente"] } as never,
+    { name: "Relatórios & KPIs", ...CORE_MODULE_ENRICHMENT["relatorios"] } as never,
+    { name: "Perfis de Actividade", ...CORE_MODULE_ENRICHMENT["perfis-actividade"] } as never,
+    { name: "Vídeo & Reuniões", ...CORE_MODULE_ENRICHMENT["video-reunioes"] } as never,
+    { name: "Landing Pages", ...CORE_MODULE_ENRICHMENT["landing-pages"] } as never,
+    { name: "Student Journey (São João)", ...CORE_MODULE_ENRICHMENT["student-journey"] } as never,
+    { name: "Fichas de Produto Públicas", ...CORE_MODULE_ENRICHMENT["fichas-produto"] } as never,
   ];
 
   // Track slugs already used

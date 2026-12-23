@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,10 +19,10 @@ import { cn } from '@/lib/utils';
 
 interface KnowledgeBaseListProps {
   knowledgeBases: KnowledgeBase[];
-  isLoading?: boolean;
-  selectedId?: string | null;
-  onSelect?: (kb: KnowledgeBase) => void;
-  onCreateNew?: () => void;
+  isLoading?: boolean | undefined;
+  selectedId?: string | null | undefined;
+  onSelect?: ((kb: KnowledgeBase) => void) | undefined;
+  onCreateNew?: (() => void) | undefined;
 }
 
 export function KnowledgeBaseList({ 
@@ -34,8 +35,8 @@ export function KnowledgeBaseList({
   const [search, setSearch] = useState('');
 
   const filtered = knowledgeBases.filter(kb => 
-    kb.name.toLowerCase().includes(search.toLowerCase()) ||
-    kb.description?.toLowerCase().includes(search.toLowerCase())
+    kb.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+    kb.description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   if (isLoading) {
@@ -51,8 +52,8 @@ export function KnowledgeBaseList({
           <div className="space-y-3">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="p-4 border rounded-lg animate-pulse">
-                <div className="h-5 w-40 bg-muted rounded mb-2" />
-                <div className="h-4 w-60 bg-muted rounded" />
+                <div className="h-5 w-40 bg-muted rounded-xs mb-2" />
+                <div className="h-4 w-60 bg-muted rounded-xs" />
               </div>
             ))}
           </div>

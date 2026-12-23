@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 
 const WeeklyDashboard = lazy(() => import("@/pages/WeeklyDashboard"));
 const IXDashboard = lazy(() => import("@/pages/dashboard/IXDashboard"));

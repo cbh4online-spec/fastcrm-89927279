@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useClientTicketDetail } from "@/hooks/tickets/useClientTicketDetail";
 import { useTicketMessages, type TicketMessageRow } from "@/hooks/tickets/useTicketMessages";
 import { useCreateTicketMessage } from "@/hooks/tickets/useCreateTicketMessage";

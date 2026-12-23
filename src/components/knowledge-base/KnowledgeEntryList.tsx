@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -41,12 +42,12 @@ import { pt } from 'date-fns/locale';
 
 interface KnowledgeEntryListProps {
   entries: KnowledgeEntry[];
-  isLoading?: boolean;
-  onSelect?: (entry: KnowledgeEntry) => void;
-  onValidate?: (entryId: string) => void;
-  onArchive?: (entryId: string) => void;
-  onDelete?: (entryId: string) => void;
-  onCreateNew?: () => void;
+  isLoading?: boolean | undefined;
+  onSelect?: ((entry: KnowledgeEntry) => void) | undefined;
+  onValidate?: ((entryId: string) => void) | undefined;
+  onArchive?: ((entryId: string) => void) | undefined;
+  onDelete?: ((entryId: string) => void) | undefined;
+  onCreateNew?: (() => void) | undefined;
 }
 
 const getEntryIcon = (type: EntryType) => {
@@ -76,9 +77,9 @@ export function KnowledgeEntryList({
 
   const filtered = entries.filter(entry => {
     const matchesSearch = 
-      entry.title.toLowerCase().includes(search.toLowerCase()) ||
-      entry.content?.toLowerCase().includes(search.toLowerCase()) ||
-      entry.question?.toLowerCase().includes(search.toLowerCase());
+      entry.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      entry.content?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      entry.question?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     
     const matchesStatus = statusFilter === 'all' || entry.status === statusFilter;
     const matchesType = typeFilter === 'all' || entry.entryType === typeFilter;
@@ -106,8 +107,8 @@ export function KnowledgeEntryList({
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
               <div key={i} className="p-4 border rounded-lg animate-pulse">
-                <div className="h-5 w-48 bg-muted rounded mb-2" />
-                <div className="h-4 w-full bg-muted rounded" />
+                <div className="h-5 w-48 bg-muted rounded-xs mb-2" />
+                <div className="h-4 w-full bg-muted rounded-xs" />
               </div>
             ))}
           </div>

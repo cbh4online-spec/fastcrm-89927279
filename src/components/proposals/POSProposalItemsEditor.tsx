@@ -29,27 +29,28 @@ import { useProposalItems, useUpdateProposalItems } from "@/hooks/useProposals";
 import type { Product } from "@/types/product";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { proposalNetUnitPrice } from "@/lib/pricing/proposalPricing";
 
 interface EditableItem {
-  id?: string;
-  product_id?: string | null;
-  product?: Product;
+  id?: string | undefined;
+  product_id?: string | null | undefined;
+  product?: Product | undefined;
   name: string;
-  description?: string | null;
+  description?: string | null | undefined;
   quantity: number;
   unit_price: number;
   position: number;
-  is_enabled?: boolean;
-  cost_snapshot?: number | null;
-  operational_cost_snapshot?: number | null;
-  priceOverride?: number;
-  discount?: number;
+  is_enabled?: boolean | undefined;
+  cost_snapshot?: number | null | undefined;
+  operational_cost_snapshot?: number | null | undefined;
+  priceOverride?: number | undefined;
+  discount?: number | undefined;
 }
 
 interface POSProposalItemsEditorProps {
   proposalId: string;
-  currency?: string;
-  onSaved?: () => void;
+  currency?: string | undefined;
+  onSaved?: (() => void) | undefined;
 }
 
 export function POSProposalItemsEditor({ proposalId, currency = "EUR", onSaved }: POSProposalItemsEditorProps) {
@@ -128,7 +129,7 @@ export function POSProposalItemsEditor({ proposalId, currency = "EUR", onSaved }
           name: product.name,
           description: product.short_description,
           quantity: 1,
-          unit_price: product.base_price ?? 0,
+          unit_price: proposalNetUnitPrice(product),
           position: prev.length,
           cost_snapshot: product.direct_cost ?? null,
           operational_cost_snapshot: product.operational_cost ?? null,
@@ -197,7 +198,7 @@ export function POSProposalItemsEditor({ proposalId, currency = "EUR", onSaved }
   const handleUpdateDiscount = (index: number, discount: number | undefined) => {
     setItems(prev => prev.map((item, i) => {
       if (i !== index) return item;
-      const originalPrice = item.product?.base_price ?? item.unit_price;
+      const originalPrice = item.product ? proposalNetUnitPrice(item.product) : item.unit_price;
       const discountedPrice = discount 
         ? originalPrice * (1 - discount / 100)
         : originalPrice;
@@ -242,7 +243,7 @@ export function POSProposalItemsEditor({ proposalId, currency = "EUR", onSaved }
       setItems(prev => {
         const newItems = [...prev];
         const [removed] = newItems.splice(dragItemRef.current!, 1);
-        newItems.splice(dragOverItemRef.current!, 0, removed);
+        newItems.splice(dragOverItemRef.current!, 0, removed!);
         return newItems.map((item, idx) => ({ ...item, position: idx }));
       });
       setHasChanges(true);
@@ -373,7 +374,7 @@ export function POSProposalItemsEditor({ proposalId, currency = "EUR", onSaved }
                   const isExpanded = expandedItems.has(itemKey);
                   const hasOverride = item.priceOverride !== undefined;
                   const itemTotal = calculateItemTotal(item);
-                  const originalPrice = item.product?.base_price ?? item.unit_price;
+                  const originalPrice = item.product ? proposalNetUnitPrice(item.product) : item.unit_price;
                   const originalTotal = originalPrice * item.quantity;
                   const hasDiscount = item.discount && item.discount > 0;
 
@@ -512,7 +513,7 @@ export function POSProposalItemsEditor({ proposalId, currency = "EUR", onSaved }
                             <div className="grid grid-cols-2 gap-3">
                               <div className="space-y-1">
                                 <label className="text-xs text-muted-foreground">
-                                  Preço unitário
+                                  Preço unitário s/ IVA
                                 </label>
                                 <Input
                                   type="number"
@@ -542,12 +543,14 @@ export function POSProposalItemsEditor({ proposalId, currency = "EUR", onSaved }
                               </div>
                             </div>
                           </div>
-                          {hasOverride && item.product && item.unit_price !== item.product.base_price && (
+                          {item.product && item.unit_price !== proposalNetUnitPrice(item.product) && (
                             <Button
                               variant="ghost"
                               size="sm"
                               className="mt-2 h-6 text-xs"
-                              onClick={() => handleUpdatePrice(index, item.product!.base_price ?? 0)}
+                              onClick={() => {
+                                if (item.product) handleUpdatePrice(index, proposalNetUnitPrice(item.product));
+                              }}
                             >
                               Restaurar preço original
                             </Button>

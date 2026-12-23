@@ -2,9 +2,9 @@ import { useState, useEffect } from "react";
 import { ShoppingBag, X } from "lucide-react";
 
 interface SocialProofPopupProps {
-  enabled?: boolean;
-  intervalMs?: number;
-  products?: string[];
+  enabled?: boolean | undefined;
+  intervalMs?: number | undefined;
+  products?: string[] | undefined;
 }
 
 const names = ["João S.", "Maria L.", "Pedro C.", "Ana R.", "Carlos M.", "Sofia T.", "Ricardo B.", "Inês P."];

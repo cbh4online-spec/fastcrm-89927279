@@ -1,3 +1,4 @@
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import React, { useState, useMemo } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -23,7 +24,7 @@ import {
   ArrowUpDown, Filter, Sparkles, FileText, Users, Building2, Briefcase,
   RefreshCw, Settings, ChevronDown, ExternalLink, AlertCircle, Timer,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
 import { toast } from "sonner";
@@ -119,11 +120,11 @@ const JOB_TEMPLATES = [
 // ============================================================================
 
 function StatusBadge({ status }: { status: string }) {
-  const cfg = statusConfig[status] || statusConfig.pending;
+  const cfg = statusConfig[status] || statusConfig["pending"];
   return (
-    <Badge variant="outline" className={cn("gap-1 text-xs", cfg.bg, cfg.color)}>
-      {cfg.icon}
-      {cfg.label}
+    <Badge variant="outline" className={cn("gap-1 text-xs", cfg!.bg, cfg!.color)}>
+      {cfg!.icon}
+      {cfg!.label}
     </Badge>
   );
 }
@@ -229,7 +230,7 @@ function JobCard({ job }: { job: AIAgentJob }) {
                 </div>
 
                 {job.result_summary && (
-                  <p className="text-xs mt-2 p-2 rounded bg-muted/50 line-clamp-2">{job.result_summary}</p>
+                  <p className="text-xs mt-2 p-2 rounded-xs bg-muted/50 line-clamp-2">{job.result_summary}</p>
                 )}
               </div>
             </div>
@@ -316,7 +317,7 @@ function CreateJobDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: 
         .from(table as any)
         .select(`id, ${nameField}`)
         .eq('workspace_id', currentWorkspace.id)
-        .ilike(nameField, `%${query}%`)
+        .ilike(nameField, `%${escapeIlikeTerm(query)}%`)
         .limit(10) as any;
 
       setEntityResults((data || []).map((r: any) => ({
@@ -502,7 +503,7 @@ function CreateJobDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: 
                 <label className="text-xs font-medium">Prioridade: {form.priority}</label>
                 <Slider
                   value={[form.priority]}
-                  onValueChange={([v]) => setForm(p => ({ ...p, priority: v }))}
+                  onValueChange={([v]) => setForm(p => ({ ...p, priority: v ?? p.priority }))}
                   min={1} max={100} step={1}
                   className="mt-2"
                 />
@@ -514,7 +515,7 @@ function CreateJobDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: 
                 <label className="text-xs font-medium">Max passos: {form.max_steps}</label>
                 <Slider
                   value={[form.max_steps]}
-                  onValueChange={([v]) => setForm(p => ({ ...p, max_steps: v }))}
+                  onValueChange={([v]) => setForm(p => ({ ...p, max_steps: v ?? p.max_steps }))}
                   min={1} max={20} step={1}
                   className="mt-2"
                 />
@@ -539,7 +540,7 @@ function CreateJobDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: 
 // TABS
 // ============================================================================
 
-function JobsTab({ statusFilter, searchQuery }: { statusFilter?: string; searchQuery: string }) {
+function JobsTab({ statusFilter, searchQuery }: { statusFilter?: string | undefined; searchQuery: string }) {
   const { data: jobs, isLoading } = useAIAgentJobs(statusFilter ? { status: statusFilter } : undefined);
 
   const filtered = useMemo(() => {
@@ -613,7 +614,7 @@ function SchedulesTab() {
           <TableRow key={s.id}>
             <TableCell className="font-medium">{s.name}</TableCell>
             <TableCell>{s.agent_type}</TableCell>
-            <TableCell><code className="text-xs bg-muted px-1 py-0.5 rounded">{s.cron_expression}</code></TableCell>
+            <TableCell><code className="text-xs bg-muted px-1 py-0.5 rounded-xs">{s.cron_expression}</code></TableCell>
             <TableCell className="text-xs">{s.last_run_at ? formatDistanceToNow(new Date(s.last_run_at), { addSuffix: true, locale: pt }) : '—'}</TableCell>
             <TableCell className="text-xs">{s.next_run_at ? formatDistanceToNow(new Date(s.next_run_at), { addSuffix: true, locale: pt }) : '—'}</TableCell>
             <TableCell>{s.total_runs} ({s.successful_runs} ✓)</TableCell>

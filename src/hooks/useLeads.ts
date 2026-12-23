@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { buildLeadSearchOr } from "@/lib/contacts/searchFilter";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -8,6 +9,7 @@ import { emitKernelEvent } from "@/lib/kernelEmitter";
 import { supabase } from "@/integrations/supabase/client";
 import { generateRequestId } from "@/lib/requestId";
 import { LEADS_SELECT_COLUMNS } from "@/hooks/constants/selectColumns";
+import { LeadPhoneConflictError, parseLeadPhoneConflict } from "@/lib/leads/sharedPhone";
 
 export type LeadType = "person" | "company";
 export type LeadStatus = "new" | "in_progress" | "completed";
@@ -107,61 +109,90 @@ export interface Lead {
 }
 
 export interface CreateLeadInput {
-  lead_type?: LeadType;
+  lead_type?: LeadType | undefined;
   name: string;
-  email?: string;
-  phone?: string;
-  source?: LeadSource;
-  status?: LeadStatus;
-  tags?: string[];
-  external_instagram_id?: string;
-  external_whatsapp_id?: string;
-  external_email?: string;
-  external_username?: string;
-  linkedin_url?: string;
-  facebook_url?: string;
-  instagram_url?: string;
-  twitter_url?: string;
-  youtube_url?: string;
-  tiktok_url?: string;
-  pinterest_url?: string;
-  whatsapp_url?: string;
+  email?: string | undefined;
+  phone?: string | undefined;
+  source?: LeadSource | undefined;
+  status?: LeadStatus | undefined;
+  tags?: string[] | undefined;
+  external_instagram_id?: string | undefined;
+  external_whatsapp_id?: string | undefined;
+  external_email?: string | undefined;
+  external_username?: string | undefined;
+  linkedin_url?: string | undefined;
+  facebook_url?: string | undefined;
+  instagram_url?: string | undefined;
+  twitter_url?: string | undefined;
+  youtube_url?: string | undefined;
+  tiktok_url?: string | undefined;
+  pinterest_url?: string | undefined;
+  whatsapp_url?: string | undefined;
   // Company fields
-  company_name?: string;
-  notes?: string;
-  tax_id?: string;
-  website?: string;
-  industry?: string;
-  number_of_employees?: string;
-  annual_revenue?: number;
-  contact_person?: string;
-  contact_person_role?: string;
-  address?: string;
-  address_number?: string;
-  address_floor?: string;
-  city?: string;
-  postal_code?: string;
-  country?: string;
+  company_name?: string | undefined;
+  notes?: string | undefined;
+  tax_id?: string | undefined;
+  website?: string | undefined;
+  industry?: string | undefined;
+  number_of_employees?: string | undefined;
+  annual_revenue?: number | undefined;
+  contact_person?: string | undefined;
+  contact_person_role?: string | undefined;
+  address?: string | undefined;
+  address_number?: string | undefined;
+  address_floor?: string | undefined;
+  city?: string | undefined;
+  postal_code?: string | undefined;
+  country?: string | undefined;
   // NIF enrichment fields
-  cae_codes?: string[];
-  cae_description?: string;
-  legal_nature?: string;
-  capital_social?: string;
-  founding_date?: string;
-  region?: string;
-  county?: string;
-  parish?: string;
-  fax?: string;
-  about?: string;
-  activity_description?: string;
-  racius_url?: string;
+  cae_codes?: string[] | undefined;
+  cae_description?: string | undefined;
+  legal_nature?: string | undefined;
+  capital_social?: string | undefined;
+  founding_date?: string | undefined;
+  region?: string | undefined;
+  county?: string | undefined;
+  parish?: string | undefined;
+  fax?: string | undefined;
+  about?: string | undefined;
+  activity_description?: string | undefined;
+  racius_url?: string | undefined;
 }
 
 export interface UpdateLeadInput extends Partial<CreateLeadInput> {
   id: string;
 }
 
-export function useLeads(filters?: { status?: LeadStatus; search?: string }) {
+/** Lista de leads ativas do workspace (a API devolve no máximo 1000 linhas). */
+export async function fetchWorkspaceLeads(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  client: any,
+  workspaceId: string,
+  filters?: { status?: LeadStatus | undefined; search?: string | undefined },
+): Promise<Lead[]> {
+  let query = client
+    .from("leads")
+    .select(LEADS_SELECT_COLUMNS)
+    .eq("workspace_id", workspaceId)
+    .is("archived_at", null)
+    .order("created_at", { ascending: false });
+
+  if (filters?.status) {
+    query = query.eq("status", filters.status);
+  }
+
+  if (filters?.search) {
+    const or = buildLeadSearchOr(filters.search);
+    if (or) query = query.or(or);
+  }
+
+  const { data, error } = await query;
+
+  if (error) throw error;
+  return data as Lead[];
+}
+
+export function useLeads(filters?: { status?: LeadStatus | undefined; search?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
 
@@ -169,28 +200,7 @@ export function useLeads(filters?: { status?: LeadStatus; search?: string }) {
     queryKey: ["leads", currentWorkspace?.id, filters],
     queryFn: async () => {
       if (!currentWorkspace) return [];
-
-      let query = workspaceClient
-        .from("leads")
-        .select(LEADS_SELECT_COLUMNS)
-        .eq("workspace_id", currentWorkspace.id)
-        .is("archived_at", null)
-        .order("created_at", { ascending: false });
-
-      if (filters?.status) {
-        query = query.eq("status", filters.status);
-      }
-
-      if (filters?.search) {
-        query = query.or(
-          `name.ilike.%${filters.search}%,email.ilike.%${filters.search}%,phone.ilike.%${filters.search}%`
-        );
-      }
-
-      const { data, error } = await query;
-
-      if (error) throw error;
-      return data as Lead[];
+      return fetchWorkspaceLeads(workspaceClient, currentWorkspace.id, filters);
     },
     enabled: !!currentWorkspace,
   });
@@ -219,19 +229,20 @@ export function useLead(id: string | undefined) {
   });
 }
 
-export function useCreateLead() {
+/** Criação de lead; `sharedPhoneReason` só se usa no «Criar mesmo assim» da criação manual. */
+export type CreateLeadMutationInput = CreateLeadInput & { sharedPhoneReason?: string | undefined };
+
+export function useCreateLead(options?: { silentPhoneConflict?: boolean | undefined }) {
   const queryClient = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (input: CreateLeadInput) => {
+    mutationFn: async (input: CreateLeadMutationInput) => {
       if (!currentWorkspace || !user) throw new Error("Not authenticated");
 
-      const { data, error } = await workspaceClient
-        .from("leads")
-        .insert({
+      const payload = {
           workspace_id: currentWorkspace.id,
           created_by: user.id,
           lead_type: input.lead_type || "person",
@@ -273,11 +284,20 @@ export function useCreateLead() {
           about: input.about || null,
           activity_description: input.activity_description || null,
           racius_url: input.racius_url || null,
-        })
-        .select()
-        .single();
+      };
+
+      // «Criar mesmo assim (outra pessoa com o mesmo telefone)»: só com motivo e só
+      // pela função que confirma a sessão do utilizador e regista o motivo.
+      const { data, error } = input.sharedPhoneReason
+        ? await workspaceClient
+            .rpc("lead_create_shared_phone", { p_lead: payload, p_reason: input.sharedPhoneReason })
+            .single()
+        : await workspaceClient.from("leads").insert(payload).select().single();
 
       if (error) {
+        // Regra da base de dados: o telefone já pertence a uma lead ativa deste workspace.
+        const conflict = parseLeadPhoneConflict(error);
+        if (conflict) throw new LeadPhoneConflictError(conflict, error.message);
         if (error.code === "23505" && (error.message || "").includes("email")) {
           throw new Error("DUPLICATE_EMAIL");
         }
@@ -322,6 +342,9 @@ export function useCreateLead() {
       console.error("Error creating lead:", error);
       if (error.message === "DUPLICATE_EMAIL") {
         toast.error("Já existe um lead com este email neste workspace.");
+      } else if (error.message.startsWith("DUPLICATE_PHONE:")) {
+        if (options?.silentPhoneConflict) return;
+        toast.error(error.message.slice("DUPLICATE_PHONE:".length));
       }
     },
   });
@@ -338,7 +361,7 @@ export function useUpdateLead() {
 
       const { data, error } = await workspaceClient
         .from("leads")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();
@@ -425,8 +448,8 @@ export function useBulkUpdateLeads() {
     mutationFn: async ({ ids, changes }: { ids: string[]; changes: Record<string, unknown> }) => {
       if (!ids.length) return;
       // For tags we merge instead of replace
-      if (changes.tags && Array.isArray(changes.tags)) {
-        const newTags = changes.tags as string[];
+      if (changes["tags"] && Array.isArray(changes["tags"])) {
+        const newTags = changes["tags"] as string[];
         // Fetch current tags for each lead
         const { data: currentLeads } = await workspaceClient
           .from("leads")
@@ -446,14 +469,14 @@ export function useBulkUpdateLeads() {
         if (Object.keys(rest).length > 0) {
           const { error } = await workspaceClient
             .from("leads")
-            .update(rest)
+            .update(rest as never)
             .in("id", ids);
           if (error) throw error;
         }
       } else {
         const { error } = await workspaceClient
           .from("leads")
-          .update(changes)
+          .update(changes as never)
           .in("id", ids);
         if (error) throw error;
       }

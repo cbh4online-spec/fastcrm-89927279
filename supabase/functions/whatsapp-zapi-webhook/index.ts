@@ -2,11 +2,17 @@
 // Receives all events from Z-API instance (messages, status changes, etc.)
 // Public endpoint (no JWT) — secured via workspace_id query param + instance_id match.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { createClient } from '@supabase/supabase-js';
+import { communityGroupKey, syncConnectionCommunities } from '../_shared/zapiCommunities.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { validateWebhook, logSecurityEvent, getRemoteIp } from '../_shared/hmac.ts';
 import { extractGroupIdFromPayload, normalizeParticipantId } from '../_shared/whatsappGroups.ts';
 import { phoneOptOutVariants } from '../_shared/phoneVariants.ts';
+import { resolveZapiTargetWorkspace } from '../_shared/zapiSharedInstanceRouting.ts';
+import { parseZapiChatIdentity, zapiContactName } from '../_shared/zapiChatIdentity.ts';
+import { resolveZapiInstancePhone } from '../_shared/zapiInstancePhone.ts';
+import { extractZapiContent, zapiContentPayload, zapiDatabaseType, ZAPI_CONTENT_VERSION } from '../_shared/zapiMessageContent.ts';
+import { existingLeadIdFromPhoneConflict, findExistingContact, findExistingLead, resolveInboundWhatsAppParty, whatsappDigitsToPhone } from '../_shared/leadLookup.ts';
 
 
 function jsonRes(body: Record<string, unknown>, status = 200) {
@@ -23,79 +29,6 @@ function normalizePhone(raw: string): string {
 /** Devolve a string apenas quando o campo é uma string não vazia. */
 function str(v: unknown): string {
   return typeof v === 'string' && v.length > 0 ? v : '';
-}
-
-interface ExtractedMessage {
-  content: string;
-  messageType: string;
-  mediaUrl: string | null;
-  mimeType: string | null;
-  fileName: string | null;
-}
-
-function extractContent(payload: Record<string, unknown>): ExtractedMessage {
-  // Z-API sends specific fields per message type at root
-  if (payload.text && typeof payload.text === 'object') {
-    const t = payload.text as Record<string, unknown>;
-    return { content: (t.message as string) || '', messageType: 'text', mediaUrl: null, mimeType: null, fileName: null };
-  }
-  if (typeof payload.text === 'string') {
-    return { content: payload.text as string, messageType: 'text', mediaUrl: null, mimeType: null, fileName: null };
-  }
-  if (payload.image) {
-    const img = payload.image as Record<string, unknown>;
-    return {
-      content: (img.caption as string) || '[Imagem]',
-      messageType: 'image',
-      mediaUrl: (img.imageUrl as string) || (img.url as string) || null,
-      mimeType: (img.mimeType as string) || 'image/jpeg',
-      fileName: null,
-    };
-  }
-  if (payload.audio) {
-    const au = payload.audio as Record<string, unknown>;
-    return {
-      content: '[Áudio]',
-      messageType: 'audio',
-      mediaUrl: (au.audioUrl as string) || (au.url as string) || null,
-      mimeType: (au.mimeType as string) || 'audio/ogg',
-      fileName: null,
-    };
-  }
-  if (payload.video) {
-    const vd = payload.video as Record<string, unknown>;
-    return {
-      content: (vd.caption as string) || '[Vídeo]',
-      messageType: 'video',
-      mediaUrl: (vd.videoUrl as string) || (vd.url as string) || null,
-      mimeType: (vd.mimeType as string) || 'video/mp4',
-      fileName: null,
-    };
-  }
-  if (payload.document) {
-    const dc = payload.document as Record<string, unknown>;
-    return {
-      content: (dc.fileName as string) || '[Documento]',
-      messageType: 'document',
-      mediaUrl: (dc.documentUrl as string) || (dc.url as string) || null,
-      mimeType: (dc.mimeType as string) || 'application/octet-stream',
-      fileName: (dc.fileName as string) || null,
-    };
-  }
-  if (payload.sticker) {
-    return { content: '[Sticker]', messageType: 'sticker', mediaUrl: null, mimeType: null, fileName: null };
-  }
-  if (payload.contact) {
-    return { content: '[Contato]', messageType: 'contact', mediaUrl: null, mimeType: null, fileName: null };
-  }
-  if (payload.location) {
-    return { content: '[Localização]', messageType: 'location', mediaUrl: null, mimeType: null, fileName: null };
-  }
-  if (payload.buttonsResponseMessage) {
-    const br = payload.buttonsResponseMessage as Record<string, unknown>;
-    return { content: `[Botão: ${br.message || br.selectedButtonId}]`, messageType: 'button_reply', mediaUrl: null, mimeType: null, fileName: null };
-  }
-  return { content: '[Mensagem não suportada]', messageType: 'unknown', mediaUrl: null, mimeType: null, fileName: null };
 }
 
 Deno.serve(async (req) => {
@@ -120,7 +53,7 @@ Deno.serve(async (req) => {
 
     const { data: conn } = await admin
       .from('whatsapp_zapi_connections')
-      .select('id, instance_id, status, webhook_secret')
+      .select('id, instance_id, status, webhook_secret, phone_number')
       .eq('workspace_id', workspaceId)
       .maybeSingle();
 
@@ -161,7 +94,9 @@ Deno.serve(async (req) => {
       updates.status = 'connected';
       updates.connected_at = now;
       updates.qr_code = null;
-      updates.phone_number = payload?.phone ?? payload?.connectedPhone ?? null;
+      updates.phone_number = resolveZapiInstancePhone(
+        { phone: payload?.phone, id: payload?.connectedPhone }, conn.phone_number, conn.instance_id,
+      );
       await admin.from('whatsapp_zapi_connections').update(updates).eq('workspace_id', workspaceId);
       return jsonRes({ ok: true, processed: 'connected' });
     }
@@ -193,10 +128,21 @@ Deno.serve(async (req) => {
           msgUpdate.delivered_at = now; // read implies delivered
         }
         if (Object.keys(msgUpdate).length > 0) {
+          // Instância Z-API partilhada: a mensagem pode ter sido enviada de outro workspace
+          // com a mesma instância, por isso o estado aplica-se a todos os que a partilham.
+          let statusWorkspaceIds: string[] = [workspaceId];
+          if (conn.instance_id) {
+            const { data: sharing } = await admin
+              .from('whatsapp_zapi_connections')
+              .select('workspace_id')
+              .eq('instance_id', conn.instance_id);
+            const ids2 = (sharing ?? []).map((r: { workspace_id: string }) => r.workspace_id).filter(Boolean);
+            if (ids2.length > 0) statusWorkspaceIds = Array.from(new Set([workspaceId, ...ids2]));
+          }
           const { error: upErr } = await admin
             .from('messages')
             .update(msgUpdate)
-            .eq('workspace_id', workspaceId)
+            .in('workspace_id', statusWorkspaceIds)
             .in('external_message_id', ids);
           if (upErr) {
             console.warn(`[zapi-webhook] status update failed: ${upErr.message}`);
@@ -218,19 +164,21 @@ Deno.serve(async (req) => {
 
     const fromMe = payload?.fromMe === true;
     const direction: 'inbound' | 'outbound' = fromMe ? 'outbound' : 'inbound';
-    const externalMessageId: string | null =
+    let externalMessageId: string | null =
       typeof payload?.messageId === 'string' && payload.messageId
         ? payload.messageId
         : typeof payload?.id === 'string' && payload.id
         ? payload.id
         : null;
 
-    const phoneRaw: string =
-      typeof payload?.phone === 'string' && payload.phone
-        ? payload.phone
-        : typeof payload?.from === 'string'
-        ? payload.from
-        : '';
+    // Reactions/votes can reuse the referenced ID; keep each event, dedupe retries.
+    if (externalMessageId && (payload.reaction || payload.pollVote)) {
+      const eventKind = payload.reaction ? 'reaction' : 'pollVote';
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(zapiContentPayload(payload))));
+      const hash = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      externalMessageId = `${externalMessageId}:${eventKind}:${hash}`;
+    }
+
     // Identificação canónica: só é grupo quando há um JID de grupo (`@g.us`
     // ou `<criador>-<timestamp>`). Nunca inferir grupo a partir de um telefone.
     const groupId: string | null = extractGroupIdFromPayload(payload);
@@ -240,33 +188,84 @@ Deno.serve(async (req) => {
           payload?.participantPhone || payload?.participantLid || payload?.senderPhone || payload?.participant || '',
         )
       : null;
-    const senderPhoneRaw: string = isGroup ? (participantIdent?.normalizedPhone ?? '') : phoneRaw;
+    // 1:1: o contacto pode vir pelo número real ou só pelo LID (`...@lid`),
+    // por exemplo numa resposta enviada a partir do telemóvel. Um LID nunca é
+    // usado como número de telefone.
+    const chatIdent = isGroup ? null : parseZapiChatIdentity(payload);
+    const senderPhoneRaw: string = isGroup ? (participantIdent?.normalizedPhone ?? '') : (chatIdent?.phone ?? '');
     const senderPhone = normalizePhone(senderPhoneRaw.replace('@c.us', ''));
+    const chatLid: string | null = chatIdent?.lid ?? null;
 
-
-    const channelKey = isGroup ? groupId! : senderPhone;
+    const channelKey = isGroup ? (groupId ?? '') : (senderPhone || chatLid || '');
     if (!channelKey) {
-      console.warn(`[zapi-webhook] no channelKey ws=${workspaceId} payload=${JSON.stringify(payload).slice(0, 200)}`);
+      console.warn(`[zapi-webhook] no channelKey ws=${workspaceId} missing_chat_identity=true`);
       return jsonRes({ ok: true, ignored: 'no_channel_key' });
     }
 
-    // Idempotency
+    // Instância partilhada por vários workspaces: conversas 1:1 vão para o
+    // workspace que escreveu (outbound) por último a este número. Grupos com
+    // regra explícita vão para o workspace escolhido; sem regra, ficam no URL.
+    const routing = await resolveZapiTargetWorkspace(admin, {
+      defaultConnection: { id: conn.id, workspace_id: workspaceId, instance_id: conn.instance_id ?? null },
+      isGroup,
+      groupId: isGroup ? groupId : null,
+      phoneDigits: isGroup ? '' : senderPhone,
+      chatLid: isGroup ? null : chatLid,
+    });
+    const targetWorkspaceId = routing.workspaceId;
+    const targetConn = routing.connection;
+    if (routing.rerouted) {
+      console.log(`[zapi-webhook] ROUTED shared_instance url_ws=${workspaceId} target_ws=${targetWorkspaceId}`);
+    }
+
+    // Idempotency (em todos os workspaces que partilham a instância, para que
+    // o eco fromMe de uma mensagem enviada pelo CRM noutro workspace não duplique)
     if (externalMessageId) {
-      const { data: existing } = await admin
+      const { data: existingRows } = await admin
         .from('messages')
-        .select('id')
-        .eq('workspace_id', workspaceId)
+        .select('id, conversation_id, workspace_id, content, metadata, attachments, message_type, media_url, media_mime_type')
+        .in('workspace_id', routing.sharingWorkspaceIds)
         .eq('external_message_id', externalMessageId)
-        .maybeSingle();
+        .limit(1);
+      const existing = Array.isArray(existingRows) ? existingRows[0] : null;
+      if (existing && (payload.isEdit === true || payload.notification === 'REVOKE')) {
+        const { data: owner } = await admin.from('conversations').select('external_thread_id').eq('id', existing.conversation_id).eq('workspace_id', existing.workspace_id).limit(1);
+        if (owner?.[0]?.external_thread_id !== channelKey) return jsonRes({ ok: true, ignored: 'event_chat_mismatch' });
+        const decoded = extractZapiContent(payload);
+        const next = {
+          content: decoded.content, attachments: decoded.attachments, message_type: zapiDatabaseType(decoded.messageType),
+          media_url: decoded.mediaUrl, media_mime_type: decoded.mimeType,
+          metadata: { ...(existing.metadata ?? {}), zapi_content_payload: zapiContentPayload(payload), zapi_content_type: decoded.messageType,
+            zapi_content_version: ZAPI_CONTENT_VERSION, zapi_details: decoded.details, zapi_previous_content: existing.content },
+        };
+        if (existing.content === next.content && JSON.stringify(existing.metadata?.zapi_content_payload) === JSON.stringify(next.metadata.zapi_content_payload)) return jsonRes({ok:true, duplicate:true});
+        const { error } = await admin.from('messages').update(next).eq('id', existing.id).eq('workspace_id', existing.workspace_id);
+        if (error) return jsonRes({ok:false, internal_error:'message_event_update_failed'});
+        const { error: auditError } = await admin.from('activity_logs').insert({workspace_id:existing.workspace_id, table_name:'messages',record_id:existing.id,action:'UPDATE',old_data:existing,new_data:{...next,event:payload.isEdit ? 'edit' : 'revoke'},changed_fields:['content','metadata','attachments'],module:'whatsapp'});
+        if (auditError) return jsonRes({ok:false, internal_error:'message_event_audit_failed'});
+        return jsonRes({ok:true, processed:payload.isEdit ? 'edit' : 'revoke'});
+      }
       if (existing) {
         console.log(`[zapi-webhook] DUPLICATE message=${externalMessageId}`);
         return jsonRes({ ok: true, duplicate: true });
       }
     }
 
-    const extracted = extractContent(payload);
-    const senderName: string =
-      str(payload?.senderName) || str(payload?.chatName) || str(payload?.notifyName) || senderPhone || channelKey;
+    let extracted = extractZapiContent(payload);
+    const referenceId = extracted.details.reference_message_id;
+    let referenceText: string | null = null;
+    if (typeof referenceId === 'string' && referenceId) {
+      const { data: references } = await admin.from('messages').select('content, conversation:conversations(external_thread_id)')
+        .eq('workspace_id', targetWorkspaceId).eq('external_message_id', referenceId).limit(1);
+      const reference = references?.[0];
+      if (reference && (reference.conversation as unknown as { external_thread_id?: string })?.external_thread_id === channelKey) {
+        referenceText = reference.content;
+        extracted = extractZapiContent(payload, referenceText ?? undefined);
+      }
+    }
+    const senderName: string = isGroup
+      ? (str(payload?.senderName) || str(payload?.notifyName) || senderPhone || channelKey)
+      : (zapiContactName(payload, fromMe) || senderPhone || channelKey);
     const messageTimestamp = payload?.momment
       ? new Date(Number(payload.momment)).toISOString()
       : payload?.messageTimestamp
@@ -275,22 +274,38 @@ Deno.serve(async (req) => {
 
     // Find or create lead (only for DMs from unknown numbers, never for groups)
     let leadId: string | null = null;
+    let contactId: string | null = null;
     if (!isGroup && direction === 'inbound' && senderPhone) {
-      const { data: existingLead } = await admin
-        .from('leads')
-        .select('id')
-        .eq('workspace_id', workspaceId)
-        .or(`phone.eq.${senderPhone},phone.eq.+${senderPhone}`)
-        .limit(1)
-        .maybeSingle();
+      // Contacto com este telefone (em qualquer formato): a conversa liga-se ao
+      // contacto e não se cria lead; se também existir lead, fica ligada na mesma.
+      const foundContact = await findExistingContact(admin, targetWorkspaceId, whatsappDigitsToPhone(senderPhone));
+      if (foundContact.error) console.warn(`[zapi-webhook] contact lookup failed: ${foundContact.error}`);
+      // Telefone normalizado: encontra a lead mesmo que o número esteja gravado
+      // com espaços, sem indicativo ou com 00 (e segue leads fundidas até à principal).
+      const found = await findExistingLead(admin, targetWorkspaceId, { phone: whatsappDigitsToPhone(senderPhone) });
+      if (found.error) console.warn(`[zapi-webhook] lead lookup failed: ${found.error}`);
+      let existingLead: { id: string } | null = found.lead;
+      if (!existingLead) {
+        const { data } = await admin
+          .from('leads')
+          .select('id')
+          .eq('workspace_id', targetWorkspaceId)
+          .or(`phone.eq.${senderPhone},phone.eq.+${senderPhone}`)
+          .limit(1)
+          .maybeSingle();
+        existingLead = data ?? null;
+      }
 
-      if (existingLead) {
-        leadId = existingLead.id;
+      const party = resolveInboundWhatsAppParty(foundContact.contact, existingLead);
+      contactId = party.contactId;
+      if (!party.createLead) {
+        leadId = party.leadId;
+        if (contactId) console.log(`[zapi-webhook] CONTACT_MATCHED ws=${targetWorkspaceId} lead_linked=${leadId ? 'yes' : 'no'}`);
       } else {
         const { data: newLead, error: leadErr } = await admin
           .from('leads')
           .insert({
-            workspace_id: workspaceId,
+            workspace_id: targetWorkspaceId,
             name: senderName || senderPhone,
             phone: senderPhone,
             source: 'whatsapp',
@@ -301,6 +316,9 @@ Deno.serve(async (req) => {
         if (!leadErr) {
           leadId = newLead.id;
           console.log(`[zapi-webhook] LEAD_CREATED id=${leadId} phone=${senderPhone}`);
+        } else {
+          // A base de dados recusou por o telefone já pertencer a uma lead ativa: usa essa.
+          leadId = existingLeadIdFromPhoneConflict(leadErr);
         }
       }
     }
@@ -318,7 +336,7 @@ Deno.serve(async (req) => {
           const { data: profs } = await admin
             .from('professional_prospecting_profiles')
             .select('id')
-            .eq('workspace_id', workspaceId)
+            .eq('workspace_id', targetWorkspaceId)
             .or(orParts.join(','))
             .limit(20);
           const ids = (profs ?? []).map((p: { id: string }) => p.id);
@@ -326,12 +344,12 @@ Deno.serve(async (req) => {
             const { data: stopped } = await admin
               .from('prospecting_outreach_queue')
               .update({ status: 'cancelled' })
-              .eq('workspace_id', workspaceId)
+              .eq('workspace_id', targetWorkspaceId)
               .in('profile_id', ids)
               .in('status', ['scheduled', 'ready'])
               .select('id');
             if (stopped?.length) {
-              console.log(`[zapi-webhook] CADENCE_STOPPED ws=${workspaceId} cancelled=${stopped.length}`);
+              console.log(`[zapi-webhook] CADENCE_STOPPED ws=${targetWorkspaceId} cancelled=${stopped.length}`);
             }
           }
         }
@@ -340,14 +358,51 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Find or create conversation
-    const { data: existingConv } = await admin
-      .from('conversations')
-      .select('id, unread_count')
-      .eq('workspace_id', workspaceId)
-      .eq('channel', 'whatsapp')
-      .eq('external_thread_id', channelKey)
-      .maybeSingle();
+    // Find or create conversation (DM: aceita 'dígitos' e '+dígitos'; com
+    // duplicados usa a conversa com atividade mais recente em vez de falhar).
+    // Mensagens só com LID vão para a conversa que já tem esse LID; quando
+    // chega o número e o LID juntos, uma conversa antiga só com o LID é
+    // juntada à conversa do número.
+    type ConvRow = { id: string; unread_count: number | null; channel_metadata: Record<string, unknown> | null; external_thread_id: string | null; contact_id: string | null };
+    const findConv = async (apply: (q: any) => any): Promise<ConvRow | null> => {
+      const { data } = await apply(
+        admin
+          .from('conversations')
+          .select('id, unread_count, channel_metadata, external_thread_id, contact_id')
+          .eq('workspace_id', targetWorkspaceId)
+          .eq('channel', 'whatsapp'),
+      )
+        .order('last_message_at', { ascending: false, nullsFirst: false })
+        .limit(1);
+      return Array.isArray(data) && data[0] ? (data[0] as ConvRow) : null;
+    };
+
+    let existingConv: ConvRow | null = null;
+    if (isGroup) {
+      existingConv = await findConv((q) => q.in('external_thread_id', [channelKey]));
+    } else {
+      if (senderPhone) {
+        existingConv = await findConv((q) => q.in('external_thread_id', [senderPhone, `+${senderPhone}`]));
+      }
+      if (chatLid && !existingConv) {
+        existingConv =
+          (await findConv((q) => q.eq('channel_metadata->>chat_lid', chatLid).is('channel_metadata->>merged_into', null))) ??
+          (await findConv((q) => q.eq('external_thread_id', chatLid).is('channel_metadata->>merged_into', null)));
+        if (existingConv && senderPhone && existingConv.external_thread_id === chatLid) {
+          // Conversa criada só com o LID: passa a ter o número real.
+          const meta = { ...(existingConv.channel_metadata ?? {}), phone: senderPhone, chat_lid: chatLid, ...(senderName && direction === 'inbound' ? { push_name: senderName } : {}) };
+          await admin.from('conversations').update({ external_thread_id: senderPhone, channel_metadata: meta }).eq('id', existingConv.id);
+          existingConv.external_thread_id = senderPhone;
+          existingConv.channel_metadata = meta;
+          console.log(`[zapi-webhook] LID_CONV_PROMOTED ws=${targetWorkspaceId}`);
+        }
+      }
+      if (chatLid && existingConv && existingConv.channel_metadata?.chat_lid !== chatLid) {
+        const meta = { ...(existingConv.channel_metadata ?? {}), chat_lid: chatLid };
+        await admin.from('conversations').update({ channel_metadata: meta }).eq('id', existingConv.id);
+        existingConv.channel_metadata = meta;
+      }
+    }
 
     let conversationId: string;
 
@@ -364,6 +419,8 @@ Deno.serve(async (req) => {
         updatePayload.status = 'open';
       }
       if (leadId) updatePayload.lead_id = leadId;
+      // Nunca troca um contacto já associado à conversa (pode ter sido escolhido à mão).
+      if (contactId && !existingConv.contact_id) updatePayload.contact_id = contactId;
 
       await admin.from('conversations').update(updatePayload).eq('id', conversationId);
     } else {
@@ -371,16 +428,17 @@ Deno.serve(async (req) => {
         source: 'zapi',
         ...(isGroup
           ? { is_group: true, group_id: groupId, group_name: payload?.chatName || senderName }
-          : { phone: senderPhone, push_name: senderName }),
+          : { phone: senderPhone || null, push_name: senderName, ...(chatLid ? { chat_lid: chatLid } : {}) }),
       };
 
       const { data: newConv, error: convErr } = await admin
         .from('conversations')
         .insert({
-          workspace_id: workspaceId,
+          workspace_id: targetWorkspaceId,
           channel: 'whatsapp',
           external_thread_id: channelKey,
           lead_id: leadId,
+          ...(contactId ? { contact_id: contactId } : {}),
           status: 'open',
           unread_count: direction === 'inbound' ? 1 : 0,
           last_message_at: messageTimestamp,
@@ -397,13 +455,64 @@ Deno.serve(async (req) => {
       conversationId = newConv.id;
     }
 
+    // Conversas antigas só com o LID (por exemplo respostas enviadas do
+    // telemóvel antes de se conhecer o número), em qualquer workspace que
+    // partilhe a instância: as mensagens passam para esta conversa.
+    if (!isGroup && chatLid && senderPhone) {
+      try {
+        const { data: ghosts } = await admin
+          .from('conversations')
+          .select('id, channel_metadata, unread_count')
+          .in('workspace_id', routing.sharingWorkspaceIds)
+          .eq('channel', 'whatsapp')
+          .eq('external_thread_id', chatLid)
+          .neq('id', conversationId)
+          .is('channel_metadata->>merged_into', null);
+        for (const g of (ghosts ?? []) as { id: string; channel_metadata: Record<string, unknown> | null; unread_count: number | null }[]) {
+          const { error: mvErr } = await admin
+            .from('messages')
+            .update({ conversation_id: conversationId, workspace_id: targetWorkspaceId })
+            .eq('conversation_id', g.id);
+          if (mvErr) {
+            console.warn(`[zapi-webhook] LID merge failed: ${mvErr.message}`);
+            continue;
+          }
+          // A conversa antiga liberta a chave (índice único por workspace +
+          // external_thread_id) e as mensagens por ler passam para o destino.
+          await admin
+            .from('conversations')
+            .update({
+              status: 'archived',
+              unread_count: 0,
+              external_thread_id: `merged:${chatLid}:${g.id}`,
+              channel_metadata: { ...(g.channel_metadata ?? {}), merged_into: conversationId },
+            })
+            .eq('id', g.id);
+          const carried = g.unread_count ?? 0;
+          if (carried > 0) {
+            const { data: dest } = await admin.from('conversations').select('unread_count').eq('id', conversationId).maybeSingle();
+            await admin
+              .from('conversations')
+              .update({ unread_count: ((dest?.unread_count as number | null) ?? 0) + carried, status: 'open' })
+              .eq('id', conversationId);
+          }
+          console.log(`[zapi-webhook] LID_CONV_MERGED ws=${targetWorkspaceId}`);
+        }
+      } catch (e) {
+        console.warn(`[zapi-webhook] LID merge error: ${(e as Error).message}`);
+      }
+    }
+
     // Insert message
-    const attachments = extracted.mediaUrl
-      ? [{ type: extracted.messageType, url: extracted.mediaUrl, name: extracted.fileName, mimeType: extracted.mimeType }]
-      : [];
+    const attachments = extracted.attachments;
 
     const messageMetadata: Record<string, unknown> = {
       source: 'zapi',
+      zapi_content_payload: zapiContentPayload(payload),
+      zapi_content_version: ZAPI_CONTENT_VERSION,
+      zapi_content_type: extracted.messageType,
+      zapi_details: extracted.details,
+      zapi_reference_text: referenceText,
       ...(isGroup
         ? {
             is_group: true,
@@ -418,10 +527,13 @@ Deno.serve(async (req) => {
     };
 
     const { error: msgErr } = await admin.from('messages').insert({
-      workspace_id: workspaceId,
+      workspace_id: targetWorkspaceId,
       conversation_id: conversationId,
       direction,
       content: extracted.content,
+      message_type: zapiDatabaseType(extracted.messageType),
+      media_url: extracted.mediaUrl,
+      media_mime_type: extracted.mimeType,
       attachments,
       sender_id: null, // external sender
       sent_at: messageTimestamp,
@@ -430,18 +542,24 @@ Deno.serve(async (req) => {
     });
 
     if (msgErr) {
-      // Try without metadata column if schema differs
-      console.warn('[zapi-webhook] MSG_INSERT failed, retrying without metadata:', msgErr.message);
-      await admin.from('messages').insert({
-        workspace_id: workspaceId,
-        conversation_id: conversationId,
-        direction,
-        content: extracted.content,
-        attachments,
-        sender_id: null,
-        sent_at: messageTimestamp,
-        external_message_id: externalMessageId,
-      });
+      console.warn('[zapi-webhook] MSG_INSERT failed:', msgErr.message);
+      return jsonRes({ ok: false, internal_error: 'message_insert_failed' });
+    }
+
+    // ---- Comunidade do grupo (só leitura na Z-API, em segundo plano) ----
+    if (isGroup && groupId) {
+      const gKey = communityGroupKey(groupId);
+      if (gKey) {
+        const { data: known } = await admin.from('whatsapp_community_groups').select('id')
+          .eq('workspace_id', targetWorkspaceId).eq('group_key', gKey).limit(1);
+        if (!known?.length) {
+          const job = syncConnectionCommunities(admin, conn.id, { checkGroupKey: gKey })
+            .catch((e) => console.warn(`[zapi-webhook] community lookup: ${(e as Error).message}`));
+          // deno-lint-ignore no-explicit-any
+          const er = (globalThis as any).EdgeRuntime;
+          if (er?.waitUntil) er.waitUntil(job);
+        }
+      }
     }
 
     // ---- Actividade de grupo (nunca cria leads/contactos) ----
@@ -450,7 +568,7 @@ Deno.serve(async (req) => {
         const { data: groupRow } = await admin
           .from('whatsapp_zapi_groups')
           .select('id')
-          .eq('workspace_id', workspaceId)
+          .eq('workspace_id', targetWorkspaceId)
           .eq('group_id', groupId)
           .maybeSingle();
 
@@ -481,7 +599,7 @@ Deno.serve(async (req) => {
                 .eq('id', partRow.id);
             } else {
               await admin.from('whatsapp_zapi_group_participants').insert({
-                workspace_id: workspaceId,
+                workspace_id: targetWorkspaceId,
                 whatsapp_group_id: groupRow.id,
                 group_id: groupId,
                 participant_id_raw: participantIdent.participantIdRaw,
@@ -510,16 +628,20 @@ Deno.serve(async (req) => {
     } else {
       syncUpdate.last_outbound_message_at = messageTimestamp;
     }
-    await admin.from('whatsapp_zapi_connections').update(syncUpdate).eq('workspace_id', workspaceId);
+    await admin.from('whatsapp_zapi_connections').update(syncUpdate).eq('id', targetConn.id);
+    if (routing.rerouted) {
+      // O webhook chegou pela ligação do URL: manter o last_seen_at dela.
+      await admin.from('whatsapp_zapi_connections').update({ last_seen_at: now }).eq('id', conn.id);
+    }
 
     console.log(`[zapi-webhook] MSG_INSERTED conv=${conversationId} dir=${direction} type=${extracted.messageType} group=${isGroup}`);
 
     // Log estruturado do webhook
     try {
       await admin.rpc('log_whatsapp_webhook', {
-        p_workspace_id: workspaceId,
-        p_connection_id: conn.id,
-        p_instance_id: conn.instance_id,
+        p_workspace_id: targetWorkspaceId,
+        p_connection_id: targetConn.id,
+        p_instance_id: targetConn.instance_id ?? conn.instance_id,
         p_event_type: eventType || 'ReceivedCallback',
         p_payload: { direction, message_type: extracted.messageType, conversation_id: conversationId, is_group: isGroup },
         p_processed: true,
@@ -536,7 +658,7 @@ Deno.serve(async (req) => {
         const { data: connFlags } = await admin
           .from('whatsapp_zapi_connections')
           .select('ai_auto_analyze')
-          .eq('id', conn.id)
+          .eq('id', targetConn.id)
           .maybeSingle();
         if (connFlags?.ai_auto_analyze !== false) {
           const baseFnUrl = Deno.env.get('SUPABASE_URL')!.replace('.supabase.co', '.functions.supabase.co');

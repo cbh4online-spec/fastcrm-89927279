@@ -88,7 +88,7 @@ interface UserProfile {
   full_name: string | null;
   avatar_url: string | null;
   created_at: string;
-  status?: string;
+  status?: string | undefined;
 }
 
 interface WorkspaceMembership {
@@ -501,11 +501,11 @@ export function UsersSection() {
 
   const getStatusBadge = (status: string = "active") => {
     const info = STATUS_OPTIONS.find(s => s.value === status) || STATUS_OPTIONS[0];
-    const Icon = info.icon;
+    const Icon = info!.icon;
     return (
-      <Badge variant="outline" className={`flex items-center gap-1 ${info.bgColor}`}>
-        <Icon className={`h-3 w-3 ${info.color}`} />
-        {info.label}
+      <Badge variant="outline" className={`flex items-center gap-1 ${info!.bgColor}`}>
+        <Icon className={`h-3 w-3 ${info!.color}`} />
+        {info!.label}
       </Badge>
     );
   };
@@ -787,7 +787,7 @@ export function UsersSection() {
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
                       {user.profile?.created_at 
-                        ? format(new Date(user.profile.created_at), "dd/MM/yyyy", { locale: pt })
+                        ? format(new Date(user.profile.created_at), "dd/MM/yyyy HH:mm", { locale: pt })
                         : "-"
                       }
                     </TableCell>

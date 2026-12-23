@@ -14,7 +14,7 @@ interface OfferDialogProps {
   currentPrice: number;
   currency: string;
   workspaceId: string;
-  trigger?: React.ReactNode;
+  trigger?: React.ReactNode | undefined;
 }
 
 export function OfferDialog({ listingId, sellerId, currentPrice, currency, workspaceId, trigger }: OfferDialogProps) {

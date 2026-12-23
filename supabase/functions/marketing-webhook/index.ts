@@ -36,6 +36,29 @@ interface ResendWebhookPayload {
   };
 }
 
+// Verifies the Svix signature Resend attaches to every webhook call.
+// Signed content is "<svix-id>.<svix-timestamp>.<raw body>", HMAC-SHA256 with the
+// base64 part of the "whsec_..." signing secret.
+async function verifyResendSignature(req: Request, rawBody: string, secret: string): Promise<boolean> {
+  const id = req.headers.get("svix-id");
+  const timestamp = req.headers.get("svix-timestamp");
+  const signatureHeader = req.headers.get("svix-signature");
+  if (!id || !timestamp || !signatureHeader) return false;
+  const ts = Number(timestamp);
+  if (!Number.isFinite(ts) || Math.abs(Date.now() / 1000 - ts) > 300) return false;
+  const keyBytes = Uint8Array.from(atob(secret.replace(/^whsec_/, "")), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${id}.${timestamp}.${rawBody}`));
+  const expected = btoa(String.fromCharCode(...new Uint8Array(sig)));
+  return signatureHeader.split(" ").some((part) => {
+    const [version, value] = part.split(",");
+    if (version !== "v1" || !value || value.length !== expected.length) return false;
+    let diff = 0;
+    for (let i = 0; i < value.length; i++) diff |= value.charCodeAt(i) ^ expected.charCodeAt(i);
+    return diff === 0;
+  });
+}
+
 Deno.serve(async (req) => {
   // Handle CORS preflight
   if (req.method === "OPTIONS") {
@@ -49,7 +72,24 @@ Deno.serve(async (req) => {
     // Use service role for webhook processing
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const payload: ResendWebhookPayload = await req.json();
+    const rawBody = await req.text();
+    const webhookSecret = Deno.env.get("RESEND_WEBHOOK_SECRET");
+    if (!webhookSecret) {
+      console.error("[EMAIL] RESEND_WEBHOOK_SECRET not configured; rejecting webhook");
+      return new Response(JSON.stringify({ error: "webhook secret not configured" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!(await verifyResendSignature(req, rawBody, webhookSecret))) {
+      console.warn("[EMAIL] WEBHOOK_INVALID_SIGNATURE");
+      return new Response(JSON.stringify({ error: "invalid signature" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const payload: ResendWebhookPayload = JSON.parse(rawBody);
     
     console.log(`[EMAIL] Webhook received: ${payload.type}, email_id=${payload.data?.email_id}`);
 

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { SmartLead, NextActionType } from "@/hooks/useSmartLeads";
 import { TableCell, TableRow } from "@/components/ui/table";
@@ -54,8 +54,8 @@ interface SmartLeadRowProps {
   isSelected: boolean;
   onToggleSelect: () => void;
   onAnalyze: () => void;
-  isAnalyzing?: boolean;
-  showAdvanced?: boolean;
+  isAnalyzing?: boolean | undefined;
+  showAdvanced?: boolean | undefined;
 }
 
 const sourceIcons: Record<string, React.ReactNode> = {
@@ -123,10 +123,10 @@ export function SmartLeadRow({
     .slice(0, 2);
 
   const tempConfig = temperatureConfig[lead.ai_temperature];
-  const status = statusLabels[lead.status] || statusLabels.new;
+  const status = statusLabels[lead.status] || statusLabels["new"];
   const sourceKey = lead.source?.toLowerCase() || "website";
   const SourceIcon = sourceIcons[sourceKey] || <Globe className="w-3 h-3" />;
-  const sourceColor = sourceColors[sourceKey] || sourceColors.website;
+  const sourceColor = sourceColors[sourceKey] || sourceColors["website"];
 
   const formatSLA = () => {
     if (lead.hoursSinceLastContact === null) return "—";
@@ -189,8 +189,8 @@ export function SmartLeadRow({
 
       {/* Status */}
       <TableCell>
-        <Badge variant="outline" className={cn("text-xs", status.color)}>
-          {status.label}
+        <Badge variant="outline" className={cn("text-xs", status!.color)}>
+          {status!.label}
         </Badge>
       </TableCell>
 
@@ -332,7 +332,7 @@ export function SmartLeadRow({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground max-w-[180px]">
-                      <Sparkles className="w-3 h-3 text-primary flex-shrink-0" />
+                      <Sparkles className="w-3 h-3 text-primary shrink-0" />
                       <span className="truncate">{lead.ai_insight}</span>
                     </div>
                   </TooltipTrigger>

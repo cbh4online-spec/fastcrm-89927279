@@ -8,7 +8,7 @@ interface EbookPreflightDialogProps {
   onOpenChange: (open: boolean) => void;
   result: PreflightResult;
   onPublish: () => void;
-  publishing?: boolean;
+  publishing?: boolean | undefined;
 }
 
 export function EbookPreflightDialog({ open, onOpenChange, result, onPublish, publishing }: EbookPreflightDialogProps) {

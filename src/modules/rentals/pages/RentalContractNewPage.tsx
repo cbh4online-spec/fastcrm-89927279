@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Plus, Trash2, ArrowLeft, Search, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { generateRentalContractPdf } from "../lib/generateRentalContractPdf";
@@ -101,10 +101,10 @@ export default function RentalContractNewPage() {
       if (!raw) return;
       sessionStorage.removeItem("rental:prefillFromProposal");
       const p = JSON.parse(raw) as {
-        end_client_company_id?: string;
-        notes?: string;
-        locked?: boolean;
-        items?: NewRentalLineInput[];
+        end_client_company_id?: string | undefined;
+        notes?: string | undefined;
+        locked?: boolean | undefined;
+        items?: NewRentalLineInput[] | undefined;
       };
       if (p.end_client_company_id) setEndClientId(p.end_client_company_id);
       if (p.notes) setNotes(p.notes);
@@ -180,7 +180,7 @@ export default function RentalContractNewPage() {
       const c = await mutation.mutateAsync({
         end_client_company_id: endClientId,
         financier_company_id: financierId,
-        start_date: startDate,
+        start_date: startDate!,
         duration_months: months,
         monthly_amount: monthly,
         notes,
@@ -403,7 +403,7 @@ export default function RentalContractNewPage() {
                 end_client_tax_id: client?.tax_id ?? null,
                 financier_name: fin?.name,
                 financier_tax_id: fin?.tax_id ?? null,
-                start_date: startDate,
+                start_date: startDate!,
                 duration_months: months,
                 monthly_amount: monthly,
                 total_financed: total,

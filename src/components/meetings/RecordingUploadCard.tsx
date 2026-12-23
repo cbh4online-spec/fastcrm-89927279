@@ -10,7 +10,7 @@ import { RecordingCrmLinks } from "./RecordingCrmLinks";
 interface Props {
   meetingId: string;
   workspaceId: string | undefined;
-  onUploaded?: (recordingId: string) => void;
+  onUploaded?: ((recordingId: string) => void) | undefined;
 }
 
 export function RecordingUploadCard({ meetingId, workspaceId, onUploaded }: Props) {

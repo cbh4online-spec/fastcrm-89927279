@@ -11,4 +11,8 @@ describe("matchesGlobalSearch", () => {
   it("encontra email", () => expect(matchesGlobalSearch("TATIANA@", { text: ["tatiana@gmail.com"] })).toBe(true));
   it("não encontra número diferente", () => expect(matchesGlobalSearch("912 000 000", { phones })).toBe(false));
   it("texto não corresponde a dígitos de telefone", () => expect(matchesGlobalSearch("ana 9", { phones })).toBe(false));
+  it("encontra número colado com caracteres invisíveis", () =>
+    expect(matchesGlobalSearch("\u202A+351 964 449 703\u202C", { phones: ["+351964449703"] })).toBe(true));
+  it("encontra telefone guardado com espaços", () =>
+    expect(matchesGlobalSearch("+351964449703", { phones: ["+351 964 449 703"] })).toBe(true));
 });

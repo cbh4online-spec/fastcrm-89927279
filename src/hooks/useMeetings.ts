@@ -88,16 +88,16 @@ export interface Meeting {
   follow_up_task_id: string | null;
   crm_activity_id: string | null;
   // Joined data for notes
-  notes?: MeetingNote[];
+  notes?: MeetingNote[] | undefined;
   source: MeetingSource;
   created_by: string;
   created_at: string;
   updated_at: string;
   // Joined data
-  meeting_type?: MeetingType;
-  contact?: { id: string; name: string; email: string | null };
-  company?: { id: string; name: string };
-  attendees?: MeetingAttendee[];
+  meeting_type?: MeetingType | undefined;
+  contact?: { id: string; name: string; email: string | null } | undefined;
+  company?: { id: string; name: string } | undefined;
+  attendees?: MeetingAttendee[] | undefined;
 }
 
 // Helper function to map CalendarEvent to Meeting format
@@ -166,30 +166,30 @@ export interface MeetingAttendee {
 }
 
 export interface CreateMeetingData {
-  calendar_id?: string;
-  meeting_type_id?: string;
+  calendar_id?: string | undefined;
+  meeting_type_id?: string | undefined;
   title: string;
-  description?: string;
+  description?: string | undefined;
   category: MeetingCategory;
   mode: MeetingMode;
   start_time: string;
   end_time: string;
-  location?: string;
-  meeting_url?: string;
-  meeting_provider?: MeetingProvider;
-  phone_number?: string;
-  contact_id?: string;
-  company_id?: string;
-  lead_id?: string;
-  opportunity_id?: string;
-  internal_notes?: string;
+  location?: string | undefined;
+  meeting_url?: string | undefined;
+  meeting_provider?: MeetingProvider | undefined;
+  phone_number?: string | undefined;
+  contact_id?: string | undefined;
+  company_id?: string | undefined;
+  lead_id?: string | undefined;
+  opportunity_id?: string | undefined;
+  internal_notes?: string | undefined;
   attendees?: Array<{
-    user_id?: string;
-    contact_id?: string;
-    external_name?: string;
-    external_email?: string;
-    role?: 'organizer' | 'host' | 'attendee' | 'optional';
-  }>;
+    user_id?: string | undefined;
+    contact_id?: string | undefined;
+    external_name?: string | undefined;
+    external_email?: string | undefined;
+    role?: 'organizer' | 'host' | 'attendee' | 'optional' | undefined;
+  }> | undefined;
 }
 
 export function useMeetings(dateRange?: { start: Date; end: Date }) {
@@ -355,7 +355,7 @@ export function useMeetings(dateRange?: { start: Date; end: Date }) {
           workspace_id: currentWorkspace.id,
           created_by: user.id,
           booked_by: user.id,
-        })
+        } as never)
         .select(`
           *,
           meeting_type:meeting_types(*),
@@ -390,7 +390,7 @@ export function useMeetings(dateRange?: { start: Date; end: Date }) {
 
         await supabase
           .from('meeting_attendees')
-          .insert(attendeeInserts);
+          .insert(attendeeInserts as never);
       }
 
       console.log(`[CALENDAR] Meeting booked: ${meeting.id}`);
@@ -419,7 +419,7 @@ export function useMeetings(dateRange?: { start: Date; end: Date }) {
       
       const { error: updateError } = await supabase
         .from('meetings')
-        .update(meetingData)
+        .update(meetingData as never)
         .eq('id', id);
 
       if (updateError) throw updateError;
@@ -443,19 +443,19 @@ export function useMeetings(dateRange?: { start: Date; end: Date }) {
       const updateData: Record<string, unknown> = { status };
       
       if (status === 'cancelled') {
-        updateData.cancelled_at = new Date().toISOString();
-        updateData.cancelled_by = user?.id;
-        if (reason) updateData.cancellation_reason = reason;
+        updateData["cancelled_at"] = new Date().toISOString();
+        updateData["cancelled_by"] = user?.id;
+        if (reason) updateData["cancellation_reason"] = reason;
       } else if (status === 'confirmed') {
-        updateData.confirmed_at = new Date().toISOString();
-        updateData.confirmed_by = user?.id;
+        updateData["confirmed_at"] = new Date().toISOString();
+        updateData["confirmed_by"] = user?.id;
       } else if (status === 'completed') {
-        updateData.completed_at = new Date().toISOString();
+        updateData["completed_at"] = new Date().toISOString();
       }
 
       const { error: updateError } = await supabase
         .from('meetings')
-        .update(updateData)
+        .update(updateData as never)
         .eq('id', id);
 
       if (updateError) throw updateError;
@@ -557,13 +557,13 @@ export function useMeetings(dateRange?: { start: Date; end: Date }) {
       };
 
       if (followUpDate) {
-        updateData.follow_up_date = followUpDate;
-        updateData.follow_up_required = true;
+        updateData["follow_up_date"] = followUpDate;
+        updateData["follow_up_required"] = true;
       }
 
       const { error: updateError } = await supabase
         .from('meetings')
-        .update(updateData)
+        .update(updateData as never)
         .eq('id', id);
 
       if (updateError) throw updateError;
@@ -629,8 +629,8 @@ export function useMeetings(dateRange?: { start: Date; end: Date }) {
       const { data, error: rpcError } = await supabase.rpc('create_meeting_followup_task', {
         p_meeting_id: meetingId,
         p_title: title,
-        p_description: description || null,
-        p_due_date: dueDate || null,
+        p_description: (description || null)!,
+        p_due_date: (dueDate || null)!,
       });
 
       if (rpcError) throw rpcError;

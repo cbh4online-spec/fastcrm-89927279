@@ -15,7 +15,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Plus, Trash2, Edit2, Sparkles, Target, ArrowLeft, Check, X, ArrowUp, ArrowDown } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 
 const MODULES = [
@@ -487,7 +487,7 @@ function QuestionEditor({
             <button
               type="button"
               onClick={() => setQ({ ...q, correct_option_index: i })}
-              className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
+              className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
                 q.correct_option_index === i
                   ? "border-emerald-500 bg-emerald-500 text-white"
                   : "border-muted-foreground/30 hover:border-emerald-500/60"

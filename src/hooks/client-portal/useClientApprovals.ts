@@ -23,8 +23,8 @@ export interface ApprovalRequest {
   created_at: string;
   updated_at: string;
   // Joined
-  requester?: { name: string; email: string };
-  decider?: { name: string } | null;
+  requester?: { name: string; email: string } | undefined;
+  decider?: { name: string } | null | undefined;
 }
 
 export function useClientApprovals() {
@@ -80,7 +80,7 @@ export function useClientApprovals() {
     }: {
       requestId: string;
       status: "approved" | "rejected";
-      reason?: string;
+      reason?: string | undefined;
     }) => {
       if (!clientUser?.id) throw new Error("Sem utilizador");
 
@@ -106,9 +106,9 @@ export function useClientApprovals() {
       entityType: string;
       entityId: string;
       approvalType: ApprovalType;
-      totalValue?: number;
-      reason?: string;
-      metadata?: Record<string, unknown>;
+      totalValue?: number | undefined;
+      reason?: string | undefined;
+      metadata?: Record<string, unknown> | undefined;
     }) => {
       if (!clientUser?.id || !clientUser?.company_id || !clientUser?.workspace_id)
         throw new Error("Sem contexto");

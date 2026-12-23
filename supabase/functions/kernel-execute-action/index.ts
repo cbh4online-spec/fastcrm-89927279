@@ -1,6 +1,7 @@
 // FastCRM Kernel — Execute a single decision action
 // Suporta: create_task, assign_owner, send_notification, emit_kernel_event, trigger_workflow
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { authorizeInternal, denyResponse } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,6 +19,11 @@ interface ActionInput {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  // Executa ações em qualquer workspace: só é chamada pelo kernel (service role).
+  const authz = authorizeInternal(req);
+  if (!authz.ok) return denyResponse(authz, corsHeaders);
+
   try {
     const input = await req.json() as ActionInput;
     if (!input.workspace_id || !input.action_key) {

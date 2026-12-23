@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -41,7 +42,7 @@ export function ProductSearchDialog({ open, onClose, onSelect }: ProductSearchDi
         .limit(20);
 
       if (search.trim()) {
-        query = query.or(`name.ilike.%${search}%,sku.ilike.%${search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(search)}%,sku.ilike.%${sanitizeIlikeTerm(search)}%`);
       }
 
       const { data, error } = await query;
@@ -88,7 +89,7 @@ export function ProductSearchDialog({ open, onClose, onSelect }: ProductSearchDi
                     id: p.id,
                     name: p.name,
                     sku: p.sku,
-                    image_url: p.image_url,
+                    image_url: p.image_url!,
                     price: p.base_price || 0,
                   });
                   onClose();
@@ -96,9 +97,9 @@ export function ProductSearchDialog({ open, onClose, onSelect }: ProductSearchDi
                 }}
               >
                 {p.image_url ? (
-                  <img src={p.image_url} alt={p.name} className="w-10 h-10 rounded object-cover" />
+                  <img src={p.image_url} alt={p.name} className="w-10 h-10 rounded-xs object-cover" />
                 ) : (
-                  <div className="w-10 h-10 rounded bg-muted flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xs bg-muted flex items-center justify-center">
                     <Package className="h-4 w-4 text-muted-foreground" />
                   </div>
                 )}

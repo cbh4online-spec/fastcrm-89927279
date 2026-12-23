@@ -1,44 +1,65 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
-import { Cookie, X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Cookie } from "lucide-react";
+import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
+import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
+import {
+  EMPTY_STORE_POLICIES,
+  storeLegalLinks,
+} from "@/lib/store/storePolicies";
+import {
+  onOpenStoreCookiePreferences,
+  readStoreConsent,
+  storeConsentKey,
+  writeStoreConsent,
+  type StoreConsent,
+} from "@/lib/store/storeConsent";
 
-const CONSENT_KEY = "store_cookie_consent";
-
-type ConsentValue = "accepted" | "rejected" | "custom";
-
-interface ConsentState {
-  value: ConsentValue;
-  analytics: boolean;
-  marketing: boolean;
-}
-
-function getStoredConsent(): ConsentState | null {
-  try {
-    const raw = localStorage.getItem(CONSENT_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
+function storeConsent(state: StoreConsent) {
+  writeStoreConsent(state);
+  if (state.analytics) {
+    (window as unknown as { __fcLoadGA?: (() => void) | undefined }).__fcLoadGA?.();
   }
+  // Se o Google Analytics já estava carregado, passa a respeitar a nova escolha sem recarregar a página.
+  (
+    window as unknown as { gtag?: ((...args: unknown[]) => void) | undefined }
+  ).gtag?.("consent", "update", {
+    analytics_storage: state.analytics ? "granted" : "denied",
+  });
 }
 
-function storeConsent(state: ConsentState) {
-  localStorage.setItem(CONSENT_KEY, JSON.stringify(state));
-}
-
-export function StoreCookieConsent() {
+/** `storeSlug`: loja que mostra o aviso; sem ela (página da plataforma) as ligações são as da plataforma. */
+export function StoreCookieConsent({
+  storeSlug,
+}: {
+  storeSlug?: string | undefined;
+}) {
+  const { workspaceId } = useResolveStoreWorkspace(storeSlug);
+  const { data: policyData } = usePublicStorePolicies(
+    storeSlug ? workspaceId : null,
+  );
+  const legalLinks = storeLegalLinks(
+    storeSlug,
+    policyData?.policies ?? EMPTY_STORE_POLICIES,
+  );
+  const consentKey = storeConsentKey(useLocation().pathname);
   const [visible, setVisible] = useState(false);
   const [showCustom, setShowCustom] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
 
   useEffect(() => {
-    const stored = getStoredConsent();
-    if (!stored) {
+    setVisible(!readStoreConsent());
+    // «Gerir cookies»: reabre o aviso com a escolha atual para a poder mudar ou retirar.
+    return onOpenStoreCookiePreferences(() => {
+      const current = readStoreConsent();
+      setAnalytics(current?.analytics ?? false);
+      setMarketing(current?.marketing ?? false);
+      setShowCustom(true);
       setVisible(true);
-    }
-  }, []);
+    });
+  }, [consentKey]);
 
   const handleAcceptAll = () => {
     storeConsent({ value: "accepted", analytics: true, marketing: true });
@@ -62,20 +83,27 @@ export function StoreCookieConsent() {
       <div className="container mx-auto max-w-2xl pointer-events-auto">
         <div className="bg-background border rounded-xl shadow-lg p-5 space-y-4">
           <div className="flex items-start gap-3">
-            <Cookie className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+            <Cookie className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <div className="flex-1 space-y-2">
               <p className="text-sm font-semibold text-foreground">
                 Utilizamos cookies
               </p>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Este site utiliza cookies essenciais para o seu funcionamento e cookies opcionais para
-                análise e marketing. Pode aceitar todos, rejeitar os opcionais ou personalizar as suas
-                preferências. Consulte a nossa{" "}
-                <Link to="/cookies" className="underline hover:text-foreground">
+                Este site utiliza cookies essenciais para o seu funcionamento e
+                cookies opcionais para análise e marketing. Pode aceitar todos,
+                rejeitar os opcionais ou personalizar as suas preferências.
+                Consulte a nossa{" "}
+                <Link
+                  to={legalLinks.cookies}
+                  className="underline hover:text-foreground"
+                >
                   Política de Cookies
                 </Link>{" "}
                 e{" "}
-                <Link to="/privacy" className="underline hover:text-foreground">
+                <Link
+                  to={legalLinks.privacy}
+                  className="underline hover:text-foreground"
+                >
                   Política de Privacidade
                 </Link>
                 .

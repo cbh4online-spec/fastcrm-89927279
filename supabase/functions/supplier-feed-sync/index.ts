@@ -1,5 +1,16 @@
 import { logAIUsage } from '../_shared/ai-instrumentation.ts';
+import Papa from 'npm:papaparse@5.5.3'
+import { importedImageRows, feedImageUrls } from '../_shared/productImportImages.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import {
+  ADDITIONAL_SPEC_KEYS_FIELD,
+  applyImportPrecedence,
+  getSupplierMapping,
+  mergeSupplierSpecs,
+  normalizeSupplierAttributes,
+  parseAttributesPayload,
+  parseSupplierStock,
+} from '../_shared/supplierAttributes.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -97,37 +108,53 @@ Deno.serve(async (req) => {
 
       // Parse CSV
       const delimiter = feed.csv_delimiter || ';'
-      const lines = csvText.split(/\r?\n/).filter((l: string) => l.trim().length > 0)
-      if (lines.length < 2) throw new Error('CSV has no data rows')
-
-      const headers = parseCSVLine(lines[0], delimiter)
-
-      // Preview mode: return first 5 rows + headers
-      if (preview_only) {
-        const sampleRows = lines.slice(1, 6).map((line: string) => {
-          const values = parseCSVLine(line, delimiter)
+      const headers: string[] = []
+      const dataRows: Record<string, string>[] = []
+      let totalRows = 0
+      Papa.parse(csvText, {
+        delimiter,
+        skipEmptyLines: 'greedy',
+        transform: (value: string) => value.trim(),
+        step: ({ data }: { data: string[] }) => {
+          if (!headers.length) {
+            headers.push(...data)
+            return
+          }
+          totalRows++
+          if (preview_only && totalRows > 5) return
           const row: Record<string, string> = {}
-          headers.forEach((h: string, i: number) => { row[h] = values[i] || '' })
-          return row
-        })
+          headers.forEach((h, i) => { row[h] = data[i] || '' })
+          dataRows.push(row)
+        },
+      })
+      if (!totalRows) throw new Error('CSV has no data rows')
+
+      if (preview_only) {
         return new Response(
-          JSON.stringify({ success: true, headers, sample_rows: sampleRows, total_rows: lines.length - 1 }),
+          JSON.stringify({ success: true, headers, sample_rows: dataRows, total_rows: totalRows }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         )
       }
 
       // Full sync: process all rows
       const mapping: Record<string, string> = feed.column_mapping || {}
+      // Formato explícito dos atributos do fornecedor (guardado na configuração do feed)
+      const attributesFormat = mapping.__attributes_format || 'generic'
+      const supplierMapping = getSupplierMapping(attributesFormat)
+      let unrecognizedStock = 0
       const defaultMarkupPct = feed.default_markup_pct ?? 30
       const useAiCategories = body.use_ai_categories === true
       let created = 0, updated = 0, skipped = 0, errors = 0
 
-      const dataRows = lines.slice(1).map((line: string) => {
-        const values = parseCSVLine(line, delimiter)
-        const row: Record<string, string> = {}
-        headers.forEach((h: string, i: number) => { row[h] = values[i] || '' })
-        return row
-      })
+      const saveImages = async (product: Parameters<typeof importedImageRows>[1], urls: string[]) => {
+        const rows = importedImageRows(feed.workspace_id, product, urls)
+        if (!rows.length) return
+        const { error } = await supabase.from('product_images').upsert(
+          rows,
+          { onConflict: 'product_id,url', ignoreDuplicates: true },
+        )
+        if (error) throw error
+      }
 
       // AI category suggestions (if enabled)
       let aiCategoryMap: Map<string, { category: string; subcategory: string }> | null = null
@@ -258,19 +285,55 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
             const description = stripHtml(getMappedValue(row, mapping, 'description')) || null
             const longDescription = stripHtml(getMappedValue(row, mapping, 'long_description')) || null
             const barcode = getMappedValue(row, mapping, 'barcode') || getMappedValue(row, mapping, 'ean') || null
-            const imageUrl = getMappedValue(row, mapping, 'image_url')?.trim() || null
-            const stock = parseInt(getMappedValue(row, mapping, 'stock') || '0') || 0
+            const images = feedImageUrls(row, mapping)
+            // Atributos do fornecedor (coluna JSON): especificações individuais, categoria e stock
+            // pelo mapeamento explícito do formato escolhido; vazios e desconhecidos tratados à parte.
+            const attributesPayload = parseAttributesPayload(getMappedValue(row, mapping, 'attributes'))
+            const attributes = attributesPayload
+              ? normalizeSupplierAttributes(attributesPayload, attributesFormat)
+              : null
+            const attributeSpecs = attributes ? mergeSupplierSpecs({}, attributes) : null
+            if (!category && attributes?.category) category = attributes.category
+            if (!subcategory && attributes?.subcategory) subcategory = attributes.subcategory
+            const attributeBrand = attributes?.specs.find((s) => s.id === 'marca')?.value || null
+
+            // Stock: um número inteiro é quantidade; um nível («High») é a disponibilidade no
+            // fornecedor e nunca vira quantidade. Valores desconhecidos não alteram nada.
+            const stockCell = (getMappedValue(row, mapping, 'stock') ?? '').toString().trim()
+            const supplierStock = parseSupplierStock(stockCell || attributes?.stock?.raw || '', supplierMapping)
+            if (supplierStock?.unrecognized) unrecognizedStock++
+            // Stock do armazém: só a coluna «Stock» do feed o altera (como antes); uma quantidade
+            // vinda dos atributos é do fornecedor e fica só em supplier_products.reported_stock_qty.
+            // 0 é um valor válido (esgotado).
+            const hasStock = stockCell !== '' && supplierStock?.quantity != null
+            const stock = hasStock ? supplierStock!.quantity! : 0
+            const supplierStockFields: Record<string, unknown> = supplierStock && !supplierStock.unrecognized
+              ? {
+                  reported_stock_level: supplierStock.level ?? (supplierStock.quantity === 0 ? 'none' : null),
+                  reported_stock_qty: supplierStock.quantity,
+                  stock_checked_at: new Date().toISOString(),
+                }
+              : {}
+            // Estado de stock do catálogo (enum products.stock_status) a partir do fornecedor,
+            // para a loja poder esconder esgotados: none/0 → out_of_stock, low → limited, resto → available.
+            const catalogStockStatus = supplierStock && !supplierStock.unrecognized
+              ? (supplierStock.level === 'none' || supplierStock.quantity === 0
+                  ? 'out_of_stock'
+                  : supplierStock.level === 'low' ? 'limited' : 'available')
+              : null
             const weight = getMappedValue(row, mapping, 'weight') || null
             const warranty = getMappedValue(row, mapping, 'warranty') || null
             const datasheetUrl = getMappedValue(row, mapping, 'datasheet_url')?.trim() || null
 
             // Check if product exists by SKU
-            const { data: existingProduct } = await supabase
+            const { data: existingProduct, error: lookupError } = await supabase
               .from('products')
-              .select('id')
+              .select('id, images, primary_image_index, product_images(url, position), specifications, metadata, brand, category, subcategory, track_stock, stock_quantity, stock_reserved')
               .eq('workspace_id', feed.workspace_id)
-              .eq('sku', sku)
+              .ilike('sku', sku.replace(/[\\%_]/g, (c: string) => `\\${c}`))
+              .limit(1)
               .maybeSingle()
+            if (lookupError) throw lookupError
 
             if (existingProduct) {
               // Update existing product
@@ -279,12 +342,52 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
               }
               if (finalSalePrice) updatePayload.base_price = finalSalePrice
               if (finalCost) updatePayload.direct_cost = finalCost
-              if (stock) updatePayload.stock_quantity = stock
+              if (hasStock) updatePayload.stock_quantity = stock
+              // Stock próprio vendável (armazém): a quantidade que este feed grava, ou a atual.
+              const ownQty = hasStock ? stock : (existingProduct.stock_quantity ?? 0)
+              const ownSellable = existingProduct.track_stock === true &&
+                ownQty - (existingProduct.stock_reserved ?? 0) > 0
+              if (catalogStockStatus === 'out_of_stock' && ownSellable) {
+                // Sem stock no fornecedor, mas há unidades próprias: continua à venda.
+                updatePayload.stock_status = 'available'
+              } else if (catalogStockStatus === 'out_of_stock') {
+                // Esgotado neste fornecedor: só fica esgotado no catálogo se nenhum outro
+                // fornecedor ligado ao produto ainda tiver stock.
+                let otherSuppliers = supabase
+                  .from('supplier_products')
+                  .select('id')
+                  .eq('product_id', existingProduct.id)
+                  .or('reported_stock_level.in.(high,low),reported_stock_qty.gt.0')
+                  .limit(1)
+                if (feed.supplier_id) otherSuppliers = otherSuppliers.neq('supplier_id', feed.supplier_id)
+                const { data: stockedElsewhere, error: otherStockError } = await otherSuppliers
+                if (otherStockError) throw otherStockError
+                updatePayload.stock_status = stockedElsewhere && stockedElsewhere.length > 0 ? 'available' : 'out_of_stock'
+              } else if (catalogStockStatus) {
+                updatePayload.stock_status = catalogStockStatus
+              }
               if (brand) updatePayload.brand = brand
-              
+              else if (attributeBrand) updatePayload.brand = attributeBrand
+
+              // Atributos: só acrescentam/preenchem vazios; nunca substituem dados manuais.
+              const fillOnly: string[] = []
+              if (!brand && attributeBrand) fillOnly.push('brand')
+              if (attributeSpecs) {
+                updatePayload.specifications = attributeSpecs.specifications
+                updatePayload.metadata = { [ADDITIONAL_SPEC_KEYS_FIELD]: attributeSpecs.additionalKeys }
+                if (!getMappedValue(row, mapping, 'category') && attributes?.category) {
+                  updatePayload.category = attributes.category
+                  fillOnly.push('category')
+                }
+                if (!getMappedValue(row, mapping, 'subcategory') && attributes?.subcategory) {
+                  updatePayload.subcategory = attributes.subcategory
+                  fillOnly.push('subcategory')
+                }
+              }
+
               await supabase
                 .from('products')
-                .update(updatePayload)
+                .update(applyImportPrecedence(updatePayload, existingProduct, fillOnly))
                 .eq('id', existingProduct.id)
 
               // Upsert supplier_products link
@@ -301,26 +404,15 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
                     category,
                     last_price_date: new Date().toISOString(),
                     price_source: 'feed',
+                    ...supplierStockFields,
                   }, { onConflict: 'supplier_id,product_id' })
               }
 
-              // Upsert image if provided
-              if (imageUrl) {
-                await supabase
-                  .from('product_images')
-                  .upsert({
-                    product_id: existingProduct.id,
-                    workspace_id: feed.workspace_id,
-                    url: imageUrl,
-                    position: 0,
-                    source: feed.feed_name || 'feed',
-                  }, { onConflict: 'product_id,url' })
-              }
-
+              await saveImages(existingProduct, images)
               updated++
             } else {
               // Create new product as draft
-              const { data: newProduct } = await supabase
+              const { data: newProduct, error: insertError } = await supabase
                 .from('products')
                 .insert({
                   workspace_id: feed.workspace_id,
@@ -330,15 +422,23 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
                   direct_cost: finalCost,
                   category,
                   subcategory,
-                  brand,
+                  brand: brand || attributeBrand,
+                  specifications: attributeSpecs && Object.keys(attributeSpecs.specifications).length > 0
+                    ? attributeSpecs.specifications
+                    : undefined,
+                  metadata: attributeSpecs && attributeSpecs.additionalKeys.length > 0
+                    ? { [ADDITIONAL_SPEC_KEYS_FIELD]: attributeSpecs.additionalKeys }
+                    : undefined,
                   short_description: description,
                   commercial_description: longDescription,
                   status: 'draft',
                   stock_quantity: stock,
-                  images: imageUrl ? [imageUrl] : [],
+                  ...(catalogStockStatus ? { stock_status: catalogStockStatus } : {}),
+                  images,
                 })
                 .select('id')
                 .single()
+              if (insertError) throw insertError
 
               if (newProduct) {
                 // Create supplier_products link
@@ -355,21 +455,11 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
                       category,
                       last_price_date: new Date().toISOString(),
                       price_source: 'feed',
+                      ...supplierStockFields,
                     })
                 }
 
-                // Create product_images record
-                if (imageUrl) {
-                  await supabase
-                    .from('product_images')
-                    .insert({
-                      product_id: newProduct.id,
-                      workspace_id: feed.workspace_id,
-                      url: imageUrl,
-                      position: 0,
-                      source: feed.feed_name || 'feed',
-                    })
-                }
+                await saveImages(newProduct, images)
               }
 
               created++
@@ -407,7 +497,7 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
         })
         .eq('id', feed_id)
 
-      const summary = { total: dataRows.length, created, updated, skipped, errors }
+      const summary = { total: dataRows.length, created, updated, skipped, errors, unrecognized_stock: unrecognizedStock }
       return new Response(
         JSON.stringify({ success: true, summary }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -444,31 +534,6 @@ Responde APENAS JSON: [{"product_name":"...","category":"...","subcategory":"...
 })
 
 // ─── Helpers ────────────────────────────────────────────────────────
-
-function parseCSVLine(line: string, delimiter: string): string[] {
-  const result: string[] = []
-  let current = ''
-  let inQuotes = false
-
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i]
-    if (char === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"'
-        i++
-      } else {
-        inQuotes = !inQuotes
-      }
-    } else if (char === delimiter && !inQuotes) {
-      result.push(current.trim())
-      current = ''
-    } else {
-      current += char
-    }
-  }
-  result.push(current.trim())
-  return result
-}
 
 function getMappedValue(
   row: Record<string, string>,

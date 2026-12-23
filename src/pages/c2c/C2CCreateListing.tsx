@@ -1,5 +1,6 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,7 +23,7 @@ interface SkuProduct {
   base_price: number;
   images: string[] | null;
   sku: string | null;
-  _source?: "catalog" | "web";
+  _source?: "catalog" | "web" | undefined;
 }
 
 function SkuLookup({
@@ -43,7 +44,7 @@ function SkuLookup({
       .from("products")
       .select("name, short_description, base_price, images, sku")
       .eq("workspace_id", workspaceId!)
-      .or(`sku.ilike.%${trimmed}%,name.ilike.%${trimmed}%`)
+      .or(`sku.ilike.%${sanitizeIlikeTerm(trimmed)}%,name.ilike.%${sanitizeIlikeTerm(trimmed)}%`)
       .limit(5) as any);
     if (error) throw error;
     return (data || []).map((p: any) => ({ ...p, _source: "catalog" as const }));
@@ -74,7 +75,7 @@ function SkuLookup({
           const text = (r.description || "") + " " + (r.markdown || "");
           const priceMatch = text.match(/(?:€|EUR)\s*([\d.,]+)|(\d+[.,]\d{2})\s*€/);
           const price = priceMatch
-            ? parseFloat((priceMatch[1] || priceMatch[2]).replace(",", "."))
+            ? parseFloat((priceMatch[1] || priceMatch[2])!.replace(",", "."))
             : 0;
 
           return {
@@ -161,7 +162,7 @@ function SkuLookup({
           {results.map((r, i) => (
             <div key={i} className="flex items-center gap-3 p-3 rounded-lg border bg-background">
               {r.images?.[0] && (
-                <img src={r.images[0]} alt="" className="w-12 h-12 rounded object-cover" />
+                <img src={r.images[0]} alt="" className="w-12 h-12 rounded-xs object-cover" />
               )}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -709,7 +710,7 @@ export default function C2CCreateListing() {
                       >
                         <X className="h-3 w-3" />
                       </button>
-                      <div className="absolute bottom-1 left-1 bg-background/80 rounded px-1.5 py-0.5">
+                      <div className="absolute bottom-1 left-1 bg-background/80 rounded-xs px-1.5 py-0.5">
                         <span className="text-[10px] font-medium">Vídeo</span>
                       </div>
                     </div>

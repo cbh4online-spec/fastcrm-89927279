@@ -1,18 +1,18 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { X, Sparkles, ArrowRight } from 'lucide-react';
 import { useTracking } from '../../../hooks/useTracking';
 
 interface StickyCTABarProps {
   ctaText: string;
-  ctaUrl?: string;
-  ctaOnClick?: () => void;
-  showAfterScroll?: number; // percentage (0-100)
-  position?: 'top' | 'bottom';
+  ctaUrl?: string | undefined;
+  ctaOnClick?: (() => void) | undefined;
+  showAfterScroll?: number | undefined; // percentage (0-100)
+  position?: 'top' | 'bottom' | undefined;
   pageType: string;
-  entitySlug?: string;
-  className?: string;
+  entitySlug?: string | undefined;
+  className?: string | undefined;
 }
 
 export function StickyCTABar({
@@ -91,7 +91,7 @@ export function StickyCTABar({
     <div 
       className={`
         fixed left-0 right-0 z-40 
-        bg-background/95 backdrop-blur-sm shadow-lg
+        bg-background/95 backdrop-blur-xs shadow-lg
         transform transition-transform duration-300
         ${positionClasses}
         ${isVisible ? 'translate-y-0' : position === 'top' ? '-translate-y-full' : 'translate-y-full'}

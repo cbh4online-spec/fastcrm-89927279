@@ -90,7 +90,7 @@ export function SalesInboxColumns({ conversations, selectedId, onSelect, search 
       {columns.map((col) => (
         <div key={col.title} className="min-w-[80vw] md:min-w-0 flex-1 flex flex-col snap-start">
           {/* Column Header */}
-          <div className="px-3 py-2 border-b border-border bg-muted/30 flex-shrink-0">
+          <div className="px-3 py-2 border-b border-border bg-muted/30 shrink-0">
             <div className="flex items-center justify-between">
               <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 {col.title}
@@ -110,7 +110,7 @@ export function SalesInboxColumns({ conversations, selectedId, onSelect, search 
                 </div>
               ) : (
                 col.conversations.map((conv) => {
-                  const displayName = conv.contact?.name || conv.lead?.name || conv.external_thread_id || "Desconhecido";
+                  const displayName = conv.contact?.name || conv.lead?.name || (conv as any).channel_metadata?.from_name || ((conv as any).channel_metadata?.source === "meta_page" ? (conv.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger") : null) || conv.external_thread_id || "Desconhecido";
                   const hasUnread = conv.unread_count > 0;
                   const isSelected = selectedId === conv.id;
                   const hasAttachments = (conv as any).channel_metadata?.has_attachments;
@@ -135,7 +135,7 @@ export function SalesInboxColumns({ conversations, selectedId, onSelect, search 
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 min-w-0 flex-1">
                           {hasUnread && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
                           )}
                           <span className={cn(
                             "text-[13px] truncate",
@@ -144,7 +144,7 @@ export function SalesInboxColumns({ conversations, selectedId, onSelect, search 
                             {displayName}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           {hasAttachments && (
                             <Paperclip className="w-3 h-3 text-muted-foreground" />
                           )}

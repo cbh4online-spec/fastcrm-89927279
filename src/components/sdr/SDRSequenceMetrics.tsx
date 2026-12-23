@@ -7,7 +7,7 @@ import { Users, CheckCircle2, Clock, TrendingUp, Mail, Eye, MousePointer, Reply 
 
 interface SDRSequenceMetricsProps {
   sequenceId: string;
-  campaignId?: string;
+  campaignId?: string | undefined;
 }
 
 export function SDRSequenceMetrics({ sequenceId, campaignId }: SDRSequenceMetricsProps) {

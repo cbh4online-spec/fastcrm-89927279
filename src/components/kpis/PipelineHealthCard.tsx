@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 
 interface PipelineHealthCardProps {
   analysis: PipelineAnalysis | null;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 function formatCurrency(value: number): string {

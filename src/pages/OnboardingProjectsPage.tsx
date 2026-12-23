@@ -1,5 +1,6 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +29,7 @@ export default function OnboardingProjectsPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const filtered = projects.filter((p: any) => {
-    const matchesSearch = !search || p.title?.toLowerCase().includes(search.toLowerCase()) || p.customer_company_name?.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = !search || p.title?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) || p.customer_company_name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     const matchesStatus = statusFilter === "all" || p.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -80,12 +81,12 @@ export default function OnboardingProjectsPage() {
               </TableRow></TableHeader>
               <TableBody>
                 {filtered.map((p: any) => {
-                  const s = STATUS_LABELS[p.status] ?? STATUS_LABELS.not_started;
+                  const s = STATUS_LABELS[p.status] ?? STATUS_LABELS["not_started"];
                   return (
                     <TableRow key={p.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/dashboard/onboarding/${p.id}`)}>
                       <TableCell className="font-medium">{p.title}</TableCell>
                       <TableCell>{p.customer_company_name ?? "—"}</TableCell>
-                      <TableCell><Badge variant={s.variant}>{s.label}</Badge></TableCell>
+                      <TableCell><Badge variant={s!.variant}>{s!.label}</Badge></TableCell>
                       <TableCell><div className="flex items-center gap-2"><Progress value={p.progress_pct ?? 0} className="w-20" /><span className="text-xs text-muted-foreground">{p.progress_pct ?? 0}%</span></div></TableCell>
                       <TableCell>{p.target_go_live_date ? new Date(p.target_go_live_date).toLocaleDateString("pt-PT") : "—"}</TableCell>
                       <TableCell><Button variant="ghost" size="sm">Abrir →</Button></TableCell>

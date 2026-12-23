@@ -61,7 +61,7 @@ export function SendStatementDialog({
         body: { caseId, recipientEmail: email.trim(), customMessage: message.trim() },
       });
       if (error) throw error;
-      if (data && (data as { error?: string }).error) {
+      if (data && (data as { error?: string | undefined }).error) {
         throw new Error((data as { error: string }).error);
       }
       return data;
@@ -185,7 +185,7 @@ export function SendStatementDialog({
                     <Badge variant="secondary">{statement.payments.length} pagamento(s)</Badge>
                   </div>
                   {statement.invoices.length > 0 && (
-                    <ScrollArea className="h-32 mt-2 rounded border bg-background">
+                    <ScrollArea className="h-32 mt-2 rounded-xs border bg-background">
                       <table className="w-full text-xs">
                         <tbody>
                           {statement.invoices.map((i) => {
@@ -279,13 +279,13 @@ export function SendStatementDialog({
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: string; tone?: "success" | "warn" }) {
+function Stat({ label, value, tone }: { label: string; value: string; tone?: "success" | "warn" | undefined }) {
   const cls =
     tone === "success" ? "text-emerald-600"
     : tone === "warn" ? "text-amber-600"
     : "text-foreground";
   return (
-    <div className="rounded border bg-background p-2">
+    <div className="rounded-xs border bg-background p-2">
       <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</div>
       <div className={`text-base font-semibold tabular-nums ${cls}`}>{value}</div>
     </div>

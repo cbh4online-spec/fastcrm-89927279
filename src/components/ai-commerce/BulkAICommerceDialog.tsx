@@ -29,6 +29,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { ServerBulkEnrichCard } from "./ServerBulkEnrichCard";
 
 interface Props {
   open: boolean;
@@ -80,11 +81,14 @@ export function BulkAICommerceDialog({ open, onOpenChange, targets }: Props) {
     staleTime: 30_000,
     queryFn: async (): Promise<BulkEnrichTarget[]> => {
       const all: BulkEnrichTarget[] = [];
-      for (let from = 0; from < 10000; from += 1000) {
+      // Sem teto: catálogos com mais de 10 000 artigos (ex.: importações de distribuidores)
+      // ficavam com o resto de fora. Ordenado por id para a paginação ser estável.
+      for (let from = 0; ; from += 1000) {
         const { data, error } = await supabase
           .from("products")
           .select("id, name, sku")
           .eq("workspace_id", wsId!)
+          .order("id", { ascending: true })
           .range(from, from + 999);
         if (error) throw error;
         all.push(...((data ?? []) as BulkEnrichTarget[]));
@@ -138,13 +142,16 @@ export function BulkAICommerceDialog({ open, onOpenChange, targets }: Props) {
           <DialogDescription>
             Gera título comercial, descrições, benefícios, funcionalidades, público-alvo, casos de uso, FAQ,
             palavras-chave e SEO para {targets.length} produto{targets.length === 1 ? "" : "s"}.
+            Aplica o resultado exatamente como o botão «Preencher com IA (AI Commerce)» de cada produto: o título
+            comercial passa a ser o nome, a descrição e os textos são os da IA e a categoria só é aceite se já
+            existir. Marca, fabricante, modelo, garantia e especificações só entram em campos vazios.
           </DialogDescription>
         </DialogHeader>
 
         <Alert>
           <Info className="h-4 w-4" aria-hidden />
           <AlertDescription className="text-sm">
-            Os preços, stock e referências (GTIN/MPN) nunca são alterados — apenas o conteúdo descritivo.
+            Os preços, o stock e o EAN nunca são alterados. Quando o MPN está vazio, recebe o SKU (referência do fabricante).
           </AlertDescription>
         </Alert>
 
@@ -175,6 +182,8 @@ export function BulkAICommerceDialog({ open, onOpenChange, targets }: Props) {
           </div>
         )}
 
+        {!started && <ServerBulkEnrichCard open={open} />}
+
         {!started && !checking && (
           <RadioGroup
             value={forceReenrich ? "regen" : "fill"}
@@ -190,7 +199,7 @@ export function BulkAICommerceDialog({ open, onOpenChange, targets }: Props) {
               <span className="space-y-0.5">
                 <span className="block text-sm font-medium">Só os que faltam</span>
                 <span className="block text-xs text-muted-foreground">
-                  Trata apenas os {pendingCount} por fazer e preenche só campos vazios. Mantém o que escreveu à mão.
+                  Trata apenas os {pendingCount} produtos que ainda não passaram pelo «Preencher com IA».
                 </span>
               </span>
             </Label>

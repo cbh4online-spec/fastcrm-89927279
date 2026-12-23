@@ -22,6 +22,9 @@ interface ProductsExportDialogProps {
   onOpenChange: (open: boolean) => void;
   products: Product[];
   filteredProducts: Product[];
+  filteredCount?: number | undefined;
+  totalCount?: number | undefined;
+  loadProducts?: ((scope: "filtered" | "all") => Promise<Product[]>) | undefined;
   formatCurrency: (value: number, currency?: string) => string;
   getProductTypeLabel: (code: string) => string;
   getBillingTypeLabel: (code: string) => string;
@@ -40,6 +43,7 @@ export function ProductsExportDialog({
   onOpenChange,
   products,
   filteredProducts,
+  filteredCount, totalCount, loadProducts,
   formatCurrency,
   getProductTypeLabel,
   getBillingTypeLabel,
@@ -68,8 +72,6 @@ export function ProductsExportDialog({
     });
   };
 
-  const sourceProducts = scope === "filtered" ? filteredProducts : products;
-
   const getCellValue = (product: Product, colId: string): string | number => {
     switch (colId) {
       case "name": return product.name;
@@ -94,7 +96,7 @@ export function ProductsExportDialog({
       case "tax_rate_estimate_pct": return product.tax_rate_estimate_pct || "";
       case "commission_default": return product.commission_default || "";
       case "delivery_mode": return product.delivery_mode || "";
-      case "created_at": return product.created_at ? new Date(product.created_at).toLocaleDateString("pt-PT") : "";
+      case "created_at": return product.created_at ? new Date(product.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
       case "updated_at": return product.updated_at ? new Date(product.updated_at).toLocaleDateString("pt-PT") : "";
       case "short_description": return product.short_description || "";
       case "commercial_description": return product.commercial_description || "";
@@ -141,6 +143,7 @@ export function ProductsExportDialog({
 
     setExporting(true);
     try {
+      const sourceProducts = loadProducts ? await loadProducts(scope) : (scope === "filtered" ? filteredProducts : products);
       if (format === "xlsx") {
         const wb = new ExcelJS.Workbook();
         const ws = wb.addWorksheet("Produtos");
@@ -219,13 +222,13 @@ export function ProductsExportDialog({
               <div className="flex items-center gap-2">
                 <RadioGroupItem value="filtered" id="scope-filtered" />
                 <Label htmlFor="scope-filtered" className="text-sm">
-                  Produtos filtrados ({filteredProducts.length})
+                  Produtos filtrados ({filteredCount ?? filteredProducts.length})
                 </Label>
               </div>
               <div className="flex items-center gap-2">
                 <RadioGroupItem value="all" id="scope-all" />
                 <Label htmlFor="scope-all" className="text-sm">
-                  Todos os produtos ({products.length})
+                  Todos os produtos ({totalCount ?? products.length})
                 </Label>
               </div>
             </RadioGroup>
@@ -265,7 +268,7 @@ export function ProductsExportDialog({
             </div>
             <div className="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto border rounded-md p-2">
               {exportableColumns.map(col => (
-                <label key={col.id} className="flex items-center gap-1.5 text-sm cursor-pointer hover:bg-muted/50 px-1 py-0.5 rounded">
+                <label key={col.id} className="flex items-center gap-1.5 text-sm cursor-pointer hover:bg-muted/50 px-1 py-0.5 rounded-xs">
                   <Checkbox
                     checked={selectedCols.has(col.id)}
                     onCheckedChange={() => toggleCol(col.id)}

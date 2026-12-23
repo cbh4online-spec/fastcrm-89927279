@@ -93,7 +93,7 @@ export function EmailCalendarSettings() {
             className="h-12 justify-start gap-3"
             onClick={() => setShowConnectDialog(true)}
           >
-            <div className="h-6 w-6 rounded bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+            <div className="h-6 w-6 rounded-xs bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
               <span className="text-xs font-bold text-red-600 dark:text-red-400">G</span>
             </div>
             {t("emailCalendar_connectGoogle")}
@@ -103,7 +103,7 @@ export function EmailCalendarSettings() {
             className="h-12 justify-start gap-3"
             onClick={() => setShowConnectDialog(true)}
           >
-            <div className="h-6 w-6 rounded bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+            <div className="h-6 w-6 rounded-xs bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
               <span className="text-xs font-bold text-blue-600 dark:text-blue-400">M</span>
             </div>
             {t("emailCalendar_connectMicrosoft")}
@@ -113,7 +113,7 @@ export function EmailCalendarSettings() {
             className="h-12 justify-start gap-3"
             onClick={() => setShowConnectDialog(true)}
           >
-            <div className="h-6 w-6 rounded bg-muted flex items-center justify-center">
+            <div className="h-6 w-6 rounded-xs bg-muted flex items-center justify-center">
               <Mail className="h-3.5 w-3.5 text-muted-foreground" />
             </div>
             {t("emailCalendar_connectIMAP")}
@@ -123,7 +123,7 @@ export function EmailCalendarSettings() {
             className="h-12 justify-start gap-3"
             onClick={() => setShowConnectDialog(true)}
           >
-            <div className="h-6 w-6 rounded bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+            <div className="h-6 w-6 rounded-xs bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
               <span className="text-xs font-bold text-purple-600 dark:text-purple-400">H</span>
             </div>
             {t("emailCalendar_connectHostinger")}

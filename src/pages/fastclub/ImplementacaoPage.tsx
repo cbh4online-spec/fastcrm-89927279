@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -23,10 +23,10 @@ const stagger = {
 };
 
 interface PlaybookMetadata {
-  categoria?: string;
-  duracao?: string;
-  nivel?: string;
-  checklist?: string[];
+  categoria?: string | undefined;
+  duracao?: string | undefined;
+  nivel?: string | undefined;
+  checklist?: string[] | undefined;
 }
 
 const CATEGORIES = ["Todos", "Onboarding", "Pipeline", "Automações", "Integração"];
@@ -168,7 +168,7 @@ export default function ImplementacaoPage() {
                             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Checklist</span>
                             {meta.checklist?.map((step, j) => (
                               <div key={j} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30">
-                                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">
+                                <span className="shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">
                                   {j + 1}
                                 </span>
                                 <span className="text-sm text-foreground">{step}</span>

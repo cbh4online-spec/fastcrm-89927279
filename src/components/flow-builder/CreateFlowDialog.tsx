@@ -24,16 +24,16 @@ interface CreateFlowDialogProps {
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: {
     name: string;
-    description?: string;
-    goalType?: string;
-    personaId?: string;
-    knowledgeBaseIds?: string[];
-    triggerChannels?: string[];
+    description?: string | undefined;
+    goalType?: string | undefined;
+    personaId?: string | undefined;
+    knowledgeBaseIds?: string[] | undefined;
+    triggerChannels?: string[] | undefined;
   }) => void;
-  onSubmitTemplate?: (template: FlowTemplate) => void;
+  onSubmitTemplate?: ((template: FlowTemplate) => void) | undefined;
   personas: Array<{ id: string; name: string; isActive: boolean }>;
   knowledgeBases: Array<{ id: string; name: string }>;
-  editingFlow?: ConversationalFlow | null;
+  editingFlow?: ConversationalFlow | null | undefined;
 }
 
 export function CreateFlowDialog({
@@ -228,7 +228,7 @@ export function CreateFlowDialog({
 
 // Mode selection card
 function ModeCard({ icon: Icon, title, description, onClick }: {
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string | undefined }>;
   title: string;
   description: string;
   onClick: () => void;

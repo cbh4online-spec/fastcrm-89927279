@@ -16,7 +16,7 @@ function DataModelNodeComponent({ data }: NodeProps) {
   const Icon = getIconByName(nodeData.icon);
 
   return (
-    <div className="relative w-[200px] rounded-xl border bg-card shadow-sm px-4 py-3 transition-all duration-150 hover:shadow-md hover:scale-[1.02]"
+    <div className="relative w-[200px] rounded-xl border bg-card shadow-xs px-4 py-3 transition-all duration-150 hover:shadow-md hover:scale-[1.02]"
       style={{ borderColor: nodeData.color || 'hsl(var(--border))' }}>
       <Handle type="target" position={Position.Top} className="!w-1.5 !h-1.5 !bg-muted-foreground/20 !border-none" />
       <Handle type="target" position={Position.Left} className="!w-1.5 !h-1.5 !bg-muted-foreground/20 !border-none" />

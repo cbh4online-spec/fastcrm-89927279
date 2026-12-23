@@ -9,7 +9,7 @@ import { invokeZapiCall, useZapiCallStatus } from "@/hooks/useZapiCall";
  * Chamada de voz WhatsApp feita pela pessoa (microfone do computador) via Z-API.
  * Nunca liga sozinho: opt-out, consentimento e limites são verificados no servidor antes.
  */
-export function ZapiCallButton({ phone, contactId, inHeader = false }: { phone?: string | null; contactId?: string; inHeader?: boolean }) {
+export function ZapiCallButton({ phone, contactId, inHeader = false }: { phone?: string | null | undefined; contactId?: string | undefined; inHeader?: boolean | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const status = useZapiCallStatus();
   const [state, setState] = useState<"idle" | "starting" | "in_call">("idle");

@@ -140,7 +140,7 @@ export function ContextAttachmentsTab({ blockId }: Props) {
             )}
           >
             <div className={cn(
-              "h-8 w-8 rounded flex items-center justify-center flex-shrink-0",
+              "h-8 w-8 rounded-xs flex items-center justify-center shrink-0",
               a.attachment_type === 'url' ? "bg-primary/10 text-primary" : "bg-gold/10 text-gold"
             )}>
               {a.attachment_type === 'url' ? <Link2 className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
@@ -148,7 +148,7 @@ export function ContextAttachmentsTab({ blockId }: Props) {
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-foreground truncate">{a.file_name}</p>
               <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-                <span>{format(new Date(a.created_at), "d MMM yyyy", { locale: pt })}</span>
+                <span>{format(new Date(a.created_at), "d MMM yyyy, HH:mm", { locale: pt })}</span>
                 {a.file_size && <span>· {formatSize(a.file_size)}</span>}
               </div>
             </div>

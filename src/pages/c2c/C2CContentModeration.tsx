@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -55,10 +56,10 @@ function useFlaggedListings(workspaceId?: string) {
 function useModerateReport(workspaceId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ reportId, status, action }: { reportId: string; status: string; action?: string }) => {
+    mutationFn: async ({ reportId, status, action }: { reportId: string; status: string; action?: string | undefined }) => {
       const { error } = await supabase
         .from("c2c_reports")
-        .update({ status, reviewed_at: new Date().toISOString(), reviewed_by: (await supabase.auth.getUser()).data.user?.id })
+        .update({ status, reviewed_at: new Date().toISOString(), reviewed_by: (await supabase.auth.getUser()).data.user?.id } as never)
         .eq("id", reportId);
       if (error) throw error;
     },
@@ -72,7 +73,7 @@ function useModerateReport(workspaceId?: string) {
 function useModerateListing(workspaceId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ listingId, moderationStatus, listingStatus }: { listingId: string; moderationStatus: string; listingStatus?: string }) => {
+    mutationFn: async ({ listingId, moderationStatus, listingStatus }: { listingId: string; moderationStatus: string; listingStatus?: string | undefined }) => {
       const updates: any = { moderation_status: moderationStatus };
       if (listingStatus) updates.status = listingStatus;
       const { error } = await supabase.from("c2c_listings").update(updates).eq("id", listingId);
@@ -105,7 +106,7 @@ export default function C2CContentModeration() {
   const resolvedReports = reports.filter((r: any) => r.status !== 'pending');
 
   const filteredFlagged = flagged.filter((l: any) =>
-    !search || l.title?.toLowerCase().includes(search.toLowerCase())
+    !search || l.title?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   return (
@@ -201,7 +202,7 @@ export default function C2CContentModeration() {
                     <p className="text-xs text-muted-foreground">{listing.price?.toFixed(2)} {listing.currency}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <Badge variant="secondary" className="text-[10px]">{listing.moderation_status}</Badge>
-                      <span className="text-[10px] text-muted-foreground">{format(new Date(listing.created_at), "dd/MM/yyyy")}</span>
+                      <span className="text-[10px] text-muted-foreground">{format(new Date(listing.created_at), "dd/MM/yyyy HH:mm")}</span>
                     </div>
                   </div>
                   <div className="flex flex-col gap-1.5 shrink-0">

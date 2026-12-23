@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -82,9 +83,9 @@ export default function EventMatrixPage() {
   const filtered = entries.filter((e) => {
     const matchesSearch =
       !search ||
-      e.event_name.toLowerCase().includes(search.toLowerCase()) ||
-      e.source_module.toLowerCase().includes(search.toLowerCase()) ||
-      (e.signal_type?.toLowerCase().includes(search.toLowerCase()) ?? false);
+      e.event_name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      e.source_module.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      (e.signal_type?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ?? false);
     const matchesDomain = !filterDomain || e.domain === filterDomain;
     return matchesSearch && matchesDomain;
   });
@@ -207,7 +208,7 @@ export default function EventMatrixPage() {
                     </TableRow>
                   ) : (
                     filtered.map((entry) => {
-                      const prio = priorityConfig[entry.priority] ?? priorityConfig.low;
+                      const prio = priorityConfig[entry.priority] ?? priorityConfig["low"];
                       const hasFailures = failures.some((f) => f.event_name === entry.event_name);
                       return (
                         <TableRow key={entry.id} className={hasFailures ? "bg-destructive/5" : ""}>
@@ -230,8 +231,8 @@ export default function EventMatrixPage() {
                           <TableCell className="text-xs">{entry.decision_type ?? "—"}</TableCell>
                           <TableCell className="text-xs">{entry.action_type ?? "—"}</TableCell>
                           <TableCell>
-                            <Badge variant={prio.color as "destructive" | "default" | "secondary" | "outline"}>
-                              {prio.label}
+                            <Badge variant={prio!.color as "destructive" | "default" | "secondary" | "outline"}>
+                              {prio!.label}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-center">

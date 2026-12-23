@@ -54,7 +54,7 @@ export function useRunSimulation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (params: { scenario_type?: string; inputs?: Record<string, number> }) => {
+    mutationFn: async (params: { scenario_type?: string | undefined; inputs?: Record<string, number> | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("No workspace");
       const { data, error } = await supabase.functions.invoke("run-forecast-simulation", {
         body: { workspace_id: currentWorkspace.id, ...params },

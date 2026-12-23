@@ -90,9 +90,9 @@ const layoutOptions = [
 ];
 
 interface EmailSignatureEditorProps {
-  initialSignature?: string;
+  initialSignature?: string | undefined;
   onSave: (html: string, data: SignatureData) => void;
-  isSaving?: boolean;
+  isSaving?: boolean | undefined;
 }
 
 export function EmailSignatureEditor({ initialSignature, onSave, isSaving }: EmailSignatureEditorProps) {
@@ -294,15 +294,15 @@ function InputField({
   onChange,
   placeholder,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string | undefined }>;
   label: string;
   value: string;
   onChange: (v: string) => void;
-  placeholder?: string;
+  placeholder?: string | undefined;
 }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="w-8 h-8 rounded-lg bg-muted/50 flex items-center justify-center flex-shrink-0">
+      <div className="w-8 h-8 rounded-lg bg-muted/50 flex items-center justify-center shrink-0">
         <Icon className="h-3.5 w-3.5 text-muted-foreground" />
       </div>
       <div className="flex-1">

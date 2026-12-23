@@ -12,14 +12,14 @@ export interface AIInsight {
   confidence: InsightConfidence;
   action: InsightAction;
   createdAt: string;
-  dismissed?: boolean;
-  feedback?: 'useful' | 'not_useful';
+  dismissed?: boolean | undefined;
+  feedback?: 'useful' | 'not_useful' | undefined;
 }
 
 export interface InsightAction {
   type: InsightActionType;
   label: string;
-  data?: Record<string, unknown>;
+  data?: Record<string, unknown> | undefined;
 }
 
 export type InsightActionType = 
@@ -70,7 +70,7 @@ export interface InsightsHistoryEntry {
   entityType: 'lead' | 'contact' | 'company';
   insight: AIInsight;
   actionTaken: boolean;
-  actionResult?: 'success' | 'ignored';
+  actionResult?: 'success' | 'ignored' | undefined;
   createdAt: string;
 }
 

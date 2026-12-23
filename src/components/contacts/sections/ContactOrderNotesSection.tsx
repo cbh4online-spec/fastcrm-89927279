@@ -7,7 +7,7 @@ import { useContactOrderNotes } from "@/hooks/useContactOrderNotes";
 import { orderNoteStatusConfig } from "@/types/order-note";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 interface ContactOrderNotesSectionProps {
   contactId: string;
@@ -106,7 +106,7 @@ export function ContactOrderNotesSection({ contactId }: ContactOrderNotesSection
                     {order.order_number}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {order.created_at && format(new Date(order.created_at), "d 'de' MMMM, yyyy", { locale: pt })}
+                    {order.created_at && format(new Date(order.created_at), "d 'de' MMMM, yyyy 'às' HH:mm", { locale: pt })}
                   </span>
                 </div>
               </div>

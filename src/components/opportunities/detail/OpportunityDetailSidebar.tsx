@@ -18,10 +18,10 @@ import { DEFAULT_SIDEBAR_ORDER, useUpdateOpportunityLayoutPreferences } from "@/
 interface EntityOption {
   id: string;
   name: string;
-  email?: string | null;
-  phone?: string | null;
-  company?: string | null;
-  website?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  company?: string | null | undefined;
+  website?: string | null | undefined;
 }
 
 interface OpportunityDetailSidebarProps {
@@ -32,11 +32,11 @@ interface OpportunityDetailSidebarProps {
   leads: EntityOption[];
   contacts: EntityOption[];
   companies: EntityOption[];
-  isLoadingLeads?: boolean;
-  isLoadingContacts?: boolean;
-  isLoadingCompanies?: boolean;
+  isLoadingLeads?: boolean | undefined;
+  isLoadingContacts?: boolean | undefined;
+  isLoadingCompanies?: boolean | undefined;
   onUpdate: (updates: { id: string } & Record<string, unknown>) => Promise<void>;
-  sidebarOrder?: string[];
+  sidebarOrder?: string[] | undefined;
 }
 
 const SIDEBAR_SECTION_LABELS: Record<string, string> = {
@@ -51,16 +51,16 @@ const SIDEBAR_SECTION_LABELS: Record<string, string> = {
 function SidebarSection({ title, icon, defaultOpen = true, children, draggable: isDraggable, onDragStart, onDragOver, onDrop, isDragOver, isGrabbed, onKeyDown, sectionId }: {
   title: string;
   icon: React.ReactNode;
-  defaultOpen?: boolean;
+  defaultOpen?: boolean | undefined;
   children: React.ReactNode;
-  draggable?: boolean;
-  onDragStart?: (e: React.DragEvent) => void;
-  onDragOver?: (e: React.DragEvent) => void;
-  onDrop?: (e: React.DragEvent) => void;
-  isDragOver?: boolean;
-  isGrabbed?: boolean;
-  onKeyDown?: (e: React.KeyboardEvent) => void;
-  sectionId?: string;
+  draggable?: boolean | undefined;
+  onDragStart?: ((e: React.DragEvent) => void) | undefined;
+  onDragOver?: ((e: React.DragEvent) => void) | undefined;
+  onDrop?: ((e: React.DragEvent) => void) | undefined;
+  isDragOver?: boolean | undefined;
+  isGrabbed?: boolean | undefined;
+  onKeyDown?: ((e: React.KeyboardEvent) => void) | undefined;
+  sectionId?: string | undefined;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
@@ -77,7 +77,7 @@ function SidebarSection({ title, icon, defaultOpen = true, children, draggable: 
       data-sidebar-section={sectionId}
       className={cn(
         isDragOver && "border-t-2 border-primary/50",
-        isDraggable && "focus:outline-none focus:ring-2 focus:ring-ring rounded-md",
+        isDraggable && "focus:outline-hidden focus:ring-2 focus:ring-ring rounded-md",
         isGrabbed && "ring-2 ring-primary shadow-md bg-primary/5"
       )}
     >
@@ -164,7 +164,7 @@ export function OpportunityDetailSidebar({
       const newIdx = idx + dir;
       if (newIdx < 0 || newIdx >= sidebarOrder.length) return;
       const newOrder = [...sidebarOrder];
-      [newOrder[idx], newOrder[newIdx]] = [newOrder[newIdx], newOrder[idx]];
+      [newOrder[idx], newOrder[newIdx]] = [newOrder[newIdx]!, newOrder[idx]!];
       updatePrefs.mutate({ sidebar_order: newOrder });
       setLiveText(`Moved ${label} to position ${newIdx + 1} of ${sidebarOrder.length}`);
       requestAnimationFrame(() => {
@@ -295,7 +295,7 @@ export function OpportunityDetailSidebar({
           onKeyDown={handleSectionKeyDown('companyInfo')}
         >
           <div className="space-y-1">
-            <div className="flex items-center gap-1 py-2 text-sm hover:bg-muted/50 rounded px-1.5 cursor-pointer">
+            <div className="flex items-center gap-1 py-2 text-sm hover:bg-muted/50 rounded-xs px-1.5 cursor-pointer">
               <Globe className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               <span className="text-muted-foreground text-xs">{t("oppDetail_associatedCompany")}</span>
               <ChevronRight className="w-3 h-3 text-muted-foreground shrink-0" />
@@ -306,14 +306,14 @@ export function OpportunityDetailSidebar({
                 ) : "—"}
               </span>
             </div>
-            <div className="flex items-center gap-1 py-2 text-sm hover:bg-muted/50 rounded px-1.5 cursor-pointer">
+            <div className="flex items-center gap-1 py-2 text-sm hover:bg-muted/50 rounded-xs px-1.5 cursor-pointer">
               <Tag className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               <span className="text-muted-foreground text-xs">{t("oppDetail_associatedCompany")}</span>
               <ChevronRight className="w-3 h-3 text-muted-foreground shrink-0" />
               <span className="text-xs font-medium">{t("oppDetail_companyCategories")}</span>
               <span className="ml-auto text-xs text-muted-foreground">—</span>
             </div>
-            <div className="flex items-center gap-1 py-2 text-sm hover:bg-muted/50 rounded px-1.5 cursor-pointer">
+            <div className="flex items-center gap-1 py-2 text-sm hover:bg-muted/50 rounded-xs px-1.5 cursor-pointer">
               <Target className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               <span className="text-muted-foreground text-xs">{t("oppDetail_associatedCompany")}</span>
               <ChevronRight className="w-3 h-3 text-muted-foreground shrink-0" />
@@ -369,7 +369,7 @@ export function OpportunityDetailSidebar({
   };
 
   return (
-    <div className="w-full lg:w-80 lg:flex-shrink-0">
+    <div className="w-full lg:w-80 lg:shrink-0">
       {/* Screen reader live region */}
       <div aria-live="assertive" className="sr-only">{liveText}</div>
       <div className="lg:sticky lg:top-4 space-y-1 border rounded-xl bg-card">

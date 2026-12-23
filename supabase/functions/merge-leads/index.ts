@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { authorizeRequest, denyResponse } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -30,6 +31,10 @@ Deno.serve(async (req) => {
     if (!workspace_id || !master_lead_id || !merged_lead_ids?.length) {
       throw new Error("workspace_id, master_lead_id, and merged_lead_ids required");
     }
+
+    // O utilizador tem de poder editar o CRM do workspace indicado.
+    const authz = await authorizeRequest(supabase, req, workspace_id, "crm.write");
+    if (!authz.ok) return denyResponse(authz, corsHeaders);
 
     // === SAFETY CHECKS ===
     const allIds = [master_lead_id, ...merged_lead_ids];
@@ -289,7 +294,7 @@ Deno.serve(async (req) => {
       .update({
         status: "merged",
         notes: `[MERGED] Fundido em lead ${master_lead_id} por ${user.id} em ${new Date().toISOString()}`,
-        deleted_at: new Date().toISOString(),
+        archived_at: new Date().toISOString(),
       } as any)
       .in("id", dupIds);
     if (softDelErr) throw softDelErr;

@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -15,7 +16,7 @@ export interface KBCategory {
   description: string | null;
   sort_order: number;
   created_at: string;
-  article_count?: number;
+  article_count?: number | undefined;
 }
 
 export interface KBArticle {
@@ -199,7 +200,7 @@ export function useKBAdmin() {
     const { data, error } = await sb
       .from("kb_articles")
       .select("*")
-      .or(`title.ilike.%${query.trim()}%,summary.ilike.%${query.trim()}%`)
+      .or(`title.ilike.%${sanitizeIlikeTerm(query.trim())}%,summary.ilike.%${sanitizeIlikeTerm(query.trim())}%`)
       .order("updated_at", { ascending: false })
       .limit(50);
     if (error) throw error;

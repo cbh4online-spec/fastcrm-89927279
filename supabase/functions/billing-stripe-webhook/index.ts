@@ -87,6 +87,8 @@ Deno.serve(async (req) => {
     const priceId = item?.price?.id ?? null;
     const interval = item?.price?.recurring?.interval ?? null;
     const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+    // O SDK 18.x descreve estes campos noutro sítio; em runtime vêm no objeto da subscrição.
+    const subPeriods = sub as unknown as { current_period_start: number; current_period_end: number };
 
     const update: Record<string, unknown> = {
       workspace_id: workspaceId,
@@ -94,8 +96,8 @@ Deno.serve(async (req) => {
       stripe_subscription_id: sub.id,
       stripe_price_id: priceId,
       status: sub.status,
-      current_period_start: new Date(sub.current_period_start * 1000).toISOString(),
-      current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
+      current_period_start: new Date(subPeriods.current_period_start * 1000).toISOString(),
+      current_period_end: new Date(subPeriods.current_period_end * 1000).toISOString(),
       cancel_at_period_end: sub.cancel_at_period_end,
       billing_interval: interval === "year" ? "yearly" : "monthly",
       stripe_mode: detectMode(),
@@ -170,9 +172,11 @@ Deno.serve(async (req) => {
       }
       case "invoice.paid": {
         const invoice = event.data.object as Stripe.Invoice;
-        stripeInvoiceId = invoice.id;
+        stripeInvoiceId = invoice.id ?? null;
         stripeCustomerId = typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id ?? null;
-        const subId = typeof invoice.subscription === "string" ? invoice.subscription : invoice.subscription?.id ?? null;
+        // O SDK 18.x descreve `subscription` noutro sítio; em runtime vem no objeto da fatura.
+        const invSub = (invoice as unknown as { subscription?: string | { id?: string } }).subscription;
+        const subId = typeof invSub === "string" ? invSub : invSub?.id ?? null;
         stripeSubscriptionId = subId;
         if (subId) {
           const sub = await stripe.subscriptions.retrieve(subId);
@@ -192,9 +196,11 @@ Deno.serve(async (req) => {
       }
       case "invoice.payment_failed": {
         const invoice = event.data.object as Stripe.Invoice;
-        stripeInvoiceId = invoice.id;
+        stripeInvoiceId = invoice.id ?? null;
         stripeCustomerId = typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id ?? null;
-        const subId = typeof invoice.subscription === "string" ? invoice.subscription : invoice.subscription?.id ?? null;
+        // O SDK 18.x descreve `subscription` noutro sítio; em runtime vem no objeto da fatura.
+        const invSub = (invoice as unknown as { subscription?: string | { id?: string } }).subscription;
+        const subId = typeof invSub === "string" ? invSub : invSub?.id ?? null;
         stripeSubscriptionId = subId;
         if (subId) {
           const sub = await stripe.subscriptions.retrieve(subId);

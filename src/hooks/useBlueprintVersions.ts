@@ -67,7 +67,7 @@ export function useBlueprintVersions(blueprintId: string | null) {
       blueprintId: string;
       version: number;
       schema: CrmBlueprint;
-      changeSummary?: string;
+      changeSummary?: string | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
 

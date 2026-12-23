@@ -24,10 +24,10 @@ export interface ProductArchitectureNode {
   status: ProductStatus;
   purpose: string;
   commercialMessage: string;
-  targetAudience?: string[];
-  dependsOn?: string[];
-  publicRoute?: string;
-  notes?: string;
+  targetAudience?: string[] | undefined;
+  dependsOn?: string[] | undefined;
+  publicRoute?: string | undefined;
+  notes?: string | undefined;
 }
 
 /**

@@ -32,7 +32,7 @@ import {
   Loader2,
   Settings2,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   useWhatsAppInbox,
   useWhatsAppInboxKpis,

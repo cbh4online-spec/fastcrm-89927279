@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { getShareUrl } from "@/utils/getShareUrl";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
@@ -55,7 +55,7 @@ function SpinViewer({ images }: { images: string[] }) {
   return (
     <div ref={containerRef} className="w-full h-full overflow-hidden cursor-grab active:cursor-grabbing relative select-none"
       onMouseDown={(e) => handleStart(e.clientX)} onMouseMove={(e) => handleMove(e.clientX)} onMouseUp={handleEnd} onMouseLeave={handleEnd}
-      onTouchStart={(e) => handleStart(e.touches[0].clientX)} onTouchMove={(e) => handleMove(e.touches[0].clientX)} onTouchEnd={handleEnd}>
+      onTouchStart={(e) => handleStart(e.touches[0]!.clientX)} onTouchMove={(e) => handleMove(e.touches[0]!.clientX)} onTouchEnd={handleEnd}>
       <img src={images[currentIndex]} alt={`360° vista ${currentIndex + 1}`} className="w-full h-full object-contain select-none" draggable={false} />
       <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-background/80 rounded-full px-3 py-1 text-xs text-muted-foreground flex items-center gap-1">
         <RotateCw className="h-3 w-3" /> ({currentIndex + 1}/{images.length})
@@ -75,8 +75,8 @@ function PanoramaViewer({ src }: { src: string }) {
       onMouseDown={(e) => { setDragStart(e.clientX); setBaseOffset(offset); }}
       onMouseMove={(e) => { if (dragStart !== null) setOffset(baseOffset + (e.clientX - dragStart)); }}
       onMouseUp={() => setDragStart(null)} onMouseLeave={() => setDragStart(null)}
-      onTouchStart={(e) => { setDragStart(e.touches[0].clientX); setBaseOffset(offset); }}
-      onTouchMove={(e) => { if (dragStart !== null) setOffset(baseOffset + (e.touches[0].clientX - dragStart)); }}
+      onTouchStart={(e) => { setDragStart(e.touches[0]!.clientX); setBaseOffset(offset); }}
+      onTouchMove={(e) => { if (dragStart !== null) setOffset(baseOffset + (e.touches[0]!.clientX - dragStart)); }}
       onTouchEnd={() => setDragStart(null)}>
       <img src={src} alt="360°" className="h-full max-w-none select-none" style={{ transform: `translateX(${offset}px)` }} draggable={false} />
       <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-background/80 rounded-full px-3 py-1 text-xs text-muted-foreground flex items-center gap-1">
@@ -149,7 +149,7 @@ export default function C2CListingDetail() {
   const { data: sellerReviews } = useC2CSellerReviews(listing?.seller_id);
   const { data: sellerProfile } = useSellerProfile(listing?.seller_id);
   const { data: relatedListings = [] } = useRelatedListings(listing);
-  const { data: categoryName } = useCategoryName(listing?.category_id);
+  const { data: categoryName } = useCategoryName(listing?.category_id!);
   const { data: favoriteIds = [] } = useC2CFavorites(workspaceId);
   const toggleFavorite = useToggleC2CFavorite(workspaceId);
 
@@ -196,7 +196,7 @@ export default function C2CListingDetail() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-card/95 backdrop-blur-md border-b shadow-sm">
+      <header className="sticky top-0 z-40 bg-card/95 backdrop-blur-md border-b shadow-xs">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard/c2c")} className="shrink-0">
@@ -253,7 +253,7 @@ export default function C2CListingDetail() {
                     {listing.photos && listing.photos.length > 1 && (
                       <div className="flex gap-2 overflow-x-auto">
                         {listing.photos.map((photo, i) => (
-                          <button key={i} onClick={() => setSelectedPhoto(i)} className={`w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 border-2 ${i === selectedPhoto ? "border-primary" : "border-transparent"}`}>
+                          <button key={i} onClick={() => setSelectedPhoto(i)} className={`w-16 h-16 rounded-lg overflow-hidden shrink-0 border-2 ${i === selectedPhoto ? "border-primary" : "border-transparent"}`}>
                             <img src={photo} alt="" className="w-full h-full object-cover" />
                           </button>
                         ))}
@@ -264,7 +264,7 @@ export default function C2CListingDetail() {
                     {photos360.length > 1 ? (
                       <div className="aspect-square rounded-xl overflow-hidden bg-muted"><SpinViewer images={photos360} /></div>
                     ) : photos360.length === 1 ? (
-                      <div className="aspect-video rounded-xl overflow-hidden bg-muted"><PanoramaViewer src={photos360[0]} /></div>
+                      <div className="aspect-video rounded-xl overflow-hidden bg-muted"><PanoramaViewer src={photos360[0]!} /></div>
                     ) : null}
                   </TabsContent>
                   <TabsContent value="video" className="mt-3">
@@ -287,7 +287,7 @@ export default function C2CListingDetail() {
                   {listing.photos && listing.photos.length > 1 && (
                     <div className="flex gap-2 overflow-x-auto">
                       {listing.photos.map((photo, i) => (
-                        <button key={i} onClick={() => setSelectedPhoto(i)} className={`w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 border-2 ${i === selectedPhoto ? "border-primary" : "border-transparent"}`}>
+                        <button key={i} onClick={() => setSelectedPhoto(i)} className={`w-16 h-16 rounded-lg overflow-hidden shrink-0 border-2 ${i === selectedPhoto ? "border-primary" : "border-transparent"}`}>
                           <img src={photo} alt="" className="w-full h-full object-cover" />
                         </button>
                       ))}

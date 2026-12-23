@@ -93,11 +93,11 @@ export function useDeleteEbookCta() {
 export async function trackCtaEvent(params: {
   ebook_id: string;
   cta_id: string;
-  view_id?: string;
+  view_id?: string | undefined;
   workspace_id: string;
-  chapter_id?: string;
+  chapter_id?: string | undefined;
   event_type: "cta_impression" | "cta_click" | "cta_conversion";
-  contact_id?: string;
+  contact_id?: string | undefined;
 }) {
   await (supabase as any).from("ebook_cta_events").insert({
     ebook_id: params.ebook_id,

@@ -252,7 +252,7 @@ function RecommendationCard({ rec, onApply, onDismiss, isApplying }: {
             <div className="flex items-center gap-4 mt-2">
               <span className="text-xs text-muted-foreground flex items-center gap-1">
                 <Clock className="h-3 w-3" />
-                {format(new Date(rec.created_at), "d MMM yyyy", { locale: pt })}
+                {format(new Date(rec.created_at), "d MMM yyyy, HH:mm", { locale: pt })}
               </span>
               {rec.impact_estimate > 0 && (
                 <span className="text-xs text-green-600 flex items-center gap-1">

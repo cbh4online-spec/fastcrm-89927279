@@ -28,7 +28,7 @@ interface InlineEditableTableCellProps {
   columnId: string;
   entity: Record<string, any>;
   entityType: "contact" | "lead" | "company";
-  onUpdate?: (entityId: string, field: string, value: unknown) => void;
+  onUpdate?: ((entityId: string, field: string, value: unknown) => void) | undefined;
 }
 
 export function InlineEditableTableCell({ columnId, entity, entityType, onUpdate }: InlineEditableTableCellProps) {
@@ -71,7 +71,7 @@ export function InlineEditableTableCell({ columnId, entity, entityType, onUpdate
     const fieldKey = getFieldKey();
     const currentVal = String(getCurrentValue());
     if (draft !== currentVal) {
-      onUpdate?.(entity.id, fieldKey, draft || null);
+      onUpdate?.(entity["id"], fieldKey, draft || null);
     }
   };
 
@@ -95,7 +95,7 @@ export function InlineEditableTableCell({ columnId, entity, entityType, onUpdate
             setDraft(v);
             setEditing(false);
             const fieldKey = getFieldKey();
-            onUpdate?.(entity.id, fieldKey, v || null);
+            onUpdate?.(entity["id"], fieldKey, v || null);
           }}
           open={true}
           onOpenChange={(open) => { if (!open) cancel(); }}
@@ -136,7 +136,7 @@ export function InlineEditableTableCell({ columnId, entity, entityType, onUpdate
 
   return (
     <div
-      className="group/cell cursor-pointer inline-flex items-center gap-1 rounded px-1 -mx-1 hover:bg-muted/60 transition-colors min-h-[28px]"
+      className="group/cell cursor-pointer inline-flex items-center gap-1 rounded-xs px-1 -mx-1 hover:bg-muted/60 transition-colors min-h-[28px]"
       onClick={startEdit}
       title="Clique para editar"
     >

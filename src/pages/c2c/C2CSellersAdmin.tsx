@@ -96,8 +96,8 @@ function SellerDetailDialog({
           <DialogTitle className="flex items-center gap-2">
             {seller.display_name}
             {seller.is_verified && <ShieldCheck className="h-4 w-4 text-primary" />}
-            <Badge variant={STATUS_CONFIG[seller.status].variant} className="ml-2">
-              {STATUS_CONFIG[seller.status].label}
+            <Badge variant={STATUS_CONFIG[seller.status]!.variant} className="ml-2">
+              {STATUS_CONFIG[seller.status]!.label}
             </Badge>
           </DialogTitle>
         </DialogHeader>
@@ -248,7 +248,7 @@ function SellerDetailDialog({
                 {listings.map((l) => (
                   <div key={l.id} className="flex items-center gap-3 border rounded-lg p-2">
                     {l.photos?.[0] && (
-                      <img src={l.photos[0]} alt="" className="h-12 w-12 rounded object-cover" />
+                      <img src={l.photos[0]} alt="" className="h-12 w-12 rounded-xs object-cover" />
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{l.title}</p>
@@ -288,7 +288,7 @@ function SellerDetailDialog({
                     <div>
                       <p>{c.sale_amount.toFixed(2)}€</p>
                       <p className="text-xs text-muted-foreground">
-                        {format(new Date(c.created_at), "dd MMM yyyy", { locale: pt })}
+                        {format(new Date(c.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                       </p>
                     </div>
                     <div className="text-right">
@@ -316,7 +316,7 @@ function SellerDetailDialog({
                         <Star key={i} className={`h-3 w-3 ${i < r.rating ? "text-yellow-500 fill-yellow-500" : "text-muted-foreground/30"}`} />
                       ))}
                       <span className="text-xs text-muted-foreground ml-2">
-                        {format(new Date(r.created_at), "dd MMM yyyy", { locale: pt })}
+                        {format(new Date(r.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                       </span>
                     </div>
                     {r.comment && <p className="text-sm">{r.comment}</p>}
@@ -355,7 +355,7 @@ function SellerDetailDialog({
                   <div key={n.id} className="border rounded-lg p-2 text-sm">
                     <p>{n.note}</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {format(new Date(n.created_at), "dd MMM yyyy HH:mm", { locale: pt })}
+                      {format(new Date(n.created_at!), "dd MMM yyyy HH:mm", { locale: pt })}
                     </p>
                   </div>
                 ))}
@@ -368,7 +368,7 @@ function SellerDetailDialog({
   );
 }
 
-function Field({ label, value, icon, className }: { label: string; value?: string | null; icon?: React.ReactNode; className?: string }) {
+function Field({ label, value, icon, className }: { label: string; value?: string | null | undefined; icon?: React.ReactNode | undefined; className?: string | undefined }) {
   if (!value) return null;
   return (
     <div className={className}>
@@ -405,7 +405,7 @@ function SellerMobileCard({
           <div className="flex items-center gap-2 flex-wrap">
             <p className="font-medium text-sm truncate">{seller.display_name}</p>
             {seller.is_verified && <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />}
-            <Badge variant={sc.variant} className="text-[10px] shrink-0">{sc.label}</Badge>
+            <Badge variant={sc!.variant} className="text-[10px] shrink-0">{sc!.label}</Badge>
           </div>
           {seller.location && (
             <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
@@ -805,7 +805,7 @@ export default function C2CSellersAdmin() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={sc.variant}>{sc.label}</Badge>
+                          <Badge variant={sc!.variant}>{sc!.label}</Badge>
                         </TableCell>
                         <TableCell className="font-medium">{seller.total_sales}</TableCell>
                         <TableCell className="font-medium">{Number(seller.total_revenue).toFixed(2)}€</TableCell>
@@ -818,7 +818,7 @@ export default function C2CSellersAdmin() {
                           )}
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
-                          {format(new Date(seller.created_at), "dd MMM yyyy", { locale: pt })}
+                          {format(new Date(seller.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center gap-1 justify-end">

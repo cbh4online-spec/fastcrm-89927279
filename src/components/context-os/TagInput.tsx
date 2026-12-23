@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 interface TagInputProps {
   values: string[];
   onChange: (values: string[]) => void;
-  placeholder?: string;
+  placeholder?: string | undefined;
 }
 
 export function TagInput({ values, onChange, placeholder }: TagInputProps) {

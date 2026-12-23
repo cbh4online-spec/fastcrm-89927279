@@ -70,8 +70,8 @@ export async function resolveTarget(
 
 export interface SendParams extends TargetInput {
   workspace_id: string;
-  purpose?: McpWhatsAppPurpose;
-  idempotency_key?: string;
+  purpose?: McpWhatsAppPurpose | undefined;
+  idempotency_key?: string | undefined;
 }
 
 async function guardSend(
@@ -109,9 +109,9 @@ export async function sendWhatsApp(
   tool: string,
   params: SendParams & {
     messageType: "text" | "image" | "video";
-    text?: string;
-    mediaUrl?: string;
-    delayMessage?: number;
+    text?: string | undefined;
+    mediaUrl?: string | undefined;
+    delayMessage?: number | undefined;
   },
 ): Promise<SendOutcome> {
   const workspaceId = params.workspace_id;
@@ -191,7 +191,7 @@ export async function sendWhatsApp(
 
 export async function getWhatsAppConversation(
   gateway: WhatsAppMcpGateway,
-  params: TargetInput & { workspace_id: string; limit?: number },
+  params: TargetInput & { workspace_id: string; limit?: number | undefined },
 ) {
   const workspaceId = params.workspace_id;
   await authorize(gateway, workspaceId, MCP_WHATSAPP_READ_CAPABILITY);

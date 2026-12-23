@@ -7,7 +7,7 @@ import { useCompanyOrderNotes } from "@/hooks/useCompanyOrderNotes";
 import { orderNoteStatusConfig } from "@/types/order-note";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 interface CompanyOrderNotesSectionProps {
   companyId: string;
@@ -151,7 +151,7 @@ export function CompanyOrderNotesSection({ companyId }: CompanyOrderNotesSection
                     </span>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <span>
-                        {order.created_at && format(new Date(order.created_at), "d 'de' MMMM, yyyy", { locale: pt })}
+                        {order.created_at && format(new Date(order.created_at), "d 'de' MMMM, yyyy 'às' HH:mm", { locale: pt })}
                       </span>
                       {order.client_user && (
                         <>

@@ -5,7 +5,7 @@ import { openWhatsAppChat } from "@/lib/whatsapp/openWhatsAppChat";
  * Os canais assistidos abrem a composição nativa; o adaptador Zapi tem guardas próprios.
  */
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   ShieldCheck, AlertTriangle, Mail, MessageCircle, Share2, Copy, ExternalLink,
   CheckCircle2, XCircle, Lock, History, Settings2, Loader2,
@@ -62,15 +62,15 @@ function localDateTime(value?: string | null): string {
 export interface OutreachOneToOneSectionProps {
   entityType: OutreachEntityType;
   entityId: string;
-  entityName?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  companyId?: string | null;
-  companyName?: string | null;
+  entityName?: string | null | undefined;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  companyId?: string | null | undefined;
+  companyName?: string | null | undefined;
   /** Contexto real já existente na ficha (nunca inventado). */
-  companyContextText?: string | null;
-  socialUrls?: Array<{ label: string; url: string }>;
-  className?: string;
+  companyContextText?: string | null | undefined;
+  socialUrls?: Array<{ label: string; url: string }> | undefined;
+  className?: string | undefined;
 }
 
 const EVENT_LABELS: Record<string, string> = {
@@ -604,7 +604,7 @@ function LimitsForm({
   limits: { daily_limit: number; per_company_limit: number; cooldown_days: number };
   onSave: (scope: "workspace" | "user", values: { daily_limit: number; per_company_limit: number; cooldown_days: number }) => void;
   saving: boolean;
-  usage?: { todayCount: number; companyCount: number; lastContactAt: string | null };
+  usage?: { todayCount: number; companyCount: number; lastContactAt: string | null } | undefined;
 }) {
   const [daily, setDaily] = useState(limits.daily_limit);
   const [perCompany, setPerCompany] = useState(limits.per_company_limit);

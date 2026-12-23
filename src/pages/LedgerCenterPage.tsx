@@ -217,7 +217,7 @@ export default function LedgerCenterPage() {
                         {chain.event_count} eventos · {chain.started_at ? formatDistanceToNow(new Date(chain.started_at), { addSuffix: true, locale: pt }) : "—"}
                       </p>
                     </div>
-                    <ArrowRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                    <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
                   </button>
                 ))}
               </div>
@@ -254,7 +254,7 @@ export default function LedgerCenterPage() {
                   <p className="text-xs font-medium">{chainDetail.chain.title}</p>
                   <p className="text-[10px] text-muted-foreground font-mono">corr: {chainDetail.chain.correlation_id}</p>
                   {chainDetail.chain.outcome_summary && (
-                    <div className="bg-green-500/10 border border-green-500/20 rounded p-2 mt-2">
+                    <div className="bg-green-500/10 border border-green-500/20 rounded-xs p-2 mt-2">
                       <p className="text-xs font-medium text-green-600">Outcome: {chainDetail.chain.outcome_summary}</p>
                       {chainDetail.chain.outcome_value && (
                         <p className="text-xs text-green-600/80">
@@ -278,7 +278,7 @@ export default function LedgerCenterPage() {
                       <div key={link.id} className="relative flex gap-3">
                         {/* Connector line */}
                         <div className="flex flex-col items-center">
-                          <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
+                          <div className="w-2 h-2 rounded-full bg-primary mt-2 shrink-0" />
                           {idx < chainDetail.links.length - 1 && (
                             <div className="w-px flex-1 bg-border min-h-[24px]" />
                           )}

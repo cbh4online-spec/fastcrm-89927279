@@ -175,14 +175,14 @@ export default function AgentOperationsPage() {
                 ) : (
                   <div className="divide-y divide-border">
                     {workItems.map((wi) => {
-                      const cfg = STATUS_CONFIG[wi.status] || STATUS_CONFIG.pending;
+                      const cfg = (STATUS_CONFIG[wi.status] || STATUS_CONFIG["pending"])!;
                       return (
                         <div key={wi.id} className="px-4 py-3 flex items-center gap-4">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <Badge variant={cfg.variant} className="text-[10px] gap-1">
+                              <Badge variant={cfg!.variant} className="text-[10px] gap-1">
                                 <cfg.icon className="w-3 h-3" />
-                                {cfg.label}
+                                {cfg!.label}
                               </Badge>
                               <Badge variant="outline" className="text-[10px]">
                                 {WORK_TYPE_LABELS[wi.work_type] || wi.work_type}
@@ -220,14 +220,14 @@ export default function AgentOperationsPage() {
                 ) : (
                   <div className="divide-y divide-border">
                     {handoffs.map((h) => {
-                      const cfg = STATUS_CONFIG[h.status] || STATUS_CONFIG.pending;
+                      const cfg = (STATUS_CONFIG[h.status] || STATUS_CONFIG["pending"])!;
                       return (
                         <div key={h.id} className="px-4 py-3 flex items-center gap-4">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <Badge variant={cfg.variant} className="text-[10px] gap-1">
+                              <Badge variant={cfg!.variant} className="text-[10px] gap-1">
                                 <cfg.icon className="w-3 h-3" />
-                                {cfg.label}
+                                {cfg!.label}
                               </Badge>
                               {h.trigger_type && (
                                 <Badge variant="outline" className="text-[10px]">{h.trigger_type}</Badge>

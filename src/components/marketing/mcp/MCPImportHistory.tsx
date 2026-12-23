@@ -99,9 +99,9 @@ export function MCPImportHistory({ workspaceId }: MCPImportHistoryProps) {
           <ScrollArea className="max-h-[350px]">
             <div className="space-y-2">
               {imports.map((record) => {
-                const statusCfg = STATUS_CONFIG[record.status] || STATUS_CONFIG.pending;
-                const StatusIcon = statusCfg.icon;
-                const meta = record.normalized_payload_json?.metadata as Record<string, number> | undefined;
+                const statusCfg = STATUS_CONFIG[record.status] || STATUS_CONFIG["pending"];
+                const StatusIcon = statusCfg!.icon;
+                const meta = record.normalized_payload_json?.["metadata"] as Record<string, number> | undefined;
 
                 return (
                   <div
@@ -127,7 +127,7 @@ export function MCPImportHistory({ workspaceId }: MCPImportHistoryProps) {
                           </p>
                           {meta && record.status === "completed" && (
                             <p className="text-xs text-muted-foreground">
-                              · {meta.section_count ?? 0} secções · {meta.component_count ?? 0} componentes
+                              · {meta["section_count"] ?? 0} secções · {meta["component_count"] ?? 0} componentes
                             </p>
                           )}
                         </div>
@@ -137,10 +137,10 @@ export function MCPImportHistory({ workspaceId }: MCPImportHistoryProps) {
                     <div className="flex items-center gap-1 shrink-0">
                       <Badge
                         variant="secondary"
-                        className={`${statusCfg.color} bg-transparent border-0`}
+                        className={`${statusCfg!.color} bg-transparent border-0`}
                       >
                         <StatusIcon className={`h-3 w-3 mr-1 ${record.status === "processing" ? "animate-spin" : ""}`} />
-                        {statusCfg.label}
+                        {statusCfg!.label}
                       </Badge>
                       {record.status === "completed" && (
                         <>

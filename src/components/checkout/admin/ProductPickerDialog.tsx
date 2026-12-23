@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,7 +43,7 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelect: (product: CatalogProduct) => void;
-  title?: string;
+  title?: string | undefined;
 }
 
 export function ProductPickerDialog({ open, onOpenChange, onSelect, title = "Escolher produto do catálogo" }: Props) {
@@ -64,7 +65,7 @@ export function ProductPickerDialog({ open, onOpenChange, onSelect, title = "Esc
         .eq("workspace_id", currentWorkspace!.id)
         .order("name")
         .limit(30);
-      if (debounced) q = q.or(`name.ilike.%${debounced}%,sku.ilike.%${debounced}%`);
+      if (debounced) q = q.or(`name.ilike.%${sanitizeIlikeTerm(debounced)}%,sku.ilike.%${sanitizeIlikeTerm(debounced)}%`);
       const { data, error } = await q;
       if (error) throw error;
       return (data ?? []).map((p: any) => ({
@@ -120,7 +121,7 @@ export function ProductPickerDialog({ open, onOpenChange, onSelect, title = "Esc
               key={product.id}
               type="button"
               onClick={() => { onSelect(product); onOpenChange(false); }}
-              className="flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-3 text-left transition-colors hover:border-border hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-3 text-left transition-colors hover:border-border hover:bg-muted/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
                 {product.image_url

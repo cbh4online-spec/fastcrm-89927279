@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -99,7 +100,7 @@ function EventMapContent() {
 function CatalogTab({ registry, isLoading, search, setSearch }: { registry: any[]; isLoading: boolean; search: string; setSearch: (s: string) => void }) {
   const grouped = useMemo((): Record<string, any[]> => {
     const filtered = registry.filter((e: any) =>
-      !search || e.event_name.toLowerCase().includes(search.toLowerCase()) || e.description?.toLowerCase().includes(search.toLowerCase())
+      !search || e.event_name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) || e.description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
     );
     return filtered.reduce((acc: Record<string, any[]>, e: any) => {
       (acc[e.domain] ??= []).push(e);
@@ -164,7 +165,7 @@ function CatalogTab({ registry, isLoading, search, setSearch }: { registry: any[
 
 function LiveTab({ events, isLoading, search, setSearch }: { events: any[]; isLoading: boolean; search: string; setSearch: (s: string) => void }) {
   const filtered = events.filter(e =>
-    !search || (e.event_name ?? e.type ?? "").toLowerCase().includes(search.toLowerCase())
+    !search || (e.event_name ?? e.type ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   if (isLoading) return <LoadingSkeleton />;

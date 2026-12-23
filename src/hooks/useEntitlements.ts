@@ -33,7 +33,7 @@ export function useProductEntitlements(productId: string | undefined) {
 }
 
 // Fetch entitlements for a contact/company
-export function useClientEntitlements(params: { contactId?: string; companyId?: string }) {
+export function useClientEntitlements(params: { contactId?: string | undefined; companyId?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({
@@ -76,15 +76,15 @@ export function useCreateEntitlement() {
   return useMutation({
     mutationFn: async (input: {
       productId: string;
-      contactId?: string;
-      companyId?: string;
-      leadId?: string;
-      opportunityId?: string;
-      proposalId?: string;
+      contactId?: string | undefined;
+      companyId?: string | undefined;
+      leadId?: string | undefined;
+      opportunityId?: string | undefined;
+      proposalId?: string | undefined;
       totalUnits: number;
-      unitName?: string;
-      expiryDate?: string;
-      notes?: string;
+      unitName?: string | undefined;
+      expiryDate?: string | undefined;
+      notes?: string | undefined;
     }) => {
       if (!currentWorkspace?.id || !user?.id) {
         throw new Error("Workspace ou utilizador não encontrado");
@@ -105,7 +105,7 @@ export function useCreateEntitlement() {
           expiry_date: input.expiryDate,
           notes: input.notes,
           created_by: user.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -130,21 +130,21 @@ export function useUpdateEntitlement() {
   return useMutation({
     mutationFn: async (input: {
       id: string;
-      status?: EntitlementStatus;
-      notes?: string;
-      expiryDate?: string | null;
+      status?: EntitlementStatus | undefined;
+      notes?: string | undefined;
+      expiryDate?: string | null | undefined;
     }) => {
       const updateData: Record<string, any> = {
         updated_at: new Date().toISOString(),
       };
 
-      if (input.status !== undefined) updateData.status = input.status;
-      if (input.notes !== undefined) updateData.notes = input.notes;
-      if (input.expiryDate !== undefined) updateData.expiry_date = input.expiryDate;
+      if (input.status !== undefined) updateData["status"] = input.status;
+      if (input.notes !== undefined) updateData["notes"] = input.notes;
+      if (input.expiryDate !== undefined) updateData["expiry_date"] = input.expiryDate;
 
       const { data, error } = await supabase
         .from("client_entitlements")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", input.id)
         .select()
         .single();
@@ -195,9 +195,9 @@ export function useRegisterConsumption() {
   return useMutation({
     mutationFn: async (input: {
       entitlementId: string;
-      unitsConsumed?: number;
-      sessionDate?: string;
-      notes?: string;
+      unitsConsumed?: number | undefined;
+      sessionDate?: string | undefined;
+      notes?: string | undefined;
     }) => {
       if (!currentWorkspace?.id || !user?.id) {
         throw new Error("Workspace ou utilizador não encontrado");
@@ -212,7 +212,7 @@ export function useRegisterConsumption() {
           session_date: input.sessionDate || new Date().toISOString(),
           notes: input.notes,
           performed_by: user.id,
-        })
+        } as never)
         .select()
         .single();
 

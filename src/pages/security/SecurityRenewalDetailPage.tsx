@@ -1,5 +1,5 @@
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { useSecurityRenewal, useRenewalActivities, useSecurityRenewals } from "@/hooks/security/useSecurityRenewals";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

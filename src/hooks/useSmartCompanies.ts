@@ -1,3 +1,4 @@
+import { applySearchNormWords, resolveSearchNormWords } from "@/lib/search/searchNorm";
 import { fetchAllPaged } from "@/lib/contacts/fetchAllPaged";
 import { buildCompanySearchOr } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
@@ -60,15 +61,15 @@ export interface SmartCompany {
 }
 
 export interface SmartCompaniesFilters {
-  search?: string;
-  temperature?: EntityTemperature | "all";
-  industry?: string | "all";
-  smartFilter?: SmartFilterType;
-  companyType?: CompanyType | "all";
-  sortBy?: string;
-  page?: number;
-  pageSize?: number;
-  archiveState?: "active" | "archived" | "all";
+  search?: string | undefined;
+  temperature?: EntityTemperature | "all" | undefined;
+  industry?: string | "all" | undefined;
+  smartFilter?: SmartFilterType | undefined;
+  companyType?: CompanyType | "all" | undefined;
+  sortBy?: string | undefined;
+  page?: number | undefined;
+  pageSize?: number | undefined;
+  archiveState?: "active" | "archived" | "all" | undefined;
 }
 
 export interface CompaniesKPIs {
@@ -134,6 +135,7 @@ export function useSmartCompanies(filters?: SmartCompaniesFilters): ReturnType<t
         default: sortColumn = "company_score"; sortAscending = false;
       }
 
+      const normWords = filters?.search ? await resolveSearchNormWords(workspaceClient, "companies", filters.search) : null;
       const buildQuery = () => {
       let query = workspaceClient
         .from("companies")
@@ -155,7 +157,8 @@ export function useSmartCompanies(filters?: SmartCompaniesFilters): ReturnType<t
         query = query.eq("ai_company_type", filters.companyType);
       }
       if (filters?.search) {
-        { const or = buildCompanySearchOr(filters.search); if (or) query = query.or(or); }
+        if (normWords) query = applySearchNormWords(query, normWords);
+        else { const or = buildCompanySearchOr(filters.search); if (or) query = query.or(or); }
       }
 
       // Smart filters at SQL level

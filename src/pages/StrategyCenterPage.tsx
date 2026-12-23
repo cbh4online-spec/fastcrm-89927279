@@ -203,7 +203,7 @@ export default function StrategyCenterPage() {
                     </div>
                     {h.description && <p className="text-xs text-muted-foreground">{h.description}</p>}
                     {h.rationale && (
-                      <div className="bg-muted/50 rounded p-2">
+                      <div className="bg-muted/50 rounded-xs p-2">
                         <p className="text-xs text-muted-foreground"><strong>Rationale:</strong> {h.rationale}</p>
                       </div>
                     )}
@@ -240,7 +240,7 @@ export default function StrategyCenterPage() {
                         </div>
                         {r.description && <p className="text-xs text-muted-foreground">{r.description}</p>}
                         {r.rationale && (
-                          <p className="text-xs text-muted-foreground bg-muted/50 p-2 rounded mt-1">
+                          <p className="text-xs text-muted-foreground bg-muted/50 p-2 rounded-xs mt-1">
                             <strong>Porquê:</strong> {r.rationale}
                           </p>
                         )}
@@ -303,7 +303,7 @@ export default function StrategyCenterPage() {
                       <div>
                         <p className="text-sm font-medium">{h.strategic_focus || "—"}</p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(h.created_at).toLocaleDateString("pt-PT")} · {growthModeLabels[h.growth_mode] ?? h.growth_mode}
+                          {new Date(h.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })} · {growthModeLabels[h.growth_mode] ?? h.growth_mode}
                         </p>
                       </div>
                     </div>

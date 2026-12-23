@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -118,7 +118,7 @@ export default function GlobalLivesDiscovery() {
           </div>
 
           {/* Filters */}
-          <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {(
               [
                 { key: "all", label: "Todos", icon: Video },
@@ -262,7 +262,7 @@ function SectionTitle({
   icon: React.ReactNode;
   title: string;
   count: number;
-  accent?: boolean;
+  accent?: boolean | undefined;
 }) {
   return (
     <div className="flex items-center gap-2 mb-4">
@@ -300,7 +300,7 @@ function LiveGrid({
   cols = 3,
 }: {
   children: React.ReactNode;
-  cols?: number;
+  cols?: number | undefined;
 }) {
   return (
     <div
@@ -377,7 +377,7 @@ function LiveCard({
         {/* Viewer count */}
         <div className="absolute bottom-3 right-3">
           <Badge
-            className="border-0 gap-1 text-xs text-white backdrop-blur-sm"
+            className="border-0 gap-1 text-xs text-white backdrop-blur-xs"
             style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
           >
             <Eye className="h-3 w-3" />
@@ -398,7 +398,7 @@ function LiveCard({
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
           <Avatar
-            className="h-9 w-9 flex-shrink-0 ring-2 ring-emerald-500/30"
+            className="h-9 w-9 shrink-0 ring-2 ring-emerald-500/30"
           >
             {live.seller_avatar && <AvatarImage src={live.seller_avatar} />}
             <AvatarFallback
@@ -408,7 +408,7 @@ function LiveCard({
                 color: "#00C896",
               }}
             >
-              {(live.seller_name || "V")[0].toUpperCase()}
+              {(live.seller_name || "V")[0]!.toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
@@ -466,7 +466,7 @@ function ScheduledRow({
     >
       {/* Date block */}
       <div
-        className="flex-shrink-0 text-center rounded-lg px-3 py-2"
+        className="shrink-0 text-center rounded-lg px-3 py-2"
         style={{ backgroundColor: "rgba(0,200,150,0.08)" }}
       >
         <div className="text-lg font-bold" style={{ color: "#00C896" }}>
@@ -504,7 +504,7 @@ function ScheduledRow({
       <Button
         size="sm"
         variant="ghost"
-        className="flex-shrink-0 gap-1.5 text-xs text-white/40 hover:text-white hover:bg-white/5"
+        className="shrink-0 gap-1.5 text-xs text-white/40 hover:text-white hover:bg-white/5"
         onClick={(e) => {
           e.stopPropagation();
           toast.info("Funcionalidade de lembrete em breve!");
@@ -627,7 +627,7 @@ function EmptyState({
   icon: React.ReactNode;
   title: string;
   subtitle: string;
-  large?: boolean;
+  large?: boolean | undefined;
 }) {
   return (
     <motion.div

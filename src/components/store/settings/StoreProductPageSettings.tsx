@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { IXCard } from "@/components/entity/ix/IXCard";
@@ -19,6 +19,8 @@ import {
   DEFAULT_PRODUCT_PAGE_CONFIG,
   type ProductPageConfig,
 } from "@/lib/store/productPageConfig";
+import { parseQuoteAboveAmount } from "@/lib/store/purchaseRules";
+import { StoreAvailabilityDefaultCard, StorePromoPopupCard } from "./StoreConfigCards";
 
 const sb = supabase as any;
 
@@ -32,9 +34,9 @@ function ToggleRow({
 }: {
   id: string;
   label: string;
-  hint?: string;
+  hint?: string | undefined;
   checked: boolean;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   onChange: (v: boolean) => void;
 }) {
   return (
@@ -190,6 +192,42 @@ export function StoreProductPageSettings() {
         </div>
       </IXCard>
 
+      <StoreAvailabilityDefaultCard
+        workspaceId={wsId}
+        value={form.availability_default}
+        leadTimes={form.lead_times}
+        onChange={(v) => set("availability_default", v)}
+        onLeadTimesChange={(v) => set("lead_times", v)}
+      />
+
+      <IXCard
+        title="Compra por proposta"
+        description="A partir deste preço, a ficha mostra «Pedir proposta» em vez de «Adicionar ao carrinho». Deixe vazio para vender sempre pelo carrinho."
+      >
+        <div className="py-3">
+          <Label htmlFor="quote-above-amount" className="text-xs text-muted-foreground">
+            Pedir proposta a partir de (€)
+          </Label>
+          <Input
+            id="quote-above-amount"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="0.01"
+            placeholder="Sem limite"
+            value={form.quote_above_amount ?? ""}
+            onChange={(e) => set("quote_above_amount", parseQuoteAboveAmount(e.target.value))}
+            className="mt-1 max-w-48"
+          />
+        </div>
+      </IXCard>
+
+      <StorePromoPopupCard
+        workspaceId={wsId}
+        value={form.exit_popup}
+        onChange={(v) => set("exit_popup", v)}
+      />
+
       <IXCard title="Blocos da ficha" description="Ativar ou desativar secções da ficha de produto pública.">
         <ToggleRow
           id="purchase-modes"
@@ -222,7 +260,8 @@ export function StoreProductPageSettings() {
         />
         <ToggleRow
           id="bundles"
-          label="Packs"
+          label="Packs e «Frequentemente comprados juntos»"
+          hint="Desligar esconde os conjuntos na loja online. Não apaga packs, produtos nem encomendas."
           checked={form.bundles_enabled}
           onChange={(v) => set("bundles_enabled", v)}
         />

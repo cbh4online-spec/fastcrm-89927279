@@ -6,9 +6,9 @@ interface LifecycleNodeData {
   count: number;
   icon: string;
   color: string;
-  avgDays?: number | null;
-  isFirst?: boolean;
-  isLast?: boolean;
+  avgDays?: number | null | undefined;
+  isFirst?: boolean | undefined;
+  isLast?: boolean | undefined;
 }
 
 function LifecycleStageNodeComponent({ data }: NodeProps) {

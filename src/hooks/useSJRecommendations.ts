@@ -77,22 +77,22 @@ export function useSJRecommendations(profileId?: string) {
     }: { 
       recommendationId: string; 
       status: RecommendationStatus;
-      dismissReason?: DismissReason;
+      dismissReason?: DismissReason | undefined;
     }) => {
       const updates: Record<string, unknown> = { status };
       
       if (status === "dismissed") {
-        updates.dismissed_at = new Date().toISOString();
-        if (dismissReason) updates.dismissed_reason = dismissReason;
+        updates["dismissed_at"] = new Date().toISOString();
+        if (dismissReason) updates["dismissed_reason"] = dismissReason;
       } else if (status === "contacted") {
-        updates.contacted_at = new Date().toISOString();
+        updates["contacted_at"] = new Date().toISOString();
       } else if (status === "converted") {
-        updates.converted_at = new Date().toISOString();
+        updates["converted_at"] = new Date().toISOString();
       }
 
       const { error } = await supabase
         .from("sj_course_recommendations")
-        .update(updates)
+        .update(updates as never)
         .eq("id", recommendationId);
 
       if (error) throw error;

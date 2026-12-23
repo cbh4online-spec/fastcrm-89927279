@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useBots, type Bot as BotType } from "@/hooks/useBots";
@@ -17,7 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Bot, Plus, Search, Users, Zap, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AIEmployeesPage() {
@@ -53,8 +54,8 @@ export default function AIEmployeesPage() {
   };
 
   const filtered = bots.filter(b =>
-    b.name.toLowerCase().includes(search.toLowerCase()) ||
-    (b.description || "").toLowerCase().includes(search.toLowerCase())
+    b.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+    (b.description || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   return (

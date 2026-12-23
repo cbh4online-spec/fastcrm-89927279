@@ -30,7 +30,7 @@ interface AIEmailAssistPanelProps {
   subject: string;
   onApplyBody: (text: string) => void;
   onApplySubject: (text: string) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 const MODIFY_ACTIONS: { action: ModifyAction; label: string; icon: React.ReactNode }[] = [

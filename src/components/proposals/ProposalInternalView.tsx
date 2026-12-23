@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
+import { ComposeEmailDialog } from "@/components/email";
+import { getProposalEmailRecipient } from "@/lib/proposals/emailRecipient";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -54,26 +56,27 @@ import {
   TableFooter,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { proposalTotals, proposalTaxRate } from "@/lib/pricing/proposalPricing";
 
 interface ProposalInternalViewProps {
   proposal: Proposal;
   items?: (PreviewItem & {
-    is_enabled?: boolean;
-    cost_snapshot?: number | null;
-    operational_cost_snapshot?: number | null;
-    product_id?: string | null;
-    product_status?: string | null;
-    sku?: string | null;
-  })[];
-  onItemToggle?: (itemId: string, enabled: boolean) => void;
-  onQuantityChange?: (itemId: string, quantity: number) => void;
-  onPriceChange?: (itemId: string, price: number) => void;
-  onNameChange?: (itemId: string, name: string) => void;
-  onDescriptionChange?: (itemId: string, description: string) => void;
-  onDiscountChange?: (itemId: string, discount: number | undefined) => void;
-  onCostsRefreshed?: () => void;
-  onAccept?: () => void;
-  onRequestChange?: () => void;
+    is_enabled?: boolean | undefined;
+    cost_snapshot?: number | null | undefined;
+    operational_cost_snapshot?: number | null | undefined;
+    product_id?: string | null | undefined;
+    product_status?: string | null | undefined;
+    sku?: string | null | undefined;
+  })[] | undefined;
+  onItemToggle?: ((itemId: string, enabled: boolean) => void) | undefined;
+  onQuantityChange?: ((itemId: string, quantity: number) => void) | undefined;
+  onPriceChange?: ((itemId: string, price: number) => void) | undefined;
+  onNameChange?: ((itemId: string, name: string) => void) | undefined;
+  onDescriptionChange?: ((itemId: string, description: string) => void) | undefined;
+  onDiscountChange?: ((itemId: string, discount: number | undefined) => void) | undefined;
+  onCostsRefreshed?: (() => void) | undefined;
+  onAccept?: (() => void) | undefined;
+  onRequestChange?: (() => void) | undefined;
 }
 
 function formatCurrency(value: number, currency: string = "EUR"): string {
@@ -97,7 +100,7 @@ function DiscountInput({
 }: {
   itemId: string;
   currentUnitPrice: number;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   onApplyPrice: (itemId: string, newPrice: number) => void;
 }) {
   const baselineRef = useRef<number>(currentUnitPrice);
@@ -162,7 +165,8 @@ export function ProposalInternalView({
   
   // Calculate totals only for enabled items
   const enabledItems = items.filter(item => item.is_enabled !== false);
-  const itemsTotal = enabledItems.reduce((sum, item) => sum + (item.unit_price * item.quantity), 0);
+  const totals = proposalTotals(enabledItems);
+  const itemsTotal = totals.subtotal;
   const disabledCount = items.length - enabledItems.length;
   
   // Calculate total cost and margin
@@ -175,9 +179,10 @@ export function ProposalInternalView({
   const marginPct = itemsTotal > 0 ? (totalMargin / itemsTotal) * 100 : 0;
 
   // VAT calculation (standard PT rate: 23%)
-  const VAT_RATE = 0.23;
-  const vatAmount = itemsTotal * VAT_RATE;
-  const totalWithVat = itemsTotal + vatAmount;
+  const taxRates = [...new Set(enabledItems.map(item => proposalTaxRate(item.product)))];
+  const vatLabel = taxRates.length === 1 ? `IVA (${taxRates[0]}%)` : "IVA";
+  const vatAmount = totals.vat;
+  const totalWithVat = totals.total;
 
   // Discounts applied (sum of positive differences between original price and current)
   const totalGrossBeforeDiscount = enabledItems.reduce((sum, item) => {
@@ -201,10 +206,10 @@ export function ProposalInternalView({
     }
   };
 
+  const [showEmailDialog, setShowEmailDialog] = useState(false);
+  const emailRecipient = getProposalEmailRecipient(proposal);
   const handleSendEmail = () => {
-    if (primaryEmail) {
-      window.open(`mailto:${primaryEmail}?subject=${encodeURIComponent(`Re: ${proposal.title}`)}`);
-    }
+    if (emailRecipient) setShowEmailDialog(true);
   };
 
   const hasClientCRM = !!(proposal.company?.id || proposal.contact?.id);
@@ -212,6 +217,14 @@ export function ProposalInternalView({
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
+      {emailRecipient && (
+        <ComposeEmailDialog
+          open={showEmailDialog}
+          onOpenChange={setShowEmailDialog}
+          recipient={emailRecipient}
+          defaultSubject={`Proposta: ${proposal.title}`}
+        />
+      )}
       {/* Quick Task Dialog - uses opportunity as the related entity */}
       {hasOpportunity && (
         <QuickTaskDialog
@@ -385,7 +398,7 @@ export function ProposalInternalView({
                 <TableHead>Item</TableHead>
                 <TableHead className="w-28">SKU</TableHead>
                 <TableHead className="w-20 text-center">Qtd.</TableHead>
-                <TableHead className="w-28 text-right">Preço</TableHead>
+                <TableHead className="w-28 text-right">Preço s/ IVA</TableHead>
                 <TableHead className="w-20 text-right">Desc.%</TableHead>
                 <TableHead className="w-24 text-right">Custo</TableHead>
                 <TableHead className="w-28 text-right">Margem</TableHead>
@@ -437,7 +450,7 @@ export function ProposalInternalView({
                                 href={`${getPublicBaseUrl()}/store/${currentWorkspace.slug}/product/${item.product_id}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-muted-foreground hover:text-primary flex-shrink-0"
+                                className="text-muted-foreground hover:text-primary shrink-0"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <ExternalLink className="h-3.5 w-3.5" />
@@ -557,7 +570,7 @@ export function ProposalInternalView({
               </TableRow>
               <TableRow>
                 <TableCell colSpan={8} className="text-right text-sm text-muted-foreground">
-                  IVA ({(VAT_RATE * 100).toFixed(0)}%)
+                  {vatLabel}
                 </TableCell>
                 <TableCell className="text-right text-sm font-medium">
                   {formatCurrency(vatAmount, proposal.currency)}

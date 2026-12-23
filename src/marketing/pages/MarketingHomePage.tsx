@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -6,12 +6,13 @@ import {
   Users, Mail, ShoppingBag, BarChart3,
 } from "lucide-react";
 import { PILLARS } from "@/marketing/data/modules";
-import { MARKETING_PLANS } from "@/marketing/data/pricingPlans";
+import { useMarketingPricing } from "@/marketing/hooks/useMarketingPricing";
 import { TESTIMONIALS, STATS, LOGOS } from "@/marketing/data/socialProof";
 import { Helmet } from "react-helmet-async";
 import { MarketingFaqSection } from "@/marketing/components/MarketingFaqSection";
 
 export default function MarketingHomePage() {
+  const { plans } = useMarketingPricing();
   return (
     <>
       <Helmet>
@@ -36,10 +37,10 @@ export default function MarketingHomePage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button size="lg" asChild className="gap-2">
-                <Link to="/contacto?tipo=demo">Pedir demo grátis <ArrowRight className="h-4 w-4" /></Link>
+                <Link to="/auth?plano=grow">Experimentar 14 dias grátis <ArrowRight className="h-4 w-4" /></Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
-                <Link to="/funcionalidades">Ver funcionalidades</Link>
+                <Link to="/contacto?tipo=demo">Pedir demo</Link>
               </Button>
             </div>
             <p className="text-xs text-muted-foreground mt-6">
@@ -209,7 +210,7 @@ export default function MarketingHomePage() {
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {MARKETING_PLANS.map((p) => (
+          {plans.map((p) => (
             <div
               key={p.slug}
               className={`rounded-2xl border p-6 ${p.highlight ? "border-primary bg-primary/5" : "border-border bg-card"}`}
@@ -219,12 +220,13 @@ export default function MarketingHomePage() {
               <div className="mb-1">
                 <span className="text-3xl font-bold">{p.price}</span>
               </div>
-              <p className="text-xs text-muted-foreground mb-4">{p.sub}</p>
+              <p className="text-xs text-muted-foreground mb-1">{p.sub}</p>
+              <p className="text-xs font-medium mb-4">{p.annualNote}</p>
               <p className="text-sm text-muted-foreground mb-4">{p.description}</p>
               <ul className="space-y-2 mb-6">
                 {p.features.slice(0, 5).map((f) => (
                   <li key={f} className="flex items-start gap-2 text-sm">
-                    <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                     <span>{f}</span>
                   </li>
                 ))}
@@ -255,14 +257,14 @@ export default function MarketingHomePage() {
             Comece hoje. Veja resultados em 30 dias.
           </h2>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Marque uma demo de 30 minutos. Mostramos como o FastCRM funciona com o seu caso real.
+            Experimente o Grow durante 14 dias, sem cartão. Prefere ver primeiro? Marque uma demo de 30 minutos.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button size="lg" asChild className="gap-2">
-              <Link to="/contacto?tipo=demo">Marcar demo <ArrowRight className="h-4 w-4" /></Link>
+              <Link to="/auth?plano=grow">Experimentar 14 dias grátis <ArrowRight className="h-4 w-4" /></Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <Link to="/precos">Ver preços</Link>
+              <Link to="/contacto?tipo=demo">Marcar demo</Link>
             </Button>
           </div>
         </div>

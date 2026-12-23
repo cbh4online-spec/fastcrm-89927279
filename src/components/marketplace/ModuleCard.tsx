@@ -1,8 +1,9 @@
+import { formatModulePrice } from "@/lib/marketplace/formatModulePrice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { MarketplaceModule, CATEGORY_INFO } from "@/types/marketplace";
-import { Star, Sparkles, Users, Check, ArrowRight, Box, Zap, Brain, Loader2, X } from "lucide-react";
+import { Sparkles, Check, ArrowRight, Box, Zap, Brain, Loader2, X } from "lucide-react";
 import { getIconByName } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import type { ExtensionManifest } from "@/types/extensionManifest";
@@ -10,10 +11,10 @@ import type { ExtensionManifest } from "@/types/extensionManifest";
 interface ModuleCardProps {
   module: MarketplaceModule;
   onViewDetails: (module: MarketplaceModule) => void;
-  isInstalled?: boolean;
-  manifest?: ExtensionManifest | null;
-  onToggle?: (module: MarketplaceModule) => void;
-  isToggling?: boolean;
+  isInstalled?: boolean | undefined;
+  manifest?: ExtensionManifest | null | undefined;
+  onToggle?: ((module: MarketplaceModule) => void) | undefined;
+  isToggling?: boolean | undefined;
 }
 
 export function ModuleCard({ module, onViewDetails, isInstalled = false, manifest, onToggle, isToggling }: ModuleCardProps) {
@@ -21,11 +22,7 @@ export function ModuleCard({ module, onViewDetails, isInstalled = false, manifes
   const IconComponent = getIconByName(module.icon);
   const CategoryIcon = getIconByName(category.icon);
 
-  const formatPrice = () => {
-    if (module.pricing.type === "free") return "Grátis";
-    if (module.pricing.base_price === 0) return "Grátis";
-    return `${module.pricing.base_price}€/mês`;
-  };
+  const formatPrice = () => formatModulePrice(module.pricing, "€/mês");
 
   // Manifest-driven "what you get" bullets
   const manifestBullets: string[] = [];
@@ -95,36 +92,20 @@ export function ModuleCard({ module, onViewDetails, isInstalled = false, manifes
           {manifestBullets.length > 0 ? (
             manifestBullets.slice(0, 3).map((bullet, idx) => (
               <div key={idx} className="flex items-center gap-2 text-xs">
-                <Box className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                <Box className="w-3.5 h-3.5 text-primary shrink-0" />
                 <span className="text-muted-foreground">{bullet}</span>
               </div>
             ))
           ) : (
             module.expected_results.slice(0, 2).map((result, idx) => (
               <div key={idx} className="flex items-center gap-2 text-xs">
-                <Check className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span className="text-muted-foreground truncate">{result}</span>
               </div>
             ))
           )}
         </div>
 
-        {/* Stats */}
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-          {module.rating && (
-            <div className="flex items-center gap-1">
-              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span className="font-medium text-foreground">{module.rating}</span>
-              <span>({module.reviews_count})</span>
-            </div>
-          )}
-          {module.installs_count > 0 && (
-            <div className="flex items-center gap-1">
-              <Users className="w-3.5 h-3.5" />
-              <span>{module.installs_count.toLocaleString()}</span>
-            </div>
-          )}
-        </div>
       </CardContent>
 
       <CardFooter className="px-6 py-4 bg-muted/30 border-t border-border/50 flex items-center justify-between">

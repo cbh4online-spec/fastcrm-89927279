@@ -99,10 +99,10 @@ export default function BoardCenterPage() {
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg">Resumo Executivo</CardTitle>
                 <div className="flex items-center gap-2">
-                  <Badge className={NARRATIVE_COLORS[snapshot.narrative_type] || "bg-muted"}>
-                    {NARRATIVE_LABELS[snapshot.narrative_type] || snapshot.narrative_type}
+                  <Badge className={NARRATIVE_COLORS[snapshot.narrative_type!] || "bg-muted"}>
+                    {NARRATIVE_LABELS[snapshot.narrative_type!] || snapshot.narrative_type}
                   </Badge>
-                  <Badge className={RISK_COLORS[snapshot.risk_level] || "bg-muted"}>
+                  <Badge className={RISK_COLORS[snapshot.risk_level!] || "bg-muted"}>
                     Risco: {snapshot.risk_level}
                   </Badge>
                   <Badge variant="outline">
@@ -292,7 +292,7 @@ export default function BoardCenterPage() {
                         <Badge className={NARRATIVE_COLORS[h.narrative_type] || "bg-muted"} variant="secondary">
                           {NARRATIVE_LABELS[h.narrative_type] || h.narrative_type}
                         </Badge>
-                        {new Date(h.created_at).toLocaleDateString("pt-PT")}
+                        {new Date(h.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                       </div>
                     </div>
                   ))}

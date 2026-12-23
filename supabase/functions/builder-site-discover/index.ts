@@ -13,7 +13,6 @@ const corsHeaders = {
 };
 
 const FIRECRAWL_V2 = "https://api.firecrawl.dev/v2";
-const FIRECRAWL_V1 = "https://api.firecrawl.dev/v1";
 const MAX_PAGES = 200;
 
 function isBlockedHost(hostname: string): boolean {
@@ -173,21 +172,6 @@ Deno.serve(async (req) => {
       sources.push(`map-v2-fail:${e instanceof Error ? e.message.slice(0, 60) : "?"}`);
     }
 
-    // 2) Fallback para v1 /map se v2 falhou
-    if (collected.size <= 1) {
-      try {
-        const m1 = await firecrawl<{ success: boolean; links?: string[]; error?: string }>(
-          FIRECRAWL_V1,
-          "/map",
-          { url: parsed.toString(), limit: MAX_PAGES, includeSubdomains: !!body?.includeSubdomains },
-        );
-        for (const l of m1.links ?? []) if (sameHost(l)) collected.add(l);
-        sources.push(`map-v1:${collected.size}`);
-      } catch (e) {
-        sources.push(`map-v1-fail:${e instanceof Error ? e.message.slice(0, 60) : "?"}`);
-      }
-    }
-
     // 3) Fallback para crawl (segue links HTML) se ainda muito poucas páginas
     if (collected.size <= 1) {
       try {
@@ -197,7 +181,7 @@ Deno.serve(async (req) => {
           {
             url: parsed.toString(),
             limit: 60,
-            maxDepth: 3,
+            maxDiscoveryDepth: 3,
             scrapeOptions: { formats: ["links"] },
             allowExternalLinks: false,
           },

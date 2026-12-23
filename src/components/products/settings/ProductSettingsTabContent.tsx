@@ -2,7 +2,7 @@ import { useState, useCallback } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
-import { Package, CreditCard, Tag, Clock, Wallet, Activity, Truck, Calendar, Sparkles, ShieldCheck } from "lucide-react";
+import { Package, CreditCard, Tag, Clock, Wallet, Activity, Truck, Calendar, Sparkles, ShieldCheck, Globe } from "lucide-react";
 import { ProductTypesTab } from "./ProductTypesTab";
 import { BillingTypesTab } from "./BillingTypesTab";
 import { CategoriesTabContent } from "../CategoriesTabContent";
@@ -13,6 +13,7 @@ import { DeliveryModesTab } from "./DeliveryModesTab";
 import { BillingFrequenciesTab } from "./BillingFrequenciesTab";
 import { AISettingsSuggestions } from "./AISettingsSuggestions";
 import { PricingRulesSettings } from "../pricing/PricingRulesSettings";
+import { TrustedSourcesTab } from "./TrustedSourcesTab";
 import {
   useProductTypes,
   useBillingTypes,
@@ -35,6 +36,7 @@ const settingsTabs = [
   { id: "delivery", label: "Modos Entrega", icon: Truck, settingsLabel: "Modos de Entrega" },
   { id: "frequencies", label: "Frequências", icon: Calendar, settingsLabel: "Frequências de Cobrança" },
   { id: "margin-rules", label: "Regras de Margem", icon: ShieldCheck, settingsLabel: "Regras de Margem" },
+  { id: "trusted-sources", label: "Fontes de confiança", icon: Globe, settingsLabel: "Fontes de confiança" },
 ];
 
 export function ProductSettingsTabContent() {
@@ -57,7 +59,7 @@ export function ProductSettingsTabContent() {
     switch (activeSettingsTab) {
       case "types": return productTypes.data || [];
       case "billing": return billingTypes.data || [];
-      case "categories": return (categories || []).map(c => ({ code: c.name, name: c.name, ...c }));
+      case "categories": return (categories || []).map(c => ({ code: c.name, ...c }));
       case "payment-conditions": return paymentConditions.data || [];
       case "payment-methods": return paymentMethods.data || [];
       case "consumption": return consumptionModels.data || [];
@@ -115,15 +117,17 @@ export function ProductSettingsTabContent() {
             Gerencie as tabelas de configuração do catálogo de produtos
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setAiDialogOpen(true)}
-          className="gap-2"
-        >
-          <Sparkles className="h-4 w-4" />
-          Sugerir com IA
-        </Button>
+        {activeSettingsTab !== "trusted-sources" && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setAiDialogOpen(true)}
+            className="gap-2"
+          >
+            <Sparkles className="h-4 w-4" />
+            Sugerir com IA
+          </Button>
+        )}
       </div>
 
       <Tabs value={activeSettingsTab} onValueChange={setActiveSettingsTab}>
@@ -176,6 +180,10 @@ export function ProductSettingsTabContent() {
 
         <TabsContent value="margin-rules">
           <PricingRulesSettings />
+        </TabsContent>
+
+        <TabsContent value="trusted-sources">
+          <TrustedSourcesTab />
         </TabsContent>
       </Tabs>
 

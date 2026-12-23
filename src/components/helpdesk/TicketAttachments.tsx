@@ -18,7 +18,7 @@ interface TicketAttachmentsProps {
   ticketId: string;
   attachments: Attachment[];
   onAttachmentsChange: (attachments: Attachment[]) => void;
-  readOnly?: boolean;
+  readOnly?: boolean | undefined;
 }
 
 export function TicketAttachments({
@@ -140,10 +140,10 @@ export function TicketAttachments({
                 <img
                   src={att.url}
                   alt={att.name}
-                  className="h-10 w-10 rounded object-cover shrink-0"
+                  className="h-10 w-10 rounded-xs object-cover shrink-0"
                 />
               ) : (
-                <div className="h-10 w-10 rounded bg-muted flex items-center justify-center shrink-0">
+                <div className="h-10 w-10 rounded-xs bg-muted flex items-center justify-center shrink-0">
                   <FileText className="h-4 w-4 text-muted-foreground" />
                 </div>
               )}

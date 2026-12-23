@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useCallback } from "react";
 import { useProductInventory } from "@/hooks/useProductInventory";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -10,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Package, AlertTriangle, Plus, Minus, Loader2, Search, ArrowLeft, ScanLine } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { BarcodeScannerModal } from "@/components/barcode/BarcodeScannerModal";
 import { BarcodeResultPanel } from "@/components/barcode/BarcodeResultPanel";
@@ -38,7 +39,7 @@ export default function B2BStockPage() {
   }, [lookup]);
 
   const filtered = inventory.filter((i) =>
-    !search || i.product?.name?.toLowerCase().includes(search.toLowerCase()) || i.product?.sku?.toLowerCase().includes(search.toLowerCase())
+    !search || i.product?.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) || i.product?.sku?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   const handleAdjust = async () => {

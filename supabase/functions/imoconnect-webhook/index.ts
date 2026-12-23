@@ -54,7 +54,7 @@ function mapMetaLeadToContact(record: Record<string, unknown>) {
       record.ad_name ? `Anúncio: ${record.ad_name}` : null,
       record.form_name ? `Formulário: ${record.form_name}` : null,
     ].filter(Boolean).join("\n"),
-    tags: ["imoai-connect", "meta-lead", record.campaign_name ? `campanha:${record.campaign_name}` : null].filter(Boolean),
+    tags: ["imoai-connect", "meta-lead", record.campaign_name ? `campanha:${record.campaign_name}` : null].filter((t): t is string => Boolean(t)),
   };
 }
 
@@ -72,7 +72,7 @@ function mapProspectToContact(record: Record<string, unknown>) {
       record.preferred_channel ? `Canal preferido: ${record.preferred_channel}` : null,
       record.is_decision_maker ? `Decision maker: Sim` : null,
     ].filter(Boolean).join("\n"),
-    tags: ["imoai-connect", "prospect", record.persona_type ? `persona:${record.persona_type}` : null].filter(Boolean),
+    tags: ["imoai-connect", "prospect", record.persona_type ? `persona:${record.persona_type}` : null].filter((t): t is string => Boolean(t)),
   };
 }
 

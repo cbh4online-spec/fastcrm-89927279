@@ -211,7 +211,7 @@ export function CampaignAbTestConfig({ campaignId, currentSubject, totalRecipien
             </Label>
             <Slider
               value={[testPct]}
-              onValueChange={([v]) => setTestPct(v)}
+              onValueChange={([v]) => setTestPct(v!)}
               min={5}
               max={40}
               step={5}

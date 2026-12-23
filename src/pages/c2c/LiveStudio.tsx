@@ -1,5 +1,6 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -109,7 +110,7 @@ function SetupPhase({
   onGoLive,
   onBack,
 }: {
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   user: any;
   onGoLive: (id: string) => void;
   onBack: () => void;
@@ -123,7 +124,7 @@ function SetupPhase({
   const { data: listings = [] } = useMyC2CListings(workspaceId);
   const activeListings = listings.filter((l) => l.status === "active");
   const filteredListings = activeListings.filter((l) =>
-    l.title.toLowerCase().includes(productSearch.toLowerCase())
+    l.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(productSearch))
   );
 
   const createLive = useCreateLivestream();
@@ -303,9 +304,9 @@ function SetupPhase({
                     >
                       <Checkbox checked={selected} className="pointer-events-none border-white/20" />
                       {listing.photos?.[0] ? (
-                        <img src={listing.photos[0]} alt={listing.title} className="w-10 h-10 rounded object-cover" />
+                        <img src={listing.photos[0]} alt={listing.title} className="w-10 h-10 rounded-xs object-cover" />
                       ) : (
-                        <div className="w-10 h-10 rounded bg-white/5 flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-xs bg-white/5 flex items-center justify-center">
                           <ImageIcon className="h-4 w-4 text-white/20" />
                         </div>
                       )}
@@ -409,7 +410,7 @@ function BroadcastPhase({
     <div className="h-screen flex flex-col" style={{ backgroundColor: "#0D1117" }}>
       {/* Top bar */}
       <header
-        className="flex items-center justify-between px-4 py-2 border-b flex-shrink-0"
+        className="flex items-center justify-between px-4 py-2 border-b shrink-0"
         style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(13,17,23,0.95)" }}
       >
         <div className="flex items-center gap-3">
@@ -548,7 +549,7 @@ function ProductPanel({
   onSetFeatured,
 }: {
   productIds: string[];
-  featuredId?: string | null;
+  featuredId?: string | null | undefined;
   onSetFeatured: (id: string) => void;
 }) {
   const [products, setProducts] = useState<any[]>([]);
@@ -568,7 +569,7 @@ function ProductPanel({
   }, [productIds]);
 
   return (
-    <div className="flex-shrink-0 p-3 max-h-[45%] overflow-y-auto">
+    <div className="shrink-0 p-3 max-h-[45%] overflow-y-auto">
       <div className="flex items-center gap-2 mb-3">
         <ShoppingBag className="h-4 w-4" style={{ color: "#00C896" }} />
         <h3 className="text-sm font-semibold text-white">Produtos</h3>
@@ -595,9 +596,9 @@ function ProductPanel({
                 style={isFeatured ? { borderColor: "#00C896", backgroundColor: "rgba(0,200,150,0.06)" } : {}}
               >
                 {p.photos?.[0] ? (
-                  <img src={p.photos[0]} alt={p.title} className="w-10 h-10 rounded object-cover flex-shrink-0" />
+                  <img src={p.photos[0]} alt={p.title} className="w-10 h-10 rounded-xs object-cover shrink-0" />
                 ) : (
-                  <div className="w-10 h-10 rounded bg-white/5 flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 rounded-xs bg-white/5 flex items-center justify-center shrink-0">
                     <ImageIcon className="h-4 w-4 text-white/15" />
                   </div>
                 )}
@@ -695,7 +696,7 @@ function StudioChat({
               animate={{ opacity: 1, x: 0 }}
               className="flex items-start gap-2 py-1"
             >
-              <Avatar className="h-5 w-5 flex-shrink-0 mt-0.5">
+              <Avatar className="h-5 w-5 shrink-0 mt-0.5">
                 <AvatarFallback
                   className="text-[8px] font-bold"
                   style={{
@@ -703,7 +704,7 @@ function StudioChat({
                     color: m.user_id === userId ? "#00C896" : "rgba(255,255,255,0.4)",
                   }}
                 >
-                  {(profiles.get(m.user_id) || "U")[0].toUpperCase()}
+                  {(profiles.get(m.user_id) || "U")[0]!.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">

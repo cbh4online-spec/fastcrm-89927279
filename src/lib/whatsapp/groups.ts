@@ -91,6 +91,8 @@ export function isGroupJid(raw: unknown): boolean {
   const s = str(raw);
   if (!s) return false;
   if (s.endsWith(GROUP_JID_SUFFIX)) return true;
+  // Formato Z-API atual: `<id>-group` (ex.: 120363019502650977-group).
+  if (/^\d{5,}-group$/.test(s)) return true;
   return /^\d{5,}-\d{5,}$/.test(s);
 }
 
@@ -111,7 +113,7 @@ export function normalizeGroupId(raw: unknown): string | null {
 export function extractGroupIdFromPayload(payload: unknown): string | null {
   if (!payload || typeof payload !== "object") return null;
   const p = payload as Raw;
-  const candidates = [p.groupId, p.chatId, p.chatLid, p.phone, p.from, p.to];
+  const candidates = [p["groupId"], p["chatId"], p["chatLid"], p["phone"], p["from"], p["to"]];
   for (const c of candidates) {
     const id = normalizeGroupId(c);
     if (id) return id;
@@ -166,33 +168,33 @@ export function mapZapiGroup(raw: unknown): NormalizedGroup | null {
   if (!raw || typeof raw !== "object") return null;
   const g = raw as Raw;
   const groupId =
-    normalizeGroupId(g.id) ??
-    normalizeGroupId(g.groupId) ??
-    normalizeGroupId(g.phone) ??
-    normalizeGroupId(g.chatId);
+    normalizeGroupId(g["id"]) ??
+    normalizeGroupId(g["groupId"]) ??
+    normalizeGroupId(g["phone"]) ??
+    normalizeGroupId(g["chatId"]);
   if (!groupId) return null;
 
-  const participants = Array.isArray(g.participants) ? (g.participants as Raw[]) : null;
+  const participants = Array.isArray(g["participants"]) ? (g["participants"] as Raw[]) : null;
 
   return {
     groupId,
-    name: str(g.name) ?? str(g.subject) ?? str(g.title),
-    description: str(g.description) ?? str(g.desc),
-    pictureUrl: str(g.imageUrl) ?? str(g.image) ?? str(g.profileThumbnail) ?? str(g.pictureUrl),
-    participantsCount: participants ? participants.length : num(g.participantsCount ?? g.membersCount),
-    isAdmin: bool(g.isAdmin) || bool(g.iAmAdmin) || bool(g.isSuperAdmin) || bool(g.iAmOwner),
-    isOwner: bool(g.isOwner) || bool(g.iAmOwner),
-    isAnnouncement: bool(g.announcement) || bool(g.isAnnouncement) || bool(g.adminOnlyMessage),
-    isCommunity: bool(g.community) || bool(g.isCommunity),
-    isArchived: bool(g.archived) || bool(g.isArchived),
-    isMuted: bool(g.muted) || bool(g.isMuted) || num(g.muteEndTime) > 0,
-    isPinned: bool(g.pinned) || bool(g.isPinned),
-    unreadCount: num(g.unread ?? g.unreadCount),
-    lastMessageAt: toIso(g.messageTime ?? g.lastMessageTime ?? g.lastMessageAt),
-    adminOnlyMessage: boolOrNull(g.adminOnlyMessage ?? g.announcement),
-    adminOnlySettings: boolOrNull(g.adminOnlySettings ?? g.restrict),
-    adminOnlyAddMember: boolOrNull(g.adminOnlyAddMember),
-    requireAdminApproval: boolOrNull(g.requireAdminApproval ?? g.membershipApproval),
+    name: str(g["name"]) ?? str(g["subject"]) ?? str(g["title"]),
+    description: str(g["description"]) ?? str(g["desc"]),
+    pictureUrl: str(g["imageUrl"]) ?? str(g["image"]) ?? str(g["profileThumbnail"]) ?? str(g["pictureUrl"]),
+    participantsCount: participants ? participants.length : num(g["participantsCount"] ?? g["membersCount"]),
+    isAdmin: bool(g["isAdmin"]) || bool(g["iAmAdmin"]) || bool(g["isSuperAdmin"]) || bool(g["iAmOwner"]),
+    isOwner: bool(g["isOwner"]) || bool(g["iAmOwner"]),
+    isAnnouncement: bool(g["announcement"]) || bool(g["isAnnouncement"]) || bool(g["adminOnlyMessage"]),
+    isCommunity: bool(g["community"]) || bool(g["isCommunity"]),
+    isArchived: bool(g["archived"]) || bool(g["isArchived"]),
+    isMuted: bool(g["muted"]) || bool(g["isMuted"]) || num(g["muteEndTime"]) > 0,
+    isPinned: bool(g["pinned"]) || bool(g["isPinned"]),
+    unreadCount: num(g["unread"] ?? g["unreadCount"]),
+    lastMessageAt: toIso(g["messageTime"] ?? g["lastMessageTime"] ?? g["lastMessageAt"]),
+    adminOnlyMessage: boolOrNull(g["adminOnlyMessage"] ?? g["announcement"]),
+    adminOnlySettings: boolOrNull(g["adminOnlySettings"] ?? g["restrict"]),
+    adminOnlyAddMember: boolOrNull(g["adminOnlyAddMember"]),
+    requireAdminApproval: boolOrNull(g["requireAdminApproval"] ?? g["membershipApproval"]),
   };
 }
 
@@ -223,16 +225,16 @@ export function mapZapiParticipant(raw: unknown): NormalizedParticipant | null {
     };
   }
   const p = raw as Raw;
-  const ident = normalizeParticipantId(p.phone ?? p.id ?? p.participant ?? p.lid);
+  const ident = normalizeParticipantId(p["phone"] ?? p["id"] ?? p["participant"] ?? p["lid"]);
   if (!ident) return null;
-  const lid = ident.lid ?? str(p.lid);
+  const lid = ident.lid ?? str(p["lid"]);
   return {
     participantIdRaw: ident.participantIdRaw,
     normalizedPhone: ident.normalizedPhone,
     lid,
-    displayName: str(p.name) ?? str(p.pushname) ?? str(p.short) ?? null,
-    isAdmin: bool(p.isAdmin) || bool(p.isSuperAdmin) || bool(p.admin),
-    isOwner: bool(p.isSuperAdmin) || bool(p.isOwner),
+    displayName: str(p["name"]) ?? str(p["pushname"]) ?? str(p["short"]) ?? null,
+    isAdmin: bool(p["isAdmin"]) || bool(p["isSuperAdmin"]) || bool(p["admin"]),
+    isOwner: bool(p["isSuperAdmin"]) || bool(p["isOwner"]),
     membershipStatus: mapParticipantStatus(p),
   };
 }
@@ -241,12 +243,12 @@ export function mapZapiParticipant(raw: unknown): NormalizedParticipant | null {
 export function mapParticipantStatus(raw: unknown): ParticipantStatus {
   if (!raw || typeof raw !== "object") return "UNKNOWN";
   const p = raw as Raw;
-  if (bool(p.pendingApproval) || bool(p.isPending)) return "PENDING_APPROVAL";
-  if (bool(p.invited)) return "INVITED";
-  if (bool(p.notAdded) || bool(p.isNotAdded)) return "NOT_ADDED";
-  if (bool(p.removed)) return "REMOVED";
-  if (bool(p.left)) return "LEFT";
-  if (bool(p.rejected)) return "REJECTED";
+  if (bool(p["pendingApproval"]) || bool(p["isPending"])) return "PENDING_APPROVAL";
+  if (bool(p["invited"])) return "INVITED";
+  if (bool(p["notAdded"]) || bool(p["isNotAdded"])) return "NOT_ADDED";
+  if (bool(p["removed"])) return "REMOVED";
+  if (bool(p["left"])) return "LEFT";
+  if (bool(p["rejected"])) return "REJECTED";
   return "ACTIVE";
 }
 

@@ -16,7 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Download, DollarSign, Archive, Trash2, Store, Copy, ChevronDown, ArrowUpDown, Search, Sparkles, ImageIcon, Tags } from "lucide-react";
+import { Download, DollarSign, Archive, Trash2, Store, Copy, ChevronDown, ArrowUpDown, Search, Sparkles, ImageIcon, Tags, ShieldCheck } from "lucide-react";
 import { BulkCostDialog } from "../BulkCostDialog";
 
 interface ProductBulkActionsProps {
@@ -29,20 +29,22 @@ interface ProductBulkActionsProps {
   onBulkArchive: () => void;
   onBulkDelete: () => Promise<unknown>;
   onClearSelection: () => void;
-  onBulkPublish?: (published: boolean) => void;
+  onBulkPublish?: ((published: boolean) => void) | undefined;
   /** Publica só os selecionados com preço, imagem, referência e sem bloqueio de qualidade */
-  onBulkPublishReady?: () => void;
+  onBulkPublishReady?: (() => void) | undefined;
   /** Completa fichas em massa com o AI Commerce (texto, SEO, benefícios) */
-  onBulkEnrich?: () => void;
-  onBulkImages?: () => void;
+  onBulkEnrich?: (() => void) | undefined;
+  /** Preenche fichas em massa só com dados das fontes de confiança (motor de produtos) */
+  onBulkSourcedFill?: (() => void) | undefined;
+  onBulkImages?: (() => void) | undefined;
   /** Gera etiquetas inteligentes em massa a partir dos dados reais das fichas */
-  onBulkTags?: () => void;
-  onBulkDuplicate?: () => void;
-  onCompare?: () => void;
-  onBulkMarketResearch?: () => void;
+  onBulkTags?: (() => void) | undefined;
+  onBulkDuplicate?: (() => void) | undefined;
+  onCompare?: (() => void) | undefined;
+  onBulkMarketResearch?: (() => void) | undefined;
   /** Total de artigos que correspondem aos filtros ativos (todas as páginas) */
-  filteredCount?: number;
-  onSelectAllFiltered?: () => void;
+  filteredCount?: number | undefined;
+  onSelectAllFiltered?: (() => void) | undefined;
 }
 
 
@@ -59,6 +61,7 @@ export function ProductBulkActions({
   onBulkPublish,
   onBulkPublishReady,
   onBulkEnrich,
+  onBulkSourcedFill,
   onBulkImages,
   onBulkTags,
   onBulkDuplicate,
@@ -104,6 +107,12 @@ export function ProductBulkActions({
       {onBulkMarketResearch && (
         <Button variant="outline" size="sm" onClick={onBulkMarketResearch} className="gap-2">
           <Search className="h-4 w-4" /> Analisar mercado
+        </Button>
+      )}
+
+      {onBulkSourcedFill && (
+        <Button variant="outline" size="sm" onClick={onBulkSourcedFill} className="gap-2">
+          <ShieldCheck className="h-4 w-4" /> Preencher com fonte
         </Button>
       )}
 

@@ -39,13 +39,13 @@ export function useSupplierImportV2() {
     pricingMode: string,
     currency: string,
     options: {
-      globalDiscountPercent?: number;
-      marginPercent?: number;
-      basePriceField?: string;
-      priceIsPerPack?: boolean;
-      categoryDiscountsJson?: Record<string, number>;
-      profileId?: string;
-      mappingJson?: Record<string, string>;
+      globalDiscountPercent?: number | undefined;
+      marginPercent?: number | undefined;
+      basePriceField?: string | undefined;
+      priceIsPerPack?: boolean | undefined;
+      categoryDiscountsJson?: Record<string, number> | undefined;
+      profileId?: string | undefined;
+      mappingJson?: Record<string, string> | undefined;
     }
   ) => {
     if (!currentWorkspace?.id) return;
@@ -118,11 +118,11 @@ export function useSupplierImportV2() {
     mappingJson: Record<string, string>,
     pricingMode: string,
     options: {
-      globalDiscountPercent?: number;
-      marginPercent?: number;
-      basePriceField?: string;
-      priceIsPerPack?: boolean;
-      categoryDiscountsJson?: Record<string, number>;
+      globalDiscountPercent?: number | undefined;
+      marginPercent?: number | undefined;
+      basePriceField?: string | undefined;
+      priceIsPerPack?: boolean | undefined;
+      categoryDiscountsJson?: Record<string, number> | undefined;
     }
   ) => {
     if (!state.importId) return;

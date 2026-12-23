@@ -64,7 +64,7 @@ const CATEGORY_LABELS: Record<AutomationRecipe["category"], string> = {
 interface RecipeCardProps {
   recipe: AutomationRecipe;
   isInstalled: boolean;
-  installedRuleId?: string;
+  installedRuleId?: string | undefined;
   onInstall: (recipe: AutomationRecipe) => void;
   onEdit: (recipe: AutomationRecipe, ruleId: string) => void;
   onDuplicate: (recipe: AutomationRecipe) => void;
@@ -184,7 +184,7 @@ function getTriggerLabel(trigger: string): string {
 }
 
 interface Props {
-  onEditRule?: (ruleId: string) => void;
+  onEditRule?: ((ruleId: string) => void) | undefined;
 }
 
 export function AutomationRecipesPanel({ onEditRule }: Props) {

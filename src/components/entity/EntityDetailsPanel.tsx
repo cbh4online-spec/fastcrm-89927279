@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { getSourceLabel } from "@/lib/leadSourceLabels";
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
@@ -6,7 +7,7 @@ import { usePageElementVisibility } from '@/hooks/usePageElementVisibility';
 import { ChevronRight, Mail, Phone, Globe, MapPin, Linkedin, Facebook, Twitter, Instagram, Building2, Briefcase, Tag, Calendar, Users, TrendingUp, DollarSign, Pencil, Clock, Youtube, Pin, MessageCircle, ExternalLink } from 'lucide-react';
 import { normalizeSocialValue, socialNetworkForField, parseSocialProfile, socialPlaceholder } from '@/lib/social/socialProfiles';
 
-function TikTokIcon({ className }: { className?: string }) {
+function TikTokIcon({ className }: { className?: string | undefined }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
       <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.16 15a6.34 6.34 0 0 0 6.33 6.33 6.34 6.34 0 0 0 6.33-6.33V8.28a8.28 8.28 0 0 0 4.77 1.51V6.35a4.85 4.85 0 0 1-1-.16z" />
@@ -21,11 +22,11 @@ import { formatDate, formatRelativeTime } from '@/lib/formatters';
 interface EntityDetailsPanelProps {
   entityType: EntityType;
   entity: Entity;
-  onUpdate?: (field: string, value: unknown) => void;
-  onEmailClick?: (email: string) => void;
+  onUpdate?: ((field: string, value: unknown) => void) | undefined;
+  onEmailClick?: ((email: string) => void) | undefined;
 }
 
-function CollapsibleSection({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+function CollapsibleSection({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean | undefined }) {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
@@ -47,7 +48,7 @@ function CollapsibleSection({ title, children, defaultOpen = true }: { title: st
 }
 
 /** Wraps children with progressive disclosure — shows first `limit` items, then "Show all" link */
-function ProgressiveFields({ children, limit = 5 }: { children: React.ReactNode; limit?: number }) {
+function ProgressiveFields({ children, limit = 5 }: { children: React.ReactNode; limit?: number | undefined }) {
   const [showAll, setShowAll] = useState(false);
   const items = Array.isArray(children) ? children.filter(Boolean) : children ? [children] : [];
   if (items.length <= limit) return <>{items}</>;
@@ -70,13 +71,13 @@ function EditableFieldRow({
 }: { 
   label: string; 
   value: string | number | null | undefined; 
-  icon?: React.ElementType; 
-  iconClassName?: string;
-  isLink?: boolean; 
-  linkType?: string;
-  fieldKey?: string;
-  onUpdate?: (field: string, value: unknown) => void;
-  onEmailClick?: (email: string) => void;
+  icon?: React.ElementType | undefined; 
+  iconClassName?: string | undefined;
+  isLink?: boolean | undefined; 
+  linkType?: string | undefined;
+  fieldKey?: string | undefined;
+  onUpdate?: ((field: string, value: unknown) => void) | undefined;
+  onEmailClick?: ((email: string) => void) | undefined;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(value ?? ''));
@@ -201,7 +202,7 @@ function EditableFieldRow({
       if (onEmailClick) {
         return <button type="button" onClick={(e) => { e.stopPropagation(); onEmailClick(String(value)); }} className="text-primary hover:underline text-[13px] font-medium break-all text-left">{String(value)}</button>;
       }
-      return <button type="button" onClick={(e) => { e.stopPropagation(); onEmailClick?.(String(value)); }} className="text-primary hover:underline text-[13px] font-medium break-all text-left">{String(value)}</button>;
+      return <button type="button" onClick={stopProp} className="text-primary hover:underline text-[13px] font-medium break-all text-left">{String(value)}</button>;
     }
     if (isLink && linkType === 'phone') {
       return <a href={`tel:${value}`} onClick={stopProp} className="text-primary hover:underline text-[13px] font-medium">{String(value)}</a>;
@@ -234,8 +235,8 @@ function EditableFieldRow({
 function ReadOnlyFieldRow({ label, value, icon: Icon, iconClassName }: {
   label: string;
   value: string | null | undefined;
-  icon?: React.ElementType;
-  iconClassName?: string;
+  icon?: React.ElementType | undefined;
+  iconClassName?: string | undefined;
 }) {
   return (
     <div className="text-sm py-1.5">
@@ -287,7 +288,7 @@ function DatesSection({ entity }: { entity: Entity }) {
     <CollapsibleSection title="Datas" defaultOpen={false}>
       <ReadOnlyFieldRow
         label="Criado"
-        value={entity.created_at ? `${formatDate(entity.created_at)} (${formatRelativeTime(entity.created_at)})` : null}
+        value={entity.created_at ? `${formatDate(entity.created_at, "dd MMM yyyy, HH:mm")} (${formatRelativeTime(entity.created_at)})` : null}
         icon={Calendar}
         iconClassName="text-blue-500"
       />
@@ -303,7 +304,7 @@ function DatesSection({ entity }: { entity: Entity }) {
 
 export function EntityDetailsPanel({ entityType, entity, onUpdate, onEmailClick }: EntityDetailsPanelProps) {
   return (
-    <div className="w-full lg:w-80 border-t lg:border-t-0 lg:border-l bg-card flex-shrink-0 lg:flex lg:flex-col lg:overflow-hidden">
+    <div className="w-full lg:w-80 border-t lg:border-t-0 lg:border-l bg-card shrink-0 lg:flex lg:flex-col lg:overflow-hidden">
       <div className="border-b px-4 py-2.5 flex items-center gap-4">
         <span className="text-sm font-medium text-foreground">Detalhes</span>
       </div>
@@ -318,7 +319,7 @@ export function EntityDetailsPanel({ entityType, entity, onUpdate, onEmailClick 
   );
 }
 
-function CompanyDetails({ entity, onUpdate, onEmailClick }: { entity: CompanyEntity; onUpdate?: (field: string, value: unknown) => void; onEmailClick?: (email: string) => void }) {
+function CompanyDetails({ entity, onUpdate, onEmailClick }: { entity: CompanyEntity; onUpdate?: ((field: string, value: unknown) => void) | undefined; onEmailClick?: ((email: string) => void) | undefined }) {
   const e = entity as any;
   const hasSocialUrls = !!(e.linkedin_url || e.facebook_url || e.instagram_url || e.twitter_url || e.youtube_url || e.tiktok_url || e.pinterest_url || e.whatsapp_url);
   return (
@@ -368,7 +369,7 @@ function CompanyDetails({ entity, onUpdate, onEmailClick }: { entity: CompanyEnt
   );
 }
 
-function ContactDetails({ entity, onUpdate, onEmailClick }: { entity: ContactEntity; onUpdate?: (field: string, value: unknown) => void; onEmailClick?: (email: string) => void }) {
+function ContactDetails({ entity, onUpdate, onEmailClick }: { entity: ContactEntity; onUpdate?: ((field: string, value: unknown) => void) | undefined; onEmailClick?: ((email: string) => void) | undefined }) {
   const e = entity as any;
   const hasSocialUrls = !!(e.linkedin_url || e.facebook_url || e.instagram_url || e.twitter_url || e.youtube_url || e.tiktok_url || e.pinterest_url || e.whatsapp_url);
   const { data: linkedCompanyName } = useQuery({
@@ -425,7 +426,7 @@ function ContactDetails({ entity, onUpdate, onEmailClick }: { entity: ContactEnt
   );
 }
 
-function LeadDetails({ entity, onUpdate, onEmailClick }: { entity: LeadEntity; onUpdate?: (field: string, value: unknown) => void; onEmailClick?: (email: string) => void }) {
+function LeadDetails({ entity, onUpdate, onEmailClick }: { entity: LeadEntity; onUpdate?: ((field: string, value: unknown) => void) | undefined; onEmailClick?: ((email: string) => void) | undefined }) {
   const e = entity as any;
   const hasSocialUrls = !!(e.linkedin_url || e.instagram_url || e.facebook_url || e.twitter_url || e.youtube_url || e.tiktok_url || e.pinterest_url || e.whatsapp_url);
   return (
@@ -434,7 +435,12 @@ function LeadDetails({ entity, onUpdate, onEmailClick }: { entity: LeadEntity; o
         <ProgressiveFields>
           <EditableFieldRow label="Email" value={entity.email} icon={Mail} iconClassName="text-blue-500" isLink linkType="email" fieldKey="email" onUpdate={onUpdate} onEmailClick={onEmailClick} />
           <EditableFieldRow label="Telefone" value={entity.phone} icon={Phone} iconClassName="text-green-500" isLink linkType="phone" fieldKey="phone" onUpdate={onUpdate} />
-          <EditableFieldRow label="Fonte" value={entity.source} icon={TrendingUp} iconClassName="text-emerald-500" fieldKey="source" onUpdate={onUpdate} />
+          {entity.source && /_/.test(entity.source) && getSourceLabel(entity.source) !== entity.source ? (
+                  // Origem de sistema (ex.: Meta Lead Ads): mostra o nome legível e não deixa editar o código
+                  <EditableFieldRow label="Fonte" value={getSourceLabel(entity.source)} icon={TrendingUp} iconClassName="text-emerald-500" />
+                ) : (
+                  <EditableFieldRow label="Fonte" value={entity.source} icon={TrendingUp} iconClassName="text-emerald-500" fieldKey="source" onUpdate={onUpdate} />
+                )}
           <EditableFieldRow label="Empresa" value={entity.company} icon={Building2} iconClassName="text-slate-500" fieldKey="company" onUpdate={onUpdate} />
           <EditableFieldRow label="Website" value={e.website} icon={Globe} iconClassName="text-purple-500" isLink linkType="url" fieldKey="website" onUpdate={onUpdate} />
           {entity.tags && entity.tags.length > 0 && (

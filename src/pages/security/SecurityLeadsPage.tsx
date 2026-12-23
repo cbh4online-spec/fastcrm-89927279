@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecurityLeads } from "@/hooks/security/useSecurityLeads";
@@ -6,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Target, Plus, Search, TrendingUp, Clock, CheckCircle, XCircle } from "lucide-react";
 import { useState } from "react";
 import { SecurityLeadDialog } from "@/components/security/SecurityLeadDialog";
@@ -41,7 +42,7 @@ export default function SecurityLeadsPage() {
 
   const filtered = leads.filter((l: any) =>
     [l.client_name, l.installation_address, l.system_type, (l.security_partners as any)?.name]
-      .filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase())
+      .filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   // KPIs

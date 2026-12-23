@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 interface FeatureGateProps {
   feature: keyof PlanLimits;
   children: ReactNode;
-  fallback?: ReactNode;
-  showUpgradePrompt?: boolean;
+  fallback?: ReactNode | undefined;
+  showUpgradePrompt?: boolean | undefined;
 }
 
 export function FeatureGate({ 
@@ -46,7 +46,7 @@ interface UpgradePromptProps {
   message: string;
   currentPlan: string;
   onUpgrade: (plan: SubscriptionPlan) => void;
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 export function UpgradePrompt({ 
@@ -61,7 +61,7 @@ export function UpgradePrompt({
   if (compact) {
     return (
       <div className="flex items-center gap-2 p-3 rounded-lg bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20">
-        <Lock className="w-4 h-4 text-amber-600 flex-shrink-0" />
+        <Lock className="w-4 h-4 text-amber-600 shrink-0" />
         <span className="text-sm text-muted-foreground flex-1">{message}</span>
         <Button 
           size="sm" 
@@ -151,7 +151,7 @@ export function LockedOverlay({ feature, children }: LockedOverlayProps) {
 
 interface PlanBadgeProps {
   plan: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function PlanBadge({ plan, className }: PlanBadgeProps) {
@@ -179,7 +179,7 @@ export function PlanBadge({ plan, className }: PlanBadgeProps) {
   return (
     <Badge 
       variant="outline" 
-      className={cn("font-medium", planColors[plan] || planColors.starter, className)}
+      className={cn("font-medium", planColors[plan] || planColors["starter"], className)}
     >
       {(plan === "scale" || plan === "agency") && <Crown className="w-3 h-3 mr-1" />}
       {planNames[plan] || "Starter"}

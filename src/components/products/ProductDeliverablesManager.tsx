@@ -136,7 +136,7 @@ export function ProductDeliverablesManager({ productId }: ProductDeliverablesMan
               <div className="space-y-1.5">
                 <Label className="text-xs">Caminho no Storage (começa pelo ID do espaço de trabalho, ex: id-workspace/manuais/guia.pdf)</Label>
                 <Input
-                  value={newConfig.storage_path || ""}
+                  value={newConfig["storage_path"] || ""}
                   onChange={(e) => setNewConfig({ ...newConfig, storage_path: e.target.value })}
                   placeholder="id-workspace/pasta/ficheiro.pdf"
                   className="h-9"
@@ -147,7 +147,7 @@ export function ProductDeliverablesManager({ productId }: ProductDeliverablesMan
               <div className="space-y-1.5">
                 <Label className="text-xs">ID do Curso (Student Journey)</Label>
                 <Input
-                  value={newConfig.course_id || ""}
+                  value={newConfig["course_id"] || ""}
                   onChange={(e) => setNewConfig({ ...newConfig, course_id: e.target.value })}
                   placeholder="UUID do curso"
                   className="h-9"
@@ -158,7 +158,7 @@ export function ProductDeliverablesManager({ productId }: ProductDeliverablesMan
               <div className="space-y-1.5">
                 <Label className="text-xs">Prefixo da chave</Label>
                 <Input
-                  value={newConfig.prefix || ""}
+                  value={newConfig["prefix"] || ""}
                   onChange={(e) => setNewConfig({ ...newConfig, prefix: e.target.value })}
                   placeholder="FC"
                   className="h-9"
@@ -169,7 +169,7 @@ export function ProductDeliverablesManager({ productId }: ProductDeliverablesMan
               <div className="space-y-1.5">
                 <Label className="text-xs">IDs dos Entitlements (separados por vírgula)</Label>
                 <Input
-                  value={newConfig.entitlement_ids || ""}
+                  value={newConfig["entitlement_ids"] || ""}
                   onChange={(e) => setNewConfig({ ...newConfig, entitlement_ids: e.target.value })}
                   placeholder="uuid1,uuid2"
                   className="h-9"

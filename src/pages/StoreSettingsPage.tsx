@@ -5,7 +5,20 @@ import { useStoreSettings, useUpsertStoreSettings } from "@/hooks/useStoreSettin
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Store, Palette, Bell, Save, Loader2, Truck, TrendingUp, ShoppingBag, CreditCard, FileText } from "lucide-react";
+import {
+  Store,
+  Palette,
+  Bell,
+  Save,
+  Loader2,
+  Truck,
+  TrendingUp,
+  ShoppingBag,
+  CreditCard,
+  FileText,
+  Scale,
+  SlidersHorizontal,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { StoreShareCard } from "@/components/store-settings/StoreShareCard";
@@ -17,13 +30,25 @@ import { StoreNotificationSettings } from "@/components/store-settings/sections/
 import { StoreGrowthSettings } from "@/components/store-settings/sections/StoreGrowthSettings";
 import { StorePaymentSettings } from "@/components/store-settings/sections/StorePaymentSettings";
 import { StoreSellerSettings } from "@/components/store-settings/sections/StoreSellerSettings";
+import { StoreLegalSettings } from "@/components/store-settings/sections/StoreLegalSettings";
+import { useShippingMethods } from "@/hooks/useShippingMethods";
 import { validateSeller, sellerPayload, type SellerForm } from "@/lib/store/sellerInfo";
+import { StoreMetaPixelSettings } from "@/components/store/settings/StoreMetaPixelSettings";
+import { StoreHomeTitleSettings } from "@/components/store/settings/StoreHomeTitleSettings";
+import { StoreFaviconSettings } from "@/components/store/settings/StoreFaviconSettings";
+import { StoreThemeSettingsCard } from "@/components/store/settings/StoreThemeSettingsCard";
 import { StoreProductPageSettings } from "@/components/store/settings/StoreProductPageSettings";
+import { StoreCatalogFilterSettings } from "@/components/store/settings/StoreCatalogFilterSettings";
+import { StoreCommunitySettings } from "@/components/store/settings/StoreCommunitySettings";
+import { StoreWhatsAppButtonSettings } from "@/components/store/settings/StoreWhatsAppButtonSettings";
+import { StoreBusinessPageSettings } from "@/components/store/settings/StoreBusinessPageSettings";
 
 export default function StoreSettingsPage() {
   const { currentWorkspace } = useWorkspace();
   const { data: settings, isLoading } = useStoreSettings();
   const upsert = useUpsertStoreSettings();
+  const { data: shippingMethods = [] } = useShippingMethods();
+  const hasAssembly = shippingMethods.some((m) => m.is_active && m.service_type === "assembly");
   const [isGeneratingBanner, setIsGeneratingBanner] = useState(false);
   const [isSuggestingColors, setIsSuggestingColors] = useState(false);
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
@@ -42,6 +67,7 @@ export default function StoreSettingsPage() {
     footer_text: "",
     show_categories: true,
     show_search: true,
+    hide_out_of_stock: false,
     notification_email: "",
     store_slug: "",
     custom_domain: "",
@@ -66,6 +92,7 @@ export default function StoreSettingsPage() {
         footer_text: settings.footer_text || "",
         show_categories: settings.show_categories ?? true,
         show_search: settings.show_search ?? true,
+        hide_out_of_stock: settings.hide_out_of_stock ?? false,
         notification_email: settings.notification_email || "",
         store_slug: settings.store_slug || "",
         custom_domain: settings.custom_domain || "",
@@ -186,7 +213,7 @@ export default function StoreSettingsPage() {
       </Helmet>
       <DashboardLayout>
         <div className="mx-auto w-full max-w-5xl px-4 pb-10 sm:px-6">
-          <div className="sticky top-0 z-20 -mx-4 mb-6 border-b bg-background/95 px-4 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:-mx-6 sm:px-6">
+          <div className="sticky top-0 z-20 -mx-4 mb-6 border-b bg-background/95 px-4 py-4 backdrop-blur-sm supports-[backdrop-filter]:bg-background/75 sm:-mx-6 sm:px-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight sm:text-2xl">
@@ -215,9 +242,16 @@ export default function StoreSettingsPage() {
                   <TabsTrigger value="notifications" className="shrink-0 gap-1.5 whitespace-nowrap"><Bell className="h-4 w-4" /> Notificações</TabsTrigger>
                   <TabsTrigger value="payments" className="shrink-0 gap-1.5 whitespace-nowrap"><CreditCard className="h-4 w-4" /> Pagamentos</TabsTrigger>
                   <TabsTrigger value="shipping" className="shrink-0 gap-1.5 whitespace-nowrap"><Truck className="h-4 w-4" /> Envio</TabsTrigger>
+                  <TabsTrigger value="legal" className="shrink-0 gap-1.5 whitespace-nowrap"><Scale className="h-4 w-4" /> Condições e legal</TabsTrigger>
                   <TabsTrigger value="growth" className="shrink-0 gap-1.5 whitespace-nowrap"><TrendingUp className="h-4 w-4" /> Crescimento</TabsTrigger>
                   <TabsTrigger value="marketplace" className="shrink-0 gap-1.5 whitespace-nowrap"><ShoppingBag className="h-4 w-4" /> Marketplace</TabsTrigger>
                   <TabsTrigger value="product-page" className="shrink-0 gap-1.5 whitespace-nowrap"><FileText className="h-4 w-4" /> Ficha de Produto</TabsTrigger>
+                  <TabsTrigger
+                    value="catalog-filters"
+                    className="shrink-0 gap-1.5 whitespace-nowrap"
+                  >
+                    <SlidersHorizontal className="h-4 w-4" /> Filtros
+                  </TabsTrigger>
                 </TabsList>
               </div>
 
@@ -225,6 +259,8 @@ export default function StoreSettingsPage() {
             <TabsContent value="general" className="space-y-4 mt-4">
               <StoreIdentitySettings form={form} setForm={setForm} slugError={slugError} />
               <StoreSellerSettings form={seller} onChange={(k, v) => setSeller((prev) => ({ ...prev, [k]: v }))} />
+              <StoreWhatsAppButtonSettings />
+              <StoreBusinessPageSettings storeUrl={storeUrl} />
             </TabsContent>
 
             <TabsContent value="branding" className="space-y-4 mt-4">
@@ -239,6 +275,12 @@ export default function StoreSettingsPage() {
                 isGeneratingBanner={isGeneratingBanner}
                 isSuggestingColors={isSuggestingColors}
               />
+                <StoreHomeTitleSettings
+                  storeName={form.store_name}
+                  description={form.store_description}
+                />
+                <StoreFaviconSettings storeName={form.store_name} />
+              <StoreThemeSettingsCard />
             </TabsContent>
 
             <TabsContent value="notifications" className="space-y-4 mt-4">
@@ -253,7 +295,13 @@ export default function StoreSettingsPage() {
               <ShippingMethodsManager />
             </TabsContent>
 
-            <TabsContent value="growth" className="mt-4">
+            <TabsContent value="legal" className="mt-4">
+              <StoreLegalSettings workspaceId={currentWorkspace?.id} seller={seller} hasAssembly={hasAssembly} />
+            </TabsContent>
+
+            <TabsContent value="growth" className="mt-4 space-y-4">
+                <StoreCommunitySettings />
+                <StoreMetaPixelSettings />
               <StoreGrowthSettings />
             </TabsContent>
 
@@ -264,6 +312,10 @@ export default function StoreSettingsPage() {
             <TabsContent value="product-page" className="mt-4">
               <StoreProductPageSettings />
             </TabsContent>
+
+              <TabsContent value="catalog-filters" className="mt-4">
+                <StoreCatalogFilterSettings />
+              </TabsContent>
             </Tabs>
           </div>
         </div>

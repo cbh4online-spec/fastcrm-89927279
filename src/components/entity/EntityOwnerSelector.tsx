@@ -18,8 +18,8 @@ interface EntityOwnerSelectorProps {
     full_name: string | null;
     email: string | null;
     avatar_url: string | null;
-  } | null;
-  compact?: boolean;
+  } | null | undefined;
+  compact?: boolean | undefined;
 }
 
 function getInitials(name: string | null | undefined): string {

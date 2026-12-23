@@ -202,10 +202,10 @@ export function MeetingsDashboard() {
   }, [meetings]);
 
   // Pagination
-  const totalPages = Math.ceil(filteredMeetings.length / pageSize);
+  const totalPages = Math.ceil(filteredMeetings.length / pageSize!);
   const paginatedMeetings = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredMeetings.slice(start, start + pageSize);
+    const start = (currentPage - 1) * pageSize!;
+    return filteredMeetings.slice(start, start + pageSize!);
   }, [filteredMeetings, currentPage, pageSize]);
 
   // Navigation
@@ -300,15 +300,15 @@ export function MeetingsDashboard() {
     const [group, value] = filterId.split('_');
     
     if (group === 'category') {
-      setCategoryFilter(value);
+      setCategoryFilter(value!);
       setStatusFilter('all');
       setTypeFilter('all');
     } else if (group === 'status') {
-      setStatusFilter(value);
+      setStatusFilter(value!);
       setCategoryFilter('all');
       setTypeFilter('all');
     } else if (group === 'type') {
-      setTypeFilter(value);
+      setTypeFilter(value!);
       setCategoryFilter('all');
       setStatusFilter('all');
     } else if (group === 'timing') {
@@ -622,7 +622,7 @@ export function MeetingsDashboard() {
                     setPageSize(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="text-sm border rounded px-2 py-1 bg-background"
+                  className="text-sm border rounded-xs px-2 py-1 bg-background"
                 >
                   {PAGE_SIZE_OPTIONS.map(size => (
                     <option key={size} value={size}>{size} por página</option>
@@ -752,7 +752,7 @@ interface ListViewProps {
   onPublishToTeam: (meetingId: string) => void;
   onPrepare: (meeting: Meeting) => void;
   onNoShow: (meeting: Meeting) => void;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 function ListView({ meetings, allMeetings, selectedIds, onSelectAll, onSelectOne, onStatusChange, onClick, onRegisterOutcome, onPublishToTeam, onPrepare, onNoShow, isLoading }: ListViewProps) {

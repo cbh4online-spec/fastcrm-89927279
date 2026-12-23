@@ -34,16 +34,16 @@ interface EntitySidebarMenuProps {
   activeSection: MenuSection;
   onSectionChange: (section: MenuSection) => void;
   counts?: {
-    messages?: number;
-    tasks?: number;
-    opportunities?: number;
-    proposals?: number;
-    contacts?: number;
-    credit?: number;
-    orders?: number;
-    scheduling?: number;
-  };
-  hasStudentJourneyProfile?: boolean;
+    messages?: number | undefined;
+    tasks?: number | undefined;
+    opportunities?: number | undefined;
+    proposals?: number | undefined;
+    contacts?: number | undefined;
+    credit?: number | undefined;
+    orders?: number | undefined;
+    scheduling?: number | undefined;
+  } | undefined;
+  hasStudentJourneyProfile?: boolean | undefined;
 }
 
 interface MenuItem {
@@ -51,7 +51,7 @@ interface MenuItem {
   label: string;
   icon: React.ElementType;
   showFor: EntityType[];
-  count?: number;
+  count?: number | undefined;
 }
 
 const MENU_SECTIONS: {
@@ -147,7 +147,7 @@ export function EntitySidebarMenu({
   };
 
   return (
-    <div className="w-56 border-r bg-muted/30 flex-shrink-0 h-full overflow-hidden">
+    <div className="w-56 border-r bg-muted/30 shrink-0 h-full overflow-hidden">
       <ScrollArea className="h-full">
         <div className="p-3 space-y-1">
           {MENU_SECTIONS.map((section, sectionIndex) => {
@@ -175,7 +175,7 @@ export function EntitySidebarMenu({
                         size="sm"
                         className={cn(
                           'w-full justify-start gap-2 h-9 px-2 font-normal',
-                          isActive && 'bg-background shadow-sm font-medium'
+                          isActive && 'bg-background shadow-xs font-medium'
                         )}
                         onClick={() => onSectionChange(item.id)}
                       >

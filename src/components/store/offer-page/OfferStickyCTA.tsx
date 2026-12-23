@@ -6,8 +6,8 @@ interface Props {
   currency: string;
   ctaLabel: string;
   onClick: () => void;
-  disabled?: boolean;
-  priceOnRequest?: boolean;
+  disabled?: boolean | undefined;
+  priceOnRequest?: boolean | undefined;
 }
 
 /**
@@ -20,7 +20,7 @@ export function OfferStickyCTA({ price, currency, ctaLabel, onClick, disabled, p
       {/* Spacer so page content isn't hidden behind the sticky bar */}
       <div aria-hidden className="h-20 md:hidden" />
       <div
-        className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur-sm md:hidden"
         role="region"
         aria-label="Ação de compra"
       >

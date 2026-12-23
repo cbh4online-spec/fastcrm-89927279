@@ -18,7 +18,7 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import type { SEOEntity, SEOContent, ContentSection, FAQ, Intent, EntityStatus } from "@/modules/growth-seo/types";
 
 interface BlogArticleEditorProps {
-  article?: SEOEntity | null;
+  article?: SEOEntity | null | undefined;
   onBack: () => void;
 }
 
@@ -100,7 +100,7 @@ export default function BlogArticleEditor({ article, onBack }: BlogArticleEditor
             ? new Date(publishedAt).toISOString()
             : null,
         content: built as Record<string, unknown>,
-      } as Partial<SEOEntity> & { id?: string },
+      } as Partial<SEOEntity> & { id?: string | undefined },
       { onSuccess: onBack }
     );
   };

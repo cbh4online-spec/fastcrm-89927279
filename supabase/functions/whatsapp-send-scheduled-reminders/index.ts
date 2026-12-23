@@ -1,6 +1,10 @@
 // whatsapp-send-scheduled-reminders
-// Processa lembretes WhatsApp pendentes (manual ou via cron futuro)
+// Processa à mão os lembretes WhatsApp em atraso (botão «Processar lembretes»), com a sessão de
+// quem carrega no botão. O envio normal é feito pelo browser (`AppointmentReminderDispatcher`);
+// lembretes já reservados por ele (`metadata.browser_state`) nunca são tocados aqui, porque uma
+// mensagem tentada duas vezes pode chegar duas vezes ao cliente.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { phoneOptOutVariants } from "../_shared/phoneVariants.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,10 +32,13 @@ Deno.serve(async (req) => {
     const workspaceFilter: string | null = body?.workspace_id ?? null;
     const isManual = !!body?.manual;
     const limit = Math.min(Number(body?.limit ?? 50), 100);
+    const authHeader = req.headers.get("Authorization");
+
+    // `whatsapp-pro-send` exige a sessão de um membro: sem utilizador não há envio.
+    if (!isManual) return ok({ ok: true, processed: 0, sent: 0, failed: 0, skipped: 0, note: "manual_only" });
 
     // Para invocações manuais, validar JWT + membership
     if (isManual) {
-      const authHeader = req.headers.get("Authorization");
       if (!authHeader?.startsWith("Bearer ")) return ok({ error: "Unauthorized" }, 401);
 
       const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -58,6 +65,7 @@ Deno.serve(async (req) => {
       .from("whatsapp_scheduled_reminders")
       .select("*")
       .in("status", ["scheduled", "pending"])
+      .filter("metadata->>browser_state", "is", null)
       .lte("due_at", new Date().toISOString())
       .order("due_at", { ascending: true })
       .limit(limit);
@@ -92,33 +100,88 @@ Deno.serve(async (req) => {
         continue;
       }
 
-      // Marcar pending para evitar re-processamento
-      await admin
+      // Oposição ou consentimento retirado: não envia. Em caso de erro na leitura também não
+      // envia (o lembrete fica como está), porque o ramo Z-API do envio não faz esta verificação.
+      const variants = phoneOptOutVariants(phone);
+      const [opt, cons] = await Promise.all([
+        admin.from("whatsapp_optouts").select("id").eq("workspace_id", wsId).in("phone", variants).limit(1),
+        admin.from("whatsapp_consents").select("status, updated_at").eq("workspace_id", wsId).in("phone", variants)
+          .order("updated_at", { ascending: false }).limit(1),
+      ]);
+      if (variants.length === 0 || opt.error || cons.error) {
+        console.error("[reminders] opt-out check failed", reminderId, opt.error?.message ?? cons.error?.message ?? "sem variantes");
+        skipped += 1;
+        continue;
+      }
+      const lastConsent = (cons.data ?? [])[0] as { status?: string } | undefined;
+      if ((opt.data ?? []).length > 0 || lastConsent?.status === "revoked") {
+        await admin
+          .from("whatsapp_scheduled_reminders")
+          .update({ status: "cancelled", last_error: "Não enviado: o contacto pediu para não ser contactado por WhatsApp." })
+          .eq("id", reminderId)
+          .filter("metadata->>browser_state", "is", null);
+        skipped += 1;
+        continue;
+      }
+
+      // O agendamento já começou, foi cancelado ou apagado: o lembrete já não faz sentido.
+      if (r.appointment_id) {
+        const { data: appt } = await admin
+          .from("calendar_events")
+          .select("start_time, status")
+          .eq("id", r.appointment_id as string)
+          .maybeSingle();
+        const closed = ["cancelled", "completed", "no_show", "rescheduled"].includes((appt?.status as string) ?? "");
+        if (!appt || closed || new Date(appt.start_time as string).getTime() <= Date.now()) {
+          await admin
+            .from("whatsapp_scheduled_reminders")
+            .update({ status: "skipped", last_error: "Não enviado: o agendamento já começou ou foi cancelado." })
+            .eq("id", reminderId)
+            .filter("metadata->>browser_state", "is", null);
+          skipped += 1;
+          continue;
+        }
+      }
+
+      // Reserva: só avança se o browser não tiver ficado com o lembrete entretanto.
+      const { data: claimed } = await admin
         .from("whatsapp_scheduled_reminders")
         .update({ status: "pending", attempts: ((r.attempts as number) ?? 0) + 1 })
-        .eq("id", reminderId);
+        .eq("id", reminderId)
+        .in("status", ["scheduled", "pending"])
+        .filter("metadata->>browser_state", "is", null)
+        .select("id");
+      if (!claimed?.length) {
+        skipped += 1;
+        continue;
+      }
 
       try {
-        const { data: sendRes, error: sendErr } = await admin.functions.invoke(
-          "whatsapp-pro-send",
-          {
-            body: {
-              workspace_id: wsId,
-              to: phone,
-              type: "text",
-              text: { body: r.message_content as string },
-              conversation_id: r.conversation_id ?? null,
-              context: {
-                appointment_id: r.appointment_id ?? null,
-                reminder_id: reminderId,
-                kind: "appointment_reminder",
-              },
-            },
+        // Com a sessão de quem pediu e no formato que `whatsapp-pro-send` aceita.
+        const sendResp = await fetch(`${SUPABASE_URL}/functions/v1/whatsapp-pro-send`, {
+          method: "POST",
+          headers: {
+            Authorization: authHeader!,
+            apikey: SUPABASE_ANON_KEY,
+            "Content-Type": "application/json",
           },
-        );
-
-        if (sendErr || sendRes?.error) {
-          throw new Error(sendErr?.message || sendRes?.error || "send failed");
+          body: JSON.stringify({
+            workspaceId: wsId,
+            phone,
+            messageType: "text",
+            text: r.message_content as string,
+            conversationId: r.conversation_id ?? null,
+            contactId: r.contact_id ?? null,
+            metadata: {
+              source: "appointment_reminder",
+              appointment_id: r.appointment_id ?? null,
+              reminder_id: reminderId,
+            },
+          }),
+        });
+        const sendRes = await sendResp.json().catch(() => ({}));
+        if (!sendResp.ok || sendRes?.error) {
+          throw new Error(sendRes?.error || `Falha no envio (${sendResp.status})`);
         }
 
         await admin
@@ -127,7 +190,7 @@ Deno.serve(async (req) => {
             status: "sent",
             sent_at: new Date().toISOString(),
             provider_message_id:
-              (sendRes?.message_id as string) ?? (sendRes?.id as string) ?? null,
+              (sendRes?.providerMessageId as string) ?? null,
             last_error: null,
           })
           .eq("id", reminderId);

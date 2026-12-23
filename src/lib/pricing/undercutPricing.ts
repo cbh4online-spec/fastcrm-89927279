@@ -26,15 +26,15 @@ export type UndercutReason =
 export interface UndercutInput {
   currentPrice: number;
   competitorLowest: number | null;
-  competitorRefsCount?: number | null;
-  totalCost?: number | null;
-  minMarginPct?: number | null;
-  undercutPct?: number | null;
-  maxDropPct?: number | null;
-  taxIncluded?: boolean | null;
-  vatRatePct?: number | null;
-  priceOnRequest?: boolean | null;
-  autoPriceExcluded?: boolean | null;
+  competitorRefsCount?: number | null | undefined;
+  totalCost?: number | null | undefined;
+  minMarginPct?: number | null | undefined;
+  undercutPct?: number | null | undefined;
+  maxDropPct?: number | null | undefined;
+  taxIncluded?: boolean | null | undefined;
+  vatRatePct?: number | null | undefined;
+  priceOnRequest?: boolean | null | undefined;
+  autoPriceExcluded?: boolean | null | undefined;
 }
 
 export interface UndercutResult {

@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, FileText } from "lucide-react";
 import { formatMoneyEur } from "@/lib/money";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { partnerOrderStatusConfig } from "@/types/partner";
 
 export default function PartnerOrdersPage() {
@@ -37,7 +37,7 @@ export default function PartnerOrdersPage() {
                       <div className="space-y-1">
                         <p className="font-medium">{order.order_number}</p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(order.created_at).toLocaleDateString('pt-PT')}
+                          {new Date(order.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                           {order.po_number && ` · PO: ${order.po_number}`}
                         </p>
                       </div>

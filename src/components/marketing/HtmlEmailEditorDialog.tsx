@@ -11,9 +11,9 @@ import { toast } from 'sonner';
 interface HtmlEmailEditorDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initialHtml?: string;
-  campaignName?: string;
-  onSave?: (html: string) => void;
+  initialHtml?: string | undefined;
+  campaignName?: string | undefined;
+  onSave?: ((html: string) => void) | undefined;
 }
 
 export function HtmlEmailEditorDialog({

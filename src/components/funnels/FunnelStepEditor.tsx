@@ -18,8 +18,8 @@ interface FormFieldConfig {
   label: string;
   type: "text" | "email" | "phone" | "select" | "textarea" | "checkbox" | "radio" | "hidden" | "consent" | "marketing_opt_in";
   required: boolean;
-  placeholder?: string;
-  options?: string[];
+  placeholder?: string | undefined;
+  options?: string[] | undefined;
 }
 
 interface TestimonialItem {
@@ -27,9 +27,9 @@ interface TestimonialItem {
   name: string;
   role: string;
   quote: string;
-  avatar_url?: string;
+  avatar_url?: string | undefined;
   rating: number;
-  post_url?: string;
+  post_url?: string | undefined;
 }
 
 interface VideoConfig {
@@ -37,14 +37,14 @@ interface VideoConfig {
   autoplay: boolean;
   loop: boolean;
   muted: boolean;
-  poster_url?: string;
-  caption?: string;
+  poster_url?: string | undefined;
+  caption?: string | undefined;
 }
 
 interface FunnelStepEditorProps {
   step: FunnelStep;
-  funnelName?: string;
-  funnelType?: string;
+  funnelName?: string | undefined;
+  funnelType?: string | undefined;
 }
 
 const AI_SUGGESTIONS: Record<string, string[]> = {
@@ -161,36 +161,36 @@ export function FunnelStepEditor({ step, funnelName, funnelType }: FunnelStepEdi
   const updateStep = useUpdateFunnelStep();
   const content = (step.content || {}) as Record<string, unknown>;
 
-  const [headline, setHeadline] = useState((content.headline as string) || "");
-  const [subheadline, setSubheadline] = useState((content.subheadline as string) || "");
-  const [bodyText, setBodyText] = useState((content.body as string) || "");
-  const [ctaText, setCtaText] = useState((content.cta_text as string) || "Começar Agora");
-  const [ctaColor, setCtaColor] = useState((content.cta_color as string) || "#3b82f6");
-  const [imageUrl, setImageUrl] = useState((content.image_url as string) || "");
+  const [headline, setHeadline] = useState((content["headline"] as string) || "");
+  const [subheadline, setSubheadline] = useState((content["subheadline"] as string) || "");
+  const [bodyText, setBodyText] = useState((content["body"] as string) || "");
+  const [ctaText, setCtaText] = useState((content["cta_text"] as string) || "Começar Agora");
+  const [ctaColor, setCtaColor] = useState((content["cta_color"] as string) || "#3b82f6");
+  const [imageUrl, setImageUrl] = useState((content["image_url"] as string) || "");
   const [images, setImages] = useState<string[]>(() => {
-    const saved = content.images as string[] | undefined;
+    const saved = content["images"] as string[] | undefined;
     if (saved?.length) return saved;
-    const single = content.image_url as string | undefined;
+    const single = content["image_url"] as string | undefined;
     return single ? [single] : [];
   });
   const [formFields, setFormFields] = useState<FormFieldConfig[]>(() => {
-    const saved = content.form_fields as FormFieldConfig[] | undefined;
+    const saved = content["form_fields"] as FormFieldConfig[] | undefined;
     return saved?.length ? saved : DEFAULT_FORM_FIELDS;
   });
   const [appearance, setAppearance] = useState<AppearanceValues>(() => {
-    const design = content.design as Partial<AppearanceValues> | undefined;
+    const design = content["design"] as Partial<AppearanceValues> | undefined;
     return { ...defaultAppearance, ...design };
   });
 
   // Testimonials state
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>(() => {
-    const saved = content.testimonials as TestimonialItem[] | undefined;
+    const saved = content["testimonials"] as TestimonialItem[] | undefined;
     return saved?.length ? saved : [];
   });
 
   // Video state
   const [videoConfig, setVideoConfig] = useState<VideoConfig>(() => {
-    const saved = content.video as VideoConfig | undefined;
+    const saved = content["video"] as VideoConfig | undefined;
     return saved || { url: "", autoplay: false, loop: false, muted: true, poster_url: "", caption: "" };
   });
 
@@ -205,24 +205,24 @@ export function FunnelStepEditor({ step, funnelName, funnelType }: FunnelStepEdi
 
   useEffect(() => {
     const c = (step.content || {}) as Record<string, unknown>;
-    setHeadline((c.headline as string) || "");
-    setSubheadline((c.subheadline as string) || "");
-    setBodyText((c.body as string) || "");
-    setCtaText((c.cta_text as string) || "Começar Agora");
-    setCtaColor((c.cta_color as string) || "#3b82f6");
-    setImageUrl((c.image_url as string) || "");
-    const savedImages = c.images as string[] | undefined;
-    const singleImg = c.image_url as string | undefined;
+    setHeadline((c["headline"] as string) || "");
+    setSubheadline((c["subheadline"] as string) || "");
+    setBodyText((c["body"] as string) || "");
+    setCtaText((c["cta_text"] as string) || "Começar Agora");
+    setCtaColor((c["cta_color"] as string) || "#3b82f6");
+    setImageUrl((c["image_url"] as string) || "");
+    const savedImages = c["images"] as string[] | undefined;
+    const singleImg = c["image_url"] as string | undefined;
     setImages(savedImages?.length ? savedImages : singleImg ? [singleImg] : []);
-    const saved = c.form_fields as FormFieldConfig[] | undefined;
+    const saved = c["form_fields"] as FormFieldConfig[] | undefined;
     setFormFields(saved?.length ? saved : DEFAULT_FORM_FIELDS);
-    const design = c.design as Partial<AppearanceValues> | undefined;
+    const design = c["design"] as Partial<AppearanceValues> | undefined;
     setAppearance({ ...defaultAppearance, ...design });
     setImagePrompt("");
     setNewImageUrl("");
-    const savedTestimonials = c.testimonials as TestimonialItem[] | undefined;
+    const savedTestimonials = c["testimonials"] as TestimonialItem[] | undefined;
     setTestimonials(savedTestimonials?.length ? savedTestimonials : []);
-    const savedVideo = c.video as VideoConfig | undefined;
+    const savedVideo = c["video"] as VideoConfig | undefined;
     setVideoConfig(savedVideo || { url: "", autoplay: false, loop: false, muted: true, poster_url: "", caption: "" });
   }, [step.id]);
 
@@ -352,7 +352,7 @@ export function FunnelStepEditor({ step, funnelName, funnelType }: FunnelStepEdi
     setTestimonials(prev => prev.filter((_, i) => i !== index));
   };
 
-  const suggestions = AI_SUGGESTIONS[step.step_type] || AI_SUGGESTIONS.page;
+  const suggestions = AI_SUGGESTIONS[step.step_type] || AI_SUGGESTIONS["page"];
 
   return (
     <div className="space-y-4">
@@ -378,7 +378,7 @@ export function FunnelStepEditor({ step, funnelName, funnelType }: FunnelStepEdi
             </Button>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {suggestions.map((s, i) => (
+            {suggestions!.map((s, i) => (
               <button key={i} onClick={() => { setAiPrompt(s); handleAIGenerate(s); }} disabled={isGenerating}
                 className="text-xs px-2.5 py-1 rounded-full bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50">
                 {s}
@@ -452,7 +452,7 @@ export function FunnelStepEditor({ step, funnelName, funnelType }: FunnelStepEdi
                       {formFields.map((field) => (
                         <div key={field.id}>
                           <p className="text-xs font-medium mb-1">{field.label}{field.required && " *"}</p>
-                          <div className="h-8 bg-muted/50 rounded border text-xs flex items-center px-2 text-muted-foreground">{field.placeholder || field.label}</div>
+                          <div className="h-8 bg-muted/50 rounded-xs border text-xs flex items-center px-2 text-muted-foreground">{field.placeholder || field.label}</div>
                         </div>
                       ))}
                     </div>
@@ -568,7 +568,7 @@ export function FunnelStepEditor({ step, funnelName, funnelType }: FunnelStepEdi
                         >
                           <X className="h-3 w-3" />
                         </button>
-                        <div className="absolute bottom-1.5 left-1.5 bg-background/80 rounded px-1.5 py-0.5 text-[10px] font-medium">
+                        <div className="absolute bottom-1.5 left-1.5 bg-background/80 rounded-xs px-1.5 py-0.5 text-[10px] font-medium">
                           {index + 1}
                         </div>
                       </div>
@@ -734,7 +734,7 @@ export function FunnelStepEditor({ step, funnelName, funnelType }: FunnelStepEdi
                         <Label className="text-xs">Avaliação</Label>
                         <div className="flex gap-1 mt-1">
                           {[1, 2, 3, 4, 5].map((star) => (
-                            <button key={star} onClick={() => updateTestimonial(index, { rating: star })} className="focus:outline-none">
+                            <button key={star} onClick={() => updateTestimonial(index, { rating: star })} className="focus:outline-hidden">
                               <Star className={`h-5 w-5 ${star <= t.rating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"}`} />
                             </button>
                           ))}

@@ -10,14 +10,14 @@ export interface DuplicateWarningItem {
   /** Etiqueta curta do tipo de correspondência (ex.: "Email duplicado") */
   matchLabel: string;
   /** Duplicados bloqueantes impedem a criação */
-  blocking?: boolean;
+  blocking?: boolean | undefined;
 }
 
 interface DuplicateWarningCardProps {
   items: DuplicateWarningItem[];
   onUseExisting: (id: string) => void;
-  onContinue?: () => void;
-  useLabel?: string;
+  onContinue?: (() => void) | undefined;
+  useLabel?: string | undefined;
 }
 
 /**

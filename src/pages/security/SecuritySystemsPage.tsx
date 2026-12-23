@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecuritySystems } from "@/hooks/security/useSecuritySystems";
@@ -6,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Camera, Plus, Search, Shield, Radio, Cpu } from "lucide-react";
 import { useState } from "react";
 import { SecuritySystemDialog } from "@/components/security/SecuritySystemDialog";
@@ -40,7 +41,7 @@ export default function SecuritySystemsPage() {
 
   const filtered = systems.filter((s: any) => {
     const matchSearch = [s.main_brand, s.main_model, (s.security_installation_sites as any)?.site_name]
-      .filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase());
+      .filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     const matchType = typeFilter === "all" || s.system_type === typeFilter;
     const matchStatus = statusFilter === "all" || s.status === statusFilter;
     return matchSearch && matchType && matchStatus;

@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -21,7 +22,7 @@ export interface StoreOrder {
     name: string;
     quantity: number;
     unit_price: number;
-    sku?: string;
+    sku?: string | undefined;
   }>;
   subtotal: number | null;
   tax_total: number | null;
@@ -40,7 +41,7 @@ export interface StoreOrder {
   updated_at: string;
 }
 
-export function useStoreOrders(filters?: { status?: string; search?: string }) {
+export function useStoreOrders(filters?: { status?: string | undefined; search?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({
@@ -60,7 +61,7 @@ export function useStoreOrders(filters?: { status?: string; search?: string }) {
 
       if (filters?.search) {
         query = query.or(
-          `customer_name.ilike.%${filters.search}%,customer_email.ilike.%${filters.search}%,order_number.ilike.%${filters.search}%`
+          `customer_name.ilike.%${sanitizeIlikeTerm(filters.search)}%,customer_email.ilike.%${sanitizeIlikeTerm(filters.search)}%,order_number.ilike.%${sanitizeIlikeTerm(filters.search)}%`
         );
       }
 
@@ -77,14 +78,14 @@ export function useUpdateStoreOrderStatus() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async ({ id, status, notes, oldStatus }: { id: string; status: string; notes?: string; oldStatus?: string }) => {
+    mutationFn: async ({ id, status, notes, oldStatus }: { id: string; status: string; notes?: string | undefined; oldStatus?: string | undefined }) => {
       const updates: Record<string, unknown> = { status, updated_at: new Date().toISOString() };
-      if (notes !== undefined) updates.notes = notes;
-      if (status === "paid") updates.paid_at = new Date().toISOString();
+      if (notes !== undefined) updates["notes"] = notes;
+      if (status === "paid") updates["paid_at"] = new Date().toISOString();
 
       const { error } = await supabase
         .from("store_orders")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id);
 
       if (error) throw error;

@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { useEffect, useState } from 'react';
 import { SEOPublicLayout } from '../components/layout/SEOPublicLayout';
 import { SEOHead, generateBreadcrumbs } from '../components/seo/SEOHead';
@@ -36,9 +36,9 @@ export default function GuidePage() {
     const handleScroll = () => {
       const sections = entity.content?.sections || [];
       for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(`section-${sections[i].id}`);
+        const el = document.getElementById(`section-${sections[i]!.id}`);
         if (el && el.getBoundingClientRect().top <= 100) {
-          setActiveSection(sections[i].id);
+          setActiveSection(sections[i]!.id);
           break;
         }
       }
@@ -81,7 +81,7 @@ export default function GuidePage() {
                     <a
                       key={section.id}
                       href={`#section-${section.id}`}
-                      className={`flex items-center gap-2 text-sm py-1 px-2 rounded transition-colors ${
+                      className={`flex items-center gap-2 text-sm py-1 px-2 rounded-xs transition-colors ${
                         activeSection === section.id
                           ? 'bg-primary/10 text-primary font-medium'
                           : 'text-muted-foreground hover:text-foreground'

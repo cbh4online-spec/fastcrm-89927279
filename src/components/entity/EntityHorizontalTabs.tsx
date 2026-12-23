@@ -53,19 +53,19 @@ interface EntityHorizontalTabsProps {
   activeSection: MenuSection;
   onSectionChange: (section: MenuSection) => void;
   counts?: {
-    messages?: number;
-    tasks?: number;
-    opportunities?: number;
-    proposals?: number;
-    contacts?: number;
-    credit?: number;
-    orders?: number;
-    scheduling?: number;
-    files?: number;
-    notes?: number;
-    relationships?: number;
-  };
-  hasStudentJourneyProfile?: boolean;
+    messages?: number | undefined;
+    tasks?: number | undefined;
+    opportunities?: number | undefined;
+    proposals?: number | undefined;
+    contacts?: number | undefined;
+    credit?: number | undefined;
+    orders?: number | undefined;
+    scheduling?: number | undefined;
+    files?: number | undefined;
+    notes?: number | undefined;
+    relationships?: number | undefined;
+  } | undefined;
+  hasStudentJourneyProfile?: boolean | undefined;
 }
 
 export function EntityHorizontalTabs({
@@ -113,7 +113,7 @@ export function EntityHorizontalTabs({
               key={group.id}
               onClick={() => {
                 if (!group.tabs.some((tab) => tab.id === activeSection)) {
-                  onSectionChange(group.tabs[0].id);
+                  onSectionChange(group.tabs[0]!.id);
                 }
               }}
               className={cn(
@@ -150,7 +150,7 @@ export function EntityHorizontalTabs({
                 className={cn(
                   'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors',
                   isActive
-                    ? 'bg-background text-foreground shadow-sm'
+                    ? 'bg-background text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >

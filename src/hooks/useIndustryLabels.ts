@@ -14,7 +14,7 @@ export interface WorkspaceIndustryLabels {
   is_active: boolean;
   created_at: string;
   updated_at: string;
-  created_by?: string;
+  created_by?: string | undefined;
 }
 
 export function useIndustryLabels() {
@@ -53,8 +53,8 @@ export function useSetIndustryLabels() {
       fieldLabels,
     }: {
       industryType: IndustryType;
-      entityLabels?: IndustryLabels;
-      fieldLabels?: Record<string, Record<string, string>>;
+      entityLabels?: IndustryLabels | undefined;
+      fieldLabels?: Record<string, Record<string, string>> | undefined;
     }) => {
       if (!currentWorkspace) throw new Error("No workspace selected");
 
@@ -89,7 +89,7 @@ export function useSetIndustryLabels() {
           field_labels: mergedFieldLabels,
           is_active: true,
           created_by: user?.id,
-        }, {
+        } as never, {
           onConflict: "workspace_id,industry_type",
         })
         .select()

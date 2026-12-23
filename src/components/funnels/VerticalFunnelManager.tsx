@@ -10,8 +10,8 @@ import { VerticalSettingsTab } from "./vertical-tabs/VerticalSettingsTab";
 import { useState } from "react";
 
 interface Props {
-  templateId?: string;
-  slug?: string;
+  templateId?: string | undefined;
+  slug?: string | undefined;
   onBack: () => void;
 }
 

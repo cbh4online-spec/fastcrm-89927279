@@ -6,8 +6,8 @@ interface ColorPickerProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  presets?: string[];
-  className?: string;
+  presets?: string[] | undefined;
+  className?: string | undefined;
 }
 
 const DEFAULT_PRESETS = [
@@ -28,7 +28,7 @@ export function ColorPicker({ label, value, onChange, presets = DEFAULT_PRESETS,
             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           />
           <div
-            className="w-9 h-9 rounded-md border border-input shadow-sm cursor-pointer"
+            className="w-9 h-9 rounded-md border border-input shadow-xs cursor-pointer"
             style={{ backgroundColor: value }}
           />
         </div>

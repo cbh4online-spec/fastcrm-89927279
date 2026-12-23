@@ -63,7 +63,7 @@ export function useProposalAnalytics(dateRange?: { start: Date; end: Date }) {
       const payments = analytics?.filter(a => a.event_type === "payment_completed") || [];
       
       const revenueTotal = payments.reduce((sum, p) => {
-        const amount = (p.metadata as { amount?: number })?.amount || 0;
+        const amount = (p.metadata as { amount?: number | undefined })?.amount || 0;
         return sum + amount / 100; // Convert from cents
       }, 0);
 
@@ -85,7 +85,7 @@ export function useProposalAnalytics(dateRange?: { start: Date; end: Date }) {
           stats.views++;
         } else if (a.event_type === "payment_completed") {
           stats.payments++;
-          const amount = (a.metadata as { amount?: number })?.amount || 0;
+          const amount = (a.metadata as { amount?: number | undefined })?.amount || 0;
           stats.revenue += amount / 100;
         }
       });

@@ -254,8 +254,8 @@ function KpiCard({
   icon: React.ReactNode;
   label: string;
   value: string;
-  hint?: string;
-  tone?: "default" | "warning" | "danger" | "success";
+  hint?: string | undefined;
+  tone?: "default" | "warning" | "danger" | "success" | undefined;
 }) {
   const toneClasses =
     tone === "warning"

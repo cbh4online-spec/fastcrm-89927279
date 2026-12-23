@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useProposals } from "@/hooks/useProposals";
 import { CreateProposalDialog } from "@/components/proposals/CreateProposalDialog";
 import { Button } from "@/components/ui/button";
@@ -86,7 +86,7 @@ export function OpportunityProposalsTab({ opportunityId }: Props) {
                   <p className="text-sm font-medium truncate">{p.title}</p>
                 </div>
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                  <span>{format(new Date(p.created_at), "dd MMM yyyy", { locale: pt })}</span>
+                  <span>{format(new Date(p.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}</span>
                   {p.price != null && <span className="font-medium text-foreground">{fmt(p.price)}</span>}
                 </div>
               </div>

@@ -8,26 +8,26 @@ import { BarcodeScannerModal } from "@/components/barcode/BarcodeScannerModal";
 
 interface SKUSearchResult {
   found: boolean;
-  technicalName?: string;
-  technicalDescription?: string;
-  commercialName?: string;
-  commercialDescription?: string;
-  name?: string;
-  description?: string;
-  priceRange?: { min: number; max: number };
-  suggestedPrice?: number;
-  category?: string;
-  imageUrl?: string;
-  images?: string[];
-  source?: string;
-  sources?: string[];
-  specifications?: Record<string, string | undefined>;
+  technicalName?: string | undefined;
+  technicalDescription?: string | undefined;
+  commercialName?: string | undefined;
+  commercialDescription?: string | undefined;
+  name?: string | undefined;
+  description?: string | undefined;
+  priceRange?: { min: number; max: number } | undefined;
+  suggestedPrice?: number | undefined;
+  category?: string | undefined;
+  imageUrl?: string | undefined;
+  images?: string[] | undefined;
+  source?: string | undefined;
+  sources?: string[] | undefined;
+  specifications?: Record<string, string | undefined> | undefined;
 }
 
 interface MQPCStepSKUProps {
   onSKUResult: (result: SKUSearchResult, sku: string) => void;
   onSkip: () => void;
-  initialSku?: string;
+  initialSku?: string | undefined;
 }
 
 export function MQPCStepSKU({ onSKUResult, onSkip, initialSku }: MQPCStepSKUProps) {

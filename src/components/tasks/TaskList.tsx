@@ -1,3 +1,5 @@
+import { useLeadsContactPause } from "@/hooks/useLeadContactPause";
+import { ContactPauseBadge } from "@/components/leads/ContactPauseBadge";
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,12 +16,21 @@ import {
   User,
   MoreVertical,
   Trash2,
-  Edit
+  Edit,
+  CircleStop
 } from "lucide-react";
+import { TaskSequenceBadge } from "./TaskSequenceBadge";
+import { SequenceTaskMessage } from "./SequenceTaskMessage";
+import { StopTaskSequenceDialog, type StopSequenceTarget } from "./StopTaskSequenceDialog";
+import { useTaskSequencesData } from "@/hooks/useTaskSequences";
+import { isRunningSequenceTask } from "@/lib/tasks/taskSequence";
 import { cn } from "@/lib/utils";
-import { format, isToday, isTomorrow, isPast, parseISO } from "date-fns";
+import { format, isToday, isTomorrow, parseISO } from "date-fns";
 import { pt } from "date-fns/locale";
 import { Task, TaskStatus } from "@/hooks/useTasks";
+import { groupTasksByDue, isTaskOverdue } from "@/lib/tasks/taskDue";
+import { normalizeTaskPriority, sortTasksByDayAndPriority } from "@/lib/tasks/taskPriority";
+import { TASK_PRIORITY_COLORS, TASK_PRIORITY_LABELS } from "@/types/taskTemplate";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,18 +44,22 @@ interface TaskListProps {
   onToggleStatus: (taskId: string, currentStatus: TaskStatus) => void;
   onDelete: (taskId: string) => void;
   onEdit: (task: Task) => void;
+  /** Nome do registo (lead) mostrado na confirmação de «Parar sequência». */
+  recordName?: string | undefined;
 }
 
-function formatDueDate(dueAt: string | null): { label: string; isOverdue: boolean; isToday: boolean } {
+function formatDueDate(dueAt: string | null, status: TaskStatus): { label: string; isOverdue: boolean; isToday: boolean } {
   if (!dueAt) return { label: 'Sem prazo', isOverdue: false, isToday: false };
   
   const date = parseISO(dueAt);
-  const overdue = isPast(date) && !isToday(date);
-  const hasTime = date.getHours() !== 0 || date.getMinutes() !== 0;
+  // Regra única partilhada com os Alertas: com hora definida, atrasa assim que a hora passa.
+  const overdue = isTaskOverdue({ due_at: dueAt, status });
+  // Hora escolhida tem segundos a zero; datas criadas com "agora" não, e não mostram hora.
+  const hasTime = (date.getHours() !== 0 || date.getMinutes() !== 0) && date.getSeconds() === 0 && date.getMilliseconds() === 0;
   const time = hasTime ? ` ${format(date, 'HH:mm')}` : '';
   
   if (isToday(date)) {
-    return { label: `Hoje${time}`, isOverdue: false, isToday: true };
+    return { label: `Hoje${time}`, isOverdue: overdue, isToday: !overdue };
   }
   if (isTomorrow(date)) {
     return { label: `Amanhã${time}`, isOverdue: false, isToday: false };
@@ -62,19 +77,28 @@ export function TaskList({
   isLoading,
   onToggleStatus,
   onDelete,
-  onEdit
+  onEdit,
+  recordName
 }: TaskListProps) {
   const [activeTab, setActiveTab] = useState<'pending' | 'done'>('pending');
+  const [stopTarget, setStopTarget] = useState<StopSequenceTarget | null>(null);
+  const { data: sequencesData } = useTaskSequencesData();
+  const askStop = (task: Task) => {
+    const name = sequencesData?.sequences.find((s) => s.id === task.sequence_id)?.name;
+    if (!task.sequence_id || !name) return;
+    setStopTarget({ relatedType: task.related_type, relatedId: task.related_id, sequenceId: task.sequence_id, sequenceName: name, recordName });
+  };
 
+  const { data: pauseById } = useLeadsContactPause(tasks.filter((t) => t.related_type === "lead").map((t) => t.related_id));
   const pendingTasks = tasks.filter(t => t.status === 'pending');
   const doneTasks = tasks.filter(t => t.status === 'done');
-  const overdueTasks = pendingTasks.filter(t => {
-    if (!t.due_at) return false;
-    const date = parseISO(t.due_at);
-    return isPast(date) && !isToday(date);
-  });
+  const overdueTasks = pendingTasks.filter(t => isTaskOverdue(t));
 
   const displayTasks = activeTab === 'pending' ? pendingTasks : doneTasks;
+  // Pendentes agrupados por prazo (Atrasadas, Hoje, Amanhã, Esta semana, Mais tarde, Sem data).
+  const displayGroups = activeTab === 'pending'
+    ? groupTasksByDue(pendingTasks).map((g) => ({ ...g, tasks: sortTasksByDayAndPriority(g.tasks) }))
+    : [{ bucket: 'done', label: '', tasks: doneTasks }];
 
   if (isLoading) {
     return (
@@ -149,15 +173,28 @@ export function TaskList({
                 )}
               </div>
             ) : (
-              <div className="space-y-2 pr-2">
-                {displayTasks.map((task) => {
-                  const { label: dueLabel, isOverdue, isToday: isDueToday } = formatDueDate(task.due_at);
+              <div className="space-y-4 pr-2">
+                {displayGroups.map((group) => (
+                <div key={group.bucket} className="space-y-2">
+                {group.label && (
+                  <div className="flex items-center gap-2 pt-1">
+                    <h4 className={cn(
+                      "text-xs font-semibold uppercase tracking-wide text-muted-foreground",
+                      group.bucket === 'overdue' && "text-red-600"
+                    )}>
+                      {group.label}
+                    </h4>
+                    <span className="text-xs text-muted-foreground">{group.tasks.length}</span>
+                  </div>
+                )}
+                {group.tasks.map((task) => {
+                  const { label: dueLabel, isOverdue, isToday: isDueToday } = formatDueDate(task.due_at, task.status);
                   
                   return (
                     <div
                       key={task.id}
                       className={cn(
-                        "p-3 rounded-lg border bg-card transition-all hover:shadow-sm",
+                        "p-3 rounded-lg border bg-card transition-all hover:shadow-xs",
                         task.status === 'done' && "opacity-60",
                         isOverdue && "border-red-500/30 bg-red-500/5"
                       )}
@@ -175,6 +212,14 @@ export function TaskList({
                           )}>
                             {task.title}
                           </p>
+                          {task.related_type === "lead" && task.related_id && pauseById?.[task.related_id] && (
+                            <div className="mt-1 flex"><ContactPauseBadge pause={pauseById[task.related_id]} /></div>
+                          )}
+                          {task.sequence_id && (
+                            <div className="mt-1 flex min-w-0">
+                              <TaskSequenceBadge task={task} />
+                            </div>
+                          )}
                           <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                             <Badge 
                               variant="outline" 
@@ -189,6 +234,11 @@ export function TaskList({
                               <Calendar className="w-3 h-3" />
                               {dueLabel}
                             </Badge>
+                            {normalizeTaskPriority(task.priority) !== "medium" && (
+                              <Badge variant="outline" className={cn("text-xs", TASK_PRIORITY_COLORS[normalizeTaskPriority(task.priority)])}>
+                                {TASK_PRIORITY_LABELS[normalizeTaskPriority(task.priority)]}
+                              </Badge>
+                            )}
                             {task.assigned_to && (
                               <Badge variant="outline" className="text-xs gap-1">
                                 <User className="w-3 h-3" />
@@ -196,10 +246,11 @@ export function TaskList({
                               </Badge>
                             )}
                           </div>
+                          <SequenceTaskMessage key={task.id} task={task} />
                         </div>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label={`Ações: ${task.title}`}>
                               <MoreVertical className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -208,6 +259,12 @@ export function TaskList({
                               <Edit className="w-4 h-4 mr-2" />
                               Editar
                             </DropdownMenuItem>
+                            {isRunningSequenceTask(task) && sequencesData && (
+                              <DropdownMenuItem onClick={() => askStop(task)}>
+                                <CircleStop className="w-4 h-4 mr-2" />
+                                Parar sequência
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem 
                               onClick={() => onDelete(task.id)}
                               className="text-red-600"
@@ -221,11 +278,14 @@ export function TaskList({
                     </div>
                   );
                 })}
+                </div>
+                ))}
               </div>
             )}
           </ScrollArea>
         </Tabs>
       </CardContent>
+      <StopTaskSequenceDialog target={stopTarget} onOpenChange={(open) => { if (!open) setStopTarget(null); }} />
     </Card>
   );
 }

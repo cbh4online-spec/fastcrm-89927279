@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,8 +52,8 @@ interface AuditLog {
   workspace_id: string | null;
   details: Record<string, any>;
   created_at: string;
-  workspaces?: { name: string } | null;
-  admin_profile?: { full_name: string | null; email: string | null } | null;
+  workspaces?: { name: string } | null | undefined;
+  admin_profile?: { full_name: string | null; email: string | null } | null | undefined;
 }
 
 export function LogsSection() {
@@ -130,10 +131,10 @@ export function LogsSection() {
 
   const filteredLogs = logs?.filter((log) => {
     const matchesSearch = 
-      log.action_type.toLowerCase().includes(search.toLowerCase()) ||
-      log.target_type.toLowerCase().includes(search.toLowerCase()) ||
-      log.workspaces?.name?.toLowerCase().includes(search.toLowerCase()) ||
-      log.target_id?.toLowerCase().includes(search.toLowerCase());
+      log.action_type.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      log.target_type.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      log.workspaces?.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      log.target_id?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     return matchesSearch;
   });
 
@@ -287,7 +288,7 @@ export function LogsSection() {
 
               <div>
                 <p className="text-sm text-muted-foreground">Target ID</p>
-                <code className="text-sm bg-muted px-2 py-1 rounded">
+                <code className="text-sm bg-muted px-2 py-1 rounded-xs">
                   {selectedLog.target_id || "-"}
                 </code>
               </div>

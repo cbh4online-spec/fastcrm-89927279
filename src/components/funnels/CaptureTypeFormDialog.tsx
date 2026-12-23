@@ -49,7 +49,7 @@ export function getIconComponent(name: string | null): LucideIcon {
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  editingType?: CaptureType | null;
+  editingType?: CaptureType | null | undefined;
 }
 
 export function CaptureTypeFormDialog({ open, onOpenChange, editingType }: Props) {
@@ -89,7 +89,7 @@ export function CaptureTypeFormDialog({ open, onOpenChange, editingType }: Props
     if (!label || !key) return;
     const payload = { label, key, description: description || undefined, icon };
     if (editingType) {
-      await updateMutation.mutateAsync({ id: editingType.id, ...payload });
+      await updateMutation.mutateAsync({ id: editingType.id, ...payload } as never);
     } else {
       await createMutation.mutateAsync(payload);
     }

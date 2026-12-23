@@ -1,12 +1,13 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { ProductProtocol } from "@/types/protocol";
 
 interface UseProtocolsOptions {
-  workspaceId?: string;
-  category?: string;
-  search?: string;
-  limit?: number;
+  workspaceId?: string | undefined;
+  category?: string | undefined;
+  search?: string | undefined;
+  limit?: number | undefined;
 }
 
 export function useProtocols(options: UseProtocolsOptions = {}) {
@@ -49,7 +50,7 @@ export function useProtocols(options: UseProtocolsOptions = {}) {
       }
 
       if (search) {
-        query = query.or(`name.ilike.%${search}%,description.ilike.%${search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(search)}%,description.ilike.%${sanitizeIlikeTerm(search)}%`);
       }
 
       const { data, error } = await query;
@@ -61,7 +62,7 @@ export function useProtocols(options: UseProtocolsOptions = {}) {
         ...protocol,
         products: protocol.products?.map((pp: Record<string, unknown>) => ({
           ...pp,
-          product: pp.product,
+          product: pp["product"],
         })),
       })) as ProductProtocol[];
     },
@@ -118,7 +119,7 @@ export function useProtocol(protocolId: string | undefined) {
         ...data,
         products: data.products?.map((pp: Record<string, unknown>) => ({
           ...pp,
-          product: pp.product,
+          product: pp["product"],
         })),
       } as ProductProtocol;
     },

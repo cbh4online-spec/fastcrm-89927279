@@ -5,6 +5,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { corsHeaders } from '../_shared/cors.ts';
 import { getMasterCredentials, zapiCall, zapiMasterCall, safeJson } from '../_shared/zapi.ts';
+import { configureConnectionWebhooks } from '../_shared/zapiConnectionWebhooks.ts';
 
 interface ConnectBody {
   workspaceId: string;
@@ -171,12 +172,17 @@ Deno.serve(async (req) => {
     }
 
     // Configure webhooks (best-effort)
-    const webhookUrl = supabaseUrl + '/functions/v1/whatsapp-zapi-webhook?ws=' + body.workspaceId;
+    const { data: webhookConnection } = await admin.from('whatsapp_zapi_connections')
+      .select('webhook_secret').eq('workspace_id', body.workspaceId).maybeSingle();
+    const webhookUrl = supabaseUrl + '/functions/v1/whatsapp-zapi-webhook?ws=' + encodeURIComponent(body.workspaceId)
+      + (webhookConnection?.webhook_secret ? '&secret=' + encodeURIComponent(webhookConnection.webhook_secret) : '');
     try {
       const creds = { instanceId: instanceId!, instanceToken: instanceToken!, clientToken: clientToken! };
-      await zapiCall(creds, '/update-webhook-received', { method: 'PUT', body: JSON.stringify({ value: webhookUrl }) });
-      await zapiCall(creds, '/update-webhook-connected', { method: 'PUT', body: JSON.stringify({ value: webhookUrl }) });
-      await zapiCall(creds, '/update-webhook-disconnected', { method: 'PUT', body: JSON.stringify({ value: webhookUrl }) });
+      const configured = await configureConnectionWebhooks((path, init) => zapiCall(creds, path, init), webhookUrl);
+      await admin.from('whatsapp_zapi_connections').update({
+        webhook_configured: configured,
+        webhook_last_error: configured ? null : 'Falha parcial na configuração do webhook',
+      }).eq('workspace_id', body.workspaceId);
     } catch (whErr) {
       console.warn('[zapi-connect] Webhook config warning:', whErr);
     }

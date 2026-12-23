@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
@@ -59,13 +60,13 @@ export interface TemplateVersion {
 }
 
 export interface TemplateFilters {
-  search?: string;
-  type?: TemplateType | 'all';
-  goal?: TemplateGoal | 'all';
-  folderId?: string | null;
-  tags?: string[];
-  isActive?: boolean;
-  isFavorite?: boolean;
+  search?: string | undefined;
+  type?: TemplateType | 'all' | undefined;
+  goal?: TemplateGoal | 'all' | undefined;
+  folderId?: string | null | undefined;
+  tags?: string[] | undefined;
+  isActive?: boolean | undefined;
+  isFavorite?: boolean | undefined;
 }
 
 export function useTemplates(filters: TemplateFilters = {}) {
@@ -83,7 +84,7 @@ export function useTemplates(filters: TemplateFilters = {}) {
         .order('updated_at', { ascending: false });
 
       if (filters.search) {
-        query = query.or(`name.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(filters.search)}%,description.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
       if (filters.type && filters.type !== 'all') {
         query = query.eq('type', filters.type);
@@ -202,7 +203,7 @@ export function useUpdateTemplate() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ id, createVersion, ...updates }: Partial<Template> & { id: string; createVersion?: boolean }) => {
+    mutationFn: async ({ id, createVersion, ...updates }: Partial<Template> & { id: string; createVersion?: boolean | undefined }) => {
       const { data: current } = await supabase
         .from('templates' as any)
         .select('*')

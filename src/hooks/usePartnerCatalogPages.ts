@@ -11,7 +11,7 @@ const PAGES_TABLE = "partner_catalog_pages" as const;
 const ITEMS_TABLE = "partner_catalog_page_items" as const;
 
 // ====================== READ (público para clientes) ======================
-export function usePartnerCatalogPages(workspaceId: string | undefined, opts: { activeOnly?: boolean } = {}) {
+export function usePartnerCatalogPages(workspaceId: string | undefined, opts: { activeOnly?: boolean | undefined } = {}) {
   const { activeOnly = true } = opts;
 
   return useQuery({
@@ -138,7 +138,7 @@ export function useDeletePartnerCatalogPage(workspaceId: string | undefined) {
 export function useAddPageItem(workspaceId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { page_id: string; product_id: string; slot?: string; display_order?: number }) => {
+    mutationFn: async (input: { page_id: string; product_id: string; slot?: string | undefined; display_order?: number | undefined }) => {
       const { data, error } = await (supabase as any)
         .from(ITEMS_TABLE)
         .insert({

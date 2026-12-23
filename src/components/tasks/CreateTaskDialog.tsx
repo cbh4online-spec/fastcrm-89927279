@@ -1,3 +1,4 @@
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useEffect, useMemo } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { CalendarIcon, Sparkles, Loader2, Wand2, Search, User, Building2, UserCheck, X, Link } from "lucide-react";
 import { format, addDays } from "date-fns";
+import { fromZonedTime } from "date-fns-tz";
+import { localDateToYmd } from "@/lib/tasks/taskDue";
 import { pt } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { TaskPriority, TASK_PRIORITY_LABELS, TASK_PRIORITY_COLORS } from "@/types/taskTemplate";
@@ -23,7 +26,7 @@ type RelatedType = "contact" | "lead" | "company";
 interface EntityResult {
   id: string;
   name: string;
-  email?: string | null;
+  email?: string | null | undefined;
 }
 
 interface CreateTaskDialogProps {
@@ -31,13 +34,14 @@ interface CreateTaskDialogProps {
   onOpenChange: (open: boolean) => void;
   onCreateTask: (task: {
     title: string;
-    due_at?: string;
-    assigned_to?: string;
-    related_type?: TaskRelatedType;
-    related_id?: string;
+    due_at?: string | undefined;
+    assigned_to?: string | undefined;
+    related_type?: TaskRelatedType | undefined;
+    related_id?: string | undefined;
+    priority?: TaskPriority | undefined;
   }) => void;
-  initialTitle?: string;
-  initialDueDays?: number;
+  initialTitle?: string | undefined;
+  initialDueDays?: number | undefined;
   entityName: string;
 }
 
@@ -101,7 +105,7 @@ export function CreateTaskDialog({
         const { data } = await (supabase
           .from(table)
           .select("id, name, email")
-          .ilike("name", `%${debouncedSearch}%`)
+          .ilike("name", `%${escapeIlikeTerm(debouncedSearch)}%`)
           .limit(10) as any);
         setEntityResults((data as EntityResult[]) || []);
       } catch {
@@ -119,12 +123,17 @@ export function CreateTaskDialog({
     
     onCreateTask({
       title: title.trim(),
+      priority,
       due_at: (() => {
         if (!dueDate) return undefined;
         const d = new Date(dueDate);
         const m = /^(\d{2}):(\d{2})$/.exec(dueTime);
-        if (m) d.setHours(Number(m[1]), Number(m[2]), 0, 0);
-        return d.toISOString();
+        if (m) {
+          d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+          return d.toISOString();
+        }
+        // Sem hora: meia-noite de Lisboa do dia escolhido, igual em qualquer fuso (regra em taskDue.ts).
+        return fromZonedTime(`${localDateToYmd(d)}T00:00:00`, "Europe/Lisbon").toISOString();
       })(),
       ...(relatedType !== "none" && relatedId ? { related_type: relatedType === "contact" ? "contact" : relatedType === "lead" ? "lead" : "company", related_id: relatedId } : {}),
     });

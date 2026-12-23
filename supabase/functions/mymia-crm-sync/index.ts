@@ -4,20 +4,14 @@
 // Nunca confia no corpo: valida com Zod, normaliza telefone/email e verifica o workspace.
 import { z } from "https://esm.sh/zod@3.23.8";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { MYMIA_STATUS_MAP, resolveMymiaTarget } from "../_shared/mymiaDedupe.ts";
+import { buildExistingLeadPatch, mergeMymiaTags, sanitizeMymiaTags } from "../_shared/mymiaTags.ts";
 import { validateWebhook, logSecurityEvent, getRemoteIp, makeAdmin } from "../_shared/hmac.ts";
 
 const MAX_LEADS = 500;
 
 /** Estados do CRM do mymia.world → estados do FastCRM. */
-const STATUS_MAP: Record<string, string> = {
-  novo: "new",
-  contactado: "contacted",
-  reuniao_agendada: "meeting_scheduled",
-  proposta_enviada: "proposal_sent",
-  negociacao: "negotiation",
-  ganho: "won",
-  perdido: "lost",
-};
+const STATUS_MAP = MYMIA_STATUS_MAP;
 
 const LeadSchema = z.object({
   external_id: z.string().min(1).max(64),
@@ -30,6 +24,8 @@ const LeadSchema = z.object({
   notas: z.string().max(4000).optional().nullable(),
   valor_estimado_cents: z.number().int().min(0).max(100_000_000).optional().nullable(),
   updated_at: z.string().datetime().optional().nullable(),
+  // Validadas em sanitizeMymiaTags: uma etiqueta inválida não pode recusar o lote.
+  tags: z.unknown().optional(),
 });
 
 const MensagemSchema = z.object({
@@ -207,6 +203,7 @@ Deno.serve(async (req) => {
         continue;
       }
 
+      const receivedTags = sanitizeMymiaTags(raw.tags);
       const status = STATUS_MAP[(raw.estado ?? "novo").toLowerCase()] ?? "new";
 
       if (mode === "preview") {
@@ -223,33 +220,70 @@ Deno.serve(async (req) => {
         .maybeSingle();
 
       let leadId = link?.lead_id ?? null;
-
-      // 3b) Sem ligação: tenta reconciliar por email no mesmo workspace (índice único).
-      if (!leadId && email) {
-        const { data: existing } = await admin
-          .from("leads")
-          .select("id")
-          .eq("workspace_id", workspace_id)
-          .eq("email", email)
-          .maybeSingle();
-        if (existing) leadId = existing.id;
+      const target = await resolveMymiaTarget(admin, workspace_id, leadId, email, phone);
+      if (target.action === "skip") {
+        // Já é contacto: não recria a lead, mas o contacto recebe as etiquetas do site.
+        let tagsUpdated = false;
+        let tagsError: string | null = null;
+        if (target.reason === "ja_e_contacto" && target.contactId) {
+          const { data: contact, error: readErr } = await admin
+            .from("contacts")
+            .select("tags")
+            .eq("workspace_id", workspace_id)
+            .eq("id", target.contactId)
+            .maybeSingle();
+          tagsError = readErr?.message ?? null;
+          if (contact) {
+            const merged = mergeMymiaTags(contact.tags, defaultTags, receivedTags);
+            if (merged.changed) {
+              const { error: tagErr } = await admin
+                .from("contacts")
+                .update({ tags: merged.tags })
+                .eq("workspace_id", workspace_id)
+                .eq("id", target.contactId);
+              tagsError = tagErr?.message ?? null;
+              tagsUpdated = !tagErr;
+            }
+          }
+        }
+        await admin.from("mymia_crm_sync_logs").insert({
+          workspace_id, direction: "inbound", action: "dedupe_skip", status: "skipped",
+          external_lead_id: raw.external_id, lead_id: target.leadId ?? null,
+          details: { reason: target.reason, contact_id: target.contactId ?? null, tags_updated: tagsUpdated },
+          error: tagsError,
+        });
+        results.push({ external_id: raw.external_id, action: "skipped", reason: target.reason });
+        continue;
       }
+      leadId = target.action === "update" ? target.leadId : null;
 
-      const common = {
+      const fields = {
         name: raw.nome.trim(),
         email,
         phone,
-        status,
         company_name: raw.empresa?.trim() || null,
-        estimated_value:
-          raw.valor_estimado_cents != null ? raw.valor_estimado_cents / 100 : undefined,
-        updated_at: new Date().toISOString(),
+        estimated_value: raw.valor_estimado_cents != null ? raw.valor_estimado_cents / 100 : null,
       };
 
       if (leadId) {
-        const patch: Record<string, unknown> = { ...common };
-        if (patch.estimated_value === undefined) delete patch.estimated_value;
-        const { error: upErr } = await admin.from("leads").update(patch).eq("id", leadId);
+        // Lead existente: só preenche vazios e junta etiquetas; o estado é da equipa.
+        const { data: current, error: readErr } = await admin
+          .from("leads")
+          .select("name, email, phone, company_name, estimated_value, tags")
+          .eq("workspace_id", workspace_id)
+          .eq("id", leadId)
+          .maybeSingle();
+        let upErr: { message: string } | null = readErr ?? (current ? null : { message: "lead_not_found" });
+        if (current) {
+          const patch = buildExistingLeadPatch(current, fields, defaultTags, receivedTags);
+          if (Object.keys(patch).length > 0) {
+            ({ error: upErr } = await admin
+              .from("leads")
+              .update({ ...patch, updated_at: new Date().toISOString() })
+              .eq("workspace_id", workspace_id)
+              .eq("id", leadId));
+          }
+        }
         if (upErr) {
           await admin.from("mymia_crm_sync_logs").insert({
             workspace_id,
@@ -271,11 +305,13 @@ Deno.serve(async (req) => {
       } else {
         const insertPayload: Record<string, unknown> = {
           workspace_id,
-          ...common,
+          ...fields,
+          status,
+          updated_at: new Date().toISOString(),
           source: raw.origem?.trim() || defaultSource,
-          tags: defaultTags,
+          tags: mergeMymiaTags([], defaultTags, receivedTags).tags,
         };
-        if (insertPayload.estimated_value === undefined) delete insertPayload.estimated_value;
+        if (insertPayload.estimated_value === null) delete insertPayload.estimated_value;
 
         const { data: created, error: insErr } = await admin
           .from("leads")

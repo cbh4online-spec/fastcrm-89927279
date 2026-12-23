@@ -171,7 +171,7 @@ export function PreviewStep({
                         {config.customFields[entity].map((field, index) => (
                           <div
                             key={index}
-                            className="flex items-center justify-between p-2 rounded bg-muted/50"
+                            className="flex items-center justify-between p-2 rounded-xs bg-muted/50"
                           >
                             <div className="flex-1">
                               <div className="flex items-center gap-2">

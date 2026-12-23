@@ -14,8 +14,8 @@ import { Sparkles, Wrench, Eye, Save, FileJson } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface FormStudioProps {
-  initialSchema?: FormSchema;
-  onSave?: (schema: FormSchema) => void;
+  initialSchema?: FormSchema | undefined;
+  onSave?: ((schema: FormSchema) => void) | undefined;
 }
 
 export function FormStudio({ initialSchema, onSave }: FormStudioProps) {

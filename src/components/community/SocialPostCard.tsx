@@ -21,13 +21,13 @@ interface SocialPostCardProps {
     replies_count: number;
     created_at: string;
     category_id: string | null;
-    author_name?: string;
-    author_avatar?: string | null;
+    author_name?: string | undefined;
+    author_avatar?: string | null | undefined;
   };
-  categoryName?: string;
-  categoryIcon?: string;
-  authorName?: string;
-  isAnonymous?: boolean;
+  categoryName?: string | undefined;
+  categoryIcon?: string | undefined;
+  authorName?: string | undefined;
+  isAnonymous?: boolean | undefined;
   onClick: () => void;
 }
 

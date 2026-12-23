@@ -216,7 +216,7 @@ function ProductRow({
   onStatusChange: (id: string, status: string) => void;
   onRemove: (id: string) => void;
 }) {
-  const statusConfig = STATUS_CONFIG[product.status] || STATUS_CONFIG.ativo;
+  const statusConfig = STATUS_CONFIG[product.status] || STATUS_CONFIG["ativo"];
 
   return (
     <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
@@ -241,8 +241,8 @@ function ProductRow({
                 {new Date(product.acquisition_date).toLocaleDateString("pt-PT")}
               </span>
             )}
-            <Badge className={cn("text-xs", statusConfig.color)}>
-              {statusConfig.label}
+            <Badge className={cn("text-xs", statusConfig!.color)}>
+              {statusConfig!.label}
             </Badge>
           </div>
         </div>

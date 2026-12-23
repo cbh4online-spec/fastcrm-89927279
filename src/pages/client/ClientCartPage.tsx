@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { useCart } from "@/contexts/CartContext";
 import { useClientFavorites } from "@/hooks/client-portal/useClientFavorites";
@@ -279,7 +279,7 @@ export default function ClientCartPage() {
                 <CardContent className="p-4">
                   <div className="flex gap-4">
                     {/* Image */}
-                    <div className="w-24 h-24 bg-muted rounded-lg overflow-hidden flex-shrink-0 border">
+                    <div className="w-24 h-24 bg-muted rounded-lg overflow-hidden shrink-0 border">
                       {item.product_image_url ? (
                         <img
                           src={item.product_image_url}
@@ -400,7 +400,7 @@ export default function ClientCartPage() {
                           key={fav.id}
                           className="border rounded-lg p-2.5 hover:border-primary/50 transition-colors group flex flex-col"
                         >
-                          <div className="aspect-square w-full bg-muted rounded mb-2 overflow-hidden">
+                          <div className="aspect-square w-full bg-muted rounded-xs mb-2 overflow-hidden">
                             {img ? (
                               <img
                                 src={img}
@@ -429,7 +429,7 @@ export default function ClientCartPage() {
                                 product_id: p.id,
                                 product_name: p.name,
                                 product_sku: p.sku,
-                                product_image_url: img,
+                                product_image_url: img!,
                                 quantity: 1,
                                 unit_price_net: Number(p.base_price || 0),
                                 vat_rate: 23,

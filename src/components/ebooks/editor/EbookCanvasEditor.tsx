@@ -71,7 +71,7 @@ export function EbookCanvasEditor({
             )}
 
             {/* Chapter toolbar */}
-            <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b border-border/30 px-6 py-2 flex items-center gap-2 flex-wrap">
+            <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border/30 px-6 py-2 flex items-center gap-2 flex-wrap">
               <div className="flex-1 min-w-0">
                 <Input
                   value={activeChapter.title}
@@ -173,7 +173,7 @@ export function EbookCanvasEditor({
               />
             ) : (
               <div
-                className="px-6 py-6 bg-card rounded-lg shadow mx-4 mb-6"
+                className="px-6 py-6 bg-card rounded-lg shadow-sm mx-4 mb-6"
                 style={{
                   fontFamily: (ebook as any).global_styles?.bodyFont ? String((ebook as any).global_styles.bodyFont) : undefined,
                   ...(() => {

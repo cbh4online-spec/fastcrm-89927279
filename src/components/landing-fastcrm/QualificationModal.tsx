@@ -12,7 +12,7 @@ import { toast } from "sonner";
 interface QualificationModalProps {
   open: boolean;
   onClose: () => void;
-  prefilledPlan?: string;
+  prefilledPlan?: string | undefined;
 }
 
 interface FormData {
@@ -131,7 +131,7 @@ export function QualificationModal({ open, onClose, prefilledPlan }: Qualificati
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
         onClick={(e) => e.target === e.currentTarget && handleClose()}
       >
         <motion.div

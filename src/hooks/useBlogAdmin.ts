@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -5,16 +6,16 @@ import type { SEOEntity, EntityStatus } from "@/modules/growth-seo/types";
 import { toast } from "sonner";
 
 interface BlogFilters {
-  status?: EntityStatus | "all";
-  intent?: string | "all";
-  search?: string;
+  status?: EntityStatus | "all" | undefined;
+  intent?: string | "all" | undefined;
+  search?: string | undefined;
 }
 
 interface BlogPagination {
   page: number;
   pageSize: number;
-  sortBy?: string;
-  sortOrder?: "asc" | "desc";
+  sortBy?: string | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
 }
 
 export function useBlogArticles(
@@ -46,7 +47,7 @@ export function useBlogArticles(
       }
       if (filters.search) {
         query = query.or(
-          `title.ilike.%${filters.search}%,slug.ilike.%${filters.search}%`
+          `title.ilike.%${sanitizeIlikeTerm(filters.search)}%,slug.ilike.%${sanitizeIlikeTerm(filters.search)}%`
         );
       }
 
@@ -129,7 +130,7 @@ export function useSaveBlogArticle() {
   const queryClient = useQueryClient();
   const { currentWorkspace } = useWorkspace();
 
-  return useMutation<void, Error, Partial<SEOEntity> & { id?: string }>({
+  return useMutation<void, Error, Partial<SEOEntity> & { id?: string | undefined }>({
     mutationFn: async (article) => {
       if (!currentWorkspace?.id) throw new Error("Workspace não encontrado");
 
@@ -144,7 +145,7 @@ export function useSaveBlogArticle() {
       if (articleId) {
         const { error } = await supabase
           .from("seo_entities")
-          .update(payload)
+          .update(payload as never)
           .eq("id", articleId);
         if (error) throw error;
       } else {

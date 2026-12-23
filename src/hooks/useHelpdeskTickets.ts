@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -35,19 +36,19 @@ export interface SupportTicket {
   total_time_minutes: number;
   total_cost: number;
   // Joined fields
-  contact_name?: string | null;
-  contact_email?: string | null;
-  company_name?: string | null;
-  assigned_agent_name?: string | null;
+  contact_name?: string | null | undefined;
+  contact_email?: string | null | undefined;
+  company_name?: string | null | undefined;
+  assigned_agent_name?: string | null | undefined;
 }
 
 export interface TicketFilters {
-  status?: TicketStatus[];
-  priority?: TicketPriority[];
-  type?: TicketType[];
-  department?: string;
-  assigned_to?: string;
-  search?: string;
+  status?: TicketStatus[] | undefined;
+  priority?: TicketPriority[] | undefined;
+  type?: TicketType[] | undefined;
+  department?: string | undefined;
+  assigned_to?: string | undefined;
+  search?: string | undefined;
 }
 
 export function useHelpdeskTickets(filters?: TicketFilters) {
@@ -83,7 +84,7 @@ export function useHelpdeskTickets(filters?: TicketFilters) {
         query = query.eq("assigned_to", filters.assigned_to);
       }
       if (filters?.search) {
-        query = query.or(`subject.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
+        query = query.or(`subject.ilike.%${sanitizeIlikeTerm(filters.search)}%,description.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
 
       const { data, error } = await query;
@@ -128,16 +129,16 @@ export function useHelpdeskTickets(filters?: TicketFilters) {
   const createTicket = useMutation({
     mutationFn: async (input: {
       subject: string;
-      description?: string;
+      description?: string | undefined;
       priority: TicketPriority;
       type: TicketType;
-      channel?: TicketChannel;
-      department?: string;
-      assigned_to?: string;
-      contact_id?: string;
-      company_id?: string;
-      tags?: string[];
-      sla_deadline?: string;
+      channel?: TicketChannel | undefined;
+      department?: string | undefined;
+      assigned_to?: string | undefined;
+      contact_id?: string | undefined;
+      company_id?: string | undefined;
+      tags?: string[] | undefined;
+      sla_deadline?: string | undefined;
     }) => {
       if (!workspaceId) throw new Error("No workspace");
       const { data: { user } } = await supabase.auth.getUser();
@@ -254,7 +255,7 @@ export function useHelpdeskTicketMessages(ticketId: string | undefined) {
   });
 
   const sendMessage = useMutation({
-    mutationFn: async (input: { message: string; is_internal_note?: boolean }) => {
+    mutationFn: async (input: { message: string; is_internal_note?: boolean | undefined }) => {
       if (!ticketId) throw new Error("No ticket");
       const { data: { user } } = await supabase.auth.getUser();
       const { error } = await supabase

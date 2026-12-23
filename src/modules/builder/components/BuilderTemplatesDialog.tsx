@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useMemo, useState } from "react";
 import { Search, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -19,7 +20,7 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Pré-filtra os templates por tipo. */
-  defaultType?: BuilderAssetType | "all";
+  defaultType?: BuilderAssetType | "all" | undefined;
   /** Chamado quando o utilizador escolhe um template. */
   onSelect: (template: BuilderTemplate) => void;
 }
@@ -36,7 +37,7 @@ export function BuilderTemplatesDialog({
   const templates = useMemo(() => {
     return BUILDER_TEMPLATES.filter((t) => {
       if (filter !== "all" && t.type !== filter) return false;
-      if (query && !`${t.name} ${t.description}`.toLowerCase().includes(query.toLowerCase()))
+      if (query && !`${t.name} ${t.description}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(query)))
         return false;
       return true;
     });

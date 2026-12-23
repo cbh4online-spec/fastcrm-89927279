@@ -95,7 +95,7 @@ export function useUpsertWhatsAppBotRule() {
   const { currentWorkspace } = useWorkspace();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async ({ id, ...input }: BotRuleInput & { id?: string }) => {
+    mutationFn: async ({ id, ...input }: BotRuleInput & { id?: string | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const payload = { ...input, workspace_id: currentWorkspace.id, created_by: user?.id ?? null };
       if (id) {

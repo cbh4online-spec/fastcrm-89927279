@@ -43,30 +43,30 @@ import { cn } from "@/lib/utils";
 interface Company {
   id: string;
   name: string;
-  website?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  industry?: string | null;
-  size?: string | null;
-  address?: string | null;
-  city?: string | null;
-  region?: string | null;
-  postal_code?: string | null;
-  linkedin_url?: string | null;
-  instagram_url?: string | null;
-  facebook_url?: string | null;
-  twitter_url?: string | null;
-  notes?: string | null;
-  google_place_id?: string | null;
-  google_rating?: number | null;
-  google_reviews_count?: number | null;
-  google_maps_url?: string | null;
-  google_photo_url?: string | null;
+  website?: string | null | undefined;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  industry?: string | null | undefined;
+  size?: string | null | undefined;
+  address?: string | null | undefined;
+  city?: string | null | undefined;
+  region?: string | null | undefined;
+  postal_code?: string | null | undefined;
+  linkedin_url?: string | null | undefined;
+  instagram_url?: string | null | undefined;
+  facebook_url?: string | null | undefined;
+  twitter_url?: string | null | undefined;
+  notes?: string | null | undefined;
+  google_place_id?: string | null | undefined;
+  google_rating?: number | null | undefined;
+  google_reviews_count?: number | null | undefined;
+  google_maps_url?: string | null | undefined;
+  google_photo_url?: string | null | undefined;
   opening_hours?: unknown | null;
-  price_level?: string | null;
-  latitude?: number | null;
-  longitude?: number | null;
-  business_status?: string | null;
+  price_level?: string | null | undefined;
+  latitude?: number | null | undefined;
+  longitude?: number | null | undefined;
+  business_status?: string | null | undefined;
 }
 
 interface EnrichCompanyDialogProps {
@@ -85,13 +85,13 @@ interface FieldSuggestion {
   source: string;
   isCritical: boolean;
   selected: boolean;
-  category?: string;
-  dbKey?: string;
+  category?: string | undefined;
+  dbKey?: string | undefined;
 }
 
 type EnrichmentSource = "google" | "website" | "ai";
 
-const FIELD_MAPPING: Record<string, { label: string; dbKey: string; isCritical: boolean; isContext?: boolean }> = {
+const FIELD_MAPPING: Record<string, { label: string; dbKey: string; isCritical: boolean; isContext?: boolean | undefined }> = {
   // Basic fields
   industry: { label: "Setor", dbKey: "industry", isCritical: false },
   size: { label: "Dimensão", dbKey: "size", isCritical: false },
@@ -128,7 +128,7 @@ const GOOGLE_FIELD_MAPPING: Record<string, {
   label: string; 
   dbKey: string; 
   category: string;
-  isCritical?: boolean;
+  isCritical?: boolean | undefined;
 }> = {
   name: { label: "Nome", dbKey: "name", category: "basic", isCritical: true },
   phone: { label: "Telefone", dbKey: "phone", category: "basic" },
@@ -292,7 +292,7 @@ export function EnrichCompanyDialog({
 
     if (results.length === 1) {
       // Single result - go directly to review
-      processGooglePlaceResult(results[0]);
+      processGooglePlaceResult(results[0]!);
     } else {
       // Multiple results - let user choose
       setStep("select-place");
@@ -515,7 +515,7 @@ export function EnrichCompanyDialog({
           .single();
         
         const currentContext = (currentData?.company_context as Record<string, unknown>) || {};
-        fieldsToApply.company_context = {
+        fieldsToApply["company_context"] = {
           ...currentContext,
           ...contextFields,
           extracted_at: new Date().toISOString(),
@@ -531,7 +531,7 @@ export function EnrichCompanyDialog({
             const logoUrl = `https://www.google.com/s2/favicons?domain=${cleanDomain}&sz=128`;
             const logoCheck = await fetch(logoUrl, { method: 'HEAD' });
             if (logoCheck.ok) {
-              fieldsToApply.avatar_url = logoUrl;
+              fieldsToApply["avatar_url"] = logoUrl;
             }
           } catch { /* ignore favicon fetch errors */ }
         }
@@ -539,7 +539,7 @@ export function EnrichCompanyDialog({
 
       const { error: updateError } = await supabase
         .from("companies")
-        .update(fieldsToApply)
+        .update(fieldsToApply as never)
         .eq("id", company.id);
 
       if (updateError) throw updateError;
@@ -910,7 +910,7 @@ export function EnrichCompanyDialog({
 
                                         <div className="mt-1.5 space-y-1">
                                           <div className="flex items-start gap-2 text-xs">
-                                            <span className="text-muted-foreground w-10 flex-shrink-0">Atual:</span>
+                                            <span className="text-muted-foreground w-10 shrink-0">Atual:</span>
                                             <span className={cn(
                                               "break-words min-w-0",
                                               suggestion.currentValue 
@@ -921,8 +921,8 @@ export function EnrichCompanyDialog({
                                             </span>
                                           </div>
                                           <div className="flex items-start gap-2 text-xs">
-                                            <span className="text-muted-foreground w-10 flex-shrink-0">Novo:</span>
-                                            <ArrowRight className="h-3 w-3 text-primary flex-shrink-0 mt-0.5" />
+                                            <span className="text-muted-foreground w-10 shrink-0">Novo:</span>
+                                            <ArrowRight className="h-3 w-3 text-primary shrink-0 mt-0.5" />
                                             <span className="text-primary font-medium break-words min-w-0 max-w-[300px]">
                                               {formatDisplayValue(suggestion.suggestedValue)}
                                             </span>

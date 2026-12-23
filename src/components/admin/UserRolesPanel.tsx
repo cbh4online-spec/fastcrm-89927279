@@ -39,7 +39,7 @@ interface UserRole {
   profiles?: {
     full_name: string | null;
     email: string | null;
-  };
+  } | undefined;
 }
 
 const roleLabels: Record<AppRole, string> = {

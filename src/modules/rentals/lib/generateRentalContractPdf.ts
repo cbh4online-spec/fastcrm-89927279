@@ -3,19 +3,19 @@ import autoTable from "jspdf-autotable";
 import type { NewRentalLineInput } from "../types";
 
 export interface RentalPdfInput {
-  contract_number?: string;
-  workspace_name?: string;
-  end_client_name?: string;
-  end_client_tax_id?: string | null;
-  financier_name?: string;
-  financier_tax_id?: string | null;
+  contract_number?: string | undefined;
+  workspace_name?: string | undefined;
+  end_client_name?: string | undefined;
+  end_client_tax_id?: string | null | undefined;
+  financier_name?: string | undefined;
+  financier_tax_id?: string | null | undefined;
   start_date: string;
   duration_months: number;
   monthly_amount: number;
   total_financed: number;
-  notes?: string;
+  notes?: string | undefined;
   items: NewRentalLineInput[];
-  origin_proposal_title?: string;
+  origin_proposal_title?: string | undefined;
 }
 
 function fmtMoney(n: number) {

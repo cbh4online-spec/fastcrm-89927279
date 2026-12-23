@@ -19,16 +19,16 @@ export interface WeeklyBrief {
   market_signal: string | null;
   priority_actions: string[] | null;
   key_metrics: {
-    leads_change?: number;
-    revenue_change?: number;
-    conversion_change?: number;
-    response_time_change?: number;
-    leads_total?: number;
-    won_deals?: number;
-    lost_deals?: number;
-    messages_total?: number;
-    tasks_completed?: number;
-    tasks_pending?: number;
+    leads_change?: number | undefined;
+    revenue_change?: number | undefined;
+    conversion_change?: number | undefined;
+    response_time_change?: number | undefined;
+    leads_total?: number | undefined;
+    won_deals?: number | undefined;
+    lost_deals?: number | undefined;
+    messages_total?: number | undefined;
+    tasks_completed?: number | undefined;
+    tasks_pending?: number | undefined;
   } | null;
 }
 

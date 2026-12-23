@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -29,12 +30,12 @@ import type { KnowledgeEntry, EntryStatus } from '@/types/knowledge-base';
 interface KnowledgeEntriesPanelProps {
   entries: KnowledgeEntry[];
   isLoading: boolean;
-  knowledgeBaseId?: string;
+  knowledgeBaseId?: string | undefined;
   onValidate: (entryId: string) => Promise<void>;
   onUpdate: (entryId: string, data: Partial<KnowledgeEntry>) => Promise<void>;
   onDelete: (entryId: string) => Promise<void>;
   onArchive: (entryId: string) => Promise<void>;
-  onSemanticSearch?: (query: string, kbId?: string) => Promise<KnowledgeEntry[]>;
+  onSemanticSearch?: ((query: string, kbId?: string) => Promise<KnowledgeEntry[]>) | undefined;
 }
 
 export function KnowledgeEntriesPanel({
@@ -55,7 +56,7 @@ export function KnowledgeEntriesPanel({
   
   // Semantic search state
   const [searchMode, setSearchMode] = useState<'text' | 'semantic'>('text');
-  const [semanticResults, setSemanticResults] = useState<(KnowledgeEntry & { similarity?: number })[]>([]);
+  const [semanticResults, setSemanticResults] = useState<(KnowledgeEntry & { similarity?: number | undefined })[]>([]);
   const [isSearching, setIsSearching] = useState(false);
 
   // Edit form state
@@ -101,9 +102,9 @@ export function KnowledgeEntriesPanel({
   const filteredEntries = displayEntries.filter(entry => {
     // Text search filter (only apply if in text mode)
     const matchesSearch = searchMode === 'semantic' || !searchValue.trim() ||
-      entry.title.toLowerCase().includes(searchValue.toLowerCase()) ||
-      entry.content.toLowerCase().includes(searchValue.toLowerCase()) ||
-      (entry.question?.toLowerCase().includes(searchValue.toLowerCase()));
+      entry.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue)) ||
+      entry.content.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue)) ||
+      (entry.question?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue)));
     
     const matchesStatus = statusFilter === 'all' || entry.status === statusFilter;
     

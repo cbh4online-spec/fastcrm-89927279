@@ -104,7 +104,7 @@ export function getModifiedFields(actions: AutomationAction[]): string[] {
   for (const action of actions) {
     switch (action.action_type) {
       case "update_field":
-        const fieldName = action.config.field_name as string;
+        const fieldName = action.config["field_name"] as string;
         if (fieldName) fields.push(fieldName);
         break;
       case "move_opportunity_stage":
@@ -125,7 +125,7 @@ export function getModifiedFields(actions: AutomationAction[]): string[] {
 // Check for potential infinite loops
 export function detectPotentialLoop(config: AutomationConfig): {
   hasLoop: boolean;
-  details?: { triggerField: string; actionField: string };
+  details?: { triggerField: string; actionField: string } | undefined;
 } {
   // Only check if trigger watches for updates
   if (!FIELD_UPDATE_TRIGGERS.includes(config.trigger)) {
@@ -145,7 +145,7 @@ export function detectPotentialLoop(config: AutomationConfig): {
         hasLoop: true,
         details: {
           triggerField: "campo personalizado",
-          actionField: customFieldsModified[0],
+          actionField: customFieldsModified[0]!,
         },
       };
     }
@@ -215,23 +215,23 @@ export function validateAutomation(config: AutomationConfig): {
 
   // Check for actions without proper config
   for (const action of config.actions) {
-    if (action.action_type === "update_field" && !action.config.field_name) {
+    if (action.action_type === "update_field" && !action.config["field_name"]) {
       errors.push("A ação 'Atualizar Campo' requer a seleção de um campo.");
     }
-    if (action.action_type === "create_task" && !action.config.title) {
+    if (action.action_type === "create_task" && !action.config["title"]) {
       errors.push("A ação 'Criar Tarefa' requer um título.");
     }
-    if (action.action_type === "move_opportunity_stage" && !action.config.stage_id) {
+    if (action.action_type === "move_opportunity_stage" && !action.config["stage_id"]) {
       errors.push("A ação 'Mover Etapa' requer a seleção de uma etapa.");
     }
-    if (action.action_type === "send_template_message" && !action.config.template_id) {
+    if (action.action_type === "send_template_message" && !action.config["template_id"]) {
       errors.push("A ação 'Enviar com Template' requer a seleção de um template.");
     }
     // Proposal action validations
-    if (action.action_type === "create_proposal" && !action.config.proposal_template_id) {
+    if (action.action_type === "create_proposal" && !action.config["proposal_template_id"]) {
       errors.push("A ação 'Criar Proposta' requer a seleção de um modelo de proposta.");
     }
-    if (action.action_type === "send_proposal_link" && !action.config.message_template_id) {
+    if (action.action_type === "send_proposal_link" && !action.config["message_template_id"]) {
       errors.push("A ação 'Enviar Link da Proposta' requer a seleção de um template de mensagem.");
     }
   }
@@ -260,8 +260,8 @@ export function checkExecutionLimits(
 // Safety check result
 export interface SafetyCheckResult {
   canExecute: boolean;
-  reason?: string;
-  code?: "GLOBAL_PAUSE" | "RATE_LIMIT" | "CHAIN_DEPTH" | "DUPLICATE_EVENT" | "RULE_PAUSED" | "RULE_ERROR";
+  reason?: string | undefined;
+  code?: "GLOBAL_PAUSE" | "RATE_LIMIT" | "CHAIN_DEPTH" | "DUPLICATE_EVENT" | "RULE_PAUSED" | "RULE_ERROR" | undefined;
 }
 
 // Check if Stripe event has already been processed (idempotency)
@@ -304,8 +304,8 @@ export function performFullSafetyCheck(params: {
   maxChainDepth: number;
   entityExecutionCount: number;
   maxPerEntityPerHour: number;
-  stripeEventId?: string;
-  processedStripeEvents?: string[];
+  stripeEventId?: string | undefined;
+  processedStripeEvents?: string[] | undefined;
 }): SafetyCheckResult {
   // Check global pause
   if (params.isGloballyPaused) {

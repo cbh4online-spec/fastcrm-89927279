@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase as _supabase } from "@/integrations/supabase/client";
@@ -68,13 +69,13 @@ import { useSaasAdminActions } from "@/hooks/useSaasAdminActions";
 
 
 interface OnboardingData {
-  business_type?: string;
-  custom_business_type?: string;
-  success_definition?: string;
-  process_description?: string;
-  channels?: string[];
-  completed_at?: string;
-  skipped?: boolean;
+  business_type?: string | undefined;
+  custom_business_type?: string | undefined;
+  success_definition?: string | undefined;
+  process_description?: string | undefined;
+  channels?: string[] | undefined;
+  completed_at?: string | undefined;
+  skipped?: boolean | undefined;
 }
 
 interface WorkspaceDetails {
@@ -84,11 +85,11 @@ interface WorkspaceDetails {
   status: string;
   owner_id: string;
   created_at: string;
-  managed_by_workspace_id?: string | null;
+  managed_by_workspace_id?: string | null | undefined;
   managed_by_workspace?: {
     id: string;
     name: string;
-  } | null;
+  } | null | undefined;
   subscription?: {
     plan: string;
     status: string;
@@ -96,26 +97,26 @@ interface WorkspaceDetails {
     stripe_customer_id: string;
     trial_ends_at: string | null;
     trial_started_at: string | null;
-  };
+  } | undefined;
   usage?: {
     leads_count: number;
     contacts_count: number;
     companies_count: number;
     ai_calls_used: number;
     emails_sent: number;
-  };
+  } | undefined;
   members_count: number;
   billing?: {
-    company_name?: string;
-    tax_id?: string;
-    billing_email?: string;
-    billing_address?: string;
-    billing_city?: string;
-    billing_postal_code?: string;
-    billing_country?: string;
-  };
-  onboarding?: OnboardingData;
-  credit_balance?: number;
+    company_name?: string | undefined;
+    tax_id?: string | undefined;
+    billing_email?: string | undefined;
+    billing_address?: string | undefined;
+    billing_city?: string | undefined;
+    billing_postal_code?: string | undefined;
+    billing_country?: string | undefined;
+  } | undefined;
+  onboarding?: OnboardingData | undefined;
+  credit_balance?: number | undefined;
 }
 
 export function WorkspacesSection() {
@@ -334,9 +335,9 @@ export function WorkspacesSection() {
     mutate: (vars: {
       workspaceId: string;
       plan: string;
-      subStatus?: string;
-      trialEnd?: string;
-      periodEnd?: string;
+      subStatus?: string | undefined;
+      trialEnd?: string | undefined;
+      periodEnd?: string | undefined;
     }) =>
       sharedChangePlan.mutate(vars, {
         onSuccess: () => {
@@ -527,8 +528,8 @@ export function WorkspacesSection() {
   };
 
   const filteredWorkspaces = workspaces?.filter((ws) => {
-    const matchesSearch = ws.name.toLowerCase().includes(search.toLowerCase()) ||
-      ws.slug.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = ws.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      ws.slug.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     const matchesStatus = statusFilter === "all" || 
       ws.subscription?.status === statusFilter || 
       ws.status === statusFilter;
@@ -1100,7 +1101,7 @@ export function WorkspacesSection() {
                 <Select value={newSubStatus} onValueChange={(val) => {
                   setNewSubStatus(val);
                   if (val === "trialing") {
-                    setNewTrialEnd(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]);
+                    setNewTrialEnd(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!);
                   }
                 }}>
                   <SelectTrigger>

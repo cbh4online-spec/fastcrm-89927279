@@ -41,7 +41,7 @@ export function useCheckoutFunnels() {
   const invalidate = () => qc.invalidateQueries({ queryKey: ["checkout-funnels", wid] });
 
   const createFunnel = useMutation({
-    mutationFn: async (payload: { name: string; slug: string; description?: string }) => {
+    mutationFn: async (payload: { name: string; slug: string; description?: string | undefined }) => {
       const slug = normalizeSlug(payload.slug);
       if (await isSlugTaken(wid!, slug)) throw new Error("Já existe um funil com este slug neste workspace");
       const { data, error } = await sb
@@ -57,7 +57,7 @@ export function useCheckoutFunnels() {
   });
 
   const updateFunnel = useMutation({
-    mutationFn: async ({ id, silent, ...payload }: { id: string; silent?: boolean; name?: string; slug?: string; description?: string; is_active?: boolean; settings?: any }) => {
+    mutationFn: async ({ id, silent, ...payload }: { id: string; silent?: boolean | undefined; name?: string | undefined; slug?: string | undefined; description?: string | undefined; is_active?: boolean | undefined; settings?: any }) => {
       if (payload.slug) {
         const slug = normalizeSlug(payload.slug);
         if (await isSlugTaken(wid!, slug, id)) throw new Error("Já existe um funil com este slug neste workspace");

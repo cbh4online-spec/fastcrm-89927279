@@ -4,7 +4,7 @@ import { usePerformanceChallenges } from "@/hooks/usePerformanceChallenges";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Trophy, TrendingUp, Calendar, Zap, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const SLIDES = ["leaderboard", "revenue", "challenges", "activity"] as const;
 

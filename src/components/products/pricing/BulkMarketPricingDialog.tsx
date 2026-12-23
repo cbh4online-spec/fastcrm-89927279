@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -22,9 +22,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Coins, ExternalLink, Search, ShieldAlert, Loader2, Check } from "lucide-react";
+import { Coins, ExternalLink, Search, ShieldAlert, Loader2, Check, ChevronDown, ChevronRight } from "lucide-react";
 import { useCreditWallet } from "@/hooks/useCreditWallet";
-import { usePricingRules, getMarginStatus } from "@/hooks/useProductPricingIntelligence";
+import {
+  usePricingRules,
+  getMarginStatus,
+  type MarketSourceCheck,
+} from "@/hooks/useProductPricingIntelligence";
+import { MarketSourceChecks } from "./MarketSourceChecks";
 import { triggerNoCreditsDialog } from "@/hooks/useNoCreditsDialog";
 import type { Product } from "@/types/product";
 
@@ -36,15 +41,19 @@ interface Row {
   product: Product;
   state: RowState;
   /** PVP sugerido, com IVA */
-  suggestedGross?: number;
+  suggestedGross?: number | undefined;
   /** Equivalente sem IVA */
-  suggestedNet?: number;
-  marketMin?: number;
-  marginPct?: number | null;
-  marginBlocked?: boolean;
-  topStoreUrl?: string;
-  topStoreName?: string;
-  error?: string;
+  suggestedNet?: number | undefined;
+  marketMin?: number | undefined;
+  marginPct?: number | null | undefined;
+  marginBlocked?: boolean | undefined;
+  topStoreUrl?: string | undefined;
+  topStoreName?: string | undefined;
+  /** Páginas analisadas e motivo de cada decisão (revisão humana). */
+  sourceChecks?: MarketSourceCheck[] | undefined;
+  /** Resumo do servidor (ex.: motivo de «Preço não confirmado»). */
+  summary?: string | undefined;
+  error?: string | undefined;
   selected: boolean;
 }
 
@@ -66,8 +75,8 @@ interface BulkMarketPricingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   products: Product[];
-  workspaceId?: string;
-  onComplete?: () => void;
+  workspaceId?: string | undefined;
+  onComplete?: (() => void) | undefined;
 }
 
 export function BulkMarketPricingDialog({
@@ -86,6 +95,7 @@ export function BulkMarketPricingDialog({
   const [done, setDone] = useState(0);
   const [applying, setApplying] = useState(false);
   const [filter, setFilter] = useState<FilterKey>("all");
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   // Só artigos com referência (SKU) podem ser pesquisados sem risco de falsos positivos.
   const eligible = useMemo(() => products.filter((p) => !!p.sku?.trim()), [products]);
@@ -98,6 +108,7 @@ export function BulkMarketPricingDialog({
     setRows([]);
     setDone(0);
     setFilter("all");
+    setExpanded(new Set());
   }, []);
 
   const runResearch = useCallback(async () => {
@@ -133,8 +144,8 @@ export function BulkMarketPricingDialog({
               workspace_id: workspaceId,
               product_name: p.name,
               sku: p.sku ?? undefined,
-              brand: (p as unknown as { brand?: string }).brand,
-              barcode: (p as unknown as { barcode?: string }).barcode,
+              brand: (p as unknown as { brand?: string | undefined }).brand,
+              barcode: (p as unknown as { barcode?: string | undefined }).barcode,
               category: p.category ?? undefined,
               cost_price: p.direct_cost ?? undefined,
               min_margin_pct: marginRule.minMargin || 15,
@@ -143,7 +154,7 @@ export function BulkMarketPricingDialog({
           });
 
           if (error) {
-            const ctx = (error as { context?: { body?: unknown } }).context;
+            const ctx = (error as { context?: { body?: unknown } | undefined }).context;
             const body = typeof ctx?.body === "string" ? safeParse(ctx.body) : (ctx?.body as any);
             if (body?.code === "insufficient_credits") {
               queue.length = 0;
@@ -168,17 +179,26 @@ export function BulkMarketPricingDialog({
           if ((data as any)?.error) throw new Error((data as any).error);
 
           const res = data as {
-            grounded?: boolean;
-            market_min_price?: number;
-            suggested_price?: number;
-            suggested_price_net?: number;
-            suggested_margin_pct?: number | null;
-            margin_blocked?: boolean;
-            competitors?: Array<{ name?: string; url?: string; price?: number }>;
+            grounded?: boolean | undefined;
+            price_status?: "confirmed" | "not_confirmed" | undefined;
+            source_checks?: MarketSourceCheck[] | undefined;
+            market_summary?: string | undefined;
+            market_min_price?: number | undefined;
+            suggested_price?: number | undefined;
+            suggested_price_net?: number | undefined;
+            suggested_margin_pct?: number | null | undefined;
+            margin_blocked?: boolean | undefined;
+            competitors?: Array<{ name?: string | undefined; url?: string | undefined; price?: number | undefined }> | undefined;
           };
 
-          if (!res?.grounded || !res.suggested_price) {
-            setRow(p.id, { state: "none", selected: false });
+          // Só um resultado confirmado pelo servidor pode trazer sugestão; tudo o resto é «Preço não confirmado».
+          if (res?.price_status !== "confirmed" || !res.grounded || !res.suggested_price) {
+            setRow(p.id, {
+              state: "none",
+              selected: false,
+              sourceChecks: res?.source_checks,
+              summary: res?.market_summary,
+            });
           } else {
             const net =
               res.suggested_price_net ??
@@ -193,6 +213,8 @@ export function BulkMarketPricingDialog({
               marginBlocked: !!res.margin_blocked,
               topStoreUrl: top?.url,
               topStoreName: top?.name || hostOf(top?.url),
+              sourceChecks: res.source_checks,
+              summary: res.market_summary,
               // Margem travada fica desmarcada por defeito — exige decisão consciente.
               selected: !res.margin_blocked,
             });
@@ -216,7 +238,9 @@ export function BulkMarketPricingDialog({
     setRunning(false);
   }, [workspaceId, eligible, notEnough, totalCost, unitCost, pricingRules, qc]);
 
-  const selectedRows = rows.filter((r) => r.selected && r.suggestedNet != null);
+  const selectedRows = rows.filter(
+    (r) => r.selected && (r.state === "ready" || r.state === "blocked") && r.suggestedNet != null,
+  );
 
   const applyPrices = useCallback(async () => {
     if (selectedRows.length === 0) return;
@@ -272,8 +296,11 @@ export function BulkMarketPricingDialog({
             <Search className="h-4 w-4" /> Análise de mercado em massa
           </DialogTitle>
           <DialogDescription>
-            Procura o preço de lojas reais pela referência de cada artigo. Nunca estima preços. Os
-            preços encontrados são PVP com IVA incluído e nada é alterado sem a sua confirmação.
+            Procura lojas reais pela referência exata de cada artigo. O servidor só aceita um preço
+            quando confirma na página o SKU ou o código de barras, uma oferta única em euros e o IVA
+            incluído; sem pelo menos duas lojas confirmadas mostra «Preço não confirmado» e não
+            sugere nada. O PVP sugerido é uma regra (1% abaixo da loja mais barata, travado na margem
+            mínima), não o preço encontrado. Nada é alterado sem a sua confirmação.
           </DialogDescription>
         </DialogHeader>
 
@@ -312,7 +339,7 @@ export function BulkMarketPricingDialog({
                   ["all", `Todos (${counts.all})`],
                   ["ready", `Prontos a aplicar (${counts.ready})`],
                   ["blocked", `Margem travada (${counts.blocked})`],
-                  ["none", `Sem concorrente (${counts.none})`],
+                  ["none", `Preço não confirmado (${counts.none})`],
                 ] as Array<[FilterKey, string]>
               ).map(([key, label]) => (
                 <Button
@@ -342,8 +369,8 @@ export function BulkMarketPricingDialog({
                   <TableHead className="w-10" />
                   <TableHead>Produto</TableHead>
                   <TableHead className="text-right">Preço atual</TableHead>
-                  <TableHead>Loja mais barata</TableHead>
-                  <TableHead className="text-right">PVP sugerido</TableHead>
+                  <TableHead>Preço encontrado (mais baixo confirmado)</TableHead>
+                  <TableHead className="text-right">PVP sugerido (regra)</TableHead>
                   <TableHead className="text-right">Sem IVA</TableHead>
                   <TableHead className="text-right">Margem</TableHead>
                 </TableRow>
@@ -355,8 +382,11 @@ export function BulkMarketPricingDialog({
                   const currentGross = p.tax_included
                     ? p.base_price
                     : Math.round(p.base_price * (1 + vatRate / 100) * 100) / 100;
+                  const isOpen = expanded.has(p.id);
+                  const canExpand = !!row.sourceChecks?.length || !!row.summary;
                   return (
-                    <TableRow key={p.id}>
+                    <Fragment key={p.id}>
+                    <TableRow>
                       <TableCell>
                         <Checkbox
                           checked={row.selected}
@@ -374,6 +404,23 @@ export function BulkMarketPricingDialog({
                       <TableCell className="max-w-[240px]">
                         <p className="text-sm font-medium truncate">{p.name}</p>
                         <p className="text-xs text-muted-foreground">{p.sku}</p>
+                        {canExpand && (
+                          <button
+                            type="button"
+                            className="mt-0.5 inline-flex items-center gap-0.5 text-[11px] text-primary hover:underline"
+                            onClick={() =>
+                              setExpanded((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(p.id)) next.delete(p.id);
+                                else next.add(p.id);
+                                return next;
+                              })
+                            }
+                          >
+                            {isOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+                            Fontes e motivos ({row.sourceChecks?.length ?? 0})
+                          </button>
+                        )}
                       </TableCell>
                       <TableCell className="text-right text-sm">
                         {fmt(currentGross)}
@@ -389,8 +436,8 @@ export function BulkMarketPricingDialog({
                           <span className="text-xs text-muted-foreground">Em fila</span>
                         )}
                         {row.state === "none" && (
-                          <span className="text-xs text-muted-foreground">
-                            Sem lojas com esta referência
+                          <span className="text-xs font-medium text-muted-foreground">
+                            Preço não confirmado
                           </span>
                         )}
                         {row.state === "error" && (
@@ -410,6 +457,11 @@ export function BulkMarketPricingDialog({
                       </TableCell>
                       <TableCell className="text-right text-sm font-semibold">
                         {fmt(row.suggestedGross)}
+                        {row.suggestedGross != null && (
+                          <span className="block text-[11px] font-normal text-muted-foreground">
+                            {row.marginBlocked ? "margem mínima" : "1% abaixo"}
+                          </span>
+                        )}
                       </TableCell>
                       <TableCell className="text-right text-sm">{fmt(row.suggestedNet)}</TableCell>
                       <TableCell className="text-right">
@@ -424,6 +476,16 @@ export function BulkMarketPricingDialog({
                         )}
                       </TableCell>
                     </TableRow>
+                    {isOpen && (
+                      <TableRow className="bg-muted/20 hover:bg-muted/20">
+                        <TableCell />
+                        <TableCell colSpan={6} className="space-y-2">
+                          {row.summary && <p className="text-xs text-muted-foreground">{row.summary}</p>}
+                          <MarketSourceChecks checks={row.sourceChecks} />
+                        </TableCell>
+                      </TableRow>
+                    )}
+                    </Fragment>
                   );
                 })}
               </TableBody>

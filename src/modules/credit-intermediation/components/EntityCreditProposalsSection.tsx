@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -210,7 +210,7 @@ export function EntityCreditProposalsSection({
                     </div>
                   )}
                   <div className="text-right text-sm text-muted-foreground">
-                    {format(new Date(proposal.created_at), "d MMM yyyy", { locale: pt })}
+                    {format(new Date(proposal.created_at), "d MMM yyyy, HH:mm", { locale: pt })}
                   </div>
                   <ArrowRight className="h-4 w-4 text-muted-foreground" />
                 </div>

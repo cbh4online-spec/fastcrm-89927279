@@ -78,12 +78,12 @@ export function useAccountBriefTrialDemo() {
         const scores = data.map((acc, i) => ({
           workspace_id: workspaceId,
           account_id: acc.id,
-          total_score: DEMO_ACCOUNTS[i].total_score,
-          score_label: DEMO_ACCOUNTS[i].score_label,
-          maturity_score: Math.round(DEMO_ACCOUNTS[i].total_score * 0.9),
-          growth_score: Math.round(DEMO_ACCOUNTS[i].total_score * 1.1),
-          icp_fit_score: Math.round(DEMO_ACCOUNTS[i].total_score * 0.85),
-          personalization_score: Math.round(DEMO_ACCOUNTS[i].total_score * 0.95),
+          total_score: DEMO_ACCOUNTS[i]!.total_score,
+          score_label: DEMO_ACCOUNTS[i]!.score_label,
+          maturity_score: Math.round(DEMO_ACCOUNTS[i]!.total_score * 0.9),
+          growth_score: Math.round(DEMO_ACCOUNTS[i]!.total_score * 1.1),
+          icp_fit_score: Math.round(DEMO_ACCOUNTS[i]!.total_score * 0.85),
+          personalization_score: Math.round(DEMO_ACCOUNTS[i]!.total_score * 0.95),
           confidence_score: 75,
           score_validity_status: "valid",
         }));
@@ -94,12 +94,12 @@ export function useAccountBriefTrialDemo() {
         try {
           await supabase.from("account_brief_watchlists").insert([{
             workspace_id: workspaceId,
-            account_id: data[0].id,
+            account_id: data[0]!.id,
             frequency: "weekly",
             reason: "Conta demo — monitorização semanal",
             is_active: true,
             next_run_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-          }]);
+          }] as never);
         } catch { /* watchlist table may not exist */ }
       }
 

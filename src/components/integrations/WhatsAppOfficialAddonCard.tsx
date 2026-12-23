@@ -58,7 +58,7 @@ export function WhatsAppOfficialAddonCard() {
   const create = useMutation({
     mutationFn: async () => {
       const parsed = RequestSchema.safeParse({ phone_number: phone, business_name: business || undefined });
-      if (!parsed.success) throw new Error(parsed.error.issues[0].message);
+      if (!parsed.success) throw new Error(parsed.error.issues[0]!.message);
       const { error } = await supabase.from("whatsapp_official_number_requests").insert({
         workspace_id: wsId!, requested_by: user!.id,
         phone_number: parsed.data.phone_number.replace(/\s/g, ""),
@@ -131,7 +131,7 @@ export function WhatsAppOfficialAddonCard() {
               <div>
                 <p className="font-medium text-foreground">{r.phone_number}{r.business_name ? ` · ${r.business_name}` : ""}</p>
                 <p className="text-muted-foreground">
-                  {isSuperAdmin && `${wsName(r.workspace_id)} · `}{new Date(r.created_at).toLocaleDateString("pt-PT", { timeZone: "Europe/Lisbon" })}
+                  {isSuperAdmin && `${wsName(r.workspace_id)} · `}{new Date(r.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Lisbon" })}
                 </p>
               </div>
               <div className="flex items-center gap-2">

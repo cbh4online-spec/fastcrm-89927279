@@ -23,14 +23,14 @@ export function Slide15Next({ tokens }: { tokens: PitchTokens; pageNumber: numbe
         <h1 className="font-black leading-[1.05]" style={{ fontSize: 110 }}>{heroText}</h1>
         <div className="grid grid-cols-3 gap-6 mt-16">
           {items.map((s, i) => (
-            <div key={i} className="rounded-2xl p-8 bg-white/5 border border-white/10 backdrop-blur-sm">
+            <div key={i} className="rounded-2xl p-8 bg-white/5 border border-white/10 backdrop-blur-xs">
               <div className="text-[#22D3EE] font-black" style={{ fontSize: 56 }}>{String(i + 1).padStart(2, '0')}</div>
               <div className="font-bold text-white mt-2" style={{ fontSize: 30 }}>{s.title}</div>
               <div className="text-white/70 mt-2" style={{ fontSize: 22 }}>{s.text}</div>
             </div>
           ))}
         </div>
-        <div className="mt-16 rounded-2xl p-10 bg-white/10 border border-white/20 backdrop-blur-sm flex items-center justify-between">
+        <div className="mt-16 rounded-2xl p-10 bg-white/10 border border-white/20 backdrop-blur-xs flex items-center justify-between">
           <div>
             <div className="text-white/60 uppercase tracking-[0.2em]" style={{ fontSize: 16 }}>Falar com</div>
             <div className="font-bold text-white mt-2" style={{ fontSize: 40 }}>{presenter}</div>

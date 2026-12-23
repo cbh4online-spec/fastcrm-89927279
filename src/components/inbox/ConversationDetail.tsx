@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { useConversation, useMarkConversationRead, useUpdateConversationStatus, useAssignConversation } from "@/hooks/useConversations";
+import { groupDisplayName, groupMessageSender, isGroupConversation } from "@/lib/inbox/conversationKind";
+import { Link } from "@/lib/router-compat";
+import { useConversation, useMarkConversationRead, useUpdateConversationStatus, useAssignConversation, useLinkConversationLead } from "@/hooks/useConversations";
 import { isToday, isYesterday, format as formatDateFns, isSameDay, differenceInHours, differenceInMinutes } from "date-fns";
 import { pt } from "date-fns/locale";
 import { MessageBubble } from "./MessageBubble";
@@ -32,6 +34,7 @@ import {
   ArrowLeft,
   MousePointerClick,
   CalendarClock,
+  ExternalLink,
 } from "lucide-react";
 import { WhatsAppInteractiveButtonsDialog } from "./WhatsAppInteractiveButtonsDialog";
 import { useCreateLead } from "@/hooks/useLeads";
@@ -40,8 +43,19 @@ import { toast } from "sonner";
 import { WhatsAppWebFallbackError } from "@/lib/whatsapp/sendFallback";
 import { openWhatsAppChat } from "@/lib/whatsapp/openWhatsAppChat";
 import { VariableContext } from "@/lib/templateVariables";
+import { buildInboxTemplateContext } from "@/lib/inbox/templateContext";
 import { EmailMessageBubble } from "./EmailMessageBubble";
 import { AIMessageComposer, AIMessageComposerRef } from "./AIMessageComposer";
+import { useLeadContactPause } from "@/hooks/useLeadContactPause";
+import { contactPauseState } from "@/lib/leads/contactPauseDisplay";
+import { useContactPauseConfirm } from "@/hooks/useContactPauseConfirm";
+import { ConversationScheduledMessages } from "@/components/inbox/ConversationScheduledMessages";
+import { useScheduleWhatsAppMessage } from "@/hooks/useWhatsAppScheduled";
+import { buildInboxScheduleRow } from "@/lib/whatsapp/inboxSchedule";
+import { quotedReferenceId, replyPreviewText, replyTargetFromMessage, type ReplyTarget } from "@/lib/inbox/messageReply";
+import { ContactPauseBanner } from "@/components/leads/ContactPauseBanner";
+import { AutopilotDraftBanner } from "./AutopilotDraftBanner";
+import { ConversationTagBar } from "./ConversationTagBar";
 import { InstagramWindowAlert } from "./InstagramWindowAlert";
 import { CreateProposalDialog } from "@/components/proposals/CreateProposalDialog";
 import { ScheduleAppointmentDialog } from "@/components/whatsapp-pro/ScheduleAppointmentDialog";
@@ -49,6 +63,7 @@ import { CreateTicketFromConversationDialog } from "@/components/whatsapp-pro/Cr
 import { LifeBuoy } from "lucide-react";
 import { AssignConversationButton } from "@/components/team-inbox/AssignConversationButton";
 import { ConversationPrivacyPopover } from "./ConversationPrivacyPopover";
+import { ConversationRecordLink } from "./ConversationRecordLink";
 import { LeadData, OpportunityData } from "@/hooks/useInboxAI";
 import { PriorityScoreBadge } from "./PriorityScoreBadge";
 import { useAuth } from "@/contexts/AuthContext";
@@ -56,7 +71,7 @@ import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { EmptyState, LoadingSpinner } from "@/components/design-system";
 
-const channelIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+const channelIcons: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   whatsapp: Phone,
   email: Mail,
   sms: MessageSquare,
@@ -69,7 +84,7 @@ const channelIcons: Record<string, React.ComponentType<{ className?: string }>> 
 
 interface ConversationDetailProps {
   conversationId: string | null;
-  onBack?: () => void;
+  onBack?: (() => void) | undefined;
 }
 
 export function ConversationDetail({ conversationId, onBack }: ConversationDetailProps) {
@@ -77,13 +92,18 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   const workspaceCtx = useWorkspace();
   const currentWorkspace = workspaceCtx?.currentWorkspace;
   const { data: conversation, isLoading: convLoading } = useConversation(conversationId || undefined);
+  const pauseLeadId = (conversation as any)?.lead?.id ?? conversation?.lead_id ?? null;
+  const { data: contactPause } = useLeadContactPause(pauseLeadId);
+  const pauseConfirm = useContactPauseConfirm(contactPause);
   const { data: messages, isLoading: messagesLoading } = useMessages(conversationId || undefined);
   const { data: opportunities } = useOpportunities();
   const sendMessage = useSendMessage();
+  const scheduleMessage = useScheduleWhatsAppMessage();
   const markRead = useMarkConversationRead();
   const updateStatus = useUpdateConversationStatus();
   const { trackConversationOpened } = useCRMAnalytics();
   const createLead = useCreateLead();
+  const linkLead = useLinkConversationLead();
 
   const [showProposalDialog, setShowProposalDialog] = useState(false);
   const [selectedOpportunityId, setSelectedOpportunityId] = useState<string | null>(null);
@@ -91,6 +111,26 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   const [showButtonsDialog, setShowButtonsDialog] = useState(false);
   const [showScheduleDialog, setShowScheduleDialog] = useState(false);
   const [showTicketDialog, setShowTicketDialog] = useState(false);
+  // Resposta a uma mensagem concreta (só em grupos): fica citada por cima da caixa de escrita.
+  const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
+  useEffect(() => setReplyTo(null), [conversationId]);
+  const isGroup = isGroupConversation(conversation as any);
+  const messageAuthor = useCallback(
+    (m: { direction: string; metadata?: unknown }) =>
+      m.direction === "outbound" ? "Você" : groupMessageSender(m.metadata) || "Participante",
+    [],
+  );
+  // Mensagens por identificador do WhatsApp, para mostrar o excerto de cada citação.
+  const quoteIndex = useMemo(() => {
+    const index = new Map<string, { author: string; preview: string }>();
+    if (!isGroup) return index;
+    for (const m of messages ?? []) {
+      const id = (m as { external_message_id?: string | null | undefined }).external_message_id;
+      if (id) index.set(id, { author: messageAuthor(m as any), preview: replyPreviewText(m.content) });
+    }
+    return index;
+  }, [messages, isGroup, messageAuthor]);
+  const resolveQuote = useCallback((id: string) => quoteIndex.get(id) ?? null, [quoteIndex]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<AIMessageComposerRef>(null);
   const trackedConvId = useRef<string | null>(null);
@@ -139,29 +179,19 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
     };
   }, [conversation?.lead_id, opportunities]);
 
-  // Build template context from conversation
-  const templateContext: VariableContext = {
-    lead: conversation?.lead ? {
-      id: conversation.lead.id,
-      name: conversation.lead.name,
-      email: conversation.lead.email || undefined,
-      phone: conversation.lead.phone || undefined,
-    } : null,
-    user: user ? {
-      id: user.id,
-      full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Utilizador',
-      email: user.email,
-    } : null,
-    workspace: currentWorkspace ? {
-      name: currentWorkspace.name || undefined,
-    } : null,
-  };
+  // Contexto dos modelos: contacto, lead e empresa do cliente desta conversa.
+  const templateContext: VariableContext = buildInboxTemplateContext(conversation, user, currentWorkspace);
 
   // Handle sending message
-  const handleSendMessage = async (content: string) => {
-    if (!conversationId) return;
+  // Devolve false quando a mensagem não saiu, para a caixa de texto manter o rascunho.
+  const handleSendMessage = async (content: string): Promise<boolean> => {
+    if (!conversationId) return false;
+    // Lead em pausa: pedir confirmação; «Cancelar» mantém o texto no compositor.
+    if (!(await pauseConfirm.confirm())) return false;
     try {
-      await sendMessage.mutateAsync({ conversationId, content });
+      await sendMessage.mutateAsync({ conversationId, content, replyToMessageId: replyTo?.externalId ?? null });
+      setReplyTo(null);
+      return true;
     } catch (error) {
       if (error instanceof WhatsAppWebFallbackError) {
         // A mensagem não é gravada aqui: a extensão guarda-a quando aparecer no WhatsApp Web.
@@ -175,10 +205,41 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
             },
           },
         });
-        return;
+        return false;
       }
       const msg = error instanceof Error ? error.message : "Falha ao enviar mensagem";
       toast.error(msg);
+      return false;
+    }
+  };
+
+  // Agendar a saída da mensagem (WhatsApp, só texto): sai pelo mesmo envio da caixa de escrita.
+  const handleScheduleMessage = async (content: string, scheduledAtIso: string): Promise<boolean> => {
+    if (!conversationId || !conversation) return false;
+    const pauseState = contactPauseState(contactPause);
+    if (pauseState === "hard") {
+      toast.error("Esta lead está marcada como «Não contactar». Não é possível agendar mensagens.");
+      return false;
+    }
+    if (!(await pauseConfirm.confirm())) return false;
+    const row = buildInboxScheduleRow({
+      conversationId,
+      conversation: conversation as any,
+      content,
+      scheduledAtIso,
+      replyToMessageId: replyTo?.externalId ?? null,
+      pauseConfirmed: pauseState === "soft",
+    });
+    if (!row) {
+      toast.error("Esta conversa não tem número de destino para agendar.");
+      return false;
+    }
+    try {
+      await scheduleMessage.mutateAsync(row);
+      setReplyTo(null);
+      return true;
+    } catch {
+      return false;
     }
   };
 
@@ -193,6 +254,13 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  const startReply = (message: { external_message_id?: string | null | undefined; content?: string | null | undefined; direction: string; metadata?: unknown }) => {
+    const target = replyTargetFromMessage(message, messageAuthor(message));
+    if (!target) return;
+    setReplyTo(target);
+    composerRef.current?.focus();
+  };
 
   const handleStatusChange = async (status: "open" | "closed" | "pending" | "archived") => {
     if (!conversationId) return;
@@ -245,30 +313,30 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   return (
     <div className="h-full min-h-0 min-w-0 flex flex-col bg-background">
       {/* Compact Header */}
-      <div className="px-2 md:px-4 py-2.5 border-b border-border flex flex-shrink-0 items-center justify-between bg-card">
+      <div className="px-2 md:px-4 py-2.5 border-b border-border flex shrink-0 items-center justify-between bg-card">
         <div className="flex items-center gap-2 md:gap-3 min-w-0">
           {onBack && (
             <Button
               variant="ghost"
               size="sm"
               onClick={onBack}
-              className="h-8 w-8 p-0 flex-shrink-0"
+              className="h-8 w-8 p-0 shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
             </Button>
           )}
-          <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+          <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
             <ChannelIcon className="w-4 h-4 text-muted-foreground" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-foreground text-sm truncate">
-                {conversation.lead?.name || (conversation as any).contact?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || conversation.external_thread_id || "Desconhecido"}
+                {groupDisplayName(conversation as any) || conversation.lead?.name || (conversation as any).contact?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || (((conversation as any).channel_metadata as any)?.source === "meta_page" ? (conversation.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger") : null) || conversation.external_thread_id || "Desconhecido"}
               </h3>
               <Badge
                 variant="outline"
                 className={cn(
-                  "text-[10px] px-1.5 py-0 flex-shrink-0",
+                  "text-[10px] px-1.5 py-0 shrink-0",
                   conversation.status === "open" && "border-green-500/50 text-green-600",
                   conversation.status === "pending" && "border-amber-500/50 text-amber-600",
                   conversation.status === "closed" && "border-muted-foreground/50",
@@ -289,14 +357,24 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                   disabled={createLead.isPending}
                   onClick={() => {
                     const meta = (conversation as any).channel_metadata || {};
-                    const email = meta?.email || meta?.from_email ||
-                                  conversation.external_thread_id || '';
+                    // Conversas do Messenger/Instagram não têm email: o lead nasce com o nome da pessoa.
+                    const isMetaPage = meta?.source === "meta_page";
+                    const email = isMetaPage ? '' : (meta?.email || meta?.from_email ||
+                                  conversation.external_thread_id || '');
+                    const name = isMetaPage
+                      ? (meta?.from_name || (conversation.channel === "instagram" ? "Contacto do Instagram" : "Contacto do Messenger"))
+                      : (email.split('@')[0] || 'Novo Lead');
                     createLead.mutate({
-                      name: email.split('@')[0] || 'Novo Lead',
+                      name,
                       email: email || undefined,
                       source: conversation.channel,
+                      ...(isMetaPage && meta?.instagram_username ? { instagram_url: `https://instagram.com/${meta.instagram_username}` } : {}),
                     }, {
-                      onSuccess: () => toast.success("Lead criado com sucesso"),
+                      onSuccess: (lead: any) => {
+                        toast.success("Lead criado com sucesso");
+                        // Liga a conversa ao lead, para a ficha ficar a um clique.
+                        if (lead?.id) linkLead.mutate({ conversationId: conversation.id, leadId: lead.id });
+                      },
                       onError: (err: any) => {
                         if (err?.message === "DUPLICATE_EMAIL") {
                           toast.error("Já existe um lead com este email.");
@@ -311,8 +389,41 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                   Criar Lead
                 </Button>
               )}
+              {!conversation.lead && !conversation.lead_id && !conversation.contact_id && (
+                <ConversationRecordLink
+                  conversationId={conversation.id}
+                  personName={((conversation as any).channel_metadata as any)?.from_name ?? null}
+                />
+              )}
+              {(conversation.lead?.id || conversation.lead_id) ? (
+                <Button asChild variant="outline" size="sm" className="h-5 text-[10px] px-2 gap-1">
+                  <Link to={`/dashboard/leads/${conversation.lead?.id || conversation.lead_id}`}>
+                    <ExternalLink className="w-3 h-3" />
+                    Abrir lead
+                  </Link>
+                </Button>
+              ) : (conversation as any).contact_id ? (
+                <Button asChild variant="outline" size="sm" className="h-5 text-[10px] px-2 gap-1">
+                  <Link to={`/dashboard/contacts/${(conversation as any).contact_id}`}>
+                    <ExternalLink className="w-3 h-3" />
+                    Abrir contacto
+                  </Link>
+                </Button>
+              ) : null}
             </div>
             <span className="text-xs text-muted-foreground capitalize">{conversation.channel}</span>
+            {(() => {
+              const meta = ((conversation as any).channel_metadata ?? {}) as any;
+              if (meta?.source !== "meta_page" || !meta?.instagram_username) return null;
+              return (
+                <span className="text-xs text-muted-foreground">
+                  {" · "}@{meta.instagram_username}
+                  {typeof meta.instagram_followers === "number" ? ` · ${meta.instagram_followers.toLocaleString("pt-PT")} seguidores` : ""}
+                  {meta.instagram_verified ? " · verificada" : ""}
+                  {meta.follows_business ? " · segue a sua conta" : ""}
+                </span>
+              );
+            })()}
           </div>
         </div>
 
@@ -388,6 +499,13 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
         </div>
       </div>
 
+      {/* Etiquetas da conversa */}
+      <ConversationTagBar
+        key={conversation.id}
+        conversationId={conversation.id}
+        serverTags={conversation.user_tags}
+      />
+
       {/* Messages Area */}
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <InstagramWindowAlert
@@ -408,7 +526,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
             <div className="space-y-2 p-4 md:p-6 min-w-0 max-w-3xl mx-auto w-full">
               {messages.map((message, index) => {
                 const msgDate = new Date(message.created_at || message.sent_at);
-                const prevDate = index > 0 ? new Date(messages[index - 1].created_at || messages[index - 1].sent_at) : null;
+                const prevDate = index > 0 ? new Date(messages[index - 1]!.created_at || messages[index - 1]!.sent_at) : null;
                 const showDateSeparator = !prevDate || !isSameDay(msgDate, prevDate);
 
                 // Time gap separator (2+ hours between messages on same day)
@@ -484,21 +602,28 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                         read_at: message.read_at,
                         delivered_at: message.delivered_at,
                         sent_at: message.sent_at,
-                        message_type: (message as { message_type?: string | null }).message_type ?? null,
-                        product_id: (message as { product_id?: string | null }).product_id ?? null,
-                        media_url: (message as { media_url?: string | null }).media_url ?? null,
-                        media_mime_type: (message as { media_mime_type?: string | null }).media_mime_type ?? null,
+                        message_type: (message as { message_type?: string | null | undefined }).message_type ?? null,
+                        product_id: (message as { product_id?: string | null | undefined }).product_id ?? null,
+                        media_url: (message as { media_url?: string | null | undefined }).media_url ?? null,
+                        media_mime_type: (message as { media_mime_type?: string | null | undefined }).media_mime_type ?? null,
                         conversation_id: conversationId,
-                        metadata: (message as { metadata?: Record<string, unknown> | null }).metadata ?? null,
+                        metadata: (message as { metadata?: Record<string, unknown> | null | undefined }).metadata ?? null,
+                        attachments: (message as { attachments?: unknown }).attachments as never,
                       }}
                       senderName={
                         message.direction === "inbound"
-                          ? conversation.lead?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || "Desconhecido"
+                          ? groupMessageSender((message as { metadata?: unknown }).metadata) || (isGroupConversation(conversation as any) ? "Participante" : null) || conversation.lead?.name || ((conversation as any).channel_metadata as any)?.from_name || ((conversation as any).channel_metadata as any)?.from_email || "Desconhecido"
                           : undefined
                       }
                       companyName="Você"
                       showTimestamp={true}
                       onUseSuggestedReply={(text) => composerRef.current?.setMessage(text)}
+                      onReply={isGroup && (message as any).external_message_id ? () => startReply(message as any) : undefined}
+                      quoted={(() => {
+                        if (!isGroup) return null;
+                        const ref = quotedReferenceId((message as { metadata?: unknown }).metadata);
+                        return ref ? resolveQuote(ref) ?? { author: "Mensagem citada", preview: "Mensagem anterior, fora desta conversa carregada." } : null;
+                      })()}
                       onCreateTaskFromAudio={(title, description, priority) => {
                         const params = new URLSearchParams({
                           title,
@@ -512,13 +637,32 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                   </div>
                 );
               })}
-              <div ref={messagesEndRef} />
             </div>
           )}
+          {conversation.channel === "whatsapp" && (
+            <div className="px-4 md:px-6 pb-4 min-w-0 max-w-3xl mx-auto w-full">
+              <ConversationScheduledMessages
+                conversationId={conversationId}
+                groupId={isGroup ? conversation.external_thread_id : null}
+                resolveQuote={resolveQuote}
+              />
+            </div>
+          )}
+          <div ref={messagesEndRef} />
         </ScrollArea>
+
+        {/* Rascunho do Auto-Pilot: só vai para o compositor; a pessoa envia */}
+        <AutopilotDraftBanner
+          target={conversationId ? { conversationId } : null}
+          onUse={(text) => composerRef.current?.setMessage(text)}
+        />
+
+        <ContactPauseBanner pause={contactPause} className="mx-3 mb-2 w-auto" />
+        {pauseConfirm.dialog}
 
         {/* AI Message Composer */}
         <AIMessageComposer
+          key={conversationId}
           ref={composerRef}
           conversationId={conversationId}
           messages={messages || []}
@@ -527,6 +671,9 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
           channel={conversation.channel}
           templateContext={templateContext}
           onSend={handleSendMessage}
+          onSchedule={conversation.channel === "whatsapp" ? handleScheduleMessage : undefined}
+          replyTo={replyTo}
+          onCancelReply={() => setReplyTo(null)}
           isSending={sendMessage.isPending}
           disabled={igWindowExpired}
         />

@@ -88,8 +88,8 @@ export function useMoveWhatsAppZapiInstance() {
   return useMutation({
     mutationFn: async (vars: {
       toWorkspaceId: string;
-      instanceId?: string;
-      fromWorkspaceId?: string;
+      instanceId?: string | undefined;
+      fromWorkspaceId?: string | undefined;
     }) => {
       if (!vars.toWorkspaceId) throw new Error("toWorkspaceId obrigatório");
       if (!vars.instanceId && !vars.fromWorkspaceId) {

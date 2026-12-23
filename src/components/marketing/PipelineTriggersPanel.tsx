@@ -215,7 +215,7 @@ export function PipelineTriggersPanel() {
                   )}
                   <Badge variant="secondary">{t.to_stage}</Badge>
                   <ArrowRight className="h-3 w-3 text-muted-foreground" />
-                  {t.delay_minutes > 0 && (
+                  {t.delay_minutes! > 0 && (
                     <span className="text-xs text-muted-foreground">{t.delay_minutes}min →</span>
                   )}
                   <Badge variant="outline">
@@ -226,7 +226,7 @@ export function PipelineTriggersPanel() {
                   )}
                 </div>
                 <Switch
-                  checked={t.is_active}
+                  checked={t.is_active!}
                   onCheckedChange={(v) => toggleTrigger.mutate({ id: t.id, is_active: v })}
                 />
                 <Button

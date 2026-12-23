@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ExternalLink, BookOpen, Scale, Mail, Phone, MapPin } from "lucide-react";
 import { usePublicCompanyData } from "@/modules/growth-seo/hooks/usePublicCompanyData";
 
@@ -24,13 +24,13 @@ export function LandingFooter() {
               {company.nif && <p>NIF: {company.nif}</p>}
               {fullAddress && (
                 <p className="flex items-start gap-1.5">
-                  <MapPin className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                  <MapPin className="h-3 w-3 mt-0.5 shrink-0" />
                   {fullAddress}
                 </p>
               )}
               {company.email_general && (
                 <p className="flex items-center gap-1.5">
-                  <Mail className="h-3 w-3 flex-shrink-0" />
+                  <Mail className="h-3 w-3 shrink-0" />
                   <a href={`mailto:${company.email_general}`} className="hover:text-[hsl(210,40%,98%)] transition-colors">
                     {company.email_general}
                   </a>
@@ -38,7 +38,7 @@ export function LandingFooter() {
               )}
               {company.phone && (
                 <p className="flex items-center gap-1.5">
-                  <Phone className="h-3 w-3 flex-shrink-0" />
+                  <Phone className="h-3 w-3 shrink-0" />
                   <a href={`tel:${company.phone}`} className="hover:text-[hsl(210,40%,98%)] transition-colors">
                     {company.phone}
                   </a>
@@ -51,7 +51,7 @@ export function LandingFooter() {
           <div className="space-y-3">
             <h4 className="text-xs font-semibold text-[hsl(210,40%,98%)] uppercase tracking-wider">Produto</h4>
             <nav className="flex flex-col gap-2 text-xs text-[hsl(215,20%,55%)]">
-              <Link to="/pricing" className="hover:text-[hsl(210,40%,98%)] transition-colors">Preços</Link>
+              <Link to="/precos" className="hover:text-[hsl(210,40%,98%)] transition-colors">Preços</Link>
               <Link to="/changelog" className="hover:text-[hsl(210,40%,98%)] transition-colors">Changelog</Link>
               <Link to="/fastclub" className="hover:text-[hsl(210,40%,98%)] transition-colors">FastClub</Link>
             </nav>

@@ -1,0 +1,2 @@
+COMMENT ON POLICY "Store hides out-of-stock products" ON public.products IS
+  'Loja pública: esconde produtos sem stock quando store_settings.hide_out_of_stock = true. Membros do workspace e super-admin veem todos.';

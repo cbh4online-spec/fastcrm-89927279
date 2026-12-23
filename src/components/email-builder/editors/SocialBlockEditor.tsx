@@ -39,7 +39,7 @@ export function SocialBlockEditor({ content, onUpdate }: SocialBlockEditorProps)
 
   const updateNetwork = (index: number, field: 'type' | 'url', value: string) => {
     const newNetworks = [...content.networks];
-    newNetworks[index] = { ...newNetworks[index], [field]: value };
+    newNetworks[index] = { ...newNetworks[index], [field]: value } as never;
     onUpdate({ networks: newNetworks });
   };
 

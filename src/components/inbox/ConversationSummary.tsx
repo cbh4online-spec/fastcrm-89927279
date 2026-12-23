@@ -19,10 +19,10 @@ import { cn } from "@/lib/utils";
 interface ConversationSummaryProps {
   conversationId: string | null;
   messages: Message[] | undefined;
-  leadName?: string;
-  channel?: string;
-  lastMessageAt?: string;
-  className?: string;
+  leadName?: string | undefined;
+  channel?: string | undefined;
+  lastMessageAt?: string | undefined;
+  className?: string | undefined;
 }
 
 const statusConfig: Record<string, { color: string; icon: React.ReactNode }> = {
@@ -48,7 +48,7 @@ function getStatusConfig(status: string) {
   if (lowerStatus.includes("proposta") || lowerStatus.includes("orçamento")) {
     return statusConfig["Aguardando proposta"];
   }
-  return statusConfig.default;
+  return statusConfig["default"];
 }
 
 export function ConversationSummary({
@@ -152,10 +152,10 @@ export function ConversationSummary({
             variant="outline"
             className={cn(
               "text-xs font-normal flex items-center gap-1",
-              statusCfg.color
+              statusCfg!.color
             )}
           >
-            {statusCfg.icon}
+            {statusCfg!.icon}
             {summary.status}
           </Badge>
           {summary.lastAction && (

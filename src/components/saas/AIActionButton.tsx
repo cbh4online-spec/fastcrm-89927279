@@ -1,16 +1,16 @@
 import { useAIGate, CallTier } from "@/hooks/useAIGate";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ReactNode } from "react";
 
 interface Props {
   tier: CallTier;
   onConfirm: () => void;
   children: ReactNode;
-  disabled?: boolean;
-  variant?: "default" | "outline" | "secondary" | "ghost" | "link" | "destructive";
-  size?: "default" | "sm" | "lg" | "icon";
-  className?: string;
+  disabled?: boolean | undefined;
+  variant?: "default" | "outline" | "secondary" | "ghost" | "link" | "destructive" | undefined;
+  size?: "default" | "sm" | "lg" | "icon" | undefined;
+  className?: string | undefined;
 }
 
 export function AIActionButton({ tier, onConfirm, children, disabled, variant, size, className }: Props) {

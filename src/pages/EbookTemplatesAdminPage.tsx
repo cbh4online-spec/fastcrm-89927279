@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useEbookTemplates, useUpdateEbookTemplate, useDuplicateEbookTemplate } from "@/hooks/useEbookTemplates";
@@ -5,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Loader2, Search, Copy, Eye, EyeOff, ArrowLeft, LayoutGrid } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { CATEGORY_LABELS } from "@/types/ebook-templates";
 import type { EbookTemplate } from "@/types/ebook-templates";
 import { TemplatePreviewModal } from "@/components/ebooks/templates/TemplatePreviewModal";
@@ -23,7 +24,7 @@ export default function EbookTemplatesAdminPage() {
   const [previewTemplate, setPreviewTemplate] = useState<EbookTemplate | null>(null);
 
   const filtered = templates.filter(t =>
-    t.name.toLowerCase().includes(search.toLowerCase())
+    t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   return (

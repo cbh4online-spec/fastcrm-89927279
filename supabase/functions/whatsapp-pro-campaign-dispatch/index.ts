@@ -8,6 +8,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 import { corsHeaders } from "../_shared/cors.ts";
 import { zapiCall, safeJson, type ZapiCredentials } from "../_shared/zapi.ts";
+import { NUMBER_WIDE_STATES, reportProviderRefusal, reserveSend, sendMayProceed, sendRefusalMessage, settleSend } from "../_shared/whatsappSendControl.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -88,7 +89,7 @@ async function getZapiCreds(supabase: any, workspaceId: string): Promise<ZapiCre
   };
 }
 
-async function sendOne(creds: ZapiCredentials, c: Campaign, r: Recipient): Promise<{ ok: boolean; id?: string; err?: string }> {
+async function sendOne(creds: ZapiCredentials, c: Campaign, r: Recipient): Promise<{ ok: boolean; id?: string; err?: string; noAnswer?: boolean }> {
   const phone = normalizePhone(r.phone);
   let text = c.message_text ? renderText(c.message_text, r) : "";
   if (c.append_optout_footer && c.message_type === "text") {
@@ -136,7 +137,8 @@ async function sendOne(creds: ZapiCredentials, c: Campaign, r: Recipient): Promi
     if (!res.ok) return { ok: false, err: j?.message || `HTTP ${res.status}` };
     return { ok: true, id: j?.messageId || j?.id };
   } catch (e) {
-    return { ok: false, err: e instanceof Error ? e.message : String(e) };
+    // Sem resposta da Z-API: não se sabe se saiu, por isso a reserva do número não é libertada.
+    return { ok: false, err: e instanceof Error ? e.message : String(e), noAnswer: true };
   }
 }
 
@@ -230,7 +232,24 @@ async function processCampaign(supabase: any, c: Campaign): Promise<{ sent: numb
 
 
 
+    // Controlo por número: pausa, limite diário e intervalo valem também para campanhas.
+    const decision = await reserveSend(supabase, { workspaceId: c.workspace_id, target: r.phone, origin: "campaign" });
+    if (!sendMayProceed(decision)) {
+      // Recusa do número inteiro: o destinatário fica pendente e a campanha continua na próxima execução.
+      if (NUMBER_WIDE_STATES.includes(decision.state)) break;
+      await supabase
+        .from("whatsapp_campaign_recipients")
+        .update(decision.state === "opted_out"
+          ? { status: "skipped_optout" }
+          : { status: "failed", error_message: sendRefusalMessage(decision).slice(0, 300), failed_at: new Date().toISOString() })
+        .eq("id", r.id);
+      continue;
+    }
+
     const result = await sendOne(creds, c, r);
+    if (!result.noAnswer) await settleSend(supabase, decision, result.ok ? "sent" : "failed", result.ok ? undefined : "provider_error");
+    // Erro que indica restrição: o número fica em pausa e o destinatário seguinte já é recusado pela reserva.
+    if (!result.ok && !result.noAnswer) await reportProviderRefusal(supabase, c.workspace_id, 0, result.err ?? "");
     if (result.ok) {
       sent++;
       await supabase

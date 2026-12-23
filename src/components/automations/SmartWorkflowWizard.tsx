@@ -18,7 +18,7 @@ import {
 interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  rule?: Partial<AutomationRule> | null;
+  rule?: Partial<AutomationRule> | null | undefined;
 }
 
 const STEPS = ['Trigger', 'Condições', 'Ações', 'Segurança'] as const;
@@ -168,7 +168,7 @@ export function SmartWorkflowWizard({ open, onOpenChange, rule }: Props) {
                       <Button size="icon" variant="ghost" onClick={() => removeAction(i)}><Trash2 className="w-4 h-4" /></Button>
                     </div>
                     {meta?.sensitive && (
-                      <div className="flex items-start gap-2 text-xs p-2 bg-amber-500/10 border border-amber-500/30 rounded">
+                      <div className="flex items-start gap-2 text-xs p-2 bg-amber-500/10 border border-amber-500/30 rounded-xs">
                         <AlertTriangle className="w-3 h-3 text-amber-500 mt-0.5" />
                         <span>Esta ação envia mensagem ao cliente — exige sempre aprovação humana.</span>
                       </div>
@@ -192,7 +192,7 @@ export function SmartWorkflowWizard({ open, onOpenChange, rule }: Props) {
 
           {step === 3 && (
             <>
-              <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded text-sm">
+              <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xs text-sm">
                 Automações podem gerar custos de IA ou mensagens. Configure limites antes de ativar.
               </div>
               <div className="flex items-center justify-between">

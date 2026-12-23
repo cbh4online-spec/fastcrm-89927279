@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
@@ -467,8 +468,8 @@ export function FunnelsList() {
                   <Card key={i} className="animate-pulse">
                     <CardHeader className="h-20 bg-muted" />
                     <CardContent className="space-y-2 pt-4">
-                      <div className="h-4 bg-muted rounded w-3/4" />
-                      <div className="h-3 bg-muted rounded w-1/2" />
+                      <div className="h-4 bg-muted rounded-xs w-3/4" />
+                      <div className="h-3 bg-muted rounded-xs w-1/2" />
                     </CardContent>
                   </Card>
                 ))}
@@ -701,9 +702,9 @@ export function FunnelsList() {
                   </p>
                   {kpis?.[vertical.slug] && (
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{kpis[vertical.slug].views}</span>
-                      <span className="flex items-center gap-1"><FileText className="h-3 w-3" />{kpis[vertical.slug].submissions}</span>
-                      <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" />{kpis[vertical.slug].conversionRate.toFixed(1)}%</span>
+                      <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{kpis[vertical.slug]!.views}</span>
+                      <span className="flex items-center gap-1"><FileText className="h-3 w-3" />{kpis[vertical.slug]!.submissions}</span>
+                      <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" />{kpis[vertical.slug]!.conversionRate.toFixed(1)}%</span>
                     </div>
                   )}
                   <div className="flex items-center gap-2">
@@ -766,9 +767,9 @@ export function FunnelsList() {
                   </p>
                   {kpis?.[tpl.slug] && (
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{kpis[tpl.slug].views}</span>
-                      <span className="flex items-center gap-1"><FileText className="h-3 w-3" />{kpis[tpl.slug].submissions}</span>
-                      <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" />{kpis[tpl.slug].conversionRate.toFixed(1)}%</span>
+                      <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{kpis[tpl.slug]!.views}</span>
+                      <span className="flex items-center gap-1"><FileText className="h-3 w-3" />{kpis[tpl.slug]!.submissions}</span>
+                      <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" />{kpis[tpl.slug]!.conversionRate.toFixed(1)}%</span>
                     </div>
                   )}
                   <div className="flex items-center gap-2">
@@ -842,8 +843,8 @@ export function FunnelsList() {
 
           {(() => {
             const filtered = captureTypes.filter((ct) =>
-              ct.label.toLowerCase().includes(captureSearch.toLowerCase()) ||
-              ct.key.toLowerCase().includes(captureSearch.toLowerCase())
+              ct.label.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(captureSearch)) ||
+              ct.key.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(captureSearch))
             );
             return filtered.length === 0 ? (
               <Card className="border-dashed">

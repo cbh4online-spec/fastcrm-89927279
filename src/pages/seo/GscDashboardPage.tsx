@@ -58,42 +58,42 @@ async function callGsc<T>(payload: Record<string, unknown>): Promise<T> {
 
 interface SitemapEntry {
   path: string;
-  lastSubmitted?: string;
-  lastDownloaded?: string;
-  isPending?: boolean;
-  isSitemapsIndex?: boolean;
-  warnings?: string;
-  errors?: string;
-  contents?: Array<{ type?: string; submitted?: string; indexed?: string }>;
+  lastSubmitted?: string | undefined;
+  lastDownloaded?: string | undefined;
+  isPending?: boolean | undefined;
+  isSitemapsIndex?: boolean | undefined;
+  warnings?: string | undefined;
+  errors?: string | undefined;
+  contents?: Array<{ type?: string | undefined; submitted?: string | undefined; indexed?: string | undefined }> | undefined;
 }
 interface OverviewData {
-  totals: { rows?: Array<{ clicks: number; impressions: number; ctr: number; position: number }> };
-  byDate: { rows?: Array<{ keys: string[]; clicks: number; impressions: number; ctr: number; position: number }> };
-  sitemaps: { sitemap?: SitemapEntry[] };
+  totals: { rows?: Array<{ clicks: number; impressions: number; ctr: number; position: number }> | undefined };
+  byDate: { rows?: Array<{ keys: string[]; clicks: number; impressions: number; ctr: number; position: number }> | undefined };
+  sitemaps: { sitemap?: SitemapEntry[] | undefined };
   range: { startDate: string; endDate: string; days: number };
 }
 interface PagesData {
-  rows?: Array<{ keys: string[]; clicks: number; impressions: number; ctr: number; position: number }>;
+  rows?: Array<{ keys: string[]; clicks: number; impressions: number; ctr: number; position: number }> | undefined;
 }
 interface InspectData {
   inspectionResult?: {
     indexStatusResult?: {
-      verdict?: string;
-      coverageState?: string;
-      robotsTxtState?: string;
-      indexingState?: string;
-      lastCrawlTime?: string;
-      pageFetchState?: string;
-      googleCanonical?: string;
-      userCanonical?: string;
-      sitemap?: string[];
-      referringUrls?: string[];
-      crawledAs?: string;
-    };
-    mobileUsabilityResult?: { verdict?: string };
-    richResultsResult?: { verdict?: string };
-    inspectionResultLink?: string;
-  };
+      verdict?: string | undefined;
+      coverageState?: string | undefined;
+      robotsTxtState?: string | undefined;
+      indexingState?: string | undefined;
+      lastCrawlTime?: string | undefined;
+      pageFetchState?: string | undefined;
+      googleCanonical?: string | undefined;
+      userCanonical?: string | undefined;
+      sitemap?: string[] | undefined;
+      referringUrls?: string[] | undefined;
+      crawledAs?: string | undefined;
+    } | undefined;
+    mobileUsabilityResult?: { verdict?: string | undefined } | undefined;
+    richResultsResult?: { verdict?: string | undefined } | undefined;
+    inspectionResultLink?: string | undefined;
+  } | undefined;
 }
 
 interface GscAlert {
@@ -128,7 +128,7 @@ function SeverityBadge({ severity }: { severity: string }) {
 }
 
 
-function VerdictBadge({ verdict }: { verdict?: string }) {
+function VerdictBadge({ verdict }: { verdict?: string | undefined }) {
   if (!verdict) return <Badge variant="outline">—</Badge>;
   const v = verdict.toUpperCase();
   if (v === "PASS")
@@ -140,7 +140,7 @@ function VerdictBadge({ verdict }: { verdict?: string }) {
   return <Badge variant="outline">{verdict}</Badge>;
 }
 
-function KpiCard({ label, value, icon: Icon, hint }: { label: string; value: string; icon: typeof Eye; hint?: string }) {
+function KpiCard({ label, value, icon: Icon, hint }: { label: string; value: string; icon: typeof Eye; hint?: string | undefined }) {
   return (
     <Card>
       <CardContent className="p-4">
@@ -204,7 +204,7 @@ export default function GscDashboardPage() {
 
   const resubmit = useMutation({
     mutationFn: () =>
-      callGsc<{ submitted: Array<{ feed: string; ok: boolean; error?: string }> }>({
+      callGsc<{ submitted: Array<{ feed: string; ok: boolean; error?: string | undefined }> }>({
         action: "submit_sitemaps",
         site: DEFAULT_SITE,
       }),
@@ -230,7 +230,7 @@ export default function GscDashboardPage() {
 
   const checkIssues = useMutation({
     mutationFn: () =>
-      callGsc<{ total?: number; persisted?: number; sitemaps?: number; urls?: number; error?: string }>({
+      callGsc<{ total?: number | undefined; persisted?: number | undefined; sitemaps?: number | undefined; urls?: number | undefined; error?: string | undefined }>({
         action: "check_issues",
       }),
     onSuccess: (d) => {
@@ -530,7 +530,7 @@ export default function GscDashboardPage() {
                             <TableCell className="text-right">{(row.ctr * 100).toFixed(2)}%</TableCell>
                             <TableCell className="text-right">{row.position.toFixed(1)}</TableCell>
                             <TableCell className="text-right">
-                              <Button size="sm" variant="ghost" onClick={() => { setInspectUrl(row.keys[0]); inspect.mutate(row.keys[0]); }}>
+                              <Button size="sm" variant="ghost" onClick={() => { setInspectUrl(row.keys[0]!); inspect.mutate(row.keys[0]!); }}>
                                 <Search className="h-3 w-3 mr-1" /> Inspeccionar
                               </Button>
                             </TableCell>

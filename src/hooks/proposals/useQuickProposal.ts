@@ -83,7 +83,7 @@ export function useCreateQuickProposal() {
       if (itemsErr) throw itemsErr;
 
       // 3. Enviar WhatsApp (best-effort)
-      let whatsapp: { status: string; error?: string } = { status: "skipped" };
+      let whatsapp: { status: string; error?: string | undefined } = { status: "skipped" };
       if (input.send_whatsapp && input.contact_id) {
         const { data: c } = await supabase
           .from("contacts")

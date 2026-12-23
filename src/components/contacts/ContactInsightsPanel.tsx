@@ -1,6 +1,6 @@
 import { openWhatsAppChat } from "@/lib/whatsapp/openWhatsAppChat";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -38,9 +38,9 @@ import { ComposeEmailDialog } from "@/components/email";
 
 interface ContactInsightsPanelProps {
   contactId: string;
-  contactName?: string;
-  contactEmail?: string | null;
-  contactPhone?: string | null;
+  contactName?: string | undefined;
+  contactEmail?: string | null | undefined;
+  contactPhone?: string | null | undefined;
 }
 
 function EngagementBadge({ level }: { level: "cold" | "warm" | "hot" }) {

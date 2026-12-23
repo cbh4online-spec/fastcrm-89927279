@@ -21,46 +21,17 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
+import {
+  describeSync,
+  invalidateRenewals,
+  syncStripeRenewals,
+} from "@/lib/renewals/stripeSync";
 
 const STATUS_OPTIONS = [
   { value: "active", label: "Ativo" },
   { value: "paused", label: "Pausado" },
   { value: "cancelled", label: "Cancelado" },
 ] as const;
-
-export async function syncStripeRenewals(workspaceId: string, contractIds?: string[]) {
-  const { data, error } = await supabase.functions.invoke("sync-stripe-renewals", {
-    body: { workspace_id: workspaceId, ...(contractIds?.length ? { contract_ids: contractIds } : {}) },
-  });
-  if (error) {
-    let msg = error.message;
-    try { const b = await (error as any).context?.json?.(); if (b?.error) msg = typeof b.error === "string" ? b.error : JSON.stringify(b.error); } catch { /* corpo ilegível */ }
-    throw new Error(msg);
-  }
-  if (!data?.success) throw new Error(data?.error || "Falha na sincronização");
-  return data as { synced: number; failed: number; auto_linked: number; not_linked?: { reason: string }[]; results: any[] };
-}
-
-const NOT_LINKED_LABEL: Record<string, string> = {
-  sem_email: "sem email",
-  sem_cliente_stripe: "sem cliente no Stripe",
-  varias_subscricoes: "várias subscrições possíveis",
-  sem_subscricao_ativa: "sem subscrição ativa",
-};
-
-export function summarizeSync(d: { synced: number; failed: number; auto_linked: number; not_linked?: { reason: string }[]; results: any[] }) {
-  const payments = d.results.reduce((s, r) => s + (r.payments_added || 0), 0);
-  const invoices = d.results.reduce((s, r) => s + (r.invoices_added || 0), 0);
-  return `${d.synced} sincronizados · ${d.auto_linked} ligados ao Stripe · ${payments} movimentos e ${invoices} faturas novas${d.failed ? ` · ${d.failed} com erro` : ""}${notLinkedText(d.not_linked)}`;
-}
-
-function notLinkedText(list?: { reason: string }[]) {
-  if (!list?.length) return "";
-  const counts: Record<string, number> = {};
-  for (const n of list) counts[n.reason] = (counts[n.reason] || 0) + 1;
-  const parts = Object.entries(counts).map(([r, c]) => `${c} ${NOT_LINKED_LABEL[r] ?? r}`);
-  return ` · ${list.length} por ligar (${parts.join(", ")})`;
-}
 
 interface Props {
   selectedIds: string[];
@@ -76,17 +47,18 @@ export function RenewalBulkActionsBar({ selectedIds, onClear }: Props) {
   if (selectedIds.length === 0) return null;
   const n = selectedIds.length;
 
-  const refresh = () => {
-    qc.invalidateQueries({ queryKey: ["renewal-contracts"] });
-    qc.invalidateQueries({ queryKey: ["renewal-contract"] });
-  };
+  const refresh = () => invalidateRenewals(qc);
 
   const handleSync = async () => {
     if (!currentWorkspace?.id) return;
     setBusy("sync");
     try {
-      const d = await syncStripeRenewals(currentWorkspace.id, selectedIds);
-      toast.success("Sincronização concluída", { description: summarizeSync(d) });
+      const m = describeSync(
+        await syncStripeRenewals(currentWorkspace.id, {
+          contractIds: selectedIds,
+        }),
+      );
+      toast[m.tone](m.title, { description: m.description });
       refresh();
     } catch (e: any) {
       toast.error("Não foi possível sincronizar", { description: e?.message });
@@ -120,7 +92,7 @@ export function RenewalBulkActionsBar({ selectedIds, onClear }: Props) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card px-4 py-2.5 shadow-sm">
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card px-4 py-2.5 shadow-xs">
         <span className="text-sm font-semibold text-foreground">
           {n} {n === 1 ? "contrato selecionado" : "contratos selecionados"}
         </span>

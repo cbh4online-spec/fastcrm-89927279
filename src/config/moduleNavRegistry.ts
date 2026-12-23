@@ -10,7 +10,7 @@ import {
   TrendingUp, Link2, Search, MapPin, Instagram, UserPlus,
   Home, Mail, MessageSquare, Users, Zap, BookOpen, Brain,
   ScanText, Package, Store, ShoppingBag, Building2, Landmark, Phone, Bot,
-  Facebook,
+  Facebook, Gauge,
   type LucideIcon,
 } from "lucide-react";
 
@@ -72,6 +72,9 @@ export const moduleNavRegistry: ModuleNavEntry[] = [
 
   // Real Estate
   { slug: "imo-ai", label: "IMO AI", icon: Home, href: "/dashboard/imo", order: 100 },
+
+  // Comercial
+  { slug: "cliente-360", label: "Cliente 360º", icon: Gauge, href: "/dashboard/360", order: 12 },
 
   // HR
   { slug: "hr-management", label: "Recursos Humanos", icon: Package, href: "/dashboard/hr", order: 105 },

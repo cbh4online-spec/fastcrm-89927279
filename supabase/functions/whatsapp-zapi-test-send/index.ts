@@ -5,6 +5,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { corsHeaders } from '../_shared/cors.ts';
 import { zapiCall, safeJson } from '../_shared/zapi.ts';
+import { reportProviderRefusal, reserveSend, sendMayProceed, sendRefusalMessage, settleSend } from '../_shared/whatsappSendControl.ts';
 
 function jsonRes(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -81,6 +82,12 @@ Deno.serve(async (req) => {
       return jsonRes({ ok: false, error: 'Número inválido', code: 'invalid_phone' });
     }
 
+    // Controlo por número: a mensagem de teste também respeita a pausa e os limites.
+    const decision = await reserveSend(admin, { workspaceId, target: normalized, origin: 'test_send' });
+    if (!sendMayProceed(decision)) {
+      return jsonRes({ ok: false, error: sendRefusalMessage(decision), code: 'send_control', control: { state: decision.state, retryAt: decision.retryAt ?? null } });
+    }
+
     const startedAt = Date.now();
     const sendRes = await zapiCall(
       { instanceId: conn.instance_id, instanceToken: conn.instance_token, clientToken: conn.client_token },
@@ -92,6 +99,8 @@ Deno.serve(async (req) => {
     );
     const sendJson = await safeJson(sendRes);
     const durationMs = Date.now() - startedAt;
+    await settleSend(admin, decision, sendRes.ok ? 'sent' : 'failed', sendRes.ok ? undefined : `http_${sendRes.status}`);
+    if (!sendRes.ok) await reportProviderRefusal(admin, workspaceId, sendRes.status, sendJson);
 
     const ok = sendRes.ok && (sendJson?.messageId || sendJson?.id);
     let code = 'ok';

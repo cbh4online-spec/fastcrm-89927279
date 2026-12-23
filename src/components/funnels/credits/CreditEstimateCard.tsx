@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { useCreditWallet } from "@/hooks/useCreditWallet";
 
 interface Props {
-  complexity?: "essential" | "advanced";
+  complexity?: "essential" | "advanced" | undefined;
 }
 
 export function CreditEstimateCard({ complexity = "essential" }: Props) {

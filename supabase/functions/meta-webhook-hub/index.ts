@@ -1,4 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { readScopedMetaLead } from "../_shared/metaLeadFormScope.ts";
 
 class RetryLeadDelivery extends Error {}
@@ -171,7 +172,7 @@ Deno.serve(async (req) => {
 });
 
 async function queueScopedLead(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient<any, any, any, any, any>,
   workspaceId: string,
   lead: NonNullable<ReturnType<typeof readScopedMetaLead>>,
   value: any,
@@ -203,7 +204,7 @@ async function queueScopedLead(
 }
 
 async function handleLeadgen(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient<any, any, any, any, any>,
   workspaceId: string,
   value: any
 ) {
@@ -235,7 +236,7 @@ async function handleLeadgen(
 }
 
 async function handleMessaging(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient<any, any, any, any, any>,
   workspaceId: string,
   asset: { page_access_token?: string; asset_type?: string },
   messagingEvent: any,

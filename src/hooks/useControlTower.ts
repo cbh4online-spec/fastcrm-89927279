@@ -66,17 +66,17 @@ export function useControlTowerSettings() {
 
   const upsert = useMutation({
     mutationFn: async (values: {
-      is_enabled?: boolean;
-      default_mode?: string;
-      auto_refresh_seconds?: number;
-      show_executive_first?: boolean;
-      enable_intervention_queue?: boolean;
+      is_enabled?: boolean | undefined;
+      default_mode?: string | undefined;
+      auto_refresh_seconds?: number | undefined;
+      show_executive_first?: boolean | undefined;
+      enable_intervention_queue?: boolean | undefined;
     }) => {
       if (!wid) throw new Error("No workspace");
       const { error } = await supabase
         .from("control_tower_settings")
         .upsert(
-          { workspace_id: wid, ...values, updated_at: new Date().toISOString() },
+          { workspace_id: wid, ...values, updated_at: new Date().toISOString() } as never,
           { onConflict: "workspace_id" }
         );
       if (error) throw error;

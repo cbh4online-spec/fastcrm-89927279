@@ -180,7 +180,7 @@ export function ModuleAlerts({ installedModuleIds }: ModuleAlertsProps) {
     <Card className="border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/20">
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
           <div className="space-y-2">
             {alerts.map((alert, idx) => (
               <p key={idx} className={cn(

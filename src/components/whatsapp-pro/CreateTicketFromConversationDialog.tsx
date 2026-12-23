@@ -28,23 +28,23 @@ import { Sparkles, LifeBuoy } from "lucide-react";
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  conversationId?: string | null;
-  contactId?: string | null;
-  leadId?: string | null;
-  contactName?: string | null;
-  contactPhone?: string | null;
+  conversationId?: string | null | undefined;
+  contactId?: string | null | undefined;
+  leadId?: string | null | undefined;
+  contactName?: string | null | undefined;
+  contactPhone?: string | null | undefined;
   prefill?: {
-    title?: string;
-    description?: string;
-    priority?: "low" | "medium" | "high" | "critical";
-    category?: string | null;
-    ai_summary?: string | null;
-    ai_recommendation?: Record<string, unknown> | null;
-    ai_intent?: string | null;
-    ai_urgency?: string | null;
-    ai_draft?: boolean;
-  };
-  onCreated?: (ticketId: string) => void;
+    title?: string | undefined;
+    description?: string | undefined;
+    priority?: "low" | "medium" | "high" | "critical" | undefined;
+    category?: string | null | undefined;
+    ai_summary?: string | null | undefined;
+    ai_recommendation?: Record<string, unknown> | null | undefined;
+    ai_intent?: string | null | undefined;
+    ai_urgency?: string | null | undefined;
+    ai_draft?: boolean | undefined;
+  } | undefined;
+  onCreated?: ((ticketId: string) => void) | undefined;
 }
 
 export function CreateTicketFromConversationDialog({

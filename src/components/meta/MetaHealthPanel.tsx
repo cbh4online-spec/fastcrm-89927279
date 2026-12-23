@@ -88,27 +88,27 @@ export function MetaHealthPanel() {
 
                   {health && (
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-                      <div className="p-2 rounded bg-muted/30">
+                      <div className="p-2 rounded-xs bg-muted/30">
                         <span className="text-muted-foreground">Token</span>
                         <p className={health.token_valid ? "text-green-600" : "text-red-600"}>
                           {health.token_valid ? "Válido" : "Inválido"}
                         </p>
                       </div>
                       {health.token_expires_in_days != null && (
-                        <div className="p-2 rounded bg-muted/30">
+                        <div className="p-2 rounded-xs bg-muted/30">
                           <span className="text-muted-foreground">Expira em</span>
                           <p className={health.token_expires_in_days < 7 ? "text-yellow-600" : ""}>
                             {health.token_expires_in_days} dias
                           </p>
                         </div>
                       )}
-                      <div className="p-2 rounded bg-muted/30">
+                      <div className="p-2 rounded-xs bg-muted/30">
                         <span className="text-muted-foreground">Permissões</span>
                         <p className={health.permissions_ok ? "text-green-600" : "text-yellow-600"}>
                           {health.permissions_ok ? "OK" : "Incompletas"}
                         </p>
                       </div>
-                      <div className="p-2 rounded bg-muted/30">
+                      <div className="p-2 rounded-xs bg-muted/30">
                         <span className="text-muted-foreground">API</span>
                         <p className={health.api_reachable ? "text-green-600" : "text-red-600"}>
                           {health.api_reachable ? "Acessível" : "Inacessível"}

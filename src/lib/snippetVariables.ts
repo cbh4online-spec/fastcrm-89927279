@@ -15,13 +15,13 @@
  */
 
 export interface SnippetVariableContext {
-  contactName?: string | null;
-  contactEmail?: string | null;
-  contactPhone?: string | null;
-  contactCompany?: string | null;
-  agentName?: string | null;
+  contactName?: string | null | undefined;
+  contactEmail?: string | null | undefined;
+  contactPhone?: string | null | undefined;
+  contactCompany?: string | null | undefined;
+  agentName?: string | null | undefined;
   /** Variáveis customizadas adicionais, opcional. */
-  extra?: Record<string, string | number | null | undefined>;
+  extra?: Record<string, string | number | null | undefined> | undefined;
 }
 
 export interface ExpandResult {

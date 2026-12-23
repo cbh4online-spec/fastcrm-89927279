@@ -121,7 +121,7 @@ export function HealthEngineSettings() {
                 updateConfig({
                   label_thresholds: {
                     ...config.label_thresholds,
-                    healthy: Math.max(v, config.label_thresholds.watch + 1),
+                    healthy: Math.max(v!, config.label_thresholds.watch + 1),
                   },
                 })
               }
@@ -149,7 +149,7 @@ export function HealthEngineSettings() {
                 updateConfig({
                   label_thresholds: {
                     ...config.label_thresholds,
-                    watch: Math.min(v, config.label_thresholds.healthy - 1),
+                    watch: Math.min(v!, config.label_thresholds.healthy - 1),
                   },
                 })
               }

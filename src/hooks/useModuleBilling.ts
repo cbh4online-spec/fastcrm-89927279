@@ -30,7 +30,7 @@ export function useModuleBilling(moduleId?: string) {
         .maybeSingle();
 
       if (error) throw error;
-      setSubscription(data);
+      setSubscription(data as never);
     } catch (err) {
       console.error("Error fetching module subscription:", err);
     } finally {

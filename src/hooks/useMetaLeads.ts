@@ -4,8 +4,8 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 
 export function useMetaLeads(filters?: {
-  status?: string;
-  limit?: number;
+  status?: string | undefined;
+  limit?: number | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const workspaceId = currentWorkspace?.id;
@@ -123,12 +123,12 @@ export function useMetaFieldMappings() {
 
   const upsertMapping = useMutation({
     mutationFn: async (mapping: {
-      id?: string;
+      id?: string | undefined;
       meta_field_name: string;
       crm_field_name: string;
-      crm_entity?: string;
-      transform_rule?: string;
-      form_id?: string | null;
+      crm_entity?: string | undefined;
+      transform_rule?: string | undefined;
+      form_id?: string | null | undefined;
     }) => {
       if (!workspaceId) throw new Error("No workspace");
       const { error } = await supabase

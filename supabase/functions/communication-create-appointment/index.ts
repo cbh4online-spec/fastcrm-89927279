@@ -1,5 +1,7 @@
 // communication-create-appointment
-// Cria appointment (calendar_events) + agenda lembretes WhatsApp + envio opcional de confirmação
+// Cria appointment (calendar_events) no calendário escolhido + agenda lembretes WhatsApp.
+// A confirmação e os lembretes são enviados pela sessão do utilizador (browser), nunca daqui:
+// `whatsapp-pro-send` exige a sessão de um membro e as guardas do envio feito à mão.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
@@ -17,6 +19,7 @@ type ReminderOffset = "reminder_24h" | "reminder_2h" | "reminder_1h" | "reminder
 
 interface Body {
   workspace_id: string;
+  calendar_id?: string | null;
   conversation_id?: string | null;
   contact_id?: string | null;
   lead_id?: string | null;
@@ -85,33 +88,47 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!member) return ok({ error: "Sem permissão neste workspace" }, 403);
 
-    // Garantir que existe pelo menos um calendário no workspace
+    // Calendário: o escolhido no diálogo (validado com a sessão do utilizador, para só aceitar
+    // calendários que ele pode ver) ou, sem escolha, o calendário ativo mais antigo do workspace.
     let calendarId: string | null = null;
-    const { data: cal } = await admin
-      .from("calendars")
-      .select("id")
-      .eq("workspace_id", body.workspace_id)
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-
-    if (cal?.id) {
-      calendarId = cal.id as string;
-    } else {
-      const { data: newCal, error: calErr } = await admin
+    if (body.calendar_id) {
+      const { data: chosen } = await userClient
         .from("calendars")
-        .insert({
-          workspace_id: body.workspace_id,
-          name: "Agendamentos",
-          color: "#10b981",
-          created_by: userId,
-        })
-        .select("id")
-        .single();
-      if (calErr) {
-        console.error("[create-appointment] calendar create failed", calErr);
+        .select("id, status")
+        .eq("id", body.calendar_id)
+        .eq("workspace_id", body.workspace_id)
+        .maybeSingle();
+      if (!chosen?.id) return ok({ error: "Calendário não encontrado neste workspace" }, 400);
+      if (chosen.status === "inactive") return ok({ error: "O calendário escolhido está inativo" }, 400);
+      calendarId = chosen.id as string;
+    } else {
+      const { data: cals } = await admin
+        .from("calendars")
+        .select("id, status")
+        .eq("workspace_id", body.workspace_id)
+        .order("created_at", { ascending: true })
+        .limit(50);
+      const list = (cals ?? []) as Array<{ id: string; status: string | null }>;
+      const cal = list.find((c) => c.status !== "inactive") ?? list[0];
+
+      if (cal?.id) {
+        calendarId = cal.id;
       } else {
-        calendarId = (newCal?.id as string) ?? null;
+        const { data: newCal, error: calErr } = await admin
+          .from("calendars")
+          .insert({
+            workspace_id: body.workspace_id,
+            name: "Agendamentos",
+            color: "#10b981",
+            created_by: userId,
+          })
+          .select("id")
+          .single();
+        if (calErr) {
+          console.error("[create-appointment] calendar create failed", calErr);
+        } else {
+          calendarId = (newCal?.id as string) ?? null;
+        }
       }
     }
 
@@ -187,7 +204,7 @@ Deno.serve(async (req) => {
         contact_id: body.contact_id ?? null,
         channel: "whatsapp",
         reminder_type: type,
-        message_content: buildReminderMessage(type, body.title, start),
+        message_content: buildReminderMessage(type, body.title, start, body.timezone ?? "Europe/Lisbon"),
         to_phone: toPhone,
         due_at: dueAt.toISOString(),
         status: "scheduled",
@@ -202,31 +219,8 @@ Deno.serve(async (req) => {
       if (remErr) console.error("[create-appointment] reminders insert failed", remErr);
     }
 
-    // Envio de confirmação imediato (opcional)
-    let confirmationSent = false;
-    if (body.send_confirmation && body.confirmation_message && toPhone) {
-      try {
-        const { error: sendErr } = await admin.functions.invoke("whatsapp-pro-send", {
-          body: {
-            workspace_id: body.workspace_id,
-            to: toPhone,
-            type: "text",
-            text: { body: body.confirmation_message },
-            conversation_id: body.conversation_id ?? null,
-            context: { appointment_id: appt.id, kind: "appointment_confirmation" },
-          },
-        });
-        if (!sendErr) {
-          confirmationSent = true;
-          await admin
-            .from("calendar_events")
-            .update({ confirmation_sent_at: new Date().toISOString() })
-            .eq("id", appt.id);
-        }
-      } catch (e) {
-        console.error("[create-appointment] confirmation send error", e);
-      }
-    }
+    // A confirmação é enviada pelo browser depois de o agendamento existir (ver cabeçalho).
+    const confirmationSent = false;
 
     // Emitir evento (best-effort)
     try {
@@ -263,9 +257,16 @@ Deno.serve(async (req) => {
   }
 });
 
-function buildReminderMessage(type: ReminderOffset | string, title: string, start: Date) {
-  const date = start.toLocaleDateString("pt-PT", { day: "2-digit", month: "long" });
-  const time = start.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
+function buildReminderMessage(type: ReminderOffset | string, title: string, start: Date, timeZone: string) {
+  // A hora é a do agendamento (Lisboa por omissão), não a do servidor (UTC).
+  let tz = timeZone;
+  try {
+    new Intl.DateTimeFormat("pt-PT", { timeZone: tz });
+  } catch (_e) {
+    tz = "Europe/Lisbon";
+  }
+  const date = start.toLocaleDateString("pt-PT", { day: "2-digit", month: "long", timeZone: tz });
+  const time = start.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit", timeZone: tz });
   switch (type) {
     case "reminder_24h":
       return `Olá! Lembramos do nosso agendamento amanhã: ${title} — ${date} às ${time}. Se precisar de reagendar, basta responder.`;

@@ -7,8 +7,8 @@ import {
 
 interface PriorityScoreBadgeProps {
   score: number;
-  size?: "sm" | "md";
-  showLabel?: boolean;
+  size?: "sm" | "md" | undefined;
+  showLabel?: boolean | undefined;
 }
 
 export function PriorityScoreBadge({ score, size = "sm", showLabel = false }: PriorityScoreBadgeProps) {

@@ -4,16 +4,16 @@ import { cn } from "@/lib/utils";
 export interface QuickReplyOption {
   label: string;
   value: string;
-  icon?: string;
-  description?: string;
+  icon?: string | undefined;
+  description?: string | undefined;
 }
 
 interface QuickRepliesProps {
   options: QuickReplyOption[];
   onSelect: (value: string) => void;
-  multiSelect?: boolean;
-  selected?: string[];
-  columns?: 2 | 3;
+  multiSelect?: boolean | undefined;
+  selected?: string[] | undefined;
+  columns?: 2 | 3 | undefined;
 }
 
 export function QuickReplies({ options, onSelect, multiSelect, selected = [], columns = 2 }: QuickRepliesProps) {

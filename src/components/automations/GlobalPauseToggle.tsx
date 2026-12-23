@@ -10,7 +10,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface Props {
-  variant?: "card" | "inline";
+  variant?: "card" | "inline" | undefined;
 }
 
 export function GlobalPauseToggle({ variant = "inline" }: Props) {

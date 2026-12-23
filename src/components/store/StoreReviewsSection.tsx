@@ -19,9 +19,9 @@ interface StoreReviewsSectionProps {
 
 function StarRating({ rating, onRate, interactive = false, size = "md" }: {
   rating: number;
-  onRate?: (r: number) => void;
-  interactive?: boolean;
-  size?: "sm" | "md";
+  onRate?: ((r: number) => void) | undefined;
+  interactive?: boolean | undefined;
+  size?: "sm" | "md" | undefined;
 }) {
   const sizeClass = size === "sm" ? "h-4 w-4" : "h-5 w-5";
   return (
@@ -162,7 +162,7 @@ export function StoreReviewsSection({ productId, workspaceId }: StoreReviewsSect
                 <div className="flex items-center gap-2">
                   <StarRating rating={r.rating} size="sm" />
                   {r.is_verified_purchase && (
-                    <Badge variant="outline" className="text-[10px] gap-1 text-green-600 border-green-200">
+                    <Badge variant="outline" className="text-[10px] gap-1 text-green-600 border-green-200 dark:border-green-800 dark:text-green-400">
                       <CheckCircle className="h-3 w-3" />
                       Compra verificada
                     </Badge>

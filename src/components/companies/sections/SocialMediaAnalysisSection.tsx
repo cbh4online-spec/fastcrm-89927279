@@ -27,9 +27,9 @@ import { pt } from "date-fns/locale";
 interface SocialMediaAnalysisSectionProps {
   companyId: string;
   companyName: string;
-  linkedinUrl?: string | null;
-  instagramUrl?: string | null;
-  facebookUrl?: string | null;
+  linkedinUrl?: string | null | undefined;
+  instagramUrl?: string | null | undefined;
+  facebookUrl?: string | null | undefined;
 }
 
 const maturityColors = {

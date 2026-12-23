@@ -8,10 +8,10 @@ import { Gift, ArrowRight } from "lucide-react";
 interface ExitIntentPopupProps {
   open: boolean;
   onClose: () => void;
-  discountPercentage?: number;
-  message?: string;
-  countdownSeconds?: number;
-  onEmailCapture?: (email: string) => void;
+  discountPercentage?: number | undefined;
+  message?: string | undefined;
+  countdownSeconds?: number | undefined;
+  onEmailCapture?: ((email: string) => void) | undefined;
 }
 
 export function ExitIntentPopup({ open, onClose, discountPercentage = 10, message, countdownSeconds, onEmailCapture }: ExitIntentPopupProps) {

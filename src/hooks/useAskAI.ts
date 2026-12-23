@@ -14,16 +14,16 @@ export interface IntentClassification {
   intent: "sales" | "support" | "question";
   confidence: number;
   reasoning: string;
-  subIntent?: string;
+  subIntent?: string | undefined;
 }
 
 export interface ExtractedContact {
-  name?: string;
-  email?: string;
-  phone?: string;
-  company?: string;
-  title?: string;
-  location?: string;
+  name?: string | undefined;
+  email?: string | undefined;
+  phone?: string | undefined;
+  company?: string | undefined;
+  title?: string | undefined;
+  location?: string | undefined;
   confidence: number;
 }
 
@@ -38,22 +38,22 @@ export interface ConversationSummary {
   mainTopic: string;
   keyPoints: string[];
   sentiment: "positive" | "neutral" | "negative";
-  status?: string;
-  pendingActions?: string[];
+  status?: string | undefined;
+  pendingActions?: string[] | undefined;
 }
 
 export interface ActionSuggestion {
   action: string;
   priority: "high" | "medium" | "low";
   category: "call" | "email" | "meeting" | "task" | "follow_up" | "update";
-  timeframe?: string;
-  reasoning?: string;
+  timeframe?: string | undefined;
+  reasoning?: string | undefined;
 }
 
 interface CopilotMessage {
   role: string;
   content: string;
-  direction?: string;
+  direction?: string | undefined;
 }
 
 export function useAskAI() {
@@ -64,11 +64,11 @@ export function useAskAI() {
   const callCopilot = useCallback(async <T>(
     action: CopilotAction,
     payload: {
-      messages?: CopilotMessage[];
-      leadData?: Record<string, unknown>;
-      conversationContext?: string;
-      entity_type?: string;
-      entity_id?: string;
+      messages?: CopilotMessage[] | undefined;
+      leadData?: Record<string, unknown> | undefined;
+      conversationContext?: string | undefined;
+      entity_type?: string | undefined;
+      entity_id?: string | undefined;
     }
   ): Promise<T | null> => {
     setIsLoading(true);

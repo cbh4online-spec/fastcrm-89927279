@@ -75,9 +75,9 @@ export function useCommunityEventsForCalendar(dateRange?: { start: Date; end: Da
         if (rsvps) {
           for (const r of rsvps) {
             if (!rsvpMap[r.event_id]) rsvpMap[r.event_id] = { confirmed: 0, invited: 0, total: 0 };
-            rsvpMap[r.event_id].total++;
-            if (r.status === 'confirmed') rsvpMap[r.event_id].confirmed++;
-            if (r.status === 'invited') rsvpMap[r.event_id].invited++;
+            rsvpMap[r.event_id]!.total++;
+            if (r.status === 'confirmed') rsvpMap[r.event_id]!.confirmed++;
+            if (r.status === 'invited') rsvpMap[r.event_id]!.invited++;
           }
         }
       }
@@ -114,7 +114,7 @@ export function useCommunityEventsForCalendar(dateRange?: { start: Date; end: Da
           reminders: [],
           metadata: {
             _communityEventId: evt.id,
-            _categoryColor: CATEGORY_COLORS[evt.event_category] || CATEGORY_COLORS.outro,
+            _categoryColor: CATEGORY_COLORS[evt.event_category!] || CATEGORY_COLORS["outro"],
             _location: evt.location || null,
             _price: evt.price || 0,
             _currency: evt.currency || 'EUR',

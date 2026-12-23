@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -28,7 +28,7 @@ import {
 } from "@/hooks/useSmartAlerts";
 
 interface SmartAlertsPopoverProps {
-  className?: string;
+  className?: string | undefined;
 }
 
 export function SmartAlertsPopover({ className }: SmartAlertsPopoverProps) {
@@ -121,7 +121,7 @@ export function SmartAlertsPopover({ className }: SmartAlertsPopoverProps) {
                     <div className="flex items-start gap-3">
                       <div
                         className={cn(
-                          "w-8 h-8 rounded-full flex items-center justify-center text-lg flex-shrink-0",
+                          "w-8 h-8 rounded-full flex items-center justify-center text-lg shrink-0",
                           config.bgColor
                         )}
                       >
@@ -140,7 +140,7 @@ export function SmartAlertsPopover({ className }: SmartAlertsPopoverProps) {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-6 w-6 flex-shrink-0"
+                            className="h-6 w-6 shrink-0"
                             onClick={(e) => {
                               e.stopPropagation();
                               dismissAlert.mutate(alert.id);

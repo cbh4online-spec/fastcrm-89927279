@@ -13,7 +13,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useConversation, useAssignConversation } from "@/hooks/useConversations";
 import { useMessages } from "@/hooks/useMessages";
-import { useLead } from "@/hooks/useLeads";
+import { useLead, useUpdateLead } from "@/hooks/useLeads";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { InlineHeaderTags } from "@/components/entity/InlineHeaderTags";
 import { useContact } from "@/hooks/useContacts";
 import { useCompany } from "@/hooks/useCompanies";
 import { useOpportunities } from "@/hooks/useOpportunities";
@@ -28,7 +30,7 @@ import { UnifiedActivityLog } from "@/components/crm/UnifiedActivityLog";
 import { ScheduleFollowupDialog } from "./ScheduleFollowupDialog";
 import { CreateOpportunityFromInboxDialog } from "./CreateOpportunityFromInboxDialog";
 import { CreateTicketFromConversationDialog } from "@/components/whatsapp-pro/CreateTicketFromConversationDialog";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -39,7 +41,7 @@ import { WascriptContactToolsGate } from "@/components/whatsapp-pro/WascriptCont
 interface InboxContextPanelProps {
   conversationId: string | null;
   onClose: () => void;
-  onInsertReply?: (text: string) => void;
+  onInsertReply?: ((text: string) => void) | undefined;
 }
 
 function ConversationSummaryTab({
@@ -51,9 +53,9 @@ function ConversationSummaryTab({
 }: {
   conversationId: string | null;
   messages: any[] | undefined;
-  leadName?: string;
-  channel?: string;
-  lastMessageAt?: string;
+  leadName?: string | undefined;
+  channel?: string | undefined;
+  lastMessageAt?: string | undefined;
 }) {
   const { summary, isLoading, error, refresh } = useConversationSummary({
     conversationId,
@@ -142,6 +144,27 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
   const [showNote, setShowNote] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [savingNote, setSavingNote] = useState(false);
+  const [savingTags, setSavingTags] = useState(false);
+  const queryClient = useQueryClient();
+  const updateLead = useUpdateLead();
+
+  // Notas internas desta conversa (só a equipa as vê; nunca são enviadas ao cliente).
+  const notesQuery = useQuery({
+    queryKey: ["conversation-notes", conversationId],
+    enabled: !!conversationId && !!currentWorkspace?.id,
+    queryFn: async () => {
+      const { data, error } = await workspaceClient
+        .from("entity_notes")
+        .select("id, content, created_at")
+        .eq("workspace_id", currentWorkspace!.id)
+        .eq("entity_type", "conversation")
+        .eq("entity_id", conversationId!)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return (data ?? []) as Array<{ id: string; content: string; created_at: string }>;
+    },
+  });
 
   const leadOpportunities = opportunities?.filter(o => o.lead_id === lead?.id) || [];
   const totalValue = leadOpportunities.reduce((acc, o) => acc + (o.value || 0), 0);
@@ -164,6 +187,26 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
     );
   };
 
+  // As etiquetas pertencem ao lead (ou ao contacto, se a conversa não tiver lead).
+  const handleTagsChange = async (tags: string[]) => {
+    if (savingTags) return;
+    setSavingTags(true);
+    try {
+      if (lead) {
+        await updateLead.mutateAsync({ id: lead.id, tags });
+      } else if (contact) {
+        const { error } = await workspaceClient.from("contacts").update({ tags }).eq("id", contact.id);
+        if (error) throw error;
+        queryClient.invalidateQueries({ queryKey: ["contact", contact.id] });
+        queryClient.invalidateQueries({ queryKey: ["contacts", currentWorkspace?.id] });
+      }
+    } catch {
+      toast.error("Não foi possível guardar as etiquetas");
+    } finally {
+      setSavingTags(false);
+    }
+  };
+
   const handleSaveNote = async () => {
     if (!conversationId || !noteText.trim() || !currentWorkspace) return;
     setSavingNote(true);
@@ -182,6 +225,7 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
       toast.success("Nota adicionada");
       setNoteText("");
       setShowNote(false);
+      queryClient.invalidateQueries({ queryKey: ["conversation-notes", conversationId] });
     } catch {
       toast.error("Erro ao guardar nota");
     } finally {
@@ -321,19 +365,19 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
               <div className="space-y-2">
                 {displayEmail && (
                   <div className="flex items-center gap-2 text-sm">
-                    <Mail className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                    <Mail className="w-4 h-4 text-muted-foreground shrink-0" />
                     <span className="truncate">{displayEmail}</span>
                   </div>
                 )}
                 {displayPhone && (
                   <div className="flex items-center gap-2 text-sm">
-                    <Phone className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                    <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
                     <span>{displayPhone}</span>
                   </div>
                 )}
                 {company && (
                   <div className="flex items-center gap-2 text-sm">
-                    <Target className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                    <Target className="w-4 h-4 text-muted-foreground shrink-0" />
                     <span>{company.name}</span>
                   </div>
                 )}
@@ -349,17 +393,14 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
                 </div>
               )}
 
-              {/* Tags */}
-              {displayTags.length > 0 && (
+              {/* Etiquetas do lead ou contacto, editáveis a partir da conversa */}
+              {(lead || contact) && (
                 <div className="space-y-1.5">
                   <span className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Tag className="w-3 h-3" /> Tags
+                    <Tag className="w-3 h-3" /> Etiquetas
+                    {savingTags && <Loader2 className="w-3 h-3 animate-spin" />}
                   </span>
-                  <div className="flex flex-wrap gap-1">
-                    {displayTags.map((tag: string, i: number) => (
-                      <Badge key={i} variant="secondary" className="text-xs">{tag}</Badge>
-                    ))}
-                  </div>
+                  <InlineHeaderTags tags={displayTags} onTagsChange={handleTagsChange} />
                 </div>
               )}
 
@@ -516,6 +557,29 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
                   </Button>
                 </div>
               )}
+
+              {/* Notas internas já guardadas */}
+              <div className="pt-2 space-y-1.5">
+                <h4 className="text-xs font-medium text-muted-foreground">Notas internas</h4>
+                {notesQuery.isLoading ? (
+                  <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                    <Loader2 className="w-3 h-3 animate-spin" /> A carregar notas...
+                  </p>
+                ) : notesQuery.isError ? (
+                  <p className="text-xs text-destructive">Não foi possível carregar as notas.</p>
+                ) : (notesQuery.data ?? []).length === 0 ? (
+                  <p className="text-xs text-muted-foreground">Ainda não há notas nesta conversa.</p>
+                ) : (
+                  notesQuery.data!.map((note) => (
+                    <div key={note.id} className="rounded-md border border-border bg-muted/30 p-2">
+                      <p className="text-xs whitespace-pre-wrap break-words">{note.content}</p>
+                      <p className="mt-1 text-[10px] text-muted-foreground">
+                        {formatDistanceToNow(new Date(note.created_at), { addSuffix: true, locale: pt })}
+                      </p>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           </ScrollArea>
         </TabsContent>

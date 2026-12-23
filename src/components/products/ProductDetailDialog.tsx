@@ -57,6 +57,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  ExternalLink,
+  EyeOff,
 } from "lucide-react";
 import { LocationMapEmbed } from "./LocationMapEmbed";
 import { format } from "date-fns";
@@ -87,7 +89,10 @@ import { ProductDeliverablesManager } from "./ProductDeliverablesManager";
 import { ProductDocumentsTab } from "./ProductDocumentsTab";
 import { ProductSpecsTab } from "./ProductSpecsTab";
 import { ProductStockTab } from "./ProductStockTab";
-import { ProductVariantsTab } from "./ProductVariantsTab";
+import { ProductVariantsEditor } from "./ProductVariantsEditor";
+import { ProductStoreOptionsEditor } from "./ProductStoreOptionsEditor";
+import { ProductStoreAvailabilityEditor } from "./ProductStoreAvailabilityEditor";
+import { ProductStoreAssemblyEditor } from "./ProductStoreAssemblyEditor";
 import { ProductAnalyticsTab } from "./ProductAnalyticsTab";
 import { ProductLifecycleTab } from "./ProductLifecycleTab";
 import { ProductSalesPlaybookTab } from "./ProductSalesPlaybookTab";
@@ -102,6 +107,8 @@ import { ProductAICommerceTab } from "@/components/ai-commerce/ProductAICommerce
 import type { CommerceProduct } from "@/lib/ai-commerce/types";
 import { useProductImages } from "@/hooks/useProductImages";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
+import { resolveProductStoreLink } from "@/lib/store/productStoreLink";
+import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import { WorkspaceLogo } from "@/components/workspace/WorkspaceLogo";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { MarginProtectionCard } from "./pricing/MarginProtectionCard";
@@ -260,6 +267,13 @@ export function ProductDetailDialog({
   const isBundle = product.product_type === "composite";
   const isSessions = product.product_type === "sessions";
   const alerts = generateProductAlerts(product, stats);
+  // Só mostra o link quando a página pública abre mesmo o produto (mesmas condições de useStoreProduct).
+  const storeLink = resolveProductStoreLink(product as typeof product & { store_slug?: string | null | undefined; ai_commerce_gate_blocked?: boolean | null | undefined }, {
+    baseUrl: getPublicBaseUrl(),
+    storeSlug: storeSettings?.store_slug,
+    workspaceSlug: currentWorkspace?.slug,
+    workspaceId: currentWorkspace?.id,
+  });
 
   return (
     <>
@@ -303,7 +317,7 @@ export function ProductDetailDialog({
                             onClick={goPrev}
                             disabled={!canGoPrev}
                             aria-label="Imagem anterior"
-                            className="absolute left-1 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-background/80 hover:bg-background border shadow flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition"
+                            className="absolute left-1 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-background/80 hover:bg-background border shadow-sm flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition"
                           >
                             <ChevronLeft className="h-4 w-4" />
                           </button>
@@ -312,7 +326,7 @@ export function ProductDetailDialog({
                             onClick={goNext}
                             disabled={!canGoNext}
                             aria-label="Próxima imagem"
-                            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-background/80 hover:bg-background border shadow flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition"
+                            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-background/80 hover:bg-background border shadow-sm flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition"
                           >
                             <ChevronRight className="h-4 w-4" />
                           </button>
@@ -325,7 +339,7 @@ export function ProductDetailDialog({
                             <button
                               key={img.id}
                               onClick={() => setHeroIdx(idx)}
-                              className={`w-8 h-8 rounded overflow-hidden border-2 shrink-0 transition-all ${
+                              className={`w-8 h-8 rounded-xs overflow-hidden border-2 shrink-0 transition-all ${
                                 idx === heroIdx ? "border-primary shadow-md" : "border-white/50 opacity-70 hover:opacity-100"
                               }`}
                             >
@@ -363,7 +377,7 @@ export function ProductDetailDialog({
                     <DialogHeader className="text-left">
                       <DialogTitle className="text-lg leading-tight">{product.name}</DialogTitle>
                     </DialogHeader>
-                    <div className="mt-2">
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
                       <SendProductByWhatsAppButton
                         productId={product.id}
                         productName={product.name}
@@ -371,6 +385,19 @@ export function ProductDetailDialog({
                         productImageUrl={mainImage?.url ?? null}
                         productLink={currentWorkspace?.slug ? `/store/${currentWorkspace.slug}/product/${product.id}` : null}
                       />
+                      {storeLink.available && storeLink.url ? (
+                        <Button asChild variant="outline" size="sm" className="gap-1.5">
+                          <a href={storeLink.url} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            Ver na loja online
+                          </a>
+                        </Button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                          <EyeOff className="h-3.5 w-3.5" />
+                          {storeLink.message}
+                        </span>
+                      )}
                     </div>
 
                     {/* Badges + Price + SKU — tudo numa zona compacta */}
@@ -504,7 +531,7 @@ export function ProductDetailDialog({
                     { value: "relations", label: "Relações", icon: Link2 },
                     { value: "audit", label: "Auditoria", icon: History },
                   ];
-                  const subTabs: Record<string, Array<{ value: string; label: string; show?: boolean }>> = {
+                  const subTabs: Record<string, Array<{ value: string; label: string; show?: boolean | undefined }>> = {
                     general: [
                       { value: "details", label: "Detalhes" },
                       ...(isBundle ? [{ value: "components", label: "Componentes" }] : []),
@@ -555,7 +582,7 @@ export function ProductDetailDialog({
                                 <button
                                   key={g.value}
                                   type="button"
-                                  onClick={() => setTab(groupDefault[g.value])}
+                                  onClick={() => setTab(groupDefault[g.value]!)}
                                   className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
                                     active
                                       ? "border-primary text-foreground"
@@ -705,7 +732,7 @@ export function ProductDetailDialog({
                       barcode={(product as any).barcode}
                       sku={product.sku}
                       sheetSlug={product.sheet_slug}
-                      sheetPublished={product.sheet_published}
+                      sheetPublished={product.sheet_published!}
                     />
 
                     {(product.short_description || (product as any).commercial_description) && (
@@ -884,17 +911,20 @@ export function ProductDetailDialog({
                     <ProductSpecsTab product={product} />
                   </TabsContent>
 
-                  <TabsContent value="stock" className="mt-4">
+                  <TabsContent value="stock" className="mt-4 space-y-4">
+                    <ProductStoreAvailabilityEditor productId={product.id} />
+                    <ProductStoreAssemblyEditor productId={product.id} />
                     <ProductStockTab product={product as any} />
                   </TabsContent>
 
-                  <TabsContent value="variants" className="mt-4">
-                    <ProductVariantsTab
+                  <TabsContent value="variants" className="mt-4 space-y-4">
+                    <ProductVariantsEditor
                       productId={product.id}
                       workspaceId={product.workspace_id}
                       basePrice={product.base_price}
                       currency={product.currency}
                     />
+                    <ProductStoreOptionsEditor productId={product.id} />
                   </TabsContent>
 
                   <TabsContent value="analytics" className="mt-4">

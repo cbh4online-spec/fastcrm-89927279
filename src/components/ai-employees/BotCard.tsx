@@ -28,7 +28,7 @@ import {
   Download,
   Activity,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -59,8 +59,8 @@ interface BotCardProps {
   bot: Bot;
   onToggleStatus: (id: string, status: "active" | "paused") => void;
   onDelete: (id: string) => void;
-  onDuplicate?: (bot: Bot) => void;
-  onExport?: (bot: Bot) => void;
+  onDuplicate?: ((bot: Bot) => void) | undefined;
+  onExport?: ((bot: Bot) => void) | undefined;
 }
 
 export function BotCard({ bot, onToggleStatus, onDelete, onDuplicate, onExport }: BotCardProps) {

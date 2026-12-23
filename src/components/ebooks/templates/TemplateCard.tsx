@@ -8,7 +8,7 @@ interface Props {
   template: EbookTemplate;
   onPreview: (t: EbookTemplate) => void;
   onUse: (t: EbookTemplate) => void;
-  onDuplicate?: (t: EbookTemplate) => void;
+  onDuplicate?: ((t: EbookTemplate) => void) | undefined;
 }
 
 export function TemplateCard({ template, onPreview, onUse, onDuplicate }: Props) {

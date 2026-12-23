@@ -42,17 +42,17 @@ import { supabase } from '@/integrations/supabase/client';
 
 interface GeneratedTemplate {
   content: string;
-  subject?: string;
+  subject?: string | undefined;
   suggestedVariables: string[];
   suggestedName: string;
-  suggestedGoal?: TemplateGoal;
-  tips?: string;
+  suggestedGoal?: TemplateGoal | undefined;
+  tips?: string | undefined;
 }
 
 interface TemplateCopilotProps {
-  onTemplateGenerated?: (template: GeneratedTemplate) => void;
-  initialChannel?: TemplateType;
-  className?: string;
+  onTemplateGenerated?: ((template: GeneratedTemplate) => void) | undefined;
+  initialChannel?: TemplateType | undefined;
+  className?: string | undefined;
 }
 
 const channelConfig: Record<TemplateType, { icon: React.ElementType; label: string; color: string }> = {

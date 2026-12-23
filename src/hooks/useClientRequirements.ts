@@ -21,21 +21,21 @@ export interface ClientRequirement {
 }
 
 export interface CreateRequirementInput {
-  contact_id?: string;
-  company_id?: string;
-  lead_id?: string;
-  opportunity_id?: string;
-  category?: string;
+  contact_id?: string | undefined;
+  company_id?: string | undefined;
+  lead_id?: string | undefined;
+  opportunity_id?: string | undefined;
+  category?: string | undefined;
   requirements: Record<string, string | number | boolean>;
-  priority?: "low" | "medium" | "high" | "critical";
-  notes?: string;
+  priority?: "low" | "medium" | "high" | "critical" | undefined;
+  notes?: string | undefined;
 }
 
 export function useClientRequirements(filters?: {
-  contactId?: string;
-  companyId?: string;
-  opportunityId?: string;
-  status?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
+  opportunityId?: string | undefined;
+  status?: string | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
 
@@ -87,7 +87,7 @@ export function useCreateRequirement() {
           workspace_id: currentWorkspace.id,
           ...input,
           created_by: userData.user?.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -114,7 +114,7 @@ export function useUpdateRequirement() {
     }: Partial<CreateRequirementInput> & { id: string }) => {
       const { data, error } = await supabase
         .from("client_requirements")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();

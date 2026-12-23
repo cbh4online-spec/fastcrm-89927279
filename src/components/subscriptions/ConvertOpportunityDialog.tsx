@@ -50,15 +50,15 @@ interface Opportunity {
   id: string;
   title: string;
   value: number;
-  lead_id?: string | null;
-  lead?: { id: string; name: string; email?: string | null } | null;
+  lead_id?: string | null | undefined;
+  lead?: { id: string; name: string; email?: string | null | undefined } | null | undefined;
 }
 
 interface ConvertOpportunityDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   opportunity: Opportunity | null;
-  onSuccess?: () => void;
+  onSuccess?: (() => void) | undefined;
 }
 
 export function ConvertOpportunityDialog({
@@ -76,7 +76,7 @@ export function ConvertOpportunityDialog({
       frequency: "monthly",
       provider: "manual",
       start_date: new Date().toISOString().split("T")[0],
-    },
+    } as never,
   });
 
   // Update form when opportunity changes
@@ -143,10 +143,10 @@ export function ConvertOpportunityDialog({
         </Alert>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit as never)} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <FormField
-                control={form.control}
+                control={form.control as never}
                 name="mrr_amount"
                 render={({ field }) => (
                   <FormItem>
@@ -160,7 +160,7 @@ export function ConvertOpportunityDialog({
               />
 
               <FormField
-                control={form.control}
+                control={form.control as never}
                 name="frequency"
                 render={({ field }) => (
                   <FormItem>
@@ -199,7 +199,7 @@ export function ConvertOpportunityDialog({
 
             <div className="grid grid-cols-2 gap-4">
               <FormField
-                control={form.control}
+                control={form.control as never}
                 name="start_date"
                 render={({ field }) => (
                   <FormItem>
@@ -213,7 +213,7 @@ export function ConvertOpportunityDialog({
               />
 
               <FormField
-                control={form.control}
+                control={form.control as never}
                 name="provider"
                 render={({ field }) => (
                   <FormItem>

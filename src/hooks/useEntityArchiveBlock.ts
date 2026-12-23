@@ -35,11 +35,11 @@ const INVALIDATE_KEYS = [
 ];
 
 async function logEntityAudit(params: {
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   entity: ArchivableEntity;
   entityId: string;
   action: string;
-  reason?: string | null;
+  reason?: string | null | undefined;
 }) {
   try {
     const { data: userData } = await supabase.auth.getUser();
@@ -67,7 +67,7 @@ export function useEntityArchiveBlock(entity: ArchivableEntity) {
   };
 
   const archive = useMutation({
-    mutationFn: async ({ ids, reason }: { ids: string[]; reason?: string }) => {
+    mutationFn: async ({ ids, reason }: { ids: string[]; reason?: string | undefined }) => {
       const { data: userData } = await supabase.auth.getUser();
       const { error } = await (supabase as any)
         .from(table)
@@ -171,7 +171,7 @@ export function useEntityArchiveBlock(entity: ArchivableEntity) {
 }
 
 /** Estado de interação de um registo: bloqueado impede qualquer comunicação de saída. */
-export function useEntityInteractionLock(record?: { is_blocked?: boolean | null; block_reason?: string | null; archived_at?: string | null } | null) {
+export function useEntityInteractionLock(record?: { is_blocked?: boolean | null | undefined; block_reason?: string | null | undefined; archived_at?: string | null | undefined } | null) {
   const isBlocked = !!record?.is_blocked;
   const isArchived = !!record?.archived_at;
   return {

@@ -44,7 +44,7 @@ export function useCreatePipeline() {
   const { workspaceClient } = useWorkspaceInstance();
 
   return useMutation({
-    mutationFn: async (input: { name: string; type?: string; description?: string; is_default?: boolean }) => {
+    mutationFn: async (input: { name: string; type?: string | undefined; description?: string | undefined; is_default?: boolean | undefined }) => {
       if (!currentWorkspace) throw new Error("No workspace");
 
       const { data, error } = await workspaceClient
@@ -70,9 +70,9 @@ export function useCreatePipeline() {
 
 // Enhanced opportunities hook with all relations
 export function useOpportunitiesEnhanced(filters?: {
-  status?: string;
-  stageId?: string;
-  pipelineId?: string;
+  status?: string | undefined;
+  stageId?: string | undefined;
+  pipelineId?: string | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
@@ -225,7 +225,7 @@ export function useUpdateOpportunityEnhanced() {
 
       const { data, error } = await workspaceClient
         .from("opportunities")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select(`
           *,
@@ -272,19 +272,19 @@ export function useMoveOpportunityEnhanced() {
   const { workspaceClient } = useWorkspaceInstance();
 
   return useMutation({
-    mutationFn: async ({ id, stage_id, probability }: { id: string; stage_id: string; probability?: number }) => {
+    mutationFn: async ({ id, stage_id, probability }: { id: string; stage_id: string; probability?: number | undefined }) => {
       const updateData: Record<string, unknown> = {
         stage_id,
         last_activity_at: new Date().toISOString(),
       };
 
       if (probability !== undefined) {
-        updateData.probability = probability;
+        updateData["probability"] = probability;
       }
 
       const { data, error } = await workspaceClient
         .from("opportunities")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();
@@ -331,7 +331,7 @@ export function useCloseOpportunity() {
     }: { 
       id: string; 
       status: "won" | "lost"; 
-      lost_reason?: string;
+      lost_reason?: string | undefined;
     }) => {
       const updateData: Record<string, unknown> = {
         status,
@@ -339,17 +339,17 @@ export function useCloseOpportunity() {
       };
 
       if (status === "won") {
-        updateData.probability = 100;
+        updateData["probability"] = 100;
       } else if (status === "lost") {
-        updateData.probability = 0;
+        updateData["probability"] = 0;
         if (lost_reason) {
-          updateData.lost_reason = lost_reason;
+          updateData["lost_reason"] = lost_reason;
         }
       }
 
       const { data, error } = await workspaceClient
         .from("opportunities")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();
@@ -519,9 +519,9 @@ export function useCreatePipelineStageEnhanced() {
     mutationFn: async (input: {
       name: string;
       color: string;
-      probability?: number;
-      description?: string;
-      pipeline_id?: string;
+      probability?: number | undefined;
+      description?: string | undefined;
+      pipeline_id?: string | undefined;
     }) => {
       if (!currentWorkspace) throw new Error("No workspace");
 
@@ -533,7 +533,7 @@ export function useCreatePipelineStageEnhanced() {
         .order("position", { ascending: false })
         .limit(1);
 
-      const nextPosition = existing && existing.length > 0 ? existing[0].position + 1 : 0;
+      const nextPosition = existing && existing.length > 0 ? existing[0]!.position + 1 : 0;
 
       const { data, error } = await workspaceClient
         .from("pipeline_stages")
@@ -567,17 +567,17 @@ export function useUpdatePipelineStageEnhanced() {
   return useMutation({
     mutationFn: async (input: {
       id: string;
-      name?: string;
-      color?: string;
-      probability?: number;
-      description?: string;
-      position?: number;
+      name?: string | undefined;
+      color?: string | undefined;
+      probability?: number | undefined;
+      description?: string | undefined;
+      position?: number | undefined;
     }) => {
       const { id, ...updates } = input;
 
       const { data, error } = await workspaceClient
         .from("pipeline_stages")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();

@@ -11,7 +11,7 @@ export interface ProductInventoryRow {
   reorder_point: number;
   supplier_lead_time_days: number;
   updated_at: string;
-  product?: { id: string; name: string; sku: string | null; images: string[] | null; category: string | null };
+  product?: { id: string; name: string; sku: string | null; images: string[] | null; category: string | null } | undefined;
 }
 
 export interface InventoryMovement {
@@ -44,7 +44,7 @@ export function useProductInventory(workspaceId: string | undefined) {
   });
 
   const adjustStock = useMutation({
-    mutationFn: async ({ productId, type, qty, notes }: { productId: string; type: string; qty: number; notes?: string }) => {
+    mutationFn: async ({ productId, type, qty, notes }: { productId: string; type: string; qty: number; notes?: string | undefined }) => {
       if (!workspaceId) throw new Error("No workspace");
       // Record movement
       const { error: movErr } = await supabase.from("inventory_movements").insert({

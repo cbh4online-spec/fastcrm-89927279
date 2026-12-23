@@ -1,5 +1,6 @@
 
 import { createClient } from "@supabase/supabase-js";
+import { authorizeRequest, denyResponse } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -32,6 +33,14 @@ Deno.serve(async (req) => {
       .eq("id", conversationId)
       .eq("channel", "whatsapp")
       .single();
+
+    // Só chamadas internas (service role) ou um membro do workspace da conversa
+    // com permissão de resposta podem enviar mensagens.
+    const authz = await authorizeRequest(supabase, req, conversation?.workspace_id ?? null, "inbox.reply");
+    if (!authz.ok) {
+      const status = authz.status === 401 ? 401 : 403;
+      return denyResponse({ status, error: status === 401 ? authz.error : "forbidden" }, corsHeaders);
+    }
 
     if (convError || !conversation) {
       return new Response(
@@ -95,13 +104,7 @@ Deno.serve(async (req) => {
     }
 
     // Save outbound message
-    let senderId = null;
-    const authHeader = req.headers.get("Authorization");
-    if (authHeader) {
-      const token = authHeader.replace("Bearer ", "");
-      const { data: { user } } = await supabase.auth.getUser(token);
-      senderId = user?.id;
-    }
+    const senderId = authz.userId ?? null;
 
     await supabase.from("messages").insert({
       conversation_id: conversationId,

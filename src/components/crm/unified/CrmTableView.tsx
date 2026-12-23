@@ -37,8 +37,8 @@ interface CrmTableViewProps {
   visibleColumns: string[];
   onRowClick: (id: string) => void;
   onDeleteContact: (id: string) => Promise<void>;
-  onDeleteContacts?: (ids: string[]) => Promise<void>;
-  onAddTagsToContacts?: (ids: string[], tags: string[]) => Promise<void>;
+  onDeleteContacts?: ((ids: string[]) => Promise<void>) | undefined;
+  onAddTagsToContacts?: ((ids: string[], tags: string[]) => Promise<void>) | undefined;
 }
 
 const DEFAULT_PAGE_SIZE = 25;
@@ -137,14 +137,14 @@ export function CrmTableView({
       const contactsData = itemsToExport as Contact[];
       csvContent = "Nome,Email,Telefone,Empresa,Cargo,Tags,Criado em\n";
       contactsData.forEach(contact => {
-        csvContent += `"${contact.name}","${contact.email || ""}","${contact.phone || ""}","${contact.company || ""}","${contact.job_title || ""}","${(contact.tags || []).join(", ")}","${format(new Date(contact.created_at), "dd/MM/yyyy")}"\n`;
+        csvContent += `"${contact.name}","${contact.email || ""}","${contact.phone || ""}","${contact.company || ""}","${contact.job_title || ""}","${(contact.tags || []).join(", ")}","${format(new Date(contact.created_at), "dd/MM/yyyy HH:mm")}"\n`;
       });
     } else {
       const oppsData = itemsToExport as Opportunity[];
       csvContent = "Título,Valor,Etapa,Lead,Estado,Data Prevista,Criado em\n";
       oppsData.forEach(opp => {
         const stage = getStageById(opp.stage_id);
-        csvContent += `"${opp.title}","${opp.value || 0}","${stage?.name || ""}","${opp.lead?.name || ""}","${opp.status}","${opp.expected_close_date ? format(new Date(opp.expected_close_date), "dd/MM/yyyy") : ""}","${format(new Date(opp.created_at), "dd/MM/yyyy")}"\n`;
+        csvContent += `"${opp.title}","${opp.value || 0}","${stage?.name || ""}","${opp.lead?.name || ""}","${opp.status}","${opp.expected_close_date ? format(new Date(opp.expected_close_date), "dd/MM/yyyy") : ""}","${format(new Date(opp.created_at), "dd/MM/yyyy HH:mm")}"\n`;
       });
     }
 
@@ -328,7 +328,7 @@ export function CrmTableView({
                       )}
                       {visibleColumns.includes("created_at") && (
                         <TableCell className="text-muted-foreground">
-                          {format(new Date(contact.created_at), "dd MMM yyyy", { locale: pt })}
+                          {format(new Date(contact.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                         </TableCell>
                       )}
                       <TableCell onClick={(e) => e.stopPropagation()}>
@@ -516,7 +516,7 @@ export function CrmTableView({
                       )}
                       {visibleColumns.includes("created_at") && (
                         <TableCell className="text-muted-foreground">
-                          {format(new Date(opp.created_at), "dd MMM yyyy", { locale: pt })}
+                          {format(new Date(opp.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                         </TableCell>
                       )}
                       <TableCell onClick={(e) => e.stopPropagation()}>

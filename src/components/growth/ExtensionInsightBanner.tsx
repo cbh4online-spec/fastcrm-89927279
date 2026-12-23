@@ -4,15 +4,15 @@ import { X, Lightbulb, ArrowRight } from "lucide-react";
 
 interface ExtensionInsightBannerProps {
   /** Number of deals in proposal stage */
-  proposalDeals?: number;
+  proposalDeals?: number | undefined;
   /** Whether proposals pack is installed */
-  hasProposalsPack?: boolean;
+  hasProposalsPack?: boolean | undefined;
   /** Whether there are overdue invoices */
-  hasOverdueInvoices?: boolean;
+  hasOverdueInvoices?: boolean | undefined;
   /** Whether finance pack is installed */
-  hasFinancePack?: boolean;
+  hasFinancePack?: boolean | undefined;
   /** Callback when user clicks activate */
-  onActivate?: (packId: string) => void;
+  onActivate?: ((packId: string) => void) | undefined;
 }
 
 export function ExtensionInsightBanner({

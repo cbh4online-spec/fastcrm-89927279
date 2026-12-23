@@ -3,12 +3,12 @@ import { Loader2 } from "lucide-react";
 
 interface RHFormActionsProps {
   onCancel: () => void;
-  isSubmitting?: boolean;
-  submitLabel?: string;
-  submittingLabel?: string;
-  cancelLabel?: string;
-  fullWidth?: boolean;
-  disabled?: boolean;
+  isSubmitting?: boolean | undefined;
+  submitLabel?: string | undefined;
+  submittingLabel?: string | undefined;
+  cancelLabel?: string | undefined;
+  fullWidth?: boolean | undefined;
+  disabled?: boolean | undefined;
 }
 
 export function RHFormActions({

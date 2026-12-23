@@ -6,8 +6,8 @@ interface SimulationInput {
   credit_type: CreditType;
   amount: number;
   term_months: number;
-  property_value?: number;
-  down_payment?: number;
+  property_value?: number | undefined;
+  down_payment?: number | undefined;
 }
 
 interface SimulationResult {

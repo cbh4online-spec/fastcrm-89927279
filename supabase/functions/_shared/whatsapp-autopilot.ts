@@ -1,9 +1,11 @@
 /**
- * WhatsApp Autopilot - Shared logic for triggering AI auto-replies on WhatsApp messages
- * Ported from ghl-webhook-message autopilot pattern, adapted for WhatsApp Cloud API
+ * WhatsApp Autopilot - prepara RASCUNHOS de resposta por IA para mensagens WhatsApp.
+ * Nunca envia nada ao cliente: as respostas da IA e as mensagens fixas do workspace (fora de
+ * horas, aviso de passagem a humano) ficam em ai_reply_drafts e uma pessoa revê e envia.
  */
 
 import { SupabaseClient } from "@supabase/supabase-js";
+import { classifyIntent, notifyDraftReady, requestAutopilotDraft, saveFixedDraft, type DetectedIntent } from "./autopilot-drafts.ts";
 
 interface WhatsAppAutopilotParams {
   workspaceId: string;
@@ -155,10 +157,18 @@ export async function triggerWhatsAppAutopilot(
     if (autopilotConfig.respect_working_hours && !isWithinHours) {
       console.log("[WA-AUTOPILOT] Outside working hours");
       if (autopilotConfig.out_of_hours_message) {
-        await sendWhatsAppAutopilotMessage(
-          supabaseUrl, supabaseServiceKey, workspaceId,
-          conversationId, autopilotConfig.out_of_hours_message
-        );
+        // Mesma regra das respostas da IA: fica em rascunho, uma pessoa revê e envia.
+        const draftId = await saveFixedDraft(supabase as any, {
+          workspaceId, channel: "whatsapp", kind: "out_of_hours",
+          text: autopilotConfig.out_of_hours_message, conversationId, leadId,
+        });
+        if (draftId) {
+          await notifyDraftReady(supabase as any, { workspaceId, draftId, channel: "whatsapp", source: "fixed", conversationId });
+          await supabase.from("autopilot_events").insert({
+            workspace_id: workspaceId, conversation_id: conversationId, event_type: "draft_created",
+            event_data: { draft_id: draftId, kind: "out_of_hours", channel: "whatsapp" }
+          });
+        }
       }
       return;
     }
@@ -217,38 +227,16 @@ export async function triggerWhatsAppAutopilot(
     }
   }
 
-  // 6. Calculate delay
-  const delayMin = autopilotConfig.response_delay_min ?? 0;
-  const delayMax = autopilotConfig.response_delay_max ?? 0;
-  const delaySeconds = Math.floor(Math.random() * (delayMax - delayMin + 1)) + delayMin;
-
-  // 7. Log trigger
+  // 6. Log trigger (o Auto-Pilot só prepara rascunhos: sem atraso nem «a escrever», porque
+  //    nada é enviado ao cliente sem uma pessoa rever)
   await supabase.from("autopilot_events").insert({
     workspace_id: workspaceId,
     conversation_id: conversationId,
     event_type: "triggered",
-    event_data: { delay_seconds: delaySeconds, config_id: autopilotConfig.id, channel: "whatsapp" }
+    event_data: { config_id: autopilotConfig.id, channel: "whatsapp", mode: "draft" }
   });
 
-  // 8. Wait
-  if (delaySeconds > 0) {
-    await new Promise(resolve => setTimeout(resolve, delaySeconds * 1000));
-  }
-
-  // 9. Post-delay race check
-  const { data: postDelayMessages } = await supabase
-    .from("messages")
-    .select("id, direction")
-    .eq("conversation_id", conversationId)
-    .order("sent_at", { ascending: false })
-    .limit(3);
-
-  if (postDelayMessages?.[0]?.direction === "outbound") {
-    console.log("[WA-AUTOPILOT] Skipping — outbound already sent post-delay");
-    return;
-  }
-
-  // 10. Fetch conversation context
+  // 7. Fetch conversation context
   const { data: messages } = await supabase
     .from("messages")
     .select("content, direction, sent_at")
@@ -260,53 +248,28 @@ export async function triggerWhatsAppAutopilot(
 
   const orderedMessages = messages.reverse();
 
-  // Get lead data
+  // Get lead data (só o necessário: o rascunho usa apenas o primeiro nome e dados comerciais)
   let leadData = null;
   if (leadId) {
     const { data: lead } = await supabase
       .from("leads")
-      .select("id, name, email, phone, status, tags")
+      .select("id, name, status, tags")
       .eq("id", leadId)
-      .single();
+      .eq("workspace_id", workspaceId)
+      .maybeSingle();
     leadData = lead;
   }
 
-  // 11. Classify intent
-  let detectedIntent: { intent: string; confidence: number } | null = null;
+  // 8. Classify intent pela porta LLM, só quando o handoff por intenção está ligado (é o único
+  //    uso da intenção; antes corria sempre, por fetch direto, sem quota nem registo de uso).
   const lastInboundMessage = orderedMessages.filter((m: any) => m.direction === "inbound").pop()?.content || "";
-  
-  if (lastInboundMessage) {
-    try {
-      const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-      if (LOVABLE_API_KEY) {
-        const intentResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${LOVABLE_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: "google/gemini-2.5-flash-lite",
-            messages: [
-              { role: "system", content: "Classifica a intenção da mensagem do cliente. Responde APENAS com JSON válido: {\"intent\": \"sales|support|question|complaint|greeting|other\", \"confidence\": 0.0-1.0}" },
-              { role: "user", content: lastInboundMessage }
-            ],
-            max_tokens: 100,
-          }),
-        });
-
-        if (intentResponse.ok) {
-          const intentData = await intentResponse.json();
-          const intentText = intentData.choices?.[0]?.message?.content || "";
-          try {
-            const cleaned = intentText.replace(/```json\n?|```\n?/g, "").trim();
-            detectedIntent = JSON.parse(cleaned);
-          } catch { /* silent */ }
-        }
-      }
-    } catch { /* silent */ }
-  }
-
+  const detectedIntent: DetectedIntent | null = autopilotConfig.handoff_on_buying_intent && lastInboundMessage
+    ? await classifyIntent(lastInboundMessage, { workspaceId, conversationId }, {
+        db: supabase as any,
+        fetch: (u, init) => fetch(u, init),
+        env: (k) => Deno.env.get(k),
+      })
+    : null;
 
   // 11.4. Auto-routing por regras configuradas (best-effort, não bloqueia o fluxo)
   try {
@@ -372,16 +335,13 @@ export async function triggerWhatsAppAutopilot(
 
     await supabase.from("conversations").update(conversationUpdate).eq("id", conversationId);
 
-    // Enviar mensagem de transição ao cliente, se configurada
+    // Mensagem de transição ao cliente, se configurada: fica em rascunho para a pessoa que
+    // assume a conversa rever e enviar (a notificação abaixo já a avisa).
     if (autopilotConfig.handoff_notification_message) {
-      try {
-        await sendWhatsAppAutopilotMessage(
-          supabaseUrl, supabaseServiceKey, workspaceId,
-          conversationId, autopilotConfig.handoff_notification_message
-        );
-      } catch (err) {
-        console.warn("[WA-AUTOPILOT] Handoff message failed", err);
-      }
+      await saveFixedDraft(supabase as any, {
+        workspaceId, channel: "whatsapp", kind: "handoff_notice",
+        text: autopilotConfig.handoff_notification_message, conversationId, leadId,
+      });
     }
 
     // Notificar agentes do workspace (best-effort)
@@ -436,93 +396,48 @@ export async function triggerWhatsAppAutopilot(
     return; // não gera resposta automática
   }
 
-  // Get workspace name
-  const { data: ws } = await supabase
-    .from("workspaces")
-    .select("name")
-    .eq("id", workspaceId)
-    .single();
+  // 9. Rascunho pela porta LLM (ai-inbox-reply, action=autopilot_draft). NUNCA envia: o texto
+  //    fica em ai_reply_drafts e uma pessoa revê e envia na conversa.
+  const draft = await requestAutopilotDraft({
+    workspaceId,
+    channel: "whatsapp",
+    source: "autopilot",
+    kind: "reply",
+    conversationId,
+    leadId,
+    messages: orderedMessages
+      .filter((m: any) => typeof m.content === "string" && m.content.trim())
+      .map((m: any) => ({ direction: m.direction === "inbound" ? "inbound" : "outbound", content: m.content })),
+    leadData,
+    personaId: autopilotConfig.persona_id ?? null,
+  }, { supabaseUrl, serviceRoleKey: supabaseServiceKey }, (u, init) => fetch(u, init));
 
-  // 12. Generate AI response
-  const aiResponse = await fetch(`${supabaseUrl}/functions/v1/ai-inbox-reply`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${supabaseServiceKey}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      action: "suggest_reply",
-      messages: orderedMessages.map((m: any) => ({
-        role: m.direction === "inbound" ? "user" : "assistant",
-        content: m.content,
-        direction: m.direction
-      })),
-      leadData,
-      channel,
-      workspaceId,
-      workspaceName: ws?.name || null,
-      personaId: autopilotConfig.persona_id,
-      useKnowledgeBase: true,
-      knowledgeBaseIds: agentSource?.knowledge_base_ids || undefined,
-      goalConfig: agentSource?.goal_config || undefined,
-      conversationId,
-      useConversationalFlows: true,
-      detectedIntent
-    })
-  });
-
-  if (!aiResponse.ok) {
-    const errorText = await aiResponse.text();
-    console.error("[WA-AUTOPILOT] AI generation failed", { error: errorText });
+  if (draft.status !== "drafted" || !draft.draftId) {
+    console.log("[WA-AUTOPILOT] No draft", { status: draft.status, error: draft.error });
     await supabase.from("autopilot_events").insert({
       workspace_id: workspaceId,
       conversation_id: conversationId,
-      event_type: "error",
-      event_data: { error: "ai_generation_failed", details: errorText }
+      event_type: draft.status === "failed" ? "error" : "skipped",
+      event_data: { reason: `draft_${draft.status}`, error: draft.error ?? null, channel: "whatsapp" }
     });
     return;
   }
 
-  const aiResult = await aiResponse.json();
-  const suggestion = aiResult.result?.suggestions?.[0]?.text || aiResult.suggestions?.[0]?.text || aiResult.flowResponse;
+  const { data: conv } = await supabase
+    .from("conversations")
+    .select("assigned_to")
+    .eq("id", conversationId)
+    .maybeSingle();
+  await notifyDraftReady(supabase as any, {
+    workspaceId, draftId: draft.draftId, channel: "whatsapp", source: "autopilot",
+    assignedTo: conv?.assigned_to ?? null, conversationId,
+  });
 
-  if (!suggestion) {
-    console.log("[WA-AUTOPILOT] No response generated");
-    return;
-  }
-
-  // 13. Typing simulation delay
-  const typingBaseDelay = 1.5;
-  const charsPerSecond = 40;
-  const typingDelay = Math.min(8, typingBaseDelay + (suggestion.length / charsPerSecond));
-  await new Promise(resolve => setTimeout(resolve, typingDelay * 1000));
-
-  // 14. Send via WhatsApp
-  await sendWhatsAppAutopilotMessage(
-    supabaseUrl, supabaseServiceKey, workspaceId,
-    conversationId, suggestion
-  );
-
-  // 15. Log events
   await supabase.from("autopilot_events").insert({
     workspace_id: workspaceId,
     conversation_id: conversationId,
-    event_type: "response_sent",
-    event_data: { 
-      message_preview: suggestion.substring(0, 100),
-      persona_id: autopilotConfig.persona_id,
-      channel: "whatsapp"
-    }
-  });
-
-  await supabase.from("ai_response_audits").insert({
-    workspace_id: workspaceId,
-    conversation_id: conversationId,
-    user_message: lastInboundMessage,
-    ai_response: suggestion,
-    persona_id: autopilotConfig.persona_id,
-    followed_rules: true,
-    followed_vibe: true
+    event_type: "draft_created",
+    event_data: { draft_id: draft.draftId, persona_id: autopilotConfig.persona_id, channel: "whatsapp" }
   });
 
   try {
@@ -532,42 +447,14 @@ export async function triggerWhatsAppAutopilot(
       trigger_type: "auto",
       entity_id: conversationId,
       entity_type: "conversation",
-      executive_summary: `Autopilot WhatsApp: ${detectedIntent?.intent || "unknown"}`,
+      executive_summary: `Autopilot WhatsApp (rascunho): ${detectedIntent?.intent || "unknown"}`,
       input_summary: { channel: "whatsapp", lead_id: leadId, message_count: messages?.length || 0 },
-      output: { response_preview: suggestion.substring(0, 200), persona_id: autopilotConfig.persona_id },
-      reasoning_trace: { intent: detectedIntent, knowledge_used: true }
+      output: { draft_id: draft.draftId, persona_id: autopilotConfig.persona_id },
+      reasoning_trace: { intent: detectedIntent }
     });
   } catch { /* silent */ }
 
-  console.log("[WA-AUTOPILOT] Response sent successfully");
-}
-
-async function sendWhatsAppAutopilotMessage(
-  supabaseUrl: string,
-  supabaseServiceKey: string,
-  workspaceId: string,
-  conversationId: string,
-  message: string
-): Promise<void> {
-  const sendResponse = await fetch(`${supabaseUrl}/functions/v1/whatsapp-send-message`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${supabaseServiceKey}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      workspace_id: workspaceId,
-      conversation_id: conversationId,
-      message,
-      is_autopilot: true
-    })
-  });
-
-  if (!sendResponse.ok) {
-    const errorText = await sendResponse.text();
-    console.error("[WA-AUTOPILOT] Send failed", { error: errorText });
-    throw new Error(`WhatsApp send failed: ${errorText}`);
-  }
+  console.log("[WA-AUTOPILOT] Draft created for human review");
 }
 
 function checkWorkingHours(

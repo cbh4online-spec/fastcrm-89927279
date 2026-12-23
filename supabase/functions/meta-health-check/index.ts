@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireAuth, requireWorkspaceMembership } from "../_shared/security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,31 +15,47 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  // ── Service role guard (internal/cron function) ──
-  const authHeader = req.headers.get("Authorization");
   const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  if (!authHeader || authHeader !== `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`) {
-    console.warn("[meta-health-check] Unauthorized access attempt");
-    return new Response(JSON.stringify({ error: "Unauthorized — service_role required" }), {
-      status: 401,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
-
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+  const json = (b: unknown, status: number) =>
+    new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+  const authHeader = req.headers.get("Authorization");
+  const isServiceRole = authHeader === `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`;
+
+  let workspaceFilter: string | null = null;
+  if (req.method === "POST") {
+    try {
+      const body = await req.json();
+      const ws = body?.workspace_id;
+      if (ws != null && (typeof ws !== "string" || !/^[0-9a-f-]{36}$/i.test(ws))) {
+        return json({ error: "workspace_id inválido" }, 400);
+      }
+      workspaceFilter = ws || null;
+    } catch {}
+  }
+
+  // Cron/internal: service role. App: signed-in member of the requested workspace.
+  if (!isServiceRole) {
+    let userId: string;
+    try {
+      userId = (await requireAuth(req)).userId;
+    } catch (_e) {
+      return json({ error: "Unauthorized" }, 401);
+    }
+    if (!workspaceFilter) return json({ error: "workspace_id obrigatório" }, 400);
+    const { data: isAdmin } = await supabase.rpc("is_super_admin", { _user_id: userId });
+    if (!isAdmin) {
+      try {
+        await requireWorkspaceMembership(userId, workspaceFilter);
+      } catch (_e) {
+        return json({ error: "Sem acesso a este workspace" }, 403);
+      }
+    }
+  }
 
   try {
-    let workspaceFilter: string | null = null;
-
-    // Optional: filter by workspace_id from body
-    if (req.method === "POST") {
-      try {
-        const body = await req.json();
-        workspaceFilter = body.workspace_id || null;
-      } catch {}
-    }
-
     // Get all active connections
     let query = supabase
       .from("meta_connections")

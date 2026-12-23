@@ -196,7 +196,7 @@ function DocumentRow({
             <span>{formatFileSize(document.file_size)}</span>
             <span className="flex items-center gap-1">
               <Calendar className="h-3 w-3" />
-              {new Date(document.created_at).toLocaleDateString("pt-PT")}
+              {new Date(document.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
             </span>
           </div>
         </div>

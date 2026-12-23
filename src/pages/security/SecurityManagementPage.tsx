@@ -93,7 +93,7 @@ export default function SecurityManagementPage() {
                     {stage.value > 0 && <p className="text-[10px] text-primary">{formatCurrency(stage.value)}</p>}
                   </div>
                   {i < data.pipelineSummary.length - 1 && (
-                    <TrendingUp className="h-3 w-3 text-muted-foreground/50 flex-shrink-0" />
+                    <TrendingUp className="h-3 w-3 text-muted-foreground/50 shrink-0" />
                   )}
                 </div>
               ))}

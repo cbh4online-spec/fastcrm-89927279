@@ -18,9 +18,9 @@ interface ArchiveEntityDialogProps {
   ids: string[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onDone?: () => void;
+  onDone?: (() => void) | undefined;
   /** Aviso extra, ex.: nº de contactos associados a uma empresa. */
-  warning?: string;
+  warning?: string | undefined;
 }
 
 export function ArchiveEntityDialog({ entity, ids, open, onOpenChange, onDone, warning }: ArchiveEntityDialogProps) {

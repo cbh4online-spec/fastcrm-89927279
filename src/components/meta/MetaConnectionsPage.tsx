@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,14 +12,10 @@ import {
   useMetaAssets,
   useToggleAsset,
   useRestrictMetaLeadForms,
-  useMetaOAuthStart,
-  useInstagramOAuthStart,
   useSyncAssets,
   useDeleteConnection,
 } from "@/hooks/useMetaConnections";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
-import { useAuth } from "@/contexts/AuthContext";
-import { toast } from "sonner";
 import {
   Link2, RefreshCw, Trash2, ExternalLink, Facebook, Instagram, FileText,
   CheckCircle2, AlertTriangle, XCircle, Loader2, ChevronDown, ShieldAlert,
@@ -75,11 +71,9 @@ const statusBadge: Record<string, { variant: "default" | "destructive" | "outlin
 export function MetaConnectionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { currentWorkspace } = useWorkspace();
-  const { user } = useAuth();
   const { data: connections = [], isLoading } = useMetaConnections();
   const { data: assets = [] } = useMetaAssets();
-  const oauthStart = useMetaOAuthStart();
-  const igOauthStart = useInstagramOAuthStart();
+  const navigate = useNavigate();
   const syncAssets = useSyncAssets();
   const deleteConnection = useDeleteConnection();
   const toggleAsset = useToggleAsset();
@@ -88,7 +82,7 @@ export function MetaConnectionsPage() {
 
   const errorCode = searchParams.get("error");
   const errorInfo = errorCode
-    ? ERROR_MESSAGES[errorCode] || ERROR_MESSAGES.unexpected
+    ? ERROR_MESSAGES[errorCode] || ERROR_MESSAGES["unexpected"]
     : null;
 
   const dismissError = () => {
@@ -96,35 +90,10 @@ export function MetaConnectionsPage() {
     setSearchParams(searchParams, { replace: true });
   };
 
-  const handleConnect = async () => {
-    if (!currentWorkspace?.id || !user?.id) return;
-    try {
-      const data = await oauthStart.mutateAsync({
-        workspaceId: currentWorkspace.id,
-        userId: user.id,
-      });
-      if (data?.auth_url) {
-        window.location.href = data.auth_url;
-      }
-    } catch (err) {
-      toast.error("Falha ao iniciar autenticação Meta");
-    }
-  };
-
-  const handleConnectInstagram = async () => {
-    if (!currentWorkspace?.id || !user?.id) return;
-    try {
-      const data = await igOauthStart.mutateAsync({
-        workspaceId: currentWorkspace.id,
-        userId: user.id,
-      });
-      if (data?.auth_url) {
-        window.location.href = data.auth_url;
-      }
-    } catch (err) {
-      toast.error("Falha ao iniciar autenticação Instagram");
-    }
-  };
+  // O login Meta antigo (meta-oauth-start/callback) foi desativado: pedia permissões que não usamos.
+  // Páginas, leads e mensagens — e o Instagram associado à Página — ligam-se só em Meta → Formulários,
+  // com «Ligar com o Facebook». As ligações antigas continuam visíveis abaixo.
+  const handleConnect = () => navigate("/dashboard/meta/lead-forms");
 
   const handleSync = (connectionId: string) => {
     if (!currentWorkspace?.id) return;
@@ -150,9 +119,9 @@ export function MetaConnectionsPage() {
           <AlertDescription className="mt-2 space-y-3">
             <p className="text-sm">{errorInfo.description}</p>
             <div className="flex items-center gap-2">
-              <Button size="sm" onClick={handleConnect} disabled={oauthStart.isPending}>
-                {oauthStart.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Link2 className="w-4 h-4 mr-2" />}
-                Tentar novamente
+              <Button size="sm" onClick={handleConnect}>
+                <Link2 className="w-4 h-4 mr-2" />
+                Ligar em Meta → Formulários
               </Button>
               <Button size="sm" variant="outline" onClick={dismissError}>
                 Dispensar
@@ -167,12 +136,10 @@ export function MetaConnectionsPage() {
               </CollapsibleTrigger>
               <CollapsibleContent className="mt-2 p-3 rounded-md bg-muted/50 text-xs text-muted-foreground space-y-1">
                 <p><strong>Código:</strong> {errorCode}</p>
-                <p>Verifique no portal Meta Developers:</p>
-                <ul className="list-disc ml-4 space-y-0.5">
-                  <li>Facebook Login → Settings → Valid OAuth Redirect URIs</li>
-                  <li>Permissões da app (pages_show_list, instagram_basic, leads_retrieval, ads_read)</li>
-                  <li>Client OAuth Login e Web OAuth Login estão ativados</li>
-                </ul>
+                <p>
+                  Esta forma de ligação foi descontinuada. Use «Ligar com o Facebook» em Meta → Formulários:
+                  liga as Páginas, os formulários de leads, as mensagens do Messenger e o Instagram associado à Página.
+                </p>
               </CollapsibleContent>
             </Collapsible>
           </AlertDescription>
@@ -185,13 +152,9 @@ export function MetaConnectionsPage() {
           <p className="text-sm text-muted-foreground">Gerir contas Facebook e Instagram ligadas</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={handleConnect} disabled={oauthStart.isPending}>
-            {oauthStart.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Facebook className="w-4 h-4 mr-2" />}
-            Ligar Conta Meta
-          </Button>
-          <Button variant="outline" onClick={handleConnectInstagram} disabled={igOauthStart.isPending}>
-            {igOauthStart.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Instagram className="w-4 h-4 mr-2" />}
-            Ligar Conta Instagram
+          <Button onClick={handleConnect}>
+            <Facebook className="w-4 h-4 mr-2" />
+            Ligar com o Facebook
           </Button>
         </div>
       </div>
@@ -208,7 +171,7 @@ export function MetaConnectionsPage() {
             <Facebook className="h-12 w-12 text-muted-foreground/40 mb-4" />
             <h3 className="text-lg font-semibold">Sem contas ligadas</h3>
             <p className="text-sm text-muted-foreground mt-1 max-w-md">
-              Clique em "Ligar Conta Meta" para autenticar com Facebook e descobrir as suas Pages, contas Instagram e formulários de Lead Ads.
+              Clique em «Ligar com o Facebook» para ligar as suas Páginas em Meta → Formulários. O Instagram associado à Página fica ligado no mesmo passo.
             </p>
           </CardContent>
         </Card>
@@ -217,7 +180,7 @@ export function MetaConnectionsPage() {
       {connections.map((conn: any) => {
         const connAssets = connectionAssets(conn.id);
         const isExpanded = expandedConn === conn.id;
-        const badge = statusBadge[conn.status] || statusBadge.active;
+        const badge = statusBadge[conn.status] || statusBadge["active"];
         const pageNames = new Map<string, string>(connAssets
           .filter((asset: any) => asset.asset_type === "page")
           .map((asset: any) => [asset.asset_id_external, asset.asset_name]));
@@ -239,7 +202,7 @@ export function MetaConnectionsPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant={badge.variant}>{badge.label}</Badge>
+                  <Badge variant={badge!.variant}>{badge!.label}</Badge>
                   <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleSync(conn.id); }} disabled={syncAssets.isPending}>
                     <RefreshCw className={`w-4 h-4 ${syncAssets.isPending ? "animate-spin" : ""}`} />
                   </Button>

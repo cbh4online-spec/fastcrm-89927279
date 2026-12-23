@@ -4,13 +4,13 @@ const MODIFIERS = ["⌘", "Ctrl", "Alt", "⌥", "Shift", "⇧"];
 
 interface KbdKeyProps {
   children: string;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | undefined;
 }
 
 export function KbdKey({ children, size = "md" }: KbdKeyProps) {
   const h = size === "sm" ? "h-5 min-w-[20px] text-[11px] px-1" : "h-6 min-w-[24px] text-xs px-1.5";
   return (
-    <kbd className={`inline-flex items-center justify-center ${h} rounded border border-border bg-muted font-mono font-medium text-foreground shadow-[0_1px_0_0_hsl(var(--border))] select-none whitespace-nowrap`}>
+    <kbd className={`inline-flex items-center justify-center ${h} rounded-xs border border-border bg-muted font-mono font-medium text-foreground shadow-[0_1px_0_0_hsl(var(--border))] select-none whitespace-nowrap`}>
       {children}
     </kbd>
   );
@@ -18,11 +18,11 @@ export function KbdKey({ children, size = "md" }: KbdKeyProps) {
 
 interface ShortcutComboProps {
   keys: string[];
-  size?: "sm" | "md";
+  size?: "sm" | "md" | undefined;
 }
 
 export function ShortcutCombo({ keys, size = "md" }: ShortcutComboProps) {
-  const isSequential = keys.length === 2 && !MODIFIERS.includes(keys[0]);
+  const isSequential = keys.length === 2 && !MODIFIERS.includes(keys[0]!);
   return (
     <span className="inline-flex items-center gap-0.5">
       {keys.map((key, i) => (

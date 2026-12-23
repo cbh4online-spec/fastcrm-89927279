@@ -29,10 +29,10 @@ export interface SaftImport {
   stats: Record<string, any>;
   options: Record<string, any>;
   error_message: string | null;
-  last_error_step?: string | null;
-  last_step?: string | null;
-  last_step_at?: string | null;
-  debug_log?: Array<Record<string, any>>;
+  last_error_step?: string | null | undefined;
+  last_step?: string | null | undefined;
+  last_step_at?: string | null | undefined;
+  debug_log?: Array<Record<string, any>> | undefined;
   started_at: string | null;
   completed_at: string | null;
   created_at: string;
@@ -200,7 +200,7 @@ export function useAnalyzeSaft() {
 export function useRunSaftImport() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { importId: string; options?: { create_customers?: boolean; create_products?: boolean; import_payments?: boolean } }) => {
+    mutationFn: async (input: { importId: string; options?: { create_customers?: boolean | undefined; create_products?: boolean | undefined; import_payments?: boolean | undefined } | undefined }) => {
       const { data, error } = await supabase.functions.invoke("saft-import", {
         body: { import_id: input.importId, options: input.options ?? {} },
       });

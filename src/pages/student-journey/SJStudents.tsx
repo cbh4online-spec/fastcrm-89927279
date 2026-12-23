@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 import { CreateProfileDialog } from "@/components/student-journey/CreateProfileDialog";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 type SortField = 'name' | 'email' | 'stage' | 'risk' | 'created';
 type SortDirection = 'asc' | 'desc';
@@ -32,7 +33,7 @@ export default function SJStudents() {
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
   const filteredProfiles = profiles.filter((p) => {
-    const matchesSearch = p.full_name.toLowerCase().includes(searchQuery.toLowerCase()) || p.email?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = p.full_name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) || p.email?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery));
     const matchesStage = stageFilter === "all" || p.lifecycle_stage === stageFilter;
     return matchesSearch && matchesStage;
   });
@@ -255,7 +256,7 @@ export default function SJStudents() {
                     <TableCell className="text-muted-foreground">{profile.email || "-"}</TableCell>
                     <TableCell><Badge className={cn(stageConfig.bgColor, stageConfig.color, "border-0")}>{stageConfig.label}</Badge></TableCell>
                     <TableCell><Badge variant={profile.dropout_risk === "high" ? "destructive" : "secondary"}>{profile.dropout_risk}</Badge></TableCell>
-                    <TableCell className="text-muted-foreground">{format(new Date(profile.created_at), "dd MMM yyyy", { locale: pt })}</TableCell>
+                    <TableCell className="text-muted-foreground">{format(new Date(profile.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}</TableCell>
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>

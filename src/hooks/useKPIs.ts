@@ -275,7 +275,7 @@ export function useKPIs() {
       stages: stageAnalysis,
       totalInPipeline: openOpps.length,
       totalValue: openOpps.reduce((sum, o) => sum + Number(o.value || 0), 0),
-      mostCongestedStage: mostCongested?.count > 0 ? mostCongested.stageName : null,
+      mostCongestedStage: mostCongested && mostCongested.count > 0 ? mostCongested.stageName : null,
       healthScore: Math.round(healthScore),
     };
   }, [stages, opportunities, efficiencyKPIs]);

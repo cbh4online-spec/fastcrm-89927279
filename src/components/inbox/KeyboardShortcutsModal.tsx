@@ -11,16 +11,14 @@ interface KeyboardShortcutsModalProps {
 }
 
 const shortcuts = [
-  { key: "C", description: "Nova mensagem" },
   { key: "J", description: "Próxima conversa" },
   { key: "K", description: "Conversa anterior" },
-  { key: "R", description: "Responder" },
   { key: "E", description: "Resolver conversa" },
-  { key: "F", description: "Marcar follow-up" },
   { key: "#", description: "Arquivar" },
   { key: "P", description: "Painel CRM" },
   { key: "[", description: "Barra lateral" },
-  { key: "⌘+Enter", description: "Enviar mensagem" },
+  { key: "Enter", description: "Enviar mensagem" },
+  { key: "Shift+Enter", description: "Nova linha" },
   { key: "?", description: "Atalhos" },
 ];
 
@@ -35,7 +33,7 @@ export function KeyboardShortcutsModal({ open, onOpenChange }: KeyboardShortcuts
           {shortcuts.map((s) => (
             <div key={s.key} className="flex items-center justify-between py-1.5 px-2 rounded-md hover:bg-muted/50">
               <span className="text-sm text-muted-foreground">{s.description}</span>
-              <kbd className="ml-2 px-2 py-0.5 rounded bg-muted border border-border text-xs font-mono font-medium">
+              <kbd className="ml-2 px-2 py-0.5 rounded-xs bg-muted border border-border text-xs font-mono font-medium">
                 {s.key}
               </kbd>
             </div>

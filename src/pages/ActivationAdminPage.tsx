@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { AlertTriangle, Rocket, TrendingUp, Users } from "lucide-react";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import type { ActivationOverview } from "@/features/activation/types";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 
 const STATUS_CONFIG = {
   activated: { label: "Ativado", variant: "default" as const },
@@ -97,7 +97,7 @@ export default function ActivationAdminPage() {
           {Object.keys(goalsTotalCount).map((cat) => {
             const t = goalsTotalCount[cat];
             const c = goalsCompletedCount[cat];
-            const pct = t ? (c / t) * 100 : 0;
+            const pct = t ? (c! / t) * 100 : 0;
             return (
               <div key={cat}>
                 <div className="flex justify-between text-sm mb-1">

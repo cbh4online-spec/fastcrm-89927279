@@ -40,6 +40,8 @@ import {
 import { format, formatDistanceToNow, isToday, isYesterday, isThisWeek, isThisMonth } from "date-fns";
 import { pt } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { useEntityMessages } from "@/hooks/useEntityMessages";
+import { useContactEmailHistory } from "@/hooks/useContactEmailHistory";
 
 interface EntityActivity {
   id: string;
@@ -60,8 +62,8 @@ interface EntityTimelineSectionProps {
   entityType: "lead" | "contact" | "company" | "opportunity";
   entityId: string;
   entityName: string;
-  showHeader?: boolean;
-  maxHeight?: string;
+  showHeader?: boolean | undefined;
+  maxHeight?: string | undefined;
 }
 
 const ACTIVITY_ICONS: Record<string, React.ReactNode> = {
@@ -181,6 +183,28 @@ export function EntityTimelineSection({
   maxHeight = "500px",
 }: EntityTimelineSectionProps) {
   const { currentWorkspace } = useWorkspace();
+  const messageHistory = useEntityMessages(entityType === "opportunity" ? "company" : entityType,
+    entityType === "opportunity" ? undefined : entityId);
+
+  // Emails (conversas de email ligadas à entidade) e chamadas CloudTalk
+  const emailEntity = entityType === "lead" || entityType === "contact" || entityType === "company" ? entityType : null;
+  const emailHistory = useContactEmailHistory(emailEntity ?? "lead", emailEntity ? entityId : undefined);
+  const { data: calls = [] } = useQuery({
+    queryKey: ["entity-calls", entityType, entityId, currentWorkspace?.id],
+    enabled: !!currentWorkspace?.id && !!emailEntity && !!entityId,
+    queryFn: async () => {
+      const col = emailEntity === "lead" ? "lead_id" : emailEntity === "contact" ? "contact_id" : "company_id";
+      const { data, error } = await supabase
+        .from("cloudtalk_calls")
+        .select("id, direction, status, duration_seconds, started_at, created_at, summary, agent_name")
+        .eq("workspace_id", currentWorkspace!.id)
+        .eq(col, entityId)
+        .order("started_at", { ascending: false, nullsFirst: false })
+        .limit(100);
+      if (error) return []; // sem módulo CloudTalk ou sem acesso: a cronologia continua
+      return data ?? [];
+    },
+  });
 
   // Fetch activities from entity_activities
   const { data: activities = [], isLoading, refetch, isRefetching } = useQuery({
@@ -361,8 +385,8 @@ export function EntityTimelineSection({
       title: string;
       description: string | null;
       date: Date;
-      metadata?: Record<string, unknown>;
-      createdBy?: string | null;
+      metadata?: Record<string, unknown> | undefined;
+      createdBy?: string | null | undefined;
     }> = [];
 
     // Track IDs to prevent duplicates
@@ -398,6 +422,60 @@ export function EntityTimelineSection({
         });
       }
     });
+
+    // Add tasks
+    const recordedMessages = new Set([...activities, ...crmActivities]
+      .map(a => a.metadata?.["message_id"]).filter((id): id is string => typeof id === "string"));
+    for (const conversation of messageHistory.data ?? []) {
+      for (const message of conversation.messages) {
+        if (recordedMessages.has(message.id)) continue;
+        recordedMessages.add(message.id);
+        const outbound = message.direction === "outbound";
+        timeline.push({
+          id: `message-${message.id}`,
+          type: outbound ? "message_sent" : "message_received",
+          title: `${outbound ? "Mensagem enviada" : "Mensagem recebida"} · ${conversation.channel === "whatsapp" ? "WhatsApp" : conversation.channel}${conversation.workspace_id !== currentWorkspace?.id ? ` · ${conversation.workspace_name ?? "Outro workspace"}` : ""}`,
+          description: message.content || message.email_subject || "Anexo",
+          date: new Date(message.sent_at),
+          metadata: { message_id: message.id, conversation_id: conversation.id },
+        });
+      }
+    }
+
+    // Emails
+    for (const conversation of emailHistory.data ?? []) {
+      for (const message of conversation.messages) {
+        if (recordedMessages.has(message.id)) continue;
+        recordedMessages.add(message.id);
+        const outbound = message.direction === "outbound";
+        timeline.push({
+          id: `email-${message.id}`,
+          type: outbound ? "email_sent" : "email_received",
+          title: outbound ? "Email enviado" : "Email recebido",
+          description: message.email_subject || message.content?.slice(0, 100) || null,
+          date: new Date(message.sent_at),
+          metadata: { message_id: message.id, conversation_id: conversation.id },
+        });
+      }
+    }
+
+    // Chamadas CloudTalk
+    for (const call of calls) {
+      const outbound = call.direction !== "inbound";
+      const secs = Number(call.duration_seconds) || 0;
+      const missed = secs === 0 || /missed|no.?answer|busy|failed/i.test(call.status ?? "");
+      const length = secs >= 60 ? `${Math.round(secs / 60)} min` : `${secs} s`;
+      timeline.push({
+        id: `call-${call.id}`,
+        type: outbound ? "call_made" : "call_received",
+        title: missed
+          ? outbound ? "Chamada sem resposta" : "Chamada perdida"
+          : `${outbound ? "Chamada efetuada" : "Chamada recebida"} · ${length}`,
+        description: call.summary || (call.agent_name ? `Por ${call.agent_name}` : null),
+        date: new Date(call.started_at || call.created_at),
+        metadata: { call_id: call.id },
+      });
+    }
 
     // Add tasks
     tasks.forEach((task: any) => {
@@ -485,7 +563,7 @@ export function EntityTimelineSection({
     timeline.sort((a, b) => b.date.getTime() - a.date.getTime());
 
     return timeline;
-  }, [activities, crmActivities, tasks, notes, orderNotes]);
+  }, [activities, crmActivities, tasks, notes, orderNotes, messageHistory.data, emailHistory.data, calls, currentWorkspace?.id]);
 
   // Group by date
   const groupedTimeline = useMemo(() => {
@@ -504,7 +582,7 @@ export function EntityTimelineSection({
 
   const groupOrder = Object.keys(groupedTimeline);
 
-  if (isLoading) {
+  if (isLoading || messageHistory.isLoading) {
     return (
       <Card className="overflow-hidden border-0 shadow-lg bg-gradient-to-br from-card to-card/95">
         <CardHeader className="pb-3 bg-gradient-to-r from-indigo-500/10 via-transparent to-transparent">
@@ -514,7 +592,7 @@ export function EntityTimelineSection({
         <CardContent className="space-y-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex gap-3">
-              <Skeleton className="w-10 h-10 rounded-full flex-shrink-0" />
+              <Skeleton className="w-10 h-10 rounded-full shrink-0" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3 w-1/2" />
@@ -543,8 +621,12 @@ export function EntityTimelineSection({
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8"
-                onClick={() => refetch()}
-                disabled={isRefetching}
+                aria-label="Atualizar cronologia"
+                onClick={() => {
+                  void refetch();
+                  void messageHistory.refetch();
+                }}
+                disabled={isRefetching || messageHistory.isFetching}
               >
                 {isRefetching ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -560,6 +642,7 @@ export function EntityTimelineSection({
         </CardHeader>
       )}
       <CardContent className={cn(!showHeader && "pt-4")}>
+        {messageHistory.error && <p role="alert" className="text-sm text-destructive mb-3">Não foi possível carregar as mensagens na cronologia.</p>}
         {unifiedTimeline.length === 0 ? (
           <div className="text-center py-12">
             <Clock className="w-12 h-12 mx-auto text-muted-foreground/30 mb-4" />
@@ -574,7 +657,7 @@ export function EntityTimelineSection({
               {groupOrder.map((group) => (
                 <div key={group}>
                   {/* Date Group Header */}
-                  <div className="sticky top-0 bg-card/95 backdrop-blur-sm z-10 py-2 mb-3">
+                  <div className="sticky top-0 bg-card/95 backdrop-blur-xs z-10 py-2 mb-3">
                     <Badge variant="outline" className="text-xs font-medium">
                       {group}
                     </Badge>
@@ -585,16 +668,16 @@ export function EntityTimelineSection({
                     {/* Timeline Line */}
                     <div className="absolute left-[11px] top-2 bottom-2 w-0.5 bg-border/50" />
 
-                    {groupedTimeline[group].map((activity, index) => (
+                    {groupedTimeline[group]!.map((activity, index) => (
                       <div key={activity.id} className="relative flex gap-3">
                         {/* Timeline Dot */}
                         <div
                           className={cn(
                             "absolute -left-6 w-6 h-6 rounded-full border-2 flex items-center justify-center",
-                            ACTIVITY_COLORS[activity.type] || ACTIVITY_COLORS.custom
+                            ACTIVITY_COLORS[activity.type] || ACTIVITY_COLORS["custom"]
                           )}
                         >
-                          {ACTIVITY_ICONS[activity.type] || ACTIVITY_ICONS.custom}
+                          {ACTIVITY_ICONS[activity.type] || ACTIVITY_ICONS["custom"]}
                         </div>
 
                         {/* Content */}
@@ -622,13 +705,13 @@ export function EntityTimelineSection({
                           {activity.createdBy && profilesMap[activity.createdBy] && (
                             <div className="flex items-center gap-1.5 mt-1.5">
                               <Avatar className="h-4 w-4">
-                                <AvatarImage src={profilesMap[activity.createdBy].avatar_url || undefined} />
+                                <AvatarImage src={profilesMap[activity.createdBy]!.avatar_url || undefined} />
                                 <AvatarFallback className="text-[8px] bg-muted">
-                                  {profilesMap[activity.createdBy].name.slice(0, 2).toUpperCase()}
+                                  {profilesMap[activity.createdBy]!.name.slice(0, 2).toUpperCase()}
                                 </AvatarFallback>
                               </Avatar>
                               <span className="text-xs text-muted-foreground">
-                                por <span className="font-medium text-foreground/80">{profilesMap[activity.createdBy].name}</span>
+                                por <span className="font-medium text-foreground/80">{profilesMap[activity.createdBy]!.name}</span>
                               </span>
                             </div>
                           )}

@@ -25,3 +25,15 @@ export function planModuleCheckout(mod: BillableModule, billing: ModuleBilling):
     unitAmountCents: Math.round(amount * 100),
   };
 }
+
+/**
+ * Preço por plano (marketplace_modules.pricing.by_plan_level): [nível 0 (free/starter), nível 1 (basic/growth), nível 2 (pro/agency/scale)].
+ * 0 num nível = incluído no plano. Sem by_plan_level → null (usa o preço fixo do módulo).
+ */
+export function tierModulePrice(pricing: unknown, planLevel: number): number | null {
+  const levels = (pricing as { by_plan_level?: unknown } | null)?.by_plan_level;
+  if (!Array.isArray(levels) || levels.length === 0) return null;
+  const idx = Math.max(0, Math.min(levels.length - 1, Math.floor(planLevel)));
+  const v = Number(levels[idx]);
+  return Number.isFinite(v) && v >= 0 ? v : null;
+}

@@ -1,6 +1,7 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -201,9 +202,9 @@ export function useBugReport() {
 
 // ── ADMIN HOOK ──────────────────────────────────────────────
 export function useBugReportsAdmin(filters: {
-  status?: string;
-  category?: string;
-  search?: string;
+  status?: string | undefined;
+  category?: string | undefined;
+  search?: string | undefined;
 } = {}) {
   const queryClient = useQueryClient();
 
@@ -222,7 +223,7 @@ export function useBugReportsAdmin(filters: {
       }
       if (filters.search?.trim()) {
         query = query.or(
-          `title.ilike.%${filters.search}%,ticket_number.ilike.%${filters.search}%,user_email.ilike.%${filters.search}%`
+          `title.ilike.%${sanitizeIlikeTerm(filters.search)}%,ticket_number.ilike.%${sanitizeIlikeTerm(filters.search)}%,user_email.ilike.%${sanitizeIlikeTerm(filters.search)}%`
         );
       }
 
@@ -239,14 +240,14 @@ export function useBugReportsAdmin(filters: {
       adminNotes,
     }: {
       id: string;
-      status?: BugReportStatus;
-      adminNotes?: string;
+      status?: BugReportStatus | undefined;
+      adminNotes?: string | undefined;
     }) => {
       const updates: Record<string, unknown> = {};
-      if (status) updates.status = status;
-      if (adminNotes !== undefined) updates.admin_notes = adminNotes;
+      if (status) updates["status"] = status;
+      if (adminNotes !== undefined) updates["admin_notes"] = adminNotes;
       if (status === "resolved" || status === "closed") {
-        updates.resolved_at = new Date().toISOString();
+        updates["resolved_at"] = new Date().toISOString();
       }
       const { error } = await (supabase.from("bug_reports") as any)
         .update(updates)

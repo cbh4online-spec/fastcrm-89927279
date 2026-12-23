@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useMemo } from 'react';
 import {
   Dialog,
@@ -50,7 +51,7 @@ export function EnrollContactsDialog({
         .limit(50);
 
       if (search.trim()) {
-        query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(search)}%,email.ilike.%${sanitizeIlikeTerm(search)}%`);
       }
 
       const { data, error } = await query;

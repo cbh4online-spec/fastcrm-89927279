@@ -57,9 +57,9 @@ export function useCredits(moduleId: string = "prospecting") {
     }: {
       credits: number;
       actionKey: string;
-      actionDescription?: string;
-      entityType?: string;
-      entityId?: string;
+      actionDescription?: string | undefined;
+      entityType?: string | undefined;
+      entityId?: string | undefined;
     }) => {
       if (!currentWorkspace || !user) throw new Error("Not authenticated");
 
@@ -72,7 +72,7 @@ export function useCredits(moduleId: string = "prospecting") {
         user_id: user.id,
         entity_type: entityType,
         entity_id: entityId,
-      });
+      } as never);
 
       if (error) throw error;
     },

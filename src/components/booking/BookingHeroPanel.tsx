@@ -7,9 +7,9 @@ interface Props {
   description: string;
   durationMinutes: number;
   brandColor: string;
-  hostAvatarUrl?: string | null;
-  hostName?: string | null;
-  className?: string;
+  hostAvatarUrl?: string | null | undefined;
+  hostName?: string | null | undefined;
+  className?: string | undefined;
 }
 
 export function BookingHeroPanel({ title, description, durationMinutes, brandColor, hostAvatarUrl, hostName, className }: Props) {

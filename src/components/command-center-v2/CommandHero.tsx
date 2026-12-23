@@ -40,7 +40,7 @@ export function CommandHero({ onSubmit, isLoading, onCommandSelect }: CommandHer
     <div className="space-y-6">
       {/* Input */}
       <div className="relative group">
-        <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/40 via-violet-500/40 to-primary/40 rounded-xl blur-sm opacity-50 group-focus-within:opacity-100 transition-opacity" />
+        <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/40 via-violet-500/40 to-primary/40 rounded-xl blur-xs opacity-50 group-focus-within:opacity-100 transition-opacity" />
         <div className="relative flex items-center gap-3 bg-background border border-border/50 rounded-xl px-4 py-3 shadow-lg">
           <Sparkles className="h-5 w-5 text-primary shrink-0" />
           <input
@@ -49,7 +49,7 @@ export function CommandHero({ onSubmit, isLoading, onCommandSelect }: CommandHer
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ex: Prepara-me para a reunião com a empresa X..."
-            className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground"
+            className="flex-1 bg-transparent outline-hidden text-sm text-foreground placeholder:text-muted-foreground"
             disabled={isLoading}
           />
           <button

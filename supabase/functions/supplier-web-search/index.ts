@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { logAIUsage } from "../_shared/ai-instrumentation.ts";
@@ -88,7 +89,7 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Firecrawl connector not configured" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const searchResponse = await fetch("https://api.firecrawl.dev/v1/search", {
+    const searchResponse = await firecrawlFetch("/search", {
       method: "POST",
       headers: { Authorization: `Bearer ${firecrawlKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({

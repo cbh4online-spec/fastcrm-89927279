@@ -63,10 +63,10 @@ interface CreateOpportunityDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Pré-associar a oportunidade a uma entidade */
   prefill?: {
-    entityType?: EntityKind;
-    entityId?: string;
-    entityName?: string;
-  };
+    entityType?: EntityKind | undefined;
+    entityId?: string | undefined;
+    entityName?: string | undefined;
+  } | undefined;
 }
 
 export function CreateOpportunityDialog({
@@ -87,8 +87,8 @@ export function CreateOpportunityDialog({
     kind: EntityKind;
     id: string;
     label: string;
-    sub?: string;
-    email?: string;
+    sub?: string | undefined;
+    email?: string | undefined;
   };
 
   const options = useMemo<Option[]>(() => {
@@ -240,7 +240,7 @@ export function CreateOpportunityDialog({
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
-                      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                      <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
                         <Command
                           filter={(value, search) => {
                             const v = value.toLowerCase();

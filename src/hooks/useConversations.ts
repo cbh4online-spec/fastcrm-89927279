@@ -3,9 +3,22 @@ import { useEffect } from "react";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { supabase } from "@/integrations/supabase/client";
+import { subscribeToConversations } from "@/lib/inbox/conversationsRealtime";
 import { Lead } from "./useLeads";
 
-export type ConversationChannel = "whatsapp" | "email" | "sms" | "webchat" | "instagram" | "facebook" | "messenger" | "live_chat" | "web_widget" | "phone" | "ghl" | "other";
+export type ConversationChannel =
+  | "whatsapp"
+  | "email"
+  | "sms"
+  | "webchat"
+  | "instagram"
+  | "facebook"
+  | "messenger"
+  | "live_chat"
+  | "web_widget"
+  | "phone"
+  | "ghl"
+  | "other";
 export type ConversationStatus = "open" | "closed" | "pending" | "archived";
 
 export interface ConversationContact {
@@ -14,6 +27,8 @@ export interface ConversationContact {
   email: string | null;
   phone: string | null;
   company: string | null;
+  /** Empresa a que o contacto está ligado (contacts.company_id); só vem na consulta de uma conversa. */
+  linked_company?: { id: string; name: string } | null | undefined;
 }
 
 export interface ConversationCompany {
@@ -27,6 +42,8 @@ export interface ConversationLead {
   email: string | null;
   phone: string | null;
   status: string;
+  /** Empresa escrita na ficha do lead; só vem na consulta de uma conversa. */
+  company_name?: string | null | undefined;
 }
 
 export interface ConversationOpportunity {
@@ -49,98 +66,91 @@ export interface Conversation {
   unread_count: number;
   last_message_at: string | null;
   last_message_preview: string | null;
+  /** Etiquetas da conversa escolhidas pela equipa. */
+  user_tags?: string[] | null | undefined;
+  /** Adiamento (ver src/lib/inbox/snooze.ts); só existem depois da migração 20261207130000. */
+  snoozed_until?: string | null | undefined;
+  snoozed_at?: string | null | undefined;
+  last_message_direction?: string | null | undefined;
   created_at: string;
   updated_at: string;
-  lead?: ConversationLead | null;
-  contact?: ConversationContact | null;
-  company?: ConversationCompany | null;
-  opportunities?: ConversationOpportunity[];
+  lead?: ConversationLead | null | undefined;
+  contact?: ConversationContact | null | undefined;
+  company?: ConversationCompany | null | undefined;
+  opportunities?: ConversationOpportunity[] | undefined;
   /** Resolved by phone normalization when conversation has no linked lead/contact/company */
-  resolved_contact?: {
-    type: "lead" | "contact" | "company";
-    id: string;
-    name: string;
-    matched_phone?: string | null;
-    /** True when multiple records share the same normalized phone — auto-link is skipped. */
-    ambiguous?: boolean;
-    candidates_count?: number;
-  } | null;
+  resolved_contact?:
+    | {
+        type: "lead" | "contact" | "company";
+        id: string;
+        name: string;
+        matched_phone?: string | null | undefined;
+        /** True when multiple records share the same normalized phone — auto-link is skipped. */
+        ambiguous?: boolean | undefined;
+        candidates_count?: number | undefined;
+      }
+    | null
+    | undefined;
   // AI Classification fields
-  ai_priority?: "high" | "medium" | "low" | null;
-  ai_intent?: "support" | "sales" | "question" | "follow_up" | "complaint" | "other" | null;
-  ai_sentiment?: "positive" | "neutral" | "negative" | null;
-  ai_classification_at?: string | null;
-  user_priority?: "high" | "medium" | "low" | null;
-  user_intent?: "support" | "sales" | "question" | "follow_up" | "complaint" | "other" | null;
-  classification_confirmed?: boolean;
-  classification_confirmed_at?: string | null;
-  classification_confirmed_by?: string | null;
+  ai_priority?: "high" | "medium" | "low" | null | undefined;
+  ai_intent?:
+    | "support"
+    | "sales"
+    | "question"
+    | "follow_up"
+    | "complaint"
+    | "other"
+    | null
+    | undefined;
+  ai_sentiment?: "positive" | "neutral" | "negative" | null | undefined;
+  ai_classification_at?: string | null | undefined;
+  user_priority?: "high" | "medium" | "low" | null | undefined;
+  user_intent?:
+    | "support"
+    | "sales"
+    | "question"
+    | "follow_up"
+    | "complaint"
+    | "other"
+    | null
+    | undefined;
+  classification_confirmed?: boolean | undefined;
+  classification_confirmed_at?: string | null | undefined;
+  classification_confirmed_by?: string | null | undefined;
 }
 
 export interface ConversationFilters {
-  status?: ConversationStatus;
-  channel?: ConversationChannel;
-  assigned_to?: string;
-  unread_only?: boolean;
-  lastMessageDirection?: "inbound" | "outbound";
+  status?: ConversationStatus | undefined;
+  channel?: ConversationChannel | undefined;
+  assigned_to?: string | undefined;
+  unread_only?: boolean | undefined;
+  lastMessageDirection?: "inbound" | "outbound" | undefined;
 }
 
-export function useConversations(filters?: ConversationFilters) {
+/** Primeiras conversas pedidas à parte, para a lista aparecer antes da leitura completa. */
+export const CONVERSATIONS_FIRST_PAGE = 40;
+
+export function useConversations(
+  filters?: ConversationFilters,
+  options?: { fastFirstPage?: boolean },
+) {
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
   const queryClient = useQueryClient();
 
-  // Realtime subscription for conversations table
+  // Tempo real: uma ligação por workspace, partilhada por todos os que usam este hook.
   useEffect(() => {
     if (!currentWorkspace?.id) return;
-
-    const channel = supabase
-      .channel(`conversations-realtime-${currentWorkspace.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'conversations',
-          filter: `workspace_id=eq.${currentWorkspace.id}`,
-        },
-        (payload) => {
-          queryClient.invalidateQueries({ queryKey: ['conversations'] });
-
-          // Emit kernel event for new/updated conversations
-          if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
-            const row = payload.new as any;
-            import('@/lib/kernelEmitter').then(({ emitKernelEvent }) => {
-              emitKernelEvent({
-                workspace_id: currentWorkspace!.id,
-                type: payload.eventType === 'INSERT' ? 'CONVERSATION.RECEIVED' : 'CONVERSATION.UPDATED',
-                entity_kind: 'conversation',
-                entity_id: row.id,
-                payload: { channel: row.channel, status: row.status, lead_id: row.lead_id },
-                source_module: 'comm-inbox',
-                idempotency_key: `conv-${row.id}-${payload.eventType}-${row.updated_at}`,
-              });
-            });
-          }
-        }
-      )
-      .subscribe((status) => {
-        console.log(`[Inbox Realtime] conversations subscription: ${status}`);
-      });
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return subscribeToConversations(currentWorkspace.id, queryClient);
   }, [currentWorkspace?.id, queryClient]);
 
-  return useQuery({
-    queryKey: ["conversations", currentWorkspace?.id, filters],
-    queryFn: async () => {
-      if (!currentWorkspace) return [];
+  const fetchList = async (firstPageOnly: boolean) => {
+    if (!currentWorkspace) return [];
 
-      let query = workspaceClient
-        .from("conversations")
-        .select(`
+    let query = workspaceClient
+      .from("conversations")
+      .select(
+        `
           *,
           lead:leads(id, name, email, phone, status),
           contact:contacts(id, name, email, phone, company),
@@ -149,122 +159,176 @@ export function useConversations(filters?: ConversationFilters) {
             resolved_type, resolved_entity_id, resolved_entity_name,
             matched_phone, ambiguous, candidates_count, resolved_at
           )
-        `)
-        .eq("workspace_id", currentWorkspace.id)
-        // Mais recentes primeiro: o limite de 1000 linhas não pode esconder conversas novas.
-        .order("last_message_at", { ascending: false, nullsFirst: false })
-        .order("conversation_priority_score", { ascending: false, nullsFirst: true });
-
-      if (filters?.status !== undefined) {
-        query = query.eq("status", filters.status);
-      }
-
-      if (filters?.channel) {
-        query = query.eq("channel", filters.channel);
-      }
-
-      if (filters?.assigned_to) {
-        query = query.eq("assigned_to", filters.assigned_to);
-      }
-
-      if (filters?.unread_only) {
-        query = query.gt("unread_count", 0);
-      }
-
-      if (filters?.lastMessageDirection) {
-        query = query.eq("last_message_direction", filters.lastMessageDirection);
-      }
-
-      const { data: convData, error: convError } = await query;
-      if (convError) throw convError;
-
-      // Get all lead IDs that have conversations
-      const leadIds = convData
-        ?.map(c => c.lead?.id)
-        .filter((id): id is string => !!id) || [];
-
-      // Fetch open opportunities for these leads
-      let opportunitiesMap: Record<string, ConversationOpportunity[]> = {};
-      if (leadIds.length > 0) {
-        const { data: oppsData } = await workspaceClient
-          .from("opportunities")
-          .select("id, title, status, value, lead_id")
-          .in("lead_id", leadIds)
-          .eq("status", "open");
-
-        if (oppsData) {
-          for (const opp of oppsData) {
-            if (!opp.lead_id) continue;
-            if (!opportunitiesMap[opp.lead_id]) {
-              opportunitiesMap[opp.lead_id] = [];
-            }
-            opportunitiesMap[opp.lead_id].push({
-              id: opp.id,
-              title: opp.title,
-              status: opp.status,
-              value: opp.value,
-            });
-          }
-        }
-      }
-
-      // Attach opportunities + map cached phone resolution → resolved_contact.
-      const conversationsWithOpps = (convData || []).map((conv: any) => {
-        const resRow = Array.isArray(conv.resolution) ? conv.resolution[0] : conv.resolution;
-        const resolved_contact = resRow
-          ? {
-              type: resRow.resolved_type as "lead" | "contact" | "company",
-              id: resRow.resolved_entity_id as string,
-              name: resRow.resolved_entity_name as string,
-              matched_phone: resRow.matched_phone as string | null,
-              ambiguous: !!resRow.ambiguous,
-              candidates_count: resRow.candidates_count as number,
-            }
-          : null;
-        const { resolution: _drop, ...rest } = conv;
-        return {
-          ...rest,
-          opportunities: conv.lead?.id ? opportunitiesMap[conv.lead.id] || [] : [],
-          resolved_contact,
-        };
+        `,
+      )
+      .eq("workspace_id", currentWorkspace.id)
+      // Mais recentes primeiro: o limite de 1000 linhas não pode esconder conversas novas.
+      .order("last_message_at", { ascending: false, nullsFirst: false })
+      .order("conversation_priority_score", {
+        ascending: false,
+        nullsFirst: true,
       });
 
-      // Trigger backend resolver (debounced, fire-and-forget) when there are
-      // unlinked phone-channel conversations missing a fresh cache entry.
-      const phoneChannels: ConversationChannel[] = ["whatsapp", "sms", "phone", "ghl"];
-      const needsResolution = conversationsWithOpps.some(
-        (c: any) =>
-          !c.lead?.id &&
-          !c.contact?.id &&
-          !c.company?.id &&
-          !c.resolved_contact &&
-          phoneChannels.includes(c.channel as ConversationChannel) &&
-          !!c.external_thread_id,
-      );
+    if (filters?.status !== undefined) {
+      query = query.eq("status", filters.status);
+    }
 
-      if (needsResolution) {
-        const wsId = currentWorkspace.id;
-        const dedupKey = `__inbox_resolve_${wsId}`;
-        const w = window as unknown as Record<string, number>;
-        const now = Date.now();
-        // Throttle: at most one call per 30s per workspace per page session.
-        if (!w[dedupKey] || now - w[dedupKey] > 30_000) {
-          w[dedupKey] = now;
-          void supabase.functions
-            .invoke("inbox-resolve-contacts", { body: { workspace_id: wsId } })
-            .then((res) => {
-              if (res?.data?.resolved > 0 || res?.data?.linked > 0) {
-                queryClient.invalidateQueries({ queryKey: ["conversations", wsId] });
-              }
-            })
-            .catch((e) => console.warn("[Inbox] resolve-contacts invoke failed", e));
+    if (filters?.channel) {
+      query = query.eq("channel", filters.channel);
+    }
+
+    if (filters?.assigned_to) {
+      query = query.eq("assigned_to", filters.assigned_to);
+    }
+
+    if (filters?.unread_only) {
+      query = query.gt("unread_count", 0);
+    }
+
+    if (filters?.lastMessageDirection) {
+      query = query.eq("last_message_direction", filters.lastMessageDirection);
+    }
+
+    if (firstPageOnly) query = query.limit(CONVERSATIONS_FIRST_PAGE);
+
+    const { data: convData, error: convError } = await query;
+    if (convError) throw convError;
+
+    // Get all lead IDs that have conversations
+    const leadIds =
+      convData?.map((c) => c.lead?.id).filter((id): id is string => !!id) || [];
+
+    // Fetch open opportunities for these leads
+    let opportunitiesMap: Record<string, ConversationOpportunity[]> = {};
+    // A primeira página não espera pelas oportunidades: a lista não as mostra e a leitura completa trá-las.
+    if (leadIds.length > 0 && !firstPageOnly) {
+      const { data: oppsData } = await workspaceClient
+        .from("opportunities")
+        .select("id, title, status, value, lead_id")
+        .in("lead_id", leadIds)
+        .eq("status", "open");
+
+      if (oppsData) {
+        for (const opp of oppsData) {
+          if (!opp.lead_id) continue;
+          if (!opportunitiesMap[opp.lead_id]) {
+            opportunitiesMap[opp.lead_id] = [];
+          }
+          opportunitiesMap[opp.lead_id]!.push({
+            id: opp.id,
+            title: opp.title,
+            status: opp.status,
+            value: opp.value,
+          });
         }
       }
+    }
 
-      return conversationsWithOpps as Conversation[];
-    },
+    // Attach opportunities + map cached phone resolution → resolved_contact.
+    const conversationsWithOpps = (convData || []).map((conv: any) => {
+      const resRow = Array.isArray(conv.resolution)
+        ? conv.resolution[0]
+        : conv.resolution;
+      const resolved_contact = resRow
+        ? {
+            type: resRow.resolved_type as "lead" | "contact" | "company",
+            id: resRow.resolved_entity_id as string,
+            name: resRow.resolved_entity_name as string,
+            matched_phone: resRow.matched_phone as string | null,
+            ambiguous: !!resRow.ambiguous,
+            candidates_count: resRow.candidates_count as number,
+          }
+        : null;
+      const { resolution: _drop, ...rest } = conv;
+      return {
+        ...rest,
+        opportunities: conv.lead?.id
+          ? opportunitiesMap[conv.lead.id] || []
+          : [],
+        resolved_contact,
+      };
+    });
+
+    // Trigger backend resolver (debounced, fire-and-forget) when there are
+    // unlinked phone-channel conversations missing a fresh cache entry.
+    const phoneChannels: ConversationChannel[] = [
+      "whatsapp",
+      "sms",
+      "phone",
+      "ghl",
+    ];
+    const needsResolution = conversationsWithOpps.some(
+      (c: any) =>
+        !c.lead?.id &&
+        !c.contact?.id &&
+        !c.company?.id &&
+        !c.resolved_contact &&
+        phoneChannels.includes(c.channel as ConversationChannel) &&
+        !!c.external_thread_id,
+    );
+
+    // A primeira página não dispara o resolvedor: a leitura completa decide com tudo carregado.
+    if (needsResolution && !firstPageOnly) {
+      const wsId = currentWorkspace.id;
+      const dedupKey = `__inbox_resolve_${wsId}`;
+      const w = window as unknown as Record<string, number>;
+      const now = Date.now();
+      // Throttle: at most one call per 30s per workspace per page session.
+      if (!w[dedupKey] || now - w[dedupKey] > 30_000) {
+        w[dedupKey] = now;
+        void supabase.functions
+          .invoke("inbox-resolve-contacts", { body: { workspace_id: wsId } })
+          .then((res) => {
+            if (res?.data?.resolved > 0 || res?.data?.linked > 0) {
+              queryClient.invalidateQueries({
+                queryKey: ["conversations", wsId],
+              });
+            }
+          })
+          .catch((e) =>
+            console.warn("[Inbox] resolve-contacts invoke failed", e),
+          );
+      }
+    }
+
+    return conversationsWithOpps as Conversation[];
+  };
+
+  const fullQuery = useQuery({
+    queryKey: ["conversations", currentWorkspace?.id, filters],
+    queryFn: () => fetchList(false),
     enabled: !!currentWorkspace,
   });
+
+  // Leitura pequena e rápida, só enquanto a completa ainda não chegou. A chave fica fora de
+  // ["conversations", …] para as atualizações em tempo real não a repetirem.
+  const firstPageQuery = useQuery({
+    queryKey: ["conversations-first-page", currentWorkspace?.id, filters],
+    queryFn: () => fetchList(true),
+    enabled:
+      !!currentWorkspace &&
+      !!options?.fastFirstPage &&
+      fullQuery.data === undefined &&
+      !fullQuery.isError,
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+  });
+
+  const isPartial =
+    !!options?.fastFirstPage &&
+    fullQuery.data === undefined &&
+    firstPageQuery.data !== undefined;
+  return {
+    data: isPartial ? firstPageQuery.data : fullQuery.data,
+    isLoading: fullQuery.isLoading && !isPartial,
+    /** Verdadeiro enquanto só as primeiras conversas chegaram. */
+    isPartial,
+    error: fullQuery.error,
+    isError: fullQuery.isError,
+    isFetching: fullQuery.isFetching,
+    refetch: fullQuery.refetch,
+  };
 }
 
 export function useConversation(id: string | undefined) {
@@ -278,12 +342,14 @@ export function useConversation(id: string | undefined) {
 
       const { data, error } = await workspaceClient
         .from("conversations")
-        .select(`
+        .select(
+          `
           *,
-          lead:leads(id, name, email, phone, status),
-          contact:contacts(id, name, email, phone, company),
+          lead:leads(id, name, email, phone, status, company_name),
+          contact:contacts(id, name, email, phone, company, linked_company:companies!company_id(id, name)),
           company:companies(id, name)
-        `)
+        `,
+        )
         .eq("id", id)
         .eq("workspace_id", currentWorkspace.id)
         .maybeSingle();
@@ -295,13 +361,58 @@ export function useConversation(id: string | undefined) {
   });
 }
 
+/** Liga uma conversa a um lead ou contacto, para a ficha poder ser aberta a partir da caixa de entrada. */
+export function useLinkConversationLead() {
+  const queryClient = useQueryClient();
+  const { currentWorkspace } = useWorkspace();
+  const { workspaceClient } = useWorkspaceInstance();
+
+  return useMutation({
+    mutationFn: async ({
+      conversationId,
+      leadId,
+      contactId,
+    }: {
+      conversationId: string;
+      leadId?: string | undefined;
+      contactId?: string | undefined;
+    }) => {
+      if (!leadId && !contactId) throw new Error("Falta a ficha a ligar");
+      const { error } = await workspaceClient
+        .from("conversations")
+        .update(
+          (leadId ? { lead_id: leadId } : { contact_id: contactId }) as never,
+        )
+        .eq("id", conversationId);
+      if (error) throw error;
+      return conversationId;
+    },
+    onSuccess: (conversationId) => {
+      queryClient.invalidateQueries({
+        queryKey: ["conversations", currentWorkspace?.id],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["conversation", conversationId],
+      });
+    },
+  });
+}
+
 export function useAssignConversation() {
   const queryClient = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
 
   return useMutation({
-    mutationFn: async ({ conversationId, assignTo, previousAssignedTo }: { conversationId: string; assignTo: string | null; previousAssignedTo?: string | null }) => {
+    mutationFn: async ({
+      conversationId,
+      assignTo,
+      previousAssignedTo,
+    }: {
+      conversationId: string;
+      assignTo: string | null;
+      previousAssignedTo?: string | null | undefined;
+    }) => {
       const { data, error } = await workspaceClient
         .from("conversations")
         .update({ assigned_to: assignTo })
@@ -313,25 +424,29 @@ export function useAssignConversation() {
       return { conversation: data as Conversation, previousAssignedTo };
     },
     onSuccess: ({ conversation, previousAssignedTo }) => {
-      queryClient.invalidateQueries({ queryKey: ["conversations", currentWorkspace?.id] });
-      queryClient.invalidateQueries({ queryKey: ["conversation", conversation.id] });
+      queryClient.invalidateQueries({
+        queryKey: ["conversations", currentWorkspace?.id],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["conversation", conversation.id],
+      });
 
       // Emit CONVERSATION.ASSIGNED kernel event
       if (currentWorkspace?.id) {
-        import('@/lib/kernelEmitter').then(({ emitKernelEvent }) => {
-          import('@/lib/requestId').then(({ generateRequestId }) => {
+        import("@/lib/kernelEmitter").then(({ emitKernelEvent }) => {
+          import("@/lib/requestId").then(({ generateRequestId }) => {
             emitKernelEvent({
               workspace_id: currentWorkspace.id,
-              type: 'CONVERSATION.ASSIGNED',
-              entity_kind: 'conversation',
+              type: "CONVERSATION.ASSIGNED",
+              entity_kind: "conversation",
               entity_id: conversation.id,
-              actor_type: 'user',
+              actor_type: "user",
               payload: {
                 assigned_to: conversation.assigned_to,
                 previous_assigned_to: previousAssignedTo ?? null,
                 channel: conversation.channel,
               },
-              source_module: 'comm-inbox',
+              source_module: "comm-inbox",
               correlation_id: generateRequestId(),
             });
           });
@@ -347,7 +462,15 @@ export function useUpdateConversationStatus() {
   const { workspaceClient } = useWorkspaceInstance();
 
   return useMutation({
-    mutationFn: async ({ conversationId, status, previousStatus }: { conversationId: string; status: ConversationStatus; previousStatus?: ConversationStatus }) => {
+    mutationFn: async ({
+      conversationId,
+      status,
+      previousStatus,
+    }: {
+      conversationId: string;
+      status: ConversationStatus;
+      previousStatus?: ConversationStatus | undefined;
+    }) => {
       const { data, error } = await workspaceClient
         .from("conversations")
         .update({ status })
@@ -359,25 +482,29 @@ export function useUpdateConversationStatus() {
       return { conversation: data as Conversation, previousStatus };
     },
     onSuccess: ({ conversation, previousStatus }) => {
-      queryClient.invalidateQueries({ queryKey: ["conversations", currentWorkspace?.id] });
-      queryClient.invalidateQueries({ queryKey: ["conversation", conversation.id] });
+      queryClient.invalidateQueries({
+        queryKey: ["conversations", currentWorkspace?.id],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["conversation", conversation.id],
+      });
 
       // Emit CONVERSATION.STATUS_CHANGED kernel event
       if (currentWorkspace?.id) {
-        import('@/lib/kernelEmitter').then(({ emitKernelEvent }) => {
-          import('@/lib/requestId').then(({ generateRequestId }) => {
+        import("@/lib/kernelEmitter").then(({ emitKernelEvent }) => {
+          import("@/lib/requestId").then(({ generateRequestId }) => {
             emitKernelEvent({
               workspace_id: currentWorkspace.id,
-              type: 'CONVERSATION.STATUS_CHANGED',
-              entity_kind: 'conversation',
+              type: "CONVERSATION.STATUS_CHANGED",
+              entity_kind: "conversation",
               entity_id: conversation.id,
-              actor_type: 'user',
+              actor_type: "user",
               payload: {
                 status: conversation.status,
                 previous_status: previousStatus ?? null,
                 channel: conversation.channel,
               },
-              source_module: 'comm-inbox',
+              source_module: "comm-inbox",
               correlation_id: generateRequestId(),
             });
           });
@@ -405,7 +532,9 @@ export function useMarkConversationRead() {
       return data as Conversation;
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["conversations", currentWorkspace?.id] });
+      queryClient.invalidateQueries({
+        queryKey: ["conversations", currentWorkspace?.id],
+      });
       queryClient.invalidateQueries({ queryKey: ["conversation", data.id] });
     },
   });
@@ -436,7 +565,9 @@ export function useDeleteConversations() {
       return conversationIds;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["conversations", currentWorkspace?.id] });
+      queryClient.invalidateQueries({
+        queryKey: ["conversations", currentWorkspace?.id],
+      });
     },
   });
 }
@@ -448,7 +579,13 @@ export function useLinkConversationToContact() {
   const { workspaceClient } = useWorkspaceInstance();
 
   return useMutation({
-    mutationFn: async ({ conversationId, contactId }: { conversationId: string; contactId: string | null }) => {
+    mutationFn: async ({
+      conversationId,
+      contactId,
+    }: {
+      conversationId: string;
+      contactId: string | null;
+    }) => {
       const { data, error } = await workspaceClient
         .from("conversations")
         .update({ contact_id: contactId })
@@ -460,7 +597,9 @@ export function useLinkConversationToContact() {
       return data as Conversation;
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["conversations", currentWorkspace?.id] });
+      queryClient.invalidateQueries({
+        queryKey: ["conversations", currentWorkspace?.id],
+      });
       queryClient.invalidateQueries({ queryKey: ["conversation", data.id] });
     },
   });
@@ -473,7 +612,13 @@ export function useLinkConversationToCompany() {
   const { workspaceClient } = useWorkspaceInstance();
 
   return useMutation({
-    mutationFn: async ({ conversationId, companyId }: { conversationId: string; companyId: string | null }) => {
+    mutationFn: async ({
+      conversationId,
+      companyId,
+    }: {
+      conversationId: string;
+      companyId: string | null;
+    }) => {
       const { data, error } = await workspaceClient
         .from("conversations")
         .update({ company_id: companyId })
@@ -485,7 +630,9 @@ export function useLinkConversationToCompany() {
       return data as Conversation;
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["conversations", currentWorkspace?.id] });
+      queryClient.invalidateQueries({
+        queryKey: ["conversations", currentWorkspace?.id],
+      });
       queryClient.invalidateQueries({ queryKey: ["conversation", data.id] });
     },
   });
@@ -498,22 +645,30 @@ export function useUpdateConversationPriority() {
   const { workspaceClient } = useWorkspaceInstance();
 
   return useMutation({
-    mutationFn: async ({ 
-      conversationId, 
+    mutationFn: async ({
+      conversationId,
       priority,
       intent,
-    }: { 
-      conversationId: string; 
-      priority?: "high" | "medium" | "low" | null;
-      intent?: "support" | "sales" | "question" | "follow_up" | "complaint" | "other" | null;
+    }: {
+      conversationId: string;
+      priority?: "high" | "medium" | "low" | null | undefined;
+      intent?:
+        | "support"
+        | "sales"
+        | "question"
+        | "follow_up"
+        | "complaint"
+        | "other"
+        | null
+        | undefined;
     }) => {
       const updates: Record<string, unknown> = {};
-      if (priority !== undefined) updates.user_priority = priority;
-      if (intent !== undefined) updates.user_intent = intent;
+      if (priority !== undefined) updates["user_priority"] = priority;
+      if (intent !== undefined) updates["user_intent"] = intent;
 
       const { data, error } = await workspaceClient
         .from("conversations")
-        .update(updates)
+        .update(updates as never)
         .eq("id", conversationId)
         .select()
         .single();
@@ -522,7 +677,9 @@ export function useUpdateConversationPriority() {
       return data as Conversation;
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["conversations", currentWorkspace?.id] });
+      queryClient.invalidateQueries({
+        queryKey: ["conversations", currentWorkspace?.id],
+      });
       queryClient.invalidateQueries({ queryKey: ["conversation", data.id] });
     },
   });

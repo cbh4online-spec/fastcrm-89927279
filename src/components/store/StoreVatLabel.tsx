@@ -1,9 +1,9 @@
 import { useStoreVat } from "@/contexts/StoreVatContext";
 
 interface StoreVatLabelProps {
-  pricesIncludeVat?: boolean;
-  vatRate?: number;
-  className?: string;
+  pricesIncludeVat?: boolean | undefined;
+  vatRate?: number | undefined;
+  className?: string | undefined;
 }
 
 export function StoreVatLabel({ pricesIncludeVat, vatRate, className }: StoreVatLabelProps) {

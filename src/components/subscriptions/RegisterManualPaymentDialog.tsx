@@ -43,7 +43,7 @@ interface RegisterManualPaymentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   subscription: Subscription;
-  onSuccess?: () => void;
+  onSuccess?: (() => void) | undefined;
 }
 
 export function RegisterManualPaymentDialog({

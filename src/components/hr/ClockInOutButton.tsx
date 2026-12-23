@@ -134,7 +134,7 @@ export function ClockInOutButton() {
 
   if (!empLoading && !hasEmployee) {
     return (
-      <div className="flex items-center gap-3 p-5 rounded-xl border bg-card shadow-sm">
+      <div className="flex items-center gap-3 p-5 rounded-xl border bg-card shadow-xs">
         <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
         <p className="text-sm text-muted-foreground">
           O seu perfil de colaborador ainda não está configurado. Contacte o administrador de RH.
@@ -144,7 +144,7 @@ export function ClockInOutButton() {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-5 rounded-xl border bg-card shadow-sm">
+    <div className="flex flex-col gap-4 p-5 rounded-xl border bg-card shadow-xs">
       <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
         <div className="flex flex-col items-center sm:items-start gap-1 min-w-0">
           <p className="text-3xl font-bold tabular-nums tracking-tight text-foreground">
@@ -243,7 +243,7 @@ export function ClockInOutButton() {
         <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-border/50">
           <span className="text-xs text-muted-foreground font-medium">Hoje:</span>
           {completedSessions.map((s) => (
-            <div key={s.id} className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
+            <div key={s.id} className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded-xs">
               <span className="font-medium">{SESSION_TYPE_LABELS[s.session_type] || s.session_type}</span>
               <span>
                 {s.clock_in_at ? format(new Date(s.clock_in_at), "HH:mm") : "—"}

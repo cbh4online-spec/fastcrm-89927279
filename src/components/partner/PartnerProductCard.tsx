@@ -18,7 +18,7 @@ interface PartnerProductCardProps {
     product: PartnerCatalogProduct;
     variant: PartnerCatalogVariant | null;
   }) => void;
-  onOpenDetails?: (product: PartnerCatalogProduct, variantId: string | null) => void;
+  onOpenDetails?: ((product: PartnerCatalogProduct, variantId: string | null) => void) | undefined;
 }
 
 const VARIANT_STORAGE_PREFIX = "partner-variant-";
@@ -48,7 +48,7 @@ export function PartnerProductCard({
         return stored;
       }
     }
-    return product.variants[0].id;
+    return product.variants[0]!.id;
   });
 
   // Persiste a escolha do utilizador.
@@ -58,10 +58,10 @@ export function PartnerProductCard({
     }
   }, [selectedVariantId, storageKey]);
 
-  const selectedVariant = useMemo<PartnerCatalogVariant | null>(() => {
+  const selectedVariant = useMemo<PartnerCatalogVariant | null>((() => {
     if (!hasVariants) return null;
     return product.variants.find((v) => v.id === selectedVariantId) ?? product.variants[0];
-  }, [hasVariants, product.variants, selectedVariantId]);
+  }) as never, [hasVariants, product.variants, selectedVariantId]);
 
   // Resolve campos efectivos consoante variante seleccionada (ou produto base).
   const effective = useMemo(() => {
@@ -121,7 +121,7 @@ export function PartnerProductCard({
           {hasVariants && (
             <Badge
               variant="secondary"
-              className="absolute top-2 right-2 gap-1 backdrop-blur bg-background/80"
+              className="absolute top-2 right-2 gap-1 backdrop-blur-sm bg-background/80"
             >
               <Layers className="h-3 w-3" />
               {product.variants.length}
@@ -130,7 +130,7 @@ export function PartnerProductCard({
           {isOutOfStock && (
             <Badge
               variant="destructive"
-              className="absolute bottom-2 left-2 backdrop-blur"
+              className="absolute bottom-2 left-2 backdrop-blur-sm"
             >
               Esgotado
             </Badge>

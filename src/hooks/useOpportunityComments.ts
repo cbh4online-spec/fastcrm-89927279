@@ -17,7 +17,7 @@ export interface OpportunityComment {
   profile?: {
     full_name: string | null;
     avatar_url: string | null;
-  } | null;
+  } | null | undefined;
 }
 
 export function useOpportunityComments(opportunityId: string | undefined) {
@@ -98,8 +98,8 @@ export function useAddComment() {
     }: {
       opportunityId: string;
       content: string;
-      parentId?: string | null;
-      mentions?: string[];
+      parentId?: string | null | undefined;
+      mentions?: string[] | undefined;
     }) => {
       if (!user || !currentWorkspace) throw new Error("Not authenticated");
 

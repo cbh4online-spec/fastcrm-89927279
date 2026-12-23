@@ -23,7 +23,7 @@ interface UseCannedShortcutOptions {
   /** Callback recebe o conteúdo já expandido com variáveis. */
   onSelect: (expandedContent: string, snippet: InboxSnippet) => void;
   /** Contexto para expansão de variáveis ({{nome}}, etc.). Opcional. */
-  variableContext?: SnippetVariableContext;
+  variableContext?: SnippetVariableContext | undefined;
 }
 
 export function useCannedShortcut({
@@ -112,7 +112,7 @@ export function useCannedShortcut({
       }
       if (e.key === "Enter" || e.key === "Tab") {
         e.preventDefault();
-        handleSelect(filtered[selectedIndex]);
+        handleSelect(filtered[selectedIndex]!);
         return true;
       }
       if (e.key === "Escape") {

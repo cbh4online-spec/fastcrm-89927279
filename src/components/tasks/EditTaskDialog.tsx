@@ -8,19 +8,25 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { CalendarIcon, Trash2, UserCircle } from "lucide-react";
+import { CalendarIcon, CircleStop, Trash2, UserCircle } from "lucide-react";
+import { TaskSequenceBadge } from "./TaskSequenceBadge";
+import { SequenceTaskMessage } from "./SequenceTaskMessage";
+import { StopTaskSequenceDialog, type StopSequenceTarget } from "./StopTaskSequenceDialog";
+import { useTaskSequencesData } from "@/hooks/useTaskSequences";
+import { isRunningSequenceTask } from "@/lib/tasks/taskSequence";
 import { format, addDays } from "date-fns";
 import { pt } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { Task } from "@/hooks/useTasks";
 import { TaskPriority, TASK_PRIORITY_LABELS, TASK_PRIORITY_COLORS } from "@/types/taskTemplate";
+import { normalizeTaskPriority } from "@/lib/tasks/taskPriority";
 import { useWorkspaceMembers } from "@/hooks/useWorkspaceMembers";
 
 interface EditTaskDialogProps {
   task: Task | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (id: string, updates: { title?: string; due_at?: string | null; assigned_to?: string | null }) => void;
+  onSave: (id: string, updates: { title?: string | undefined; due_at?: string | null | undefined; assigned_to?: string | null | undefined; priority?: TaskPriority | undefined }) => void;
   onDelete: (id: string) => void;
 }
 
@@ -30,12 +36,15 @@ export function EditTaskDialog({ task, open, onOpenChange, onSave, onDelete }: E
   const [priority, setPriority] = useState<TaskPriority>("medium");
   const [assignedTo, setAssignedTo] = useState<string | null>(null);
   const { data: members } = useWorkspaceMembers();
+  const { data: sequencesData } = useTaskSequencesData();
+  const [stopTarget, setStopTarget] = useState<StopSequenceTarget | null>(null);
 
   useEffect(() => {
     if (task) {
       setTitle(task.title);
       setDueDate(task.due_at ? new Date(task.due_at) : undefined);
       setAssignedTo((task as any).assigned_to ?? null);
+      setPriority(normalizeTaskPriority(task.priority));
     }
   }, [task]);
 
@@ -46,6 +55,7 @@ export function EditTaskDialog({ task, open, onOpenChange, onSave, onDelete }: E
       title: title.trim() || task.title,
       due_at: dueDate?.toISOString() ?? null,
       assigned_to: assignedTo,
+      priority,
     });
     onOpenChange(false);
   };
@@ -59,12 +69,18 @@ export function EditTaskDialog({ task, open, onOpenChange, onSave, onDelete }: E
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>Editar Tarefa</DialogTitle>
+          {task.sequence_id && (
+            <div className="flex min-w-0 pt-1">
+              <TaskSequenceBadge task={task} />
+            </div>
+          )}
         </DialogHeader>
 
         <div className="space-y-4 py-3">
+          <SequenceTaskMessage key={task.id} task={task} onCompleted={() => onOpenChange(false)} />
           <div className="space-y-2">
             <Label>Título</Label>
             <Input value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -155,12 +171,25 @@ export function EditTaskDialog({ task, open, onOpenChange, onSave, onDelete }: E
           <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-500/10 gap-1" onClick={() => { onDelete(task.id); onOpenChange(false); }}>
             <Trash2 className="w-4 h-4" /> Eliminar
           </Button>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {isRunningSequenceTask(task) && sequencesData?.sequences.some((s) => s.id === task.sequence_id) && (
+              <Button
+                variant="secondary"
+                className="gap-1"
+                onClick={() => {
+                  const name = sequencesData.sequences.find((s) => s.id === task.sequence_id)?.name ?? "";
+                  setStopTarget({ relatedType: task.related_type, relatedId: task.related_id, sequenceId: task.sequence_id as string, sequenceName: name });
+                }}
+              >
+                <CircleStop className="h-4 w-4" /> Parar sequência
+              </Button>
+            )}
             <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
             <Button onClick={handleSave} disabled={!title.trim()}>Guardar</Button>
           </div>
         </DialogFooter>
       </DialogContent>
+      <StopTaskSequenceDialog target={stopTarget} onOpenChange={(open) => { if (!open) setStopTarget(null); }} onStopped={() => onOpenChange(false)} />
     </Dialog>
   );
 }

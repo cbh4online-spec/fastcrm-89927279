@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useObjectRecords, useCreateObjectRecord, useDeleteObjectRecord, ObjectRecord } from "@/hooks/useCustomObjects";
 import { useCoreObjectFields, CoreObjectView } from "@/hooks/useCoreObjectFields";
 import { DynamicRecordTable } from "./DynamicRecordTable";
@@ -27,8 +27,8 @@ interface Props {
   objectId: string;
   objectSlug: string;
   objectName: string;
-  objectIcon?: string;
-  objectColor?: string;
+  objectIcon?: string | undefined;
+  objectColor?: string | undefined;
 }
 
 const PAGE_SIZE = 25;
@@ -164,7 +164,7 @@ export function AttioObjectListView({ objectId, objectSlug, objectName }: Props)
   const selectedRecordsForTasks = useMemo(() => {
     return filteredRecords
       .filter((r) => selectedIds.has(r.id))
-      .map((r) => ({ id: r.id, name: String((r.data as Record<string, unknown>).name || r.id) }));
+      .map((r) => ({ id: r.id, name: String((r.data as Record<string, unknown>)["name"] || r.id) }));
   }, [filteredRecords, selectedIds]);
 
   // Filterable fields for the builder

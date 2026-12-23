@@ -70,10 +70,10 @@ export function useAccountBriefSegments() {
   });
 
   const updateSegment = useMutation({
-    mutationFn: async ({ id, name, filterJson }: { id: string; name?: string; filterJson?: Record<string, unknown> }) => {
+    mutationFn: async ({ id, name, filterJson }: { id: string; name?: string | undefined; filterJson?: Record<string, unknown> | undefined }) => {
       const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
-      if (name) updates.name = name;
-      if (filterJson) updates.filter_json = filterJson;
+      if (name) updates["name"] = name;
+      if (filterJson) updates["filter_json"] = filterJson;
       const { error } = await (supabase
         .from("account_brief_segments" as any)
         .update(updates)

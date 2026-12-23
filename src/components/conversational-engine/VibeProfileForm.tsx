@@ -28,7 +28,7 @@ import {
 } from "@/types/conversational-engine";
 
 interface VibeProfileFormProps {
-  profile?: VibeProfile | null;
+  profile?: VibeProfile | null | undefined;
   onSave: (data: Partial<VibeProfile>) => void;
   onCancel: () => void;
 }
@@ -241,7 +241,7 @@ export function VibeProfileForm({ profile, onSave, onCancel }: VibeProfileFormPr
             <Label>Máximo de Frases: {formData.max_sentences_per_response}</Label>
             <Slider
               value={[formData.max_sentences_per_response || 3]}
-              onValueChange={([v]) => updateField("max_sentences_per_response", v)}
+              onValueChange={([v]) => updateField("max_sentences_per_response", v!)}
               min={1}
               max={10}
               step={1}

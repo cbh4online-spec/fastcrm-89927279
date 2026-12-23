@@ -19,7 +19,7 @@ import { useCreateVertical, useUpdateVertical, Vertical } from "@/hooks/useVerti
 interface TagInputProps {
   value: string[];
   onChange: (v: string[]) => void;
-  placeholder?: string;
+  placeholder?: string | undefined;
 }
 
 function TagInput({ value, onChange, placeholder }: TagInputProps) {
@@ -120,25 +120,25 @@ function IconPicker({ value, onChange }: { value: string; onChange: (v: string) 
 export interface VerticalFormData {
   name: string;
   slug: string;
-  description?: string;
-  color_theme?: string;
-  icon?: string;
-  target_audience?: string;
-  keywords?: string[];
-  pain_points?: string[];
-  value_proposition?: string;
-  avg_ticket?: number;
-  market_size?: string;
-  priority?: number;
-  default_cta?: string;
-  notes?: string;
-  status?: string;
+  description?: string | undefined;
+  color_theme?: string | undefined;
+  icon?: string | undefined;
+  target_audience?: string | undefined;
+  keywords?: string[] | undefined;
+  pain_points?: string[] | undefined;
+  value_proposition?: string | undefined;
+  avg_ticket?: number | undefined;
+  market_size?: string | undefined;
+  priority?: number | undefined;
+  default_cta?: string | undefined;
+  notes?: string | undefined;
+  status?: string | undefined;
 }
 
 interface CreateVerticalDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  editingVertical?: Vertical | null;
+  editingVertical?: Vertical | null | undefined;
 }
 
 export function CreateVerticalDialog({ open, onOpenChange, editingVertical }: CreateVerticalDialogProps) {
@@ -281,7 +281,7 @@ export function CreateVerticalDialog({ open, onOpenChange, editingVertical }: Cr
                     type="color"
                     value={form.color_theme}
                     onChange={(e) => set("color_theme", e.target.value)}
-                    className="w-10 h-10 rounded cursor-pointer border-0"
+                    className="w-10 h-10 rounded-xs cursor-pointer border-0"
                   />
                   <Input
                     value={form.color_theme}

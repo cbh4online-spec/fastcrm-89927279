@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -159,7 +160,7 @@ Deno.serve(async (req) => {
 });
 
 async function normalizeLeadFields(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient<any, any, any, any, any>,
   workspaceId: string,
   formId: string | null,
   leadData: any
@@ -238,7 +239,7 @@ function generateDedupeKey(normalized: Record<string, string>): string {
 }
 
 async function deduplicateAndCreateContact(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient<any, any, any, any, any>,
   workspaceId: string,
   normalized: Record<string, string>,
   lead: any
@@ -306,7 +307,7 @@ async function deduplicateAndCreateContact(
 }
 
 async function createOpportunity(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient<any, any, any, any, any>,
   workspaceId: string,
   contactId: string,
   normalized: Record<string, string>,

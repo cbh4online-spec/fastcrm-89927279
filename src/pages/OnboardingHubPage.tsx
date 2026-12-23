@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -32,7 +32,7 @@ export default function OnboardingHubPage() {
     const groups: Record<string, typeof goals> = {};
     for (const g of goals) {
       if (!groups[g.category]) groups[g.category] = [];
-      groups[g.category].push(g);
+      groups[g.category]!.push(g);
     }
     return groups;
   }, [goals]);
@@ -69,8 +69,8 @@ export default function OnboardingHubPage() {
         {(Object.keys(goalsByCategory) as ActivationCategory[]).map((cat) => {
           const list = goalsByCategory[cat];
           const Icon = CATEGORY_ICONS[cat];
-          const catDone = list.filter((g) => completedSet.has(g.goal_key)).length;
-          const catPct = list.length ? (catDone / list.length) * 100 : 0;
+          const catDone = list!.filter((g) => completedSet.has(g.goal_key)).length;
+          const catPct = list!.length ? (catDone / list!.length) * 100 : 0;
           return (
             <Card key={cat}>
               <CardHeader>
@@ -81,7 +81,7 @@ export default function OnboardingHubPage() {
                     </div>
                     <div>
                       <CardTitle className="text-base">{CATEGORY_LABELS[cat]}</CardTitle>
-                      <CardDescription>{catDone}/{list.length} concluídas</CardDescription>
+                      <CardDescription>{catDone}/{list!.length} concluídas</CardDescription>
                     </div>
                   </div>
                   <Badge variant={catPct === 100 ? "default" : "outline"}>{Math.round(catPct)}%</Badge>
@@ -89,7 +89,7 @@ export default function OnboardingHubPage() {
                 <Progress value={catPct} className="h-1.5 mt-2" />
               </CardHeader>
               <CardContent className="space-y-2">
-                {list.map((g) => {
+                {list!.map((g) => {
                   const isDone = completedSet.has(g.goal_key);
                   return (
                     <button

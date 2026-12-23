@@ -3,11 +3,11 @@
  *
  * Canais suportados:
  *  - "pro"   → motor FastCRM WhatsApp Pro (edge function `whatsapp-pro-send`)
- *  - "ghl"   → GoHighLevel (edge function `ghl-send-message`, requer conversa existente)
  *  - "link"  → deep link wa.me (envio assistido, sem confirmação de entrega)
  *
  * Todos os envios ficam registados na timeline (`entity_activities`) da entidade.
  */
+import { throwIfSendRefused } from "@/lib/whatsapp/sendControlRefusal";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -15,7 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { normalizeWhatsAppNumber, type WhatsAppCallEntityType } from "@/hooks/useWhatsAppCall";
 
-export type WhatsAppSendChannel = "pro" | "ghl" | "link";
+export type WhatsAppSendChannel = "pro" | "link";
 
 export const WHATSAPP_MESSAGE_MAX_LENGTH = 4000;
 
@@ -28,7 +28,7 @@ const entityColumn: Record<WhatsAppCallEntityType, "contact_id" | "lead_id" | "c
 /** Aplica variáveis simples ({{nome}}, {{empresa}}, {{primeiro_nome}}) a um template. */
 export function applyTemplateVariables(
   content: string,
-  vars: { name?: string | null; company?: string | null },
+  vars: { name?: string | null | undefined; company?: string | null | undefined },
 ): string {
   const name = (vars.name ?? "").trim();
   const first = name.split(/\s+/)[0] ?? "";
@@ -40,7 +40,7 @@ export function applyTemplateVariables(
 }
 
 /**
- * Conversa WhatsApp existente para a entidade (necessária para enviar via GHL).
+ * Conversa WhatsApp existente para a entidade.
  */
 export function useEntityWhatsAppConversation(
   entityType: WhatsAppCallEntityType,
@@ -82,43 +82,102 @@ export function useEntityWhatsAppConversation(
   });
 }
 
-/** Canal WhatsApp GHL activo no workspace actual. */
-export function useGHLWhatsAppAvailable() {
-  const { currentWorkspace } = useWorkspace();
-  return useQuery({
-    queryKey: ["ghl-whatsapp-active", currentWorkspace?.id],
-    enabled: !!currentWorkspace?.id,
-    queryFn: async () => {
-      const { count, error } = await supabase
-        .from("workspace_ghl_social_channels")
-        .select("id", { count: "exact", head: true })
-        .eq("workspace_id", currentWorkspace!.id)
-        .eq("channel_type", "whatsapp")
-        .eq("is_active", true);
-      if (error) throw error;
-      return (count ?? 0) > 0;
-    },
-  });
-}
-
-interface SendInput {
+export interface SendInput {
   channel: WhatsAppSendChannel;
   message: string;
   phone: string;
   entityType: WhatsAppCallEntityType;
   entityId: string;
-  entityName?: string | null;
-  conversationId?: string | null;
-  templateName?: string | null;
+  entityName?: string | null | undefined;
+  conversationId?: string | null | undefined;
+  templateName?: string | null | undefined;
+  /** messageId da Z-API da mensagem a citar (só canal `pro`). */
+  replyToMessageId?: string | null | undefined;
 }
 
 const channelLabel: Record<WhatsAppSendChannel, string> = {
   pro: "FastCRM WhatsApp",
-  ghl: "WhatsApp (GHL)",
   link: "WhatsApp (envio assistido)",
 };
 
-/** Envia (ou regista) a mensagem e escreve na atividade da ficha. */
+/**
+ * Envia (ou regista) a mensagem e escreve na atividade da ficha. Função única usada pelo envio feito
+ * à mão e pelo envio agendado, para as duas vias passarem pelas mesmas regras e pelo mesmo registo.
+ */
+export async function sendWhatsAppMessageNow(
+  input: SendInput,
+  ctx: { workspaceId: string; userId: string | null; source?: string | undefined },
+): Promise<{ providerMessageId: string | null; activityLogged: boolean }> {
+  const normalized = normalizeWhatsAppNumber(input.phone);
+  if (!normalized) throw new Error("Número de telefone inválido");
+  const text = input.message.trim();
+  if (!text) throw new Error("Escreva uma mensagem");
+  if (text.length > WHATSAPP_MESSAGE_MAX_LENGTH)
+    throw new Error(`A mensagem excede ${WHATSAPP_MESSAGE_MAX_LENGTH} caracteres`);
+
+  let providerMessageId: string | null = null;
+
+  if (input.channel === "pro") {
+    const { data, error } = await supabase.functions.invoke("whatsapp-pro-send", {
+      body: {
+        workspaceId: ctx.workspaceId,
+        phone: `+${normalized}`,
+        messageType: "text",
+        text,
+        contactId: input.entityType === "contact" ? input.entityId : null,
+        conversationId: input.conversationId ?? null,
+        ...(input.replyToMessageId ? { replyToMessageId: input.replyToMessageId } : {}),
+        metadata: {
+          source: ctx.source ?? "entity_detail",
+          entity_type: input.entityType,
+          entity_id: input.entityId,
+        },
+      },
+    });
+    if (error) throw new Error(await readEdgeError(error, "Falha ao enviar pelo canal FastCRM"));
+    // Recusa do controlo por número (pausa, limite, intervalo): nada saiu.
+    throwIfSendRefused(data);
+    if (data?.error) throw new Error(data.error);
+    providerMessageId = data?.providerMessageId ?? null;
+  }
+
+  const { error: actError } = await supabase.from("entity_activities").insert({
+    workspace_id: ctx.workspaceId,
+    entity_type: input.entityType,
+    entity_id: input.entityId,
+    activity_type: "message_sent",
+    title:
+      input.channel === "link"
+        ? "Mensagem WhatsApp (envio assistido)"
+        : `Mensagem WhatsApp enviada — ${channelLabel[input.channel]}`,
+    description: [
+      `Para +${normalized}`,
+      input.templateName ? `template ${input.templateName}` : null,
+      text.length > 280 ? `${text.slice(0, 280)}…` : text,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    metadata: {
+      channel: "whatsapp",
+      send_channel: input.channel,
+      to_number: `+${normalized}`,
+      provider_message_id: providerMessageId,
+      template_name: input.templateName ?? null,
+      assisted: input.channel === "link",
+      scheduled: ctx.source === "scheduled_send",
+      message: text,
+    },
+    related_type: input.conversationId ? "conversation" : null,
+    related_id: input.conversationId ?? null,
+    created_by: ctx.userId,
+  } as never);
+  // A provider send already happened: never surface this as a send failure
+  // (the user would retry and send twice). Only the assisted log is fatal.
+  if (actError && input.channel === "link") throw actError;
+
+  return { providerMessageId, activityLogged: !actError };
+}
+
 export function useSendWhatsAppMessage() {
   const { currentWorkspace } = useWorkspace();
   const { user } = useAuth();
@@ -127,81 +186,7 @@ export function useSendWhatsAppMessage() {
   return useMutation({
     mutationFn: async (input: SendInput) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
-      const normalized = normalizeWhatsAppNumber(input.phone);
-      if (!normalized) throw new Error("Número de telefone inválido");
-      const text = input.message.trim();
-      if (!text) throw new Error("Escreva uma mensagem");
-      if (text.length > WHATSAPP_MESSAGE_MAX_LENGTH)
-        throw new Error(`A mensagem excede ${WHATSAPP_MESSAGE_MAX_LENGTH} caracteres`);
-
-      let providerMessageId: string | null = null;
-
-      if (input.channel === "pro") {
-        const { data, error } = await supabase.functions.invoke("whatsapp-pro-send", {
-          body: {
-            workspaceId: currentWorkspace.id,
-            phone: `+${normalized}`,
-            messageType: "text",
-            text,
-            contactId: input.entityType === "contact" ? input.entityId : null,
-            conversationId: input.conversationId ?? null,
-            metadata: {
-              source: "entity_detail",
-              entity_type: input.entityType,
-              entity_id: input.entityId,
-            },
-          },
-        });
-        if (error) throw new Error(await readEdgeError(error, "Falha ao enviar pelo canal FastCRM"));
-        if (data?.error) throw new Error(data.error);
-        providerMessageId = data?.providerMessageId ?? null;
-      }
-
-      if (input.channel === "ghl") {
-        if (!input.conversationId)
-          throw new Error("Sem conversa WhatsApp no GHL para este contacto. Use 'Abrir no WhatsApp' ou inicie no Inbox.");
-        const { data, error } = await supabase.functions.invoke("ghl-send-message", {
-          body: { conversationId: input.conversationId, message: text, channel: "whatsapp" },
-        });
-        if (error) throw new Error(await readEdgeError(error, "Falha ao enviar via GHL"));
-        if (data?.error) throw new Error(data.error);
-        providerMessageId = data?.messageId ?? null;
-      }
-
-      const { error: actError } = await supabase.from("entity_activities").insert({
-        workspace_id: currentWorkspace.id,
-        entity_type: input.entityType,
-        entity_id: input.entityId,
-        activity_type: "message_sent",
-        title:
-          input.channel === "link"
-            ? "Mensagem WhatsApp (envio assistido)"
-            : `Mensagem WhatsApp enviada — ${channelLabel[input.channel]}`,
-        description: [
-          `Para +${normalized}`,
-          input.templateName ? `template ${input.templateName}` : null,
-          text.length > 280 ? `${text.slice(0, 280)}…` : text,
-        ]
-          .filter(Boolean)
-          .join(" · "),
-        metadata: {
-          channel: "whatsapp",
-          send_channel: input.channel,
-          to_number: `+${normalized}`,
-          provider_message_id: providerMessageId,
-          template_name: input.templateName ?? null,
-          assisted: input.channel === "link",
-          message: text,
-        },
-        related_type: input.conversationId ? "conversation" : null,
-        related_id: input.conversationId ?? null,
-        created_by: user?.id ?? null,
-      } as never);
-      // A provider send already happened: never surface this as a send failure
-      // (the user would retry and send twice). Only the assisted log is fatal.
-      if (actError && input.channel === "link") throw actError;
-
-      return { providerMessageId, activityLogged: !actError };
+      return sendWhatsAppMessageNow(input, { workspaceId: currentWorkspace.id, userId: user?.id ?? null });
     },
     onSuccess: (data, vars) => {
       if (!data.activityLogged) toast.warning("Mensagem enviada, mas não foi possível registá-la na atividade.");
@@ -221,7 +206,7 @@ export function useSendWhatsAppMessage() {
 
 async function readEdgeError(error: unknown, fallback: string): Promise<string> {
   try {
-    const ctx = (error as { context?: { json?: () => Promise<{ error?: string }> } })?.context;
+    const ctx = (error as { context?: { json?: (() => Promise<{ error?: string | undefined }>) | undefined } | undefined })?.context;
     if (ctx?.json) {
       const body = await ctx.json();
       if (body?.error) return body.error;

@@ -15,7 +15,7 @@ interface BlockActionMenuProps {
   onDelete: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
-  onAIRewrite?: () => void;
+  onAIRewrite?: (() => void) | undefined;
 }
 
 export function BlockActionMenu({

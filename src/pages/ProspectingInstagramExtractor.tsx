@@ -1,6 +1,6 @@
 import { safeProfileLink, INVALID_PROFILE_LINK_MESSAGE } from "@/lib/prospecting/profileLink";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "@/lib/router-compat";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -263,7 +263,7 @@ export default function ProspectingInstagramExtractor() {
   const selectedProfiles = visibleProfiles.filter((p) => selected.has(p.id));
   const newForImport = selectedProfiles.filter((p) => !p.converted_lead_id && p.instagram_username).length;
   const identityBlocksActions = !identityReady || identity.isFetching || identity.isError ||
-    selectedProfiles.some((p) => !identity.data?.[p.id] || identity.data[p.id].status === "unavailable");
+    selectedProfiles.some((p) => !identity.data?.[p.id] || identity.data[p.id]!.status === "unavailable");
 
   return (
     <DashboardLayout>

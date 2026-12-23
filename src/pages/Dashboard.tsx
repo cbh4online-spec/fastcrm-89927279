@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { AskProactiveNudge } from "@/components/ask-fastcrm/AskProactiveNudge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -202,7 +202,7 @@ export default function Dashboard() {
         onOpenChange={setCreateTaskOpen}
         entityName="Dashboard"
         onCreateTask={(task) => {
-          createTask.mutate({ title: task.title, due_at: task.due_at, assigned_to: task.assigned_to });
+          createTask.mutate({ title: task.title, due_at: task.due_at, assigned_to: task.assigned_to, priority: task.priority });
           setCreateTaskOpen(false);
         }}
       />

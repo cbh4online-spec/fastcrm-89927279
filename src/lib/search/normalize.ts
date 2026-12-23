@@ -1,10 +1,12 @@
+import { matchesPhoneDigits, phoneQueryDigits, stripInvisible } from "./phoneSearch";
+
 /**
  * Normalização canónica para pesquisas: ignora maiúsculas/minúsculas e acentos.
  * "  Luísa PEÑA " -> "luisa pena"
  */
 export function normalizeSearchTerm(value: unknown): string {
   if (value === null || value === undefined) return "";
-  return String(value)
+  return stripInvisible(value)
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
@@ -23,8 +25,11 @@ export function matchesSearch(target: unknown | unknown[], rawQuery: string): bo
  * true se cada palavra do termo existe em pelo menos um dos campos
  * (sem acentos, sem maiúsculas, ordem das palavras livre).
  * "marques simone" encontra "Simone Marques".
+ * Um número ("+351 964 449 703") encontra o telefone em qualquer formato.
  */
 export function matchesAllWords(fields: unknown[], rawQuery: string): boolean {
+  const phoneDigits = phoneQueryDigits(rawQuery);
+  if (phoneDigits && matchesPhoneDigits(fields, phoneDigits)) return true;
   const words = normalizeSearchTerm(rawQuery).split(/\s+/).filter(Boolean);
   if (!words.length) return true;
   const haystack = fields.map((f) => normalizeSearchTerm(f)).join(" ");

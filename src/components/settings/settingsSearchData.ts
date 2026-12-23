@@ -5,8 +5,8 @@ export interface SearchableItem {
   category: SettingsCategory;
   sectionTitle: string;
   sectionDescription: string;
-  itemTitle?: string;
-  itemDescription?: string;
+  itemTitle?: string | undefined;
+  itemDescription?: string | undefined;
   keywords: string[];
 }
 
@@ -430,15 +430,6 @@ export const settingsSearchData: SearchableItem[] = [
     itemTitle: "Zoom & Google Meet",
     itemDescription: "Criar reuniões automaticamente",
     keywords: ["zoom", "google meet", "video", "reunião", "meeting"],
-  },
-  {
-    id: "integrations-ghl",
-    category: "integrations",
-    sectionTitle: "GoHighLevel",
-    sectionDescription: "Sincronizar contactos e mensagens",
-    itemTitle: "Configurar GHL",
-    itemDescription: "Sincronização CRM",
-    keywords: ["gohighlevel", "ghl", "crm", "sincronização", "contactos"],
   },
   {
     id: "integrations-api",

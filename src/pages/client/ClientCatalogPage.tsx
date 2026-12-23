@@ -27,7 +27,7 @@ import {
   X,
   BookOpen,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/formatters";
 
@@ -51,7 +51,7 @@ export default function ClientCatalogPage() {
   const [showFilters, setShowFilters] = useState(false);
 
   const handleAddToCart = (product: any, qty: number = 1) => {
-    const imageUrl = product.images?.length > 0 
+    const imageUrl = (product.images?.length ?? 0) > 0 
       ? product.images[product.primary_image_index || 0] 
       : null;
     
@@ -290,8 +290,8 @@ export default function ClientCatalogPage() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((product) => {
-              const imageUrl = product.images?.length > 0 
-                ? product.images[product.primary_image_index || 0] 
+              const imageUrl = (product.images?.length ?? 0) > 0 
+                ? product.images![product.primary_image_index || 0] 
                 : null;
 
               return (
@@ -320,7 +320,7 @@ export default function ClientCatalogPage() {
                         </Badge>
                       )}
                       {(product as any).line && (
-                        <Badge variant="outline" className="bg-background/80 backdrop-blur-sm">
+                        <Badge variant="outline" className="bg-background/80 backdrop-blur-xs">
                           {(product as any).line}
                         </Badge>
                       )}

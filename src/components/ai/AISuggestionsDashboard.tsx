@@ -337,7 +337,7 @@ export function AISuggestionsDashboard() {
                     key={suggestion.id} 
                     className="flex items-center gap-4 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
                   >
-                    <Icon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                    <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
                     
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
@@ -353,13 +353,13 @@ export function AISuggestionsDashboard() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-3 flex-shrink-0">
+                    <div className="flex items-center gap-3 shrink-0">
                       <div className="text-right">
                         <p className="text-sm font-medium">
                           {Math.round(suggestion.confidence * 100)}%
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {format(new Date(suggestion.created_at), "dd MMM", { locale: pt })}
+                          {format(new Date(suggestion.created_at), "dd MMM, HH:mm", { locale: pt })}
                         </p>
                       </div>
                       

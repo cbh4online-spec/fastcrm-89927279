@@ -96,7 +96,7 @@ export function QualityDashboard() {
         )}
         <div className="space-y-1.5">
           {reviews.slice(0, 10).map((r) => (
-            <div key={r.id} className="flex items-center justify-between border rounded p-2 text-sm">
+            <div key={r.id} className="flex items-center justify-between border rounded-xs p-2 text-sm">
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="text-[10px]">{r.review_type}</Badge>
                 <span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString("pt-PT")}</span>
@@ -118,7 +118,7 @@ export function QualityDashboard() {
   );
 }
 
-function Kpi({ label, value, hint, color }: { label: string; value: string; hint?: string; color?: "emerald" | "amber" | "rose" }) {
+function Kpi({ label, value, hint, color }: { label: string; value: string; hint?: string | undefined; color?: "emerald" | "amber" | "rose" | undefined }) {
   const cls = color === "emerald" ? "text-emerald-600" : color === "amber" ? "text-amber-600" : color === "rose" ? "text-rose-600" : "";
   return (
     <Card className="p-3">

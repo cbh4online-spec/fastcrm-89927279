@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -387,7 +387,7 @@ export function ProposalsList() {
           p.price || 0,
           statusLabels[p.status],
           p.views_count,
-          format(new Date(p.created_at), "dd/MM/yyyy"),
+          format(new Date(p.created_at), "dd/MM/yyyy HH:mm"),
         ].join(","),
       ),
     ].join("\n");

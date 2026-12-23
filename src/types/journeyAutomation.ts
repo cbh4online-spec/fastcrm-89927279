@@ -29,7 +29,7 @@ export type JourneyStageValue =
 export interface JourneyAutomationCondition {
   field: string;
   operator: 'equals' | 'not_equals' | 'greater_than' | 'less_than' | 'contains' | 'is_empty' | 'is_not_empty';
-  value?: string | number | boolean;
+  value?: string | number | boolean | undefined;
 }
 
 export interface JourneyAutomationAction {
@@ -46,7 +46,7 @@ export interface JourneyAutomation {
   conditions: JourneyAutomationCondition[];
   actions: JourneyAutomationAction[];
   isActive: boolean;
-  affectedClientsCount?: number;
+  affectedClientsCount?: number | undefined;
   createdAt: string;
   updatedAt: string;
   createdBy: string;
@@ -64,7 +64,7 @@ export interface JourneyAutomationLog {
   triggerData: Record<string, unknown>;
   actionsExecuted: JourneyAutomationAction[];
   status: 'success' | 'failed' | 'partial';
-  errorMessage?: string;
+  errorMessage?: string | undefined;
   executedAt: string;
 }
 
@@ -90,17 +90,17 @@ export interface UpdateJourneyStageAction {
 
 export interface CreateTaskAction {
   title: string;
-  description?: string;
+  description?: string | undefined;
   priority: 'high' | 'medium' | 'low';
   assignTo: 'owner' | 'admin' | 'specific_user';
-  specificUserId?: string;
-  dueDays?: number;
+  specificUserId?: string | undefined;
+  dueDays?: number | undefined;
 }
 
 export interface CreateAISuggestionAction {
   suggestionType: 'schedule_session' | 'upsell' | 'reactivation' | 'churn_warning' | 'custom';
   priority: 'high' | 'medium' | 'low';
-  customMessage?: string;
+  customMessage?: string | undefined;
 }
 
 export interface UpdateChurnRiskAction {

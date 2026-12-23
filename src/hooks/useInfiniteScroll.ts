@@ -4,7 +4,7 @@ interface UseInfiniteScrollOptions {
   hasNextPage: boolean | undefined;
   isFetchingNextPage: boolean;
   fetchNextPage: () => void;
-  rootMargin?: string;
+  rootMargin?: string | undefined;
 }
 
 export function useInfiniteScroll({ hasNextPage, isFetchingNextPage, fetchNextPage, rootMargin = "200px" }: UseInfiniteScrollOptions) {
@@ -16,7 +16,7 @@ export function useInfiniteScroll({ hasNextPage, isFetchingNextPage, fetchNextPa
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+        if (entries[0]!.isIntersecting && hasNextPage && !isFetchingNextPage) {
           fetchNextPage();
         }
       },

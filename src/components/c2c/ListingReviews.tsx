@@ -12,7 +12,7 @@ import { pt, enUS, es, fr } from "date-fns/locale";
 
 const dateLocales: Record<string, DateLocale> = { pt, en: enUS, es, fr };
 
-function StarRating({ value, onChange, readonly = false, size = "md" }: { value: number; onChange?: (v: number) => void; readonly?: boolean; size?: "sm" | "md" }) {
+function StarRating({ value, onChange, readonly = false, size = "md" }: { value: number; onChange?: ((v: number) => void) | undefined; readonly?: boolean | undefined; size?: "sm" | "md" | undefined }) {
   const [hover, setHover] = useState(0);
   const sizeClass = size === "sm" ? "h-4 w-4" : "h-5 w-5";
   return (

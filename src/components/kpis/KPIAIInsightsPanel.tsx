@@ -13,12 +13,12 @@ import {
 } from "lucide-react";
 import { AIKPIAnalysis, KPIInsight } from "@/types/kpis";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface KPIAIInsightsPanelProps {
   analysis: AIKPIAnalysis | null;
-  isLoading?: boolean;
-  onRefresh?: () => void;
+  isLoading?: boolean | undefined;
+  onRefresh?: (() => void) | undefined;
 }
 
 function InsightIcon({ type }: { type: KPIInsight["type"] }) {
@@ -74,7 +74,7 @@ function InsightCard({ insight }: { insight: KPIInsight }) {
       </div>
 
       {insight.suggestion && (
-        <p className="text-xs text-muted-foreground bg-muted/50 rounded p-2">
+        <p className="text-xs text-muted-foreground bg-muted/50 rounded-xs p-2">
           💡 {insight.suggestion}
         </p>
       )}
@@ -104,7 +104,7 @@ export function KPIAIInsightsPanel({
       <Card>
         <CardHeader className="pb-2">
           <div className="flex items-center gap-2">
-            <Skeleton className="h-5 w-5 rounded" />
+            <Skeleton className="h-5 w-5 rounded-xs" />
             <Skeleton className="h-5 w-32" />
           </div>
         </CardHeader>
@@ -179,7 +179,7 @@ export function KPIAIInsightsPanel({
             {analysis.riskAlerts.map((alert, i) => (
               <div
                 key={i}
-                className="flex items-start gap-2 text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-2 rounded"
+                className="flex items-start gap-2 text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-2 rounded-xs"
               >
                 <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
                 <p>{alert}</p>

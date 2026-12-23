@@ -21,22 +21,22 @@ export interface DealIntelligenceReport {
   workspace_id: string;
   opportunity_id: string;
   win_probability: number;
-  win_probability_delta?: number | null;
+  win_probability_delta?: number | null | undefined;
   confidence_level: ConfidenceLevel;
   health_score: number;
   health_trend: HealthTrend;
   risk_signals: RiskSignal[];
   next_actions: NextAction[];
-  coaching_summary?: string | null;
-  key_strengths?: string[] | null;
-  key_weaknesses?: string[] | null;
-  competitive_intel?: string | null;
-  stakeholder_analysis?: string | null;
+  coaching_summary?: string | null | undefined;
+  key_strengths?: string[] | null | undefined;
+  key_weaknesses?: string[] | null | undefined;
+  competitive_intel?: string | null | undefined;
+  stakeholder_analysis?: string | null | undefined;
   sentiment: DealSentiment;
-  sentiment_reasoning?: string | null;
-  days_since_activity?: number | null;
+  sentiment_reasoning?: string | null | undefined;
+  days_since_activity?: number | null | undefined;
   stall_risk: boolean;
-  tokens_used?: number | null;
+  tokens_used?: number | null | undefined;
   generated_at: string;
   expires_at: string;
   is_stale: boolean;
@@ -51,25 +51,25 @@ export interface DealRiskItem {
   severity: RiskSeverity;
   description: string;
   recommended_action: string;
-  days_stalled?: number;
+  days_stalled?: number | undefined;
 }
 
 export interface PipelineRiskReport {
   id: string;
   workspace_id: string;
-  pipeline_id?: string | null;
+  pipeline_id?: string | null | undefined;
   pipeline_health_score: number;
   at_risk_count: number;
   at_risk_value: number;
   critical_count: number;
   risk_breakdown: Record<string, number>;
   deal_risks: DealRiskItem[];
-  avg_deal_age_days?: number | null;
+  avg_deal_age_days?: number | null | undefined;
   avg_days_per_stage: Record<string, number>;
   conversion_rates: Record<string, number>;
-  executive_summary?: string | null;
-  top_3_priorities?: string[] | null;
-  tokens_used?: number | null;
+  executive_summary?: string | null | undefined;
+  top_3_priorities?: string[] | null | undefined;
+  tokens_used?: number | null | undefined;
   generated_at: string;
   expires_at: string;
   is_stale: boolean;
@@ -83,7 +83,7 @@ export interface PipelineComparison {
   win_rate: number;
   avg_cycle_days: number;
   health_score: number;
-  top_stage_bottleneck?: string;
+  top_stage_bottleneck?: string | undefined;
 }
 
 export interface RepPerformance {
@@ -107,16 +107,16 @@ export interface MultiPipelineIntelReport {
   id: string;
   workspace_id: string;
   pipeline_comparison: PipelineComparison[];
-  winning_patterns?: string[] | null;
-  losing_patterns?: string[] | null;
-  best_source?: string | null;
+  winning_patterns?: string[] | null | undefined;
+  losing_patterns?: string[] | null | undefined;
+  best_source?: string | null | undefined;
   best_stage_velocity: Record<string, unknown>;
   rep_performance: RepPerformance[];
   bottleneck_stages: BottleneckStage[];
-  strategic_insights?: string[] | null;
-  growth_opportunities?: string[] | null;
-  forecast_accuracy?: number | null;
-  tokens_used?: number | null;
+  strategic_insights?: string[] | null | undefined;
+  growth_opportunities?: string[] | null | undefined;
+  forecast_accuracy?: number | null | undefined;
+  tokens_used?: number | null | undefined;
   generated_at: string;
   expires_at: string;
   is_stale: boolean;

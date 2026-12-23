@@ -1,5 +1,5 @@
 interface FlipbookWatermarkProps {
-  text?: string;
+  text?: string | undefined;
 }
 
 export function FlipbookWatermark({ text = "Documento Protegido" }: FlipbookWatermarkProps) {

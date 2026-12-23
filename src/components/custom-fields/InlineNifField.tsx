@@ -11,9 +11,9 @@ export interface InlineNifFieldProps {
   label: string;
   value: string | null | undefined;
   onChange: (value: string) => Promise<void>;
-  onDataReceived?: (data: NifLookupResult) => void;
-  icon?: ReactNode;
-  placeholder?: string;
+  onDataReceived?: ((data: NifLookupResult) => void) | undefined;
+  icon?: ReactNode | undefined;
+  placeholder?: string | undefined;
 }
 
 export function InlineNifField({
@@ -99,7 +99,7 @@ export function InlineNifField({
 
   return (
     <div className="flex items-start py-3 border-b border-border/50 last:border-0 group">
-      <div className="w-40 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+      <div className="w-40 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
         {icon}
         {label}
       </div>

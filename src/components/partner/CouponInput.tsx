@@ -11,7 +11,7 @@ interface Props {
   onApply: (code: string) => void;
   onRemove: () => void;
   totals: PartnerCartTotals;
-  loading?: boolean;
+  loading?: boolean | undefined;
 }
 
 const REASON_MESSAGES: Record<string, string> = {

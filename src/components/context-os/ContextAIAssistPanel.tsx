@@ -128,7 +128,7 @@ export function ContextAIAssistPanel({ block }: Props) {
                     {Math.round(s.confidence * 100)}% confiança
                   </Badge>
                 </div>
-                <p className="text-sm text-foreground bg-background/50 p-2 rounded border border-border/30">
+                <p className="text-sm text-foreground bg-background/50 p-2 rounded-xs border border-border/30">
                   {typeof s.suggested_value === 'object'
                     ? JSON.stringify(s.suggested_value)
                     : String(s.suggested_value)}

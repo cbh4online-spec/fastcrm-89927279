@@ -13,7 +13,7 @@ const dateLocales: Record<string, DateLocale> = { pt, en: enUS, es, fr };
 interface MessageThreadProps {
   messages: C2CMessage[];
   onSend: (content: string) => void;
-  isSending?: boolean;
+  isSending?: boolean | undefined;
 }
 
 export function MessageThread({ messages, onSend, isSending }: MessageThreadProps) {

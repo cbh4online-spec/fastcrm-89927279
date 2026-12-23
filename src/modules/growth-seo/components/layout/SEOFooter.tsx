@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Zap } from 'lucide-react';
 import { usePublicCompanyData } from '../../hooks/usePublicCompanyData';
 
@@ -6,7 +6,7 @@ const footerLinks = {
   produto: [
     { label: 'Ferramentas', href: '/tools' },
     { label: 'Templates', href: '/templates' },
-    { label: 'Preços', href: '/pricing' },
+    { label: 'Preços', href: '/precos' },
     { label: 'Changelog', href: '/changelog' },
   ],
   recursos: [
@@ -34,6 +34,7 @@ const footerLinks = {
     { label: 'Política de Privacidade', href: '/privacy' },
     { label: 'Política de Cookies', href: '/cookies' },
     { label: 'RGPD', href: '/gdpr' },
+    { label: 'Eliminação de dados', href: '/data-deletion' },
   ],
 };
 

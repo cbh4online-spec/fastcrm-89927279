@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -21,14 +22,14 @@ export interface Financier {
 
 export interface FinancierInput {
   name: string;
-  tax_id?: string | null;
-  address?: string | null;
-  postal_code?: string | null;
-  city?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  website?: string | null;
-  notes?: string | null;
+  tax_id?: string | null | undefined;
+  address?: string | null | undefined;
+  postal_code?: string | null | undefined;
+  city?: string | null | undefined;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  website?: string | null | undefined;
+  notes?: string | null | undefined;
 }
 
 const SELECT_COLS =
@@ -49,7 +50,7 @@ export function useFinanciers(search?: string) {
         .eq("is_financier", true)
         .order("name", { ascending: true })
         .limit(500);
-      if (search) q = q.or(`name.ilike.%${search}%,tax_id.ilike.%${search}%`);
+      if (search) q = q.or(`name.ilike.%${sanitizeIlikeTerm(search)}%,tax_id.ilike.%${sanitizeIlikeTerm(search)}%`);
       const { data, error } = await q;
       if (error) throw error;
       return (data ?? []) as Financier[];
@@ -74,7 +75,7 @@ export function useCreateFinancier() {
           is_financier: true,
           entity_type: "financier",
           ...input,
-        })
+        } as never)
         .select(SELECT_COLS)
         .single();
       if (error) throw error;
@@ -94,7 +95,7 @@ export function useUpdateFinancier() {
     mutationFn: async ({ id, ...patch }: FinancierInput & { id: string }) => {
       const { data, error } = await supabase
         .from("companies")
-        .update(patch)
+        .update(patch as never)
         .eq("id", id)
         .select(SELECT_COLS)
         .single();

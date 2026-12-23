@@ -13,8 +13,8 @@ interface InlineSelectEditorProps {
   options: InlineSelectOption[];
   onSave: (newValue: string) => void;
   /** Render mode for the closed state. Defaults to "badge". */
-  renderAs?: "badge" | "text";
-  emptyPlaceholder?: string;
+  renderAs?: "badge" | "text" | undefined;
+  emptyPlaceholder?: string | undefined;
 }
 
 /**

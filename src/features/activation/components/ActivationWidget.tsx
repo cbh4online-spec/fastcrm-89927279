@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "@/lib/router-compat";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -9,7 +9,7 @@ import { useActivationGoals, useActivationProgress, useActivationScore, useOnboa
 import { CATEGORY_LABELS, type ActivationCategory } from "../types";
 import { cn } from "@/lib/utils";
 
-const HIDDEN_PATHS = ["/login", "/signup", "/auth", "/forgot-password", "/onboarding", "/", "/fastcrm", "/pricing", "/changelog"];
+const HIDDEN_PATHS = ["/login", "/signup", "/auth", "/forgot-password", "/onboarding", "/", "/fastcrm", "/pricing", "/precos", "/changelog"];
 
 export function ActivationWidget() {
   const navigate = useNavigate();
@@ -30,7 +30,7 @@ export function ActivationWidget() {
     const groups: Record<string, typeof goals> = {};
     for (const g of goals) {
       if (!groups[g.category]) groups[g.category] = [];
-      groups[g.category].push(g);
+      groups[g.category]!.push(g);
     }
     return groups;
   }, [goals]);
@@ -107,15 +107,15 @@ export function ActivationWidget() {
           <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6">
             {(Object.keys(goalsByCategory) as ActivationCategory[]).map((cat) => {
               const list = goalsByCategory[cat];
-              const catDone = list.filter((g) => completedSet.has(g.goal_key)).length;
+              const catDone = list!.filter((g) => completedSet.has(g.goal_key)).length;
               return (
                 <div key={cat}>
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-sm font-semibold">{CATEGORY_LABELS[cat]}</h4>
-                    <Badge variant="secondary" className="text-xs">{catDone}/{list.length}</Badge>
+                    <Badge variant="secondary" className="text-xs">{catDone}/{list!.length}</Badge>
                   </div>
                   <ul className="space-y-2">
-                    {list.map((g) => {
+                    {list!.map((g) => {
                       const isDone = completedSet.has(g.goal_key);
                       return (
                         <li key={g.id}>

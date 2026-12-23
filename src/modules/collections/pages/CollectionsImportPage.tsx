@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -168,17 +168,17 @@ export default function CollectionsImportPage() {
                 <p className="text-xs text-muted-foreground">Importação {selected.id.slice(0, 8)} · {STATUS_LABEL[selected.status]}</p>
               </div>
               <div className="flex gap-2">
-                {(itemStats.needs_mapping || 0) > 0 && (
+                {(itemStats["needs_mapping"] || 0) > 0 && (
                   <Button
                     variant="secondary"
                     onClick={() => {
-                      if (confirm(`Vai criar automaticamente ${itemStats.needs_mapping} empresas/contactos em falta e aplicar. Continuar?`)) {
+                      if (confirm(`Vai criar automaticamente ${itemStats["needs_mapping"]} empresas/contactos em falta e aplicar. Continuar?`)) {
                         autoApply.mutate(selected.id);
                       }
                     }}
                     disabled={autoApply.isPending}
                   >
-                    {autoApply.isPending ? <><Loader2 className="h-4 w-4 mr-1 animate-spin" /> A criar e aplicar…</> : <><Wand2 className="h-4 w-4 mr-1" /> Auto-criar {itemStats.needs_mapping} e aplicar</>}
+                    {autoApply.isPending ? <><Loader2 className="h-4 w-4 mr-1 animate-spin" /> A criar e aplicar…</> : <><Wand2 className="h-4 w-4 mr-1" /> Auto-criar {itemStats["needs_mapping"]} e aplicar</>}
                   </Button>
                 )}
                 {(selected.status === "review" || selected.status === "failed") && (
@@ -205,11 +205,11 @@ export default function CollectionsImportPage() {
 
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
               {[
-                { label: "Pendentes", value: itemStats.pending || 0 },
-                { label: "Por mapear", value: itemStats.needs_mapping || 0 },
-                { label: "Criadas", value: itemStats.create_invoice || 0 },
-                { label: "Atualizadas", value: itemStats.update_invoice || 0 },
-                { label: "Falhadas", value: itemStats.failed || 0 },
+                { label: "Pendentes", value: itemStats["pending"] || 0 },
+                { label: "Por mapear", value: itemStats["needs_mapping"] || 0 },
+                { label: "Criadas", value: itemStats["create_invoice"] || 0 },
+                { label: "Atualizadas", value: itemStats["update_invoice"] || 0 },
+                { label: "Falhadas", value: itemStats["failed"] || 0 },
               ].map((s) => (
                 <div key={s.label} className="rounded-lg border p-3">
                   <p className="text-xs text-muted-foreground">{s.label}</p>

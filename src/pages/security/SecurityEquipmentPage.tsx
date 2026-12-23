@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecurityEquipmentCatalog } from "@/hooks/security/useSecurityEquipment";
@@ -9,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Cpu, Plus, Search, Package, Camera, HardDrive, Radio, Shield, Cable, Box } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { SecurityEquipmentDialog } from "@/components/security/SecurityEquipmentDialog";
 
 const categoryIcons: Record<string, any> = {
@@ -44,7 +45,7 @@ export default function SecurityEquipmentPage() {
 
   const filtered = items.filter((i: any) => {
     const matchSearch = [i.brand, i.model, i.reference, i.category, i.subtype]
-      .filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase());
+      .filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
     const matchCategory = categoryFilter === "all" || i.category === categoryFilter;
     return matchSearch && matchCategory;
   });

@@ -5,9 +5,9 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import type { FastMatchProfile } from "./useFastMatchProfile";
 
 interface DiscoveryFilters {
-  industry?: string;
-  services?: string;
-  ticketRange?: string;
+  industry?: string | undefined;
+  services?: string | undefined;
+  ticketRange?: string | undefined;
 }
 
 export function useFastMatchDiscovery(filters?: DiscoveryFilters) {

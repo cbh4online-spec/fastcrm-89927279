@@ -20,14 +20,14 @@ export interface ObjectRelationship {
   relationship_type: string;
   created_at: string;
   // Resolved display data
-  source_object_name?: string;
-  source_record_data?: Record<string, unknown>;
-  target_object_name?: string;
-  target_record_data?: Record<string, unknown>;
-  target_object_icon?: string;
-  target_object_slug?: string;
-  source_object_icon?: string;
-  source_object_slug?: string;
+  source_object_name?: string | undefined;
+  source_record_data?: Record<string, unknown> | undefined;
+  target_object_name?: string | undefined;
+  target_record_data?: Record<string, unknown> | undefined;
+  target_object_icon?: string | undefined;
+  target_object_slug?: string | undefined;
+  source_object_icon?: string | undefined;
+  source_object_slug?: string | undefined;
 }
 
 export function useObjectRelationships(recordId: string | null) {
@@ -114,7 +114,7 @@ export function useCreateRelationship() {
       source_record_id: string;
       target_object_id: string;
       target_record_id: string;
-      relationship_type?: string;
+      relationship_type?: string | undefined;
     }) => {
       if (!currentWorkspace) throw new Error("No workspace");
       const { data, error } = await (supabase
@@ -123,7 +123,7 @@ export function useCreateRelationship() {
           workspace_id: currentWorkspace.id,
           relationship_type: "related_to",
           ...input,
-        }) as any)
+        } as never) as any)
         .select()
         .single();
       if (error) throw error;

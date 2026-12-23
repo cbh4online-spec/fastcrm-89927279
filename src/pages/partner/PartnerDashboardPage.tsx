@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Loader2, TrendingUp, Package, FileText, AlertCircle, ShoppingCart, CreditCard } from "lucide-react";
 import { formatMoneyEur } from "@/lib/money";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { partnerOrderStatusConfig } from "@/types/partner";
 
 export default function PartnerDashboardPage() {
@@ -114,7 +114,7 @@ export default function PartnerDashboardPage() {
                         <div key={order.id} className="flex items-center justify-between py-2 border-b last:border-b-0">
                           <div>
                             <p className="text-sm font-medium">{formatMoneyEur(order.total_net)}</p>
-                            <p className="text-xs text-muted-foreground">{new Date(order.created_at).toLocaleDateString('pt-PT')}</p>
+                            <p className="text-xs text-muted-foreground">{new Date(order.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
                           </div>
                           <Badge variant="outline" className={config?.color}>{config?.label || order.status}</Badge>
                         </div>

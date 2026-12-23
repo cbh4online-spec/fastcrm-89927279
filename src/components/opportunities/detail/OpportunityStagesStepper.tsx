@@ -8,7 +8,7 @@ interface OpportunityStagesStepperProps {
   stages: PipelineStage[];
   currentStageId: string;
   onMoveToNext: () => void;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function OpportunityStagesStepper({

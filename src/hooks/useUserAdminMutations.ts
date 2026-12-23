@@ -27,8 +27,8 @@ type ActionResponse = {
 async function invokeAction(body: {
   target_user_id: string;
   action: "deactivate_user" | "reactivate_user";
-  reason?: string;
-  metadata?: Record<string, unknown>;
+  reason?: string | undefined;
+  metadata?: Record<string, unknown> | undefined;
 }): Promise<ActionResponse> {
   const { data, error } = await supabase.functions.invoke<ActionResponse>(
     "admin-user-action",

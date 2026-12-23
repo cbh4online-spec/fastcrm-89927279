@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Archive, FileSpreadsheet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,8 +14,8 @@ const ACTION_LABEL: Record<string, string> = { created: "Criado", reused: "Recon
 interface Props {
   workspaceId: string;
   profileId: string;
-  contactId?: string | null;
-  enrollments: { id: string; course?: { name?: string } | null }[];
+  contactId?: string | null | undefined;
+  enrollments: { id: string; course?: { name?: string | undefined } | null | undefined }[];
 }
 
 /** Origem dos dados (proveniência auditável) do perfil, do contacto e das inscrições — incluindo perfis consolidados neste. */
@@ -68,7 +68,7 @@ export function ProfileProvenanceCard({ workspaceId, profileId, contactId, enrol
 }
 
 /** Aviso de perfil arquivado por consolidação, com ligação ao perfil final. */
-export function ArchivedProfileBanner({ profile }: { profile: { archived_at?: string | null; merged_into_profile_id?: string | null; archive_reason?: string | null } }) {
+export function ArchivedProfileBanner({ profile }: { profile: { archived_at?: string | null | undefined; merged_into_profile_id?: string | null | undefined; archive_reason?: string | null | undefined } }) {
   if (!profile.archived_at) return null;
   return (
     <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted p-3 text-sm">

@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useCallback } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -62,7 +63,7 @@ export default function SuppressionsPage() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const filtered = suppressions.filter((s) => {
-    if (search && !s.email.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search && !s.email.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))) return false;
     if (filterReason !== 'all' && s.reason !== filterReason) return false;
     return true;
   });
@@ -117,7 +118,7 @@ export default function SuppressionsPage() {
       'Email,Motivo,Data',
       ...filtered.map(
         (s) =>
-          `${s.email},${REASON_LABELS[s.reason] || s.reason},${new Date(s.created_at).toLocaleDateString('pt-PT')}`
+          `${s.email},${REASON_LABELS[s.reason] || s.reason},${new Date(s.created_at!).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", "")}`
       ),
     ].join('\n');
     const blob = new Blob([rows], { type: 'text/csv;charset=utf-8;' });
@@ -325,7 +326,7 @@ export default function SuppressionsPage() {
                     —
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                    {formatRelativeTime(s.created_at)}
+                    {formatRelativeTime(s.created_at!)}
                   </TableCell>
                   <TableCell className="text-right">
                     {s.reason === 'manual' ? (

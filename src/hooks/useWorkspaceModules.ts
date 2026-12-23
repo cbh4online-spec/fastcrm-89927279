@@ -16,7 +16,7 @@ export interface InstalledModule {
   current_period_end: string | null;
   cancel_at_period_end: boolean;
   settings: Json | null;
-  module_slug?: string;
+  module_slug?: string | undefined;
 }
 
 async function fetchModules(workspaceId: string): Promise<InstalledModule[]> {
@@ -44,7 +44,7 @@ async function fetchModules(workspaceId: string): Promise<InstalledModule[]> {
   return workspaceModules.map((m) => ({
     ...m,
     module_slug: slugMap.get(m.module_id) || undefined,
-  }));
+  })) as never;
 }
 
 export function useWorkspaceModules() {
@@ -82,6 +82,30 @@ export function useWorkspaceModules() {
 
       if (data?.message === "Already enabled") {
         toast.info("Esta extensão já está ativa");
+        return false;
+      }
+
+      // Teste de 7 dias já usado → segue para o pagamento
+      if (data?.code === "payment_required" && data?.module_id) {
+        toast.info(data.error || "O teste deste módulo terminou. Conclua o pagamento para continuar.");
+        const { data: checkout, error: checkoutError } = await supabase.functions.invoke("module-checkout", {
+          body: { moduleId: data.module_id, workspaceId, billing: "monthly" },
+        });
+        if (checkoutError || checkout?.error) {
+          throw new Error(checkout?.error || checkoutError?.message || "Erro ao abrir o pagamento");
+        }
+        if (checkout?.url) window.open(checkout.url, "_blank");
+        return false;
+      }
+
+      if (data?.action === "trial_started") {
+        const ends = data.trial_ends_at
+          ? new Date(data.trial_ends_at).toLocaleDateString("pt-PT", { timeZone: "Europe/Lisbon" })
+          : null;
+        toast.success(ends ? `Teste grátis de 7 dias iniciado. Termina a ${ends}.` : "Teste grátis de 7 dias iniciado.");
+        queryClient.invalidateQueries({ queryKey });
+        queryClient.invalidateQueries({ queryKey: ["extension-manifests"] });
+        queryClient.invalidateQueries({ queryKey: ["extension-audit-log"] });
         return false;
       }
 

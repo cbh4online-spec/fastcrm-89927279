@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Tag, X, Clock, Copy, Check } from "lucide-react";
@@ -48,7 +49,7 @@ function CouponSlide({ coupon, onDismiss }: { coupon: PublicCoupon; onDismiss: (
 
   const discountLabel = coupon.discount_type === "percentage"
     ? `${coupon.discount_value}% OFF`
-    : `€${coupon.discount_value.toFixed(2)} OFF`;
+    : `${formatStorePrice(coupon.discount_value)} OFF`;
 
   const handleCopy = async () => {
     try {
@@ -69,14 +70,14 @@ function CouponSlide({ coupon, onDismiss }: { coupon: PublicCoupon; onDismiss: (
         <span className="hidden sm:inline">com o código</span>
         <button
           onClick={handleCopy}
-          className="inline-flex items-center gap-1 bg-white/20 hover:bg-white/30 transition-colors px-2.5 py-0.5 rounded font-mono font-bold text-xs tracking-wider cursor-pointer"
+          className="inline-flex items-center gap-1 bg-white/20 hover:bg-white/30 transition-colors px-2.5 py-0.5 rounded-xs font-mono font-bold text-xs tracking-wider cursor-pointer"
         >
           {coupon.code}
           {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
         </button>
         {coupon.min_order_amount > 0 && (
           <span className="text-xs opacity-80">
-            (mín. €{coupon.min_order_amount.toFixed(2)})
+            (mín. {formatStorePrice(coupon.min_order_amount)})
           </span>
         )}
         {coupon.valid_until && (
@@ -85,7 +86,7 @@ function CouponSlide({ coupon, onDismiss }: { coupon: PublicCoupon; onDismiss: (
       </div>
       <button
         onClick={onDismiss}
-        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-white/20 rounded transition-colors"
+        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-white/20 rounded-xs transition-colors"
         aria-label="Fechar"
       >
         <X className="h-3.5 w-3.5" />
@@ -127,15 +128,15 @@ export function StoreCouponBanner({ workspaceId }: StoreCouponBannerProps) {
   return (
     <AnimatePresence mode="wait">
       <motion.div
-        key={activeCoupon.id}
+        key={activeCoupon!.id}
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -10 }}
         transition={{ duration: 0.3 }}
       >
         <CouponSlide
-          coupon={activeCoupon}
-          onDismiss={() => setDismissed(prev => new Set(prev).add(activeCoupon.id))}
+          coupon={activeCoupon!}
+          onDismiss={() => setDismissed(prev => new Set(prev).add(activeCoupon!.id))}
         />
       </motion.div>
     </AnimatePresence>

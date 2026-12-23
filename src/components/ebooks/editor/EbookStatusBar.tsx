@@ -8,9 +8,9 @@ interface EbookStatusBarProps {
   totalWords: number;
   progress: number;
   saveStatus: SaveStatus;
-  lastSavedAt?: Date | null;
-  isDirty?: boolean;
-  onRetry?: () => void;
+  lastSavedAt?: Date | null | undefined;
+  isDirty?: boolean | undefined;
+  onRetry?: (() => void) | undefined;
 }
 
 export function EbookStatusBar({ chaptersCount, totalWords, progress, saveStatus, lastSavedAt, isDirty, onRetry }: EbookStatusBarProps) {
@@ -24,7 +24,7 @@ export function EbookStatusBar({ chaptersCount, totalWords, progress, saveStatus
   const { icon: StatusIcon, text: statusText, className: statusClassName } = statusConfig[saveStatus];
 
   return (
-    <div className="shrink-0 border-t border-border/40 bg-card/60 backdrop-blur px-4 py-1.5 flex items-center gap-4 text-xs text-muted-foreground">
+    <div className="shrink-0 border-t border-border/40 bg-card/60 backdrop-blur-sm px-4 py-1.5 flex items-center gap-4 text-xs text-muted-foreground">
       <span>{chaptersCount} capítulo{chaptersCount !== 1 ? "s" : ""}</span>
       <span className="text-border">·</span>
       <span>{totalWords.toLocaleString()} palavras</span>

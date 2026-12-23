@@ -4,12 +4,12 @@ import { supabase } from "@/integrations/supabase/client";
 interface CreateMessageInput {
   ticket_id: string;
   sender_type: "client" | "agent" | "system" | "ai";
-  sender_id?: string;
-  sender_name?: string;
+  sender_id?: string | undefined;
+  sender_name?: string | undefined;
   message: string;
-  content_type?: string;
-  attachments?: any[];
-  is_internal_note?: boolean;
+  content_type?: string | undefined;
+  attachments?: any[] | undefined;
+  is_internal_note?: boolean | undefined;
 }
 
 export function useCreateTicketMessage() {

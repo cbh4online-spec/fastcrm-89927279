@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -5,11 +6,11 @@ import type { OrderNote, OrderNoteStatus } from "@/types/order-note";
 import { toast } from "sonner";
 
 interface OrderNoteFilters {
-  status?: OrderNoteStatus | "all";
-  clientUserId?: string;
-  search?: string;
-  dateFrom?: Date;
-  dateTo?: Date;
+  status?: OrderNoteStatus | "all" | undefined;
+  clientUserId?: string | undefined;
+  search?: string | undefined;
+  dateFrom?: Date | undefined;
+  dateTo?: Date | undefined;
 }
 
 interface UseOrderNotesReturn {
@@ -49,7 +50,7 @@ export function useOrderNotes(filters?: OrderNoteFilters): UseOrderNotesReturn {
       }
 
       if (filters?.search) {
-        query = query.or(`order_number.ilike.%${filters.search}%`);
+        query = query.or(`order_number.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
 
       if (filters?.dateFrom) {
@@ -121,7 +122,7 @@ export function useOrderNoteActions() {
     }) => {
       const { error } = await supabase
         .from("order_notes")
-        .update(updates)
+        .update(updates as never)
         .eq("id", orderId);
 
       if (error) throw error;

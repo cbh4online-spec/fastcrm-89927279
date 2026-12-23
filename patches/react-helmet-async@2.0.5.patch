@@ -1,0 +1,42 @@
+diff --git a/lib/index.esm.js b/lib/index.esm.js
+index aa0a7baf9d76eb73f34d446993fba521d50e16a3..d3c0a4f9de4074e67719b275c2a13a23e7631d85 100644
+--- a/lib/index.esm.js
++++ b/lib/index.esm.js
+@@ -606,6 +606,16 @@ var HelmetDispatcher = class extends Component2 {
+   componentDidUpdate() {
+     this.emitChange();
+   }
++  // React 19 (StrictMode e Suspense que esconde e volta a mostrar) chama
++  // componentWillUnmount e depois componentDidMount na MESMA instância; o render
++  // já não volta a registar, por isso o Helmet deixava de aplicar título e meta.
++  componentDidMount() {
++    const { helmetInstances } = this.props.context;
++    if (!helmetInstances.get().includes(this)) {
++      helmetInstances.add(this);
++      this.emitChange();
++    }
++  }
+   componentWillUnmount() {
+     const { helmetInstances } = this.props.context;
+     helmetInstances.remove(this);
+diff --git a/lib/index.js b/lib/index.js
+index 919720f55996d8d5690a469d674fd866f557408c..b3c33426417fe48f133c7a7fb5c92b8ccd6d9774 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -642,6 +642,16 @@ var HelmetDispatcher = class extends import_react3.Component {
+   componentDidUpdate() {
+     this.emitChange();
+   }
++  // React 19 (StrictMode e Suspense que esconde e volta a mostrar) chama
++  // componentWillUnmount e depois componentDidMount na MESMA instância; o render
++  // já não volta a registar, por isso o Helmet deixava de aplicar título e meta.
++  componentDidMount() {
++    const { helmetInstances } = this.props.context;
++    if (!helmetInstances.get().includes(this)) {
++      helmetInstances.add(this);
++      this.emitChange();
++    }
++  }
+   componentWillUnmount() {
+     const { helmetInstances } = this.props.context;
+     helmetInstances.remove(this);

@@ -1,3 +1,4 @@
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -66,7 +67,7 @@ interface Member {
   user_id: string;
   role: string;
   created_at: string;
-  email?: string;
+  email?: string | undefined;
 }
 
 const ROLE_OPTIONS = [
@@ -129,7 +130,7 @@ export function WorkspaceMembersPanel({
       const { data, error } = await supabase
         .from("profiles")
         .select("id:user_id, email")
-        .ilike("email", `%${searchEmail}%`)
+        .ilike("email", `%${escapeIlikeTerm(searchEmail)}%`)
         .limit(5);
       
       if (error) throw error;
@@ -147,7 +148,7 @@ export function WorkspaceMembersPanel({
   const addMember = useMutation({
     mutationFn: async ({ userId, role }: { userId: string; role: WorkspaceRole }) => {
       const { data, error } = await supabase.rpc("add_workspace_member_admin", {
-        p_workspace_id: workspaceId,
+        p_workspace_id: workspaceId!,
         p_user_id: userId,
         p_role: role,
       });
@@ -174,7 +175,7 @@ export function WorkspaceMembersPanel({
         p_action_type: "member_added",
         p_target_type: "workspace_member",
         p_target_id: userId,
-        p_workspace_id: workspaceId,
+        p_workspace_id: workspaceId!,
         p_details: { user_id: userId, role, workspace_id: workspaceId },
       });
     },
@@ -188,7 +189,7 @@ export function WorkspaceMembersPanel({
   const updateRole = useMutation({
     mutationFn: async ({ userId, newRole }: { userId: string; newRole: WorkspaceRole }) => {
       const { data, error } = await supabase.rpc("update_workspace_member_role_admin", {
-        p_workspace_id: workspaceId,
+        p_workspace_id: workspaceId!,
         p_user_id: userId,
         p_new_role: newRole,
       });
@@ -214,7 +215,7 @@ export function WorkspaceMembersPanel({
         p_action_type: "member_role_updated",
         p_target_type: "workspace_member",
         p_target_id: userId,
-        p_workspace_id: workspaceId,
+        p_workspace_id: workspaceId!,
         p_details: { user_id: userId, new_role: newRole, workspace_id: workspaceId },
       });
     },
@@ -228,7 +229,7 @@ export function WorkspaceMembersPanel({
   const removeMember = useMutation({
     mutationFn: async (userId: string) => {
       const { data, error } = await supabase.rpc("remove_workspace_member_admin", {
-        p_workspace_id: workspaceId,
+        p_workspace_id: workspaceId!,
         p_user_id: userId,
       });
       
@@ -254,7 +255,7 @@ export function WorkspaceMembersPanel({
         p_action_type: "member_removed",
         p_target_type: "workspace_member",
         p_target_id: userId,
-        p_workspace_id: workspaceId,
+        p_workspace_id: workspaceId!,
         p_details: { user_id: userId, workspace_id: workspaceId },
       });
     },
@@ -270,11 +271,11 @@ export function WorkspaceMembersPanel({
 
   const getRoleBadge = (role: string) => {
     const info = getRoleInfo(role);
-    const Icon = info.icon;
+    const Icon = info!.icon;
     return (
       <Badge variant="outline" className="flex items-center gap-1">
-        <Icon className={`h-3 w-3 ${info.color}`} />
-        {info.label}
+        <Icon className={`h-3 w-3 ${info!.color}`} />
+        {info!.label}
       </Badge>
     );
   };
@@ -412,7 +413,7 @@ export function WorkspaceMembersPanel({
                           </Select>
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground">
-                          {format(new Date(member.created_at), "dd/MM/yy", { locale: pt })}
+                          {format(new Date(member.created_at), "dd/MM/yy HH:mm", { locale: pt })}
                         </TableCell>
                         <TableCell>
                           <Button

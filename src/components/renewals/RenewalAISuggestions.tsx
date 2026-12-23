@@ -32,10 +32,10 @@ const PRIORITY_BADGE: Record<string, string> = {
 
 interface RenewalAISuggestionsProps {
   contractId: string;
-  riskLevel?: string | null;
-  reasonsJson?: { reasons?: string[]; suggested_action?: string } | null;
+  riskLevel?: string | null | undefined;
+  reasonsJson?: { reasons?: string[] | undefined; suggested_action?: string | undefined } | null | undefined;
   healthScore: number;
-  onAction?: (action: string) => void;
+  onAction?: ((action: string) => void) | undefined;
 }
 
 export function RenewalAISuggestions({ contractId, riskLevel, reasonsJson, healthScore, onAction }: RenewalAISuggestionsProps) {
@@ -65,7 +65,7 @@ export function RenewalAISuggestions({ contractId, riskLevel, reasonsJson, healt
     high: { label: "Alto", color: "text-red-600", bgColor: "bg-red-100 dark:bg-red-900/30" },
   };
 
-  const risk = RISK_CONFIG[riskLevel || "low"] || RISK_CONFIG.low;
+  const risk = RISK_CONFIG[riskLevel || "low"] || RISK_CONFIG["low"];
   const reasons = reasonsJson?.reasons || [];
   const suggestedAction = reasonsJson?.suggested_action;
 
@@ -75,14 +75,14 @@ export function RenewalAISuggestions({ contractId, riskLevel, reasonsJson, healt
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2">
-            <AlertTriangle className={`h-4 w-4 ${risk.color}`} />
+            <AlertTriangle className={`h-4 w-4 ${risk!.color}`} />
             Nível de Risco
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex items-center gap-2">
-            <Badge className={`${risk.bgColor} ${risk.color} border-0`}>
-              {risk.label}
+            <Badge className={`${risk!.bgColor} ${risk!.color} border-0`}>
+              {risk!.label}
             </Badge>
             <span className="text-sm text-muted-foreground">Score: {healthScore}/100</span>
           </div>
@@ -135,13 +135,13 @@ export function RenewalAISuggestions({ contractId, riskLevel, reasonsJson, healt
           ) : (
             <div className="space-y-3">
               {suggestions.map((s, i) => {
-                const config = TYPE_CONFIG[s.type] || TYPE_CONFIG.optimization;
-                const Icon = config.icon;
+                const config = TYPE_CONFIG[s.type] || TYPE_CONFIG["optimization"];
+                const Icon = config!.icon;
                 return (
                   <div key={i} className="border rounded-lg p-3 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <Icon className={`h-4 w-4 shrink-0 ${config.color}`} />
+                        <Icon className={`h-4 w-4 shrink-0 ${config!.color}`} />
                         <span className="text-sm font-medium">{s.title}</span>
                       </div>
                       <Badge className={`text-[10px] border-0 shrink-0 ${PRIORITY_BADGE[s.priority] || ""}`}>

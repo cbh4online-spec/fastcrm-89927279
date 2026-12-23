@@ -1,5 +1,11 @@
 
 import { createClient } from "@supabase/supabase-js";
+import { requireAuth } from "../_shared/security.ts";
+
+// Registos sem dados pessoais: só categoria, estados HTTP e códigos de erro (nunca IDs de destinatário,
+// channel_metadata, conteúdo ou a resposta completa da Meta).
+const log = (category: string, extra: Record<string, unknown> = {}) =>
+  console.log(JSON.stringify({ event: "instagram_send_message", category, ...extra }));
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,6 +18,16 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Só utilizadores autenticados membros do workspace da conversa podem enviar.
+    let auth: { userId: string };
+    try {
+      auth = await requireAuth(req);
+    } catch {
+      return new Response(
+        JSON.stringify({ error: "unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
     const { conversationId, message } = await req.json();
 
     if (!conversationId || !message) {
@@ -34,14 +50,24 @@ Deno.serve(async (req) => {
       .single();
 
     if (convError || !conversation) {
-      console.error("Conversation error:", convError);
+      log("conversation_not_found", convError?.code ? { db_error_code: convError.code } : {});
       return new Response(
-        JSON.stringify({ error: "Conversation not found or not an Instagram conversation", details: convError }),
+        JSON.stringify({ error: "Conversation not found or not an Instagram conversation" }),
         { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    console.log("Found conversation:", conversationId, "workspace:", conversation.workspace_id);
+    const [{ data: isSuper }, { data: isMember }] = await Promise.all([
+      supabase.rpc("is_super_admin", { _user_id: auth.userId }),
+      supabase.rpc("is_workspace_member", { _user_id: auth.userId, _workspace_id: conversation.workspace_id }),
+    ]);
+    if (!isMember && !isSuper) {
+      log("forbidden");
+      return new Response(
+        JSON.stringify({ error: "forbidden", message: "Sem acesso a esta conversa." }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     // Get Instagram connection for this workspace
     const { data: connection, error: connError } = await supabase
@@ -52,32 +78,26 @@ Deno.serve(async (req) => {
       .single();
 
     if (connError || !connection) {
-      console.error("Connection error:", connError);
+      log("connection_not_found", connError?.code ? { db_error_code: connError.code } : {});
       return new Response(
-        JSON.stringify({ error: "No active Instagram connection for this workspace", details: connError }),
+        JSON.stringify({ error: "No active Instagram connection for this workspace" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    console.log("Found connection for page:", connection.page_id);
 
     // Get recipient ID from channel_metadata
     const channelMetadata = conversation.channel_metadata as any;
     const recipientId = channelMetadata?.instagram_sender_id;
 
-    console.log("Channel metadata:", JSON.stringify(channelMetadata));
-    console.log("Recipient ID:", recipientId);
-
     if (!recipientId) {
+      log("missing_recipient");
       return new Response(
-        JSON.stringify({ error: "Cannot determine recipient - no instagram_sender_id in metadata", metadata: channelMetadata }),
+        JSON.stringify({ error: "Cannot determine recipient - no instagram_sender_id in metadata" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
     // Send message via Instagram Graph API
-    console.log("Sending message to:", recipientId, "via page:", connection.page_id);
-    
     const response = await fetch(
       `https://graph.facebook.com/v18.0/${connection.page_id}/messages`,
       {
@@ -93,13 +113,18 @@ Deno.serve(async (req) => {
       }
     );
 
-    const responseData = await response.json();
-    console.log("Instagram API response:", JSON.stringify(responseData));
+    const responseData = await response.json().catch(() => null);
 
     if (!response.ok) {
-      console.error("Instagram API error:", responseData);
+      const metaCode = responseData?.error?.code;
+      const metaSubcode = responseData?.error?.error_subcode;
+      log("send_failed", {
+        http_status: response.status,
+        ...(Number.isSafeInteger(metaCode) ? { meta_error_code: metaCode } : {}),
+        ...(Number.isSafeInteger(metaSubcode) ? { meta_error_subcode: metaSubcode } : {}),
+      });
       return new Response(
-        JSON.stringify({ error: "Failed to send message", details: responseData }),
+        JSON.stringify({ error: "Failed to send message", ...(Number.isSafeInteger(metaCode) ? { meta_error_code: metaCode } : {}) }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -132,14 +157,14 @@ Deno.serve(async (req) => {
       })
       .eq("id", conversationId);
 
-    console.log("Message saved to database successfully");
-    
+    log("sent", { http_status: response.status });
+
     return new Response(
-      JSON.stringify({ success: true, messageId: responseData.message_id }),
+      JSON.stringify({ success: true, messageId: responseData?.message_id }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
-    console.error("Send message error:", error);
+    log("unexpected", { error_name: error instanceof Error ? error.name : "unknown" });
     return new Response(
       JSON.stringify({ error: "Internal server error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

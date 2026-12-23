@@ -147,7 +147,7 @@ export function StoreGiftCardsManager() {
                   <TableCell className="font-medium">€{gc.current_balance.toFixed(2)}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{gc.recipient_name || gc.recipient_email || "—"}</TableCell>
                   <TableCell>{statusBadge(gc.status)}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{new Date(gc.created_at).toLocaleDateString("pt-PT")}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{new Date(gc.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</TableCell>
                   <TableCell>
                     <Button
                       variant="ghost"

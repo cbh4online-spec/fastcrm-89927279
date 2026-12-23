@@ -3,8 +3,8 @@ import { Clock } from "lucide-react";
 
 interface CountdownTimerProps {
   seconds: number;
-  onExpire?: () => void;
-  label?: string;
+  onExpire?: (() => void) | undefined;
+  label?: string | undefined;
 }
 
 export function CountdownTimer({ seconds, onExpire, label = "Oferta expira em" }: CountdownTimerProps) {

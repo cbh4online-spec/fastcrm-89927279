@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Send } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { useDebounce } from "@/hooks/useDebounce";
 import { motion, AnimatePresence } from "framer-motion";
@@ -15,8 +15,8 @@ import { useTranslation } from "react-i18next";
 // AUTOCOMPLETE_MAP moved inside component as useMemo to support i18n
 
 interface AskFastCRMInlineProps {
-  initialQuery?: string;
-  fullPage?: boolean;
+  initialQuery?: string | undefined;
+  fullPage?: boolean | undefined;
 }
 
 export function AskFastCRMInline({ initialQuery, fullPage }: AskFastCRMInlineProps) {
@@ -129,7 +129,7 @@ export function AskFastCRMInline({ initialQuery, fullPage }: AskFastCRMInlinePro
               <button
                 key={s}
                 onClick={() => handleSuggestionSelect(s)}
-                className="w-full text-left px-3 py-2 text-sm text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors rounded"
+                className="w-full text-left px-3 py-2 text-sm text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors rounded-xs"
               >
                 {s}
               </button>

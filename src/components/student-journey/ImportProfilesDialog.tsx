@@ -49,7 +49,7 @@ import { LifecycleStage } from "@/types/studentJourney";
 interface SJCourse {
   id: string;
   name: string;
-  tags?: string[];
+  tags?: string[] | undefined;
 }
 
 interface MatchedCourse {
@@ -61,18 +61,18 @@ interface MatchedCourse {
 
 interface ParsedProfile {
   full_name: string;
-  email?: string;
-  phone?: string;
-  client_number?: string;
-  primary_interest?: string;
-  interests?: string[];
-  source?: string;
-  notes?: string;
-  lifecycle_stage?: LifecycleStage;
+  email?: string | undefined;
+  phone?: string | undefined;
+  client_number?: string | undefined;
+  primary_interest?: string | undefined;
+  interests?: string[] | undefined;
+  source?: string | undefined;
+  notes?: string | undefined;
+  lifecycle_stage?: LifecycleStage | undefined;
   // Contact matching info
-  matchedContactId?: string;
-  matchedContactName?: string;
-  matchType?: "email" | "phone" | "client_number" | "name";
+  matchedContactId?: string | undefined;
+  matchedContactName?: string | undefined;
+  matchType?: "email" | "phone" | "client_number" | "name" | undefined;
   // Course matching info - now supports multiple courses
   matchedCourses: MatchedCourse[];
 }
@@ -97,7 +97,7 @@ interface DetectedColumn {
 }
 
 // Mapping field options
-const MAPPING_FIELDS: { value: MappingFieldType; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+const MAPPING_FIELDS: { value: MappingFieldType; label: string; icon: React.ComponentType<{ className?: string | undefined }> }[] = [
   { value: "nome", label: "Nome", icon: User },
   { value: "email", label: "Email", icon: Mail },
   { value: "telefone", label: "Telefone", icon: Phone },
@@ -137,7 +137,7 @@ const FIELD_PATTERNS: Record<MappingFieldType, string[]> = {
 export function ImportProfilesDialog({
   trigger,
 }: {
-  trigger?: React.ReactNode;
+  trigger?: React.ReactNode | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const queryClient = useQueryClient();
@@ -282,7 +282,7 @@ export function ImportProfilesDialog({
     if (nonEmptyValues.length === 0) return false;
 
     const matchCount = nonEmptyValues.filter((row) =>
-      findMatchingCourse(row[header], courses)
+      findMatchingCourse(row[header]!, courses)
     ).length;
 
     return matchCount / nonEmptyValues.length >= 0.2;
@@ -293,7 +293,7 @@ export function ImportProfilesDialog({
     return data
       .map((row) => row[header])
       .filter((v) => v?.trim())
-      .slice(0, count);
+      .slice(0, count) as never;
   };
 
   // Expected field keywords for header detection
@@ -555,45 +555,45 @@ export function ImportProfilesDialog({
           .from("sj_profiles")
           .insert({
             workspace_id: currentWorkspace.id,
-            full_name: profile.full_name,
-            email: profile.email,
-            phone: profile.phone,
-            primary_interest: profile.primary_interest,
-            interests: profile.interests,
-            source: profile.source,
-            notes: profile.notes,
-            lifecycle_stage: profile.lifecycle_stage || "lead",
-            contact_id: profile.matchedContactId,
-          })
+            full_name: profile!.full_name,
+            email: profile!.email,
+            phone: profile!.phone,
+            primary_interest: profile!.primary_interest,
+            interests: profile!.interests,
+            source: profile!.source,
+            notes: profile!.notes,
+            lifecycle_stage: profile!.lifecycle_stage || "lead",
+            contact_id: profile!.matchedContactId,
+          } as never)
           .select()
           .single();
 
         if (error) throw error;
 
         result.created++;
-        if (profile.matchedContactId) {
+        if (profile!.matchedContactId) {
           result.matched++;
           
           // Update contact's client_number if profile has one and contact doesn't
-          if (profile.client_number) {
+          if (profile!.client_number) {
             const { data: existingContact } = await supabase
               .from("contacts")
               .select("client_number")
-              .eq("id", profile.matchedContactId)
+              .eq("id", profile!.matchedContactId)
               .single();
             
             if (existingContact && !existingContact.client_number) {
               await supabase
                 .from("contacts")
-                .update({ client_number: profile.client_number })
-                .eq("id", profile.matchedContactId);
+                .update({ client_number: profile!.client_number })
+                .eq("id", profile!.matchedContactId);
             }
           }
         }
 
         // Create enrollments for ALL matched courses
-        if (createdProfile && profile.matchedCourses.length > 0) {
-          for (const matchedCourse of profile.matchedCourses) {
+        if (createdProfile && profile!.matchedCourses.length > 0) {
+          for (const matchedCourse of profile!.matchedCourses) {
             const { error: enrollError } = await supabase.from("sj_enrollments").insert({
               workspace_id: currentWorkspace.id,
               profile_id: createdProfile.id,
@@ -609,7 +609,7 @@ export function ImportProfilesDialog({
           }
         }
       } catch (err) {
-        result.errors.push(`${profile.full_name}: ${err instanceof Error ? err.message : "Erro"}`);
+        result.errors.push(`${profile!.full_name}: ${err instanceof Error ? err.message : "Erro"}`);
       }
 
       setImportProgress(((i + 1) / toImport.length) * 100);

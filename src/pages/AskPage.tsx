@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { AskFastCRMInline } from "@/components/ask-fastcrm/AskFastCRMInline";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -17,10 +17,10 @@ class AskErrorBoundary extends React.Component<
   static getDerivedStateFromError() {
     return { hasError: true };
   }
-  componentDidCatch(error: Error) {
+  override componentDidCatch(error: Error) {
     console.error("[AskPage] Error boundary caught:", error);
   }
-  render() {
+  override render() {
     if (this.state.hasError) {
       return (
         <div className="flex flex-col items-center justify-center h-[60vh] text-muted-foreground gap-3">

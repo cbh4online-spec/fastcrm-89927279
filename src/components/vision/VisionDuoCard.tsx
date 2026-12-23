@@ -62,7 +62,7 @@ export function VisionDuoCard({ visionId }: Props) {
     toast.success("Link copiado!");
   };
 
-  const unreadCount = notifications.filter((n) => !n.is_read).length;
+  const unreadCount = notifications.filter((n: any) => !n.is_read).length;
 
   return (
     <div className="space-y-6">
@@ -88,7 +88,7 @@ export function VisionDuoCard({ visionId }: Props) {
           <CardContent>
             <ScrollArea className="max-h-48">
               <div className="space-y-2">
-                {notifications.slice(0, 10).map((n) => (
+                {notifications.slice(0, 10).map((n: any) => (
                   <div
                     key={n.id}
                     className={`p-3 rounded-lg text-sm cursor-pointer transition-colors ${
@@ -110,7 +110,7 @@ export function VisionDuoCard({ visionId }: Props) {
       )}
 
       {/* Existing links */}
-      {links.map((link) => (
+      {links.map((link: any) => (
         <Card key={link.id} className="border-border/50">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -120,7 +120,7 @@ export function VisionDuoCard({ visionId }: Props) {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-foreground">{link.invitee_email}</p>
-                  <p className="text-xs text-muted-foreground">Convidado em {new Date(link.created_at).toLocaleDateString("pt-PT")}</p>
+                  <p className="text-xs text-muted-foreground">Convidado em {new Date(link.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">

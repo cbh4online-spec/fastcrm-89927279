@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { logAIUsage } from '../_shared/ai-instrumentation.ts';
 import { aiGate } from '../_shared/ai-gate.ts';
 import { createClient } from "@supabase/supabase-js";
@@ -483,7 +484,7 @@ Deno.serve(async (req) => {
         : `${title} product photo`;
 
       // Step 2: Single Firecrawl search with scrape to get page HTML
-      const searchRes = await fetch("https://api.firecrawl.dev/v1/search", {
+      const searchRes = await firecrawlFetch("/search", {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,

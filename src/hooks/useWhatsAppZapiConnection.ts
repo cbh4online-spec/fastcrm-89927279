@@ -76,6 +76,30 @@ export function useWhatsAppZapiConnection() {
   });
 }
 
+/**
+ * Indica se o mesmo instance_id Z-API está ligado noutro workspace.
+ * Consulta normal sob RLS: só vê workspaces a que o utilizador já tem acesso
+ * (ou todos, para super admin), por isso nunca revela workspaces alheios.
+ */
+export function useZapiInstanceSharedElsewhere(instanceId: string | null | undefined) {
+  const { currentWorkspace } = useWorkspace();
+  return useQuery({
+    queryKey: ["whatsapp-zapi-instance-shared", currentWorkspace?.id, instanceId],
+    queryFn: async () => {
+      if (!currentWorkspace || !instanceId) return false;
+      const { count, error } = await supabase
+        .from("whatsapp_zapi_connections" as any)
+        .select("id", { count: "exact", head: true })
+        .eq("instance_id", instanceId)
+        .neq("workspace_id", currentWorkspace.id);
+      if (error) return false;
+      return (count ?? 0) > 0;
+    },
+    enabled: !!currentWorkspace && !!instanceId,
+    staleTime: 5 * 60_000,
+  });
+}
+
 export function useConnectWhatsAppZapi() {
   const queryClient = useQueryClient();
   const { currentWorkspace } = useWorkspace();
@@ -88,7 +112,7 @@ export function useConnectWhatsAppZapi() {
       });
       if (error) throw error;
       if (data?.error) {
-        const e = new Error(data.error) as Error & { requires_byo?: boolean };
+        const e = new Error(data.error) as Error & { requires_byo?: boolean | undefined };
         if (data.requires_byo) e.requires_byo = true;
         throw e;
       }
@@ -98,7 +122,7 @@ export function useConnectWhatsAppZapi() {
       queryClient.invalidateQueries({ queryKey: ["whatsapp-zapi-connection", currentWorkspace?.id] });
       toast.success("Instância Z-API criada — escaneie o QR code");
     },
-    onError: (err: Error & { requires_byo?: boolean }) => {
+    onError: (err: Error & { requires_byo?: boolean | undefined }) => {
       if (!err.requires_byo) {
         toast.error(err.message, { duration: 8000 });
       }

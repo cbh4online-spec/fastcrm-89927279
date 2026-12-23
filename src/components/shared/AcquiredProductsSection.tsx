@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { Package, Plus, Calendar, TrendingUp, Minus, MoreHorizontal, Trash2, History, FileText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,8 +39,8 @@ import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 
 interface AcquiredProductsSectionProps {
-  contactId?: string;
-  companyId?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
 }
 
 export function AcquiredProductsSection({ contactId, companyId }: AcquiredProductsSectionProps) {
@@ -166,7 +167,7 @@ export function AcquiredProductsSection({ contactId, companyId }: AcquiredProduc
                     <Command
                       filter={(value, search) => {
                         if (!search) return 1;
-                        return value.toLowerCase().includes(search.toLowerCase()) ? 1 : 0;
+                        return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ? 1 : 0;
                       }}
                     >
                       <CommandInput placeholder="Pesquisar produto, SKU, categoria..." autoFocus />
@@ -371,12 +372,12 @@ export function AcquiredProductsSection({ contactId, companyId }: AcquiredProduc
 
 interface ProductRowProps {
   product: AcquiredProduct;
-  contactId?: string;
-  companyId?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
   onRegisterConsumption: (id: string) => void;
   onDelete: (id: string) => void;
   isRegisteringConsumption: boolean;
-  isHistorical?: boolean;
+  isHistorical?: boolean | undefined;
 }
 
 function ProductRow({ 

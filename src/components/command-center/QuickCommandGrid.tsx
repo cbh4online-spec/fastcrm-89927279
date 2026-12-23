@@ -37,7 +37,7 @@ const VISIBLE_COMMANDS = SLASH_COMMANDS.filter(cmd =>
 export function QuickCommandGrid({ onSelect }: Props) {
   const grouped = VISIBLE_COMMANDS.reduce<Record<string, SlashCommand[]>>((acc, cmd) => {
     if (!acc[cmd.category]) acc[cmd.category] = [];
-    acc[cmd.category].push(cmd);
+    acc[cmd.category]!.push(cmd);
     return acc;
   }, {});
 

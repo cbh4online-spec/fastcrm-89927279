@@ -1,8 +1,9 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useEffect, useMemo } from "react";
 import { matchesGlobalSearch } from "@/lib/search/globalSearchMatch";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useLeads } from "@/hooks/useLeads";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useContacts } from "@/hooks/useContacts";
 import { useCompanies } from "@/hooks/useCompanies";
 import { useOpportunities } from "@/hooks/useOpportunities";
@@ -15,9 +16,10 @@ import {
 } from "@/config/routeManifest";
 import { useWorkspaceModules } from "@/hooks/useWorkspaceModules";
 import { useMenuPermissions } from "@/hooks/useMenuPermissions";
+import { useCapability } from "@/hooks/useCapability";
 import { useAppMode } from "@/hooks/useAppMode";
 import { useMenuOverrideMap } from "@/hooks/useWorkspaceMenuOverrides";
-import { resolveRouteVisibility, isGlobalAdminRoute } from "@/config/menuOverrides";
+import { resolveRouteVisibility, isGlobalAdminRoute, canAccessHiddenWorkspaceSettings } from "@/config/menuOverrides";
 import { useUserRole } from "@/hooks/useUserRole";
 import {
   CommandDialog,
@@ -41,7 +43,7 @@ import {
 } from "lucide-react";
 
 interface GlobalSearchProps {
-  trigger?: React.ReactNode;
+  trigger?: React.ReactNode | undefined;
 }
 
 const DEFAULT_GROUPS: TopLevelGroup[] = ["inicio", "clientes", "vendas", "comunicacao"];
@@ -57,18 +59,27 @@ function isTypingContext() {
   return false;
 }
 
-export function GlobalSearch({ trigger }: GlobalSearchProps) {
-  const [open, setOpen] = useState(false);
+/**
+ * Corpo do diálogo de pesquisa. Só é montado com o diálogo aberto, para que
+ * leads, contactos, empresas e oportunidades não sejam carregados em todas as
+ * páginas (o GlobalSearch está no cabeçalho da aplicação).
+ */
+function GlobalSearchDialog({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
 
   const { data: leads = [] } = useLeads();
+  // A lista acima traz no máximo 1000 leads; com texto escrito, procura também no servidor.
+  const serverTerm = useDebounce(search.trim(), 300);
+  const searchServer = serverTerm.length >= 3;
+  const { data: serverLeads = [] } = useLeads(searchServer ? { search: serverTerm } : undefined);
   const { contacts = [] } = useContacts();
   const { companies = [] } = useCompanies();
   const { data: opportunities = [] } = useOpportunities();
 
   const { installedModuleIds } = useWorkspaceModules();
   const { canAccessMenu } = useMenuPermissions();
+  const canManageWorkspace = useCapability("workspace.manage");
   const { mode } = useAppMode();
   const { map: menuOverrideMap, isReady: menuOverridesReady } = useMenuOverrideMap();
   const { isSuperAdmin } = useUserRole();
@@ -76,14 +87,19 @@ export function GlobalSearch({ trigger }: GlobalSearchProps) {
   // Rotas pesquisáveis, respeitando permissões, módulos e modo. Sem rotas parametrizadas.
   const searchableRoutes = useMemo<RouteEntry[]>(() => {
     if (!menuOverridesReady) return [];
-    return getSearchableRoutes(installedModuleIds, canAccessMenu, mode).filter(
+    return getSearchableRoutes(
+      installedModuleIds,
+      (key) => canAccessMenu(key) || canAccessHiddenWorkspaceSettings(key, canManageWorkspace),
+      mode,
+    ).filter(
       (r) =>
         !!r.href &&
         !r.href.includes(":") &&
         ((isSuperAdmin && isGlobalAdminRoute(r)) ||
+          canAccessHiddenWorkspaceSettings(r.key, canManageWorkspace) ||
           resolveRouteVisibility(menuOverrideMap, r) === "visible"),
     );
-  }, [installedModuleIds, canAccessMenu, mode, menuOverrideMap, menuOverridesReady, isSuperAdmin]);
+  }, [installedModuleIds, canAccessMenu, canManageWorkspace, mode, menuOverrideMap, menuOverridesReady, isSuperAdmin]);
 
   const groupLabelByKey = useMemo(() => {
     const m = new Map<TopLevelGroup, string>();
@@ -91,32 +107,22 @@ export function GlobalSearch({ trigger }: GlobalSearchProps) {
     return m;
   }, []);
 
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      const isCmdSlash = (e.metaKey || e.ctrlKey) && e.key === "/";
-      const isCmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
-      if (!isCmdSlash && !isCmdK) return;
-      // Se não estiver aberto e o utilizador estiver a escrever noutro sítio, ignorar.
-      if (!open && isTypingContext()) return;
-      e.preventDefault();
-      setOpen((o) => !o);
-    };
-    document.addEventListener("keydown", down);
-    return () => document.removeEventListener("keydown", down);
-  }, [open]);
 
   const filteredLeads = useMemo(() => {
     if (!search) return leads.slice(0, 5);
-    return leads
-      .filter((lead: any) =>
-        matchesGlobalSearch(search, {
-          text: [lead.name, lead.email, lead.company_name, lead.external_email],
-          phones: [lead.phone],
-          taxIds: [lead.tax_id],
-        })
-      )
-      .slice(0, 5);
-  }, [leads, search]);
+    const local = leads.filter((lead: any) =>
+      matchesGlobalSearch(search, {
+        text: [lead.name, lead.email, lead.company_name, lead.external_email],
+        phones: [lead.phone],
+        taxIds: [lead.tax_id],
+      })
+    );
+    const seen = new Set(local.map((lead: any) => lead.id));
+    const extra = searchServer && serverTerm === search.trim()
+      ? serverLeads.filter((lead: any) => !seen.has(lead.id))
+      : [];
+    return [...local, ...extra].slice(0, 5);
+  }, [leads, search, serverLeads, serverTerm, searchServer]);
 
   const filteredContacts = useMemo(() => {
     if (!search) return contacts.slice(0, 5);
@@ -240,23 +246,6 @@ export function GlobalSearch({ trigger }: GlobalSearchProps) {
 
   return (
     <>
-      {trigger ? (
-        <div onClick={() => setOpen(true)}>{trigger}</div>
-      ) : (
-        <Button
-          variant="outline"
-          className="relative h-9 w-full justify-start text-sm text-muted-foreground sm:pr-12 md:w-64"
-          onClick={() => setOpen(true)}
-        >
-          <Search className="mr-2 h-4 w-4" />
-          <span className="hidden lg:inline-flex">Pesquisar...</span>
-          <span className="inline-flex lg:hidden">Pesquisar...</span>
-          <kbd className="pointer-events-none absolute right-1.5 top-1.5 hidden h-6 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
-            <span className="text-xs">⌘</span>K
-          </kbd>
-        </Button>
-      )}
-
       <CommandDialog open={open} onOpenChange={setOpen} shouldFilter={false}>
         <CommandInput
           placeholder="Pesquisar páginas, leads, contactos, empresas..."
@@ -426,6 +415,47 @@ export function GlobalSearch({ trigger }: GlobalSearchProps) {
           )}
         </CommandList>
       </CommandDialog>
+    </>
+  );
+}
+
+export function GlobalSearch({ trigger }: GlobalSearchProps) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      const isCmdSlash = (e.metaKey || e.ctrlKey) && e.key === "/";
+      const isCmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
+      if (!isCmdSlash && !isCmdK) return;
+      // Se não estiver aberto e o utilizador estiver a escrever noutro sítio, ignorar.
+      if (!open && isTypingContext()) return;
+      e.preventDefault();
+      setOpen((o) => !o);
+    };
+    document.addEventListener("keydown", down);
+    return () => document.removeEventListener("keydown", down);
+  }, [open]);
+
+  return (
+    <>
+      {trigger ? (
+        <div onClick={() => setOpen(true)}>{trigger}</div>
+      ) : (
+        <Button
+          variant="outline"
+          className="relative h-9 w-full justify-start text-sm text-muted-foreground sm:pr-12 md:w-64"
+          onClick={() => setOpen(true)}
+        >
+          <Search className="mr-2 h-4 w-4" />
+          <span className="hidden lg:inline-flex">Pesquisar...</span>
+          <span className="inline-flex lg:hidden">Pesquisar...</span>
+          <kbd className="pointer-events-none absolute right-1.5 top-1.5 hidden h-6 select-none items-center gap-1 rounded-xs border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
+            <span className="text-xs">⌘</span>K
+          </kbd>
+        </Button>
+      )}
+
+      {open && <GlobalSearchDialog open={open} setOpen={setOpen} />}
     </>
   );
 }

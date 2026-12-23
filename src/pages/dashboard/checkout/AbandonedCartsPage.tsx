@@ -60,7 +60,7 @@ export default function AbandonedCartsPage() {
                 <div className="space-y-1">
                   <p className="font-medium">{c.customer_email || "Visitante anónimo"}</p>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <span>{new Date(c.created_at).toLocaleDateString("pt-PT")}</span>
+                    <span>{new Date(c.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
                     <span>•</span>
                     <span>{(c.total_value || 0).toFixed(2)}€</span>
                     {c.step_abandoned && <><span>•</span><span>Saiu em: {c.step_abandoned}</span></>}

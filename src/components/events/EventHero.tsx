@@ -9,8 +9,8 @@ interface EventHeroProps {
   event: EventRecord;
   rsvpCount: number;
   onBack: () => void;
-  onDuplicate?: () => void;
-  onExport?: () => void;
+  onDuplicate?: (() => void) | undefined;
+  onExport?: (() => void) | undefined;
 }
 
 export function EventHero({ event, rsvpCount, onBack, onDuplicate, onExport }: EventHeroProps) {
@@ -64,7 +64,7 @@ export function EventHero({ event, rsvpCount, onBack, onDuplicate, onExport }: E
             <div className="flex items-center gap-2">
               <Badge variant={statusVariant}>{statusLabel}</Badge>
               {event.event_category && (
-                <Badge variant="outline" className="bg-background/80 backdrop-blur-sm">
+                <Badge variant="outline" className="bg-background/80 backdrop-blur-xs">
                   {event.event_category}
                 </Badge>
               )}
@@ -82,21 +82,21 @@ export function EventHero({ event, rsvpCount, onBack, onDuplicate, onExport }: E
 
         {/* Quick info pills */}
         <div className="flex flex-wrap items-center gap-3 mt-4">
-          <div className="flex items-center gap-1.5 text-sm bg-background/80 backdrop-blur-sm rounded-full px-3 py-1.5 border">
+          <div className="flex items-center gap-1.5 text-sm bg-background/80 backdrop-blur-xs rounded-full px-3 py-1.5 border">
             <CalendarDays className="h-3.5 w-3.5 text-primary" />
             <span>{format(new Date(event.starts_at), "d MMM yyyy, HH:mm", { locale: pt })}</span>
           </div>
           {event.location && (
-            <div className="flex items-center gap-1.5 text-sm bg-background/80 backdrop-blur-sm rounded-full px-3 py-1.5 border">
+            <div className="flex items-center gap-1.5 text-sm bg-background/80 backdrop-blur-xs rounded-full px-3 py-1.5 border">
               <MapPin className="h-3.5 w-3.5 text-primary" />
               <span>{event.location}</span>
             </div>
           )}
-          <div className="flex items-center gap-1.5 text-sm bg-background/80 backdrop-blur-sm rounded-full px-3 py-1.5 border">
+          <div className="flex items-center gap-1.5 text-sm bg-background/80 backdrop-blur-xs rounded-full px-3 py-1.5 border">
             <Users className="h-3.5 w-3.5 text-primary" />
             <span>{rsvpCount}{event.capacity ? ` / ${event.capacity}` : ""} convidados</span>
           </div>
-          <div className="flex items-center gap-1.5 text-sm bg-background/80 backdrop-blur-sm rounded-full px-3 py-1.5 border">
+          <div className="flex items-center gap-1.5 text-sm bg-background/80 backdrop-blur-xs rounded-full px-3 py-1.5 border">
             <DollarSign className="h-3.5 w-3.5 text-primary" />
             <span>{event.price && event.price > 0 ? `${event.price} ${event.currency}` : "Grátis"}</span>
           </div>

@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +18,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Trash2, Download, Tag, X, Plus, Pencil, Search } from "lucide-react";
+import { Trash2, Download, Tag, X, Plus, Pencil, Search, Workflow } from "lucide-react";
 import { CrmEntityType } from "@/hooks/useCrmViews";
 import { toast } from "sonner";
 import { BulkEditDialog, BulkEditField } from "./BulkEditDialog";
@@ -29,9 +30,11 @@ interface BulkActionsBarProps {
   onDelete: () => Promise<void>;
   onExport: () => void;
   onAddTags: (tags: string[]) => Promise<void>;
-  onBulkEdit?: (changes: Record<string, unknown>) => Promise<void>;
-  availableTags?: string[];
-  editableFields?: BulkEditField[];
+  onBulkEdit?: ((changes: Record<string, unknown>) => Promise<void>) | undefined;
+  availableTags?: string[] | undefined;
+  editableFields?: BulkEditField[] | undefined;
+  /** Só desenhado quando passado (lista de leads). */
+  onStartSequence?: (() => void) | undefined;
 }
 
 export function BulkActionsBar({
@@ -44,6 +47,7 @@ export function BulkActionsBar({
   onBulkEdit,
   availableTags = [],
   editableFields = [],
+  onStartSequence,
 }: BulkActionsBarProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [tagPopoverOpen, setTagPopoverOpen] = useState(false);
@@ -171,7 +175,7 @@ export function BulkActionsBar({
                       </div>
                       <div className="flex flex-wrap gap-1 max-h-[140px] overflow-y-auto">
                         {availableTags
-                          .filter(tag => !tagSearch || tag.toLowerCase().includes(tagSearch.toLowerCase()))
+                          .filter(tag => !tagSearch || tag.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(tagSearch)))
                           .map((tag) => (
                           <Badge
                             key={tag}
@@ -188,7 +192,7 @@ export function BulkActionsBar({
                             {tag}
                           </Badge>
                         ))}
-                        {availableTags.filter(tag => !tagSearch || tag.toLowerCase().includes(tagSearch.toLowerCase())).length === 0 && (
+                        {availableTags.filter(tag => !tagSearch || tag.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(tagSearch))).length === 0 && (
                           <p className="text-xs text-muted-foreground py-2 w-full text-center">Nenhuma etiqueta encontrada</p>
                         )}
                       </div>
@@ -235,6 +239,13 @@ export function BulkActionsBar({
             >
               <Pencil className="h-4 w-4" />
               <span className="hidden sm:inline">Editar campos</span>
+            </Button>
+          )}
+
+          {onStartSequence && (
+            <Button variant="outline" size="sm" onClick={onStartSequence} className="flex items-center gap-2" aria-label="Iniciar sequência">
+              <Workflow className="h-4 w-4" />
+              <span className="hidden sm:inline">Iniciar sequência</span>
             </Button>
           )}
 

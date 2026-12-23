@@ -44,7 +44,7 @@ const ENTITY_LABELS: Record<FormEntityType, string> = {
 };
 
 interface FormLayoutEditorProps {
-  defaultEntity?: FormEntityType;
+  defaultEntity?: FormEntityType | undefined;
 }
 
 export function FormLayoutEditor({ defaultEntity = "company" }: FormLayoutEditorProps) {

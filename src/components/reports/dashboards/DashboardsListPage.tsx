@@ -5,7 +5,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Plus, LayoutDashboard, MoreHorizontal, Trash2 } from "lucide-react";
 import { ReportDashboard } from "@/hooks/useReportDashboards";
 import { Badge } from "@/components/ui/badge";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 interface DashboardsListPageProps {
   dashboards: ReportDashboard[];
@@ -54,7 +54,7 @@ export function DashboardsListPage({ dashboards, isLoading, onCreateClick, onDel
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild onClick={e => e.preventDefault()}>
-                      <Button variant="ghost" size="icon" className="h-7 w-7 flex-shrink-0">
+                      <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0">
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -72,7 +72,7 @@ export function DashboardsListPage({ dashboards, isLoading, onCreateClick, onDel
                   <div className="flex items-center gap-2">
                     {d.is_default && <Badge variant="secondary" className="text-[10px]">Default</Badge>}
                     <span className="text-[10px] text-muted-foreground">
-                      {new Date(d.created_at).toLocaleDateString("pt-BR")}
+                      {new Date(d.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                     </span>
                   </div>
                 </CardContent>

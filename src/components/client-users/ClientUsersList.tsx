@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 import { useMutation } from "@tanstack/react-query";
@@ -101,10 +101,14 @@ export function ClientUsersList() {
       );
 
       if (error) throw error;
-      return client;
+      return { client, credentialsReset: Boolean(temporaryPassword) };
     },
-    onSuccess: (client) => {
-      toast.success(`Convite reenviado com novas credenciais para ${client.email}`);
+    onSuccess: ({ client, credentialsReset }) => {
+      toast.success(
+        credentialsReset
+          ? `Convite reenviado com novas credenciais para ${client.email}`
+          : `Convite reenviado para ${client.email}. A conta já existia, por isso a palavra-passe não foi alterada.`
+      );
     },
     onError: (error) => {
       toast.error("Erro ao reenviar convite: " + error.message);
@@ -425,7 +429,7 @@ function ClientDetailCard({
                       <p className="text-xs text-muted-foreground">
                         {order.submitted_at
                           ? format(new Date(order.submitted_at), "dd/MM/yyyy")
-                          : format(new Date(order.created_at), "dd/MM/yyyy")}
+                          : format(new Date(order.created_at), "dd/MM/yyyy HH:mm")}
                       </p>
                     </div>
                     <div className="text-right">

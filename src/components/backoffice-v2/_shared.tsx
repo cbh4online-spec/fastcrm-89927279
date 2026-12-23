@@ -7,7 +7,7 @@ import { EASE_PREMIUM as EASE, staggerContainer, staggerItem } from "@/lib/motio
 /* ────────── Page header com badge + título ────────── */
 export function PageHeader({
   badge, title, subtitle, right,
-}: { badge: ReactNode; title: string; subtitle?: string; right?: ReactNode }) {
+}: { badge: ReactNode; title: string; subtitle?: string | undefined; right?: ReactNode | undefined }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
@@ -30,7 +30,7 @@ export function PageHeader({
 /* ────────── KPI compacto (sem sparkline) ────────── */
 export function StatTile({
   label, value, accent, icon: Icon, index = 0,
-}: { label: string; value: string | number; accent: string; icon: any; index?: number }) {
+}: { label: string; value: string | number; accent: string; icon: any; index?: number | undefined }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -50,7 +50,7 @@ export function StatTile({
 }
 
 /** Container que aplica stagger visual a uma lista de StatTiles */
-export function StatTileGrid({ children, className }: { children: ReactNode; className?: string }) {
+export function StatTileGrid({ children, className }: { children: ReactNode; className?: string | undefined }) {
   return (
     <motion.div
       variants={staggerContainer(0.06, 0.04)}
@@ -78,14 +78,14 @@ const STATUS_LABEL: Record<string, string> = {
   pending: "Pendente",
   inactive: "Inativo",
 };
-export function StatusPill({ status }: { status?: string | null }) {
+export function StatusPill({ status }: { status?: string | null | undefined }) {
   const key = (status ?? "inactive").toLowerCase();
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset",
         "transition-all duration-200 hover:ring-[1.5px]",
-        STATUS_STYLES[key] ?? STATUS_STYLES.inactive
+        STATUS_STYLES[key] ?? STATUS_STYLES["inactive"]
       )}
     >
       <span className={cn("h-1.5 w-1.5 rounded-full bg-current", key === "active" || key === "trial" ? "v2-soft-pulse" : "opacity-70")} />
@@ -97,7 +97,7 @@ export function StatusPill({ status }: { status?: string | null }) {
 /* ────────── Banners de erro/fallback partilhados ────────── */
 export function ErrorBanners({
   isError, error, partialErrors,
-}: { isError: boolean; error?: unknown; partialErrors?: string[] }) {
+}: { isError: boolean; error?: unknown; partialErrors?: string[] | undefined }) {
   return (
     <>
       {isError && (
@@ -135,7 +135,7 @@ export function ErrorBanners({
 /* ────────── Avatar inicial ────────── */
 export function InitialsAvatar({
   name, email, src, size = 36,
-}: { name?: string | null; email?: string | null; src?: string | null; size?: number }) {
+}: { name?: string | null | undefined; email?: string | null | undefined; src?: string | null | undefined; size?: number | undefined }) {
   const base = (name ?? email ?? "?").trim();
   const initials = base
     .split(/\s+/)
@@ -165,7 +165,7 @@ export function InitialsAvatar({
 }
 
 /* ────────── Skeleton de linha de tabela ────────── */
-export function TableSkeleton({ cols, rows = 6 }: { cols: number; rows?: number }) {
+export function TableSkeleton({ cols, rows = 6 }: { cols: number; rows?: number | undefined }) {
   return (
     <>
       {Array.from({ length: rows }).map((_, r) => (
@@ -173,7 +173,7 @@ export function TableSkeleton({ cols, rows = 6 }: { cols: number; rows?: number 
           {Array.from({ length: cols }).map((_, c) => (
             <td key={c} className="px-4 py-4">
               <div
-                className="h-3 w-full overflow-hidden rounded v2-shimmer"
+                className="h-3 w-full overflow-hidden rounded-xs v2-shimmer"
                 style={{ animationDelay: `${(r * cols + c) * 40}ms` }}
               />
             </td>
@@ -187,7 +187,7 @@ export function TableSkeleton({ cols, rows = 6 }: { cols: number; rows?: number 
 /* ────────── Empty state ────────── */
 export function EmptyState({
   icon: Icon, title, hint, action,
-}: { icon: any; title: string; hint?: string; action?: ReactNode }) {
+}: { icon: any; title: string; hint?: string | undefined; action?: ReactNode | undefined }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}

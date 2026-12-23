@@ -30,7 +30,7 @@ import { VariantPicker } from "./VariantPicker";
 interface PartnerProductQuickViewProps {
   product: PartnerCatalogProduct | null;
   /** Variante pré-seleccionada (vinda do card). Sincroniza com o picker. */
-  initialVariantId?: string | null;
+  initialVariantId?: string | null | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onAddToCart: (args: {
@@ -102,17 +102,17 @@ export function PartnerProductQuickView({
   // Sincroniza quando o modal abre com novo produto/variante.
   useEffect(() => {
     if (open && product) {
-      const fallback = hasVariants ? product.variants[0].id : null;
+      const fallback = hasVariants ? product.variants[0]!.id : null;
       setSelectedVariantId(initialVariantId ?? fallback);
     }
   }, [open, product, initialVariantId, hasVariants]);
 
-  const selectedVariant = useMemo<PartnerCatalogVariant | null>(() => {
+  const selectedVariant = useMemo<PartnerCatalogVariant | null>((() => {
     if (!product || !hasVariants) return null;
     return (
       product.variants.find((v) => v.id === selectedVariantId) ?? product.variants[0]
     );
-  }, [product, hasVariants, selectedVariantId]);
+  }) as never, [product, hasVariants, selectedVariantId]);
 
   if (!product) return null;
 

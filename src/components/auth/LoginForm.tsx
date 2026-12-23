@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,7 @@ import { Loader2, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
+import { pendingTrialPath } from "@/lib/onboardingIntent";
 
 
 export function LoginForm() {
@@ -59,7 +60,7 @@ export function LoginForm() {
     }
 
     toast.success("Bem-vindo de volta!");
-    navigate(redirectTo && redirectTo.startsWith("/") ? redirectTo : "/dashboard");
+    navigate(redirectTo && redirectTo.startsWith("/") ? redirectTo : pendingTrialPath() ?? "/dashboard");
   };
 
 

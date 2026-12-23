@@ -51,13 +51,13 @@ class MockVoiceAdapter implements VoiceProviderAdapter {
     if (!payload || typeof payload !== "object") return null;
     const p = payload as Record<string, unknown>;
     return {
-      providerCallId: String(p.call_id ?? `mock_${Date.now()}`),
+      providerCallId: String(p["call_id"] ?? `mock_${Date.now()}`),
       eventType: "call.initiated",
       direction: "inbound",
-      status: normalizeGenericStatus((p.status as string) ?? "ringing"),
-      fromNumber: p.from as string | undefined,
-      toNumber: p.to as string | undefined,
-      startedAt: (p.started_at as string) ?? new Date().toISOString(),
+      status: normalizeGenericStatus((p["status"] as string) ?? "ringing"),
+      fromNumber: p["from"] as string | undefined,
+      toNumber: p["to"] as string | undefined,
+      startedAt: (p["started_at"] as string) ?? new Date().toISOString(),
       raw: payload,
     };
   }
@@ -65,13 +65,13 @@ class MockVoiceAdapter implements VoiceProviderAdapter {
   parseStatusWebhook(payload: unknown): NormalizedCallEvent | null {
     if (!payload || typeof payload !== "object") return null;
     const p = payload as Record<string, unknown>;
-    const status = normalizeGenericStatus(p.status as string);
+    const status = normalizeGenericStatus(p["status"] as string);
     return {
-      providerCallId: String(p.call_id ?? "unknown"),
+      providerCallId: String(p["call_id"] ?? "unknown"),
       eventType: status === "completed" ? "call.completed" : "call.ringing",
-      direction: (p.direction as NormalizedCallEvent["direction"]) ?? "outbound",
+      direction: (p["direction"] as NormalizedCallEvent["direction"]) ?? "outbound",
       status,
-      durationSeconds: typeof p.duration === "number" ? p.duration : undefined,
+      durationSeconds: typeof p["duration"] === "number" ? p["duration"] : undefined,
       raw: payload,
     };
   }
@@ -80,13 +80,13 @@ class MockVoiceAdapter implements VoiceProviderAdapter {
     if (!payload || typeof payload !== "object") return null;
     const p = payload as Record<string, unknown>;
     return {
-      providerCallId: String(p.call_id ?? "unknown"),
+      providerCallId: String(p["call_id"] ?? "unknown"),
       eventType: "recording.available",
       direction: "outbound",
       status: "recorded",
-      recordingUrl: p.recording_url as string | undefined,
-      recordingProviderId: p.recording_id as string | undefined,
-      recordingDurationSeconds: typeof p.recording_duration === "number" ? p.recording_duration : undefined,
+      recordingUrl: p["recording_url"] as string | undefined,
+      recordingProviderId: p["recording_id"] as string | undefined,
+      recordingDurationSeconds: typeof p["recording_duration"] === "number" ? p["recording_duration"] : undefined,
       raw: payload,
     };
   }

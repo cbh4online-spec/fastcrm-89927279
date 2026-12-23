@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils";
 
 interface ConfidenceScoreProps {
   confidence: number;
-  showLabel?: boolean;
-  size?: "sm" | "md" | "lg";
-  className?: string;
+  showLabel?: boolean | undefined;
+  size?: "sm" | "md" | "lg" | undefined;
+  className?: string | undefined;
 }
 
 export function ConfidenceScore({ 
@@ -69,8 +69,8 @@ export function ConfidenceScore({
 
 interface SuggestionExplanationProps {
   explanation: string;
-  sourceContext?: Record<string, unknown> | null;
-  className?: string;
+  sourceContext?: Record<string, unknown> | null | undefined;
+  className?: string | undefined;
 }
 
 export function SuggestionExplanation({ 
@@ -83,7 +83,7 @@ export function SuggestionExplanation({
   return (
     <div className={cn("space-y-2", className)}>
       <div className="flex items-start gap-2">
-        <Brain className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+        <Brain className="h-4 w-4 text-primary mt-0.5 shrink-0" />
         <p className="text-sm text-muted-foreground">{explanation}</p>
       </div>
       
@@ -98,14 +98,14 @@ export function SuggestionExplanation({
             </TooltipTrigger>
             <TooltipContent className="max-w-xs">
               <div className="text-xs space-y-1">
-                {Boolean(sourceContext?.hasConversations) && (
+                {Boolean(sourceContext?.["hasConversations"]) && (
                   <p>• Baseado em conversas anteriores</p>
                 )}
-                {sourceContext?.customFieldsAnalyzed !== undefined && (
-                  <p>• {String(sourceContext.customFieldsAnalyzed)} campos personalizados analisados</p>
+                {sourceContext?.["customFieldsAnalyzed"] !== undefined && (
+                  <p>• {String(sourceContext["customFieldsAnalyzed"])} campos personalizados analisados</p>
                 )}
-                {sourceContext?.patternFrequency !== undefined && (
-                  <p>• Padrão observado {String(sourceContext.patternFrequency)}x</p>
+                {sourceContext?.["patternFrequency"] !== undefined && (
+                  <p>• Padrão observado {String(sourceContext["patternFrequency"])}x</p>
                 )}
               </div>
             </TooltipContent>
@@ -118,8 +118,8 @@ export function SuggestionExplanation({
 
 interface AISuggestionIndicatorProps {
   isAIGenerated: boolean;
-  confidence?: number;
-  className?: string;
+  confidence?: number | undefined;
+  className?: string | undefined;
 }
 
 export function AISuggestionIndicator({ 
@@ -154,9 +154,9 @@ interface AIInsightCardProps {
   confidence: number;
   explanation: string;
   type: "field" | "automation" | "insight";
-  onAction?: () => void;
-  actionLabel?: string;
-  className?: string;
+  onAction?: (() => void) | undefined;
+  actionLabel?: string | undefined;
+  className?: string | undefined;
 }
 
 export function AIInsightCard({
@@ -192,7 +192,7 @@ export function AIInsightCard({
       <div className={cn("bg-gradient-to-r p-4 border-b", config.gradient)}>
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-background/80 shadow-sm">
+            <div className="p-2 rounded-lg bg-background/80 shadow-xs">
               <Icon className="h-4 w-4 text-primary" />
             </div>
             <div>

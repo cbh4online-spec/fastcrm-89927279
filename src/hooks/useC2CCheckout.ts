@@ -5,12 +5,12 @@ import { toast } from "sonner";
 interface C2CCheckoutParams {
   listingId: string;
   workspaceId: string;
-  buyerEmail?: string;
-  buyerName?: string;
-  shippingMethod?: string;
-  shippingPrice?: number;
-  shippingCarrier?: string;
-  meetupLocation?: string;
+  buyerEmail?: string | undefined;
+  buyerName?: string | undefined;
+  shippingMethod?: string | undefined;
+  shippingPrice?: number | undefined;
+  shippingCarrier?: string | undefined;
+  meetupLocation?: string | undefined;
 }
 
 export function useC2CCheckout() {

@@ -13,7 +13,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Pencil, Undo2, FileText } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useDeleteInvoicePayment, useUpdateInvoicePayment } from "@/hooks/useInvoicePayments";
 import { useCapability } from "@/hooks/useCapability";
 import { isValidChangeReason } from "@/lib/invoices/paymentChangeReason";
@@ -25,9 +25,9 @@ export interface EditablePayment {
   payment_date: string;
   payment_method: string | null;
   reference: string | null;
-  notes?: string | null;
-  saft_import_id?: string | null;
-  invoice_label?: string | null;
+  notes?: string | null | undefined;
+  saft_import_id?: string | null | undefined;
+  invoice_label?: string | null | undefined;
 }
 
 export const PAYMENT_METHODS: Record<string, string> = {
@@ -43,13 +43,13 @@ export const PAYMENT_METHODS: Record<string, string> = {
 
 const fmt = (v: number) => new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(v);
 
-export function InvoicePaymentActions(props: { payment: EditablePayment; showOpenInvoice?: boolean }) {
+export function InvoicePaymentActions(props: { payment: EditablePayment; showOpenInvoice?: boolean | undefined }) {
   const canManage = useCapability("finance.manage");
   if (!canManage) return null;
   return <InvoicePaymentActionsInner {...props} />;
 }
 
-function InvoicePaymentActionsInner({ payment, showOpenInvoice = false }: { payment: EditablePayment; showOpenInvoice?: boolean }) {
+function InvoicePaymentActionsInner({ payment, showOpenInvoice = false }: { payment: EditablePayment; showOpenInvoice?: boolean | undefined }) {
   const navigate = useNavigate();
   const [editOpen, setEditOpen] = useState(false);
   const [voidOpen, setVoidOpen] = useState(false);

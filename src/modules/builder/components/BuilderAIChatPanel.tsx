@@ -65,7 +65,7 @@ export function BuilderAIChatPanel({
 
   function currentSummary(): string | null {
     const m = streamText.match(/^\s*SUMMARY:\s*(.*)$/im);
-    return m ? m[1] : null;
+    return m ? m[1]! : null;
   }
 
   function applyResult(result: { html: string; scope: "selection" | "page" }) {

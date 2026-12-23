@@ -334,7 +334,7 @@ export function CommunitySettingsDialog({ open, onOpenChange, workspaceId }: Com
                           themePreset === preset.id ? "border-primary bg-primary/5" : "border-transparent hover:border-muted"
                         )}
                       >
-                        <div className="h-8 w-8 rounded-full shadow-sm" style={{ backgroundColor: preset.color }} />
+                        <div className="h-8 w-8 rounded-full shadow-xs" style={{ backgroundColor: preset.color }} />
                         <span className="text-[11px] font-medium">{preset.label}</span>
                       </button>
                     ))}

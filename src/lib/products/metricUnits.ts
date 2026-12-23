@@ -13,8 +13,8 @@ export function toMetric(value: string, unit = ""): { value: string; unit: strin
   const raw = `${value ?? ""}${unit ? " " + unit : ""}`.trim();
   const m = raw.match(UNIT_RE);
   if (!m) return { value, unit };
-  const n = Number(m[1].replace(",", "."));
-  const u = m[2].toLowerCase().replace(/\s/g, "");
+  const n = Number(m[1]!.replace(",", "."));
+  const u = m[2]!.toLowerCase().replace(/\s/g, "");
   if (/^(oz|ounce|onça)/.test(u)) {
     const g = n * 28.3495;
     return g >= 1000 ? { value: fmt(g / 1000, 2), unit: "kg" } : { value: fmt(g, 0), unit: "g" };

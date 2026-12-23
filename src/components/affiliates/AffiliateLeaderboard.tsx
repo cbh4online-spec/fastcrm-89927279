@@ -11,7 +11,7 @@ interface LeaderboardEntry {
 
 interface Props {
   entries: LeaderboardEntry[];
-  myRank?: number;
+  myRank?: number | undefined;
 }
 
 const RANK_ICONS = [Trophy, Medal, Award];
@@ -33,7 +33,7 @@ export function AffiliateLeaderboard({ entries, myRank }: Props) {
           return (
             <div key={e.rank}
               className={`flex items-center gap-3 rounded-lg p-3 ${e.rank <= 3 ? "bg-primary/5 border border-primary/10" : "bg-muted/30"}`}>
-              <div className="flex-shrink-0 w-8 text-center">
+              <div className="shrink-0 w-8 text-center">
                 {Icon ? <Icon className={`h-5 w-5 mx-auto ${color}`} /> : <span className="text-sm font-bold text-muted-foreground">#{e.rank}</span>}
               </div>
               <div className="flex-1 min-w-0">

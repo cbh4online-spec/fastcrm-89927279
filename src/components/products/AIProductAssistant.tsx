@@ -12,16 +12,16 @@ import type { ProductCategory } from "@/hooks/useProductCategories";
 
 interface AIProductAssistantProps {
   productName: string;
-  currentCategory?: string;
-  currentProductType?: ProductType;
-  currentBillingType?: string;
-  existingCategories?: ProductCategory[];
+  currentCategory?: string | undefined;
+  currentProductType?: ProductType | undefined;
+  currentBillingType?: string | undefined;
+  existingCategories?: ProductCategory[] | undefined;
   onApplyCategory: (category: string) => void;
-  onApplyExistingCategory?: (category: ProductCategory) => void;
+  onApplyExistingCategory?: ((category: ProductCategory) => void) | undefined;
   onApplyPrice: (price: number) => void;
   onApplyDescription: (description: string) => void;
   onApplyProductType: (type: ProductType) => void;
-  onApplyBillingType?: (type: string) => void;
+  onApplyBillingType?: ((type: string) => void) | undefined;
 }
 
 const productTypeLabels: Record<string, string> = {
@@ -152,7 +152,7 @@ export function AIProductAssistant({
   }
 
   return (
-    <Card className="p-4 space-y-4 rounded-2xl border border-border bg-card shadow-sm">
+    <Card className="p-4 space-y-4 rounded-2xl border border-border bg-card shadow-xs">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-muted-foreground" />
@@ -286,7 +286,7 @@ export function AIProductAssistant({
             <div className="space-y-2">
               <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Descrição sugerida</span>
               <div className="flex flex-col gap-2">
-                <p className="text-sm text-muted-foreground bg-muted/50 rounded p-2">
+                <p className="text-sm text-muted-foreground bg-muted/50 rounded-xs p-2">
                   "{suggestFromName.data.description}"
                 </p>
                 <Button

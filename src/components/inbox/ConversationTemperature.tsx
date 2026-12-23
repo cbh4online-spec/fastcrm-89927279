@@ -21,23 +21,23 @@ interface ConversationTemperatureProps {
       direction: string;
       sent_at: string;
       content: string;
-    }>;
-    last_message_at?: string | null;
+    }> | undefined;
+    last_message_at?: string | null | undefined;
     created_at: string;
     unread_count: number;
-    ai_intent?: string | null;
-    user_intent?: string | null;
+    ai_intent?: string | null | undefined;
+    user_intent?: string | null | undefined;
     lead?: {
-      status?: string;
-    } | null;
+      status?: string | undefined;
+    } | null | undefined;
     opportunities?: Array<{
       status: string;
-      value?: number | null;
-    }>;
+      value?: number | null | undefined;
+    }> | undefined;
   };
-  variant?: "badge" | "compact" | "full";
-  showDetails?: boolean;
-  className?: string;
+  variant?: "badge" | "compact" | "full" | undefined;
+  showDetails?: boolean | undefined;
+  className?: string | undefined;
 }
 
 const stateIcons = {
@@ -62,7 +62,7 @@ export function ConversationTemperature({
         <Tooltip>
           <TooltipTrigger asChild>
             <div className={cn(
-              "flex items-center gap-1 text-xs px-1.5 py-0.5 rounded",
+              "flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-xs",
               config.color,
               config.bgColor,
               className
@@ -147,7 +147,7 @@ function TemperatureDetails({
   showFactors = true 
 }: { 
   temperature: TemperatureResult;
-  showFactors?: boolean;
+  showFactors?: boolean | undefined;
 }) {
   const config = temperatureConfig[temperature.state];
   const StateIcon = stateIcons[temperature.state];
@@ -209,7 +209,7 @@ export function TemperatureIndicator({
   className 
 }: { 
   score: number;
-  className?: string;
+  className?: string | undefined;
 }) {
   const state = score <= 30 ? "cold" : score <= 60 ? "warm" : "hot";
   const config = temperatureConfig[state];

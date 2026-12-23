@@ -46,8 +46,8 @@ interface OpportunityTriggerBannerProps {
   conversationId: string;
   leadId: string;
   leadName: string;
-  leadEmail?: string;
-  companyName?: string;
+  leadEmail?: string | undefined;
+  companyName?: string | undefined;
   onDismiss: () => void;
 }
 
@@ -248,7 +248,7 @@ export function OpportunityTriggerBanner({
             )}
           </div>
 
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             <Button
               size="sm"
               onClick={handleOpenDialog}

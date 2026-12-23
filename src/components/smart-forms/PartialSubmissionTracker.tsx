@@ -12,7 +12,7 @@ interface PartialSubmissionTrackerProps {
 
 interface PartialLead {
   id: string;
-  email?: string;
+  email?: string | undefined;
   fieldsCompleted: number;
   totalFields: number;
   lastFieldReached: string;

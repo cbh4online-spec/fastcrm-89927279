@@ -26,11 +26,11 @@ import { ProductImageWebSearchDialog } from "./ProductImageWebSearchDialog";
 interface ProductImageGalleryManagerProps {
   images: string[];
   onImagesChange: (images: string[]) => void;
-  skuImages?: string[];
-  onSelectFromSku?: (images: string[]) => void;
-  maxImages?: number;
+  skuImages?: string[] | undefined;
+  onSelectFromSku?: ((images: string[]) => void) | undefined;
+  maxImages?: number | undefined;
   /** Nome do produto — usado como query inicial na pesquisa de imagens online */
-  productName?: string;
+  productName?: string | undefined;
 }
 
 export function ProductImageGalleryManager({
@@ -114,19 +114,19 @@ export function ProductImageGalleryManager({
         const uploadedUrls: string[] = [];
         for (let i = 0; i < selected.length; i++) {
           try {
-            const blob = await compress(selected[i]);
-            const res = await fetch(uploads[i].signed_upload_url, {
+            const blob = await compress(selected[i]!);
+            const res = await fetch(uploads[i]!.signed_upload_url, {
               method: "PUT",
               body: blob,
               headers: { "Content-Type": "image/jpeg" },
             });
             if (!res.ok) throw new Error(`Upload falhou (${res.status})`);
-            uploadedUrls.push(uploads[i].public_url);
+            uploadedUrls.push(uploads[i]!.public_url);
             // Fire-and-forget confirm
             supabase
               .from("storage_upload_intents" as any)
               .update({ status: "uploaded", updated_at: new Date().toISOString() })
-              .eq("id", uploads[i].file_id)
+              .eq("id", uploads[i]!.file_id)
               .then(() => {});
           } catch (err) {
             console.warn("[PRODUCT_IMAGES] upload failed", (err as Error).message);
@@ -199,7 +199,7 @@ export function ProductImageGalleryManager({
     if (index === 0) return;
     const newImages = [...images];
     const [img] = newImages.splice(index, 1);
-    newImages.unshift(img);
+    newImages.unshift(img!);
     onImagesChange(newImages);
     setPreviewIndex(0);
   }, [images, onImagesChange]);
@@ -222,7 +222,7 @@ export function ProductImageGalleryManager({
     }
     const newImages = [...images];
     const [draggedImage] = newImages.splice(draggedIndex, 1);
-    newImages.splice(targetIndex, 0, draggedImage);
+    newImages.splice(targetIndex, 0, draggedImage!);
     onImagesChange(newImages);
     setDraggedIndex(null);
   }, [draggedIndex, images, onImagesChange]);
@@ -303,7 +303,7 @@ export function ProductImageGalleryManager({
 
             {/* Image Counter */}
             {images.length > 1 && (
-              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-black/60 text-white px-2 py-0.5 rounded text-xs">
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-black/60 text-white px-2 py-0.5 rounded-xs text-xs">
                 {previewIndex + 1} / {images.length}
               </div>
             )}
@@ -321,7 +321,7 @@ export function ProductImageGalleryManager({
                   onDrop={(e) => handleDrop(e, idx)}
                   onDragEnd={handleDragEnd}
                   className={cn(
-                    "relative shrink-0 h-16 w-16 rounded border overflow-hidden cursor-grab active:cursor-grabbing group/thumb",
+                    "relative shrink-0 h-16 w-16 rounded-xs border overflow-hidden cursor-grab active:cursor-grabbing group/thumb",
                     previewIndex === idx && "ring-2 ring-primary",
                     draggedIndex === idx && "opacity-50"
                   )}

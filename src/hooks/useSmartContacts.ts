@@ -1,5 +1,6 @@
+import { applySearchNormWords, resolveSearchNormWords } from "@/lib/search/searchNorm";
 import { fetchAllPaged } from "@/lib/contacts/fetchAllPaged";
-import { buildContactSearchOr, sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
+import { buildContactSearchOr, escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
@@ -45,16 +46,16 @@ export interface SmartContact {
 export type ArchiveState = "active" | "archived" | "all";
 
 export interface SmartContactsFilters {
-  search?: string;
-  temperature?: EntityTemperature | "all";
-  source?: string | "all";
-  smartFilter?: SmartFilterType;
-  company?: string;
-  contactType?: ContactType | "all";
-  sortBy?: string;
-  page?: number;
-  pageSize?: number;
-  archiveState?: ArchiveState;
+  search?: string | undefined;
+  temperature?: EntityTemperature | "all" | undefined;
+  source?: string | "all" | undefined;
+  smartFilter?: SmartFilterType | undefined;
+  company?: string | undefined;
+  contactType?: ContactType | "all" | undefined;
+  sortBy?: string | undefined;
+  page?: number | undefined;
+  pageSize?: number | undefined;
+  archiveState?: ArchiveState | undefined;
 }
 
 export interface ContactsKPIs {
@@ -118,6 +119,7 @@ export function useSmartContacts(filters?: SmartContactsFilters): ReturnType<typ
         default: sortColumn = "contact_score"; sortAscending = false;
       }
 
+      const normWords = filters?.search ? await resolveSearchNormWords(workspaceClient, "contacts", filters.search) : null;
       const buildQuery = () => {
       let query = workspaceClient
         .from("contacts")
@@ -139,13 +141,14 @@ export function useSmartContacts(filters?: SmartContactsFilters): ReturnType<typ
         query = query.eq("source", filters.source);
       }
       if (filters?.company) {
-        { const t = sanitizeIlikeTerm(filters.company); if (t) query = query.ilike("company", `%${t}%`); }
+        { const t = escapeIlikeTerm(filters.company); if (t) query = query.ilike("company", `%${t}%`); }
       }
       if (filters?.contactType && filters.contactType !== "all") {
         query = query.eq("ai_contact_type", filters.contactType);
       }
       if (filters?.search) {
-        { const or = buildContactSearchOr(filters.search); if (or) query = query.or(or); }
+        if (normWords) query = applySearchNormWords(query, normWords);
+        else { const or = buildContactSearchOr(filters.search); if (or) query = query.or(or); }
       }
 
       // Smart filters at SQL level

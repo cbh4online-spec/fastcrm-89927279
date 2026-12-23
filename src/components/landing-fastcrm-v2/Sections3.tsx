@@ -188,7 +188,7 @@ export function CTAV2() {
   );
 }
 
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { FastCRMLogo } from "@/components/brand/FastCRMLogo";
 
 export function FooterV2() {
@@ -214,7 +214,7 @@ export function FooterV2() {
             <li><Link to="/funcionalidades" className="hover:text-brand">Funcionalidades</Link></li>
             <li><Link to="/fastcrm-whatsapp-sales" className="hover:text-brand">WhatsApp Sales</Link></li>
             <li><Link to="/#metodo" className="hover:text-brand">Método PARE</Link></li>
-            <li><Link to="/casos" className="hover:text-brand">Casos de Uso</Link></li>
+            <li><a href="/#casos" className="hover:text-brand">Casos de Uso</a></li>
             <li><Link to="/precos" className="hover:text-brand">Preços</Link></li>
           </ul>
         </div>
@@ -224,6 +224,7 @@ export function FooterV2() {
             <li><Link to="/sobre" className="hover:text-brand">Sobre</Link></li>
             <li><Link to="/contacto" className="hover:text-brand">Contacto</Link></li>
             <li><Link to="/auth" className="hover:text-brand">Entrar</Link></li>
+            <li><Link to="/auth?plano=grow" className="hover:text-brand">Experimentar 14 dias grátis</Link></li>
             <li><Link to="/contacto?tipo=demo" className="hover:text-brand">Agendar demonstração</Link></li>
           </ul>
         </div>

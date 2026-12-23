@@ -19,7 +19,7 @@ const Page = lazy(() =>
 
 interface Props {
   url: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function PDFViewer({ url, className }: Props) {

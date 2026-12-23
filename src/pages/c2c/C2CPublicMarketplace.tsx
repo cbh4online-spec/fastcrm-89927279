@@ -1,6 +1,7 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useRef, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -48,7 +49,7 @@ function usePublicListings(workspaceId: string | undefined, filters?: C2CListing
       if (filters?.minPrice) query = query.gte("price", filters.minPrice);
       if (filters?.maxPrice) query = query.lte("price", filters.maxPrice);
       if (filters?.condition) query = query.eq("condition", filters.condition);
-      if (filters?.search) query = query.or(`title.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
+      if (filters?.search) query = query.or(`title.ilike.%${sanitizeIlikeTerm(filters.search)}%,description.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
 
       query = query.order("is_featured", { ascending: false }).order("created_at", { ascending: false });
 
@@ -82,7 +83,7 @@ function usePublicCategories(workspaceId: string | undefined) {
 function CategoryCarousel({ categories, onSelect, selected }: {
   categories: C2CCategory[];
   onSelect: (id: string | undefined) => void;
-  selected?: string;
+  selected?: string | undefined;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -98,7 +99,7 @@ function CategoryCarousel({ categories, onSelect, selected }: {
       <Button
         variant="ghost"
         size="icon"
-        className="absolute -left-3 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-white/90 backdrop-blur-sm shadow-lg border border-gray-200/60 text-gray-600 hidden md:flex hover:bg-white hover:shadow-xl transition-all"
+        className="absolute -left-3 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-white/90 backdrop-blur-xs shadow-lg border border-gray-200/60 text-gray-600 hidden md:flex hover:bg-white hover:shadow-xl transition-all"
         onClick={() => scroll("left")}
       >
         <ChevronLeft className="h-5 w-5" />
@@ -212,7 +213,7 @@ function CategoryCarousel({ categories, onSelect, selected }: {
       <Button
         variant="ghost"
         size="icon"
-        className="absolute -right-3 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-white/90 backdrop-blur-sm shadow-lg border border-gray-200/60 text-gray-600 hidden md:flex hover:bg-white hover:shadow-xl transition-all"
+        className="absolute -right-3 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-white/90 backdrop-blur-xs shadow-lg border border-gray-200/60 text-gray-600 hidden md:flex hover:bg-white hover:shadow-xl transition-all"
         onClick={() => scroll("right")}
       >
         <ChevronRight className="h-5 w-5" />
@@ -227,8 +228,8 @@ function SectionCarousel({ title, icon, listings, onNavigate, seeMoreHref, spons
   icon: React.ReactNode;
   listings: C2CListing[];
   onNavigate: (id: string) => void;
-  seeMoreHref?: () => void;
-  sponsoredIds?: string[];
+  seeMoreHref?: (() => void) | undefined;
+  sponsoredIds?: string[] | undefined;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const scroll = (dir: "left" | "right") => {
@@ -431,14 +432,14 @@ function HeroSection({ onExplore, onSell }: { onExplore: () => void; onSell: () 
         >
           {/* Background image */}
           <img
-            src={banner.image}
+            src={banner!.image}
             alt=""
             className="absolute inset-0 w-full h-full object-cover"
             width={1920}
             height={640}
           />
           {/* Gradient overlay */}
-          <div className={cn("absolute inset-0 bg-gradient-to-r", banner.gradient)} />
+          <div className={cn("absolute inset-0 bg-gradient-to-r", banner!.gradient)} />
 
           {/* Content */}
           <div className="relative h-full container mx-auto px-4 flex items-center">
@@ -448,9 +449,9 @@ function HeroSection({ onExplore, onSell }: { onExplore: () => void; onSell: () 
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.5 }}
               >
-                <Badge className="bg-white/20 backdrop-blur-sm text-white border-white/30 text-xs font-semibold">
+                <Badge className="bg-white/20 backdrop-blur-xs text-white border-white/30 text-xs font-semibold">
                   <Sparkles className="h-3 w-3 mr-1" />
-                  {banner.tag}
+                  {banner!.tag}
                 </Badge>
               </motion.div>
 
@@ -460,16 +461,16 @@ function HeroSection({ onExplore, onSell }: { onExplore: () => void; onSell: () 
                 transition={{ delay: 0.4, duration: 0.5 }}
                 className="text-3xl md:text-5xl font-extrabold leading-tight text-white whitespace-pre-line drop-shadow-lg"
               >
-                {banner.headline}
+                {banner!.headline}
               </motion.h1>
 
               <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5, duration: 0.5 }}
-                className="text-base md:text-lg text-white/90 max-w-md drop-shadow"
+                className="text-base md:text-lg text-white/90 max-w-md drop-shadow-sm"
               >
-                {banner.subtitle}
+                {banner!.subtitle}
               </motion.p>
 
               <motion.div
@@ -484,7 +485,7 @@ function HeroSection({ onExplore, onSell }: { onExplore: () => void; onSell: () 
                   onClick={onExplore}
                 >
                   <Search className="h-4 w-4" />
-                  {banner.ctaLabel}
+                  {banner!.ctaLabel}
                 </Button>
                 <Button
                   size="lg"
@@ -493,7 +494,7 @@ function HeroSection({ onExplore, onSell }: { onExplore: () => void; onSell: () 
                   onClick={onSell}
                 >
                   <Plus className="h-4 w-4" />
-                  {banner.ctaSecondary}
+                  {banner!.ctaSecondary}
                 </Button>
               </motion.div>
             </div>
@@ -518,13 +519,13 @@ function HeroSection({ onExplore, onSell }: { onExplore: () => void; onSell: () 
 
       {/* Side arrows */}
       <button
-        className="absolute left-3 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-black/20 backdrop-blur-sm text-white flex items-center justify-center hover:bg-black/40 transition-colors hidden md:flex"
+        className="absolute left-3 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-black/20 backdrop-blur-xs text-white flex items-center justify-center hover:bg-black/40 transition-colors hidden md:flex"
         onClick={() => { setDirection(-1); setCurrent((p) => (p - 1 + HERO_BANNERS.length) % HERO_BANNERS.length); }}
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
       <button
-        className="absolute right-3 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-black/20 backdrop-blur-sm text-white flex items-center justify-center hover:bg-black/40 transition-colors hidden md:flex"
+        className="absolute right-3 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-black/20 backdrop-blur-xs text-white flex items-center justify-center hover:bg-black/40 transition-colors hidden md:flex"
         onClick={() => { setDirection(1); setCurrent((p) => (p + 1) % HERO_BANNERS.length); }}
       >
         <ChevronRight className="h-5 w-5" />
@@ -617,8 +618,8 @@ function SellCTA({ onSell }: { onSell: () => void }) {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <div className="h-4 rounded w-3/4 bg-gray-200" />
-                    <div className="h-3 rounded w-1/2 bg-gray-100" />
+                    <div className="h-4 rounded-xs w-3/4 bg-gray-200" />
+                    <div className="h-3 rounded-xs w-1/2 bg-gray-100" />
                     <div className="flex items-center gap-2 mt-2">
                       <span className="text-sm font-bold text-[#09B1BA]">€ 149,00</span>
                       <div className="flex items-center gap-0.5">
@@ -715,7 +716,7 @@ function LivesSection({
                 )}
                 {isLive && (
                   <div className="absolute bottom-2 right-2">
-                    <Badge className="bg-black/60 text-white border-0 gap-1 text-[10px] backdrop-blur-sm">
+                    <Badge className="bg-black/60 text-white border-0 gap-1 text-[10px] backdrop-blur-xs">
                       <Eye className="h-3 w-3" />
                       {live.viewer_count}
                     </Badge>
@@ -724,7 +725,7 @@ function LivesSection({
               </div>
               <div className="p-3 flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-xs font-bold text-red-600 shrink-0">
-                  {(live.seller_name || "V")[0].toUpperCase()}
+                  {(live.seller_name || "V")[0]!.toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold truncate text-gray-900">{live.title}</p>
@@ -857,7 +858,7 @@ export default function C2CPublicMarketplace() {
         <meta name="twitter:image" content={ogImage} />
       </Helmet>
       {/* Top bar */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-xs">
         <div className="container mx-auto px-4 py-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2 shrink-0">
@@ -871,7 +872,7 @@ export default function C2CPublicMarketplace() {
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="w-full h-10 pl-10 pr-4 rounded-full border border-gray-200 bg-gray-50 text-sm text-left text-gray-400 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-[#09B1BA]/30 transition-colors relative"
+                className="w-full h-10 pl-10 pr-4 rounded-full border border-gray-200 bg-gray-50 text-sm text-left text-gray-400 hover:bg-gray-100 focus:outline-hidden focus:ring-2 focus:ring-[#09B1BA]/30 transition-colors relative"
               >
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 {filters.search || "Pesquisar produtos, marcas, categorias..."}
@@ -994,7 +995,7 @@ export default function C2CPublicMarketplace() {
               />
             )}
 
-            {mostViewedListings.length > 0 && mostViewedListings[0].views_count > 0 && (
+            {mostViewedListings.length > 0 && mostViewedListings[0]!.views_count > 0 && (
               <SectionCarousel
                 title="Mais Vistos"
                 icon={<Eye className="h-5 w-5 text-[#09B1BA]" />}

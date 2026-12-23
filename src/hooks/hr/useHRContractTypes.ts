@@ -30,10 +30,10 @@ export function useCreateHRContractType() {
   const { currentWorkspace } = useWorkspace();
   const wsId = currentWorkspace?.id;
   return useMutation({
-    mutationFn: async (values: { name: string; description?: string }) => {
+    mutationFn: async (values: { name: string; description?: string | undefined }) => {
       const { error } = await supabase
         .from("hr_contract_types")
-        .insert({ ...values, workspace_id: wsId! });
+        .insert({ ...values, workspace_id: wsId! } as never);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -47,10 +47,10 @@ export function useCreateHRContractType() {
 export function useUpdateHRContractType() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...values }: { id: string; name?: string; description?: string; is_active?: boolean }) => {
+    mutationFn: async ({ id, ...values }: { id: string; name?: string | undefined; description?: string | undefined; is_active?: boolean | undefined }) => {
       const { error } = await supabase
         .from("hr_contract_types")
-        .update(values)
+        .update(values as never)
         .eq("id", id);
       if (error) throw error;
     },

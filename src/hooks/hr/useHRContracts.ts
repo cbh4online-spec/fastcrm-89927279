@@ -21,7 +21,7 @@ export type HRContract = {
   is_active: boolean;
   created_at: string;
   updated_at: string;
-  hr_employees?: { full_name: string; employee_number: string | null };
+  hr_employees?: { full_name: string; employee_number: string | null } | undefined;
 };
 
 export function useHRContracts(employeeId?: string) {

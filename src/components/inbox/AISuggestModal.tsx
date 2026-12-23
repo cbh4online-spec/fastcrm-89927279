@@ -18,12 +18,12 @@ interface AISuggestModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   messages: Message[];
-  leadData?: LeadData;
-  opportunityData?: OpportunityData;
+  leadData?: LeadData | undefined;
+  opportunityData?: OpportunityData | undefined;
   channel: string;
   onSelectSuggestion: (text: string) => void;
-  conversationId?: string;
-  workspaceId?: string;
+  conversationId?: string | undefined;
+  workspaceId?: string | undefined;
 }
 
 type TonePreset = "direct" | "consultative" | "commercial";

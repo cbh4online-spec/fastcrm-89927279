@@ -89,11 +89,11 @@ interface GenericGroup {
 interface GenericItem {
   id: string;
   name: string;
-  email?: string | null;
-  phone?: string | null;
-  company?: string | null;
-  website?: string | null;
-  tax_id?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  company?: string | null | undefined;
+  website?: string | null | undefined;
+  tax_id?: string | null | undefined;
   created_at: string;
   relatedCounts: Record<string, number>;
 }
@@ -153,7 +153,7 @@ function DuplicateGroupCard({
           <div className="flex items-center gap-2">
             <config.icon className="w-4 h-4 text-muted-foreground" />
             <span className="font-medium">{group.items[0]?.name}</span>
-            <Badge className={cn("text-xs", matchTypeColors[group.matchType] || matchTypeColors.name_similarity)}>
+            <Badge className={cn("text-xs", matchTypeColors[group.matchType] || matchTypeColors["name_similarity"])}>
               {(matchTypeLabels[group.matchType] || (() => group.matchType))(group.similarity)}
             </Badge>
           </div>
@@ -188,7 +188,7 @@ function DuplicateGroupCard({
                     </div>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Calendar className="w-3 h-3" />
-                      Criado: {format(new Date(item.created_at), "d MMM yyyy", { locale: pt })}
+                      Criado: {format(new Date(item.created_at), "d MMM yyyy, HH:mm", { locale: pt })}
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1">
@@ -257,12 +257,15 @@ export function UnifiedDuplicateDialog({ open, onOpenChange, entityType }: Unifi
   const config = entityConfig[entityType];
   const Icon = config.icon;
 
-  // Hooks — all called unconditionally
-  const contactGroups = useContactDuplicateGroups();
+  // Hooks — all called unconditionally, but each duplicate scan only runs
+  // with the dialog open and for its own entity type: the dialog is mounted
+  // (closed) on the leads, contacts and companies lists and each scan reads
+  // the whole table.
+  const contactGroups = useContactDuplicateGroups({ enabled: open && entityType === "contacts" });
   const contactMerge = useContactMerge();
-  const leadGroups = useLeadDuplicateGroups();
+  const leadGroups = useLeadDuplicateGroups({ enabled: open && entityType === "leads" });
   const leadMerge = useLeadMerge();
-  const companyGroups = useCompanyDuplicateGroups();
+  const companyGroups = useCompanyDuplicateGroups({ enabled: open && entityType === "companies" });
   const companyMerge = useCompanyMerge();
 
   const isLoading = entityType === "contacts" ? contactGroups.isLoading : entityType === "leads" ? leadGroups.isLoading : companyGroups.isLoading;

@@ -70,7 +70,7 @@ export function ImportColumnMapper({ columns, mapping, onMappingChange, sampleRo
         {sampleRows.length > 0 && (
           <div className="mt-4">
             <Label className="text-sm mb-2 block">Amostra (primeiras 5 linhas)</Label>
-            <div className="border rounded overflow-auto max-h-48 text-xs">
+            <div className="border rounded-xs overflow-auto max-h-48 text-xs">
               <table className="w-full">
                 <thead>
                   <tr className="bg-muted">

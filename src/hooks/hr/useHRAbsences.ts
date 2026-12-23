@@ -36,8 +36,8 @@ export type HRAbsence = {
   approved_at: string | null;
   rejection_reason: string | null;
   created_at: string;
-  hr_employees?: { full_name: string; avatar_url: string | null };
-  hr_absence_types?: { name: string; color: string; paid: boolean; code: string | null };
+  hr_employees?: { full_name: string; avatar_url: string | null } | undefined;
+  hr_absence_types?: { name: string; color: string; paid: boolean; code: string | null } | undefined;
 };
 
 export function useHRAbsences(statusFilter?: string, employeeId?: string) {
@@ -89,7 +89,7 @@ export function useCreateLeaveRequest() {
       absence_type_id: string;
       start_date: string;
       end_date: string;
-      reason?: string;
+      reason?: string | undefined;
     }) => {
       const res = await supabase.functions.invoke("hr-leave-request-create", { body: values });
       if (res.error) throw res.error;
@@ -111,7 +111,7 @@ export function useCreateLeaveRequest() {
 export function useApproveLeaveRequest() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ absence_id, action, rejection_reason }: { absence_id: string; action: "approved" | "rejected"; rejection_reason?: string }) => {
+    mutationFn: async ({ absence_id, action, rejection_reason }: { absence_id: string; action: "approved" | "rejected"; rejection_reason?: string | undefined }) => {
       const res = await supabase.functions.invoke("hr-leave-request-approve", { body: { absence_id, action, rejection_reason } });
       if (res.error) throw res.error;
       if (res.data?.error) throw new Error(res.data.error);

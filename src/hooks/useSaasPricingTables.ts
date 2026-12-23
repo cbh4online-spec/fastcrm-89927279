@@ -40,16 +40,16 @@ export interface SaasPricingItem {
 
 export interface CreateSaasPricingTableInput {
   name: string;
-  description?: string;
+  description?: string | undefined;
   pricing_type: SaasPricingType;
-  target_segment?: string;
-  base_price?: number;
-  discount_percent?: number;
-  valid_from?: string;
-  valid_until?: string;
-  is_active?: boolean;
-  is_default?: boolean;
-  priority?: number;
+  target_segment?: string | undefined;
+  base_price?: number | undefined;
+  discount_percent?: number | undefined;
+  valid_from?: string | undefined;
+  valid_until?: string | undefined;
+  is_active?: boolean | undefined;
+  is_default?: boolean | undefined;
+  priority?: number | undefined;
 }
 
 export interface UpdateSaasPricingTableInput extends Partial<CreateSaasPricingTableInput> {
@@ -143,7 +143,7 @@ export function useCreateSaasPricingTable() {
           ...input,
           workspace_id: currentWorkspace?.id,
           created_by: user?.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -170,7 +170,7 @@ export function useUpdateSaasPricingTable() {
         .update({
           ...input,
           updated_at: new Date().toISOString(),
-        })
+        } as never)
         .eq("id", id)
         .select()
         .single();

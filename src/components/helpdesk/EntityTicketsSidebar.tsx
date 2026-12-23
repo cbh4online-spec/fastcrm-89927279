@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -71,7 +71,7 @@ export function EntityTicketsSidebar({ entityType, entityId }: EntityTicketsSide
           <button
             key={t.id}
             onClick={() => navigate(`/dashboard/helpdesk/tickets/${t.id}`)}
-            className="w-full flex items-center gap-2 p-1.5 rounded text-left hover:bg-muted/50 transition-colors group"
+            className="w-full flex items-center gap-2 p-1.5 rounded-xs text-left hover:bg-muted/50 transition-colors group"
           >
             <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusColors[t.status] || "bg-muted-foreground"}`} />
             <div className="min-w-0 flex-1">

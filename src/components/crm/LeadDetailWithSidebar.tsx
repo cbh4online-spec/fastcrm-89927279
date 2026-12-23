@@ -1,9 +1,11 @@
+import { useLeadContactPause } from "@/hooks/useLeadContactPause";
+import { ContactPauseBanner } from "@/components/leads/ContactPauseBanner";
 import { UnifiedCallMenu } from "@/components/communications/UnifiedCallMenu";
 import { ZapiCallButton } from "@/components/whatsapp-pro/ZapiCallButton";
 import { CloudtalkCallButton } from "@/components/integrations/CloudtalkCallButton";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { socialMessageUrl } from '@/lib/social/socialProfiles';
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { useLead, useUpdateLead, useDeleteLead, Lead } from "@/hooks/useLeads";
 import { useEntityNavIds } from "@/hooks/useEntityNavIds";
 import { useEntityListNavigation } from "@/hooks/useEntityListNavigation";
@@ -28,7 +30,22 @@ import {
   Trash2,
   Pencil,
   Sparkles,
+  MapPin,
+  PhoneCall,
 } from "lucide-react";
+import { LeadFormAnswersCard } from "@/components/crm/LeadFormAnswersCard";
+import { LeadOriginStrip } from "@/components/crm/LeadOriginStrip";
+import { emitLeadsChanged } from "@/lib/leads/arrival";
+import { useLeadArrival } from "@/hooks/useLeadArrival";
+import { supabase } from "@/integrations/supabase/client";
+import { LeadNextStepBar } from "@/components/crm/LeadNextStepBar";
+import { LeadAssigneePicker } from "@/components/crm/LeadAssigneePicker";
+import { LeadOutreachCompact } from "@/components/crm/LeadOutreachCompact";
+import { LeadMobileActionBar } from "@/components/crm/LeadMobileActionBar";
+import { LeadDuplicateBanner } from "@/components/crm/LeadDuplicateBanner";
+import { firstContactSuggestions, leadMessageVars } from "@/lib/leads/firstContactMessages";
+import { useR360Enabled } from "@/hooks/useR360";
+import { useWorkspaceModules } from "@/hooks/useWorkspaceModules";
 import { getSourceLabel } from "@/lib/leadSourceLabels";
 import { toast } from "sonner";
 import { LeadIcpScoreCard } from "@/components/crm/LeadIcpScoreCard";
@@ -42,11 +59,13 @@ import { NotesSection } from "@/components/leads/sections/NotesSection";
 import { EntitySocialMediaAnalysisSection } from "@/components/shared/EntitySocialMediaAnalysisSection";
 import { EntityDetailsPanel } from "@/components/entity/EntityDetailsPanel";
 import { EntityHighlightsGrid } from "@/components/entity/EntityHighlightsGrid";
+import { R360Card } from "@/components/r360/R360Card";
 import { EntitySubTabs } from "@/components/entity/EntitySubTabs";
 import { EntityTeamSection } from "@/components/entity/EntityTeamSection";
 import { EntityDocumentsSection } from "@/components/entity/EntityDocumentsSection";
 import { useEntityCounts } from "@/hooks/useEntityCounts";
 import { EntityTasksSection } from "@/components/tasks";
+import { LeadSequenceSection } from "@/components/tasks/LeadSequenceSection";
 import { EntityAutomationSection } from "@/components/automations/EntityAutomationSection";
 import { EntityAvatarUpload } from "@/components/shared/EntityAvatarUpload";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -74,7 +93,6 @@ import { IXEntityHeader } from "@/components/entity/ix/IXEntityHeader";
 import { IXEntityTabs } from "@/components/entity/ix/IXEntityTabs";
 import { WhatsAppCallButton } from "@/components/voice/WhatsAppCallButton";
 import { WhatsAppMessageButton } from "@/components/whatsapp/WhatsAppMessageButton";
-import { GHLCallButton } from "@/components/voice/GHLCallButton";
 
 type IXTabId = "overview" | "activity" | "communication" | "business" | "ai_data";
 
@@ -102,6 +120,7 @@ export function LeadDetailWithSidebar() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: lead, isLoading, isFetching, isPending } = useLead(id);
+  const { data: contactPause } = useLeadContactPause(id);
   const leadNavIds = useEntityNavIds("leads");
   const leadNavigation = useEntityListNavigation("lead", id, undefined, {
     fallbackIds: leadNavIds,
@@ -111,6 +130,15 @@ export function LeadDetailWithSidebar() {
   const updateLead = useUpdateLead();
   const deleteLead = useDeleteLead();
   const { data: counts } = useEntityCounts("lead", id);
+
+  const { data: arrival } = useLeadArrival(lead?.id);
+
+  // Abrir a lead tira-lhe a etiqueta «Nova» e atualiza o contador do menu.
+  const awaitingOpen = Boolean(arrival?.awaiting_open);
+  useEffect(() => {
+    if (!lead?.id || !awaitingOpen) return;
+    void supabase.rpc("mark_lead_seen" as never, { p_lead_id: lead.id } as never).then(() => emitLeadsChanged());
+  }, [lead?.id, awaitingOpen]);
 
   const [activeTab, setActiveTab] = useState<IXTabId>("overview");
   const [activeActivitySub, setActiveActivitySub] = useState("timeline");
@@ -122,6 +150,10 @@ export function LeadDetailWithSidebar() {
   const [emailTo, setEmailTo] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const generateSuggestions = useGenerateFieldSuggestions();
+  const { isModuleInstalled } = useWorkspaceModules();
+  const hasCreditModule = isModuleInstalled("credit-intermediation");
+  const r360On = useR360Enabled();
+  const [showAddress, setShowAddress] = useState(false);
 
   const handleFieldChange = useCallback(
     async (field: keyof Lead, value: unknown) => {
@@ -191,39 +223,43 @@ export function LeadDetailWithSidebar() {
       case "overview":
         return (
           <div className="space-y-6">
-            <EntityHighlightsGrid entityType="lead" entity={lead as any} />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <LeadScoresCard lead={lead} />
-              <LeadLifecycleSection
-                lead={lead}
-                onStatusChange={(status) => handleFieldChange("status", status)}
-              />
-            </div>
-            <TagsSection lead={lead} onFieldChange={handleFieldChange} />
-            <LeadAddressSection lead={lead} onFieldChange={handleFieldChange} />
-            {id && <LeadNextBestActionCard leadId={id} />}
-            <RecommendationPanel
-              leadId={id}
-              context="lead_view"
-              mode="panel"
-              onAddToProposal={(productId) => {
-                navigate(`/dashboard/proposals/new?lead=${id}&product=${productId}`);
-              }}
-            />
-            <OutreachOneToOneSection
+            {arrival && <LeadOriginStrip lead={arrival} />}
+            <LeadFormAnswersCard notes={lead.notes} createdAt={lead.created_at} />
+            <EntityHighlightsGrid
               entityType="lead"
-              entityId={id || ""}
-              entityName={lead.name}
-              email={(lead as any).email || (lead as any).preferred_contact_email || null}
-              phone={(lead as any).phone || (lead as any).preferred_contact_phone || null}
-              companyId={null}
-              companyName={(lead as any).company_name || null}
-              socialUrls={[
-                (lead as any).linkedin_url ? { label: "LinkedIn", url: socialMessageUrl('linkedin', (lead as any).linkedin_url) ?? (lead as any).linkedin_url } : null,
-                (lead as any).instagram_url ? { label: "Instagram", url: socialMessageUrl('instagram', (lead as any).instagram_url) ?? (lead as any).instagram_url } : null,
-                (lead as any).facebook_url ? { label: "Facebook", url: socialMessageUrl('facebook', (lead as any).facebook_url) ?? (lead as any).facebook_url } : null,
-              ].filter(Boolean) as Array<{ label: string; url: string }>}
+              entity={lead as any}
+              hide={r360On ? ["assignee", "score", "temperature"] : ["assignee"]}
             />
+            <R360Card entityType="lead" entityId={lead.id} entityName={lead.name} />
+            <LeadLifecycleSection
+              lead={lead}
+              onStatusChange={(status) => handleFieldChange("status", status)}
+            />
+            <TagsSection lead={lead} onFieldChange={handleFieldChange} />
+            {hasAddress || showAddress ? (
+              <LeadAddressSection lead={lead} onFieldChange={handleFieldChange} />
+            ) : (
+              <Button variant="outline" size="sm" className="gap-2" onClick={() => setShowAddress(true)}>
+                <MapPin className="h-4 w-4" />
+                Adicionar morada
+              </Button>
+            )}
+            <LeadOutreachCompact leadId={lead.id}>
+              <OutreachOneToOneSection
+                entityType="lead"
+                entityId={id || ""}
+                entityName={lead.name}
+                email={(lead as any).email || (lead as any).preferred_contact_email || null}
+                phone={(lead as any).phone || (lead as any).preferred_contact_phone || null}
+                companyId={null}
+                companyName={(lead as any).company_name || null}
+                socialUrls={[
+                  (lead as any).linkedin_url ? { label: "LinkedIn", url: socialMessageUrl('linkedin', (lead as any).linkedin_url) ?? (lead as any).linkedin_url } : null,
+                  (lead as any).instagram_url ? { label: "Instagram", url: socialMessageUrl('instagram', (lead as any).instagram_url) ?? (lead as any).instagram_url } : null,
+                  (lead as any).facebook_url ? { label: "Facebook", url: socialMessageUrl('facebook', (lead as any).facebook_url) ?? (lead as any).facebook_url } : null,
+                ].filter(Boolean) as Array<{ label: string; url: string }>}
+              />
+            </LeadOutreachCompact>
           </div>
         );
 
@@ -270,7 +306,7 @@ export function LeadDetailWithSidebar() {
             {(tab) => {
               switch (tab) {
                 case "emails":
-                  return <EmailHistorySection entityType="lead" entityId={id!} entityEmail={lead.email} />;
+                  return <EmailHistorySection entityType="lead" entityId={id!} entityEmail={lead.email!} />;
                 case "messages":
                   return (
                     <ContactMessagesSection
@@ -316,7 +352,7 @@ export function LeadDetailWithSidebar() {
             tabs={[
               { id: "opportunities", label: "Oportunidades" },
               { id: "proposals", label: "Propostas" },
-              { id: "credit", label: "Crédito" },
+              ...(hasCreditModule ? [{ id: "credit", label: "Crédito" }] : []),
               { id: "files", label: "Ficheiros" },
               { id: "team", label: "Equipa" },
             ]}
@@ -361,7 +397,19 @@ export function LeadDetailWithSidebar() {
                 case "insights":
                   return (
                     <div className="space-y-6">
+                      <LeadIcpScoreCard lead={lead as any} />
+                      <LeadScoresCard lead={lead} />
                       <AIDealInsightPanel leadId={id} />
+                      {id && <LeadNextBestActionCard leadId={id} />}
+                      <RecommendationPanel
+                        leadId={id}
+                        context="lead_view"
+                        mode="panel"
+                        onAddToProposal={(productId) => {
+                          navigate(`/dashboard/proposals/new?lead=${id}&product=${productId}`);
+                        }}
+                      />
+
                       <LeadAgentInsightsSection
                         leadId={id!}
                         onActionClick={(actionType) => toast.info(`Ação: ${actionType}`)}
@@ -401,6 +449,22 @@ export function LeadDetailWithSidebar() {
     }
   };
 
+  const isNewLead = (lead.status ?? "new") === "new";
+  const messageVars = leadMessageVars(lead.notes);
+  const messageSuggestions = firstContactSuggestions(lead.name, messageVars);
+  const convertAction = {
+    label: "Converter",
+    icon: <ArrowRight className="w-4 h-4" />,
+    onClick: () => {
+      // ConvertLeadDialog needs a trigger; we open via hidden trigger below.
+      const el = document.getElementById("ix-convert-lead-trigger");
+      el?.click();
+    },
+  };
+  const addr = lead as unknown as Record<string, unknown>;
+  const hasAddress = ["address", "address_number", "address_floor", "postal_code", "city", "region", "country"]
+    .some((k) => typeof addr[k] === "string" && (addr[k] as string).trim() !== "");
+
   return (
     <div className="flex flex-col -mx-4 -mt-4 -mb-4 md:-mx-6 md:-mt-6 md:-mb-6 min-h-[calc(100vh-64px)] lg:h-[calc(100vh-64px)] bg-background">
       <div className="px-4 sm:px-8 pt-5">
@@ -411,6 +475,7 @@ export function LeadDetailWithSidebar() {
             { label: lead.name },
           ]}
         />
+        <ContactPauseBanner pause={contactPause} showLifted className="mt-3" />
       </div>
 
       <IXEntityHeader
@@ -437,6 +502,16 @@ export function LeadDetailWithSidebar() {
         }
         metaItems={[
           { label: "Origem", value: lead.source ? getSourceLabel(lead.source) : undefined },
+          {
+            label: "Gestor",
+            value: (
+              <LeadAssigneePicker
+                leadId={lead.id}
+                assignedTo={(lead as any).assigned_to}
+                onAssign={(uid) => updateLead.mutateAsync({ id: lead.id, assigned_to: uid } as any)}
+              />
+            ),
+          },
           { label: "Empresa", value: lead.company_name || undefined },
           {
             label: "Tags",
@@ -447,16 +522,19 @@ export function LeadDetailWithSidebar() {
           },
         ]}
         updatedAgo={getTimeAgo(new Date(lead.updated_at))}
-        primaryAction={{
-          label: "Converter",
-          icon: <ArrowRight className="w-4 h-4" />,
-          onClick: () => {
-            // ConvertLeadDialog needs a trigger; we open via hidden trigger below.
-            const el = document.getElementById("ix-convert-lead-trigger");
-            el?.click();
-          },
-        }}
+        primaryAction={
+          isNewLead
+            ? {
+                label: "Marcar como contactada",
+                icon: <PhoneCall className="w-4 h-4" />,
+                onClick: () => handleFieldChange("status", "in_progress"),
+              }
+            : convertAction
+        }
         secondaryActions={[
+          ...(isNewLead
+            ? [{ id: "convert", label: "Converter", icon: <ArrowRight className="w-4 h-4" />, onClick: convertAction.onClick }]
+            : []),
           {
             id: "edit",
             label: "Editar lead",
@@ -501,6 +579,8 @@ export function LeadDetailWithSidebar() {
                 entityId={lead.id}
                 entityName={lead.name}
                 label="WhatsApp"
+                suggestions={messageSuggestions}
+                templateVars={messageVars}
               />
             )}
             <UnifiedCallMenu phone={lead.phone} entityType="lead" entityId={lead.id} entityName={lead.name} />
@@ -529,9 +609,21 @@ export function LeadDetailWithSidebar() {
 
       <div className="flex-1 lg:flex lg:flex-row lg:min-h-0 lg:overflow-hidden bg-muted/20">
         <main className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
-          <div className="w-full p-4 sm:p-8 space-y-6 max-w-5xl mx-auto xl:max-w-none xl:mx-0"><LeadIcpScoreCard lead={lead as any} />{renderTab()}</div>
+          <div className="w-full p-4 pb-24 sm:p-8 sm:pb-24 lg:pb-8 space-y-6 max-w-5xl mx-auto xl:max-w-none xl:mx-0">
+            <LeadDuplicateBanner leadId={lead.id} email={lead.email} phone={lead.phone} />
+            <LeadNextStepBar
+              leadId={lead.id}
+              leadName={lead.name}
+              leadStatus={lead.status}
+              assignedTo={(lead as any).assigned_to}
+              onStatusChange={(status) => updateLead.mutateAsync({ id: lead.id, status: status as Lead["status"] })}
+            />
+            {renderTab()}
+          </div>
         </main>
 
+        <aside className="w-full lg:w-80 shrink-0 lg:overflow-y-auto bg-card">
+        <LeadSequenceSection key={lead.id} lead={lead} />
         <EntityDetailsPanel
           entityType="lead"
           entity={lead as any}
@@ -541,7 +633,16 @@ export function LeadDetailWithSidebar() {
             setShowEmailDialog(true);
           }}
         />
+        </aside>
       </div>
+
+      <LeadMobileActionBar
+        leadId={lead.id}
+        leadName={lead.name}
+        phone={lead.phone}
+        suggestions={messageSuggestions}
+        templateVars={messageVars}
+      />
 
       <ComposeEmailDialog
         open={showEmailDialog}

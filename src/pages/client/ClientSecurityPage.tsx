@@ -186,7 +186,7 @@ export default function ClientSecurityPage() {
                     </div>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    {occ.security_systems?.security_installation_sites?.site_name} · {format(new Date(occ.created_at), "dd MMM yyyy", { locale: pt })}
+                    {occ.security_systems?.security_installation_sites?.site_name} · {format(new Date(occ.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                   </p>
                   {occ.description && <p className="text-sm mt-1">{occ.description}</p>}
                 </CardContent>
@@ -225,7 +225,7 @@ export default function ClientSecurityPage() {
                   <div>
                     <p className="font-medium">{doc.document_type}</p>
                     <p className="text-sm text-muted-foreground">
-                      v{doc.version ?? 1} · {format(new Date(doc.created_at), "dd MMM yyyy", { locale: pt })}
+                      v{doc.version ?? 1} · {format(new Date(doc.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                     </p>
                   </div>
                   {statusBadge(doc.status)}

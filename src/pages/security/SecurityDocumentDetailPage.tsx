@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecurityDocument, useSecurityDocuments, useDocumentVersionHistory } from "@/hooks/security/useSecurityDocuments";
@@ -172,7 +172,7 @@ export default function SecurityDocumentDetailPage() {
             </div>
           </div>
           <Badge variant={doc.status === "emitted" ? "default" : doc.status === "validated" ? "default" : "secondary"} className="text-sm px-3 py-1">
-            {t(`docStatus${doc.status.charAt(0).toUpperCase()}${doc.status.slice(1).replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())}` as any) || doc.status}
+            {t(`docStatus${doc.status.charAt(0).toUpperCase()}${doc.status.slice(1).replace(/_([a-z])/g, (_: any, c: string) => c.toUpperCase())}` as any) || doc.status}
           </Badge>
         </div>
 
@@ -360,17 +360,17 @@ export default function SecurityDocumentDetailPage() {
                     {versions.map((v: any) => (
                       <div
                         key={v.id}
-                        className={`flex items-center justify-between p-2 rounded text-sm cursor-pointer hover:bg-muted/50 ${v.id === doc.id ? "bg-muted" : ""}`}
+                        className={`flex items-center justify-between p-2 rounded-xs text-sm cursor-pointer hover:bg-muted/50 ${v.id === doc.id ? "bg-muted" : ""}`}
                         onClick={() => v.id !== doc.id && navigate(`/dashboard/security/documents/${v.id}`)}
                       >
                         <div className="flex items-center gap-2">
                           <span className="font-medium">v{v.version_number}</span>
                           <Badge variant="secondary" className="text-xs">
-                            {t(`docStatus${v.status.charAt(0).toUpperCase()}${v.status.slice(1).replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())}` as any) || v.status}
+                            {t(`docStatus${v.status.charAt(0).toUpperCase()}${v.status.slice(1).replace(/_([a-z])/g, (_: any, c: string) => c.toUpperCase())}` as any) || v.status}
                           </Badge>
                         </div>
                         <span className="text-xs text-muted-foreground">
-                          {format(new Date(v.created_at), "dd/MM/yyyy")}
+                          {format(new Date(v.created_at), "dd/MM/yyyy HH:mm")}
                         </span>
                       </div>
                     ))}
@@ -679,7 +679,7 @@ function SimplePreview({
           <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-2">Zonas ({zones.length})</p>
           <div className="flex flex-wrap gap-1">
             {zones.map((z: any, i: number) => (
-              <span key={i} className="px-2 py-0.5 bg-muted rounded text-xs">{z.zone_name}</span>
+              <span key={i} className="px-2 py-0.5 bg-muted rounded-xs text-xs">{z.zone_name}</span>
             ))}
           </div>
         </div>

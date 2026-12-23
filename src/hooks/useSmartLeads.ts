@@ -1,4 +1,5 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
+import { phoneIlikePattern, phoneQueryDigits } from "@/lib/search/phoneSearch";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
@@ -36,13 +37,13 @@ export interface SmartLead {
   assigned_to: string | null;
   automation_active: boolean;
   company_name: string | null;
-  address?: string | null;
-  address_number?: string | null;
-  address_floor?: string | null;
-  city?: string | null;
-  postal_code?: string | null;
-  region?: string | null;
-  country?: string | null;
+  address?: string | null | undefined;
+  address_number?: string | null | undefined;
+  address_floor?: string | null | undefined;
+  city?: string | null | undefined;
+  postal_code?: string | null | undefined;
+  region?: string | null | undefined;
+  country?: string | null | undefined;
   hoursSinceLastContact: number | null;
   slaBreach: boolean;
   conversations?: Array<{
@@ -51,37 +52,39 @@ export interface SmartLead {
     last_message_at: string | null;
     last_message_preview: string | null;
     unread_count: number;
-  }>;
+  }> | undefined;
   opportunities?: Array<{
     id: string;
     value: number;
     status: string;
-  }>;
+  }> | undefined;
 }
 
 export interface SmartLeadsFilters {
-  search?: string;
-  status?: LeadStatus | "all";
-  temperature?: LeadTemperature | "all";
-  source?: string | "all";
+  search?: string | undefined;
+  status?: LeadStatus | "all" | undefined;
+  temperature?: LeadTemperature | "all" | undefined;
+  source?: string | "all" | undefined;
   /** Multi-seleção de origens (OR). */
-  sources?: string[];
+  sources?: string[] | undefined;
   /** Multi-seleção de tags (o lead tem pelo menos uma). */
-  tags?: string[];
+  tags?: string[] | undefined;
   /** Multi-seleção de estados (OR). */
-  statuses?: string[];
+  statuses?: string[] | undefined;
   /** Multi-seleção de temperaturas (OR). */
-  temperatures?: string[];
-  smartFilter?: SmartFilterType;
-  assignedTo?: string | "all";
-  hasField?: string;
+  temperatures?: string[] | undefined;
+  smartFilter?: SmartFilterType | undefined;
+  assignedTo?: string | "all" | undefined;
+  hasField?: string | undefined;
   /** Condições «campo:has|missing» (AND entre campos). */
-  presence?: string[];
-  missingField?: string;
-  sortBy?: string;
-  page?: number;
-  pageSize?: number;
-  archiveState?: "active" | "archived" | "all";
+  presence?: string[] | undefined;
+  missingField?: string | undefined;
+  sortBy?: string | undefined;
+  page?: number | undefined;
+  pageSize?: number | undefined;
+  archiveState?: "active" | "archived" | "all" | undefined;
+  /** Só leads novas por abrir (pedidos de contacto que ninguém abriu). */
+  onlyNew?: boolean | undefined;
 }
 
 export interface LeadsKPIs {
@@ -141,7 +144,7 @@ export function useSmartLeads(filters?: SmartLeadsFilters): ReturnType<typeof us
           "name", "created_at", "updated_at", "lead_score", "estimated_value",
           "last_contact_at", "status", "source", "ai_temperature", "city", "icp_fit_score",
         ];
-        sortColumn = ALLOWED_SORT_COLUMNS.includes(rawCol) ? rawCol : "lead_score";
+        sortColumn = (ALLOWED_SORT_COLUMNS.includes(rawCol!) ? rawCol : "lead_score")!;
         sortAscending = rawDir !== "desc";
       } else {
         switch (sortBy) {
@@ -166,6 +169,7 @@ export function useSmartLeads(filters?: SmartLeadsFilters): ReturnType<typeof us
       const archiveState = filters?.archiveState ?? "active";
       if (archiveState === "active") query = query.is("archived_at", null);
       else if (archiveState === "archived") query = query.not("archived_at", "is", null);
+      if (filters?.onlyNew) query = query.eq("awaiting_open" as never, true as never);
 
       // Apply filters at SQL level
       if (filters?.status && filters.status !== "all") {
@@ -200,9 +204,16 @@ export function useSmartLeads(filters?: SmartLeadsFilters): ReturnType<typeof us
           .split(/\s+/)
           .filter(Boolean)
           .slice(0, 8);
-        for (const w of words) {
-          const escaped = w.replace(/[%_]/g, (m) => `\\${m}`);
-          query = query.ilike("search_norm" as any, `%${escaped}%`);
+        const escapedWords = words.map((w) => w.replace(/[%_]/g, (m) => `\\${m}`));
+        const phoneDigits = phoneQueryDigits(filters.search);
+        if (phoneDigits && escapedWords.length) {
+          // Número: encontra o telefone em qualquer formato (com ou sem espaços e indicativo).
+          const byWords = escapedWords.map((w) => `search_norm.ilike.%${w}%`).join(",");
+          query = query.or(`phone.ilike.${phoneIlikePattern(phoneDigits)},and(${byWords})`);
+        } else {
+          for (const escaped of escapedWords) {
+            query = query.ilike("search_norm" as any, `%${escaped}%`);
+          }
         }
       }
 
@@ -218,7 +229,7 @@ export function useSmartLeads(filters?: SmartLeadsFilters): ReturnType<typeof us
         const LEAD_PRESENCE_COLUMNS: Record<string, string> = { email: "email", phone: "phone", company: "company_name", website: "website" };
         for (const cond of filters.presence) {
           const [field, mode] = cond.split(":");
-          const col = LEAD_PRESENCE_COLUMNS[field];
+          const col = LEAD_PRESENCE_COLUMNS[field!];
           if (!col) continue;
           if (mode === "has") query = (query as any).not(col, "is", null).neq(col, "");
           else if (mode === "missing") query = (query as any).or(`${col}.is.null,${col}.eq.`);
@@ -341,9 +352,9 @@ export function useAnalyzeLead() {
       existingOpportunities 
     }: {
       leadId: string;
-      messages?: Array<{ direction: string; content: string; sent_at: string }>;
-      conversationChannel?: string;
-      existingOpportunities?: Array<{ value: number; status: string }>;
+      messages?: Array<{ direction: string; content: string; sent_at: string }> | undefined;
+      conversationChannel?: string | undefined;
+      existingOpportunities?: Array<{ value: number; status: string }> | undefined;
     }) => {
       if (!currentWorkspace) throw new Error("No workspace");
 
@@ -423,16 +434,17 @@ export function useBulkAnalyzeLeads() {
   });
 }
 
+export interface LeadFilterValue { value: string; count: number }
 export interface LeadFilterOptions {
-  sources: string[];
-  tags: string[];
-  statuses: string[];
-  temperatures: string[];
+  sources: LeadFilterValue[];
+  tags: LeadFilterValue[];
+  statuses: LeadFilterValue[];
+  temperatures: LeadFilterValue[];
 }
 
 /**
- * Valores distintos de origem/tags/estado/temperatura das leads do workspace,
- * para alimentar os filtros multi-seleção das listagens.
+ * Valores distintos (com contagens) de origem/tags/estado/temperatura de TODAS as leads
+ * do workspace, calculados no servidor (RPC) para não ficarem cortados no limite de 1000 linhas.
  */
 export function useLeadFilterOptions(archiveState: "active" | "archived" | "all" = "active") {
   const { currentWorkspace } = useWorkspace();
@@ -441,45 +453,14 @@ export function useLeadFilterOptions(archiveState: "active" | "archived" | "all"
   return useQuery({
     queryKey: ["lead-filter-options", currentWorkspace?.id, archiveState],
     queryFn: async (): Promise<LeadFilterOptions> => {
-      if (!currentWorkspace) return { sources: [], tags: [], statuses: [], temperatures: [] };
-
-      let query = workspaceClient
-        .from("leads")
-        .select("source, tags, status, ai_temperature")
-        .eq("workspace_id", currentWorkspace.id)
-        .limit(5000);
-
-      if (archiveState === "active") query = query.is("archived_at", null);
-      else if (archiveState === "archived") query = query.not("archived_at", "is", null);
-
-      const { data, error } = await query;
+      const empty = { sources: [], tags: [], statuses: [], temperatures: [] };
+      if (!currentWorkspace) return empty;
+      const { data, error } = await (workspaceClient as any).rpc("get_lead_filter_options", {
+        _workspace_id: currentWorkspace.id,
+        _archive_state: archiveState,
+      });
       if (error) throw error;
-
-      const sources = new Set<string>();
-      const tags = new Set<string>();
-      const statuses = new Set<string>();
-      const temperatures = new Set<string>();
-
-      for (const row of (data || []) as Array<Record<string, unknown>>) {
-        const source = (row.source as string | null)?.trim();
-        if (source) sources.add(source);
-        for (const t of (row.tags as string[] | null) || []) {
-          const tag = (t || "").trim();
-          if (tag) tags.add(tag);
-        }
-        const status = (row.status as string | null)?.trim();
-        if (status) statuses.add(status);
-        const temp = (row.ai_temperature as string | null)?.trim();
-        if (temp) temperatures.add(temp);
-      }
-
-      const sorted = (s: Set<string>) => Array.from(s).sort((a, b) => a.localeCompare(b));
-      return {
-        sources: sorted(sources),
-        tags: sorted(tags),
-        statuses: sorted(statuses),
-        temperatures: sorted(temperatures),
-      };
+      return { ...empty, ...(data as Partial<LeadFilterOptions> | null) };
     },
     enabled: !!currentWorkspace,
     staleTime: 300_000,

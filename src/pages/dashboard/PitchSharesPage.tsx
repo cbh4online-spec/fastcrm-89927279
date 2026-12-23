@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -217,7 +217,7 @@ export default function PitchSharesPage() {
                                 return (
                                   <div
                                     key={s.id}
-                                    className={`text-xs p-2 rounded border ${seconds > 0 ? 'bg-card' : 'opacity-40'} ${isMax ? 'border-primary' : 'border-border'}`}
+                                    className={`text-xs p-2 rounded-xs border ${seconds > 0 ? 'bg-card' : 'opacity-40'} ${isMax ? 'border-primary' : 'border-border'}`}
                                   >
                                     <div className="font-medium truncate">{idx + 1}. {s.title}</div>
                                     <div className="font-mono text-muted-foreground">{fmtSeconds(seconds)}</div>

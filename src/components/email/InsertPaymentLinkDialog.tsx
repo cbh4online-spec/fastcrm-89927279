@@ -1,3 +1,4 @@
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,8 +21,8 @@ interface InsertPaymentLinkDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onInsert: (html: string) => void;
-  recipientName?: string;
-  onSubjectSuggestion?: (subject: string) => void;
+  recipientName?: string | undefined;
+  onSubjectSuggestion?: ((subject: string) => void) | undefined;
 }
 
 function formatCurrency(amount: number | null, currency?: string | null): string {
@@ -51,7 +52,7 @@ export function InsertPaymentLinkDialog({ open, onOpenChange, onInsert, recipien
         .order("name");
 
       if (search.trim()) {
-        query = query.ilike("name", `%${search.trim()}%`);
+        query = query.ilike("name", `%${escapeIlikeTerm(search.trim())}%`);
       }
 
       const { data, error } = await query.limit(50);
@@ -135,7 +136,7 @@ export function InsertPaymentLinkDialog({ open, onOpenChange, onInsert, recipien
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {showConfirmStep && (
-              <button onClick={resetState} className="hover:bg-muted rounded p-1 -ml-1 transition-colors">
+              <button onClick={resetState} className="hover:bg-muted rounded-xs p-1 -ml-1 transition-colors">
                 <ArrowLeft className="w-4 h-4" />
               </button>
             )}

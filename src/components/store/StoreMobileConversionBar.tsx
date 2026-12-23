@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, Zap } from "lucide-react";
+import { useScrolledPast } from "@/hooks/store/useScrolledPast";
+import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
-import { useStoreCart } from "@/contexts/StoreCartContext";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreMobileConversionBarProps {
   product: {
@@ -11,46 +11,28 @@ interface StoreMobileConversionBarProps {
     name: string;
     price: number;
     currency: string;
-    image?: string;
-    sku?: string;
+    image?: string | undefined;
+    sku?: string | undefined;
   };
-  workspaceSlug: string;
+  workspaceSlug?: string | undefined;
   isOutOfStock: boolean;
   triggerRef: React.RefObject<HTMLElement>;
+  /** Mesma ação do botão principal da ficha (valida as escolhas obrigatórias). */
+  onAddToCart: () => void;
 }
 
 export function StoreMobileConversionBar({
   product,
-  workspaceSlug,
   isOutOfStock,
   triggerRef,
+  onAddToCart,
 }: StoreMobileConversionBarProps) {
-  const [visible, setVisible] = useState(false);
-  const { addItem } = useStoreCart();
-  const navigate = useNavigate();
+  // Só aparece depois de o botão principal ter saído do ecrã por cima.
+  const visible = useScrolledPast(triggerRef);
 
-  useEffect(() => {
-    const el = triggerRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(!entry.isIntersecting),
-      { threshold: 0 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [triggerRef]);
-
-  const handleBuyNow = () => {
+  const handleAdd = () => {
     if (isOutOfStock) return;
-    addItem({
-      productId: product.id,
-      name: product.name,
-      price: product.price,
-      currency: product.currency,
-      image: product.image,
-      sku: product.sku,
-    });
-    navigate(`/store/${workspaceSlug}/checkout`);
+    onAddToCart();
   };
 
   return (
@@ -66,16 +48,16 @@ export function StoreMobileConversionBar({
           <div className="safe-area-bottom px-4 py-3 flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <p className="text-xs text-muted-foreground truncate">{product.name}</p>
-              <p className="text-lg font-bold text-primary">€{product.price.toFixed(2)}</p>
+              <p className="text-lg font-bold text-primary">{formatStorePrice(product.price)}</p>
             </div>
             <Button
               size="lg"
               className="gap-2 h-12 px-6 rounded-xl font-semibold text-base shadow-lg shadow-primary/20"
-              onClick={handleBuyNow}
+              onClick={handleAdd}
               disabled={isOutOfStock}
             >
-              <Zap className="h-4 w-4" />
-              Comprar Agora
+              <ShoppingBag className="h-4 w-4" />
+              {STORE_ADD_TO_CART_LABEL}
             </Button>
           </div>
         </motion.div>

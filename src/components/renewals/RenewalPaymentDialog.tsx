@@ -21,7 +21,7 @@ interface RenewalPaymentDialogProps {
   onOpenChange: (open: boolean) => void;
   contract: RenewalContract;
   items: RenewalItem[];
-  onPaymentCreated?: (url: string) => void;
+  onPaymentCreated?: ((url: string) => void) | undefined;
 }
 
 export function RenewalPaymentDialog({
@@ -33,7 +33,7 @@ export function RenewalPaymentDialog({
   const [isLoading, setIsLoading] = useState(false);
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const [method, setMethod] = useState<"stripe" | ManualMethod>("stripe");
-  const saved = ((contract as any).alert_settings?.payment ?? {}) as { revolut?: string; mbway?: string; title?: string };
+  const saved = ((contract as any).alert_settings?.payment ?? {}) as { revolut?: string | undefined; mbway?: string | undefined; title?: string | undefined };
   const [revolutRaw, setRevolutRaw] = useState(saved.revolut || "");
   const [mbwayPhone, setMbwayPhone] = useState(saved.mbway || "");
   const [title, setTitle] = useState(saved.title || "Pagamento da renovação");
@@ -46,7 +46,7 @@ export function RenewalPaymentDialog({
       const { data } = await supabase.from("renewal_contracts").select("alert_settings").eq("id", contract.id).maybeSingle();
       const current = ((data?.alert_settings as any) || {}) as Record<string, unknown>;
       const { error } = await supabase.from("renewal_contracts")
-        .update({ alert_settings: { ...current, payment: { ...(current.payment as object || {}), ...next } } as any })
+        .update({ alert_settings: { ...current, payment: { ...(current["payment"] as object || {}), ...next } } as any })
         .eq("id", contract.id);
       if (error) toast.error("Não foi possível guardar os dados de pagamento");
       else { (contract as any).alert_settings = { ...current, payment: next }; }
@@ -201,7 +201,7 @@ export function RenewalPaymentDialog({
                 <Textarea readOnly rows={8} value={msg} placeholder="Preencha os dados acima para gerar a mensagem." />
               </div>
               {sendActions(msg, ready)}
-              <p className="text-xs text-muted-foreground">Estes pagamentos não são confirmados automaticamente. Quando o cliente pagar, registe o pagamento manualmente.</p>
+              <p className="text-xs text-muted-foreground">Estes pagamentos não são confirmados automaticamente. Quando o cliente pagar, use «Registar pagamento manual» no separador de faturação da renovação.</p>
             </div>
           );
         })() : !paymentUrl ? (

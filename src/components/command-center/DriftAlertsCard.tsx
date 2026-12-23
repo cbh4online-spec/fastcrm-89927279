@@ -4,9 +4,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AlertTriangle, Shield, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
-export function DriftAlertsCard({ delay = 0 }: { delay?: number }) {
+export function DriftAlertsCard({ delay = 0 }: { delay?: number | undefined }) {
   const navigate = useNavigate();
   const { data, isLoading } = useCommandData("drift overview", { staleTime: 120_000 });
 

@@ -4,7 +4,7 @@ import {
   Target, Users, Building2, Briefcase, MessageSquare, FileText, Zap,
   Settings, LayoutDashboard, PenTool
 } from "lucide-react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
@@ -26,7 +26,7 @@ const navItems: NavItem[] = [
 ];
 
 interface DashboardQuickNavProps {
-  recentlyUsed?: string[];
+  recentlyUsed?: string[] | undefined;
 }
 
 export function DashboardQuickNav({ recentlyUsed }: DashboardQuickNavProps) {

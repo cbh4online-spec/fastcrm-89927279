@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useLeads } from "@/hooks/useLeads";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ChevronRight, TrendingUp, TrendingDown, Minus } from "lucide-react";
 // Design System imports
 import { ListSkeleton, EmptyState } from "@/components/design-system";
@@ -15,8 +15,8 @@ const temperatureConfig: Record<string, { label: string; color: string; icon: ty
 };
 
 interface LeadManagementTableProps {
-  maxItems?: number;
-  isLoading?: boolean;
+  maxItems?: number | undefined;
+  isLoading?: boolean | undefined;
 }
 
 export function LeadManagementTable({ maxItems = 5, isLoading = false }: LeadManagementTableProps) {
@@ -113,8 +113,8 @@ export function LeadManagementTable({ maxItems = 5, isLoading = false }: LeadMan
 
           {/* Rows */}
           {leads.slice(0, maxItems).map((lead: any) => {
-            const temp = temperatureConfig[lead.temperature || "warm"] || temperatureConfig.warm;
-            const TempIcon = temp.icon;
+            const temp = temperatureConfig[lead.temperature || "warm"] || temperatureConfig["warm"];
+            const TempIcon = temp!.icon;
             const initials = lead.name?.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase() || "LD";
 
             return (
@@ -164,9 +164,9 @@ export function LeadManagementTable({ maxItems = 5, isLoading = false }: LeadMan
 
                 {/* Temperature Status */}
                 <div className="col-span-2 flex justify-center">
-                  <Badge variant="outline" className={`text-xs gap-1 ${temp.color}`}>
+                  <Badge variant="outline" className={`text-xs gap-1 ${temp!.color}`}>
                     <TempIcon className="w-3 h-3" />
-                    {temp.label}
+                    {temp!.label}
                   </Badge>
                 </div>
               </div>

@@ -116,11 +116,11 @@ export function NotesSection({ entityType, entityId, entityName }: NotesSectionP
   // Create note mutation
   const createNote = useMutation({
     mutationFn: async (noteData: {
-      content?: string;
+      content?: string | undefined;
       note_type: "text" | "voice";
-      audio_url?: string;
-      audio_duration_seconds?: number;
-      attachments?: Attachment[];
+      audio_url?: string | undefined;
+      audio_duration_seconds?: number | undefined;
+      attachments?: Attachment[] | undefined;
     }) => {
       if (!currentWorkspace?.id || !user?.id) throw new Error("Missing data");
 

@@ -6,7 +6,7 @@ import { Zap, Users, Target, TrendingUp, ArrowRight, Radio } from "lucide-react"
 import { formatDistanceToNow } from "date-fns";
 import { pt, enUS, es, fr, type Locale as DateLocale } from "date-fns/locale";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const EVENT_CONFIG: Record<string, { label: string; color: string; icon: typeof Zap }> = {
   signup: { label: "Signup", color: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400", icon: Users },
@@ -43,7 +43,7 @@ export function PLGSignalsFeed() {
         <CardContent>
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-12 bg-muted/50 rounded animate-pulse" />
+              <div key={i} className="h-12 bg-muted/50 rounded-xs animate-pulse" />
             ))}
           </div>
         </CardContent>
@@ -89,21 +89,21 @@ export function PLGSignalsFeed() {
         ) : (
           <div className="space-y-2">
             {signals.map((signal) => {
-              const config = EVENT_CONFIG[signal.event_type] || EVENT_CONFIG.feature_used;
-              const Icon = config.icon;
+              const config = EVENT_CONFIG[signal.event_type] || EVENT_CONFIG["feature_used"];
+              const Icon = config!.icon;
               return (
                 <div
                   key={signal.id}
                   className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors"
                 >
-                  <div className={`p-1.5 rounded ${config.color}`}>
+                  <div className={`p-1.5 rounded-xs ${config!.color}`}>
                     <Icon className="h-3.5 w-3.5" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium truncate">{signal.email}</span>
                       <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                        {config.label}
+                        {config!.label}
                       </Badge>
                     </div>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">

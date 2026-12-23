@@ -8,15 +8,15 @@ import type { EntityListNavigation } from "@/hooks/useEntityListNavigation";
 interface EntityRecordPagerProps {
   navigation: EntityListNavigation;
   /** Etiqueta singular, ex.: "Contacto" */
-  label?: string;
+  label?: string | undefined;
   /**
    * Interceção antes de navegar (ex.: alterações por guardar).
    * Devolver `false` (ou uma promessa que resolve `false`) cancela a navegação.
    */
-  onBeforeNavigate?: (direction: "prev" | "next") => boolean | Promise<boolean>;
-  className?: string;
+  onBeforeNavigate?: ((direction: "prev" | "next") => boolean | Promise<boolean>) | undefined;
+  className?: string | undefined;
   /** Ativa atalhos Alt + ← / Alt + → */
-  enableShortcuts?: boolean;
+  enableShortcuts?: boolean | undefined;
 }
 
 function isEditableTarget(target: EventTarget | null) {

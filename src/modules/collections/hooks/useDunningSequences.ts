@@ -49,7 +49,7 @@ export function useCreateSequence() {
   const { currentWorkspace } = useWorkspace();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { name: string; description?: string; is_default?: boolean }) => {
+    mutationFn: async (input: { name: string; description?: string | undefined; is_default?: boolean | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data, error } = await supabase
         .from("dunning_sequences")
@@ -113,27 +113,27 @@ export function useUpsertStep() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: {
-      id?: string;
+      id?: string | undefined;
       sequence_id: string;
       step_order: number;
       days_after_due: number;
       channel: DunningStep["channel"];
       action_type: DunningStep["action_type"];
-      template_subject?: string | null;
-      template_body?: string | null;
-      is_active?: boolean;
+      template_subject?: string | null | undefined;
+      template_body?: string | null | undefined;
+      is_active?: boolean | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       if (input.id) {
         const { id, ...patch } = input;
-        const { error } = await supabase.from("dunning_steps").update(patch).eq("id", id);
+        const { error } = await supabase.from("dunning_steps").update(patch as never).eq("id", id);
         if (error) throw error;
       } else {
         const { error } = await supabase.from("dunning_steps").insert({
           workspace_id: currentWorkspace.id,
           ...input,
           is_active: input.is_active ?? true,
-        });
+        } as never);
         if (error) throw error;
       }
     },
@@ -187,7 +187,7 @@ export function useRunAutoExecutor() {
         body: { triggered_at: new Date().toISOString() },
       });
       if (error) throw error;
-      return data as { ok: boolean; cases_processed?: number; cases_advanced?: number; cases_escalated?: number };
+      return data as { ok: boolean; cases_processed?: number | undefined; cases_advanced?: number | undefined; cases_escalated?: number | undefined };
     },
     onSuccess: (r) => {
       toast.success(`Motor executado: ${r.cases_advanced ?? 0} ações enviadas`);

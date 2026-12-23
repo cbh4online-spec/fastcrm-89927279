@@ -23,18 +23,18 @@ import type { ClientType } from "./proposalConstants";
 interface ClientOption {
   id: string;
   name: string;
-  email?: string | null;
-  phone?: string | null;
-  tax_id?: string | null;
-  address?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  tax_id?: string | null | undefined;
+  address?: string | null | undefined;
 }
 
 interface ClientSearchSelectProps {
   clientType: ClientType;
   value: string | null;
   onChange: (value: string | null, client: ClientOption | null) => void;
-  placeholder?: string;
-  disabled?: boolean;
+  placeholder?: string | undefined;
+  disabled?: boolean | undefined;
 }
 
 export function ClientSearchSelect({
@@ -134,7 +134,7 @@ export function ClientSearchSelect({
           disabled={disabled}
         >
           <div className="flex items-center gap-2 truncate">
-            <Icon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+            <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
             {selectedClient ? (
               <span className="truncate">{selectedClient.name}</span>
             ) : (
@@ -193,7 +193,7 @@ export function ClientSearchSelect({
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <Icon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                        <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
                         <span className="font-medium truncate">{option.name}</span>
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">

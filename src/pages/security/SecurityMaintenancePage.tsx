@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Wrench, Calendar, AlertTriangle, CheckCircle2, Clock, Plus, CalendarDays, List } from "lucide-react";
 import { format, isPast, isToday } from "date-fns";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { SecurityMaintenancePlanDialog } from "@/components/security/SecurityMaintenancePlanDialog";
 import { SecurityVisitDialog } from "@/components/security/SecurityVisitDialog";
 import { SecurityMaintenanceCalendar } from "@/components/security/SecurityMaintenanceCalendar";

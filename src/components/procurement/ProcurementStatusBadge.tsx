@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 // Consolidated status dictionary for all procurement modules
-const STATUS_CONFIG: Record<string, { variant: "default" | "secondary" | "outline" | "destructive"; className?: string }> = {
+const STATUS_CONFIG: Record<string, { variant: "default" | "secondary" | "outline" | "destructive"; className?: string | undefined }> = {
   // General
   draft: { variant: "secondary" },
   active: { variant: "default" },
@@ -51,7 +51,7 @@ const STATUS_CONFIG: Record<string, { variant: "default" | "secondary" | "outlin
 
 interface ProcurementStatusBadgeProps {
   status: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function ProcurementStatusBadge({ status, className }: ProcurementStatusBadgeProps) {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   ArrowRight, CheckCircle2, ShieldCheck, Smartphone, Globe2, Workflow,
   Receipt, FileSpreadsheet, MessageSquare, CreditCard, Mail, Calendar, Bot, Database,
@@ -35,7 +35,7 @@ const INTEGRATIONS = [
 ];
 
 export default function MarketingFeaturesIndexPage() {
-  const [active, setActive] = useState(PILLARS[0].slug);
+  const [active, setActive] = useState(PILLARS[0]!.slug);
   const pillar = PILLARS.find((p) => p.slug === active) ?? PILLARS[0];
 
   return (
@@ -68,8 +68,8 @@ export default function MarketingFeaturesIndexPage() {
             loja online, faturação, cobranças e relatórios — ligados entre si.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/contacto?tipo=demo" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[0_10px_30px_-10px_hsl(218_100%_54%/0.6)] transition hover:-translate-y-0.5">
-              Agendar demonstração <ArrowRight className="h-4 w-4" />
+            <Link to="/auth?plano=grow" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[0_10px_30px_-10px_hsl(218_100%_54%/0.6)] transition hover:-translate-y-0.5">
+              Experimentar 14 dias grátis <ArrowRight className="h-4 w-4" />
             </Link>
             <a href="#modulos" className="inline-flex items-center rounded-full border border-navy-100 bg-background px-6 py-3 text-sm font-semibold text-navy transition hover:border-brand/40">
               Ver todos os módulos
@@ -100,7 +100,7 @@ export default function MarketingFeaturesIndexPage() {
                 aria-selected={isActive}
                 onClick={() => setActive(p.slug)}
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+                  "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand",
                   isActive ? "border-brand bg-brand text-primary-foreground" : "border-navy-100 bg-background text-navy hover:border-brand/40",
                 )}
               >
@@ -113,18 +113,18 @@ export default function MarketingFeaturesIndexPage() {
         <div role="tabpanel" className="mx-auto max-w-6xl">
           <div className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <h3 className="font-display text-2xl font-semibold text-navy md:text-3xl">{pillar.tagline}</h3>
-              <p className="mt-2 text-navy-500">{pillar.description}</p>
+              <h3 className="font-display text-2xl font-semibold text-navy md:text-3xl">{pillar!.tagline}</h3>
+              <p className="mt-2 text-navy-500">{pillar!.description}</p>
             </div>
-            <Link to={`/funcionalidades/${pillar.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:gap-3 transition-all">
+            <Link to={`/funcionalidades/${pillar!.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:gap-3 transition-all">
               Página completa <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {pillar.modules.map((m, i) => {
+            {pillar!.modules.map((m, i) => {
               const Icon = m.icon;
               return (
-                <Reveal key={`${pillar.slug}-${m.title}`} delay={i * 0.04}>
+                <Reveal key={`${pillar!.slug}-${m.title}`} delay={i * 0.04}>
                   <div className="h-full rounded-2xl border border-navy-100 bg-background p-6 transition hover:-translate-y-1 hover:border-brand/30">
                     <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
                       <Icon className="h-5 w-5" />
@@ -183,10 +183,13 @@ export default function MarketingFeaturesIndexPage() {
       <Section>
         <div className="mx-auto max-w-3xl rounded-3xl border border-navy-100 bg-brand-ice p-10 text-center md:p-14">
           <h2 className="font-display text-3xl font-semibold text-navy md:text-4xl">Veja o FastCRM aplicado ao seu negócio</h2>
-          <p className="mt-4 text-navy-500">Demonstração gratuita de 30 minutos, com os seus processos reais.</p>
+          <p className="mt-4 text-navy-500">14 dias grátis, sem cartão. Se preferir, marcamos uma demonstração de 30 minutos com os seus processos reais.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/contacto?tipo=demo" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-primary-foreground">
-              Pedir demo personalizada <ArrowRight className="h-4 w-4" />
+            <Link to="/auth?plano=grow" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-primary-foreground">
+              Experimentar 14 dias grátis <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link to="/contacto?tipo=demo" className="inline-flex items-center rounded-full border border-navy-100 bg-background px-6 py-3 text-sm font-semibold text-navy">
+              Pedir demo personalizada
             </Link>
             <Link to="/precos" className="inline-flex items-center rounded-full border border-navy-100 bg-background px-6 py-3 text-sm font-semibold text-navy">
               Ver preços

@@ -11,7 +11,7 @@ export interface OpportunityLead {
   id: string;
   name: string;
   email: string | null;
-  phone?: string | null;
+  phone?: string | null | undefined;
 }
 
 export interface Opportunity {
@@ -30,25 +30,25 @@ export interface Opportunity {
   notes: string | null;
   created_at: string;
   updated_at: string;
-  lead?: OpportunityLead | null;
+  lead?: OpportunityLead | null | undefined;
 }
 
 export interface CreateOpportunityInput {
   title: string;
-  lead_id?: string;
-  contact_id?: string;
-  company_id?: string;
-  value?: number;
+  lead_id?: string | undefined;
+  contact_id?: string | undefined;
+  company_id?: string | undefined;
+  value?: number | undefined;
   stage_id: string;
-  status?: OpportunityStatus;
-  expected_close_date?: string;
-  notes?: string;
+  status?: OpportunityStatus | undefined;
+  expected_close_date?: string | undefined;
+  notes?: string | undefined;
 }
 
 export interface UpdateOpportunityInput extends Partial<Omit<CreateOpportunityInput, "stage_id">> {
   id: string;
-  stage_id?: string;
-  lost_reason?: string;
+  stage_id?: string | undefined;
+  lost_reason?: string | undefined;
 }
 
 export function useOpportunities() {
@@ -155,7 +155,7 @@ export function useUpdateOpportunity() {
 
       const { data, error } = await workspaceClient
         .from("opportunities")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();

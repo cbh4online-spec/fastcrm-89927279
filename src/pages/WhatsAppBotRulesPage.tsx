@@ -32,7 +32,7 @@ import {
 } from "@/hooks/useWhatsAppBotRules";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const DEFAULT: BotRuleInput = {
   name: "",

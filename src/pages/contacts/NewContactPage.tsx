@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2, Sparkles, Check, X, AlertTriangle, User, ArrowRight } from "lucide-react";

@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { ComputedPartnerPrice } from "@/types/partner";
@@ -18,7 +19,7 @@ export interface PartnerCatalogVariant {
   pack_size: number | null;
   images: string[] | null;
   /** Preenchido em runtime depois de calcular o preço por variante via RPC. */
-  pricing?: ComputedPartnerPrice;
+  pricing?: ComputedPartnerPrice | undefined;
 }
 
 export interface PartnerCatalogProduct {
@@ -45,15 +46,15 @@ export interface PartnerCatalogProduct {
   variant_display_mode: "grouped" | "separate";
   /** Quando o produto é pai e a categoria está em modo grouped, traz aqui as variantes. */
   variants: PartnerCatalogVariant[];
-  pricing?: ComputedPartnerPrice;
+  pricing?: ComputedPartnerPrice | undefined;
 }
 
 interface UsePartnerCatalogOptions {
   workspaceId: string | undefined;
   partnerAccountId: string | undefined;
-  search?: string;
-  category?: string;
-  brand?: string;
+  search?: string | undefined;
+  category?: string | undefined;
+  brand?: string | undefined;
 }
 
 /**
@@ -86,7 +87,7 @@ export function usePartnerCatalog({
         .order("name");
 
       if (search) {
-        query = query.or(`name.ilike.%${search}%,sku.ilike.%${search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(search)}%,sku.ilike.%${sanitizeIlikeTerm(search)}%`);
       }
       if (category) {
         query = query.eq("category", category);

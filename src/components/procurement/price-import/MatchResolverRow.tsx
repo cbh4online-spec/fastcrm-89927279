@@ -1,3 +1,4 @@
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import React, { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ export function MatchResolverRow({ rowId, productName, workspaceId, onMatch }: M
       .from("products")
       .select("id, name, sku, barcode")
       .eq("workspace_id", workspaceId)
-      .ilike("name", `%${q}%`)
+      .ilike("name", `%${escapeIlikeTerm(q)}%`)
       .limit(10);
     setResults(data || []);
     setLoading(false);
@@ -52,7 +53,7 @@ export function MatchResolverRow({ rowId, productName, workspaceId, onMatch }: M
             <button
               key={p.id}
               onClick={() => { onMatch(rowId, p.id); setOpen(false); }}
-              className="w-full text-left p-2 rounded hover:bg-accent text-sm"
+              className="w-full text-left p-2 rounded-xs hover:bg-accent text-sm"
             >
               <span className="font-medium">{p.name}</span>
               {p.sku && <span className="text-xs text-muted-foreground ml-2">SKU: {p.sku}</span>}

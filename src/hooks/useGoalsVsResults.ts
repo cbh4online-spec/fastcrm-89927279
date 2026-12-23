@@ -30,9 +30,9 @@ export interface GoalWithRealProgress {
 }
 
 export interface GoalsVsResultsFilters {
-  period?: GoalPeriod | 'all';
-  memberId?: string | 'all';
-  scope?: GoalScope | 'all';
+  period?: GoalPeriod | 'all' | undefined;
+  memberId?: string | 'all' | undefined;
+  scope?: GoalScope | 'all' | undefined;
 }
 
 // Unit categories for database queries

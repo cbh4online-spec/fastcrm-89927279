@@ -9,11 +9,11 @@ import { toast } from "sonner";
 
 interface ProductImageGeneratorProps {
   productName: string;
-  category?: string;
-  description?: string;
+  category?: string | undefined;
+  description?: string | undefined;
   images: string[];
   onImagesChange: (images: string[]) => void;
-  maxImages?: number;
+  maxImages?: number | undefined;
 }
 
 export function ProductImageGenerator({
@@ -76,7 +76,7 @@ export function ProductImageGenerator({
         : base64Image;
       
       // Convert base64 to blob
-      const byteCharacters = atob(base64Data);
+      const byteCharacters = atob(base64Data!);
       const byteNumbers = new Array(byteCharacters.length);
       for (let i = 0; i < byteCharacters.length; i++) {
         byteNumbers[i] = byteCharacters.charCodeAt(i);
@@ -215,7 +215,7 @@ export function ProductImageGenerator({
 
             {/* Primary Badge */}
             {index === 0 && (
-              <div className="absolute top-1 left-1 bg-primary text-primary-foreground text-[10px] px-1.5 py-0.5 rounded">
+              <div className="absolute top-1 left-1 bg-primary text-primary-foreground text-[10px] px-1.5 py-0.5 rounded-xs">
                 Principal
               </div>
             )}

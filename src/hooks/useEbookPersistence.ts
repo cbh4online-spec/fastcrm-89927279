@@ -3,20 +3,20 @@ import { useUpdateEbook, type Ebook, type EbookChapter, type EbookContactPage } 
 import type { SaveStatus } from "@/components/ebooks/editor/EbookStatusBar";
 
 interface PendingUpdate {
-  chapters?: EbookChapter[];
-  header_text?: string;
-  footer_text?: string;
-  contact_page?: EbookContactPage;
-  theme?: string;
-  global_styles?: Record<string, unknown>;
-  lead_gate_enabled?: boolean;
-  protection_enabled?: boolean;
+  chapters?: EbookChapter[] | undefined;
+  header_text?: string | undefined;
+  footer_text?: string | undefined;
+  contact_page?: EbookContactPage | undefined;
+  theme?: string | undefined;
+  global_styles?: Record<string, unknown> | undefined;
+  lead_gate_enabled?: boolean | undefined;
+  protection_enabled?: boolean | undefined;
   [key: string]: unknown;
 }
 
 interface UseEbookPersistenceOptions {
   ebookId: string;
-  debounceMs?: number;
+  debounceMs?: number | undefined;
 }
 
 export function useEbookPersistence({ ebookId, debounceMs = 1500 }: UseEbookPersistenceOptions) {

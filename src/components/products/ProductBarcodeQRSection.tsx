@@ -29,10 +29,10 @@ import { AlertTriangle } from "lucide-react";
 
 interface ProductBarcodeQRSectionProps {
   productId: string;
-  barcode?: string | null;
-  sku?: string | null;
-  sheetSlug?: string | null;
-  sheetPublished?: boolean;
+  barcode?: string | null | undefined;
+  sku?: string | null | undefined;
+  sheetSlug?: string | null | undefined;
+  sheetPublished?: boolean | undefined;
 }
 
 export function ProductBarcodeQRSection({
@@ -196,7 +196,7 @@ export function ProductBarcodeQRSection({
           <div className="flex items-start gap-4">
             <div
               ref={qrRef}
-              className="bg-white p-2 rounded-lg border flex-shrink-0"
+              className="bg-white p-2 rounded-lg border shrink-0"
             >
               <QRCode value={qrValue || ""} size={96} level="M" />
             </div>

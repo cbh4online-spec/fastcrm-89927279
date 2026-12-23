@@ -1,6 +1,7 @@
 import { presenceOptions, normalizePresenceSelection, matchesPresence } from "@/lib/filters/presenceConditions";
 import { TableViewsMenu } from "@/components/common/TableViewsMenu";
 import { usePersistedState } from "@/hooks/usePersistedState";
+import { useClampListPage, useListPaging, useSessionState } from "@/hooks/useListPaging";
 import { normalizeSearchTerm, matchesAllWords } from "@/lib/search/normalize";
 import { mobileCellClass, mobileCellLabel } from "@/components/documents/listing/mobileCardCell";
 import { ListColumnsHeader } from "@/components/documents/listing/ListColumnsHeader";
@@ -13,7 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { RenameEntityDialog, type RenameEntityTarget } from "@/components/entity/RenameEntityDialog";
 import { MoreHorizontal, Pencil, X } from "lucide-react";
 import { isInCurrentMonth } from "@/lib/dates/currentMonth";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -64,6 +65,8 @@ import {
   type FacetDef,
 } from "@/components/entity/EntityFacetFilters";
 import { getSourceLabel } from "@/lib/leadSourceLabels";
+
+const isArchiveState = (v: unknown): v is EntityArchiveState => v === "active" || v === "archived" || v === "all";
 
 
 type SortKey =
@@ -150,6 +153,16 @@ const NUMERIC_COLUMNS = [
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(value || 0);
 }
+/** Data e hora de criação (dd/mm/aaaa, hh:mm). */
+function formatDateTime(value?: string | null) {
+  if (!value) return "—";
+  try {
+    return new Date(value).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  } catch {
+    return "—";
+  }
+}
+
 function formatDate(value?: string | null) {
   if (!value) return "—";
   try { return new Date(value).toLocaleDateString("pt-PT"); } catch { return "—"; }
@@ -290,7 +303,7 @@ function renderCell(col: string, c: Company, fin: CompanyFinancials | undefined)
     }
 
     case "created_at":
-      return <div className="w-full text-right text-sm text-muted-foreground">{formatDate(c.created_at)}</div>;
+      return <div className="w-full text-right text-sm text-muted-foreground">{formatDateTime(c.created_at)}</div>;
     case "tags":
       return (
         <div className="flex flex-wrap gap-1">
@@ -306,7 +319,8 @@ function renderCell(col: string, c: Company, fin: CompanyFinancials | undefined)
 
 export function CompaniesListIX() {
   const navigate = useNavigate();
-  const [archiveState, setArchiveState] = useState<EntityArchiveState>("active");
+  // Página, linhas por página e «Ativos/Arquivados» ficam guardados ao abrir um registo e voltar.
+  const [archiveState, setArchiveState] = useSessionState<EntityArchiveState>("companies-ix-archiveState", "active", isArchiveState);
   const { companies, isLoading } = useCompanies({ archiveState });
   const { financialsById } = useCompaniesFinancials();
   const [kpiYear, setKpiYear] = useState<number | null>(null);
@@ -317,8 +331,7 @@ export function CompaniesListIX() {
   }, []);
 
   const [search, setSearch] = usePersistedState<string>("companies-ix-search", "");
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(0);
+  const { page, setPage, pageSize, setPageSize } = useListPaging("companies-ix");
   const [sortBy, setSortBy] = usePersistedState<SortKey>("companies-ix-sortBy-v2", "created_at");
   const [sortDir, setSortDir] = usePersistedState<"asc" | "desc">("companies-ix-sortDir-v2", "desc");
   const [createOpen, setCreateOpen] = useState(false);
@@ -379,7 +392,7 @@ export function CompaniesListIX() {
       {
         key: "city",
         label: "Cidade",
-        options: buildFacetOptions(all, (c) => (c as { city?: string | null }).city),
+        options: buildFacetOptions(all, (c) => (c as { city?: string | null | undefined }).city),
         selected: cityFilter,
         onChange: (v) => { setCityFilter(v); setPage(0); },
       },
@@ -424,7 +437,7 @@ export function CompaniesListIX() {
         matchesFacet(sourceFilter, c.source) &&
         matchesFacet(tagFilter, c.tags) &&
         matchesFacet(industryFilter, c.industry) &&
-        matchesFacet(cityFilter, (c as { city?: string | null }).city) &&
+        matchesFacet(cityFilter, (c as { city?: string | null | undefined }).city) &&
         matchesFacet(abcFilter, c.abc_category) &&
         matchesPresence(presenceFilter, (f) => (c as unknown as Record<string, unknown>)[f]),
     );
@@ -452,6 +465,7 @@ export function CompaniesListIX() {
 
 
   const totalCount = filtered.length;
+  useClampListPage(page, setPage, pageSize, isLoading ? null : totalCount);
   const pageItems = filtered.slice(page * pageSize, page * pageSize + pageSize);
   const orderedColumns = useMemo(
     () => availableColumns.filter((c) => columns.includes(c.key)).map((c) => c.key),
@@ -528,7 +542,7 @@ export function CompaniesListIX() {
           </Button>
           <Button
             onClick={() => setCreateOpen(true)}
-            className="h-12 rounded-full bg-primary px-6 max-md:h-10 max-md:flex-1 text-sm font-semibold shadow-sm hover:bg-primary/90"
+            className="h-12 rounded-full bg-primary px-6 max-md:h-10 max-md:flex-1 text-sm font-semibold shadow-xs hover:bg-primary/90"
           >
             <Plus className="mr-2 h-4 w-4" />
             Criar Empresa
@@ -564,7 +578,7 @@ export function CompaniesListIX() {
                   type="button"
                   onClick={() => { setQuick(null); setPage(0); }}
                   aria-label="Remover filtro"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 text-xs font-medium text-primary hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 text-xs font-medium text-primary hover:bg-primary/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {quick === "active_month" ? "Faturados este mês" : "Novos clientes este mês"}
                   <X className="h-3.5 w-3.5" />
@@ -584,7 +598,7 @@ export function CompaniesListIX() {
                 <option value="idle_90">+90 dias</option>
                 <option value="idle_180">+180 dias</option>
               </select>
-              <TableViewsMenu storageKey="companies-ix" getState={() => ({ visibleColumns: columns, columnOrder: columns, filters: { sourceFilter, tagFilter, industryFilter, cityFilter, abcFilter, presenceFilter }, sortValue: `${sortBy}:${sortDir}`, searchValue: search })} onApply={(v) => { const fv = v.filters as Record<string, unknown>; setSourceFilter(Array.isArray(fv.sourceFilter) ? fv.sourceFilter as string[] : []); setTagFilter(Array.isArray(fv.tagFilter) ? fv.tagFilter as string[] : []); setIndustryFilter(Array.isArray(fv.industryFilter) ? fv.industryFilter as string[] : []); setCityFilter(Array.isArray(fv.cityFilter) ? fv.cityFilter as string[] : []); setAbcFilter(Array.isArray(fv.abcFilter) ? fv.abcFilter as string[] : []); setPresenceFilter(Array.isArray(fv.presenceFilter) ? fv.presenceFilter as string[] : []); if (v.visibleColumns?.length) setColumns(v.visibleColumns as any); if (v.sortValue) { const [b, d] = v.sortValue.split(":"); setSortBy(b as SortKey); setSortDir(d === "desc" ? "desc" : "asc"); } setSearch(v.searchValue ?? ""); setPage(0); }} />
+              <TableViewsMenu storageKey="companies-ix" getState={() => ({ visibleColumns: columns, columnOrder: columns, filters: { sourceFilter, tagFilter, industryFilter, cityFilter, abcFilter, presenceFilter }, sortValue: `${sortBy}:${sortDir}`, searchValue: search })} onApply={(v) => { const fv = v.filters as Record<string, unknown>; setSourceFilter(Array.isArray(fv["sourceFilter"]) ? fv["sourceFilter"] as string[] : []); setTagFilter(Array.isArray(fv["tagFilter"]) ? fv["tagFilter"] as string[] : []); setIndustryFilter(Array.isArray(fv["industryFilter"]) ? fv["industryFilter"] as string[] : []); setCityFilter(Array.isArray(fv["cityFilter"]) ? fv["cityFilter"] as string[] : []); setAbcFilter(Array.isArray(fv["abcFilter"]) ? fv["abcFilter"] as string[] : []); setPresenceFilter(Array.isArray(fv["presenceFilter"]) ? fv["presenceFilter"] as string[] : []); if (v.visibleColumns?.length) setColumns(v.visibleColumns as any); if (v.sortValue) { const [b, d] = v.sortValue.split(":"); setSortBy(b as SortKey); setSortDir(d === "desc" ? "desc" : "asc"); } setSearch(v.searchValue ?? ""); setPage(0); }} />
               <div className="hidden md:block"><ListColumnsPicker definitions={availableColumns} value={columns} onChange={setColumns} /></div>
             </div>
           }
@@ -656,7 +670,7 @@ export function CompaniesListIX() {
                 navigate(`/dashboard/companies/${c.id}`);
               }}
               className={cn(
-                "flex cursor-pointer items-center gap-4 max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1 md:overflow-x-auto rounded-xl border px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-accent/40 hover:shadow-md",
+                "flex cursor-pointer items-center gap-4 max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1 md:overflow-x-auto rounded-xl border px-4 py-3 shadow-xs transition-colors hover:border-primary/40 hover:bg-accent/40 hover:shadow-md",
                 idx % 2 === 1 ? "bg-muted/20" : "bg-card",
                 hasOverdue ? "border-l-4 border-l-destructive border-border" : "border-border",
                 inactive && "opacity-60",

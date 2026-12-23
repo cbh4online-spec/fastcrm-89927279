@@ -40,9 +40,9 @@ export interface Invoice {
   created_at: string;
   updated_at: string;
   // Joined data
-  company?: { id: string; name: string } | null;
-  contact?: { id: string; name: string } | null;
-  lead?: { id: string; name: string } | null;
+  company?: { id: string; name: string } | null | undefined;
+  contact?: { id: string; name: string } | null | undefined;
+  lead?: { id: string; name: string } | null | undefined;
 }
 
 export interface InvoiceItem {
@@ -57,63 +57,63 @@ export interface InvoiceItem {
   total: number;
   position: number;
   created_at: string;
-  product?: { id: string; name: string } | null;
+  product?: { id: string; name: string } | null | undefined;
 }
 
 export interface CreateInvoiceInput {
-  company_id?: string;
-  contact_id?: string;
-  lead_id?: string;
-  opportunity_id?: string;
-  proposal_id?: string;
+  company_id?: string | undefined;
+  contact_id?: string | undefined;
+  lead_id?: string | undefined;
+  opportunity_id?: string | undefined;
+  proposal_id?: string | undefined;
   client_name: string;
-  client_email?: string;
-  client_address?: string;
-  client_tax_id?: string;
-  issue_date?: string;
-  due_date?: string;
-  tax_rate?: number;
-  discount_amount?: number;
-  currency?: string;
-  notes?: string;
-  terms?: string;
+  client_email?: string | undefined;
+  client_address?: string | undefined;
+  client_tax_id?: string | undefined;
+  issue_date?: string | undefined;
+  due_date?: string | undefined;
+  tax_rate?: number | undefined;
+  discount_amount?: number | undefined;
+  currency?: string | undefined;
+  notes?: string | undefined;
+  terms?: string | undefined;
   items: CreateInvoiceItemInput[];
 }
 
 export interface CreateInvoiceItemInput {
-  product_id?: string;
+  product_id?: string | undefined;
   description: string;
   quantity: number;
   unit_price: number;
-  discount_percent?: number;
-  tax_rate?: number;
+  discount_percent?: number | undefined;
+  tax_rate?: number | undefined;
 }
 
 export interface UpdateInvoiceInput {
   id: string;
-  status?: InvoiceStatus;
-  client_name?: string;
-  client_email?: string;
-  client_address?: string;
-  client_tax_id?: string;
-  issue_date?: string;
-  due_date?: string | null;
-  tax_rate?: number;
-  discount_amount?: number;
-  notes?: string;
-  terms?: string;
-  paid_at?: string;
-  amount_paid?: number;
+  status?: InvoiceStatus | undefined;
+  client_name?: string | undefined;
+  client_email?: string | undefined;
+  client_address?: string | undefined;
+  client_tax_id?: string | undefined;
+  issue_date?: string | undefined;
+  due_date?: string | null | undefined;
+  tax_rate?: number | undefined;
+  discount_amount?: number | undefined;
+  notes?: string | undefined;
+  terms?: string | undefined;
+  paid_at?: string | undefined;
+  amount_paid?: number | undefined;
 }
 
 export function useInvoices(filters?: {
-  status?: InvoiceStatus;
-  company_id?: string;
-  contact_id?: string;
-  lead_id?: string;
-  from?: string;
-  to?: string;
-  search?: string;
+  status?: InvoiceStatus | undefined;
+  company_id?: string | undefined;
+  contact_id?: string | undefined;
+  lead_id?: string | undefined;
+  from?: string | undefined;
+  to?: string | undefined;
+  search?: string | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
@@ -152,7 +152,9 @@ export function useInvoices(filters?: {
       const term = (filters?.search || "").replace(/[,()*%\\]/g, " ").trim();
       if (term.length >= 2) {
         const like = `%${term}%`;
-        query = query.or(`invoice_number.ilike.${like},saft_invoice_no.ilike.${like},client_name.ilike.${like},client_tax_id.ilike.${like}`);
+        // Nome sem acentos: vogais/ç viram '_' para encontrar "João" com "joao"; o filtro local refina.
+        const nameLike = `%${term.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[aeiouc]/gi, "_")}%`;
+        query = query.or(`invoice_number.ilike.${like},saft_invoice_no.ilike.${like},client_name.ilike.${nameLike},client_tax_id.ilike.${like}`);
       }
 
       const { data, error } = await query;
@@ -278,8 +280,8 @@ export function useCreateInvoice() {
           currency: input.currency || "EUR",
           notes: input.notes || null,
           terms: input.terms || null,
-          created_by: (await workspaceClient.auth.getUser()).data.user?.id,
-        })
+          created_by: (await workspaceClient.auth.getUser()).data.user?.id!,
+        } as never)
         .select()
         .single();
 
@@ -340,15 +342,15 @@ export function useCreateInvoice() {
 
 export interface UpdateInvoiceItemsInput {
   invoiceId: string;
-  discount_amount?: number;
+  discount_amount?: number | undefined;
   items: {
-    id?: string;
-    product_id?: string | null;
+    id?: string | undefined;
+    product_id?: string | null | undefined;
     description: string;
     quantity: number;
     unit_price: number;
-    discount_percent?: number;
-    tax_rate?: number;
+    discount_percent?: number | undefined;
+    tax_rate?: number | undefined;
   }[];
 }
 
@@ -504,7 +506,7 @@ export function useUpdateInvoice() {
 
       const { data, error } = await workspaceClient
         .from("invoices")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();
@@ -540,7 +542,7 @@ export function useMarkInvoicePaid() {
   const { workspaceClient } = useWorkspaceInstance();
 
   return useMutation({
-    mutationFn: async ({ id, amount_paid }: { id: string; amount_paid?: number }) => {
+    mutationFn: async ({ id, amount_paid }: { id: string; amount_paid?: number | undefined }) => {
       // Get current invoice
       const { data: invoice, error: fetchError } = await workspaceClient
         .from("invoices")
@@ -684,23 +686,23 @@ export function useForceInvoiceStatus() {
 
       // Reset paid fields when moving away from paid
       if (status !== "paid") {
-        updates.paid_at = null;
+        updates["paid_at"] = null;
         // Só zera o recebido se o pagamento tinha sido registado pelo próprio estado.
-        if (status === "draft" || status === "cancelled") updates.amount_paid = 0;
+        if (status === "draft" || status === "cancelled") updates["amount_paid"] = 0;
       }
       // Set paid_at + amount_paid when forcing to paid (KPI "Recebido" usa amount_paid)
       if (status === "paid") {
-        updates.paid_at = new Date().toISOString();
-        updates.amount_paid = Number((current as any)?.total ?? 0);
+        updates["paid_at"] = new Date().toISOString();
+        updates["amount_paid"] = Number((current as any)?.total ?? 0);
       }
       // Set sent_at when forcing to sent
       if (status === "sent") {
-        updates.sent_at = new Date().toISOString();
+        updates["sent_at"] = new Date().toISOString();
       }
 
       const { data, error } = await workspaceClient
         .from("invoices")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();

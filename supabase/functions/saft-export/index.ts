@@ -1,5 +1,6 @@
 
 import { createClient } from "@supabase/supabase-js";
+import { authorizeRequest, denyResponse } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -47,6 +48,10 @@ Deno.serve(async (req) => {
 
     const { workspaceId, startDate, endDate } = await req.json();
     if (!workspaceId || !startDate || !endDate) throw new Error("Missing required fields");
+
+    // Exporta a faturação completa: exigir pertença ao workspace pedido.
+    const authz = await authorizeRequest(supabaseClient, req, workspaceId, "finance.view");
+    if (!authz.ok) return denyResponse(authz, corsHeaders);
 
     logStep("Generating SAF-T", { workspaceId, startDate, endDate });
 

@@ -13,14 +13,15 @@ import {
 } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types/product";
+import { proposalNetUnitPrice } from "@/lib/pricing/proposalPricing";
 
 export interface CartItem {
   product: Product;
   quantity: number;
-  priceOverride?: number;
-  discount?: number;
-  nameOverride?: string;
-  descriptionOverride?: string;
+  priceOverride?: number | undefined;
+  discount?: number | undefined;
+  nameOverride?: string | undefined;
+  descriptionOverride?: string | undefined;
 }
 
 interface ProposalCartProps {
@@ -32,9 +33,9 @@ interface ProposalCartProps {
   onUpdateDescription: (productId: string, description: string) => void;
   onRemoveItem: (productId: string) => void;
   onClear: () => void;
-  tierName?: string | null;
-  tierColor?: string | null;
-  discountPercentage?: number;
+  tierName?: string | null | undefined;
+  tierColor?: string | null | undefined;
+  discountPercentage?: number | undefined;
 }
 
 export function ProposalCart({
@@ -85,7 +86,7 @@ export function ProposalCart({
 
   const totals = items.reduce(
     (acc, item) => {
-      const itemTotal = calculateItemTotal(item);
+      const itemTotal = proposalNetUnitPrice(item.product, item.priceOverride, item.discount) * item.quantity;
       const itemCost = calculateItemCost(item);
       return {
         subtotal: acc.subtotal + itemTotal,
@@ -303,7 +304,7 @@ export function ProposalCart({
       {/* Totals */}
       <div className="mt-4 pt-4 border-t space-y-2">
         <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">Subtotal</span>
+          <span className="text-muted-foreground">Subtotal s/ IVA</span>
           <span className="font-semibold">{formatPrice(totals.subtotal)}</span>
         </div>
         <div className="flex justify-between text-sm">

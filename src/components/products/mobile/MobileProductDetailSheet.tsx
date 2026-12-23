@@ -70,7 +70,7 @@ export function MobileProductDetailSheet({
           </SheetHeader>
 
           {/* Sticky top bar */}
-          <div className="flex items-center gap-1 h-14 px-2 border-b border-border bg-background/95 backdrop-blur sticky top-0 z-10">
+          <div className="flex items-center gap-1 h-14 px-2 border-b border-border bg-background/95 backdrop-blur-sm sticky top-0 z-10">
             <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar" className="h-10 w-10">
               <X className="h-5 w-5" />
             </Button>
@@ -254,7 +254,7 @@ export function MobileProductDetailSheet({
 
           {/* Bottom action bar */}
           {product && (
-            <div className="fixed bottom-0 left-0 right-0 border-t border-border bg-background/95 backdrop-blur px-3 py-2 safe-area-pb flex gap-2 z-20">
+            <div className="fixed bottom-0 left-0 right-0 border-t border-border bg-background/95 backdrop-blur-sm px-3 py-2 safe-area-pb flex gap-2 z-20">
               <Button
                 variant="outline"
                 onClick={() => { haptics.tap(); onArchive(); }}

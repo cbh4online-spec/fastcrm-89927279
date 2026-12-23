@@ -230,7 +230,7 @@ export default function AffiliateAdminPage() {
               <TableBody>
                 {(payouts as any[]).map((p: any) => (
                   <TableRow key={p.id}>
-                    <TableCell className="text-sm">{new Date(p.created_at).toLocaleDateString("pt-PT")}</TableCell>
+                    <TableCell className="text-sm">{new Date(p.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</TableCell>
                     <TableCell>{p.affiliates?.full_name || "—"}</TableCell>
                     <TableCell className="font-bold">€{p.amount?.toFixed(2)}</TableCell>
                     <TableCell>{p.method}</TableCell>

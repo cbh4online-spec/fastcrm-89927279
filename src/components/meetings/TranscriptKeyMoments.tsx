@@ -38,20 +38,20 @@ export function TranscriptKeyMoments({ highlights, onClickMoment }: Props) {
       <ScrollArea className="w-full">
         <div className="flex gap-2 pb-2">
           {highlights.map((h) => {
-            const config = highlightConfig[h.highlight_type] || highlightConfig.insight;
-            const Icon = config.icon;
+            const config = highlightConfig[h.highlight_type] || highlightConfig["insight"];
+            const Icon = config!.icon;
             return (
               <button
                 key={h.id}
                 onClick={() => onClickMoment(h)}
                 className={cn(
-                  "flex-shrink-0 flex items-start gap-2 p-3 rounded-lg border transition-all hover:scale-[1.02] hover:shadow-sm cursor-pointer text-left min-w-[180px] max-w-[240px]",
-                  config.bg
+                  "shrink-0 flex items-start gap-2 p-3 rounded-lg border transition-all hover:scale-[1.02] hover:shadow-xs cursor-pointer text-left min-w-[180px] max-w-[240px]",
+                  config!.bg
                 )}
               >
-                <Icon className={cn("h-4 w-4 mt-0.5 flex-shrink-0", config.text)} />
+                <Icon className={cn("h-4 w-4 mt-0.5 shrink-0", config!.text)} />
                 <div className="min-w-0">
-                  <div className={cn("text-[10px] font-medium uppercase tracking-wider", config.text)}>
+                  <div className={cn("text-[10px] font-medium uppercase tracking-wider", config!.text)}>
                     {formatTimestamp(h.start_time_ms)} • {t(`transcript_${h.highlight_type}`, h.highlight_type)}
                   </div>
                   <div className="text-xs font-medium text-foreground mt-0.5 line-clamp-2">

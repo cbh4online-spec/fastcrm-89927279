@@ -24,7 +24,7 @@ export { GDPRBanner } from './components/consent/GDPRBanner';
 
 // Components - Tracking
 export { GTMProvider } from './components/tracking/GTMProvider';
-export { MetaPixelLoader, MetaPixelNoScript } from './components/tracking/MetaPixelLoader';
+export { MetaPixelLoader } from "./components/tracking/MetaPixelLoader";
 
 // Components - SEO
 export { SEOHead, generateBreadcrumbs } from './components/seo/SEOHead';
@@ -95,6 +95,7 @@ export { default as PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 export { default as TermsOfUsePage } from './pages/TermsOfUsePage';
 export { default as GDPRPage } from './pages/GDPRPage';
 export { default as CookiePolicyPage } from './pages/CookiePolicyPage';
+export { default as DataDeletionPage } from './pages/DataDeletionPage';
 export { default as GDPRBackofficePage } from './pages/GDPRBackofficePage';
 export { useCompanyLegalData } from './hooks/useCompanyLegalData';
 export { usePublicCompanyData } from './hooks/usePublicCompanyData';

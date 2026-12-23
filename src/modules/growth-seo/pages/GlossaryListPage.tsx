@@ -1,5 +1,6 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { SEOPublicLayout } from '../components/layout/SEOPublicLayout';
 import { SEOHead } from '../components/seo/SEOHead';
 import { Breadcrumbs } from '../components/seo/Breadcrumbs';
@@ -17,7 +18,7 @@ const ITEMS_PER_PAGE = 24;
 const SEARCH_LIMIT = 1000;
 
 // Group terms by first letter
-function groupByLetter(entities: Array<{ title: string; slug: string; tldr?: string | null; meta_description?: string | null }>) {
+function groupByLetter(entities: Array<{ title: string; slug: string; tldr?: string | null | undefined; meta_description?: string | null | undefined }>) {
   return entities.reduce((acc, entity) => {
     const letter = entity.title.charAt(0).toUpperCase();
     if (!acc[letter]) {
@@ -57,9 +58,9 @@ export default function GlossaryListPage() {
 
   // Filter and group entities
   const filteredEntities = data?.entities?.filter(entity =>
-    entity.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    entity.tldr?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    entity.meta_description?.toLowerCase().includes(searchQuery.toLowerCase())
+    entity.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) ||
+    entity.tldr?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) ||
+    entity.meta_description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery))
   ) || [];
   const groupedEntities = groupByLetter(filteredEntities);
   const letters = Object.keys(groupedEntities).sort();
@@ -116,7 +117,7 @@ export default function GlossaryListPage() {
               <a
                 key={letter}
                 href={`#letter-${letter}`}
-                className="w-8 h-8 rounded bg-muted hover:bg-primary hover:text-primary-foreground flex items-center justify-center text-sm font-medium transition-colors"
+                className="w-8 h-8 rounded-xs bg-muted hover:bg-primary hover:text-primary-foreground flex items-center justify-center text-sm font-medium transition-colors"
               >
                 {letter}
               </a>
@@ -130,8 +131,8 @@ export default function GlossaryListPage() {
             <section key={letter} id={`letter-${letter}`} className="scroll-mt-24">
               <h2 className="text-2xl font-bold mb-4 border-b pb-2">{letter}</h2>
               <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                {groupedEntities[letter].map(entity => (
-                  <Card key={entity.slug} className="group hover:shadow-sm transition-shadow">
+                {groupedEntities[letter]!.map(entity => (
+                  <Card key={entity.slug} className="group hover:shadow-xs transition-shadow">
                     <CardContent className="p-4">
                       <Link
                         to={`/glossary/${entity.slug}`}

@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -6,8 +7,8 @@ import type { ClientUser, ClientUserStatus, UpdateClientUserData } from "@/types
 import { toast } from "sonner";
 
 interface ClientUserFilters {
-  status?: ClientUserStatus | "all";
-  search?: string;
+  status?: ClientUserStatus | "all" | undefined;
+  search?: string | undefined;
 }
 
 export function useClientUsers(filters?: ClientUserFilters) {
@@ -34,7 +35,7 @@ export function useClientUsers(filters?: ClientUserFilters) {
       }
 
       if (filters?.search) {
-        query = query.or(`name.ilike.%${filters.search}%,email.ilike.%${filters.search}%,tax_id.ilike.%${filters.search}%`);
+        query = query.or(`name.ilike.%${sanitizeIlikeTerm(filters.search)}%,email.ilike.%${sanitizeIlikeTerm(filters.search)}%,tax_id.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
 
       const { data, error } = await query;
@@ -102,7 +103,7 @@ export function useClientUserActions() {
           billing_address: updates.billing_address ? JSON.parse(JSON.stringify(updates.billing_address)) : undefined,
           shipping_address: updates.shipping_address ? JSON.parse(JSON.stringify(updates.shipping_address)) : undefined,
           updated_at: new Date().toISOString(),
-        })
+        } as never)
         .eq("id", clientId);
 
       if (error) throw error;

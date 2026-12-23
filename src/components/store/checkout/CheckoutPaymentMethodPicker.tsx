@@ -1,7 +1,21 @@
-import { CreditCard, Smartphone, Building2, Landmark } from "lucide-react";
+import {
+  CalendarClock,
+  CreditCard,
+  Smartphone,
+  Building2,
+  Landmark,
+  Wallet,
+} from "lucide-react";
+import { KlarnaBadge } from "@/components/store/StorePaymentMarks";
 import { cn } from "@/lib/utils";
 
-export type PaymentMethodType = "stripe_card" | "mbway" | "multibanco" | "bank_transfer";
+export type PaymentMethodType =
+  | "stripe_card"
+  | "mbway"
+  | "multibanco"
+  | "klarna"
+  | "revolut_pay"
+  | "bank_transfer";
 
 interface PaymentMethodOption {
   id: PaymentMethodType;
@@ -11,22 +25,57 @@ interface PaymentMethodOption {
 }
 
 const ALL_OPTIONS: PaymentMethodOption[] = [
-  { id: "stripe_card", label: "Cartão", description: "Visa, Mastercard, Amex", icon: CreditCard },
-  { id: "mbway", label: "MB Way", description: "Pagamento via telemóvel", icon: Smartphone },
-  { id: "multibanco", label: "Multibanco", description: "Referência ATM", icon: Building2 },
-  { id: "bank_transfer", label: "Transferência", description: "Transferência bancária", icon: Landmark },
+  {
+    id: "stripe_card",
+    label: "Cartão",
+    description: "Visa, Mastercard, Amex",
+    icon: CreditCard,
+  },
+  {
+    id: "mbway",
+    label: "MB Way",
+    description: "Pagamento via telemóvel",
+    icon: Smartphone,
+  },
+  {
+    id: "multibanco",
+    label: "Multibanco",
+    description: "Referência ATM",
+    icon: Building2,
+  },
+  {
+    id: "klarna",
+    label: "Klarna",
+    description: "Conclui o pagamento na Klarna",
+    icon: CalendarClock,
+  },
+  {
+    id: "revolut_pay",
+    label: "Revolut Pay",
+    description: "Aprova na app Revolut",
+    icon: Wallet,
+  },
+  {
+    id: "bank_transfer",
+    label: "Transferência",
+    description: "Transferência bancária",
+    icon: Landmark,
+  },
 ];
 
 interface CheckoutPaymentMethodPickerProps {
   enabledMethods: Record<string, boolean>;
   selected: PaymentMethodType;
   onSelect: (method: PaymentMethodType) => void;
+  /** Porque a Klarna, ligada nesta loja, não serve esta compra (valor, país ou empresa). */
+  klarnaNote?: string | null | undefined;
 }
 
 export function CheckoutPaymentMethodPicker({
   enabledMethods,
   selected,
   onSelect,
+  klarnaNote,
 }: CheckoutPaymentMethodPickerProps) {
   const available = ALL_OPTIONS.filter((o) => enabledMethods[o.id]);
 
@@ -45,15 +94,23 @@ export function CheckoutPaymentMethodPicker({
               "flex items-center gap-3 rounded-lg border p-3 text-left transition-colors",
               selected === id
                 ? "border-primary bg-primary/5 ring-1 ring-primary"
-                : "border-border hover:border-muted-foreground/30"
+                : "border-border hover:border-muted-foreground/30",
             )}
           >
-            <div className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-md",
-              selected === id ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-            )}>
-              <Icon className="h-4 w-4" />
-            </div>
+            {id === "klarna" ? (
+              <KlarnaBadge />
+            ) : (
+              <div
+                className={cn(
+                  "flex h-9 w-9 items-center justify-center rounded-md",
+                  selected === id
+                    ? "bg-primary/10 text-primary"
+                    : "bg-muted text-muted-foreground",
+                )}
+              >
+                <Icon className="h-4 w-4" />
+              </div>
+            )}
             <div>
               <p className="text-sm font-medium">{label}</p>
               <p className="text-xs text-muted-foreground">{description}</p>
@@ -61,6 +118,9 @@ export function CheckoutPaymentMethodPicker({
           </button>
         ))}
       </div>
+      {klarnaNote && (
+        <p className="text-xs text-muted-foreground">{klarnaNote}.</p>
+      )}
     </div>
   );
 }

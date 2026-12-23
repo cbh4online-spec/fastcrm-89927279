@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -30,13 +30,13 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
+import { isMissingRpc, leadHistoryMigrations, type ConversionTarget } from "@/lib/leads/conversionHistory";
 
-type ConversionTarget = "contact" | "company";
 type EntityType = "consumidor_final" | "eni" | "empresa";
 
 interface ConvertLeadDialogProps {
   lead: Lead;
-  trigger?: React.ReactNode;
+  trigger?: React.ReactNode | undefined;
 }
 
 const TARGET_OPTIONS = [
@@ -86,81 +86,43 @@ export function ConvertLeadDialog({ lead, trigger }: ConvertLeadDialogProps) {
   const handleTargetChange = (value: ConversionTarget) => {
     setTarget(value);
     // Set default entity type for new target
-    setEntityType(ENTITY_TYPE_OPTIONS[value][0].value);
+    setEntityType(ENTITY_TYPE_OPTIONS[value]![0]!.value);
   };
 
   const migrateLeadHistory = async (leadId: string, targetId: string, targetType: ConversionTarget) => {
-    const contactUpdate = targetType === "contact" ? { contact_id: targetId } : {};
-    const companyUpdate = targetType === "company" ? { company_id: targetId } : {};
-    const entityUpdate = { ...contactUpdate, ...companyUpdate };
+    // 1) No servidor, numa só transação (tudo ou nada): convert_lead_move_history.
+    const { error: rpcError } = await (supabase.rpc as any)("convert_lead_move_history", {
+      p_lead_id: leadId,
+      p_target_type: targetType,
+      p_target_id: targetId,
+    });
+    if (!rpcError) return { total: 1, failed: 0 };
+    if (!isMissingRpc(rpcError)) {
+      console.warn("[LEADS] convert_lead_move_history failed:", rpcError.message);
+      return { total: 1, failed: 1 };
+    }
 
-    // Tables that have both contact_id and company_id
-    const tablesWithBothIds = [
-      "conversations",
-      "crm_activities",
-      "calendar_events",
-      "meetings",
-      "opportunities",
-      "invoices",
-      "form_submissions",
-      "client_entitlements",
-      "client_requirements",
-      "fastcrm_proposals",
-    ];
-
-    // Tables that only have contact_id (only migrate for contact conversion)
-    const tablesContactOnly = [
-      "conversation_followups",
-      "conversation_journey",
-      "conversation_sessions",
-      "conversation_signals",
-      "lead_behavior_signals",
-      "product_signals",
-      "template_usage_events",
-      "inbox_action_logs",
-      "inbox_smart_alerts",
-      "marketing_recipients",
-      "marketing_subscriptions",
-    ];
-
-    const migrationPromises: Array<Promise<unknown>> = [];
-
-    // Helper to execute supabase query and convert to real Promise
-    const migrate = (table: string, updateData: Record<string, string>) => {
-      return new Promise<unknown>(async (resolve, reject) => {
+    // 2) Enquanto a função não existir na base de dados: o mesmo pelo navegador.
+    // Regras em src/lib/leads/conversionHistory.ts (notas, resultados de chamada, tarefas,
+    // atividades, chamadas e restantes registos ligados à lead).
+    const ops = leadHistoryMigrations(leadId, targetId, targetType);
+    const results = await Promise.all(
+      ops.map(async ({ table, match, update }) => {
         try {
-          const { error } = await (supabase.from(table as any) as any)
-            .update(updateData)
-            .eq("lead_id", leadId);
-          if (error) {
-            console.warn(`Migration warning for ${table}:`, error.message);
-          }
-          resolve({ table, error });
+          let query = (supabase.from(table as any) as any).update(update);
+          for (const [column, value] of Object.entries(match)) query = query.eq(column, value);
+          const { error } = await query;
+          if (error) console.warn(`Migration warning for ${table}:`, error.message);
+          return !error;
         } catch (e) {
           console.warn(`Migration error for ${table}:`, e);
-          resolve({ table, error: e }); // resolve anyway to not block
+          return false;
         }
-      });
-    };
-
-    // Migrate tables with both ids
-    for (const table of tablesWithBothIds) {
-      migrationPromises.push(migrate(table, entityUpdate));
-    }
-
-    // Migrate contact-only tables when converting to contact
-    if (targetType === "contact") {
-      for (const table of tablesContactOnly) {
-        migrationPromises.push(migrate(table, { contact_id: targetId }));
-      }
-    }
-
-    const results = await Promise.allSettled(migrationPromises);
-    const failures = results.filter(r => r.status === "rejected");
-    if (failures.length > 0) {
-      console.warn(`${failures.length} migration(s) failed:`, failures);
-    }
-    return { total: results.length, failed: failures.length };
+      }),
+    );
+    const failed = results.filter((ok) => !ok).length;
+    if (failed > 0) console.warn(`${failed} migration(s) with warnings`);
+    return { total: results.length, failed };
   };
 
   const handleConvert = async () => {
@@ -234,7 +196,9 @@ export function ConvertLeadDialog({ lead, trigger }: ConvertLeadDialogProps) {
         .eq("id", lead.id);
       if (archiveError) throw archiveError;
 
-      if (deleteAfterConversion) {
+      // Só se apaga a lead se TODO o histórico passou; senão fica arquivada, com o histórico.
+      const historyComplete = migrationResult.failed === 0;
+      if (deleteAfterConversion && historyComplete) {
         try {
           await deleteLead.mutateAsync(lead.id);
         } catch (e) {
@@ -245,14 +209,14 @@ export function ConvertLeadDialog({ lead, trigger }: ConvertLeadDialogProps) {
       queryClient.invalidateQueries({ queryKey: ["smart-leads"] });
       queryClient.invalidateQueries({ queryKey: ["leads-kpis"] });
 
-      const migrationNote = migrationResult.failed > 0
-        ? ` (${migrationResult.failed} tabela(s) com aviso)`
-        : "";
+      const migrationNote = historyComplete
+        ? ""
+        : " (parte do histórico não foi transferida; a lead original foi arquivada e não apagada)";
 
       toast.success(
         `Lead convertido em ${target === "contact" ? "contacto" : "empresa"} com sucesso!`,
         {
-          description: `Histórico migrado${migrationNote}. ${deleteAfterConversion ? "Lead original removido." : "Lead original mantido."}`,
+          description: `Histórico migrado${migrationNote}. ${deleteAfterConversion && historyComplete ? "Lead original removido." : "Lead original mantido (arquivado)."}`,
         }
       );
 

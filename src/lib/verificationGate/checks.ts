@@ -238,7 +238,7 @@ export async function verifyWorkflow(
     // Check step index if specified (from input_data)
     if (params.expectedStepIndex !== undefined) {
       const inputData = data.input_data as GenericRecord | null;
-      const currentStep = inputData?.current_step_index;
+      const currentStep = inputData?.["current_step_index"];
       checksPerformed.push(`Check step_index>=${params.expectedStepIndex}`);
 
       if (typeof currentStep === 'number' && currentStep < params.expectedStepIndex) {

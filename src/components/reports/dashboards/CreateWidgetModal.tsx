@@ -13,8 +13,8 @@ interface CreateWidgetModalProps {
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: WidgetInput) => void;
   dashboardId: string;
-  editingWidget?: ReportWidget | null;
-  isLoading?: boolean;
+  editingWidget?: ReportWidget | null | undefined;
+  isLoading?: boolean | undefined;
 }
 
 const CHART_TYPES = [
@@ -87,7 +87,7 @@ export function CreateWidgetModal({ open, onOpenChange, onSubmit, dashboardId, e
   const handleSubmit = () => {
     if (!title.trim()) return;
     const filters: Record<string, any> = {};
-    if (statusFilter) filters.status = statusFilter;
+    if (statusFilter) filters["status"] = statusFilter;
 
     onSubmit({
       dashboard_id: dashboardId,

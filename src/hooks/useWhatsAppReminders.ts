@@ -38,9 +38,9 @@ const FIELDS =
   "id, workspace_id, appointment_id, conversation_id, contact_id, channel, reminder_type, message_content, to_phone, due_at, sent_at, status, attempts, last_error, provider_message_id, metadata, created_at, updated_at";
 
 export function useWhatsAppReminders(opts: {
-  appointment_id?: string | null;
-  status?: ReminderStatus[];
-  limit?: number;
+  appointment_id?: string | null | undefined;
+  status?: ReminderStatus[] | undefined;
+  limit?: number | undefined;
 } = {}) {
   const { currentWorkspace } = useWorkspace();
   return useQuery({

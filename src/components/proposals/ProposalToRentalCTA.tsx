@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Truck } from "lucide-react";
 import { toast } from "sonner";
@@ -11,10 +11,10 @@ export interface ProposalToRentalCTAProps {
     name: string;
     quantity: number;
     unit_price: number;
-    cost_price?: number | null;
-    description?: string;
-    product_id?: string | null;
-  }>;
+    cost_price?: number | null | undefined;
+    description?: string | undefined;
+    product_id?: string | null | undefined;
+  }> | undefined;
 }
 
 export const RENTAL_PREFILL_KEY = "rental:prefillFromProposal";
@@ -26,12 +26,11 @@ export function ProposalToRentalCTA({ proposal, proposalItems = [] }: ProposalTo
 
   const handleClick = () => {
     if (!proposal.company_id) {
-      toast.error("A proposta não tem empresa cliente associada.");
-      return;
+      toast.info("A proposta não tem cliente associado. Escolha o cliente final no contrato.");
     }
     const payload = {
       proposal_id: proposal.id,
-      end_client_company_id: proposal.company_id,
+      end_client_company_id: proposal.company_id ?? undefined,
       notes: `Origem: proposta ${proposal.title}`,
       locked: true,
       items: proposalItems.map((i) => ({

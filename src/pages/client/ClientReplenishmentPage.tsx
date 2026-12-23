@@ -87,7 +87,7 @@ export default function ClientReplenishmentPage() {
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {suggestion.suggested_items.map((item, i) => (
-                      <div key={i} className="flex items-center justify-between p-2 rounded border">
+                      <div key={i} className="flex items-center justify-between p-2 rounded-xs border">
                         <div>
                           <p className="font-medium text-sm">{item.product_name}</p>
                           <p className="text-xs text-muted-foreground">{item.reason}</p>

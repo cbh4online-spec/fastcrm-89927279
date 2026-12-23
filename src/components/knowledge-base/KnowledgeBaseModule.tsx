@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useKnowledgeBase } from '@/hooks/useKnowledgeBase';
@@ -306,7 +307,7 @@ export function KnowledgeBaseModule() {
     setIsProcessing(false);
   };
 
-  const handleAddManual = async (data: { title: string; question?: string; content: string }) => {
+  const handleAddManual = async (data: { title: string; question?: string | undefined; content: string }) => {
     if (!selectedKB) {
       toast.error('Seleciona uma base de conhecimento primeiro');
       return;
@@ -454,7 +455,7 @@ export function KnowledgeBaseModule() {
           <div className={`${selectedKB ? 'hidden md:block' : ''}`}>
             <KnowledgeBaseList 
               knowledgeBases={knowledgeBases.filter(kb => 
-                kb.name.toLowerCase().includes(searchValue.toLowerCase())
+                kb.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchValue))
               )}
               isLoading={isLoading}
               selectedId={selectedKB}

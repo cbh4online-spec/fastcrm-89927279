@@ -1,0 +1,59 @@
+# Verificação automática de cada pull request e de cada integração no main.
+# Build e testes são obrigatórios. O lint do PR bloqueia erros novos face à base.
+name: Verificação
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: verificacao-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Instalar dependências
+        run: bun install
+      - name: Build
+        run: bun run build
+
+  testes:
+    name: Testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Instalar dependências
+        run: bun install
+      - name: Testes
+        run: bunx vitest run
+
+  tipos-e-lint:
+    name: Tipos e lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+      - name: Instalar dependências
+        run: bun install
+      - name: Verificação de tipos
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: bunx tsc -p tsconfig.json --noEmit
+      - name: Lint existente do repositório
+        run: bun run lint
+        continue-on-error: true
+      - name: Lint das alterações face à base
+        if: github.event_name == 'pull_request'
+        run: bun scripts/lint-diff.mjs "${{ github.event.pull_request.base.sha }}"

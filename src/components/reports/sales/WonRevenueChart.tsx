@@ -33,7 +33,7 @@ export function WonRevenueChart({ data, isLoading }: Props) {
           <Skeleton className="h-[280px]" />
         ) : (
           <ResponsiveContainer width="100%" height={280}>
-            <BarChart data={data}>
+            <BarChart data={(data)!}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
               <XAxis dataKey="month" className="text-xs" />
               <YAxis tickFormatter={formatCurrency} className="text-xs" />

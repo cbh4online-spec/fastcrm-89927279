@@ -7,7 +7,7 @@ export type Shortcut = {
   id: string;
   label: string;
   keys: ShortcutKey;
-  description?: string;
+  description?: string | undefined;
 };
 
 export type ShortcutGroup = {

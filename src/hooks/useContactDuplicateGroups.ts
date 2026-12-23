@@ -54,16 +54,16 @@ function calculateSimilarity(str1: string, str2: string): number {
       } else if (j > 0) {
         let newValue = costs[j - 1];
         if (shorter.charAt(i - 1) !== longer.charAt(j - 1)) {
-          newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+          newValue = Math.min(Math.min(newValue!, lastValue), costs[j]!) + 1;
         }
         costs[j - 1] = lastValue;
-        lastValue = newValue;
+        lastValue = newValue!;
       }
     }
     if (i > 0) costs[longer.length] = lastValue;
   }
 
-  return (longer.length - costs[longer.length]) / longer.length;
+  return (longer.length - costs[longer.length]!) / longer.length;
 }
 
 async function fetchContactRelations(contactIds: string[]): Promise<Map<string, ContactWithRelations["relatedCounts"]>> {
@@ -93,39 +93,39 @@ async function fetchContactRelations(contactIds: string[]): Promise<Map<string, 
 
   // Count per contact
   opportunities.data?.forEach(row => {
-    const current = counts.get(row.contact_id);
+    const current = counts.get(row.contact_id!);
     if (current) current.opportunities++;
   });
   
   proposals.data?.forEach(row => {
-    const current = counts.get(row.contact_id);
+    const current = counts.get(row.contact_id!);
     if (current) current.proposals++;
   });
   
   invoices.data?.forEach(row => {
-    const current = counts.get(row.contact_id);
+    const current = counts.get(row.contact_id!);
     if (current) current.invoices++;
   });
   
   meetings.data?.forEach(row => {
-    const current = counts.get(row.contact_id);
+    const current = counts.get(row.contact_id!);
     if (current) current.meetings++;
   });
   
   conversations.data?.forEach(row => {
-    const current = counts.get(row.contact_id);
+    const current = counts.get(row.contact_id!);
     if (current) current.conversations++;
   });
   
   profiles.data?.forEach(row => {
-    const current = counts.get(row.contact_id);
+    const current = counts.get(row.contact_id!);
     if (current) current.profiles++;
   });
 
   return counts;
 }
 
-export function useContactDuplicateGroups() {
+export function useContactDuplicateGroups(options?: { enabled?: boolean | undefined }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({
@@ -225,30 +225,30 @@ export function useContactDuplicateGroups() {
         for (let j = i + 1; j < contacts.length; j++) {
           const c1 = contacts[i];
           const c2 = contacts[j];
-          const pairKey = [c1.id, c2.id].sort().join("_");
+          const pairKey = [c1!.id, c2!.id].sort().join("_");
           
           if (processedPairs.has(pairKey)) continue;
           
-          if (c1.name && c2.name) {
-            const similarity = calculateSimilarity(c1.name, c2.name);
+          if (c1!.name && c2!.name) {
+            const similarity = calculateSimilarity(c1!.name, c2!.name);
             if (similarity >= 0.85) {
-              const groupId = `name_${c1.id}_${c2.id}`;
+              const groupId = `name_${c1!.id}_${c2!.id}`;
               const existingGroup = Array.from(groups.values()).find(g => 
                 g.matchType === "name_similarity" && 
-                g.contacts.some(c => c.id === c1.id || c.id === c2.id)
+                g.contacts.some(c => c.id === c1!.id || c.id === c2!.id)
               );
               
               if (existingGroup) {
-                if (!existingGroup.contacts.find(c => c.id === c1.id)) {
+                if (!existingGroup.contacts.find(c => c.id === c1!.id)) {
                   existingGroup.contacts.push(c1 as Contact);
                 }
-                if (!existingGroup.contacts.find(c => c.id === c2.id)) {
+                if (!existingGroup.contacts.find(c => c.id === c2!.id)) {
                   existingGroup.contacts.push(c2 as Contact);
                 }
               } else {
                 groups.set(groupId, {
                   matchType: "name_similarity",
-                  matchValue: c1.name,
+                  matchValue: c1!.name,
                   contacts: [c1 as Contact, c2 as Contact],
                   similarity,
                 });
@@ -302,7 +302,7 @@ export function useContactDuplicateGroups() {
 
       return result.sort((a, b) => b.similarity - a.similarity);
     },
-    enabled: !!currentWorkspace,
+    enabled: !!currentWorkspace && (options?.enabled ?? true),
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 }

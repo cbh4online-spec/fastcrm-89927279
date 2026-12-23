@@ -1,10 +1,11 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { motion } from "framer-motion";
 import { Progress } from "@/components/ui/progress";
 import { Truck, PartyPopper } from "lucide-react";
 
 interface StoreFreeShippingBarProps {
   subtotal: number;
-  threshold?: number;
+  threshold?: number | undefined;
 }
 
 
@@ -33,9 +34,9 @@ export function StoreFreeShippingBar({ subtotal, threshold }: StoreFreeShippingB
         </motion.div>
       ) : (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Truck className="h-4 w-4 flex-shrink-0" />
+          <Truck className="h-4 w-4 shrink-0" />
           <span>
-            Faltam <strong className="text-foreground">€{remaining.toFixed(2)}</strong> para envio grátis!
+            Faltam <strong className="text-foreground">{formatStorePrice(remaining)}</strong> para envio grátis!
           </span>
         </div>
       )}

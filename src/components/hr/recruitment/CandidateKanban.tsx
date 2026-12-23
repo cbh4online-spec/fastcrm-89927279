@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const STAGES: { key: CandidateStage; label: string; color: string }[] = [
   { key: "new", label: "Novo", color: "border-t-blue-500" },
@@ -30,8 +30,8 @@ export function CandidateKanban({ candidates, isLoading, onStageChange }: Candid
     const map: Record<string, Candidate[]> = {};
     for (const s of STAGES) map[s.key] = [];
     for (const c of candidates) {
-      if (map[c.stage]) map[c.stage].push(c);
-      else map.new.push(c);
+      if (map[c.stage]) map[c.stage]!.push(c);
+      else map["new"]!.push(c);
     }
     return map;
   }, [candidates]);
@@ -40,7 +40,7 @@ export function CandidateKanban({ candidates, isLoading, onStageChange }: Candid
     return (
       <div className="flex gap-4 overflow-x-auto pb-4">
         {STAGES.map(s => (
-          <div key={s.key} className="min-w-[260px] flex-shrink-0">
+          <div key={s.key} className="min-w-[260px] shrink-0">
             <Card className="animate-pulse h-64" />
           </div>
         ))}
@@ -53,7 +53,7 @@ export function CandidateKanban({ candidates, isLoading, onStageChange }: Candid
       {STAGES.map(stage => (
         <div
           key={stage.key}
-          className="min-w-[260px] w-[260px] flex-shrink-0"
+          className="min-w-[260px] w-[260px] shrink-0"
           onDragOver={e => { e.preventDefault(); e.currentTarget.classList.add("ring-2", "ring-primary/30"); }}
           onDragLeave={e => { e.currentTarget.classList.remove("ring-2", "ring-primary/30"); }}
           onDrop={e => {
@@ -67,11 +67,11 @@ export function CandidateKanban({ candidates, isLoading, onStageChange }: Candid
             <CardHeader className="py-3 px-4">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm font-medium">{stage.label}</CardTitle>
-                <Badge variant="secondary" className="text-xs">{grouped[stage.key].length}</Badge>
+                <Badge variant="secondary" className="text-xs">{grouped[stage.key]!.length}</Badge>
               </div>
             </CardHeader>
             <CardContent className="px-3 pb-3 space-y-2 min-h-[200px] max-h-[60vh] overflow-y-auto">
-              {grouped[stage.key].map(c => {
+              {grouped[stage.key]!.map(c => {
                 const initials = `${c.first_name?.[0] || ""}${c.last_name?.[0] || ""}`.toUpperCase() || "?";
                 return (
                   <div
@@ -79,7 +79,7 @@ export function CandidateKanban({ candidates, isLoading, onStageChange }: Candid
                     draggable
                     onDragStart={e => { e.dataTransfer.setData("candidate-id", c.id); e.currentTarget.classList.add("opacity-50"); }}
                     onDragEnd={e => { e.currentTarget.classList.remove("opacity-50"); }}
-                    className="p-3 bg-background border rounded-lg cursor-grab active:cursor-grabbing hover:shadow-sm transition-shadow"
+                    className="p-3 bg-background border rounded-lg cursor-grab active:cursor-grabbing hover:shadow-xs transition-shadow"
                     onClick={() => navigate(`/dashboard/hr/recruitment/candidates/${c.id}`)}
                   >
                     <div className="flex items-center gap-2">

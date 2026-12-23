@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecurityDocuments } from "@/hooks/security/useSecurityDocuments";
@@ -6,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { FileText, Plus, Search, Clock, CheckCircle, Send, Shield } from "lucide-react";
 import { useState } from "react";
 import { format } from "date-fns";
@@ -35,7 +36,7 @@ export default function SecurityDocumentsPage() {
   const filtered = documents.filter((d: any) => {
     const site = (d.security_systems as any)?.security_installation_sites as any;
     return [d.document_type, site?.site_name, d.template_key]
-      .filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase());
+      .filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
   });
 
   const docTypes = [
@@ -162,7 +163,7 @@ export default function SecurityDocumentsPage() {
                       </div>
                       <p className="text-sm text-muted-foreground">
                         {site?.site_name || "—"}
-                        {doc.created_at && ` · ${format(new Date(doc.created_at), "dd/MM/yyyy")}`}
+                        {doc.created_at && ` · ${format(new Date(doc.created_at), "dd/MM/yyyy HH:mm")}`}
                         {doc.emitted_at && ` · Emitido ${format(new Date(doc.emitted_at), "dd/MM/yyyy")}`}
                       </p>
                     </div>

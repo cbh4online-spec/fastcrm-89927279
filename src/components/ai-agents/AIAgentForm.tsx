@@ -27,13 +27,13 @@ import type { AIChannelAgent, AgentChannel, CreateAIAgentData } from '@/types/ai
 import { AGENT_CHANNELS, getChannelConfig } from '@/types/aiChannelAgents';
 
 interface AIAgentFormProps {
-  agent?: AIChannelAgent | null;
+  agent?: AIChannelAgent | null | undefined;
   personas: Array<{ id: string; name: string; toneOfVoice: string }>;
   knowledgeBases: Array<{ id: string; name: string }>;
   flows: Array<{ id: string; name: string }>;
   onSubmit: (data: CreateAIAgentData) => void;
   onCancel: () => void;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 const channelIcons: Record<AgentChannel, React.ReactNode> = {
@@ -114,7 +114,7 @@ export function AIAgentForm({
     const newArr = [...selectedKBs];
     const swapIdx = direction === "up" ? idx - 1 : idx + 1;
     if (swapIdx < 0 || swapIdx >= newArr.length) return;
-    [newArr[idx], newArr[swapIdx]] = [newArr[swapIdx], newArr[idx]];
+    [newArr[idx], newArr[swapIdx]] = [newArr[swapIdx]!, newArr[idx]!];
     setSelectedKBs(newArr);
   };
 

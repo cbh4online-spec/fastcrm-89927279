@@ -103,7 +103,7 @@ function Row({ s }: { s: InvoiceWhatsAppSend }) {
           <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
             Ver mensagem
           </summary>
-          <pre className="mt-2 whitespace-pre-wrap break-words font-sans bg-muted/40 rounded p-2">
+          <pre className="mt-2 whitespace-pre-wrap break-words font-sans bg-muted/40 rounded-xs p-2">
             {s.message_text}
           </pre>
         </details>
@@ -121,7 +121,7 @@ function ScheduledRow({
   onCancel: (id: string) => void;
   cancelling: boolean;
 }) {
-  const recurrence = (s.metadata?.recurrence as string) ?? "none";
+  const recurrence = (s.metadata?.["recurrence"] as string) ?? "none";
   const recurrenceLabel: Record<string, string> = {
     none: "",
     daily: "diária",
@@ -158,14 +158,14 @@ function ScheduledRow({
       <div className="text-xs text-muted-foreground">
         Envio previsto: <span className="font-medium text-foreground">{fmtDate(s.scheduled_at)}</span>
       </div>
-      {s.metadata?.title && (
-        <div className="text-xs text-muted-foreground">Título: {String(s.metadata.title)}</div>
+      {s.metadata?.["title"] && (
+        <div className="text-xs text-muted-foreground">Título: {String(s.metadata["title"])}</div>
       )}
       <details className="text-xs">
         <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
           Ver mensagem
         </summary>
-        <pre className="mt-2 whitespace-pre-wrap break-words font-sans bg-muted/40 rounded p-2">
+        <pre className="mt-2 whitespace-pre-wrap break-words font-sans bg-muted/40 rounded-xs p-2">
           {s.body}
         </pre>
       </details>

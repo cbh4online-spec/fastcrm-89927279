@@ -49,10 +49,10 @@ interface OutreachItem {
   message: string | null;
   message_plain: string | null;
   tone: string | null;
-  profile_name?: string;
-  profile_url?: string;
-  phone?: string | null;
-  lead_id?: string | null;
+  profile_name?: string | undefined;
+  profile_url?: string | undefined;
+  phone?: string | null | undefined;
+  lead_id?: string | null | undefined;
 }
 
 type BulkPhase = "idle" | "generating" | "sending" | "done";
@@ -146,7 +146,7 @@ export function PendingOutreachPanel() {
       <div onClick={(e) => e.stopPropagation()}>
         <PreparedDmPanel
           prepared={prepared}
-          onCopied={(ok) => setPreparedDms((prev) => (prev[item.id] ? { ...prev, [item.id]: { ...prev[item.id], copied: ok } } : prev))}
+          onCopied={(ok) => setPreparedDms(((prev: any) => (prev[item.id] ? { ...prev, [item.id]: { ...prev[item.id], copied: ok } } : prev)) as never)}
           onOpened={() => rememberOpened(item)}
         />
       </div>
@@ -281,7 +281,7 @@ export function PendingOutreachPanel() {
       msg = result.message;
     }
     const url = await freshUrl(item);
-    const text = composeMessageWithLink(msg, url);
+    const text = composeMessageWithLink(msg!, url);
     const copied = await tryCopyText(text);
     setPreparedDms((prev) => ({ ...prev, [item.id]: { text, mediaUrl: sentMediaUrlFor(text, url), dmUrl: buildDmUrl(item.profile_url), copied } }));
     if (copied) toast.success("Mensagem copiada. Clique em «Abrir conversa».");
@@ -321,7 +321,7 @@ export function PendingOutreachPanel() {
       return;
     }
     setWaUrl(url);
-    setWaItem({ ...item, message_plain: composeMessageWithLink(msg, url) });
+    setWaItem({ ...item, message_plain: composeMessageWithLink(msg!, url) });
   }, [canContinue, generateMessage, media.data]);
 
   // Contact replied: stop the remaining cadence for this profile
@@ -528,20 +528,20 @@ export function PendingOutreachPanel() {
                       <Instagram className="w-4 h-4 text-pink-500" />
                     </div>
                     <span className="font-medium text-sm">
-                      {current.profile_name || "Perfil"}
+                      {current!.profile_name || "Perfil"}
                     </span>
                     <Badge variant="secondary" className="text-xs">
-                      {stepEmoji(current.step_index)}{" "}
-                      {stepLabel(current.step_index)}
+                      {stepEmoji(current!.step_index)}{" "}
+                      {stepLabel(current!.step_index)}
                     </Badge>
                   </div>
 
                   {/* Message preview */}
-                  {current.message ? (
+                  {current!.message ? (
                     <div className="bg-muted/50 rounded-md p-3 text-sm">
-                      {current.message}
+                      {current!.message}
                     </div>
-                  ) : generatingIds.has(current.id) ? (
+                  ) : generatingIds.has(current!.id) ? (
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Loader2 className="w-4 h-4 animate-spin" />
                       A gerar mensagem...
@@ -552,16 +552,16 @@ export function PendingOutreachPanel() {
                     </div>
                   )}
 
-                  {renderMediaPicker(current)}
-                  {renderPrepared(current)}
+                  {renderMediaPicker(current!)}
+                  {renderPrepared(current!)}
 
                   {/* Actions */}
                   <div className="flex items-center gap-2">
                     <Button
                       size="sm"
                       className="gap-1.5 flex-1"
-                      onClick={() => handleBulkCopyAndOpen(current)}
-                      disabled={!current.message || generatingIds.has(current.id)}
+                      onClick={() => handleBulkCopyAndOpen(current!)}
+                      disabled={!current!.message || generatingIds.has(current!.id)}
                     >
                       <Copy className="w-3.5 h-3.5" />
                       Preparar mensagem
@@ -570,8 +570,8 @@ export function PendingOutreachPanel() {
                       size="sm"
                       variant="outline"
                       className="gap-1.5"
-                      onClick={() => handleBulkConfirmSent(current)}
-                      disabled={!openedIds.has(current.id)}
+                      onClick={() => handleBulkConfirmSent(current!)}
+                      disabled={!openedIds.has(current!.id)}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Já enviei
@@ -580,7 +580,7 @@ export function PendingOutreachPanel() {
                       size="sm"
                       variant="ghost"
                       className="gap-1 text-destructive hover:text-destructive"
-                      onClick={() => handleBulkReject(current)}
+                      onClick={() => handleBulkReject(current!)}
                     >
                       <X className="w-3.5 h-3.5" />
                       Rejeitar

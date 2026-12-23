@@ -1,6 +1,7 @@
 import { logAIUsage } from '../_shared/ai-instrumentation.ts';
 import { aiGate } from '../_shared/ai-gate.ts';
 import { createClient } from "@supabase/supabase-js";
+import { authorizeRequest, denyResponse } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -814,6 +815,16 @@ Deno.serve(async (req) => {
         }
       );
     }
+
+    // O workspace vem de um cabeçalho: confirmar que o utilizador lhe pertence
+    // antes de gastar quota de IA ou consultar dados com a service role.
+    const authz = await authorizeRequest(
+      createClient(supabaseUrl, serviceKey),
+      req,
+      workspaceId,
+      "crm.read",
+    );
+    if (!authz.ok) return denyResponse(authz, corsHeaders);
 
     const body = await req.json();
 

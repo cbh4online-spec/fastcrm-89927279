@@ -79,12 +79,12 @@ const STATUS_CONFIG: Record<string, { color: string; icon: typeof CheckCircle2; 
 };
 
 function StatusBadge({ status }: { status: string }) {
-  const cfg = STATUS_CONFIG[status] || STATUS_CONFIG.pending;
-  const Icon = cfg.icon;
+  const cfg = STATUS_CONFIG[status] || STATUS_CONFIG["pending"];
+  const Icon = cfg!.icon;
   return (
-    <Badge variant="outline" className={`${cfg.color} gap-1`}>
+    <Badge variant="outline" className={`${cfg!.color} gap-1`}>
       <Icon className={`h-3 w-3 ${status === "running" || status === "executing" ? "animate-spin" : ""}`} />
-      {cfg.label}
+      {cfg!.label}
     </Badge>
   );
 }
@@ -337,7 +337,7 @@ export default function BackgroundJobsPage() {
                 {selectedRun.trigger_run_id && (
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">Run ID</span>
-                    <code className="text-xs bg-muted px-2 py-1 rounded">
+                    <code className="text-xs bg-muted px-2 py-1 rounded-xs">
                       {selectedRun.trigger_run_id}
                     </code>
                   </div>
@@ -371,7 +371,7 @@ export default function BackgroundJobsPage() {
               {selectedRun.error_data && (
                 <div className="space-y-1">
                   <span className="text-sm font-medium text-destructive">Erro</span>
-                  <pre className="text-xs bg-destructive/10 border border-destructive/20 rounded p-3 whitespace-pre-wrap">
+                  <pre className="text-xs bg-destructive/10 border border-destructive/20 rounded-xs p-3 whitespace-pre-wrap">
                     {JSON.stringify(selectedRun.error_data, null, 2)}
                   </pre>
                 </div>
@@ -380,7 +380,7 @@ export default function BackgroundJobsPage() {
               {selectedRun.output_data && (
                 <div className="space-y-1">
                   <span className="text-sm font-medium">Output</span>
-                  <pre className="text-xs bg-muted rounded p-3 max-h-[300px] overflow-auto whitespace-pre-wrap">
+                  <pre className="text-xs bg-muted rounded-xs p-3 max-h-[300px] overflow-auto whitespace-pre-wrap">
                     {JSON.stringify(selectedRun.output_data, null, 2)}
                   </pre>
                 </div>
@@ -389,7 +389,7 @@ export default function BackgroundJobsPage() {
               {selectedRun.input_data && Object.keys(selectedRun.input_data).length > 0 && (
                 <div className="space-y-1">
                   <span className="text-sm font-medium">Payload</span>
-                  <pre className="text-xs bg-muted rounded p-3 max-h-[200px] overflow-auto whitespace-pre-wrap">
+                  <pre className="text-xs bg-muted rounded-xs p-3 max-h-[200px] overflow-auto whitespace-pre-wrap">
                     {JSON.stringify(selectedRun.input_data, null, 2)}
                   </pre>
                 </div>

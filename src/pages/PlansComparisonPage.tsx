@@ -14,6 +14,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { useStartCheckout } from "@/hooks/useBillingStripe";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Loader2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { computePlanPrice, formatEur } from "@/lib/billing/planPriceDisplay";
 
 const COMPARISON_KEYS: { key: string; label: string }[] = [
   { key: "agents_seats", label: "Agentes incluídos" },
@@ -38,6 +42,19 @@ export default function PlansComparisonPage() {
   const { data: sub } = useWorkspaceSubscription();
 
   const currentPlanId = sub?.billing_plan_id;
+  const { currentWorkspace } = useWorkspace();
+  // Membros do workspace: o checkout cobra o preço por utilizador por cada um
+  const { data: memberCount = 1 } = useQuery({
+    queryKey: ["plans-member-count", currentWorkspace?.id],
+    enabled: !!currentWorkspace?.id,
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("workspace_members")
+        .select("user_id", { count: "exact", head: true })
+        .eq("workspace_id", currentWorkspace!.id);
+      return Math.max(1, count ?? 1);
+    },
+  });
 
   const featureMap = useMemo(() => {
     const m = new Map<string, Map<string, any>>();
@@ -68,7 +85,7 @@ export default function PlansComparisonPage() {
       {/* Cards */}
       <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-4">
         {plans.map((p) => (
-          <PlanCard key={p.id} plan={p} isCurrent={p.id === currentPlanId} />
+          <PlanCard key={p.id} plan={p} isCurrent={p.id === currentPlanId} memberCount={memberCount} />
         ))}
       </div>
 
@@ -120,17 +137,16 @@ export default function PlansComparisonPage() {
   );
 }
 
-function PlanCard({ plan, isCurrent }: { plan: BillingPlan; isCurrent: boolean }) {
+function PlanCard({ plan, isCurrent, memberCount }: { plan: BillingPlan; isCurrent: boolean; memberCount: number }) {
   const [interval, setInterval] = useState<"month" | "year">("month");
   const hasStripe = !!(plan as any).stripe_price_id_monthly || !!(plan as any).stripe_price_id_annual;
   const showIntervalToggle = !plan.enterprise && hasStripe && !!(plan as any).stripe_price_id_annual && !!(plan as any).stripe_price_id_monthly;
 
+  const price = computePlanPrice(plan, interval, memberCount);
   const displayPrice = plan.enterprise
     ? "Sob consulta"
-    : interval === "year" && (plan as any).annual_price != null
-    ? `${(plan as any).annual_price}€`
-    : plan.monthly_price != null
-    ? `${plan.monthly_price}€`
+    : price.total != null
+    ? formatEur(price.total)
     : "—";
 
   return (
@@ -151,6 +167,12 @@ function PlanCard({ plan, isCurrent }: { plan: BillingPlan; isCurrent: boolean }
             <span className="text-sm text-muted-foreground">/{interval === "year" ? "ano" : "mês"}</span>
           )}
         </div>
+        {!plan.enterprise && price.seat != null && price.pack != null && (
+          <p className="text-xs text-muted-foreground">
+            {formatEur(price.pack)} por empresa + {formatEur(price.seat)} × {price.seats}{" "}
+            {price.seats === 1 ? "utilizador" : "utilizadores"}
+          </p>
+        )}
         {showIntervalToggle && (
           <ToggleGroup
             type="single"

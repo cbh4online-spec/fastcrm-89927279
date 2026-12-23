@@ -33,7 +33,7 @@ const REWARD_TYPES = [
 interface ChallengeFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  editChallenge?: PerformanceChallenge | null;
+  editChallenge?: PerformanceChallenge | null | undefined;
 }
 
 export function ChallengeFormDialog({ open, onOpenChange, editChallenge }: ChallengeFormDialogProps) {
@@ -92,7 +92,7 @@ export function ChallengeFormDialog({ open, onOpenChange, editChallenge }: Chall
     }
     try {
       if (isEdit) {
-        await updateChallenge.mutateAsync({ id: editChallenge!.id, ...form });
+        await updateChallenge.mutateAsync({ id: editChallenge!.id, ...form } as never);
         toast.success("Desafio atualizado!");
       } else {
         await createChallenge.mutateAsync(form as any);

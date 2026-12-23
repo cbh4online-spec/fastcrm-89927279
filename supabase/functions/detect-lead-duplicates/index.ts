@@ -126,7 +126,7 @@ Deno.serve(async (req) => {
       .from("leads")
       .select("id, name, email, phone, tax_id, external_username, external_instagram_id, ghl_contact_id, company_name, city, source, website, created_at, updated_at")
       .eq("workspace_id", workspace_id)
-      .is("deleted_at", null)
+      .is("archived_at", null)
       .order("updated_at", { ascending: false })
       .limit(MAX_LEADS);
 

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ArrowRight, Rocket, Sparkles, Zap } from 'lucide-react';
@@ -7,11 +7,11 @@ import { useSeoUxTracker } from '@/hooks/useSeoUxTracker';
 import type { CTA } from '../../../types';
 
 interface CTASectionProps {
-  cta?: CTA;
-  pageType?: string;
-  entitySlug?: string;
-  variant?: 'inline' | 'hero' | 'sidebar' | 'footer';
-  className?: string;
+  cta?: CTA | undefined;
+  pageType?: string | undefined;
+  entitySlug?: string | undefined;
+  variant?: 'inline' | 'hero' | 'sidebar' | 'footer' | undefined;
+  className?: string | undefined;
 }
 
 const defaultCTA: CTA = {

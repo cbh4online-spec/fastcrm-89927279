@@ -51,10 +51,10 @@ export function useCreateBotCommentJob() {
       qaCount = 2,
     }: {
       productId: string;
-      jobType?: string;
-      contentType?: string;
-      reviewsCount?: number;
-      qaCount?: number;
+      jobType?: string | undefined;
+      contentType?: string | undefined;
+      reviewsCount?: number | undefined;
+      qaCount?: number | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");

@@ -79,7 +79,7 @@ export function useCalendarEvents(calendarIds: string[] = [], dateRange?: { star
           ...data,
           workspace_id: currentWorkspace.id,
           created_by: user.id,
-        })
+        } as never)
         .select(`*, calendar:calendars(id, name, color), contact:contacts(id, name), company:companies(id, name), lead:leads(id, name)`)
         .single();
 
@@ -111,7 +111,7 @@ export function useCalendarEvents(calendarIds: string[] = [], dateRange?: { star
     try {
       const { error: updateError } = await supabase
         .from('calendar_events')
-        .update(data)
+        .update(data as never)
         .eq('id', id);
 
       if (updateError) throw updateError;

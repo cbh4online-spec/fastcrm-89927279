@@ -13,17 +13,17 @@ import { maskPhone } from "../lib/mask";
 import type { OutreachCheck, OutreachDraft } from "../types";
 
 export interface WhatsAppComposerProps {
-  phone?: string | null;
+  phone?: string | null | undefined;
   /** Origem do número (ex.: "Ficha do contacto", "Empresa associada"). */
   phoneSource: string;
   checks: OutreachCheck[];
   allowed: boolean;
   draft: OutreachDraft | null;
-  usage?: { todayCount: number; companyCount: number; lastContactAt: string | null };
+  usage?: { todayCount: number; companyCount: number; lastContactAt: string | null } | undefined;
   limits: { daily_limit: number; per_company_limit: number; cooldown_days: number };
-  stopReason?: string | null;
+  stopReason?: string | null | undefined;
   preparing: boolean;
-  lastOutcome?: string | null;
+  lastOutcome?: string | null | undefined;
   onPrepare: () => void;
 }
 

@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -6,8 +7,8 @@ import { toast } from "sonner";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
 
 interface ApprovalFilters {
-  type?: 'installment' | 'high_value' | 'all';
-  search?: string;
+  type?: 'installment' | 'high_value' | 'all' | undefined;
+  search?: string | undefined;
 }
 
 interface UseOrderApprovalsReturn {
@@ -50,7 +51,7 @@ export function useOrderApprovals(filters?: ApprovalFilters): UseOrderApprovalsR
       }
 
       if (filters?.search) {
-        query = query.or(`order_number.ilike.%${filters.search}%`);
+        query = query.or(`order_number.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
 
       const { data, error } = await query;
@@ -74,7 +75,7 @@ export function useOrderApprovals(filters?: ApprovalFilters): UseOrderApprovalsR
 
   // Approve order mutation
   const approveMutation = useMutation({
-    mutationFn: async ({ orderId, notes }: { orderId: string; notes?: string }) => {
+    mutationFn: async ({ orderId, notes }: { orderId: string; notes?: string | undefined }) => {
       const { data: { user } } = await supabase.auth.getUser();
       
       const updateData: Record<string, unknown> = {
@@ -92,14 +93,14 @@ export function useOrderApprovals(filters?: ApprovalFilters): UseOrderApprovalsR
           .single();
 
         const timestamp = new Date().toLocaleString("pt-PT");
-        updateData.admin_notes = order?.admin_notes
+        updateData["admin_notes"] = order?.admin_notes
           ? `${order.admin_notes}\n\n[${timestamp}] Aprovação: ${notes}`
           : `[${timestamp}] Aprovação: ${notes}`;
       }
 
       const { error } = await supabase
         .from("order_notes")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", orderId);
 
       if (error) throw error;
@@ -270,7 +271,7 @@ export function useApprovalStats() {
       return {
         total: orders.length,
         withInstallments: orders.filter(o => o.installment_requested).length,
-        highValue: orders.filter(o => o.total_gross > 1000).length,
+        highValue: orders.filter(o => o.total_gross! > 1000).length,
         totalValue: orders.reduce((sum, o) => sum + (o.total_gross || 0), 0),
       };
     },

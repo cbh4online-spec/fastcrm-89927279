@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 import { Card, CardContent } from "@/components/ui/card";
@@ -69,7 +69,7 @@ export function OrderCard({ order }: OrderCardProps) {
               {order.items.slice(0, 4).map((item, index) => (
                 <div
                   key={item.id}
-                  className="w-12 h-12 rounded-lg bg-muted overflow-hidden flex-shrink-0"
+                  className="w-12 h-12 rounded-lg bg-muted overflow-hidden shrink-0"
                 >
                   {item.product_image_url ? (
                     <img
@@ -85,7 +85,7 @@ export function OrderCard({ order }: OrderCardProps) {
                 </div>
               ))}
               {order.items.length > 4 && (
-                <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center shrink-0">
                   <span className="text-xs font-medium text-muted-foreground">
                     +{order.items.length - 4}
                   </span>

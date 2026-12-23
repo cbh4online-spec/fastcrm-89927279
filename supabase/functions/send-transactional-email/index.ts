@@ -2,6 +2,7 @@ import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { TEMPLATES } from '../_shared/transactional-email-templates/registry.ts'
+import { isInternalCall } from '../_shared/authz.ts'
 
 // Configuration baked in at scaffold time — do NOT change these manually.
 // To update, re-run the email domain setup flow.
@@ -30,9 +31,17 @@ function generateToken(): string {
     .join('')
 }
 
-// Auth note: this function uses verify_jwt = true in config.toml, so Supabase's
-// gateway validates the caller's JWT (anon or service_role) before the request
-// reaches this code. No in-function auth check is needed.
+// Auth: a chave anon é pública, por isso a validação do gateway não chega.
+// Chamadores anónimos só podem usar os modelos dos funis públicos; todos os
+// outros modelos exigem uma chamada interna (service role) ou um utilizador
+// autenticado.
+const PUBLIC_TEMPLATES = new Set([
+  'funnel-registration-thanks',
+  'funnel-meeting-trial-invite',
+  'funnel-nurture-value',
+  'funnel-nurture-social-proof',
+  'funnel-nurture-last-chance',
+])
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
@@ -103,6 +112,22 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }
     )
+  }
+
+  if (!PUBLIC_TEMPLATES.has(templateName) && !isInternalCall(req)) {
+    const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim()
+    const { data: userData, error: userError } = token
+      ? await createClient(supabaseUrl, supabaseServiceKey).auth.getUser(token)
+      : { data: null, error: new Error('missing token') }
+    if (userError || !userData?.user) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      )
+    }
   }
 
   // Resolve effective recipient: template-level `to` takes precedence over

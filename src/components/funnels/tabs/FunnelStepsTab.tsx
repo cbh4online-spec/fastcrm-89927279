@@ -345,7 +345,7 @@ export function FunnelStepsTab({ funnelId }: FunnelStepsTabProps) {
                               max={95}
                               step={5}
                               onValueChange={([val]) =>
-                                updateVariation.mutate({ id: v.id, traffic_percentage: val })
+                                updateVariation.mutate({ id: v.id, traffic_percentage: val } as never)
                               }
                             />
                           </div>

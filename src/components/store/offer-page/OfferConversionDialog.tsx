@@ -29,9 +29,9 @@ interface Props {
   productId: string;
   productName: string;
   workspaceId: string;
-  quantity?: number;
-  sectorConfig?: OfferSectorConfig;
-  preset?: string;
+  quantity?: number | undefined;
+  sectorConfig?: OfferSectorConfig | undefined;
+  preset?: string | undefined;
 }
 
 type ExtraField = "quantity" | "contactWindow" | "session" | "preferredDate" | "period" | "modality";
@@ -101,7 +101,7 @@ export function OfferConversionDialog({
   sectorConfig,
   preset,
 }: Props) {
-  const copy = GOAL_COPY[goal] || GOAL_COPY.request_quote;
+  const copy = GOAL_COPY[goal] || GOAL_COPY["request_quote"];
   const createRequest = useCreateStorePriceRequest();
 
   const [name, setName] = useState("");
@@ -144,13 +144,13 @@ export function OfferConversionDialog({
   };
 
   const buildMessage = () => {
-    const lines: string[] = [`Objetivo: ${copy.title}`];
-    if (copy.fields.includes("quantity") && qty) lines.push(`Quantidade: ${qty}`);
-    if (copy.fields.includes("contactWindow") && contactWindow) lines.push(`Melhor horário: ${contactWindow}`);
-    if (copy.fields.includes("session") && session) lines.push(`Sessão pretendida: ${session}`);
-    if (copy.fields.includes("preferredDate") && preferredDate) lines.push(`Data preferida: ${preferredDate}`);
-    if (copy.fields.includes("period") && period) lines.push(`Período: ${period}`);
-    if (copy.fields.includes("modality") && modality) lines.push(`Modalidade: ${modality}`);
+    const lines: string[] = [`Objetivo: ${copy!.title}`];
+    if (copy!.fields.includes("quantity") && qty) lines.push(`Quantidade: ${qty}`);
+    if (copy!.fields.includes("contactWindow") && contactWindow) lines.push(`Melhor horário: ${contactWindow}`);
+    if (copy!.fields.includes("session") && session) lines.push(`Sessão pretendida: ${session}`);
+    if (copy!.fields.includes("preferredDate") && preferredDate) lines.push(`Data preferida: ${preferredDate}`);
+    if (copy!.fields.includes("period") && period) lines.push(`Período: ${period}`);
+    if (copy!.fields.includes("modality") && modality) lines.push(`Modalidade: ${modality}`);
     if (message.trim()) lines.push("", message.trim());
     return lines.join("\n");
   };
@@ -197,17 +197,17 @@ export function OfferConversionDialog({
           <div className="flex flex-col items-center gap-4 py-8">
             <CheckCircle className="h-12 w-12 text-primary" />
             <h3 className="text-lg font-semibold">Pedido enviado</h3>
-            <p className="text-center text-sm text-muted-foreground">{copy.successText}</p>
+            <p className="text-center text-sm text-muted-foreground">{copy!.successText}</p>
           </div>
         ) : (
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <MessageSquareText className="h-5 w-5" />
-                {copy.title}
+                {copy!.title}
               </DialogTitle>
               <DialogDescription>
-                {copy.description} <strong>{productName}</strong>
+                {copy!.description} <strong>{productName}</strong>
               </DialogDescription>
             </DialogHeader>
 
@@ -248,7 +248,7 @@ export function OfferConversionDialog({
                 />
               </div>
 
-              {copy.fields.includes("quantity") && (
+              {copy!.fields.includes("quantity") && (
                 <div className="space-y-1.5">
                   <Label htmlFor="offer-qty">Quantidade</Label>
                   <Input
@@ -261,7 +261,7 @@ export function OfferConversionDialog({
                 </div>
               )}
 
-              {copy.fields.includes("contactWindow") && (
+              {copy!.fields.includes("contactWindow") && (
                 <div className="space-y-1.5">
                   <Label>Melhor horário para contacto</Label>
                   <Select value={contactWindow} onValueChange={setContactWindow}>
@@ -279,7 +279,7 @@ export function OfferConversionDialog({
                 </div>
               )}
 
-              {copy.fields.includes("session") && sessionOptions.length > 0 && (
+              {copy!.fields.includes("session") && sessionOptions.length > 0 && (
                 <div className="space-y-1.5">
                   <Label>Sessão pretendida</Label>
                   <Select value={session} onValueChange={setSession}>
@@ -297,7 +297,7 @@ export function OfferConversionDialog({
                 </div>
               )}
 
-              {copy.fields.includes("preferredDate") && (
+              {copy!.fields.includes("preferredDate") && (
                 <div className="space-y-1.5">
                   <Label htmlFor="offer-date">Data preferida</Label>
                   <Input
@@ -309,7 +309,7 @@ export function OfferConversionDialog({
                 </div>
               )}
 
-              {copy.fields.includes("period") && (
+              {copy!.fields.includes("period") && (
                 <div className="space-y-1.5">
                   <Label>Período</Label>
                   <Select value={period} onValueChange={setPeriod}>
@@ -327,7 +327,7 @@ export function OfferConversionDialog({
                 </div>
               )}
 
-              {copy.fields.includes("modality") && (
+              {copy!.fields.includes("modality") && (
                 <div className="space-y-1.5">
                   <Label>Modalidade</Label>
                   <Select value={modality} onValueChange={setModality}>
@@ -362,7 +362,7 @@ export function OfferConversionDialog({
                 onClick={handleSubmit}
                 disabled={!isValid || createRequest.isPending}
               >
-                {createRequest.isPending ? "A enviar..." : copy.submitLabel}
+                {createRequest.isPending ? "A enviar..." : copy!.submitLabel}
               </Button>
             </div>
           </>

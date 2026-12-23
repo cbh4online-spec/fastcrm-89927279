@@ -43,17 +43,17 @@ interface Criterion {
   weight: number;
   severity: "error" | "warning";
   target: "product" | "ai" | "feed";
-  field?: string;
+  field?: string | undefined;
   test: (p: CommerceProduct, ai: Partial<ProductAICommerce> | null, ctx: ReadinessContext) => boolean;
 }
 
 export interface ReadinessContext {
   /** Nº de feeds ativos que incluem este produto (0 = sem publicação externa). */
-  activeFeeds?: number;
+  activeFeeds?: number | undefined;
   /** URL pública base da loja, quando conhecida. */
-  storeBaseUrl?: string | null;
+  storeBaseUrl?: string | null | undefined;
   /** Overrides configuráveis por workspace (pesos, severidade, ativação). */
-  overrides?: ReadinessConfigOverride[] | null;
+  overrides?: ReadinessConfigOverride[] | null | undefined;
 }
 
 /** Categoria de cada critério — usada no score por categoria. */

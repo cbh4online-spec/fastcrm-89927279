@@ -13,11 +13,11 @@ import { MarketplaceModule, ModulePricing } from "@/types/marketplace";
 
 interface ModulePricingDisplayProps {
   module: MarketplaceModule;
-  isSubscribed?: boolean;
-  onSubscribe?: () => void;
-  onViewDetails?: () => void;
-  showFullDetails?: boolean;
-  className?: string;
+  isSubscribed?: boolean | undefined;
+  onSubscribe?: (() => void) | undefined;
+  onViewDetails?: (() => void) | undefined;
+  showFullDetails?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function ModulePricingDisplay({

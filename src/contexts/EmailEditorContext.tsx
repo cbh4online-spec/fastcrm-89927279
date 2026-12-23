@@ -43,7 +43,7 @@ export function EmailEditorProvider({ children }: { children: React.ReactNode })
     // Fallback: insert into the last focused editor or first available
     const editors = Array.from(editorsRef.current.entries());
     if (editors.length > 0) {
-      const [, insertFn] = editors[editors.length - 1];
+      const [, insertFn] = editors[editors.length - 1]!;
       insertFn(variable);
     }
   }, []);

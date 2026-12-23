@@ -2,7 +2,7 @@
 export const PAGE_SIZE = 1000;
 export const MAX_ROWS = 10000;
 
-type PageResult<T> = { data: T[] | null; error: unknown; count?: number | null };
+type PageResult<T> = { data: T[] | null; error: unknown; count?: number | null | undefined };
 
 export async function fetchAllPaged<T>(
   fetchPage: (from: number, to: number) => PromiseLike<PageResult<T>>,

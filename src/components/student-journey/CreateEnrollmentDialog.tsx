@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -23,13 +23,17 @@ import { Loader2 } from "lucide-react";
 interface CreateEnrollmentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  profileId?: string;
+  profileId?: string | undefined;
+  initialCourseId?: string | undefined;
+  initialCohortId?: string | undefined;
 }
 
 export function CreateEnrollmentDialog({
   open,
   onOpenChange,
   profileId,
+  initialCourseId,
+  initialCohortId,
 }: CreateEnrollmentDialogProps) {
   const { createEnrollment } = useEnrollments();
   const { courses } = useCourses();
@@ -41,6 +45,13 @@ export function CreateEnrollmentDialog({
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("unpaid");
   const [source, setSource] = useState<EnrollmentSource>("manual");
   const [notes, setNotes] = useState("");
+
+  useEffect(() => {
+    if (open) {
+      setSelectedCourseId(initialCourseId || "");
+      setCohortId(initialCohortId || "");
+    }
+  }, [open, initialCourseId, initialCohortId]);
 
   const resetForm = () => {
     setSelectedCourseId("");

@@ -71,6 +71,8 @@ export function useMarketplaceModules(category?: string) {
             credits_included: (pricing as any).credits_included,
             price_per_credit: (pricing as any).price_per_credit,
             trial_days: (pricing as any).trial_days ?? row.trial_time_limit_days,
+            by_plan_level: Array.isArray((pricing as any).by_plan_level) ? (pricing as any).by_plan_level : undefined,
+            plan_note: (pricing as any).plan_note,
             trial_credits: (pricing as any).trial_credits,
           },
           publisher: row.publisher || "FastCRM",

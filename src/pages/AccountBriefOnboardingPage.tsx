@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { ModuleGuard } from "@/components/guards/ModuleGuard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -172,11 +172,11 @@ export default function AccountBriefOnboardingPage() {
                   <div key={i} className="flex items-end gap-3">
                     <div className="flex-1 space-y-2">
                       <Label>Domínio</Label>
-                      <Input value={acc.domain} onChange={(e) => { const n = [...accounts]; n[i].domain = e.target.value; setAccounts(n); }} placeholder="exemplo.com" />
+                      <Input value={acc.domain} onChange={(e) => { const n = [...accounts]; n[i]!.domain = e.target.value; setAccounts(n); }} placeholder="exemplo.com" />
                     </div>
                     <div className="flex-1 space-y-2">
                       <Label>Nome (opcional)</Label>
-                      <Input value={acc.name} onChange={(e) => { const n = [...accounts]; n[i].name = e.target.value; setAccounts(n); }} placeholder="Nome da empresa" />
+                      <Input value={acc.name} onChange={(e) => { const n = [...accounts]; n[i]!.name = e.target.value; setAccounts(n); }} placeholder="Nome da empresa" />
                     </div>
                     {accounts.length > 1 && (
                       <Button variant="ghost" size="icon" onClick={() => removeAccount(i)}>

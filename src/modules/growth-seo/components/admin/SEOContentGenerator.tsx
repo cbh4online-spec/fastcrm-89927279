@@ -40,7 +40,7 @@ interface GeneratedContent {
   meta_description: string;
   h1: string;
   tldr: string;
-  sections: Array<{ id: string; heading: string; content: string; type: "text" | "list" | "steps"; items?: string[] }>;
+  sections: Array<{ id: string; heading: string; content: string; type: "text" | "list" | "steps"; items?: string[] | undefined }>;
   faqs: Array<{ question: string; answer: string }>;
   cta: { type: string; text: string; url: string };
   schema_markup: Record<string, unknown>;

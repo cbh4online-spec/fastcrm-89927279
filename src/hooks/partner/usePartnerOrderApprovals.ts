@@ -21,7 +21,7 @@ export interface PendingPartnerOrder {
   created_at: string;
   stock_reserved: boolean;
   stock_committed: boolean;
-  partner_accounts?: { id: string; legal_name: string; trade_name: string | null; credit_limit: number; current_credit_exposure: number } | null;
+  partner_accounts?: { id: string; legal_name: string; trade_name: string | null; credit_limit: number; current_credit_exposure: number } | null | undefined;
   partner_order_items: Array<{
     id: string;
     product_id: string;
@@ -37,7 +37,7 @@ export interface PendingPartnerOrder {
       stock_quantity: number;
       stock_reserved: number;
       track_stock: boolean;
-    } | null;
+    } | null | undefined;
   }>;
 }
 
@@ -49,7 +49,7 @@ async function notifyPartnerByEmail(args: {
   decision: Decision;
   orderNumber: string;
   totalGross: number;
-  reason?: string;
+  reason?: string | undefined;
 }) {
   try {
     // Procurar utilizadores ativos da conta para obter emails
@@ -134,7 +134,7 @@ export function usePartnerOrderApprovals() {
     }: {
       orderId: string;
       decision: "approved" | "rejected";
-      reason?: string;
+      reason?: string | undefined;
       orderNumber: string;
       partnerAccountId: string;
       totalGross: number;
@@ -148,16 +148,16 @@ export function usePartnerOrderApprovals() {
         approver_user_id: userRes.user?.id ?? null,
       };
       if (decision === "approved") {
-        updates.approved_at = nowIso;
-        if (reason) updates.notes = reason;
+        updates["approved_at"] = nowIso;
+        if (reason) updates["notes"] = reason;
       } else {
-        updates.rejected_at = nowIso;
-        updates.rejection_reason = reason ?? null;
+        updates["rejected_at"] = nowIso;
+        updates["rejection_reason"] = reason ?? null;
       }
 
       const { error } = await supabase
         .from("partner_order_headers")
-        .update(updates)
+        .update(updates as never)
         .eq("id", orderId);
 
       if (error) throw error;
@@ -196,7 +196,7 @@ export function usePartnerOrderApprovals() {
         p_order_id: args.orderId,
       });
       if (error) throw error;
-      const result = data as { success: boolean; error?: string };
+      const result = data as { success: boolean; error?: string | undefined };
       if (!result?.success) {
         throw new Error(result?.error || "Não foi possível reabrir a encomenda");
       }

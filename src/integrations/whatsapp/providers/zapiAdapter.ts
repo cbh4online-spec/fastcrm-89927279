@@ -26,23 +26,23 @@ export const zapiAdapter: WhatsAppProviderAdapter = {
   parseIncomingWebhook(raw): NormalizedInboundMessage | null {
     const r = raw as Record<string, unknown> | null;
     if (!r) return null;
-    const phone = String(r.phone ?? r.from ?? "");
+    const phone = String(r["phone"] ?? r["from"] ?? "");
     if (!phone) return null;
     return {
-      externalMessageId: String(r.messageId ?? r.id ?? `zapi_${Date.now()}`),
+      externalMessageId: String(r["messageId"] ?? r["id"] ?? `zapi_${Date.now()}`),
       externalThreadId: phone,
       fromPhone: phone,
-      fromName: typeof r.senderName === "string" ? r.senderName : undefined,
+      fromName: typeof r["senderName"] === "string" ? r["senderName"] : undefined,
       messageType: detectType(r),
-      text: typeof (r.text as { message?: string } | undefined)?.message === "string"
-        ? (r.text as { message?: string }).message
-        : typeof r.body === "string"
-        ? r.body
+      text: typeof (r["text"] as { message?: string | undefined } | undefined)?.message === "string"
+        ? (r["text"] as { message?: string | undefined }).message
+        : typeof r["body"] === "string"
+        ? r["body"]
         : undefined,
-      mediaUrl: typeof (r.image as { imageUrl?: string } | undefined)?.imageUrl === "string"
-        ? (r.image as { imageUrl?: string }).imageUrl
-        : typeof (r.audio as { audioUrl?: string } | undefined)?.audioUrl === "string"
-        ? (r.audio as { audioUrl?: string }).audioUrl
+      mediaUrl: typeof (r["image"] as { imageUrl?: string | undefined } | undefined)?.imageUrl === "string"
+        ? (r["image"] as { imageUrl?: string | undefined }).imageUrl
+        : typeof (r["audio"] as { audioUrl?: string | undefined } | undefined)?.audioUrl === "string"
+        ? (r["audio"] as { audioUrl?: string | undefined }).audioUrl
         : undefined,
       receivedAt: new Date(),
       raw,
@@ -51,10 +51,10 @@ export const zapiAdapter: WhatsAppProviderAdapter = {
 
   parseMessageStatus(raw): NormalizedMessageStatus | null {
     const r = raw as Record<string, unknown> | null;
-    if (!r?.messageId) return null;
+    if (!r?.["messageId"]) return null;
     return {
-      externalMessageId: String(r.messageId),
-      status: (r.status as never) ?? "delivered",
+      externalMessageId: String(r["messageId"]),
+      status: (r["status"] as never) ?? "delivered",
       occurredAt: new Date(),
       raw,
     };
@@ -67,12 +67,12 @@ export const zapiAdapter: WhatsAppProviderAdapter = {
 };
 
 function detectType(r: Record<string, unknown>): NormalizedInboundMessage["messageType"] {
-  if (r.image) return "image";
-  if (r.audio) return "audio";
-  if (r.video) return "video";
-  if (r.document) return "document";
-  if (r.location) return "location";
-  if (r.contact) return "contact_card";
+  if (r["image"]) return "image";
+  if (r["audio"]) return "audio";
+  if (r["video"]) return "video";
+  if (r["document"]) return "document";
+  if (r["location"]) return "location";
+  if (r["contact"]) return "contact_card";
   return "text";
 }
 

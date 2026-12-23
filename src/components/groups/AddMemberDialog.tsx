@@ -1,3 +1,5 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -58,7 +60,7 @@ export function AddMemberDialog({ open, onClose, groupId, existingMemberIds }: A
         .eq("workspace_id", currentWorkspace!.id)
         .order("name")
         .limit(30);
-      if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%`);
+      if (search) query = query.or(`name.ilike.%${sanitizeIlikeTerm(search)}%,email.ilike.%${sanitizeIlikeTerm(search)}%`);
       const { data } = await query;
       return data || [];
     },
@@ -66,7 +68,7 @@ export function AddMemberDialog({ open, onClose, groupId, existingMemberIds }: A
   });
 
   const addMember = useMutation({
-    mutationFn: async (member: { user_id?: string; contact_id?: string; telegram_user_id?: number; telegram_username?: string }) => {
+    mutationFn: async (member: { user_id?: string | undefined; contact_id?: string | undefined; telegram_user_id?: number | undefined; telegram_username?: string | undefined }) => {
       const { error } = await sb.from("group_members").insert({
         group_id: groupId,
         workspace_id: currentWorkspace!.id,
@@ -84,7 +86,7 @@ export function AddMemberDialog({ open, onClose, groupId, existingMemberIds }: A
 
   const filteredUsers = workspaceMembers.filter((u: any) =>
     !existingMemberIds.has(u.user_id) &&
-    (!search || u.full_name?.toLowerCase().includes(search.toLowerCase()) || u.email?.toLowerCase().includes(search.toLowerCase()))
+    (!search || u.full_name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) || u.email?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)))
   );
 
   const filteredContacts = contacts.filter((c: any) => !existingMemberIds.has(c.id));

@@ -18,8 +18,8 @@ interface ShippingSelectorProps {
   deliveryMode: string;
   onSelect: (option: { method: string; price: number; carrier: string; estimate: string } | null) => void;
   selectedMethod: string | null;
-  onMeetupLocationChange?: (location: string) => void;
-  meetupLocation?: string;
+  onMeetupLocationChange?: ((location: string) => void) | undefined;
+  meetupLocation?: string | undefined;
 }
 
 export function ShippingSelector({ deliveryMode, onSelect, selectedMethod, onMeetupLocationChange, meetupLocation }: ShippingSelectorProps) {

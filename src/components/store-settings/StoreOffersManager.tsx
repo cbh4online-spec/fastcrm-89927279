@@ -168,13 +168,13 @@ function OfferRow({ offer, onClick }: { offer: StoreOffer; onClick: () => void }
         <p className="text-sm font-medium truncate">{offer.customer_name}</p>
         <p className="text-xs text-muted-foreground">{offer.customer_email}</p>
       </div>
-      <div className="text-right flex-shrink-0">
+      <div className="text-right shrink-0">
         <p className="text-sm font-semibold text-primary">€{offer.offered_price}</p>
         <p className="text-[10px] text-muted-foreground">-{discount}%</p>
       </div>
-      <Badge variant={st.variant} className="text-[10px] flex-shrink-0">{st.label}</Badge>
-      <span className="text-[10px] text-muted-foreground flex-shrink-0">
-        {format(new Date(offer.created_at), "dd MMM", { locale: pt })}
+      <Badge variant={st.variant} className="text-[10px] shrink-0">{st.label}</Badge>
+      <span className="text-[10px] text-muted-foreground shrink-0">
+        {format(new Date(offer.created_at), "dd MMM, HH:mm", { locale: pt })}
       </span>
     </button>
   );

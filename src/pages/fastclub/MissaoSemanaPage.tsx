@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { FastCRMDeepLink } from "@/components/fastclub/FastCRMDeepLink";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,10 +24,10 @@ const stagger = {
 };
 
 interface MissaoMetadata {
-  objetivo?: string;
-  cta_url?: string;
-  cta_label?: string;
-  passos?: string[];
+  objetivo?: string | undefined;
+  cta_url?: string | undefined;
+  cta_label?: string | undefined;
+  passos?: string[] | undefined;
 }
 
 export default function MissaoSemanaPage() {
@@ -110,7 +110,7 @@ export default function MissaoSemanaPage() {
 
                   {currentMeta.objetivo && (
                     <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/50">
-                      <Target className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                      <Target className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                       <div>
                         <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Objetivo</span>
                         <p className="text-sm font-medium text-foreground">{currentMeta.objetivo}</p>
@@ -128,9 +128,9 @@ export default function MissaoSemanaPage() {
                             key={i}
                             {...stagger}
                             transition={{ delay: 0.2 + i * 0.05 }}
-                            className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:shadow-sm transition-shadow"
+                            className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:shadow-xs transition-shadow"
                           >
-                            <CheckSquare className="w-4 h-4 text-primary/60 mt-0.5 flex-shrink-0" />
+                            <CheckSquare className="w-4 h-4 text-primary/60 mt-0.5 shrink-0" />
                             <span className="text-sm text-foreground">{passo}</span>
                           </motion.div>
                         ))}
@@ -165,7 +165,7 @@ export default function MissaoSemanaPage() {
                     <AccordionItem key={missao.id} value={missao.id}>
                       <AccordionTrigger className="hover:no-underline">
                         <div className="flex items-center gap-3 text-left">
-                          <CalendarClock className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                          <CalendarClock className="w-4 h-4 text-muted-foreground shrink-0" />
                           <span className="font-medium">{missao.title}</span>
                         </div>
                       </AccordionTrigger>
@@ -176,7 +176,7 @@ export default function MissaoSemanaPage() {
                             <div className="space-y-1.5">
                               {meta.passos.map((p, j) => (
                                 <div key={j} className="flex items-start gap-2 text-sm">
-                                  <CheckSquare className="w-3.5 h-3.5 text-muted-foreground/50 mt-0.5 flex-shrink-0" />
+                                  <CheckSquare className="w-3.5 h-3.5 text-muted-foreground/50 mt-0.5 shrink-0" />
                                   <span className="text-muted-foreground">{p}</span>
                                 </div>
                               ))}

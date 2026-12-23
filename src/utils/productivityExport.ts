@@ -10,10 +10,10 @@ export interface ProductivityExportData {
   priorities: DailyPriority[];
   goals: ProductivityGoal[];
   meetings: Meeting[];
-  weeklyMetrics?: WeeklyMetric[];
-  weekLabel?: string;
-  workspaceName?: string;
-  userName?: string;
+  weeklyMetrics?: WeeklyMetric[] | undefined;
+  weekLabel?: string | undefined;
+  workspaceName?: string | undefined;
+  userName?: string | undefined;
 }
 
 // ─── Helpers ───
@@ -132,7 +132,7 @@ export function exportProductivityPDF(mode: "daily" | "weekly", data: Productivi
       const statusColor = p.is_completed ? [22, 163, 74] : [156, 163, 175]; // green-600 / gray-400
       doc.setFontSize(10);
       doc.setFont("helvetica", "bold");
-      doc.setTextColor(statusColor[0], statusColor[1], statusColor[2]);
+      doc.setTextColor(statusColor[0]!, statusColor[1]!, statusColor[2]!);
       doc.text(status, 18, y);
       doc.setTextColor(30, 41, 59);
       doc.setFont("helvetica", "normal");
@@ -217,7 +217,7 @@ export function exportProductivityPDF(mode: "daily" | "weekly", data: Productivi
       doc.rect(barX, y - 3, barW, barH, "F");
       const fillW = Math.min(barW, (progress / 100) * barW);
       const barColor = progress >= 100 ? [22, 163, 74] : progress >= 50 ? [234, 179, 8] : [239, 68, 68];
-      doc.setFillColor(barColor[0], barColor[1], barColor[2]);
+      doc.setFillColor(barColor[0]!, barColor[1]!, barColor[2]!);
       doc.rect(barX, y - 3, fillW, barH, "F");
 
       doc.setFont("helvetica", "normal");
@@ -260,7 +260,7 @@ export function exportProductivityPDF(mode: "daily" | "weekly", data: Productivi
       doc.text(targetStr, 130, y, { align: "right" });
 
       const statusColor = m.status === "green" ? [22, 163, 74] : m.status === "yellow" ? [234, 179, 8] : [239, 68, 68];
-      doc.setTextColor(statusColor[0], statusColor[1], statusColor[2]);
+      doc.setTextColor(statusColor[0]!, statusColor[1]!, statusColor[2]!);
       doc.text(`${m.pct}%`, 170, y, { align: "right" });
       doc.setTextColor(30, 41, 59);
       y += 6;

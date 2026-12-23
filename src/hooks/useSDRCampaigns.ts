@@ -71,7 +71,7 @@ export function useSDRCampaigns() {
   });
 
   const createCampaign = useMutation({
-    mutationFn: async (input: { name: string; description?: string; sequence_id?: string; auto_enroll_enabled?: boolean; auto_enroll_min_score?: number }) => {
+    mutationFn: async (input: { name: string; description?: string | undefined; sequence_id?: string | undefined; auto_enroll_enabled?: boolean | undefined; auto_enroll_min_score?: number | undefined }) => {
       if (!workspaceId) throw new Error("No workspace");
       const { data, error } = await supabase
         .from("sdr_campaigns")
@@ -96,10 +96,10 @@ export function useSDRCampaigns() {
   });
 
   const updateCampaign = useMutation({
-    mutationFn: async ({ id, ...updates }: { id: string; name?: string; description?: string; status?: string; auto_enroll_enabled?: boolean; auto_enroll_min_score?: number; sequence_id?: string; ai_employee_id?: string }) => {
+    mutationFn: async ({ id, ...updates }: { id: string; name?: string | undefined; description?: string | undefined; status?: string | undefined; auto_enroll_enabled?: boolean | undefined; auto_enroll_min_score?: number | undefined; sequence_id?: string | undefined; ai_employee_id?: string | undefined }) => {
       const { data, error } = await supabase
         .from("sdr_campaigns")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();

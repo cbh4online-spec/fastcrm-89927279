@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -76,14 +76,15 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { proposalTotals } from "@/lib/pricing/proposalPricing";
 
 interface ProposalDetailContentProps {
   proposalId: string;
   renderMode: "dialog" | "page";
-  onClose?: () => void;
+  onClose?: (() => void) | undefined;
 }
 
-const statusConfig: Record<ProposalStatus, { label: string; variant: "default" | "secondary" | "destructive" | "outline"; className?: string }> = {
+const statusConfig: Record<ProposalStatus, { label: string; variant: "default" | "secondary" | "destructive" | "outline"; className?: string | undefined }> = {
   draft: { label: "Rascunho", variant: "secondary" },
   published: { label: "Publicada", variant: "default", className: "bg-blue-500 hover:bg-blue-600" },
   accepted: { label: "Aceite", variant: "default", className: "bg-green-500 hover:bg-green-600" },
@@ -193,7 +194,7 @@ export function ProposalDetailContent({
   
   // Use calculated total when items exist, otherwise proposal.price
   const displayPrice = proposalItems && proposalItems.length > 0 
-    ? calculatedTotal 
+    ? proposalTotals(enabledItems).total
     : proposal?.price;
   
   // Auto-sync proposals.price when discrepancy detected
@@ -337,7 +338,7 @@ export function ProposalDetailContent({
       
       // Initialize client data
       const hasCompany = !!proposal.company_id;
-      const oppLead = proposal.opportunity?.lead;
+      const oppLead = (proposal as any).lead ?? proposal.opportunity?.lead;
       const useLead = !proposal.company_id && !proposal.contact_id && !!oppLead;
       setClientData({
         clientType: hasCompany ? "company" : useLead ? "lead" : "contact",
@@ -436,6 +437,7 @@ export function ProposalDetailContent({
           cta_color: editCtaColor,
           contact_id: clientData.clientType === "contact" ? clientData.contactId : null,
           company_id: clientData.clientType === "company" ? clientData.companyId : null,
+          lead_id: clientData.clientType === "lead" ? clientData.leadId : null,
           billing_nif: clientData.billingNif || null,
           billing_address: clientData.billingAddress || null,
           payment_conditions: paymentConditionsValue || null,
@@ -978,7 +980,7 @@ export function ProposalDetailContent({
                       <>
                         <ProposalToRenewalCTA 
                           proposal={proposal as any} 
-                          proposalItems={proposalItems?.map(i => ({
+                          proposalItems={(proposalItems?.map(i => ({
                             id: i.id,
                             name: i.name,
                             quantity: i.quantity,
@@ -987,11 +989,11 @@ export function ProposalDetailContent({
                             description: i.description,
                             product_id: i.product_id,
                             product: i.product,
-                          })) || []}
+                          })) || []) as never}
                         />
                         <ProposalToRentalCTA
                           proposal={proposal as any}
-                          proposalItems={proposalItems?.map(i => ({
+                          proposalItems={(proposalItems?.map(i => ({
                             id: i.id,
                             name: i.name,
                             quantity: i.quantity,
@@ -999,7 +1001,7 @@ export function ProposalDetailContent({
                             cost_price: (i as any).cost_price,
                             description: i.description,
                             product_id: i.product_id,
-                          })) || []}
+                          })) || []) as never}
                         />
                       </>
                     )}
@@ -1102,6 +1104,7 @@ export function ProposalDetailContent({
                         quantity: item.quantity,
                         unit_price: item.unit_price,
                         total_price: item.total_price || (item.quantity * item.unit_price),
+                        product: item.product,
                         is_enabled: item.is_enabled,
                         cost_snapshot: item.cost_snapshot,
                         operational_cost_snapshot: item.operational_cost_snapshot,
@@ -1135,6 +1138,7 @@ export function ProposalDetailContent({
                           quantity: item.quantity,
                           unit_price: item.unit_price,
                           total_price: item.total_price || (item.quantity * item.unit_price),
+                          product: item.product,
                           is_enabled: item.is_enabled,
                           image_url: imageUrl,
                         };
@@ -1229,6 +1233,7 @@ export function ProposalDetailContent({
               quantity: item.quantity,
               unit_price: item.unit_price,
               total_price: item.quantity * item.unit_price,
+              product: item.product,
               is_enabled: item.is_enabled,
               image_url: imageUrl,
             };

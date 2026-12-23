@@ -106,7 +106,7 @@ export function SessionsTab({ product }: SessionsTabProps) {
                       {ent.contact?.name || ent.company?.name || "Cliente"}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Criado em {format(new Date(ent.created_at), "dd/MM/yyyy", { locale: pt })}
+                      Criado em {format(new Date(ent.created_at), "dd/MM/yyyy HH:mm", { locale: pt })}
                       {ent.expiry_date && (
                         <> • Expira em {format(new Date(ent.expiry_date), "dd/MM/yyyy", { locale: pt })}</>
                       )}

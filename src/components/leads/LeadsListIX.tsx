@@ -1,6 +1,7 @@
 import { presenceOptions, normalizePresenceSelection, matchesPresence } from "@/lib/filters/presenceConditions";
 import { TableViewsMenu } from "@/components/common/TableViewsMenu";
 import { usePersistedState } from "@/hooks/usePersistedState";
+import { useClampListPage, useListPaging, useSessionState } from "@/hooks/useListPaging";
 import { IcpScoreBadge } from "@/components/crm/LeadIcpScoreCard";
 import { computeLeadPageKpis } from "@/lib/crm/leadKpis";
 import { mobileCellClass, mobileCellLabel } from "@/components/documents/listing/mobileCardCell";
@@ -13,7 +14,7 @@ import { EntityArchiveBlockActions, EntityArchiveBlockDialogs, type EntityAction
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Pencil } from "lucide-react";
 import { RenameEntityDialog, type RenameEntityTarget } from "@/components/entity/RenameEntityDialog";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +42,8 @@ import { Copy } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useEntityListSelection } from "@/hooks/useEntityListSelection";
 import { EntitySelectionBar } from "@/components/entity/EntitySelectionBar";
+import { StartTaskSequenceDialog } from "@/components/tasks/StartTaskSequenceDialog";
+import { Workflow } from "lucide-react";
 import { EntityMergeDialog } from "@/components/entity/EntityMergeDialog";
 import { UnifiedDuplicateDialog } from "@/components/crm/UnifiedDuplicateDialog";
 import {
@@ -49,8 +52,10 @@ import {
   type FacetDef,
   type FacetOption,
 } from "@/components/entity/EntityFacetFilters";
-import { getSourceLabel } from "@/lib/leadSourceLabels";
+import { getSourceLabel, getLeadStatusLabel, getLeadTemperatureLabel } from "@/lib/leadSourceLabels";
 import { useLeadFilterOptions } from "@/hooks/useSmartLeads";
+
+const isArchiveState = (v: unknown): v is EntityArchiveState => v === "active" || v === "archived" || v === "all";
 
 type SortKey =
   | "name"
@@ -79,6 +84,16 @@ function formatCurrency(value: number) {
     style: "currency",
     currency: "EUR",
   }).format(value || 0);
+}
+
+/** Data e hora de criação (dd/mm/aaaa, hh:mm). */
+function formatDateTime(value?: string | null) {
+  if (!value) return "—";
+  try {
+    return new Date(value).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  } catch {
+    return "—";
+  }
 }
 
 function formatDate(value?: string | null) {
@@ -168,7 +183,7 @@ function renderCell(col: string, lead: SmartLead) {
     case "created_at":
       return (
         <div className="w-full text-sm text-muted-foreground">
-          {formatDate(lead.created_at)}
+          {formatDateTime(lead.created_at)}
         </div>
       );
     case "last_contact": {
@@ -252,8 +267,7 @@ const NUMERIC_COLUMNS = ["score", "icp", "value", "last_contact"];
 export function LeadsListIX() {
   const navigate = useNavigate();
   const [search, setSearch] = usePersistedState<string>("leads-ix-search", "");
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(0);
+  const { page, setPage, pageSize, setPageSize } = useListPaging("leads-ix");
   const [sortBy, setSortBy] = usePersistedState<SortKey>("leads-ix-sortBy-v2", "created_at");
   const [sortDir, setSortDir] = usePersistedState<"asc" | "desc">("leads-ix-sortDir-v2", "desc");
   const [createOpen, setCreateOpen] = useState(false);
@@ -262,7 +276,8 @@ export function LeadsListIX() {
   const [editTarget, setEditTarget] = useState<EditableLead | null>(null);
   const { columns, setColumns } = useLeadColumns();
 
-  const [archiveState, setArchiveState] = useState<EntityArchiveState>("active");
+  // Página, linhas por página e «Ativos/Arquivados» ficam guardados ao abrir um registo e voltar.
+  const [archiveState, setArchiveState] = useSessionState<EntityArchiveState>("leads-ix-archiveState", "active", isArchiveState);
   const [sourceFilter, setSourceFilter] = usePersistedState<string[]>("leads-ix-sourceFilter", []);
   const [tagFilter, setTagFilter] = usePersistedState<string[]>("leads-ix-tagFilter", []);
   const [statusFilter, setStatusFilter] = usePersistedState<string[]>("leads-ix-statusFilter", []);
@@ -287,8 +302,8 @@ export function LeadsListIX() {
   const { data: filterOptions } = useLeadFilterOptions(archiveState === "all" ? "all" : archiveState);
 
   const facets = useMemo<FacetDef[]>(() => {
-    const toOptions = (values: string[] | undefined, labelize?: (v: string) => string): FacetOption[] =>
-      (values ?? []).map((v) => ({ value: v, label: labelize ? labelize(v) : v, count: 0 }));
+    const toOptions = (values: { value: string; count: number }[] | undefined, labelize?: (v: string) => string): FacetOption[] =>
+      (values ?? []).map((v) => ({ value: v.value, label: labelize ? labelize(v.value) : v.value, count: v.count }));
     return [
       {
         key: "presence",
@@ -307,7 +322,7 @@ export function LeadsListIX() {
       {
         key: "status",
         label: "Estado",
-        options: toOptions(filterOptions?.statuses),
+        options: toOptions(filterOptions?.statuses, getLeadStatusLabel),
         selected: statusFilter,
         onChange: (v) => { setStatusFilter(v); setPage(0); },
       },
@@ -321,7 +336,7 @@ export function LeadsListIX() {
       {
         key: "temperature",
         label: "Temperatura",
-        options: toOptions(filterOptions?.temperatures),
+        options: toOptions(filterOptions?.temperatures, getLeadTemperatureLabel),
         selected: temperatureFilter,
         onChange: (v) => { setTemperatureFilter(v); setPage(0); },
       },
@@ -337,6 +352,7 @@ export function LeadsListIX() {
 
   const leads: SmartLead[] = data?.data ?? [];
   const totalCount = data?.totalCount ?? 0;
+  useClampListPage(page, setPage, pageSize, isLoading ? null : totalCount);
 
   // A ordenação é feita no servidor (sortBy: "coluna:direção").
   const sortedLeads = leads;
@@ -347,6 +363,7 @@ export function LeadsListIX() {
   );
 
   const [mergeOpen, setMergeOpen] = useState(false);
+  const [startSequenceOpen, setStartSequenceOpen] = useState(false);
   const [duplicatesOpen, setDuplicatesOpen] = useState(false);
   const pageIds = useMemo(() => sortedLeads.map((l) => l.id), [sortedLeads]);
   const selection = useEntityListSelection(pageIds);
@@ -404,7 +421,7 @@ export function LeadsListIX() {
           </Button>
           <Button
             onClick={() => setCreateOpen(true)}
-            className="h-12 rounded-full bg-primary px-6 max-md:h-10 max-md:flex-1 text-sm font-semibold shadow-sm hover:bg-primary/90"
+            className="h-12 rounded-full bg-primary px-6 max-md:h-10 max-md:flex-1 text-sm font-semibold shadow-xs hover:bg-primary/90"
           >
             <Plus className="mr-2 h-4 w-4" />
             Criar Lead
@@ -442,7 +459,7 @@ export function LeadsListIX() {
             <div className="flex items-center gap-2">
               <EntityArchiveFilter value={archiveState} onChange={(v) => { setArchiveState(v); setPage(0); }} />
               <EntityFacetFilters facets={facets} />
-              <TableViewsMenu storageKey="leads-ix" getState={() => ({ visibleColumns: columns, columnOrder: columns, filters: { sourceFilter, tagFilter, statusFilter, temperatureFilter, icpFilter, presenceFilter }, sortValue: `${sortBy}:${sortDir}`, searchValue: search })} onApply={(v) => { const fv = v.filters as Record<string, unknown>; setSourceFilter(Array.isArray(fv.sourceFilter) ? fv.sourceFilter as string[] : []); setTagFilter(Array.isArray(fv.tagFilter) ? fv.tagFilter as string[] : []); setStatusFilter(Array.isArray(fv.statusFilter) ? fv.statusFilter as string[] : []); setTemperatureFilter(Array.isArray(fv.temperatureFilter) ? fv.temperatureFilter as string[] : []); setIcpFilter(Array.isArray(fv.icpFilter) ? fv.icpFilter as string[] : []); setPresenceFilter(Array.isArray(fv.presenceFilter) ? fv.presenceFilter as string[] : []); if (v.visibleColumns?.length) setColumns(v.visibleColumns as any); if (v.sortValue) { const [b, d] = v.sortValue.split(":"); setSortBy(b as SortKey); setSortDir(d === "desc" ? "desc" : "asc"); } setSearch(v.searchValue ?? ""); setPage(0); }} />
+              <TableViewsMenu storageKey="leads-ix" getState={() => ({ visibleColumns: columns, columnOrder: columns, filters: { sourceFilter, tagFilter, statusFilter, temperatureFilter, icpFilter, presenceFilter }, sortValue: `${sortBy}:${sortDir}`, searchValue: search })} onApply={(v) => { const fv = v.filters as Record<string, unknown>; setSourceFilter(Array.isArray(fv["sourceFilter"]) ? fv["sourceFilter"] as string[] : []); setTagFilter(Array.isArray(fv["tagFilter"]) ? fv["tagFilter"] as string[] : []); setStatusFilter(Array.isArray(fv["statusFilter"]) ? fv["statusFilter"] as string[] : []); setTemperatureFilter(Array.isArray(fv["temperatureFilter"]) ? fv["temperatureFilter"] as string[] : []); setIcpFilter(Array.isArray(fv["icpFilter"]) ? fv["icpFilter"] as string[] : []); setPresenceFilter(Array.isArray(fv["presenceFilter"]) ? fv["presenceFilter"] as string[] : []); if (v.visibleColumns?.length) setColumns(v.visibleColumns as any); if (v.sortValue) { const [b, d] = v.sortValue.split(":"); setSortBy(b as SortKey); setSortDir(d === "desc" ? "desc" : "asc"); } setSearch(v.searchValue ?? ""); setPage(0); }} />
               <div className="hidden md:block"><LeadsColumnsPicker value={columns} onChange={setColumns} /></div>
             </div>
           }
@@ -458,7 +475,11 @@ export function LeadsListIX() {
         entityLabel="lead"
         onMerge={() => setMergeOpen(true)}
         onClear={selection.clear}
-      />
+        fixedOnMobile
+      >
+        <Button variant="outline" className="min-h-11" onClick={() => setStartSequenceOpen(true)}><Workflow className="mr-2 h-4 w-4" />Inscrever em sequência</Button>
+      </EntitySelectionBar>
+      {selection.count > 0 && <div className="h-32 md:hidden" aria-hidden />}
 
       {isLoading ? (
         <div className="flex justify-center py-12">
@@ -495,7 +516,7 @@ export function LeadsListIX() {
                 navigate(`/dashboard/leads/${lead.id}`);
               }}
               className={cn(
-                "flex cursor-pointer items-center gap-4 max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1 md:overflow-x-auto rounded-xl border border-border px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-accent/40 hover:shadow-md",
+                "flex cursor-pointer items-center gap-4 max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1 md:overflow-x-auto rounded-xl border border-border px-4 py-3 shadow-xs transition-colors hover:border-primary/40 hover:bg-accent/40 hover:shadow-md",
                 idx % 2 === 1 ? "bg-muted/20" : "bg-card",
                 ((lead as any).is_blocked || (lead as any).archived_at) && "opacity-60",
                 selection.isSelected(lead.id) && "border-primary/50 bg-primary/5",
@@ -585,6 +606,7 @@ export function LeadsListIX() {
       )}
 
       <CreateLeadDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <StartTaskSequenceDialog open={startSequenceOpen} onOpenChange={setStartSequenceOpen} leads={selectedRecords.map(lead => ({ id: lead.id, name: lead.name }))} onFinished={selection.clear} />
       <EntityMergeDialog
         open={mergeOpen}
         onOpenChange={setMergeOpen}

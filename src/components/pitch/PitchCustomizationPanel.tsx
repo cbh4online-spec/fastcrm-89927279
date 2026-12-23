@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,17 +27,17 @@ type PitchConfig = ReturnType<typeof usePitchConfig>;
 interface CrmRow {
   id: string;
   name: string;
-  email?: string | null;
-  phone?: string | null;
-  role?: string | null;
-  company?: string | null;
-  companyId?: string | null;
-  industry?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  role?: string | null | undefined;
+  company?: string | null | undefined;
+  companyId?: string | null | undefined;
+  industry?: string | null | undefined;
 }
 
 const PAGE_SIZE = 10;
 
-export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
+export function PitchCustomizationPanel({ config }: { config?: PitchConfig | undefined }) {
   const fallback = usePitchConfig();
   const { tokens, updateToken, resetTokens, history, saveToHistory, loadFromHistory, removeFromHistory } = config ?? fallback;
   const { currentWorkspace } = useWorkspace();
@@ -89,12 +90,12 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
           .eq('workspace_id', wsId)
           .order('updated_at', { ascending: false })
           .range(from, to);
-        if (s) q = q.or(`first_name.ilike.%${s}%,last_name.ilike.%${s}%,email.ilike.%${s}%`);
+        if (s) q = q.or(`first_name.ilike.%${sanitizeIlikeTerm(s)}%,last_name.ilike.%${sanitizeIlikeTerm(s)}%,email.ilike.%${sanitizeIlikeTerm(s)}%`);
         const { data, error, count } = await q;
         if (error) throw error;
         total = count ?? 0;
         const ids = Array.from(new Set((data || []).map((r: any) => r.company_id).filter(Boolean)));
-        const companyMap: Record<string, { name: string; industry?: string | null }> = {};
+        const companyMap: Record<string, { name: string; industry?: string | null | undefined }> = {};
         if (ids.length) {
           const { data: comps } = await supabase.from('companies').select('id, name, industry').in('id', ids);
           (comps || []).forEach((c: any) => { companyMap[c.id] = { name: c.name, industry: c.industry }; });
@@ -115,7 +116,7 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
           .eq('workspace_id', wsId)
           .order('updated_at', { ascending: false })
           .range(from, to);
-        if (s) q = q.or(`name.ilike.%${s}%,email.ilike.%${s}%,company_name.ilike.%${s}%`);
+        if (s) q = q.or(`name.ilike.%${sanitizeIlikeTerm(s)}%,email.ilike.%${sanitizeIlikeTerm(s)}%,company_name.ilike.%${sanitizeIlikeTerm(s)}%`);
         const { data, error, count } = await q;
         if (error) throw error;
         total = count ?? 0;
@@ -133,7 +134,7 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
           .eq('workspace_id', wsId)
           .order('updated_at', { ascending: false })
           .range(from, to);
-        if (s) q = q.or(`name.ilike.%${s}%,email.ilike.%${s}%`);
+        if (s) q = q.or(`name.ilike.%${sanitizeIlikeTerm(s)}%,email.ilike.%${sanitizeIlikeTerm(s)}%`);
         const { data, error, count } = await q;
         if (error) throw error;
         total = count ?? 0;
@@ -254,7 +255,7 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
                                 {[r.role, r.company, r.email, r.phone].filter(Boolean).join(' · ') || '—'}
                               </div>
                             </div>
-                            <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                            <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
                           </div>
                         </button>
                       ))}
@@ -317,7 +318,7 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
               <div className="flex items-center gap-2 mt-1">
                 {tokens.companyLogoUrl ? (
                   <div className="relative">
-                    <img src={tokens.companyLogoUrl} alt="logo" className="h-12 w-24 object-contain rounded border bg-white" />
+                    <img src={tokens.companyLogoUrl} alt="logo" className="h-12 w-24 object-contain rounded-xs border bg-white" />
                     <button onClick={() => updateToken('companyLogoUrl', '')} className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-0.5">
                       <X className="h-3 w-3" />
                     </button>
@@ -423,7 +424,7 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
                       className={cn(
                         'rounded-md border px-2 py-1.5 text-xs font-medium transition text-center',
                         active
-                          ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                          ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                           : 'bg-background hover:bg-muted border-border text-foreground'
                       )}
                       title={meta.description}
@@ -498,7 +499,7 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
             return (
               <div className="mb-3 rounded-md border border-destructive/40 bg-destructive/5 p-2.5 text-xs">
                 <div className="flex items-start gap-2">
-                  <AlertTriangle className="h-3.5 w-3.5 text-destructive mt-0.5 flex-shrink-0" />
+                  <AlertTriangle className="h-3.5 w-3.5 text-destructive mt-0.5 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <div className="font-medium text-foreground">
                       {missing.length} módulo{missing.length === 1 ? '' : 's'} sem preço definido
@@ -571,7 +572,7 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded border border-border/60 bg-background p-2">
+                  <div className="rounded-xs border border-border/60 bg-background p-2">
                     <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
                       {recurringLabel}
                     </div>
@@ -586,7 +587,7 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
 
                   <div
                     className={cn(
-                      'rounded border p-2',
+                      'rounded-xs border p-2',
                       setupConverted > 0
                         ? 'border-primary/40 bg-primary/5'
                         : 'border-dashed border-border/50 bg-muted/30'
@@ -659,7 +660,7 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
                 <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2 flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2">
                     {heading}
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground normal-case tracking-normal">{hint}</span>
+                    <span className="text-[9px] px-1.5 py-0.5 rounded-xs bg-muted text-muted-foreground normal-case tracking-normal">{hint}</span>
                   </span>
                   <button
                     type="button"
@@ -704,7 +705,7 @@ export function PitchCustomizationPanel({ config }: { config?: PitchConfig }) {
                           return (
                             <span
                               className={cn(
-                                'text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded whitespace-nowrap',
+                                'text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded-xs whitespace-nowrap',
                                 isOn ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
                               )}
                               title={`${TIERS[tr].label} · ${displayNote ?? ''}`.trim()}

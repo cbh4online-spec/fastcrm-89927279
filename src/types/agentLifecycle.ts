@@ -84,9 +84,9 @@ export interface CreateJobRequest {
   entityId: string;
   entityType: string;
   triggerType: AgentTrigger;
-  priority?: number;
-  context?: Record<string, unknown>;
-  scheduledFor?: string;
+  priority?: number | undefined;
+  context?: Record<string, unknown> | undefined;
+  scheduledFor?: string | undefined;
 }
 
 // =============================================================================
@@ -106,9 +106,9 @@ export interface AgentLock {
 
 export interface LockResult {
   acquired: boolean;
-  lockId?: string;
-  expiresAt?: string;
-  reason?: string;
+  lockId?: string | undefined;
+  expiresAt?: string | undefined;
+  reason?: string | undefined;
 }
 
 // =============================================================================
@@ -145,13 +145,13 @@ export interface AgentSchedule {
 export interface CreateScheduleRequest {
   workspaceId: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   agentType: string;
-  entityFilter?: Record<string, unknown>;
+  entityFilter?: Record<string, unknown> | undefined;
   cronExpression: string;
-  timezone?: string;
-  maxEntitiesPerRun?: number;
-  priority?: number;
+  timezone?: string | undefined;
+  maxEntitiesPerRun?: number | undefined;
+  priority?: number | undefined;
 }
 
 // =============================================================================
@@ -160,15 +160,15 @@ export interface CreateScheduleRequest {
 
 export interface RateLimitResult {
   allowed: boolean;
-  reason?: string;
-  limit?: number;
-  current?: number;
-  waitMs?: number;
+  reason?: string | undefined;
+  limit?: number | undefined;
+  current?: number | undefined;
+  waitMs?: number | undefined;
   config?: {
     maxReasoningIterations: number;
     maxToolCalls: number;
     timeoutMs: number;
-  };
+  } | undefined;
 }
 
 // =============================================================================
@@ -186,24 +186,24 @@ export interface LifecycleResponse {
   
   // Timing
   scheduledFor: string;
-  startedAt?: string;
-  completedAt?: string;
+  startedAt?: string | undefined;
+  completedAt?: string | undefined;
   
   // Result (if completed)
-  executionId?: string;
-  success?: boolean;
+  executionId?: string | undefined;
+  success?: boolean | undefined;
   
   // Error (if failed)
-  errorMessage?: string;
+  errorMessage?: string | undefined;
   attempts: number;
   
   // Queue position
-  queuePosition?: number;
-  estimatedWaitMs?: number;
+  queuePosition?: number | undefined;
+  estimatedWaitMs?: number | undefined;
   
   // Job already exists
-  alreadyExists?: boolean;
-  message?: string;
+  alreadyExists?: boolean | undefined;
+  message?: string | undefined;
 }
 
 // =============================================================================

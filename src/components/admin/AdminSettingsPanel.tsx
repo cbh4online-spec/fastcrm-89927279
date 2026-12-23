@@ -12,10 +12,10 @@ export function AdminSettingsPanel() {
   
   const controlPlaneSetting = settings.find(s => s.key === "control_plane");
   const [controlPlaneUrl, setControlPlaneUrl] = useState(
-    (controlPlaneSetting?.value as { url?: string })?.url ?? ""
+    (controlPlaneSetting?.value as { url?: string | undefined })?.url ?? ""
   );
   const [controlPlaneEnabled, setControlPlaneEnabled] = useState(
-    (controlPlaneSetting?.value as { enabled?: boolean })?.enabled ?? false
+    (controlPlaneSetting?.value as { enabled?: boolean | undefined })?.enabled ?? false
   );
   
   const [saving, setSaving] = useState(false);

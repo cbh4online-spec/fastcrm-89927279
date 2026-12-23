@@ -1,29 +1,28 @@
 import { useEffect } from "react";
-import { useParams, Link, useSearchParams } from "react-router-dom";
+import { useParams, Link, useSearchParams } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { StoreHeader } from "@/components/store/StoreHeader";
+import { StoreCommunityInvite } from "@/components/store/StoreCommunity";
+import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Package, Truck } from "lucide-react";
-import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";
 import { trackEvent } from "@/lib/analytics";
+import { useStorePurchaseTracking } from "@/hooks/store/useStorePurchaseTracking";
 import { trackCommerceEvent } from "@/lib/ai-commerce/tracking";
 
 export default function StoreSuccessPage() {
   const { workspaceSlug } = useParams<{ workspaceSlug: string }>();
   const [searchParams] = useSearchParams();
   const wsSlug = workspaceSlug || "";
+  const { workspaceId } = useResolveStoreWorkspace(wsSlug);
   const orderId = searchParams.get("order_id") || undefined;
-  const { trackCheckoutCompleted } = useCRMAnalytics();
+  useStorePurchaseTracking(orderId);
 
   useEffect(() => {
-    trackCheckoutCompleted({
-      plan_type: searchParams.get('plan') || 'store_purchase',
-      billing_cycle: searchParams.get('billing') || 'one_time',
-    });
     trackEvent("purchase_success_page_view", { workspaceSlug: wsSlug, orderId });
-  }, []);
+  }, [wsSlug, orderId]);
 
   const { data: order } = useQuery({
     queryKey: ["success-order", orderId],
@@ -59,7 +58,7 @@ export default function StoreSuccessPage() {
       <div className="min-h-screen bg-background">
         <StoreHeader workspaceSlug={wsSlug} />
         <div className="container mx-auto px-4 py-20 text-center max-w-lg">
-          <div className="mx-auto mb-6 h-20 w-20 rounded-full bg-green-100 flex items-center justify-center">
+          <div className="mx-auto mb-6 h-20 w-20 rounded-full bg-green-100 dark:bg-green-950/40 flex items-center justify-center">
             <CheckCircle2 className="h-10 w-10 text-green-600" />
           </div>
           <h1 className="text-3xl font-bold mb-3">Compra Confirmada!</h1>
@@ -94,6 +93,11 @@ export default function StoreSuccessPage() {
               </Button>
             </Link>
           </div>
+          <StoreCommunityInvite
+            workspaceId={workspaceId}
+            location="order_confirmation"
+            className="mx-auto mt-12 max-w-2xl"
+          />
         </div>
       </div>
     </>

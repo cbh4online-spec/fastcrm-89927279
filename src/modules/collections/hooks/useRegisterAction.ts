@@ -12,11 +12,11 @@ import type {
 export interface RegisterActionInput {
   caseId: string;
   actionType: CollectionActionType;
-  channel?: CollectionChannel | null;
-  subject?: string;
-  body?: string;
-  outcome?: string;
-  metadata?: Record<string, unknown>;
+  channel?: CollectionChannel | null | undefined;
+  subject?: string | undefined;
+  body?: string | undefined;
+  outcome?: string | undefined;
+  metadata?: Record<string, unknown> | undefined;
 }
 
 export function useRegisterAction() {

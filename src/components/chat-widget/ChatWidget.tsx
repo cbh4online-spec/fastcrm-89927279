@@ -15,12 +15,12 @@ interface WidgetConfig {
   welcome_message: string;
   placeholder_text: string;
   show_branding: boolean;
-  avatar_url?: string;
-  company_name?: string;
+  avatar_url?: string | undefined;
+  company_name?: string | undefined;
   require_email_before_chat: boolean;
   auto_open_delay_ms: number;
-  custom_css?: string;
-  proactive_rules?: ProactiveRule[];
+  custom_css?: string | undefined;
+  proactive_rules?: ProactiveRule[] | undefined;
 }
 
 interface Message {
@@ -82,7 +82,8 @@ export function ChatWidget({ widgetId, supabaseUrl }: ChatWidgetProps) {
       }, 3000);
       return () => clearTimeout(timer);
     }
-  }, [triggered, isOpen, dismiss]);
+    return undefined;
+}, [triggered, isOpen, dismiss]);
 
   // Scroll to bottom when messages change
   useEffect(() => {
@@ -102,7 +103,8 @@ export function ChatWidget({ widgetId, supabaseUrl }: ChatWidgetProps) {
       }, config.auto_open_delay_ms);
       return () => clearTimeout(timer);
     }
-  }, [config]);
+    return undefined;
+}, [config]);
 
   // Initialize conversation when widget opens
   useEffect(() => {
@@ -110,6 +112,39 @@ export function ChatWidget({ widgetId, supabaseUrl }: ChatWidgetProps) {
       initConversation();
     }
   }, [isOpen, conversationId, config]);
+
+  // Respostas da equipa escritas na Caixa de entrada: verificadas a cada 5 s com o chat aberto.
+  const messagesRef = useRef<Message[]>([]);
+  messagesRef.current = messages;
+  useEffect(() => {
+    if (!isOpen || !conversationId) return;
+    const poll = async () => {
+      const local = /^(temp|error|proactive)_/;
+      const since = messagesRef.current
+        .filter((m) => !local.test(String(m.id)) && m.created_at)
+        .reduce<string | null>((last, m) => (!last || m.created_at > last ? m.created_at : last), null);
+      try {
+        const response = await fetch(`${supabaseUrl}/functions/v1/chat-widget`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "poll", widgetId, visitorId: visitorId.current, conversationId, since }),
+        });
+        if (!response.ok) return;
+        const data: { messages?: Message[] | undefined } = await response.json();
+        const incoming = data.messages ?? [];
+        if (!incoming.length) return;
+        setMessages((prev) => {
+          const known = new Set(prev.map((m) => m.id));
+          const fresh = incoming.filter((m) => !known.has(m.id));
+          return fresh.length ? [...prev, ...fresh] : prev;
+        });
+      } catch {
+        // tenta de novo no próximo ciclo
+      }
+    };
+    const timer = setInterval(poll, 5000);
+    return () => clearInterval(timer);
+  }, [isOpen, conversationId, widgetId, supabaseUrl]);
 
   const fetchConfig = async () => {
     setIsLoading(true);
@@ -378,7 +413,7 @@ export function ChatWidget({ widgetId, supabaseUrl }: ChatWidgetProps) {
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={config.placeholder_text}
-                className="flex-1 rounded-full border border-gray-200 px-4 py-2 text-sm outline-none focus:border-primary"
+                className="flex-1 rounded-full border border-gray-200 px-4 py-2 text-sm outline-hidden focus:border-primary"
                 style={{ color: config.text_color }}
                 disabled={isSending}
               />

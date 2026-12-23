@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     // Get all active contracts
     const { data: contracts, error } = await supabase
       .from("renewal_contracts")
-      .select("id, workspace_id, next_renewal_date, status, total_mrr")
+      .select("id, workspace_id, next_renewal_date, status, total_mrr, stripe_subscription_id, stripe_state")
       .in("status", ["active", "paused"]);
 
     if (error) throw error;
@@ -113,6 +113,18 @@ Deno.serve(async (req) => {
       let riskLevel: string = "low";
       if (score < 40) riskLevel = "high";
       else if (score < 70) riskLevel = "medium";
+
+      // O risco lido no Stripe (fatura por pagar, cancelamento marcado) não é baixado por esta pontuação
+      const stripe = contract.stripe_state as Record<string, any> | null;
+      if (contract.stripe_subscription_id && stripe) {
+        if (stripe.cancel_at || stripe.status === "unpaid" || stripe.open_invoice?.status === "uncollectible" || (stripe.open_invoice?.attempts ?? 0) >= 2) {
+          riskLevel = "high";
+        } else if (riskLevel === "low" && (stripe.status === "past_due" || stripe.open_invoice?.attempts)) {
+          riskLevel = "medium";
+        }
+        if (stripe.cancel_at) reasons.unshift("Cancelamento marcado no Stripe");
+        else if (stripe.open_invoice) reasons.unshift("Fatura do Stripe por pagar");
+      }
 
       // Top 3 reasons
       const topReasons = reasons.slice(0, 3);

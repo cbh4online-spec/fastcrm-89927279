@@ -13,7 +13,7 @@ interface AISettingsSuggestionsProps {
   settingsType: string;
   settingsLabel: string;
   existingEntries: any[];
-  industryContext?: string;
+  industryContext?: string | undefined;
   onAddEntry: (entry: any) => Promise<void>;
 }
 

@@ -4,8 +4,8 @@ import { WHATSAPP_CONSENT_TEXT, WHATSAPP_CONSENT_VERSION, PRIVACY_POLICY_PATH } 
 interface Props {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
-  id?: string;
-  disabled?: boolean;
+  id?: string | undefined;
+  disabled?: boolean | undefined;
 }
 
 /**

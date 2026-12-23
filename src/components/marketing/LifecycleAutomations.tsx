@@ -175,8 +175,8 @@ export function LifecycleAutomations() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-semibold text-sm">{auto.name}</h3>
-                      <Badge className={`text-[10px] px-1.5 ${cat.color}`}>
-                        {cat.label}
+                      <Badge className={`text-[10px] px-1.5 ${cat!.color}`}>
+                        {cat!.label}
                       </Badge>
                       {isActive && (
                         <Badge variant="default" className="text-[10px] px-1.5 bg-green-600">

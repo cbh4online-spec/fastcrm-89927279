@@ -59,7 +59,7 @@ export function useCreateObjectField() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { object_id: string; name: string; slug: string; field_type: string; is_required?: boolean; options?: Record<string, unknown>; default_value?: string; sort_order?: number }) => {
+    mutationFn: async (input: { object_id: string; name: string; slug: string; field_type: string; is_required?: boolean | undefined; options?: Record<string, unknown> | undefined; default_value?: string | undefined; sort_order?: number | undefined }) => {
       if (!currentWorkspace) throw new Error("No workspace");
       const { data, error } = await (supabase
         .from("core_object_fields")
@@ -95,7 +95,7 @@ export function useUpdateObjectField() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { id: string; object_id: string; name?: string; field_type?: string; is_required?: boolean; options?: Record<string, unknown>; default_value?: string; sort_order?: number }) => {
+    mutationFn: async (input: { id: string; object_id: string; name?: string | undefined; field_type?: string | undefined; is_required?: boolean | undefined; options?: Record<string, unknown> | undefined; default_value?: string | undefined; sort_order?: number | undefined }) => {
       const { id, object_id, ...rest } = input;
       const { error } = await (supabase
         .from("core_object_fields")
@@ -181,7 +181,7 @@ export function useCreateObjectView() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { object_id: string; name: string; visible_fields?: string[]; filters?: Record<string, unknown>; sort_config?: Record<string, unknown>; is_default?: boolean }) => {
+    mutationFn: async (input: { object_id: string; name: string; visible_fields?: string[] | undefined; filters?: Record<string, unknown> | undefined; sort_config?: Record<string, unknown> | undefined; is_default?: boolean | undefined }) => {
       if (!currentWorkspace) throw new Error("No workspace");
       const { data, error } = await (supabase
         .from("core_object_views")
@@ -203,7 +203,7 @@ export function useUpdateObjectView() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { id: string; object_id: string; name?: string; filters?: Record<string, unknown>; sort_config?: Record<string, unknown>; visible_fields?: string[]; is_default?: boolean }) => {
+    mutationFn: async (input: { id: string; object_id: string; name?: string | undefined; filters?: Record<string, unknown> | undefined; sort_config?: Record<string, unknown> | undefined; visible_fields?: string[] | undefined; is_default?: boolean | undefined }) => {
       const { id, object_id, ...rest } = input;
       const { error } = await (supabase
         .from("core_object_views")

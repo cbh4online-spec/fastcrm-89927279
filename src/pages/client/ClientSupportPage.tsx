@@ -1,5 +1,6 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useClientTickets, TicketType, TicketPriority } from "@/hooks/client-portal/useClientTickets";
 import { useClientPermissions } from "@/hooks/client-portal/useClientPermissions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -70,8 +71,8 @@ export default function ClientSupportPage() {
 
   const filtered = tickets.filter(
     (t) =>
-      t.subject.toLowerCase().includes(search.toLowerCase()) ||
-      t.description?.toLowerCase().includes(search.toLowerCase())
+      t.subject.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+      t.description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   const openTickets = filtered.filter((t) => !["resolved", "closed"].includes(t.status));
@@ -137,7 +138,7 @@ export default function ClientSupportPage() {
               <TableCell><Badge className={statusColors[t.status]}>{statusLabels[t.status]}</Badge></TableCell>
               <TableCell>{getSlaIndicator(t.sla_deadline)}</TableCell>
               <TableCell className="text-muted-foreground text-sm">
-                {format(new Date(t.created_at), "dd/MM/yyyy", { locale: pt })}
+                {format(new Date(t.created_at), "dd/MM/yyyy HH:mm", { locale: pt })}
               </TableCell>
             </TableRow>
           ))

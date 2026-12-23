@@ -1,0 +1,744 @@
+{
+ "customizations": [
+  {
+   "token": "--accent",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--accent-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--auth-accent",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--auth-glow",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--auth-surface",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--auth-surface-2",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--background",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--border",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--brand-ice",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--card",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--card-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--destructive",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--destructive-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--ease-premium",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--editorial-accent",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--editorial-border",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--editorial-champagne",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--editorial-cream",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--editorial-ink",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--editorial-overlay",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--editorial-rose",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--editorial-shadow",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--gold",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--gold-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--gradient-dark",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--gradient-gold",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--gradient-hero",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--gradient-primary",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--gradient-surface",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--info",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--info-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--input",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--muted",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--muted-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--navy",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--navy-100",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--navy-200",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--navy-300",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--navy-50",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--navy-500",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--navy-700",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--navy-900",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--navy-950",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--popover",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--popover-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--primary",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--primary-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--primary-glow",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--primary-vivid",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--radius",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--ring",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--secondary",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--secondary-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--shadow-glow",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--shadow-glow-cyan",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--shadow-lg",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--shadow-md",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--shadow-sm",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--shadow-xl",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--sidebar-accent",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--sidebar-accent-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--sidebar-active-bg",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--sidebar-active-fg",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--sidebar-background",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--sidebar-border",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--sidebar-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--sidebar-primary",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--sidebar-primary-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--sidebar-ring",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": true
+  },
+  {
+   "token": "--success",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--success-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--surface-white",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--warning",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "--warning-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "stockName": false
+  },
+  {
+   "token": "@keyframes highlight-fade-in",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes v2-shimmer",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes v2-soft-pulse",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes v2-page-enter",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "auth-serif",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "editorial-portal",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "font-editorial",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "glass",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "glass-dark",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "glass-premium",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "glow-gold",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "gradient-dark",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "gradient-gold",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "gradient-primary",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "gradient-surface",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "highlight-mark",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "highlight-mark--has-note",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "highlight-mode-active",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "mobile-scroll-momentum",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "mobile-tap-highlight-none",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "safe-area-inset",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "safe-area-pb",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "safe-area-pl",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "safe-area-pr",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "safe-area-pt",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "scrollbar-none",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "shadow-glow",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "v2-focus-ring",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "v2-glow-cta",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "v2-hover-lift",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "v2-page-enter",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "v2-press",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "v2-shimmer",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "v2-soft-pulse",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "v2-underline",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "with-mobile-nav-pb",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "font-sans",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "font-display",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "font-mono",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color success",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color warning",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color info",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color gold",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color navy",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color cyan",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color brand",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes fade-in",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes fade-out",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes slide-in-left",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes slide-in-right",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes scale-in",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes pulse-glow",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes glow-pulse-gold",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes shimmer",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes accordion-down",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes accordion-up",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "container",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@tailwindcss/typography",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  }
+ ]
+}

@@ -16,22 +16,22 @@ interface SortOption {
 }
 
 interface DocumentListToolbarProps {
-  selectAllChecked?: boolean;
-  onSelectAll?: (checked: boolean) => void;
-  selectLabel?: string;
-  sortOptions?: SortOption[];
-  sortValue?: string;
-  onSortChange?: (v: string) => void;
-  sortDirection?: "asc" | "desc";
-  onToggleSortDirection?: () => void;
-  pageSize?: number;
-  pageSizeOptions?: number[];
-  onPageSizeChange?: (v: number) => void;
-  totalCount?: number;
-  countLabel?: string;
-  onClearFilters?: () => void;
-  clearFiltersDisabled?: boolean;
-  extra?: ReactNode;
+  selectAllChecked?: boolean | undefined;
+  onSelectAll?: ((checked: boolean) => void) | undefined;
+  selectLabel?: string | undefined;
+  sortOptions?: SortOption[] | undefined;
+  sortValue?: string | undefined;
+  onSortChange?: ((v: string) => void) | undefined;
+  sortDirection?: "asc" | "desc" | undefined;
+  onToggleSortDirection?: (() => void) | undefined;
+  pageSize?: number | undefined;
+  pageSizeOptions?: number[] | undefined;
+  onPageSizeChange?: ((v: number) => void) | undefined;
+  totalCount?: number | undefined;
+  countLabel?: string | undefined;
+  onClearFilters?: (() => void) | undefined;
+  clearFiltersDisabled?: boolean | undefined;
+  extra?: ReactNode | undefined;
 }
 
 export function DocumentListToolbar({

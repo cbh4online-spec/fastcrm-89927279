@@ -1,3 +1,4 @@
+import { escapeIlikeTerm, sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -5,22 +6,22 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 
 export interface SegmentFilters {
-  tags_any?: string[];
-  tags_all?: string[];
-  tags_none?: string[];
-  temperature?: ("cold" | "warm" | "hot")[];
-  client_status?: string[];
-  score_min?: number | null;
-  score_max?: number | null;
-  has_email?: boolean | null;
-  has_phone?: boolean | null;
-  country?: string | null;
-  city?: string | null;
-  source?: string | null;
-  last_contact_days?: number | null; // contactado nos últimos N dias
-  inactive_days?: number | null;     // sem contacto há mais de N dias
-  created_within_days?: number | null;
-  search?: string | null; // procura no nome/email/empresa
+  tags_any?: string[] | undefined;
+  tags_all?: string[] | undefined;
+  tags_none?: string[] | undefined;
+  temperature?: ("cold" | "warm" | "hot")[] | undefined;
+  client_status?: string[] | undefined;
+  score_min?: number | null | undefined;
+  score_max?: number | null | undefined;
+  has_email?: boolean | null | undefined;
+  has_phone?: boolean | null | undefined;
+  country?: string | null | undefined;
+  city?: string | null | undefined;
+  source?: string | null | undefined;
+  last_contact_days?: number | null | undefined; // contactado nos últimos N dias
+  inactive_days?: number | null | undefined;     // sem contacto há mais de N dias
+  created_within_days?: number | null | undefined;
+  search?: string | null | undefined; // procura no nome/email/empresa
 }
 
 export interface WhatsAppSegment {
@@ -72,7 +73,7 @@ export function buildContactsQuery(workspaceId: string, filters: SegmentFilters)
   if (filters.has_email === true) q = q.not("email", "is", null);
   if (filters.has_email === false) q = q.is("email", null);
   if (filters.country) q = q.ilike("country", filters.country);
-  if (filters.city) q = q.ilike("city", `%${filters.city}%`);
+  if (filters.city) q = q.ilike("city", `%${escapeIlikeTerm(filters.city)}%`);
   if (filters.source) q = q.eq("source", filters.source);
 
   if (typeof filters.last_contact_days === "number") {
@@ -89,7 +90,7 @@ export function buildContactsQuery(workspaceId: string, filters: SegmentFilters)
   }
   if (filters.search) {
     const s = filters.search.replace(/[%,]/g, "");
-    q = q.or(`name.ilike.%${s}%,email.ilike.%${s}%,company.ilike.%${s}%`);
+    q = q.or(`name.ilike.%${sanitizeIlikeTerm(s)}%,email.ilike.%${sanitizeIlikeTerm(s)}%,company.ilike.%${sanitizeIlikeTerm(s)}%`);
   }
   return q;
 }
@@ -104,11 +105,11 @@ export function useSegmentPreview(filters: SegmentFilters | null) {
       const { data, count, error } = await q;
       if (error) throw error;
       // tags_none filter (post-fetch since arr-not-overlaps not available cleanly)
-      let rows = (data ?? []) as unknown as Array<Record<string, unknown> & { tags?: string[] }>;
+      let rows = (data ?? []) as unknown as Array<Record<string, unknown> & { tags?: string[] | undefined }>;
       if (filters!.tags_none?.length) {
         rows = rows.filter((r) => !(r.tags ?? []).some((t) => filters!.tags_none!.includes(t)));
       }
-      if (filters!.has_phone === false) rows = rows.filter((r) => !r.phone);
+      if (filters!.has_phone === false) rows = rows.filter((r) => !r["phone"]);
       return { rows, total: count ?? 0 };
     },
   });
@@ -141,7 +142,7 @@ export function useSaveSegment() {
   const { user } = useAuth();
   const { toast } = useToast();
   return useMutation({
-    mutationFn: async (input: { id?: string; name: string; description?: string; filters: SegmentFilters; cached_count?: number }) => {
+    mutationFn: async (input: { id?: string | undefined; name: string; description?: string | undefined; filters: SegmentFilters; cached_count?: number | undefined }) => {
       if (!currentWorkspace || !user) throw new Error("Sem workspace ou utilizador");
       const payload = {
         workspace_id: currentWorkspace.id,

@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -5,18 +6,18 @@ import type { SEOEntity, EntityType, EntityStatus, Intent } from "../types";
 import { toast } from "sonner";
 
 interface AdminFilters {
-  entityType?: EntityType | "all";
-  status?: EntityStatus | "all";
-  language?: string;
-  intent?: Intent | "all";
-  search?: string;
+  entityType?: EntityType | "all" | undefined;
+  status?: EntityStatus | "all" | undefined;
+  language?: string | undefined;
+  intent?: Intent | "all" | undefined;
+  search?: string | undefined;
 }
 
 interface PaginationOptions {
   page: number;
   pageSize: number;
-  sortBy?: string;
-  sortOrder?: "asc" | "desc";
+  sortBy?: string | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
 }
 
 export function useAdminSEOEntities(
@@ -53,7 +54,7 @@ export function useAdminSEOEntities(
         query = query.eq("intent", filters.intent);
       }
       if (filters.search) {
-        query = query.or(`title.ilike.%${filters.search}%,slug.ilike.%${filters.search}%`);
+        query = query.or(`title.ilike.%${sanitizeIlikeTerm(filters.search)}%,slug.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       }
 
       // Apply pagination and sorting
@@ -90,12 +91,12 @@ export function useUpdateEntityStatus() {
       const updates: Record<string, unknown> = { status };
       
       if (status === "published") {
-        updates.published_at = new Date().toISOString();
+        updates["published_at"] = new Date().toISOString();
       }
 
       const { error } = await supabase
         .from("seo_entities")
-        .update(updates)
+        .update(updates as never)
         .eq("id", entityId);
 
       if (error) throw error;
@@ -148,12 +149,12 @@ export function useBulkUpdateStatus() {
       const updates: Record<string, unknown> = { status };
       
       if (status === "published") {
-        updates.published_at = new Date().toISOString();
+        updates["published_at"] = new Date().toISOString();
       }
 
       const { error } = await supabase
         .from("seo_entities")
-        .update(updates)
+        .update(updates as never)
         .in("id", entityIds);
 
       if (error) throw error;
@@ -215,7 +216,7 @@ export function useSEOStats() {
       // Calculate stats
       const statusStats = statusCounts.reduce(
         (acc, item) => {
-          acc[item.status] = (acc[item.status] || 0) + 1;
+          acc[item.status!] = (acc[item.status!] || 0) + 1;
           return acc;
         },
         {} as Record<string, number>

@@ -94,7 +94,7 @@ export default function WhatsAppConsentPage() {
           const rows = results.data as Record<string, string>[];
           const phones = new Set<string>();
           for (const r of rows) {
-            const raw = r.phone || r.telefone || r.numero || r.número || Object.values(r)[0] || "";
+            const raw = r["phone"] || r["telefone"] || r["numero"] || r["número"] || Object.values(r)[0] || "";
             const e164 = toE164(String(raw).trim(), "PT");
             const cleaned = e164 ? e164.replace(/\D/g, "") : String(raw).replace(/\D/g, "");
             if (cleaned.length >= 9) phones.add(cleaned);
@@ -253,7 +253,7 @@ export default function WhatsAppConsentPage() {
   );
 }
 
-function KpiCard({ label, value, hint, icon }: { label: string; value: number; hint?: string; icon?: React.ReactNode }) {
+function KpiCard({ label, value, hint, icon }: { label: string; value: number; hint?: string | undefined; icon?: React.ReactNode | undefined }) {
   return (
     <Card>
       <CardContent className="p-4 space-y-1">

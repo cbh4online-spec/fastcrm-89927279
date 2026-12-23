@@ -3,9 +3,9 @@ import { Button } from "@/components/ui/button";
 import { ShoppingCart } from "lucide-react";
 
 interface PostPurchaseCrossSellProps {
-  products: { id: string; name: string; price: number; image_url?: string }[];
-  currency?: string;
-  onAddToCart?: (productId: string) => void;
+  products: { id: string; name: string; price: number; image_url?: string | undefined }[];
+  currency?: string | undefined;
+  onAddToCart?: ((productId: string) => void) | undefined;
 }
 
 export function PostPurchaseCrossSell({ products, currency = "EUR", onAddToCart }: PostPurchaseCrossSellProps) {

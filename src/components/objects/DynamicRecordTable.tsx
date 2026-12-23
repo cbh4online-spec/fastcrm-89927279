@@ -9,11 +9,11 @@ import { cn } from "@/lib/utils";
 interface Props {
   fields: CoreObjectField[];
   records: ObjectRecord[];
-  visibleFields?: string[] | null;
+  visibleFields?: string[] | null | undefined;
   onDeleteRecord: (id: string) => void;
-  onRecordClick?: (record: ObjectRecord) => void;
-  selectedIds?: Set<string>;
-  onSelectionChange?: (ids: Set<string>) => void;
+  onRecordClick?: ((record: ObjectRecord) => void) | undefined;
+  selectedIds?: Set<string> | undefined;
+  onSelectionChange?: ((ids: Set<string>) => void) | undefined;
 }
 
 export function DynamicRecordTable({ fields, records, visibleFields, onDeleteRecord, onRecordClick, selectedIds, onSelectionChange }: Props) {

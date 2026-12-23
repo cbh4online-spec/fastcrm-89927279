@@ -28,13 +28,13 @@ export interface TrialAlert {
 export interface ConsumeResult {
   success: boolean;
   can_use: boolean;
-  uses_consumed?: number;
-  uses_limit?: number;
-  uses_remaining?: number;
-  is_paid?: boolean;
-  alert?: TrialAlert;
-  error?: string;
-  show_upgrade_modal?: boolean;
+  uses_consumed?: number | undefined;
+  uses_limit?: number | undefined;
+  uses_remaining?: number | undefined;
+  is_paid?: boolean | undefined;
+  alert?: TrialAlert | undefined;
+  error?: string | undefined;
+  show_upgrade_modal?: boolean | undefined;
 }
 
 export function useModuleTrial(moduleId: string) {
@@ -84,21 +84,26 @@ export function useModuleTrial(moduleId: string) {
         p_workspace_id: currentWorkspace.id,
         p_module_id: moduleId,
         p_user_id: user?.id,
-      });
+      } as never);
 
       if (error) {
         console.error("Error starting trial:", error);
-        toast.error("Erro ao iniciar trial");
+        toast.error("Erro ao iniciar o teste");
         return false;
       }
 
-      const result = data as { success: boolean; already_active?: boolean; trial_uses_limit?: number };
+      const result = data as { success: boolean; already_active?: boolean | undefined; trial_uses_limit?: number | undefined; error?: string | undefined };
+      if (!result.success && result.error === "trial_used") {
+        toast.info("O teste deste módulo já foi usado. Conclua o pagamento para o continuar a usar.");
+        setShowUpgradeModal(true);
+        return false;
+      }
       
       if (result.success) {
         if (result.already_active) {
           toast.info("Este módulo já está ativo");
         } else {
-          toast.success(`Trial iniciado! Tens ${result.trial_uses_limit} utilizações gratuitas.`);
+          toast.success("Teste grátis de 7 dias iniciado.");
         }
         await fetchTrialStatus();
         return true;
@@ -131,7 +136,7 @@ export function useModuleTrial(moduleId: string) {
         p_action_key: actionKey,
         p_user_id: user?.id,
         p_metadata: metadata as Record<string, string>,
-      });
+      } as never);
 
       if (error) {
         console.error("Error consuming usage:", error);

@@ -14,9 +14,9 @@ describe("renting attribution", () => {
   it("counts the renting once, attributed to the end client", () => {
     const r = aggregateClientsWithRental(invoices, rentals);
     expect(r).toHaveLength(1);
-    expect(r[0].name).toBe("Franci Abreu Lobo");
-    expect(r[0].total).toBeCloseTo(2126.67);
-    expect(r[0].viaFinanciers).toEqual(["Liqui.do S.A"]);
+    expect(r[0]!.name).toBe("Franci Abreu Lobo");
+    expect(r[0]!.total).toBeCloseTo(2126.67);
+    expect(r[0]!.viaFinanciers).toEqual(["Liqui.do S.A"]);
   });
 
   it("ignores proformas even when sent", () => {

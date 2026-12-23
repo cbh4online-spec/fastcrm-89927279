@@ -75,7 +75,7 @@ export function SimulatorTab() {
         <CardHeader>
           <CardTitle className="text-base">Simulador de Conversa</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Teste a classificação, resumo e inteligência com mensagens de exemplo. Prefixe cada linha com <code className="bg-muted px-1 rounded text-xs">Cliente:</code> ou <code className="bg-muted px-1 rounded text-xs">Agente:</code>.
+            Teste a classificação, resumo e inteligência com mensagens de exemplo. Prefixe cada linha com <code className="bg-muted px-1 rounded-xs text-xs">Cliente:</code> ou <code className="bg-muted px-1 rounded-xs text-xs">Agente:</code>.
           </p>
         </CardHeader>
         <CardContent className="space-y-4">

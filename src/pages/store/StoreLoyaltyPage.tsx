@@ -1,9 +1,11 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreFooter } from "@/components/store/StoreFooter";
+import { StoreCookieConsent } from "@/components/store/StoreCookieConsent";
 import { StoreCartDrawer } from "@/components/store/StoreCartDrawer";
 import {
   useLoyaltyBalance,
@@ -60,7 +62,7 @@ export default function StoreLoyaltyPage() {
       </Helmet>
 
       <div className="min-h-screen bg-background">
-        <StoreHeader workspaceSlug={wsSlug} storeName={storeSettings?.store_name} logoUrl={storeSettings?.logo_url || undefined} />
+        <StoreHeader workspaceSlug={wsSlug} storeName={storeSettings?.store_name!} logoUrl={storeSettings?.logo_url || undefined} />
         <StoreCartDrawer workspaceSlug={wsSlug} />
 
         <div className="container mx-auto px-4 py-8 max-w-3xl">
@@ -96,7 +98,7 @@ export default function StoreLoyaltyPage() {
                       <div className="text-right">
                         <p className="text-sm text-muted-foreground">Equivale a</p>
                         <p className="text-2xl font-bold text-primary">
-                          {(balance * valuePerPoint).toFixed(2)}€
+                          {formatStorePrice(balance * valuePerPoint)}
                         </p>
                       </div>
                     </div>
@@ -113,7 +115,7 @@ export default function StoreLoyaltyPage() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <p className="text-sm text-muted-foreground">
-                      Troque os seus pontos por um cupão de desconto. Mínimo: <strong>{minRedeem} pontos</strong> ({(minRedeem * valuePerPoint).toFixed(2)}€).
+                      Troque os seus pontos por um cupão de desconto. Mínimo: <strong>{minRedeem} pontos</strong> ({formatStorePrice(minRedeem * valuePerPoint)}).
                     </p>
                     <div className="flex gap-2">
                       <div className="flex-1 space-y-1">
@@ -139,7 +141,7 @@ export default function StoreLoyaltyPage() {
                     </div>
                     {redeemAmount && parseInt(redeemAmount) > 0 && (
                       <p className="text-xs text-muted-foreground">
-                        Receberá um cupão de <strong>{(parseInt(redeemAmount) * valuePerPoint).toFixed(2)}€</strong>
+                        Receberá um cupão de <strong>{formatStorePrice(parseInt(redeemAmount) * valuePerPoint)}</strong>
                       </p>
                     )}
                     {!canRedeem && balance > 0 && (
@@ -178,7 +180,7 @@ export default function StoreLoyaltyPage() {
                             return (
                               <TableRow key={tx.id}>
                                 <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                                  {format(new Date(tx.created_at), "dd MMM yyyy", { locale: pt })}
+                                  {format(new Date(tx.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                                 </TableCell>
                                 <TableCell>
                                   <Badge variant="outline" className="gap-1 text-xs">
@@ -209,6 +211,7 @@ export default function StoreLoyaltyPage() {
         </div>
 
         <StoreFooter workspaceSlug={wsSlug} storeName={storeSettings?.store_name || "Loja"} footerText={storeSettings?.footer_text} />
+        <StoreCookieConsent storeSlug={wsSlug} />
       </div>
     </>
   );

@@ -8,7 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { formatFeatureName, formatTokenCount } from "@/types/ai-settings";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar,
@@ -119,11 +119,11 @@ export default function AIUsagePage() {
 
         {/* Budget Card */}
         {budgetPct !== null && (
-          <Card className={budgetPct > 90 ? "border-destructive/50" : budgetPct > 80 ? "border-yellow-500/50" : ""}>
+          <Card className={budgetPct! > 90 ? "border-destructive/50" : budgetPct! > 80 ? "border-yellow-500/50" : ""}>
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium">Orçamento Mensal</span>
-                <Badge variant={budgetPct > 90 ? "destructive" : budgetPct > 80 ? "secondary" : "outline"}>
+                <Badge variant={budgetPct! > 90 ? "destructive" : budgetPct! > 80 ? "secondary" : "outline"}>
                   {budgetPct}%
                 </Badge>
               </div>

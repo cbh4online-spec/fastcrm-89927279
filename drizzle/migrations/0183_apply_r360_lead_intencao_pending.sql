@@ -1,0 +1,1 @@
+-- Aplicar as migrações pendentes, incluindo 0182_r360_lead_intencao.sql, sem alterar o seu conteúdo.

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Separator } from "@/components/ui/separator";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -108,7 +108,7 @@ export default function SupplierPortalPage() {
   const updateEntry = (itemId: string, field: keyof QuoteEntry, value: string) => {
     setQuoteEntries(prev => ({
       ...prev,
-      [itemId]: { ...prev[itemId], [field]: value },
+      [itemId]: { ...prev[itemId]!, [field]: value },
     }));
   };
 
@@ -238,7 +238,7 @@ export default function SupplierPortalPage() {
                     <Badge variant="outline">Qtd: {item.qty} {item.unit || "un"}</Badge>
                   </div>
                   {item.spec_notes && (
-                    <p className="text-sm text-muted-foreground bg-muted/30 p-2 rounded">{item.spec_notes}</p>
+                    <p className="text-sm text-muted-foreground bg-muted/30 p-2 rounded-xs">{item.spec_notes}</p>
                   )}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <div>

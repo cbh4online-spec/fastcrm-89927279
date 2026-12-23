@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,7 +36,7 @@ export default function HRPositionsPage() {
   });
 
   const filtered = jobTitles?.filter((j) =>
-    j.name.toLowerCase().includes(search.toLowerCase())
+    j.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   const activeJobs = jobTitles?.filter((j) => j.is_active).length ?? 0;

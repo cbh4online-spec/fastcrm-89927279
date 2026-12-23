@@ -13,7 +13,7 @@ export interface CartRecommendationProduct {
   category: string | null;
   images: string[] | null;
   primary_image_index: number | null;
-  vat_rate?: number;
+  vat_rate?: number | undefined;
 }
 
 export interface CartKit {
@@ -28,7 +28,7 @@ interface Params {
   workspaceId: string | undefined;
   cartProductIds: string[];
   cartCategories: string[];
-  enabled?: boolean;
+  enabled?: boolean | undefined;
 }
 
 interface Settings {

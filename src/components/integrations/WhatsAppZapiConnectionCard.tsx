@@ -9,6 +9,7 @@ import {
   useWhatsAppZapiConnection,
   useDisconnectWhatsAppZapi,
   useStatusWhatsAppZapi,
+  useZapiInstanceSharedElsewhere,
   type ZapiStatus,
 } from "@/hooks/useWhatsAppZapiConnection";
 import { useWhatsAppConfigureWebhook } from "@/hooks/useWhatsAppOps";
@@ -17,13 +18,15 @@ import { useState } from "react";
 import { WhatsAppZapiQRDialog } from "@/components/settings/WhatsAppZapiQRDialog";
 import { WhatsAppTestSendDialog } from "@/components/settings/WhatsAppTestSendDialog";
 import { WhatsAppWebhookLogsDialog } from "@/components/settings/WhatsAppWebhookLogsDialog";
+import { WhatsAppGroupRoutingCard } from "@/components/integrations/WhatsAppGroupRoutingCard";
+import { WhatsAppNumberHealthPanel } from "@/components/whatsapp/WhatsAppNumberHealthPanel";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
 
 const STATUS_CONFIG: Record<ZapiStatus, {
   label: string;
   variant: "default" | "secondary" | "destructive" | "outline";
-  className?: string;
+  className?: string | undefined;
   icon: React.ReactNode;
 }> = {
   not_configured: { label: "Não configurado", variant: "secondary", icon: <WifiOff className="h-3 w-3 mr-1" /> },
@@ -42,6 +45,7 @@ export function WhatsAppZapiConnectionCard() {
   const { data: conn, isLoading } = useWhatsAppZapiConnection();
   const disconnect = useDisconnectWhatsAppZapi();
   const refreshStatus = useStatusWhatsAppZapi();
+  const { data: sharedElsewhere } = useZapiInstanceSharedElsewhere(conn?.instance_id);
   const configureWebhook = useWhatsAppConfigureWebhook();
   const { isSuperAdmin } = useWorkspace();
   const [showQR, setShowQR] = useState(false);
@@ -151,12 +155,17 @@ export function WhatsAppZapiConnectionCard() {
                 </div>
               )}
               {webhookLastError && (
-                <div className="text-xs text-destructive bg-destructive/5 p-2 rounded">
+                <div className="text-xs text-destructive bg-destructive/5 p-2 rounded-xs">
                   Último erro: {webhookLastError}
                 </div>
               )}
+              {sharedElsewhere && (
+                <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 p-2 rounded-xs">
+                  Este número está ligado também noutro workspace. As respostas vão para o workspace que escreveu por último ao contacto.
+                </div>
+              )}
               {conn?.last_error && status === "error" && (
-                <div className="text-xs text-destructive bg-destructive/5 p-2 rounded">
+                <div className="text-xs text-destructive bg-destructive/5 p-2 rounded-xs">
                   {conn.last_error}
                 </div>
               )}
@@ -251,6 +260,10 @@ export function WhatsAppZapiConnectionCard() {
           </div>
         </CardContent>
       </Card>
+
+      {conn?.instance_id && <WhatsAppNumberHealthPanel />}
+
+      <WhatsAppGroupRoutingCard instanceId={conn?.instance_id} />
 
       <WhatsAppZapiQRDialog open={showQR} onOpenChange={setShowQR} />
       <WhatsAppTestSendDialog open={showTestSend} onOpenChange={setShowTestSend} />

@@ -51,11 +51,11 @@ type FormValues = z.infer<typeof formSchema>;
 interface CreateSubscriptionDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  defaultContactId?: string;
-  defaultCompanyId?: string;
-  opportunityId?: string;
-  opportunityValue?: number;
-  onSuccess?: () => void;
+  defaultContactId?: string | undefined;
+  defaultCompanyId?: string | undefined;
+  opportunityId?: string | undefined;
+  opportunityValue?: number | undefined;
+  onSuccess?: (() => void) | undefined;
 }
 
 export function CreateSubscriptionDialog({
@@ -80,7 +80,7 @@ export function CreateSubscriptionDialog({
       frequency: "monthly",
       provider: "manual",
       start_date: new Date().toISOString().split("T")[0],
-    },
+    } as never,
   });
 
   const customerType = form.watch("customer_type");
@@ -121,10 +121,10 @@ export function CreateSubscriptionDialog({
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit as never)} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <FormField
-                control={form.control}
+                control={form.control as never}
                 name="customer_type"
                 render={({ field }) => (
                   <FormItem>
@@ -152,7 +152,7 @@ export function CreateSubscriptionDialog({
               />
 
               <FormField
-                control={form.control}
+                control={form.control as never}
                 name="customer_id"
                 render={({ field }) => (
                   <FormItem>
@@ -185,7 +185,7 @@ export function CreateSubscriptionDialog({
 
             <div className="grid grid-cols-2 gap-4">
               <FormField
-                control={form.control}
+                control={form.control as never}
                 name="mrr_amount"
                 render={({ field }) => (
                   <FormItem>
@@ -199,7 +199,7 @@ export function CreateSubscriptionDialog({
               />
 
               <FormField
-                control={form.control}
+                control={form.control as never}
                 name="frequency"
                 render={({ field }) => (
                   <FormItem>
@@ -226,7 +226,7 @@ export function CreateSubscriptionDialog({
 
             <div className="grid grid-cols-2 gap-4">
               <FormField
-                control={form.control}
+                control={form.control as never}
                 name="start_date"
                 render={({ field }) => (
                   <FormItem>
@@ -240,7 +240,7 @@ export function CreateSubscriptionDialog({
               />
 
               <FormField
-                control={form.control}
+                control={form.control as never}
                 name="provider"
                 render={({ field }) => (
                   <FormItem>

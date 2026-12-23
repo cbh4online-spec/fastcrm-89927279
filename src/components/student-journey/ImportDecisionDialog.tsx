@@ -25,7 +25,7 @@ interface Props {
 export function ImportDecisionDialog({ open, onOpenChange, workspaceId, cohortId, batch, row, preview, onSaved }: Props) {
   const okContacts = acceptableContacts(preview);
   const blocked = preview.contacts.filter((c) => !okContacts.includes(c));
-  const [contact, setContact] = useState<string>(preview.resolution?.contact ?? (okContacts.length === 1 ? okContacts[0].id : preview.contacts.length ? "" : "new"));
+  const [contact, setContact] = useState<string>(preview.resolution?.contact ?? (okContacts.length === 1 ? okContacts[0]!.id : preview.contacts.length ? "" : "new"));
   const [profile, setProfile] = useState<string>(preview.resolution?.profile ?? "");
   const [legacy, setLegacy] = useState<string>(preview.resolution?.legacy ?? "");
   const [reason, setReason] = useState("");
@@ -45,7 +45,7 @@ export function ImportDecisionDialog({ open, onOpenChange, workspaceId, cohortId
       _decision: { contact, profile, cohort_id: cohortId, legacy: needsLegacy ? legacy || null : null }, _reason: reason.trim(),
     });
     setBusy(false);
-    if (error) { toast.error(error.message.replace(/^Decisão recusada: /, "Recusado: ").replace(/(conflict:\w+|[a-z_]+_[a-z_]+)$/, (m) => reasonLabel(m))); return; }
+    if (error) { toast.error(error.message.replace(/^Decisão recusada: /, "Recusado: ").replace(/(conflict:\w+|[a-z_]+_[a-z_]+)$/, (m: any) => reasonLabel(m))); return; }
     toast.success("Decisão registada."); onSaved();
   }
 
@@ -90,7 +90,7 @@ export function ImportDecisionDialog({ open, onOpenChange, workspaceId, cohortId
               <RadioGroup value={legacy} onValueChange={setLegacy}>
                 {preview.legacy_enrollments.map((e) => (
                   <div key={e.id} className="flex items-center gap-2"><RadioGroupItem value={e.id} id={`l-${e.id}`} />
-                    <Label htmlFor={`l-${e.id}`} className="font-normal">Associar esta inscrição à edição (criada {new Date(e.created_at).toLocaleDateString("pt-PT")}, pedagógico: {e.pedagogic_status ?? "—"})</Label></div>
+                    <Label htmlFor={`l-${e.id}`} className="font-normal">Associar esta inscrição à edição (criada {new Date(e.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}, pedagógico: {e.pedagogic_status ?? "—"})</Label></div>
                 ))}
                 <div className="flex items-center gap-2"><RadioGroupItem value="separate" id="l-sep" /><Label htmlFor="l-sep" className="font-normal">É outra edição — criar inscrição separada</Label></div>
               </RadioGroup>

@@ -35,14 +35,14 @@ export function SellerVerificationForm({ sellerId }: Props) {
       approved: { icon: CheckCircle2, label: "Verificado", color: "text-green-500" },
       rejected: { icon: XCircle, label: "Rejeitado", color: "text-destructive" },
     };
-    const info = statusInfo[existing.status] || statusInfo.pending;
-    const Icon = info.icon;
+    const info = statusInfo[existing.status] || statusInfo["pending"];
+    const Icon = info!.icon;
     
     return (
       <Card>
         <CardContent className="py-6 text-center">
-          <Icon className={`h-8 w-8 mx-auto mb-2 ${info.color}`} />
-          <p className="font-medium">{info.label}</p>
+          <Icon className={`h-8 w-8 mx-auto mb-2 ${info!.color}`} />
+          <p className="font-medium">{info!.label}</p>
           {existing.status === "rejected" && existing.rejection_reason && (
             <p className="text-sm text-muted-foreground mt-2">Motivo: {existing.rejection_reason}</p>
           )}

@@ -73,8 +73,8 @@ function MetricCard({
 }: {
   label: string;
   value: string | number;
-  change?: number | null;
-  inverseColor?: boolean;
+  change?: number | null | undefined;
+  inverseColor?: boolean | undefined;
   icon: React.ElementType;
 }) {
   const isPositive = change != null ? (inverseColor ? change < 0 : change > 0) : null;
@@ -106,7 +106,7 @@ function MetricCard({
               </p>
             )}
           </div>
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
             <Icon className="w-5 h-5 text-primary" />
           </div>
         </div>
@@ -128,14 +128,14 @@ function PriorityAction({
 }) {
   return (
     <div className="flex items-start gap-3 py-3 border-b border-border/50 last:border-0">
-      <div className="w-6 h-6 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+      <div className="w-6 h-6 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
         {index}
       </div>
       <p className="flex-1 text-sm text-foreground leading-relaxed">{text}</p>
       <Button
         size="sm"
         variant="outline"
-        className="flex-shrink-0 h-7 px-2 text-xs gap-1"
+        className="shrink-0 h-7 px-2 text-xs gap-1"
         onClick={onCreateTask}
         disabled={isCreating}
       >
@@ -621,7 +621,7 @@ function DecisionHistorySection() {
                       {isConverted ? "Convertida" : "Ignorada"}{" "}
                       {formatDistanceToNow(new Date(d.created_at), { addSuffix: true, locale: pt })}
                       {" · "}
-                      {format(new Date(d.created_at), "d MMM yyyy", { locale: pt })}
+                      {format(new Date(d.created_at), "d MMM yyyy, HH:mm", { locale: pt })}
                     </p>
 
                     {/* Steps preview */}
@@ -935,7 +935,7 @@ export default function StrategyPage() {
                           <AccordionTrigger className="text-sm">
                             <div className="flex items-center gap-3 text-left">
                               <span className="font-medium">
-                                {format(new Date(brief.created_at), "dd MMM yyyy", { locale: pt })}
+                                {format(new Date(brief.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                               </span>
                               {brief.summary && (
                                 <span className="text-muted-foreground text-xs truncate max-w-[300px] hidden sm:block">

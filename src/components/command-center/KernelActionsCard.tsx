@@ -14,7 +14,7 @@ const STATUS_CONFIG: Record<string, { icon: React.ReactNode; label: string }> = 
   queued: { icon: <Clock className="h-3.5 w-3.5 text-muted-foreground" />, label: "Na fila" },
 };
 
-export function KernelActionsCard({ delay = 0 }: { delay?: number }) {
+export function KernelActionsCard({ delay = 0 }: { delay?: number | undefined }) {
   const { meaningfulRuns, successCount, todayRuns, isLoading } = useKernelActions();
 
   if (isLoading) {
@@ -76,7 +76,7 @@ export function KernelActionsCard({ delay = 0 }: { delay?: number }) {
       {meaningfulRuns.length > 0 ? (
         <div className="space-y-1.5">
           {meaningfulRuns.slice(0, 5).map((run) => {
-            const config = STATUS_CONFIG[run.status] ?? STATUS_CONFIG.queued;
+            const config = STATUS_CONFIG[run.status] ?? STATUS_CONFIG["queued"];
             return (
               <div
                 key={run.id}
@@ -85,7 +85,7 @@ export function KernelActionsCard({ delay = 0 }: { delay?: number }) {
                   run.status === "failed" && "border-l-2 border-l-destructive"
                 )}
               >
-                {config.icon}
+                {config!.icon}
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium text-foreground truncate">{run.action_key}</p>
                   {run.error && (

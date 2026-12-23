@@ -34,7 +34,7 @@ export interface KnowledgeBase {
   id: string;
   workspaceId: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   type: KnowledgeBaseType;
   isActive: boolean;
   allowedChannels: string[];
@@ -42,9 +42,9 @@ export interface KnowledgeBase {
   createdAt: string;
   updatedAt: string;
   // Computed
-  sourcesCount?: number;
-  entriesCount?: number;
-  validatedEntriesCount?: number;
+  sourcesCount?: number | undefined;
+  entriesCount?: number | undefined;
+  validatedEntriesCount?: number | undefined;
 }
 
 export interface KnowledgeSource {
@@ -52,14 +52,14 @@ export interface KnowledgeSource {
   knowledgeBaseId: string;
   workspaceId: string;
   sourceType: SourceType;
-  sourceUrl?: string;
-  sourceFilePath?: string;
-  originalContent?: string;
-  processedContent?: string;
-  extractedTopics?: string[];
+  sourceUrl?: string | undefined;
+  sourceFilePath?: string | undefined;
+  originalContent?: string | undefined;
+  processedContent?: string | undefined;
+  extractedTopics?: string[] | undefined;
   processingStatus: ProcessingStatus;
-  processingError?: string;
-  lastProcessedAt?: string;
+  processingError?: string | undefined;
+  lastProcessedAt?: string | undefined;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -68,25 +68,25 @@ export interface KnowledgeSource {
 export interface KnowledgeEntry {
   id: string;
   knowledgeBaseId: string;
-  sourceId?: string;
+  sourceId?: string | undefined;
   workspaceId: string;
   entryType: EntryType;
   title: string;
-  question?: string;
+  question?: string | undefined;
   content: string;
-  summary?: string;
-  keywords?: string[];
-  category?: string;
-  context?: KnowledgeContext;
-  visibility?: ContentVisibility;
-  responsibleId?: string;
-  internalNotes?: string;
+  summary?: string | undefined;
+  keywords?: string[] | undefined;
+  category?: string | undefined;
+  context?: KnowledgeContext | undefined;
+  visibility?: ContentVisibility | undefined;
+  responsibleId?: string | undefined;
+  internalNotes?: string | undefined;
   status: EntryStatus;
-  validatedBy?: string;
-  validatedAt?: string;
-  expiresAt?: string;
+  validatedBy?: string | undefined;
+  validatedAt?: string | undefined;
+  expiresAt?: string | undefined;
   usageCount: number;
-  lastUsedAt?: string;
+  lastUsedAt?: string | undefined;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -96,14 +96,14 @@ export interface AIPersona {
   id: string;
   workspaceId: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   personaType: PersonaType;
   toneOfVoice: ToneOfVoice;
   technicalDepth: TechnicalDepth;
   languageStyle: LanguageStyle;
-  systemPrompt?: string;
-  limitations?: string[];
-  knowledgeBaseIds?: string[];
+  systemPrompt?: string | undefined;
+  limitations?: string[] | undefined;
+  knowledgeBaseIds?: string[] | undefined;
   isActive: boolean;
   createdBy: string;
   createdAt: string;
@@ -113,33 +113,33 @@ export interface AIPersona {
 export interface KnowledgeUsageLog {
   id: string;
   workspaceId: string;
-  knowledgeBaseId?: string;
-  entryId?: string;
-  personaId?: string;
+  knowledgeBaseId?: string | undefined;
+  entryId?: string | undefined;
+  personaId?: string | undefined;
   context: string;
   query: string;
-  response?: string;
+  response?: string | undefined;
   responseSource: 'knowledge_base' | 'fallback' | 'human';
-  confidenceScore?: number;
-  wasHelpful?: boolean;
-  feedback?: string;
-  resultedInConversion?: boolean;
-  resultedInMeeting?: boolean;
-  responseTimeMs?: number;
+  confidenceScore?: number | undefined;
+  wasHelpful?: boolean | undefined;
+  feedback?: string | undefined;
+  resultedInConversion?: boolean | undefined;
+  resultedInMeeting?: boolean | undefined;
+  responseTimeMs?: number | undefined;
   createdAt: string;
 }
 
 export interface FAQSuggestion {
   id: string;
   workspaceId: string;
-  knowledgeBaseId?: string;
+  knowledgeBaseId?: string | undefined;
   question: string;
-  suggestedAnswer?: string;
+  suggestedAnswer?: string | undefined;
   frequency: number;
-  sourceQueries?: string[];
+  sourceQueries?: string[] | undefined;
   status: 'pending' | 'approved' | 'rejected';
-  reviewedBy?: string;
-  reviewedAt?: string;
+  reviewedBy?: string | undefined;
+  reviewedAt?: string | undefined;
   createdAt: string;
 }
 
@@ -164,7 +164,7 @@ export interface AIResponse {
   confidence: number;
   sourceEntries: string[];
   needsHumanReview: boolean;
-  suggestedActions?: string[];
+  suggestedActions?: string[] | undefined;
 }
 
 export const KNOWLEDGE_BASE_TYPES: Record<KnowledgeBaseType, { label: string; icon: string; description: string }> = {

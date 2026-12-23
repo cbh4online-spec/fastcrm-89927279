@@ -14,8 +14,8 @@ import QRCode from "react-qr-code";
 interface ShareListingButtonProps {
   url: string;
   title: string;
-  description?: string;
-  className?: string;
+  description?: string | undefined;
+  className?: string | undefined;
 }
 
 export function ShareListingButton({ url, title, description, className }: ShareListingButtonProps) {

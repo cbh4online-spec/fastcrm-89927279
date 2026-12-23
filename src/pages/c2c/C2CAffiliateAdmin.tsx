@@ -237,7 +237,7 @@ export default function C2CAffiliateAdmin() {
                   <TableBody>
                     {payouts.map((p: any) => (
                       <TableRow key={p.id}>
-                        <TableCell className="text-sm">{new Date(p.created_at).toLocaleDateString("pt-PT")}</TableCell>
+                        <TableCell className="text-sm">{new Date(p.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</TableCell>
                         <TableCell className="text-xs">{p.user_id?.substring(0, 8)}...</TableCell>
                         <TableCell><Badge variant="outline">{p.payout_type}</Badge></TableCell>
                         <TableCell className="font-bold">{p.amount?.toFixed(2)}€</TableCell>

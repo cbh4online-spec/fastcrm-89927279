@@ -77,7 +77,7 @@ export function ContextVersionsTab({ blockId }: Props) {
                       <span className="text-destructive line-through truncate max-w-[150px]">
                         {formatValue(d.old)}
                       </span>
-                      <ArrowRight className="h-3 w-3 text-muted-foreground flex-shrink-0 mt-0.5" />
+                      <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0 mt-0.5" />
                       <span className="text-green-500 truncate max-w-[150px]">
                         {formatValue(d.new)}
                       </span>
@@ -91,7 +91,7 @@ export function ContextVersionsTab({ blockId }: Props) {
 
                 {/* Rich text diff */}
                 {prevVersion && v.snapshot_rich_text !== prevVersion.snapshot_rich_text && (
-                  <div className="text-xs mt-2 p-2 rounded bg-muted/20">
+                  <div className="text-xs mt-2 p-2 rounded-xs bg-muted/20">
                     <span className="font-medium text-foreground">Resumo</span> alterado
                   </div>
                 )}

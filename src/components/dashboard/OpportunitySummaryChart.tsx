@@ -19,7 +19,7 @@ import {
 } from "recharts";
 
 interface OpportunitySummaryChartProps {
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function OpportunitySummaryChart({ isLoading = false }: OpportunitySummaryChartProps) {
@@ -75,7 +75,7 @@ export function OpportunitySummaryChart({ isLoading = false }: OpportunitySummar
 
   if (loading) {
     return (
-      <Card className="border shadow-sm">
+      <Card className="border shadow-xs">
         <CardHeader className="pb-3 px-5 pt-5">
           <Skeleton className="h-5 w-40" />
         </CardHeader>
@@ -87,7 +87,7 @@ export function OpportunitySummaryChart({ isLoading = false }: OpportunitySummar
   }
 
   return (
-    <Card className="border shadow-sm">
+    <Card className="border shadow-xs">
       <CardHeader className="pb-2 px-5 pt-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">

@@ -34,11 +34,11 @@ export function useAddFunnelProduct() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { funnel_id: string; product_id: string; position?: string; order_index?: number }) => {
+    mutationFn: async (input: { funnel_id: string; product_id: string; position?: string | undefined; order_index?: number | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data, error } = await supabase
         .from("funnel_products")
-        .insert({ ...input, workspace_id: currentWorkspace.id })
+        .insert({ ...input, workspace_id: currentWorkspace.id } as never)
         .select()
         .single();
       if (error) throw error;

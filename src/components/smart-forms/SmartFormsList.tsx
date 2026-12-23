@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from 'react';
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import { useSmartForms, useDeleteSmartForm } from '@/hooks/useSmartForms';
@@ -55,9 +56,9 @@ interface SmartFormsListProps {
   onCreateNew: () => void;
   onEdit: (form: SmartForm) => void;
   onViewSubmissions: (form: SmartForm) => void;
-  onViewAnalytics?: (form: SmartForm) => void;
-  onViewPartials?: (form: SmartForm) => void;
-  onViewABTest?: (form: SmartForm) => void;
+  onViewAnalytics?: ((form: SmartForm) => void) | undefined;
+  onViewPartials?: ((form: SmartForm) => void) | undefined;
+  onViewABTest?: ((form: SmartForm) => void) | undefined;
 }
 
 const FORM_TYPE_ICONS: Record<FormType, React.ElementType> = {
@@ -89,8 +90,8 @@ export function SmartFormsList({ onCreateNew, onEdit, onViewSubmissions, onViewA
   const [embedForm, setEmbedForm] = useState<SmartForm | null>(null);
 
   const filteredForms = forms?.filter(form => 
-    form.name.toLowerCase().includes(search.toLowerCase()) ||
-    form.description?.toLowerCase().includes(search.toLowerCase())
+    form.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+    form.description?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   ) || [];
 
   const handleCopyLink = (form: SmartForm) => {

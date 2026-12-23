@@ -30,7 +30,7 @@ class Builder {
     const match = (r: Row) => this.filters.every((fn) => fn(r));
     db.log.push(`${this.table}.${this.op}`);
     if (this.op === "insert") {
-      const rows = (Array.isArray(this.payload) ? this.payload : [this.payload]).map((r: Row) => ({ id: r.id ?? `gen-${++seq}`, outcome: null, ...r }));
+      const rows: Row[] = (Array.isArray(this.payload) ? this.payload : [this.payload]).map((r: Row): Row => ({ id: r.id ?? `gen-${++seq}`, outcome: null, ...r }));
       const u = UNIQUE[this.table];
       for (const r of rows) if (u && t.some((x) => u.every((k) => x[k] === r[k]))) return { data: null, error: { code: "23505", message: "duplicate key" } };
       t.push(...rows); return this.shape(rows);

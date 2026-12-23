@@ -39,7 +39,7 @@ export function useAccountBriefBatchOps() {
 
   const startBatch = useMutation({
     mutationFn: async ({ batchType, accountIds, payload }: {
-      batchType: string; accountIds: string[]; payload?: Record<string, unknown>;
+      batchType: string; accountIds: string[]; payload?: Record<string, unknown> | undefined;
     }) => {
       if (!workspaceId || !user?.id) throw new Error("No workspace/user");
       const { data: run, error: runErr } = await supabase

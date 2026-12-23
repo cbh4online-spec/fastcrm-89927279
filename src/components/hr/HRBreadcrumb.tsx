@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { ChevronRight } from "lucide-react";
 
 const HR_ROUTE_LABELS: Record<string, string> = {
@@ -28,7 +28,7 @@ export function HRBreadcrumb() {
 
   // Build crumbs: Dashboard > People Operations > [current page]
   // For nested routes like /dashboard/hr/recruitment/jobs, show intermediate
-  const crumbs: { label: string; href?: string }[] = [
+  const crumbs: { label: string; href?: string | undefined }[] = [
     { label: "Dashboard", href: "/dashboard" },
     { label: "People Operations", href: "/dashboard/hr" },
   ];

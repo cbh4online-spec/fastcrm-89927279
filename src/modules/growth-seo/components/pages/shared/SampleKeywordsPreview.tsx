@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,18 +9,18 @@ import { useTracking } from '../../../hooks/useTracking';
 interface SampleKeyword {
   keyword: string;
   type: 'long-tail' | 'question' | 'commercial' | 'informational';
-  volume?: number;
-  difficulty?: 'low' | 'medium' | 'high';
+  volume?: number | undefined;
+  difficulty?: 'low' | 'medium' | 'high' | undefined;
 }
 
 interface SampleKeywordsPreviewProps {
   seedKeyword: string;
-  keywords?: SampleKeyword[];
-  visibleCount?: number;
-  totalCount?: number;
+  keywords?: SampleKeyword[] | undefined;
+  visibleCount?: number | undefined;
+  totalCount?: number | undefined;
   pageType: string;
-  entitySlug?: string;
-  className?: string;
+  entitySlug?: string | undefined;
+  className?: string | undefined;
 }
 
 const typeConfig = {
@@ -139,7 +139,7 @@ export function SampleKeywordsPreview({
 
         {/* Blurred/Locked Keywords */}
         <div className="relative">
-          <div className="space-y-2 blur-sm pointer-events-none select-none">
+          <div className="space-y-2 blur-xs pointer-events-none select-none">
             {[1, 2, 3].map((i) => (
               <div 
                 key={i}

@@ -7,17 +7,20 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Send } from "lucide-react";
 import { WhatsAppMessageDialog } from "./WhatsAppMessageDialog";
 import { normalizeWhatsAppNumber, type WhatsAppCallEntityType } from "@/hooks/useWhatsAppCall";
+import type { LeadMessageVars, MessageSuggestion } from "@/lib/leads/firstContactMessages";
 
 interface Props {
-  phone?: string | null;
+  phone?: string | null | undefined;
   entityType: WhatsAppCallEntityType;
   entityId: string;
-  entityName?: string | null;
-  companyName?: string | null;
-  variant?: "default" | "outline" | "ghost" | "secondary";
-  size?: "default" | "sm" | "icon";
-  label?: string;
-  className?: string;
+  entityName?: string | null | undefined;
+  companyName?: string | null | undefined;
+  variant?: "default" | "outline" | "ghost" | "secondary" | undefined;
+  size?: "default" | "sm" | "icon" | undefined;
+  label?: string | undefined;
+  className?: string | undefined;
+  suggestions?: MessageSuggestion[] | undefined;
+  templateVars?: Partial<LeadMessageVars> | undefined;
 }
 
 export function WhatsAppMessageButton({
@@ -30,6 +33,8 @@ export function WhatsAppMessageButton({
   size = "sm",
   label = "Enviar WhatsApp",
   className,
+  suggestions,
+  templateVars,
 }: Props) {
   const [open, setOpen] = useState(false);
   const valid = !!normalizeWhatsAppNumber(phone);
@@ -68,6 +73,8 @@ export function WhatsAppMessageButton({
           entityId={entityId}
           entityName={entityName}
           companyName={companyName}
+          suggestions={suggestions}
+          templateVars={templateVars}
         />
       )}
     </>

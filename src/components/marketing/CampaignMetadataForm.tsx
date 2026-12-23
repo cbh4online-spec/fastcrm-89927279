@@ -17,6 +17,8 @@ import { SendModeSelector } from './SendModeSelector';
 import { AbTestPanel } from './AbTestPanel';
 import { Separator } from '@/components/ui/separator';
 import { AISubjectLineGenerator } from './AISubjectLineGenerator';
+import { CampaignScheduleField, type ScheduleChoice } from './CampaignScheduleField';
+import { checkSchedule } from '@/lib/marketing/campaignSchedule';
 import { AudienceEstimator } from './AudienceEstimator';
 
 interface CampaignMetadataFormProps {
@@ -24,18 +26,19 @@ interface CampaignMetadataFormProps {
   onSubmit: (data: {
     name: string;
     subject: string;
-    previewText?: string;
+    previewText?: string | undefined;
     fromName: string;
-    replyTo?: string;
-    segmentId?: string;
-    sendMode?: string;
-    batchSize?: number;
-    batchIntervalMinutes?: number;
+    replyTo?: string | undefined;
+    segmentId?: string | undefined;
+    sendMode?: string | undefined;
+    batchSize?: number | undefined;
+    batchIntervalMinutes?: number | undefined;
+    scheduledAt?: string | undefined;
   }) => void;
   onBack: () => void;
   onCancel: () => void;
   isLoading: boolean;
-  campaignId?: string;
+  campaignId?: string | undefined;
 }
 
 export function CampaignMetadataForm({
@@ -62,10 +65,15 @@ export function CampaignMetadataForm({
   const [batchSize, setBatchSize] = useState(100);
   const [batchIntervalMinutes, setBatchIntervalMinutes] = useState(60);
   const [showPreview, setShowPreview] = useState(false);
+  const [scheduleChoice, setScheduleChoice] = useState<ScheduleChoice>('draft');
+  const [scheduleValue, setScheduleValue] = useState('');
+  const scheduleCheck = scheduleChoice === 'scheduled' ? checkSchedule(scheduleValue) : null;
+  const scheduleOk = scheduleChoice === 'draft' || Boolean(scheduleCheck?.ok);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.subject || !formData.fromName) return;
+    if (!scheduleOk) return;
     
     onSubmit({
       name: formData.name,
@@ -77,10 +85,11 @@ export function CampaignMetadataForm({
       sendMode,
       batchSize,
       batchIntervalMinutes,
+      scheduledAt: scheduleCheck?.ok ? scheduleCheck.iso : undefined,
     });
   };
 
-  const isValid = formData.name && formData.subject && formData.fromName;
+  const isValid = formData.name && formData.subject && formData.fromName && scheduleOk;
 
   // Estimate recipient count from selected segment
   const selectedSegment = segments.find(s => s.id === formData.segmentId);
@@ -215,6 +224,15 @@ export function CampaignMetadataForm({
               onBatchIntervalChange={setBatchIntervalMinutes}
             />
 
+            {/* Agendamento */}
+            <CampaignScheduleField
+              choice={scheduleChoice}
+              value={scheduleValue}
+              onChoiceChange={setScheduleChoice}
+              onValueChange={setScheduleValue}
+              idPrefix="new-campaign-schedule"
+            />
+
             {/* A/B Test - only show if campaign already exists and has enough recipients */}
             {campaignId && estimatedRecipients >= 100 && (
               <AbTestPanel
@@ -240,7 +258,7 @@ export function CampaignMetadataForm({
                 className="flex-1 gap-2"
               >
                 <Send className="h-4 w-4" />
-                {isLoading ? 'A criar...' : 'Criar Campanha'}
+                {isLoading ? 'A criar...' : scheduleChoice === 'scheduled' ? 'Agendar Campanha' : 'Criar Campanha'}
               </Button>
             </div>
           </form>
@@ -258,7 +276,7 @@ export function CampaignMetadataForm({
             <ScrollArea className="flex-1">
               <div className="p-4">
                 <div
-                  className="bg-white rounded-lg shadow-sm overflow-hidden"
+                  className="bg-white rounded-lg shadow-xs overflow-hidden"
                   style={{ minHeight: '400px' }}
                 >
                   {html ? (

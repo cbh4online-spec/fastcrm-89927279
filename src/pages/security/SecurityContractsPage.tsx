@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecurityContracts } from "@/hooks/security/useSecurityContracts";
@@ -6,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { FileText, Plus, Search, CheckCircle, Clock, AlertTriangle, Euro } from "lucide-react";
 import { useState } from "react";
 import { format } from "date-fns";
@@ -34,7 +35,7 @@ export default function SecurityContractsPage() {
     const sys = c.security_systems as any;
     const site = sys?.security_installation_sites as any;
     return [c.contract_type, site?.site_name, c.contract_status]
-      .filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase());
+      .filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search));
   });
 
   // KPIs

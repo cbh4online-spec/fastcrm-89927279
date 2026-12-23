@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -117,9 +118,9 @@ export default function FastClubApplicationsPage() {
     return applications.filter((app) => {
       const matchesSearch =
         !searchQuery ||
-        app.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        app.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        app.email.toLowerCase().includes(searchQuery.toLowerCase());
+        app.full_name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) ||
+        app.company.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery)) ||
+        app.email.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(searchQuery));
 
       const matchesTier = tierFilter === "all" || app.candidate_tier === tierFilter;
       const matchesStatus = statusFilter === "all" || app.status === statusFilter;
@@ -242,8 +243,8 @@ export default function FastClubApplicationsPage() {
                 </TableHeader>
                 <TableBody>
                   {filtered.map((app) => {
-                    const statusConf = STATUS_CONFIG[app.status] || STATUS_CONFIG.pending;
-                    const StatusIcon = statusConf.icon;
+                    const statusConf = STATUS_CONFIG[app.status] || STATUS_CONFIG["pending"];
+                    const StatusIcon = statusConf!.icon;
 
                     return (
                       <TableRow key={app.id}>
@@ -278,14 +279,14 @@ export default function FastClubApplicationsPage() {
                         <TableCell>
                           <Badge
                             variant="outline"
-                            className={`text-xs gap-1 ${statusConf.color}`}
+                            className={`text-xs gap-1 ${statusConf!.color}`}
                           >
                             <StatusIcon className="h-3 w-3" />
-                            {statusConf.label}
+                            {statusConf!.label}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground">
-                          {format(new Date(app.created_at), "dd MMM yyyy", { locale: pt })}
+                          {format(new Date(app.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                         </TableCell>
                         <TableCell>
                           <DropdownMenu>

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Trash2, Minus, Plus, ShoppingCart } from "lucide-react";
 import { formatMoneyEur } from "@/lib/money";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useEffect } from "react";
 import { FreeShippingBar } from "@/components/partner/FreeShippingBar";
 import { CouponInput } from "@/components/partner/CouponInput";
@@ -67,7 +67,7 @@ export default function PartnerCartPage() {
                 <Card key={itemKey}>
                   <CardContent className="p-4 flex items-center gap-4">
                     {item.image_url && (
-                      <img src={item.image_url} alt={item.product_name} className="w-16 h-16 rounded object-cover bg-muted" />
+                      <img src={item.image_url} alt={item.product_name} className="w-16 h-16 rounded-xs object-cover bg-muted" />
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-sm truncate">{item.product_name}</p>

@@ -27,14 +27,14 @@ import { toast } from "sonner";
 
 interface ConversationAutopilotState {
   is_paused: boolean;
-  paused_reason?: string;
-  paused_at?: string;
-  messages_sent?: number;
+  paused_reason?: string | undefined;
+  paused_at?: string | undefined;
+  messages_sent?: number | undefined;
 }
 
 interface ConversationAutopilotToggleProps {
   conversationId: string;
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 export function ConversationAutopilotToggle({ conversationId, compact = false }: ConversationAutopilotToggleProps) {
@@ -59,13 +59,13 @@ export function ConversationAutopilotToggle({ conversationId, compact = false }:
 
         if (session?.variables) {
           const variables = session.variables as Record<string, unknown>;
-          const autopilotState = variables.autopilot_state as Record<string, unknown> | undefined;
+          const autopilotState = variables["autopilot_state"] as Record<string, unknown> | undefined;
           if (autopilotState) {
             setConversationState({
-              is_paused: autopilotState.is_paused as boolean ?? false,
-              paused_reason: autopilotState.paused_reason as string,
-              paused_at: autopilotState.paused_at as string,
-              messages_sent: autopilotState.messages_sent as number ?? 0,
+              is_paused: autopilotState["is_paused"] as boolean ?? false,
+              paused_reason: autopilotState["paused_reason"] as string,
+              paused_at: autopilotState["paused_at"] as string,
+              messages_sent: autopilotState["messages_sent"] as number ?? 0,
             });
           } else {
             setConversationState({ is_paused: false, messages_sent: 0 });

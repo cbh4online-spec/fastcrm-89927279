@@ -122,12 +122,12 @@ export function PeriodSummary({ goals }: PeriodSummaryProps) {
           const currentValue = goal.current_value || 0;
           const targetValue = goal.target_value || 0;
           
-          grouped[unit].current += currentValue;
-          grouped[unit].target += targetValue;
-          grouped[unit].count += 1;
+          grouped[unit]!.current += currentValue;
+          grouped[unit]!.target += targetValue;
+          grouped[unit]!.count += 1;
           
           if (targetValue > 0 && currentValue >= targetValue) {
-            grouped[unit].completedCount += 1;
+            grouped[unit]!.completedCount += 1;
             completed += 1;
           }
           
@@ -140,12 +140,12 @@ export function PeriodSummary({ goals }: PeriodSummaryProps) {
           const currentValue = goal.current_value || 0;
           const targetValue = goal.target_value || 0;
           
-          grouped[unit].current += currentValue;
-          grouped[unit].target += targetValue;
-          grouped[unit].count += 1;
+          grouped[unit]!.current += currentValue;
+          grouped[unit]!.target += targetValue;
+          grouped[unit]!.count += 1;
           
           if (targetValue > 0 && currentValue >= targetValue) {
-            grouped[unit].completedCount += 1;
+            grouped[unit]!.completedCount += 1;
             completed += 1;
           }
           
@@ -245,7 +245,7 @@ export function PeriodSummary({ goals }: PeriodSummaryProps) {
                     </p>
                   </div>
                   {isComplete && (
-                    <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
                   )}
                 </div>
               );

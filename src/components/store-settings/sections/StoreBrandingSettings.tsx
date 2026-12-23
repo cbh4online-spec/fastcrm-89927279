@@ -44,7 +44,7 @@ export function StoreBrandingSettings({
         <div className="space-y-3">
           <Label className="text-base font-semibold">Logotipo</Label>
           <div className="flex items-start gap-4">
-            <div className="w-24 h-24 rounded-lg border-2 border-dashed border-border flex items-center justify-center overflow-hidden bg-muted/50 flex-shrink-0">
+            <div className="w-24 h-24 rounded-lg border-2 border-dashed border-border flex items-center justify-center overflow-hidden bg-muted/50 shrink-0">
               {form.logo_url ? (
                 <img src={form.logo_url} alt="Logo" className="w-full h-full object-contain" />
               ) : (
@@ -173,7 +173,7 @@ export function StoreBrandingSettings({
                   type="color"
                   value={form.primary_color}
                   onChange={(e) => setForm((p: any) => ({ ...p, primary_color: e.target.value }))}
-                  className="h-10 w-12 rounded border cursor-pointer"
+                  className="h-10 w-12 rounded-xs border cursor-pointer"
                 />
                 <Input
                   value={form.primary_color}
@@ -189,7 +189,7 @@ export function StoreBrandingSettings({
                   type="color"
                   value={form.accent_color}
                   onChange={(e) => setForm((p: any) => ({ ...p, accent_color: e.target.value }))}
-                  className="h-10 w-12 rounded border cursor-pointer"
+                  className="h-10 w-12 rounded-xs border cursor-pointer"
                 />
                 <Input
                   value={form.accent_color}

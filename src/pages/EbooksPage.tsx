@@ -7,7 +7,7 @@ import { TemplatePickerStep } from "@/components/ebooks/templates/TemplatePicker
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { BookOpen, Sparkles, LayoutGrid, FileText, ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useCreateEbook } from "@/hooks/useEbooks";
 import type { EbookTemplate } from "@/types/ebook-templates";
 import { toast } from "sonner";

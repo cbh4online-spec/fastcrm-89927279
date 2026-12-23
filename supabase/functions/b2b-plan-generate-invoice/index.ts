@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import Stripe from "npm:stripe@18.5.0";
+import { authorizeInternal, denyResponse } from "../_shared/authz.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -8,6 +9,10 @@ const corsHeaders = {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+
+  // Cria faturas reais no Stripe: só é chamada por jobs internos (service role).
+  const authz = authorizeInternal(req);
+  if (!authz.ok) return denyResponse(authz, corsHeaders);
 
   try {
     const { runId } = await req.json();

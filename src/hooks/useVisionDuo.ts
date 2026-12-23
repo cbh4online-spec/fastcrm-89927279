@@ -117,8 +117,8 @@ export function useSendDuoNotification() {
       visionId: string;
       type: string;
       title: string;
-      message?: string;
-      metadata?: Record<string, unknown>;
+      message?: string | undefined;
+      metadata?: Record<string, unknown> | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke("vision-duo-invite", {
         body: { action: "notify_duo", ...payload },

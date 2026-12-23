@@ -12,9 +12,9 @@ interface CreateFinancialProfileInput {
   income_type: "employment" | "self_employed" | "business" | "rental" | "pension" | "other";
   income_stability: "stable" | "variable" | "seasonal";
   monthly_expenses: number;
-  existing_credits?: ExistingCredit[];
-  assets?: Asset[];
-  notes?: string;
+  existing_credits?: ExistingCredit[] | undefined;
+  assets?: Asset[] | undefined;
+  notes?: string | undefined;
 }
 
 interface UpdateFinancialProfileInput extends Partial<CreateFinancialProfileInput> {

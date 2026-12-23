@@ -45,9 +45,9 @@ export function ChallengeDetailSheet({ challenge, open, onOpenChange, onEdit }: 
 
   if (!challenge) return null;
 
-  const tc = typeConfig[challenge.challenge_type] || typeConfig.revenue_sprint;
-  const sc = statusConfig[challenge.status] || statusConfig.active;
-  const TypeIcon = tc.icon;
+  const tc = typeConfig[challenge.challenge_type] || typeConfig["revenue_sprint"];
+  const sc = statusConfig[challenge.status] || statusConfig["active"];
+  const TypeIcon = tc!.icon;
 
   const daysTotal = Math.ceil((new Date(challenge.end_date).getTime() - new Date(challenge.start_date).getTime()) / 86400000);
   const daysLeft = Math.max(0, Math.ceil((new Date(challenge.end_date).getTime() - Date.now()) / 86400000));
@@ -99,12 +99,12 @@ export function ChallengeDetailSheet({ challenge, open, onOpenChange, onEdit }: 
       <SheetContent className="w-full sm:max-w-md overflow-y-auto">
         <SheetHeader className="pb-4">
           <div className="flex items-center gap-3">
-            <div className={cn("p-2.5 rounded-xl", tc.color)}>
+            <div className={cn("p-2.5 rounded-xl", tc!.color)}>
               <TypeIcon className="h-5 w-5" />
             </div>
             <div className="flex-1 min-w-0">
               <SheetTitle className="text-lg truncate">{challenge.challenge_name}</SheetTitle>
-              <Badge variant="outline" className={cn("mt-1", sc.color)}>{sc.label}</Badge>
+              <Badge variant="outline" className={cn("mt-1", sc!.color)}>{sc!.label}</Badge>
             </div>
           </div>
         </SheetHeader>

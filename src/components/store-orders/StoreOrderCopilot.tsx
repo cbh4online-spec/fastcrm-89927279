@@ -33,16 +33,16 @@ export function StoreOrderCopilot({ order }: { order: Record<string, unknown> })
 
     try {
       const context = {
-        order_number: order.order_number,
-        status: order.status,
-        customer_name: order.customer_name,
-        customer_email: order.customer_email,
-        total: order.total,
-        items: order.items,
-        created_at: order.created_at,
-        paid_at: order.paid_at,
-        shipped_at: order.shipped_at,
-        notes: order.notes,
+        order_number: order["order_number"],
+        status: order["status"],
+        customer_name: order["customer_name"],
+        customer_email: order["customer_email"],
+        total: order["total"],
+        items: order["items"],
+        created_at: order["created_at"],
+        paid_at: order["paid_at"],
+        shipped_at: order["shipped_at"],
+        notes: order["notes"],
       };
 
       const { data, error } = await supabase.functions.invoke("ai-copilot", {

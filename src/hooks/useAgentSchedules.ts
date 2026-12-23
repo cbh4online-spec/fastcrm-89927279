@@ -74,22 +74,22 @@ export function useAgentSchedules() {
     mutationFn: async ({ id, ...updates }: Partial<AgentSchedule> & { id: string }) => {
       const dbUpdates: Record<string, unknown> = {};
       
-      if (updates.name !== undefined) dbUpdates.name = updates.name;
-      if (updates.description !== undefined) dbUpdates.description = updates.description;
-      if (updates.agentType !== undefined) dbUpdates.agent_type = updates.agentType;
-      if (updates.entityFilter !== undefined) dbUpdates.entity_filter = updates.entityFilter;
+      if (updates.name !== undefined) dbUpdates["name"] = updates.name;
+      if (updates.description !== undefined) dbUpdates["description"] = updates.description;
+      if (updates.agentType !== undefined) dbUpdates["agent_type"] = updates.agentType;
+      if (updates.entityFilter !== undefined) dbUpdates["entity_filter"] = updates.entityFilter;
       if (updates.cronExpression !== undefined) {
-        dbUpdates.cron_expression = updates.cronExpression;
-        dbUpdates.next_run_at = calculateNextRun(updates.cronExpression);
+        dbUpdates["cron_expression"] = updates.cronExpression;
+        dbUpdates["next_run_at"] = calculateNextRun(updates.cronExpression);
       }
-      if (updates.timezone !== undefined) dbUpdates.timezone = updates.timezone;
-      if (updates.maxEntitiesPerRun !== undefined) dbUpdates.max_entities_per_run = updates.maxEntitiesPerRun;
-      if (updates.priority !== undefined) dbUpdates.priority = updates.priority;
-      if (updates.isEnabled !== undefined) dbUpdates.is_enabled = updates.isEnabled;
+      if (updates.timezone !== undefined) dbUpdates["timezone"] = updates.timezone;
+      if (updates.maxEntitiesPerRun !== undefined) dbUpdates["max_entities_per_run"] = updates.maxEntitiesPerRun;
+      if (updates.priority !== undefined) dbUpdates["priority"] = updates.priority;
+      if (updates.isEnabled !== undefined) dbUpdates["is_enabled"] = updates.isEnabled;
 
       const { data, error } = await supabase
         .from('ai_agent_schedules')
-        .update(dbUpdates)
+        .update(dbUpdates as never)
         .eq('id', id)
         .select()
         .single();
@@ -139,13 +139,13 @@ export function useAgentSchedules() {
           .single();
         
         if (schedule) {
-          updates.next_run_at = calculateNextRun(schedule.cron_expression);
+          updates["next_run_at"] = calculateNextRun(schedule.cron_expression);
         }
       }
 
       const { data, error } = await supabase
         .from('ai_agent_schedules')
-        .update(updates)
+        .update(updates as never)
         .eq('id', id)
         .select()
         .single();
@@ -184,21 +184,21 @@ export function useAgentSchedules() {
 // Transform database row to typed object
 function transformSchedule(row: Record<string, unknown>): AgentSchedule {
   return {
-    id: row.id as string,
-    workspaceId: row.workspace_id as string,
-    name: row.name as string,
-    description: row.description as string | null,
-    agentType: row.agent_type as string,
-    entityFilter: (row.entity_filter as Record<string, unknown>) || {},
-    cronExpression: row.cron_expression as string,
-    timezone: row.timezone as string,
-    lastRunAt: row.last_run_at as string | null,
-    nextRunAt: row.next_run_at as string | null,
-    maxEntitiesPerRun: row.max_entities_per_run as number,
-    priority: row.priority as number,
-    isEnabled: row.is_enabled as boolean,
-    createdAt: row.created_at as string,
-    createdBy: row.created_by as string | null,
+    id: row["id"] as string,
+    workspaceId: row["workspace_id"] as string,
+    name: row["name"] as string,
+    description: row["description"] as string | null,
+    agentType: row["agent_type"] as string,
+    entityFilter: (row["entity_filter"] as Record<string, unknown>) || {},
+    cronExpression: row["cron_expression"] as string,
+    timezone: row["timezone"] as string,
+    lastRunAt: row["last_run_at"] as string | null,
+    nextRunAt: row["next_run_at"] as string | null,
+    maxEntitiesPerRun: row["max_entities_per_run"] as number,
+    priority: row["priority"] as number,
+    isEnabled: row["is_enabled"] as boolean,
+    createdAt: row["created_at"] as string,
+    createdBy: row["created_by"] as string | null,
   };
 }
 
@@ -210,7 +210,7 @@ function calculateNextRun(cronExpression: string): string {
   if (parts.length === 5) {
     const [minute, hour] = parts;
     if (minute !== "*" && hour !== "*") {
-      next.setHours(parseInt(hour), parseInt(minute), 0, 0);
+      next.setHours(parseInt(hour!), parseInt(minute!), 0, 0);
       if (next <= new Date()) {
         next.setDate(next.getDate() + 1);
       }

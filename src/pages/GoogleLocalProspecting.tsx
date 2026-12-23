@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQueryClient } from "@tanstack/react-query";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
@@ -54,27 +54,27 @@ interface GooglePlaceResult {
   rating: number;
   reviews_count: number;
   address: string;
-  phone?: string;
-  website?: string;
+  phone?: string | undefined;
+  website?: string | undefined;
   category: string;
-  hours?: string;
-  description?: string;
-  services?: string[];
-  thumbnail?: string;
-  _identity?: ProspectingIdentityCheck;
-  _previouslyFound?: boolean;
+  hours?: string | undefined;
+  description?: string | undefined;
+  services?: string[] | undefined;
+  thumbnail?: string | undefined;
+  _identity?: ProspectingIdentityCheck | undefined;
+  _previouslyFound?: boolean | undefined;
 }
 interface GooglePlaceApiItem {
-  place_id?: string;
-  name?: string;
-  rating?: number;
-  reviewCount?: number;
-  address?: string;
-  phone?: string;
-  website?: string;
-  businessType?: string;
-  openingHours?: string;
-  thumbnail?: string;
+  place_id?: string | undefined;
+  name?: string | undefined;
+  rating?: number | undefined;
+  reviewCount?: number | undefined;
+  address?: string | undefined;
+  phone?: string | undefined;
+  website?: string | undefined;
+  businessType?: string | undefined;
+  openingHours?: string | undefined;
+  thumbnail?: string | undefined;
 }
 
 // Category to search query mapping for Google Maps
@@ -793,7 +793,7 @@ export default function GoogleLocalProspecting() {
       // Add category terms to query for better results
       if (category !== "all" && searchQuery.trim()) {
         const categoryTerm = CATEGORY_SEARCH_TERMS[category];
-        if (categoryTerm && !query.toLowerCase().includes(categoryTerm.split(" ")[0])) {
+        if (categoryTerm && !query.toLowerCase().includes(categoryTerm.split(" ")[0]!)) {
           query = `${query} ${categoryTerm}`;
         }
       }
@@ -938,7 +938,7 @@ export default function GoogleLocalProspecting() {
       try {
         // Extract city from address (last part before postal code or last comma segment)
         const addressParts = result.address?.split(",").map(s => s.trim()) || [];
-        const city = addressParts.length >= 2 ? addressParts[addressParts.length - 1].replace(/\d{4}-\d{3}/, "").trim() || addressParts[addressParts.length - 2] : "";
+        const city = addressParts.length >= 2 ? addressParts[addressParts.length - 1]!.replace(/\d{4}-\d{3}/, "").trim() || addressParts[addressParts.length - 2] : "";
         
         // Build notes with rating, reviews, hours
         const notesParts: string[] = [];
@@ -1380,7 +1380,7 @@ export default function GoogleLocalProspecting() {
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-sm truncate">{lead.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {new Date(lead.created_at).toLocaleDateString('pt-PT')}
+                        {new Date(lead.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                       </p>
                     </div>
                     <Badge variant="secondary" className="text-[10px] shrink-0 rounded-full">

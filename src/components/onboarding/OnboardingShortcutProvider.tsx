@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { useModuleOnboarding, type PresentationTier } from "@/hooks/useModuleOnboarding";
 import { ModulePresentationViewer } from "./ModulePresentationViewer";

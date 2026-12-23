@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils';
 
 interface BatchDispatchPanelProps {
   workspaceId: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function BatchDispatchPanel({ workspaceId, className }: BatchDispatchPanelProps) {
@@ -156,19 +156,19 @@ export function BatchDispatchPanel({ workspaceId, className }: BatchDispatchPane
           <CardContent>
             {/* Summary Stats */}
             <div className="grid grid-cols-4 gap-2 mb-4">
-              <div className="text-center p-2 bg-muted rounded">
+              <div className="text-center p-2 bg-muted rounded-xs">
                 <p className="text-lg font-bold text-green-600">{lastResult.tasksDispatched}</p>
                 <p className="text-xs text-muted-foreground">Iniciadas</p>
               </div>
-              <div className="text-center p-2 bg-muted rounded">
+              <div className="text-center p-2 bg-muted rounded-xs">
                 <p className="text-lg font-bold text-yellow-600">{lastResult.tasksQueued}</p>
                 <p className="text-xs text-muted-foreground">Em Fila</p>
               </div>
-              <div className="text-center p-2 bg-muted rounded">
+              <div className="text-center p-2 bg-muted rounded-xs">
                 <p className="text-lg font-bold text-destructive">{lastResult.tasksFailed}</p>
                 <p className="text-xs text-muted-foreground">Falharam</p>
               </div>
-              <div className="text-center p-2 bg-muted rounded">
+              <div className="text-center p-2 bg-muted rounded-xs">
                 <p className="text-lg font-bold text-muted-foreground">{lastResult.tasksSkipped}</p>
                 <p className="text-xs text-muted-foreground">Ignoradas</p>
               </div>
@@ -195,7 +195,7 @@ export function BatchDispatchPanel({ workspaceId, className }: BatchDispatchPane
                   {lastResult.results.slice(0, 20).map((task, idx) => (
                     <div
                       key={task.taskId || idx}
-                      className="flex items-center justify-between p-2 bg-muted/50 rounded text-sm"
+                      className="flex items-center justify-between p-2 bg-muted/50 rounded-xs text-sm"
                     >
                       <div className="flex items-center gap-2">
                         {getStatusIcon(task.status)}
@@ -227,7 +227,7 @@ export function BatchDispatchPanel({ workspaceId, className }: BatchDispatchPane
                 <p className="text-sm font-medium text-destructive mb-2">Erros:</p>
                 <div className="space-y-1">
                   {lastResult.errors.slice(0, 5).map((error, idx) => (
-                    <div key={idx} className="text-xs text-destructive bg-destructive/10 p-2 rounded">
+                    <div key={idx} className="text-xs text-destructive bg-destructive/10 p-2 rounded-xs">
                       {error.taskId.slice(0, 8)}: {error.reason}
                     </div>
                   ))}

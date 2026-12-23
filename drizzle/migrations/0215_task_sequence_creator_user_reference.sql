@@ -1,0 +1,2 @@
+ALTER TABLE public.task_sequences DROP CONSTRAINT IF EXISTS task_sequences_created_by_fkey;
+ALTER TABLE public.task_sequences ADD CONSTRAINT task_sequences_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.profiles(user_id) ON DELETE SET NULL;

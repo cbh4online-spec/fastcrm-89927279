@@ -5,12 +5,12 @@ import { BillingAssistantDrawer } from "./BillingAssistantDrawer";
 import { cn } from "@/lib/utils";
 
 interface BillingAssistantButtonProps {
-  opportunityId?: string;
-  subscriptionId?: string;
-  variant?: "default" | "ghost" | "outline";
-  size?: "default" | "sm" | "lg" | "icon";
-  className?: string;
-  showLabel?: boolean;
+  opportunityId?: string | undefined;
+  subscriptionId?: string | undefined;
+  variant?: "default" | "ghost" | "outline" | undefined;
+  size?: "default" | "sm" | "lg" | "icon" | undefined;
+  className?: string | undefined;
+  showLabel?: boolean | undefined;
 }
 
 export function BillingAssistantButton({

@@ -222,7 +222,7 @@ export function CreditProposalsList() {
                         )}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
-                        {format(new Date(proposal.created_at), "dd MMM yyyy", { locale: pt })}
+                        {format(new Date(proposal.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
                       </TableCell>
                       <TableCell>
                         <DropdownMenu>

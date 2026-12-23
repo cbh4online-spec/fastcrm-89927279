@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase as _supabase } from "@/integrations/supabase/client";
 const supabase = _supabase as any;
@@ -47,15 +48,15 @@ export type C2CSortBy = "recent" | "price_asc" | "price_desc" | "popular" | "rec
 export type C2CDeliveryMode = "shipping" | "in_person" | "both";
 
 export interface C2CListingFilters {
-  category?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  condition?: string;
-  location?: string;
-  search?: string;
-  status?: string;
-  sortBy?: C2CSortBy;
-  deliveryMode?: C2CDeliveryMode;
+  category?: string | undefined;
+  minPrice?: number | undefined;
+  maxPrice?: number | undefined;
+  condition?: string | undefined;
+  location?: string | undefined;
+  search?: string | undefined;
+  status?: string | undefined;
+  sortBy?: C2CSortBy | undefined;
+  deliveryMode?: C2CDeliveryMode | undefined;
 }
 
 export interface C2CSavedSearch {
@@ -104,7 +105,7 @@ export function useC2CListings(workspaceId: string | undefined, filters?: C2CLis
       if (filters?.minPrice) query = query.gte("price", filters.minPrice);
       if (filters?.maxPrice) query = query.lte("price", filters.maxPrice);
       if (filters?.condition) query = query.eq("condition", filters.condition);
-      if (filters?.search) query = query.or(`title.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
+      if (filters?.search) query = query.or(`title.ilike.%${sanitizeIlikeTerm(filters.search)}%,description.ilike.%${sanitizeIlikeTerm(filters.search)}%`);
       if (filters?.deliveryMode) query = query.eq("delivery_mode", filters.deliveryMode);
 
       // Sorting
@@ -256,7 +257,7 @@ export function useCreateC2CListing(workspaceId: string | undefined) {
 export function useUpdateC2CListing() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, _oldPrice, ...updates }: Partial<C2CListing> & { id: string; _oldPrice?: number }) => {
+    mutationFn: async ({ id, _oldPrice, ...updates }: Partial<C2CListing> & { id: string; _oldPrice?: number | undefined }) => {
       const { data, error } = await supabase
         .from("c2c_listings")
         .update(updates)
@@ -294,7 +295,7 @@ export function useC2CFavorites(workspaceId: string | undefined) {
         .eq("workspace_id", workspaceId)
         .eq("user_id", user.id);
       if (error) throw error;
-      return data.map(f => f.listing_id);
+      return data.map((f: any) => f.listing_id);
     },
     enabled: !!workspaceId && !!user,
   });
@@ -341,7 +342,7 @@ export function useC2CSellerReviews(sellerId: string | undefined) {
         .eq("seller_id", sellerId)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      const avg = data.length > 0 ? data.reduce((s, r) => s + r.rating, 0) / data.length : 0;
+      const avg = data.length > 0 ? data.reduce((s: any, r: any) => s + r.rating, 0) / data.length : 0;
       return { reviews: data, average: Math.round(avg * 10) / 10, count: data.length };
     },
     enabled: !!sellerId,
@@ -351,7 +352,7 @@ export function useC2CSellerReviews(sellerId: string | undefined) {
 export function useCreateC2CReport(workspaceId: string | undefined) {
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async ({ listingId, reason, details }: { listingId: string; reason: string; details?: string }) => {
+    mutationFn: async ({ listingId, reason, details }: { listingId: string; reason: string; details?: string | undefined }) => {
       if (!workspaceId || !user) throw new Error("Sem sessão");
       const { error } = await supabase.from("c2c_reports").insert({
         workspace_id: workspaceId,

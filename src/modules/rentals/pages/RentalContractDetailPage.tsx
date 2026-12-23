@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Receipt, Wrench, Pencil, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";

@@ -1,3 +1,4 @@
+import { escapeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -12,8 +13,8 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   conversationId: string;
-  contactId?: string | null;
-  contactPhone?: string | null;
+  contactId?: string | null | undefined;
+  contactPhone?: string | null | undefined;
 }
 
 interface ProductRow {
@@ -52,7 +53,7 @@ export function SendProductFromConversationDialog({
         .order("updated_at", { ascending: false })
         .limit(30);
       if (search.trim().length > 1) {
-        q = q.ilike("name", `%${search}%`);
+        q = q.ilike("name", `%${escapeIlikeTerm(search)}%`);
       }
       const { data, error } = await q;
       if (error) throw error;
@@ -121,9 +122,9 @@ export function SendProductFromConversationDialog({
                   className="w-full text-left px-3 py-2 hover:bg-muted/40 transition flex items-center gap-3"
                 >
                   {p.images?.[0] ? (
-                    <img src={p.images[0]} alt="" className="h-10 w-10 rounded object-cover shrink-0" />
+                    <img src={p.images[0]} alt="" className="h-10 w-10 rounded-xs object-cover shrink-0" />
                   ) : (
-                    <div className="h-10 w-10 rounded bg-muted flex items-center justify-center shrink-0">
+                    <div className="h-10 w-10 rounded-xs bg-muted flex items-center justify-center shrink-0">
                       <Package className="h-4 w-4 text-muted-foreground" />
                     </div>
                   )}

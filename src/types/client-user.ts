@@ -25,47 +25,47 @@ export interface ClientUser {
     id: string;
     name: string;
     email: string | null;
-  };
+  } | undefined;
   company?: {
     id: string;
     name: string;
-  };
+  } | undefined;
 }
 
 export interface AddressData {
-  street?: string;
-  city?: string;
-  postal_code?: string;
-  country?: string;
-  additional_info?: string;
+  street?: string | undefined;
+  city?: string | undefined;
+  postal_code?: string | undefined;
+  country?: string | undefined;
+  additional_info?: string | undefined;
 }
 
 export interface CreateClientUserData {
   workspace_id: string;
   name: string;
   email: string;
-  phone?: string;
-  tax_id?: string;
-  billing_address?: AddressData;
-  shipping_address?: AddressData;
-  credit_limit?: number;
-  payment_terms?: string;
-  contact_id?: string;
-  company_id?: string;
-  notes?: string;
+  phone?: string | undefined;
+  tax_id?: string | undefined;
+  billing_address?: AddressData | undefined;
+  shipping_address?: AddressData | undefined;
+  credit_limit?: number | undefined;
+  payment_terms?: string | undefined;
+  contact_id?: string | undefined;
+  company_id?: string | undefined;
+  notes?: string | undefined;
 }
 
 export interface UpdateClientUserData {
-  name?: string;
-  email?: string | null;
-  phone?: string;
-  tax_id?: string;
-  billing_address?: AddressData;
-  shipping_address?: AddressData;
-  credit_limit?: number;
-  payment_terms?: string;
-  status?: ClientUserStatus;
-  notes?: string;
+  name?: string | undefined;
+  email?: string | null | undefined;
+  phone?: string | undefined;
+  tax_id?: string | undefined;
+  billing_address?: AddressData | undefined;
+  shipping_address?: AddressData | undefined;
+  credit_limit?: number | undefined;
+  payment_terms?: string | undefined;
+  status?: ClientUserStatus | undefined;
+  notes?: string | undefined;
 }
 
 // Status display helpers

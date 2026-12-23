@@ -1,7 +1,7 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useMemo, useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { useRFQs } from "@/hooks/useRFQ";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -96,7 +96,7 @@ export default function RFQsPage() {
               <SelectContent className="bg-popover z-50">
                 <SelectItem value="all">{t("allStatuses")}</SelectItem>
                 {STATUS_KEYS.map((key) => (
-                  <SelectItem key={key} value={key}>{t(`status${key.charAt(0).toUpperCase()}${key.slice(1).replace(/_./g, m => m[1].toUpperCase())}` as any, key)}</SelectItem>
+                  <SelectItem key={key} value={key}>{t(`status${key.charAt(0).toUpperCase()}${key.slice(1).replace(/_./g, m => m[1]!.toUpperCase())}` as any, key)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -146,7 +146,7 @@ export default function RFQsPage() {
                             </span>
                           ) : "—"}
                         </TableCell>
-                        <TableCell>{format(new Date(rfq.created_at), "dd/MM/yyyy")}</TableCell>
+                        <TableCell>{format(new Date(rfq.created_at), "dd/MM/yyyy HH:mm")}</TableCell>
                         <TableCell>
                           <Button size="sm" variant="outline">{t("view")}</Button>
                         </TableCell>

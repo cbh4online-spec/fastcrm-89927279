@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useState, useCallback, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -63,7 +64,7 @@ export function useKBHelp() {
 
       if (searchQuery.trim().length > 1) {
         query = query.or(
-          `title.ilike.%${searchQuery.trim()}%,summary.ilike.%${searchQuery.trim()}%`
+          `title.ilike.%${sanitizeIlikeTerm(searchQuery.trim())}%,summary.ilike.%${sanitizeIlikeTerm(searchQuery.trim())}%`
         );
       } else {
         query = query.order("sort_order").order("view_count", { ascending: false });

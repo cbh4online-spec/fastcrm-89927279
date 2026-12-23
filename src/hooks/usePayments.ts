@@ -19,20 +19,20 @@ export interface Payment {
 export interface CreatePaymentInput {
   opportunity_id: string;
   amount: number;
-  currency?: string;
-  stripe_payment_id?: string;
-  status?: PaymentStatus;
+  currency?: string | undefined;
+  stripe_payment_id?: string | undefined;
+  status?: PaymentStatus | undefined;
 }
 
 export interface UpdatePaymentInput {
   id: string;
-  stripe_payment_id?: string;
-  status?: PaymentStatus;
+  stripe_payment_id?: string | undefined;
+  status?: PaymentStatus | undefined;
 }
 
 export function usePayments(filters?: { 
-  opportunity_id?: string;
-  status?: PaymentStatus;
+  opportunity_id?: string | undefined;
+  status?: PaymentStatus | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
@@ -166,7 +166,7 @@ export function useUpdatePayment() {
 
       const { data, error } = await workspaceClient
         .from("payments")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();

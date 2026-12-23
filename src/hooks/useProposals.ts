@@ -98,16 +98,16 @@ export function useUpdateProposalTemplate() {
   return useMutation({
     mutationFn: async ({ id, ...input }: Partial<CreateProposalTemplateInput> & { id: string }) => {
       const updateData: Record<string, unknown> = {};
-      if (input.name !== undefined) updateData.name = input.name;
-      if (input.description !== undefined) updateData.description = input.description;
-      if (input.content_blocks !== undefined) updateData.content_blocks = input.content_blocks;
-      if (input.styles !== undefined) updateData.styles = input.styles;
-      if (input.cta_text !== undefined) updateData.cta_text = input.cta_text;
-      if (input.cta_color !== undefined) updateData.cta_color = input.cta_color;
+      if (input.name !== undefined) updateData["name"] = input.name;
+      if (input.description !== undefined) updateData["description"] = input.description;
+      if (input.content_blocks !== undefined) updateData["content_blocks"] = input.content_blocks;
+      if (input.styles !== undefined) updateData["styles"] = input.styles;
+      if (input.cta_text !== undefined) updateData["cta_text"] = input.cta_text;
+      if (input.cta_color !== undefined) updateData["cta_color"] = input.cta_color;
 
       const { data, error } = await supabase
         .from("proposal_templates")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();
@@ -173,6 +173,7 @@ export function useProposals(opportunityId?: string) {
           ),
           contact:contacts(id, name, email, tax_id, address),
           company:companies(id, name, email, tax_id, address),
+          lead:leads!proposals_lead_id_fkey(id, name, email),
           assigned_to_profile:profiles!proposals_assigned_to_fkey(
             id, full_name, email, avatar_url
           )
@@ -318,7 +319,7 @@ export function useUpdateProposal() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ id, createVersion, ...input }: UpdateProposalInput & { id: string; createVersion?: boolean }) => {
+    mutationFn: async ({ id, createVersion, ...input }: UpdateProposalInput & { id: string; createVersion?: boolean | undefined }) => {
       // Get current status before update to detect status change
       const { data: currentProposal } = await supabase
         .from("proposals")
@@ -327,31 +328,31 @@ export function useUpdateProposal() {
         .single();
 
       const updateData: Record<string, unknown> = {};
-      if (input.title !== undefined) updateData.title = input.title;
-      if (input.content_blocks !== undefined) updateData.content_blocks = input.content_blocks;
-      if (input.variables !== undefined) updateData.variables = input.variables;
-      if (input.styles !== undefined) updateData.styles = input.styles;
-      if (input.cta_text !== undefined) updateData.cta_text = input.cta_text;
-      if (input.cta_color !== undefined) updateData.cta_color = input.cta_color;
-      if (input.price !== undefined) updateData.price = input.price;
-      if (input.currency !== undefined) updateData.currency = input.currency;
-      if (input.expires_at !== undefined) updateData.expires_at = input.expires_at;
-      if (input.status !== undefined) updateData.status = input.status;
+      if (input.title !== undefined) updateData["title"] = input.title;
+      if (input.content_blocks !== undefined) updateData["content_blocks"] = input.content_blocks;
+      if (input.variables !== undefined) updateData["variables"] = input.variables;
+      if (input.styles !== undefined) updateData["styles"] = input.styles;
+      if (input.cta_text !== undefined) updateData["cta_text"] = input.cta_text;
+      if (input.cta_color !== undefined) updateData["cta_color"] = input.cta_color;
+      if (input.price !== undefined) updateData["price"] = input.price;
+      if (input.currency !== undefined) updateData["currency"] = input.currency;
+      if (input.expires_at !== undefined) updateData["expires_at"] = input.expires_at;
+      if (input.status !== undefined) updateData["status"] = input.status;
       // Client fields
-      if (input.contact_id !== undefined) updateData.contact_id = input.contact_id;
-      if (input.company_id !== undefined) updateData.company_id = input.company_id;
+      if (input.contact_id !== undefined) updateData["contact_id"] = input.contact_id;
+      if (input.company_id !== undefined) updateData["company_id"] = input.company_id;
       // Conditions fields
-      if (input.payment_conditions !== undefined) updateData.payment_conditions = input.payment_conditions;
-      if (input.validity_days !== undefined) updateData.validity_days = input.validity_days;
-      if (input.notes !== undefined) updateData.notes = input.notes;
-      if (input.billing_address !== undefined) updateData.billing_address = input.billing_address;
-      if (input.billing_nif !== undefined) updateData.billing_nif = input.billing_nif;
+      if (input.payment_conditions !== undefined) updateData["payment_conditions"] = input.payment_conditions;
+      if (input.validity_days !== undefined) updateData["validity_days"] = input.validity_days;
+      if (input.notes !== undefined) updateData["notes"] = input.notes;
+      if (input.billing_address !== undefined) updateData["billing_address"] = input.billing_address;
+      if (input.billing_nif !== undefined) updateData["billing_nif"] = input.billing_nif;
       // Account manager
-      if (input.assigned_to !== undefined) updateData.assigned_to = input.assigned_to;
+      if (input.assigned_to !== undefined) updateData["assigned_to"] = input.assigned_to;
 
       const { data, error } = await supabase
         .from("proposals")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select(`
           *,
@@ -564,13 +565,15 @@ export interface ProposalItem {
     id: string;
     name: string;
     base_price: number | null;
+    tax_included?: boolean | null | undefined;
+    tax_rate_estimate_pct?: number | null | undefined;
     direct_cost: number | null;
     operational_cost: number | null;
     images: string[] | null;
     primary_image_index: number | null;
-    status?: string | null;
-    sku?: string | null;
-  } | null;
+    status?: string | null | undefined;
+    sku?: string | null | undefined;
+  } | null | undefined;
 }
 
 export function useProposalItems(proposalId: string | undefined) {
@@ -583,7 +586,7 @@ export function useProposalItems(proposalId: string | undefined) {
         .from("proposal_items")
         .select(`
           *,
-          product:products(id, name, base_price, direct_cost, operational_cost, images, primary_image_index, status, sku)
+          product:products(id, name, base_price, tax_included, tax_rate_estimate_pct, direct_cost, operational_cost, images, primary_image_index, status, sku)
         `)
         .eq("proposal_id", proposalId)
         .order("position", { ascending: true });
@@ -606,16 +609,16 @@ export function useUpdateProposalItems() {
     }: { 
       proposalId: string; 
       items: Array<{
-        id?: string;
-        product_id?: string | null;
+        id?: string | undefined;
+        product_id?: string | null | undefined;
         name: string;
-        description?: string | null;
+        description?: string | null | undefined;
         quantity: number;
         unit_price: number;
         position: number;
-        is_enabled?: boolean;
-        cost_snapshot?: number | null;
-        operational_cost_snapshot?: number | null;
+        is_enabled?: boolean | undefined;
+        cost_snapshot?: number | null | undefined;
+        operational_cost_snapshot?: number | null | undefined;
       }>;
     }) => {
       if (!currentWorkspace?.id) throw new Error("No workspace selected");
@@ -856,12 +859,12 @@ export function useQuickStatusChange() {
       
       // Set accepted_at when marking as accepted
       if (status === "accepted") {
-        updateData.accepted_at = new Date().toISOString();
+        updateData["accepted_at"] = new Date().toISOString();
       }
 
       const { data, error } = await supabase
         .from("proposals")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();

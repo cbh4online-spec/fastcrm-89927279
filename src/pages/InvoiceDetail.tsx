@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useInvoice, useInvoiceItems, useMarkInvoicePaid, useSendInvoice, useForceInvoiceStatus, type InvoiceStatus } from "@/hooks/useInvoices";
@@ -172,7 +172,7 @@ export default function InvoiceDetail() {
 
   // Algumas faturas importadas têm a moeda escrita como "Euro" (inválida) — normalizar para não quebrar a página.
   const currencyCode = normalizeCurrencyCode(invoice.currency);
-  const status = statusConfig[invoice.status] || statusConfig.draft;
+  const status = statusConfig[invoice.status] || statusConfig["draft"];
   const canRegisterPayment = invoice.status === "sent" || invoice.status === "overdue" || invoice.status === "partially_paid";
   const remaining = Math.max(0, invoice.total - (invoice.amount_paid || 0));
 
@@ -188,10 +188,10 @@ export default function InvoiceDetail() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 md:gap-3">
                 <h1 className="break-all text-lg font-bold md:text-2xl">Fatura #{invoice.invoice_number}</h1>
-                <Badge variant={status.variant}>{status.label}</Badge>
+                <Badge variant={status!.variant}>{status!.label}</Badge>
               </div>
               <p className="text-sm text-muted-foreground">
-                Criada em {format(new Date(invoice.created_at), "d 'de' MMMM 'de' yyyy", { locale: pt })}
+                Criada em {format(new Date(invoice.created_at), "d 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: pt })}
               </p>
             </div>
           </div>

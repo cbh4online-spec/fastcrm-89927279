@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from 'cmdk';
 import { getFilteredActions, executeAction, type Action, type ActionContext } from '@/lib/actionRegistry';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { Zap, Navigation, Plus, RefreshCw, BarChart3, Bot, Shield } from 'lucide-react';
 
@@ -18,7 +18,7 @@ const groupIcons: Record<string, typeof Zap> = {
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  activeBlockId?: string;
+  activeBlockId?: string | undefined;
 }
 
 export function ActionCommandPalette({ open, onOpenChange, activeBlockId }: Props) {

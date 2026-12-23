@@ -106,17 +106,17 @@ export function useUpdateSellerDetails() {
     mutationFn: async ({ sellerId, updates }: {
       sellerId: string;
       updates: {
-        commission_rate?: number;
-        is_verified?: boolean;
-        iban?: string;
-        bank_name?: string;
-        account_holder?: string;
-        status?: "pending" | "approved" | "rejected" | "suspended";
+        commission_rate?: number | undefined;
+        is_verified?: boolean | undefined;
+        iban?: string | undefined;
+        bank_name?: string | undefined;
+        account_holder?: string | undefined;
+        status?: "pending" | "approved" | "rejected" | "suspended" | undefined;
       };
     }) => {
       const { error } = await supabase
         .from("c2c_sellers")
-        .update(updates)
+        .update(updates as never)
         .eq("id", sellerId);
       if (error) throw error;
     },
@@ -136,11 +136,11 @@ export function useBulkUpdateSellers() {
   return useMutation({
     mutationFn: async ({ sellerIds, updates }: {
       sellerIds: string[];
-      updates: { status?: "pending" | "approved" | "rejected" | "suspended" };
+      updates: { status?: "pending" | "approved" | "rejected" | "suspended" | undefined };
     }) => {
       const { error } = await supabase
         .from("c2c_sellers")
-        .update(updates)
+        .update(updates as never)
         .in("id", sellerIds);
       if (error) throw error;
     },

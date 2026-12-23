@@ -17,9 +17,9 @@ export class WhatsAppWebFallbackError extends Error {
 }
 
 /** Extrai o motivo real de um erro de edge function (corpo JSON ou texto). */
-export async function readFunctionError(error: unknown, fallback: string): Promise<{ message: string; code?: string }> {
+export async function readFunctionError(error: unknown, fallback: string): Promise<{ message: string; code?: string | undefined }> {
   try {
-    const ctx = (error as { context?: Response })?.context;
+    const ctx = (error as { context?: Response | undefined })?.context;
     if (error instanceof FunctionsHttpError || (ctx && typeof ctx.text === "function")) {
       const raw = await (ctx as Response).clone().text();
       try {

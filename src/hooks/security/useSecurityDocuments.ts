@@ -4,7 +4,7 @@ const supabase = _supabase as any;
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 
-export function useSecurityDocuments(filters?: { status?: string; document_type?: string }) {
+export function useSecurityDocuments(filters?: { status?: string | undefined; document_type?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const workspaceId = currentWorkspace?.id;
   const qc = useQueryClient();

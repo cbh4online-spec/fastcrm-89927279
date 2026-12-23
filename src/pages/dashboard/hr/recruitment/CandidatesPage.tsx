@@ -1,3 +1,4 @@
+import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,7 +16,7 @@ import { Form } from "@/components/ui/form";
 import { RHFormField, RHSelectField, RHFormActions } from "@/components/hr/form";
 import { candidateSchema, type CandidateFormValues } from "@/schemas/hr/candidateSchema";
 import { Plus, Search, Trash2, ExternalLink, Sparkles } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 
@@ -42,8 +43,8 @@ export default function CandidatesPage() {
   });
 
   const filtered = candidates?.filter(c =>
-    `${c.first_name} ${c.last_name}`.toLowerCase().includes(search.toLowerCase()) ||
-    c.email?.toLowerCase().includes(search.toLowerCase())
+    `${c.first_name} ${c.last_name}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search)) ||
+    c.email?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(search))
   );
 
   const onSubmit = async (values: CandidateFormValues) => {

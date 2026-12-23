@@ -1,3 +1,4 @@
+import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
@@ -39,7 +40,7 @@ const errMsg = (e: any) => e?.message?.replace(/^.*?:\s/, "") || "Operação fal
 
 interface Props {
   enrollmentId: string;
-  contactId?: string | null;
+  contactId?: string | null | undefined;
   base: number | null;
   discount: number;
   agreed: number;
@@ -213,7 +214,7 @@ function InvoiceDialog({ enrollmentId, contactId, onClose }: Props & { onClose: 
       let query = db.from("invoices").select("id, invoice_number, client_name, total, status, issue_date, document_type")
         .eq("workspace_id", ws).order("issue_date", { ascending: false }).limit(20);
       const term = q.trim().replace(/[%,()]/g, "");
-      if (term) query = query.or(`invoice_number.ilike.%${term}%,client_name.ilike.%${term}%`);
+      if (term) query = query.or(`invoice_number.ilike.%${sanitizeIlikeTerm(term)}%,client_name.ilike.%${sanitizeIlikeTerm(term)}%`);
       else if (contactId) query = query.eq("contact_id", contactId);
       const { data, error } = await query;
       if (error) throw error;
@@ -246,7 +247,7 @@ function InvoiceDialog({ enrollmentId, contactId, onClose }: Props & { onClose: 
             <li key={i.id}>
               <button type="button" role="option" aria-selected={selected?.id === i.id}
                 onClick={() => { setSelected({ id: i.id, total: Number(i.total) }); setAlloc(String(i.total ?? "")); }}
-                className={`flex w-full items-center justify-between gap-2 p-2 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selected?.id === i.id ? "bg-muted" : ""}`}>
+                className={`flex w-full items-center justify-between gap-2 p-2 text-left hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${selected?.id === i.id ? "bg-muted" : ""}`}>
                 <span>{i.invoice_number || "Sem número"} · {i.client_name || "—"} <span className="text-xs text-muted-foreground">{i.document_type} {i.status}</span></span>
                 <span className="tabular-nums">{eur(Number(i.total || 0))}</span>
               </button>

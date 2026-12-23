@@ -62,7 +62,7 @@ export function useUpdateWorkspaceLayoutConfig() {
     }: { 
       entityType: EntityType; 
       visibleSections: MenuSection[];
-      sectionOrder?: MenuSection[] | null;
+      sectionOrder?: MenuSection[] | null | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error('No workspace selected');
 

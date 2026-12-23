@@ -32,7 +32,7 @@ interface HourRow { kind: "project" | "ticket"; id: string; date: string; minute
 
 function shiftMonth(key: string, d: number) {
   const [y, m] = key.split("-").map(Number);
-  const x = new Date(Date.UTC(y, m - 1 + d, 1));
+  const x = new Date(Date.UTC(y!, m! - 1 + d, 1));
   return `${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
@@ -43,7 +43,7 @@ export default function ClientWorkPage() {
   const qc = useQueryClient();
   const [monthKey, setMonthKey] = useState(lisbonMonthKey());
   const [y, m] = monthKey.split("-").map(Number);
-  const { from, to } = monthRange(y, m);
+  const { from, to } = monthRange(y!, m!);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [disputeOpen, setDisputeOpen] = useState(false);
   const [note, setNote] = useState("");
@@ -67,7 +67,7 @@ export default function ClientWorkPage() {
     },
   });
   const review = useMutation({
-    mutationFn: async ({ items, decision, note }: { items: HourRow[]; decision: "approved" | "disputed"; note?: string }) => {
+    mutationFn: async ({ items, decision, note }: { items: HourRow[]; decision: "approved" | "disputed"; note?: string | undefined }) => {
       const { data, error } = await db.rpc("portal_review_hours", {
         _workspace: workspaceId, _items: items.map((i) => ({ kind: i.kind, id: i.id })), _decision: decision, _note: note ?? null,
       });
@@ -118,7 +118,7 @@ export default function ClientWorkPage() {
             <ServicesOverview workspaceId={workspaceId} monthKey={monthKey}
               projects={(work.data?.projects ?? []).filter((p) => !["completed", "cancelled"].includes(p.status)).length}
               tickets={(work.data?.tickets ?? []).filter((t) => !["resolved", "closed", "cancelled"].includes(t.status)).length}
-              pendingMinutes={totals.pending_client} hoursLoading={hours.isLoading} hoursError={hours.isError}
+              pendingMinutes={totals["pending_client"]!} hoursLoading={hours.isLoading} hoursError={hours.isError}
               canApprove={canApprove} onOpen={setActiveTab} />
           </TabsContent>}
 
@@ -157,7 +157,7 @@ export default function ClientWorkPage() {
                 <ul className="divide-y divide-border">{(work.data?.tickets ?? []).map((t) => (
                   <li key={t.id} className="flex items-center justify-between gap-2 p-4">
                     <div><p className="text-sm font-medium text-foreground">{t.number ? `#${t.number} ` : ""}{t.title}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleDateString("pt-PT")}</p></div>
+                      <p className="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p></div>
                     <Badge variant="outline">{TICKET_STATUS[t.status] ?? t.status}</Badge>
                   </li>))}
                 </ul>
@@ -171,14 +171,14 @@ export default function ClientWorkPage() {
               <span className="min-w-36 text-center font-medium text-foreground">{periodLabel(from, to)}</span>
               <Button variant="outline" size="icon" aria-label="Mês seguinte" onClick={() => { setSelected(new Set()); setMonthKey(shiftMonth(monthKey, 1)); }}><ChevronRight className="h-4 w-4" /></Button>
               <span className="ml-auto text-sm text-muted-foreground">
-                Por aprovar {formatMinutes(totals.pending_client)} · Aprovadas {formatMinutes(totals.approved)} · Contestadas {formatMinutes(totals.disputed)}
+                Por aprovar {formatMinutes(totals["pending_client"]!)} · Aprovadas {formatMinutes(totals["approved"]!)} · Contestadas {formatMinutes(totals["disputed"]!)}
               </span>
             </div>
             {!canApprove && <p className="text-sm text-muted-foreground">Pode consultar as horas. A aprovação é feita por um administrador ou responsável financeiro da sua empresa.</p>}
             {canApprove && pending.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 <Button onClick={() => review.mutate({ items: chosen.length ? chosen.filter((r) => r.status !== "approved") : pending, decision: "approved" })} disabled={review.isPending}>
-                  {chosen.length ? `Aprovar ${chosen.length} selecionados` : `Aprovar todas (${formatMinutes(totals.pending_client)})`}
+                  {chosen.length ? `Aprovar ${chosen.length} selecionados` : `Aprovar todas (${formatMinutes(totals["pending_client"]!)})`}
                 </Button>
                 <Button variant="outline" disabled={!chosen.length || review.isPending} onClick={() => setDisputeOpen(true)}>Pedir esclarecimento</Button>
               </div>

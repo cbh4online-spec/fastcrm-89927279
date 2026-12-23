@@ -18,15 +18,15 @@ import { cn } from '@/lib/utils';
 
 interface AIQueryPanelProps {
   personas: AIPersona[];
-  onQuery: (query: string, context: string, options?: { personaId?: string }) => Promise<AIResponse | null>;
-  context?: string;
+  onQuery: (query: string, context: string, options?: { personaId?: string | undefined }) => Promise<AIResponse | null>;
+  context?: string | undefined;
 }
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
-  confidence?: number;
-  needsHumanReview?: boolean;
+  confidence?: number | undefined;
+  needsHumanReview?: boolean | undefined;
   timestamp: Date;
 }
 
@@ -77,7 +77,7 @@ export function AIQueryPanel({
 
   return (
     <Card className="flex flex-col h-[400px] sm:h-[500px]">
-      <CardHeader className="flex-shrink-0 pb-2 sm:pb-4">
+      <CardHeader className="shrink-0 pb-2 sm:pb-4">
         <CardTitle className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <span className="flex items-center gap-2">
             <Brain className="h-5 w-5 text-primary" />
@@ -85,7 +85,7 @@ export function AIQueryPanel({
           </span>
           {activePersonas.length > 0 && (
             <select
-              className="text-sm border rounded px-2 py-1 w-full sm:w-auto"
+              className="text-sm border rounded-xs px-2 py-1 w-full sm:w-auto"
               value={selectedPersonaId || ''}
               onChange={(e) => setSelectedPersonaId(e.target.value || undefined)}
             >
@@ -120,7 +120,7 @@ export function AIQueryPanel({
               )}
             >
               {message.role === 'assistant' && (
-                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                   <Bot className="h-4 w-4 text-primary" />
                 </div>
               )}
@@ -161,7 +161,7 @@ export function AIQueryPanel({
                 )}
               </div>
               {message.role === 'user' && (
-                <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+                <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center shrink-0">
                   <User className="h-4 w-4 text-primary-foreground" />
                 </div>
               )}

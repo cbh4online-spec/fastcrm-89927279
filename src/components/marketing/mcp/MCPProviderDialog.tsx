@@ -34,7 +34,7 @@ interface MCPProviderDialogProps {
     auth_type: string;
     is_default_for_pages: boolean;
     is_default_for_funnels: boolean;
-  } | null;
+  } | null | undefined;
 }
 
 const PROVIDER_PRESETS: Record<string, { name: string; type: string; url: string }> = {
@@ -56,7 +56,7 @@ export function MCPProviderDialog({ open, onOpenChange, workspaceId, provider }:
   const [credentials, setCredentials] = useState("");
   const [defaultPages, setDefaultPages] = useState(false);
   const [defaultFunnels, setDefaultFunnels] = useState(false);
-  const [testResult, setTestResult] = useState<{ success: boolean; error?: string; server_info?: unknown } | null>(null);
+  const [testResult, setTestResult] = useState<{ success: boolean; error?: string | undefined; server_info?: unknown } | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -70,7 +70,7 @@ export function MCPProviderDialog({ open, onOpenChange, workspaceId, provider }:
         setDefaultFunnels(provider.is_default_for_funnels);
       } else {
         setProviderKey("figma");
-        setName(PROVIDER_PRESETS.figma.name);
+        setName(PROVIDER_PRESETS["figma"]!.name);
         setServerUrl("");
         setAuthType("bearer");
         setCredentials("");

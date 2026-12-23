@@ -1,5 +1,5 @@
 import { CheckCircle, Circle, ArrowRight, MessageSquare, Target, FileText, Briefcase, Wrench } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 
 interface PipelineStep {
@@ -7,19 +7,19 @@ interface PipelineStep {
   label: string;
   icon: React.ReactNode;
   status: "completed" | "current" | "upcoming";
-  id?: string | null;
-  route?: string;
+  id?: string | null | undefined;
+  route?: string | undefined;
 }
 
 interface SecurityPipelineStepperProps {
   currentStage: "request" | "lead" | "proposal" | "contract" | "installation";
-  requestId?: string | null;
-  leadId?: string | null;
-  proposalId?: string | null;
-  contractId?: string | null;
-  systemId?: string | null;
+  requestId?: string | null | undefined;
+  leadId?: string | null | undefined;
+  proposalId?: string | null | undefined;
+  contractId?: string | null | undefined;
+  systemId?: string | null | undefined;
   /** If lead is lost / proposal rejected */
-  isFailed?: boolean;
+  isFailed?: boolean | undefined;
 }
 
 const stageOrder = ["request", "lead", "proposal", "contract", "installation"] as const;
@@ -89,7 +89,7 @@ export function SecurityPipelineStepper({
           <div key={step.key} className="flex items-center">
             {i > 0 && (
               <ArrowRight className={cn(
-                "h-3 w-3 mx-1 flex-shrink-0",
+                "h-3 w-3 mx-1 shrink-0",
                 step.status === "completed" || isCurrent ? "text-primary" : "text-muted-foreground/30"
               )} />
             )}
@@ -98,8 +98,8 @@ export function SecurityPipelineStepper({
               disabled={!isClickable}
               className={cn(
                 "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap",
-                isCurrent && !isFailed && "bg-primary text-primary-foreground shadow-sm",
-                isCurrent && isFailed && "bg-destructive text-destructive-foreground shadow-sm",
+                isCurrent && !isFailed && "bg-primary text-primary-foreground shadow-xs",
+                isCurrent && isFailed && "bg-destructive text-destructive-foreground shadow-xs",
                 step.status === "completed" && "bg-primary/10 text-primary hover:bg-primary/20",
                 step.status === "upcoming" && "bg-muted text-muted-foreground",
                 isClickable && "cursor-pointer",

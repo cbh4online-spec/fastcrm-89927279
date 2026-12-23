@@ -1,3 +1,5 @@
+import type { TaskPriority } from "@/types/taskTemplate";
+import { taskUpdateErrorMessage } from "@/lib/tasks/taskSequence";
 import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -8,6 +10,7 @@ import {
   useCreateTask, 
   useToggleTaskStatus, 
   useDeleteTask,
+  useUpdateTask,
   Task,
   TaskRelatedType
 } from "@/hooks/useTasks";
@@ -17,6 +20,7 @@ import { TaskQuickActions } from "./TaskQuickActions";
 import { TaskProductivityStats } from "./TaskProductivityStats";
 import { TaskList } from "./TaskList";
 import { CreateTaskDialog } from "./CreateTaskDialog";
+import { EditTaskDialog } from "./EditTaskDialog";
 import { TaskTemplate } from "@/types/taskTemplate";
 import { isToday, isPast, parseISO } from "date-fns";
 
@@ -33,6 +37,7 @@ export function EntityTasksSection({
 }: EntityTasksSectionProps) {
   const [activeTab, setActiveTab] = useState<string>('lista');
   const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [editTask, setEditTask] = useState<Task | null>(null);
   const [initialTitle, setInitialTitle] = useState("");
   const [initialDueDays, setInitialDueDays] = useState(3);
   const [isAILoading, setIsAILoading] = useState(false);
@@ -44,6 +49,7 @@ export function EntityTasksSection({
   const createTask = useCreateTask();
   const toggleStatus = useToggleTaskStatus();
   const deleteTask = useDeleteTask();
+  const updateTask = useUpdateTask();
 
   // Calculate stats
   const pendingTasks = tasks.filter(t => t.status === 'pending');
@@ -58,14 +64,15 @@ export function EntityTasksSection({
     return isToday(parseISO(t.due_at));
   });
 
-  const handleCreateTask = async (task: { title: string; due_at?: string }) => {
+  const handleCreateTask = async (task: { title: string; due_at?: string | undefined; priority?: TaskPriority | undefined }) => {
     try {
       await createTask.mutateAsync({
         related_type: entityType,
         related_id: entityId,
         title: task.title,
         due_at: task.due_at,
-        status: 'pending'
+        status: 'pending',
+        priority: task.priority,
       });
       toast.success("Tarefa criada com sucesso");
     } catch (error) {
@@ -75,10 +82,13 @@ export function EntityTasksSection({
 
   const handleToggleStatus = async (taskId: string, currentStatus: 'pending' | 'done') => {
     try {
-      await toggleStatus.mutateAsync({ id: taskId, currentStatus });
-      toast.success(currentStatus === 'pending' ? "Tarefa concluída!" : "Tarefa reaberta");
+      const task = await toggleStatus.mutateAsync({ id: taskId, currentStatus });
+      // Tarefas de sequência já mostram a mensagem comum de próxima tarefa.
+      if (!(currentStatus === 'pending' && task.sequence_id)) {
+        toast.success(currentStatus === 'pending' ? "Tarefa concluída!" : "Tarefa reaberta");
+      }
     } catch (error) {
-      toast.error("Erro ao atualizar tarefa");
+      toast.error(taskUpdateErrorMessage(error));
     }
   };
 
@@ -115,8 +125,7 @@ export function EntityTasksSection({
   };
 
   const handleEditTask = (task: Task) => {
-    setInitialTitle(task.title);
-    setShowCreateDialog(true);
+    setEditTask(task);
   };
 
   return (
@@ -172,9 +181,10 @@ export function EntityTasksSection({
 
         <TabsContent value="lista" className="mt-6">
           <TaskList
+            recordName={entityName}
             tasks={tasks}
             isLoading={isLoading}
-            onToggleStatus={handleToggleStatus}
+            onToggleStatus={handleToggleStatus as never}
             onDelete={handleDeleteTask}
             onEdit={handleEditTask}
           />
@@ -218,6 +228,7 @@ export function EntityTasksSection({
       </Tabs>
 
       {/* Create Task Dialog */}
+      <EditTaskDialog task={editTask} open={Boolean(editTask)} onOpenChange={open => { if (!open) setEditTask(null); }} onSave={async (id, updates) => { try { await updateTask.mutateAsync({ id, ...updates } as never); toast.success("Tarefa atualizada."); } catch { toast.error("Não foi possível atualizar a tarefa."); } }} onDelete={handleDeleteTask} />
       <CreateTaskDialog
         open={showCreateDialog}
         onOpenChange={setShowCreateDialog}
