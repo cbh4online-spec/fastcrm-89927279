@@ -21,7 +21,8 @@ export type CatalogViewMode = "grid" | "list";
 export type CatalogDensity = "comfortable" | "compact";
 
 interface StoreCatalogToolbarProps {
-  total: number;
+  /** `null` enquanto a lista carrega. */
+  total: number | null;
   filters: StoreFilters;
   onFiltersChange: (filters: StoreFilters) => void;
   categories: any[];
@@ -108,7 +109,14 @@ export function StoreCatalogToolbar({
         </Sheet>
 
         <span className="text-sm text-muted-foreground whitespace-nowrap">
-          <strong className="text-foreground">{total}</strong> produto{total !== 1 ? "s" : ""}
+          {total === null ? (
+            "A carregar…"
+          ) : (
+            <>
+              <strong className="text-foreground">{total}</strong> produto
+              {total !== 1 ? "s" : ""}
+            </>
+          )}
         </span>
       </div>
 
