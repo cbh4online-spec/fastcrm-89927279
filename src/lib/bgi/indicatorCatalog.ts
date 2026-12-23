@@ -32,8 +32,8 @@ export interface IndicatorDefinition {
   aggregation: IndicatorAggregation;
   period: IndicatorPeriod;
   /** Natureza financeira, para nunca misturar faturado, recebido, pipeline e previsão. */
-  kind?: "invoiced" | "received" | "pipeline" | "forecast" | "operational";
-  capability?: string;
+  kind?: "invoiced" | "received" | "pipeline" | "forecast" | "operational" | undefined;
+  capability?: string | undefined;
 }
 
 const d = (x: IndicatorDefinition) => x;
@@ -98,7 +98,7 @@ export function resolveWorkspaceIndicators(
   const ids = new Set<string>();
   for (const t of valid) BUSINESS_TEMPLATES[t].indicators.forEach((i) => ids.add(i));
   if (valid.includes("custom") || valid.length === 0) customIndicatorIds.forEach((i) => ids.add(i));
-  return [...ids].filter((id) => INDICATORS[id]).map((id) => INDICATORS[id]);
+  return [...ids].filter((id) => INDICATORS[id]).map((id) => INDICATORS[id]) as never;
 }
 
 export function isAllowedFormula(f: string): f is IndicatorFormula {

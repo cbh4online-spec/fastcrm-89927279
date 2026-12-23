@@ -8,7 +8,7 @@ import { LayoutGrid } from "lucide-react";
 interface CategoryFilterProps {
   selectedCategory: ModuleCategory | "all";
   onCategoryChange: (category: ModuleCategory | "all") => void;
-  moduleCounts?: Record<ModuleCategory | "all", number>;
+  moduleCounts?: Record<ModuleCategory | "all", number> | undefined;
 }
 
 export function CategoryFilter({ 
@@ -27,7 +27,7 @@ export function CategoryFilter({
           size="sm"
           onClick={() => onCategoryChange("all")}
           className={cn(
-            "flex-shrink-0 gap-2",
+            "shrink-0 gap-2",
             selectedCategory === "all" && "shadow-md"
           )}
         >
@@ -51,7 +51,7 @@ export function CategoryFilter({
               size="sm"
               onClick={() => onCategoryChange(category.id)}
               className={cn(
-                "flex-shrink-0 gap-2",
+                "shrink-0 gap-2",
                 isSelected && "shadow-md",
                 !isSelected && "hover:bg-muted"
               )}

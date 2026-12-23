@@ -13,8 +13,8 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   conversationId: string;
-  contactId?: string | null;
-  contactPhone?: string | null;
+  contactId?: string | null | undefined;
+  contactPhone?: string | null | undefined;
 }
 
 interface ProductRow {
@@ -122,9 +122,9 @@ export function SendProductFromConversationDialog({
                   className="w-full text-left px-3 py-2 hover:bg-muted/40 transition flex items-center gap-3"
                 >
                   {p.images?.[0] ? (
-                    <img src={p.images[0]} alt="" className="h-10 w-10 rounded object-cover shrink-0" />
+                    <img src={p.images[0]} alt="" className="h-10 w-10 rounded-xs object-cover shrink-0" />
                   ) : (
-                    <div className="h-10 w-10 rounded bg-muted flex items-center justify-center shrink-0">
+                    <div className="h-10 w-10 rounded-xs bg-muted flex items-center justify-center shrink-0">
                       <Package className="h-4 w-4 text-muted-foreground" />
                     </div>
                   )}

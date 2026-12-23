@@ -285,7 +285,7 @@ export function PaymentMethodsTab() {
                     type="color"
                     value={formData.color}
                     onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                    className="w-10 h-10 rounded cursor-pointer border"
+                    className="w-10 h-10 rounded-xs cursor-pointer border"
                   />
                   <Input
                     value={formData.color}

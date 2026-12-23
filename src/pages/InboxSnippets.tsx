@@ -146,7 +146,7 @@ export default function InboxSnippets() {
           <div>
             <h1 className="text-2xl font-semibold">Snippets do Inbox</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Respostas rápidas com atalhos (ex: <code className="bg-muted px-1 rounded">/saudacao</code>) e variáveis dinâmicas como <code className="bg-muted px-1 rounded">{`{{nome}}`}</code>.
+              Respostas rápidas com atalhos (ex: <code className="bg-muted px-1 rounded-xs">/saudacao</code>) e variáveis dinâmicas como <code className="bg-muted px-1 rounded-xs">{`{{nome}}`}</code>.
             </p>
           </div>
           <Button onClick={openCreate}>

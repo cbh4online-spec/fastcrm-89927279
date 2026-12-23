@@ -5,9 +5,9 @@ import { useClientFavorites } from "@/hooks/client-portal/useClientFavorites";
 
 interface FavoriteButtonProps {
   productId: string;
-  variant?: "icon" | "button";
-  size?: "sm" | "md" | "lg";
-  className?: string;
+  variant?: "icon" | "button" | undefined;
+  size?: "sm" | "md" | "lg" | undefined;
+  className?: string | undefined;
 }
 
 export function FavoriteButton({

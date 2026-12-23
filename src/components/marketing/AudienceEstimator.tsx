@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Users, TrendingUp, MousePointer } from 'lucide-react';
 
 interface AudienceEstimatorProps {
-  segmentId?: string;
+  segmentId?: string | undefined;
 }
 
 export function AudienceEstimator({ segmentId }: AudienceEstimatorProps) {

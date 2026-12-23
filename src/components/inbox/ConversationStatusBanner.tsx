@@ -29,10 +29,10 @@ import { OpportunityTrigger } from "@/hooks/useInboxActionSuggestions";
 
 interface ConversationStatusBannerProps {
   conversation: Conversation;
-  messages?: Message[];
-  opportunityTrigger?: OpportunityTrigger | null;
-  autopilotActive?: boolean;
-  className?: string;
+  messages?: Message[] | undefined;
+  opportunityTrigger?: OpportunityTrigger | null | undefined;
+  autopilotActive?: boolean | undefined;
+  className?: string | undefined;
 }
 
 interface Alert {
@@ -40,7 +40,7 @@ interface Alert {
   type: "warning" | "info" | "success";
   icon: React.ElementType;
   label: string;
-  value?: string;
+  value?: string | undefined;
 }
 
 export function ConversationStatusBanner({
@@ -165,7 +165,7 @@ export function ConversationStatusBanner({
               <div
                 key={alert.id}
                 className={cn(
-                  "flex items-center gap-2 text-xs p-1.5 rounded",
+                  "flex items-center gap-2 text-xs p-1.5 rounded-xs",
                   getAlertColor(alert.type)
                 )}
               >

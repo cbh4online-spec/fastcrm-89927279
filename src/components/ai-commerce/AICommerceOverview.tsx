@@ -13,7 +13,7 @@ function Kpi({
   label: string;
   value: string | number;
   icon: React.ElementType;
-  hint?: string;
+  hint?: string | undefined;
 }) {
   return (
     <Card>

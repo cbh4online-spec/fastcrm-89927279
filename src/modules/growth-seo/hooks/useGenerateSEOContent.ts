@@ -6,10 +6,10 @@ import { calculateQualityScore } from '../utils/calculateQualityScore';
 interface GenerateContentParams {
   entity_type: EntityType;
   topic: string;
-  intent?: Intent;
-  language?: string;
-  additional_context?: string;
-  workspace_id?: string;
+  intent?: Intent | undefined;
+  language?: string | undefined;
+  additional_context?: string | undefined;
+  workspace_id?: string | undefined;
 }
 
 interface GeneratedSEOContent {
@@ -22,7 +22,7 @@ interface GeneratedSEOContent {
     heading: string;
     content: string;
     type: "text" | "list" | "steps";
-    items?: string[];
+    items?: string[] | undefined;
   }>;
   faqs: Array<{
     question: string;
@@ -38,15 +38,15 @@ interface GeneratedSEOContent {
 
 interface GenerateContentResult {
   success: boolean;
-  content?: GeneratedSEOContent;
+  content?: GeneratedSEOContent | undefined;
   metadata?: {
     entity_type: EntityType;
     slug: string;
     intent: Intent;
     language: string;
     generated_at: string;
-  };
-  error?: string;
+  } | undefined;
+  error?: string | undefined;
 }
 
 export function useGenerateSEOContent() {

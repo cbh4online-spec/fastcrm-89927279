@@ -27,7 +27,7 @@ export function buildExecutiveSummary(d: ExecutiveDiagnostics, b: CustomerBehavi
   return out;
 }
 
-export function exportGrowthDossierPdf(opts: { workspaceName: string; rangeLabel: string; diag: ExecutiveDiagnostics; behavior?: CustomerBehavior; actions?: ActionLists }) {
+export function exportGrowthDossierPdf(opts: { workspaceName: string; rangeLabel: string; diag: ExecutiveDiagnostics; behavior?: CustomerBehavior | undefined; actions?: ActionLists | undefined }) {
   const { diag: d, behavior: b, actions } = opts;
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const W = doc.internal.pageSize.getWidth();

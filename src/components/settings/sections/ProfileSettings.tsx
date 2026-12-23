@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -42,12 +42,12 @@ function SectionCard({
   footer,
 }: {
   title: string;
-  description?: string;
+  description?: string | undefined;
   children: React.ReactNode;
-  footer?: React.ReactNode;
+  footer?: React.ReactNode | undefined;
 }) {
   return (
-    <Card className="p-6 sm:p-8 rounded-2xl border border-border/60 shadow-sm space-y-6">
+    <Card className="p-6 sm:p-8 rounded-2xl border border-border/60 shadow-xs space-y-6">
       <header className="space-y-1">
         <h2 className="text-xl font-bold tracking-tight text-foreground">{title}</h2>
         {description && (
@@ -67,21 +67,21 @@ export function ProfileSettings() {
   const [isLoading, setIsLoading] = useState(false);
 
   const fullName =
-    user?.user_metadata?.full_name ||
-    `${user?.user_metadata?.first_name ?? ""} ${user?.user_metadata?.last_name ?? ""}`.trim();
+    user?.user_metadata?.["full_name"] ||
+    `${user?.user_metadata?.["first_name"] ?? ""} ${user?.user_metadata?.["last_name"] ?? ""}`.trim();
 
   const [name, setName] = useState(fullName);
   const [phoneCountry, setPhoneCountry] = useState(
-    user?.user_metadata?.phone_country || "PT"
+    user?.user_metadata?.["phone_country"] || "PT"
   );
-  const [phone, setPhone] = useState(user?.user_metadata?.phone || "");
+  const [phone, setPhone] = useState(user?.user_metadata?.["phone"] || "");
   const [newsletter, setNewsletter] = useState<boolean>(
-    user?.user_metadata?.newsletter_optin ?? true
+    user?.user_metadata?.["newsletter_optin"] ?? true
   );
   const [timezone, setTimezone] = useState(
-    user?.user_metadata?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
+    user?.user_metadata?.["timezone"] || Intl.DateTimeFormat().resolvedOptions().timeZone
   );
-  const [weekStart, setWeekStart] = useState(user?.user_metadata?.week_start || "monday");
+  const [weekStart, setWeekStart] = useState(user?.user_metadata?.["week_start"] || "monday");
 
   // Password
   const [currentPwd, setCurrentPwd] = useState("");
@@ -194,7 +194,7 @@ export function ProfileSettings() {
       >
         <div className="flex items-center gap-4">
           <UserAvatarUpload
-            currentAvatarUrl={user?.user_metadata?.avatar_url}
+            currentAvatarUrl={user?.user_metadata?.["avatar_url"]}
             userName={name || user?.email || "User"}
             size="lg"
           />

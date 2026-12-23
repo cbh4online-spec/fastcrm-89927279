@@ -6,13 +6,13 @@ interface OrderBumpCardProps {
   offer: {
     id: string;
     name: string;
-    headline?: string;
-    description?: string;
+    headline?: string | undefined;
+    description?: string | undefined;
     price: number;
-    compare_at_price?: number;
-    currency?: string;
-    image_url?: string;
-    cta_text?: string;
+    compare_at_price?: number | undefined;
+    currency?: string | undefined;
+    image_url?: string | undefined;
+    cta_text?: string | undefined;
   };
   onToggle: (offerId: string, accepted: boolean) => void;
 }
@@ -41,7 +41,7 @@ export function OrderBumpCard({ offer, onToggle }: OrderBumpCardProps) {
         />
         <div className="flex-1 space-y-1">
           <div className="flex items-center gap-2">
-            {offer.image_url && <img src={offer.image_url} alt="" className="h-12 w-12 rounded object-cover" />}
+            {offer.image_url && <img src={offer.image_url} alt="" className="h-12 w-12 rounded-xs object-cover" />}
             <div>
               <p className="text-sm font-semibold">{offer.headline || offer.name}</p>
               {offer.description && <p className="text-xs text-muted-foreground">{offer.description}</p>}

@@ -16,7 +16,7 @@ export interface CalendarSlot {
   title: string | null;
   start_time: string;
   end_time: string;
-  status?: string | null;
+  status?: string | null | undefined;
 }
 
 /** Início válido: data ISO no futuro e até 180 dias à frente. Devolve o erro, ou `null`. */

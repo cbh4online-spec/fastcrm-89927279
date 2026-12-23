@@ -17,7 +17,7 @@ interface ProfileOption {
   type: ActivityProfileType;
   label: string;
   description: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string | undefined }>;
   color: string;
   examples: string[];
 }
@@ -84,7 +84,7 @@ const PROFILE_OPTIONS: ProfileOption[] = [
 interface ActivityProfileSelectorProps {
   value: ActivityProfileType | undefined;
   onChange: (value: ActivityProfileType) => void;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function ActivityProfileSelector({
@@ -113,7 +113,7 @@ export function ActivityProfileSelector({
               <CardContent className="p-4">
                 <div className="flex items-start gap-3">
                   <div
-                    className="p-2 rounded-lg flex-shrink-0"
+                    className="p-2 rounded-lg shrink-0"
                     style={{ backgroundColor: `${option.color}20` }}
                   >
                     <Icon className="h-5 w-5" />

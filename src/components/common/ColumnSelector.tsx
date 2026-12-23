@@ -15,10 +15,10 @@ import { cn } from "@/lib/utils";
 export interface ColumnConfig {
   id: string;
   label: string;
-  description?: string;
+  description?: string | undefined;
   category: "basic" | "ai" | "business" | "relations";
   defaultVisible: boolean;
-  width?: string;
+  width?: string | undefined;
 }
 
 interface ColumnSelectorProps {
@@ -27,8 +27,8 @@ interface ColumnSelectorProps {
   columnOrder: string[];
   onVisibleColumnsChange: (columns: Set<string>) => void;
   onColumnOrderChange: (order: string[]) => void;
-  onResetWidths?: () => void;
-  storageKey?: string;
+  onResetWidths?: (() => void) | undefined;
+  storageKey?: string | undefined;
 }
 
 const categoryLabels: Record<string, string> = {
@@ -102,9 +102,9 @@ export function ColumnSelector({
 
     const newOrder = [...columnOrder];
     const a = newOrder.indexOf(columnId);
-    const b = newOrder.indexOf(flatColumns[swapIdx].id);
+    const b = newOrder.indexOf(flatColumns[swapIdx]!.id);
     if (a === -1 || b === -1) return;
-    [newOrder[a], newOrder[b]] = [newOrder[b], newOrder[a]];
+    [newOrder[a], newOrder[b]] = [newOrder[b]!, newOrder[a]!];
     onColumnOrderChange(newOrder);
   };
 

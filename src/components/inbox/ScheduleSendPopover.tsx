@@ -8,8 +8,8 @@ import { defaultScheduleSlot, lisbonDateTimeToIso, validateScheduleSlot } from "
 
 interface Props {
   message: string;
-  disabled?: boolean;
-  disabledReason?: string;
+  disabled?: boolean | undefined;
+  disabledReason?: string | undefined;
   /** Devolve true quando ficou agendada (a caixa de escrita é então limpa). */
   onSchedule: (message: string, scheduledAtIso: string) => Promise<boolean>;
 }

@@ -114,9 +114,9 @@ export default function PerformanceChallengesPage() {
 }
 
 function ChallengeCard({ challenge, onClick }: { challenge: PerformanceChallenge; onClick: () => void }) {
-  const tc = typeConfig[challenge.challenge_type] || typeConfig.revenue_sprint;
-  const sb = statusBadge[challenge.status] || statusBadge.active;
-  const TypeIcon = tc.icon;
+  const tc = typeConfig[challenge.challenge_type] || typeConfig["revenue_sprint"];
+  const sb = statusBadge[challenge.status] || statusBadge["active"];
+  const TypeIcon = tc!.icon;
 
   const daysTotal = Math.ceil((new Date(challenge.end_date).getTime() - new Date(challenge.start_date).getTime()) / 86400000);
   const daysLeft = Math.max(0, Math.ceil((new Date(challenge.end_date).getTime() - Date.now()) / 86400000));
@@ -133,15 +133,15 @@ function ChallengeCard({ challenge, onClick }: { challenge: PerformanceChallenge
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className={cn("p-2 rounded-lg shrink-0", tc.color)}>
+            <div className={cn("p-2 rounded-lg shrink-0", tc!.color)}>
               <TypeIcon className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <CardTitle className="text-sm font-semibold truncate">{challenge.challenge_name}</CardTitle>
-              <p className="text-xs text-muted-foreground">{tc.label}</p>
+              <p className="text-xs text-muted-foreground">{tc!.label}</p>
             </div>
           </div>
-          <Badge variant="outline" className={cn("text-[10px] shrink-0", sb.className)}>{sb.label}</Badge>
+          <Badge variant="outline" className={cn("text-[10px] shrink-0", sb!.className)}>{sb!.label}</Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-3">

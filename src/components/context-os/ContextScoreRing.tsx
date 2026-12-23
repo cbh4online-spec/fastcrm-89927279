@@ -1,8 +1,8 @@
 interface Props {
   score: number;
-  size?: number;
-  strokeWidth?: number;
-  className?: string;
+  size?: number | undefined;
+  strokeWidth?: number | undefined;
+  className?: string | undefined;
 }
 
 export function ContextScoreRing({ score, size = 64, strokeWidth = 5, className }: Props) {

@@ -16,8 +16,8 @@ interface KPICardProps {
   title: string;
   value: string | number;
   icon: React.ReactNode;
-  highlight?: boolean;
-  description?: string;
+  highlight?: boolean | undefined;
+  description?: string | undefined;
 }
 
 function KPICard({ title, value, icon, highlight, description }: KPICardProps) {

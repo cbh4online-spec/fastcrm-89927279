@@ -299,7 +299,7 @@ export function ProtocolsManager() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <h3 className="font-semibold">{protocol.name}</h3>
-                        <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
+                        <code className="text-xs bg-muted px-1.5 py-0.5 rounded-xs">
                           {protocol.code}
                         </code>
                         {protocol.category && (

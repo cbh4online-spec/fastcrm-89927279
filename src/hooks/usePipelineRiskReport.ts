@@ -7,9 +7,9 @@ export interface PipelineRiskDeal {
   id: string;
   title: string;
   value: number;
-  days_stalled?: number;
-  days_inactive?: number;
-  probability?: number;
+  days_stalled?: number | undefined;
+  days_inactive?: number | undefined;
+  probability?: number | undefined;
 }
 
 export interface AIRiskAction {

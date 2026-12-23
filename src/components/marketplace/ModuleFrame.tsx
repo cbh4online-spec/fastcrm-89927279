@@ -9,23 +9,23 @@ import { cn } from '@/lib/utils';
 interface ModuleFrameProps {
   moduleId: string;
   appUrl: string;
-  integrationMode?: IntegrationMode;
+  integrationMode?: IntegrationMode | undefined;
   
   // Iframe settings
-  allowFullscreen?: boolean;
-  allowCamera?: boolean;
-  allowMicrophone?: boolean;
-  sandbox?: string[];
+  allowFullscreen?: boolean | undefined;
+  allowCamera?: boolean | undefined;
+  allowMicrophone?: boolean | undefined;
+  sandbox?: string[] | undefined;
   
   // Styling
-  className?: string;
-  height?: string | number;
+  className?: string | undefined;
+  height?: string | number | undefined;
   
   // Callbacks
-  onLoad?: () => void;
-  onError?: (error: string) => void;
-  onMessage?: (message: ModuleMessage) => void;
-  onContextReady?: (context: SSOContextPayload) => void;
+  onLoad?: (() => void) | undefined;
+  onError?: ((error: string) => void) | undefined;
+  onMessage?: ((message: ModuleMessage) => void) | undefined;
+  onContextReady?: ((context: SSOContextPayload) => void) | undefined;
 }
 
 export function ModuleFrame({

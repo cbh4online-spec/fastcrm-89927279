@@ -22,7 +22,7 @@ export interface PackageAlert {
 export interface PackageAlertAction {
   label: string;
   action: 'create_task' | 'create_opportunity' | 'send_message' | 'view_package';
-  config?: Record<string, any>;
+  config?: Record<string, any> | undefined;
 }
 
 // Configuration for inactivity detection

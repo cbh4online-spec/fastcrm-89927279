@@ -17,12 +17,12 @@ export interface MeetingToday {
   contact_id: string | null;
   company_id: string | null;
   lead_id: string | null;
-  contact_name?: string;
-  company_name?: string;
+  contact_name?: string | undefined;
+  company_name?: string | undefined;
   calendar?: {
     name: string;
     calendar_type: string;
-  };
+  } | undefined;
 }
 
 export interface OpportunityAtRisk {
@@ -32,9 +32,9 @@ export interface OpportunityAtRisk {
   stage: string;
   days_inactive: number;
   probability: number;
-  contact_name?: string;
-  company_name?: string;
-  last_activity?: string;
+  contact_name?: string | undefined;
+  company_name?: string | undefined;
+  last_activity?: string | undefined;
   risk_level: 'high' | 'medium' | 'low';
   action_needed: string;
 }
@@ -74,9 +74,9 @@ export interface AlertItem {
   title: string;
   message: string;
   timestamp: string;
-  entityId?: string;
-  entityType?: string;
-  actionUrl?: string;
+  entityId?: string | undefined;
+  entityType?: string | undefined;
+  actionUrl?: string | undefined;
 }
 
 // Re-export types from useAIPriorities

@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";

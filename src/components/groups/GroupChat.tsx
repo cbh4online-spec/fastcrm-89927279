@@ -327,7 +327,7 @@ export function GroupChat({ group, onBack }: GroupChatProps) {
               const senderName = msg.profile?.full_name || msg.sender_name || "Desconhecido";
               return (
                 <div key={msg.id} className={`flex gap-3 ${isMe ? "flex-row-reverse" : ""}`}>
-                  <Avatar className="h-8 w-8 flex-shrink-0">
+                  <Avatar className="h-8 w-8 shrink-0">
                     <AvatarFallback className="text-xs">{senderName[0]?.toUpperCase()}</AvatarFallback>
                   </Avatar>
                   <div className={`max-w-[70%] rounded-lg px-4 py-2 ${isMe ? "bg-primary text-primary-foreground" : "bg-muted"}`}>

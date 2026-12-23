@@ -10,9 +10,9 @@ export interface TemplateVariant {
   template_id: string;
   variant_key: string;
   channel: string;
-  subject?: string;
+  subject?: string | undefined;
   body: string;
-  cta?: string;
+  cta?: string | undefined;
   tone: string;
   is_active: boolean;
   created_at: string;
@@ -62,18 +62,18 @@ export function useLogTemplateEvent() {
     mutationFn: async (params: {
       workspace_id: string;
       template_id: string;
-      variant_id?: string;
-      conversation_id?: string;
-      message_id?: string;
-      channel?: string;
-      pipeline_stage?: string;
-      lead_id?: string;
-      contact_id?: string;
-      company_id?: string;
-      intent_label?: string;
-      sentiment_label?: string;
-      lead_score?: number;
-      potential_value?: number;
+      variant_id?: string | undefined;
+      conversation_id?: string | undefined;
+      message_id?: string | undefined;
+      channel?: string | undefined;
+      pipeline_stage?: string | undefined;
+      lead_id?: string | undefined;
+      contact_id?: string | undefined;
+      company_id?: string | undefined;
+      intent_label?: string | undefined;
+      sentiment_label?: string | undefined;
+      lead_score?: number | undefined;
+      potential_value?: number | undefined;
       event_type: 'inserted' | 'sent' | 'delivered' | 'opened' | 'clicked' | 'replied' | 'opportunity_created' | 'deal_won';
     }) => {
       const { data, error } = await supabase.functions.invoke('template-log-event', { body: params });
@@ -130,13 +130,13 @@ export function usePredictBestVariant() {
     mutationFn: async (params: {
       workspace_id: string;
       template_id: string;
-      channel?: string;
-      pipeline_stage?: string;
-      industry?: string;
-      lead_score?: number;
-      intent_label?: string;
-      sentiment_label?: string;
-      potential_value?: number;
+      channel?: string | undefined;
+      pipeline_stage?: string | undefined;
+      industry?: string | undefined;
+      lead_score?: number | undefined;
+      intent_label?: string | undefined;
+      sentiment_label?: string | undefined;
+      potential_value?: number | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke('template-predict-best-variant', { body: params });
       if (error) throw error;
@@ -171,24 +171,24 @@ export function usePredictiveCopy() {
   return useMutation({
     mutationFn: async (params: {
       workspace_id: string;
-      variant_id?: string;
-      template_id?: string;
-      channel?: string;
-      lead_id?: string;
-      contact_id?: string;
-      crm_variables?: Record<string, string>;
-      smart_variables?: Record<string, string>;
-      intent_label?: string;
-      generate_alternatives?: boolean;
+      variant_id?: string | undefined;
+      template_id?: string | undefined;
+      channel?: string | undefined;
+      lead_id?: string | undefined;
+      contact_id?: string | undefined;
+      crm_variables?: Record<string, string> | undefined;
+      smart_variables?: Record<string, string> | undefined;
+      intent_label?: string | undefined;
+      generate_alternatives?: boolean | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke('template-generate-predictive-copy', { body: params });
       if (error) throw error;
       return data as {
         success: boolean;
-        subject?: string;
+        subject?: string | undefined;
         body: string;
-        cta?: string;
-        alternatives?: Array<{ subject?: string; body: string; cta?: string }>;
+        cta?: string | undefined;
+        alternatives?: Array<{ subject?: string | undefined; body: string; cta?: string | undefined }> | undefined;
       };
     },
   });

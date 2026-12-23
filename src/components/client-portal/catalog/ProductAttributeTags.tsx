@@ -12,7 +12,7 @@ interface ProductAttributeTagsProps {
 }
 
 const attributeConfig: Record<string, {
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string | undefined }>;
   label: string;
   color: string;
   bgColor: string;
@@ -53,7 +53,7 @@ export function ProductAttributeTags({ attributes }: ProductAttributeTagsProps) 
     if (!acc[attr.attribute_type]) {
       acc[attr.attribute_type] = [];
     }
-    acc[attr.attribute_type].push(attr);
+    acc[attr.attribute_type]!.push(attr);
     return acc;
   }, {} as Record<string, ProductAttribute[]>);
 

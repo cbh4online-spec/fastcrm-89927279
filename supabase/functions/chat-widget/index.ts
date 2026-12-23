@@ -1,5 +1,6 @@
 import { logAIUsage } from '../_shared/ai-instrumentation.ts';
 import { createClient } from "@supabase/supabase-js";
+import { humanTakeoverActive, mirrorAutomaticReply, mirrorVisitorMessage } from "../_shared/websiteWidgetInbox.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,7 +8,9 @@ const corsHeaders = {
 };
 
 interface ChatWidgetRequest {
-  action: "init" | "send_message" | "get_config";
+  action: "init" | "send_message" | "get_config" | "poll";
+  /** poll: só devolve mensagens criadas depois deste instante (ISO). */
+  since?: string;
   widgetId: string;
   visitorId: string;
   conversationId?: string;
@@ -47,7 +50,7 @@ Deno.serve(async (req) => {
     );
 
     const body: ChatWidgetRequest = await req.json();
-    const { action, widgetId, visitorId, conversationId, message, visitorEmail, visitorName, metadata } = body;
+    const { action, widgetId, visitorId, conversationId, message, visitorEmail, visitorName, metadata, since } = body;
 
     if (!widgetId || !visitorId) {
       return new Response(
@@ -244,6 +247,22 @@ Deno.serve(async (req) => {
           })
           .eq("id", conversationId);
 
+        // Caixa de entrada: a equipa vê a conversa (canal «Chat do site») e pode responder.
+        const inboxConversationId = await mirrorVisitorMessage(
+          supabase,
+          { ...conv, visitor_email: visitorEmail || conv.visitor_email, visitor_name: visitorName || conv.visitor_name },
+          message,
+          typeof metadata?.page_url === "string" ? metadata.page_url : null,
+        );
+
+        // Uma pessoa da equipa respondeu há pouco: a IA não responde por cima dela.
+        if (humanTakeoverActive(conv.human_takeover_at)) {
+          return new Response(
+            JSON.stringify({ message: null, humanHandling: true }),
+            { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+
         // Call flow engine to get response
         let aiResponse = "Obrigado pela sua mensagem. Um assistente irá responder em breve.";
         let flowUsed = false;
@@ -353,12 +372,51 @@ Deno.serve(async (req) => {
           .select()
           .single();
 
+        await mirrorAutomaticReply(supabase, conv, inboxConversationId, aiResponse);
+
         return new Response(
           JSON.stringify({
             message: responseMsg,
             flowUsed,
             collectedVariables,
           }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      case "poll": {
+        // Respostas da equipa (escritas na Caixa de entrada) que o visitante ainda não viu.
+        if (!conversationId) {
+          return new Response(
+            JSON.stringify({ error: "Conversation ID required" }),
+            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        const { data: conv } = await supabase
+          .from("widget_conversations")
+          .select("id")
+          .eq("id", conversationId)
+          .eq("widget_id", widgetId)
+          .eq("visitor_id", visitorId)
+          .maybeSingle();
+        if (!conv) {
+          return new Response(
+            JSON.stringify({ error: "Conversation not found" }),
+            { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        const sinceMs = since ? Date.parse(since) : NaN;
+        let query = supabase
+          .from("widget_messages")
+          .select("id, role, content, created_at")
+          .eq("conversation_id", conversationId)
+          .eq("role", "assistant")
+          .order("created_at", { ascending: true })
+          .limit(50);
+        if (!Number.isNaN(sinceMs)) query = query.gt("created_at", new Date(sinceMs).toISOString());
+        const { data: messages } = await query;
+        return new Response(
+          JSON.stringify({ messages: messages ?? [] }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }

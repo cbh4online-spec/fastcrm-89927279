@@ -21,8 +21,8 @@ interface Props {
   weekLabel: string;
   todaysBrief: DailyBrief | null;
   strategy: WeeklyStrategy | null;
-  workspaceName?: string;
-  workspaceLogoUrl?: string | null;
+  workspaceName?: string | undefined;
+  workspaceLogoUrl?: string | null | undefined;
 }
 
 const WIN_RATE = 0.3;
@@ -176,7 +176,7 @@ export function WarRoomBriefingExport({ metrics, pipelineValue, weekLabel, today
         doc.text(label + ":", lm + 4, y);
         doc.setFont("helvetica", "bold");
         doc.setTextColor(...DARK);
-        doc.text(value, lm + 55, y);
+        doc.text(value!, lm + 55, y);
         y += 6;
       });
       y += 4;

@@ -4,8 +4,8 @@ import { ChevronRight } from "lucide-react";
 
 interface StickyTableWrapperProps {
   children: React.ReactNode;
-  className?: string;
-  minWidth?: string;
+  className?: string | undefined;
+  minWidth?: string | undefined;
 }
 
 export function StickyTableWrapper({ 

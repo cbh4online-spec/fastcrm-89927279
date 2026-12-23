@@ -14,7 +14,7 @@ export interface CustomFieldConfig {
   name: string;
   field_type: "text" | "number" | "select" | "date" | "boolean";
   required: boolean;
-  options?: string[];
+  options?: string[] | undefined;
   reason: string;
 }
 
@@ -22,7 +22,7 @@ export interface FormFieldConfig {
   name: string;
   type: "text" | "email" | "phone" | "select" | "textarea";
   required: boolean;
-  options?: string[];
+  options?: string[] | undefined;
 }
 
 export interface FormConfig {
@@ -69,14 +69,14 @@ export interface OnboardingConfig {
 
 export interface OnboardingAnswers {
   businessType: string;
-  customBusinessType?: string;
+  customBusinessType?: string | undefined;
   successDefinition: string;
   processDescription: string;
   channels: string[];
-  activityProfileType?: ActivityProfileType;
-  revenueModel?: string;
-  teamSize?: string;
-  salesComplexity?: string;
+  activityProfileType?: ActivityProfileType | undefined;
+  revenueModel?: string | undefined;
+  teamSize?: string | undefined;
+  salesComplexity?: string | undefined;
 }
 
 // Map business types to activity profile types
@@ -125,7 +125,7 @@ export function useIntelligentOnboarding() {
     const steps: OnboardingStep[] = ["business", "activity_profile", "success", "process", "channels", "generating", "preview", "applying", "complete"];
     const currentIndex = steps.indexOf(step);
     if (currentIndex < steps.length - 1) {
-      setStep(steps[currentIndex + 1]);
+      setStep(steps[currentIndex + 1]!);
     }
   };
 
@@ -133,7 +133,7 @@ export function useIntelligentOnboarding() {
     const steps: OnboardingStep[] = ["business", "activity_profile", "success", "process", "channels"];
     const currentIndex = steps.indexOf(step);
     if (currentIndex > 0) {
-      setStep(steps[currentIndex - 1]);
+      setStep(steps[currentIndex - 1]!);
     }
   };
 

@@ -15,8 +15,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 interface ProductPriceHistoryTabProps {
   productId: string;
   currentPrice: number;
-  costPrice?: number | null;
-  currency?: string;
+  costPrice?: number | null | undefined;
+  currency?: string | undefined;
 }
 
 function useFullPriceHistory(productId: string) {
@@ -60,7 +60,7 @@ export function ProductPriceHistoryTab({
     const max = Math.max(...prices);
     const last = prices[prices.length - 1];
     const prev = prices.length > 1 ? prices[prices.length - 2] : last;
-    const trend = last < prev ? "down" : last > prev ? "up" : "stable";
+    const trend = last! < prev! ? "down" : last! > prev! ? "up" : "stable";
     const changeCount = history.filter((h: any) => h.old_price != null).length;
     return { min, max, trend, changeCount };
   }, [history]);
@@ -160,7 +160,7 @@ export function ProductPriceHistoryTab({
                 <Tooltip
                   content={({ active, payload }) => {
                     if (!active || !payload?.length) return null;
-                    const d = payload[0].payload;
+                    const d = payload[0]!.payload;
                     return (
                       <div className="bg-popover border rounded-lg px-3 py-2 shadow-md text-xs">
                         <p className="text-muted-foreground">{d.fullDate}</p>

@@ -9,8 +9,8 @@ import type { FAQ } from '../../../types';
 
 interface FAQSectionProps {
   faqs: FAQ[];
-  title?: string;
-  className?: string;
+  title?: string | undefined;
+  className?: string | undefined;
 }
 
 export function FAQSection({ faqs, title = 'Perguntas Frequentes', className = '' }: FAQSectionProps) {

@@ -113,7 +113,7 @@ function PodiumCard({ entry, position }: { entry: any; position: number }) {
     "from-amber-600 to-amber-800 text-amber-50",
   ];
   const icons = [Crown, Medal, Award];
-  const Icon = icons[position - 1];
+  const Icon = icons[position - 1]!;
   return (
     <Card className={cn("p-6 relative overflow-hidden", position === 1 && "md:scale-105 md:shadow-lg ring-2 ring-primary/20")}>
       <div className={cn("absolute top-0 right-0 px-3 py-1.5 rounded-bl-xl bg-gradient-to-br", colors[position - 1])}>

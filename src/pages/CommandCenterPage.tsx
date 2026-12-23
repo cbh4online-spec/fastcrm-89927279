@@ -118,7 +118,7 @@ export default function CommandCenterPage() {
                 O que quer saber?
               </h1>
               <p className="text-sm text-muted-foreground">
-                Pergunte em linguagem natural ou use <kbd className="px-1.5 py-0.5 rounded bg-muted text-[11px] font-mono">/</kbd> para comandos rápidos · <kbd className="px-1.5 py-0.5 rounded bg-muted text-[11px] font-mono">⌘K</kbd> para ações
+                Pergunte em linguagem natural ou use <kbd className="px-1.5 py-0.5 rounded-xs bg-muted text-[11px] font-mono">/</kbd> para comandos rápidos · <kbd className="px-1.5 py-0.5 rounded-xs bg-muted text-[11px] font-mono">⌘K</kbd> para ações
               </p>
             </motion.div>
 

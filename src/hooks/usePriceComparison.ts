@@ -1,3 +1,4 @@
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -30,8 +31,7 @@ export function usePriceComparison(productId: string | undefined, category: stri
     queryKey: ["price-comparison", productId, category],
     queryFn: async () => {
       if (!productId || !category || !workspaceId) return [];
-      const { data, error } = await supabase
-        .from("products")
+      const { data, error } = await publicStoreProducts()
         .select("id, name, base_price, images, currency, store_published")
         .eq("workspace_id", workspaceId)
         .eq("category", category)

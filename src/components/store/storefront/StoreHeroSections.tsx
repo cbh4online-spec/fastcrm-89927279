@@ -18,12 +18,12 @@ interface StoreHeroSectionsProps {
   tierPricing: any;
   wsSlug: string;
   storeName: string;
-  storeDescription?: string | null;
-  bannerUrl?: string | null;
+  storeDescription?: string | null | undefined;
+  bannerUrl?: string | null | undefined;
   filters: StoreFilters;
   onFilterChange: (fn: (prev: StoreFilters) => StoreFilters) => void;
   /** Definições da Loja → «Mostrar cards de categorias» (store_settings.show_categories). */
-  showCategoryCards?: boolean;
+  showCategoryCards?: boolean | undefined;
 }
 
 export function StoreHeroSections({

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -180,7 +180,7 @@ export function TicketCommercialActions({ ticket }: TicketCommercialActionsProps
               {linkedProposals!.map((p) => (
                 <div
                   key={p.id}
-                  className="flex items-center justify-between text-[10px] px-2 py-1 rounded bg-muted/50 cursor-pointer hover:bg-muted"
+                  className="flex items-center justify-between text-[10px] px-2 py-1 rounded-xs bg-muted/50 cursor-pointer hover:bg-muted"
                   onClick={() => navigate(`/dashboard/proposals/${p.id}`)}
                 >
                   <span className="truncate">{p.title}</span>
@@ -200,7 +200,7 @@ export function TicketCommercialActions({ ticket }: TicketCommercialActionsProps
               {linkedInvoices!.map((inv) => (
                 <div
                   key={inv.id}
-                  className="flex items-center justify-between text-[10px] px-2 py-1 rounded bg-muted/50 cursor-pointer hover:bg-muted"
+                  className="flex items-center justify-between text-[10px] px-2 py-1 rounded-xs bg-muted/50 cursor-pointer hover:bg-muted"
                   onClick={() => navigate(`/dashboard/invoices/${inv.id}`)}
                 >
                   <span>#{inv.invoice_number}</span>

@@ -7,7 +7,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { pt } from 'date-fns/locale';
 
 interface Props {
-  onBlockClick?: (blockId: string) => void;
+  onBlockClick?: ((blockId: string) => void) | undefined;
 }
 
 export function ContextAlertsPanel({ onBlockClick }: Props) {

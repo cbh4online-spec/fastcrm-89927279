@@ -6,7 +6,7 @@ import { useRecentAskQueries } from "@/hooks/useRecentAskQueries";
 import { AskFastCRMResultPanel } from "./AskFastCRMResultPanel";
 import { Sparkles, Command } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { useDebounce } from "@/hooks/useDebounce";
 import { motion, AnimatePresence } from "framer-motion";
@@ -17,7 +17,7 @@ import { useTranslation } from "react-i18next";
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initialQuery?: string;
+  initialQuery?: string | undefined;
 }
 
 export function AskFastCRMDialog({ open, onOpenChange, initialQuery }: Props) {
@@ -152,7 +152,7 @@ export function AskFastCRMDialog({ open, onOpenChange, initialQuery }: Props) {
         setSelectedIndex((prev) => (prev > 0 ? prev - 1 : suggestions.length - 1));
       } else if (e.key === "Enter" && selectedIndex >= 0) {
         e.preventDefault();
-        handleSuggestionSelect(suggestions[selectedIndex]);
+        handleSuggestionSelect(suggestions[selectedIndex]!);
       }
     } else if (result && result.items.length > 0) {
       if (e.key === "ArrowDown") {
@@ -163,7 +163,7 @@ export function AskFastCRMDialog({ open, onOpenChange, initialQuery }: Props) {
         setSelectedIndex((prev) => (prev > 0 ? prev - 1 : Math.min(result.items.length, 10) - 1));
       } else if (e.key === "Enter" && selectedIndex >= 0) {
         e.preventDefault();
-        handleItemClick(result.items[selectedIndex]);
+        handleItemClick(result.items[selectedIndex]!);
       }
     }
   }, [suggestions, selectedIndex, result, handleSuggestionSelect, handleItemClick]);
@@ -195,7 +195,7 @@ export function AskFastCRMDialog({ open, onOpenChange, initialQuery }: Props) {
               className="border-0 shadow-none focus-visible:ring-0 px-0 h-8 text-sm"
             />
           </form>
-          <kbd className="hidden sm:flex items-center gap-0.5 text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+          <kbd className="hidden sm:flex items-center gap-0.5 text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-xs">
             <Command className="h-2.5 w-2.5" />K
           </kbd>
         </div>

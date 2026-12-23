@@ -16,7 +16,7 @@ import { differenceInDays } from "date-fns";
 interface PipelineSummaryBarProps {
   opportunities: Opportunity[];
   stages: PipelineStage[];
-  className?: string;
+  className?: string | undefined;
 }
 
 function formatCurrency(value: number): string {
@@ -100,7 +100,7 @@ export function PipelineSummaryBar({ opportunities, stages, className }: Pipelin
   ];
 
   return (
-    <Card className={cn("bg-card/50 backdrop-blur-sm border-border/50", className)}>
+    <Card className={cn("bg-card/50 backdrop-blur-xs border-border/50", className)}>
       <CardContent className="p-4">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
           {metrics.map((metric) => (

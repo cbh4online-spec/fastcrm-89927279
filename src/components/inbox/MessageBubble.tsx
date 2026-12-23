@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
-import { FileText, Paperclip, Download, Info, AlertCircle, RotateCcw } from "lucide-react";
+import { FileText, Paperclip, Download, Info, AlertCircle, RotateCcw, Reply } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import { WhatsAppProductMessageCard } from "@/components/whatsapp-pro/WhatsAppPr
 import { WhatsAppAudioMessageCard } from "@/components/whatsapp-pro/WhatsAppAudioMessageCard";
 import { InlineMessageTranslator } from "./InlineMessageTranslator";
 import { InboxAttachmentView, isAttachmentPlaceholder, type InboxAttachmentData } from "./InboxAttachmentView";
+import { QuotedMessage } from "./QuotedMessage";
+import { useSwipeToReply } from "@/hooks/useSwipeToReply";
 import { readableZapiMessage } from "../../../supabase/functions/_shared/zapiMessageContent";
 interface MessageBubbleProps {
   message: {
@@ -18,26 +20,30 @@ interface MessageBubbleProps {
     content: string;
     direction: "inbound" | "outbound";
     created_at: string;
-    read_at?: string | null;
-    delivered_at?: string | null;
-    sent_at?: string | null;
-    status?: string;
-    channel_metadata?: Record<string, any>;
-    message_type?: string | null;
-    product_id?: string | null;
-    media_url?: string | null;
-    media_mime_type?: string | null;
-    conversation_id?: string;
-    metadata?: Record<string, any> | null;
-    attachments?: InboxAttachmentData[] | null;
+    read_at?: string | null | undefined;
+    delivered_at?: string | null | undefined;
+    sent_at?: string | null | undefined;
+    status?: string | undefined;
+    channel_metadata?: Record<string, any> | undefined;
+    message_type?: string | null | undefined;
+    product_id?: string | null | undefined;
+    media_url?: string | null | undefined;
+    media_mime_type?: string | null | undefined;
+    conversation_id?: string | undefined;
+    metadata?: Record<string, any> | null | undefined;
+    attachments?: InboxAttachmentData[] | null | undefined;
   };
-  senderName?: string;
-  senderAvatar?: string;
-  companyName?: string;
-  showTimestamp?: boolean;
-  onRetry?: (messageContent: string) => void;
-  onUseSuggestedReply?: (text: string) => void;
-  onCreateTaskFromAudio?: (title: string, description: string, priority: string | null) => void;
+  senderName?: string | undefined;
+  senderAvatar?: string | undefined;
+  companyName?: string | undefined;
+  showTimestamp?: boolean | undefined;
+  onRetry?: ((messageContent: string) => void) | undefined;
+  onUseSuggestedReply?: ((text: string) => void) | undefined;
+  onCreateTaskFromAudio?: ((title: string, description: string, priority: string | null) => void) | undefined;
+  /** Responder a esta mensagem (botão, ou deslizar para a direita em ecrãs táteis). */
+  onReply?: (() => void) | undefined;
+  /** Mensagem que esta mensagem cita. */
+  quoted?: { author: string; preview: string } | null | undefined;
 }
 
 export function MessageBubble({
@@ -49,7 +55,25 @@ export function MessageBubble({
   onRetry,
   onUseSuggestedReply,
   onCreateTaskFromAudio,
+  onReply,
+  quoted,
 }: MessageBubbleProps) {
+  const swipe = useSwipeToReply(onReply);
+  const swipeStyle = swipe.offset ? { transform: `translateX(${swipe.offset}px)` } : undefined;
+  const replyButton = onReply ? (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="h-8 w-8 shrink-0 text-muted-foreground opacity-70 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+      onClick={onReply}
+      aria-label="Responder"
+      title="Responder"
+    >
+      <Reply className="w-4 h-4" />
+    </Button>
+  ) : null;
+  const quotedBlock = quoted ? <QuotedMessage author={quoted.author} preview={quoted.preview} className="mb-1.5" /> : null;
   const readable = readableZapiMessage(message);
   message = { ...message, content: readable.content, message_type: readable.messageType,
     media_url: readable.mediaUrl, attachments: readable.attachments as InboxAttachmentData[] };
@@ -60,16 +84,16 @@ export function MessageBubble({
   
   // Anexos: coluna `attachments` da mensagem (Messenger/Instagram, …) ou, nos canais antigos, channel_metadata.
   // O áudio do WhatsApp já tem cartão próprio (com transcrição), por isso não se repete aqui.
-  const attachments = ((message.attachments && message.attachments.length ? message.attachments : message.channel_metadata?.attachments) as InboxAttachmentData[] | undefined)
+  const attachments = ((message.attachments && message.attachments.length ? message.attachments : message.channel_metadata?.["attachments"]) as InboxAttachmentData[] | undefined)
     ?.filter((att) => att && (att.url || att.storage_path))
     .filter((att) => !(isAudio && att.type?.includes("audio")));
   const hideText = !!attachments?.length && isAttachmentPlaceholder(message.content);
 
   const renderAttachment = (att: InboxAttachmentData, idx: number) => <InboxAttachmentView key={idx} attachment={att} />;
-  const contentFlags = (readable.details.edited || readable.details.view_once || readable.details.expiration_seconds) ?
+  const contentFlags = (readable.details["edited"] || readable.details["view_once"] || readable.details["expiration_seconds"]) ?
     <span className="block mt-1 text-[11px] text-muted-foreground">
-      {[readable.details.edited ? "Editada" : null, readable.details.view_once ? "Visualização única" : null,
-        readable.details.expiration_seconds ? "Mensagem temporária" : null].filter(Boolean).join(" · ")}
+      {[readable.details["edited"] ? "Editada" : null, readable.details["view_once"] ? "Visualização única" : null,
+        readable.details["expiration_seconds"] ? "Mensagem temporária" : null].filter(Boolean).join(" · ")}
     </span> : null;
 
   const formattedTime = format(new Date(message.created_at), "HH:mm", { locale: pt });
@@ -94,20 +118,22 @@ export function MessageBubble({
   if (isOutbound) {
     // Outbound message (sent by company) - aligned right
     return (
-      <div className="flex justify-end mb-3 group">
+      <div className="flex justify-end items-center gap-1 mb-3 group" style={swipeStyle} {...swipe.handlers}>
+        {replyButton}
         <div className="max-w-[78%] flex flex-col items-end">
           {/* Bubble */}
           <div className={cn(
-            "rounded-2xl rounded-tr-sm px-3.5 py-2.5 shadow-sm",
+            "rounded-2xl rounded-tr-sm px-3.5 py-2.5 shadow-xs",
             isFailed
               ? "border border-destructive/50 bg-destructive/5"
               : "bg-primary/10 border border-primary/20 text-foreground"
           )}>
+            {quotedBlock}
             {isAudio ? (
               <WhatsAppAudioMessageCard
                 messageId={message.id}
                 conversationId={message.conversation_id ?? ""}
-                mediaUrl={message.media_url ?? message.channel_metadata?.attachments?.find((a: any) => a.type?.includes("audio"))?.url}
+                mediaUrl={message.media_url ?? message.channel_metadata?.["attachments"]?.find((a: any) => a.type?.includes("audio"))?.url}
                 isOutbound
               />
             ) : message.message_type === "product" && message.product_id ? (
@@ -171,8 +197,8 @@ export function MessageBubble({
 
   // Inbound message (received) - aligned left
   return (
-    <div className="flex gap-2.5 mb-3 group">
-      <Avatar className="h-8 w-8 flex-shrink-0 mt-0.5">
+    <div className="flex gap-2.5 mb-3 group" style={swipeStyle} {...swipe.handlers}>
+      <Avatar className="h-8 w-8 shrink-0 mt-0.5">
         <AvatarImage src={senderAvatar} />
         <AvatarFallback className="text-xs bg-primary/10 text-primary">
           {senderName ? getInitials(senderName) : "?"}
@@ -181,12 +207,14 @@ export function MessageBubble({
 
       <div className="flex-1 min-w-0 max-w-[82%]">
         {/* Bubble */}
-        <div className="bg-muted/70 border border-border/50 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-sm inline-block max-w-full">
+        <div className="flex items-center gap-1">
+        <div className="bg-muted/70 border border-border/50 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-xs inline-block max-w-full min-w-0">
+          {quotedBlock}
           {isAudio ? (
             <WhatsAppAudioMessageCard
               messageId={message.id}
               conversationId={message.conversation_id ?? ""}
-              mediaUrl={message.media_url ?? message.channel_metadata?.attachments?.find((a: any) => a.type?.includes("audio"))?.url}
+              mediaUrl={message.media_url ?? message.channel_metadata?.["attachments"]?.find((a: any) => a.type?.includes("audio"))?.url}
               onUseSuggestedReply={onUseSuggestedReply}
               onCreateTask={onCreateTaskFromAudio}
             />
@@ -212,6 +240,8 @@ export function MessageBubble({
               {attachments.map((att, idx) => renderAttachment(att, idx))}
             </div>
           )}
+        </div>
+        {replyButton}
         </div>
 
         {/* Footer: sender + time (single source) */}

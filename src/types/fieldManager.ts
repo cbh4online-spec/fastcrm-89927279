@@ -32,19 +32,19 @@ export interface FieldPermissions {
 }
 
 export interface FormattingConfig {
-  autoDetect?: boolean;
-  normalizePhone?: boolean;
-  phonePrefix?: string;
-  normalizeCurrency?: boolean;
-  currencySymbol?: string;
-  normalizeDate?: boolean;
-  dateFormat?: string;
-  validateNif?: boolean;
-  validateEmail?: boolean;
-  tagSeparator?: string;
-  ai_autofill_enabled?: boolean;
-  ai_autofill_type?: 'research' | 'generate' | 'classify';
-  ai_autofill_guidance?: string;
+  autoDetect?: boolean | undefined;
+  normalizePhone?: boolean | undefined;
+  phonePrefix?: string | undefined;
+  normalizeCurrency?: boolean | undefined;
+  currencySymbol?: string | undefined;
+  normalizeDate?: boolean | undefined;
+  dateFormat?: string | undefined;
+  validateNif?: boolean | undefined;
+  validateEmail?: boolean | undefined;
+  tagSeparator?: string | undefined;
+  ai_autofill_enabled?: boolean | undefined;
+  ai_autofill_type?: 'research' | 'generate' | 'classify' | undefined;
+  ai_autofill_guidance?: string | undefined;
 }
 
 export interface IndustryLabel {
@@ -73,7 +73,7 @@ export interface ManagedField {
   permissions: FieldPermissions;
   is_system: boolean;
   is_archived: boolean;
-  created_by?: string;
+  created_by?: string | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -83,34 +83,34 @@ export interface CreateManagedFieldInput {
   name: string;
   label: string;
   field_type: FieldType;
-  options?: string[];
-  required?: boolean;
-  is_unique?: boolean;
-  position?: number;
-  origin?: FieldOrigin;
-  is_visible?: boolean;
-  section?: string;
-  formatting_config?: FormattingConfig;
-  auto_format?: boolean;
-  industry_labels?: Record<string, string>;
-  permissions?: FieldPermissions;
+  options?: string[] | undefined;
+  required?: boolean | undefined;
+  is_unique?: boolean | undefined;
+  position?: number | undefined;
+  origin?: FieldOrigin | undefined;
+  is_visible?: boolean | undefined;
+  section?: string | undefined;
+  formatting_config?: FormattingConfig | undefined;
+  auto_format?: boolean | undefined;
+  industry_labels?: Record<string, string> | undefined;
+  permissions?: FieldPermissions | undefined;
 }
 
 export interface UpdateManagedFieldInput {
   id: string;
-  name?: string;
-  label?: string;
-  options?: string[];
-  required?: boolean;
-  is_unique?: boolean;
-  position?: number;
-  is_visible?: boolean;
-  section?: string;
-  formatting_config?: FormattingConfig;
-  auto_format?: boolean;
-  industry_labels?: Record<string, string>;
-  permissions?: FieldPermissions;
-  is_archived?: boolean;
+  name?: string | undefined;
+  label?: string | undefined;
+  options?: string[] | undefined;
+  required?: boolean | undefined;
+  is_unique?: boolean | undefined;
+  position?: number | undefined;
+  is_visible?: boolean | undefined;
+  section?: string | undefined;
+  formatting_config?: FormattingConfig | undefined;
+  auto_format?: boolean | undefined;
+  industry_labels?: Record<string, string> | undefined;
+  permissions?: FieldPermissions | undefined;
+  is_archived?: boolean | undefined;
 }
 
 export interface FieldAuditLog {
@@ -118,9 +118,9 @@ export interface FieldAuditLog {
   custom_field_id: string;
   workspace_id: string;
   action: string;
-  old_values?: Record<string, unknown>;
-  new_values?: Record<string, unknown>;
-  performed_by?: string;
+  old_values?: Record<string, unknown> | undefined;
+  new_values?: Record<string, unknown> | undefined;
+  performed_by?: string | undefined;
   created_at: string;
 }
 

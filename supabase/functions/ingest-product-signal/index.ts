@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { requireAuth, requireWorkspaceMembership } from "../_shared/security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,83 +16,116 @@ const SCORE_WEIGHTS: Record<string, number> = {
   upgrade: 50,
 };
 
-Deno.serve(async (req) => {
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function json(status: number, body: Record<string, unknown>): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+type SignalBody = {
+  email: string;
+  event_type: string;
+  event_data?: unknown;
+  source?: string;
+};
+
+export interface IngestDeps {
+  /** Valida a sessão; devolve o id do utilizador ou null. */
+  authenticate: (req: Request) => Promise<string | null>;
+  /** true só quando o utilizador é membro do workspace. */
+  isMember: (userId: string, workspaceId: string) => Promise<boolean>;
+  /** Lê e escreve dados; só é chamado depois de o acesso estar confirmado. */
+  ingest: (workspaceId: string, body: SignalBody) => Promise<Record<string, unknown>>;
+}
+
+const defaultDeps: IngestDeps = {
+  authenticate: async (req) => {
+    try {
+      return (await requireAuth(req)).userId || null;
+    } catch {
+      return null;
+    }
+  },
+  isMember: async (userId, workspaceId) => {
+    try {
+      await requireWorkspaceMembership(userId, workspaceId);
+      return true;
+    } catch {
+      return false; // falha de leitura também recusa (fail-closed)
+    }
+  },
+  ingest: ingestSignal,
+};
+
+/**
+ * Acesso: só sessão (JWT) de um membro do workspace indicado.
+ * O modo X-Api-Key é sempre recusado: o projeto não tem chaves de API por
+ * workspace, e antes qualquer valor era aceite. Só voltar a abrir este modo
+ * com uma verificação real de chave ativa e do próprio workspace.
+ */
+export async function handleRequest(req: Request, deps: IngestDeps = defaultDeps): Promise<Response> {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  if (req.method !== "POST") return json(405, { error: "Method not allowed" });
 
   try {
+    if (req.headers.get("x-api-key") !== null) {
+      console.warn("[ingest-product-signal] refused: api key mode disabled");
+      return json(401, { error: "Unauthorized" });
+    }
+
+    const userId = await deps.authenticate(req);
+    if (!userId) return json(401, { error: "Unauthorized" });
+
+    const workspaceId = req.headers.get("x-workspace-id") ?? "";
+    if (!UUID_RE.test(workspaceId)) return json(400, { error: "Missing or invalid X-Workspace-Id" });
+
+    if (!(await deps.isMember(userId, workspaceId))) {
+      console.warn("[ingest-product-signal] refused: not a workspace member");
+      return json(403, { error: "Forbidden" });
+    }
+
+    let raw: unknown;
+    try {
+      raw = await req.json();
+    } catch {
+      return json(400, { error: "Invalid JSON body" });
+    }
+    const b = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+    const email = typeof b.email === "string" ? b.email.trim() : "";
+    const eventType = typeof b.event_type === "string" ? b.event_type.trim() : "";
+    if (!email || !eventType || email.length > 320 || !email.includes("@") || eventType.length > 100) {
+      return json(400, { error: "email and event_type are required" });
+    }
+    const source = typeof b.source === "string" ? b.source.slice(0, 100) : undefined;
+
+    const result = await deps.ingest(workspaceId, {
+      email,
+      event_type: eventType,
+      event_data: b.event_data,
+      source,
+    });
+    return json(200, result);
+  } catch (err) {
+    console.error(
+      "[ingest-product-signal] internal error:",
+      err instanceof Error ? err.name : "unknown",
+    );
+    return json(500, { error: "Internal server error" });
+  }
+}
+
+async function ingestSignal(workspaceId: string, body: SignalBody): Promise<Record<string, unknown>> {
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      { auth: { persistSession: false } },
     );
-
-    // Auth: either JWT or X-Api-Key + X-Workspace-Id
-    let workspaceId: string;
-    const apiKey = req.headers.get("x-api-key");
-    const authHeader = req.headers.get("authorization");
-
-    if (apiKey) {
-      // Webhook mode: validate API key against workspace api_keys
-      const wsId = req.headers.get("x-workspace-id");
-      if (!wsId) {
-        return new Response(
-          JSON.stringify({ error: "Missing X-Workspace-Id header" }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      // Simple: check workspace exists (in production, validate against api_keys table)
-      const { data: ws } = await supabaseAdmin
-        .from("workspaces")
-        .select("id")
-        .eq("id", wsId)
-        .single();
-      if (!ws) {
-        return new Response(
-          JSON.stringify({ error: "Invalid workspace" }),
-          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      workspaceId = wsId;
-    } else if (authHeader) {
-      // JWT mode
-      const token = authHeader.replace("Bearer ", "");
-      const userClient = createClient(
-        Deno.env.get("SUPABASE_URL")!,
-        Deno.env.get("SUPABASE_ANON_KEY")!,
-        { global: { headers: { Authorization: authHeader } } }
-      );
-      const { data: claims, error } = await userClient.auth.getClaims(token);
-      if (error || !claims?.claims) {
-        return new Response(
-          JSON.stringify({ error: "Unauthorized" }),
-          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      const wsId = req.headers.get("x-workspace-id");
-      if (!wsId) {
-        return new Response(
-          JSON.stringify({ error: "Missing X-Workspace-Id" }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      workspaceId = wsId;
-    } else {
-      return new Response(
-        JSON.stringify({ error: "No authentication provided" }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const body = await req.json();
     const { email, event_type, event_data, source } = body;
-
-    if (!email || !event_type) {
-      return new Response(
-        JSON.stringify({ error: "email and event_type are required" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
 
     const scoreImpact = SCORE_WEIGHTS[event_type] ?? 0;
 
@@ -132,7 +166,7 @@ Deno.serve(async (req) => {
       leadId = newLead?.id ?? null;
     } else {
       // Update existing lead score
-      const currentScore = existingLead.lead_score ?? 0;
+      const currentScore = existingLead?.lead_score ?? 0;
       const newScore = Math.max(0, Math.min(100, currentScore + scoreImpact));
       await supabaseAdmin
         .from("leads")
@@ -210,22 +244,14 @@ Deno.serve(async (req) => {
       throw insertError;
     }
 
-    return new Response(
-      JSON.stringify({
-        success: true,
-        signal_id: signal?.id,
-        lead_id: leadId,
-        contact_id: contactId,
-        score_impact: scoreImpact,
-        routing_action: routingAction,
-      }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
-  } catch (err) {
-    console.error("[ingest-product-signal] Error:", err);
-    return new Response(
-      JSON.stringify({ error: err.message || "Internal server error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
-  }
-});
+    return {
+      success: true,
+      signal_id: signal?.id,
+      lead_id: leadId,
+      contact_id: contactId,
+      score_impact: scoreImpact,
+      routing_action: routingAction,
+    };
+}
+
+Deno.serve((req) => handleRequest(req));

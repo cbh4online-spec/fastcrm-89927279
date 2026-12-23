@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -412,7 +412,7 @@ export default function ForumPage() {
                           <Clock className="h-3.5 w-3.5" />
                           Última publicação {(() => {
                             const latest = filteredTopics[0];
-                            const diff = Date.now() - new Date(latest.updated_at).getTime();
+                            const diff = Date.now() - new Date(latest!.updated_at).getTime();
                             const mins = Math.floor(diff / 60000);
                             if (mins < 60) return `há ${mins}m`;
                             const hrs = Math.floor(mins / 60);

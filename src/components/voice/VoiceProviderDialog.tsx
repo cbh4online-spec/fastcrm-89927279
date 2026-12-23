@@ -14,7 +14,7 @@ import { useUpsertVoiceProvider, type VoiceProviderInstance } from "@/hooks/useV
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  initial?: VoiceProviderInstance | null;
+  initial?: VoiceProviderInstance | null | undefined;
 }
 
 const PROVIDERS = [

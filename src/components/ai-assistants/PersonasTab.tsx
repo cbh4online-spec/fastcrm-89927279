@@ -184,7 +184,7 @@ export function PersonasTab({ searchValue }: PersonasTabProps) {
     );
   }
 
-  const PersonaForm = ({ isEdit = false }: { isEdit?: boolean }) => (
+  const PersonaForm = ({ isEdit = false }: { isEdit?: boolean | undefined }) => (
     <div className="space-y-5 max-h-[70vh] overflow-y-auto pr-1">
       {/* Basic Info */}
       <div className="space-y-4">
@@ -257,7 +257,7 @@ export function PersonasTab({ searchValue }: PersonasTabProps) {
               <Label>Temperatura</Label>
               <span className="text-xs text-muted-foreground">{temperature.toFixed(2)}</span>
             </div>
-            <Slider value={[temperature]} onValueChange={([v]) => setTemperature(v)} min={0} max={1} step={0.05} />
+            <Slider value={[temperature]} onValueChange={([v]) => setTemperature(v!)} min={0} max={1} step={0.05} />
             <p className="text-[10px] text-muted-foreground">Menor = mais previsível, Maior = mais criativo</p>
           </div>
           <div className="space-y-2">

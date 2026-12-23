@@ -6,30 +6,30 @@ export interface FlowTemplateVariable {
   displayName: string;
   variableType: VariableType;
   isRequired: boolean;
-  mapToField?: string;
-  validationPattern?: string;
-  validationMessage?: string;
-  choices?: string[];
+  mapToField?: string | undefined;
+  validationPattern?: string | undefined;
+  validationMessage?: string | undefined;
+  choices?: string[] | undefined;
 }
 
 export interface FlowTemplateStep {
   id: string;
   stepType: FlowStepType;
   name: string;
-  messageContent?: string;
-  quickReplies?: string[];
-  variableToCollect?: string; // Nome da variável a recolher
-  conditionField?: string;
-  conditionOperator?: string;
-  conditionValue?: string;
-  goalName?: string;
-  conversionValue?: number;
-  actionType?: string;
-  actionConfig?: Record<string, unknown>;
-  connectsTo?: string; // ID do passo seguinte
-  conditionTrueConnectsTo?: string;
-  conditionFalseConnectsTo?: string;
-  isEntryPoint?: boolean;
+  messageContent?: string | undefined;
+  quickReplies?: string[] | undefined;
+  variableToCollect?: string | undefined; // Nome da variável a recolher
+  conditionField?: string | undefined;
+  conditionOperator?: string | undefined;
+  conditionValue?: string | undefined;
+  goalName?: string | undefined;
+  conversionValue?: number | undefined;
+  actionType?: string | undefined;
+  actionConfig?: Record<string, unknown> | undefined;
+  connectsTo?: string | undefined; // ID do passo seguinte
+  conditionTrueConnectsTo?: string | undefined;
+  conditionFalseConnectsTo?: string | undefined;
+  isEntryPoint?: boolean | undefined;
   positionX: number;
   positionY: number;
 }
@@ -39,7 +39,7 @@ export interface FlowTemplate {
   name: string;
   description: string;
   category: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string | undefined }>;
   defaultGoalType: string;
   defaultChannels: string[];
   variables: FlowTemplateVariable[];
@@ -866,7 +866,7 @@ export const FLOW_TEMPLATES: FlowTemplate[] = [
 interface TemplateCardProps {
   template: FlowTemplate;
   onSelect: (template: FlowTemplate) => void;
-  isSelected?: boolean;
+  isSelected?: boolean | undefined;
 }
 
 export function TemplateCard({ template, onSelect, isSelected }: TemplateCardProps) {
@@ -897,10 +897,10 @@ export function TemplateCard({ template, onSelect, isSelected }: TemplateCardPro
             {template.description}
           </p>
           <div className="flex items-center gap-2 mt-2">
-            <span className="text-xs bg-muted px-2 py-0.5 rounded">
+            <span className="text-xs bg-muted px-2 py-0.5 rounded-xs">
               {template.steps.length} passos
             </span>
-            <span className="text-xs bg-muted px-2 py-0.5 rounded">
+            <span className="text-xs bg-muted px-2 py-0.5 rounded-xs">
               {template.variables.length} variáveis
             </span>
           </div>

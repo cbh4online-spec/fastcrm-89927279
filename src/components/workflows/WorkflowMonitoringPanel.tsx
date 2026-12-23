@@ -28,9 +28,9 @@ import {
 } from 'lucide-react';
 
 interface WorkflowMonitoringPanelProps {
-  entityType?: string;
-  entityId?: string;
-  compact?: boolean;
+  entityType?: string | undefined;
+  entityId?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 export function WorkflowMonitoringPanel({ entityType, entityId, compact = false }: WorkflowMonitoringPanelProps) {

@@ -14,7 +14,7 @@ export function useCreateAbsence() {
       absence_type_id: string;
       start_date: string;
       end_date: string;
-      reason?: string;
+      reason?: string | undefined;
     }) => {
       const { data, error } = await supabase.from("hr_absences" as any).insert({ ...values, workspace_id: wsId }).select().single();
       if (error) throw error;
@@ -31,7 +31,7 @@ export function useCreateAbsence() {
 export function useApproveAbsence() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ absence_id, action, rejection_reason }: { absence_id: string; action: "approved" | "rejected"; rejection_reason?: string }) => {
+    mutationFn: async ({ absence_id, action, rejection_reason }: { absence_id: string; action: "approved" | "rejected"; rejection_reason?: string | undefined }) => {
       const res = await supabase.functions.invoke("hr-absence-approve", { body: { absence_id, action, rejection_reason } });
       if (res.error) throw res.error;
       return res.data;

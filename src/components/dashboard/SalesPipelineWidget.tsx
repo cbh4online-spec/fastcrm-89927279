@@ -8,7 +8,7 @@ import { useMemo } from "react";
 import { Users, FileText, Briefcase, CheckCircle, ArrowRight, TrendingUp } from "lucide-react";
 
 interface SalesPipelineWidgetProps {
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function SalesPipelineWidget({ isLoading = false }: SalesPipelineWidgetProps) {
@@ -82,16 +82,16 @@ export function SalesPipelineWidget({ isLoading = false }: SalesPipelineWidgetPr
   }, [leads, proposals, opportunities, paidInvoices]);
 
   const conversionRates = useMemo(() => {
-    if (pipelineData[0].count === 0) return { leadsToProposals: 0, proposalsToOpps: 0, oppsToClose: 0 };
+    if (pipelineData[0]!.count === 0) return { leadsToProposals: 0, proposalsToOpps: 0, oppsToClose: 0 };
     
-    const leadsToProposals = pipelineData[1].count > 0 && pipelineData[0].count > 0
-      ? Math.round((pipelineData[1].count / pipelineData[0].count) * 100)
+    const leadsToProposals = pipelineData[1]!.count > 0 && pipelineData[0]!.count > 0
+      ? Math.round((pipelineData[1]!.count / pipelineData[0]!.count) * 100)
       : 0;
-    const proposalsToOpps = pipelineData[2].count > 0 && pipelineData[1].count > 0
-      ? Math.round((pipelineData[2].count / pipelineData[1].count) * 100)
+    const proposalsToOpps = pipelineData[2]!.count > 0 && pipelineData[1]!.count > 0
+      ? Math.round((pipelineData[2]!.count / pipelineData[1]!.count) * 100)
       : 0;
-    const oppsToClose = pipelineData[3].count > 0 && pipelineData[2].count > 0
-      ? Math.round((pipelineData[3].count / pipelineData[2].count) * 100)
+    const oppsToClose = pipelineData[3]!.count > 0 && pipelineData[2]!.count > 0
+      ? Math.round((pipelineData[3]!.count / pipelineData[2]!.count) * 100)
       : 0;
 
     return { leadsToProposals, proposalsToOpps, oppsToClose };
@@ -149,7 +149,7 @@ export function SalesPipelineWidget({ isLoading = false }: SalesPipelineWidgetPr
                   <p className="text-xs font-medium mt-1">{formatCurrency(stage.value)}</p>
                 </div>
                 {index < pipelineData.length - 1 && (
-                  <ArrowRight className="w-4 h-4 text-muted-foreground/50 mx-1 flex-shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-muted-foreground/50 mx-1 shrink-0" />
                 )}
               </div>
             );

@@ -146,7 +146,7 @@ export function KnowledgeBasesFullTab({ searchValue }: KnowledgeBasesFullTabProp
     setIsProcessing(false);
   };
 
-  const handleAddManual = async (data: { title: string; question?: string; content: string }) => {
+  const handleAddManual = async (data: { title: string; question?: string | undefined; content: string }) => {
     if (!selectedKB) {
       toast.error('Seleciona uma base de conhecimento primeiro');
       return;

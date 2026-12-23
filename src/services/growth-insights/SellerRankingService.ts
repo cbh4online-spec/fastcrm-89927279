@@ -23,9 +23,9 @@ export class SellerRankingService {
     sellers: Array<{
       id: string;
       name: string;
-      email?: string;
-      avatarUrl?: string;
-      target?: number;
+      email?: string | undefined;
+      avatarUrl?: string | undefined;
+      target?: number | undefined;
     }>,
     opportunities: Array<{
       id: string;
@@ -33,8 +33,8 @@ export class SellerRankingService {
       value: number;
       status: string;
       createdAt: string;
-      closedAt?: string;
-      products?: string[];
+      closedAt?: string | undefined;
+      products?: string[] | undefined;
     }>,
     config: Partial<RankingConfig> = {}
   ): TopSeller[] {
@@ -172,7 +172,7 @@ export class SellerRankingService {
       insights.push({
         id: `strength-${seller.id}-products`,
         type: 'strength',
-        message: `Melhor performance em "${topProduct.productName}".`,
+        message: `Melhor performance em "${topProduct!.productName}".`,
         impact: 'medium'
       });
     }

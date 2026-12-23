@@ -9,7 +9,7 @@ import { useAgentAnalytics, generateRecommendationId } from "@/hooks/useAgentAna
 
 interface LeadAgentInsightsSectionProps {
   leadId: string;
-  onActionClick?: (actionType: string) => void;
+  onActionClick?: ((actionType: string) => void) | undefined;
 }
 
 export function LeadAgentInsightsSection({ 

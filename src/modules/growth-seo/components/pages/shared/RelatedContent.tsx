@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowRight, FileText } from 'lucide-react';
 import { useRelatedEntities } from '../../../hooks/useSEOEntity';
@@ -8,9 +8,9 @@ import type { EntityType } from '../../../types';
 interface RelatedContentProps {
   entityType: EntityType;
   currentSlug: string;
-  title?: string;
-  limit?: number;
-  className?: string;
+  title?: string | undefined;
+  limit?: number | undefined;
+  className?: string | undefined;
 }
 
 export function RelatedContent({ 

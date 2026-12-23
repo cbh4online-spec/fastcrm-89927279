@@ -31,9 +31,9 @@ describe("bundleBuilder", () => {
   it("cria sugestão com âncora e complementos aprovados", () => {
     const out = buildBundleSuggestions([anchor, acc1, acc2], [rel("b", "accessory"), rel("c", "accessory")]);
     expect(out).toHaveLength(1);
-    expect(out[0].items).toHaveLength(3);
-    expect(out[0].list_total).toBe(350);
-    expect(out[0].savings).toBeGreaterThan(0);
+    expect(out[0]!.items).toHaveLength(3);
+    expect(out[0]!.list_total).toBe(350);
+    expect(out[0]!.savings).toBeGreaterThan(0);
   });
 
   it("ignora relações rejeitadas ou inativas", () => {

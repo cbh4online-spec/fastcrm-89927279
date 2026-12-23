@@ -27,7 +27,7 @@ export function LandingArchitectureSection() {
   const { t } = useTranslation("landing");
 
   const personas = personaKeys.map((key, i) => ({
-    icon: personaIcons[i],
+    icon: personaIcons[i]!,
     title: t(`architecture.${key}`),
     subtitle: t(`architecture.${key}Sub`),
     benefits: [

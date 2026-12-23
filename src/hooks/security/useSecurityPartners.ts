@@ -25,7 +25,7 @@ export function useSecurityPartners() {
   });
 
   const createPartner = useMutation({
-    mutationFn: async (values: { name: string; partner_code?: string; zone?: string; notes?: string }) => {
+    mutationFn: async (values: { name: string; partner_code?: string | undefined; zone?: string | undefined; notes?: string | undefined }) => {
       const { data: user } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from("security_partners")

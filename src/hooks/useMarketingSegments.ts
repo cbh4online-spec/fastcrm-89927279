@@ -74,9 +74,9 @@ export function useCreateSegment() {
   return useMutation({
     mutationFn: async (data: {
       name: string;
-      description?: string;
+      description?: string | undefined;
       filterRules: SegmentFilterRules;
-      isDynamic?: boolean;
+      isDynamic?: boolean | undefined;
     }) => {
       const { data: user } = await supabase.auth.getUser();
       if (!user.user || !currentWorkspace?.id) {
@@ -92,7 +92,7 @@ export function useCreateSegment() {
           filter_rules: JSON.parse(JSON.stringify(data.filterRules)) as any,
           is_dynamic: data.isDynamic ?? true,
           created_by: user.user.id,
-        }])
+        } as never])
         .select()
         .single();
 
@@ -119,10 +119,10 @@ export function useUpdateSegment() {
       ...data
     }: {
       id: string;
-      name?: string;
-      description?: string;
-      filterRules?: SegmentFilterRules;
-      isDynamic?: boolean;
+      name?: string | undefined;
+      description?: string | undefined;
+      filterRules?: SegmentFilterRules | undefined;
+      isDynamic?: boolean | undefined;
     }) => {
       const updateData: any = {};
       

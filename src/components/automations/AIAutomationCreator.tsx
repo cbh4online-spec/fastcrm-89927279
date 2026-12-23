@@ -185,7 +185,7 @@ export function AIAutomationCreator() {
             {/* Trigger */}
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <div className="p-1.5 rounded bg-amber-500/20">
+                <div className="p-1.5 rounded-xs bg-amber-500/20">
                   <Zap className="h-4 w-4 text-amber-600" />
                 </div>
                 Gatilho
@@ -200,7 +200,7 @@ export function AIAutomationCreator() {
             {suggestion.conditions.length > 0 && (
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-sm font-medium">
-                  <div className="p-1.5 rounded bg-blue-500/20">
+                  <div className="p-1.5 rounded-xs bg-blue-500/20">
                     <Filter className="h-4 w-4 text-blue-600" />
                   </div>
                   Condições ({suggestion.conditions.length})
@@ -224,7 +224,7 @@ export function AIAutomationCreator() {
             {/* Actions */}
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <div className="p-1.5 rounded bg-green-500/20">
+                <div className="p-1.5 rounded-xs bg-green-500/20">
                   <Play className="h-4 w-4 text-green-600" />
                 </div>
                 Ações ({suggestion.actions.length})

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -122,7 +122,7 @@ export default function SJCohorts() {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-1">
-                  <Badge variant={STATUS_VARIANT[editionStatus]}>{EDITION_STATUS_LABEL[editionStatus]}</Badge>
+                  <Badge variant={STATUS_VARIANT[editionStatus as keyof typeof STATUS_VARIANT]}>{EDITION_STATUS_LABEL[editionStatus as keyof typeof EDITION_STATUS_LABEL]}</Badge>
                   {!cohort.dates_confirmed && editionStatus !== "cancelled" && <Badge variant="outline">Datas por confirmar</Badge>}
                   {seats.full && <Badge variant="destructive">Esgotada</Badge>}
                 </div>
@@ -179,7 +179,7 @@ function CalendarView({ rows, y, m, today, onPrev, onNext }: {
                   <div className="text-xs text-muted-foreground">{d}</div>
                   <div className="mt-1 space-y-0.5">
                     {(byDay.get(d) ?? []).slice(0, 3).map(({ c }) => (
-                      <Link key={c.id} to={`/dashboard/student-journey/cohorts/${c.id}`} className="block truncate rounded bg-primary/10 px-1 text-[11px] text-foreground hover:bg-primary/20" title={c.name}>
+                      <Link key={c.id} to={`/dashboard/student-journey/cohorts/${c.id}`} className="block truncate rounded-xs bg-primary/10 px-1 text-[11px] text-foreground hover:bg-primary/20" title={c.name}>
                         {c.city ? `${c.city} · ` : ""}{c.name}
                       </Link>
                     ))}

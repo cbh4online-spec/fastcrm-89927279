@@ -8,8 +8,8 @@ const QK = 'ai-suggestions-hub';
 
 // ── Fetch all pending suggestions for the workspace hub ──────────────────────
 export function useAISuggestionsHub(filters?: {
-  suggestion_type?: SuggestionType;
-  entity_type?: SuggestionEntityType;
+  suggestion_type?: SuggestionType | undefined;
+  entity_type?: SuggestionEntityType | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
 
@@ -180,7 +180,7 @@ export function useDismissSuggestionHub() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, reason }: { id: string; reason?: string }) => {
+    mutationFn: async ({ id, reason }: { id: string; reason?: string | undefined }) => {
       const { error } = await (supabase
         .from('ai_field_suggestions' as any)
         .update({

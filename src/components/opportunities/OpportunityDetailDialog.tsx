@@ -134,10 +134,10 @@ export function OpportunityDetailDialog({
       try {
         await updateOpportunity.mutateAsync({
           id: opp.id,
-          stage_id: nextStage.id,
-          probability: nextStage.probability,
+          stage_id: nextStage!.id,
+          probability: nextStage!.probability,
         });
-        toast.success(`Avançado para ${nextStage.name}`);
+        toast.success(`Avançado para ${nextStage!.name}`);
       } catch (error) {
         toast.error("Erro ao avançar estágio");
       } finally {
@@ -246,7 +246,7 @@ export function OpportunityDetailDialog({
                       isLoading={isMovingStage}
                     />
 
-                    <Card className="border shadow-sm">
+                    <Card className="border shadow-xs">
                       <CardContent className="p-5">
                         <OpportunityDetailsGrid opportunity={opp} />
                       </CardContent>

@@ -123,7 +123,7 @@ export function LandingPageBuilder({ pageId, onBack }: LandingPageBuilderProps) 
 
   const updateFeature = (index: number, field: keyof Feature, value: string) => {
     const newFeatures = [...formData.features];
-    newFeatures[index] = { ...newFeatures[index], [field]: value };
+    newFeatures[index] = { ...newFeatures[index], [field]: value } as never;
     setFormData((prev) => ({ ...prev, features: newFeatures }));
   };
 
@@ -556,7 +556,7 @@ export function LandingPageBuilder({ pageId, onBack }: LandingPageBuilderProps) 
               <CardContent className="pt-6">
                 <CustomHtmlEditor
                   pageId={pageId}
-                  initialHtml={(page as unknown as { custom_html?: string })?.custom_html || ""}
+                  initialHtml={(page as unknown as { custom_html?: string | undefined })?.custom_html || ""}
                   onSave={() => {}}
                 />
               </CardContent>

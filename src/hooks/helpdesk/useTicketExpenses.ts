@@ -12,7 +12,7 @@ export interface TicketExpense {
   amount: number;
   currency: string;
   created_at: string;
-  agent_name?: string | null;
+  agent_name?: string | null | undefined;
 }
 
 export const EXPENSE_TYPE_LABELS: Record<string, string> = {
@@ -59,7 +59,7 @@ export function useTicketExpenses(ticketId: string | undefined) {
   const addExpense = useMutation({
     mutationFn: async (input: {
       expense_type: string;
-      description?: string;
+      description?: string | undefined;
       amount: number;
     }) => {
       if (!ticketId || !workspaceId) throw new Error("Missing context");

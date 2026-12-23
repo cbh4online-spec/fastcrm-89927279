@@ -100,7 +100,7 @@ export function useCreateAcquiredProduct() {
           notes: input.notes,
           consumed_quantity: 0,
           status: 'ativo',
-        })
+        } as never)
         .select()
         .single();
 
@@ -132,21 +132,21 @@ export function useUpdateAcquiredProduct() {
       const updateData: Record<string, unknown> = {};
       
       if (input.consumedQuantity !== undefined) {
-        updateData.consumed_quantity = input.consumedQuantity;
+        updateData["consumed_quantity"] = input.consumedQuantity;
       }
       if (input.status !== undefined) {
-        updateData.status = input.status;
+        updateData["status"] = input.status;
       }
       if (input.notes !== undefined) {
-        updateData.notes = input.notes;
+        updateData["notes"] = input.notes;
       }
       if (input.expiryDate !== undefined) {
-        updateData.expiry_date = input.expiryDate;
+        updateData["expiry_date"] = input.expiryDate;
       }
 
       const { data, error } = await supabase
         .from("contact_products")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", input.id)
         .select(`
           *,
@@ -184,7 +184,7 @@ export function useRegisterConsumption() {
       quantity = 1 
     }: { 
       productId: string; 
-      quantity?: number;
+      quantity?: number | undefined;
     }) => {
       // First get current consumed quantity
       const { data: current, error: fetchError } = await supabase

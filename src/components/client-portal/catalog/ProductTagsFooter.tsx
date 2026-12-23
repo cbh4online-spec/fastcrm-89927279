@@ -3,8 +3,8 @@ import { Hash } from "lucide-react";
 
 interface ProductTagsFooterProps {
   tags: string[] | null | undefined;
-  onTagClick?: (tag: string) => void;
-  activeTag?: string | null;
+  onTagClick?: ((tag: string) => void) | undefined;
+  activeTag?: string | null | undefined;
 }
 
 export function ProductTagsFooter({ tags, onTagClick, activeTag }: ProductTagsFooterProps) {

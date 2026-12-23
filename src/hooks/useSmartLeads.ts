@@ -37,13 +37,13 @@ export interface SmartLead {
   assigned_to: string | null;
   automation_active: boolean;
   company_name: string | null;
-  address?: string | null;
-  address_number?: string | null;
-  address_floor?: string | null;
-  city?: string | null;
-  postal_code?: string | null;
-  region?: string | null;
-  country?: string | null;
+  address?: string | null | undefined;
+  address_number?: string | null | undefined;
+  address_floor?: string | null | undefined;
+  city?: string | null | undefined;
+  postal_code?: string | null | undefined;
+  region?: string | null | undefined;
+  country?: string | null | undefined;
   hoursSinceLastContact: number | null;
   slaBreach: boolean;
   conversations?: Array<{
@@ -52,39 +52,39 @@ export interface SmartLead {
     last_message_at: string | null;
     last_message_preview: string | null;
     unread_count: number;
-  }>;
+  }> | undefined;
   opportunities?: Array<{
     id: string;
     value: number;
     status: string;
-  }>;
+  }> | undefined;
 }
 
 export interface SmartLeadsFilters {
-  search?: string;
-  status?: LeadStatus | "all";
-  temperature?: LeadTemperature | "all";
-  source?: string | "all";
+  search?: string | undefined;
+  status?: LeadStatus | "all" | undefined;
+  temperature?: LeadTemperature | "all" | undefined;
+  source?: string | "all" | undefined;
   /** Multi-seleção de origens (OR). */
-  sources?: string[];
+  sources?: string[] | undefined;
   /** Multi-seleção de tags (o lead tem pelo menos uma). */
-  tags?: string[];
+  tags?: string[] | undefined;
   /** Multi-seleção de estados (OR). */
-  statuses?: string[];
+  statuses?: string[] | undefined;
   /** Multi-seleção de temperaturas (OR). */
-  temperatures?: string[];
-  smartFilter?: SmartFilterType;
-  assignedTo?: string | "all";
-  hasField?: string;
+  temperatures?: string[] | undefined;
+  smartFilter?: SmartFilterType | undefined;
+  assignedTo?: string | "all" | undefined;
+  hasField?: string | undefined;
   /** Condições «campo:has|missing» (AND entre campos). */
-  presence?: string[];
-  missingField?: string;
-  sortBy?: string;
-  page?: number;
-  pageSize?: number;
-  archiveState?: "active" | "archived" | "all";
+  presence?: string[] | undefined;
+  missingField?: string | undefined;
+  sortBy?: string | undefined;
+  page?: number | undefined;
+  pageSize?: number | undefined;
+  archiveState?: "active" | "archived" | "all" | undefined;
   /** Só leads novas por abrir (pedidos de contacto que ninguém abriu). */
-  onlyNew?: boolean;
+  onlyNew?: boolean | undefined;
 }
 
 export interface LeadsKPIs {
@@ -144,7 +144,7 @@ export function useSmartLeads(filters?: SmartLeadsFilters): ReturnType<typeof us
           "name", "created_at", "updated_at", "lead_score", "estimated_value",
           "last_contact_at", "status", "source", "ai_temperature", "city", "icp_fit_score",
         ];
-        sortColumn = ALLOWED_SORT_COLUMNS.includes(rawCol) ? rawCol : "lead_score";
+        sortColumn = (ALLOWED_SORT_COLUMNS.includes(rawCol!) ? rawCol : "lead_score")!;
         sortAscending = rawDir !== "desc";
       } else {
         switch (sortBy) {
@@ -229,7 +229,7 @@ export function useSmartLeads(filters?: SmartLeadsFilters): ReturnType<typeof us
         const LEAD_PRESENCE_COLUMNS: Record<string, string> = { email: "email", phone: "phone", company: "company_name", website: "website" };
         for (const cond of filters.presence) {
           const [field, mode] = cond.split(":");
-          const col = LEAD_PRESENCE_COLUMNS[field];
+          const col = LEAD_PRESENCE_COLUMNS[field!];
           if (!col) continue;
           if (mode === "has") query = (query as any).not(col, "is", null).neq(col, "");
           else if (mode === "missing") query = (query as any).or(`${col}.is.null,${col}.eq.`);
@@ -352,9 +352,9 @@ export function useAnalyzeLead() {
       existingOpportunities 
     }: {
       leadId: string;
-      messages?: Array<{ direction: string; content: string; sent_at: string }>;
-      conversationChannel?: string;
-      existingOpportunities?: Array<{ value: number; status: string }>;
+      messages?: Array<{ direction: string; content: string; sent_at: string }> | undefined;
+      conversationChannel?: string | undefined;
+      existingOpportunities?: Array<{ value: number; status: string }> | undefined;
     }) => {
       if (!currentWorkspace) throw new Error("No workspace");
 

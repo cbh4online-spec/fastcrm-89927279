@@ -19,10 +19,10 @@ import { cn } from '@/lib/utils';
 
 interface KnowledgeBaseListProps {
   knowledgeBases: KnowledgeBase[];
-  isLoading?: boolean;
-  selectedId?: string | null;
-  onSelect?: (kb: KnowledgeBase) => void;
-  onCreateNew?: () => void;
+  isLoading?: boolean | undefined;
+  selectedId?: string | null | undefined;
+  onSelect?: ((kb: KnowledgeBase) => void) | undefined;
+  onCreateNew?: (() => void) | undefined;
 }
 
 export function KnowledgeBaseList({ 
@@ -52,8 +52,8 @@ export function KnowledgeBaseList({
           <div className="space-y-3">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="p-4 border rounded-lg animate-pulse">
-                <div className="h-5 w-40 bg-muted rounded mb-2" />
-                <div className="h-4 w-60 bg-muted rounded" />
+                <div className="h-5 w-40 bg-muted rounded-xs mb-2" />
+                <div className="h-4 w-60 bg-muted rounded-xs" />
               </div>
             ))}
           </div>

@@ -26,7 +26,7 @@ const items = [...verticals, ...verticals];
 
 export function LandingVerticalsCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
-  const animationRef = useRef<number>();
+  const animationRef = useRef<number>(undefined);
   const offsetRef = useRef(0);
   const isPausedRef = useRef(false);
 
@@ -84,7 +84,7 @@ export function LandingVerticalsCarousel() {
         {items.map((v, i) => (
           <div
             key={`${v.label}-${i}`}
-            className="relative flex-shrink-0 w-[280px] sm:w-[340px] md:w-[400px] rounded-xl overflow-hidden group cursor-pointer"
+            className="relative shrink-0 w-[280px] sm:w-[340px] md:w-[400px] rounded-xl overflow-hidden group cursor-pointer"
           >
             <img
               src={v.src}
@@ -99,7 +99,7 @@ export function LandingVerticalsCarousel() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
             {/* Label */}
             <div className="absolute bottom-0 left-0 right-0 p-4">
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/20 backdrop-blur-sm border border-primary/30 text-xs sm:text-sm font-semibold text-primary">
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/20 backdrop-blur-xs border border-primary/30 text-xs sm:text-sm font-semibold text-primary">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                 {v.label}
               </span>

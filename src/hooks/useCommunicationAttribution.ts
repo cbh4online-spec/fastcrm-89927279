@@ -36,7 +36,7 @@ export interface AttributionSettings {
 
 export interface RevenueAggregation {
   key: string;
-  label?: string;
+  label?: string | undefined;
   revenue: number;
   conversions: number;
   avgValue: number;
@@ -90,7 +90,7 @@ export function useUpsertAttributionSettings() {
 
 function useAttributionAggregation(
   groupByField: string,
-  filters?: { conversionType?: string; dateFrom?: string; dateTo?: string }
+  filters?: { conversionType?: string | undefined; dateFrom?: string | undefined; dateTo?: string | undefined }
 ) {
   const { currentWorkspace } = useWorkspace();
   const workspaceId = currentWorkspace?.id;
@@ -147,15 +147,15 @@ function useAttributionAggregation(
   });
 }
 
-export function useRevenueByTemplate(filters?: { conversionType?: string; dateFrom?: string; dateTo?: string }) {
+export function useRevenueByTemplate(filters?: { conversionType?: string | undefined; dateFrom?: string | undefined; dateTo?: string | undefined }) {
   return useAttributionAggregation("template_id", filters);
 }
 
-export function useRevenueBySequence(filters?: { conversionType?: string; dateFrom?: string; dateTo?: string }) {
+export function useRevenueBySequence(filters?: { conversionType?: string | undefined; dateFrom?: string | undefined; dateTo?: string | undefined }) {
   return useAttributionAggregation("sequence_id", filters);
 }
 
-export function useRevenueByChannel(filters?: { conversionType?: string; dateFrom?: string; dateTo?: string }) {
+export function useRevenueByChannel(filters?: { conversionType?: string | undefined; dateFrom?: string | undefined; dateTo?: string | undefined }) {
   return useAttributionAggregation("channel", filters);
 }
 
@@ -203,7 +203,7 @@ export function useRevenueByStep(sequenceId?: string) {
 
 // ── Total stats ──
 
-export function useAttributionStats(filters?: { conversionType?: string; dateFrom?: string; dateTo?: string }) {
+export function useAttributionStats(filters?: { conversionType?: string | undefined; dateFrom?: string | undefined; dateTo?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const workspaceId = currentWorkspace?.id;
 

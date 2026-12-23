@@ -1,6 +1,6 @@
 import { normalizeSearchTerm, matchesAllWords } from "@/lib/search/normalize";
 import { useState, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { usePageElementVisibility } from "@/hooks/usePageElementVisibility";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useContacts } from "@/hooks/useContacts";

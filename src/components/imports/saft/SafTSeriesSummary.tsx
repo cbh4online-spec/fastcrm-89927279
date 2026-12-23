@@ -12,7 +12,7 @@ export interface SeriesRow {
   net: number;
   tax: number;
   total: number;
-  fiscal?: boolean;
+  fiscal?: boolean | undefined;
 }
 export interface AuditAlert {
   kind: string;
@@ -38,7 +38,7 @@ const isFiscal = (r: SeriesRow) => r.fiscal ?? FISCAL.has(r.document_type.toUppe
 
 const eur = (n: number) => new Intl.NumberFormat("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n || 0);
 
-export function SafTSeriesSummary({ rows, alerts, existing }: { rows?: SeriesRow[]; alerts?: AuditAlert[]; existing?: number }) {
+export function SafTSeriesSummary({ rows, alerts, existing }: { rows?: SeriesRow[] | undefined; alerts?: AuditAlert[] | undefined; existing?: number | undefined }) {
   if (!rows) {
     return (
       <Card className="p-4 text-sm text-muted-foreground">

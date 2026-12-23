@@ -1,4 +1,8 @@
 
+## Ficheiros públicos da loja no domínio próprio (pedido 2026-12-18)
+- [x] Gerar llms.txt, robots.txt e sitemap.xml a partir das definições da loja; função `store-public-files` publicada e testes vitest.
+- [ ] Pôr o vigiatotal.com atrás do Cloudflare (proxy) e associar o Worker `cloudflare-worker-store-domain.js` às 5 rotas (ficheiros da loja + páginas da loja com título/descrição/JSON-LD próprios) — depende de o dono criar a conta/zona no Cloudflare e mudar os nameservers; ajudar passo a passo.
+
 - [x] Corrigir violação de `entity_activities_activity_type_check` (tipo `message_sent` no registo de mensagens WhatsApp) — constraint alargada na migration 0005.
 
 ## Telefone da ligação Z-API (2026-12-14)
@@ -158,3 +162,86 @@
 - [ ] Recuperar detalhes dos 2 611 desconhecidos — bloqueado: o webhook antigo não guardava payloads originais.
 - [ ] Validar Inbox/MCP real com acesso ao myMYA Hub — bloqueado: sessão disponível sem organização; MCP externo depende da publicação da app.
 - [x] Mostrar pergunta/opções e os votos recebidos; totais só quando fornecidos pela Z-API, sem inventar contagens históricas.
+
+## Abertura de produtos Ajax (2026-12-15)
+- [x] Paginar a listagem e agregar totais/filtros no servidor, preservando o catálogo inteiro; funções invoker 0255/0256 e índice aplicados, sem alterar produtos.
+- [x] Preservar seleção entre páginas e dados das ações em lote; comparação e exportação filtrada verificadas no navegador. Exportação completa e IDs além de 1000 testados sem escritas reais.
+- [x] 15 testes aprovados (incluindo RLS na base isolada); Ajax real: 25 itens/13186 ativos, última página, pesquisa, vazio, seleção, exportação, erro/recuperação; mobile 390 px: página seguinte e 20 arquivados, sem overflow. Nenhuma publicação ou alteração de produtos.
+
+## Abertura de produtos Ajax — timeouts (2026-12-15)
+- [x] Otimizar leitura escalar e caminho indexado, com permissões equivalentes e filtros/totais completos; 0261/0262 aplicadas.
+- [x] Manter linhas visíveis ao atualizar, carregar resumo depois da página e não repetir timeouts automaticamente.
+- [x] 17 testes aprovados; Ajax autenticado: 25/13186 produtos, leitura inicial 96–118 ms, página seguinte, pesquisa e vazio sem 500. Abertura total da prévia ~3,8 s (inclui arranque/sessão). Controlos mobile verificados; redimensionar com menu lateral aberto apresenta cortes existentes, não alterados. Compilação OK; site não publicado.
+
+## Verificação de subscrição — timeout (2026-12-15)
+- [x] Limitar esperas externas e impedir verificações simultâneas, sem alterar regras comerciais.
+- [x] 18 testes aprovados: limites, fallback, períodos expirados, acesso, isolamento e recuperação; apenas check-subscription implantada. Ajax real: 200 em 1,6 s, plano ativo preservado, lista e paginação sem ecrã em branco, um pedido. Compilação OK; avisos WebSocket e recursos 404/406 da prévia fora deste âmbito; site não publicado.
+
+## App móvel FastCRM (iPhone e Android) (pedido 2026-12-18)
+- [x] Estrutura da app em `expo/`: separadores Hoje, Leads, Tarefas e Conta, ecrã Entrar, tema da marca, e as leituras no servidor (`src/routes/api/public/mobile.*`).
+- [x] Ligar a entrada com a conta FastCRM: sessão guardada cifrada e renovada sozinha, escolha do espaço de trabalho, sair, mensagens em português (dados errados, sem ligação, sessão expirada). Verificado: leituras recusam pedidos sem sessão, uma conta de fora não recebe dados de um espaço alheio, entrada/sair/reabrir no Quick view.
+- [x] Confirmado com a conta `jorge.cardoso@digital4ads.pt` (9 espaços) no Quick view: Hoje, Leads e Tarefas do espaço METODOPARE iguais aos dados do FastCRM. Causa do 404 em `/api/public/*` na pré-visualização: a construção falhava porque a parte de servidor tinha 67,1 MB (limite 64 MiB); as rotas passaram a deixar o código das páginas fora do servidor (`src/lib/ssr-page-stub.ts`), que ficou com 9,4 MB. Uma rota nova tem de usar o mesmo padrão.
+- [ ] Depois da entrada: abrir uma lead/tarefa, concluir tarefas, marcar lead como vista, e eliminação de conta dentro da app (exigência da App Store).
+- [ ] Ligar a conta App Store Connect ao projeto (envio para o TestFlight) — o cartão de ligação foi fechado sem ligar em 2026-12-19; aguarda que o dono conclua a ligação.
+
+## Ficha pública da loja (pedido 2026-12-19)
+- [x] Vista pública `public_store_products` sem custos; montra, pesquisa, carrinho, feeds, sitemap e metadados leem dela (4 funções publicadas).
+- [x] Leitura direta de `products` por visitantes fechada em 2026-12-19 (antes de publicar, a pedido): sem sessão só respondem as colunas de montra; `select=direct_cost` e `select=*` dão erro de permissão; catálogo interno, estatísticas e catálogo de parceiros fechados a visitantes.
+- [ ] Publicar o site: até lá, as páginas da loja no ar que pedem todos os campos dos produtos não carregam (aguarda o dono).
+- [ ] Tirar o acesso aos custos a contas com sessão que não são membros da loja (portal de cliente, parceiros e fichas partilhadas ainda leem a tabela) — aguarda decisão do dono.
+- [x] Título/descrição SEO da ficha, preços em formato português, texto sem «instalar», pesquisa por palavras, barra fixa só depois do botão principal.
+- [x] Correções da revisão verificadas: rótulos de proposta nos cartões/listas, pesquisa completa (2 096 resultados; sugestões limitadas a 150) e carrinho digital sem prazos. 11 testes passam; botão e tipo digital simulados apenas no navegador, sem alterar produtos ou definições reais.
+- Avisos adicionais observados no teste: fidelização tenta ler o slug `ajax` como UUID; leitura pública de perguntas/respostas (`product_qa`) sem permissão; registo de visita devolve 400. Não alterados nesta revisão.
+- [x] Licenças/digitais sem portes nem prazo; «Pedir proposta» acima de um valor por loja (Loja → definições da ficha). Por fazer: o checkout ainda não recusa esses produtos; as licenças Hillstone estão marcadas como produto físico.
+- [ ] Na pré-visualização (modo de desenvolvimento) nenhuma página muda o título nem escreve as etiquetas do cabeçalho (o arranque duplo do React retira-as); confirmar numa versão construída antes de publicar.
+
+## Leads com o mesmo telefone — myMYA Hub (pedido 2026-12-19)
+- [x] Impedir novos duplicados: regra na base de dados (só myMYA Hub), página de marcação e WhatsApp Z-API procuram a lead pelo telefone em qualquer formato; sincronização myMIA segue leads fundidas.
+- [x] Fusão dos grupos seguros aplicada em 4 lotes: 397 grupos, 400 leads arquivadas por fusão, leads ativas 10 630 → 10 230; registo em `lead_merge_log` (desfazer com `lead_merge_undo`).
+- [x] Revisão independente tratada: marcação não revela a ficha CRM; formulários recuperam recusas por telefone; fusão/reversão não propaga edições para outros workspaces; inscrição ativa numa secundária impede fusão. 13 testes aprovados com dados isolados; nenhuma fusão real repetida. Mensagem genérica duplicada removida da criação manual (compilação verificada; ecrã não retestado).
+- [ ] 58 grupos (119 leads) «a rever» em `lead_duplicate_review` e no ficheiro «leads-mesmo-telefone-a-rever-mymya-hub.csv» — aguarda decisão do dono.
+- [x] Sincronização PHARLISS → myMYA Hub liga à lead existente pelo telefone em qualquer formato (2026-12-20). Cópias recusadas desde a regra de 19/12: 0 (as 1 344 leads PHARLISS estão ligadas); reprocessamento corrido em simulação e a sério: 0 pendentes.
+- [x] Revisão do reprocessamento: isolamento ao comprador aplicado (0281), sem propagação para outros espaços; documentação corrigida para indicar que o resultado é devolvido ao chamador, não guardado automaticamente.
+- [x] WhatsApp: número que já é contacto liga a conversa ao contacto e não cria lead (2026-12-20; função publicada). Testado com as regras reais numa base isolada, não com uma mensagem real.
+- [x] Telefone partilhado: «Abrir lead existente» e «Criar mesmo assim» com motivo na criação manual (2026-12-20). Regras testadas numa base isolada; o ecrã não foi testado no navegador com sessão e só fica no ar depois de publicar.
+- [ ] Contactos e empresas duplicados pelo telefone (fusão) — fica para depois, por decisão do dono.
+
+## Correções após a auditoria da base de dados (pedido 2026-12-20)
+- [x] Alterações em falta aplicadas: marcas (0282), pesquisa sem acentos em contactos, empresas e produtos (0283, 0284) e adiar conversas (0285).
+- [x] Custos por omissão das categorias fechados a visitantes sem sessão (0286); a loja continua a ler as categorias.
+- [x] Loja: perguntas e respostas voltam a carregar, o contador de visitas usa a coluna certa e a saída da página grava-se pela função de registo. Verificado no navegador; por publicar.
+- [x] Funções `mcp`, `create-public-lead`, `process-form-submission` e `public-booking` reimplantadas com o código atual.
+- [x] Preços dos planos (`20261207120000`): aplicados a 2026-12-20 (Start/Grow/Pro, pack + utilizador, 14 dias de teste).
+- [ ] Sincronizar Start, Grow e Pro com o Stripe (super admin, no painel dos planos): até lá ninguém consegue subscrever estes planos.
+- [x] Custos nas linhas de propostas publicadas: leitura sem sessão fechada na base a 2026-12-20; as propostas públicas no ar só voltam a mostrar as linhas depois de publicar o site.
+- [ ] Aviso por corrigir: a fidelização da loja lê o slug `ajax` como identificador (400).
+
+## Restrição do número de WhatsApp (pedido 2026-12-22)
+- [x] Prompt 1, diagnóstico dos envios: relatório nos Ficheiros (`whatsapp-restricao/`). A Z-API dá o número como desligado desde as 08h35 de 22/12.
+- [x] Sequência «Pharliss — primeiro contacto» desligada a pedido do dono (22/12, 11h05); reativar em Tarefas → Sequências quando o número recuperar.
+- [x] Prompt 2, limite único por número (2026-12-22, migrações 0292–0294): política e registo por número, reserva atómica, leitura para membros e alterações só por administradores. Ainda não ligado a nenhum envio (é o prompt 4).
+- [x] Prompt 3, painel «Saúde do número», pausa, faixas e linha no diálogo de envio (2026-12-22, migração 0295). Verificado no navegador com a conta do dono; por publicar.
+- [x] Prompt 4, todos os envios pela Z-API ligados à reserva (2026-12-22, migração 0296; `SEND_CONTROL_ENFORCED` a verdadeiro) e, conferido com o texto do prompt, pausa automática, subida gradual depois de uma restrição e variações de texto nos passos (migrações 0297–0298; 4 funções publicadas de novo). Por verificar com um envio real, porque o número está desligado; painel e editor de sequências por verificar no navegador. Site por publicar.
+- [x] Revisão independente do prompt 4: quatro falhas corrigidas (0299 aplicada): falta de entrega só com confirmações recentes, oposição automática atestada pelo servidor e ligada a um envio, restrição registada mesmo durante pausa manual e teto gradual conservado quando se altera o limite definido. 78 testes passam; aviso verificado no navegador a 1280 e 390 px com respostas simuladas, sem escritas reais. Ligação Z-API republicada com callback de entrega e segredo; sequência confirmada desligada. Site não publicado.
+- [ ] Pausa automática por erro da Z-API: os padrões de texto de restrição não estão confirmados com uma resposta real da Z-API; rever quando houver um exemplo.
+- [ ] Pausa automática por falta de entrega e por pedidos para parar só é avaliada na tentativa de envio seguinte (não há verificação periódica com o FastCRM parado).
+- [ ] Envios feitos pelo servidor (aniversários, carrinho abandonado, bots, sequência antiga) tratam uma recusa do controlo como falha, sem voltar a tentar mais tarde.
+- [ ] Prompt 5, validação de ponta a ponta: depois do prompt 4.
+- [ ] Página de definições corta o conteúdo à direita (já acontecia antes do painel; vê-se pior no telemóvel).
+- [ ] A sequência «Pharliss — primeiro contacto» tem os passos de WhatsApp em modo manual desde 22/12 às 11h13 (alterado pelo assistente do dono): reativar a sequência não volta a enviar sozinho.
+- [ ] Decidir se as 3 mensagens pendentes na fila do assistente também ficam paradas.
+
+## Renovações e Stripe (22/12/2026)
+- [x] Itens acompanham a data do contrato, valor conta itens em atraso, sincronização única com o Stripe, avisos do Stripe sem cancelamentos nem emails, alertas só de contratos ativos (migração 0301, aplicada a 22/12/2026).
+- [ ] Publicar pela ordem de `docs/renovacoes-stripe.md`: migração, funções, site, sincronizar, corrigir valores.
+- [ ] Tarefa diária das renovações com agendamento confirmado e chave de avisos própria por workspace.
+
+## Registos do site myMIA no myMYA Hub (pedido 2026-12-22)
+- [x] `mymia-crm-sync` aceita as etiquetas `mymia_*` do site em leads e contactos, sem repor o estado nem apagar telefone ou empresa.
+- [ ] Reenviar os registos antigos para receberem as etiquetas (depende da aprovação do dono).
+
+## Leads da myMIA Academy no myMYA Hub (pedido 2026-12-22)
+- [x] Recetor `/api/public/academy-lead-intake` (assinatura, validação, etiquetas, repetição, consentimento) com 25 testes.
+- [ ] Preencher o segredo `ACADEMY_INTAKE_SECRET` aqui e na myMIA Academy (depende do dono).
+- [ ] Publicar o site para o endereço existir em fastcrm.metodopare.ai (depende do dono).
+- [ ] Testar um pedido real assinado depois do segredo e da publicação.

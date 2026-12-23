@@ -23,7 +23,7 @@ export function AISummaryPanel({ recommendation, onApply, onEdit }: Props) {
 
   if (!recommendation) {
     return (
-      <Card className="border-border/50 bg-card/50 backdrop-blur h-full">
+      <Card className="border-border/50 bg-card/50 backdrop-blur-sm h-full">
         <CardContent className="flex flex-col items-center justify-center py-20 text-center">
           <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
             <Sparkles className="h-8 w-8 text-primary" />
@@ -47,7 +47,7 @@ export function AISummaryPanel({ recommendation, onApply, onEdit }: Props) {
   ];
 
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur">
+    <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Sparkles className="h-4 w-4 text-primary" />

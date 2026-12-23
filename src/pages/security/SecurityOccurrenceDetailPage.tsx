@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
 import { useSecurityOccurrence, useSecurityOccurrences, useOccurrenceActivities } from "@/hooks/security/useSecurityOccurrences";
@@ -118,8 +118,8 @@ export default function SecurityOccurrenceDetailPage() {
       ? [{ type: "response", date: firstResponseAt, description: `Primeira resposta${slaResponseMet ? " (dentro do SLA)" : " (fora do SLA)"}`, icon: CheckCircle, color: slaResponseMet ? "text-emerald-600" : "text-destructive", bgColor: slaResponseMet ? "bg-emerald-500/10" : "bg-destructive/10" }]
       : []),
     ...activities.map((act: any) => {
-      const cfg = activityConfig[act.activity_type] || activityConfig.note;
-      return { type: act.activity_type, date: act.created_at, description: act.description, icon: cfg.icon, color: cfg.color, bgColor: cfg.bgColor, metadata: act.metadata };
+      const cfg = activityConfig[act.activity_type] || activityConfig["note"];
+      return { type: act.activity_type, date: act.created_at, description: act.description, icon: cfg!.icon, color: cfg!.color, bgColor: cfg!.bgColor, metadata: act.metadata };
     }),
     ...((occ as any).escalated_at
       ? [{ type: "escalation_event", date: (occ as any).escalated_at, description: `Escalada para Nível ${escalationLevel}${(occ as any).escalation_reason ? `: ${(occ as any).escalation_reason}` : ""}`, icon: ShieldAlert, color: "text-destructive", bgColor: "bg-destructive/10" }]

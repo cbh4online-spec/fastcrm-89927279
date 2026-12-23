@@ -19,7 +19,7 @@ interface TriggerContext {
 interface ActionResult {
   success: boolean;
   actionType: string;
-  error?: string;
+  error?: string | undefined;
 }
 
 class JourneyAutomationEngine {
@@ -207,7 +207,7 @@ class JourneyAutomationEngine {
     context: TriggerContext
   ): Promise<void> {
     const table = context.entityType === 'contact' ? 'contacts' : 'companies';
-    const newStage = config.newStage as string;
+    const newStage = config["newStage"] as string;
 
     // Note: We store journey stage in ai_temperature for now (or a custom field)
     // This could be extended to use a dedicated field
@@ -232,19 +232,19 @@ class JourneyAutomationEngine {
       .single();
 
     const assignedTo = workspace?.user_id;
-    const dueDays = (config.dueDays as number) || 1;
+    const dueDays = (config["dueDays"] as number) || 1;
     const dueDate = new Date();
     dueDate.setDate(dueDate.getDate() + dueDays);
 
     await supabase.from('tasks').insert({
       workspace_id: context.workspaceId,
-      title: config.title as string,
+      title: config["title"] as string,
       due_at: dueDate.toISOString(),
       assigned_to: assignedTo,
       related_type: context.entityType,
       related_id: context.entityId,
       status: 'todo'
-    });
+    } as never);
   }
 
   /**
@@ -254,15 +254,15 @@ class JourneyAutomationEngine {
     config: Record<string, unknown>,
     context: TriggerContext
   ): Promise<void> {
-    const suggestionType = config.suggestionType as string;
-    const priority = (config.priority as string) || 'medium';
+    const suggestionType = config["suggestionType"] as string;
+    const priority = (config["priority"] as string) || 'medium';
 
     const suggestionTitles: Record<string, string> = {
       schedule_session: 'Agendar Próxima Sessão',
       upsell: 'Oportunidade de Upsell',
       reactivation: 'Sugestão de Reativação',
       churn_warning: 'Alerta de Risco de Abandono',
-      custom: config.customMessage as string || 'Sugestão Automática'
+      custom: config["customMessage"] as string || 'Sugestão Automática'
     };
 
     const suggestionDescriptions: Record<string, string> = {
@@ -270,7 +270,7 @@ class JourneyAutomationEngine {
       upsell: `O cliente ${context.entityName} está pronto para avançar para o próximo nível.`,
       reactivation: `O cliente ${context.entityName} está em pausa e pode ser reativado.`,
       churn_warning: `O cliente ${context.entityName} apresenta risco de abandono.`,
-      custom: config.customMessage as string || 'Sugestão gerada automaticamente.'
+      custom: config["customMessage"] as string || 'Sugestão gerada automaticamente.'
     };
 
     await supabase.from('journey_ai_suggestions').insert({
@@ -318,7 +318,7 @@ class JourneyAutomationEngine {
   ): Promise<void> {
     // Store in ai_insight as a marker for now
     const table = context.entityType === 'contact' ? 'contacts' : 'companies';
-    const riskLevel = config.newRisk as string;
+    const riskLevel = config["newRisk"] as string;
 
     await supabase
       .from(table)
@@ -336,7 +336,7 @@ class JourneyAutomationEngine {
     config: Record<string, unknown>,
     context: TriggerContext
   ): Promise<void> {
-    const content = config.content as string;
+    const content = config["content"] as string;
     const table = context.entityType === 'contact' ? 'contacts' : 'companies';
 
     // Get current notes and append
@@ -364,8 +364,8 @@ class JourneyAutomationEngine {
     config: Record<string, unknown>,
     context: TriggerContext
   ): Promise<void> {
-    const productId = context.triggerData.productId as string;
-    const newStatus = config.newStatus as string;
+    const productId = context.triggerData["productId"] as string;
+    const newStatus = config["newStatus"] as string;
 
     if (productId && newStatus) {
       await supabase
@@ -424,7 +424,7 @@ class JourneyAutomationEngine {
         break;
 
       case 'consumption_threshold':
-        const threshold = (triggerConfig.percentage as number) || 80;
+        const threshold = (triggerConfig["percentage"] as number) || 80;
         const { data: products } = await supabase
           .from('contact_products')
           .select('consumed_quantity, purchased_quantity')
@@ -438,7 +438,7 @@ class JourneyAutomationEngine {
         break;
 
       case 'days_inactive':
-        const days = (triggerConfig.days as number) || 30;
+        const days = (triggerConfig["days"] as number) || 30;
         const cutoffDate = new Date();
         cutoffDate.setDate(cutoffDate.getDate() - days);
 

@@ -63,11 +63,11 @@ function FilterChip({
 }: {
   active: boolean;
   onClick: () => void;
-  icon?: typeof Bell;
+  icon?: typeof Bell | undefined;
   label: string;
   count: number;
-  tone?: string;
-  subtle?: boolean;
+  tone?: string | undefined;
+  subtle?: boolean | undefined;
 }) {
   return (
     <button
@@ -79,7 +79,7 @@ function FilterChip({
         active
           ? subtle
             ? 'border-primary bg-card text-primary'
-            : 'border-primary bg-primary text-primary-foreground shadow-sm'
+            : 'border-primary bg-primary text-primary-foreground shadow-xs'
           : 'border-border bg-card text-foreground hover:border-primary/40',
       )}
     >
@@ -182,7 +182,7 @@ export function FeedDashboard() {
             setPage(0);
           }}
           label="Todos os tipos"
-          count={typeCounts.all ?? 0}
+          count={typeCounts["all"] ?? 0}
           subtle
         />
         {Object.entries(TYPE_CONFIG).map(([key, cfg]) => (
@@ -253,7 +253,7 @@ export function FeedDashboard() {
           />
         }
       >
-        <div className="mx-auto mb-3 w-full max-w-3xl space-y-2 rounded-2xl border border-border bg-card p-3 shadow-sm">
+        <div className="mx-auto mb-3 w-full max-w-3xl space-y-2 rounded-2xl border border-border bg-card p-3 shadow-xs">
           <button
             type="button"
             onClick={() => openCreate('update')}

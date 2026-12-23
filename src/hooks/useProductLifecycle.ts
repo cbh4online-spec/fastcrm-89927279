@@ -36,9 +36,9 @@ interface TransitionInput {
   productId: string;
   workspaceId: string;
   newStatus: string;
-  notes?: string;
-  reviewedBy?: string;
-  discontinuedReason?: string;
+  notes?: string | undefined;
+  reviewedBy?: string | undefined;
+  discontinuedReason?: string | undefined;
 }
 
 export function useProductStatusTransition() {
@@ -65,23 +65,23 @@ export function useProductStatusTransition() {
 
       // Set lifecycle timestamps
       if (input.newStatus === "active" && oldStatus !== "active") {
-        updates.published_at = new Date().toISOString();
+        updates["published_at"] = new Date().toISOString();
       }
       if (input.newStatus === "review") {
         // nothing extra
       }
       if (input.newStatus === "active" && oldStatus === "review") {
-        updates.reviewed_by = user?.id;
-        updates.reviewed_at = new Date().toISOString();
+        updates["reviewed_by"] = user?.id;
+        updates["reviewed_at"] = new Date().toISOString();
       }
       if (input.newStatus === "discontinued") {
-        updates.discontinued_at = new Date().toISOString();
-        updates.discontinued_reason = input.discontinuedReason || null;
+        updates["discontinued_at"] = new Date().toISOString();
+        updates["discontinued_reason"] = input.discontinuedReason || null;
       }
 
       const { error: updateErr } = await supabase
         .from("products")
-        .update(updates)
+        .update(updates as never)
         .eq("id", input.productId)
         .eq("workspace_id", input.workspaceId);
 
@@ -99,7 +99,7 @@ export function useProductStatusTransition() {
           new_value: input.newStatus,
           changed_by: user?.id,
           notes: input.notes || null,
-        });
+        } as never);
 
       if (logErr) console.warn("Changelog error:", logErr);
 
@@ -142,10 +142,10 @@ export function useLogProductChange() {
       workspaceId: string;
       productId: string;
       action: string;
-      fieldName?: string;
-      oldValue?: string;
-      newValue?: string;
-      notes?: string;
+      fieldName?: string | undefined;
+      oldValue?: string | undefined;
+      newValue?: string | undefined;
+      notes?: string | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const { error } = await supabase.from("product_changelog").insert({
@@ -157,7 +157,7 @@ export function useLogProductChange() {
         new_value: input.newValue || null,
         changed_by: user?.id,
         notes: input.notes || null,
-      });
+      } as never);
       if (error) throw error;
     },
     onSuccess: () => {

@@ -10,7 +10,7 @@ export interface RFQAuditLogEntry {
   field_name: string;
   old_value: unknown;
   new_value: unknown;
-  profile?: { email: string } | null;
+  profile?: { email: string } | null | undefined;
 }
 
 export function useRFQAuditLog(rfqId: string | undefined) {

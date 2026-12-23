@@ -1,0 +1,57 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "pt-PT": {
+        "title": "FastCRM: Leads e Tarefas",
+        "subtitle": "O seu dia de vendas à mão",
+        "description": "Saiba logo de manhã o que precisa da sua atenção.\n\nO FastCRM junta no telemóvel o essencial do seu dia de vendas: o ecrã Hoje mostra as tarefas por tratar e as leads novas que acabaram de chegar.\n\n- Hoje: as tarefas atrasadas e as do dia, e as leads novas\n- Leads: a lista das suas leads, com pesquisa\n- Tarefas: as tarefas pendentes, ordenadas por prazo\n- Conta: a sessão iniciada e a escolha do espaço de trabalho\n\nEntre com a sua conta FastCRM e veja os mesmos dados que tem no computador. É necessária uma conta FastCRM existente.",
+        "keywords": [
+          "crm",
+          "clientes",
+          "pipeline",
+          "negócios",
+          "equipa",
+          "follow-up",
+          "prospeção",
+          "comercial"
+        ],
+        "promoText": "",
+        "privacyPolicyUrl": "https://fastcrm.metodopare.ai/privacy",
+        "supportUrl": "https://fastcrm.metodopare.ai/contacto"
+      },
+      "en-US": {
+        "title": "FastCRM: Leads and Tasks",
+        "subtitle": "Your sales day at hand",
+        "description": "Know first thing in the morning what needs your attention.\n\nFastCRM brings the essentials of your sales day to your phone: the Today screen shows the tasks to deal with and the new leads that have just arrived.\n\n- Today: overdue tasks, today's tasks and new leads\n- Leads: the list of your leads, with search\n- Tasks: your pending tasks, ordered by due date\n- Account: the signed-in account and the choice of workspace\n\nSign in with your FastCRM account and see the same data you have on your computer. An existing FastCRM account is required.",
+        "keywords": [
+          "crm",
+          "customers",
+          "pipeline",
+          "deals",
+          "team",
+          "follow-up",
+          "prospecting",
+          "business"
+        ],
+        "promoText": "",
+        "privacyPolicyUrl": "https://fastcrm.metodopare.ai/privacy",
+        "supportUrl": "https://fastcrm.metodopare.ai/contacto"
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "pt-PT": {
+        "title": "FastCRM: Leads e Tarefas",
+        "shortDescription": "Veja no telemóvel as leads novas e as tarefas do dia do seu CRM.",
+        "fullDescription": "O FastCRM é a aplicação de CRM para quem vende e quer ter o dia comercial à mão. Abra a aplicação e veja no ecrã Hoje as tarefas por tratar e as leads novas. Entra com a sua conta FastCRM e vê os mesmos dados que tem no computador.\n\nO ecrã Hoje resume as tarefas atrasadas e as do dia e destaca as leads novas, para que a equipa comercial reaja depressa.\n\nNa secção Leads consulta a lista das leads que está a acompanhar e pesquisa por nome, sem recorrer a folhas de cálculo ou notas dispersas.\n\nA secção Tarefas mostra as tarefas pendentes ordenadas por prazo, para saber o que vem a seguir.\n\nA área Conta mostra com que utilizador iniciou sessão, permite escolher o espaço de trabalho e terminar a sessão.\n\nPrincipais funcionalidades:\n- Resumo do dia com as tarefas por tratar\n- Destaque para as leads novas\n- Lista de leads com pesquisa\n- Lista de tarefas pendentes por prazo\n- Entrada com a conta FastCRM e escolha do espaço de trabalho\n\nÉ necessária uma conta FastCRM existente."
+      },
+      "en-US": {
+        "title": "FastCRM: Leads and Tasks",
+        "shortDescription": "See your CRM's new leads and today's tasks on your phone.",
+        "fullDescription": "FastCRM is the CRM app for people who sell and want their sales day at hand. Open the app and see on the Today screen the tasks to deal with and the new leads. You sign in with your FastCRM account and see the same data you have on your computer.\n\nThe Today screen sums up overdue tasks and today's tasks and highlights new leads, so the sales team can react quickly.\n\nIn the Leads section you browse the list of leads you are following and search by name, without spreadsheets or scattered notes.\n\nThe Tasks section shows your pending tasks ordered by due date, so you know what comes next.\n\nThe Account area shows which user is signed in and lets you choose the workspace and sign out.\n\nMain features:\n- Daily summary with the tasks to deal with\n- Highlight for new leads\n- List of leads with search\n- List of pending tasks by due date\n- Sign-in with your FastCRM account and choice of workspace\n\nAn existing FastCRM account is required."
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 const supabase = _supabase as any;
 
-export function useC2CTransactions(filters?: { status?: string; sellerId?: string }) {
+export function useC2CTransactions(filters?: { status?: string | undefined; sellerId?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const qc = useQueryClient();
   const workspaceId = currentWorkspace?.id;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -48,7 +48,7 @@ export default function PublicWhatsAppConsentPage() {
         body: { action: "resolve", token },
       });
       if (!active) return;
-      if (error || !data || (data as { ok?: boolean }).ok !== true) setLink(null);
+      if (error || !data || (data as { ok?: boolean | undefined }).ok !== true) setLink(null);
       else setLink((data as { link: PublicLink }).link);
       setLoading(false);
     })();
@@ -78,7 +78,7 @@ export default function PublicWhatsAppConsentPage() {
         },
       });
       if (error) throw error;
-      const res = data as { ok?: boolean; error?: string; recorded?: boolean };
+      const res = data as { ok?: boolean | undefined; error?: string | undefined; recorded?: boolean | undefined };
       if (res?.error === "rate_limited") throw new Error("Demasiados pedidos. Tente novamente mais tarde.");
       if (!res?.ok) throw new Error("Não foi possível processar o pedido.");
       setDone(action === "submit" ? "granted" : "revoked");

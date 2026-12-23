@@ -1,35 +1,51 @@
 import { useMemo, useState } from "react";
 import { StoreProductCard } from "@/components/store/StoreProductCard";
-import { StoreFilterSidebar, type StoreFilters } from "@/components/store/StoreFilterSidebar";
+import {
+  StoreFilterSidebar,
+  type StoreFilters,
+} from "@/components/store/StoreFilterSidebar";
 import { StoreRecentlyViewed } from "@/components/store/sections/StoreRecentlyViewed";
 import { StoreFaqSection } from "@/components/store/sections/StoreFaqSection";
 import { StoreTrustStrip } from "@/components/store/StoreTrustStrip";
-import { StoreCatalogToolbar, type CatalogDensity, type CatalogViewMode } from "./StoreCatalogToolbar";
+import {
+  StoreCatalogToolbar,
+  type CatalogDensity,
+  type CatalogViewMode,
+} from "./StoreCatalogToolbar";
 import { StoreActiveFilterChips } from "./StoreActiveFilterChips";
 import { StoreCatalogBreadcrumbs } from "./StoreCatalogBreadcrumbs";
 import { StoreCatalogEmptyState } from "./StoreCatalogEmptyState";
 import { StoreProductListRow } from "./StoreProductListRow";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/lib/router-compat";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { findMenuCategory } from "@/lib/store/categoryTree";
+import type { AttributeFacet } from "@/lib/store/attributeFacets";
+import { StoreSubcategoryChips } from "./StoreSubcategoryChips";
+import { StoreAttributeFilterBar } from "./StoreAttributeFilterBar";
 
 interface StoreCatalogSectionProps {
-  totalCount?: number;
+  totalCount?: number | undefined;
   products: any[];
   allProducts: any[];
   categories: any[];
   filters: StoreFilters;
   onFiltersChange: (filters: StoreFilters) => void;
   search: string;
-  onClearSearch?: () => void;
+  onClearSearch?: (() => void) | undefined;
   isLoading: boolean;
   isFiltering: boolean;
   showHero: boolean;
   wsSlug: string;
   wsId: string;
-  storeName?: string;
-  brandFacets?: { value: string; count: number }[];
+  storeName?: string | undefined;
+  brandFacets?: { value: string; count: number }[] | undefined;
+  /** Filtros por característica da categoria escolhida. */
+  attributeFacets?: AttributeFacet[] | undefined;
+  attributeHint?: string | null | undefined;
+  attributeFacetsLoading?: boolean | undefined;
   tierPricing: any;
   reviewStats: any;
   salesCounts: any;
@@ -38,6 +54,9 @@ interface StoreCatalogSectionProps {
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   fetchNextPage: () => void;
+  /** Endereços das páginas vizinhas da lista, para abrir noutro separador e para os motores de busca. */
+  previousPageHref?: string | undefined;
+  nextPageHref?: string | undefined;
 }
 
 export function StoreCatalogSection({
@@ -55,6 +74,9 @@ export function StoreCatalogSection({
   wsId,
   storeName,
   brandFacets = [],
+  attributeFacets = [],
+  attributeHint,
+  attributeFacetsLoading,
   totalCount,
   tierPricing,
   reviewStats,
@@ -64,21 +86,28 @@ export function StoreCatalogSection({
   hasNextPage,
   isFetchingNextPage,
   fetchNextPage,
+  previousPageHref,
+  nextPageHref,
 }: StoreCatalogSectionProps) {
   // Contagem real do catálogo (servidor); filtros só de cliente usam a lista carregada
   const displayTotal = totalCount ?? products.length;
   const [viewMode, setViewMode] = useState<CatalogViewMode>("grid");
   const [density, setDensity] = useState<CatalogDensity>("comfortable");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const maxPrice = useMemo(() => {
     if (allProducts.length === 0) return 500;
-    return Math.ceil(Math.max(...allProducts.map((p) => p.base_price || 0)) / 10) * 10;
+    return (
+      Math.ceil(Math.max(...allProducts.map((p) => p.base_price || 0)) / 10) *
+      10
+    );
   }, [allProducts]);
 
-  const categoryName = useMemo(
-    () => categories.find((c) => c.id === filters.categoryId)?.name || null,
+  const categoryHit = useMemo(
+    () => findMenuCategory(categories, filters.categoryId),
     [categories, filters.categoryId],
   );
+  const categoryName = categoryHit?.category.name || null;
 
   const gridClass =
     density === "compact"
@@ -87,11 +116,18 @@ export function StoreCatalogSection({
 
   return (
     <>
-      <section id="products-section" className="container mx-auto px-4 py-8 md:py-12">
+      <section
+        id="products-section"
+        className="container mx-auto px-4 py-8 md:py-12"
+      >
         <StoreCatalogBreadcrumbs
           wsSlug={wsSlug}
           storeName={storeName}
           categoryName={categoryName}
+          categoryPath={categoryHit?.path.map((c) => ({
+            id: c.id,
+            name: c.name,
+          }))}
           search={search || undefined}
         />
 
@@ -105,26 +141,66 @@ export function StoreCatalogSection({
               totalProducts={displayTotal}
               maxProductPrice={maxPrice}
               brandFacets={brandFacets}
+              attributeFacets={attributeFacets}
+              attributeHint={attributeHint}
+              attributeFacetsLoading={attributeFacetsLoading}
             />
           )}
 
           <div className="flex-1 min-w-0">
+            {categoryName && (
+              <h1 className="text-2xl font-bold text-foreground mb-4">
+                {categoryName}
+              </h1>
+            )}
+
             <StoreCatalogToolbar
               total={displayTotal}
               filters={filters}
               onFiltersChange={onFiltersChange}
               categories={categories}
               brandFacets={brandFacets}
+              attributeFacets={attributeFacets}
+              attributeHint={attributeHint}
+              attributeFacetsLoading={attributeFacetsLoading}
               maxProductPrice={maxPrice}
+              filtersOpen={filtersOpen}
+              onFiltersOpenChange={setFiltersOpen}
               viewMode={viewMode}
               onViewModeChange={setViewMode}
               density={density}
               onDensityChange={setDensity}
             />
 
+            {categoryHit && (
+              <StoreSubcategoryChips
+                category={categoryHit.category}
+                parent={
+                  categoryHit.path.length > 1
+                    ? categoryHit.path[categoryHit.path.length - 2]
+                    : undefined
+                }
+                onSelect={(id) =>
+                  onFiltersChange({ ...filters, categoryId: id })
+                }
+              />
+            )}
+
+            {filters.categoryId && (
+              <StoreAttributeFilterBar
+                facets={attributeFacets}
+                loading={attributeFacetsLoading}
+                filters={filters}
+                onFiltersChange={onFiltersChange}
+                onOpenAllFilters={() => setFiltersOpen(true)}
+                allFiltersOpen={filtersOpen}
+              />
+            )}
+
             <StoreActiveFilterChips
               filters={filters}
               categories={categories}
+              attributeFacets={attributeFacets}
               onFiltersChange={onFiltersChange}
               search={search || undefined}
               onClearSearch={onClearSearch}
@@ -144,7 +220,9 @@ export function StoreCatalogSection({
               <StoreCatalogEmptyState
                 search={search || undefined}
                 isFiltering={isFiltering}
-                onClearFilters={() => onFiltersChange({ sortBy: filters.sortBy })}
+                onClearFilters={() =>
+                  onFiltersChange({ sortBy: filters.sortBy })
+                }
                 onClearSearch={onClearSearch}
                 suggestions={allProducts}
                 wsSlug={wsSlug}
@@ -153,10 +231,24 @@ export function StoreCatalogSection({
             ) : (
               <>
                 {!isFiltering && (
-                  <h2 className="text-2xl font-bold text-foreground mb-6">Todo o Catálogo</h2>
+                  <h2 className="text-2xl font-bold text-foreground mb-6">
+                    Todo o Catálogo
+                  </h2>
                 )}
 
-                <div className={cn(viewMode === "list" ? "flex flex-col gap-3" : gridClass)}>
+                {previousPageHref && (
+                  <div className="flex justify-center pb-6">
+                    <Button variant="outline" className="rounded-full" asChild>
+                      <Link to={previousPageHref}>Ver produtos anteriores</Link>
+                    </Button>
+                  </div>
+                )}
+
+                <div
+                  className={cn(
+                    viewMode === "list" ? "flex flex-col gap-3" : gridClass,
+                  )}
+                >
                   {products.map((product, index) =>
                     viewMode === "list" ? (
                       <StoreProductListRow
@@ -194,9 +286,33 @@ export function StoreCatalogSection({
 
                 {hasNextPage && !isFetchingNextPage && (
                   <div className="flex justify-center py-6">
-                    <Button variant="outline" className="rounded-full" onClick={() => fetchNextPage()}>
-                      Carregar mais
-                    </Button>
+                    {nextPageHref ? (
+                      <Button
+                        variant="outline"
+                        className="rounded-full"
+                        asChild
+                      >
+                        <Link
+                          to={nextPageHref}
+                          onClick={(e) => {
+                            // Clique normal: continua a lista na mesma página.
+                            if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                            e.preventDefault();
+                            fetchNextPage();
+                          }}
+                        >
+                          Carregar mais
+                        </Link>
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        className="rounded-full"
+                        onClick={() => fetchNextPage()}
+                      >
+                        Carregar mais
+                      </Button>
+                    )}
                   </div>
                 )}
               </>

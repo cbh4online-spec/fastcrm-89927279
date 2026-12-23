@@ -4,12 +4,12 @@
  */
 export interface StageLike {
   id: string;
-  pipeline_id?: string | null;
+  pipeline_id?: string | null | undefined;
 }
 
 export function stagesForOpportunity<T extends StageLike>(
   stages: T[],
-  opportunity?: { pipeline_id?: string | null; stage_id?: string | null } | null,
+  opportunity?: { pipeline_id?: string | null | undefined; stage_id?: string | null | undefined } | null,
 ): T[] {
   if (!opportunity) return [];
   const pipelineId =

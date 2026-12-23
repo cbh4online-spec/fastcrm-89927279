@@ -8,18 +8,18 @@ interface QuickActionButtonProps {
   actionType: string;
   title: string;
   label: string;
-  description?: string;
-  payload?: Record<string, unknown>;
-  entityType?: string;
-  entityId?: string;
-  sourceType?: string;
-  sourceId?: string;
-  icon?: React.ReactNode;
-  variant?: 'default' | 'outline' | 'ghost' | 'secondary';
-  size?: 'default' | 'sm' | 'lg' | 'icon';
-  className?: string;
-  onCompleted?: (result: any) => void;
-  disabled?: boolean;
+  description?: string | undefined;
+  payload?: Record<string, unknown> | undefined;
+  entityType?: string | undefined;
+  entityId?: string | undefined;
+  sourceType?: string | undefined;
+  sourceId?: string | undefined;
+  icon?: React.ReactNode | undefined;
+  variant?: 'default' | 'outline' | 'ghost' | 'secondary' | undefined;
+  size?: 'default' | 'sm' | 'lg' | 'icon' | undefined;
+  className?: string | undefined;
+  onCompleted?: ((result: any) => void) | undefined;
+  disabled?: boolean | undefined;
 }
 
 export function QuickActionButton({

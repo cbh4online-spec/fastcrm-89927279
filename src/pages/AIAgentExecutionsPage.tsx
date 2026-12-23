@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Cpu, Brain, Zap, CheckCircle, XCircle, Target, MessageSquare } from "lucide-react";
 import { useAIAgentJobs } from "@/hooks/useAIAgentJobs";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
 

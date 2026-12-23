@@ -41,7 +41,7 @@ export function useAccountBriefScoreVersioning() {
           workspace_id: workspaceId,
           version_code: input.version_code,
           model_name: input.model_name,
-          config_json: input.config_json as unknown as import("@/integrations/supabase/types").Json,
+          config_json: (input.config_json as unknown as import("@/integrations/supabase/types").Json) as never,
           is_active: true,
           activated_at: new Date().toISOString(),
         }])

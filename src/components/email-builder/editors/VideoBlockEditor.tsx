@@ -7,7 +7,7 @@ import type { VideoBlockContent } from '@/types/emailBuilder';
 interface VideoBlockEditorProps {
   content: VideoBlockContent;
   onUpdate: (updates: Partial<VideoBlockContent>) => void;
-  onOpenImageUploader?: () => void;
+  onOpenImageUploader?: (() => void) | undefined;
 }
 
 export function VideoBlockEditor({ content, onUpdate, onOpenImageUploader }: VideoBlockEditorProps) {

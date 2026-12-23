@@ -102,7 +102,7 @@ export function AIUsageSection() {
           override_type: "ai_limit_reduced",
           override_value: { new_limit: 10 },
           reason: "Uso excessivo de IA detectado",
-          created_by: (await supabase.auth.getUser()).data.user?.id,
+          created_by: (await supabase.auth.getUser()).data.user?.id!,
           expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days
         });
 

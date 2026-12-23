@@ -11,7 +11,7 @@ import type { AISuggestion, SuggestionEntityType } from '@/types/ai-suggestions'
 interface EntitySuggestionsPanelProps {
   entityType: SuggestionEntityType;
   entityId: string;
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 function SuggestionChip({ suggestion, onAccept, onDismiss }: {

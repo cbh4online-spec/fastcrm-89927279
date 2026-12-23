@@ -6,11 +6,11 @@ const ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 interface TrackEvent {
   event_type: string;
-  event_data?: Record<string, unknown>;
-  workspace_id?: string;
-  entity_id?: string;
-  page_url?: string;
-  page_type?: string;
+  event_data?: Record<string, unknown> | undefined;
+  workspace_id?: string | undefined;
+  entity_id?: string | undefined;
+  page_url?: string | undefined;
+  page_type?: string | undefined;
 }
 
 function getVisitorId(): string {
@@ -87,10 +87,10 @@ function queueEvent(event: Record<string, unknown>) {
  * Captures: page_view, scroll_depth, cta_click, rage_click, dead_click, error_shown
  */
 export function useSeoUxTracker(options: {
-  workspaceId?: string;
-  entityId?: string;
-  pageType?: string;
-  enabled?: boolean;
+  workspaceId?: string | undefined;
+  entityId?: string | undefined;
+  pageType?: string | undefined;
+  enabled?: boolean | undefined;
 }) {
   const { workspaceId, entityId, pageType, enabled = true } = options;
   const rageClickMap = useRef(new Map<string, { count: number; lastTime: number }>());

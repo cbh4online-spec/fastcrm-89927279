@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Briefcase, Users, Calendar, TrendingUp, UserCheck, ArrowRight, Search } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const STAGE_LABELS: Record<string, string> = {
   new: "Novo", screening: "Triagem", phone_interview: "Telefone",

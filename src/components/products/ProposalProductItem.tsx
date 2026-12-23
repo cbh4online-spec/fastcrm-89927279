@@ -25,7 +25,8 @@ import {
 } from "@/components/ui/tooltip";
 import { Check, ChevronsUpDown, Package, Loader2, TrendingUp, Percent, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useProducts } from "@/hooks/useProducts";
+import { useProductPicker } from "@/hooks/useProductPicker";
+import { useDebounce } from "@/hooks/useDebounce";
 import type { Product } from "@/types/product";
 import { calculateProductMargins, getMarginColor } from "@/types/product";
 
@@ -36,7 +37,7 @@ interface ProposalProductItemProps {
   onProductSelect: (product: Product | null) => void;
   onQuantityChange: (qty: number) => void;
   onPriceChange: (price: number) => void;
-  currency?: string;
+  currency?: string | undefined;
 }
 
 export function ProposalProductItem({
@@ -49,7 +50,10 @@ export function ProposalProductItem({
   currency = "EUR",
 }: ProposalProductItemProps) {
   const [open, setOpen] = useState(false);
-  const { data: products, isLoading } = useProducts({ status: "active" });
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search.trim(), 250);
+  // Pesquisa no servidor em todo o catálogo (também para lá do registo 1.000).
+  const { products, total, isLoading } = useProductPicker({ status: "active", search: debouncedSearch, limit: 50, enabled: open });
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("pt-PT", {
@@ -118,8 +122,8 @@ export function ProposalProductItem({
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-[400px] p-0" align="start">
-            <Command>
-              <CommandInput placeholder="Pesquisar produtos..." />
+            <Command shouldFilter={false}>
+              <CommandInput placeholder="Pesquisar por nome, SKU ou código de barras..." value={search} onValueChange={setSearch} />
               <CommandList>
                 {isLoading ? (
                   <div className="p-4 text-center">
@@ -129,7 +133,7 @@ export function ProposalProductItem({
                   <>
                     <CommandEmpty>Nenhum produto encontrado.</CommandEmpty>
                     <CommandGroup>
-                      {products?.map((p) => (
+                      {products.map((p) => (
                         <CommandItem
                           key={p.id}
                           value={`${p.name} ${p.category || ""}`}
@@ -155,6 +159,11 @@ export function ProposalProductItem({
                         </CommandItem>
                       ))}
                     </CommandGroup>
+                    {total > products.length && (
+                      <p className="px-3 py-2 text-xs text-muted-foreground">
+                        A mostrar {products.length} de {total.toLocaleString("pt-PT")}. Escreva para refinar a pesquisa.
+                      </p>
+                    )}
                   </>
                 )}
               </CommandList>

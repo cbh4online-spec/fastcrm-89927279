@@ -23,7 +23,7 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Props {
-  templateId?: string | null;
+  templateId?: string | null | undefined;
   onBack: () => void;
 }
 
@@ -536,7 +536,7 @@ export function VerticalTemplateBuilder({ templateId, onBack }: Props) {
                             const updated = [...(form.testimonials || [])];
                             updated[i] = { ...t, rating: star };
                             updateField("testimonials", updated);
-                          }} className="focus:outline-none">
+                          }} className="focus:outline-hidden">
                             <Star className={`h-5 w-5 ${star <= t.rating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"}`} />
                           </button>
                         ))}

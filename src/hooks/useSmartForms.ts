@@ -125,7 +125,7 @@ export function useCreateSmartForm() {
           is_conversational: formData.is_conversational || false,
           is_internal: formData.is_internal || false,
           slug,
-        })
+        } as never)
         .select()
         .single();
 
@@ -166,7 +166,7 @@ export function useUpdateSmartForm() {
           name: updates.name,
           description: updates.description,
           form_type: updates.form_type,
-          schema: updates.schema as unknown as Json,
+          schema: (updates.schema as unknown as Json) as never,
           scoring_rules: updates.scoring_rules as unknown as Json,
           conditions: updates.conditions as unknown as Json,
           automation_config: updates.automation_config as unknown as Json,
@@ -174,7 +174,7 @@ export function useUpdateSmartForm() {
           is_conversational: updates.is_conversational,
           is_active: updates.is_active,
           is_internal: updates.is_internal,
-        })
+        } as never)
         .eq("id", id)
         .select()
         .single();

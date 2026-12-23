@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils";
 interface KPICardProps {
   title: string;
   value: string;
-  change?: number;
-  icon: React.ComponentType<{ className?: string }>;
-  loading?: boolean;
+  change?: number | undefined;
+  icon: React.ComponentType<{ className?: string | undefined }>;
+  loading?: boolean | undefined;
 }
 
 export const KPICard = memo(function KPICard({ title, value, change, icon: Icon, loading }: KPICardProps) {

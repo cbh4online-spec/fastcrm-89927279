@@ -3,15 +3,15 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 
 export interface PipelineStageConfig {
-  phase?: string;
-  objective?: string;
-  stage_code?: string;
-  entry_criteria?: string[];
-  exit_criteria?: string[];
-  required_fields?: string[];
-  default_tasks?: string[];
-  blocked_if?: string[];
-  next_stage_code?: string | null;
+  phase?: string | undefined;
+  objective?: string | undefined;
+  stage_code?: string | undefined;
+  entry_criteria?: string[] | undefined;
+  exit_criteria?: string[] | undefined;
+  required_fields?: string[] | undefined;
+  default_tasks?: string[] | undefined;
+  blocked_if?: string[] | undefined;
+  next_stage_code?: string | null | undefined;
 }
 
 export interface PipelineStage {
@@ -28,10 +28,10 @@ export interface PipelineStage {
 
 export interface CreateStageInput {
   name: string;
-  color?: string;
-  position?: number;
-  expected_days?: number;
-  pipeline_id?: string | null;
+  color?: string | undefined;
+  position?: number | undefined;
+  expected_days?: number | undefined;
+  pipeline_id?: string | null | undefined;
 }
 
 export interface UpdateStageInput extends Partial<CreateStageInput> {
@@ -118,7 +118,7 @@ export function useUpdatePipelineStage() {
 
       const { data, error } = await workspaceClient
         .from("pipeline_stages")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();

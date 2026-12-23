@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 
-type Res = { error?: string; code?: string; connected?: boolean; token?: string; instanceId?: string; ok?: boolean; phone?: string; callLogId?: string };
+type Res = { error?: string | undefined; code?: string | undefined; connected?: boolean | undefined; token?: string | undefined; instanceId?: string | undefined; ok?: boolean | undefined; phone?: string | undefined; callLogId?: string | undefined };
 
 export async function invokeZapiCall(workspaceId: string, action: "status" | "token" | "start" | "end", extra: Record<string, unknown> = {}): Promise<Res> {
   const { data, error } = await supabase.functions.invoke("whatsapp-zapi-call", { body: { action, workspaceId, ...extra } });

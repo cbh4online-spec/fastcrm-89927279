@@ -9,14 +9,14 @@ import { useCreditWallet } from "@/hooks/useCreditWallet";
 interface Props {
   actionKey: string;
   label: string;
-  icon?: React.ReactNode;
+  icon?: React.ReactNode | undefined;
   onExecute: () => void | Promise<void>;
-  variant?: "default" | "outline" | "ghost" | "secondary";
-  size?: "default" | "sm" | "lg" | "icon";
-  className?: string;
-  disabled?: boolean;
-  description?: string;
-  showCostBadge?: boolean;
+  variant?: "default" | "outline" | "ghost" | "secondary" | undefined;
+  size?: "default" | "sm" | "lg" | "icon" | undefined;
+  className?: string | undefined;
+  disabled?: boolean | undefined;
+  description?: string | undefined;
+  showCostBadge?: boolean | undefined;
 }
 
 export function CreditActionButton({

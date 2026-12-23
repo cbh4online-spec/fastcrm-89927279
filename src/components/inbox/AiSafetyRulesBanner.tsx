@@ -27,9 +27,9 @@ import { useAiSafetyStatus } from "@/hooks/useAiSafetyRules";
 import { AI_CAPABILITY_LABELS } from "@/lib/aiSafetyRules";
 
 interface AiSafetyRulesBannerProps {
-  conversationId?: string;
-  compact?: boolean;
-  className?: string;
+  conversationId?: string | undefined;
+  compact?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function AiSafetyRulesBanner({

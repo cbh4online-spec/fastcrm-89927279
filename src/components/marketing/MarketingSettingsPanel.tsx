@@ -228,15 +228,15 @@ export function MarketingSettingsPanel() {
             <div className="grid gap-2 text-xs text-muted-foreground">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 bg-green-500 rounded-full" />
-                <span><strong>Click tracking:</strong> <code className="bg-background px-1 py-0.5 rounded font-mono">r.fastcrm.metodopare.ai</code></span>
+                <span><strong>Click tracking:</strong> <code className="bg-background px-1 py-0.5 rounded-xs font-mono">r.fastcrm.metodopare.ai</code></span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 bg-green-500 rounded-full" />
-                <span><strong>Open tracking:</strong> <code className="bg-background px-1 py-0.5 rounded font-mono">u.fastcrm.metodopare.ai</code></span>
+                <span><strong>Open tracking:</strong> <code className="bg-background px-1 py-0.5 rounded-xs font-mono">u.fastcrm.metodopare.ai</code></span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 bg-green-500 rounded-full" />
-                <span><strong>Unsubscribe:</strong> <code className="bg-background px-1 py-0.5 rounded font-mono">u.fastcrm.metodopare.ai/unsub/</code></span>
+                <span><strong>Unsubscribe:</strong> <code className="bg-background px-1 py-0.5 rounded-xs font-mono">u.fastcrm.metodopare.ai/unsub/</code></span>
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-2">

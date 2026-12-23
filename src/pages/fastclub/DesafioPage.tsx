@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { FastCRMDeepLink } from "@/components/fastclub/FastCRMDeepLink";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -156,7 +156,7 @@ export default function DesafioPage() {
                 >
                   <div className="relative flex items-start gap-4 pl-2">
                     {/* Circle indicator */}
-                    <div className="relative z-10 flex-shrink-0 mt-1">
+                    <div className="relative z-10 shrink-0 mt-1">
                       {isCompleted ? (
                         <CheckCircle2 className="w-8 h-8 text-primary" />
                       ) : (

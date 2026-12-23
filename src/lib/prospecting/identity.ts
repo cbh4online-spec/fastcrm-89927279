@@ -4,12 +4,12 @@ import type { Database } from "@/integrations/supabase/types";
 export type ProspectingIdentityStatus = "new" | "review" | "exists" | "opportunity" | "blocked" | "unavailable";
 export interface ProspectingIdentityCandidate {
   name: string;
-  email?: string | null;
-  phone?: string | null;
-  website?: string | null;
-  profile_url?: string | null;
-  instagram_url?: string | null;
-  google_place_id?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  website?: string | null | undefined;
+  profile_url?: string | null | undefined;
+  instagram_url?: string | null | undefined;
+  google_place_id?: string | null | undefined;
 }
 export interface ProspectingIdentityMatch {
   entity_type: "lead" | "contact" | "company" | "profile";
@@ -23,10 +23,10 @@ export interface ProspectingIdentityMatch {
 export interface ProspectingIdentityCheck {
   status: ProspectingIdentityStatus;
   matches: ProspectingIdentityMatch[];
-  reason?: "missing_identifier";
+  reason?: "missing_identifier" | undefined;
 }
 export interface ProspectingImportResult extends ProspectingIdentityCheck {
-  lead_id?: string;
+  lead_id?: string | undefined;
 }
 
 export const SEPARATE_PROSPECTING_INSTANCE_MESSAGE =
@@ -50,13 +50,13 @@ type ProspectingRpcClient = { rpc: (name: string, args: Record<string, unknown>)
 function parseCheck(data: unknown): ProspectingIdentityCheck {
   if (!data || typeof data !== "object") throw new Error("A verificação de duplicados não está disponível.");
   const record = data as Record<string, unknown>;
-  if (typeof record.status !== "string" || !statuses.has(record.status as ProspectingIdentityStatus) || !Array.isArray(record.matches)) {
+  if (typeof record["status"] !== "string" || !statuses.has(record["status"] as ProspectingIdentityStatus) || !Array.isArray(record["matches"])) {
     throw new Error("A verificação de duplicados devolveu uma resposta inválida.");
   }
   return {
-    status: record.status as ProspectingIdentityStatus,
-    matches: record.matches as ProspectingIdentityMatch[],
-    reason: record.reason === "missing_identifier" ? "missing_identifier" : undefined,
+    status: record["status"] as ProspectingIdentityStatus,
+    matches: record["matches"] as ProspectingIdentityMatch[],
+    reason: record["reason"] === "missing_identifier" ? "missing_identifier" : undefined,
   };
 }
 
@@ -100,10 +100,10 @@ export async function importProspectingLead(
     p_allow_possible: allowPossible,
   });
   if (error) throw new Error(`Importação não concluída: ${error.message}`);
-  if (data && typeof data === "object" && (data as Record<string, unknown>).status === "created") {
+  if (data && typeof data === "object" && (data as Record<string, unknown>)["status"] === "created") {
     const record = data as Record<string, unknown>;
-    if (typeof record.lead_id !== "string") throw new Error("O servidor não confirmou o lead criado.");
-    return { status: "new", lead_id: record.lead_id, matches: Array.isArray(record.matches) ? record.matches as ProspectingIdentityMatch[] : [] };
+    if (typeof record["lead_id"] !== "string") throw new Error("O servidor não confirmou o lead criado.");
+    return { status: "new", lead_id: record["lead_id"], matches: Array.isArray(record["matches"]) ? record["matches"] as ProspectingIdentityMatch[] : [] };
   }
   return parseCheck(data);
 }
@@ -141,7 +141,7 @@ export function prospectingIdentityHref(check: ProspectingIdentityCheck): string
 
 export interface ProspectingIdentityBatchItem extends ProspectingIdentityCandidate {
   key: string;
-  profile_id?: string | null;
+  profile_id?: string | null | undefined;
 }
 
 /** Small chunks keep each RPC under the DB statement timeout on large workspaces. */

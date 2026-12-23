@@ -17,7 +17,7 @@ export function Slide08Inbox({ tokens, pageNumber, total }: { tokens: PitchToken
             const Icon = ICONS[i] || MessageSquare;
             return (
               <div key={i} className="rounded-2xl p-8 border border-[#E2E8F0] flex gap-5">
-                <div className="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: '#0F172A' }}>
+                <div className="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0" style={{ background: '#0F172A' }}>
                   <Icon className="w-8 h-8 text-[#22D3EE]" />
                 </div>
                 <div>

@@ -4,7 +4,7 @@ import { DashboardFiltersBar } from "@/components/reports/dashboards/DashboardFi
 import { CreateWidgetModal } from "@/components/reports/dashboards/CreateWidgetModal";
 import { useReportWidgets, useCreateWidget, useUpdateWidget, useDuplicateWidget, useDeleteWidget, ReportWidget } from "@/hooks/useReportWidgets";
 import { useReportDashboards } from "@/hooks/useReportDashboards";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Download, Plus } from "lucide-react";

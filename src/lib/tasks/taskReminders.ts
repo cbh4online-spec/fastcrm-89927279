@@ -9,8 +9,8 @@ import { compareTasksByDayAndPriority } from "./taskPriority";
 export interface ReminderTask extends TaskDueLike {
   id: string;
   title: string;
-  assigned_to?: string | null;
-  priority?: string | null;
+  assigned_to?: string | null | undefined;
+  priority?: string | null | undefined;
 }
 
 /** Minutos de antecedência do aviso de uma tarefa com hora marcada. */

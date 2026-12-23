@@ -4,7 +4,7 @@ import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 import { Check, X, ExternalLink, Flame, ThermometerSun, Snowflake, Clock, AlertTriangle, Zap, Sparkles, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 // Format currency values
 const formatCurrency = (value: number | null | undefined) => {
@@ -58,24 +58,24 @@ export function DynamicTableCell({ columnId, entity, entityType }: DynamicTableC
     switch (columnId) {
       // AI mappings
       case "temperature":
-        return entity.ai_temperature;
+        return entity["ai_temperature"];
       case "score":
-        return entityType === "contact" ? entity.contact_score : 
-               entityType === "lead" ? entity.lead_score : entity.company_score;
+        return entityType === "contact" ? entity["contact_score"] : 
+               entityType === "lead" ? entity["lead_score"] : entity["company_score"];
       case "type":
-        return entity.ai_contact_type || entity.ai_lead_type || entity.ai_company_type;
+        return entity["ai_contact_type"] || entity["ai_lead_type"] || entity["ai_company_type"];
       case "next_action":
-        return entity.ai_next_action;
+        return entity["ai_next_action"];
       case "insight":
-        return entity.ai_insight;
+        return entity["ai_insight"];
       case "ai_analyzed_at":
-        return entity.ai_analyzed_at;
+        return entity["ai_analyzed_at"];
       case "conversion_prob":
-        return entity.conversion_probability;
+        return entity["conversion_probability"];
       case "automation":
-        return entity.automation_active;
+        return entity["automation_active"];
       case "sla":
-        return entity.hoursSinceLastContact;
+        return entity["hoursSinceLastContact"];
       default:
         return entity[columnId];
     }
@@ -133,16 +133,16 @@ export function DynamicTableCell({ columnId, entity, entityType }: DynamicTableC
     case "type": {
       const typeConfig = contactTypeLabels[value || "unknown"];
       return (
-        <Badge variant="outline" className={cn("text-xs", typeConfig.color)}>
+        <Badge variant="outline" className={cn("text-xs", typeConfig!.color)}>
           <UserCheck className="w-3 h-3 mr-1" />
-          {typeConfig.label}
+          {typeConfig!.label}
         </Badge>
       );
     }
 
     case "sla": {
       const hours = value;
-      const slaBreach = entity.slaBreach;
+      const slaBreach = entity["slaBreach"];
       const formatSLA = () => {
         if (hours === null || hours === undefined) return "—";
         if (hours < 1) return "Agora";
@@ -177,7 +177,7 @@ export function DynamicTableCell({ columnId, entity, entityType }: DynamicTableC
           <Tooltip>
             <TooltipTrigger asChild>
               <div className="flex items-center gap-1.5 text-xs max-w-[140px]">
-                <Sparkles className="w-3 h-3 text-primary flex-shrink-0" />
+                <Sparkles className="w-3 h-3 text-primary shrink-0" />
                 <span className="text-muted-foreground truncate">{value}</span>
               </div>
             </TooltipTrigger>
@@ -196,7 +196,7 @@ export function DynamicTableCell({ columnId, entity, entityType }: DynamicTableC
           <Tooltip>
             <TooltipTrigger asChild>
               <div className="flex items-center gap-1 text-xs text-muted-foreground max-w-[180px]">
-                <Sparkles className="w-3 h-3 text-primary flex-shrink-0" />
+                <Sparkles className="w-3 h-3 text-primary shrink-0" />
                 <span className="truncate">{value}</span>
               </div>
             </TooltipTrigger>
@@ -242,10 +242,10 @@ export function DynamicTableCell({ columnId, entity, entityType }: DynamicTableC
         customer: { label: "Cliente", color: "bg-purple-500/10 text-purple-600 border-purple-500/30" },
         churned: { label: "Perdido", color: "bg-red-500/10 text-red-600 border-red-500/30" },
       };
-      const sc = statusConfig[value || "new"] || statusConfig.new;
+      const sc = statusConfig[value || "new"] || statusConfig["new"];
       return (
-        <Badge variant="outline" className={cn("text-xs", sc.color)}>
-          {sc.label}
+        <Badge variant="outline" className={cn("text-xs", sc!.color)}>
+          {sc!.label}
         </Badge>
       );
     }
@@ -279,10 +279,10 @@ export function DynamicTableCell({ columnId, entity, entityType }: DynamicTableC
         partner: { label: "Parceiro", color: "bg-purple-500/10 text-purple-600 border-purple-500/30" },
         inactive: { label: "Inativo", color: "bg-slate-500/10 text-slate-600 border-slate-500/30" },
       };
-      const cs = csConfig[value || "prospect"] || csConfig.prospect;
+      const cs = csConfig[value || "prospect"] || csConfig["prospect"];
       return (
-        <Badge variant="outline" className={cn("text-xs", cs.color)}>
-          {cs.label}
+        <Badge variant="outline" className={cn("text-xs", cs!.color)}>
+          {cs!.label}
         </Badge>
       );
     }
@@ -295,10 +295,10 @@ export function DynamicTableCell({ columnId, entity, entityType }: DynamicTableC
         high: { label: "Alta", color: "bg-amber-500/10 text-amber-600 border-amber-500/30" },
         strategic: { label: "Estratégica", color: "bg-purple-500/10 text-purple-600 border-purple-500/30" },
       };
-      const pl = plConfig[value || "medium"] || plConfig.medium;
+      const pl = plConfig[value || "medium"] || plConfig["medium"];
       return (
-        <Badge variant="outline" className={cn("text-xs", pl.color)}>
-          {pl.label}
+        <Badge variant="outline" className={cn("text-xs", pl!.color)}>
+          {pl!.label}
         </Badge>
       );
     }

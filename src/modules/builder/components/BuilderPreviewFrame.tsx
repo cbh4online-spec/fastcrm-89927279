@@ -14,8 +14,8 @@ const DEVICE_WIDTHS: Record<Device, number> = {
 
 interface Props {
   html: string;
-  className?: string;
-  defaultDevice?: Device;
+  className?: string | undefined;
+  defaultDevice?: Device | undefined;
 }
 
 /**
@@ -41,7 +41,7 @@ export function BuilderPreviewFrame({ html, className, defaultDevice = "desktop"
 
   return (
     <div className={cn("flex flex-col h-full bg-muted/30 rounded-lg border", className)}>
-      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b bg-background/60 backdrop-blur">
+      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b bg-background/60 backdrop-blur-sm">
         <div className="text-xs font-medium text-muted-foreground">Pré-visualização</div>
         <div className="flex items-center gap-1">
           {(["desktop", "tablet", "mobile"] as Device[]).map((d) => {
@@ -64,7 +64,7 @@ export function BuilderPreviewFrame({ html, className, defaultDevice = "desktop"
 
       <div className="flex-1 min-h-0 overflow-auto p-3 flex items-stretch justify-center">
         <div
-          className="bg-background shadow-lg transition-all duration-300 ease-out border rounded-md overflow-hidden flex-shrink-0"
+          className="bg-background shadow-lg transition-all duration-300 ease-out border rounded-md overflow-hidden shrink-0"
           style={{ width: deviceWidth, maxWidth: "100%" }}
         >
           <iframe

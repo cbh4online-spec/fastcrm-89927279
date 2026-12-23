@@ -7,12 +7,12 @@ import { applyStarterPack } from "@/lib/onboarding/applyStarterPack";
 
 export interface B2BWorkspacePayload {
   name: string;
-  company_name?: string;
-  tax_id?: string;
-  team_size?: string;
-  business_type?: string;
-  primary_objective?: string;
-  my_title?: string;
+  company_name?: string | undefined;
+  tax_id?: string | undefined;
+  team_size?: string | undefined;
+  business_type?: string | undefined;
+  primary_objective?: string | undefined;
+  my_title?: string | undefined;
 }
 
 export function useOnboardingActions() {
@@ -25,13 +25,13 @@ export function useOnboardingActions() {
       // O slug é gerado no servidor (sem acentos e garantidamente único)
       const { data, error } = await supabase.rpc("create_workspace_b2b", {
         p_name: payload.name,
-        p_slug: null,
-        p_company_name: payload.company_name ?? null,
-        p_tax_id: payload.tax_id ?? null,
-        p_team_size: payload.team_size ?? null,
-        p_business_type: payload.business_type ?? null,
-        p_primary_objective: payload.primary_objective ?? null,
-        p_my_title: payload.my_title ?? null,
+        p_slug: null!,
+        p_company_name: (payload.company_name ?? null)!,
+        p_tax_id: (payload.tax_id ?? null)!,
+        p_team_size: (payload.team_size ?? null)!,
+        p_business_type: (payload.business_type ?? null)!,
+        p_primary_objective: (payload.primary_objective ?? null)!,
+        p_my_title: (payload.my_title ?? null)!,
       });
       if (error) throw error;
 

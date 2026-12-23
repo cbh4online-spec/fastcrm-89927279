@@ -34,7 +34,7 @@ export default defineTool({
     let ok = false;
     let auditWorkspace: string | null = null;
     try {
-    if (!(await isWorkspaceMember(supabase, workspace_id, userId))) return errorResult("Sem acesso a este workspace.");
+    if (!(await isWorkspaceMember(supabase, workspace_id, userId!))) return errorResult("Sem acesso a este workspace.");
     auditWorkspace = workspace_id;
     const now = new Date();
     let query = supabase

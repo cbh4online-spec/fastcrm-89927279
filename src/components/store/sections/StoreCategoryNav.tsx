@@ -11,9 +11,9 @@ import type { StoreCategory } from "@/hooks/useStoreProducts";
 
 interface StoreCategoryNavProps {
   categories: StoreCategory[];
-  selectedCategoryId?: string;
+  selectedCategoryId?: string | undefined;
   onSelectCategory: (id: string | undefined) => void;
-  sortBy?: string;
+  sortBy?: string | undefined;
   onSortChange: (value: string) => void;
   totalProducts: number;
 }
@@ -54,7 +54,7 @@ export function StoreCategoryNav({
           </div>
 
           {/* Sort + Count */}
-          <div className="hidden md:flex items-center gap-3 flex-shrink-0">
+          <div className="hidden md:flex items-center gap-3 shrink-0">
             <span className="text-sm text-muted-foreground">
               {totalProducts} produto{totalProducts !== 1 ? "s" : ""}
             </span>

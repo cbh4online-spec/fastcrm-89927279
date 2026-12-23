@@ -7,6 +7,7 @@ const WS = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const saveMutateAsync = vi.fn();
 const publishMutateAsync = vi.fn();
 let row: Record<string, unknown> | null = null;
+let sampleProduct: string | null = "camara-x";
 
 vi.mock("@/components/layout/DashboardLayout", () => ({ DashboardLayout: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock("@/contexts/WorkspaceContext", () => ({ useWorkspace: () => ({ currentWorkspace: { id: WS, name: "Loja A" } }) }));
@@ -27,7 +28,8 @@ vi.mock("@/hooks/store/useStoreTemplate", () => ({
   useStoreTemplateAdmin: () => ({ data: row, isLoading: false, isError: false, refetch: vi.fn() }),
   useSaveStoreTemplateDraft: () => ({ mutateAsync: saveMutateAsync, isPending: false }),
   usePublishStoreTemplate: () => ({ mutateAsync: publishMutateAsync, isPending: false }),
-  publishErrorMessage: (e: { message?: string }) => e?.message ?? "erro",
+  useStoreTemplateSampleProduct: () => ({ data: sampleProduct, isLoading: false }),
+  publishErrorMessage: (e: { message?: string | undefined }) => e?.message ?? "erro",
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -42,6 +44,7 @@ const renderPage = () =>
 
 beforeEach(() => {
   row = null;
+  sampleProduct = "camara-x";
   saveMutateAsync.mockReset().mockResolvedValue({});
   publishMutateAsync.mockReset().mockResolvedValue("2026-12-12T12:00:00.000000+00:00");
 });
@@ -71,7 +74,7 @@ describe("Templates da loja", () => {
     expect(publish).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: /Guardar rascunho/ }));
     await waitFor(() => expect(saveMutateAsync).toHaveBeenCalledTimes(1));
-    const arg = saveMutateAsync.mock.calls[0][0];
+    const arg = saveMutateAsync.mock.calls[0]![0];
     expect(arg.exists).toBe(false);
     expect(arg.config.template).toBe("furniture");
     expect(publishMutateAsync).not.toHaveBeenCalled();
@@ -101,10 +104,54 @@ describe("Templates da loja", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pré-visualizar Casa & Mobiliário" }));
     const frame = (await screen.findByTitle(/Pré-visualização do template Casa & Mobiliário em computador/)) as HTMLIFrameElement;
     expect(frame.getAttribute("src")).toBe("/store/loja-a?template_preview=draft&template=furniture");
-    expect(frame.dataset.device).toBe("desktop");
+    expect(frame.dataset["device"]).toBe("desktop");
     fireEvent.click(screen.getByRole("radio", { name: /Telemóvel/ }));
     const mobile = screen.getByTitle(/em telemóvel/) as HTMLIFrameElement;
-    expect(mobile.dataset.device).toBe("mobile");
+    expect(mobile.dataset["device"]).toBe("mobile");
     expect(mobile.style.width).toBe("390px");
+  });
+
+  it("página de produto: Clássico (empilhado) ativo por omissão; escolher «Técnico (separadores)» só altera o rascunho", async () => {
+    renderPage();
+    const stacked = screen.getByTestId("product-layout-card-stacked");
+    const tabs = screen.getByTestId("product-layout-card-tabs");
+    expect(within(stacked).getByText("Ativo na loja")).toBeInTheDocument();
+    expect(within(tabs).queryByText("Ativo na loja")).toBeNull();
+    fireEvent.click(within(tabs).getByRole("button", { name: "Escolher" }));
+    expect(within(tabs).getByText("No rascunho")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Publicar$/ })).toBeDisabled();
+    expect(publishMutateAsync).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Guardar rascunho/ }));
+    await waitFor(() => expect(saveMutateAsync).toHaveBeenCalledTimes(1));
+    expect(saveMutateAsync.mock.calls[0]![0].config.productLayout).toBe("tabs");
+    expect(saveMutateAsync.mock.calls[0]![0].config.template).toBe("classic");
+  });
+
+  it("página de produto: o publicado manda no «Ativo na loja»; o rascunho por publicar fica «No rascunho»", () => {
+    row = {
+      workspace_id: WS,
+      draft: { template: "classic", productLayout: "tabs" },
+      draft_updated_at: "2026-12-12T12:00:00Z",
+      published: { template: "classic" },
+      published_at: "2026-12-10T12:00:00Z",
+    };
+    renderPage();
+    expect(within(screen.getByTestId("product-layout-card-stacked")).getByText("Ativo na loja")).toBeInTheDocument();
+    expect(within(screen.getByTestId("product-layout-card-tabs")).getByText("No rascunho")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Publicar$/ })).toBeEnabled();
+  });
+
+  it("página de produto: a pré-visualização abre um produto da loja com o rascunho e a arrumação pedida", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Pré-visualizar Técnico (separadores)" }));
+    const frame = document.querySelector("iframe")!;
+    expect(frame.getAttribute("src")).toBe("/store/loja-a/product/camara-x?template_preview=draft&product_layout=tabs");
+  });
+
+  it("página de produto: sem produtos publicados não há pré-visualização", () => {
+    sampleProduct = null;
+    renderPage();
+    expect(screen.getByRole("button", { name: "Pré-visualizar Técnico (separadores)" })).toBeDisabled();
+    expect(screen.getByText(/precisa de pelo menos um produto publicado/)).toBeInTheDocument();
   });
 });

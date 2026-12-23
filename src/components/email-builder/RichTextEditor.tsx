@@ -6,10 +6,10 @@ import { useEmailEditorContext } from '@/contexts/EmailEditorContext';
 interface RichTextEditorProps {
   value: string;
   onChange: (value: string) => void;
-  placeholder?: string;
-  className?: string;
-  onFocus?: () => void;
-  onBlur?: () => void;
+  placeholder?: string | undefined;
+  className?: string | undefined;
+  onFocus?: (() => void) | undefined;
+  onBlur?: (() => void) | undefined;
 }
 
 export function RichTextEditor({
@@ -106,7 +106,8 @@ export function RichTextEditor({
         editorContext.unregisterEditor(editorId);
       };
     }
-  }, [editorContext, editorId, insertVariable]);
+    return undefined;
+}, [editorContext, editorId, insertVariable]);
 
   const handleFocus = useCallback(() => {
     setIsEditing(true);
@@ -204,7 +205,7 @@ export function RichTextEditor({
         ref={editorRef}
         contentEditable
         className={cn(
-          "min-h-[100px] outline-none prose prose-sm max-w-none",
+          "min-h-[100px] outline-hidden prose prose-sm max-w-none",
           "focus:ring-2 focus:ring-primary/20 rounded-md transition-all",
           isEmpty && !isEditing && "text-muted-foreground",
           className

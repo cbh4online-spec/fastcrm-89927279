@@ -26,34 +26,34 @@ export interface ProductTierPrice {
   valid_until: string | null;
   created_at: string;
   // Joined data
-  tier?: ClientPriceTier;
+  tier?: ClientPriceTier | undefined;
   product?: {
     id: string;
     name: string;
     sku: string | null;
     price: number;
-  };
+  } | undefined;
 }
 
 export interface CreatePriceTierData {
   workspace_id: string;
   name: string;
   code: string;
-  description?: string;
-  discount_percentage?: number;
-  color?: string;
-  priority?: number;
-  is_default?: boolean;
+  description?: string | undefined;
+  discount_percentage?: number | undefined;
+  color?: string | undefined;
+  priority?: number | undefined;
+  is_default?: boolean | undefined;
 }
 
 export interface UpdatePriceTierData {
-  name?: string;
-  description?: string;
-  discount_percentage?: number;
-  color?: string;
-  priority?: number;
-  is_default?: boolean;
-  is_active?: boolean;
+  name?: string | undefined;
+  description?: string | undefined;
+  discount_percentage?: number | undefined;
+  color?: string | undefined;
+  priority?: number | undefined;
+  is_default?: boolean | undefined;
+  is_active?: boolean | undefined;
 }
 
 export interface SetTierPriceData {
@@ -61,8 +61,8 @@ export interface SetTierPriceData {
   product_id: string;
   tier_id: string;
   price_net: number;
-  valid_from?: string;
-  valid_until?: string;
+  valid_from?: string | undefined;
+  valid_until?: string | undefined;
 }
 
 // Business type options for clients

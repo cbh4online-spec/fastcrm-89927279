@@ -30,10 +30,10 @@ interface CalendarGlobalViewProps {
   onCreateEvent: (date: Date) => void;
   onEventClick: (event: CalendarEvent) => void;
   /** Data visível, controlada por quem usa o componente (para carregar os eventos do período certo). */
-  currentDate?: Date;
-  onDateChange?: (date: Date) => void;
+  currentDate?: Date | undefined;
+  onDateChange?: ((date: Date) => void) | undefined;
   /** Esconde o botão «Evento» quando a página já tem um botão de criar. */
-  hideCreateButton?: boolean;
+  hideCreateButton?: boolean | undefined;
 }
 
 export function CalendarGlobalView({
@@ -185,7 +185,7 @@ export function CalendarGlobalView({
                     className={cn(
                       "rounded-lg px-4 h-9 transition-all duration-200",
                       calendarViewMode === mode 
-                        ? "bg-background shadow-sm text-foreground" 
+                        ? "bg-background shadow-xs text-foreground" 
                         : "text-muted-foreground hover:text-foreground hover:bg-background/50"
                     )}
                   >

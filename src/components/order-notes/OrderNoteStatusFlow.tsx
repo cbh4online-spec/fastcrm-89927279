@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 interface OrderNoteStatusFlowProps {
   currentStatus: OrderNoteStatus;
-  hasInstallmentRequest?: boolean;
+  hasInstallmentRequest?: boolean | undefined;
 }
 
 interface StatusStep {

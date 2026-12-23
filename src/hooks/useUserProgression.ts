@@ -35,10 +35,10 @@ export function getLevelInfo(xp: number, level: number) {
   const currentMin = LEVEL_THRESHOLDS[level - 1] ?? 0;
   const nextMin = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1];
   const isMax = level >= 10;
-  const range = Math.max(1, nextMin - currentMin);
+  const range = Math.max(1, nextMin! - currentMin);
   const inLevel = Math.max(0, xp - currentMin);
   const progressPct = isMax ? 100 : Math.min(100, (inLevel / range) * 100);
-  const xpToNext = isMax ? 0 : Math.max(0, nextMin - xp);
+  const xpToNext = isMax ? 0 : Math.max(0, nextMin! - xp);
   return { currentMin, nextMin, progressPct, xpToNext, isMax };
 }
 

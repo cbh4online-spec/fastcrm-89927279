@@ -144,8 +144,8 @@ export default function AccountBriefBatchOpsPage() {
               <CardContent>
                 <div className="space-y-3">
                   {batchRuns.map(run => {
-                    const st = STATUS_MAP[run.status] || STATUS_MAP.queued;
-                    const StIcon = st.icon;
+                    const st = STATUS_MAP[run.status] || STATUS_MAP["queued"];
+                    const StIcon = st!.icon;
                     const pct = run.total_items > 0 ? Math.round((run.processed_items / run.total_items) * 100) : 0;
                     return (
                       <div key={run.id} className="flex items-center gap-4 p-3 rounded-lg bg-muted/30">
@@ -153,7 +153,7 @@ export default function AccountBriefBatchOpsPage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-medium capitalize">{run.batch_type}</span>
-                            <Badge className={cn("text-[10px]", st.color)}>{st.label}</Badge>
+                            <Badge className={cn("text-[10px]", st!.color)}>{st!.label}</Badge>
                           </div>
                           <div className="flex items-center gap-3 mt-1">
                             <Progress value={pct} className="h-1.5 flex-1" />

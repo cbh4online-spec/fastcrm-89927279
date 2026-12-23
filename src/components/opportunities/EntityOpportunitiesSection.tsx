@@ -37,8 +37,8 @@ interface EntityOpportunitiesSectionProps {
   entityType: "lead" | "contact" | "company";
   entityId: string;
   entityName: string;
-  entityIndustry?: string;
-  entityNotes?: string;
+  entityIndustry?: string | undefined;
+  entityNotes?: string | undefined;
 }
 
 interface OpportunityCoaching {
@@ -48,7 +48,7 @@ interface OpportunityCoaching {
     opportunityId: string;
     diagnosis: string;
     riskLevel: "low" | "medium" | "high" | "critical";
-    riskReason?: string;
+    riskReason?: string | undefined;
     winProbability: number;
     nextAction: {
       action: string;
@@ -58,20 +58,20 @@ interface OpportunityCoaching {
     closePrediction: {
       likelihood: "very_likely" | "likely" | "uncertain" | "unlikely";
       estimatedDays: number;
-      blockers?: string[];
+      blockers?: string[] | undefined;
     };
-    coachingTips?: string[];
+    coachingTips?: string[] | undefined;
   }>;
   strategicRecommendations: Array<{
     category: "urgency" | "relationship" | "value" | "process" | "timing";
     title: string;
     description: string;
-    expectedOutcome?: string;
+    expectedOutcome?: string | undefined;
   }>;
   quickWins: string[];
-  totalPipelineValue?: number;
-  weightedValue?: number;
-  expectedCloseValue?: number;
+  totalPipelineValue?: number | undefined;
+  weightedValue?: number | undefined;
+  expectedCloseValue?: number | undefined;
   generatedAt: string;
 }
 

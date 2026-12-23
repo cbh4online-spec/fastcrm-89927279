@@ -13,13 +13,13 @@ import {
   Zap
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import type { ActivationAlert } from "@/types/sjActivation";
 import { PRIORITY_CONFIG } from "@/types/sjActivation";
 
 interface ActivationAlertsCardProps {
   alerts: ActivationAlert[];
-  maxItems?: number;
+  maxItems?: number | undefined;
 }
 
 const ALERT_TYPE_CONFIG = {

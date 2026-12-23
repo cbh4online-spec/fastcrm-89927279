@@ -35,7 +35,7 @@ export function useCSATDashboard(period: CSATPeriod = "30d") {
       let query = supabase
         .from("client_tickets")
         .select("id, ticket_number, satisfaction_rating, assigned_to, status, created_at, updated_at, type, priority")
-        .eq("workspace_id", wid)
+        .eq("workspace_id", wid!)
         .not("satisfaction_rating", "is", null);
 
       if (period !== "all") {
@@ -86,8 +86,8 @@ export function useCSATDashboard(period: CSATPeriod = "30d") {
       tickets.forEach((t) => {
         if (!t.assigned_to) return;
         if (!agentMap[t.assigned_to]) agentMap[t.assigned_to] = { sum: 0, count: 0 };
-        agentMap[t.assigned_to].sum += t.satisfaction_rating;
-        agentMap[t.assigned_to].count++;
+        agentMap[t.assigned_to]!.sum += t.satisfaction_rating;
+        agentMap[t.assigned_to]!.count++;
       });
       const byAgent = Object.entries(agentMap)
         .map(([agent_id, v]) => ({ agent_id, avg: v.sum / v.count, count: v.count }))

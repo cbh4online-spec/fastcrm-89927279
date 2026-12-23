@@ -22,7 +22,7 @@ const json = (body: unknown, status = 200) =>
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
-    const { workspaceId, items, country, subtotalAfterDiscount } = await req.json();
+    const { workspaceId, items, country, postalCode, subtotalAfterDiscount } = await req.json();
     if (!workspaceId || typeof workspaceId !== "string") return json({ success: false, error: "workspaceId em falta" }, 400);
     if (!Array.isArray(items) || items.length === 0 || items.length > 200) {
       return json({ success: false, error: "Carrinho inválido" }, 400);
@@ -63,6 +63,7 @@ Deno.serve(async (req) => {
       methods,
       lines,
       country: typeof country === "string" ? country : null,
+      postalCode: typeof postalCode === "string" ? postalCode.slice(0, 16) : null,
       subtotalForFreeShipping: Number.isFinite(subtotal) && subtotal > 0 ? subtotal : 0,
     });
     // Montagem opcional (só se a loja tiver um método de montagem ativo): preço da ficha ou da

@@ -15,12 +15,12 @@ export function useKernelOverview() {
     queryFn: async () => {
       const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
       const [eventsToday, failed, decisions, impacts, nodes, edges, registry] = await Promise.all([
-        supabase.from('kernel_events').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId).gte('created_at', since),
-        supabase.from('kernel_events').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId).eq('status', 'failed'),
-        supabase.from('kernel_decisions').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId).gte('created_at', since),
-        supabase.from('kernel_change_impacts').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId).eq('status', 'open'),
-        supabase.from('kernel_context_nodes').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId),
-        supabase.from('kernel_context_edges').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId),
+        supabase.from('kernel_events').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId!).gte('created_at', since),
+        supabase.from('kernel_events').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId!).eq('status', 'failed'),
+        supabase.from('kernel_decisions').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId!).gte('created_at', since),
+        supabase.from('kernel_change_impacts').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId!).eq('status', 'open'),
+        supabase.from('kernel_context_nodes').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId!),
+        supabase.from('kernel_context_edges').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId!),
         supabase.from('kernel_event_registry' as any).select('id', { count: 'exact', head: true }),
       ]);
       return {
@@ -47,7 +47,7 @@ export function useEventRegistryFull() {
   });
 }
 
-export function useEventStream(filters?: { eventType?: string; status?: string; limit?: number }) {
+export function useEventStream(filters?: { eventType?: string | undefined; status?: string | undefined; limit?: number | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const workspaceId = currentWorkspace?.id;
   const qc = useQueryClient();
@@ -58,7 +58,7 @@ export function useEventStream(filters?: { eventType?: string; status?: string; 
     queryFn: async () => {
       let q = supabase.from('kernel_events')
         .select('id,event_name,type,entity_kind,entity_id,severity,status,source_module,category,domain,correlation_id,created_at,occurred_at,payload')
-        .eq('workspace_id', workspaceId)
+        .eq('workspace_id', workspaceId!)
         .order('created_at', { ascending: false })
         .limit(filters?.limit ?? 100);
       if (filters?.eventType) q = q.eq('event_name', filters.eventType);
@@ -191,8 +191,8 @@ export function useContextGraph(entityType?: string, entityId?: string) {
     queryKey: ['kernel-context-graph', workspaceId, entityType, entityId],
     enabled: !!workspaceId,
     queryFn: async () => {
-      const nodes = await supabase.from('kernel_context_nodes').select('*').eq('workspace_id', workspaceId).limit(50);
-      const edges = await supabase.from('kernel_context_edges').select('*').eq('workspace_id', workspaceId).limit(100);
+      const nodes = await supabase.from('kernel_context_nodes').select('*').eq('workspace_id', workspaceId!).limit(50);
+      const edges = await supabase.from('kernel_context_edges').select('*').eq('workspace_id', workspaceId!).limit(100);
       return { nodes: nodes.data ?? [], edges: edges.data ?? [] };
     },
   });
@@ -257,7 +257,7 @@ export function useDecisionsList() {
     queryKey: ['kernel-decisions-list', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('kernel_decisions').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false }).limit(100);
+      const { data, error } = await supabase.from('kernel_decisions').select('*').eq('workspace_id', workspaceId!).order('created_at', { ascending: false }).limit(100);
       if (error) throw error;
       return data ?? [];
     },

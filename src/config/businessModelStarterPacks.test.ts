@@ -70,7 +70,7 @@ describe("getStarterPack", () => {
 
 type Call = { table: string; op: string; payload?: unknown };
 
-function fakeDb(opts: { hasDefault?: boolean; failTable?: string } = {}) {
+function fakeDb(opts: { hasDefault?: boolean | undefined; failTable?: string | undefined } = {}) {
   const calls: Call[] = [];
   const result = (table: string) =>
     opts.failTable === table ? { data: null, error: { message: `${table} failed` } } : { data: null, error: null };

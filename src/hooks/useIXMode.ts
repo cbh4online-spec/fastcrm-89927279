@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 
 /**
  * Retorna true quando a sidebar/dashboard IX (InvoiceXpress-style) está activa.

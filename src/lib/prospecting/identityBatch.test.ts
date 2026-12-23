@@ -25,8 +25,8 @@ describe("checkProspectingIdentityBatch", () => {
     const out = await checkProspectingIdentityBatch({ rpc } as unknown as SupabaseClient<Database>, ws, [
       { key: "a", name: "A" }, { key: "b", name: "B" },
     ]);
-    expect(out.a.status).toBe("unavailable");
-    expect(out.b.status).toBe("unavailable");
+    expect(out["a"]!.status).toBe("unavailable");
+    expect(out["b"]!.status).toBe("unavailable");
   });
 
   it("falha fechado quando o servidor recusa", async () => {

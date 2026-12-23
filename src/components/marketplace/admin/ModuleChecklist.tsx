@@ -26,7 +26,7 @@ export function ModuleChecklist({ template, validation }: ModuleChecklistProps) 
     if (!acc[item.category]) {
       acc[item.category] = [];
     }
-    acc[item.category].push(item);
+    acc[item.category]!.push(item);
     return acc;
   }, {} as Record<string, typeof MODULE_LAUNCH_CHECKLIST>);
 

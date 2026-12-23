@@ -116,7 +116,7 @@ function ObjectiveDialog({ period, periodStart, indicators, objective, usedIds, 
 
   const submit = () => {
     const parsed = objectiveSchema.safeParse({ indicator_id: indicatorId, target_value: Number(target.replace(",", ".")), direction, notes });
-    if (!parsed.success || !target.trim()) { setErr(parsed.success ? "Indique o alvo" : parsed.error.issues[0].message); return; }
+    if (!parsed.success || !target.trim()) { setErr(parsed.success ? "Indique o alvo" : parsed.error.issues[0]!.message); return; }
     setErr(null);
     upsert.mutate({ ...parsed.data, id: objective?.id }, {
       onSuccess: () => { toast.success("Objetivo guardado"); onClose(); },

@@ -42,7 +42,7 @@ export function useCreateVersion() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async ({ block, changeSummary, changeType, changedFields }: { block: ContextBlock; changeSummary?: string; changeType?: string; changedFields?: string[] }) => {
+    mutationFn: async ({ block, changeSummary, changeType, changedFields }: { block: ContextBlock; changeSummary?: string | undefined; changeType?: string | undefined; changedFields?: string[] | undefined }) => {
       // Get current version count
       const { count } = await supabase
         .from("context_block_versions" as any)

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePublicCommunitySettings } from "@/hooks/usePublicCommunity";
 import { usePublicMembershipQuestions } from "@/hooks/useMembershipQuestions";

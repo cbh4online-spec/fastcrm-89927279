@@ -33,7 +33,7 @@ import { toast } from 'sonner';
 interface AIJourneySuggestionsPanelProps {
   entityType: 'contact' | 'company';
   entityId: string;
-  entityName?: string;
+  entityName?: string | undefined;
 }
 
 const TYPE_ICONS: Record<SuggestionType, React.ElementType> = {
@@ -129,7 +129,7 @@ export function AIJourneySuggestionsPanel({
           const typeConfig = SUGGESTION_TYPE_CONFIG[suggestion.type];
           const priorityConfig = PRIORITY_CONFIG[suggestion.priority];
           const TypeIcon = TYPE_ICONS[suggestion.type];
-          const ActionIcon = suggestion.actionType ? ACTION_ICONS[suggestion.actionType] : Lightbulb;
+          const ActionIcon = (suggestion.actionType ? ACTION_ICONS[suggestion.actionType] : Lightbulb)!;
           const isExpanded = expandedId === suggestion.id;
 
           return (

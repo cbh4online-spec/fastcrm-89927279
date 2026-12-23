@@ -70,7 +70,7 @@ export function KeyboardShortcutsModal({ open, onOpenChange }: KeyboardShortcuts
               className="pl-8 h-8 text-xs"
             />
           </div>
-          <span className="text-[10px] text-muted-foreground bg-muted px-2 py-1 rounded shrink-0">
+          <span className="text-[10px] text-muted-foreground bg-muted px-2 py-1 rounded-xs shrink-0">
             {isMac ? "🍎 macOS" : "🪟 Windows"}
           </span>
           <button
@@ -183,10 +183,10 @@ function ShortcutRow({
   searchQuery,
 }: {
   label: string;
-  description?: string;
+  description?: string | undefined;
   keys: string[];
-  groupLabel?: string;
-  searchQuery?: string;
+  groupLabel?: string | undefined;
+  searchQuery?: string | undefined;
 }) {
   const highlight = (text: string) => {
     if (!searchQuery) return text;
@@ -195,7 +195,7 @@ function ShortcutRow({
     return (
       <>
         {text.slice(0, idx)}
-        <span className="bg-primary/20 text-primary font-medium rounded px-0.5">
+        <span className="bg-primary/20 text-primary font-medium rounded-xs px-0.5">
           {text.slice(idx, idx + searchQuery.length)}
         </span>
         {text.slice(idx + searchQuery.length)}
@@ -204,14 +204,14 @@ function ShortcutRow({
   };
 
   return (
-    <div className="flex items-center justify-between py-1.5 px-2 rounded hover:bg-secondary/50 transition-colors">
+    <div className="flex items-center justify-between py-1.5 px-2 rounded-xs hover:bg-secondary/50 transition-colors">
       <div className="flex items-center gap-2 min-w-0">
         <span className="text-xs text-foreground truncate">{highlight(label)}</span>
         {description && (
           <span className="text-[10px] text-muted-foreground truncate hidden sm:inline">— {description}</span>
         )}
         {groupLabel && (
-          <span className="text-[9px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded shrink-0">
+          <span className="text-[9px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded-xs shrink-0">
             {groupLabel}
           </span>
         )}

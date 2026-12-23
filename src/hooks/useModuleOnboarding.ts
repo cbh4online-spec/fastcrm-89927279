@@ -19,7 +19,7 @@ export interface ModuleOnboardingSlide {
   cta_url: string | null;
   min_duration_seconds: number;
   is_active: boolean;
-  presentation_id?: string | null;
+  presentation_id?: string | null | undefined;
 }
 
 export interface ModulePresentation {
@@ -77,7 +77,7 @@ export function useModuleOnboarding(moduleSlug: string, tier: PresentationTier =
 
   const presentationQuery = useQuery({
     queryKey: ["module-presentation", moduleSlug, tier, lang],
-    queryFn: () => fetchPresentation(moduleSlug, tier, lang),
+    queryFn: () => fetchPresentation(moduleSlug, tier, lang!),
     enabled: !!moduleSlug,
     staleTime: 5 * 60 * 1000,
   });
@@ -102,7 +102,7 @@ export function useModuleOnboarding(moduleSlug: string, tier: PresentationTier =
         .from("module_onboarding_presentations")
         .select("*")
         .eq("module_slug", moduleSlug)
-        .eq("lang", lang)
+        .eq("lang", lang!)
         .is("presentation_id", null)
         .eq("is_active", true)
         .order("slide_order", { ascending: true });
@@ -178,7 +178,7 @@ export function useModuleOnboarding(moduleSlug: string, tier: PresentationTier =
   });
 
   const completeMutation = useMutation({
-    mutationFn: async (payload: { slidesViewed: number; totalSlides: number; durationSeconds: number; skipped?: boolean }) => {
+    mutationFn: async (payload: { slidesViewed: number; totalSlides: number; durationSeconds: number; skipped?: boolean | undefined }) => {
       if (!user?.id || !currentWorkspace?.id) throw new Error("Sessão inválida");
       const { error } = await supabase.from("module_onboarding_completions").insert({
         workspace_id: currentWorkspace.id,

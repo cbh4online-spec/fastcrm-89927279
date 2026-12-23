@@ -31,9 +31,9 @@ interface InviteLinkDialogProps {
   clientName: string;
   clientEmail: string;
   inviteUrl: string;
-  temporaryPassword?: string;
+  temporaryPassword?: string | undefined;
   onSendEmail: () => Promise<void>;
-  emailSending?: boolean;
+  emailSending?: boolean | undefined;
   emailSent: boolean;
 }
 
@@ -260,7 +260,7 @@ export function InviteLinkDialog({
             {temporaryPassword && (
               <Alert>
                 <AlertDescription className="text-xs flex items-center justify-between">
-                  <span>Palavra-passe: <code className="bg-muted px-1.5 py-0.5 rounded">{temporaryPassword}</code></span>
+                  <span>Palavra-passe: <code className="bg-muted px-1.5 py-0.5 rounded-xs">{temporaryPassword}</code></span>
                   <Button
                     variant="ghost"
                     size="sm"

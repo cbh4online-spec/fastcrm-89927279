@@ -42,15 +42,15 @@ export interface ParallelTask {
   entityId: string;
   jobType: TriggerJobType;
   inputData: Record<string, unknown>;
-  priority?: number;
-  idempotencyKey?: string;
+  priority?: number | undefined;
+  idempotencyKey?: string | undefined;
 }
 
 export interface BatchDispatchRequest {
   batchId: string;
   workspaceId: string;
   tasks: ParallelTask[];
-  config?: Partial<ConcurrencyConfig>;
+  config?: Partial<ConcurrencyConfig> | undefined;
 }
 
 export interface TaskResult {
@@ -58,11 +58,11 @@ export interface TaskResult {
   entityId: string;
   entityType: EntityType;
   status: 'success' | 'partial' | 'failed' | 'queued' | 'skipped';
-  jobRunId?: string;
-  triggerRunId?: string;
-  recommendationId?: string;
-  error?: string;
-  durationMs?: number;
+  jobRunId?: string | undefined;
+  triggerRunId?: string | undefined;
+  recommendationId?: string | undefined;
+  error?: string | undefined;
+  durationMs?: number | undefined;
 }
 
 export interface BatchDispatchResult {
@@ -100,7 +100,7 @@ export async function acquireEntityLock(
   agentType: string,
   jobId?: string,
   timeoutMs: number = DEFAULT_CONCURRENCY_CONFIG.lockTimeoutMs
-): Promise<{ acquired: boolean; lock?: EntityLock; reason?: string }> {
+): Promise<{ acquired: boolean; lock?: EntityLock | undefined; reason?: string | undefined }> {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + timeoutMs);
 
@@ -153,7 +153,7 @@ export async function acquireEntityLock(
       entityId: newLock.entity_id,
       agentType: newLock.agent_type,
       jobId: newLock.job_id,
-      lockedAt: newLock.locked_at,
+      lockedAt: newLock.locked_at!,
       expiresAt: newLock.expires_at,
     },
   };
@@ -204,7 +204,7 @@ export async function checkConcurrencyLevels(
   workspaceLevel: number;
   globalLevel: number;
   canDispatch: boolean;
-  reason?: string;
+  reason?: string | undefined;
 }> {
   const now = new Date().toISOString();
 
@@ -297,11 +297,11 @@ export function validateTaskIndependence(
 
   for (const group of groups) {
     if (group.tasks.length === 1) {
-      valid.push(group.tasks[0]);
+      valid.push(group.tasks[0]!);
     } else {
       // Take the first task (highest priority if sorted), queue the rest
       const sorted = [...group.tasks].sort((a, b) => (b.priority || 0) - (a.priority || 0));
-      valid.push(sorted[0]);
+      valid.push(sorted[0]!);
       conflicting.push(...sorted.slice(1));
     }
   }

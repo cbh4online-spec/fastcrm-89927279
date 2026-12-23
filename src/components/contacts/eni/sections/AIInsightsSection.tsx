@@ -18,8 +18,8 @@ import { useTranslation } from "react-i18next";
 
 interface AIInsightsSectionProps {
   contact: ENIContact;
-  onGenerateInsights?: () => void;
-  isGenerating?: boolean;
+  onGenerateInsights?: (() => void) | undefined;
+  isGenerating?: boolean | undefined;
 }
 
 const ACTION_TYPE_ICONS: Record<string, React.ElementType> = {
@@ -58,9 +58,9 @@ export function AIInsightsSection({
 
   const temperature = contact.ai_temperature;
   const tempConfig = temperature ? TEMPERATURE_CONFIG[temperature] : null;
-  const ActionIcon = contact.ai_next_action_type 
-    ? (ACTION_TYPE_ICONS[contact.ai_next_action_type] || ACTION_TYPE_ICONS.default)
-    : ACTION_TYPE_ICONS.default;
+  const ActionIcon = (contact.ai_next_action_type 
+    ? (ACTION_TYPE_ICONS[contact.ai_next_action_type] || ACTION_TYPE_ICONS["default"])
+    : ACTION_TYPE_ICONS["default"])!;
 
   const hasInsights = contact.ai_insight || contact.ai_next_action;
 

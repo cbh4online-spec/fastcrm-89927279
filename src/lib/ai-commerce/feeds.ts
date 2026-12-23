@@ -13,16 +13,16 @@ import type { CommerceProduct, FeedChannel, FeedFormat, ProductAICommerce } from
 export interface FeedContext {
   baseUrl: string;
   workspaceSlug: string;
-  language?: string | null;
-  country?: string | null;
+  language?: string | null | undefined;
+  country?: string | null | undefined;
   /** Nome público da loja (canal Google RSS 2.0). */
-  storeName?: string | null;
+  storeName?: string | null | undefined;
   /** URL pública da loja (canal Google RSS 2.0). */
-  storeUrl?: string | null;
+  storeUrl?: string | null | undefined;
 }
 
 export interface FeedIssue {
-  product_id?: string;
+  product_id?: string | undefined;
   message: string;
 }
 
@@ -309,10 +309,10 @@ const openaiAdapter: ChannelAdapter = {
     for (const field of ["id", "title", "brand", "price", "currency", "product_url", "checkout_url"]) {
       if (!record[field]) errors.push(`Campo obrigatório em falta: ${field}`);
     }
-    if (!record.image) errors.push("Campo obrigatório em falta: image");
-    if (!record.recommendation_context) warnings.push("Sem contexto de recomendação para assistentes de IA");
-    if (!(record.faq as unknown[])?.length) warnings.push("Sem FAQ");
-    if (text(record.long_description).length < 200) warnings.push("Descrição longa curta (<200 caracteres)");
+    if (!record["image"]) errors.push("Campo obrigatório em falta: image");
+    if (!record["recommendation_context"]) warnings.push("Sem contexto de recomendação para assistentes de IA");
+    if (!(record["faq"] as unknown[])?.length) warnings.push("Sem FAQ");
+    if (text(record["long_description"]).length < 200) warnings.push("Descrição longa curta (<200 caracteres)");
     return { errors, warnings };
   },
   serialize(records) {
@@ -375,17 +375,17 @@ const googleAdapter: ChannelAdapter = {
     for (const field of ["id", "title", "description", "link", "image_link", "availability", "price"]) {
       if (!record[field]) errors.push(`Google exige o campo: ${field}`);
     }
-    if (!isSecureImage(record.image_link)) errors.push("Imagem principal tem de ser um URL https acessível");
-    if (!isSecureImage(record.link)) errors.push("Link do produto tem de ser um URL https público");
-    if (text(record.title).length > 150) errors.push("Título acima de 150 caracteres");
-    if (!record.brand && !record.gtin && !record.mpn) {
+    if (!isSecureImage(record["image_link"])) errors.push("Imagem principal tem de ser um URL https acessível");
+    if (!isSecureImage(record["link"])) errors.push("Link do produto tem de ser um URL https público");
+    if (text(record["title"]).length > 150) errors.push("Título acima de 150 caracteres");
+    if (!record["brand"] && !record["gtin"] && !record["mpn"]) {
       errors.push("Sem marca nem GTIN/MPN: a Google rejeita o produto");
     }
-    if (!record.brand) warnings.push("Google recomenda marca");
-    if (!record.gtin && !record.mpn) warnings.push("Sem GTIN nem MPN");
-    if (!record.google_product_category) warnings.push("Sem categoria Google (pior segmentação em Performance Max)");
-    if (!record.shipping_weight) warnings.push("Sem peso: portes não podem ser calculados automaticamente");
-    if (text(record.description).length < 120) warnings.push("Descrição curta (<120 caracteres)");
+    if (!record["brand"]) warnings.push("Google recomenda marca");
+    if (!record["gtin"] && !record["mpn"]) warnings.push("Sem GTIN nem MPN");
+    if (!record["google_product_category"]) warnings.push("Sem categoria Google (pior segmentação em Performance Max)");
+    if (!record["shipping_weight"]) warnings.push("Sem peso: portes não podem ser calculados automaticamente");
+    if (text(record["description"]).length < 120) warnings.push("Descrição curta (<120 caracteres)");
     return { errors, warnings };
   },
   serialize(records, ctx) {
@@ -434,9 +434,9 @@ const metaAdapter: ChannelAdapter = {
     for (const field of ["id", "title", "description", "availability", "condition", "price", "link", "image_link"]) {
       if (!record[field]) errors.push(`Meta exige o campo: ${field}`);
     }
-    if (!isSecureImage(record.image_link)) errors.push("Imagem principal tem de ser um URL https acessível");
-    if (!record.brand) warnings.push("Meta recomenda marca");
-    if (!record.google_product_category) warnings.push("Sem categoria Google (pior segmentação nos anúncios)");
+    if (!isSecureImage(record["image_link"])) errors.push("Imagem principal tem de ser um URL https acessível");
+    if (!record["brand"]) warnings.push("Meta recomenda marca");
+    if (!record["google_product_category"]) warnings.push("Sem categoria Google (pior segmentação nos anúncios)");
     return { errors, warnings };
   },
   serialize(records) {
@@ -451,7 +451,7 @@ const genericJsonAdapter: ChannelAdapter = {
   contentType: "application/json; charset=utf-8",
   map: (product, ai, ctx) => baseRecord(product, ai, ctx),
   validate(record) {
-    const errors = !record.id || !record.title ? ["Faltam id ou title"] : [];
+    const errors = !record["id"] || !record["title"] ? ["Faltam id ou title"] : [];
     return { errors, warnings: [] };
   },
   serialize(records) {

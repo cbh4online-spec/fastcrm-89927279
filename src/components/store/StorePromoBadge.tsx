@@ -1,13 +1,14 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Badge } from "@/components/ui/badge";
 import { Flame, Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface StorePromoBadgeProps {
-  promoLabel?: string | null;
-  promoEndAt?: string | null;
+  promoLabel?: string | null | undefined;
+  promoEndAt?: string | null | undefined;
   savingsPercent: number;
   lowestPrice30d: number;
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 function useCountdown(endDate: string | null | undefined) {
@@ -59,7 +60,7 @@ export function StorePromoBadge({ promoLabel, promoEndAt, savingsPercent, lowest
           -{savingsPercent}% {label}
         </Badge>
         {countdown && (
-          <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-background/90 backdrop-blur-sm shadow-sm gap-1">
+          <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-background/90 backdrop-blur-xs shadow-xs gap-1">
             <Clock className="h-2.5 w-2.5" />
             {countdown}
           </Badge>
@@ -83,7 +84,7 @@ export function StorePromoBadge({ promoLabel, promoEndAt, savingsPercent, lowest
         )}
       </div>
       <p className="text-[10px] text-muted-foreground">
-        Preço mais baixo nos últimos 30 dias: €{lowestPrice30d.toFixed(2)}
+        Preço mais baixo nos últimos 30 dias: {formatStorePrice(lowestPrice30d)}
         <span className="ml-1 opacity-70">(Diretiva Omnibus)</span>
       </p>
     </div>

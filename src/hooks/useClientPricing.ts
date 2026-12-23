@@ -39,7 +39,7 @@ export function usePriceTiers() {
     mutationFn: async (data: CreatePriceTierData) => {
       const { data: tier, error } = await supabase
         .from("client_price_tiers")
-        .insert(data)
+        .insert(data as never)
         .select()
         .single();
 
@@ -71,7 +71,7 @@ export function usePriceTiers() {
     mutationFn: async ({ id, data }: { id: string; data: UpdatePriceTierData }) => {
       const { error } = await supabase
         .from("client_price_tiers")
-        .update(data)
+        .update(data as never)
         .eq("id", id);
 
       if (error) throw error;

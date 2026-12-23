@@ -30,7 +30,7 @@ const PRESETS = [
 ];
 
 interface RuleFormState {
-  id?: string;
+  id?: string | undefined;
   applies_to: "all" | "category" | "product";
   category: string;
   min_margin_pct: string;

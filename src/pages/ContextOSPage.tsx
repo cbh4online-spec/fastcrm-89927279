@@ -17,9 +17,9 @@ export default function ContextOSPage() {
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : !isConfigured || globalScore < 30 ? (
-          <WizardShell initialData={data} />
+          <WizardShell initialData={data!} />
         ) : (
-          <ContextOSHub data={data} />
+          <ContextOSHub data={data!} />
         )}
       </div>
     </DashboardLayout>

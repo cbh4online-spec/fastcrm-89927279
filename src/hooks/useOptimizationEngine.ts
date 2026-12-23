@@ -53,10 +53,10 @@ export interface OptimizationSettings {
 }
 
 export function useOptimizationRecommendations(filters?: {
-  status?: string;
-  entity_type?: string;
-  recommendation_type?: string;
-  confidence?: string;
+  status?: string | undefined;
+  entity_type?: string | undefined;
+  recommendation_type?: string | undefined;
+  confidence?: string | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   return useQuery({

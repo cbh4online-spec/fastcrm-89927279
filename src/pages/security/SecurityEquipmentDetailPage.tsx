@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useSecurityEquipmentCatalog } from "@/hooks/security/useSecurityEquipment";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -103,7 +103,7 @@ export default function SecurityEquipmentDetailPage() {
     });
   };
 
-  const editSpecs = editing ? (editForm.technical_specs_json || {}) : specs;
+  const editSpecs = editing ? (editForm["technical_specs_json"] || {}) : specs;
 
   return (
     <DashboardLayout>
@@ -154,17 +154,17 @@ export default function SecurityEquipmentDetailPage() {
                 <CardHeader><CardTitle className="text-base">Informações Gerais</CardTitle></CardHeader>
                 <CardContent className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
-                    <div><Label>Marca *</Label><Input value={editForm.brand} onChange={(e) => setEditForm((f: any) => ({ ...f, brand: e.target.value }))} /></div>
-                    <div><Label>Modelo *</Label><Input value={editForm.model} onChange={(e) => setEditForm((f: any) => ({ ...f, model: e.target.value }))} /></div>
-                    <div><Label>Referência</Label><Input value={editForm.reference} onChange={(e) => setEditForm((f: any) => ({ ...f, reference: e.target.value }))} /></div>
-                    <div><Label>Subtipo</Label><Input value={editForm.subtype} onChange={(e) => setEditForm((f: any) => ({ ...f, subtype: e.target.value }))} /></div>
+                    <div><Label>Marca *</Label><Input value={editForm["brand"]} onChange={(e) => setEditForm((f: any) => ({ ...f, brand: e.target.value }))} /></div>
+                    <div><Label>Modelo *</Label><Input value={editForm["model"]} onChange={(e) => setEditForm((f: any) => ({ ...f, model: e.target.value }))} /></div>
+                    <div><Label>Referência</Label><Input value={editForm["reference"]} onChange={(e) => setEditForm((f: any) => ({ ...f, reference: e.target.value }))} /></div>
+                    <div><Label>Subtipo</Label><Input value={editForm["subtype"]} onChange={(e) => setEditForm((f: any) => ({ ...f, subtype: e.target.value }))} /></div>
                   </div>
                   <div>
                     <Label>Notas de Compatibilidade</Label>
-                    <Textarea value={editForm.compatibility_notes} onChange={(e) => setEditForm((f: any) => ({ ...f, compatibility_notes: e.target.value }))} rows={2} />
+                    <Textarea value={editForm["compatibility_notes"]} onChange={(e) => setEditForm((f: any) => ({ ...f, compatibility_notes: e.target.value }))} rows={2} />
                   </div>
                   <div className="flex items-center gap-2">
-                    <Switch checked={editForm.active} onCheckedChange={(v) => setEditForm((f: any) => ({ ...f, active: v }))} />
+                    <Switch checked={editForm["active"]} onCheckedChange={(v) => setEditForm((f: any) => ({ ...f, active: v }))} />
                     <Label>Ativo no catálogo</Label>
                   </div>
                 </CardContent>

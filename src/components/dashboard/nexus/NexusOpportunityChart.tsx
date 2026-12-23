@@ -14,10 +14,10 @@ import {
 } from "recharts";
 
 interface NexusOpportunityChartProps {
-  isLoading?: boolean;
-  periodStart?: Date;
-  periodEnd?: Date;
-  onDateChange?: (start: Date, end: Date) => void;
+  isLoading?: boolean | undefined;
+  periodStart?: Date | undefined;
+  periodEnd?: Date | undefined;
+  onDateChange?: ((start: Date, end: Date) => void) | undefined;
 }
 
 export function NexusOpportunityChart({ 

@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useAdminSponsorApplications, useUpdateSponsorApplication, type SponsorApplication } from "@/hooks/useSponsorApplications";
 import {
@@ -96,8 +96,8 @@ export default function C2CSponsorAdmin() {
     const active = sponsors.filter((s) => s.is_active);
     const byTier = { gold: 0, silver: 0, bronze: 0 };
     active.forEach((s) => { byTier[s.tier]++; });
-    const revenue = byTier.gold * TIER_PRICES.gold + byTier.silver * TIER_PRICES.silver + byTier.bronze * TIER_PRICES.bronze;
-    return { total: active.length, byTier, revenue, pendingApps: statusCounts.pending };
+    const revenue = byTier.gold * TIER_PRICES["gold"]! + byTier.silver * TIER_PRICES["silver"]! + byTier.bronze * TIER_PRICES["bronze"]!;
+    return { total: active.length, byTier, revenue, pendingApps: statusCounts["pending"] };
   }, [sponsors, statusCounts]);
 
   // Handlers
@@ -161,7 +161,7 @@ export default function C2CSponsorAdmin() {
       <Tabs defaultValue="applications" className="space-y-4">
         <TabsList>
           <TabsTrigger value="applications">
-            Candidaturas {statusCounts.pending > 0 && <Badge variant="secondary" className="ml-1.5 text-xs">{statusCounts.pending}</Badge>}
+            Candidaturas {statusCounts["pending"]! > 0 && <Badge variant="secondary" className="ml-1.5 text-xs">{statusCounts["pending"]}</Badge>}
           </TabsTrigger>
           <TabsTrigger value="sponsors">Sponsors Ativos</TabsTrigger>
           <TabsTrigger value="stats">Estatísticas</TabsTrigger>
@@ -183,7 +183,7 @@ export default function C2CSponsorAdmin() {
           ) : (
             <div className="space-y-3">
               {filteredApps.map((app) => {
-                const badge = STATUS_BADGES[app.status] || STATUS_BADGES.pending;
+                const badge = STATUS_BADGES[app.status] || STATUS_BADGES["pending"];
                 return (
                   <Card key={app.id}>
                     <CardContent className="pt-6">
@@ -191,7 +191,7 @@ export default function C2CSponsorAdmin() {
                         <div className="space-y-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <h3 className="font-semibold text-lg">{app.company_name}</h3>
-                            <Badge variant={badge.variant}>{badge.label}</Badge>
+                            <Badge variant={badge!.variant}>{badge!.label}</Badge>
                             <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full capitalize ${TIER_COLORS[app.tier]}`}>
                               {TIER_ICONS[app.tier]} {app.tier}
                             </span>
@@ -239,7 +239,7 @@ export default function C2CSponsorAdmin() {
                       </div>
 
                       {app.status === "rejected" && app.rejection_reason && (
-                        <p className="mt-2 text-sm text-red-600 bg-red-50 dark:bg-red-950/20 p-2 rounded">
+                        <p className="mt-2 text-sm text-red-600 bg-red-50 dark:bg-red-950/20 p-2 rounded-xs">
                           Motivo: {app.rejection_reason}
                         </p>
                       )}

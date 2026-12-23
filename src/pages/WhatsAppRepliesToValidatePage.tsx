@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CheckCheck, Loader2, Send, Sparkles } from "lucide-react";
@@ -111,7 +111,7 @@ function ReplyRow({ item }: { item: ReplyToValidate }) {
             <Link to="/dashboard/whatsapp-pro/inbox" className="underline">Abrir caixa de entrada</Link>
           </div>
         </div>
-        <p className="whitespace-pre-wrap rounded bg-muted/50 p-3 text-sm">{item.preview || "(sem texto)"}</p>
+        <p className="whitespace-pre-wrap rounded-xs bg-muted/50 p-3 text-sm">{item.preview || "(sem texto)"}</p>
         {KIND_HINT[item.kind] && <p className="text-xs text-muted-foreground">{KIND_HINT[item.kind]}</p>}
         <Textarea
           value={text}

@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { aiGate } from '../_shared/ai-gate.ts';
 import { logAIUsage } from '../_shared/ai-instrumentation.ts';
 import { createClient } from "@supabase/supabase-js";
@@ -180,7 +181,7 @@ Deno.serve(async (req) => {
     const searchQuery = async (query: string, key: string) => {
       try {
         console.log(`Searching: ${query}`);
-        const response = await fetch("https://api.firecrawl.dev/v1/search", {
+        const response = await firecrawlFetch("/search", {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,

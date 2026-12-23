@@ -99,7 +99,7 @@ export function TemplateEditorDialog({ open, onOpenChange, workspaceId, phone, t
     headerHandle: headerHandle || undefined, body: category === "AUTHENTICATION" ? "" : body, footer: footer || undefined,
     examples: examples.slice(0, nVars), buttons: category === "AUTHENTICATION" ? [] : buttons,
     addSecurityRecommendation: secRec, codeExpirationMinutes: expiry ? Number(expiry) : undefined, copyCodeText: copyText,
-  };
+  } as never;
   const localErrors = useMemo(() => validateMetaTemplateFields(draft), [JSON.stringify(draft)]); // eslint-disable-line react-hooks/exhaustive-deps
   const warnings = useMemo(() => contentWarnings(draft), [JSON.stringify(draft)]); // eslint-disable-line react-hooks/exhaustive-deps
   const errs = (k: keyof FieldErrors) => [...(localErrors[k] ?? []), ...(serverErrors[k] ?? [])];
@@ -161,7 +161,7 @@ export function TemplateEditorDialog({ open, onOpenChange, workspaceId, phone, t
     const s = el.selectionStart, e = el.selectionEnd; if (s === e) return;
     setBody(body.slice(0, s) + m + body.slice(s, e) + m + body.slice(e));
   };
-  const moveBtn = (i: number, d: -1 | 1) => setButtons((b) => { const c = [...b]; const j = i + d; if (j < 0 || j >= c.length) return c; [c[i], c[j]] = [c[j], c[i]]; return c; });
+  const moveBtn = (i: number, d: -1 | 1) => setButtons((b) => { const c = [...b]; const j = i + d; if (j < 0 || j >= c.length) return c; [c[i], c[j]] = [c[j]!, c[i]!]; return c; });
   const busy = save.isPending || submit.isPending || validate.isPending;
   const hasErrors = Object.keys(localErrors).length > 0;
   const ErrList = ({ k }: { k: keyof FieldErrors }) => <>{errs(k).map((m, i) => <p key={i} role="alert" className="text-xs text-destructive">{m}</p>)}</>;
@@ -334,9 +334,9 @@ export function TemplateEditorDialog({ open, onOpenChange, workspaceId, phone, t
                                 <SelectTrigger aria-label="Workflow"><SelectValue /></SelectTrigger>
                                 <SelectContent><SelectItem value={NONE}>Escolher…</SelectItem>{(opts.data?.workflows ?? []).map((w) => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}</SelectContent>
                               </Select>
-                            ) : btnActions[b.text]?.type && !["opt_out", "remove_sequence", "log_interaction"].includes(btnActions[b.text].type) ? (
+                            ) : btnActions[b.text]?.type && !["opt_out", "remove_sequence", "log_interaction"].includes(btnActions[b.text]!.type) ? (
                               <Input aria-label="Valor da ação" maxLength={120} placeholder="Ex.: interessado / etiqueta / título da tarefa" value={btnActions[b.text]?.value ?? ""}
-                                onChange={(e) => setBtnActions((s) => ({ ...s, [b.text]: { ...s[b.text], value: e.target.value } }))} />
+                                onChange={(e) => setBtnActions(((s: any) => ({ ...s, [b.text]: { ...s[b.text], value: e.target.value } })) as never)} />
                             ) : null}
                           </div>
                         )}
@@ -358,10 +358,10 @@ export function TemplateEditorDialog({ open, onOpenChange, workspaceId, phone, t
                 <AccordionContent className="grid gap-3 sm:grid-cols-2 px-1">
                   {sel("campaign_id", "Campanha", opts.data?.campaigns ?? [])}
                   {sel("pipeline_id", "Pipeline", opts.data?.pipelines ?? [])}
-                  {sel("stage_id", "Etapa", (opts.data?.stages ?? []).filter((s) => !auto.pipeline_id || auto.pipeline_id === NONE || s.pipeline_id === auto.pipeline_id))}
+                  {sel("stage_id", "Etapa", (opts.data?.stages ?? []).filter((s) => !auto["pipeline_id"] || auto["pipeline_id"] === NONE || s.pipeline_id === auto["pipeline_id"]))}
                   {sel("sales_rep_id", "Responsável comercial", opts.data?.reps ?? [])}
                   {sel("workflow_id", "Workflow", opts.data?.workflows ?? [])}
-                  <div className="space-y-1"><Label htmlFor="mt-tag">Etiqueta a aplicar</Label><Input id="mt-tag" maxLength={60} value={auto.tag ?? ""} onChange={(e) => setAuto((a) => ({ ...a, tag: e.target.value }))} /></div>
+                  <div className="space-y-1"><Label htmlFor="mt-tag">Etiqueta a aplicar</Label><Input id="mt-tag" maxLength={60} value={auto["tag"] ?? ""} onChange={(e) => setAuto((a) => ({ ...a, tag: e.target.value }))} /></div>
                 </AccordionContent>
               </AccordionItem>
 

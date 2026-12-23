@@ -30,29 +30,29 @@ const EMPTY: SecretStatus = { configured: false, hint: null };
 function toStatus(v: unknown): SecretStatus {
   if (!v || typeof v !== "object") return EMPTY;
   const o = v as Record<string, unknown>;
-  const hint = typeof o.hint === "string" && o.hint.length <= 8 ? o.hint : null;
-  return { configured: o.configured === true, hint };
+  const hint = typeof o["hint"] === "string" && o["hint"].length <= 8 ? o["hint"] : null;
+  return { configured: o["configured"] === true, hint };
 }
 
 /** Normaliza a resposta da RPC; qualquer campo inesperado conta como «não configurado». */
 export function parseCredentialsStatus(raw: unknown): PaymentCredentialsStatus {
   type Obj = Record<string, unknown>;
   const obj = (v: unknown): Obj => (v && typeof v === "object" ? (v as Obj) : {});
-  const i = obj(obj(raw).ifthenpay);
-  const s = obj(obj(raw).stripe);
+  const i = obj(obj(raw)["ifthenpay"]);
+  const s = obj(obj(raw)["stripe"]);
   return {
     ifthenpay: {
-      mb_key: toStatus(i.mb_key),
-      mbway_key: toStatus(i.mbway_key),
-      cc_key: toStatus(i.cc_key),
-      payshop_key: toStatus(i.payshop_key),
-      pix_key: toStatus(i.pix_key),
-      anti_phishing_key: toStatus(i.anti_phishing_key),
+      mb_key: toStatus(i["mb_key"]),
+      mbway_key: toStatus(i["mbway_key"]),
+      cc_key: toStatus(i["cc_key"]),
+      payshop_key: toStatus(i["payshop_key"]),
+      pix_key: toStatus(i["pix_key"]),
+      anti_phishing_key: toStatus(i["anti_phishing_key"]),
     },
     stripe: {
-      secret_key: toStatus(s.secret_key),
-      webhook_secret: toStatus(s.webhook_secret),
-      store_webhook_secret: toStatus(s.store_webhook_secret),
+      secret_key: toStatus(s["secret_key"]),
+      webhook_secret: toStatus(s["webhook_secret"]),
+      store_webhook_secret: toStatus(s["store_webhook_secret"]),
     },
   };
 }

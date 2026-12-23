@@ -52,7 +52,7 @@ export type SJConditionOperator =
 export interface SJAutomationCondition {
   field: string;
   operator: SJConditionOperator;
-  value?: string | number | boolean;
+  value?: string | number | boolean | undefined;
 }
 
 export interface SJAutomationAction {

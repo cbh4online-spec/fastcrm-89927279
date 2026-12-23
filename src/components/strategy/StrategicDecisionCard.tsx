@@ -173,7 +173,7 @@ export function StrategicDecisionCard({ decision }: Props) {
                   >
                     <div
                       className={cn(
-                        "w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5",
+                        "w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center shrink-0 mt-0.5",
                         done
                           ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"
                           : "bg-primary/15 text-primary"
@@ -193,7 +193,7 @@ export function StrategicDecisionCard({ decision }: Props) {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="flex-shrink-0 h-7 px-2 text-xs gap-1"
+                        className="shrink-0 h-7 px-2 text-xs gap-1"
                         onClick={() => handleConvertStep(step, i)}
                         disabled={creatingIndex === i || convertAll.isPending}
                       >

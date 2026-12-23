@@ -1,8 +1,8 @@
 import { AlertTriangle } from "lucide-react";
 
 interface ScarcityIndicatorProps {
-  text?: string;
-  count?: number;
+  text?: string | undefined;
+  count?: number | undefined;
 }
 
 export function ScarcityIndicator({ text, count }: ScarcityIndicatorProps) {

@@ -4,7 +4,7 @@ import {
   ArrowRight, CheckSquare, Mail, Calendar, FileText, Loader2,
   RefreshCw, Search, Download, Zap,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -12,9 +12,9 @@ import { useExecuteAction } from "@/hooks/useActionExecution";
 
 interface CommandQuickActionsProps {
   actions: CommandAction[];
-  entityId?: string;
-  entityName?: string;
-  onExecuteCommand?: (command: string) => void;
+  entityId?: string | undefined;
+  entityName?: string | undefined;
+  onExecuteCommand?: ((command: string) => void) | undefined;
 }
 
 const actionIcons: Record<string, any> = {
@@ -109,26 +109,26 @@ export function CommandQuickActions({ actions, entityId, entityName, onExecuteCo
         const dueAt = new Date();
         dueAt.setDate(dueAt.getDate() + 1);
         dueAt.setHours(9, 0, 0, 0);
-        payload.title = entityName ? `Review com Cliente — ${entityName}` : (action.label || 'Review com Cliente');
-        payload.due_at = dueAt.toISOString();
-        payload.related_type = entityId ? 'opportunity' : undefined;
-        payload.related_id = entityId || undefined;
+        payload["title"] = entityName ? `Review com Cliente — ${entityName}` : (action.label || 'Review com Cliente');
+        payload["due_at"] = dueAt.toISOString();
+        payload["related_type"] = entityId ? 'opportunity' : undefined;
+        payload["related_id"] = entityId || undefined;
       }
 
       if (action.action_type === 'create_followup') {
         const dueAt = new Date();
         dueAt.setDate(dueAt.getDate() + 3);
         dueAt.setHours(9, 0, 0, 0);
-        payload.title = entityName ? `Follow-up — ${entityName}` : (action.label || 'Follow-up');
-        payload.due_at = dueAt.toISOString();
-        payload.days = 3;
-        payload.related_type = entityId ? 'opportunity' : undefined;
-        payload.related_id = entityId || undefined;
+        payload["title"] = entityName ? `Follow-up — ${entityName}` : (action.label || 'Follow-up');
+        payload["due_at"] = dueAt.toISOString();
+        payload["days"] = 3;
+        payload["related_type"] = entityId ? 'opportunity' : undefined;
+        payload["related_id"] = entityId || undefined;
       }
 
       if (action.action_type === 'create_task') {
-        payload.related_type = entityId ? 'opportunity' : undefined;
-        payload.related_id = entityId || undefined;
+        payload["related_type"] = entityId ? 'opportunity' : undefined;
+        payload["related_id"] = entityId || undefined;
       }
 
       // Map create_followup to create_followup_note action_type
@@ -136,7 +136,7 @@ export function CommandQuickActions({ actions, entityId, entityName, onExecuteCo
 
       const result = await executeAction.mutateAsync({
         action_type: mappedType,
-        title: (payload.title as string) || action.label || action.action_type,
+        title: (payload["title"] as string) || action.label || action.action_type,
         source_type: 'command_center',
         entity_type: entityId ? 'opportunity' : undefined,
         entity_id: entityId,

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -68,7 +68,7 @@ export default function CheckoutFunnelDetailPage() {
 
   const publicUrl = funnel ? `${window.location.origin}/checkout/${funnel.slug}` : "";
 
-  function saveSettings(patch: Record<string, unknown>, options?: { silent?: boolean }) {
+  function saveSettings(patch: Record<string, unknown>, options?: { silent?: boolean | undefined }) {
     if (!funnel) return;
     updateFunnel.mutate({
       id: funnel.id,
@@ -80,7 +80,7 @@ export default function CheckoutFunnelDetailPage() {
   function handleSaveDetails() {
     const parsed = funnelSchema.safeParse({ name, slug: normalizeSlug(slug), description });
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0].message);
+      toast.error(parsed.error.issues[0]!.message);
       return;
     }
     updateFunnel.mutate({ id: funnel.id, ...parsed.data });

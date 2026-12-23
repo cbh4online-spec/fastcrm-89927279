@@ -11,8 +11,10 @@ import {
   usePublishStoreTemplate,
   useSaveStoreTemplateDraft,
   useStoreTemplateAdmin,
+  useStoreTemplateSampleProduct,
 } from "@/hooks/store/useStoreTemplate";
 import {
+  PRODUCT_LAYOUT_OPTIONS,
   STORE_TEMPLATES,
   defaultTemplateConfig,
   getTemplate,
@@ -21,9 +23,11 @@ import {
   publishSummary,
   sameConfig,
   switchTemplate,
+  type ProductLayout,
   type StoreTemplateConfig,
   type StoreTemplateKey,
 } from "@/lib/store/templates/storeTemplates";
+import { uploadStoreSlideImage } from "@/lib/store/templates/uploadSlideImage";
 import { buildStoreNavTree, hiddenSelections } from "@/lib/store/templates/storeNavigation";
 import { IXCard } from "@/components/entity/ix/IXCard";
 import { Button } from "@/components/ui/button";
@@ -39,7 +43,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { TemplateThumbnail } from "@/components/store/templates/admin/TemplateThumbnail";
+import { ProductLayoutThumbnail, TemplateThumbnail } from "@/components/store/templates/admin/TemplateThumbnail";
 import { TemplatePreviewDialog } from "@/components/store/templates/admin/TemplatePreviewDialog";
 import { TemplateConfigEditor } from "@/components/store/templates/admin/TemplateConfigEditor";
 
@@ -63,6 +67,9 @@ export default function StoreTemplatesPage() {
   useEffect(() => setForm(savedDraft), [savedDraft]);
 
   const [previewOf, setPreviewOf] = useState<StoreTemplateKey | null>(null);
+  const [previewLayout, setPreviewLayout] = useState<ProductLayout | null>(null);
+  // Um produto publicado da loja, para pré-visualizar a página de produto.
+  const sampleProductQ = useStoreTemplateSampleProduct(wsId);
   const [confirmPublish, setConfirmPublish] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
 
@@ -73,6 +80,8 @@ export default function StoreTemplatesPage() {
 
   const storeSlugOrId = storeSettings?.store_slug?.trim() || wsId || "";
   const storePath = `/store/${storeSlugOrId}`;
+  const sampleProductPath = sampleProductQ.data ? `${storePath}/product/${sampleProductQ.data}` : null;
+  const activeProductLayout = (row?.published ? parseTemplateConfig(row.published) : defaultTemplateConfig()).productLayout;
 
   const doSave = async () => {
     try {
@@ -80,7 +89,7 @@ export default function StoreTemplatesPage() {
       toast.success("Rascunho guardado. A loja pública não mudou.");
       return true;
     } catch (e) {
-      toast.error("Não foi possível guardar o rascunho: " + ((e as { message?: string })?.message || "tente novamente"));
+      toast.error("Não foi possível guardar o rascunho: " + ((e as { message?: string | undefined })?.message || "tente novamente"));
       return false;
     }
   };
@@ -102,7 +111,7 @@ export default function StoreTemplatesPage() {
       await save.mutateAsync({ config: base, exists: !!row });
       toast.success("Rascunho reposto com a versão publicada.");
     } catch (e) {
-      toast.error("Não foi possível repor: " + ((e as { message?: string })?.message || "tente novamente"));
+      toast.error("Não foi possível repor: " + ((e as { message?: string | undefined })?.message || "tente novamente"));
     } finally {
       setConfirmDiscard(false);
     }
@@ -146,7 +155,7 @@ export default function StoreTemplatesPage() {
       </Helmet>
       <DashboardLayout>
         <div className="mx-auto w-full max-w-5xl px-4 pb-10 sm:px-6">
-          <div className="sticky top-0 z-20 -mx-4 mb-6 border-b bg-background/95 px-4 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:-mx-6 sm:px-6">
+          <div className="sticky top-0 z-20 -mx-4 mb-6 border-b bg-background/95 px-4 py-4 backdrop-blur-sm supports-[backdrop-filter]:bg-background/75 sm:-mx-6 sm:px-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight sm:text-2xl">
@@ -164,7 +173,11 @@ export default function StoreTemplatesPage() {
                   <Eye className="h-4 w-4" aria-hidden="true" /> Pré-visualizar
                 </Button>
                 <Button variant="outline" onClick={doSave} disabled={!dirty || save.isPending} className="gap-1.5">
-                  {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" aria-hidden="true" />}
+                  {save.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4" aria-hidden="true" />
+                  )}
                   Guardar rascunho
                 </Button>
                 <Button onClick={() => setConfirmPublish(true)} disabled={!canPublish || publish.isPending} className="gap-1.5">
@@ -206,29 +219,56 @@ export default function StoreTemplatesPage() {
                           </h3>
                           {isActive && (
                             <Badge className="gap-1">
-                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Ativo na loja
+                              <CheckCircle2
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />{" "}
+                              Ativo na loja
                             </Badge>
                           )}
-                          {isChosen && !isActive && <Badge variant="secondary">No rascunho</Badge>}
+                          {isChosen && !isActive && (
+                            <Badge variant="secondary">No rascunho</Badge>
+                          )}
                         </div>
-                        <p className="text-sm text-muted-foreground">{t.description}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {t.description}
+                        </p>
+                        {t.basis && (
+                          <p className="text-xs text-muted-foreground">
+                            Porquê: {t.basis}
+                          </p>
+                        )}
                         <ul className="flex flex-wrap gap-1.5">
                           {t.highlights.map((h) => (
-                            <li key={h} className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                            <li
+                              key={h}
+                              className="rounded-full bg-muted px-2 py-0.5 text-xs"
+                            >
                               {h}
                             </li>
                           ))}
                         </ul>
                         <div className="mt-auto flex flex-wrap gap-2 pt-2">
-                          <Button variant="outline" size="sm" onClick={() => setPreviewOf(t.key)} aria-label={`Pré-visualizar ${t.name}`}>
-                            <Eye className="mr-1.5 h-4 w-4" aria-hidden="true" /> Pré-visualizar
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setPreviewOf(t.key)}
+                            aria-label={`Pré-visualizar ${t.name}`}
+                          >
+                            <Eye
+                              className="mr-1.5 h-4 w-4"
+                              aria-hidden="true"
+                            />{" "}
+                            Pré-visualizar
                           </Button>
                           <Button
                             size="sm"
                             variant={isChosen ? "secondary" : "default"}
                             disabled={isChosen}
                             aria-pressed={isChosen}
-                            onClick={() => setForm((f) => switchTemplate(f, t.key))}
+                            onClick={() =>
+                              setForm((f) => switchTemplate(f, t.key))
+                            }
                           >
                             {isChosen ? "Escolhido" : "Escolher"}
                           </Button>
@@ -239,6 +279,83 @@ export default function StoreTemplatesPage() {
                 );
               })}
             </ul>
+          </section>
+
+          <section aria-labelledby="pagina-de-produto" className="mt-8 space-y-3">
+            <h2 id="pagina-de-produto" className="text-base font-semibold">
+              Página de produto
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Como a informação de cada produto é arrumada na loja. Vale para qualquer template e só muda para os clientes
+              depois de publicar.
+            </p>
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {PRODUCT_LAYOUT_OPTIONS.map((o) => {
+                const isActive = activeProductLayout === o.key;
+                const isChosen = form.productLayout === o.key;
+                return (
+                  <li key={o.key}>
+                    <article
+                      aria-labelledby={`layout-${o.key}`}
+                      data-testid={`product-layout-card-${o.key}`}
+                      className={`flex h-full flex-col overflow-hidden rounded-2xl border bg-card ${isChosen ? "ring-2 ring-primary" : ""}`}
+                    >
+                      <ProductLayoutThumbnail
+                        layout={o.key}
+                        primaryColor={storeSettings?.primary_color}
+                        className="aspect-[16/10] w-full border-b bg-muted"
+                      />
+                      <div className="flex flex-1 flex-col gap-2 p-4">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 id={`layout-${o.key}`} className="font-semibold">
+                            {o.name}
+                          </h3>
+                          {isActive && (
+                            <Badge className="gap-1">
+                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Ativo na loja
+                            </Badge>
+                          )}
+                          {isChosen && !isActive && <Badge variant="secondary">No rascunho</Badge>}
+                        </div>
+                        <p className="text-sm text-muted-foreground">{o.description}</p>
+                        <ul className="flex flex-wrap gap-1.5">
+                          {o.highlights.map((h) => (
+                            <li key={h} className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                              {h}
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="mt-auto flex flex-wrap gap-2 pt-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={!sampleProductPath}
+                            onClick={() => setPreviewLayout(o.key)}
+                            aria-label={`Pré-visualizar ${o.name}`}
+                          >
+                            <Eye className="mr-1.5 h-4 w-4" aria-hidden="true" /> Pré-visualizar
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant={isChosen ? "secondary" : "default"}
+                            disabled={isChosen}
+                            aria-pressed={isChosen}
+                            onClick={() => setForm((f) => ({ ...f, productLayout: o.key }))}
+                          >
+                            {isChosen ? "Escolhido" : "Escolher"}
+                          </Button>
+                        </div>
+                      </div>
+                    </article>
+                  </li>
+                );
+              })}
+            </ul>
+            {!sampleProductPath && !sampleProductQ.isLoading && (
+              <p className="text-xs text-muted-foreground">
+                A pré-visualização da página de produto precisa de pelo menos um produto publicado na loja.
+              </p>
+            )}
           </section>
 
           <section aria-labelledby="configurar-template" className="mt-8 space-y-3">
@@ -253,10 +370,17 @@ export default function StoreTemplatesPage() {
               )}
             </div>
             <p className="text-sm text-muted-foreground">
-              Logótipo, banner, cores, nome e descrição vêm das Definições da Loja. Só aparecem categorias com «Mostrar na loja
+              Os slides criam-se aqui. Logótipo, banner, cores, nome e descrição
+              vêm das Definições da Loja. Só aparecem categorias com «Mostrar na
               online» ligado (e cuja categoria superior também está visível).
             </p>
-            <TemplateConfigEditor config={form} onChange={setForm} tree={navTree} hidden={hidden} />
+            <TemplateConfigEditor
+              config={form}
+              onChange={setForm}
+              tree={navTree}
+              hidden={hidden}
+              onUploadSlideImage={(file) => uploadStoreSlideImage(wsId, file)}
+            />
           </section>
         </div>
 
@@ -266,6 +390,18 @@ export default function StoreTemplatesPage() {
             onOpenChange={(o) => !o && setPreviewOf(null)}
             template={previewOf}
             storePath={storePath}
+            hasUnsavedChanges={dirty}
+          />
+        )}
+
+        {previewLayout && sampleProductPath && (
+          <TemplatePreviewDialog
+            open
+            onOpenChange={(o) => !o && setPreviewLayout(null)}
+            template={form.template}
+            storePath={storePath}
+            productLayout={previewLayout}
+            productPath={sampleProductPath}
             hasUnsavedChanges={dirty}
           />
         )}

@@ -21,16 +21,16 @@ interface AutoSuggestion {
   type: "listing" | "category";
   id: string;
   text: string;
-  subtext?: string;
-  price?: number;
+  subtext?: string | undefined;
+  price?: number | undefined;
 }
 
 interface MarketplaceSearchOverlayProps {
   open: boolean;
   onClose: () => void;
   onSearch: (query: string) => void;
-  initialQuery?: string;
-  workspaceId?: string;
+  initialQuery?: string | undefined;
+  workspaceId?: string | undefined;
 }
 
 function getHistory(): string[] {
@@ -213,7 +213,7 @@ export function MarketplaceSearchOverlay({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t('searchInMarketplace')}
-                  className="w-full h-11 pl-10 pr-10 rounded-full border bg-muted/30 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:bg-background transition-colors"
+                  className="w-full h-11 pl-10 pr-10 rounded-full border bg-muted/30 text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/40 focus:bg-background transition-colors"
                   autoComplete="off"
                 />
                 {query && (

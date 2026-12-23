@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, ShieldCheck } from "lucide-react";
 
-type OAuthRedirect = { redirect_url?: string };
+type OAuthRedirect = { redirect_url?: string | undefined };
 type OAuthDetails = OAuthRedirect & {
-  client?: { name?: string } | null;
-  scope?: string;
+  client?: { name?: string | undefined } | null | undefined;
+  scope?: string | undefined;
 };
 type OAuthResult<T> = { data: T | null; error: unknown };
 type OAuthApi = {
@@ -27,7 +27,7 @@ const LOAD_ERROR = "Não foi possível carregar o pedido de autorização. Volte
 const DECISION_ERROR = "Não foi possível concluir a autorização. Volte a iniciar a ligação na aplicação que fez o pedido.";
 
 function oauthApi(): OAuthApi | null {
-  const api = (supabase.auth as unknown as { oauth?: OAuthApi }).oauth;
+  const api = (supabase.auth as unknown as { oauth?: OAuthApi | undefined }).oauth;
   return api ?? null;
 }
 

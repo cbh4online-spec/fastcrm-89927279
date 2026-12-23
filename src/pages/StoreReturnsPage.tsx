@@ -148,7 +148,7 @@ export default function StoreReturnsPage() {
                   <TableBody>
                     {filtered.map((rr) => {
                       const order = rr.store_orders as any;
-                      const statusCfg = RETURN_STATUS_CONFIG[rr.status] || RETURN_STATUS_CONFIG.pending;
+                      const statusCfg = RETURN_STATUS_CONFIG[rr.status] || RETURN_STATUS_CONFIG["pending"];
                       return (
                         <TableRow key={rr.id} className="group">
                           <TableCell className="font-mono text-xs">{rr.request_number || rr.id.slice(0, 8)}</TableCell>
@@ -173,7 +173,7 @@ export default function StoreReturnsPage() {
                             {rr.refund_amount != null ? `€${rr.refund_amount.toFixed(2)}` : "—"}
                           </TableCell>
                           <TableCell>
-                            <Badge className={cn("text-xs border", statusCfg.color)}>{statusCfg.label}</Badge>
+                            <Badge className={cn("text-xs border", statusCfg!.color)}>{statusCfg!.label}</Badge>
                           </TableCell>
                           <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                             {format(new Date(rr.created_at), "dd/MM/yy HH:mm", { locale: pt })}
@@ -268,7 +268,7 @@ export default function StoreReturnsPage() {
 
 function ReturnDetailView({ rr }: { rr: ReturnRequest }) {
   const order = rr.store_orders as any;
-  const statusCfg = RETURN_STATUS_CONFIG[rr.status] || RETURN_STATUS_CONFIG.pending;
+  const statusCfg = RETURN_STATUS_CONFIG[rr.status] || RETURN_STATUS_CONFIG["pending"];
 
   return (
     <div className="space-y-4">
@@ -279,7 +279,7 @@ function ReturnDetailView({ rr }: { rr: ReturnRequest }) {
         </div>
         <div>
           <p className="text-muted-foreground text-xs">Estado</p>
-          <Badge className={cn("text-xs border", statusCfg.color)}>{statusCfg.label}</Badge>
+          <Badge className={cn("text-xs border", statusCfg!.color)}>{statusCfg!.label}</Badge>
         </div>
         <div>
           <p className="text-muted-foreground text-xs">Encomenda</p>

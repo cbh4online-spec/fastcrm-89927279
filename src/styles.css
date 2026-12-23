@@ -1,0 +1,798 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+/* Local fonts and library CSS (previously imported in src/main.tsx) */
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "react-loading-skeleton/dist/skeleton.css";
+@import "driver.js/dist/driver.css";
+
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   FastCRM Design System — Premium SaaS (Light)
+   Navy + Electric Blue + Cyan on Ice White
+
+   Tokens stay as HSL channel triplets (e.g. --primary: 216 100% 52%) because
+   components read them as hsl(var(--primary)); the @theme inline block maps
+   them to Tailwind utilities.
+   ============================================================ */
+
+@theme inline {
+  --radius-xs: 0.25rem; /* Tailwind v3 bare `rounded` */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-ring-offset-background: hsl(var(--background));
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-info: hsl(var(--info));
+  --color-info-foreground: hsl(var(--info-foreground));
+  --color-gold: hsl(var(--gold));
+  --color-gold-foreground: hsl(var(--gold-foreground));
+  --color-navy: hsl(var(--navy));
+  --color-navy-50: hsl(var(--navy-50));
+  --color-navy-100: hsl(var(--navy-100));
+  --color-navy-200: hsl(var(--navy-200));
+  --color-navy-300: hsl(var(--navy-300));
+  --color-navy-500: hsl(var(--navy-500));
+  --color-navy-700: hsl(var(--navy-700));
+  --color-navy-900: hsl(var(--navy-900));
+  --color-navy-950: hsl(var(--navy-950));
+  --color-cyan: hsl(189 100% 50%);
+  --color-cyan-soft: hsl(189 100% 92%);
+  --color-brand: hsl(216 100% 52%);
+  --color-brand-vivid: hsl(216 100% 47%);
+  --color-brand-glow: hsl(216 100% 64%);
+  --color-brand-ice: hsl(var(--brand-ice));
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-fade-in: fade-in 0.3s ease-out;
+  --animate-fade-out: fade-out 0.3s ease-out;
+  --animate-slide-in-left: slide-in-left 0.3s ease-out;
+  --animate-slide-in-right: slide-in-right 0.3s ease-out;
+  --animate-scale-in: scale-in 0.2s ease-out;
+  --animate-pulse-glow: pulse-glow 2s ease-in-out infinite;
+  --animate-glow-pulse-gold: glow-pulse-gold 2s ease-in-out infinite;
+}
+
+/* Keyframes from the former tailwind.config.ts */
+@keyframes accordion-down {
+  from { height: 0; }
+  to { height: var(--radix-accordion-content-height); }
+}
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); }
+  to { height: 0; }
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(10px); }
+}
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px hsl(var(--primary) / 0.3); }
+  50% { box-shadow: 0 0 40px hsl(var(--primary) / 0.5); }
+}
+@keyframes glow-pulse-gold {
+  0%, 100% { box-shadow: 0 0 20px hsl(var(--gold) / 0.2); }
+  50% { box-shadow: 0 0 40px hsl(var(--gold) / 0.4); }
+}
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+/* Former tailwind.config.ts container: centred, 2rem padding, 1400px cap. */
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  max-width: 1400px !important;
+}
+
+@layer base {
+  :root {
+    /* ───────────────────────────────────────────────────────
+       Executive Hybrid — Light premium identity
+       Primary #0A6CFF · Navy #0B1D34 · Deep #1E2938 · Cyan #00D4FF
+       Surfaces: white / ice white #F7F9FC / borders #E7ECF4
+       ─────────────────────────────────────────────────────── */
+
+    /* Surfaces */
+    --background: 213 38% 98%;          /* #F7F9FC ice white */
+    --foreground: 213 65% 12%;          /* #0B1D34 navy */
+
+    --card: 0 0% 100%;
+    --card-foreground: 213 65% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 213 65% 12%;
+
+    /* Brand: electric blue */
+    --primary: 216 100% 52%;            /* #0A6CFF */
+    --primary-foreground: 0 0% 100%;
+    --primary-vivid: 216 100% 47%;      /* slight darker for press */
+    --primary-glow: 216 100% 64%;
+
+    /* Cyan accent */
+    --accent: 189 100% 50%;             /* #00D4FF */
+    --accent-foreground: 213 65% 12%;
+
+    /* Secondary surfaces */
+    --secondary: 217 33% 95%;
+    --secondary-foreground: 213 65% 12%;
+
+    --muted: 217 30% 94%;
+    --muted-foreground: 215 18% 43%;
+
+    --destructive: 354 100% 65%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 217 35% 92%;              /* #E7ECF4 */
+    --input: 217 35% 92%;
+    --ring: 216 100% 52%;
+
+    --radius: 0.75rem;
+
+    /* Sidebar */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 213 65% 12%;
+    --sidebar-primary: 216 100% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 213 38% 96%;
+    --sidebar-accent-foreground: 216 100% 52%;
+    --sidebar-border: 217 35% 92%;
+    --sidebar-ring: 216 100% 52%;
+    /* FastCRM active pill */
+    --sidebar-active-bg: 216 100% 52%;
+    --sidebar-active-fg: 0 0% 100%;
+
+    /* Status tokens */
+    --success: 158 78% 44%;
+    --success-foreground: 0 0% 100%;
+    --warning: 36 100% 64%;
+    --warning-foreground: 213 65% 12%;
+    --info: 189 100% 50%;
+    --info-foreground: 213 65% 12%;
+
+    /* Legacy gold tokens — remapped to electric blue */
+    --gold: 216 100% 52%;
+    --gold-foreground: 0 0% 100%;
+
+    /* Premium gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(216 100% 52%) 0%, hsl(189 100% 50%) 100%);
+    --gradient-gold: linear-gradient(135deg, hsl(216 100% 52%) 0%, hsl(189 100% 50%) 100%);
+    --gradient-surface: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(213 38% 98%) 100%);
+    --gradient-dark: linear-gradient(135deg, hsl(213 65% 12%) 0%, hsl(215 30% 17%) 100%);
+    --gradient-hero: radial-gradient(ellipse at top, hsl(216 100% 52% / 0.08) 0%, transparent 60%), linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(213 38% 98%) 100%);
+
+    /* Soft elegant shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(213 65% 12% / 0.04);
+    --shadow-md: 0 4px 12px -2px hsl(213 65% 12% / 0.06), 0 2px 4px -2px hsl(213 65% 12% / 0.04);
+    --shadow-lg: 0 12px 32px -8px hsl(213 65% 12% / 0.08), 0 4px 12px -4px hsl(213 65% 12% / 0.05);
+    --shadow-xl: 0 24px 48px -12px hsl(213 65% 12% / 0.12), 0 8px 16px -8px hsl(213 65% 12% / 0.06);
+    --shadow-glow: 0 0 32px hsl(216 100% 52% / 0.18);
+    --shadow-glow-cyan: 0 0 32px hsl(189 100% 50% / 0.22);
+
+    /* Premium easing tokens */
+    --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  :root {
+    /* Chart palette used by chart components */
+    --chart-1: oklch(0.646 0.222 41.116);
+    --chart-2: oklch(0.6 0.118 184.704);
+    --chart-3: oklch(0.398 0.07 227.392);
+    --chart-4: oklch(0.828 0.189 84.429);
+    --chart-5: oklch(0.769 0.188 70.08);
+  }
+
+  /* Escala navy exposta como tokens para permitir inversão em modo escuro */
+  :root {
+    --navy: 213 65% 12%;
+    --navy-50: 213 38% 98%;
+    --navy-100: 217 35% 92%;
+    --navy-200: 216 28% 84%;
+    --navy-300: 215 22% 62%;
+    --navy-500: 215 18% 43%;
+    --navy-700: 215 30% 17%;
+    --navy-900: 213 65% 12%;
+    --navy-950: 213 70% 8%;
+    --brand-ice: 213 38% 98%;
+    --surface-white: 0 0% 100%;
+  }
+
+  /* ───────────────────────────────────────────────────────
+     Dark theme — identidade FastCRM em superfícies navy
+     ─────────────────────────────────────────────────────── */
+  .dark {
+    --background: 213 45% 7%;
+    --foreground: 213 30% 94%;
+
+    --card: 214 38% 11%;
+    --card-foreground: 213 30% 94%;
+
+    --popover: 214 38% 12%;
+    --popover-foreground: 213 30% 94%;
+
+    --primary: 216 100% 62%;
+    --primary-foreground: 213 65% 8%;
+    --primary-vivid: 216 100% 56%;
+    --primary-glow: 216 100% 72%;
+
+    --accent: 189 90% 58%;
+    --accent-foreground: 213 65% 8%;
+
+    --secondary: 214 30% 17%;
+    --secondary-foreground: 213 30% 94%;
+
+    --muted: 214 28% 16%;
+    --muted-foreground: 214 16% 68%;
+
+    --destructive: 354 85% 62%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 25% 20%;
+    --input: 214 25% 22%;
+    --ring: 216 100% 62%;
+
+    --sidebar-background: 214 40% 9%;
+    --sidebar-foreground: 213 28% 92%;
+    --sidebar-primary: 216 100% 62%;
+    --sidebar-primary-foreground: 213 65% 8%;
+    --sidebar-accent: 214 30% 15%;
+    --sidebar-accent-foreground: 216 100% 72%;
+    --sidebar-border: 214 25% 18%;
+    --sidebar-ring: 216 100% 62%;
+    --sidebar-active-bg: 216 100% 56%;
+    --sidebar-active-fg: 0 0% 100%;
+
+    --success: 158 62% 48%;
+    --success-foreground: 213 65% 8%;
+    --warning: 36 92% 62%;
+    --warning-foreground: 213 65% 8%;
+    --info: 189 90% 58%;
+    --info-foreground: 213 65% 8%;
+
+    --gold: 216 100% 62%;
+    --gold-foreground: 213 65% 8%;
+
+    /* Escala navy invertida: superfícies escuras, texto claro */
+    --navy: 213 30% 94%;
+    --navy-50: 214 38% 11%;
+    --navy-100: 214 25% 20%;
+    --navy-200: 214 22% 26%;
+    --navy-300: 214 16% 55%;
+    --navy-500: 214 16% 70%;
+    --navy-700: 213 26% 86%;
+    --navy-900: 213 30% 94%;
+    --navy-950: 210 30% 97%;
+    --brand-ice: 214 38% 13%;
+    --surface-white: 214 38% 11%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(216 100% 56%) 0%, hsl(189 90% 52%) 100%);
+    --gradient-gold: linear-gradient(135deg, hsl(216 100% 56%) 0%, hsl(189 90% 52%) 100%);
+    --gradient-surface: linear-gradient(180deg, hsl(214 38% 12%) 0%, hsl(213 45% 8%) 100%);
+    --gradient-dark: linear-gradient(135deg, hsl(213 45% 7%) 0%, hsl(214 32% 14%) 100%);
+    --gradient-hero: radial-gradient(ellipse at top, hsl(216 100% 62% / 0.16) 0%, transparent 60%), linear-gradient(180deg, hsl(214 38% 11%) 0%, hsl(213 45% 7%) 100%);
+
+    --shadow-sm: 0 1px 2px 0 hsl(213 70% 4% / 0.5);
+    --shadow-md: 0 4px 12px -2px hsl(213 70% 4% / 0.55), 0 2px 4px -2px hsl(213 70% 4% / 0.4);
+    --shadow-lg: 0 12px 32px -8px hsl(213 70% 4% / 0.6), 0 4px 12px -4px hsl(213 70% 4% / 0.45);
+    --shadow-xl: 0 24px 48px -12px hsl(213 70% 4% / 0.7), 0 8px 16px -8px hsl(213 70% 4% / 0.5);
+    --shadow-glow: 0 0 32px hsl(216 100% 62% / 0.25);
+    --shadow-glow-cyan: 0 0 32px hsl(189 90% 58% / 0.25);
+
+    color-scheme: dark;
+  }
+
+  .dark {
+    --chart-1: oklch(0.488 0.243 264.376);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.769 0.188 70.08);
+    --chart-4: oklch(0.627 0.265 303.9);
+    --chart-5: oklch(0.645 0.246 16.439);
+  }
+
+  /* Subárvores marcadas como `.light` mantêm-se sempre claras
+     (páginas públicas, loja, previews de email/landing pages). */
+  .light,
+  .dark .light {
+    --background: 213 38% 98%;
+    --foreground: 213 65% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 213 65% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 213 65% 12%;
+    --primary: 216 100% 52%;
+    --primary-foreground: 0 0% 100%;
+    --primary-vivid: 216 100% 47%;
+    --primary-glow: 216 100% 64%;
+    --secondary: 217 33% 95%;
+    --secondary-foreground: 213 65% 12%;
+    --muted: 217 30% 94%;
+    --muted-foreground: 215 18% 43%;
+    --accent: 189 100% 50%;
+    --accent-foreground: 213 65% 12%;
+    --destructive: 354 100% 65%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 217 35% 92%;
+    --input: 217 35% 92%;
+    --ring: 216 100% 52%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 213 65% 12%;
+    --sidebar-primary: 216 100% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 213 38% 96%;
+    --sidebar-accent-foreground: 216 100% 52%;
+    --sidebar-border: 217 35% 92%;
+    --sidebar-ring: 216 100% 52%;
+    --sidebar-active-bg: 216 100% 52%;
+    --sidebar-active-fg: 0 0% 100%;
+    --success: 158 78% 44%;
+    --success-foreground: 0 0% 100%;
+    --warning: 36 100% 64%;
+    --warning-foreground: 213 65% 12%;
+    --info: 189 100% 50%;
+    --info-foreground: 213 65% 12%;
+    --gold: 216 100% 52%;
+    --gold-foreground: 0 0% 100%;
+    --navy: 213 65% 12%;
+    --navy-50: 213 38% 98%;
+    --navy-100: 217 35% 92%;
+    --navy-200: 216 28% 84%;
+    --navy-300: 215 22% 62%;
+    --navy-500: 215 18% 43%;
+    --navy-700: 215 30% 17%;
+    --navy-900: 213 65% 12%;
+    --navy-950: 213 70% 8%;
+    --brand-ice: 213 38% 98%;
+    --surface-white: 0 0% 100%;
+    --gradient-primary: linear-gradient(135deg, hsl(216 100% 52%) 0%, hsl(189 100% 50%) 100%);
+    --gradient-gold: linear-gradient(135deg, hsl(216 100% 52%) 0%, hsl(189 100% 50%) 100%);
+    --gradient-surface: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(213 38% 98%) 100%);
+    --shadow-sm: 0 1px 2px 0 hsl(213 65% 12% / 0.04);
+    --shadow-md: 0 4px 12px -2px hsl(213 65% 12% / 0.06), 0 2px 4px -2px hsl(213 65% 12% / 0.04);
+    --shadow-lg: 0 12px 32px -8px hsl(213 65% 12% / 0.08), 0 4px 12px -4px hsl(213 65% 12% / 0.05);
+    --shadow-xl: 0 24px 48px -12px hsl(213 65% 12% / 0.12), 0 8px 16px -8px hsl(213 65% 12% / 0.06);
+    --shadow-glow: 0 0 32px hsl(216 100% 52% / 0.18);
+    color-scheme: light;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-background);
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-feature-settings: "cv11", "ss01", "ss03";
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  /* Tailwind v3 defaults kept after the move to v4 */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+
+
+  /* Rede de segurança: superfícies brancas fixas em ecrãs legados
+     passam a usar a superfície de cartão quando o tema é escuro.
+     Subárvores `.light` (loja/páginas públicas) ficam de fora. */
+  .dark .bg-white:not(.light *):not(.light) {
+    background-color: hsl(var(--card));
+  }
+  .dark .border-white:not(.light *):not(.light) {
+    border-color: hsl(var(--border));
+  }
+
+  /* Loja online (claro e escuro): foco visível por teclado em elementos interativos que
+     não definem o seu próprio indicador. Especificidade mínima (:where) para que os
+     anéis já definidos (focus-visible:ring-*, outline-none) continuem a mandar. */
+  :where(html[data-store-theme]) :where(a[href], button, [role="button"], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+
+  /* Ensure minimum touch target for interactive elements */
+  @media (pointer: coarse) {
+    button, a, [role="button"], input[type="checkbox"], input[type="radio"] {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    /* Except icon buttons that explicitly set smaller sizes */
+    button[class*="h-7"], button[class*="h-8"], button[class*="h-9"],
+    a[class*="h-7"], a[class*="h-8"], a[class*="h-9"] {
+      min-height: unset;
+      min-width: unset;
+    }
+    /* Checkboxes Radix mantêm tamanho natural (evita quadrados gigantes) */
+    button[role="checkbox"] {
+      min-height: unset;
+      min-width: unset;
+      height: 1.125rem;
+      width: 1.125rem;
+    }
+  }
+
+  /* Scrollbar hiding utility */
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Custom utilities (work with variants such as hover: and md:) */
+@utility gradient-primary { background: var(--gradient-primary); }
+@utility gradient-gold { background: var(--gradient-gold); }
+@utility gradient-surface { background: var(--gradient-surface); }
+@utility gradient-dark { background: var(--gradient-dark); }
+@utility shadow-glow { box-shadow: var(--shadow-glow); }
+@utility glow-gold {
+  box-shadow: 0 0 20px hsl(43 96% 56% / 0.15), 0 0 60px hsl(43 96% 56% / 0.08);
+}
+@utility glass {
+  @apply bg-background/80 backdrop-blur-xl border border-border/50;
+}
+@utility glass-dark {
+  @apply bg-card/80 backdrop-blur-xl border border-border/50;
+}
+@utility glass-premium {
+  background: linear-gradient(135deg, hsl(43 96% 56% / 0.03) 0%, hsl(230 15% 7% / 0.8) 100%);
+  @apply backdrop-blur-xl border border-border/50;
+}
+@utility safe-area-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
+@utility safe-area-pt { padding-top: env(safe-area-inset-top, 0px); }
+@utility safe-area-pl { padding-left: env(safe-area-inset-left, 0px); }
+@utility safe-area-pr { padding-right: env(safe-area-inset-right, 0px); }
+@utility safe-area-inset {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+/* When mobile bottom nav is mounted, lift content above it */
+@utility with-mobile-nav-pb {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+@utility mobile-tap-highlight-none { -webkit-tap-highlight-color: transparent; }
+@utility mobile-scroll-momentum {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* Lock body scroll on mobile when standalone PWA to feel like an app */
+/* Lock body scroll on mobile when standalone PWA to feel like an app */
+@media (display-mode: standalone) {
+  html, body {
+    overscroll-behavior-y: none;
+  }
+}
+
+@layer utilities {
+
+  /* Override react-pageflip's user-select:none when highlight mode is active */
+  .highlight-mode-active .stf__wrapper,
+  .highlight-mode-active .stf__parent,
+  .highlight-mode-active .stf__block,
+  .highlight-mode-active .stf__item,
+  .highlight-mode-active [class^="stf__"] {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+  }
+}
+
+/* ── Highlight marks: fade-in animation & tooltip ── */
+@keyframes highlight-fade-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.highlight-mark {
+  animation: highlight-fade-in 0.4s ease-out both;
+  transition: background-color 0.2s ease, filter 0.2s ease;
+  position: relative;
+}
+
+.highlight-mark:hover {
+  filter: brightness(0.92);
+}
+
+.highlight-mark--has-note {
+  cursor: help;
+}
+
+.highlight-mark--has-note:hover {
+  filter: brightness(0.85);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FastCRM V2 — Premium Motion Utilities
+   Tokens/animações reutilizáveis em App V2 e Backoffice V2.
+   ═══════════════════════════════════════════════════════════ */
+
+@layer utilities {
+  /* Hover lift premium consistente */
+  .v2-hover-lift {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 200ms ease-out;
+  }
+  .v2-hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 42px -22px hsl(218 70% 14% / 0.18);
+  }
+
+  /* Press subtil para botões / cards interativos */
+  .v2-press {
+    transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .v2-press:active {
+    transform: scale(0.985);
+  }
+
+  /* Animated underline (story link) */
+  .v2-underline {
+    position: relative;
+  }
+  .v2-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)));
+    border-radius: 2px;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .v2-underline:hover::after,
+  .v2-underline:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  /* Focus ring premium */
+  .v2-focus-ring:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px hsl(218 100% 54% / 0.15),
+      0 0 0 1px hsl(218 100% 54% / 0.4);
+  }
+
+  /* Glow CTA controlado */
+  .v2-glow-cta {
+    transition: box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .v2-glow-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 30px -10px hsl(218 100% 54% / 0.45),
+      0 0 0 1px hsl(218 100% 54% / 0.25);
+  }
+}
+
+/* Shimmer global (substitui keyframes locais espalhados) */
+/* Shimmer global (substitui keyframes locais espalhados) */
+@keyframes v2-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.v2-shimmer {
+  background: linear-gradient(
+    90deg,
+    hsl(214 40% 92% / 0.55) 0%,
+    hsl(214 40% 97%) 50%,
+    hsl(214 40% 92% / 0.55) 100%
+  );
+  background-size: 200% 100%;
+  animation: v2-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Soft pulse para badges/dots premium */
+@keyframes v2-soft-pulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+.v2-soft-pulse {
+  animation: v2-soft-pulse 2.4s ease-in-out infinite;
+}
+
+/* Page enter — fade + subir leve, usado em wrappers de rota */
+@keyframes v2-page-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.v2-page-enter {
+  animation: v2-page-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Reduced motion: respeitar preferência do utilizador ── */
+@media (prefers-reduced-motion: reduce) {
+  .v2-shimmer,
+  .v2-soft-pulse,
+  .v2-page-enter,
+  .highlight-mark {
+    animation: none !important;
+  }
+  .v2-hover-lift,
+  .v2-press,
+  .v2-glow-cta,
+  .v2-underline::after {
+    transition: none !important;
+  }
+  .v2-hover-lift:hover {
+    transform: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   Editorial Theme — Client/Partner Portal (Cosmética premium)
+   Paleta beige/champanhe + serifa display.
+   Aplicado dentro do scope `.editorial-portal` para não afetar
+   o resto da aplicação SaaS.
+   ============================================================ */
+@layer base {
+  :root {
+    --editorial-cream: 36 38% 96%;       /* #F8F2EA */
+    --editorial-champagne: 33 40% 88%;   /* #EBDDC8 */
+    --editorial-rose: 18 35% 86%;        /* #ECD3C5 */
+    --editorial-ink: 25 22% 16%;         /* #2E2620 */
+    --editorial-accent: 25 35% 38%;      /* #7C5A3F warm bronze */
+    --editorial-overlay: 36 38% 96%;     /* matching cream for scrim */
+    --editorial-shadow: 25 30% 20% / 0.18;
+    --editorial-border: 33 25% 80%;
+  }
+
+  .editorial-portal {
+    --background: var(--editorial-cream);
+    --foreground: var(--editorial-ink);
+    --card: 0 0% 100%;
+    --card-foreground: var(--editorial-ink);
+    --muted: 36 30% 92%;
+    --muted-foreground: 25 12% 38%;
+    --border: var(--editorial-border);
+    --input: var(--editorial-border);
+    --primary: var(--editorial-ink);
+    --primary-foreground: var(--editorial-cream);
+    --accent: 33 40% 88%;
+    --accent-foreground: var(--editorial-ink);
+    --ring: var(--editorial-accent);
+    --secondary: 36 30% 92%;
+    --secondary-foreground: var(--editorial-ink);
+
+    background:
+      radial-gradient(1200px 600px at 0% 0%, hsl(var(--editorial-champagne) / 0.55), transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, hsl(var(--editorial-rose) / 0.4), transparent 60%),
+      hsl(var(--editorial-cream));
+  }
+
+  .font-editorial {
+    font-family: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+    font-feature-settings: "lnum", "kern", "liga";
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Ecrã de entrada (estilo cinematográfico) */
+:root {
+  --auth-surface: 196 45% 11%;
+  --auth-surface-2: 196 40% 15%;
+  --auth-accent: 195 90% 55%;
+  --auth-glow: 0 10px 40px -8px hsl(195 90% 55% / 0.55);
+}
+.auth-serif { font-family: "Cormorant Garamond", Georgia, serif; }

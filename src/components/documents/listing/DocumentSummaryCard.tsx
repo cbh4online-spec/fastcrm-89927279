@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export interface SummaryItem {
   label: string;
   value: string;
-  tone?: "default" | "muted" | "success" | "warning" | "destructive" | "primary";
+  tone?: "default" | "muted" | "success" | "warning" | "destructive" | "primary" | undefined;
 }
 
 interface DocumentSummaryCardProps {
@@ -14,11 +14,11 @@ interface DocumentSummaryCardProps {
    */
   items: SummaryItem[];
   /** Array com mesmo tamanho de items.length-1, cada entrada "+", "=" ou null. */
-  separators?: Array<"+" | "=" | "-" | null>;
+  separators?: Array<"+" | "=" | "-" | null> | undefined;
   /** Conteúdo extra mostrado em baixo (ex.: Rascunhos / Cancelados). */
-  footer?: ReactNode;
-  highlight?: boolean;
-  className?: string;
+  footer?: ReactNode | undefined;
+  highlight?: boolean | undefined;
+  className?: string | undefined;
 }
 
 const toneClasses: Record<NonNullable<SummaryItem["tone"]>, string> = {
@@ -40,7 +40,7 @@ export function DocumentSummaryCard({
   return (
     <div
       className={cn(
-        "rounded-2xl border bg-card p-3 md:p-5 shadow-sm",
+        "rounded-2xl border bg-card p-3 md:p-5 shadow-xs",
         highlight ? "border-primary/40 ring-1 ring-primary/20" : "border-border",
         className
       )}

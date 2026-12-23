@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
 interface UseCameraStreamOptions {
-  enabled?: boolean;
-  audio?: boolean;
+  enabled?: boolean | undefined;
+  audio?: boolean | undefined;
 }
 
 interface UseCameraStreamReturn {

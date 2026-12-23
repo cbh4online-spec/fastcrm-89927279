@@ -19,18 +19,18 @@ export type WhatsAppAvailability =
   | "checking";
 
 export interface WhatsAppAvailabilityInput {
-  phone?: string | null;
-  whatsappNumber?: string | null;
-  hasWhatsapp?: boolean | null;
-  isBlocked?: boolean | null;
+  phone?: string | null | undefined;
+  whatsappNumber?: string | null | undefined;
+  hasWhatsapp?: boolean | null | undefined;
+  isBlocked?: boolean | null | undefined;
   /** Existe registo em whatsapp_optouts para este número. */
-  optedOut?: boolean | null;
+  optedOut?: boolean | null | undefined;
   /** Último registo em whatsapp_consents para este número está "revoked". */
-  consentRevoked?: boolean | null;
+  consentRevoked?: boolean | null | undefined;
   /** contact_preferences.whatsapp === false */
-  preferenceOff?: boolean | null;
+  preferenceOff?: boolean | null | undefined;
   /** Verificações de opt-out/consentimento ainda a carregar ou com erro. */
-  checksPending?: boolean | null;
+  checksPending?: boolean | null | undefined;
 }
 
 export function resolveWhatsAppAvailability(i: WhatsAppAvailabilityInput): {

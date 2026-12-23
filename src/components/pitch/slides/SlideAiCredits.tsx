@@ -54,8 +54,8 @@ function parseUseCaseItem(
     return {
       icon: fallbackIcon,
       title: item.title || '—',
-      cost: parseInt(m[1], 10) || 0,
-      desc: m[2].trim(),
+      cost: parseInt(m[1]!, 10) || 0,
+      desc: m[2]!.trim(),
     };
   }
   // Sem separador: tenta número puro, senão assume tudo descrição.
@@ -63,7 +63,7 @@ function parseUseCaseItem(
   return {
     icon: fallbackIcon,
     title: item.title || '—',
-    cost: onlyNumber ? parseInt(onlyNumber[1], 10) : 0,
+    cost: onlyNumber ? parseInt(onlyNumber[1]!, 10) : 0,
     desc: onlyNumber ? '' : raw,
   };
 }
@@ -100,7 +100,7 @@ export function SlideAiCredits({
   // Mantém ícones default por posição.
   const items = (c.items && c.items.length > 0) ? c.items : null;
   const useCases: UseCase[] = items
-    ? items.map((it, i) => parseUseCaseItem(it, DEFAULT_ICONS[i % DEFAULT_ICONS.length]))
+    ? items.map((it, i) => parseUseCaseItem(it, DEFAULT_ICONS[i % DEFAULT_ICONS.length]!))
     : DEFAULT_USE_CASES;
 
   return (
@@ -132,7 +132,7 @@ export function SlideAiCredits({
                   </div>
                 </div>
                 <div
-                  className="rounded-xl bg-[#6D28D9] text-white px-3 py-2 text-center flex-shrink-0"
+                  className="rounded-xl bg-[#6D28D9] text-white px-3 py-2 text-center shrink-0"
                   style={{ minWidth: 100 }}
                 >
                   <div className="font-black" style={{ fontSize: 22 }}>

@@ -8,7 +8,7 @@ const TZ = "Europe/Lisbon";
 
 export interface TaskDueLike {
   due_at: string | null;
-  status?: string | null;
+  status?: string | null | undefined;
 }
 
 export type TaskDueBucket = "overdue" | "today" | "tomorrow" | "week" | "later" | "none";
@@ -81,7 +81,7 @@ export function isTaskOverdue(task: TaskDueLike, now: Date = new Date()): boolea
 /** Dias que faltam até ao domingo da semana corrente (semana começa à segunda-feira). */
 function daysUntilEndOfWeek(now: Date): number {
   const [y, m, d] = lisbonTodayYmd(now).split("-").map(Number);
-  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = domingo
+  const weekday = new Date(Date.UTC(y!, m! - 1, d)).getUTCDay(); // 0 = domingo
   return weekday === 0 ? 0 : 7 - weekday;
 }
 
@@ -134,13 +134,13 @@ export function sortTasksWithinDay<T extends TaskDueLike>(tasks: T[]): T[] {
 export function isValidYmd(value: string | null | undefined): value is string {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [y, m, d] = value.split("-").map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d));
-  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+  const date = new Date(Date.UTC(y!, m! - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m! - 1 && date.getUTCDate() === d;
 }
 
 function ymdToUtc(ymd: string): Date {
   const [y, m, d] = ymd.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d));
+  return new Date(Date.UTC(y!, m! - 1, d));
 }
 
 function utcToYmd(date: Date): string {
@@ -195,7 +195,7 @@ export function formatYmdWeekday(ymd: string): string {
 /** Data local (meia-noite do browser) correspondente ao dia, para o componente de calendário. */
 export function ymdToLocalDate(ymd: string): Date {
   const [y, m, d] = ymd.split("-").map(Number);
-  return new Date(y, m - 1, d);
+  return new Date(y!, m! - 1, d);
 }
 
 /** Dia escolhido no componente de calendário (data local) como "YYYY-MM-DD". */

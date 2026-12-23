@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowDownRight, ArrowUpRight, ChevronDown, ChevronRight, Gauge, Loader2, Network, RefreshCw } from "lucide-react";
 import { R360BriefingDialog } from "./R360BriefingDialog";
 import { Card, CardContent } from "@/components/ui/card";
@@ -223,7 +223,7 @@ function DimensionRow({ dim, open, onToggle }: { dim: R360Dimension; open: boole
   return (
     <li>
       <button type="button" onClick={onToggle} aria-expanded={open}
-        className="flex w-full items-center gap-2 rounded px-1 py-1 text-left text-sm hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        className="flex w-full items-center gap-2 rounded-xs px-1 py-1 text-left text-sm hover:bg-muted/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
         {open ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
         <span className="w-36 shrink-0 truncate">{dim.label}</span>
         <span className="relative h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
@@ -252,7 +252,7 @@ function EvidenceText({ item }: { item: R360Indicator }) {
   return <Link to={href} className="underline decoration-dotted underline-offset-2 hover:text-primary">{item.text}</Link>;
 }
 
-function FactorList({ title, items, positive }: { title: string; items: R360Indicator[]; positive?: boolean }) {
+function FactorList({ title, items, positive }: { title: string; items: R360Indicator[]; positive?: boolean | undefined }) {
   if (!items?.length) return null;
   return (
     <div className="space-y-1">
@@ -277,18 +277,18 @@ function Sparkline({ points }: { points: R360Snapshot[] }) {
     return <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">O histórico começa hoje; a evolução aparece a partir de amanhã.</p>;
   }
   const W = 320, H = 64, pad = 4;
-  const t0 = Date.parse(pts[0].day), t1 = Date.parse(pts[pts.length - 1].day) || t0 + 1;
+  const t0 = Date.parse(pts[0]!.day), t1 = Date.parse(pts[pts.length - 1]!.day) || t0 + 1;
   const x = (d: string) => pad + ((Date.parse(d) - t0) / Math.max(1, t1 - t0)) * (W - 2 * pad);
   const y = (s: number) => H - pad - (s / 100) * (H - 2 * pad);
   const path = pts.map((p, i) => `${i ? "L" : "M"}${x(p.day).toFixed(1)} ${y(p.score!).toFixed(1)}`).join(" ");
   const last = pts[pts.length - 1];
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-16 w-full" role="img"
-      aria-label={`Nota passou de ${pts[0].score} a ${last.score} desde ${new Date(pts[0].day).toLocaleDateString("pt-PT")}`}>
+      aria-label={`Nota passou de ${pts[0]!.score} a ${last!.score} desde ${new Date(pts[0]!.day).toLocaleDateString("pt-PT")}`}>
       <line x1={pad} x2={W - pad} y1={y(75)} y2={y(75)} className="stroke-muted-foreground/30" strokeDasharray="3 3" />
       <line x1={pad} x2={W - pad} y1={y(50)} y2={y(50)} className="stroke-muted-foreground/30" strokeDasharray="3 3" />
       <path d={path} fill="none" className="stroke-primary" strokeWidth={2} strokeLinejoin="round" />
-      <circle cx={x(last.day)} cy={y(last.score!)} r={3} className="fill-primary" />
+      <circle cx={x(last!.day)} cy={y(last!.score!)} r={3} className="fill-primary" />
     </svg>
   );
 }

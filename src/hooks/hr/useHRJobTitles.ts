@@ -30,10 +30,10 @@ export function useCreateHRJobTitle() {
   const { currentWorkspace } = useWorkspace();
   const wsId = currentWorkspace?.id;
   return useMutation({
-    mutationFn: async (values: { name: string; department_id?: string | null; description?: string; level?: string | null; salary_min?: number | null; salary_max?: number | null; currency?: string }) => {
+    mutationFn: async (values: { name: string; department_id?: string | null | undefined; description?: string | undefined; level?: string | null | undefined; salary_min?: number | null | undefined; salary_max?: number | null | undefined; currency?: string | undefined }) => {
       const { error } = await supabase
         .from("hr_job_titles")
-        .insert({ ...values, workspace_id: wsId! });
+        .insert({ ...values, workspace_id: wsId! } as never);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -47,10 +47,10 @@ export function useCreateHRJobTitle() {
 export function useUpdateHRJobTitle() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...values }: { id: string; name?: string; department_id?: string | null; is_active?: boolean; description?: string; level?: string | null; salary_min?: number | null; salary_max?: number | null; currency?: string }) => {
+    mutationFn: async ({ id, ...values }: { id: string; name?: string | undefined; department_id?: string | null | undefined; is_active?: boolean | undefined; description?: string | undefined; level?: string | null | undefined; salary_min?: number | null | undefined; salary_max?: number | null | undefined; currency?: string | undefined }) => {
       const { error } = await supabase
         .from("hr_job_titles")
-        .update(values)
+        .update(values as never)
         .eq("id", id);
       if (error) throw error;
     },

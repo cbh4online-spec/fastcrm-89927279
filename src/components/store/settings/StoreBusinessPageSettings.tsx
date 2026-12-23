@@ -43,11 +43,11 @@ const audiencesToText = (a: BusinessPageConfig["audiences"]) =>
 const textToAudiences = (v: string) =>
   toList(v).map((l) => {
     const [title, ...rest] = l.split("|");
-    return { title: title.trim(), text: rest.join("|").trim() };
+    return { title: title!.trim(), text: rest.join("|").trim() };
   });
 
 /** Definições da página pública «Para empresas» (store_settings.business_page). */
-export function StoreBusinessPageSettings({ storeUrl }: { storeUrl?: string }) {
+export function StoreBusinessPageSettings({ storeUrl }: { storeUrl?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const wsId = currentWorkspace?.id;
   const qc = useQueryClient();
@@ -101,7 +101,7 @@ export function StoreBusinessPageSettings({ storeUrl }: { storeUrl?: string }) {
       toast.success("Página «Para empresas» guardada");
     },
     onError: (error: unknown) =>
-      toast.error("Erro ao guardar: " + ((error as { message?: string } | null)?.message || "tente novamente")),
+      toast.error("Erro ao guardar: " + ((error as { message?: string | undefined } | null)?.message || "tente novamente")),
   });
 
   const set = <K extends keyof BusinessPageConfig>(key: K, value: BusinessPageConfig[K]) =>
@@ -191,7 +191,7 @@ export function StoreBusinessPageSettings({ storeUrl }: { storeUrl?: string }) {
   );
 }
 
-function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
+function Field({ id, label, hint, children }: { id: string; label: string; hint?: string | undefined; children: React.ReactNode }) {
   return (
     <div>
       <Label htmlFor={id} className="text-sm font-medium">

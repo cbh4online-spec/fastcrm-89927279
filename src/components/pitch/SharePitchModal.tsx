@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Copy, Link2, Loader2, Eye, Ban, Trash2, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { usePitchShares } from '@/hooks/usePitchShares';
 import { PITCH_SLIDES } from './slides';
 import type { PitchTokens } from '@/lib/pitch/tokens';

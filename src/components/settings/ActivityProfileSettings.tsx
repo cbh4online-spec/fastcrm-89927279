@@ -60,7 +60,7 @@ import {
   BASE_MODULES,
 } from "@/types/activityProfile";
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   Briefcase,
   GraduationCap,
   Package,
@@ -173,7 +173,7 @@ export function ActivityProfileSettings() {
     setEditForm({
       name: profile.name,
       description: profile.description || "",
-      visible_fields: profile.visible_fields,
+      visible_fields: profile.visible_fields as never,
       active_modules: profile.active_modules,
     });
     setEditDialogOpen(true);
@@ -299,7 +299,7 @@ export function ActivityProfileSettings() {
       <Card className="border-primary/20 bg-primary/5">
         <CardContent className="pt-4">
           <div className="flex gap-3">
-            <Info className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+            <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
             <div className="space-y-1">
               <p className="text-sm font-medium">Como funcionam os Perfis de Atividade?</p>
               <p className="text-sm text-muted-foreground">
@@ -512,7 +512,7 @@ export function ActivityProfileSettings() {
                           <Checkbox
                             id={`contact-${field.id}`}
                             checked={
-                              editForm.visible_fields.contacts?.includes(
+                              editForm.visible_fields["contacts"]?.includes(
                                 field.id
                               ) ?? true
                             }
@@ -553,7 +553,7 @@ export function ActivityProfileSettings() {
                                   <Checkbox
                                     id={`contact-${field.id}`}
                                     checked={
-                                      editForm.visible_fields.contacts?.includes(
+                                      editForm.visible_fields["contacts"]?.includes(
                                         field.id
                                       ) ?? true
                                     }
@@ -584,7 +584,7 @@ export function ActivityProfileSettings() {
                           <Checkbox
                             id={`company-${field.id}`}
                             checked={
-                              editForm.visible_fields.companies?.includes(
+                              editForm.visible_fields["companies"]?.includes(
                                 field.id
                               ) ?? true
                             }
@@ -625,7 +625,7 @@ export function ActivityProfileSettings() {
                                   <Checkbox
                                     id={`company-${field.id}`}
                                     checked={
-                                      editForm.visible_fields.companies?.includes(
+                                      editForm.visible_fields["companies"]?.includes(
                                         field.id
                                       ) ?? true
                                     }

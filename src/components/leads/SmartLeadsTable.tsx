@@ -4,7 +4,7 @@ import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { LeadCourseLine, LeadNewBadge } from "@/components/leads/LeadArrivalBadges";
 import { useLeadsArrival } from "@/hooks/useLeadArrival";
 import { useSidebarBadges } from "@/hooks/useSidebarBadges";
-import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "@/lib/router-compat";
 import { 
   useSmartLeads, 
   useAnalyzeLead, 
@@ -555,11 +555,11 @@ export function SmartLeadsTable() {
                     {Array.from({ length: 5 }).map((_, i) => (
                       <div key={i} className="rounded-lg border bg-card p-3 animate-pulse">
                         <div className="flex items-center gap-2.5">
-                          <div className="h-5 w-5 rounded bg-muted" />
+                          <div className="h-5 w-5 rounded-xs bg-muted" />
                           <div className="h-9 w-9 rounded-full bg-muted" />
                           <div className="flex-1 space-y-1.5">
-                            <div className="h-4 w-32 rounded bg-muted" />
-                            <div className="h-3 w-20 rounded bg-muted" />
+                            <div className="h-4 w-32 rounded-xs bg-muted" />
+                            <div className="h-3 w-20 rounded-xs bg-muted" />
                           </div>
                         </div>
                       </div>

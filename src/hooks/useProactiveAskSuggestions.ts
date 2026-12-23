@@ -8,7 +8,7 @@ export interface ProactiveSuggestion {
   id: string;
   message: string;
   askQuery: string;
-  automationQuery?: string;
+  automationQuery?: string | undefined;
   priority: "high" | "medium";
   icon: string;
 }
@@ -84,11 +84,11 @@ export function useProactiveAskSuggestions() {
         );
         if (slowStages.length > 0) {
           const stage = slowStages[0];
-          const pctSlower = Math.round(((stage.avg_days! - stage.expected_days) / stage.expected_days) * 100);
+          const pctSlower = Math.round(((stage!.avg_days! - stage!.expected_days) / stage!.expected_days) * 100);
           suggestions.push({
             id: "stage-bottleneck",
-            message: `Stage "${stage.stage_name}" is ${pctSlower}% slower than usual.`,
-            askQuery: `Deals in stage ${stage.stage_name}`,
+            message: `Stage "${stage!.stage_name}" is ${pctSlower}% slower than usual.`,
+            askQuery: `Deals in stage ${stage!.stage_name}`,
             priority: pctSlower >= 100 ? "high" : "medium",
             icon: "Timer",
           });

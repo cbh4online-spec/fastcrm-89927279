@@ -16,32 +16,32 @@ import { DEFAULT_FORM_SCHEMA } from "@/types/formBuilder";
 // Helper to normalize form data from DB
 function normalizeForm(data: Record<string, unknown>): FormDefinition {
   return {
-    id: data.id as string,
-    workspace_id: data.workspace_id as string,
-    name: data.name as string,
-    description: data.description as string | undefined,
-    slug: data.slug as string | undefined,
-    form_type: data.form_type as FormDefinition['form_type'],
-    target_entity: data.target_entity as FormDefinition['target_entity'],
-    industry_type: (data.industry_type as string) || 'default',
-    status: data.status as FormDefinition['status'],
-    schema: (data.schema as FormSchema) || DEFAULT_FORM_SCHEMA,
-    conditional_logic: (data.conditional_logic as FormDefinition['conditional_logic']) || [],
-    submission_actions: (data.submission_actions as FormDefinition['submission_actions']) || {
+    id: data["id"] as string,
+    workspace_id: data["workspace_id"] as string,
+    name: data["name"] as string,
+    description: data["description"] as string | undefined,
+    slug: data["slug"] as string | undefined,
+    form_type: data["form_type"] as FormDefinition['form_type'],
+    target_entity: data["target_entity"] as FormDefinition['target_entity'],
+    industry_type: (data["industry_type"] as string) || 'default',
+    status: data["status"] as FormDefinition['status'],
+    schema: (data["schema"] as FormSchema) || DEFAULT_FORM_SCHEMA,
+    conditional_logic: (data["conditional_logic"] as FormDefinition['conditional_logic']) || [],
+    submission_actions: (data["submission_actions"] as FormDefinition['submission_actions']) || {
       createContact: true,
       createOpportunity: false,
       createLead: false,
       tags: [],
       webhooks: [],
     },
-    success_message: (data.success_message as string) || 'Obrigado pela submissão!',
-    styling: (data.styling as FormDefinition['styling']) || { theme: 'default' },
-    is_public: data.is_public !== false,
-    submissions_count: (data.submissions_count as number) || 0,
-    last_submission_at: data.last_submission_at as string | undefined,
-    created_by: data.created_by as string | undefined,
-    created_at: data.created_at as string,
-    updated_at: data.updated_at as string,
+    success_message: (data["success_message"] as string) || 'Obrigado pela submissão!',
+    styling: (data["styling"] as FormDefinition['styling']) || { theme: 'default' },
+    is_public: data["is_public"] !== false,
+    submissions_count: (data["submissions_count"] as number) || 0,
+    last_submission_at: data["last_submission_at"] as string | undefined,
+    created_by: data["created_by"] as string | undefined,
+    created_at: data["created_at"] as string,
+    updated_at: data["updated_at"] as string,
   };
 }
 
@@ -175,27 +175,27 @@ export function useUpdateForm() {
       // Handle JSONB fields
       const updateData: Record<string, unknown> = {};
       
-      if (updates.name !== undefined) updateData.name = updates.name;
-      if (updates.description !== undefined) updateData.description = updates.description;
-      if (updates.slug !== undefined) updateData.slug = updates.slug;
-      if (updates.status !== undefined) updateData.status = updates.status;
-      if (updates.success_message !== undefined) updateData.success_message = updates.success_message;
-      if (updates.is_public !== undefined) updateData.is_public = updates.is_public;
+      if (updates.name !== undefined) updateData["name"] = updates.name;
+      if (updates.description !== undefined) updateData["description"] = updates.description;
+      if (updates.slug !== undefined) updateData["slug"] = updates.slug;
+      if (updates.status !== undefined) updateData["status"] = updates.status;
+      if (updates.success_message !== undefined) updateData["success_message"] = updates.success_message;
+      if (updates.is_public !== undefined) updateData["is_public"] = updates.is_public;
       
       if (updates.schema) {
-        updateData.schema = JSON.parse(JSON.stringify(updates.schema));
+        updateData["schema"] = JSON.parse(JSON.stringify(updates.schema));
       }
       if (updates.conditional_logic) {
-        updateData.conditional_logic = JSON.parse(JSON.stringify(updates.conditional_logic));
+        updateData["conditional_logic"] = JSON.parse(JSON.stringify(updates.conditional_logic));
       }
       if (updates.submission_actions) {
-        updateData.submission_actions = JSON.parse(JSON.stringify(updates.submission_actions));
+        updateData["submission_actions"] = JSON.parse(JSON.stringify(updates.submission_actions));
       }
       if (updates.styling) {
-        updateData.styling = JSON.parse(JSON.stringify(updates.styling));
+        updateData["styling"] = JSON.parse(JSON.stringify(updates.styling));
       }
 
-      updateData.updated_at = new Date().toISOString();
+      updateData["updated_at"] = new Date().toISOString();
 
       const { data, error } = await workspaceClient
         .from("form_definitions")

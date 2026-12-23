@@ -23,14 +23,14 @@ export interface ActivityProfile {
   is_active: boolean;
   // Field visibility configuration
   visible_fields: {
-    contacts?: string[];
-    companies?: string[];
-    opportunities?: string[];
+    contacts?: string[] | undefined;
+    companies?: string[] | undefined;
+    opportunities?: string[] | undefined;
   };
   hidden_fields: {
-    contacts?: string[];
-    companies?: string[];
-    opportunities?: string[];
+    contacts?: string[] | undefined;
+    companies?: string[] | undefined;
+    opportunities?: string[] | undefined;
   };
   // Module configuration
   active_modules: string[];
@@ -56,8 +56,8 @@ export interface ProfileCustomField {
   label: string;
   type: 'text' | 'number' | 'date' | 'select' | 'multiselect' | 'boolean' | 'currency';
   entity_types: ('contact' | 'company' | 'opportunity')[];
-  options?: string[]; // For select/multiselect
-  required?: boolean;
+  options?: string[] | undefined; // For select/multiselect
+  required?: boolean | undefined;
   default_value?: unknown;
 }
 
@@ -77,21 +77,21 @@ export interface ProfileKPI {
   metric: string;
   calculation: 'count' | 'sum' | 'avg' | 'percentage';
   entity_type: 'contact' | 'company' | 'opportunity' | 'all';
-  field?: string;
+  field?: string | undefined;
   visible: boolean;
 }
 
 export interface AIContext {
   terminology: {
-    client?: string;
-    deal?: string;
-    product?: string;
-    meeting?: string;
+    client?: string | undefined;
+    deal?: string | undefined;
+    product?: string | undefined;
+    meeting?: string | undefined;
     [key: string]: string | undefined;
   };
   focus_areas: string[];
-  suggestions_priority?: string[];
-  custom_prompts?: Record<string, string>;
+  suggestions_priority?: string[] | undefined;
+  custom_prompts?: Record<string, string> | undefined;
 }
 
 export interface EntityProfileData {

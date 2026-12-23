@@ -10,9 +10,9 @@ import { ReactNode } from "react";
 interface DocumentFilterChipProps {
   label: string;
   value: string;
-  active?: boolean;
-  children?: ReactNode;
-  onClick?: () => void;
+  active?: boolean | undefined;
+  children?: ReactNode | undefined;
+  onClick?: (() => void) | undefined;
 }
 
 /**
@@ -29,7 +29,7 @@ export function DocumentFilterChip({
   const triggerClasses = cn(
     "flex shrink-0 items-center justify-between text-left transition-colors border bg-card",
     "max-md:h-9 max-md:gap-1.5 max-md:rounded-full max-md:px-3",
-    "md:h-14 md:min-w-[140px] md:gap-3 md:rounded-xl md:px-4 md:py-2 md:shadow-sm",
+    "md:h-14 md:min-w-[140px] md:gap-3 md:rounded-xl md:px-4 md:py-2 md:shadow-xs",
     "hover:border-primary/60",
     active ? "border-primary ring-1 ring-primary/30" : "border-border"
   );

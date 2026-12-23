@@ -76,19 +76,19 @@ export const BATCH_TYPE_CONFIGS: Record<string, BatchTypeConfig> = {
 
 // Entity filter configuration
 export interface EntityFilter {
-  entityType?: EntityType;
-  status?: string[];
-  stageId?: string;
-  lastActivityBefore?: string;
-  scoreBelow?: number;
-  assignedTo?: string;
-  tags?: string[];
+  entityType?: EntityType | undefined;
+  status?: string[] | undefined;
+  stageId?: string | undefined;
+  lastActivityBefore?: string | undefined;
+  scoreBelow?: number | undefined;
+  assignedTo?: string | undefined;
+  tags?: string[] | undefined;
 }
 
 // Batch processing statistics
 export interface BatchStats {
   startedAt: string;
-  completedAt?: string;
+  completedAt?: string | undefined;
   totalEntities: number;
   processedCount: number;
   skippedCount: number;
@@ -111,15 +111,15 @@ export function validateBatchProcessPayload(payload: unknown): payload is BatchP
   
   const p = payload as Record<string, unknown>;
   
-  if (p.jobType !== 'batch-process') return false;
-  if (!p.workspaceId || typeof p.workspaceId !== 'string') return false;
-  if (!p.inputData || typeof p.inputData !== 'object') return false;
+  if (p["jobType"] !== 'batch-process') return false;
+  if (!p["workspaceId"] || typeof p["workspaceId"] !== 'string') return false;
+  if (!p["inputData"] || typeof p["inputData"] !== 'object') return false;
   
-  const inputData = p.inputData as Record<string, unknown>;
-  if (!inputData.batchType || typeof inputData.batchType !== 'string') return false;
+  const inputData = p["inputData"] as Record<string, unknown>;
+  if (!inputData["batchType"] || typeof inputData["batchType"] !== 'string') return false;
   
   const validBatchTypes = Object.keys(BATCH_TYPE_CONFIGS);
-  if (!validBatchTypes.includes(inputData.batchType)) return false;
+  if (!validBatchTypes.includes(inputData["batchType"])) return false;
   
   return true;
 }
@@ -203,31 +203,31 @@ export function buildEntityFilterParams(filter: EntityFilter): Record<string, un
   const params: Record<string, unknown> = {};
   
   if (filter.entityType) {
-    params.entityType = filter.entityType;
+    params["entityType"] = filter.entityType;
   }
   
   if (filter.status && filter.status.length > 0) {
-    params.status = filter.status;
+    params["status"] = filter.status;
   }
   
   if (filter.stageId) {
-    params.stageId = filter.stageId;
+    params["stageId"] = filter.stageId;
   }
   
   if (filter.lastActivityBefore) {
-    params.lastActivityBefore = filter.lastActivityBefore;
+    params["lastActivityBefore"] = filter.lastActivityBefore;
   }
   
   if (filter.scoreBelow !== undefined) {
-    params.scoreBelow = filter.scoreBelow;
+    params["scoreBelow"] = filter.scoreBelow;
   }
   
   if (filter.assignedTo) {
-    params.assignedTo = filter.assignedTo;
+    params["assignedTo"] = filter.assignedTo;
   }
   
   if (filter.tags && filter.tags.length > 0) {
-    params.tags = filter.tags;
+    params["tags"] = filter.tags;
   }
   
   return params;

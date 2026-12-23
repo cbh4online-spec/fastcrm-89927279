@@ -97,9 +97,9 @@ export function ProductSheetSettings({ product }: ProductSheetSettingsProps) {
 
     await updateProduct.mutateAsync({
       id: product.id,
-      commercial_description: formData.commercialDescription || null,
-      benefits: benefits.length > 0 ? benefits : null,
-      conditions: formData.conditions || null,
+      commercial_description: (formData.commercialDescription || null)!,
+      benefits: (benefits.length > 0 ? benefits : null) as never,
+      conditions: (formData.conditions || null)!,
       sheet_published: formData.sheetPublished,
       sheet_slug: slug,
     });

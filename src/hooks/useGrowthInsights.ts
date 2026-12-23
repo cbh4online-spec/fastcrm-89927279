@@ -20,10 +20,10 @@ import type {
 } from '@/types/growth-insights';
 
 interface UseGrowthInsightsOptions {
-  autoRefresh?: boolean;
-  refreshInterval?: number;
-  customersLimit?: number;
-  sellersLimit?: number;
+  autoRefresh?: boolean | undefined;
+  refreshInterval?: number | undefined;
+  customersLimit?: number | undefined;
+  sellersLimit?: number | undefined;
 }
 
 export function useGrowthInsights(options: UseGrowthInsightsOptions = {}) {
@@ -212,7 +212,7 @@ export function useGrowthInsights(options: UseGrowthInsightsOptions = {}) {
   };
 
   // Fetch AI analysis
-  const fetchAIAnalysis = async (context?: { customerId?: string; sellerId?: string }) => {
+  const fetchAIAnalysis = async (context?: { customerId?: string | undefined; sellerId?: string | undefined }) => {
     if (!currentWorkspace?.id) return null;
 
     try {

@@ -344,7 +344,7 @@ export default function WhatsAppThrottlePage() {
                 return (
                   <div
                     key={c.id}
-                    className="flex items-center justify-between text-sm border rounded px-3 py-2"
+                    className="flex items-center justify-between text-sm border rounded-xs px-3 py-2"
                   >
                     <span className="font-mono text-xs text-muted-foreground">{c.day}</span>
                     <div className="flex items-center gap-3">

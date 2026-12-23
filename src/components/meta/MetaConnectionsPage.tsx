@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -79,7 +79,7 @@ export function MetaConnectionsPage() {
 
   const errorCode = searchParams.get("error");
   const errorInfo = errorCode
-    ? ERROR_MESSAGES[errorCode] || ERROR_MESSAGES.unexpected
+    ? ERROR_MESSAGES[errorCode] || ERROR_MESSAGES["unexpected"]
     : null;
 
   const dismissError = () => {
@@ -177,7 +177,7 @@ export function MetaConnectionsPage() {
       {connections.map((conn: any) => {
         const connAssets = connectionAssets(conn.id);
         const isExpanded = expandedConn === conn.id;
-        const badge = statusBadge[conn.status] || statusBadge.active;
+        const badge = statusBadge[conn.status] || statusBadge["active"];
 
         return (
           <Card key={conn.id}>
@@ -193,7 +193,7 @@ export function MetaConnectionsPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant={badge.variant}>{badge.label}</Badge>
+                  <Badge variant={badge!.variant}>{badge!.label}</Badge>
                   <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleSync(conn.id); }} disabled={syncAssets.isPending}>
                     <RefreshCw className={`w-4 h-4 ${syncAssets.isPending ? "animate-spin" : ""}`} />
                   </Button>

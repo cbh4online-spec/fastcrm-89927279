@@ -24,30 +24,30 @@ import {
 export interface FilterItem {
   id: string;
   label: string;
-  count?: number;
-  icon?: React.ReactNode;
+  count?: number | undefined;
+  icon?: React.ReactNode | undefined;
 }
 
 export interface FilterGroup {
   id: string;
   label: string;
-  icon?: React.ReactNode;
+  icon?: React.ReactNode | undefined;
   items: FilterItem[];
-  defaultOpen?: boolean;
+  defaultOpen?: boolean | undefined;
 }
 
 interface FilterSidebarProps {
-  savedFilters?: FilterItem[];
+  savedFilters?: FilterItem[] | undefined;
   filterGroups: FilterGroup[];
-  activeFilterId?: string;
+  activeFilterId?: string | undefined;
   onFilterSelect: (filterId: string) => void;
-  onSaveFilter?: () => void;
-  onClearFilter?: () => void;
-  isOpen?: boolean;
-  onClose?: () => void;
-  className?: string;
+  onSaveFilter?: (() => void) | undefined;
+  onClearFilter?: (() => void) | undefined;
+  isOpen?: boolean | undefined;
+  onClose?: (() => void) | undefined;
+  className?: string | undefined;
   /** Texto do destaque de filtros inteligentes, adaptado ao módulo. */
-  smartFiltersHint?: string;
+  smartFiltersHint?: string | undefined;
 }
 
 export function FilterSidebar({
@@ -246,7 +246,7 @@ interface FilterItemButtonProps {
   filter: FilterItem;
   isActive: boolean;
   onClick: () => void;
-  icon?: React.ReactNode;
+  icon?: React.ReactNode | undefined;
 }
 
 function FilterItemButton({ filter, isActive, onClick, icon }: FilterItemButtonProps) {
@@ -256,7 +256,7 @@ function FilterItemButton({ filter, isActive, onClick, icon }: FilterItemButtonP
       className={cn(
         "flex items-center justify-between w-full px-3 py-2 text-sm rounded-lg transition-all duration-200",
         isActive
-          ? "bg-primary/10 text-primary font-medium shadow-sm"
+          ? "bg-primary/10 text-primary font-medium shadow-xs"
           : "text-foreground hover:bg-muted/80"
       )}
     >

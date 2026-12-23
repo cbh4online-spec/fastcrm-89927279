@@ -12,7 +12,7 @@ interface EmailTestSendDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   html: string;
-  subject?: string;
+  subject?: string | undefined;
 }
 
 export function EmailTestSendDialog({ open, onOpenChange, html, subject }: EmailTestSendDialogProps) {

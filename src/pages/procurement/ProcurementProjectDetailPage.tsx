@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useProcurementProject } from "@/hooks/useProcurementProjects";
 import { useRFQs, useCreateRFQFromNeeds } from "@/hooks/useRFQ";
 import { useSuppliers } from "@/hooks/useProcurement";

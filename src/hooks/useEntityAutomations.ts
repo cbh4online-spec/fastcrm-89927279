@@ -30,8 +30,8 @@ export interface EntityAutomationContext {
     data: Record<string, unknown>;
   }>;
   tags: string[];
-  journeyStage?: string;
-  score?: number;
+  journeyStage?: string | undefined;
+  score?: number | undefined;
 }
 
 // Fetch automation rules relevant to a specific entity
@@ -156,7 +156,7 @@ export function useGenerateEntitySuggestions() {
     }: { 
       entityType: 'lead' | 'contact' | 'company' | 'opportunity';
       entityId: string;
-      context?: EntityAutomationContext;
+      context?: EntityAutomationContext | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error('No workspace');
 
@@ -205,8 +205,8 @@ export function useInstallAutomationTemplate() {
     }: { 
       templateId: string;
       entityType: 'lead' | 'contact' | 'company' | 'opportunity';
-      entityId?: string;
-      customConfig?: Record<string, unknown>;
+      entityId?: string | undefined;
+      customConfig?: Record<string, unknown> | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error('No workspace');
 
@@ -260,7 +260,7 @@ export function useInstallAutomationTemplate() {
               action_type: a.action_type as any,
               config: a.config as Json,
               position: idx
-            }))
+            })) as never
           );
         if (actError) throw actError;
       }
@@ -308,15 +308,15 @@ export function useQuickAutomationAction() {
           name: `Follow-up para ${entityType}`,
           trigger: `${entityType}_updated`,
           actions: [{ action_type: 'create_task', config: { 
-            title: config.title || 'Follow-up', 
-            due_hours: config.hours || 24 
+            title: config["title"] || 'Follow-up', 
+            due_hours: config["hours"] || 24 
           }}]
         },
         reminder: {
           name: `Lembrete para ${entityType}`,
           trigger: `${entityType}_updated`,
           actions: [{ action_type: 'notify', config: { 
-            message: config.message || 'Lembrete configurado' 
+            message: config["message"] || 'Lembrete configurado' 
           }}]
         },
         notify: {
@@ -327,7 +327,7 @@ export function useQuickAutomationAction() {
         tag: {
           name: `Tag automática para ${entityType}`,
           trigger: `${entityType}_updated`,
-          actions: [{ action_type: 'add_tag', config: { tag: config.tag } }]
+          actions: [{ action_type: 'add_tag', config: { tag: config["tag"] } }]
         },
         assign: {
           name: `Atribuição automática para ${entityType}`,

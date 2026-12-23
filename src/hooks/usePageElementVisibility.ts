@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { ROUTE_MANIFEST } from "@/config/routeManifest";
 import { resolveElementVisibility, type MenuVisibility } from "@/config/menuOverrides";
 import type { PageElementKind } from "@/config/pageElements";
@@ -11,8 +11,8 @@ export function resolveRouteKeyFromPath(pathname: string): string | null {
   let best: { key: string; len: number } | null = null;
   for (const r of ROUTE_MANIFEST) {
     const href = r.href.split("?")[0];
-    if (base === href || base.startsWith(`${href}/`)) {
-      if (!best || href.length > best.len) best = { key: r.key, len: href.length };
+    if (base === href || base!.startsWith(`${href}/`)) {
+      if (!best || href!.length > best.len) best = { key: r.key, len: href!.length };
     }
   }
   return best?.key ?? null;

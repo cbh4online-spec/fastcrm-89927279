@@ -27,7 +27,7 @@ describe("empresa do cliente nos modelos da Caixa de Entrada", () => {
 
   it("sem empresa do cliente, {{company_name}} fica em falta e o workspace nunca a substitui", () => {
     const vars = varsFor({ contact: { id: "c1", name: "Ana Costa", company: "  ", linked_company: null } });
-    expect(vars.company_name).toBeUndefined();
+    expect(vars["company_name"]).toBeUndefined();
     expect(renderDynamicTemplate(body, vars)).toBe("Olá Ana, da . Cumprimentos, Testes Meta / Testes Meta.");
     expect(listEmptyVariables(body, vars)).toEqual(["company_name"]);
   });
@@ -59,6 +59,6 @@ describe("empresa do cliente nos modelos da Caixa de Entrada", () => {
       user,
       workspace,
     );
-    expect(templateVariablesFromContext(context, { company_name: "TechCorp" }).company_name).toBe("TechCorp");
+    expect(templateVariablesFromContext(context, { company_name: "TechCorp" })["company_name"]).toBe("TechCorp");
   });
 });

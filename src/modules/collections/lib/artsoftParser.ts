@@ -55,7 +55,7 @@ const SKIP_PATTERNS = [
 function ptDateToIso(s: string): string {
   // DD.MM.YYYY → YYYY-MM-DD
   const [d, m, y] = s.split(".");
-  return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+  return `${y}-${m!.padStart(2, "0")}-${d!.padStart(2, "0")}`;
 }
 
 function ptNumberToFloat(s: string): number {
@@ -100,15 +100,15 @@ function splitDocTypeAndNumbers(chunk: string): { doc_type: string; doc_no: stri
   let doc_third_no: string | null = null;
   let typeEnd = tokens.length;
 
-  const lastLooksThird = /[A-Za-z]/.test(last) || last.includes("/");
-  const lastIsDocNo = /^\d+$/.test(last);
+  const lastLooksThird = /[A-Za-z]/.test(last!) || last!.includes("/");
+  const lastIsDocNo = /^\d+$/.test(last!);
 
-  if (lastLooksThird && /^-?\d+$/.test(prev)) {
-    doc_third_no = last;
-    doc_no = prev;
+  if (lastLooksThird && /^-?\d+$/.test(prev!)) {
+    doc_third_no = last!;
+    doc_no = prev!;
     typeEnd = tokens.length - 2;
   } else if (lastIsDocNo) {
-    doc_no = last;
+    doc_no = last!;
     typeEnd = tokens.length - 1;
   } else {
     // Fallback — push everything into doc_type
@@ -123,7 +123,7 @@ function extractOverdueDays(restOfLine: string): number | null {
   // The "Atraso" (overdue days) is typically the last integer on the line.
   const intMatches = restOfLine.match(/\b\d{1,5}\b(?!\S)/g);
   if (!intMatches || intMatches.length === 0) return null;
-  const v = Number.parseInt(intMatches[intMatches.length - 1], 10);
+  const v = Number.parseInt(intMatches[intMatches.length - 1]!, 10);
   return Number.isFinite(v) ? v : null;
 }
 
@@ -137,25 +137,25 @@ export function parseArtsoftStatement(text: string): ArtsoftParseResult {
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i];
     if (!reference_date) {
-      const m = raw.match(REFERENCE_DATE_RE);
-      if (m) reference_date = ptDateToIso(m[1]);
+      const m = raw!.match(REFERENCE_DATE_RE);
+      if (m) reference_date = ptDateToIso(m[1]!);
     }
-    if (isSkippable(raw)) continue;
+    if (isSkippable(raw!)) continue;
 
     // Client header
-    const headerMatch = raw.match(CLIENT_HEADER_RE);
+    const headerMatch = raw!.match(CLIENT_HEADER_RE);
     if (headerMatch) {
       // Heuristic: client header usually has "> " somewhere OR text doesn't start with a doc-pattern.
       const rest = headerMatch[2];
-      const looksLikeDocLine = DOC_LINE_RE.test(raw);
+      const looksLikeDocLine = DOC_LINE_RE.test(raw!);
       if (!looksLikeDocLine) {
-        const parts = rest.split(/\s*>\s*/);
+        const parts = rest!.split(/\s*>\s*/);
         const name = (parts.shift() || "").trim();
         const isInactive = /^INATIVO\b/i.test(name);
         const cleanName = name.replace(/^INATIVO\s*-\s*/i, "").trim();
         const address = parts.length ? parts.join(", ").trim() : null;
         current = {
-          client_number: headerMatch[1],
+          client_number: headerMatch[1]!,
           name: cleanName,
           address: address || null,
           email: null,
@@ -163,36 +163,36 @@ export function parseArtsoftStatement(text: string): ArtsoftParseResult {
           docs: [],
           total_due: 0,
         };
-        clients.push(current);
+        clients.push(current!);
         continue;
       }
     }
 
     // Email line for current client
-    const emailMatch = raw.match(EMAIL_LINE_RE);
+    const emailMatch = raw!.match(EMAIL_LINE_RE);
     if (emailMatch && current) {
-      current.email = emailMatch[1].trim().toLowerCase();
+      current.email = emailMatch[1]!.trim().toLowerCase();
       continue;
     }
 
     // Doc line
-    const docMatch = raw.match(DOC_LINE_RE);
+    const docMatch = raw!.match(DOC_LINE_RE);
     if (docMatch && current) {
       const [, , , docTypeChunk, docDate, dueDate, totalStr, balanceStr] = docMatch;
-      const { doc_type, doc_no, doc_third_no } = splitDocTypeAndNumbers(docTypeChunk);
-      const total = ptNumberToFloat(totalStr);
-      const balance = ptNumberToFloat(balanceStr);
-      const overdue = extractOverdueDays(raw.slice(docMatch.index! + docMatch[0].indexOf(balanceStr) + balanceStr.length));
+      const { doc_type, doc_no, doc_third_no } = splitDocTypeAndNumbers(docTypeChunk!);
+      const total = ptNumberToFloat(totalStr!);
+      const balance = ptNumberToFloat(balanceStr!);
+      const overdue = extractOverdueDays(raw!.slice(docMatch.index! + docMatch[0].indexOf(balanceStr!) + balanceStr!.length));
       if (!doc_no) {
-        warnings.push(`Linha ${i + 1}: documento sem número detectado — "${raw.trim().slice(0, 80)}"`);
+        warnings.push(`Linha ${i + 1}: documento sem número detectado — "${raw!.trim().slice(0, 80)}"`);
         continue;
       }
       current.docs.push({
         doc_type,
         doc_no,
         doc_third_no,
-        doc_date: ptDateToIso(docDate),
-        due_date: ptDateToIso(dueDate),
+        doc_date: ptDateToIso(docDate!),
+        due_date: ptDateToIso(dueDate!),
         total,
         balance,
         overdue_days: overdue,

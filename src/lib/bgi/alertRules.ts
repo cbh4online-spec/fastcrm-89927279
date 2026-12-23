@@ -53,14 +53,14 @@ export function evaluateAlerts({ current, previous, indicators, objectives, thre
     }
   }
 
-  const ob = num(current.sum_open_balance); const obp = num(previous.sum_open_balance);
+  const ob = num(current["sum_open_balance"]); const obp = num(previous["sum_open_balance"]);
   if (ob !== null && obp !== null && ob > obp && obp > 0) {
     out.push({ key: "open_balance_up", kind: "open_balance_up", severity: "warning", title: "Saldo em aberto a subir",
       detail: `+${fmtPct(((ob - obp) / obp) * 100)} face ao período anterior.`, targetId: `kpi-${indicators.find((i) => i.formula === "sum_open_balance")?.id ?? ""}` });
   }
 
   const billing = objectives.find((o) => o.formula === "sum_invoiced_net");
-  const wp = num(current.weighted_pipeline); const inv = num(current.sum_invoiced_net);
+  const wp = num(current["weighted_pipeline"]); const inv = num(current["sum_invoiced_net"]);
   if (billing && wp !== null && inv !== null) {
     const remaining = billing.target - inv;
     if (remaining > 0 && wp < remaining) {

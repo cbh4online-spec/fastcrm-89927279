@@ -26,8 +26,8 @@ import { cn } from "@/lib/utils";
 
 interface IndustryKPICardsProps {
   industryType: IndustryType;
-  kpis?: IndustrySpecificKPIs;
-  isLoading?: boolean;
+  kpis?: IndustrySpecificKPIs | undefined;
+  isLoading?: boolean | undefined;
 }
 
 const industryConfig: Record<IndustryType, { 

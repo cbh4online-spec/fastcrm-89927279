@@ -9,23 +9,23 @@ export interface MeetingAIAnalysis {
   objections_detected: Array<{
     text: string;
     severity: 'low' | 'medium' | 'high';
-    timestamp_ms?: number;
-    speaker?: string;
+    timestamp_ms?: number | undefined;
+    speaker?: string | undefined;
   }>;
   buying_signals: Array<{
     signal: string;
     strength: 'weak' | 'moderate' | 'strong';
-    timestamp_ms?: number;
+    timestamp_ms?: number | undefined;
   }>;
   competitor_mentions: Array<{
     name: string;
     context: string;
-    sentiment?: 'positive' | 'neutral' | 'negative';
+    sentiment?: 'positive' | 'neutral' | 'negative' | undefined;
   }>;
   follow_up_suggestions: Array<{
     action: string;
     priority: 'low' | 'medium' | 'high';
-    deadline_days?: number;
+    deadline_days?: number | undefined;
   }>;
   talk_ratio: Record<string, number>;
   engagement_score: number | null;

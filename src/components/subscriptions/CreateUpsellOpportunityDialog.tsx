@@ -51,8 +51,8 @@ interface CreateUpsellOpportunityDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   subscription: Subscription;
-  originalOpportunityId?: string;
-  onSuccess?: (opportunityId: string) => void;
+  originalOpportunityId?: string | undefined;
+  onSuccess?: ((opportunityId: string) => void) | undefined;
 }
 
 export function CreateUpsellOpportunityDialog({
@@ -68,7 +68,7 @@ export function CreateUpsellOpportunityDialog({
   const { workspaceClient } = useWorkspaceInstance();
 
   // Get first stage as default
-  const defaultStageId = stages.length > 0 ? stages[0].id : "";
+  const defaultStageId = stages.length > 0 ? stages[0]!.id : "";
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -84,7 +84,7 @@ export function CreateUpsellOpportunityDialog({
 
   // Update stage_id when stages load
   if (stages.length > 0 && !form.getValues("stage_id")) {
-    form.setValue("stage_id", stages[0].id);
+    form.setValue("stage_id", stages[0]!.id);
   }
 
   const onSubmit = async (values: FormValues) => {

@@ -11,40 +11,40 @@ export interface EnrichmentField {
 
 export interface EnrichmentResult {
   // Basic fields
-  industry?: EnrichmentField;
-  size?: EnrichmentField;
-  phone?: EnrichmentField;
-  email?: EnrichmentField;
-  address?: EnrichmentField;
-  description?: EnrichmentField;
-  website?: EnrichmentField;
+  industry?: EnrichmentField | undefined;
+  size?: EnrichmentField | undefined;
+  phone?: EnrichmentField | undefined;
+  email?: EnrichmentField | undefined;
+  address?: EnrichmentField | undefined;
+  description?: EnrichmentField | undefined;
+  website?: EnrichmentField | undefined;
   socialLinks?: {
-    linkedin?: string;
-    instagram?: string;
-    facebook?: string;
-    twitter?: string;
-    youtube?: string;
-    tiktok?: string;
-    pinterest?: string;
-    whatsapp?: string;
-  };
+    linkedin?: string | undefined;
+    instagram?: string | undefined;
+    facebook?: string | undefined;
+    twitter?: string | undefined;
+    youtube?: string | undefined;
+    tiktok?: string | undefined;
+    pinterest?: string | undefined;
+    whatsapp?: string | undefined;
+  } | undefined;
   // Rich context fields for company analysis
-  about_us?: EnrichmentField;
-  services?: EnrichmentField;
-  products?: EnrichmentField;
-  clients?: EnrichmentField;
-  team_info?: EnrichmentField;
-  mission_values?: EnrichmentField;
-  differentiators?: EnrichmentField;
-  certifications?: EnrichmentField;
-  target_market?: EnrichmentField;
-  year_founded?: EnrichmentField;
+  about_us?: EnrichmentField | undefined;
+  services?: EnrichmentField | undefined;
+  products?: EnrichmentField | undefined;
+  clients?: EnrichmentField | undefined;
+  team_info?: EnrichmentField | undefined;
+  mission_values?: EnrichmentField | undefined;
+  differentiators?: EnrichmentField | undefined;
+  certifications?: EnrichmentField | undefined;
+  target_market?: EnrichmentField | undefined;
+  year_founded?: EnrichmentField | undefined;
 }
 
 export interface EnrichCompanyInput {
-  website?: string;
-  email?: string;
-  companyName?: string;
+  website?: string | undefined;
+  email?: string | undefined;
+  companyName?: string | undefined;
 }
 
 export function useCompanyEnrichment() {

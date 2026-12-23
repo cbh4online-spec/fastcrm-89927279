@@ -208,7 +208,7 @@ export function validateEmailContent(
 
 export interface ListHygieneCheck {
   allowed: boolean;
-  reason?: string;
+  reason?: string | undefined;
 }
 
 /**

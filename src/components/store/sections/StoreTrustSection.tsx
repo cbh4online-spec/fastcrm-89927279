@@ -1,5 +1,5 @@
 import { Shield, Truck, HeadphonesIcon, CreditCard } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 import { businessDaysLabel } from "@/lib/store/sellerInfo";
@@ -44,7 +44,7 @@ export function StoreTrustSection() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {trustPoints.map((point) => (
             <div key={point.title} className="flex items-start gap-3">
-              <div className="flex-shrink-0 h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <div className="shrink-0 h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <point.icon className="h-5 w-5 text-primary" />
               </div>
               <div>

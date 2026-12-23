@@ -13,9 +13,9 @@ export interface TranslationResult {
 export interface TranslateParams {
   text: string;
   targetLanguage: TranslationLanguage;
-  makeNatural?: boolean;
-  preserveVariables?: boolean;
-  preserveHtml?: boolean;
+  makeNatural?: boolean | undefined;
+  preserveVariables?: boolean | undefined;
+  preserveHtml?: boolean | undefined;
 }
 
 export const LANGUAGE_OPTIONS: { value: TranslationLanguage; label: string; flag: string }[] = [

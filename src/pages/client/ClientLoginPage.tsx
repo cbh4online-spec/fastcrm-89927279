@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "@/lib/router-compat";
 import { useClientAuth } from "@/hooks/client-portal/useClientAuth";
 import { safePortalNext } from "@/lib/clientPortal/portalUrl";
 import { portalModeFor, portalLandingPath } from "@/lib/clientPortal/portalMode";
@@ -44,8 +44,8 @@ export default function ClientLoginPage() {
         .maybeSingle();
       
       if (data) {
-        setWorkspaceId(data.id);
-        localStorage.setItem("client_workspace_id", data.id);
+        setWorkspaceId(data.id!);
+        localStorage.setItem("client_workspace_id", data.id!);
       } else {
         setWorkspaceNotFound(true);
       }
@@ -71,7 +71,8 @@ export default function ClientLoginPage() {
       return () => clearTimeout(timer);
     }
     setLoadingTimeout(false);
-  }, [loading]);
+    return undefined;
+}, [loading]);
 
   // Handle navigation when authenticated - simplified logic
   useEffect(() => {
@@ -83,7 +84,7 @@ export default function ClientLoginPage() {
       try {
         const { data: { user: currentUser } } = await supabase.auth.getUser();
         
-        if (currentUser?.user_metadata?.requires_password_change) {
+        if (currentUser?.user_metadata?.["requires_password_change"]) {
           navigate("/client/set-password", { replace: true });
         } else {
           navigate(landingPath, { replace: true });

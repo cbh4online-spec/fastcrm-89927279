@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -57,13 +57,13 @@ interface EntityDetailHeaderProps {
   onGenerateSuggestions: () => void;
   onOpenTemplates: () => void;
   onCreateTask: () => void;
-  isSaving?: boolean;
-  isGeneratingSuggestions?: boolean;
+  isSaving?: boolean | undefined;
+  isGeneratingSuggestions?: boolean | undefined;
   backPath: string;
-  statusBadge?: React.ReactNode;
-  extraBadges?: React.ReactNode;
-  tags?: string[];
-  onTagsChange?: (tags: string[]) => void;
+  statusBadge?: React.ReactNode | undefined;
+  extraBadges?: React.ReactNode | undefined;
+  tags?: string[] | undefined;
+  onTagsChange?: ((tags: string[]) => void) | undefined;
 }
 
 const HEADER_TAG_COLORS: Record<string, string> = {

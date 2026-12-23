@@ -11,10 +11,10 @@ import {
 interface PurchaseCreditsModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  packages?: unknown[];
-  isLoading?: boolean;
-  onPurchase?: (packageId: string) => Promise<string | null>;
-  moduleName?: string;
+  packages?: unknown[] | undefined;
+  isLoading?: boolean | undefined;
+  onPurchase?: ((packageId: string) => Promise<string | null>) | undefined;
+  moduleName?: string | undefined;
 }
 
 /** @deprecated Credit purchase is deprecated. Modules use subscriptions now. */

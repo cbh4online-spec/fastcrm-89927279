@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTasks } from "@/hooks/useTasks";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { MoreHorizontal, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
@@ -12,8 +12,8 @@ import { compareTasksByDayAndPriority } from "@/lib/tasks/taskPriority";
 import { ListSkeleton, EmptyState } from "@/components/design-system";
 
 interface MyTasksWidgetProps {
-  maxItems?: number;
-  isLoading?: boolean;
+  maxItems?: number | undefined;
+  isLoading?: boolean | undefined;
 }
 
 const categoryColors: Record<string, string> = {
@@ -46,7 +46,7 @@ export function MyTasksWidget({ maxItems = 5, isLoading = false }: MyTasksWidget
 
   if (loading) {
     return (
-      <Card className="border shadow-sm">
+      <Card className="border shadow-xs">
         <CardHeader className="pb-3 px-4 pt-4">
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-semibold">Minhas Tarefas</CardTitle>
@@ -64,7 +64,7 @@ export function MyTasksWidget({ maxItems = 5, isLoading = false }: MyTasksWidget
 
   if (myTasks.length === 0) {
     return (
-      <Card className="border shadow-sm">
+      <Card className="border shadow-xs">
         <CardHeader className="pb-3 px-4 pt-4">
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-semibold">Minhas Tarefas</CardTitle>
@@ -86,7 +86,7 @@ export function MyTasksWidget({ maxItems = 5, isLoading = false }: MyTasksWidget
   }
 
   return (
-    <Card className="border shadow-sm">
+    <Card className="border shadow-xs">
       <CardHeader className="pb-3 px-4 pt-4">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-semibold">Minhas Tarefas</CardTitle>
@@ -98,7 +98,7 @@ export function MyTasksWidget({ maxItems = 5, isLoading = false }: MyTasksWidget
       <CardContent className="px-4 pb-4 space-y-2">
         {myTasks.map((task: any) => {
           const category = getCategoryFromTitle(task.title);
-          const categoryColor = categoryColors[category] || categoryColors.general;
+          const categoryColor = categoryColors[category] || categoryColors["general"];
           const isCompleted = task.status === "done";
           const dueDate = task.due_at ? new Date(task.due_at) : null;
 

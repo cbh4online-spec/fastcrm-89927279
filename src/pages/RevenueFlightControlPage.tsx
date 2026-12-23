@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   TrendingUp, TrendingDown, Target, AlertTriangle, Zap,
   RefreshCw, ArrowRight, Shield, Flame, Activity, BarChart3,
@@ -118,7 +118,7 @@ function RFCMainPage() {
             )}
             <RFCExport
               snapshot={latest}
-              target={target}
+              target={target as never}
               topDeals={topDeals}
               riskSignals={riskSignals || []}
               recommendations={topRecs}

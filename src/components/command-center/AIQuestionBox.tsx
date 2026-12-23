@@ -5,7 +5,7 @@ import { useAskFastCRM, AskResultAction, AskResultItem } from "@/hooks/useAskFas
 import { useSlashCommands, SlashCommand, SlashCommandResult } from "@/hooks/useSlashCommands";
 import { useConversationMemory } from "@/hooks/useConversationMemory";
 import { AnimatePresence, motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { detectIntent, getConversationalResponse } from "@/lib/conversationalIntent";
@@ -28,11 +28,11 @@ interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
-  suggestions?: string[];
+  suggestions?: string[] | undefined;
   timestamp: Date;
-  type?: 'brief' | 'text';
-  actions?: AskResultAction[];
-  items?: AskResultItem[];
+  type?: 'brief' | 'text' | undefined;
+  actions?: AskResultAction[] | undefined;
+  items?: AskResultItem[] | undefined;
 }
 
 /**
@@ -92,7 +92,7 @@ export function AIQuestionBox() {
   const { executeCommand } = useSlashCommands();
   const { restored, restoredMessages, restoredContext, persist, startNewConversation } = useConversationMemory();
 
-  const userName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || '';
+  const userName = user?.user_metadata?.["full_name"] || user?.email?.split('@')[0] || '';
 
   // Restore conversation from DB on mount
   const restoredRef = useRef(false);
@@ -117,7 +117,7 @@ export function AIQuestionBox() {
   }, [messages]);
 
   // Persist messages to DB on change (debounced)
-  const persistTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const persistTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
     if (messages.length === 0) return;
     clearTimeout(persistTimerRef.current);
@@ -130,9 +130,9 @@ export function AIQuestionBox() {
   // Auto-open drawer once when conversation has > 2 exchanges (4 messages)
   const autoOpenedRef = useRef(false);
   const conversationContextRef = useRef<{
-    last_question?: string;
-    last_dataset?: { intent: string; object_type: string; items_count: number; metric?: any };
-    last_analysis?: string;
+    last_question?: string | undefined;
+    last_dataset?: { intent: string; object_type: string; items_count: number; metric?: any } | undefined;
+    last_analysis?: string | undefined;
   }>({});
 
   useEffect(() => {
@@ -404,8 +404,8 @@ export function AIQuestionBox() {
                     <button
                       key={action.id}
                       onClick={() => {
-                        if (action.type === 'navigate' && action.payload?.link) {
-                          navigate(action.payload.link);
+                        if (action.type === 'navigate' && action.payload?.["link"]) {
+                          navigate(action.payload["link"]);
                         } else {
                           executeAction(action);
                         }
@@ -476,7 +476,7 @@ export function AIQuestionBox() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="rounded-2xl border border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden"
+              className="rounded-2xl border border-border/50 bg-card/80 backdrop-blur-xs overflow-hidden"
             >
               <div className="max-h-[240px] overflow-hidden">
                 {chatThread}

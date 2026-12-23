@@ -53,19 +53,35 @@ export async function resolveMymiaTarget(
   }
 
   // 2) Lead ligada ou existente (incluindo arquivadas) por email/telefone.
-  let lead: { id: string; archived_at: string | null; status: string | null } | null = null;
+  let lead: { id: string; archived_at: string | null; status: string | null; merged_into_lead_id?: string | null } | null = null;
   if (linkedLeadId) {
-    const { data, error } = await admin.from("leads").select("id, archived_at, status")
+    const { data, error } = await admin.from("leads").select("id, archived_at, status, merged_into_lead_id")
       .eq("id", linkedLeadId).maybeSingle();
     if (error) return { action: "skip", reason: "erro_verificacao" };
     lead = data;
   }
   if (!lead && filter) {
-    const { data, error } = await admin.from("leads").select("id, archived_at, status")
+    // Leads ativas primeiro, para uma lead arquivada não esconder a ativa com os mesmos dados.
+    const { data, error } = await admin.from("leads").select("id, archived_at, status, merged_into_lead_id")
       .eq("workspace_id", workspaceId).or(filter)
+      .order("archived_at", { ascending: true, nullsFirst: true })
       .order("created_at", { ascending: true }).limit(1).maybeSingle();
     if (error) return { action: "skip", reason: "erro_verificacao" };
     lead = data;
+  }
+  // Lead arquivada por fusão de duplicados: as atualizações vão para a principal.
+  if (lead?.archived_at && lead.merged_into_lead_id) {
+    const { data, error } = await admin.from("leads").select("id, archived_at, status, merged_into_lead_id")
+      .eq("id", lead.merged_into_lead_id).maybeSingle();
+    if (error) return { action: "skip", reason: "erro_verificacao" };
+    if (data) lead = data;
+  }
+  // Telefone gravado noutro formato (espaços, sem indicativo): procura normalizada.
+  if (!lead && (email || phone)) {
+    const { data, error } = await admin.rpc("lead_find_existing", { p_workspace: workspaceId, p_email: email, p_phone: phone });
+    if (error) return { action: "skip", reason: "erro_verificacao" };
+    const row = Array.isArray(data) ? data[0] : data;
+    if (row?.id) return { action: "update", leadId: row.id };
   }
   if (lead) {
     if (lead.archived_at) return { action: "skip", reason: "lead_convertida_ou_arquivada", leadId: lead.id };

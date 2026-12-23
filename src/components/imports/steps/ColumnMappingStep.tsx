@@ -289,8 +289,8 @@ export function ColumnMappingStep({
         const newTransformations = [...mapping.transformations];
         newTransformations[transformationIndex] = {
           ...newTransformations[transformationIndex],
-          enabled: !newTransformations[transformationIndex].enabled,
-        };
+          enabled: !newTransformations[transformationIndex]!.enabled,
+        } as never;
         return { ...mapping, transformations: newTransformations };
       }
       return mapping;

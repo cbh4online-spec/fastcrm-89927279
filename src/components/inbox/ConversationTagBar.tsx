@@ -45,7 +45,7 @@ export function ConversationTagBar({ conversationId, serverTags }: ConversationT
 
   return (
     <div className="flex items-center gap-2 border-b border-border bg-card px-3 py-1.5">
-      <TagIcon className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+      <TagIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
       <InlineHeaderTags tags={tags} onTagsChange={handleChange} />
     </div>
   );

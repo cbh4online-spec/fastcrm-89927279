@@ -63,19 +63,19 @@ const MAX_UPSELL_MULTIPLE = 3;
 /** Factos reais de um produto, lidos da base de dados. Nada é inferido. */
 export interface RelationProductFacts {
   id: string;
-  name?: string | null;
-  brand?: string | null;
-  category?: string | null;
-  subcategory?: string | null;
-  productType?: string | null;
-  price?: number | null;
-  status?: string | null;
-  stockStatus?: string | null;
-  trackStock?: boolean | null;
-  stockQuantity?: number | null;
-  storePublished?: boolean | null;
+  name?: string | null | undefined;
+  brand?: string | null | undefined;
+  category?: string | null | undefined;
+  subcategory?: string | null | undefined;
+  productType?: string | null | undefined;
+  price?: number | null | undefined;
+  status?: string | null | undefined;
+  stockStatus?: string | null | undefined;
+  trackStock?: boolean | null | undefined;
+  stockQuantity?: number | null | undefined;
+  storePublished?: boolean | null | undefined;
   /** Especificações + contexto AI Commerce concatenados (palavras-chave, casos de uso...). */
-  context?: string | null;
+  context?: string | null | undefined;
 }
 
 export function normalizeText(value?: string | null): string {
@@ -150,7 +150,7 @@ export function classifyRelationIntent(
 /** Uma relação está disponível para venda? (estado real, nunca assumido) */
 export function isRelationAvailable(
   facts: RelationProductFacts,
-  opts: { requireStorePublished?: boolean } = {},
+  opts: { requireStorePublished?: boolean | undefined } = {},
 ): boolean {
   if (facts.status && facts.status !== "active") return false;
   if (opts.requireStorePublished && facts.storePublished === false) return false;
@@ -167,7 +167,7 @@ export interface GroundingResult {
   /** Sinais reais encontrados nos dados (para mostrar ao utilizador). */
   signals: string[];
   /** Motivo da rejeição, quando não passa. */
-  rejection?: string;
+  rejection?: string | undefined;
 }
 
 /**
@@ -180,7 +180,7 @@ export function checkRelationGrounding(input: {
   target: RelationProductFacts;
   relationType: RelationType;
   /** Nº de vezes que os dois produtos foram faturados juntos (dados reais). */
-  cooccurrenceCount?: number | null;
+  cooccurrenceCount?: number | null | undefined;
 }): GroundingResult {
   const { source, target, relationType } = input;
   const cooccurrence = typeof input.cooccurrenceCount === "number" ? input.cooccurrenceCount : 0;
@@ -301,7 +301,7 @@ export interface RankedRelationOffers<T> {
  */
 export function rankRelationOffers<T>(
   offers: RelationOffer<T>[],
-  options: { sourcePrice?: number | null; sourceAvailable: boolean; limit?: number },
+  options: { sourcePrice?: number | null | undefined; sourceAvailable: boolean; limit?: number | undefined },
 ): RankedRelationOffers<T> {
   const limit = options.limit ?? 4;
   const sourcePrice =

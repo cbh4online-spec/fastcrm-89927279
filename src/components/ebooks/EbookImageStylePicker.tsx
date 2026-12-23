@@ -19,8 +19,8 @@ interface Props {
   onChange: (id: string) => void;
   keywords: string[];
   onKeywordsChange: (keywords: string[]) => void;
-  imageLayout?: ImageLayoutConfig;
-  onImageLayoutChange?: (config: ImageLayoutConfig) => void;
+  imageLayout?: ImageLayoutConfig | undefined;
+  onImageLayoutChange?: ((config: ImageLayoutConfig) => void) | undefined;
 }
 
 export function EbookImageStylePicker({ value, onChange, keywords, onKeywordsChange, imageLayout, onImageLayoutChange }: Props) {

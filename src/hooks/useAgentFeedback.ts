@@ -8,8 +8,8 @@ import type { FeedbackType } from "@/types/aiAgents";
 interface SubmitFeedbackParams {
   executionId: string;
   feedbackType: FeedbackType;
-  feedbackNotes?: string;
-  outcome?: string;
+  feedbackNotes?: string | undefined;
+  outcome?: string | undefined;
 }
 
 /**

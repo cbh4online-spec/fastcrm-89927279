@@ -6,7 +6,7 @@ export type JourneySegmentKey =
 
 export interface JourneySegmentInput {
   currentState: string;
-  isActivationCandidate?: boolean;
+  isActivationCandidate?: boolean | undefined;
   activationPriority: number;
   activationScore: number;
   daysSinceLastActivity: number;

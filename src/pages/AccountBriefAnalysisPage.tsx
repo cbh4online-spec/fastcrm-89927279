@@ -61,7 +61,7 @@ export default function AccountBriefAnalysisPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
+            <div className="rounded-xl border bg-card shadow-xs overflow-hidden">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-muted/30">
@@ -76,14 +76,14 @@ export default function AccountBriefAnalysisPage() {
                 </thead>
                 <tbody>
                   {filtered.map((run: any) => {
-                    const s = RUN_STATUS[run.status] || RUN_STATUS.queued;
+                    const s = RUN_STATUS[run.status] || RUN_STATUS["queued"];
                     return (
                       <tr key={run.id} className="border-b last:border-0 hover:bg-muted/30">
                         <td className="px-4 py-3">
                           {run.created_at ? format(new Date(run.created_at), "dd/MM/yyyy HH:mm") : "—"}
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <Badge className={cn("text-xs", s.color)}>{s.label}</Badge>
+                          <Badge className={cn("text-xs", s!.color)}>{s!.label}</Badge>
                         </td>
                         <td className="px-4 py-3 text-center hidden md:table-cell">{run.pages_discovered ?? 0}</td>
                         <td className="px-4 py-3 text-center hidden md:table-cell">{run.pages_processed ?? 0}</td>

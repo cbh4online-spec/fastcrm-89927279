@@ -22,7 +22,8 @@ export interface SitemapProduct {
 
 export interface SitemapEntry {
   loc: string;
-  lastmod: string;
+  /** Só de uma data real da página; ausente = sem <lastmod> (nunca a data de geração). */
+  lastmod: string | null;
   changefreq: string;
   priority: string;
 }
@@ -43,17 +44,16 @@ export function isIndexableProduct(p: SitemapProduct): boolean {
   return hasDescription && hasImage;
 }
 
-function day(value: string | null | undefined, fallback: string): string {
-  if (!value) return fallback;
+function day(value: string | null | undefined): string | null {
+  if (!value) return null;
   const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? fallback : d.toISOString().slice(0, 10);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
 }
 
 export function buildStoreSitemapEntries(
   stores: SitemapStore[],
   products: SitemapProduct[],
   platformBaseUrl: string,
-  today = new Date().toISOString().slice(0, 10),
 ): SitemapEntry[] {
   const byWorkspace = new Map<string, SitemapProduct[]>();
   for (const p of products) {
@@ -70,12 +70,12 @@ export function buildStoreSitemapEntries(
     if (!slug || list.length === 0) continue;
     const base = `${storeBaseUrl(store, platformBaseUrl)}/store/${encodeURIComponent(slug)}`;
     const latest = list.reduce((acc, p) => (p.updated_at && p.updated_at > acc ? p.updated_at : acc), store.updated_at || "");
-    entries.push({ loc: base, lastmod: day(latest, today), changefreq: "daily", priority: "0.8" });
+    entries.push({ loc: base, lastmod: day(latest), changefreq: "daily", priority: "0.8" });
     for (const p of list) {
       const productSlug = (p.store_slug || "").trim() || p.id;
       entries.push({
         loc: `${base}/product/${encodeURIComponent(productSlug)}`,
-        lastmod: day(p.updated_at, today),
+        lastmod: day(p.updated_at),
         changefreq: "weekly",
         priority: "0.7",
       });

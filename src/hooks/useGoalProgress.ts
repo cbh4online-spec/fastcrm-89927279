@@ -19,8 +19,8 @@ export interface GoalProgress {
 const GOAL_TYPE_CONFIG: Record<string, {
   table: string;
   mode: "count" | "sum";
-  sumField?: string;
-  filter?: Record<string, string>;
+  sumField?: string | undefined;
+  filter?: Record<string, string> | undefined;
   icon: string;
   label: string;
   unit: string;

@@ -52,7 +52,7 @@ export function ClientUserStats() {
       
       // Installment stats
       const installmentRequests = orders?.filter(o => o.installment_requested).length || 0;
-      const approvedOrders = orders?.filter(o => ["approved", "in_preparation", "invoiced"].includes(o.status)).length || 0;
+      const approvedOrders = orders?.filter(o => ["approved", "in_preparation", "invoiced"].includes(o.status!)).length || 0;
 
       // Get all-time totals
       const { data: allOrders, error: allOrdersError } = await supabase

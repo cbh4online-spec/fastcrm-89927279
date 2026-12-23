@@ -178,7 +178,7 @@ export default function C2CBuyerArea() {
                     return (
                       <div key={order.id} className="border rounded-lg p-3 flex items-center gap-3">
                         {photos?.[0] && (
-                          <img src={photos[0]} alt="" className="w-12 h-12 rounded object-cover" />
+                          <img src={photos[0]} alt="" className="w-12 h-12 rounded-xs object-cover" />
                         )}
                         <div className="flex-1 min-w-0">
                           <p className="font-medium text-sm truncate">{order.c2c_listings?.title || "Artigo"}</p>
@@ -230,11 +230,11 @@ export default function C2CBuyerArea() {
                 </div>
               ) : (
                 <div>
-                  {shippingAddr.address ? (
+                  {shippingAddr["address"] ? (
                     <div className="text-sm space-y-1">
-                      <p>{shippingAddr.address}</p>
-                      <p>{shippingAddr.postalCode} {shippingAddr.city}</p>
-                      <p>{shippingAddr.country || "PT"}</p>
+                      <p>{shippingAddr["address"]}</p>
+                      <p>{shippingAddr["postalCode"]} {shippingAddr["city"]}</p>
+                      <p>{shippingAddr["country"] || "PT"}</p>
                     </div>
                   ) : (
                     <p className="text-sm text-muted-foreground">Nenhuma morada definida</p>
@@ -245,15 +245,15 @@ export default function C2CBuyerArea() {
                     className="mt-3"
                     onClick={() => {
                       setAddress({
-                        address: shippingAddr.address || "",
-                        city: shippingAddr.city || "",
-                        postalCode: shippingAddr.postalCode || "",
-                        country: shippingAddr.country || "PT",
+                        address: shippingAddr["address"] || "",
+                        city: shippingAddr["city"] || "",
+                        postalCode: shippingAddr["postalCode"] || "",
+                        country: shippingAddr["country"] || "PT",
                       });
                       setEditingAddress(true);
                     }}
                   >
-                    {shippingAddr.address ? "Editar" : "Adicionar morada"}
+                    {shippingAddr["address"] ? "Editar" : "Adicionar morada"}
                   </Button>
                 </div>
               )}

@@ -12,7 +12,7 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  debug?: Record<string, unknown>;
+  debug?: Record<string, unknown> | undefined;
   timestamp: Date;
 }
 
@@ -163,7 +163,7 @@ export function BotTestChat({ bot }: BotTestChatProps) {
                   )}
                 </div>
                 {showDebug && msg.debug && Object.keys(msg.debug).length > 0 && (
-                  <pre className="text-[10px] bg-muted/30 border border-border/30 rounded p-2 max-h-32 overflow-auto text-muted-foreground">
+                  <pre className="text-[10px] bg-muted/30 border border-border/30 rounded-xs p-2 max-h-32 overflow-auto text-muted-foreground">
                     {JSON.stringify(msg.debug, null, 2)}
                   </pre>
                 )}

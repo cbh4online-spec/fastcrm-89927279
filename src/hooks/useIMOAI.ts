@@ -58,9 +58,9 @@ export function useGenerateIMOAnalysis() {
       forceRefresh = false,
       periodDays = 90,
     }: {
-      analysisType?: 'market' | 'growth' | 'both'
-      forceRefresh?: boolean
-      periodDays?: number
+      analysisType?: 'market' | 'growth' | 'both' | undefined
+      forceRefresh?: boolean | undefined
+      periodDays?: number | undefined
     } = {}) => {
       const { data, error } = await supabase.functions.invoke('ai-growth-insights', {
         body: {
@@ -71,7 +71,7 @@ export function useGenerateIMOAnalysis() {
         },
       })
       if (error) throw error
-      return data as { market?: IMOMarketInsight; growth?: IMOGrowthInsight }
+      return data as { market?: IMOMarketInsight | undefined; growth?: IMOGrowthInsight | undefined }
     },
     onSuccess: (_, vars) => {
       const type = vars?.analysisType ?? 'both'

@@ -55,20 +55,20 @@ export default function AccountBriefNotificationsPage() {
           ) : (
             <div className="space-y-2">
               {notifications.map((n) => {
-                const cfg = TYPE_CONFIG[n.notification_type] || TYPE_CONFIG.operacional;
-                const Icon = cfg.icon;
+                const cfg = TYPE_CONFIG[n.notification_type] || TYPE_CONFIG["operacional"];
+                const Icon = cfg!.icon;
                 return (
-                  <Card key={n.id} className={cn("border-0 shadow-sm transition-all", !n.is_read && "bg-primary/5 shadow-md")}>
+                  <Card key={n.id} className={cn("border-0 shadow-xs transition-all", !n.is_read && "bg-primary/5 shadow-md")}>
                     <CardContent className="py-4 px-5">
                       <div className="flex items-start gap-3">
-                        <div className={cn("mt-0.5 shrink-0", cfg.color)}>
+                        <div className={cn("mt-0.5 shrink-0", cfg!.color)}>
                           <Icon className="w-4 h-4" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <p className={cn("text-sm font-medium", !n.is_read && "font-semibold")}>{n.title}</p>
                             <Badge className={cn("text-[10px]", PRIORITY_BADGE[n.priority])}>{n.priority}</Badge>
-                            <Badge variant="outline" className="text-[10px]">{cfg.label}</Badge>
+                            <Badge variant="outline" className="text-[10px]">{cfg!.label}</Badge>
                           </div>
                           {n.body && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{n.body}</p>}
                           <p className="text-[10px] text-muted-foreground mt-1.5">

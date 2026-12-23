@@ -23,8 +23,8 @@ export interface SnippetInput {
   shortcut: string;
   title: string;
   content: string;
-  description?: string | null;
-  is_personal?: boolean;
+  description?: string | null | undefined;
+  is_personal?: boolean | undefined;
 }
 
 const TABLE = "inbox_snippets" as const;

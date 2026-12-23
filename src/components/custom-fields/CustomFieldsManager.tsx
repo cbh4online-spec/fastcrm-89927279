@@ -58,9 +58,9 @@ interface NativeField {
   id: string;
   name: string;
   type: "text" | "email" | "phone" | "select" | "textarea" | "number" | "date";
-  required?: boolean;
-  placeholder?: string;
-  options?: string[];
+  required?: boolean | undefined;
+  placeholder?: string | undefined;
+  options?: string[] | undefined;
 }
 
 const NATIVE_FIELDS: Record<CustomFieldEntityType, NativeField[]> = {
@@ -262,7 +262,7 @@ export function CustomFieldsManager() {
     // Reorder fields
     const updatedFields = [...fields];
     const [draggedField] = updatedFields.splice(dragIndex, 1);
-    updatedFields.splice(dropIndex, 0, draggedField);
+    updatedFields.splice(dropIndex, 0, draggedField!);
 
     const reorderedFields = updatedFields.map((f, index) => ({
       id: f.id,
@@ -295,7 +295,7 @@ export function CustomFieldsManager() {
     const customFieldsBeforePosition = fields.filter(f => f.position < position);
     if (customFieldsBeforePosition.length > 0) {
       const lastCustomField = customFieldsBeforePosition[customFieldsBeforePosition.length - 1];
-      return `Após "${lastCustomField.name}" (personalizado)`;
+      return `Após "${lastCustomField!.name}" (personalizado)`;
     }
     
     return `Posição ${position + 1}`;

@@ -135,8 +135,8 @@ function WeekdayChart({ data }: { data: { day: number; revenue: number }[] }) {
             if (!active || !payload?.length) return null;
             return (
               <div className="bg-popover border rounded-lg p-3 shadow-lg text-sm">
-                <p className="font-medium">{payload[0].payload.name}</p>
-                <p className="text-primary font-semibold">€{(payload[0].value as number)?.toFixed(2)}</p>
+                <p className="font-medium">{payload[0]!.payload.name}</p>
+                <p className="text-primary font-semibold">€{(payload[0]!.value as number)?.toFixed(2)}</p>
               </div>
             );
           }}

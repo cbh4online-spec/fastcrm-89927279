@@ -284,7 +284,7 @@ export default function MemoryCenterPage() {
 
 // ── Sub-components ──
 
-function KPICard({ icon: Icon, label, value, color }: { icon: any; label: string; value: string | number; color?: string }) {
+function KPICard({ icon: Icon, label, value, color }: { icon: any; label: string; value: string | number; color?: string | undefined }) {
   return (
     <Card>
       <CardContent className="py-3 px-4 flex items-center gap-3">

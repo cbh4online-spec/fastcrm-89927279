@@ -16,7 +16,7 @@ import { useProductStats, useProductInvoiceSales } from "@/hooks/useProductStats
 
 interface ProductKPICardsProps {
   productId: string;
-  currency?: string;
+  currency?: string | undefined;
 }
 
 type Period = "30d" | "90d" | "1y";
@@ -98,7 +98,7 @@ export function ProductKPICards({ productId, currency = "EUR" }: ProductKPICards
         {tiles.map((t) => {
           const Icon = t.icon;
           return (
-            <div key={t.label} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <div key={t.label} className="rounded-2xl border border-border bg-card p-4 shadow-xs">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{t.label}</span>
                 <div className="h-7 w-7 rounded-lg bg-muted flex items-center justify-center">

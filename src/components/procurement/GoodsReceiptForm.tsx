@@ -15,7 +15,7 @@ import { toast } from "sonner";
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   onSave: (values: any) => Promise<void>;
 }
 
@@ -37,12 +37,12 @@ export function GoodsReceiptForm({ open, onOpenChange, workspaceId }: Props) {
     );
     if (matchIdx >= 0) {
       const updated = [...receiptItems];
-      updated[matchIdx].quantity_received = Math.min(
-        updated[matchIdx].quantity_received + 1,
-        updated[matchIdx].max
+      updated[matchIdx]!.quantity_received = Math.min(
+        updated[matchIdx]!.quantity_received + 1,
+        updated[matchIdx]!.max
       );
       setReceiptItems(updated);
-      toast.success(`+1 ${updated[matchIdx].description}`);
+      toast.success(`+1 ${updated[matchIdx]!.description}`);
     } else {
       toast.warning(`Código ${barcode} não encontrado nos items desta PO`);
     }
@@ -120,7 +120,7 @@ export function GoodsReceiptForm({ open, onOpenChange, workspaceId }: Props) {
                     value={item.quantity_received}
                     onChange={(e) => {
                       const updated = [...receiptItems];
-                      updated[i].quantity_received = Math.min(Number(e.target.value), item.max);
+                      updated[i]!.quantity_received = Math.min(Number(e.target.value), item.max);
                       setReceiptItems(updated);
                     }}
                   />

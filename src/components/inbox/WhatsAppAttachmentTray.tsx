@@ -9,13 +9,13 @@ const formatSize = (bytes: number) =>
 
 function Thumb({ item }: { item: PendingAttachment }) {
   if (item.kind === "image" && item.previewUrl) {
-    return <img src={item.previewUrl} alt="" className="h-10 w-10 rounded object-cover shrink-0" />;
+    return <img src={item.previewUrl} alt="" className="h-10 w-10 rounded-xs object-cover shrink-0" />;
   }
   if (item.kind === "video" && item.previewUrl) {
-    return <video src={item.previewUrl} muted preload="metadata" className="h-10 w-10 rounded object-cover shrink-0 bg-muted" />;
+    return <video src={item.previewUrl} muted preload="metadata" className="h-10 w-10 rounded-xs object-cover shrink-0 bg-muted" />;
   }
   return (
-    <div className="h-10 w-10 rounded bg-muted flex items-center justify-center shrink-0">
+    <div className="h-10 w-10 rounded-xs bg-muted flex items-center justify-center shrink-0">
       <FileText className="h-5 w-5 text-muted-foreground" />
     </div>
   );

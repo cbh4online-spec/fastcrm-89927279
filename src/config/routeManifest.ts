@@ -85,22 +85,22 @@ export interface RouteEntry {
   icon: LucideIcon;
   group: NavGroup;
   /** If true, only exact pathname match counts as active */
-  end?: boolean;
+  end?: boolean | undefined;
   /** Marketplace module slug — item hidden when module not installed */
-  moduleSlug?: string;
+  moduleSlug?: string | undefined;
   /** Permission key from useMenuPermissions */
-  menuKey?: string;
+  menuKey?: string | undefined;
   /** Badge data key */
-  badgeKey?: string;
+  badgeKey?: string | undefined;
   status: "active" | "hidden" | "disabled";
   visibleInSidebar: boolean;
   visibleInSearch: boolean;
   /** Pro / Agency badge */
-  isPro?: boolean;
+  isPro?: boolean | undefined;
   /** Beta badge */
-  isBeta?: boolean;
+  isBeta?: boolean | undefined;
   /** Fallback route when target doesn't exist */
-  fallbackRoute?: string;
+  fallbackRoute?: string | undefined;
 }
 
 // ─── Group Metadata ──────────────────────────────────────────────────────────
@@ -571,7 +571,7 @@ export interface MegaGroupMeta {
   icon: LucideIcon;
   navGroups: NavGroup[];
   /** Descrição curta (UX/Settings) */
-  description?: string;
+  description?: string | undefined;
 }
 
 export const MEGA_GROUPS: MegaGroupMeta[] = [
@@ -637,9 +637,9 @@ export interface TopLevelGroupMeta {
   /** NavGroups agregados neste grupo-topo. */
   navGroups: NavGroup[];
   /** Route keys extra a incluir (não pertencem a `navGroups` mas fazem parte semanticamente). */
-  includeRouteKeys?: string[];
+  includeRouteKeys?: string[] | undefined;
   /** Route keys a excluir (mesmo pertencendo a `navGroups`). */
-  excludeRouteKeys?: string[];
+  excludeRouteKeys?: string[] | undefined;
 }
 
 // Route keys de produtos, actualmente no NavGroup "vendas", que passam para "Produtos".

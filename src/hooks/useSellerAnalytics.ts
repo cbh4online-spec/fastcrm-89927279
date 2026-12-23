@@ -15,8 +15,8 @@ export interface SellerAnalytics {
   soldListings: number;
   activeBoosts: number;
   monthlySales: { month: string; sales: number; revenue: number }[];
-  isSuperAdminView?: boolean;
-  totalSellers?: number;
+  isSuperAdminView?: boolean | undefined;
+  totalSellers?: number | undefined;
 }
 
 export function useSellerAnalytics(workspaceId: string | undefined) {

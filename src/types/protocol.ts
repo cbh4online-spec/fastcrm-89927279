@@ -17,7 +17,7 @@ export interface ProductProtocol {
   created_at: string;
   updated_at: string;
   // Relations
-  products?: ProtocolProduct[];
+  products?: ProtocolProduct[] | undefined;
 }
 
 export interface ProtocolProduct {
@@ -37,40 +37,40 @@ export interface ProtocolProduct {
     base_price: number;
     images: string[] | null;
     stock_status: string;
-  };
+  } | undefined;
 }
 
 export interface CreateProtocolData {
   workspace_id: string;
   name: string;
   code: string;
-  description?: string;
-  short_description?: string;
-  image_url?: string;
-  discount_percentage?: number;
-  category?: string;
-  tags?: string[];
+  description?: string | undefined;
+  short_description?: string | undefined;
+  image_url?: string | undefined;
+  discount_percentage?: number | undefined;
+  category?: string | undefined;
+  tags?: string[] | undefined;
 }
 
 export interface UpdateProtocolData {
-  name?: string;
-  description?: string;
-  short_description?: string;
-  image_url?: string;
-  is_active?: boolean;
-  discount_percentage?: number;
-  category?: string;
-  tags?: string[];
-  position?: number;
+  name?: string | undefined;
+  description?: string | undefined;
+  short_description?: string | undefined;
+  image_url?: string | undefined;
+  is_active?: boolean | undefined;
+  discount_percentage?: number | undefined;
+  category?: string | undefined;
+  tags?: string[] | undefined;
+  position?: number | undefined;
 }
 
 export interface AddProtocolProductData {
   protocol_id: string;
   product_id: string;
-  quantity?: number;
-  is_optional?: boolean;
-  notes?: string;
-  position?: number;
+  quantity?: number | undefined;
+  is_optional?: boolean | undefined;
+  notes?: string | undefined;
+  position?: number | undefined;
 }
 
 // Cross-sell types
@@ -90,15 +90,15 @@ export interface ProductCrossSell {
     sku: string | null;
     base_price: number;
     images: string[] | null;
-  };
+  } | undefined;
 }
 
 export interface CreateCrossSellData {
   workspace_id: string;
   source_product_id: string;
   target_product_id: string;
-  weight?: number;
-  reason?: string;
+  weight?: number | undefined;
+  reason?: string | undefined;
 }
 
 // Helper to calculate protocol total

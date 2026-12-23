@@ -7,10 +7,10 @@ import type { MarketplaceBundle } from "@/hooks/useMarketplaceBundles";
 
 interface BundleCardProps {
   bundle: MarketplaceBundle;
-  modules?: Array<{ id: string; name: string; icon: string }>;
-  isOwned?: boolean;
-  onPurchase?: () => void;
-  isLoading?: boolean;
+  modules?: Array<{ id: string; name: string; icon: string }> | undefined;
+  isOwned?: boolean | undefined;
+  onPurchase?: (() => void) | undefined;
+  isLoading?: boolean | undefined;
 }
 
 export function BundleCard({

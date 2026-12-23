@@ -404,7 +404,7 @@ export function BuilderVariantsPanel({
           {previewVariant && (
             <iframe
               srcDoc={tailwindWrap(previewVariant.html)}
-              className="flex-1 w-full border rounded bg-white min-h-[500px]"
+              className="flex-1 w-full border rounded-xs bg-white min-h-[500px]"
               sandbox="allow-same-origin allow-popups"
               title="Preview"
             />
@@ -434,7 +434,7 @@ export function BuilderVariantsPanel({
               <div className="text-xs font-medium text-muted-foreground mb-1">Esquerda</div>
               <iframe
                 srcDoc={tailwindWrap(compareLeft ?? "")}
-                className="flex-1 w-full border rounded bg-white min-h-[450px]"
+                className="flex-1 w-full border rounded-xs bg-white min-h-[450px]"
                 sandbox="allow-same-origin"
                 title="Esquerda"
               />
@@ -443,7 +443,7 @@ export function BuilderVariantsPanel({
               <div className="text-xs font-medium text-primary mb-1">Direita</div>
               <iframe
                 srcDoc={tailwindWrap(compareRight ?? "")}
-                className="flex-1 w-full border-2 border-primary/40 rounded bg-white min-h-[450px]"
+                className="flex-1 w-full border-2 border-primary/40 rounded-xs bg-white min-h-[450px]"
                 sandbox="allow-same-origin"
                 title="Direita"
               />

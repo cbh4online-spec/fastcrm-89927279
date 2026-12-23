@@ -26,10 +26,10 @@ export function useSecurityPartnerRequests() {
 
   const createRequest = useMutation({
     mutationFn: async (values: {
-      partner_id?: string;
+      partner_id?: string | undefined;
       source_channel: string;
       raw_text: string;
-      notes?: string;
+      notes?: string | undefined;
     }) => {
       const { data: user } = await supabase.auth.getUser();
       const { data, error } = await supabase
@@ -70,7 +70,7 @@ export function useSecurityPartnerRequests() {
 
   const extractData = useMutation({
     mutationFn: async (requestId: string) => {
-      const request = requests.find((r) => r.id === requestId);
+      const request = requests.find((r: any) => r.id === requestId);
       if (!request) throw new Error("Request not found");
 
       // Update status to processing

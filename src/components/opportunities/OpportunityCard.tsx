@@ -42,14 +42,14 @@ import { formatCurrency } from "@/lib/formatters";
 
 interface OpportunityCardProps {
   opportunity: Opportunity;
-  isDragging?: boolean;
-  onClick?: () => void;
-  onEdit?: (opp: Opportunity) => void;
-  onDelete?: (opp: Opportunity) => void;
-  dealScore?: DealScore;
-  healthIntelligence?: CompactDealIntelligence;
-  stages?: PipelineStage[];
-  ownerProfile?: WorkspaceMember["profile"];
+  isDragging?: boolean | undefined;
+  onClick?: (() => void) | undefined;
+  onEdit?: ((opp: Opportunity) => void) | undefined;
+  onDelete?: ((opp: Opportunity) => void) | undefined;
+  dealScore?: DealScore | undefined;
+  healthIntelligence?: CompactDealIntelligence | undefined;
+  stages?: PipelineStage[] | undefined;
+  ownerProfile?: WorkspaceMember["profile"] | undefined;
 }
 
 const sourceColors: Record<string, string> = {
@@ -125,7 +125,7 @@ export const OpportunityCard = memo(function OpportunityCard({
             <div className="absolute top-2 right-2 opacity-0 group-hover/card:opacity-100 transition-opacity z-10">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                  <Button variant="ghost" size="icon" className="h-6 w-6 bg-background/80 hover:bg-muted shadow-sm">
+                  <Button variant="ghost" size="icon" className="h-6 w-6 bg-background/80 hover:bg-muted shadow-xs">
                     <MoreHorizontal className="h-3.5 w-3.5" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -173,7 +173,7 @@ export const OpportunityCard = memo(function OpportunityCard({
             <div className="flex items-center gap-1.5 text-sm text-foreground mt-0.5">
               {companyName ? (
                 <>
-                  <Building2 className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
+                  <Building2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                   <span className="truncate">{companyName}</span>
                 </>
               ) : (
@@ -188,7 +188,7 @@ export const OpportunityCard = memo(function OpportunityCard({
             <div className="flex items-center gap-1.5 text-sm text-foreground mt-0.5">
               {contactName ? (
                 <>
-                  <User className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
+                  <User className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                   <span className="truncate">{contactName}</span>
                 </>
               ) : (
@@ -204,7 +204,7 @@ export const OpportunityCard = memo(function OpportunityCard({
               {sourceLabel ? (
                 <Badge
                   variant="outline"
-                  className={cn("text-[11px] px-2 py-0.5 h-5", sourceColors[opportunity.source!] || sourceColors.other)}
+                  className={cn("text-[11px] px-2 py-0.5 h-5", sourceColors[opportunity.source!] || sourceColors["other"])}
                 >
                   {sourceLabel}
                 </Badge>

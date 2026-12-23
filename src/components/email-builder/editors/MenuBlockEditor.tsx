@@ -24,7 +24,7 @@ export function MenuBlockEditor({ content, onUpdate }: MenuBlockEditorProps) {
 
   const updateItem = (index: number, field: 'text' | 'url', value: string) => {
     const newItems = [...content.items];
-    newItems[index] = { ...newItems[index], [field]: value };
+    newItems[index] = { ...newItems[index], [field]: value } as never;
     onUpdate({ items: newItems });
   };
 
@@ -38,7 +38,7 @@ export function MenuBlockEditor({ content, onUpdate }: MenuBlockEditorProps) {
     if (newIndex < 0 || newIndex >= content.items.length) return;
     
     const newItems = [...content.items];
-    [newItems[index], newItems[newIndex]] = [newItems[newIndex], newItems[index]];
+    [newItems[index], newItems[newIndex]] = [newItems[newIndex]!, newItems[index]!];
     onUpdate({ items: newItems });
   };
 
@@ -61,7 +61,7 @@ export function MenuBlockEditor({ content, onUpdate }: MenuBlockEditorProps) {
                   type="button"
                   onClick={() => moveItem(index, 'up')}
                   disabled={index === 0}
-                  className="p-0.5 hover:bg-muted rounded disabled:opacity-30"
+                  className="p-0.5 hover:bg-muted rounded-xs disabled:opacity-30"
                 >
                   <GripVertical className="h-3 w-3 text-muted-foreground" />
                 </button>

@@ -1,4 +1,4 @@
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, Link } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useCustomObjects, useObjectRecords, useUpdateObjectRecord, useDeleteObjectRecord } from "@/hooks/useCustomObjects";
 import { useCoreObjectFields } from "@/hooks/useCoreObjectFields";
@@ -130,7 +130,7 @@ export default function CustomObjectDetailPage() {
                           <InlineFieldEditor
                             value={recordData[field.slug]}
                             fieldType={field.field_type}
-                            options={field.options?.options as string[] | undefined}
+                            options={field.options?.["options"] as string[] | undefined}
                             onSave={(v) => handleFieldSave(field.slug, v)}
                             placeholder="Clique para editar"
                           />

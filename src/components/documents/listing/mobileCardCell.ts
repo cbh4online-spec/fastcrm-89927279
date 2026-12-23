@@ -25,7 +25,7 @@ function isEmptyValue(col: string, record: Record<string, unknown>): boolean {
     const n = Number(record[num]);
     return !Number.isFinite(n) || n === 0;
   }
-  const field = col === "company" && record.company_name !== undefined ? "company_name" : TEXT_FIELDS[col];
+  const field = col === "company" && record["company_name"] !== undefined ? "company_name" : TEXT_FIELDS[col];
   if (!field) return false;
   const v = record[field];
   return v === null || v === undefined || String(v).trim() === "";

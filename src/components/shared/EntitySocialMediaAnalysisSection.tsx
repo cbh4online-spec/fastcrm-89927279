@@ -25,7 +25,7 @@ interface EntitySocialMediaAnalysisSectionProps {
   entityType: 'contact' | 'lead';
   entityId: string;
   entityName: string;
-  linkedinUrl?: string | null;
+  linkedinUrl?: string | null | undefined;
 }
 
 const engagementColors = {

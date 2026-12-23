@@ -18,10 +18,10 @@ import { pt } from 'date-fns/locale';
 
 interface FAQSuggestionsPanelProps {
   suggestions: FAQSuggestion[];
-  isLoading?: boolean;
-  onApprove?: (suggestion: FAQSuggestion) => void;
-  onReject?: (suggestionId: string) => void;
-  onRefresh?: () => void;
+  isLoading?: boolean | undefined;
+  onApprove?: ((suggestion: FAQSuggestion) => void) | undefined;
+  onReject?: ((suggestionId: string) => void) | undefined;
+  onRefresh?: (() => void) | undefined;
 }
 
 export function FAQSuggestionsPanel({
@@ -46,8 +46,8 @@ export function FAQSuggestionsPanel({
           <div className="space-y-3">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="p-4 border rounded-lg animate-pulse">
-                <div className="h-5 w-full bg-muted rounded mb-2" />
-                <div className="h-4 w-3/4 bg-muted rounded" />
+                <div className="h-5 w-full bg-muted rounded-xs mb-2" />
+                <div className="h-4 w-3/4 bg-muted rounded-xs" />
               </div>
             ))}
           </div>
@@ -104,7 +104,7 @@ export function FAQSuggestionsPanel({
           {pendingSuggestions.map((suggestion) => (
             <div
               key={suggestion.id}
-              className="p-4 border rounded-lg hover:shadow-sm transition-shadow"
+              className="p-4 border rounded-lg hover:shadow-xs transition-shadow"
             >
               <div className="flex items-start gap-3">
                 <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/30">

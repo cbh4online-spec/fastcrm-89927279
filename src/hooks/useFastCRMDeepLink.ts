@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { useModuleSSO } from '@/hooks/useModuleSSO';
@@ -7,8 +7,8 @@ import { toast } from 'sonner';
 
 interface UseFastCRMDeepLinkOptions {
   targetPath: string;
-  moduleId?: string;
-  fallbackBehavior?: 'navigate' | 'login';
+  moduleId?: string | undefined;
+  fallbackBehavior?: 'navigate' | 'login' | undefined;
 }
 
 export function useFastCRMDeepLink(options: UseFastCRMDeepLinkOptions) {

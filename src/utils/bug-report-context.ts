@@ -22,7 +22,7 @@ function parseBrowser(ua: string): { name: string; version: string } {
   ];
   for (const b of browsers) {
     const m = ua.match(b.regex);
-    if (m) return { name: b.name, version: m[1] };
+    if (m) return { name: b.name, version: m[1]! };
   }
   return { name: "Unknown", version: "" };
 }
@@ -30,21 +30,21 @@ function parseBrowser(ua: string): { name: string; version: string } {
 function parseOS(ua: string, platform: string): { name: string; version: string } {
   if (/Mac/i.test(platform)) {
     const m = ua.match(/Mac OS X ([\d_]+)/);
-    return { name: "macOS", version: m ? m[1].replace(/_/g, ".") : "" };
+    return { name: "macOS", version: m ? m[1]!.replace(/_/g, ".") : "" };
   }
   if (/Win/i.test(platform)) {
     const m = ua.match(/Windows NT ([\d.]+)/);
     const versions: Record<string, string> = { "10.0": "10/11", "6.3": "8.1", "6.2": "8", "6.1": "7" };
-    return { name: "Windows", version: m ? (versions[m[1]] ?? m[1]) : "" };
+    return { name: "Windows", version: (m ? (versions[m[1]!] ?? m[1]) : "")! };
   }
   if (/Linux/i.test(platform)) return { name: "Linux", version: "" };
   if (/Android/i.test(ua)) {
     const m = ua.match(/Android ([\d.]+)/);
-    return { name: "Android", version: m ? m[1] : "" };
+    return { name: "Android", version: (m ? m[1] : "")! };
   }
   if (/iPhone|iPad/i.test(ua)) {
     const m = ua.match(/OS ([\d_]+)/);
-    return { name: "iOS", version: m ? m[1].replace(/_/g, ".") : "" };
+    return { name: "iOS", version: m ? m[1]!.replace(/_/g, ".") : "" };
   }
   return { name: "Unknown", version: "" };
 }

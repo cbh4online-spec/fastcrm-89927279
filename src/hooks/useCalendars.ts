@@ -23,7 +23,7 @@ export interface Calendar {
   created_by: string;
   created_at: string;
   updated_at: string;
-  group?: CalendarGroup;
+  group?: CalendarGroup | undefined;
 }
 
 export interface CalendarGroup {
@@ -69,41 +69,41 @@ export interface CalendarEvent {
   created_by: string;
   created_at: string;
   updated_at: string;
-  calendar?: Calendar;
-  contact?: { id: string; name: string } | null;
-  company?: { id: string; name: string } | null;
-  lead?: { id: string; name: string } | null;
+  calendar?: Calendar | undefined;
+  contact?: { id: string; name: string } | null | undefined;
+  company?: { id: string; name: string } | null | undefined;
+  lead?: { id: string; name: string } | null | undefined;
 }
 
 export interface CreateCalendarData {
   name: string;
-  description?: string;
+  description?: string | undefined;
   calendar_type: 'client' | 'internal' | 'event';
-  group_id?: string;
-  color?: string;
-  timezone?: string;
-  default_duration?: number;
-  buffer_before?: number;
-  buffer_after?: number;
-  is_public?: boolean;
+  group_id?: string | undefined;
+  color?: string | undefined;
+  timezone?: string | undefined;
+  default_duration?: number | undefined;
+  buffer_before?: number | undefined;
+  buffer_after?: number | undefined;
+  is_public?: boolean | undefined;
 }
 
 export interface CreateEventData {
   calendar_id: string;
   title: string;
-  description?: string;
+  description?: string | undefined;
   start_time: string;
   end_time: string;
-  all_day?: boolean;
-  location?: string;
-  meeting_url?: string;
-  status?: 'tentative' | 'confirmed' | 'cancelled';
-  contact_id?: string;
-  company_id?: string;
-  lead_id?: string;
-  opportunity_id?: string;
-  attendees?: Array<{ id: string; name: string; email: string; status: string }>;
-  reminders?: Array<{ type: string; minutes: number }>;
+  all_day?: boolean | undefined;
+  location?: string | undefined;
+  meeting_url?: string | undefined;
+  status?: 'tentative' | 'confirmed' | 'cancelled' | undefined;
+  contact_id?: string | undefined;
+  company_id?: string | undefined;
+  lead_id?: string | undefined;
+  opportunity_id?: string | undefined;
+  attendees?: Array<{ id: string; name: string; email: string; status: string }> | undefined;
+  reminders?: Array<{ type: string; minutes: number }> | undefined;
 }
 
 export function useCalendars() {
@@ -184,7 +184,7 @@ export function useCalendars() {
           ...data,
           workspace_id: currentWorkspace.id,
           created_by: user.id,
-        })
+        } as never)
         .select(`*, group:calendar_groups(*)`)
         .single();
 
@@ -223,7 +223,7 @@ export function useCalendars() {
     try {
       const { error: updateError } = await supabase
         .from('calendars')
-        .update(data)
+        .update(data as never)
         .eq('id', id);
 
       if (updateError) throw updateError;

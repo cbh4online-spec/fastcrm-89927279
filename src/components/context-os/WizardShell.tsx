@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Check, Brain, ShieldCheck, Pencil, LayoutDas
 import { cn } from "@/lib/utils";
 import { BusinessContextUpdate, useBusinessContext } from "@/hooks/useBusinessContext";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 import { StepBusinessModel } from "./steps/StepBusinessModel";
 import { StepICP } from "./steps/StepICP";
@@ -137,7 +137,7 @@ export function WizardShell({ initialData }: WizardShellProps) {
       {/* Step indicators */}
       <div className="space-y-3">
         <div className="flex justify-between text-xs text-muted-foreground">
-          <span>{STEPS[step].icon} {STEPS[step].title}</span>
+          <span>{STEPS[step]!.icon} {STEPS[step]!.title}</span>
           <span>{step + 1} / {STEPS.length}</span>
         </div>
         <Progress value={progress} className="h-1.5 [&>div]:bg-gold" />

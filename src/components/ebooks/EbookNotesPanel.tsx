@@ -11,11 +11,11 @@ interface EbookNotesPanelProps {
   notes: EbookNote[];
   currentPage: number;
   totalPages: number;
-  onAddNote: (params: { pageNumber: number; noteText: string; noteType?: string }) => void;
+  onAddNote: (params: { pageNumber: number; noteText: string; noteType?: string | undefined }) => void;
   onDeleteNote: (noteId: string) => void;
   onGoToPage: (page: number) => void;
   onClose: () => void;
-  isAdding?: boolean;
+  isAdding?: boolean | undefined;
 }
 
 export function EbookNotesPanel({
@@ -116,7 +116,7 @@ export function EbookNotesPanel({
                 Página {pageNum + 1}
               </button>
               <div className="space-y-1">
-                {grouped[pageNum].map((note) => {
+                {grouped[pageNum]!.map((note) => {
                   const isHighlight = note.note_type === "highlight" && note.highlight_text;
                   return (
                     <div
@@ -133,7 +133,7 @@ export function EbookNotesPanel({
                         <div className="flex items-center gap-1.5 mb-1.5">
                           <Highlighter className="h-3 w-3 text-amber-400/70" />
                           <div
-                            className="text-[11px] text-white/50 px-1.5 py-0.5 rounded line-clamp-2 italic"
+                            className="text-[11px] text-white/50 px-1.5 py-0.5 rounded-xs line-clamp-2 italic"
                             style={{ backgroundColor: `${note.highlight_color || "#fde68a"}33` }}
                           >
                             "{note.highlight_text}"

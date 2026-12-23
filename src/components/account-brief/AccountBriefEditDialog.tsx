@@ -10,18 +10,18 @@ interface AccountData {
   id: string;
   name: string;
   domain: string;
-  description_short?: string | null;
-  tagline?: string | null;
-  probable_sector?: string | null;
-  probable_geography?: string | null;
-  linkedin_url?: string | null;
-  instagram_url?: string | null;
-  facebook_url?: string | null;
-  twitter_url?: string | null;
-  youtube_url?: string | null;
-  tiktok_url?: string | null;
-  email_main?: string | null;
-  phone_main?: string | null;
+  description_short?: string | null | undefined;
+  tagline?: string | null | undefined;
+  probable_sector?: string | null | undefined;
+  probable_geography?: string | null | undefined;
+  linkedin_url?: string | null | undefined;
+  instagram_url?: string | null | undefined;
+  facebook_url?: string | null | undefined;
+  twitter_url?: string | null | undefined;
+  youtube_url?: string | null | undefined;
+  tiktok_url?: string | null | undefined;
+  email_main?: string | null | undefined;
+  phone_main?: string | null | undefined;
 }
 
 interface AccountBriefEditDialogProps {
@@ -29,7 +29,7 @@ interface AccountBriefEditDialogProps {
   onOpenChange: (open: boolean) => void;
   account: AccountData;
   onSave: (updates: Partial<AccountData> & { id: string }) => void;
-  isSaving?: boolean;
+  isSaving?: boolean | undefined;
 }
 
 export function AccountBriefEditDialog({ open, onOpenChange, account, onSave, isSaving }: AccountBriefEditDialogProps) {
@@ -68,13 +68,13 @@ export function AccountBriefEditDialog({ open, onOpenChange, account, onSave, is
       }
     }
     // Also update normalized_domain if domain changed
-    if (updates.domain) {
-      updates.normalized_domain = String(updates.domain).replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase();
+    if (updates["domain"]) {
+      updates["normalized_domain"] = String(updates["domain"]).replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase();
     }
     onSave(updates as any);
   };
 
-  const fields: { key: string; label: string; type?: "textarea" | "url" | "email" | "tel" }[] = [
+  const fields: { key: string; label: string; type?: "textarea" | "url" | "email" | "tel" | undefined }[] = [
     { key: "name", label: "Nome" },
     { key: "domain", label: "Domínio" },
     { key: "nif", label: "NIF" },

@@ -47,8 +47,8 @@ export function parseInstagramProfileUsername(raw: unknown): string | null {
   const m = u.pathname.match(/^\/([^/]+)\/?$/);
   if (!m) return null;
   const segment = m[1];
-  if (!USERNAME_RE.test(segment) || RESERVED_SEGMENTS.has(segment.toLowerCase())) return null;
-  return segment.toLowerCase();
+  if (!USERNAME_RE.test(segment!) || RESERVED_SEGMENTS.has(segment!.toLowerCase())) return null;
+  return segment!.toLowerCase();
 }
 
 /** Ligação de DM (ig.me) só a partir de um URL de perfil válido; falha fechada. */

@@ -34,12 +34,12 @@ export interface Recommendation {
 }
 
 interface UseRecsOptions {
-  contactId?: string;
-  companyId?: string;
-  leadId?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
+  leadId?: string | undefined;
   context: RecommendationContext;
-  limit?: number;
-  enabled?: boolean;
+  limit?: number | undefined;
+  enabled?: boolean | undefined;
 }
 
 export function useProductRecommendations({
@@ -72,7 +72,7 @@ export function useProductRecommendations({
       return data as {
         success: boolean;
         source: string;
-        entity_name?: string;
+        entity_name?: string | undefined;
         recommendations: Recommendation[];
       };
     },
@@ -89,7 +89,7 @@ export function useProductRecommendations({
     }: {
       recommendationId: string;
       feedback: RecommendationFeedback;
-      notes?: string;
+      notes?: string | undefined;
     }) => {
       const { error } = await supabase.functions.invoke(
         "recommendation-feedback",

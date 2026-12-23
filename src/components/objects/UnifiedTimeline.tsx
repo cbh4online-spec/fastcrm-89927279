@@ -9,9 +9,9 @@ import { Clock, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TimelineProps {
-  entityId?: string;
-  entityType?: string;
-  limit?: number;
+  entityId?: string | undefined;
+  entityType?: string | undefined;
+  limit?: number | undefined;
 }
 
 interface ActivityLog {

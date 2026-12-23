@@ -173,10 +173,10 @@ export function ProductImagesGallery({ product }: ProductImagesGalleryProps) {
     for (let i = 0; i < files.length; i++) {
       setUploadProgress({ current: i + 1, total: files.length });
       try {
-        await uploadSingleFile(files[i], images.length + i);
+        await uploadSingleFile(files[i]!, images.length + i);
         ok++;
       } catch (error: any) {
-        failures.push(`${files[i].name}: ${error?.message || "erro desconhecido"}`);
+        failures.push(`${files[i]!.name}: ${error?.message || "erro desconhecido"}`);
       }
     }
 
@@ -241,11 +241,11 @@ export function ProductImagesGallery({ product }: ProductImagesGalleryProps) {
     setIsAddingUrls(true);
     for (let i = 0; i < toAdd.length; i++) {
       const url = toAdd[i];
-      const ext = url.split(".").pop()?.split("?")[0] || "jpg";
+      const ext = url!.split(".").pop()?.split("?")[0] || "jpg";
       try {
         await addImage.mutateAsync({
           productId: product.id,
-          url,
+          url: url!,
           altText,
           seoFilename: buildSeoFilename(product, images.length + i, ext),
           title: product.name,
@@ -415,11 +415,11 @@ export function ProductImagesGallery({ product }: ProductImagesGalleryProps) {
         onPicked={async (urls) => {
           for (let i = 0; i < urls.length; i++) {
             const url = urls[i];
-            const ext = url.split(".").pop()?.split("?")[0] || "jpg";
+            const ext = url!.split(".").pop()?.split("?")[0] || "jpg";
             const seoFilename = buildSeoFilename(product, images.length + i, ext);
             await addImage.mutateAsync({
               productId: product.id,
-              url,
+              url: url!,
               altText: buildAutoAltText(product),
               seoFilename,
               title: product.name,

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 export function GeneratedLeads() {
   const { currentWorkspace } = useWorkspace();

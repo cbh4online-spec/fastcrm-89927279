@@ -4,8 +4,8 @@ import { ExternalLink, Play, Video } from "lucide-react";
 
 interface ProductVideoPreviewProps {
   videoUrl: string;
-  productName?: string;
-  compact?: boolean;
+  productName?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 export function ProductVideoPreview({ videoUrl, productName, compact = false }: ProductVideoPreviewProps) {
@@ -20,13 +20,13 @@ export function ProductVideoPreview({ videoUrl, productName, compact = false }: 
   const getYouTubeId = (url: string): string | null => {
     const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
     const match = url.match(regExp);
-    return match && match[2].length === 11 ? match[2] : null;
+    return match && match[2]!.length === 11 ? match[2]! : null;
   };
 
   const getVimeoId = (url: string): string | null => {
     const regExp = /vimeo\.com\/(?:video\/)?(\d+)/;
     const match = url.match(regExp);
-    return match ? match[1] : null;
+    return match ? match[1]! : null;
   };
 
   const videoType = getVideoType(videoUrl);

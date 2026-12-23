@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { useTaskReminders } from "@/hooks/useTaskReminders";
 import { lisbonTodayYmd } from "@/lib/dates/lisbonDays";
@@ -8,7 +8,7 @@ import { desktopAlertsState, enableDesktopAlerts, showDesktopAlert } from "@/lib
 import { taskDueTimeLabel } from "@/lib/tasks/taskDue";
 import { dueSoonTasks, summaryText, type ReminderTask } from "@/lib/tasks/taskReminders";
 
-type RelatedTask = ReminderTask & { related_type?: string | null; related_id?: string | null };
+type RelatedTask = ReminderTask & { related_type?: string | null | undefined; related_id?: string | null | undefined };
 
 function taskLink(task: RelatedTask): string {
   if (task.related_id) {

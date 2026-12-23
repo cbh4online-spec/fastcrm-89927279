@@ -107,7 +107,7 @@ export function NaturalLanguageMode({ onFieldsGenerated }: NaturalLanguageModePr
               onClick={() => handleExampleClick(example.prompt)}
             >
               <div className="flex items-start gap-3">
-                <Badge variant="secondary" className="flex-shrink-0">
+                <Badge variant="secondary" className="shrink-0">
                   {example.title}
                 </Badge>
                 <p className="text-sm text-muted-foreground line-clamp-2">

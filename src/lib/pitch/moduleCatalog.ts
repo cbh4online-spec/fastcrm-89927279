@@ -33,7 +33,7 @@ export interface ComparableModule {
   /** Texto curto do preço (vindo de DEFAULT_MODULE_PRICES). */
   priceLabel: string;
   /** Nota associada ao preço (ex: "por agente"). */
-  priceNote?: string;
+  priceNote?: string | undefined;
   /** Limites operacionais por tier. */
   limits: ModuleLimits;
   /** Nota comercial (diferenciador / o que está incluído). */
@@ -229,7 +229,7 @@ function parseBaseEur(price: string | undefined): number {
   if (!price) return 0;
   const match = price.match(/€\s*(\d+(?:[.,]\d+)?)/);
   if (!match) return 0;
-  return parseFloat(match[1].replace(',', '.'));
+  return parseFloat(match[1]!.replace(',', '.'));
 }
 
 /** Catálogo final, derivado de PITCH_SLIDES + DEFAULT_MODULE_PRICES + LIMITS_AND_NOTES.

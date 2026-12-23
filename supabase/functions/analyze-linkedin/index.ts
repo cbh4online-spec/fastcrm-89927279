@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { createClient } from "@supabase/supabase-js";
 
 const corsHeaders = {
@@ -38,7 +39,7 @@ interface LinkedInAnalysis {
 
 async function scrapeLinkedInPage(url: string, apiKey: string): Promise<{ markdown: string; metadata?: any } | null> {
   try {
-    const response = await fetch('https://api.firecrawl.dev/v1/scrape', {
+    const response = await firecrawlFetch('/scrape', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${apiKey}`,

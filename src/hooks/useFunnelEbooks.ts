@@ -26,7 +26,7 @@ export function useAddFunnelEbook() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { funnel_id: string; ebook_id: string; position?: string; order_index?: number }) => {
+    mutationFn: async (input: { funnel_id: string; ebook_id: string; position?: string | undefined; order_index?: number | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data, error } = await sb
         .from("funnel_ebooks")

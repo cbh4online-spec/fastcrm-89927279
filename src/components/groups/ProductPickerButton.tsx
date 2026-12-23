@@ -5,7 +5,7 @@ import { ProductSearchDialog } from "@/components/order-notes/ProductSearchDialo
 
 interface ProductPickerButtonProps {
   onSelect: (product: { id: string; name: string; price: number }) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function ProductPickerButton({ onSelect, disabled }: ProductPickerButtonProps) {

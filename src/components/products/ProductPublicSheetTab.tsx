@@ -15,7 +15,7 @@ const sb = supabase as any;
 interface Props {
   product: any;
   /** Abre o gestor de packs do catálogo. */
-  onOpenBundles?: () => void;
+  onOpenBundles?: (() => void) | undefined;
 }
 
 /**

@@ -286,7 +286,7 @@ export function useBlueprintApply(blueprint: CrmBlueprint | null) {
                 position: idx,
               }));
 
-              await supabase.from('automation_actions').insert(actions);
+              await supabase.from('automation_actions').insert(actions as never);
             }
 
             result.automationsCreated++;

@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useClientTicketsAdmin, type ClientTicketRow } from "@/hooks/tickets/useClientTicketsAdmin";
 import { useCreateClientTicket } from "@/hooks/tickets/useCreateClientTicket";
 import { useAgentMembers } from "@/hooks/useWorkspaceMembers";

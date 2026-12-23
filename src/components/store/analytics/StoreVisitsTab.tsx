@@ -23,7 +23,7 @@ const DEVICE_COLORS = [
   "hsl(var(--info))",
 ];
 
-const DEVICE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const DEVICE_ICONS: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   desktop: Monitor,
   mobile: Smartphone,
   tablet: Tablet,
@@ -53,7 +53,7 @@ interface StoreVisitsTabProps {
   days: number;
 }
 
-const INTENT_CONFIG: Record<string, { label: string; icon: React.ComponentType<{ className?: string }>; color: string; bg: string }> = {
+const INTENT_CONFIG: Record<string, { label: string; icon: React.ComponentType<{ className?: string | undefined }>; color: string; bg: string }> = {
   browsing: { label: "A explorar", icon: Search, color: "text-blue-400", bg: "bg-blue-500/15 border-blue-500/30" },
   comparing: { label: "A comparar", icon: Scale, color: "text-amber-400", bg: "bg-amber-500/15 border-amber-500/30" },
   ready_to_buy: { label: "Pronto para comprar", icon: ShoppingCart, color: "text-green-400", bg: "bg-green-500/15 border-green-500/30" },
@@ -344,7 +344,7 @@ export const StoreVisitsTab = memo(function StoreVisitsTab({ days }: StoreVisits
                 <div className="space-y-2 max-h-[250px] overflow-y-auto">
                   {eventTypes.map((e) => (
                     <div key={e.eventType} className="flex items-center justify-between text-sm py-1.5 border-b border-border/50 last:border-0">
-                      <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded">{e.eventType}</span>
+                      <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded-xs">{e.eventType}</span>
                       <div className="flex items-center gap-2">
                         <span className="font-medium">{e.count}</span>
                         <span className="text-xs text-muted-foreground">({e.percentage.toFixed(0)}%)</span>

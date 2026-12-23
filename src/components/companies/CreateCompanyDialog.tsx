@@ -44,7 +44,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 
 interface CreateCompanyDialogProps {
@@ -106,12 +106,12 @@ export function CreateCompanyDialog({ open, onOpenChange }: CreateCompanyDialogP
 
   // Enriched fields that user can confirm
   const [enrichedFields, setEnrichedFields] = useState<{
-    industry?: string;
-    size?: string;
-    phone?: string;
-    email?: string;
-    address?: string;
-    description?: string;
+    industry?: string | undefined;
+    size?: string | undefined;
+    phone?: string | undefined;
+    email?: string | undefined;
+    address?: string | undefined;
+    description?: string | undefined;
   }>({});
 
   // Track which enriched fields user has accepted
@@ -217,28 +217,28 @@ export function CreateCompanyDialog({ open, onOpenChange }: CreateCompanyDialogP
       };
 
       if (acceptedFields.has("industry") && enrichedFields.industry) {
-        finalData.industry = enrichedFields.industry;
+        finalData["industry"] = enrichedFields.industry;
       }
       if (acceptedFields.has("size") && enrichedFields.size) {
-        finalData.size = enrichedFields.size;
+        finalData["size"] = enrichedFields.size;
       }
 
       // Add NIF lookup fields
-      if (formData.postal_code) finalData.postal_code = formData.postal_code;
-      if (formData.city) finalData.city = formData.city;
-      if (formData.cae_codes.length > 0) finalData.cae_codes = formData.cae_codes;
-      if (formData.cae_description) finalData.cae_description = formData.cae_description;
-      if (formData.company_status) finalData.company_status = formData.company_status;
-      if (formData.legal_nature) finalData.legal_nature = formData.legal_nature;
-      if (formData.capital_social) finalData.capital_social = formData.capital_social;
-      if (formData.founding_date) finalData.founding_date = formData.founding_date;
-      if (formData.region) finalData.region = formData.region;
-      if (formData.county) finalData.county = formData.county;
-      if (formData.parish) finalData.parish = formData.parish;
-      if (formData.fax) finalData.fax = formData.fax;
-      if (formData.about) finalData.about = formData.about;
-      if (formData.activity_description) finalData.activity_description = formData.activity_description;
-      if (formData.racius_url) finalData.racius_url = formData.racius_url;
+      if (formData.postal_code) finalData["postal_code"] = formData.postal_code;
+      if (formData.city) finalData["city"] = formData.city;
+      if (formData.cae_codes.length > 0) finalData["cae_codes"] = formData.cae_codes;
+      if (formData.cae_description) finalData["cae_description"] = formData.cae_description;
+      if (formData.company_status) finalData["company_status"] = formData.company_status;
+      if (formData.legal_nature) finalData["legal_nature"] = formData.legal_nature;
+      if (formData.capital_social) finalData["capital_social"] = formData.capital_social;
+      if (formData.founding_date) finalData["founding_date"] = formData.founding_date;
+      if (formData.region) finalData["region"] = formData.region;
+      if (formData.county) finalData["county"] = formData.county;
+      if (formData.parish) finalData["parish"] = formData.parish;
+      if (formData.fax) finalData["fax"] = formData.fax;
+      if (formData.about) finalData["about"] = formData.about;
+      if (formData.activity_description) finalData["activity_description"] = formData.activity_description;
+      if (formData.racius_url) finalData["racius_url"] = formData.racius_url;
 
       const result = await createCompany.mutateAsync(finalData as any);
 
@@ -468,7 +468,7 @@ export function CreateCompanyDialog({ open, onOpenChange }: CreateCompanyDialogP
                           <p className="text-sm truncate">{value}</p>
                         </div>
                         <div className="flex items-center gap-2 ml-2">
-                          <Badge variant="outline" className={cn("text-xs", confidenceColors[confidence])}>
+                          <Badge variant="outline" className={cn("text-xs", confidenceColors[confidence as keyof typeof confidenceColors])}>
                             {confidence === "high" ? "Alta" : confidence === "medium" ? "Média" : "Baixa"}
                           </Badge>
                           {isAccepted && <CheckCircle className="w-4 h-4 text-green-600" />}

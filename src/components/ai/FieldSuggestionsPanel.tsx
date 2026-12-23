@@ -35,7 +35,7 @@ interface FieldSuggestionsPanelProps {
     fieldType: "standard" | "custom", 
     customFieldId?: string
   ) => Promise<void>;
-  className?: string;
+  className?: string | undefined;
 }
 
 function SuggestionCard({ 
@@ -67,7 +67,7 @@ function SuggestionCard({
               </Badge>
             )}
           </div>
-          <div className="bg-background rounded px-2 py-1.5 border border-primary/20">
+          <div className="bg-background rounded-xs px-2 py-1.5 border border-primary/20">
             <span className="text-sm text-foreground font-medium truncate block">
               {displayValue}
             </span>

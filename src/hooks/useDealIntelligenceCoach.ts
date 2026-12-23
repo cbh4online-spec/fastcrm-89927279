@@ -36,7 +36,7 @@ export function useGenerateDealIntelligenceReport() {
       forceRefresh = false,
     }: {
       opportunityId: string;
-      forceRefresh?: boolean;
+      forceRefresh?: boolean | undefined;
     }): Promise<DealIntelligenceReport> => {
       const { data, error } = await supabase.functions.invoke('deal-intelligence-ai', {
         body: {

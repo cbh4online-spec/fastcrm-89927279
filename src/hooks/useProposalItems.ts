@@ -6,10 +6,10 @@ import type { CartItem } from "@/components/proposals/ProposalCart";
 import { proposalNetUnitPrice } from "@/lib/pricing/proposalPricing";
 
 interface SuggestProductsContext {
-  opportunityTitle?: string;
-  opportunityValue?: number;
-  leadName?: string;
-  companyName?: string;
+  opportunityTitle?: string | undefined;
+  opportunityValue?: number | undefined;
+  leadName?: string | undefined;
+  companyName?: string | undefined;
 }
 
 export interface ProductSuggestion {

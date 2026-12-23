@@ -17,13 +17,13 @@ export function TemplateGalleryFilters({ selectedCategory, onCategoryChange, sel
       {/* Category */}
       <div>
         <h4 className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wider">Estilo</h4>
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-muted/50 backdrop-blur-sm border border-border/50 w-fit overflow-x-auto max-w-full flex-nowrap scrollbar-none">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-muted/50 backdrop-blur-xs border border-border/50 w-fit overflow-x-auto max-w-full flex-nowrap scrollbar-none">
           <button
             onClick={() => onCategoryChange(null)}
             className={cn(
               "flex items-center px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200 whitespace-nowrap shrink-0",
               !selectedCategory
-                ? "bg-background text-foreground shadow-sm"
+                ? "bg-background text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground hover:bg-background/50"
             )}
           >
@@ -36,7 +36,7 @@ export function TemplateGalleryFilters({ selectedCategory, onCategoryChange, sel
               className={cn(
                 "flex items-center px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200 whitespace-nowrap shrink-0",
                 selectedCategory === key
-                  ? "bg-background text-foreground shadow-sm"
+                  ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-background/50"
               )}
             >
@@ -49,13 +49,13 @@ export function TemplateGalleryFilters({ selectedCategory, onCategoryChange, sel
       {/* Use Cases */}
       <div>
         <h4 className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wider">Uso</h4>
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-muted/50 backdrop-blur-sm border border-border/50 w-fit overflow-x-auto max-w-full flex-nowrap scrollbar-none">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-muted/50 backdrop-blur-xs border border-border/50 w-fit overflow-x-auto max-w-full flex-nowrap scrollbar-none">
           <button
             onClick={() => onUseCaseChange(null)}
             className={cn(
               "flex items-center px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200 whitespace-nowrap shrink-0",
               !selectedUseCase
-                ? "bg-background text-foreground shadow-sm"
+                ? "bg-background text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground hover:bg-background/50"
             )}
           >
@@ -68,7 +68,7 @@ export function TemplateGalleryFilters({ selectedCategory, onCategoryChange, sel
               className={cn(
                 "flex items-center px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200 whitespace-nowrap shrink-0",
                 selectedUseCase === uc
-                  ? "bg-background text-foreground shadow-sm"
+                  ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-background/50"
               )}
             >

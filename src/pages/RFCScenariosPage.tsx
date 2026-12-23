@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ArrowLeft, Play, Loader2, TrendingUp, TrendingDown, Zap, History } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -86,23 +86,23 @@ function RFCScenariosPage() {
               </div>
               <div>
                 <Label className="text-xs">Deals adicionais que fecham: {additionalDeals}</Label>
-                <Slider value={[additionalDeals]} onValueChange={v => setAdditionalDeals(v[0])} min={0} max={10} step={1} className="mt-2" />
+                <Slider value={[additionalDeals]} onValueChange={v => setAdditionalDeals(v[0]!)} min={0} max={10} step={1} className="mt-2" />
               </div>
               <div>
                 <Label className="text-xs">Melhoria conversão: {conversionImprovement}%</Label>
-                <Slider value={[conversionImprovement]} onValueChange={v => setConversionImprovement(v[0])} min={0} max={50} step={5} className="mt-2" />
+                <Slider value={[conversionImprovement]} onValueChange={v => setConversionImprovement(v[0]!)} min={0} max={50} step={5} className="mt-2" />
               </div>
               <div>
                 <Label className="text-xs">Deals reativados: {reactivatedDeals}</Label>
-                <Slider value={[reactivatedDeals]} onValueChange={v => setReactivatedDeals(v[0])} min={0} max={10} step={1} className="mt-2" />
+                <Slider value={[reactivatedDeals]} onValueChange={v => setReactivatedDeals(v[0]!)} min={0} max={10} step={1} className="mt-2" />
               </div>
               <div>
                 <Label className="text-xs">Novas reuniões: {newMeetings}</Label>
-                <Slider value={[newMeetings]} onValueChange={v => setNewMeetings(v[0])} min={0} max={20} step={1} className="mt-2" />
+                <Slider value={[newMeetings]} onValueChange={v => setNewMeetings(v[0]!)} min={0} max={20} step={1} className="mt-2" />
               </div>
               <div>
                 <Label className="text-xs">Deal que escapa: €{slippedValue.toLocaleString()}</Label>
-                <Slider value={[slippedValue]} onValueChange={v => setSlippedValue(v[0])} min={0} max={50000} step={1000} className="mt-2" />
+                <Slider value={[slippedValue]} onValueChange={v => setSlippedValue(v[0]!)} min={0} max={50000} step={1000} className="mt-2" />
               </div>
 
               <Button className="w-full h-10" onClick={handleRunScenario} disabled={runScenario.isPending}>

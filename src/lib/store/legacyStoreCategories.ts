@@ -8,14 +8,14 @@
 export interface LegacyStoreCategory {
   id: string;
   name: string;
-  slug?: string | null;
-  is_active?: boolean | null;
+  slug?: string | null | undefined;
+  is_active?: boolean | null | undefined;
 }
 
 export interface CentralCategory {
   id: string;
   name: string;
-  parent_id?: string | null;
+  parent_id?: string | null | undefined;
 }
 
 export type LegacyCategoryStatus = "existe" | "varias" | "nao_existe";

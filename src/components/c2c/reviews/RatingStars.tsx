@@ -3,11 +3,11 @@ import { cn } from "@/lib/utils";
 
 interface RatingStarsProps {
   rating: number;
-  maxRating?: number;
-  size?: "sm" | "md" | "lg";
-  interactive?: boolean;
-  onChange?: (rating: number) => void;
-  className?: string;
+  maxRating?: number | undefined;
+  size?: "sm" | "md" | "lg" | undefined;
+  interactive?: boolean | undefined;
+  onChange?: ((rating: number) => void) | undefined;
+  className?: string | undefined;
 }
 
 const sizes = {

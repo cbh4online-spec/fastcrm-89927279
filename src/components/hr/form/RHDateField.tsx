@@ -5,11 +5,11 @@ import { Input } from "@/components/ui/input";
 interface RHDateFieldProps {
   name: string;
   label: string;
-  required?: boolean;
-  disabled?: boolean;
-  min?: string;
-  max?: string;
-  className?: string;
+  required?: boolean | undefined;
+  disabled?: boolean | undefined;
+  min?: string | undefined;
+  max?: string | undefined;
+  className?: string | undefined;
 }
 
 export function RHDateField({

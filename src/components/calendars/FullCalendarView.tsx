@@ -117,7 +117,7 @@ export function FullCalendarAgenda({
   const { FullCalendar, plugins } = loaded;
 
   return (
-    <div className="h-full min-h-0 overflow-hidden fc-dark-theme [&_.fc]:h-full [&_.fc-toolbar]:flex-wrap [&_.fc-toolbar]:gap-2 [&_.fc-button]:!bg-primary/10 [&_.fc-button]:!border-primary/20 [&_.fc-button]:!text-foreground [&_.fc-button-active]:!bg-primary [&_.fc-button-active]:!text-primary-foreground [&_.fc-day-today]:!bg-primary/5 [&_.fc-event]:!rounded-md [&_.fc-event]:!px-1.5 [&_.fc-event]:!py-0.5 [&_.fc-event]:!text-xs [&_.fc-event]:!border-0 [&_.fc-event]:!shadow-sm [&_.fc-col-header-cell]:!bg-muted/30 [&_.fc-col-header-cell]:!text-muted-foreground [&_.fc-col-header-cell]:!text-xs [&_.fc-col-header-cell]:!font-semibold [&_.fc-scrollgrid]:!border-border/50 [&_.fc-scrollgrid td]:!border-border/30 [&_.fc-scrollgrid th]:!border-border/30 [&_.fc-timegrid-slot]:!h-10">
+    <div className="h-full min-h-0 overflow-hidden fc-dark-theme [&_.fc]:h-full [&_.fc-toolbar]:flex-wrap [&_.fc-toolbar]:gap-2 [&_.fc-button]:!bg-primary/10 [&_.fc-button]:!border-primary/20 [&_.fc-button]:!text-foreground [&_.fc-button-active]:!bg-primary [&_.fc-button-active]:!text-primary-foreground [&_.fc-day-today]:!bg-primary/5 [&_.fc-event]:!rounded-md [&_.fc-event]:!px-1.5 [&_.fc-event]:!py-0.5 [&_.fc-event]:!text-xs [&_.fc-event]:!border-0 [&_.fc-event]:!shadow-xs [&_.fc-col-header-cell]:!bg-muted/30 [&_.fc-col-header-cell]:!text-muted-foreground [&_.fc-col-header-cell]:!text-xs [&_.fc-col-header-cell]:!font-semibold [&_.fc-scrollgrid]:!border-border/50 [&_.fc-scrollgrid td]:!border-border/30 [&_.fc-scrollgrid th]:!border-border/30 [&_.fc-timegrid-slot]:!h-10">
       <FullCalendar
         ref={calRef}
         plugins={plugins}

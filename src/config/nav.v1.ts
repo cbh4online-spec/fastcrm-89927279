@@ -65,11 +65,11 @@ export interface NavV1Item {
   href: string;
   icon: LucideIcon;
   group: string;
-  end?: boolean;
-  separator?: boolean;
-  dynamic?: boolean;
-  moduleSlug?: string;
-  iconColor?: string;
+  end?: boolean | undefined;
+  separator?: boolean | undefined;
+  dynamic?: boolean | undefined;
+  moduleSlug?: string | undefined;
+  iconColor?: string | undefined;
 }
 
 const GROUP_COLORS: Record<string, string> = {

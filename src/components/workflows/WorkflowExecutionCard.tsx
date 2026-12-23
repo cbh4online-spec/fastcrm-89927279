@@ -19,9 +19,9 @@ import type { WorkflowExecutionSummary } from '@/hooks/useWorkflowExecutions';
 
 interface WorkflowExecutionCardProps {
   execution: WorkflowExecutionSummary;
-  onViewDetails?: (id: string) => void;
-  onCancel?: (id: string) => void;
-  onRetry?: (id: string) => void;
+  onViewDetails?: ((id: string) => void) | undefined;
+  onCancel?: ((id: string) => void) | undefined;
+  onRetry?: ((id: string) => void) | undefined;
 }
 
 // Map workflow codes to display names
@@ -97,7 +97,7 @@ export function WorkflowExecutionCard({
 
           {/* Error message */}
           {execution.error_message && (
-            <div className="text-xs text-destructive bg-destructive/10 p-2 rounded">
+            <div className="text-xs text-destructive bg-destructive/10 p-2 rounded-xs">
               {execution.error_message}
             </div>
           )}

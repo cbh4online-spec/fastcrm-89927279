@@ -444,7 +444,7 @@ export default function IfthenpaySettingsPage() {
                           </Badge>
                         </TableCell>
                         <TableCell className="font-mono text-xs">
-                          {log.query_params?.orderId || log.query_params?.id || "—"}
+                          {log.query_params?.["orderId"] || log.query_params?.["id"] || "—"}
                         </TableCell>
                         <TableCell className="text-xs">{log.request_ip ?? "—"}</TableCell>
                         <TableCell className="text-xs text-destructive">{log.error_message ?? ""}</TableCell>

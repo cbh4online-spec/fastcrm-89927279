@@ -1,8 +1,8 @@
 import { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Sparkles, Radar, PlayCircle } from "lucide-react";
 import { FastCRMLogo } from "@/components/brand/FastCRMLogo";
-import heroImg from "@/assets/auth-hero.jpg";
+import heroImg from "@/assets/auth-hero.webp";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -36,7 +36,7 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
           <div className="w-full max-w-md space-y-8">
             <div className="flex items-center justify-between">
               <Link to="/" aria-label="FastCRM — página inicial" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
-                <FastCRMLogo variant="mark" height={40} className="h-10 w-10 rounded-xl object-contain shadow-sm ring-1 ring-border" />
+                <FastCRMLogo variant="mark" height={40} className="h-10 w-10 rounded-xl object-contain shadow-xs ring-1 ring-border" />
                 <div className="leading-tight">
                   <div className="auth-serif text-2xl text-foreground">FastCRM</div>
                   <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Plataforma comercial com IA</div>
@@ -62,12 +62,19 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
 
       {/* Montra */}
       <div className="hidden lg:block lg:w-[62%] relative overflow-hidden">
-        <img src={heroImg} alt="" width={1600} height={1200} className="absolute inset-0 h-full w-full object-cover" />
+        <img
+          src={heroImg}
+          alt=""
+          width={1280}
+          height={960}
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
         <div className="absolute inset-0 bg-[hsl(var(--auth-surface)/0.7)]" />
         <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--auth-surface))] via-transparent to-[hsl(var(--auth-surface)/0.6)]" />
 
         <div className="relative h-full flex flex-col p-10 xl:p-14">
-          <span className="self-start inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/30 px-4 py-2 text-sm backdrop-blur">
+          <span className="self-start inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/30 px-4 py-2 text-sm backdrop-blur-sm">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
             <Radar className="h-4 w-4" /> FastCRM Core · Motor de vendas ativo
           </span>

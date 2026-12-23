@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { AlertTriangle, Plus, Search, ShieldAlert, Clock, CheckCircle2, Timer } from "lucide-react";
 import { useState } from "react";
 import { format, differenceInHours } from "date-fns";

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -80,7 +80,7 @@ export default function ClientInvitePage() {
 
       setClientData({
         name: data.name,
-        email: data.email,
+        email: data.email!,
         workspaceName: workspace?.name || "Portal de Clientes",
       });
       setLoading(false);

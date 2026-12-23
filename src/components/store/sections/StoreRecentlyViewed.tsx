@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
+import { Link } from "@/lib/router-compat";
 import { Package, Clock } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import type { RecentlyViewedItem } from "@/hooks/useRecentlyViewed";
@@ -7,7 +8,7 @@ import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 interface StoreRecentlyViewedProps {
   items: RecentlyViewedItem[];
   workspaceSlug: string;
-  currentProductId?: string;
+  currentProductId?: string | undefined;
 }
 
 export function StoreRecentlyViewed({ items, workspaceSlug, currentProductId }: StoreRecentlyViewedProps) {
@@ -26,7 +27,7 @@ export function StoreRecentlyViewed({ items, workspaceSlug, currentProductId }: 
             <Link
               key={item.id}
               to={`/store/${workspaceSlug}/product/${item.id}`}
-              className="flex-shrink-0 w-36 group"
+              className="shrink-0 w-36 group"
             >
               <div className="h-36 w-36 rounded-xl overflow-hidden bg-muted border transition-shadow group-hover:shadow-md">
                 {item.image ? (
@@ -39,7 +40,7 @@ export function StoreRecentlyViewed({ items, workspaceSlug, currentProductId }: 
               </div>
               <div className="mt-2 space-y-0.5">
                 <p className="text-sm font-medium line-clamp-2 group-hover:text-primary transition-colors">{item.name}</p>
-                <p className="text-sm font-bold text-primary">€{item.price.toFixed(2)} <StoreVatLabel /></p>
+                <p className="text-sm font-bold text-primary">{formatStorePrice(item.price)} <StoreVatLabel /></p>
               </div>
             </Link>
           ))}

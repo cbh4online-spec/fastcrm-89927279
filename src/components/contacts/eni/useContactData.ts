@@ -33,7 +33,7 @@ export function useContactDocuments(contactId: string | undefined) {
     }: { 
       file: File; 
       documentType: string; 
-      notes?: string;
+      notes?: string | undefined;
     }) => {
       if (!contactId || !currentWorkspace?.id) throw new Error("Missing data");
 
@@ -62,7 +62,7 @@ export function useContactDocuments(contactId: string | undefined) {
           file_size: file.size,
           notes,
           uploaded_by: (await supabase.auth.getUser()).data.user?.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -162,11 +162,11 @@ export function useContactProducts(contactId: string | undefined) {
   const addProduct = useMutation({
     mutationFn: async (data: {
       productId: string;
-      quantity?: number;
-      unitPrice?: number;
-      acquisitionDate?: string;
-      expiryDate?: string;
-      notes?: string;
+      quantity?: number | undefined;
+      unitPrice?: number | undefined;
+      acquisitionDate?: string | undefined;
+      expiryDate?: string | undefined;
+      notes?: string | undefined;
     }) => {
       if (!contactId || !currentWorkspace?.id) throw new Error("Missing data");
 
@@ -187,7 +187,7 @@ export function useContactProducts(contactId: string | undefined) {
           expiry_date: data.expiryDate,
           notes: data.notes,
           status: "ativo",
-        });
+        } as never);
 
       if (error) throw error;
     },

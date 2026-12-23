@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useContactStudentJourneyProfile } from "@/hooks/useContactStudentJourneyProfile";
 import { useEnrollments, useCourses, useProfiles, useCohorts } from "@/hooks/useStudentJourney";
 import { useQueryClient } from "@tanstack/react-query";
@@ -21,7 +21,7 @@ import { pt } from "date-fns/locale";
 interface ContactStudentJourneySectionProps {
   contactId: string;
   contactName: string;
-  contactEmail?: string | null;
+  contactEmail?: string | null | undefined;
 }
 
 const LIFECYCLE_STAGE_CONFIG: Record<string, { label: string; color: string; icon: React.ElementType }> = {
@@ -139,7 +139,7 @@ export function ContactStudentJourneySection({
     );
   }
 
-  const stageConfig = LIFECYCLE_STAGE_CONFIG[profile.lifecycle_stage] || LIFECYCLE_STAGE_CONFIG.prospect;
+  const stageConfig = LIFECYCLE_STAGE_CONFIG[profile.lifecycle_stage] || LIFECYCLE_STAGE_CONFIG["prospect"];
   const defaultTab = enrollments.length > 0 ? "journey" : "available";
 
   return (
@@ -156,11 +156,11 @@ export function ContactStudentJourneySection({
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-base truncate">{profile.full_name}</h3>
               <p className="text-xs text-muted-foreground">
-                Lifecycle: {stageConfig.label}
+                Lifecycle: {stageConfig!.label}
               </p>
             </div>
-            <Badge variant="outline" className={cn("gap-1 shrink-0", stageConfig.color)}>
-              {stageConfig.label}
+            <Badge variant="outline" className={cn("gap-1 shrink-0", stageConfig!.color)}>
+              {stageConfig!.label}
             </Badge>
           </div>
         </CardHeader>
@@ -200,8 +200,8 @@ export function ContactStudentJourneySection({
               ) : (
                 <>
                   {enrollments.map((enrollment: any) => {
-                    const statusInfo = STATUS_CONFIG[enrollment.status] || STATUS_CONFIG.pending;
-                    const StatusIcon = statusInfo.icon;
+                    const statusInfo = STATUS_CONFIG[enrollment.status] || STATUS_CONFIG["pending"];
+                    const StatusIcon = statusInfo!.icon;
                     
                     // Determine contextual info instead of progress
                     const getEnrollmentInfo = () => {
@@ -232,8 +232,8 @@ export function ContactStudentJourneySection({
                       <div 
                         key={enrollment.id}
                         className={cn(
-                          "p-3 rounded-lg border cursor-pointer hover:shadow-sm transition-shadow",
-                          statusInfo.color
+                          "p-3 rounded-lg border cursor-pointer hover:shadow-xs transition-shadow",
+                          statusInfo!.color
                         )}
                         onClick={() => navigate(`/dashboard/student-journey/profiles/${profile.id}?tab=enrollments`)}
                       >
@@ -248,7 +248,7 @@ export function ContactStudentJourneySection({
                             </p>
                           </div>
                           <Badge variant="secondary" className="text-[10px] shrink-0">
-                            {statusInfo.label}
+                            {statusInfo!.label}
                           </Badge>
                         </div>
                       </div>

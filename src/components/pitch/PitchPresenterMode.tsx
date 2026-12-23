@@ -15,7 +15,7 @@ export function PitchPresenterMode({ tokens, index, setIndex, onExit }: Props) {
   const total = slides.length;
   const safeIndex = Math.min(index, total - 1);
   const current = slides[safeIndex];
-  const Slide = current.component;
+  const Slide = current!.component;
   const progress = total > 1 ? ((safeIndex + 1) / total) * 100 : 100;
 
   // Auto-hide chrome (progress bar + counter) after inactivity
@@ -92,7 +92,7 @@ export function PitchPresenterMode({ tokens, index, setIndex, onExit }: Props) {
           chromeVisible ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        {current.title}
+        {current!.title}
       </div>
 
       {/* Bottom-right: page counter */}

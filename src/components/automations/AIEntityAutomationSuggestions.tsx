@@ -34,7 +34,7 @@ interface AIEntityAutomationSuggestionsProps {
   entityType: 'lead' | 'contact' | 'company' | 'opportunity';
   entityId: string;
   entityName: string;
-  context?: Partial<EntityAutomationContext>;
+  context?: Partial<EntityAutomationContext> | undefined;
 }
 
 export function AIEntityAutomationSuggestions({
@@ -176,7 +176,7 @@ export function AIEntityAutomationSuggestions({
                     key={suggestion.id}
                     className={cn(
                       "border rounded-lg transition-all",
-                      isExpanded ? "shadow-sm" : "hover:border-primary/30"
+                      isExpanded ? "shadow-xs" : "hover:border-primary/30"
                     )}
                   >
                     <div

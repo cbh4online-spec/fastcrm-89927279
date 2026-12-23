@@ -13,7 +13,7 @@ export type HRLeaveBalance = {
   pending_days: number;
   carried_over_days: number;
   available_days: number;
-  hr_absence_types?: { name: string; color: string; code: string | null };
+  hr_absence_types?: { name: string; color: string; code: string | null } | undefined;
 };
 
 export function useHRLeaveBalances(employeeId?: string, year?: number) {

@@ -10,7 +10,7 @@ import { useSuppliers, usePurchaseOrders } from "@/hooks/useProcurement";
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   onSave: (values: any) => Promise<void>;
 }
 

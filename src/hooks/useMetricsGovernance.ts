@@ -30,9 +30,9 @@ import {
 } from "@/types/metrics-governance";
 
 interface UseMetricsGovernanceOptions {
-  module?: string;
-  userRole?: PermissionLevel;
-  enableConsistencyChecks?: boolean;
+  module?: string | undefined;
+  userRole?: PermissionLevel | undefined;
+  enableConsistencyChecks?: boolean | undefined;
 }
 
 interface MetricsGovernanceResult {

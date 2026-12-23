@@ -15,7 +15,7 @@ import type {
 interface UseAgentLifecycleOptions {
   entityId: string | undefined;
   entityType: string;
-  agentType?: string;
+  agentType?: string | undefined;
 }
 
 /**
@@ -83,8 +83,8 @@ export function useAgentLifecycle(options: UseAgentLifecycleOptions) {
       context,
     }: {
       triggerType: AgentTrigger;
-      priority?: number;
-      context?: Record<string, unknown>;
+      priority?: number | undefined;
+      context?: Record<string, unknown> | undefined;
     }) => {
       if (!entityId || !workspaceId) {
         throw new Error('Entity ID e Workspace ID são obrigatórios');

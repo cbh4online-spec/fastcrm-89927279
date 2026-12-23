@@ -223,12 +223,12 @@ export function useTestAutomation() {
   return useMutation({
     mutationFn: async (input: {
       workspace_id: string;
-      rule_id_override?: string;
+      rule_id_override?: string | undefined;
       event_type: string;
-      entity_type?: string;
-      entity_id?: string;
-      conversation_id?: string;
-      payload?: Record<string, unknown>;
+      entity_type?: string | undefined;
+      entity_id?: string | undefined;
+      conversation_id?: string | undefined;
+      payload?: Record<string, unknown> | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke('automation-execute-rule', {
         body: { ...input, dry_run: true },
@@ -243,12 +243,12 @@ export function useApproveAutomationAction() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async ({ id, action }: { id: string; action: 'approve' | 'reject'; reason?: string }) => {
+    mutationFn: async ({ id, action }: { id: string; action: 'approve' | 'reject'; reason?: string | undefined }) => {
       const { data: u } = await supabase.auth.getUser();
       const update = action === 'approve'
         ? { status: 'approved', approved_at: new Date().toISOString(), approved_by: u.user?.id }
         : { status: 'rejected', rejected_at: new Date().toISOString(), approved_by: u.user?.id };
-      const { error } = await supabase.from('automation_action_approvals').update(update).eq('id', id);
+      const { error } = await supabase.from('automation_action_approvals').update(update as never).eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -293,7 +293,7 @@ export const TRIGGER_CATALOG = [
   { value: 'conversation.quality.low_score_detected', label: 'Score de qualidade baixo', category: 'quality' },
 ] as const;
 
-type ActionMeta = { value: string; label: string; config: readonly string[]; sensitive?: boolean };
+type ActionMeta = { value: string; label: string; config: readonly string[]; sensitive?: boolean | undefined };
 export const ACTION_CATALOG: readonly ActionMeta[] = [
   { value: 'add_conversation_tag', label: 'Adicionar tag à conversa', config: ['tag'] },
   { value: 'create_operational_alert', label: 'Criar alerta operacional', config: ['severity','title','message'] },

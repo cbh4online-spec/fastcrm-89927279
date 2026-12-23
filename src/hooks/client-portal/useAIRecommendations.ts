@@ -7,8 +7,8 @@ export interface AIRecommendation {
   reason: string;
   type: "complementar" | "upgrade" | "manutencao" | "substituicao";
   priority: "alta" | "media" | "baixa";
-  base_price?: number;
-  images?: string[] | null;
+  base_price?: number | undefined;
+  images?: string[] | null | undefined;
 }
 
 export interface ProtocolRecommendation {

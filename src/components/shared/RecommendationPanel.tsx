@@ -16,15 +16,15 @@ import {
 } from "@/hooks/useProductRecommendations";
 
 interface RecommendationPanelProps {
-  contactId?: string;
-  companyId?: string;
-  leadId?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
+  leadId?: string | undefined;
   context: RecommendationContext;
-  mode?: "panel" | "inline" | "widget";
-  maxItems?: number;
-  onAddToProposal?: (productId: string, productName: string) => void;
-  onAddToOrder?: (productId: string, productName: string) => void;
-  className?: string;
+  mode?: "panel" | "inline" | "widget" | undefined;
+  maxItems?: number | undefined;
+  onAddToProposal?: ((productId: string, productName: string) => void) | undefined;
+  onAddToOrder?: ((productId: string, productName: string) => void) | undefined;
+  className?: string | undefined;
 }
 
 export function RecommendationPanel({
@@ -127,17 +127,17 @@ export function RecommendationPanel({
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.8 }}
-                className="flex-shrink-0 w-52"
+                className="shrink-0 w-52"
               >
                 <Card className="hover:border-primary/30 transition-colors">
                   <CardContent className="p-3">
                     <div className="flex items-start gap-2">
-                      <div className="w-8 h-8 rounded bg-muted flex items-center justify-center flex-shrink-0">
+                      <div className="w-8 h-8 rounded-xs bg-muted flex items-center justify-center shrink-0">
                         {rec.product?.product_images?.[0]?.url ? (
                           <img
                             src={rec.product.product_images[0].url}
                             alt=""
-                            className="w-8 h-8 rounded object-cover"
+                            className="w-8 h-8 rounded-xs object-cover"
                           />
                         ) : (
                           <Package className="h-4 w-4 text-muted-foreground/50" />
@@ -208,7 +208,7 @@ export function RecommendationPanel({
               <Badge
                 variant="outline"
                 className={cn(
-                  "text-xs flex-shrink-0",
+                  "text-xs shrink-0",
                   rec.confidence === "high"
                     ? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400"
                     : rec.confidence === "medium"
@@ -261,7 +261,7 @@ export function RecommendationPanel({
             >
               <div className="flex gap-3 p-3 rounded-lg border bg-card hover:border-primary/20 transition-colors">
                 {/* Thumbnail */}
-                <div className="w-10 h-10 rounded bg-muted flex-shrink-0 flex items-center justify-center overflow-hidden">
+                <div className="w-10 h-10 rounded-xs bg-muted shrink-0 flex items-center justify-center overflow-hidden">
                   {rec.product?.product_images?.[0]?.url ? (
                     <img
                       src={rec.product.product_images[0].url}
@@ -296,7 +296,7 @@ export function RecommendationPanel({
                     <Badge
                       variant="outline"
                       className={cn(
-                        "text-xs flex-shrink-0",
+                        "text-xs shrink-0",
                         rec.confidence === "high"
                           ? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400"
                           : rec.confidence === "medium"

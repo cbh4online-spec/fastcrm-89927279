@@ -106,7 +106,7 @@ export function useSalesCoachOverview(): { data: SalesCoachOverview | null; isLo
         pipeline_health_score: riskReport.pipeline_health_score,
         total_at_risk_value: Number(riskReport.at_risk_value),
         critical_deals_count: riskReport.critical_count,
-        stalled_deals_count: riskReport.risk_breakdown?.stalled ?? 0,
+        stalled_deals_count: riskReport.risk_breakdown?.["stalled"] ?? 0,
         top_priority_action: riskReport.top_3_priorities?.[0] ?? 'Analisar pipeline',
         win_rate_trend: 'stable',
         deals_analyzed: riskReport.deal_risks?.length ?? 0,

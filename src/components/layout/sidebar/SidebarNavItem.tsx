@@ -1,5 +1,5 @@
 import type { MouseEventHandler, ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
 
@@ -20,26 +20,26 @@ export type SidebarNavItemVariant = "full" | "icon";
 export interface SidebarNavItemProps {
   icon: LucideIcon;
   label: string;
-  active?: boolean;
-  variant?: SidebarNavItemVariant;
-  indent?: boolean;
-  trailing?: ReactNode;
-  badge?: ReactNode;
-  className?: string;
-  iconClassName?: string;
+  active?: boolean | undefined;
+  variant?: SidebarNavItemVariant | undefined;
+  indent?: boolean | undefined;
+  trailing?: ReactNode | undefined;
+  badge?: ReactNode | undefined;
+  className?: string | undefined;
+  iconClassName?: string | undefined;
   /** Override colour palette (SuperAdmin uses `text-foreground/*`). */
-  palette?: "sidebar" | "foreground";
+  palette?: "sidebar" | "foreground" | undefined;
   /** Render as `<button>` when no `to` is provided. */
-  to?: string;
-  onClick?: MouseEventHandler<HTMLElement>;
-  style?: React.CSSProperties;
-  "aria-label"?: string;
+  to?: string | undefined;
+  onClick?: MouseEventHandler<HTMLElement> | undefined;
+  style?: React.CSSProperties | undefined;
+  "aria-label"?: string | undefined;
 }
 
 const BASE_FULL =
   "relative flex items-center gap-3 px-3 py-2 rounded-full text-[13.5px] font-semibold transition-colors duration-150 ease-out";
 const BASE_ICON = "relative flex items-center justify-center p-2 rounded-lg transition-colors";
-const ACTIVE = "bg-[hsl(var(--sidebar-active-bg))] text-[hsl(var(--sidebar-active-fg))] shadow-sm";
+const ACTIVE = "bg-[hsl(var(--sidebar-active-bg))] text-[hsl(var(--sidebar-active-fg))] shadow-xs";
 const IDLE_SIDEBAR = "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground";
 const IDLE_FOREGROUND = "text-foreground/80 hover:bg-accent hover:text-foreground";
 const ICON_IDLE_SIDEBAR = "text-sidebar-foreground/70";
@@ -129,8 +129,8 @@ export function SidebarSectionLabel({
   palette = "sidebar",
 }: {
   children: ReactNode;
-  className?: string;
-  palette?: "sidebar" | "foreground";
+  className?: string | undefined;
+  palette?: "sidebar" | "foreground" | undefined;
 }) {
   return (
     <span

@@ -9,10 +9,10 @@ interface ListColumnsHeaderProps {
   /** Mapa de larguras usado nas linhas, para alinhamento exacto. */
   columnWidth: Record<string, string>;
   /** Largura da coluna de ações à direita (default: botão de 32px). */
-  actionsWidth?: string;
+  actionsWidth?: string | undefined;
   /** Chaves de colunas numéricas — o rótulo alinha à direita, como as células. */
-  rightAlignedKeys?: string[];
-  className?: string;
+  rightAlignedKeys?: string[] | undefined;
+  className?: string | undefined;
 }
 
 /**
@@ -34,7 +34,7 @@ export function ListColumnsHeader({
     <div
       role="row"
       className={cn(
-        "sticky top-0 z-10 mb-2 flex items-center gap-4 overflow-hidden rounded-xl border border-border/60 bg-muted/40 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-muted/60",
+        "sticky top-0 z-10 mb-2 flex items-center gap-4 overflow-hidden rounded-xl border border-border/60 bg-muted/40 px-4 py-2 backdrop-blur-sm supports-[backdrop-filter]:bg-muted/60",
         className,
       )}
     >

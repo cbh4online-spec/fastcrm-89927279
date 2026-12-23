@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { useWascriptContactActions, useWascriptLabels } from "@/hooks/useWascript";
 
 /** Etiquetas e notas do WhatsApp Web (WAScript) para um número. */
-export function WascriptContactTools({ phone: initialPhone }: { phone?: string }) {
+export function WascriptContactTools({ phone: initialPhone }: { phone?: string | undefined }) {
   const [phone, setPhone] = useState(initialPhone ?? "");
   const [selected, setSelected] = useState<string[]>([]);
   const [note, setNote] = useState("");
@@ -43,7 +43,7 @@ export function WascriptContactTools({ phone: initialPhone }: { phone?: string }
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Etiquetas do WhatsApp">
           {labels.data.map((l) => (
             <button key={l.id} type="button" onClick={() => toggle(l.id)} aria-pressed={selected.includes(l.id)}
-              className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              className="rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
               <Badge variant={selected.includes(l.id) ? "default" : "outline"} className="gap-1.5">
                 {l.hexColor && <span className="h-2 w-2 rounded-full" style={{ backgroundColor: l.hexColor }} aria-hidden />}
                 {l.name} <span className="text-[10px] opacity-70">{l.count}</span>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { ArrowLeft, RotateCcw, Save, Info, TrendingUp, Globe } from 'lucide-react';
 import { toast } from 'sonner';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -58,7 +58,7 @@ export default function PitchExchangeRatesPage() {
 
   const handleResetOne = (code: string) => {
     if (isBuiltInCurrency(code)) {
-      const def = BUILT_IN_CURRENCIES[code].rate;
+      const def = BUILT_IN_CURRENCIES[code]!.rate;
       setDraft((prev) => ({ ...prev, [code]: String(def) }));
       setDirty(true);
     } else {
@@ -71,7 +71,7 @@ export default function PitchExchangeRatesPage() {
   const handleResetAll = () => {
     const next: Record<string, string> = {};
     for (const code of codes) {
-      next[code] = String(isBuiltInCurrency(code) ? BUILT_IN_CURRENCIES[code].rate : getCurrencyMeta(code).rate);
+      next[code] = String(isBuiltInCurrency(code) ? BUILT_IN_CURRENCIES[code]!.rate : getCurrencyMeta(code).rate);
     }
     setDraft(next);
     setDirty(true);
@@ -92,7 +92,7 @@ export default function PitchExchangeRatesPage() {
       // Only persist when it differs from the built-in default (keeps the
       // tokens lean and lets future default updates flow through).
       if (isBuiltInCurrency(code)) {
-        if (value !== BUILT_IN_CURRENCIES[code].rate) {
+        if (value !== BUILT_IN_CURRENCIES[code]!.rate) {
           overrides[code] = value;
         }
       } else {
@@ -159,7 +159,7 @@ export default function PitchExchangeRatesPage() {
       <Card className="border-primary/30 bg-primary/5">
         <CardContent className="pt-4 pb-4">
           <div className="flex gap-3 text-sm">
-            <Info className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+            <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
             <div className="space-y-1">
               <p className="font-medium text-foreground">Sobre estas taxas</p>
               <p className="text-muted-foreground">
@@ -213,7 +213,7 @@ export default function PitchExchangeRatesPage() {
             const numeric = parseFloat((rawValue || '').replace(',', '.'));
             const isValid = isFinite(numeric) && numeric > 0;
             const previewValue = isValid ? PREVIEW_AMOUNT_EUR * numeric : 0;
-            const defaultRate = built ? BUILT_IN_CURRENCIES[code].rate : null;
+            const defaultRate = built ? BUILT_IN_CURRENCIES[code]!.rate : null;
             const isOverridden = built && defaultRate !== null && Math.abs(numeric - defaultRate) > 1e-9;
 
             return (

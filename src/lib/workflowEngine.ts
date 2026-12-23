@@ -44,9 +44,9 @@ function getStepExecutor(type: WorkflowStepType): StepExecutor | undefined {
 
 interface IdempotencyCheckResult {
   alreadyExecuted: boolean;
-  executedAt?: string;
-  resultStatus?: string;
-  resultData?: Record<string, unknown>;
+  executedAt?: string | undefined;
+  resultStatus?: string | undefined;
+  resultData?: Record<string, unknown> | undefined;
 }
 
 async function checkIdempotency(
@@ -331,10 +331,10 @@ async function executeParallelSteps(
 // =============================================================================
 
 export interface WorkflowExecutionOptions {
-  maxRetries?: number;
-  retryDelayMs?: number;
-  timeoutMs?: number;
-  resumeFromCheckpoint?: boolean;
+  maxRetries?: number | undefined;
+  retryDelayMs?: number | undefined;
+  timeoutMs?: number | undefined;
+  resumeFromCheckpoint?: boolean | undefined;
 }
 
 export interface WorkflowExecutionResult {
@@ -344,7 +344,7 @@ export interface WorkflowExecutionResult {
   stepsExecuted: number;
   stepsFailed: number;
   durationMs: number;
-  error?: string;
+  error?: string | undefined;
 }
 
 export async function executeWorkflow(
@@ -459,7 +459,7 @@ export async function executeWorkflow(
               timeout_ms: stepConfig.timeout_ms || 30000,
               is_parallel: stepConfig.is_parallel || false,
               parallel_group: stepConfig.parallel_group,
-            })
+            } as never)
             .select()
             .single();
           
@@ -478,7 +478,7 @@ export async function executeWorkflow(
         entityType: execution.entity_type,
         entityId: execution.entity_id,
         accumulatedContext,
-      }));
+      })) as never;
       
       // Execute (parallel or sequential)
       let results: Map<string, StepExecutorResult>;
@@ -492,19 +492,19 @@ export async function executeWorkflow(
           type: 'step_started',
           execution_id: execution.id,
           workflow_code: execution.workflow_code,
-          step_code: ctx.step.step_code,
-          step_index: ctx.step.step_index,
+          step_code: ctx!.step.step_code,
+          step_index: ctx!.step.step_index,
         });
         
-        const result = await executeStepWithRetry(ctx, maxRetries, retryDelayMs);
-        results = new Map([[ctx.step.step_code, result]]);
+        const result = await executeStepWithRetry(ctx!, maxRetries, retryDelayMs);
+        results = new Map([[ctx!.step.step_code, result]]);
         
         emitEvent({
           type: result.success ? 'step_completed' : 'step_failed',
           execution_id: execution.id,
           workflow_code: execution.workflow_code,
-          step_code: ctx.step.step_code,
-          step_index: ctx.step.step_index,
+          step_code: ctx!.step.step_code,
+          step_index: ctx!.step.step_index,
           data: result.output,
           error: result.error?.message,
         });
@@ -550,7 +550,7 @@ export async function executeWorkflow(
                 error_details: result.error as JsonValue,
                 completed_at: new Date().toISOString(),
                 duration_ms: Date.now() - startTime,
-              })
+              } as never)
               .eq('id', step.id);
           } catch (err) {
             console.error('[WorkflowEngine] Failed to update step status:', err);
@@ -564,7 +564,7 @@ export async function executeWorkflow(
       }
       
       // Update checkpoint after each group
-      currentStepIndex = stepConfigs.indexOf(group[group.length - 1]) + 1;
+      currentStepIndex = stepConfigs.indexOf(group[group.length - 1]!) + 1;
       await saveCheckpoint(execution.id, currentStepIndex, accumulatedContext);
       
       emitEvent({
@@ -656,14 +656,14 @@ export async function createWorkflowExecution(
   workflowCode: string,
   options: {
     triggerType: string;
-    triggerSource?: string;
-    recommendationId?: string;
-    entityType?: string;
-    entityId?: string;
-    initiatedBy?: string;
-    inputData?: Record<string, unknown>;
-    scheduledFor?: string;
-    priority?: number;
+    triggerSource?: string | undefined;
+    recommendationId?: string | undefined;
+    entityType?: string | undefined;
+    entityId?: string | undefined;
+    initiatedBy?: string | undefined;
+    inputData?: Record<string, unknown> | undefined;
+    scheduledFor?: string | undefined;
+    priority?: number | undefined;
   }
 ): Promise<WorkflowExecution | null> {
   try {
@@ -681,7 +681,7 @@ export async function createWorkflowExecution(
         initiated_by: options.initiatedBy,
         input_data: (options.inputData || {}) as JsonValue,
         scheduled_for: options.scheduledFor,
-      })
+      } as never)
       .select()
       .single();
     

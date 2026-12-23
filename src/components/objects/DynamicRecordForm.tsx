@@ -10,10 +10,10 @@ import { Loader2 } from "lucide-react";
 interface Props {
   fields: CoreObjectField[];
   onSubmit: (data: Record<string, unknown>) => void;
-  isPending?: boolean;
-  initialData?: Record<string, unknown>;
-  submitLabel?: string;
-  onCancel?: () => void;
+  isPending?: boolean | undefined;
+  initialData?: Record<string, unknown> | undefined;
+  submitLabel?: string | undefined;
+  onCancel?: (() => void) | undefined;
 }
 
 export function DynamicRecordForm({ fields, onSubmit, isPending, initialData, submitLabel = "Salvar", onCancel }: Props) {

@@ -31,7 +31,7 @@ function extractPricesFromText(text: string, maxPrice: number): number[] {
   for (const regex of pricePatterns) {
     regex.lastIndex = 0;
     for (const match of text.matchAll(regex)) {
-      const price = parseFloat(match[1].replace(",", "."));
+      const price = parseFloat(match[1]!.replace(",", "."));
       if (price > 0 && price < maxPrice) {
         prices.push(price);
       }
@@ -46,7 +46,7 @@ function extractSourceName(url: string): string {
     if (hostname.includes("kuantokusta")) return "KuantoKusta";
     if (hostname.includes("google")) return "Google Shopping";
     const name = hostname.split(".")[0];
-    return name.charAt(0).toUpperCase() + name.slice(1);
+    return name!.charAt(0).toUpperCase() + name!.slice(1);
   } catch {
     return "Desconhecido";
   }
@@ -70,13 +70,13 @@ interface ProductPreview {
   description: string;
   price: number;
   category: string;
-  sku?: string;
+  sku?: string | undefined;
   images: string[];
-  specifications?: Record<string, string>;
+  specifications?: Record<string, string> | undefined;
   stock_status: StockStatus;
   stock_quantity: number | null;
   track_stock: boolean;
-  brandLogoUrl?: string;
+  brandLogoUrl?: string | undefined;
   weight: number;
   condition: ProductCondition;
 }
@@ -366,7 +366,7 @@ export function StoreQuickProductDialog({ open, onOpenChange }: StoreQuickProduc
       // Upload brand logo to storage if it's an external URL
       let brandLogoStorageUrl: string | null = null;
       if (preview.brandLogoUrl) {
-        const brandSlug = (preview.specifications?.brand || "brand").toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+        const brandSlug = (preview.specifications?.["brand"] || "brand").toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
         const timestamp = Date.now();
         const logoPath = `brands/${brandSlug}-${timestamp}.png`;
         try {
@@ -519,10 +519,10 @@ export function StoreQuickProductDialog({ open, onOpenChange }: StoreQuickProduc
               <div className="flex gap-2 overflow-x-auto pb-2">
                 {preview.images.length > 0
                   ? preview.images.slice(0, 4).map((img, i) => (
-                      <img key={i} src={img} alt="" className="h-16 w-16 rounded-lg object-cover border flex-shrink-0" />
+                      <img key={i} src={img} alt="" className="h-16 w-16 rounded-lg object-cover border shrink-0" />
                     ))
                   : imagePreviewUrl && (
-                      <img src={imagePreviewUrl} alt="" className="h-16 w-16 rounded-lg object-cover border flex-shrink-0" />
+                      <img src={imagePreviewUrl} alt="" className="h-16 w-16 rounded-lg object-cover border shrink-0" />
                     )}
               </div>
             )}
@@ -549,7 +549,7 @@ export function StoreQuickProductDialog({ open, onOpenChange }: StoreQuickProduc
                       type="button"
                       variant="outline"
                       size="icon"
-                      className="flex-shrink-0 h-9 w-9"
+                      className="shrink-0 h-9 w-9"
                       onClick={handleSearchMarketPrices}
                       disabled={isSearchingPrices || !preview.name}
                       title="Pesquisar preços de mercado"
@@ -614,7 +614,7 @@ export function StoreQuickProductDialog({ open, onOpenChange }: StoreQuickProduc
                                   className="flex items-center gap-1 text-primary hover:underline truncate max-w-[60%]"
                                 >
                                   {mp.source}
-                                  <ExternalLink className="h-3 w-3 flex-shrink-0" />
+                                  <ExternalLink className="h-3 w-3 shrink-0" />
                                 </a>
                                 <span className="font-medium">{mp.price.toFixed(2)} €</span>
                               </div>
@@ -730,7 +730,7 @@ export function StoreQuickProductDialog({ open, onOpenChange }: StoreQuickProduc
 
             {duplicateWarning && (
               <div className="flex items-start gap-2 p-3 rounded-md bg-destructive/10 text-destructive text-sm">
-                <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
                 <div>
                   <p>{duplicateWarning}</p>
                   <Button variant="ghost" size="sm" className="mt-1 h-7 text-xs" onClick={() => setDuplicateWarning(null)}>

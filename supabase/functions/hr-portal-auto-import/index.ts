@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 import { logAIUsage } from "../_shared/ai-instrumentation.ts";
@@ -251,7 +252,7 @@ async function importFromPortal({
 
   const importAbort = new AbortController();
   const importTimeout = setTimeout(() => importAbort.abort(), 25000);
-  const fcResponse = await fetch("https://api.firecrawl.dev/v1/search", {
+  const fcResponse = await firecrawlFetch("/search", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${firecrawlKey}`,

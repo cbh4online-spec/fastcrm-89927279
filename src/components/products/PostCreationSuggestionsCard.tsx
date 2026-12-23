@@ -12,7 +12,7 @@ interface PostCreationSuggestionsCardProps {
   workspaceId: string;
   productName: string;
   onDismiss: () => void;
-  onViewProduct?: () => void;
+  onViewProduct?: (() => void) | undefined;
 }
 
 const typeConfig: Record<string, { label: string; color: string; icon: typeof Link2 }> = {
@@ -98,17 +98,17 @@ export function PostCreationSuggestionsCard({
       </CardHeader>
       <CardContent className="space-y-3 min-w-0">
         {Object.entries(grouped).map(([type, items]) => {
-          const config = typeConfig[type] || typeConfig.compatible;
+          const config = typeConfig[type] || typeConfig["compatible"];
           return (
             <div key={type} className="space-y-1.5">
-              <Badge variant="outline" className={`${config.color} text-xs`}>
-                {config.label}
+              <Badge variant="outline" className={`${config!.color} text-xs`}>
+                {config!.label}
               </Badge>
               <div className="space-y-1">
                 {items.map((s) => (
                   <div
                     key={s.targetId}
-                    className="flex items-center justify-between gap-2 text-sm py-1 px-2 rounded bg-background/60"
+                    className="flex items-center justify-between gap-2 text-sm py-1 px-2 rounded-xs bg-background/60"
                   >
                     <div className="min-w-0 flex-1">
                       <span className="font-medium block break-words line-clamp-2" title={s.targetName}>{s.targetName}</span>

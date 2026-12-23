@@ -1,22 +1,47 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowUp, Shield, CreditCard, Truck, Heart, ClipboardList, Lock, RotateCcw, BadgeCheck, Star, Users, ExternalLink, BookOpen, Scale } from "lucide-react";
+import { StorePaymentMarks } from "@/components/store/StorePaymentMarks";
+import { StoreCommunityFooterLink } from "@/components/store/StoreCommunity";
+import { useStoreCategoryHref } from "@/hooks/store/useStoreCategoryHref";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { usePublicCompanyData } from "@/modules/growth-seo/hooks/usePublicCompanyData";
+import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
+import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
+import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
+import {
+  EMPTY_STORE_POLICIES,
+  storeLegalLinks,
+} from "@/lib/store/storePolicies";
+import { openStoreCookiePreferences } from "@/lib/store/storeConsent";
 import type { StoreCategory } from "@/hooks/useStoreProducts";
 import { useStoreBusinessPage } from "@/hooks/store/useStoreBusinessPage";
 
 interface StoreFooterProps {
   workspaceSlug: string;
   storeName: string;
-  categories?: StoreCategory[];
-  footerText?: string | null;
-  pricesIncludeVat?: boolean;
-  vatRate?: number;
+  categories?: StoreCategory[] | undefined;
+  footerText?: string | null | undefined;
+  pricesIncludeVat?: boolean | undefined;
+  vatRate?: number | undefined;
 }
 
 export function StoreFooter({ workspaceSlug, storeName, categories = [], footerText, pricesIncludeVat = true, vatRate = 23 }: StoreFooterProps) {
-  const { company, fullAddress } = usePublicCompanyData();
+  // Identificação do vendedor (DL 7/2004): dados DESTA loja, nunca os da plataforma FastCRM.
+  const { workspaceId } = useResolveStoreWorkspace(workspaceSlug);
+  const categoryHref = useStoreCategoryHref();
+  const { data: settings } = usePublicStoreSettings(workspaceId || "");
+  const { data: policyData } = usePublicStorePolicies(workspaceId);
+  const st = ((settings as unknown as Record<string, unknown> | null | undefined) || {});
+  const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
+  const sellerName = str(st["seller_legal_name"]);
+  const sellerNif = str(st["seller_tax_id"]);
+  const sellerAddress = str(st["seller_address"]);
+  const contactEmail = policyData?.policies.contact.email || null;
+  const contactPhone = policyData?.policies.contact.phone || null;
+  const legalLinks = storeLegalLinks(
+    workspaceSlug,
+    policyData?.policies ?? EMPTY_STORE_POLICIES,
+  );
   const { data: businessPage } = useStoreBusinessPage(workspaceSlug);
 
   return (
@@ -26,7 +51,7 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
         <div className="container mx-auto px-4 py-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="flex items-center gap-3 p-3 rounded-xl bg-background/60">
-              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                 <Shield className="h-5 w-5 text-primary" />
               </div>
               <div>
@@ -35,7 +60,7 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
               </div>
             </div>
             <div className="flex items-center gap-3 p-3 rounded-xl bg-background/60">
-              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                 <Truck className="h-5 w-5 text-primary" />
               </div>
               <div>
@@ -44,7 +69,7 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
               </div>
             </div>
             <div className="flex items-center gap-3 p-3 rounded-xl bg-background/60">
-              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                 <RotateCcw className="h-5 w-5 text-primary" />
               </div>
               <div>
@@ -53,7 +78,7 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
               </div>
             </div>
             <div className="flex items-center gap-3 p-3 rounded-xl bg-background/60">
-              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                 <BadgeCheck className="h-5 w-5 text-primary" />
               </div>
               <div>
@@ -69,12 +94,7 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
       <div className="border-b">
         <div className="container mx-auto px-4 py-4 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
           <span className="font-medium text-foreground/70">Métodos de pagamento:</span>
-          <div className="flex items-center gap-3">
-            <span className="px-2.5 py-1 rounded bg-background border text-[11px] font-semibold tracking-wider">VISA</span>
-            <span className="px-2.5 py-1 rounded bg-background border text-[11px] font-semibold tracking-wider">MASTERCARD</span>
-            <span className="px-2.5 py-1 rounded bg-background border text-[11px] font-semibold tracking-wider">MB WAY</span>
-            <span className="px-2.5 py-1 rounded bg-background border text-[11px] font-semibold tracking-wider">MULTIBANCO</span>
-          </div>
+          <StorePaymentMarks paymentMethods={st["payment_methods"]} />
           <span className="flex items-center gap-1 text-muted-foreground">
             <Lock className="h-3 w-3" /> SSL Seguro
           </span>
@@ -88,24 +108,25 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
           <div className="col-span-2 md:col-span-1">
             <h3 className="font-bold text-foreground text-lg mb-3">{storeName}</h3>
             <div className="text-muted-foreground text-xs leading-relaxed space-y-1">
-              {company.company_name && <p className="font-medium text-foreground/80">{company.company_name}</p>}
-              {company.nif && <p>NIF: {company.nif}</p>}
-              {fullAddress && <p>{fullAddress}</p>}
-              {company.email_general && (
+              {sellerName && <p className="font-medium text-foreground/80">{sellerName}</p>}
+              {sellerNif && <p>NIF: {sellerNif}</p>}
+              {sellerAddress && <p>{sellerAddress}</p>}
+              {contactEmail && (
                 <p>
-                  <a href={`mailto:${company.email_general}`} className="hover:text-foreground transition-colors">
-                    {company.email_general}
+                  <a href={`mailto:${contactEmail}`} className="hover:text-foreground transition-colors">
+                    {contactEmail}
                   </a>
                 </p>
               )}
-              {company.phone && (
+              {contactPhone && (
                 <p>
-                  <a href={`tel:${company.phone}`} className="hover:text-foreground transition-colors">
-                    {company.phone}
+                  <a href={`tel:${contactPhone.replace(/\s+/g, "")}`} className="hover:text-foreground transition-colors">
+                    {contactPhone}
                   </a>
                 </p>
               )}
             </div>
+            <StoreCommunityFooterLink workspaceId={workspaceId} />
           </div>
 
           {/* Account Links */}
@@ -155,7 +176,7 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
                 {categories.slice(0, 6).map((cat) => (
                   <li key={cat.id}>
                     <Link
-                      to={`/store/${workspaceSlug}?category=${cat.id}`}
+                      to={categoryHref(cat.id)}
                       className="hover:text-foreground transition-colors"
                     >
                       {cat.name}
@@ -176,19 +197,39 @@ export function StoreFooter({ workspaceSlug, storeName, categories = [], footerT
                 </Link>
               </li>
               <li>
-                <Link to="/privacy" className="hover:text-foreground transition-colors">
+                <Link
+                  to={legalLinks.privacy}
+                  className="hover:text-foreground transition-colors"
+                >
                   Política de Privacidade
                 </Link>
               </li>
               <li>
-                <Link to="/cookies" className="hover:text-foreground transition-colors">
+                <Link
+                  to={legalLinks.cookies}
+                  className="hover:text-foreground transition-colors"
+                >
                   Política de Cookies
                 </Link>
               </li>
+              {legalLinks.gdpr && (
+                <li>
+                  <Link
+                    to={legalLinks.gdpr}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    RGPD
+                  </Link>
+                </li>
+              )}
               <li>
-                <Link to="/gdpr" className="hover:text-foreground transition-colors">
-                  RGPD
-                </Link>
+                <button
+                  type="button"
+                  onClick={openStoreCookiePreferences}
+                  className="hover:text-foreground transition-colors"
+                >
+                  Gerir cookies
+                </button>
               </li>
             </ul>
           </div>

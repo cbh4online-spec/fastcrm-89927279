@@ -143,17 +143,17 @@ export function useUpdateJourneyAutomation() {
     mutationFn: async ({ id, ...updates }: Partial<JourneyAutomation> & { id: string }) => {
       const updateData: Record<string, unknown> = {};
 
-      if (updates.name !== undefined) updateData.name = updates.name;
-      if (updates.description !== undefined) updateData.description = updates.description;
-      if (updates.triggerType !== undefined) updateData.trigger_type = updates.triggerType;
-      if (updates.triggerConfig !== undefined) updateData.trigger_config = updates.triggerConfig;
-      if (updates.conditions !== undefined) updateData.conditions = updates.conditions;
-      if (updates.actions !== undefined) updateData.actions = updates.actions;
-      if (updates.isActive !== undefined) updateData.is_active = updates.isActive;
+      if (updates.name !== undefined) updateData["name"] = updates.name;
+      if (updates.description !== undefined) updateData["description"] = updates.description;
+      if (updates.triggerType !== undefined) updateData["trigger_type"] = updates.triggerType;
+      if (updates.triggerConfig !== undefined) updateData["trigger_config"] = updates.triggerConfig;
+      if (updates.conditions !== undefined) updateData["conditions"] = updates.conditions;
+      if (updates.actions !== undefined) updateData["actions"] = updates.actions;
+      if (updates.isActive !== undefined) updateData["is_active"] = updates.isActive;
 
       // Recalculate affected clients if trigger changed
       if (updates.triggerType && updates.triggerConfig && currentWorkspace?.id) {
-        updateData.affected_clients_count = await journeyAutomationEngine.calculateAffectedClients(
+        updateData["affected_clients_count"] = await journeyAutomationEngine.calculateAffectedClients(
           currentWorkspace.id,
           updates.triggerType,
           updates.triggerConfig
@@ -162,7 +162,7 @@ export function useUpdateJourneyAutomation() {
 
       const { data, error } = await supabase
         .from('journey_automations')
-        .update(updateData)
+        .update(updateData as never)
         .eq('id', id)
         .select()
         .single();
@@ -300,7 +300,7 @@ export function useUpdateAISuggestionStatus() {
           status,
           reviewed_at: new Date().toISOString(),
           reviewed_by: user?.id
-        })
+        } as never)
         .eq('id', id)
         .select()
         .single();

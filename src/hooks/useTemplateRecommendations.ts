@@ -12,7 +12,7 @@ export interface TemplateRecommendation {
   structure: TemplateStructure;
   reason: string;
   priority: 'high' | 'medium' | 'low';
-  audienceValue?: string;
+  audienceValue?: string | undefined;
 }
 
 const GOAL_MAP: Record<string, string> = {

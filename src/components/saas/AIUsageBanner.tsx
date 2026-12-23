@@ -2,7 +2,7 @@ import { useAIUsage } from "@/hooks/useAIUsage";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 export function AIUsageBanner() {
   const { callsPct, callsUsed, callsIncluded, pendingOverage, isNearLimit, isAtLimit, plan } = useAIUsage();

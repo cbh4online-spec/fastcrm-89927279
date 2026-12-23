@@ -19,8 +19,8 @@ export interface BuilderAIMessage {
 interface SendArgs {
   prompt: string;
   fullHtml: string;
-  selectionHtml?: string | null;
-  selectionBid?: string | null;
+  selectionHtml?: string | null | undefined;
+  selectionBid?: string | null | undefined;
   assetType: string;
 }
 
@@ -145,7 +145,7 @@ export function useBuilderAIChat(assetId: string | undefined, workspaceId: strin
   const sendStreaming = useCallback(
     async (
       args: SendArgs,
-      opts: { onDelta?: (full: string) => void; signal?: AbortSignal } = {},
+      opts: { onDelta?: ((full: string) => void) | undefined; signal?: AbortSignal | undefined } = {},
     ): Promise<ChatResult> => {
       setIsSending(true);
       try {
@@ -182,7 +182,7 @@ export function useBuilderAIChat(assetId: string | undefined, workspaceId: strin
             workspaceId: workspaceId ?? null,
             history,
           }),
-        });
+        } as never);
 
         if (!res.ok || !res.body) throw new Error(`stream_unavailable_${res.status}`);
 

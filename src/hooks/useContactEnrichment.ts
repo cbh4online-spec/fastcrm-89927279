@@ -11,13 +11,13 @@ export interface EnrichmentField {
 }
 
 export interface ContactEnrichmentResult {
-  fullName?: EnrichmentField;
-  company?: EnrichmentField;
-  jobTitle?: EnrichmentField;
-  preferredChannel?: EnrichmentField;
-  country?: EnrichmentField;
-  language?: EnrichmentField;
-  companyWebsite?: string;
+  fullName?: EnrichmentField | undefined;
+  company?: EnrichmentField | undefined;
+  jobTitle?: EnrichmentField | undefined;
+  preferredChannel?: EnrichmentField | undefined;
+  country?: EnrichmentField | undefined;
+  language?: EnrichmentField | undefined;
+  companyWebsite?: string | undefined;
 }
 
 export interface ContactInsights {
@@ -36,14 +36,14 @@ export interface ContactInsights {
     severity: "warning" | "error";
   }>;
   buyingIntent: "none" | "low" | "medium" | "high";
-  personalizedMessage?: string;
+  personalizedMessage?: string | undefined;
 }
 
 export function useContactEnrichment() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (input: { name?: string; email?: string; phone?: string }): Promise<ContactEnrichmentResult | null> => {
+    mutationFn: async (input: { name?: string | undefined; email?: string | undefined; phone?: string | undefined }): Promise<ContactEnrichmentResult | null> => {
       if (!currentWorkspace) throw new Error("No workspace selected");
 
       const { data, error } = await supabase.functions.invoke("contact-enrich", {
@@ -145,7 +145,7 @@ export function useGenerateContactMessage() {
     }: { 
       contactId: string; 
       contactName: string;
-      context?: string;
+      context?: string | undefined;
     }): Promise<string> => {
       const { data, error } = await supabase.functions.invoke("contact-insights", {
         body: { contactId, generateMessage: true, contactName, context },

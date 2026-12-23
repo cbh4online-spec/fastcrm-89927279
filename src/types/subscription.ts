@@ -46,45 +46,45 @@ export interface Subscription {
   updated_at: string;
   
   // Relations (populated on queries)
-  contact?: { id: string; name: string; email?: string | null } | null;
-  company?: { id: string; name: string } | null;
-  opportunity?: { id: string; title: string; value?: number } | null;
-  plan?: { id: string; name: string } | null;
+  contact?: { id: string; name: string; email?: string | null | undefined } | null | undefined;
+  company?: { id: string; name: string } | null | undefined;
+  opportunity?: { id: string; title: string; value?: number | undefined } | null | undefined;
+  plan?: { id: string; name: string } | null | undefined;
 }
 
 // Input types for mutations
 export interface CreateSubscriptionInput {
-  opportunity_id?: string;
-  company_id?: string;
-  contact_id?: string;
-  plan_id?: string;
-  status?: SubscriptionStatus;
+  opportunity_id?: string | undefined;
+  company_id?: string | undefined;
+  contact_id?: string | undefined;
+  plan_id?: string | undefined;
+  status?: SubscriptionStatus | undefined;
   mrr_amount: number;
   frequency: BillingFrequency;
-  start_date?: string;
-  current_period_start?: string;
-  current_period_end?: string;
-  renewal_date?: string;
-  provider?: PaymentProvider;
-  provider_subscription_id?: string;
-  next_payment_date?: string;
-  cancel_at_period_end?: boolean;
+  start_date?: string | undefined;
+  current_period_start?: string | undefined;
+  current_period_end?: string | undefined;
+  renewal_date?: string | undefined;
+  provider?: PaymentProvider | undefined;
+  provider_subscription_id?: string | undefined;
+  next_payment_date?: string | undefined;
+  cancel_at_period_end?: boolean | undefined;
 }
 
 export interface UpdateSubscriptionInput {
   id: string;
-  status?: SubscriptionStatus;
-  mrr_amount?: number;
-  frequency?: BillingFrequency;
-  current_period_start?: string;
-  current_period_end?: string;
-  renewal_date?: string;
-  provider?: PaymentProvider;
-  provider_subscription_id?: string;
-  last_payment_date?: string;
-  next_payment_date?: string;
-  cancel_at_period_end?: boolean;
-  canceled_at?: string;
+  status?: SubscriptionStatus | undefined;
+  mrr_amount?: number | undefined;
+  frequency?: BillingFrequency | undefined;
+  current_period_start?: string | undefined;
+  current_period_end?: string | undefined;
+  renewal_date?: string | undefined;
+  provider?: PaymentProvider | undefined;
+  provider_subscription_id?: string | undefined;
+  last_payment_date?: string | undefined;
+  next_payment_date?: string | undefined;
+  cancel_at_period_end?: boolean | undefined;
+  canceled_at?: string | undefined;
 }
 
 // Display helpers

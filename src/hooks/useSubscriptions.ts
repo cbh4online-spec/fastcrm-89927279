@@ -15,9 +15,9 @@ import type {
 // =====================================================
 
 export function useSubscriptions(filters?: {
-  status?: SubscriptionStatus;
-  contact_id?: string;
-  company_id?: string;
+  status?: SubscriptionStatus | undefined;
+  contact_id?: string | undefined;
+  company_id?: string | undefined;
 }) {
   const { workspaceClient } = useWorkspaceInstance();
   const { currentWorkspace } = useWorkspace();
@@ -133,7 +133,7 @@ export function useCreateSubscription() {
           workspace_id: currentWorkspace.id,
           status: input.status || "active",
           provider: input.provider || "manual",
-        })
+        } as never)
         .select()
         .single();
 
@@ -174,7 +174,7 @@ export function useUpdateSubscription() {
 
       const { data, error } = await workspaceClient
         .from("subscriptions")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();
@@ -231,7 +231,7 @@ export function useCancelSubscription() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async ({ id, reason }: { id: string; reason?: string }) => {
+    mutationFn: async ({ id, reason }: { id: string; reason?: string | undefined }) => {
       if (!workspaceClient || !currentWorkspace) {
         throw new Error("Workspace not available");
       }
@@ -241,7 +241,7 @@ export function useCancelSubscription() {
         .update({
           status: "cancelled" as const,
           canceled_at: new Date().toISOString(),
-          cancellation_reason: reason || null,
+          cancellation_reason: (reason || null)! as never,
         })
         .eq("id", id)
         .select()
@@ -365,7 +365,7 @@ export function useConvertOpportunityToSubscription() {
           workspace_id: currentWorkspace.id,
           opportunity_id: opportunityId,
           status: "active",
-        })
+        } as never)
         .select()
         .single();
 

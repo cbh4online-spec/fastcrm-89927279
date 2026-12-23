@@ -42,7 +42,7 @@ export function useConversationAIAnalysis(conversationId: string | null | undefi
 export function useAnalyzeConversation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (vars: { conversationId: string; force?: boolean }) => {
+    mutationFn: async (vars: { conversationId: string; force?: boolean | undefined }) => {
       const { data, error } = await supabase.functions.invoke("whatsapp-conversation-ai-analyze", {
         body: { conversationId: vars.conversationId, force: vars.force ?? true },
       });

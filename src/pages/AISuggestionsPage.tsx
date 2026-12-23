@@ -35,7 +35,7 @@ import {
   useGenerateSuggestionsHub,
 } from '@/hooks/useAISuggestions';
 import type { AISuggestion, SuggestionType, SuggestionEntityType } from '@/types/ai-suggestions';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { format, formatDistanceToNow } from 'date-fns';
 import { pt } from 'date-fns/locale';
 
@@ -639,7 +639,7 @@ export default function AISuggestionsPage() {
                         <Label className="text-xs text-muted-foreground">Confiança mínima: {minConfidence}%</Label>
                         <Slider
                           value={[minConfidence]}
-                          onValueChange={([v]) => setMinConfidence(v)}
+                          onValueChange={([v]) => setMinConfidence(v!)}
                           max={100}
                           step={5}
                           className="w-full"

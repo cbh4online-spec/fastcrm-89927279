@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 
 interface GrowthInsightsSummaryCardProps {
   summary: GrowthInsightsSummary;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function GrowthInsightsSummaryCard({ 
@@ -83,8 +83,8 @@ export function GrowthInsightsSummaryCard({
           <Card key={i} className="animate-pulse">
             <CardContent className="p-4">
               <div className="h-8 w-8 rounded-lg bg-muted mb-2" />
-              <div className="h-6 w-12 bg-muted rounded mb-1" />
-              <div className="h-4 w-20 bg-muted rounded" />
+              <div className="h-6 w-12 bg-muted rounded-xs mb-1" />
+              <div className="h-4 w-20 bg-muted rounded-xs" />
             </CardContent>
           </Card>
         ))}

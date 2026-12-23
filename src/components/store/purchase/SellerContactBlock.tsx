@@ -2,8 +2,8 @@ import { Mail, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface SellerContactBlockProps {
-  storeName?: string | null;
-  email?: string | null;
+  storeName?: string | null | undefined;
+  email?: string | null | undefined;
   productName: string;
 }
 

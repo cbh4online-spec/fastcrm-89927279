@@ -183,15 +183,15 @@ export function ProfilePermissionsSettings() {
         const [sales_function, menu_key] = key.split(":");
         return {
           workspace_id: workspaceId,
-          sales_function: norm(sales_function),
-          menu_key: norm(menu_key),
+          sales_function: norm(sales_function!),
+          menu_key: norm(menu_key!),
           visible,
         };
       }).filter(r => r.sales_function && r.menu_key);
       if (rows.length === 0) return;
       const { error } = await supabase
         .from("profile_menu_permissions")
-        .upsert(rows, { onConflict: "workspace_id,sales_function,menu_key" });
+        .upsert(rows as never, { onConflict: "workspace_id,sales_function,menu_key" });
       if (error) throw error;
     },
     onSuccess: async () => {
@@ -259,16 +259,16 @@ export function ProfilePermissionsSettings() {
         const [sales_function, page_key, field_key] = key.split(":");
         return {
           workspace_id: workspaceId,
-          sales_function: norm(sales_function),
-          page_key: norm(page_key),
-          field_key: norm(field_key),
+          sales_function: norm(sales_function!),
+          page_key: norm(page_key!),
+          field_key: norm(field_key!),
           visible,
         };
       }).filter(r => r.sales_function && r.page_key && r.field_key);
       if (rows.length === 0) return;
       const { error } = await supabase
         .from("profile_field_permissions")
-        .upsert(rows, { onConflict: "workspace_id,sales_function,page_key,field_key" });
+        .upsert(rows as never, { onConflict: "workspace_id,sales_function,page_key,field_key" });
       if (error) throw error;
     },
     onSuccess: async () => {
@@ -286,7 +286,7 @@ export function ProfilePermissionsSettings() {
     const map: Record<string, Set<string>> = {};
     for (const p of fieldPerms) {
       if (!map[p.page_key]) map[p.page_key] = new Set();
-      map[p.page_key].add(p.field_key);
+      map[p.page_key]!.add(p.field_key);
     }
     return map;
   }, [fieldPerms]);
@@ -301,8 +301,8 @@ export function ProfilePermissionsSettings() {
     // From pending changes
     for (const key of fieldChanges.keys()) {
       const [, pageKey, fieldKey] = key.split(":");
-      if (!map[pageKey]) map[pageKey] = new Set();
-      map[pageKey].add(fieldKey);
+      if (!map[pageKey!]) map[pageKey!] = new Set();
+      map[pageKey!]!.add(fieldKey!);
     }
     return map;
   }, [fieldsByPage, fieldChanges]);
@@ -646,7 +646,7 @@ export function ProfilePermissionsSettings() {
                         {Array.from(fieldKeys).map((fieldKey) => (
                           <tr key={fieldKey} className="border-b border-border/50 hover:bg-muted/30">
                             <td className="py-2 pr-4">
-                              <code className="text-xs bg-muted px-1.5 py-0.5 rounded">{fieldKey}</code>
+                              <code className="text-xs bg-muted px-1.5 py-0.5 rounded-xs">{fieldKey}</code>
                             </td>
                             {SALES_FUNCTIONS.map((fn) => (
                               <td key={fn.value} className="text-center py-2 px-3">

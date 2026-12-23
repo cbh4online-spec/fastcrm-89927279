@@ -66,7 +66,7 @@ export function useCreateImplementationProject() {
   const { currentWorkspace: ws } = useWorkspace();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { template_slug?: string; title?: string; onboarding_project_id?: string }) => {
+    mutationFn: async (input: { template_slug?: string | undefined; title?: string | undefined; onboarding_project_id?: string | undefined }) => {
       const { data, error } = await supabase.functions.invoke("implementation-create-from-onboarding", {
         body: { workspace_id: ws!.id, ...input },
       });
@@ -119,7 +119,7 @@ export function useLogTime() {
   const { currentWorkspace: ws } = useWorkspace();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { project_id: string; task_id?: string; duration_minutes: number; activity_type?: string; description?: string; billable?: boolean }) => {
+    mutationFn: async (input: { project_id: string; task_id?: string | undefined; duration_minutes: number; activity_type?: string | undefined; description?: string | undefined; billable?: boolean | undefined }) => {
       const { data: u } = await supabase.auth.getUser();
       const { error } = await supabase.from("implementation_time_entries" as any).insert({
         ...input, workspace_id: ws!.id, user_id: u.user!.id, entry_date: new Date().toISOString().slice(0,10),

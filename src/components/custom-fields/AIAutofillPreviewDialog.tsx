@@ -18,7 +18,7 @@ export interface AIAutofillResult {
   fieldName: string;
   fieldLabel: string;
   generatedValue: string;
-  isUnique?: boolean;
+  isUnique?: boolean | undefined;
 }
 
 interface AIAutofillPreviewDialogProps {
@@ -26,7 +26,7 @@ interface AIAutofillPreviewDialogProps {
   onOpenChange: (open: boolean) => void;
   results: AIAutofillResult[];
   onConfirm: (selectedResults: AIAutofillResult[]) => void;
-  isApplying?: boolean;
+  isApplying?: boolean | undefined;
 }
 
 export function AIAutofillPreviewDialog({

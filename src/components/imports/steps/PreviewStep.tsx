@@ -194,7 +194,7 @@ export function PreviewStep({
                   <TableRow key={rowIdx}>
                     {mappedColumns.map((mapping) => {
                       const value = row[mapping.targetField!];
-                      const hasTransformation = value?.transformations?.length > 0;
+                      const hasTransformation = (value?.transformations?.length ?? 0) > 0;
                       const valueChanged = value?.original !== value?.transformed;
 
                       return (
@@ -205,15 +205,15 @@ export function PreviewStep({
                                 <TooltipTrigger asChild>
                                   <div className="flex items-center gap-1 cursor-help">
                                     <span className="text-green-600 font-medium">
-                                      {value.transformed || '-'}
+                                      {value!.transformed || '-'}
                                     </span>
                                     <CheckCircle2 className="h-3 w-3 text-green-600" />
                                   </div>
                                 </TooltipTrigger>
                                 <TooltipContent side="bottom">
                                   <div className="text-xs">
-                                    <p className="text-muted-foreground">Original: {value.original}</p>
-                                    <p className="text-green-600">→ {value.transformed}</p>
+                                    <p className="text-muted-foreground">Original: {value!.original}</p>
+                                    <p className="text-green-600">→ {value!.transformed}</p>
                                   </div>
                                 </TooltipContent>
                               </Tooltip>

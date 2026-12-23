@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -276,7 +276,7 @@ export default function C2CSellerBoost() {
                                   <Slider
                                     min={1} max={30} step={1}
                                     value={[boostDays]}
-                                    onValueChange={([v]) => setBoostDays(v)}
+                                    onValueChange={([v]) => setBoostDays(v!)}
                                     className="mt-2"
                                   />
                                   <p className="text-xs text-muted-foreground mt-1">
@@ -292,7 +292,7 @@ export default function C2CSellerBoost() {
                                   <Slider
                                     min={5} max={500} step={5}
                                     value={[cpcBudget]}
-                                    onValueChange={([v]) => setCpcBudget(v)}
+                                    onValueChange={([v]) => setCpcBudget(v!)}
                                     className="mt-2"
                                   />
                                   <p className="text-xs text-muted-foreground mt-1">

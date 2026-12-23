@@ -97,7 +97,7 @@ function StackedBarChart({ data }: { data: WidgetDataPoint[] }) {
           }}
         />
         {groups.map((g, i) => (
-          <Bar key={g} dataKey={g} stackId="a" fill={COLORS[i % COLORS.length]} radius={i === groups.length - 1 ? [4, 4, 0, 0] : undefined} />
+          <Bar key={g} dataKey={g} stackId="a" fill={COLORS[i % COLORS.length]} radius={(i === groups.length - 1 ? [4, 4, 0, 0] : undefined)!} />
         ))}
       </BarChart>
     </ResponsiveContainer>
@@ -135,9 +135,9 @@ function FunnelChart({ data }: { data: WidgetDataPoint[] }) {
         return (
           <div key={d.label} className="flex items-center gap-3">
             <span className="text-xs text-muted-foreground w-24 text-right truncate">{d.label}</span>
-            <div className="flex-1 h-7 bg-muted/30 rounded overflow-hidden">
+            <div className="flex-1 h-7 bg-muted/30 rounded-xs overflow-hidden">
               <div
-                className="h-full rounded flex items-center px-2 text-xs font-medium text-primary-foreground transition-all"
+                className="h-full rounded-xs flex items-center px-2 text-xs font-medium text-primary-foreground transition-all"
                 style={{
                   width: `${Math.max(pct, 8)}%`,
                   backgroundColor: FUNNEL_COLORS[i % FUNNEL_COLORS.length],

@@ -75,8 +75,8 @@ export interface ReasoningStep {
   input: string;         // Data/context used
   output: string;        // Result of this step
   confidence: number;    // 0-1 confidence for this step
-  durationMs?: number;
-  toolUsed?: string;
+  durationMs?: number | undefined;
+  toolUsed?: string | undefined;
 }
 
 // =============================================================================
@@ -94,10 +94,10 @@ export interface AgentOutput {
   confidenceLevel: ConfidenceLevel;
   
   // Optional enrichment
-  score?: number;                // 0-100 score if applicable
-  temperature?: 'cold' | 'warm' | 'hot';
-  priority?: 'low' | 'medium' | 'high' | 'urgent';
-  nextReviewDate?: string;       // ISO date for follow-up
+  score?: number | undefined;                // 0-100 score if applicable
+  temperature?: 'cold' | 'warm' | 'hot' | undefined;
+  priority?: 'low' | 'medium' | 'high' | 'urgent' | undefined;
+  nextReviewDate?: string | undefined;       // ISO date for follow-up
 }
 
 // =============================================================================
@@ -179,11 +179,11 @@ export interface AgentRequest {
   entityId: string;
   entityType: string;
   triggerType: AgentTrigger;
-  context?: Record<string, unknown>;
+  context?: Record<string, unknown> | undefined;
   
   // Optional overrides
-  maxReasoningSteps?: number;
-  includeHistory?: boolean;
+  maxReasoningSteps?: number | undefined;
+  includeHistory?: boolean | undefined;
 }
 
 export interface AgentResponse {
@@ -198,9 +198,9 @@ export interface AgentResponse {
   tokensUsed: number;
   
   // Error handling
-  error?: string;
-  partialAnalysis?: boolean;     // True if analysis incomplete
-  missingData?: string[];        // What data was needed
+  error?: string | undefined;
+  partialAnalysis?: boolean | undefined;     // True if analysis incomplete
+  missingData?: string[] | undefined;        // What data was needed
 }
 
 // =============================================================================

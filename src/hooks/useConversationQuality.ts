@@ -41,10 +41,10 @@ export interface QualityReview {
 }
 
 export function useConversationQualityReviews(params: {
-  conversationId?: string | null;
-  ticketId?: string | null;
-  agentId?: string | null;
-  limit?: number;
+  conversationId?: string | null | undefined;
+  ticketId?: string | null | undefined;
+  agentId?: string | null | undefined;
+  limit?: number | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   return useQuery({
@@ -71,7 +71,7 @@ export function useConversationQualityReviews(params: {
   });
 }
 
-export function useLatestQualityReview(params: { conversationId?: string | null; ticketId?: string | null }) {
+export function useLatestQualityReview(params: { conversationId?: string | null | undefined; ticketId?: string | null | undefined }) {
   const { currentWorkspace } = useWorkspace();
   return useQuery({
     queryKey: ["quality-review-latest", currentWorkspace?.id, params],
@@ -102,10 +102,10 @@ export function useAnalyzeConversationQuality() {
   const { currentWorkspace } = useWorkspace();
   return useMutation({
     mutationFn: async (vars: {
-      conversationId?: string;
-      ticketId?: string;
-      agentId?: string | null;
-      reviewType?: "conversation" | "ticket" | "agent_reply";
+      conversationId?: string | undefined;
+      ticketId?: string | undefined;
+      agentId?: string | null | undefined;
+      reviewType?: "conversation" | "ticket" | "agent_reply" | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Workspace não selecionado");
       const { data, error } = await supabase.functions.invoke("conversation-quality-review", {
@@ -185,7 +185,7 @@ export function useGenerateCoachingInsights() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (vars: { agentId: string; periodDays?: number }) => {
+    mutationFn: async (vars: { agentId: string; periodDays?: number | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("Workspace não selecionado");
       const { data, error } = await supabase.functions.invoke("agent-coaching-insights-generate", {
         body: {
@@ -364,11 +364,11 @@ export function useCreateCoachingTask() {
     mutationFn: async (input: {
       agentId: string;
       title: string;
-      description?: string;
-      trainingTopic?: string;
-      priority?: string;
-      dueAt?: string;
-      sourceReviewId?: string;
+      description?: string | undefined;
+      trainingTopic?: string | undefined;
+      priority?: string | undefined;
+      dueAt?: string | undefined;
+      sourceReviewId?: string | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Workspace não selecionado");
       const { data, error } = await supabase

@@ -61,7 +61,7 @@ function mapCampaign(row: any): MarketingCampaign {
   };
 }
 
-export function useMarketingCampaigns(filters?: { status?: CampaignStatus }) {
+export function useMarketingCampaigns(filters?: { status?: CampaignStatus | undefined }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({
@@ -122,16 +122,16 @@ export function useCreateCampaign() {
     mutationFn: async (data: {
       name: string;
       subject: string;
-      previewText?: string;
+      previewText?: string | undefined;
       fromName: string;
-      replyTo?: string;
+      replyTo?: string | undefined;
       bodyHtml: string;
-      bodyText?: string;
-      designJson?: Record<string, unknown> | null;
-      templateId?: string;
-      segmentId?: string;
+      bodyText?: string | undefined;
+      designJson?: Record<string, unknown> | null | undefined;
+      templateId?: string | undefined;
+      segmentId?: string | undefined;
       /** ISO em UTC. Com valor, a campanha fica agendada e o servidor envia à hora marcada. */
-      scheduledAt?: string;
+      scheduledAt?: string | undefined;
     }) => {
       const { data: user } = await supabase.auth.getUser();
       if (!user.user || !currentWorkspace?.id) {
@@ -155,7 +155,7 @@ export function useCreateCampaign() {
           created_by: user.user.id,
           status: data.scheduledAt ? 'scheduled' : 'draft',
           scheduled_at: data.scheduledAt ?? null,
-        })
+        } as never)
         .select()
         .single();
 
@@ -194,28 +194,28 @@ export function useUpdateCampaign() {
       ...data
     }: {
       id: string;
-      name?: string;
-      subject?: string;
-      previewText?: string;
-      fromName?: string;
-      replyTo?: string;
-      bodyHtml?: string;
-      bodyText?: string;
-      designJson?: Record<string, unknown> | null;
-      templateId?: string;
-      segmentId?: string;
-      status?: CampaignStatus;
-      scheduledAt?: string | null;
-      sendMode?: string;
-      batchSize?: number;
-      batchIntervalMinutes?: number;
-      reviewedAt?: string | null;
-      reviewedBy?: string | null;
-      approvedAt?: string | null;
-      approvedBy?: string | null;
-      rejectionReason?: string | null;
-      testSentAt?: string | null;
-      testSentBy?: string | null;
+      name?: string | undefined;
+      subject?: string | undefined;
+      previewText?: string | undefined;
+      fromName?: string | undefined;
+      replyTo?: string | undefined;
+      bodyHtml?: string | undefined;
+      bodyText?: string | undefined;
+      designJson?: Record<string, unknown> | null | undefined;
+      templateId?: string | undefined;
+      segmentId?: string | undefined;
+      status?: CampaignStatus | undefined;
+      scheduledAt?: string | null | undefined;
+      sendMode?: string | undefined;
+      batchSize?: number | undefined;
+      batchIntervalMinutes?: number | undefined;
+      reviewedAt?: string | null | undefined;
+      reviewedBy?: string | null | undefined;
+      approvedAt?: string | null | undefined;
+      approvedBy?: string | null | undefined;
+      rejectionReason?: string | null | undefined;
+      testSentAt?: string | null | undefined;
+      testSentBy?: string | null | undefined;
     }) => {
       const updateData: any = {};
       

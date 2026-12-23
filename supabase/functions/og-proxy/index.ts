@@ -369,13 +369,23 @@ Deno.serve(async (req) => {
               storeWorkspaceId = wsBySlug?.id ?? null;
             }
             if (storeWorkspaceId) {
-              ({ data: product } = await supabase
-                .from("products")
-                .select(productSelect)
-                .eq("workspace_id", storeWorkspaceId)
-                .eq("store_slug", productId)
-                .eq("store_published", true)
-                .maybeSingle());
+              const findBySlug = async (storeSlug: string) =>
+                (await supabase
+                  .from("products")
+                  .select(productSelect)
+                  .eq("workspace_id", storeWorkspaceId)
+                  .eq("store_slug", storeSlug)
+                  .eq("store_published", true)
+                  .maybeSingle()).data;
+              product = await findBySlug(productId);
+              if (!product) {
+                // Endereço anterior da ficha (product_store_slug_history).
+                const { data: current } = await supabase.rpc("resolve_product_store_slug", {
+                  p_workspace_id: storeWorkspaceId,
+                  p_slug: productId,
+                });
+                if (typeof current === "string" && current) product = await findBySlug(current);
+              }
             }
           }
           if (product) {

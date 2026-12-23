@@ -118,11 +118,11 @@ export function useStockCountItems(countId?: string) {
 export interface CreateStockCountInput {
   name: string;
   scope_type: StockCountScope;
-  scope_category?: string | null;
-  scope_product_ids?: string[] | null;
-  location_id?: string | null;
+  scope_category?: string | null | undefined;
+  scope_product_ids?: string[] | null | undefined;
+  location_id?: string | null | undefined;
   blind_count: boolean;
-  notes?: string | null;
+  notes?: string | null | undefined;
 }
 
 export function useCreateStockCount() {
@@ -212,7 +212,7 @@ export function useUpdateStockCount(countId?: string) {
 interface QueuedCount {
   productId: string;
   qty: number;
-  notes?: string | null;
+  notes?: string | null | undefined;
 }
 
 const queueKey = (countId: string) => `stock-count:queue:${countId}`;

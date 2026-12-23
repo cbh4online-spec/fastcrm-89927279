@@ -3,7 +3,7 @@
  * Definições da Loja → Geral (store_settings, exposto pela view public_store_settings).
  */
 export interface StorefrontSectionSettings {
-  show_categories?: boolean | null;
+  show_categories?: boolean | null | undefined;
 }
 
 /**

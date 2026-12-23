@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Trash2, Edit, ArrowUp, ArrowDown, Loader2, BookOpen } from "lucide-react";
 import { toast } from "sonner";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 
 interface Slide {
   id: string;
@@ -224,8 +224,8 @@ export default function ModuleOnboardingAdminPage() {
                       disabled={idx === 0}
                       onClick={() => {
                         const prev = selectedSlides[idx - 1];
-                        reorderMutation.mutate({ id: s.id, newOrder: prev.slide_order });
-                        reorderMutation.mutate({ id: prev.id, newOrder: s.slide_order });
+                        reorderMutation.mutate({ id: s.id, newOrder: prev!.slide_order });
+                        reorderMutation.mutate({ id: prev!.id, newOrder: s.slide_order });
                       }}
                     >
                       <ArrowUp className="w-3 h-3" />
@@ -237,8 +237,8 @@ export default function ModuleOnboardingAdminPage() {
                       disabled={idx === selectedSlides.length - 1}
                       onClick={() => {
                         const next = selectedSlides[idx + 1];
-                        reorderMutation.mutate({ id: s.id, newOrder: next.slide_order });
-                        reorderMutation.mutate({ id: next.id, newOrder: s.slide_order });
+                        reorderMutation.mutate({ id: s.id, newOrder: next!.slide_order });
+                        reorderMutation.mutate({ id: next!.id, newOrder: s.slide_order });
                       }}
                     >
                       <ArrowDown className="w-3 h-3" />

@@ -18,8 +18,8 @@ describe("reviewLegacyStoreCategories", () => {
       central,
     );
     expect(r.map((x) => x.status)).toEqual(["existe", "varias", "nao_existe"]);
-    expect(r[0].matches.map((m) => m.id)).toEqual(["c1"]);
-    expect(r[1].matches).toHaveLength(2);
-    expect(r[2].matches).toHaveLength(0);
+    expect(r[0]!.matches.map((m) => m.id)).toEqual(["c1"]);
+    expect(r[1]!.matches).toHaveLength(2);
+    expect(r[2]!.matches).toHaveLength(0);
   });
 });

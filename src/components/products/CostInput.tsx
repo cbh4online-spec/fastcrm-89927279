@@ -15,23 +15,23 @@ export type CostMode = "value" | "percent";
 export type CostBase = "price" | "direct_cost";
 
 export interface CostInputProps {
-  id?: string;
+  id?: string | undefined;
   label: string;
   value: string;
   onValueChange: (v: string) => void;
   mode: CostMode;
   onModeChange: (m: CostMode) => void;
   /** Base only relevant when mode === 'percent' AND showBase is true */
-  base?: CostBase;
-  onBaseChange?: (b: CostBase) => void;
-  showBase?: boolean;
+  base?: CostBase | undefined;
+  onBaseChange?: ((b: CostBase) => void) | undefined;
+  showBase?: boolean | undefined;
   /** When true, only allow percent (no toggle) — useful for tax rate */
-  percentOnly?: boolean;
+  percentOnly?: boolean | undefined;
   /** Hint text under field */
-  hint?: string;
-  placeholder?: string;
-  disabled?: boolean;
-  className?: string;
+  hint?: string | undefined;
+  placeholder?: string | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function CostInput({

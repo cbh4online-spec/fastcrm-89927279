@@ -44,7 +44,7 @@ export interface ProductCatalogItem {
     pvp_recommended: number | null;
     images: string[] | null;
     currency: string;
-  };
+  } | undefined;
 }
 
 export function useProductCatalogs(workspaceId: string | undefined) {
@@ -149,11 +149,11 @@ export function useCreateCatalog() {
       workspace_id: string;
       title: string;
       slug: string;
-      subtitle?: string;
-      description?: string;
-      cover_image?: string;
-      style_tokens?: Record<string, unknown>;
-      settings?: Partial<CatalogSettings>;
+      subtitle?: string | undefined;
+      description?: string | undefined;
+      cover_image?: string | undefined;
+      style_tokens?: Record<string, unknown> | undefined;
+      settings?: Partial<CatalogSettings> | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Não autenticado");

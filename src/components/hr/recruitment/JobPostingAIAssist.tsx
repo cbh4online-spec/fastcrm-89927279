@@ -79,7 +79,7 @@ interface AIButtonProps {
   loading: AiAction | null;
   onRun: (action: AiAction) => void;
   label: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function AIFieldButton({ action, loading, onRun, label, className }: AIButtonProps) {

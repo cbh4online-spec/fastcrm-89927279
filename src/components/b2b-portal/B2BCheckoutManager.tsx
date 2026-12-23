@@ -49,7 +49,7 @@ import {
   Wand2,
   PackagePlus,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 import {
   useB2BCheckoutSettings,
@@ -809,14 +809,14 @@ function RelatedDialog({
   products: ProductOption[];
   initialSourceId: string | null;
   existingTargets: string[];
-  onSave: (sourceId: string, items: { target_product_id: string; weight: number; reason?: string }[]) => Promise<void>;
+  onSave: (sourceId: string, items: { target_product_id: string; weight: number; reason?: string | undefined }[]) => Promise<void>;
   saving: boolean;
   aiCost: number;
   canAffordAI: boolean;
   wallet: ReturnType<typeof useCreditWallet>;
 }) {
   const [sourceId, setSourceId] = useState<string | null>(initialSourceId);
-  const [targets, setTargets] = useState<{ target_product_id: string; weight: number; reason?: string }[]>([]);
+  const [targets, setTargets] = useState<{ target_product_id: string; weight: number; reason?: string | undefined }[]>([]);
 
   // sync quando o dialog abre
   useMemo(() => {
@@ -1015,7 +1015,7 @@ function ProductMultiSelect({
                         else onChange([...selected, p.id]);
                       }}
                     >
-                      <div className={`mr-2 h-4 w-4 rounded border flex items-center justify-center ${isSel ? "bg-primary border-primary" : ""}`}>
+                      <div className={`mr-2 h-4 w-4 rounded-xs border flex items-center justify-center ${isSel ? "bg-primary border-primary" : ""}`}>
                         {isSel && <span className="text-[10px] text-primary-foreground">✓</span>}
                       </div>
                       <span className="truncate">{p.name}</span>
@@ -1053,7 +1053,7 @@ function ProductSingleSelect({
   products: ProductOption[];
   selected: string | null;
   onChange: (id: string | null) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const sel = products.find((p) => p.id === selected);

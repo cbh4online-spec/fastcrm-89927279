@@ -97,15 +97,15 @@ export function TargetsSettingsSheet() {
         .eq("workspace_id", currentWorkspace.id)
         .eq("metric_type", key)
         .eq("period_type", "weekly")
-        .eq("period_start", periodStart);
+        .eq("period_start", periodStart!);
 
       await supabase.from("performance_targets").insert({
         workspace_id: currentWorkspace.id,
         metric_type: key,
         target_value: val,
         period_type: "weekly",
-        period_start: periodStart,
-        period_end: periodEnd,
+        period_start: periodStart!,
+        period_end: periodEnd!,
         created_by: user.id,
       });
     }

@@ -24,7 +24,7 @@ export interface WatchlistItem {
     total_score: number | null;
     score_label: string | null;
     last_analysis_at: string | null;
-  };
+  } | undefined;
 }
 
 const FREQ_HOURS: Record<string, number> = {

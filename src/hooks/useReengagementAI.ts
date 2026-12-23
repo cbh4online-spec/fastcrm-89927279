@@ -8,7 +8,7 @@ export interface ReengagementPreview {
   email: string;
   subject: string;
   preview_text: string;
-  contact_name?: string;
+  contact_name?: string | undefined;
 }
 
 export function useReengagementAI() {

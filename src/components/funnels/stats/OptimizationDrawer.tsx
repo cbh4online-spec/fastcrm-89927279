@@ -335,7 +335,7 @@ export function OptimizationDrawer({
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-2 space-y-1.5">
                 {history.map((h, i) => (
-                  <div key={i} className="flex items-center justify-between text-[11px] py-1.5 px-2 rounded bg-muted/10">
+                  <div key={i} className="flex items-center justify-between text-[11px] py-1.5 px-2 rounded-xs bg-muted/10">
                     <span className="text-muted-foreground truncate flex-1">{h.cardId.replace(/-/g, " ")}</span>
                     <Badge variant="outline" className={`text-[9px] ml-2 ${h.status === "implemented" ? "text-emerald-400 border-emerald-500/30" : "text-muted-foreground border-border"}`}>
                       {h.status === "implemented" ? "✓ Implementado" : "Ignorado"}

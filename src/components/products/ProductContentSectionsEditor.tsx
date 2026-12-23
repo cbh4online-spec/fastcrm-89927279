@@ -96,7 +96,7 @@ interface SectionEditorProps {
   hint: string;
   initialBody: string;
   initialAttributes: Record<string, any>;
-  source?: string;
+  source?: string | undefined;
   onSave: (body: string, attributes: Record<string, any>) => void;
   saving: boolean;
 }
@@ -239,7 +239,7 @@ function SectionEditor({
                 value={a.key}
                 onChange={(e) => {
                   const next = [...extras];
-                  next[idx] = { ...next[idx], key: e.target.value };
+                  next[idx] = { ...next[idx], key: e.target.value } as never;
                   setExtras(next);
                 }}
                 className="max-w-[220px]"
@@ -249,7 +249,7 @@ function SectionEditor({
                 value={a.value}
                 onChange={(e) => {
                   const next = [...extras];
-                  next[idx] = { ...next[idx], value: e.target.value };
+                  next[idx] = { ...next[idx], value: e.target.value } as never;
                   setExtras(next);
                 }}
               />

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -13,11 +13,11 @@ import {
 } from "@/lib/leads/arrival";
 
 type LeadNotification = {
-  type?: string;
-  user_id?: string | null;
-  title?: string;
-  message?: string | null;
-  metadata?: { lead_id?: string | null } | null;
+  type?: string | undefined;
+  user_id?: string | null | undefined;
+  title?: string | undefined;
+  message?: string | null | undefined;
+  metadata?: { lead_id?: string | null | undefined } | null | undefined;
 };
 
 /**

@@ -2,7 +2,7 @@ import { LIFECYCLE_STAGES, type LifecycleStageCounts, type LifecycleMetrics } fr
 
 interface LifecycleConversionTableProps {
   data: LifecycleStageCounts[];
-  metrics?: LifecycleMetrics;
+  metrics?: LifecycleMetrics | undefined;
 }
 
 export function LifecycleConversionTable({ data, metrics }: LifecycleConversionTableProps) {

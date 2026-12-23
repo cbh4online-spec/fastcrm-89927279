@@ -14,19 +14,19 @@ import { DEFAULT_HIGHLIGHTS } from "@/hooks/useOpportunityLayoutPreferences";
 interface OpportunityHighlightsCardsProps {
   opportunity: Opportunity;
   stages: PipelineStage[];
-  ownerName?: string;
-  visibleHighlights?: string[];
-  highlightsOrder?: string[];
-  onOpenConfig?: () => void;
+  ownerName?: string | undefined;
+  visibleHighlights?: string[] | undefined;
+  highlightsOrder?: string[] | undefined;
+  onOpenConfig?: (() => void) | undefined;
 }
 
-function HighlightCard({ children, className }: { children: React.ReactNode; className?: string }) {
+function HighlightCard({ children, className }: { children: React.ReactNode; className?: string | undefined }) {
   const [hovered, setHovered] = useState(false);
 
   return (
     <div
       className={cn(
-        "relative group rounded-lg border border-border/50 bg-card p-3 space-y-2 transition-all hover:border-border hover:shadow-sm",
+        "relative group rounded-lg border border-border/50 bg-card p-3 space-y-2 transition-all hover:border-border hover:shadow-xs",
         className
       )}
       onMouseEnter={() => setHovered(true)}
@@ -34,7 +34,7 @@ function HighlightCard({ children, className }: { children: React.ReactNode; cla
     >
       {hovered && (
         <div className="absolute top-1.5 right-1.5 flex items-center gap-0.5 z-10">
-          <button className="p-0.5 rounded hover:bg-muted text-muted-foreground/60 hover:text-muted-foreground">
+          <button className="p-0.5 rounded-xs hover:bg-muted text-muted-foreground/60 hover:text-muted-foreground">
             <GripVertical className="w-3 h-3" />
           </button>
         </div>
@@ -197,7 +197,7 @@ export function OpportunityHighlightsCards({
       )}
 
       {/* Value card (full width) */}
-      {showValue && cardRenderers.value?.()}
+      {showValue && cardRenderers["value"]?.()}
     </div>
   );
 }

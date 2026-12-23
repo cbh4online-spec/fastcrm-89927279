@@ -6,7 +6,7 @@ import type { LeadMessageVars, MessageSuggestion } from "@/lib/leads/firstContac
 interface Props {
   leadId: string;
   leadName: string;
-  phone?: string | null;
+  phone?: string | null | undefined;
   suggestions: MessageSuggestion[];
   templateVars: Partial<LeadMessageVars>;
 }
@@ -15,7 +15,7 @@ interface Props {
 export function LeadMobileActionBar({ leadId, leadName, phone, suggestions, templateVars }: Props) {
   const tel = (phone ?? "").replace(/[^\d+]/g, "");
   return (
-    <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 border-t bg-background/95 px-3 py-2 backdrop-blur md:bottom-0 lg:hidden">
+    <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 border-t bg-background/95 px-3 py-2 backdrop-blur-sm md:bottom-0 lg:hidden">
       <div className="flex items-center gap-2">
         <Button asChild={!!tel} variant="outline" className="flex-1 gap-2" disabled={!tel}>
           {tel ? (

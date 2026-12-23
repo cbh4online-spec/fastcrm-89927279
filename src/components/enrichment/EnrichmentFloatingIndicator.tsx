@@ -1,7 +1,7 @@
 import { useEnrichmentProcessor } from "@/contexts/EnrichmentProcessorContext";
 import { Progress } from "@/components/ui/progress";
 import { Sparkles, X, Square } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 
 export function EnrichmentFloatingIndicator() {
   const { batchProgress, isBatchRunning, requestStop } = useEnrichmentProcessor();

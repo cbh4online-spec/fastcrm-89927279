@@ -7,7 +7,7 @@ export interface Message {
   role: "user" | "assistant";
   content: string;
   parsed?: unknown;
-  action?: string;
+  action?: string | undefined;
 }
 
 export interface MessageContext {
@@ -16,17 +16,17 @@ export interface MessageContext {
 }
 
 export interface SuggestedMessage {
-  subject?: string;
+  subject?: string | undefined;
   message: string;
   callToAction: string;
   tone: string;
-  personalizationUsed?: string[];
+  personalizationUsed?: string[] | undefined;
 }
 
 export interface RecommendationExplanation {
   explanation: string;
   keyBenefits: string[];
-  urgencyNote?: string;
+  urgencyNote?: string | undefined;
 }
 
 export interface AIRecommendationSuggestion {
@@ -69,9 +69,9 @@ export interface GeneratedAutomation {
 }
 
 interface UseSJCopilotProps {
-  studentId?: string;
-  cohortId?: string;
-  enrollmentId?: string;
+  studentId?: string | undefined;
+  cohortId?: string | undefined;
+  enrollmentId?: string | undefined;
 }
 
 export function useSJCopilot({ studentId, cohortId, enrollmentId }: UseSJCopilotProps = {}) {

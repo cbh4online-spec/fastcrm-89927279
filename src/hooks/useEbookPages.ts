@@ -34,10 +34,10 @@ export function useCreateEbookPage() {
     mutationFn: async (input: {
       ebook_id: string;
       page_order: number;
-      page_type?: string;
+      page_type?: string | undefined;
       layout_key: LayoutKey;
-      content?: Record<string, unknown>;
-      is_locked?: boolean;
+      content?: Record<string, unknown> | undefined;
+      is_locked?: boolean | undefined;
     }) => {
       const { data, error } = await (supabase as any).from("ebook_pages").insert({
         ebook_id: input.ebook_id,
@@ -89,10 +89,10 @@ export function useBulkCreateEbookPages() {
     mutationFn: async (pages: Array<{
       ebook_id: string;
       page_order: number;
-      page_type?: string;
+      page_type?: string | undefined;
       layout_key: LayoutKey;
-      content?: Record<string, unknown>;
-      is_locked?: boolean;
+      content?: Record<string, unknown> | undefined;
+      is_locked?: boolean | undefined;
     }>) => {
       if (pages.length === 0) return [];
       const { data, error } = await (supabase as any).from("ebook_pages").insert(

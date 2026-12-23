@@ -18,41 +18,41 @@ interface EbookChapter {
   id: string;
   title: string;
   content: string;
-  cover_image?: string;
-  layout_key?: string;
+  cover_image?: string | undefined;
+  layout_key?: string | undefined;
 }
 
 interface FlipbookReaderProps {
   title: string;
-  subtitle?: string;
-  author?: string;
-  coverUrl?: string;
+  subtitle?: string | undefined;
+  author?: string | undefined;
+  coverUrl?: string | undefined;
   chapters: EbookChapter[];
-  compact?: boolean;
-  headerText?: string;
-  footerText?: string;
-  contactPage?: ContactPageData;
-  styleTokens?: Record<string, unknown>;
-  ebookId?: string;
-  workspaceId?: string;
-  protectionEnabled?: boolean;
-  watermarkText?: string;
-  trackingViewId?: string;
-  ctas?: EbookCta[];
-  contactId?: string;
-  leadId?: string;
-  onPageChange?: (page: number) => void;
+  compact?: boolean | undefined;
+  headerText?: string | undefined;
+  footerText?: string | undefined;
+  contactPage?: ContactPageData | undefined;
+  styleTokens?: Record<string, unknown> | undefined;
+  ebookId?: string | undefined;
+  workspaceId?: string | undefined;
+  protectionEnabled?: boolean | undefined;
+  watermarkText?: string | undefined;
+  trackingViewId?: string | undefined;
+  ctas?: EbookCta[] | undefined;
+  contactId?: string | undefined;
+  leadId?: string | undefined;
+  onPageChange?: ((page: number) => void) | undefined;
 }
 
 function buildStyleVars(tokens?: Record<string, unknown>): React.CSSProperties {
   if (!tokens) return {};
   const vars: Record<string, string> = {};
-  if (tokens.primaryColor) vars["--ebook-primary"] = String(tokens.primaryColor);
-  if (tokens.secondaryColor) vars["--ebook-secondary"] = String(tokens.secondaryColor);
-  if (tokens.accentColor) vars["--ebook-accent"] = String(tokens.accentColor);
-  if (tokens.backgroundColor) vars["--ebook-bg"] = String(tokens.backgroundColor);
-  if (tokens.headingFont) vars["--ebook-heading-font"] = String(tokens.headingFont);
-  if (tokens.bodyFont) vars["--ebook-body-font"] = String(tokens.bodyFont);
+  if (tokens["primaryColor"]) vars["--ebook-primary"] = String(tokens["primaryColor"]);
+  if (tokens["secondaryColor"]) vars["--ebook-secondary"] = String(tokens["secondaryColor"]);
+  if (tokens["accentColor"]) vars["--ebook-accent"] = String(tokens["accentColor"]);
+  if (tokens["backgroundColor"]) vars["--ebook-bg"] = String(tokens["backgroundColor"]);
+  if (tokens["headingFont"]) vars["--ebook-heading-font"] = String(tokens["headingFont"]);
+  if (tokens["bodyFont"]) vars["--ebook-body-font"] = String(tokens["bodyFont"]);
   return vars as React.CSSProperties;
 }
 
@@ -119,19 +119,19 @@ function splitHtmlIntoPages(html: string): string[] {
 
   for (let i = 0; i < segments.length; i++) {
     const block = segments[i];
-    const bw = blockWeight(block);
+    const bw = blockWeight(block!);
     const wouldBe = pageWeight + bw;
 
     // Case 1: Block fits on the current page
     if (wouldBe <= CHARS_PER_PAGE || pageBlocks.length === 0) {
-      pageBlocks.push(block);
+      pageBlocks.push(block!);
       pageWeight = wouldBe;
       continue;
     }
 
     // Case 2: Block overflows — allow 15% overflow to avoid near-empty next pages
     if (wouldBe <= CHARS_PER_PAGE * 1.15) {
-      pageBlocks.push(block);
+      pageBlocks.push(block!);
       pageWeight = wouldBe;
       continue;
     }
@@ -141,7 +141,7 @@ function splitHtmlIntoPages(html: string): string[] {
     const pulledHeadings: string[] = [];
     while (
       pageBlocks.length > 1 &&
-      isHeading(pageBlocks[pageBlocks.length - 1])
+      isHeading(pageBlocks[pageBlocks.length - 1]!)
     ) {
       pulledHeadings.unshift(pageBlocks.pop()!);
     }
@@ -153,7 +153,7 @@ function splitHtmlIntoPages(html: string): string[] {
       pageBlocks.push(ph);
       pageWeight += blockWeight(ph);
     }
-    pageBlocks.push(block);
+    pageBlocks.push(block!);
     pageWeight += bw;
   }
 
@@ -170,9 +170,9 @@ function splitHtmlIntoPages(html: string): string[] {
 
   // Final widow check: if last page is < 15% capacity, merge with previous
   if (pages.length >= 2) {
-    const lastPageWeight = blockWeight(pages[pages.length - 1]);
+    const lastPageWeight = blockWeight(pages[pages.length - 1]!);
     if (lastPageWeight < CHARS_PER_PAGE * 0.15) {
-      const merged = pages[pages.length - 2] + pages[pages.length - 1];
+      const merged = pages[pages.length - 2]! + pages[pages.length - 1]!;
       pages.splice(pages.length - 2, 2, merged);
     }
   }
@@ -214,7 +214,7 @@ function splitMarkdownIntoPages(content: string): string[] {
 
     // Pull orphan headings
     const pulled: string[] = [];
-    while (pageParas.length > 1 && isMdHeading(pageParas[pageParas.length - 1])) {
+    while (pageParas.length > 1 && isMdHeading(pageParas[pageParas.length - 1]!)) {
       pulled.unshift(pageParas.pop()!);
     }
     flushPage();
@@ -249,8 +249,8 @@ function buildPages(
   const pages: FlipbookPageData[] = [];
 
   // Check if template already provides a cover page
-  const hasCoverFromTemplate = chapters.length > 0 && chapters[0].layout_key &&
-    (chapters[0].layout_key === "cover_hero_image" || chapters[0].layout_key === "cover_split");
+  const hasCoverFromTemplate = chapters.length > 0 && chapters[0]!.layout_key &&
+    (chapters[0]!.layout_key === "cover_hero_image" || chapters[0]!.layout_key === "cover_split");
 
   // Only add default cover if template doesn't provide one
   if (!hasCoverFromTemplate) {
@@ -271,22 +271,22 @@ function buildPages(
   let pageOffset = 2; // cover + toc
   for (let i = 0; i < chapters.length; i++) {
     const ch = chapters[i];
-    const isStructural = ch.layout_key && STRUCTURAL_LAYOUTS.has(ch.layout_key);
+    const isStructural = ch!.layout_key && STRUCTURAL_LAYOUTS.has(ch!.layout_key);
 
     // Skip structural pages in TOC and don't give them a chapter-title page
     if (!isStructural) {
-      tocEntries.push({ title: ch.title, pageStart: pageOffset + 1 });
-      chapterPages.push({ type: "chapter-title", chapterIndex: i, title: ch.title, coverImage: ch.cover_image });
+      tocEntries.push({ title: ch!.title, pageStart: pageOffset + 1 });
+      chapterPages.push({ type: "chapter-title", chapterIndex: i, title: ch!.title, coverImage: ch!.cover_image });
       pageOffset++;
     }
 
     // Content pages
-    const contentPages = splitContentIntoPages(ch.content);
+    const contentPages = splitContentIntoPages(ch!.content);
     for (const content of contentPages) {
       chapterPages.push({
         type: "content",
         chapterIndex: i,
-        chapterTitle: ch.title,
+        chapterTitle: ch!.title,
         content,
         pageNumber: 0,
         totalPages: 0,
@@ -329,7 +329,7 @@ function CompactReader({ pages }: { pages: FlipbookPageData[] }) {
   return (
     <div className="flex flex-col">
       <div className="w-[360px] h-[480px] relative">
-        <FlipbookPage page={pages[compactPage]} />
+        <FlipbookPage page={pages[compactPage]!} />
       </div>
       <div className="flex items-center justify-between px-3 py-2 bg-muted/50 rounded-b-lg">
         <button onClick={prev} disabled={compactPage <= 0} className="text-xs text-muted-foreground hover:text-foreground disabled:opacity-30">
@@ -374,7 +374,7 @@ export function FlipbookReader({ title, subtitle, author, coverUrl, chapters, co
 
   // Build highlights map by page number
   const highlightsMap = useMemo(() => {
-    const map = new Map<number, { id: string; text: string; color: string; note?: string }[]>();
+    const map = new Map<number, { id: string; text: string; color: string; note?: string | undefined }[]>();
     for (const note of notes) {
       if (note.note_type === "highlight" && note.highlight_text && note.highlight_color) {
         const arr = map.get(note.page_number) || [];
@@ -573,10 +573,10 @@ export function FlipbookReader({ title, subtitle, author, coverUrl, chapters, co
             onMouseUp={handleMouseUp}
           >
             {/* Animated hand cursor — hidden in highlight/magnify mode */}
-            {!highlightMode && !magnifyMode && <AnimatedHandCursor containerRef={bookContainerRef} />}
+            {!highlightMode && !magnifyMode && <AnimatedHandCursor containerRef={bookContainerRef as never} />}
 
             {/* Zoom lens */}
-            <FlipbookZoomLens containerRef={bookContainerRef} active={magnifyMode} />
+            <FlipbookZoomLens containerRef={bookContainerRef as never} active={magnifyMode} />
             {/* Watermark overlay */}
             {protectionEnabled && (
               <FlipbookWatermark text={watermarkText} />
@@ -601,7 +601,7 @@ export function FlipbookReader({ title, subtitle, author, coverUrl, chapters, co
                   <button
                     key={i}
                     onClick={() => goToPage(i)}
-                    className={`relative w-full aspect-[3/4] rounded border-2 transition-all text-[6px] flex items-center justify-center overflow-hidden ${
+                    className={`relative w-full aspect-[3/4] rounded-xs border-2 transition-all text-[6px] flex items-center justify-center overflow-hidden ${
                       i === currentPage || i === rightPage
                         ? "shadow-lg bg-white"
                         : "border-white/10 bg-white/5 hover:border-white/30"
@@ -650,7 +650,7 @@ export function FlipbookReader({ title, subtitle, author, coverUrl, chapters, co
                     <X className="h-3 w-3" />
                   </Button>
                 </div>
-                <div className="text-[11px] bg-white/5 rounded px-2 py-1.5 mb-2 line-clamp-2 italic" style={{ color: deletePopover.color, borderLeft: `3px solid ${deletePopover.color}` }}>
+                <div className="text-[11px] bg-white/5 rounded-xs px-2 py-1.5 mb-2 line-clamp-2 italic" style={{ color: deletePopover.color, borderLeft: `3px solid ${deletePopover.color}` }}>
                   "{deletePopover.text}"
                 </div>
                 {deletePopover.note && !deletePopover.note.startsWith("Sublinhado:") && (

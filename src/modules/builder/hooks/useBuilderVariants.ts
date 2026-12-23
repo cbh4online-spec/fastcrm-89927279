@@ -38,7 +38,7 @@ export interface CreateVariantInput {
   workspaceId: string;
   label: string;
   html: string;
-  notes?: string;
+  notes?: string | undefined;
 }
 
 export function useCreateBuilderVariant() {
@@ -72,12 +72,12 @@ export function useCreateBuilderVariant() {
 export function useUpdateBuilderVariant() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { id: string; assetId: string; label?: string; notes?: string | null; html?: string }) => {
+    mutationFn: async (input: { id: string; assetId: string; label?: string | undefined; notes?: string | null | undefined; html?: string | undefined }) => {
       const patch: Record<string, unknown> = {};
-      if (input.label !== undefined) patch.label = input.label.trim().slice(0, 80);
-      if (input.notes !== undefined) patch.notes = input.notes?.toString().trim() || null;
-      if (input.html !== undefined) patch.html = sanitizeBuilderHtmlForPersistence(input.html);
-      const { error } = await supabase.from("builder_asset_variants").update(patch).eq("id", input.id);
+      if (input.label !== undefined) patch["label"] = input.label.trim().slice(0, 80);
+      if (input.notes !== undefined) patch["notes"] = input.notes?.toString().trim() || null;
+      if (input.html !== undefined) patch["html"] = sanitizeBuilderHtmlForPersistence(input.html);
+      const { error } = await supabase.from("builder_asset_variants").update(patch as never).eq("id", input.id);
       if (error) throw error;
       return input;
     },

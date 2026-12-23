@@ -30,7 +30,7 @@ interface EntityAutomationQuickActionsProps {
   entityType: 'lead' | 'contact' | 'company' | 'opportunity';
   entityId: string;
   entityName: string;
-  onActionCreated?: () => void;
+  onActionCreated?: (() => void) | undefined;
 }
 
 interface QuickAction {
@@ -245,12 +245,12 @@ export function EntityAutomationQuickActions({
                 disabled={isLoading}
                 className={cn(
                   "w-full flex items-center gap-3 p-3 rounded-lg border transition-all text-left",
-                  "hover:shadow-sm hover:border-primary/30",
+                  "hover:shadow-xs hover:border-primary/30",
                   "disabled:opacity-50 disabled:cursor-not-allowed",
-                  colors.border
+                  colors!.border
                 )}
               >
-                <div className={cn("p-2 rounded-lg", colors.bg, colors.text)}>
+                <div className={cn("p-2 rounded-lg", colors!.bg, colors!.text)}>
                   {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : action.icon}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -292,10 +292,10 @@ export function EntityAutomationQuickActions({
             return (
               <div
                 key={template.id}
-                className="p-3 rounded-lg border bg-card hover:shadow-sm transition-all"
+                className="p-3 rounded-lg border bg-card hover:shadow-xs transition-all"
               >
                 <div className="flex items-start gap-3">
-                  <div className={cn("p-2 rounded-lg shrink-0", colors.bg, colors.text)}>
+                  <div className={cn("p-2 rounded-lg shrink-0", colors!.bg, colors!.text)}>
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <div className="flex-1 min-w-0">

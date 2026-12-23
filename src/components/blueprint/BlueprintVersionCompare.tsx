@@ -22,25 +22,25 @@ type DiffStatus = 'added' | 'removed' | 'modified' | 'unchanged';
 interface FieldDiff {
   name: string;
   status: DiffStatus;
-  oldValue?: BlueprintCustomField;
-  newValue?: BlueprintCustomField;
-  changes?: string[];
+  oldValue?: BlueprintCustomField | undefined;
+  newValue?: BlueprintCustomField | undefined;
+  changes?: string[] | undefined;
 }
 
 interface StageDiff {
   name: string;
   status: DiffStatus;
-  oldValue?: BlueprintPipelineStage;
-  newValue?: BlueprintPipelineStage;
-  changes?: string[];
+  oldValue?: BlueprintPipelineStage | undefined;
+  newValue?: BlueprintPipelineStage | undefined;
+  changes?: string[] | undefined;
 }
 
 interface AutomationDiff {
   name: string;
   status: DiffStatus;
-  oldValue?: BlueprintAutomation;
-  newValue?: BlueprintAutomation;
-  changes?: string[];
+  oldValue?: BlueprintAutomation | undefined;
+  newValue?: BlueprintAutomation | undefined;
+  changes?: string[] | undefined;
 }
 
 function compareFields(

@@ -160,7 +160,7 @@ function describeStateChange(
     if (String(a ?? "") !== String(b ?? "")) {
       out.push({
         key,
-        label: labels[key],
+        label: labels[key]!,
         from: b == null || b === "" ? "—" : String(b),
         to: a == null || a === "" ? "—" : String(a),
       });

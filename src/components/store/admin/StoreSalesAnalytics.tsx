@@ -72,7 +72,7 @@ export function StoreSalesAnalytics({ workspaceId }: StoreSalesAnalyticsProps) {
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {kpiCards.map((kpi) => (
-          <Card key={kpi.label} className="border shadow-sm">
+          <Card key={kpi.label} className="border shadow-xs">
             <CardContent className="pt-4 pb-4 px-4">
               <div className="flex items-start justify-between">
                 <div>

@@ -147,7 +147,7 @@ function FacetSection({ facet }: { facet: FacetDef }) {
 
 interface EntityFacetFiltersProps {
   facets: FacetDef[];
-  className?: string;
+  className?: string | undefined;
 }
 
 /** Botão + popover de filtros multi-seleção (origem, tags, estado, …). */

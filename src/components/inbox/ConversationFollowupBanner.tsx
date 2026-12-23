@@ -45,8 +45,8 @@ import { Textarea } from "@/components/ui/textarea";
 interface ConversationFollowupBannerProps {
   conversation: Conversation;
   messages: Message[];
-  proposalContext?: ProposalContext;
-  temperatureScore?: number;
+  proposalContext?: ProposalContext | undefined;
+  temperatureScore?: number | undefined;
 }
 
 const snoozeOptions = [
@@ -192,7 +192,7 @@ export function ConversationFollowupBanner({
       {!isEditing ? (
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-1 min-w-0">
-            <TriggerIcon className="w-4 h-4 flex-shrink-0" />
+            <TriggerIcon className="w-4 h-4 shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-sm font-medium">
@@ -237,7 +237,7 @@ export function ConversationFollowupBanner({
             </div>
           </div>
 
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             {/* Send button - only if approved */}
             {isApproved && hasPreparedMessage && (
               <Button
@@ -343,7 +343,7 @@ export function ConversationFollowupBanner({
         <div className="space-y-2">
           {aiReasoning && (
             <div className="flex items-start gap-2 p-2 bg-background/50 rounded-md text-xs">
-              <Sparkles className="w-3 h-3 mt-0.5 text-primary flex-shrink-0" />
+              <Sparkles className="w-3 h-3 mt-0.5 text-primary shrink-0" />
               <p className="text-muted-foreground">{aiReasoning}</p>
             </div>
           )}

@@ -72,8 +72,8 @@ interface FolderItem {
   id: string;
   label: string;
   icon: React.ElementType;
-  category?: InboxCategory;
-  count?: number;
+  category?: InboxCategory | undefined;
+  count?: number | undefined;
 }
 
 interface ViewItem {
@@ -81,7 +81,7 @@ interface ViewItem {
   label: string;
   icon: React.ElementType;
   priority: number;
-  badge?: { label: string; variant: "destructive" | "secondary" | "default" };
+  badge?: { label: string; variant: "destructive" | "secondary" | "default" } | undefined;
 }
 
 export function InboxSidebar({

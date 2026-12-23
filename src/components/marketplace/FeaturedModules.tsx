@@ -15,7 +15,7 @@ export function FeaturedModules({ modules, onViewDetails }: FeaturedModulesProps
 
   const mainFeatured = modules[0];
   const otherFeatured = modules.slice(1, 3);
-  const MainIcon = getIconByName(mainFeatured.icon);
+  const MainIcon = getIconByName(mainFeatured!.icon);
 
   return (
     <div className="mb-8">
@@ -39,18 +39,18 @@ export function FeaturedModules({ modules, onViewDetails }: FeaturedModulesProps
                 <MainIcon className="w-8 h-8 text-primary" />
               </div>
               <div>
-                <h3 className="text-xl font-bold">{mainFeatured.name}</h3>
-                <p className="text-muted-foreground">{mainFeatured.tagline}</p>
+                <h3 className="text-xl font-bold">{mainFeatured!.name}</h3>
+                <p className="text-muted-foreground">{mainFeatured!.tagline}</p>
               </div>
             </div>
 
-            <p className="text-sm text-muted-foreground mb-4 flex-1">{mainFeatured.description}</p>
+            <p className="text-sm text-muted-foreground mb-4 flex-1">{mainFeatured!.description}</p>
 
             <div className="flex items-center justify-between">
               <span className="text-2xl font-bold">
-                {mainFeatured.pricing.type === "free" ? "Grátis" : `${mainFeatured.pricing.base_price}€/mês`}
+                {mainFeatured!.pricing.type === "free" ? "Grátis" : `${mainFeatured!.pricing.base_price}€/mês`}
               </span>
-              <Button onClick={() => onViewDetails(mainFeatured)} className="group">
+              <Button onClick={() => onViewDetails(mainFeatured!)} className="group">
                 Ver detalhes
                 <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-0.5 transition-transform" />
               </Button>
@@ -64,7 +64,7 @@ export function FeaturedModules({ modules, onViewDetails }: FeaturedModulesProps
             return (
               <div key={module.id} className="flex-1 p-4 rounded-xl border bg-card hover:shadow-md transition-shadow cursor-pointer" onClick={() => onViewDetails(module)}>
                 <div className="flex items-start gap-3">
-                  <div className="w-12 h-12 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
+                  <div className="w-12 h-12 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
                     <Icon className="w-6 h-6 text-primary" />
                   </div>
                   <div className="flex-1 min-w-0">

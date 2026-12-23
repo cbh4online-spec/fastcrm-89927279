@@ -29,7 +29,7 @@ import {
   User,
   CalendarClock,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   useSubscriptions,
   useCancelSubscription,
@@ -45,10 +45,10 @@ import {
 import type { Subscription, SubscriptionStatus } from "@/types/subscription";
 
 interface SubscriptionsListProps {
-  statusFilter?: SubscriptionStatus;
-  contactId?: string;
-  companyId?: string;
-  onSelectSubscription?: (subscription: Subscription) => void;
+  statusFilter?: SubscriptionStatus | undefined;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
+  onSelectSubscription?: ((subscription: Subscription) => void) | undefined;
 }
 
 export function SubscriptionsList({

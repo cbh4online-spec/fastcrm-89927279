@@ -179,7 +179,7 @@ export function StoreFinancialTab({ checkoutFunnel, customerLTV, bundleRevenue }
                       <div className="flex items-start justify-between">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="bg-primary/10 text-primary text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center flex-shrink-0">
+                            <span className="bg-primary/10 text-primary text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center shrink-0">
                               {i + 1}
                             </span>
                             <p className="text-sm font-medium truncate">{b.productNames.join(" + ")}</p>

@@ -23,7 +23,7 @@ export function FlipbookHighlightPopover({
   onHighlight,
   onClose,
 }: FlipbookHighlightPopoverProps) {
-  const [color, setColor] = useState(HIGHLIGHT_COLORS[0].value);
+  const [color, setColor] = useState(HIGHLIGHT_COLORS[0]!.value);
   const [noteText, setNoteText] = useState("");
   const [showNote, setShowNote] = useState(false);
 
@@ -55,7 +55,7 @@ export function FlipbookHighlightPopover({
       </div>
 
       {/* Selected text preview */}
-      <div className="text-[11px] text-white/50 bg-white/5 rounded px-2 py-1.5 mb-2 line-clamp-2 italic">
+      <div className="text-[11px] text-white/50 bg-white/5 rounded-xs px-2 py-1.5 mb-2 line-clamp-2 italic">
         "{selectedText}"
       </div>
 

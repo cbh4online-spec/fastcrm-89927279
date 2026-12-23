@@ -69,7 +69,7 @@ function formatFieldValue(field: string, value: unknown): string {
 function getInitials(name: string | null | undefined, email: string | null | undefined): string {
   const src = (name || email || "?").trim();
   const parts = src.split(/\s+/);
-  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  if (parts.length >= 2) return (parts[0]![0]! + parts[1]![0]!).toUpperCase();
   return src.slice(0, 2).toUpperCase();
 }
 
@@ -153,7 +153,7 @@ export function ProductActivityLog({ productId }: ProductActivityLogProps) {
           const profile = log.user_id ? profileMap.get(log.user_id) : null;
           const userName = profile?.full_name || profile?.email || (log.user_id ? "Utilizador" : "Sistema");
           const dateObj = new Date(log.created_at);
-          const isInline = log.action === "UPDATE" && meaningfulFields.length === 1 && PRICING_FIELDS.has(meaningfulFields[0]);
+          const isInline = log.action === "UPDATE" && meaningfulFields.length === 1 && PRICING_FIELDS.has(meaningfulFields[0]!);
 
           return (
             <div key={log.id} className="relative pb-4">
@@ -213,14 +213,14 @@ export function ProductActivityLog({ productId }: ProductActivityLogProps) {
                       const delta = priceDelta(field, oldData[field], newData[field]);
                       return (
                         <div key={field} className="flex items-start gap-2 text-xs">
-                          <span className="font-medium text-muted-foreground min-w-[110px] flex-shrink-0">
+                          <span className="font-medium text-muted-foreground min-w-[110px] shrink-0">
                             {label}
                           </span>
                           <div className="flex items-center gap-2 flex-wrap min-w-0">
                             <span className="text-muted-foreground line-through break-all">
                               {formatFieldValue(field, oldData[field])}
                             </span>
-                            <ArrowRight className="h-3 w-3 text-muted-foreground flex-shrink-0" />
+                            <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />
                             <span className="font-medium break-all">
                               {formatFieldValue(field, newData[field])}
                             </span>

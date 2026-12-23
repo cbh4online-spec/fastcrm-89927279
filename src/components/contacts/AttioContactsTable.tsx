@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useSmartContacts, useAnalyzeContact, useBulkAnalyzeContacts, SmartContactsFilters, SmartContact } from "@/hooks/useSmartContacts";
 import { useBulkAnalyzeEntityLinkedIn } from "@/hooks/useEntitySocialMediaAnalysis";
 import { useContacts } from "@/hooks/useContacts";
@@ -328,7 +328,7 @@ export function AttioContactsTable() {
                 <th key={col.id} className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider whitespace-nowrap">
                   <span className="inline-flex items-center gap-1.5">
                     {col.label}
-                    {AI_COLUMN_IDS.has(col.id) && <span className="inline-flex items-center px-1 py-0.5 rounded text-[9px] font-bold bg-primary/10 text-primary leading-none">AI</span>}
+                    {AI_COLUMN_IDS.has(col.id) && <span className="inline-flex items-center px-1 py-0.5 rounded-xs text-[9px] font-bold bg-primary/10 text-primary leading-none">AI</span>}
                   </span>
                 </th>
               ))}
@@ -353,7 +353,7 @@ export function AttioContactsTable() {
                     <td className="w-10 px-3 py-2.5"><Checkbox checked={selectedIds.has(contact.id)} onCheckedChange={() => toggleSelect(contact.id)} /></td>
                     <td className="px-3 py-2.5">
                       <div className="flex items-center gap-3">
-                        <div className="relative flex-shrink-0">
+                        <div className="relative shrink-0">
                           <Avatar className="h-8 w-8 ring-1 ring-border/50"><AvatarFallback className={cn("bg-gradient-to-br text-white text-[10px] font-semibold", tempGradient)}>{initials}</AvatarFallback></Avatar>
                           {contact.ai_temperature === 'hot' && <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full border-[1.5px] border-background animate-pulse" />}
                         </div>

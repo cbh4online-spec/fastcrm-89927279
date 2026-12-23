@@ -161,7 +161,7 @@ export function BlueprintVersionHistory({
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="flex items-center gap-4 p-3 border rounded-lg">
-                  <Skeleton className="h-10 w-10 rounded" />
+                  <Skeleton className="h-10 w-10 rounded-xs" />
                   <div className="flex-1 space-y-2">
                     <Skeleton className="h-4 w-1/3" />
                     <Skeleton className="h-3 w-1/2" />
@@ -206,7 +206,7 @@ export function BlueprintVersionHistory({
                           />
                         </div>
                       )}
-                      <div className="h-10 w-10 rounded bg-primary/10 flex items-center justify-center shrink-0">
+                      <div className="h-10 w-10 rounded-xs bg-primary/10 flex items-center justify-center shrink-0">
                         <FileJson className="h-5 w-5 text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -286,16 +286,16 @@ export function BlueprintVersionHistory({
           {selectedForCompare.length === 2 && (
             <BlueprintVersionCompare
               versionA={{
-                version: Math.min(selectedForCompare[0].version, selectedForCompare[1].version),
-                schema: selectedForCompare[0].version < selectedForCompare[1].version 
-                  ? selectedForCompare[0].schema 
-                  : selectedForCompare[1].schema,
+                version: Math.min(selectedForCompare[0]!.version, selectedForCompare[1]!.version),
+                schema: selectedForCompare[0]!.version < selectedForCompare[1]!.version 
+                  ? selectedForCompare[0]!.schema 
+                  : selectedForCompare[1]!.schema,
               }}
               versionB={{
-                version: Math.max(selectedForCompare[0].version, selectedForCompare[1].version),
-                schema: selectedForCompare[0].version > selectedForCompare[1].version 
-                  ? selectedForCompare[0].schema 
-                  : selectedForCompare[1].schema,
+                version: Math.max(selectedForCompare[0]!.version, selectedForCompare[1]!.version),
+                schema: selectedForCompare[0]!.version > selectedForCompare[1]!.version 
+                  ? selectedForCompare[0]!.schema 
+                  : selectedForCompare[1]!.schema,
               }}
             />
           )}

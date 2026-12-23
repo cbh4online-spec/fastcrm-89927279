@@ -7,11 +7,11 @@ interface PublicCommunitySidebarProps {
   workspaceId: string | undefined;
   settings: {
     name: string;
-    description?: string | null;
-    banner_url?: string | null;
-    is_private?: boolean;
+    description?: string | null | undefined;
+    banner_url?: string | null | undefined;
+    is_private?: boolean | undefined;
   } | null;
-  onRegisterClick?: () => void;
+  onRegisterClick?: (() => void) | undefined;
   topicsCount: number;
 }
 

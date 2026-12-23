@@ -38,7 +38,7 @@ export function LiveReactions({ isLive }: Props) {
     const interval = setInterval(() => {
       if (Math.random() < 0.6) {
         const emoji = REACTION_EMOJIS[Math.floor(Math.random() * REACTION_EMOJIS.length)];
-        spawnEmoji(emoji);
+        spawnEmoji(emoji!);
       }
     }, 1500 + Math.random() * 2000);
     return () => clearInterval(interval);
@@ -79,7 +79,7 @@ export function LiveReactions({ isLive }: Props) {
             key={emoji}
             variant="ghost"
             size="sm"
-            className="rounded-full w-9 h-9 p-0 text-lg bg-black/40 hover:bg-black/60 hover:scale-110 transition-transform backdrop-blur-sm"
+            className="rounded-full w-9 h-9 p-0 text-lg bg-black/40 hover:bg-black/60 hover:scale-110 transition-transform backdrop-blur-xs"
             onClick={() => spawnEmoji(emoji)}
           >
             {emoji}

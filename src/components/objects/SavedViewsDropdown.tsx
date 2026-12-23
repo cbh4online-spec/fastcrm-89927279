@@ -15,7 +15,7 @@ import { Eye, Plus, Trash2, ChevronDown, Loader2 } from "lucide-react";
 
 interface SavedViewsDropdownProps {
   entityType: string;
-  onSelectView?: (filters: Record<string, unknown> | null) => void;
+  onSelectView?: ((filters: Record<string, unknown> | null) => void) | undefined;
 }
 
 export function SavedViewsDropdown({ entityType, onSelectView }: SavedViewsDropdownProps) {

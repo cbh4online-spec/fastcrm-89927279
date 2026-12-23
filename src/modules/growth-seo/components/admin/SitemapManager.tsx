@@ -157,13 +157,13 @@ export function SitemapManager() {
             <h4 className="font-medium mb-2">URLs do Sitemap</h4>
             <div className="space-y-2 text-sm">
               <div className="flex items-center justify-between">
-                <code className="bg-background px-2 py-1 rounded">/sitemap.xml</code>
+                <code className="bg-background px-2 py-1 rounded-xs">/sitemap.xml</code>
                 <Button variant="ghost" size="sm" onClick={() => openSitemap()}>
                   <ExternalLink className="w-4 h-4" />
                 </Button>
               </div>
               <div className="flex items-center justify-between">
-                <code className="bg-background px-2 py-1 rounded">/robots.txt</code>
+                <code className="bg-background px-2 py-1 rounded-xs">/robots.txt</code>
                 <Button variant="ghost" size="sm" onClick={() => {
                   const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/robots-txt`;
                   window.open(url, '_blank');

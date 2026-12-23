@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 import { logAIUsage } from "../_shared/ai-instrumentation.ts";
@@ -212,7 +213,7 @@ Deno.serve(async (req) => {
 
     const fcAbort = new AbortController();
     const fcTimeout = setTimeout(() => fcAbort.abort(), 25000);
-    const fcResponse = await fetch("https://api.firecrawl.dev/v1/search", {
+    const fcResponse = await firecrawlFetch("/search", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${firecrawlKey}`,
@@ -293,7 +294,7 @@ async function handlePortalImport({ portal_slug, keywords, workspace_id, supabas
   if (portal.scrapeUrl && !keywords) {
     console.log(`Scraping portal page: ${portal.scrapeUrl}`);
     try {
-      const scrapeResp = await fetch("https://api.firecrawl.dev/v1/scrape", {
+      const scrapeResp = await firecrawlFetch("/scrape", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${firecrawlKey}`,
@@ -340,7 +341,7 @@ async function handlePortalImport({ portal_slug, keywords, workspace_id, supabas
 
     const portalAbort = new AbortController();
     const portalTimeout = setTimeout(() => portalAbort.abort(), 25000);
-    const fcResponse = await fetch("https://api.firecrawl.dev/v1/search", {
+    const fcResponse = await firecrawlFetch("/search", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${firecrawlKey}`,
@@ -553,7 +554,7 @@ ${markdown.slice(0, 8000)}`,
 async function handleRssFeed({ rss_url, workspace_id, supabase, firecrawlKey, lovableKey, corsHeaders }: any) {
   console.log("Fetching RSS feed:", rss_url);
 
-  const scrapeResp = await fetch("https://api.firecrawl.dev/v1/scrape", {
+  const scrapeResp = await firecrawlFetch("/scrape", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${firecrawlKey}`,

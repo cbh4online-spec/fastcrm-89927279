@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useStoreAnalyticsAllowed } from "@/lib/store/storeConsent";
 import { getOrCreateSessionId, safeStorageGet, safeStorageSet } from "@/lib/browser/safeBrowser";
 
 const SESSION_KEY = "store_view_session_id";
@@ -15,9 +16,10 @@ interface StoreProductViewTrackerProps {
 
 export function StoreProductViewTracker({ productId, workspaceId }: StoreProductViewTrackerProps) {
   const tracked = useRef(false);
+  const allowed = useStoreAnalyticsAllowed();
 
   useEffect(() => {
-    if (tracked.current || !productId || !workspaceId) return;
+    if (!allowed || tracked.current || !productId || !workspaceId) return;
     tracked.current = true;
 
     const sessionId = getSessionId();
@@ -35,7 +37,7 @@ export function StoreProductViewTracker({ productId, workspaceId }: StoreProduct
         session_id: sessionId,
       })
       .then(() => {});
-  }, [productId, workspaceId]);
+  }, [productId, workspaceId, allowed]);
 
   return null;
 }

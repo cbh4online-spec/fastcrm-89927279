@@ -2,17 +2,17 @@ import { ReactNode, forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
 interface IXCardProps {
-  title?: string;
-  description?: string;
-  actions?: ReactNode;
+  title?: string | undefined;
+  description?: string | undefined;
+  actions?: ReactNode | undefined;
   children: ReactNode;
-  className?: string;
-  contentClassName?: string;
+  className?: string | undefined;
+  contentClassName?: string | undefined;
 }
 
 export const IXCard = forwardRef<HTMLElement, IXCardProps>(function IXCard({ title, description, actions, children, className, contentClassName }, ref) {
   return (
-    <section ref={ref} className={cn("rounded-2xl border border-border bg-card shadow-sm", className)}>
+    <section ref={ref} className={cn("rounded-2xl border border-border bg-card shadow-xs", className)}>
       {(title || actions) && (
         <header className="flex items-start justify-between gap-4 px-6 pt-5 pb-3">
           <div className="min-w-0">

@@ -9,10 +9,10 @@ import { type SectionData, type StatsEvent, type SectionHeatmapGrid, computeSect
 interface Props {
   sections: SectionData[];
   hasData: boolean;
-  events?: StatsEvent[];
-  totalViews?: number;
-  hasPixelActivity?: boolean;
-  hasSectionViews?: boolean;
+  events?: StatsEvent[] | undefined;
+  totalViews?: number | undefined;
+  hasPixelActivity?: boolean | undefined;
+  hasSectionViews?: boolean | undefined;
 }
 
 type DeviceFilter = "all" | "desktop" | "mobile";

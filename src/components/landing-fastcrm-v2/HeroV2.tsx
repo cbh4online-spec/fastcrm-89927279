@@ -28,7 +28,7 @@ export function HeroV2() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: EASE }}
-            className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-white px-3.5 py-1.5 text-xs font-medium text-brand shadow-sm"
+            className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-white px-3.5 py-1.5 text-xs font-medium text-brand shadow-xs"
           >
             <Sparkles className="h-3.5 w-3.5" />
             A plataforma CRM inteligente para empresas que querem crescer com método

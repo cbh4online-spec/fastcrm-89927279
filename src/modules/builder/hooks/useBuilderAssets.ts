@@ -53,7 +53,7 @@ export function useBuilderAsset(id: string | undefined) {
 export interface CreateBuilderAssetInput {
   name: string;
   type: BuilderAssetType;
-  description?: string;
+  description?: string | undefined;
   html: string;
 }
 
@@ -110,10 +110,10 @@ export function useCreateBuilderAsset() {
 
 export interface UpdateBuilderAssetInput {
   id: string;
-  html?: string;
-  name?: string;
-  description?: string | null;
-  status?: BuilderAssetStatus;
+  html?: string | undefined;
+  name?: string | undefined;
+  description?: string | null | undefined;
+  status?: BuilderAssetStatus | undefined;
 }
 
 export function useUpdateBuilderAsset() {
@@ -122,14 +122,14 @@ export function useUpdateBuilderAsset() {
   return useMutation({
     mutationFn: async (input: UpdateBuilderAssetInput): Promise<BuilderAsset> => {
       const patch: Record<string, unknown> = {};
-      if (input.html !== undefined) patch.html = sanitizeBuilderHtmlForPersistence(input.html);
-      if (input.name !== undefined) patch.name = input.name.trim();
-      if (input.description !== undefined) patch.description = input.description?.trim() || null;
-      if (input.status !== undefined) patch.status = input.status;
+      if (input.html !== undefined) patch["html"] = sanitizeBuilderHtmlForPersistence(input.html);
+      if (input.name !== undefined) patch["name"] = input.name.trim();
+      if (input.description !== undefined) patch["description"] = input.description?.trim() || null;
+      if (input.status !== undefined) patch["status"] = input.status;
 
       const { data, error } = await supabase
         .from("builder_assets")
-        .update(patch)
+        .update(patch as never)
         .eq("id", input.id)
         .select("*")
         .single();

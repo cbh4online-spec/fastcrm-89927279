@@ -41,28 +41,28 @@ export interface CreateActivityInput {
   entity_id: string;
   activity_type: ActivityType;
   title: string;
-  description?: string;
-  metadata?: Record<string, unknown>;
-  lead_id?: string;
-  opportunity_id?: string;
-  conversation_id?: string;
-  automation_rule_id?: string;
+  description?: string | undefined;
+  metadata?: Record<string, unknown> | undefined;
+  lead_id?: string | undefined;
+  opportunity_id?: string | undefined;
+  conversation_id?: string | undefined;
+  automation_rule_id?: string | undefined;
   // Extended metadata fields for unified log
-  channel?: string;
-  template_id?: string;
-  template_name?: string;
-  ai_generated?: boolean;
-  ai_assisted?: boolean;
+  channel?: string | undefined;
+  template_id?: string | undefined;
+  template_name?: string | undefined;
+  ai_generated?: boolean | undefined;
+  ai_assisted?: boolean | undefined;
 }
 
 interface ActivityFilters {
-  entity_type?: EntityType;
-  entity_id?: string;
-  lead_id?: string;
-  opportunity_id?: string;
-  conversation_id?: string;
-  activity_type?: ActivityType | ActivityType[];
-  limit?: number;
+  entity_type?: EntityType | undefined;
+  entity_id?: string | undefined;
+  lead_id?: string | undefined;
+  opportunity_id?: string | undefined;
+  conversation_id?: string | undefined;
+  activity_type?: ActivityType | ActivityType[] | undefined;
+  limit?: number | undefined;
 }
 
 export function useCrmActivities(filters: ActivityFilters = {}) {
@@ -257,11 +257,11 @@ export function useLogAutomationActivity() {
     entityType: EntityType,
     entityId: string,
     options?: {
-      conversationId?: string;
-      leadId?: string;
-      channel?: string;
-      templateId?: string;
-      templateName?: string;
+      conversationId?: string | undefined;
+      leadId?: string | undefined;
+      channel?: string | undefined;
+      templateId?: string | undefined;
+      templateName?: string | undefined;
     }
   ) => {
     return createActivity.mutateAsync({
@@ -288,13 +288,13 @@ export function useLogMessageActivity() {
   return async (options: {
     direction: "inbound" | "outbound";
     conversationId: string;
-    leadId?: string;
-    channel?: string;
-    templateId?: string;
-    templateName?: string;
-    aiGenerated?: boolean;
-    aiAssisted?: boolean;
-    messagePreview?: string;
+    leadId?: string | undefined;
+    channel?: string | undefined;
+    templateId?: string | undefined;
+    templateName?: string | undefined;
+    aiGenerated?: boolean | undefined;
+    aiAssisted?: boolean | undefined;
+    messagePreview?: string | undefined;
   }) => {
     const isOutbound = options.direction === "outbound";
     return createActivity.mutateAsync({

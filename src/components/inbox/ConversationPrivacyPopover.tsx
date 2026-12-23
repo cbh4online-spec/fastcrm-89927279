@@ -119,7 +119,7 @@ export function ConversationPrivacyPopover({ conversationId }: Props) {
             Controle quem do workspace pode ver esta conversa.
           </p>
           {!canManage && (
-            <div className="mt-2 flex items-start gap-1.5 text-[11px] text-amber-700 bg-amber-50 dark:bg-amber-950/30 rounded p-2">
+            <div className="mt-2 flex items-start gap-1.5 text-[11px] text-amber-700 bg-amber-50 dark:bg-amber-950/30 rounded-xs p-2">
               <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>Só leitura — sem permissão para alterar privacidade ou partilhar.</span>
             </div>
@@ -237,7 +237,7 @@ export function ConversationPrivacyPopover({ conversationId }: Props) {
                           });
                         }
                       }}
-                      className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded hover:bg-muted text-left disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-xs hover:bg-muted text-left disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-medium truncate">
@@ -293,18 +293,18 @@ function VisibilityOption({
   disabled,
 }: {
   active: boolean;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string | undefined }>;
   title: string;
   description: string;
   onClick: () => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }) {
   return (
     <button
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "w-full flex items-start gap-2 px-2 py-2 rounded text-left hover:bg-muted disabled:opacity-50",
+        "w-full flex items-start gap-2 px-2 py-2 rounded-xs text-left hover:bg-muted disabled:opacity-50",
         active && "bg-muted"
       )}
     >

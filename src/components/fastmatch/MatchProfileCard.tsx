@@ -18,9 +18,9 @@ const industryColors: Record<string, string> = {
 
 interface MatchProfileCardProps {
   profile: FastMatchProfile;
-  hasInterest?: boolean;
+  hasInterest?: boolean | undefined;
   onInterest: (profileId: string) => void;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function MatchProfileCard({ profile, hasInterest, onInterest, isLoading }: MatchProfileCardProps) {
@@ -87,13 +87,13 @@ export function MatchProfileCard({ profile, hasInterest, onInterest, isLoading }
           <div className="space-y-1.5 text-sm">
             {profile.target_audience && (
               <p className="text-muted-foreground flex items-center gap-1.5">
-                <Briefcase className="w-3.5 h-3.5 flex-shrink-0" />
+                <Briefcase className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{profile.target_audience}</span>
               </p>
             )}
             {profile.ticket_range && (
               <p className="text-muted-foreground flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 flex-shrink-0" />
+                <Globe className="w-3.5 h-3.5 shrink-0" />
                 <span>Ticket: {profile.ticket_range}</span>
               </p>
             )}
@@ -104,7 +104,7 @@ export function MatchProfileCard({ profile, hasInterest, onInterest, isLoading }
             <div className="space-y-1 bg-muted/30 rounded-lg p-2.5">
               {Object.values(profile.strategic_reasons as Record<string, string>).slice(0, 2).map((reason, i) => (
                 <p key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  <span className="w-1 h-1 rounded-full bg-primary/60 flex-shrink-0" />
+                  <span className="w-1 h-1 rounded-full bg-primary/60 shrink-0" />
                   {reason}
                 </p>
               ))}

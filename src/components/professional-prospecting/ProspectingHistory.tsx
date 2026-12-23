@@ -10,12 +10,12 @@ import { Search, Calendar, CheckCircle, XCircle, Loader2, RotateCcw } from "luci
 
 interface ProspectingHistoryProps {
   onSelectSearch: (searchId: string) => void;
-  onRepeatSearch?: (params: {
+  onRepeatSearch?: ((params: {
     profession: string;
     location: string;
     keywords: string;
     platforms: string[];
-  }) => void;
+  }) => void) | undefined;
 }
 
 export function ProspectingHistory({ onSelectSearch, onRepeatSearch }: ProspectingHistoryProps) {

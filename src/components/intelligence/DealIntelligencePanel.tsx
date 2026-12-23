@@ -28,7 +28,7 @@ import type { DealIntelligencePayload, APIHealthLabel, APIRiskSeverity } from "@
 interface DealIntelligencePanelProps {
   intelligence: DealIntelligencePayload | null | undefined;
   dealId: string;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 const STORAGE_KEY = "deal-intelligence-panel-open";

@@ -28,13 +28,13 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 interface Props {
-  leadId?: string;
-  opportunityId?: string;
-  conversationId?: string;
-  entityType?: "lead" | "opportunity" | "contact" | "company" | "conversation";
-  entityId?: string;
-  limit?: number;
-  className?: string;
+  leadId?: string | undefined;
+  opportunityId?: string | undefined;
+  conversationId?: string | undefined;
+  entityType?: "lead" | "opportunity" | "contact" | "company" | "conversation" | undefined;
+  entityId?: string | undefined;
+  limit?: number | undefined;
+  className?: string | undefined;
 }
 
 const activityIcons: Record<ActivityType, typeof MessageSquare> = {
@@ -186,7 +186,7 @@ export function ActivityTimeline({
                       {activity.title}
                     </p>
                     {activity.automation_rule_id && (
-                      <Badge variant="outline" className="text-[10px] flex-shrink-0">
+                      <Badge variant="outline" className="text-[10px] shrink-0">
                         <Zap className="w-2.5 h-2.5 mr-1" />
                         Auto
                       </Badge>

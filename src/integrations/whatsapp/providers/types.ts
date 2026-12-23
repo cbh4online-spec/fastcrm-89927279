@@ -40,27 +40,27 @@ export interface WhatsAppProviderInstance {
 /** Payload normalizado de mensagem de saída (independente do fornecedor). */
 export interface OutgoingMessagePayload {
   workspaceId: string;
-  conversationId?: string | null;
-  contactId?: string | null;
+  conversationId?: string | null | undefined;
+  contactId?: string | null | undefined;
   phone: string; // E.164 ou nacional, normalizado a montante
   messageType: WhatsAppMessageType;
-  text?: string;
-  mediaUrl?: string;
-  mediaMimeType?: string;
-  fileName?: string;
-  ctaUrl?: string | null;
-  ctaLabel?: string | null;
-  ctaPrompt?: string | null;
-  productId?: string;
-  templateId?: string;
-  templateVariables?: Record<string, string | number>;
-  metadata?: Record<string, unknown>;
+  text?: string | undefined;
+  mediaUrl?: string | undefined;
+  mediaMimeType?: string | undefined;
+  fileName?: string | undefined;
+  ctaUrl?: string | null | undefined;
+  ctaLabel?: string | null | undefined;
+  ctaPrompt?: string | null | undefined;
+  productId?: string | undefined;
+  templateId?: string | undefined;
+  templateVariables?: Record<string, string | number> | undefined;
+  metadata?: Record<string, unknown> | undefined;
 }
 
 export interface OutgoingMessageResult {
   success: boolean;
-  providerMessageId?: string | null;
-  error?: string;
+  providerMessageId?: string | null | undefined;
+  error?: string | undefined;
   rawResponse?: unknown;
 }
 
@@ -69,11 +69,11 @@ export interface NormalizedInboundMessage {
   externalMessageId: string;
   externalThreadId: string; // chat id / phone
   fromPhone: string;
-  fromName?: string;
+  fromName?: string | undefined;
   messageType: WhatsAppMessageType;
-  text?: string;
-  mediaUrl?: string;
-  mediaMimeType?: string;
+  text?: string | undefined;
+  mediaUrl?: string | undefined;
+  mediaMimeType?: string | undefined;
   receivedAt: Date;
   raw: unknown;
 }
@@ -88,7 +88,7 @@ export interface NormalizedMessageStatus {
 
 export interface WebhookValidationResult {
   valid: boolean;
-  reason?: string;
+  reason?: string | undefined;
 }
 
 /** Interface única que cada adapter de fornecedor deve implementar. */

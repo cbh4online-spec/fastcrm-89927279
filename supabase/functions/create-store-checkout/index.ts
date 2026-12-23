@@ -1,3 +1,6 @@
+import { storeEmailSender } from "../_shared/storeEmailSender.ts";
+import { customerBillingFromInput } from "../_shared/storeCustomerTax.ts";
+import { shippingAddressFromInput, type StoreShippingAddress } from "../_shared/storeShippingAddress.ts";
 import { describeShippingIssue, quoteStoreShipping } from "../_shared/storeShipping.ts";
 import { loadCategoryParents, loadShippingMethods, productRequiresShipping, toShippingLines } from "../_shared/storeShippingData.ts";
 import { priceSelectedAssembly, quoteStoreAssembly, type AssemblyChargeLine } from "../_shared/storeAssembly.ts";
@@ -12,8 +15,12 @@ import {
   resolveStorePaymentProvider,
   type IfthenpayStoreMethod,
 } from "../_shared/storeIfthenpay.ts";
+import { isRecurringBilling, klarnaProblem } from "../_shared/storeKlarna.ts";
+import { revolutPayAvailable } from "../_shared/storeRevolutPay.ts";
 import { buildIfthenpayPaymentEmail } from "../_shared/storeIfthenpayEmail.ts";
 import { Resend } from "../_shared/resendGateway.ts";
+import { saveOrderMetaSignals, sendStorePurchaseToMeta } from "../_shared/storeMetaCapi.ts";
+import { createBrandedCheckoutSession, storeCheckoutBranding } from "../_shared/storeCheckoutBranding.ts";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -107,6 +114,8 @@ Deno.serve(async (req) => {
       customerName,
       customerEmail,
       customerPhone,
+      customerTaxId,
+      customerCompany,
       contactId: providedContactId,
       successUrl,
       cancelUrl,
@@ -114,12 +123,15 @@ Deno.serve(async (req) => {
       shippingCost,
       shippingMethodName,
       shippingCountry,
+      shippingPostalCode,
+      shippingAddress: shippingAddressInput,
       giftCardCode,
       couponCode,
       mode: checkoutMode,
       abandonedCartId,
       paymentMethod: requestedPaymentMethod,
       assemblyProductIds,
+      metaSignals,
     } = await req.json();
 
     const paymentMethod = requestedPaymentMethod || "stripe_card";
@@ -138,6 +150,10 @@ Deno.serve(async (req) => {
     if (!customerEmail) throw new Error("Customer email is required");
     if (!customerName) throw new Error("Customer name is required");
     if (!customerPhone) throw new Error("Customer phone is required");
+    // Fatura com contribuinte (opcional): NIF português validado aqui, nunca só no browser.
+    const billingInput = customerBillingFromInput(customerTaxId, customerCompany);
+    if (!billingInput.ok) throw new Error(billingInput.error);
+    const customerBilling = billingInput.billing;
 
     // ── FASE A: Server-side product resolution & pricing ──
     const cartItems: CartItem[] = items.map((i: any) => ({
@@ -174,7 +190,7 @@ Deno.serve(async (req) => {
     // ── Fornecedor do pagamento: decidido pelas definições da loja, nunca pelo browser ──
     const { data: storePaymentSettings } = await supabaseClient
       .from("store_settings")
-      .select("payment_methods, store_name, notification_email")
+      .select("payment_methods, store_name, notification_email, logo_url, product_page_config")
       .eq("workspace_id", workspaceId)
       .maybeSingle();
     const providerDecision = resolveStorePaymentProvider(storePaymentSettings?.payment_methods, paymentMethod);
@@ -265,6 +281,12 @@ Deno.serve(async (req) => {
     let shippingWeightKg: number | null = null;
     let resolvedShippingMethodName: string | null = null;
     let resolvedShippingCountry: string | null = null;
+    // Código postal usado nos portes (zonas por código postal, ex.: ilhas). O webhook compara-o
+    // com a morada que o cliente der no Stripe e avisa a loja se não bater certo.
+    let resolvedShippingPostalCode: string | null = null;
+    // Morada completa pedida na loja (transporte): o Stripe já não a volta a pedir.
+    let resolvedShippingAddress: StoreShippingAddress | null = null;
+    let resolvedServiceType: "transport" | "pickup" | null = null;
     const storeMethods = hasPhysicalGoods || (Array.isArray(assemblyProductIds) && assemblyProductIds.length > 0)
       ? await loadShippingMethods(supabaseClient, workspaceId)
       : [];
@@ -278,6 +300,7 @@ Deno.serve(async (req) => {
           products as any[],
         ),
         country: typeof shippingCountry === "string" ? shippingCountry : null,
+        postalCode: typeof shippingPostalCode === "string" ? shippingPostalCode.slice(0, 16) : null,
         subtotalForFreeShipping: discountPreview.subtotal - discountPreview.discount_amount,
       });
       const chosen = quote.options.find((o) => o.id === String(shippingMethodId));
@@ -297,6 +320,17 @@ Deno.serve(async (req) => {
       shippingWeightKg = quote.totalWeightKg;
       resolvedShippingMethodName = chosen.name;
       resolvedShippingCountry = quote.country;
+      resolvedShippingPostalCode = quote.postalCode ?? null;
+      resolvedServiceType = chosen.serviceType;
+      if (chosen.serviceType === "transport") {
+        resolvedShippingAddress = shippingAddressFromInput(
+          shippingAddressInput,
+          String(customerName ?? ""),
+          // O código postal da morada é sempre o mesmo que calculou os portes.
+          (typeof shippingPostalCode === "string" ? shippingPostalCode : null) ?? quote.postalCode ?? null,
+          quote.country,
+        );
+      }
     }
 
     // ── Montagem opcional escolhida pelo cliente ──
@@ -390,8 +424,7 @@ Deno.serve(async (req) => {
     // ── Determine checkout mode ──
     const hasRecurringProduct = products.some(
       (p: any) =>
-        p.billing_type === "recurring" ||
-        p.billing_type === "subscription" ||
+        isRecurringBilling(p.billing_type) ||
         checkoutMode === "subscription",
     );
     const sessionMode = hasRecurringProduct ? "subscription" : "payment";
@@ -404,6 +437,27 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Valor da encomenda inválido" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+    if (paymentMethod === "revolut_pay" && !revolutPayAvailable({ currency, recurring: hasRecurringProduct })) {
+      return new Response(JSON.stringify({ error: "O Revolut Pay não está disponível para esta encomenda" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    // Klarna: mesmos limites que a loja mostra (valor, país, só particulares), decididos aqui antes de criar a encomenda.
+    if (paymentMethod === "klarna") {
+      const problem = klarnaProblem({
+        total: breakdown.total_payable,
+        currency,
+        country: resolvedShippingCountry,
+        recurring: hasRecurringProduct,
+        taxId: customerTaxId,
+        company: customerCompany,
+      });
+      if (problem) {
+        return new Response(JSON.stringify({ error: `${problem}. Escolha outro método de pagamento.` }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
     if (sessionMode === "subscription" && assemblyLines.length > 0) {
       return new Response(JSON.stringify({ error: "A montagem não pode ser adicionada a uma subscrição. Contacte a loja." }), {
@@ -483,10 +537,14 @@ Deno.serve(async (req) => {
           source: "store",
           abandoned_cart_id: abandonedCartId || null,
         })
-        .select("id")
+        .select("id, total, currency, paid_at, customer_email, customer_phone, items")
         .single();
 
       if (orderError) logStep("Order insert error", { message: orderError.message });
+      if (order) {
+        await saveOrderMetaSignals(supabaseClient, { orderId: order.id, workspaceId, input: metaSignals, userAgent: req.headers.get("user-agent") });
+        await sendStorePurchaseToMeta(supabaseClient, workspaceId, order);
+      }
 
       // Create consumed reservation record for audit
       if (order) {
@@ -665,6 +723,8 @@ Deno.serve(async (req) => {
         customer_name: customerName,
         customer_email: customerEmail,
         customer_phone: customerPhone || null,
+        ...(customerBilling ? { billing_address: customerBilling } : {}),
+        ...(resolvedShippingAddress ? { shipping_address: resolvedShippingAddress } : {}),
         user_id: userId,
         contact_id: contactId,
         items: breakdown.items_normalized,
@@ -696,6 +756,7 @@ Deno.serve(async (req) => {
     }
 
     const orderId = order?.id || null;
+    await saveOrderMetaSignals(supabaseClient, { orderId, workspaceId, input: metaSignals, userAgent: req.headers.get("user-agent") });
 
     // ── MARKETPLACE ORDER SPLIT ──
     // Check if any items come from C2C sellers (via c2c_listings)
@@ -872,7 +933,7 @@ Deno.serve(async (req) => {
         if (email && customerEmail && Deno.env.get("RESEND_API_KEY")) {
           const replyTo = storePaymentSettings?.notification_email;
           const sent = await new Resend(Deno.env.get("RESEND_API_KEY")).emails.send({
-            from: "Loja <noreply@updates.fastcrm.pt>",
+            from: storeEmailSender(storePaymentSettings?.store_name),
             to: [customerEmail],
             ...(replyTo ? { reply_to: replyTo } : {}),
             subject: email.subject,
@@ -926,9 +987,33 @@ Deno.serve(async (req) => {
 
     // ── Create Stripe Checkout Session ──
     const stripe = await getStripe();
-    const customers = await stripe.customers.list({ email: customerEmail, limit: 1 });
-    const customerId: string | undefined = customers.data[0]?.id;
-    if (customerId) logStep("Found existing Stripe customer", { customerId });
+    let customerId: string | undefined;
+    if (resolvedShippingAddress) {
+      // Morada já pedida na loja: cliente Stripe novo com essa morada, para o Stripe
+      // não a voltar a pedir. Nunca se altera um cliente existente encontrado pelo
+      // email (quem compra não está autenticado).
+      const addr = {
+        line1: resolvedShippingAddress.line1,
+        line2: resolvedShippingAddress.line2 ?? undefined,
+        city: resolvedShippingAddress.city,
+        postal_code: resolvedShippingAddress.postal_code,
+        country: resolvedShippingAddress.country,
+      };
+      const created = await stripe.customers.create({
+        email: customerEmail,
+        name: customerBilling?.company || customerName || undefined,
+        phone: customerPhone || undefined,
+        address: addr,
+        shipping: { name: resolvedShippingAddress.name || customerName, phone: customerPhone || undefined, address: addr },
+        metadata: { workspace_id: workspaceId, source: "store", store_order_id: orderId || "" },
+      });
+      customerId = created.id;
+      logStep("Stripe customer created with store address", { customerId });
+    } else {
+      const customers = await stripe.customers.list({ email: customerEmail, limit: 1 });
+      customerId = customers.data[0]?.id;
+      if (customerId) logStep("Found existing Stripe customer", { customerId });
+    }
 
     const sessionConfig: Record<string, unknown> = {
       customer: customerId,
@@ -943,6 +1028,8 @@ Deno.serve(async (req) => {
         customer_name: customerName,
         customer_phone: customerPhone || "",
         customer_email: customerEmail,
+        customer_tax_id: customerBilling?.tax_id || "",
+        shipping_postal_code: resolvedShippingPostalCode || "",
         source: "store",
         store_order_id: orderId || "",
         gift_card_id: giftCardId || "",
@@ -958,16 +1045,24 @@ Deno.serve(async (req) => {
     if (sessionMode === "payment") {
       // O preço dos portes depende do país escolhido no checkout: a morada
       // pedida pelo Stripe fica limitada a esse país.
-      sessionConfig.shipping_address_collection = {
-        allowed_countries: resolvedShippingCountry
-          ? [resolvedShippingCountry]
-          : ["PT", "ES", "FR", "DE", "IT", "GB", "US", "BR"],
-      };
+      // Morada pedida na loja → o Stripe não a pede outra vez. Recolha na loja → sem morada.
+      // Sem morada completa (versão antiga da página), o Stripe continua a pedi-la.
+      if (!resolvedShippingAddress && resolvedServiceType !== "pickup" && hasPhysicalGoods) {
+        sessionConfig.shipping_address_collection = {
+          allowed_countries: resolvedShippingCountry
+            ? [resolvedShippingCountry]
+            : ["PT", "ES", "FR", "DE", "IT", "GB", "US", "BR"],
+        };
+      }
 
       if (paymentMethod === "mbway") {
         sessionConfig.payment_method_types = ["mb_way"];
       } else if (paymentMethod === "multibanco") {
         sessionConfig.payment_method_types = ["multibanco"];
+      } else if (paymentMethod === "klarna") {
+        sessionConfig.payment_method_types = ["klarna"];
+      } else if (paymentMethod === "revolut_pay") {
+        sessionConfig.payment_method_types = ["revolut_pay"];
       } else {
         sessionConfig.payment_method_types = ["card"];
       }
@@ -983,7 +1078,13 @@ Deno.serve(async (req) => {
       };
     }
 
-    const session = await stripe.checkout.sessions.create(sessionConfig as any);
+    // A conta Stripe pode servir vários sites: a marca da loja vai só nesta sessão.
+    const session = await createBrandedCheckoutSession(
+      (config, options) => stripe.checkout.sessions.create(config as any, options as any),
+      sessionConfig,
+      storeCheckoutBranding(storePaymentSettings),
+      (message) => logStep("Store branding rejected by Stripe, using account branding", { message }),
+    );
 
     logStep("Checkout session created", { sessionId: session.id, url: session.url, paymentMethod });
 

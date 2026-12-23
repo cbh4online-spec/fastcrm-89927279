@@ -17,10 +17,10 @@ interface ChangePlanDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   workspaceId: string | null;
-  workspaceName?: string | null;
-  currentPlan?: string | null;
-  currentStatus?: string | null;
-  onSuccess?: () => void;
+  workspaceName?: string | null | undefined;
+  currentPlan?: string | null | undefined;
+  currentStatus?: string | null | undefined;
+  onSuccess?: (() => void) | undefined;
 }
 
 export function ChangePlanDialog({
@@ -97,7 +97,7 @@ export function ChangePlanDialog({
                   setStatus(v);
                   if (v === "trialing" && !trialEnd) {
                     setTrialEnd(
-                      new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]
+                      new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!
                     );
                   }
                 }}

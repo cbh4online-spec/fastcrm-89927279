@@ -6,17 +6,17 @@ export interface CalculatedMetric {
   metric_id: string;
   metric_name: string;
   metric_type: string;
-  formula?: string;
-  unit?: string;
-  icon?: string;
-  color?: string;
+  formula?: string | undefined;
+  unit?: string | undefined;
+  icon?: string | undefined;
+  color?: string | undefined;
   current_value: number;
   target_value: number | null;
   target_period: string | null;
   previous_value: number | null;
   pct_of_target: number | null;
   pct_change: number | null;
-  error?: string;
+  error?: string | undefined;
 }
 
 export function useCalculatedMetrics(metricId?: string) {

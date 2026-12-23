@@ -23,8 +23,8 @@ interface TaskAISuggestionsProps {
   entityId: string;
   entityName: string;
   onAddTask: (suggestion: AITaskSuggestion) => void;
-  isLoading?: boolean;
-  onRefresh?: () => void;
+  isLoading?: boolean | undefined;
+  onRefresh?: (() => void) | undefined;
 }
 
 // Mock AI suggestions - in production would come from AI endpoint
@@ -169,7 +169,7 @@ export function TaskAISuggestions({
                     </div>
                     
                     {/* Reason */}
-                    <div className="mt-2 p-2 rounded bg-muted/50 border border-dashed">
+                    <div className="mt-2 p-2 rounded-xs bg-muted/50 border border-dashed">
                       <p className="text-xs text-muted-foreground italic">
                         💡 {suggestion.reason}
                       </p>

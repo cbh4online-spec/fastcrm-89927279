@@ -10,7 +10,7 @@ import { formatEuro, validPriceHistory } from "@/lib/store/priceHistory";
 interface PriceHistoryChartProps {
   productId: string;
   currentPrice: number;
-  currency?: string;
+  currency?: string | undefined;
 }
 
 export function PriceHistoryChart({ productId, currentPrice, currency = "EUR" }: PriceHistoryChartProps) {
@@ -32,7 +32,7 @@ export function PriceHistoryChart({ productId, currentPrice, currency = "EUR" }:
     const highest = Math.max(...prices);
     const lastPrice = prices[prices.length - 1];
     const prevPrice = prices.length > 1 ? prices[prices.length - 2] : lastPrice;
-    const trend = lastPrice < prevPrice ? "down" : lastPrice > prevPrice ? "up" : "stable";
+    const trend = lastPrice! < prevPrice! ? "down" : lastPrice! > prevPrice! ? "up" : "stable";
     return { lowestPrice: lowest, highestPrice: highest, trend };
   }, [history, currentPrice]);
 
@@ -70,7 +70,7 @@ export function PriceHistoryChart({ productId, currentPrice, currency = "EUR" }:
             <Tooltip
               content={({ active, payload }) => {
                 if (!active || !payload?.length) return null;
-                const d = payload[0].payload;
+                const d = payload[0]!.payload;
                 return (
                   <div className="bg-popover border rounded-lg px-3 py-2 shadow-md text-xs">
                     <p className="text-muted-foreground">{d.fullDate}</p>

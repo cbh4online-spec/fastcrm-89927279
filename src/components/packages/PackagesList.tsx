@@ -47,10 +47,10 @@ import { useAllPackageAlerts } from "@/hooks/usePackageAlerts";
 import type { PackageAlert } from "@/types/entitlement";
 
 interface PackagesListProps {
-  filterProductId?: string;
-  filterContactId?: string;
-  filterCompanyId?: string;
-  showAlerts?: boolean;
+  filterProductId?: string | undefined;
+  filterContactId?: string | undefined;
+  filterCompanyId?: string | undefined;
+  showAlerts?: boolean | undefined;
 }
 
 const statusFilters = [
@@ -228,7 +228,7 @@ export function PackagesList({
         <div className="grid gap-3">
           {filteredPackages.map((pkg) => {
             const progress = (pkg.used_units / pkg.total_units) * 100;
-            const isLow = pkg.remaining_units <= Math.ceil(pkg.total_units * 0.2);
+            const isLow = pkg.remaining_units! <= Math.ceil(pkg.total_units * 0.2);
             const clientName = pkg.contact?.name || pkg.company?.name || "Cliente";
             const ClientIcon = pkg.contact ? User : Building2;
 

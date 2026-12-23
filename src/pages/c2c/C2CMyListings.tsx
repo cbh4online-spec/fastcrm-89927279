@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { getMarketplaceBaseUrlFromConfig } from "@/utils/getPublicDomain";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -112,7 +112,7 @@ export default function C2CMyListings() {
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
               <div key={i} className="flex items-center gap-4 p-4 rounded-xl border bg-card">
-                <Skeleton className="w-20 h-20 rounded-lg flex-shrink-0" />
+                <Skeleton className="w-20 h-20 rounded-lg shrink-0" />
                 <div className="flex-1 space-y-2">
                   <Skeleton className="h-4 w-3/4" />
                   <Skeleton className="h-5 w-20" />
@@ -154,7 +154,7 @@ export default function C2CMyListings() {
             ) : (
               <div className="space-y-3">
                 {filteredListings.map((listing) => {
-                  const st = statusLabels[listing.status] || statusLabels.active;
+                  const st = statusLabels[listing.status] || statusLabels["active"];
                   const timeAgo = formatDistanceToNow(new Date(listing.created_at), { addSuffix: true, locale });
                   const condition = conditionLabels[listing.condition] || listing.condition;
                   const listingUrl = `${getMarketplaceBaseUrlFromConfig()}/marketplace/${currentWorkspace?.slug || currentWorkspace?.id}/${listing.id}`;
@@ -162,10 +162,10 @@ export default function C2CMyListings() {
                   return (
                     <div
                       key={listing.id}
-                      className="flex items-start gap-4 p-4 rounded-xl border bg-card hover:shadow-sm transition-shadow cursor-pointer"
+                      className="flex items-start gap-4 p-4 rounded-xl border bg-card hover:shadow-xs transition-shadow cursor-pointer"
                       onClick={() => navigate(`/dashboard/c2c/${listing.id}`)}
                     >
-                      <div className="w-20 h-20 rounded-lg overflow-hidden bg-muted flex-shrink-0">
+                      <div className="w-20 h-20 rounded-lg overflow-hidden bg-muted shrink-0">
                         {listing.photos?.[0] ? (
                           <img src={listing.photos[0]} alt="" className="w-full h-full object-cover" />
                         ) : (
@@ -178,7 +178,7 @@ export default function C2CMyListings() {
                       <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-medium truncate">{listing.title}</h3>
-                          <Badge variant={st.variant} className="text-[10px] px-1.5 py-0">{st.label}</Badge>
+                          <Badge variant={st!.variant} className="text-[10px] px-1.5 py-0">{st!.label}</Badge>
                         </div>
                         <div className="flex items-center gap-2">
                           <p className="text-base font-bold text-foreground">{listing.price.toFixed(0)}€</p>

@@ -33,9 +33,9 @@ type CrudItemFormValues = z.infer<typeof crudItemSchema>;
 interface CrudItem {
   id: string;
   name: string;
-  description?: string | null;
+  description?: string | null | undefined;
   is_active: boolean;
-  department_id?: string | null;
+  department_id?: string | null | undefined;
 }
 
 interface CrudTableProps {
@@ -45,7 +45,7 @@ interface CrudTableProps {
   onUpdate: (v: any) => void;
   onDelete: (id: string) => void;
   type: "department" | "job_title" | "contract_type";
-  departments?: { id: string; name: string }[];
+  departments?: { id: string; name: string }[] | undefined;
 }
 
 function CrudTable({ items, isLoading, onCreate, onUpdate, onDelete, type, departments }: CrudTableProps) {

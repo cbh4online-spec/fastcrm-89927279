@@ -149,7 +149,7 @@ export function FieldPermissionsDialog({
       const { data, error } = await supabase
         .from("field_permissions")
         .select("*")
-        .eq("workspace_id", currentWorkspace?.id);
+        .eq("workspace_id", currentWorkspace?.id!);
 
       if (error) throw error;
       return data as FieldPermission[];

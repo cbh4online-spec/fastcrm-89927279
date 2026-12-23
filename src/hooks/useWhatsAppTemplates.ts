@@ -19,8 +19,8 @@ export interface WhatsAppTemplate {
   tags: string[] | null;
   created_at: string;
   updated_at: string;
-  category?: string | null;
-  country?: string | null;
+  category?: string | null | undefined;
+  country?: string | null | undefined;
 }
 
 export interface WhatsAppTemplateMeta {
@@ -37,7 +37,7 @@ export function detectVariables(body: string): string[] {
   const re = /\{\{\s*([\w.-]+)\s*\}\}/g;
   const seen = new Set<string>();
   let m: RegExpExecArray | null;
-  while ((m = re.exec(body))) seen.add(m[1]);
+  while ((m = re.exec(body))) seen.add(m[1]!);
   return Array.from(seen);
 }
 
@@ -84,15 +84,15 @@ export function useWhatsAppTemplates() {
 }
 
 export interface UpsertTemplateInput {
-  id?: string;
+  id?: string | undefined;
   name: string;
   language: string;
   body: string;
   category: string;
   country: string;
-  status?: TemplateStatus;
-  is_active?: boolean;
-  tags?: string[];
+  status?: TemplateStatus | undefined;
+  is_active?: boolean | undefined;
+  tags?: string[] | undefined;
 }
 
 export function useUpsertWhatsAppTemplate() {

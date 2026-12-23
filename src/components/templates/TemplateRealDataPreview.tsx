@@ -38,9 +38,9 @@ import { cn } from '@/lib/utils';
 
 interface TemplateRealDataPreviewProps {
   content: string;
-  subject?: string;
+  subject?: string | undefined;
   type: 'email' | 'whatsapp' | 'instagram_dm' | 'proposal' | 'sms';
-  compatibleModules?: string[];
+  compatibleModules?: string[] | undefined;
 }
 
 type EntityType = 'example' | 'lead' | 'opportunity' | 'company' | 'contact';
@@ -70,7 +70,7 @@ export function TemplateRealDataPreview({
     const baseContext: VariableContext = {
       user: user ? {
         id: user.id,
-        full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Utilizador',
+        full_name: user.user_metadata?.["full_name"] || user.email?.split('@')[0] || 'Utilizador',
         email: user.email,
       } : null,
     };
@@ -194,7 +194,7 @@ export function TemplateRealDataPreview({
   const renderPreviewContent = () => {
     if (type === 'email') {
       return (
-        <div className="bg-background rounded-lg shadow-sm border overflow-hidden">
+        <div className="bg-background rounded-lg shadow-xs border overflow-hidden">
           <div className="bg-muted px-4 py-3 border-b">
             <div className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground">Assunto:</span>
@@ -211,7 +211,7 @@ export function TemplateRealDataPreview({
     if (type === 'whatsapp') {
       return (
         <div className="bg-[#e5ddd5] rounded-lg p-4 min-h-[200px]">
-          <div className="bg-white rounded-lg p-3 shadow-sm max-w-[80%] ml-auto">
+          <div className="bg-white rounded-lg p-3 shadow-xs max-w-[80%] ml-auto">
             <p className="text-sm whitespace-pre-wrap">{renderedContent}</p>
             <div className="text-[10px] text-muted-foreground text-right mt-1">
               {new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}
@@ -250,7 +250,7 @@ export function TemplateRealDataPreview({
     }
     
     return (
-      <div className="bg-background rounded-lg shadow-sm border p-6">
+      <div className="bg-background rounded-lg shadow-xs border p-6">
         <p className="whitespace-pre-wrap text-sm">{renderedContent}</p>
       </div>
     );

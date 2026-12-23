@@ -32,15 +32,15 @@ export function SendTimeOptimizer() {
       const grid: number[][] = Array.from({ length: 7 }, () => Array(24).fill(0));
       events.forEach(e => {
         const d = new Date(e.occurred_at);
-        grid[d.getDay()][d.getHours()]++;
+        grid[d.getDay()]![d.getHours()]!++;
       });
 
       // Find best window
       let bestDay = 0, bestHour = 0, bestVal = 0;
       for (let d = 0; d < 7; d++) {
         for (let h = 0; h < 24; h++) {
-          if (grid[d][h] > bestVal) {
-            bestVal = grid[d][h];
+          if (grid[d]![h]! > bestVal) {
+            bestVal = grid[d]![h]!;
             bestDay = d;
             bestHour = h;
           }
@@ -122,8 +122,8 @@ export function SendTimeOptimizer() {
                 {HOURS.map(h => (
                   <div
                     key={h}
-                    className={`flex-1 h-4 rounded-sm ${getColor(heatmapData.grid[d][h])} ${d === heatmapData.bestDay && h === heatmapData.bestHour ? 'ring-1 ring-primary' : ''}`}
-                    title={`${day} ${h}h: ${heatmapData.grid[d][h]} interações`}
+                    className={`flex-1 h-4 rounded-sm ${getColor(heatmapData.grid[d]![h]!)} ${d === heatmapData.bestDay && h === heatmapData.bestHour ? 'ring-1 ring-primary' : ''}`}
+                    title={`${day} ${h}h: ${heatmapData.grid[d]![h]} interações`}
                   />
                 ))}
               </div>

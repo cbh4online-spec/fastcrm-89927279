@@ -97,7 +97,7 @@ export function HashtagSearch() {
       {/* Search History */}
       {!hasSearched && hashtagSearches.length > 0 && (
         <SearchHistory 
-          searches={hashtagSearches} 
+          searches={hashtagSearches as never} 
           onSelectSearch={(q) => handleSearch(q)} 
         />
       )}

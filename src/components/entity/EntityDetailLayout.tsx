@@ -9,7 +9,7 @@ import { EntityType, Entity, MenuSection } from '@/types/entity';
 interface EntityDetailLayoutProps {
   entityType: EntityType;
   entity: Entity;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
   isEditing: boolean;
   editedName: string;
   onEditedNameChange: (name: string) => void;
@@ -20,23 +20,23 @@ interface EntityDetailLayoutProps {
   onGenerateSuggestions: () => void;
   onOpenTemplates: () => void;
   onCreateTask: () => void;
-  isSaving?: boolean;
-  isGeneratingSuggestions?: boolean;
+  isSaving?: boolean | undefined;
+  isGeneratingSuggestions?: boolean | undefined;
   activeSection: MenuSection;
   onSectionChange: (section: MenuSection) => void;
-  breadcrumbs: { label: string; href?: string }[];
+  breadcrumbs: { label: string; href?: string | undefined }[];
   backPath: string;
-  statusBadge?: ReactNode;
-  extraBadges?: ReactNode;
+  statusBadge?: ReactNode | undefined;
+  extraBadges?: ReactNode | undefined;
   counts?: {
-    messages?: number;
-    tasks?: number;
-    opportunities?: number;
-    proposals?: number;
-    contacts?: number;
-  };
-  tags?: string[];
-  onTagsChange?: (tags: string[]) => void;
+    messages?: number | undefined;
+    tasks?: number | undefined;
+    opportunities?: number | undefined;
+    proposals?: number | undefined;
+    contacts?: number | undefined;
+  } | undefined;
+  tags?: string[] | undefined;
+  onTagsChange?: ((tags: string[]) => void) | undefined;
   children: ReactNode;
 }
 

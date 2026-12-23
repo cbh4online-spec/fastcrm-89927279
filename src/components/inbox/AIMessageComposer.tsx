@@ -23,6 +23,8 @@ import {
   CheckSquare,
   Zap,
   Paperclip,
+  Reply,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -36,7 +38,7 @@ import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useCannedShortcut } from "@/hooks/useCannedShortcut";
 import { useAuth } from "@/contexts/AuthContext";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Settings2 } from "lucide-react";
 import { VoiceNoteRecorder } from "./VoiceNoteRecorder";
 import { ConversationSendProductButton } from "./ConversationSendProductButton";
@@ -47,23 +49,27 @@ import { useCommunicationTemplates } from "@/hooks/useCommunicationTemplates";
 import { WhatsAppAttachmentTray } from "./WhatsAppAttachmentTray";
 import { useWhatsAppAttachmentSender } from "@/hooks/useWhatsAppAttachmentSender";
 import { ScheduleSendPopover } from "@/components/inbox/ScheduleSendPopover";
+import { QuotedMessage } from "@/components/inbox/QuotedMessage";
 import { addAttachments, type PendingAttachment } from "@/lib/whatsapp/attachmentSend";
 import { WA_ATTACHMENT_ACCEPT, WA_ATTACHMENT_MAX_FILES } from "../../../supabase/functions/_shared/whatsappAttachments";
 
 interface AIMessageComposerProps {
   conversationId: string;
   messages: Message[];
-  leadData?: LeadData;
-  opportunityData?: OpportunityData;
+  leadData?: LeadData | undefined;
+  opportunityData?: OpportunityData | undefined;
   channel: string;
   templateContext: VariableContext;
   /** Devolve false (ou lança erro) quando a mensagem não foi enviada, para o rascunho ser mantido. */
   onSend: (message: string) => Promise<boolean | void>;
-  onSendAndResolve?: (message: string) => Promise<boolean | void>;
+  onSendAndResolve?: ((message: string) => Promise<boolean | void>) | undefined;
   /** Agendar a saída da mensagem (só texto). Devolve true quando ficou agendada. */
-  onSchedule?: (message: string, scheduledAtIso: string) => Promise<boolean>;
-  isSending?: boolean;
-  disabled?: boolean;
+  onSchedule?: ((message: string, scheduledAtIso: string) => Promise<boolean>) | undefined;
+  /** Mensagem a que se está a responder (citada por cima da caixa de escrita). */
+  replyTo?: { author: string; preview: string } | null | undefined;
+  onCancelReply?: (() => void) | undefined;
+  isSending?: boolean | undefined;
+  disabled?: boolean | undefined;
 }
 
 export interface AIMessageComposerRef {
@@ -72,7 +78,7 @@ export interface AIMessageComposerRef {
 }
 
 export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageComposerProps>(
-  ({ conversationId, messages, leadData, opportunityData, channel, templateContext, onSend, onSendAndResolve, onSchedule, isSending, disabled }, ref) => {
+  ({ conversationId, messages, leadData, opportunityData, channel, templateContext, onSend, onSendAndResolve, onSchedule, replyTo, onCancelReply, isSending, disabled }, ref) => {
     // O rascunho pertence à conversa: guarda-se por conversa e repõe-se ao voltar a ela.
     const [message, setMessageState] = useState(() => getDraft(conversationId));
     const setMessage = useCallback(
@@ -377,7 +383,7 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
         empathetic: "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300",
         professional: "bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300",
       };
-      return colors[tone] || colors.professional;
+      return colors[tone] || colors["professional"];
     };
 
     const getChannelLabel = (ch: string) => {
@@ -597,7 +603,7 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
 
         {/* AI Suggestions Panel */}
         {showAIPanel && (
-          <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-3 flex-shrink overflow-y-auto max-h-48">
+          <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-3 shrink overflow-y-auto max-h-48">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-primary" />
@@ -677,6 +683,19 @@ export const AIMessageComposer = forwardRef<AIMessageComposerRef, AIMessageCompo
                 Não foi possível gerar sugestões. Tente novamente.
               </p>
             )}
+          </div>
+        )}
+
+        {replyTo && (
+          <div className="mb-2 flex items-start gap-2 rounded-md border bg-muted/40 px-3 py-2" role="status">
+            <Reply className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <div className="flex-1 min-w-0">
+              <p className="text-[11px] text-muted-foreground">A responder a</p>
+              <QuotedMessage author={replyTo.author} preview={replyTo.preview} />
+            </div>
+            <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onCancelReply} aria-label="Retirar citação" title="Retirar citação">
+              <X className="w-4 h-4" />
+            </Button>
           </div>
         )}
 

@@ -158,7 +158,7 @@ const integrations: Integration[] = [
 const activeIntegrations = integrations.slice(0, 8); // Stripe, WhatsApp, Gmail, GCal, Zoho, GoHighLevel, HubSpot, Instagram
 const comingSoonIntegrations = integrations.slice(8); // Facebook, Sheets, Slack, Zapier, Shopify, Twilio, Mailchimp, Calendly
 
-function MarqueeRow({ items, reverse = false }: { items: Integration[]; reverse?: boolean }) {
+function MarqueeRow({ items, reverse = false }: { items: Integration[]; reverse?: boolean | undefined }) {
   const doubled = [...items, ...items];
   return (
     <div className="relative overflow-hidden py-3">
@@ -169,7 +169,7 @@ function MarqueeRow({ items, reverse = false }: { items: Integration[]; reverse?
         {doubled.map((item, i) => (
           <div
             key={`${item.name}-${i}`}
-            className="group flex items-center gap-3 px-5 py-3 rounded-xl border border-white/[0.08] bg-white/[0.03] backdrop-blur-sm transition-all duration-300 hover:border-white/20 hover:bg-white/[0.07] hover:scale-105 cursor-default select-none"
+            className="group flex items-center gap-3 px-5 py-3 rounded-xl border border-white/[0.08] bg-white/[0.03] backdrop-blur-xs transition-all duration-300 hover:border-white/20 hover:bg-white/[0.07] hover:scale-105 cursor-default select-none"
             style={{ ["--brand" as string]: item.color }}
           >
             <span className="text-white/50 transition-colors duration-300 group-hover:text-[var(--brand)]">

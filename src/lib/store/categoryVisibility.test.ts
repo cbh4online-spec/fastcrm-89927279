@@ -12,7 +12,7 @@ import { buildStorefrontProductSearchFilter } from "./productSearch";
 
 const W = "ws-loja";
 const O = "ws-outra";
-type Node = CategoryNode & { is_active?: boolean };
+type Node = CategoryNode & { is_active?: boolean | undefined };
 const tree: Node[] = [
   { id: "mob", workspace_id: W, parent_id: null, name: "Mobiliário", store_visible: true },
   { id: "sofas", workspace_id: W, parent_id: "mob", name: "Sofás", store_visible: true },
@@ -29,7 +29,7 @@ const tree: Node[] = [
 ];
 
 describe("visibilidade de categorias na loja online", () => {
-  const visible = visibleCategoryIds(tree, W);
+  const visible = visibleCategoryIds(tree as never, W);
 
   it("categorias visíveis e as suas subcategorias visíveis aparecem", () => {
     expect(visible.has("mob")).toBe(true);
@@ -55,7 +55,7 @@ describe("visibilidade de categorias na loja online", () => {
   it("isola por workspace", () => {
     expect(visible.has("intrusa")).toBe(false);
     expect(visible.has("outra-raiz")).toBe(false);
-    expect(visibleCategoryIds(tree, O)).toEqual(new Set(["outra-raiz"]));
+    expect(visibleCategoryIds(tree as never, O)).toEqual(new Set(["outra-raiz"]));
     // Menu: raízes com o próprio interruptor ligado (a RPC já não devolve inativas)
     expect(visibleRoots(tree, W).map((c) => c.id)).toEqual(["mob", "velha"]);
   });
@@ -79,7 +79,7 @@ describe("visibilidade de categorias na loja online", () => {
 });
 
 describe("categoria nas páginas públicas do produto", () => {
-  const visible = visibleCategoryIds(tree, W);
+  const visible = visibleCategoryIds(tree as never, W);
 
   it("mostra a categoria visível", () => {
     expect(publicCategoryLabel({ category: "Chaise Longue", store_category_id: "chaise" }, visible)).toBe("Chaise Longue");

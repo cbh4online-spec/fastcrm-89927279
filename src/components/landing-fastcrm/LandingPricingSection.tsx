@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Check, Zap, Sparkles, Crown, ArrowRight, Star, ChevronDown, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ONBOARDING_BUNDLES } from "@/config/extensionPacks";
 import { useActivePricingPlans } from "@/hooks/usePlatformPricing";
 
@@ -80,18 +80,18 @@ export function LandingPricingSection() {
   const plans = (dbPlans && dbPlans.length > 0)
     ? dbPlans.map((dp) => {
         const meta = (dp.metadata || {}) as Record<string, any>;
-        const Icon = iconMap[meta.icon] || Zap;
+        const Icon = iconMap[meta["icon"]] || Zap;
         return {
           nameKey: dp.config_key,
           priceMonthly: dp.price_monthly,
           priceNote: dp.price_monthly > 0,
-          color: meta.color || "hsl(221, 83%, 53%)",
+          color: meta["color"] || "hsl(221, 83%, 53%)",
           icon: Icon,
           highlighted: dp.is_highlighted,
-          badgeKey: meta.badge || null,
+          badgeKey: meta["badge"] || null,
           directFeatures: dp.features as string[],
           featureKeys: [] as string[],
-          ctaText: meta.cta_text || t(`pricing.${meta.cta_key || "startFree"}`),
+          ctaText: meta["cta_text"] || t(`pricing.${meta["cta_key"] || "startFree"}`),
           ctaLink: "/auth",
         };
       })

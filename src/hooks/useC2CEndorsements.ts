@@ -41,7 +41,7 @@ export function useToggleEndorsement() {
     }: {
       sellerId: string;
       workspaceId: string;
-      message?: string;
+      message?: string | undefined;
     }) => {
       if (!user) throw new Error("Não autenticado");
 

@@ -16,10 +16,10 @@ export interface TemplateValidationResult {
 }
 
 export interface AutomationActionConfig {
-  template_id?: string;
-  channel?: string;
-  on_missing_fields?: "stop_automation" | "create_task" | "skip_and_log";
-  task_title?: string;
+  template_id?: string | undefined;
+  channel?: string | undefined;
+  on_missing_fields?: "stop_automation" | "create_task" | "skip_and_log" | undefined;
+  task_title?: string | undefined;
 }
 
 /**
@@ -29,7 +29,7 @@ export interface AutomationActionConfig {
 export function validateAutomationHasTemplate(
   actionType: string,
   config: AutomationActionConfig
-): { valid: boolean; error?: string } {
+): { valid: boolean; error?: string | undefined } {
   // Only check message-sending actions
   const messageActions = [
     "send_template_message",
@@ -63,8 +63,8 @@ export function validateTemplateForAutomation(
     id: string;
     name: string;
     content: string;
-    subject?: string | null;
-    required_variables?: string[];
+    subject?: string | null | undefined;
+    required_variables?: string[] | undefined;
   },
   context: VariableContext,
   config: AutomationActionConfig
@@ -208,7 +208,7 @@ export function preValidateAutomationActions(
 
   for (let i = 0; i < actions.length; i++) {
     const action = actions[i];
-    const validation = validateAutomationHasTemplate(action.action_type, action.config);
+    const validation = validateAutomationHasTemplate(action!.action_type, action!.config);
     
     if (!validation.valid && validation.error) {
       errors.push(`Ação ${i + 1}: ${validation.error}`);

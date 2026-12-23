@@ -11,11 +11,11 @@ import { Package, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ProtocolsSectionProps {
-  title?: string;
-  showCategories?: boolean;
-  limit?: number;
-  compact?: boolean;
-  className?: string;
+  title?: string | undefined;
+  showCategories?: boolean | undefined;
+  limit?: number | undefined;
+  compact?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function ProtocolsSection({

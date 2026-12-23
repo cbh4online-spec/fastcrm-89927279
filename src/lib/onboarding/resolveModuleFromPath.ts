@@ -55,7 +55,7 @@ export function resolveModuleFromPath(pathname: string): ResolvedModule | null {
   // Final fallback: derive from first /dashboard segment
   const m = pathname.match(/^\/dashboard\/([^/?#]+)/);
   if (m) {
-    const slug = m[1].toLowerCase();
+    const slug = m[1]!.toLowerCase();
     return { slug, name: slug.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) };
   }
   return null;

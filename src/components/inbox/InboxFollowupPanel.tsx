@@ -11,7 +11,7 @@ import { pt } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
 interface InboxFollowupPanelProps {
-  onSelectConversation?: (conversationId: string) => void;
+  onSelectConversation?: ((conversationId: string) => void) | undefined;
 }
 
 export function InboxFollowupPanel({ onSelectConversation }: InboxFollowupPanelProps) {

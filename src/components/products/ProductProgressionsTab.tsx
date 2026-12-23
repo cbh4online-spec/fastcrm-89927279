@@ -101,7 +101,7 @@ export function ProductProgressionsTab({ product }: ProductProgressionsTabProps)
       await updateProgression.mutateAsync({
         id: editingProgression.id,
         fromProductId: product.id,
-        progressionName: formData.progressionName || null,
+        progressionName: (formData.progressionName || null)!,
         timingDays: formData.timingDays ? parseInt(formData.timingDays) : null,
         suggestedMessage: formData.suggestedMessage || null,
         recommendedAction: formData.recommendedAction,

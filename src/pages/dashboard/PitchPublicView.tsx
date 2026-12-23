@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { Loader2, ChevronLeft, ChevronRight, Mail, CheckCircle2, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,7 +23,7 @@ interface ShareData {
     name: string | null;
     email: string | null;
     avatarUrl: string | null;
-  } | null;
+  } | null | undefined;
 }
 
 type Status = 'loading' | 'gate' | 'viewing' | 'expired' | 'revoked' | 'not_found' | 'error';

@@ -8,7 +8,7 @@ export interface ExtensionPack {
   modules: string[];
   requiredPlan: PlanTier;
   color: string;
-  priceMonthly?: number;
+  priceMonthly?: number | undefined;
 }
 
 export const EXTENSION_PACKS: ExtensionPack[] = [
@@ -102,7 +102,7 @@ export function getRecommendedPacks(businessType: string): ExtensionPack[] {
       return EXTENSION_PACKS.filter((p) => packIds.includes(p.id));
     }
   }
-  return [EXTENSION_PACKS[0]]; // Default to B2B Revenue
+  return [EXTENSION_PACKS[0]!]; // Default to B2B Revenue
 }
 
 export function canInstallPack(pack: ExtensionPack, currentPlan: PlanTier): boolean {

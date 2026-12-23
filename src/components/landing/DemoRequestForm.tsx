@@ -160,7 +160,7 @@ export default function DemoRequestForm() {
       }
       return { ...prev, objectives: [...withoutTudo, id] };
     });
-    setErrors((prev) => ({ ...prev, objectives: undefined }));
+    setErrors(((prev: any) => ({ ...prev, objectives: undefined })) as never);
   };
 
   const handleSubmit = async () => {
@@ -233,7 +233,7 @@ export default function DemoRequestForm() {
   }
 
   return (
-    <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
+    <Card className="border-border/50 bg-card/80 backdrop-blur-xs overflow-hidden">
       <CardContent className="p-6 md:p-8">
         {/* Progress indicator */}
         <div className="mb-8">
@@ -272,7 +272,7 @@ export default function DemoRequestForm() {
                   value={formData.name}
                   onChange={(e) => {
                     setFormData((prev) => ({ ...prev, name: e.target.value }));
-                    setErrors((prev) => ({ ...prev, name: undefined }));
+                    setErrors(((prev: any) => ({ ...prev, name: undefined })) as never);
                   }}
                   className={cn(errors.name && "border-destructive")}
                 />
@@ -290,7 +290,7 @@ export default function DemoRequestForm() {
                   value={formData.email}
                   onChange={(e) => {
                     setFormData((prev) => ({ ...prev, email: e.target.value }));
-                    setErrors((prev) => ({ ...prev, email: undefined }));
+                    setErrors(((prev: any) => ({ ...prev, email: undefined })) as never);
                   }}
                   className={cn(errors.email && "border-destructive")}
                 />
@@ -334,7 +334,7 @@ export default function DemoRequestForm() {
                   type="button"
                   onClick={() => {
                     setFormData((prev) => ({ ...prev, businessType: type.id }));
-                    setErrors((prev) => ({ ...prev, businessType: undefined }));
+                    setErrors(((prev: any) => ({ ...prev, businessType: undefined })) as never);
                   }}
                   className={cn(
                     "flex items-center gap-3 p-4 rounded-lg border text-left transition-all",
@@ -374,7 +374,7 @@ export default function DemoRequestForm() {
                       ...prev,
                       businessTypeOther: e.target.value,
                     }));
-                    setErrors((prev) => ({ ...prev, businessTypeOther: undefined }));
+                    setErrors(((prev: any) => ({ ...prev, businessTypeOther: undefined })) as never);
                   }}
                   className={cn(errors.businessTypeOther && "border-destructive")}
                   rows={3}
@@ -459,7 +459,7 @@ export default function DemoRequestForm() {
                       type="button"
                       onClick={() => {
                         setFormData((prev) => ({ ...prev, teamSize: size.id }));
-                        setErrors((prev) => ({ ...prev, teamSize: undefined }));
+                        setErrors(((prev: any) => ({ ...prev, teamSize: undefined })) as never);
                       }}
                       className={cn(
                         "px-4 py-2 rounded-lg border transition-all",
@@ -486,7 +486,7 @@ export default function DemoRequestForm() {
                       type="button"
                       onClick={() => {
                         setFormData((prev) => ({ ...prev, urgency: level.id }));
-                        setErrors((prev) => ({ ...prev, urgency: undefined }));
+                        setErrors(((prev: any) => ({ ...prev, urgency: undefined })) as never);
                       }}
                       className={cn(
                         "px-4 py-2 rounded-lg border transition-all",

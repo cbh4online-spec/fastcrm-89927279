@@ -48,8 +48,8 @@ export interface AIConfiguration {
   requires_human_validation: boolean;
   
   // Model configuration
-  model_preference?: "fast" | "balanced" | "accurate";
-  max_tokens_per_request?: number;
+  model_preference?: "fast" | "balanced" | "accurate" | undefined;
+  max_tokens_per_request?: number | undefined;
   
   // Safety settings
   content_filtering: boolean;
@@ -76,12 +76,12 @@ export interface ModuleSettingDefinition {
   required: boolean;
   
   // For select/multiselect
-  options?: { label: string; value: string }[];
+  options?: { label: string; value: string }[] | undefined;
   
   // For number/range
-  min?: number;
-  max?: number;
-  step?: number;
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
   
   // Visibility
   visible_to_admin_only: boolean;
@@ -92,9 +92,9 @@ export interface ModuleSettingsSchema {
   groups?: {
     id: string;
     label: string;
-    description?: string;
+    description?: string | undefined;
     setting_keys: string[];
-  }[];
+  }[] | undefined;
 }
 
 // === CRM INTEGRATION ===
@@ -132,7 +132,7 @@ export interface CRMIntegration {
     entity: CRMEntity;
     field_name: string;
     field_type: string;
-  }[];
+  }[] | undefined;
   
   // Triggers
   triggers_on: CRMTrigger[];
@@ -156,16 +156,16 @@ export interface UXConfiguration {
   placement: ModulePlacement;
   
   // Menu location
-  menu_section?: "prospecting" | "sales" | "service" | "analytics" | "settings" | "tools";
+  menu_section?: "prospecting" | "sales" | "service" | "analytics" | "settings" | "tools" | undefined;
   menu_label: string;
   menu_icon: string;
   
   // For contextual actions
-  context_entities?: CRMEntity[];
-  action_label?: string;
+  context_entities?: CRMEntity[] | undefined;
+  action_label?: string | undefined;
   
   // For widgets
-  widget_size?: "small" | "medium" | "large";
+  widget_size?: "small" | "medium" | "large" | undefined;
   
   // Primary actions
   primary_actions: {
@@ -192,7 +192,7 @@ export interface BillingBehavior {
   
   // Overage handling
   allow_overage: boolean;
-  overage_price_multiplier?: number;
+  overage_price_multiplier?: number | undefined;
 }
 
 // === LOGS & GOVERNANCE ===
@@ -223,7 +223,7 @@ export interface ActivationBehavior {
     runs_setup: boolean;
     creates_default_settings: boolean;
     sends_welcome_email: boolean;
-    triggers_automation?: string;
+    triggers_automation?: string | undefined;
   };
   
   // On deactivation
@@ -231,7 +231,7 @@ export interface ActivationBehavior {
     preserves_data: boolean; // Must always be true
     preserves_settings: boolean;
     sends_notification: boolean;
-    cleanup_actions?: string[];
+    cleanup_actions?: string[] | undefined;
   };
   
   // Reactivation
@@ -261,13 +261,13 @@ export interface IndustryConfiguration {
   
   // Industry-specific customizations
   industry_labels?: Record<Industry, {
-    module_name?: string;
-    field_labels?: Record<string, string>;
-  }>;
+    module_name?: string | undefined;
+    field_labels?: Record<string, string> | undefined;
+  }> | undefined;
   
   // Associated templates
-  email_templates?: string[];
-  automation_templates?: string[];
+  email_templates?: string[] | undefined;
+  automation_templates?: string[] | undefined;
 }
 
 // === LAUNCH CHECKLIST (DoD) ===
@@ -278,7 +278,7 @@ export interface ChecklistItem {
   label: string;
   description: string;
   required: boolean;
-  validation_fn?: string; // Function name to validate
+  validation_fn?: string | undefined; // Function name to validate
 }
 
 export const MODULE_LAUNCH_CHECKLIST: ChecklistItem[] = [
@@ -441,16 +441,16 @@ export const MODULE_LAUNCH_CHECKLIST: ChecklistItem[] = [
 
 export interface ModuleTemplate {
   // === 1. IDENTITY ===
-  id?: string;
+  id?: string | undefined;
   slug: string;
   name: string;
   tagline: string; // 1 frase orientada a benefício
   description: string; // Descrição longa com casos de uso
   category: ModuleCategory;
   icon: string;
-  cover_image?: string;
-  screenshots?: string[];
-  video_url?: string;
+  cover_image?: string | undefined;
+  screenshots?: string[] | undefined;
+  video_url?: string | undefined;
   
   // === 2. INTERNAL TYPE (Hidden) ===
   internal_type: ModuleInternalType;
@@ -478,14 +478,14 @@ export interface ModuleTemplate {
   ux: UXConfiguration;
   
   // === 7. AI (if applicable) ===
-  ai?: AIConfiguration;
+  ai?: AIConfiguration | undefined;
   
   // === 8. SETTINGS ===
-  settings_schema?: ModuleSettingsSchema;
+  settings_schema?: ModuleSettingsSchema | undefined;
   
   // === 9. BILLING ===
   pricing: ModulePricing;
-  billing_behavior?: BillingBehavior;
+  billing_behavior?: BillingBehavior | undefined;
   
   // === 10. LOGS & GOVERNANCE ===
   logs: LogConfiguration;
@@ -494,10 +494,10 @@ export interface ModuleTemplate {
   activation: ActivationBehavior;
   
   // === 12. INDUSTRY ===
-  industry?: IndustryConfiguration;
+  industry?: IndustryConfiguration | undefined;
   
   // === 13. EMBEDDED APP (if type is embedded_app) ===
-  embedded_config?: EmbeddedAppConfig;
+  embedded_config?: EmbeddedAppConfig | undefined;
   
   // === 14. BUSINESS VALUE ===
   target_audience: string;
@@ -510,12 +510,12 @@ export interface ModuleTemplate {
   is_new: boolean;
   
   // === 16. CHECKLIST STATUS ===
-  checklist_status?: Record<string, boolean>;
+  checklist_status?: Record<string, boolean> | undefined;
   
   // === 17. TIMESTAMPS ===
-  created_at?: string;
-  updated_at?: string;
-  published_at?: string;
+  created_at?: string | undefined;
+  updated_at?: string | undefined;
+  published_at?: string | undefined;
 }
 
 // === DEFAULT TEMPLATE ===

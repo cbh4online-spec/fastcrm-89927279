@@ -11,10 +11,10 @@ import { Search, Filter, X } from 'lucide-react';
 import { useState } from 'react';
 
 interface EntityFiltersProps {
-  onSearch?: (query: string) => void;
-  onIntentFilter?: (intent: string | null) => void;
-  showIntentFilter?: boolean;
-  placeholder?: string;
+  onSearch?: ((query: string) => void) | undefined;
+  onIntentFilter?: ((intent: string | null) => void) | undefined;
+  showIntentFilter?: boolean | undefined;
+  placeholder?: string | undefined;
 }
 
 export function EntityFilters({

@@ -3,13 +3,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export interface ProposalCopyContext {
-  contactName?: string;
-  companyName?: string;
-  dealValue?: number;
-  dealTitle?: string;
-  channel?: string;
-  existingContent?: string;
-  offerDescription?: string;
+  contactName?: string | undefined;
+  companyName?: string | undefined;
+  dealValue?: number | undefined;
+  dealTitle?: string | undefined;
+  channel?: string | undefined;
+  existingContent?: string | undefined;
+  offerDescription?: string | undefined;
 }
 
 export interface IntroSection {
@@ -30,7 +30,7 @@ export interface BenefitsSection {
 
 export interface CTASection {
   text: string;
-  urgencyText?: string;
+  urgencyText?: string | undefined;
 }
 
 export interface TestimonialSection {
@@ -40,11 +40,11 @@ export interface TestimonialSection {
 }
 
 export interface GeneratedProposalCopy {
-  intro?: IntroSection;
-  offer?: OfferSection;
-  benefits?: BenefitsSection;
-  cta?: CTASection;
-  testimonial?: TestimonialSection;
+  intro?: IntroSection | undefined;
+  offer?: OfferSection | undefined;
+  benefits?: BenefitsSection | undefined;
+  cta?: CTASection | undefined;
+  testimonial?: TestimonialSection | undefined;
 }
 
 export interface AdaptedText {

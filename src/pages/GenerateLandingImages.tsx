@@ -50,17 +50,17 @@ export default function GenerateLandingImages() {
         });
 
         if (error) {
-          setErrors((prev) => ({ ...prev, [id]: error.message }));
+          setErrors((prev) => ({ ...prev, [id!]: error.message }));
         } else {
-          if (data.results?.[id]) {
-            setResults((prev) => ({ ...prev, [id]: data.results[id] }));
+          if (data.results?.[id!]) {
+            setResults((prev) => ({ ...prev, [id!]: data.results[id!] }));
           }
-          if (data.errors?.[id]) {
-            setErrors((prev) => ({ ...prev, [id]: data.errors[id] }));
+          if (data.errors?.[id!]) {
+            setErrors((prev) => ({ ...prev, [id!]: data.errors[id!] }));
           }
         }
       } catch (e) {
-        setErrors((prev) => ({ ...prev, [id]: e instanceof Error ? e.message : "Erro" }));
+        setErrors((prev) => ({ ...prev, [id!]: e instanceof Error ? e.message : "Erro" }));
       }
     }
 
@@ -75,7 +75,7 @@ export default function GenerateLandingImages() {
       });
 
       if (error) {
-        setErrors((prev) => ({ ...prev, [id]: error.message }));
+        setErrors((prev) => ({ ...prev, [id!]: error.message }));
       } else {
         if (data.results?.[id]) {
           setResults((prev) => ({ ...prev, [id]: data.results[id] }));
@@ -90,7 +90,7 @@ export default function GenerateLandingImages() {
         }
       }
     } catch (e) {
-      setErrors((prev) => ({ ...prev, [id]: e instanceof Error ? e.message : "Erro" }));
+      setErrors((prev) => ({ ...prev, [id!]: e instanceof Error ? e.message : "Erro" }));
     }
     setGenerating(false);
   };
@@ -142,7 +142,7 @@ export default function GenerateLandingImages() {
                   <input
                     readOnly
                     value={results[id]}
-                    className="w-full text-xs bg-muted p-2 rounded font-mono"
+                    className="w-full text-xs bg-muted p-2 rounded-xs font-mono"
                     onClick={(e) => (e.target as HTMLInputElement).select()}
                   />
                 </div>

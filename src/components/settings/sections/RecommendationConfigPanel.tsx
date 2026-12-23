@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Sparkles, Save, RotateCcw } from "lucide-react";
 
 interface RecConfig {
-  id?: string;
+  id?: string | undefined;
   workspace_id: string;
   weight_history: number;
   weight_profile: number;
@@ -115,7 +115,7 @@ export function RecommendationConfigPanel() {
       </div>
       <Slider
         value={[form[key] * 100]}
-        onValueChange={([v]) => setWeight(key, v / 100)}
+        onValueChange={([v]) => setWeight(key, v! / 100)}
         min={0}
         max={100}
         step={5}

@@ -17,7 +17,7 @@ import {
 } from "recharts";
 
 interface WeeklySalesChartProps {
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function WeeklySalesChart({ isLoading = false }: WeeklySalesChartProps) {
@@ -62,7 +62,7 @@ export function WeeklySalesChart({ isLoading = false }: WeeklySalesChartProps) {
 
   if (loading) {
     return (
-      <Card className="border shadow-sm">
+      <Card className="border shadow-xs">
         <CardHeader className="pb-3 px-5 pt-5">
           <Skeleton className="h-5 w-32" />
         </CardHeader>
@@ -74,7 +74,7 @@ export function WeeklySalesChart({ isLoading = false }: WeeklySalesChartProps) {
   }
 
   return (
-    <Card className="border shadow-sm">
+    <Card className="border shadow-xs">
       <CardHeader className="pb-2 px-5 pt-5">
         <div className="flex items-center justify-between">
           <div>

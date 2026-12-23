@@ -244,7 +244,7 @@ export function useChurnAnalysis() {
       const churnRate = totalActive > 0 ? (churned30d / totalActive) * 100 : 0;
 
       // Calculate average LTV
-      const avgLTV = contacts?.reduce((sum, c) => sum + (c.total_revenue || 0), 0) / (contacts?.length || 1);
+      const avgLTV = contacts?.reduce!((sum, c) => sum + (c.total_revenue || 0), 0)! / (contacts?.length || 1);
 
       return {
         metrics: {

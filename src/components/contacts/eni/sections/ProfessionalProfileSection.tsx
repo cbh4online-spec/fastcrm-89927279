@@ -20,7 +20,7 @@ export function ProfessionalProfileSection({
   }
 
   return (
-    <Card className="border-amber-500/20 bg-gradient-to-br from-amber-50/50 to-card dark:from-amber-950/20 shadow-sm hover:shadow-md transition-shadow">
+    <Card className="border-amber-500/20 bg-gradient-to-br from-amber-50/50 to-card dark:from-amber-950/20 shadow-xs hover:shadow-md transition-shadow">
       <CardHeader className="pb-3">
         <CardTitle className="text-base flex items-center gap-2">
           <div className="p-1.5 rounded-md bg-amber-500/10">

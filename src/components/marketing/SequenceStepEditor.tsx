@@ -85,7 +85,7 @@ export function SequenceStepEditor({ sequenceId }: Props) {
       {steps.map((step, idx) => {
         const type = getStepType(step);
         const stepConfig = STEP_TYPES.find(s => s.value === type) || STEP_TYPES[0];
-        const Icon = stepConfig.icon;
+        const Icon = stepConfig!.icon;
         const isExpanded = expandedStep === step.id;
 
         return (
@@ -101,8 +101,8 @@ export function SequenceStepEditor({ sequenceId }: Props) {
                 onClick={() => toggleExpand(step.id)}
               >
                 <GripVertical className="h-4 w-4 text-muted-foreground/40 shrink-0" />
-                <div className={`p-1.5 rounded ${type === 'email' ? 'bg-blue-100 dark:bg-blue-900/30' : type === 'delay' ? 'bg-amber-100 dark:bg-amber-900/30' : 'bg-purple-100 dark:bg-purple-900/30'}`}>
-                  <Icon className={`h-3.5 w-3.5 ${stepConfig.color}`} />
+                <div className={`p-1.5 rounded-xs ${type === 'email' ? 'bg-blue-100 dark:bg-blue-900/30' : type === 'delay' ? 'bg-amber-100 dark:bg-amber-900/30' : 'bg-purple-100 dark:bg-purple-900/30'}`}>
+                  <Icon className={`h-3.5 w-3.5 ${stepConfig!.color}`} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">

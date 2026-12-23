@@ -11,11 +11,11 @@ import {
 interface KPICardWithChartProps {
   title: string;
   value: string | number;
-  trend?: number;
-  trendLabel?: string;
-  chartData?: { value: number }[];
-  chartColor?: string;
-  onClick?: () => void;
+  trend?: number | undefined;
+  trendLabel?: string | undefined;
+  chartData?: { value: number }[] | undefined;
+  chartColor?: string | undefined;
+  onClick?: (() => void) | undefined;
 }
 
 export const KPICardWithChart = memo(function KPICardWithChart({

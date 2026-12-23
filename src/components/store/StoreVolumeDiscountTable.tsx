@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Badge } from "@/components/ui/badge";
 import { Check, TrendingDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,14 +13,13 @@ interface StoreVolumeDiscountTableProps {
   basePrice: number;
   rules: VolumeRule[];
   currentQty: number;
-  currency?: string;
+  currency?: string | undefined;
 }
 
 export function StoreVolumeDiscountTable({
   basePrice,
   rules,
   currentQty,
-  currency = "€",
 }: StoreVolumeDiscountTableProps) {
   if (!rules.length) return null;
 
@@ -46,7 +46,7 @@ export function StoreVolumeDiscountTable({
           <tbody>
             <tr className={cn("border-t", !activeRule && "bg-primary/5")}>
               <td className="px-3 py-2 font-medium">1+</td>
-              <td className="px-3 py-2 text-right">{currency}{basePrice.toFixed(2)}</td>
+              <td className="px-3 py-2 text-right">{formatStorePrice(basePrice)}</td>
               <td className="px-3 py-2 text-right text-muted-foreground">—</td>
             </tr>
             {sortedRules.map((rule) => {
@@ -61,7 +61,7 @@ export function StoreVolumeDiscountTable({
                     {isActive && <Check className="h-3.5 w-3.5 text-primary" />}
                   </td>
                   <td className="px-3 py-2 text-right font-semibold text-primary">
-                    {currency}{rule.pricePerUnit.toFixed(2)}
+                    {formatStorePrice(rule.pricePerUnit)}
                   </td>
                   <td className="px-3 py-2 text-right">
                     <Badge variant="secondary" className="text-[10px] bg-green-50 text-green-700 border-green-200 dark:bg-green-950/30 dark:text-green-400 dark:border-green-800">

@@ -17,7 +17,7 @@ interface PersonaTestChatProps {
 interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
-  tokens?: number;
+  tokens?: number | undefined;
 }
 
 export function PersonaTestChat({ personaId, personaName }: PersonaTestChatProps) {

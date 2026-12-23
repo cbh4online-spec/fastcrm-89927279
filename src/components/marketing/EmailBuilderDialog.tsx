@@ -13,8 +13,8 @@ import type { EmailDesign } from '@/types/emailBuilder';
 interface EmailBuilderDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initialDesign?: EmailDesign;
-  onSave?: (design: EmailDesign, html: string) => void;
+  initialDesign?: EmailDesign | undefined;
+  onSave?: ((design: EmailDesign, html: string) => void) | undefined;
 }
 
 export function EmailBuilderDialog({

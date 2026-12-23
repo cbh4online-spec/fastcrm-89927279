@@ -10,7 +10,7 @@ const LEVEL_BAR: Record<RetainerUsage["level"], string> = {
   over: "bg-destructive",
 };
 
-export function RetainerUsageBar({ usage, compact }: { usage: RetainerUsage; compact?: boolean }) {
+export function RetainerUsageBar({ usage, compact }: { usage: RetainerUsage; compact?: boolean | undefined }) {
   const inc = usage.includedMinutes || 1;
   const projPct = Math.min(100, (usage.projectMinutes / inc) * 100);
   const tickPct = Math.min(100 - projPct, (usage.ticketMinutes / inc) * 100);
@@ -34,7 +34,7 @@ export function RetainerUsageBar({ usage, compact }: { usage: RetainerUsage; com
   );
 }
 
-export function RetainerKpis({ usage, monthlyFee, feeDue = true }: { usage: RetainerUsage; monthlyFee: number; feeDue?: boolean }) {
+export function RetainerKpis({ usage, monthlyFee, feeDue = true }: { usage: RetainerUsage; monthlyFee: number; feeDue?: boolean | undefined }) {
   const fee = feeDue ? monthlyFee : 0;
   const hint = !feeDue
     ? (usage.overageCost > 0 ? "sem mensalidade neste mês · só horas extra" : "sem mensalidade neste mês")
@@ -50,7 +50,7 @@ export function RetainerKpis({ usage, monthlyFee, feeDue = true }: { usage: Reta
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
       {items.map((k) => (
-        <div key={k.label} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <div key={k.label} className="rounded-2xl border border-border bg-card p-4 shadow-xs">
           <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{k.label}</p>
           <p className={cn("mt-1 text-2xl font-bold", k.danger ? "text-destructive" : "text-foreground")}>{k.value}</p>
           {k.hint && <p className="text-xs text-muted-foreground">{k.hint}</p>}

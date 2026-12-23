@@ -16,21 +16,21 @@ interface ApplyStep {
 
 interface OnboardingAnswers {
   businessType: string;
-  customBusinessType?: string;
+  customBusinessType?: string | undefined;
   successDefinition: string;
   processDescription: string;
   channels: string[];
-  revenueModel?: string;
-  teamSize?: string;
-  salesComplexity?: string;
-  primaryObjective?: string;
+  revenueModel?: string | undefined;
+  teamSize?: string | undefined;
+  salesComplexity?: string | undefined;
+  primaryObjective?: string | undefined;
 }
 
 interface ApplyingStepProps {
   config: OnboardingConfig;
   answers: OnboardingAnswers;
-  segment?: OnboardingSegment;
-  durationMs?: number;
+  segment?: OnboardingSegment | undefined;
+  durationMs?: number | undefined;
   onComplete: () => void;
 }
 
@@ -130,10 +130,10 @@ export function ApplyingStep({ config, answers, segment, durationMs, onComplete 
             const { error: fieldError } = await supabase.from("custom_fields").upsert({
               workspace_id: currentWorkspace.id,
               entity_type: entityType,
-              name: field.name,
-              field_type: field.field_type,
-              required: field.required,
-              options: field.options ? { choices: field.options } : null,
+              name: field!.name,
+              field_type: field!.field_type,
+              required: field!.required,
+              options: field!.options ? { choices: field!.options } : null,
               position: i + 1,
             }, {
               onConflict: "workspace_id,entity_type,name",

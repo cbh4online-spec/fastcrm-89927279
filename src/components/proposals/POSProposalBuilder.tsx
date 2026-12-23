@@ -7,13 +7,13 @@ import { useContactPricing } from "@/hooks/useContactPricing";
 import type { Product } from "@/types/product";
 
 interface POSProposalBuilderProps {
-  opportunityTitle?: string;
-  opportunityValue?: number;
-  leadName?: string;
-  companyName?: string;
-  contactId?: string;
-  onItemsChange?: (items: CartItem[]) => void;
-  initialItems?: CartItem[];
+  opportunityTitle?: string | undefined;
+  opportunityValue?: number | undefined;
+  leadName?: string | undefined;
+  companyName?: string | undefined;
+  contactId?: string | undefined;
+  onItemsChange?: ((items: CartItem[]) => void) | undefined;
+  initialItems?: CartItem[] | undefined;
 }
 
 export function POSProposalBuilder({

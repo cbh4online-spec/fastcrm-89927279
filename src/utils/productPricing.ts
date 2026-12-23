@@ -9,11 +9,11 @@
  */
 
 export interface ProductPricingInput {
-  base_price?: number | null;
-  direct_cost?: number | null;
-  tax_included?: boolean | null;
-  tax_rate_estimate_pct?: number | null;
-  pvp_recommended?: number | null;
+  base_price?: number | null | undefined;
+  direct_cost?: number | null | undefined;
+  tax_included?: boolean | null | undefined;
+  tax_rate_estimate_pct?: number | null | undefined;
+  pvp_recommended?: number | null | undefined;
 }
 
 export const DEFAULT_VAT_RATE = 23; // PT taxa normal

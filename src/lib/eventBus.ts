@@ -39,12 +39,12 @@ export type ContextEventType =
 
 export interface EventPayload {
   workspace_id: string;
-  actor_user_id?: string;
-  entity_type?: string;
-  entity_id?: string;
-  correlation_id?: string;
-  meta?: Record<string, unknown>;
-  data?: Record<string, unknown>;
+  actor_user_id?: string | undefined;
+  entity_type?: string | undefined;
+  entity_id?: string | undefined;
+  correlation_id?: string | undefined;
+  meta?: Record<string, unknown> | undefined;
+  data?: Record<string, unknown> | undefined;
 }
 
 type Events = {

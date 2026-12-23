@@ -32,25 +32,25 @@ import { cn } from "@/lib/utils";
 import { proposalNetUnitPrice } from "@/lib/pricing/proposalPricing";
 
 interface EditableItem {
-  id?: string;
-  product_id?: string | null;
-  product?: Product;
+  id?: string | undefined;
+  product_id?: string | null | undefined;
+  product?: Product | undefined;
   name: string;
-  description?: string | null;
+  description?: string | null | undefined;
   quantity: number;
   unit_price: number;
   position: number;
-  is_enabled?: boolean;
-  cost_snapshot?: number | null;
-  operational_cost_snapshot?: number | null;
-  priceOverride?: number;
-  discount?: number;
+  is_enabled?: boolean | undefined;
+  cost_snapshot?: number | null | undefined;
+  operational_cost_snapshot?: number | null | undefined;
+  priceOverride?: number | undefined;
+  discount?: number | undefined;
 }
 
 interface POSProposalItemsEditorProps {
   proposalId: string;
-  currency?: string;
-  onSaved?: () => void;
+  currency?: string | undefined;
+  onSaved?: (() => void) | undefined;
 }
 
 export function POSProposalItemsEditor({ proposalId, currency = "EUR", onSaved }: POSProposalItemsEditorProps) {
@@ -243,7 +243,7 @@ export function POSProposalItemsEditor({ proposalId, currency = "EUR", onSaved }
       setItems(prev => {
         const newItems = [...prev];
         const [removed] = newItems.splice(dragItemRef.current!, 1);
-        newItems.splice(dragOverItemRef.current!, 0, removed);
+        newItems.splice(dragOverItemRef.current!, 0, removed!);
         return newItems.map((item, idx) => ({ ...item, position: idx }));
       });
       setHasChanges(true);

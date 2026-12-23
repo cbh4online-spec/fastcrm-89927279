@@ -3,11 +3,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Archive, Ban } from "lucide-react";
 
 interface EntityStatusBadgesProps {
-  isBlocked?: boolean | null;
-  blockReason?: string | null;
-  archivedAt?: string | null;
-  archiveReason?: string | null;
-  size?: "sm" | "md";
+  isBlocked?: boolean | null | undefined;
+  blockReason?: string | null | undefined;
+  archivedAt?: string | null | undefined;
+  archiveReason?: string | null | undefined;
+  size?: "sm" | "md" | undefined;
 }
 
 export function EntityStatusBadges({

@@ -1,4 +1,6 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
+import Papa from "papaparse";
+import { parseProductImages, suggestImageField } from "../../../supabase/functions/_shared/productImportImages";
 import {
   Dialog,
   DialogContent,
@@ -49,6 +51,18 @@ import { toast } from "sonner";
 import { useCreateProduct, useCreateProductsBatch } from "@/hooks/useProducts";
 import { PostCreationSuggestionsCard } from "./PostCreationSuggestionsCard";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
+import {
+  ADDITIONAL_SPEC_KEYS_FIELD,
+  SUPPLIER_ATTRIBUTE_MAPPINGS,
+  fillMissingSpecs,
+  mergeSupplierSpecs,
+  normalizeAttributeKey,
+  normalizeSupplierAttributes,
+  parseAttributesPayload,
+  parsePackageContents,
+  findPackageContentsHeader,
+  type SupplierFormat,
+} from "@/lib/products/supplierAttributes";
 
 interface BatchSKUImportDialogProps {
   open: boolean;
@@ -58,39 +72,43 @@ interface BatchSKUImportDialogProps {
 interface SKUResult {
   sku: string;
   status: "pending" | "processing" | "success" | "error";
-  rawRow?: Record<string, string>;
+  rawRow?: Record<string, string> | undefined;
   data?: {
-    name?: string;
-    commercialName?: string;
-    technicalName?: string;
-    description?: string;
-    commercialDescription?: string;
-    shortDescription?: string;
-    category?: string;
-    subcategory?: string;
-    brand?: string;
-    suggestedPrice?: number;
-    costPrice?: number;
-    recommendedPrice?: number;
-    barcode?: string;
-    weight?: string;
-    imageUrl?: string;
-    imageUrls?: string[];
-    stock?: number;
-    model?: string;
-    specifications?: Record<string, string>;
-    priceRange?: { min: number; max: number };
-    color?: string;
-    material?: string;
-    warranty?: string;
-    dimensions?: string;
-    relatedProducts?: string;
-  };
-  error?: string;
-  selected?: boolean;
-  editedName?: string;
-  editedPrice?: string;
-  suspicious?: boolean;
+    name?: string | undefined;
+    commercialName?: string | undefined;
+    technicalName?: string | undefined;
+    description?: string | undefined;
+    commercialDescription?: string | undefined;
+    shortDescription?: string | undefined;
+    category?: string | undefined;
+    subcategory?: string | undefined;
+    brand?: string | undefined;
+    suggestedPrice?: number | undefined;
+    costPrice?: number | undefined;
+    recommendedPrice?: number | undefined;
+    barcode?: string | undefined;
+    weight?: string | undefined;
+    imageUrl?: string | undefined;
+    imageUrls?: string[] | undefined;
+    stock?: number | undefined;
+    model?: string | undefined;
+    specifications?: Record<string, string> | undefined;
+    priceRange?: { min: number; max: number } | undefined;
+    color?: string | undefined;
+    material?: string | undefined;
+    warranty?: string | undefined;
+    dimensions?: string | undefined;
+    relatedProducts?: string | undefined;
+    /** Conteúdo da embalagem: itens já limpos (sem HTML). */
+    packageContents?: string[] | undefined;
+    /** Atributos do fornecedor tal como chegaram (JSON ou colunas «Atributo»), interpretados na criação. */
+    supplierAttributes?: Record<string, unknown> | undefined;
+  } | undefined;
+  error?: string | undefined;
+  selected?: boolean | undefined;
+  editedName?: string | undefined;
+  editedPrice?: string | undefined;
+  suspicious?: boolean | undefined;
 }
 
 const SKU_STOP_WORDS = new Set([
@@ -130,8 +148,8 @@ interface CreationSummary {
   updatedCount: number;
   errorCount: number;
   failedSkus: { sku: string; error: string }[];
-  lastCreatedProductId?: string;
-  lastCreatedProductName?: string;
+  lastCreatedProductId?: string | undefined;
+  lastCreatedProductName?: string | undefined;
 }
 
 // System fields products can be mapped to
@@ -150,16 +168,27 @@ const SYSTEM_FIELDS = [
   { key: "barcode", label: "Código de barras / EAN" },
   { key: "stock", label: "Stock" },
   { key: "weight", label: "Peso" },
-  { key: "image_url", label: "URL da Imagem (múltiplas)" },
+  { key: "image_url", label: "Imagem principal (URL)" },
+  { key: "image_details", label: "Imagens de detalhe (JSON ou URLs)" },
   { key: "model", label: "Modelo" },
   { key: "specifications", label: "Características / Specs" },
   { key: "related_products", label: "Produtos relacionados" },
+  { key: "package_contents", label: "Conteúdo da embalagem" },
   { key: "dimensions", label: "Dimensões" },
   { key: "color", label: "Cor" },
   { key: "material", label: "Material" },
   { key: "warranty", label: "Garantia" },
+  { key: "attribute", label: "Atributo do fornecedor (especificação)" },
+  { key: "attributes", label: "Atributos do fornecedor (JSON)" },
   { key: "extra", label: "Dados extra" },
 ];
+
+/** Colunas que algum mapeamento de fornecedor conhece (ex.: gama, uso, grado) → «Atributo». */
+const KNOWN_ATTRIBUTE_KEYS = new Set(
+  Object.values(SUPPLIER_ATTRIBUTE_MAPPINGS).flatMap(m =>
+    Object.entries(m.fields).filter(([, t]) => t.kind === "spec").map(([k]) => k),
+  ),
+);
 
 // Auto-mapping patterns: regex → system field key
 const AUTO_MAP_PATTERNS: [RegExp, string][] = [
@@ -176,10 +205,11 @@ const AUTO_MAP_PATTERNS: [RegExp, string][] = [
   [/^(barcode|ean|upc|gtin|código.?barras|codebar)$/i, "barcode"],
   [/^(stock|qty|quantity|quantidade|existencias|inventario)$/i, "stock"],
   [/^(weight|peso|poids|kg)$/i, "weight"],
-  [/^(image|img|imagem|image_url|foto|photo|url_image|url_img)[\s._-]?(\d+)?$/i, "image_url"],
   [/^(model|modelo|modèle)$/i, "model"],
   [/^(spec|specs|specifications|características|caracteristicas|features)$/i, "specifications"],
+  [/^(attributes|atributos|atributos.?fornecedor|supplier.?attributes)$/i, "attributes"],
   [/^(related|relacionados|accessories|acessórios|complementos)$/i, "related_products"],
+  [/^(package.?contents?|conte[uú]do.?(da.?)?embalagem|in.?the.?box|what.?s.?in.?the.?box|contenido.?(del.?)?paquete)$/i, "package_contents"],
   [/^(dimensions|dimensões|dimensoes|medidas|size|tamanho)$/i, "dimensions"],
   [/^(color|colour|cor|couleur)$/i, "color"],
   [/^(material|materia|materiau)$/i, "material"],
@@ -188,39 +218,6 @@ const AUTO_MAP_PATTERNS: [RegExp, string][] = [
 
 const BATCH_SIZE = 5;
 const BATCH_DELAY_MS = 500;
-
-/** RFC 4180–compliant CSV line parser that handles quoted fields containing delimiters */
-function parseCSVLine(line: string, delimiter: string): string[] {
-  const result: string[] = [];
-  let current = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (inQuotes) {
-      if (ch === '"') {
-        if (i + 1 < line.length && line[i + 1] === '"') {
-          current += '"';
-          i++; // skip escaped quote
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        current += ch;
-      }
-    } else {
-      if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === delimiter) {
-        result.push(current.trim());
-        current = "";
-      } else {
-        current += ch;
-      }
-    }
-  }
-  result.push(current.trim());
-  return result;
-}
 
 /** Strip HTML tags and return clean text */
 function stripHtmlToText(html: string): string {
@@ -285,6 +282,22 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
   const [columnIncluded, setColumnIncluded] = useState<Record<string, boolean>>({});
   // Full rows data for direct creation
   const [allRows, setAllRows] = useState<string[][]>([]);
+  // Mapeamento explícito dos atributos por fornecedor (nunca adivinhado pelos nomes das colunas)
+  const [supplierFormat, setSupplierFormat] = useState<SupplierFormat>("generic");
+
+  // Formato do fornecedor escolhido → a coluna que traz o conteúdo da embalagem (ex.: «content»
+  // na Visiotech) fica mapeada, se o utilizador ainda não lhe deu outro destino.
+  useEffect(() => {
+    const header = findPackageContentsHeader(allCsvHeaders, supplierFormat);
+    if (!header) return;
+    const current = columnMapping[header];
+    if (current && current !== "ignore" && current !== "extra") return;
+    if (Object.values(columnMapping).includes("package_contents")) return;
+    setColumnMapping((prev) => ({ ...prev, [header]: "package_contents" }));
+    setColumnIncluded((prev) => ({ ...prev, [header]: true }));
+    // Só reage à escolha do formato ou a um ficheiro novo; não desfaz escolhas do utilizador.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supplierFormat, allCsvHeaders]);
 
   const createProduct = useCreateProduct();
   const createProductsBatch = useCreateProductsBatch();
@@ -303,20 +316,16 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
     return max > 0 ? best : ";";
   };
 
-  const autoMapHeaders = (headers: string[]) => {
+  const autoMapHeaders = (headers: string[], rows: string[][]) => {
     const mapping: Record<string, string> = {};
     const included: Record<string, boolean> = {};
     const usedFields = new Set<string>();
 
-    for (const h of headers) {
-      let mapped = "ignore";
-      for (const [regex, field] of AUTO_MAP_PATTERNS) {
-        if (regex.test(h) && (field === "image_url" || !usedFields.has(field))) {
-          mapped = field;
-          if (field !== "image_url") usedFields.add(field);
-          break;
-        }
-      }
+    for (const [index, h] of headers.entries()) {
+      const match = AUTO_MAP_PATTERNS.find(([regex, field]) => regex.test(h) && !usedFields.has(field));
+      let mapped = match?.[1] ?? suggestImageField(h, rows.slice(0, 5).map(row => row[index]) as never) ?? "ignore";
+      if (match) usedFields.add(mapped);
+      if (mapped === "ignore" && KNOWN_ATTRIBUTE_KEYS.has(normalizeAttributeKey(h))) mapped = "attribute";
       mapping[h] = mapped;
       included[h] = mapped !== "ignore";
     }
@@ -329,7 +338,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
     setSampleRows(rows.slice(0, 5));
     setAllRows(rows);
     setTotalUrlRows(totalRows);
-    const { mapping, included } = autoMapHeaders(headers);
+    const { mapping, included } = autoMapHeaders(headers, rows);
     setColumnMapping(mapping);
     setColumnIncluded(included);
     setPhase("mapping");
@@ -352,6 +361,8 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
       if (headers.length === 0) { toast.error("CSV vazio ou sem colunas"); return; }
 
       toast.success(`${data.total_rows} linhas · ${headers.length} colunas detectadas`);
+      // Só pré-seleciona; o utilizador confirma o formato no passo de mapeamento.
+      if (/visiotech/i.test(feedUrl)) setSupplierFormat("visiotech");
       goToMapping(headers, rows, data.total_rows);
     } catch (err) {
       toast.error(`Erro ao descarregar: ${err instanceof Error ? err.message : "Erro desconhecido"}`);
@@ -366,12 +377,11 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
     const reader = new FileReader();
     reader.onload = (event) => {
       const text = event.target?.result as string;
-      const lines = text.split(/[\r\n]+/).filter(Boolean);
-      if (lines.length === 0) return;
-
-      const delimiter = detectDelimiter(lines[0]);
-      const headers = parseCSVLine(lines[0], delimiter).map(h => h.replace(/^["']|["']$/g, ""));
-      const rows = lines.slice(1).map(line => parseCSVLine(line, delimiter));
+      const delimiter = detectDelimiter(text.split(/[\r\n]/, 1)[0]!);
+      const [headers, ...rows] = Papa.parse<string[]>(text, {
+        delimiter, skipEmptyLines: "greedy", transform: value => value.trim(),
+      }).data;
+      if (!headers?.length) return;
 
       toast.success(`${rows.length} linhas · ${headers.length} colunas detectadas`);
       goToMapping(headers, rows, rows.length);
@@ -384,15 +394,15 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
     const lines = manualInput.split(/[\r\n]+/).filter(Boolean);
     if (lines.length === 0) { toast.error("Nenhum SKU válido encontrado"); return; }
 
-    const delimiter = detectDelimiter(lines[0]);
-    const firstCols = parseCSVLine(lines[0], delimiter);
+    const delimiter = detectDelimiter(lines[0]!);
+    const [headers, ...rows] = Papa.parse<string[]>(manualInput, {
+      delimiter, skipEmptyLines: "greedy", transform: value => value.trim(),
+    }).data;
 
-    if (firstCols.length > 1) {
-      const headers = firstCols.map(h => h.replace(/^["']|["']$/g, ""));
-      const rows = lines.slice(1).map(line => parseCSVLine(line, delimiter));
+    if ((headers?.length ?? 0) > 1) {
       if (rows.length > 0) {
-        toast.success(`${rows.length} linhas · ${headers.length} colunas`);
-        goToMapping(headers, rows, rows.length);
+        toast.success(`${rows.length} linhas · ${headers!.length} colunas`);
+        goToMapping(headers!, rows, rows.length);
         return;
       }
     }
@@ -403,8 +413,8 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
       .filter(s => s && s.length >= 3);
     const uniqueByNormalized = new Map<string, string>();
     for (const sku of skus) {
-      const key = sku.toLowerCase();
-      if (!uniqueByNormalized.has(key)) uniqueByNormalized.set(key, sku);
+      const key = sku!.toLowerCase();
+      if (!uniqueByNormalized.has(key)) uniqueByNormalized.set(key, sku!);
     }
     const unique = [...uniqueByNormalized.values()];
     if (unique.length === 0) { toast.error("Nenhum SKU válido encontrado"); return; }
@@ -451,12 +461,22 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
 
       // If not using AI, pre-fill data from mapped columns
       const itemData: SKUResult["data"] = {};
+      const supplierAttributes: Record<string, unknown> = {};
+      const mainImages: string[] = [];
+      const detailImages: string[] = [];
       {
         for (const [header, field] of Object.entries(columnMapping)) {
           if (field === "ignore" || field === "extra" || !columnIncluded[header]) continue;
           const idx = allCsvHeaders.indexOf(header);
           const val = cells[idx] || "";
+          // Atributo por coluna: guarda-se mesmo vazio, para diagnóstico (não cria especificação)
+          if (field === "attribute") { supplierAttributes[header] = stripHtmlToText(val); continue; }
           if (!val) continue;
+          if (field === "attributes" || field === "specifications") {
+            const payload = parseAttributesPayload(val);
+            if (payload) { Object.assign(supplierAttributes, payload); continue; }
+            if (field === "attributes") continue;
+          }
           switch (field) {
             case "name": itemData.name = stripHtmlToText(val); break;
             case "description": itemData.description = stripHtmlToText(val); break;
@@ -470,20 +490,16 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
             case "barcode": itemData.barcode = val; break;
             case "stock": itemData.stock = parseInt(val) || undefined; break;
             case "weight": itemData.weight = stripHtmlToText(val); break;
-            case "image_url": {
-              if (val.trim()) {
-                if (!itemData.imageUrls) itemData.imageUrls = [];
-                const urls = val.split(/[;,]/).map(u => u.trim()).filter(u => u.length > 0);
-                for (const url of urls) {
-                  itemData.imageUrls.push(url);
-                }
-                if (!itemData.imageUrl) itemData.imageUrl = urls[0];
-              }
-              break;
-            }
+            case "image_url": mainImages.push(val); break;
+            case "image_details": detailImages.push(val); break;
             case "model": itemData.model = stripHtmlToText(val); break;
             case "specifications": itemData.specifications = { specs: stripHtmlToText(val) }; break;
             case "related_products": itemData.relatedProducts = val; break;
+            case "package_contents": {
+              const contents = parsePackageContents(val);
+              if (contents.length > 0) itemData.packageContents = contents;
+              break;
+            }
             case "dimensions": itemData.dimensions = val; break;
             case "color": itemData.color = val; break;
             case "material": itemData.material = val; break;
@@ -491,6 +507,13 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
           }
         }
       }
+      const images = parseProductImages(mainImages, detailImages);
+      if (images.length) {
+        itemData.imageUrls = images;
+        itemData.imageUrl = images[0];
+      }
+
+      if (Object.keys(supplierAttributes).length > 0) itemData.supplierAttributes = supplierAttributes;
 
       parsedItems.push({
         sku,
@@ -523,7 +546,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
       const results = await Promise.allSettled(
         batchIndices.map(async (idx) => {
           const { data, error } = await supabase.functions.invoke("ai-product-assistant", {
-            body: { mode: "sku-search", sku: items[idx].sku },
+            body: { mode: "sku-search", sku: items[idx]!.sku },
           });
           if (error) throw error;
           return { idx, data };
@@ -535,13 +558,16 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
           if (result.status === "fulfilled") {
             const { idx, data } = result.value;
             if (data.success && data.data?.found) {
-              next[idx] = { ...next[idx], status: "success", data: { ...(next[idx].data ?? {}), ...Object.fromEntries(Object.entries(data.data).filter(([, v]) => v !== undefined && v !== null && v !== "")) }, selected: true };
+              const original = next[idx]!.data;
+              const enriched = Object.fromEntries(Object.entries(data.data).filter(([, v]) => v !== undefined && v !== null && v !== ""));
+              const images = original?.imageUrls?.length ? { imageUrl: original.imageUrl, imageUrls: original.imageUrls } : {};
+              next[idx] = { ...next[idx], status: "success", data: { ...original, ...enriched, ...images }, selected: true } as never;
             } else {
-              next[idx] = { ...next[idx], status: "error", error: "Produto não encontrado pela IA — usa os dados do ficheiro", selected: !next[idx].suspicious };
+              next[idx] = { ...next[idx], status: "error", error: "Produto não encontrado pela IA — usa os dados do ficheiro", selected: !next[idx]!.suspicious } as never;
             }
           } else {
             const idx = batchIndices[results.indexOf(result)];
-            next[idx] = { ...next[idx], status: "error", error: result.reason?.message || "Erro desconhecido", selected: !next[idx].suspicious };
+            next[idx!] = { ...next[idx!], status: "error", error: result.reason?.message || "Erro desconhecido", selected: !next[idx!]!.suspicious } as never;
           }
         }
         return next;
@@ -647,7 +673,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
             name: ext.name || s.data?.name,
             brand: ext.brand || s.data?.brand,
             category: ext.category || s.data?.category,
-            imageUrl: ext.image_url || s.data?.imageUrl,
+            imageUrl: s.data?.imageUrl || ext.image_url,
           },
         };
       }));
@@ -669,27 +695,50 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
       const finalName = item.editedName || d?.commercialName || d?.name || item.sku;
       const finalPrice = item.editedPrice ? parseFloat(item.editedPrice) : (d?.suggestedPrice || d?.recommendedPrice || 0);
 
-      // Build specifications from extra data fields
-      const specs: Record<string, string> = {};
-      if (d?.specifications) Object.assign(specs, d.specifications);
-      if (d?.weight) specs.weight = d.weight;
-      if (d?.dimensions) specs.dimensions = d.dimensions;
-      if (d?.color) specs.color = d.color;
-      if (d?.material) specs.material = d.material;
-      if (d?.warranty) specs.warranty = d.warranty;
-      if (d?.model) specs.model = d.model;
+      // Especificações: colunas explícitas → atributos do fornecedor (mapeamento explícito)
+      // → especificações da IA/texto, sem nunca duplicar chaves equivalentes (color/Cor…).
+      const explicitSpecs = fillMissingSpecs({}, {
+        Modelo: d?.model,
+        Cor: d?.color,
+        Material: d?.material,
+        Peso: d?.weight,
+        "Dimensões": d?.dimensions,
+        Garantia: d?.warranty,
+      });
+      const normalized = d?.supplierAttributes
+        ? normalizeSupplierAttributes(d.supplierAttributes, supplierFormat)
+        : null;
+      const fromSupplier = normalized ? mergeSupplierSpecs(explicitSpecs, normalized) : null;
+      const specs = fillMissingSpecs(fromSupplier?.specifications ?? explicitSpecs, d?.specifications);
+
+      // Categoria e marca vindas dos atributos seguem os seus próprios campos; num produto
+      // existente só preenchem quando estão vazios.
+      // Conteúdo da embalagem: num produto existente só preenche quando está vazio.
+      const fillOnly: string[] = ["brand", "package_contents"];
+      let category = d?.category;
+      if (!category && normalized?.category) { category = normalized.category; fillOnly.push("category"); }
+      let subcategory = d?.subcategory;
+      if (!subcategory && normalized?.subcategory) { subcategory = normalized.subcategory; fillOnly.push("subcategory"); }
+      const brand = d?.brand || normalized?.specs.find(s => s.id === "marca")?.value || undefined;
+      const metadata = fromSupplier && fromSupplier.additionalKeys.length > 0
+        ? { [ADDITIONAL_SPEC_KEYS_FIELD]: fromSupplier.additionalKeys }
+        : undefined;
 
       return {
         name: finalName,
         sku: item.sku,
         short_description: d?.shortDescription || d?.commercialDescription || undefined,
         commercial_description: d?.description || undefined,
-        category: d?.category,
-        subcategory: d?.subcategory,
+        category,
+        subcategory,
+        brand,
         base_price: finalPrice,
         direct_cost: d?.costPrice || undefined,
         barcode: d?.barcode || undefined,
         specifications: Object.keys(specs).length > 0 ? specs : undefined,
+        package_contents: d?.packageContents?.length ? d.packageContents : undefined,
+        metadata,
+        import_fill_only: fillOnly,
         product_type: "physical" as const,
         status: "active" as const,
         image_url: d?.imageUrl || undefined,
@@ -697,7 +746,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
       };
     });
 
-    console.log("[BATCH_CREATE] Items to create:", items.length, JSON.stringify(items.slice(0, 2)));
+    console.log("[BATCH_CREATE] Items to create:", items.length);
 
     try {
       const result = await createProductsBatch.mutateAsync(items);
@@ -746,7 +795,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
     setSkuList([]); setManualInput(""); setPhase("input"); setSummary(null);
     setCsvHeaders([]); setVisibleCsvCols(new Set()); setFeedUrl("");
     setAllCsvHeaders([]); setSampleRows([]); setAllRows([]);
-    setColumnMapping({}); setColumnIncluded({});
+    setColumnMapping({}); setColumnIncluded({}); setSupplierFormat("generic");
   };
 
   const progress = skuList.length > 0
@@ -962,10 +1011,25 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
                 </div>
               </div>
 
+              {/* Formato dos atributos do fornecedor — decide como gama, uso, stock… são lidos */}
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-muted-foreground">Atributos do fornecedor:</span>
+                <Select value={supplierFormat} onValueChange={(v) => setSupplierFormat(v as SupplierFormat)}>
+                  <SelectTrigger className="h-7 text-xs w-[160px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.values(SUPPLIER_ATTRIBUTE_MAPPINGS).map(m => (
+                      <SelectItem key={m.format} value={m.format} className="text-xs">{m.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               {/* Mapping table — spreadsheet-like */}
               <div className="flex-1 overflow-auto border rounded-md min-h-0">
                 <Table>
-                  <TableHeader className="sticky top-0 z-10 bg-muted/90 backdrop-blur-sm">
+                  <TableHeader className="sticky top-0 z-10 bg-muted/90 backdrop-blur-xs">
                     <TableRow className="hover:bg-transparent">
                       <TableHead className="w-12 text-center px-2 text-[10px] sticky left-0 bg-muted/90 z-20">Incluir</TableHead>
                       <TableHead className="min-w-[160px] text-xs px-2 sticky left-12 bg-muted/90 z-20">Coluna CSV</TableHead>
@@ -1024,7 +1088,11 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
                           {sampleRows.slice(0, 3).map((row, ri) => {
                             const colIdx = allCsvHeaders.indexOf(header);
                             const val = row[colIdx] || "";
-                            const display = val.length > 80 ? val.slice(0, 80) + "…" : val;
+                            const imageCount = mappedTo === "image_url" || mappedTo === "image_details"
+                              ? parseProductImages([val]).length : null;
+                            const display = imageCount !== null
+                              ? imageCount === 1 ? "1 imagem" : imageCount + " imagens"
+                              : val.length > 80 ? val.slice(0, 80) + "…" : val;
                             return (
                               <TableCell key={ri} className="px-2">
                                 <span className="text-xs text-muted-foreground whitespace-nowrap">{display || "—"}</span>
@@ -1103,7 +1171,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
                             {csvHeaders.map(h => (
                               <label
                                 key={`csv-${h}`}
-                                className="flex items-center gap-2 py-1 px-1 rounded hover:bg-muted/50 cursor-pointer text-sm"
+                                className="flex items-center gap-2 py-1 px-1 rounded-xs hover:bg-muted/50 cursor-pointer text-sm"
                               >
                                 <Checkbox
                                   checked={visibleCsvCols.has(h)}
@@ -1127,7 +1195,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
                         {SYSTEM_COLUMNS.map(sc => (
                           <label
                             key={sc.key}
-                            className="flex items-center gap-2 py-1 px-1 rounded hover:bg-muted/50 cursor-pointer text-sm"
+                            className="flex items-center gap-2 py-1 px-1 rounded-xs hover:bg-muted/50 cursor-pointer text-sm"
                           >
                             <Checkbox
                               checked={visibleSysCols.has(sc.key)}
@@ -1150,7 +1218,7 @@ export function BatchSKUImportDialog({ open, onOpenChange }: BatchSKUImportDialo
 
               <div className="flex-1 overflow-auto border rounded-md min-h-0">
                 <Table>
-                  <TableHeader className="sticky top-0 z-10 bg-muted/90 backdrop-blur-sm">
+                  <TableHeader className="sticky top-0 z-10 bg-muted/90 backdrop-blur-xs">
                     <TableRow className="hover:bg-transparent">
                       <TableHead className="w-9 text-center px-1 sticky left-0 bg-muted/90 z-20">
                         <Checkbox

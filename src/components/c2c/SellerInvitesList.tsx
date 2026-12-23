@@ -73,16 +73,16 @@ export default function SellerInvitesList({ workspaceId }: Props) {
         <TableBody>
           {invites.map((invite) => {
             const effectiveStatus = getEffectiveStatus(invite);
-            const config = STATUS_MAP[effectiveStatus] || STATUS_MAP.pending;
-            const StatusIcon = config.icon;
+            const config = STATUS_MAP[effectiveStatus] || STATUS_MAP["pending"];
+            const StatusIcon = config!.icon;
             return (
               <TableRow key={invite.id}>
                 <TableCell className="font-medium">{invite.name}</TableCell>
                 <TableCell className="text-muted-foreground">{invite.email}</TableCell>
                 <TableCell>
-                  <Badge variant={config.variant} className="gap-1">
+                  <Badge variant={config!.variant} className="gap-1">
                     <StatusIcon className="h-3 w-3" />
-                    {config.label}
+                    {config!.label}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">

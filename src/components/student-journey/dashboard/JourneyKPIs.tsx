@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import type { JourneySegmentKey } from "@/lib/studentJourney/segments";
 import { 
   Users, GraduationCap, TrendingUp, Pause, 
@@ -13,7 +13,7 @@ import { JOURNEY_TIMING_CONFIG } from "@/types/sjJourney";
 interface JourneyKPIsProps {
   stats: JourneyFunnelStats;
   totalProfiles: number;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function JourneyKPIs({ stats, totalProfiles, isLoading }: JourneyKPIsProps) {
@@ -120,7 +120,7 @@ export function JourneyKPIs({ stats, totalProfiles, isLoading }: JourneyKPIsProp
           key={idx}
           to={`/dashboard/student-journey/profiles?segment=${kpi.segment}`}
           aria-label={`Ver ${kpi.label} (${kpi.value})`}
-          className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="block rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
         <Card 
           className={cn(

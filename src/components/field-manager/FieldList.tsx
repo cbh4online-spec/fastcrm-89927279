@@ -74,7 +74,7 @@ export function FieldList({ fields, entityType, isLoading, onCreateField }: Fiel
   };
 
   const getOriginBadge = (origin: string) => {
-    const variants: Record<string, { variant: "default" | "secondary" | "outline"; icon?: React.ReactNode }> = {
+    const variants: Record<string, { variant: "default" | "secondary" | "outline"; icon?: React.ReactNode | undefined }> = {
       system: { variant: "secondary" },
       manual: { variant: "outline" },
       import: { variant: "default", icon: <Upload className="h-3 w-3 mr-1" /> },
@@ -168,7 +168,7 @@ export function FieldList({ fields, entityType, isLoading, onCreateField }: Fiel
                     </div>
                   </TableCell>
                   <TableCell>
-                    <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
+                    <code className="text-xs bg-muted px-1.5 py-0.5 rounded-xs">
                       {field.internal_name}
                     </code>
                   </TableCell>

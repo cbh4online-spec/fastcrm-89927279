@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useCandidate, useScoreCandidate, useParseCV } from "@/hooks/hr/useCandidates";
 import { useCandidateActivities, useCreateCandidateActivity } from "@/hooks/hr/useCandidateActivities";
 import { useInterviews } from "@/hooks/hr/useInterviews";

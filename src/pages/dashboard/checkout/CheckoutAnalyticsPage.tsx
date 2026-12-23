@@ -72,14 +72,14 @@ export default function CheckoutAnalyticsPage() {
         <CardContent>
           <div className="space-y-2">
             {all.slice(0, 20).map((s: any) => (
-              <div key={s.id} className="flex items-center justify-between rounded border p-3 text-sm">
+              <div key={s.id} className="flex items-center justify-between rounded-xs border p-3 text-sm">
                 <div>
                   <span className="font-medium">{s.customer_email || "Anónimo"}</span>
                   <span className="ml-2 text-muted-foreground">{new Date(s.created_at).toLocaleString("pt-PT")}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{(s.total_value || 0).toFixed(2)}€</span>
-                  <span className={`rounded px-2 py-0.5 text-xs ${s.status === "completed" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-muted text-muted-foreground"}`}>
+                  <span className={`rounded-xs px-2 py-0.5 text-xs ${s.status === "completed" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-muted text-muted-foreground"}`}>
                     {s.status}
                   </span>
                 </div>

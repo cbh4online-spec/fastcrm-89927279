@@ -8,10 +8,10 @@ interface ModuleUsageAlertProps {
   usagePercentage: number;
   creditsRemaining: number;
   creditsTotal: number;
-  moduleName?: string;
-  onPurchaseCredits?: () => void;
-  onDismiss?: () => void;
-  className?: string;
+  moduleName?: string | undefined;
+  onPurchaseCredits?: (() => void) | undefined;
+  onDismiss?: (() => void) | undefined;
+  className?: string | undefined;
 }
 
 export function ModuleUsageAlert({

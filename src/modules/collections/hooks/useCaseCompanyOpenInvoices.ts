@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 export interface OpenInvoice { id: string; invoice_number: string; due_date: string | null; total: number; amount_paid: number | null; }
 export interface CasePayment { id: string; payment_date: string; amount: number; invoice_number: string | null; }
 
-interface Args { caseId?: string; workspaceId?: string; companyId?: string | null; contactId?: string | null; enabled: boolean }
+interface Args { caseId?: string | undefined; workspaceId?: string | undefined; companyId?: string | null | undefined; contactId?: string | null | undefined; enabled: boolean }
 
 /** Faturas/ND em aberto do devedor, usadas quando o processo não tem faturas ligadas. */
 export function useCaseCompanyOpenInvoices({ caseId, workspaceId, companyId, contactId, enabled }: Args) {

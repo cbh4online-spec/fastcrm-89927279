@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useMemo, useState, useCallback, useEffect, useRef } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { openShortcutsHelp } from "@/hooks/useGlobalShortcutsHelp";
 
@@ -63,7 +63,7 @@ import { Badge } from "@/components/ui/badge";
 interface AdaptiveSidebarProps {
   open: boolean;
   onClose: () => void;
-  onOpen?: () => void;
+  onOpen?: (() => void) | undefined;
 }
 
 function IXThemeSwitcher() {
@@ -91,7 +91,7 @@ function IXThemeSwitcher() {
             className={cn(
               "flex-1 flex items-center justify-center h-7 rounded-full transition-colors",
               active
-                ? "bg-background text-sidebar-foreground shadow-sm"
+                ? "bg-background text-sidebar-foreground shadow-xs"
                 : "text-sidebar-foreground/55 hover:text-sidebar-foreground",
             )}
           >
@@ -119,7 +119,7 @@ const ageStyles: Record<AgeGroup, AgeStyle> = {
 };
 
 // ── Badge Component ──
-function SidebarBadge({ count, animate }: { count: number; animate?: boolean }) {
+function SidebarBadge({ count, animate }: { count: number; animate?: boolean | undefined }) {
   if (count <= 0) return null;
   return (
     <span
@@ -135,7 +135,7 @@ function SidebarBadge({ count, animate }: { count: number; animate?: boolean }) 
 }
 
 // ── Pro / Beta tag ──
-function ItemTag({ isPro, isBeta }: { isPro?: boolean; isBeta?: boolean }) {
+function ItemTag({ isPro, isBeta }: { isPro?: boolean | undefined; isBeta?: boolean | undefined }) {
   if (isPro) return <Badge variant="outline" className="ml-auto h-4 px-1.5 text-[10px] font-semibold border-amber-500/40 text-amber-500">Pro</Badge>;
   if (isBeta) return <Badge variant="outline" className="ml-auto h-4 px-1.5 text-[10px] font-semibold border-blue-400/40 text-blue-400">Beta</Badge>;
   return null;
@@ -286,9 +286,9 @@ export function AdaptiveSidebar({ open, onClose, onOpen }: AdaptiveSidebarProps)
     const el = sidebarRef.current;
     if (!el) return;
     let startX = 0;
-    const onStart = (e: TouchEvent) => { startX = e.touches[0].clientX; };
+    const onStart = (e: TouchEvent) => { startX = e.touches[0]!.clientX; };
     const onEnd = (e: TouchEvent) => {
-      const delta = e.changedTouches[0].clientX - startX;
+      const delta = e.changedTouches[0]!.clientX - startX;
       if (open && delta < -50) onClose();
     };
     el.addEventListener("touchstart", onStart, { passive: true });
@@ -299,8 +299,8 @@ export function AdaptiveSidebar({ open, onClose, onOpen }: AdaptiveSidebarProps)
   // Edge swipe to open
   useEffect(() => {
     let edgeX = -1;
-    const onStart = (e: TouchEvent) => { edgeX = (!open && e.touches[0].clientX < 20) ? e.touches[0].clientX : -1; };
-    const onEnd = (e: TouchEvent) => { if (edgeX >= 0 && e.changedTouches[0].clientX - edgeX > 50 && onOpen) onOpen(); };
+    const onStart = (e: TouchEvent) => { edgeX = (!open && e.touches[0]!.clientX < 20) ? e.touches[0]!.clientX : -1; };
+    const onEnd = (e: TouchEvent) => { if (edgeX >= 0 && e.changedTouches[0]!.clientX - edgeX > 50 && onOpen) onOpen(); };
     document.addEventListener("touchstart", onStart, { passive: true });
     document.addEventListener("touchend", onEnd, { passive: true });
     return () => { document.removeEventListener("touchstart", onStart); document.removeEventListener("touchend", onEnd); };
@@ -316,7 +316,7 @@ export function AdaptiveSidebar({ open, onClose, onOpen }: AdaptiveSidebarProps)
     return () => document.removeEventListener("keydown", handler);
   }, [toggleCollapse, isSenior]);
 
-  const userName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Utilizador";
+  const userName = user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "Utilizador";
   const userInitials = userName.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase();
   const roleLabelMap: Record<string, string> = {
     vendedor: "Vendedor", gestor: "Gestor de Vendas", diretor: "Diretor Comercial", ceo: "CEO / Founder",
@@ -500,7 +500,7 @@ export function AdaptiveSidebar({ open, onClose, onOpen }: AdaptiveSidebarProps)
 
   // ── Botão global "+ Criar" ──
   // Acções declaradas por route key; se a rota não estiver visível/permitida, não aparece.
-  const createActions: Array<{ label: string; group: string; routeKey: string; href?: string }> = [
+  const createActions: Array<{ label: string; group: string; routeKey: string; href?: string | undefined }> = [
     { label: "Lead", group: "Comercial", routeKey: "leads" },
     { label: "Contacto", group: "Comercial", routeKey: "contacts" },
     { label: "Empresa", group: "Comercial", routeKey: "companies" },
@@ -559,7 +559,7 @@ export function AdaptiveSidebar({ open, onClose, onOpen }: AdaptiveSidebarProps)
     <TooltipProvider delayDuration={0}>
       <>
         {/* Mobile overlay */}
-        {open && <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden" onClick={onClose} />}
+        {open && <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 lg:hidden" onClick={onClose} />}
 
         <aside
           ref={sidebarRef}
@@ -609,14 +609,14 @@ export function AdaptiveSidebar({ open, onClose, onOpen }: AdaptiveSidebarProps)
                       <p className="text-sm font-bold text-sidebar-foreground truncate">{workspaceName}</p>
                       <WorkspaceSwitcher collapsed={false} />
                     </div>
-                    <button onClick={onClose} className="lg:hidden p-1 rounded hover:bg-sidebar-accent text-sidebar-foreground/50" aria-label="Fechar menu">
+                    <button onClick={onClose} className="lg:hidden p-1 rounded-xs hover:bg-sidebar-accent text-sidebar-foreground/50" aria-label="Fechar menu">
                       <X className="w-4 h-4" />
                     </button>
                   </div>
 
                   <div className="flex items-center gap-2.5">
                     <Avatar className="h-7 w-7 shrink-0">
-                      <AvatarImage src={user?.user_metadata?.avatar_url} />
+                      <AvatarImage src={user?.user_metadata?.["avatar_url"]} />
                       <AvatarFallback className="bg-sidebar-primary/20 text-sidebar-primary text-[10px] font-bold">
                         {userInitials}
                       </AvatarFallback>
@@ -678,7 +678,7 @@ export function AdaptiveSidebar({ open, onClose, onOpen }: AdaptiveSidebarProps)
                     value={menuFilter}
                     onChange={(e) => setMenuFilter(e.target.value)}
                     placeholder="Filtrar menu..."
-                    className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-sidebar-accent/50 border border-sidebar-border text-sidebar-foreground placeholder:text-sidebar-foreground/30 focus:outline-none focus:ring-1 focus:ring-sidebar-primary/50"
+                    className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-sidebar-accent/50 border border-sidebar-border text-sidebar-foreground placeholder:text-sidebar-foreground/30 focus:outline-hidden focus:ring-1 focus:ring-sidebar-primary/50"
                   />
                 </div>
               </div>
@@ -797,10 +797,10 @@ export function AdaptiveSidebar({ open, onClose, onOpen }: AdaptiveSidebarProps)
                   <button
                     type="button"
                     onClick={() => openShortcutsHelp()}
-                    className="w-full flex items-center justify-center gap-1.5 text-[11px] text-sidebar-foreground/55 hover:text-sidebar-foreground transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                    className="w-full flex items-center justify-center gap-1.5 text-[11px] text-sidebar-foreground/55 hover:text-sidebar-foreground transition-colors rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
                   >
                     <span>Prima</span>
-                    <kbd className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded border border-sidebar-border bg-sidebar-accent text-[10px] font-semibold text-sidebar-foreground/70">
+                    <kbd className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-xs border border-sidebar-border bg-sidebar-accent text-[10px] font-semibold text-sidebar-foreground/70">
                       ?
                     </kbd>
                     <span>para ver os atalhos</span>

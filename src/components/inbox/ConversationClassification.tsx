@@ -47,17 +47,17 @@ import {
 
 interface ConversationClassificationProps {
   conversationId: string;
-  leadId?: string | null;
+  leadId?: string | null | undefined;
   messages: Message[];
-  leadName?: string;
-  channel?: string;
+  leadName?: string | undefined;
+  channel?: string | undefined;
   // Current saved values
-  aiPriority?: ConversationPriority | null;
-  aiIntent?: ConversationIntent | null;
-  aiSentiment?: ConversationSentiment | null;
-  userPriority?: ConversationPriority | null;
-  userIntent?: ConversationIntent | null;
-  classificationConfirmed?: boolean;
+  aiPriority?: ConversationPriority | null | undefined;
+  aiIntent?: ConversationIntent | null | undefined;
+  aiSentiment?: ConversationSentiment | null | undefined;
+  userPriority?: ConversationPriority | null | undefined;
+  userIntent?: ConversationIntent | null | undefined;
+  classificationConfirmed?: boolean | undefined;
 }
 
 const priorityConfig: Record<ConversationPriority, { label: string; color: string; icon: typeof AlertTriangle }> = {
@@ -150,7 +150,7 @@ export function ConversationClassification({
       classification: {
         priority: editPriority,
         intent: editIntent,
-      },
+      } as never,
       isAI: false,
     });
 

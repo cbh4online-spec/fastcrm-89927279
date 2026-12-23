@@ -42,7 +42,7 @@ export function Slide13Pricing({ tokens, pageNumber, total }: { tokens: PitchTok
                 <div className="mt-6 space-y-3">
                   {p.features.map((f) => (
                     <div key={f} className="flex items-start gap-2">
-                      <Check className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#0E7490' }} />
+                      <Check className="w-5 h-5 mt-0.5 shrink-0" style={{ color: '#0E7490' }} />
                       <div className="text-[#0F172A]" style={{ fontSize: 16 }}>{f}</div>
                     </div>
                   ))}

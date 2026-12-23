@@ -6,8 +6,8 @@ interface ClosedCaseProps {
   action: string;
   result: string;
   metric: string;
-  author?: string;
-  date?: string;
+  author?: string | undefined;
+  date?: string | undefined;
 }
 
 export function ClosedCaseTemplate({ context, action, result, metric, author, date }: ClosedCaseProps) {

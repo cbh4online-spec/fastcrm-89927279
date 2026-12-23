@@ -346,8 +346,8 @@ export function isCrmModificationAction(action: string): boolean {
 export interface AiActionValidation {
   allowed: boolean;
   requiresConfirmation: boolean;
-  reason?: string;
-  ruleViolated?: string;
+  reason?: string | undefined;
+  ruleViolated?: string | undefined;
 }
 
 // Validate an AI action against safety rules
@@ -456,7 +456,7 @@ export function recordAiAction(conversationId: string, action: string): void {
 // Check if AI actions are within rate limits
 export function checkAiRateLimits(
   config: AiSafetyRulesConfig = DEFAULT_AI_SAFETY_RULES
-): { allowed: boolean; reason?: string } {
+): { allowed: boolean; reason?: string | undefined } {
   const oneMinuteAgo = Date.now() - 60 * 1000;
   const recentActions = aiActionHistory.filter((a) => a.timestamp > oneMinuteAgo);
 

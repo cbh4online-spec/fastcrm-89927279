@@ -2,12 +2,12 @@ const KEY = "onboardingIntent";
 
 export interface OnboardingIntent {
   /** Nome indicado no registo (usado como nome da organização por defeito) */
-  name?: string;
-  email?: string;
+  name?: string | undefined;
+  email?: string | undefined;
   /** Plano do teste grátis escolhido no site (código em billing_plans) */
-  trialPlan?: TrialPlanCode;
+  trialPlan?: TrialPlanCode | undefined;
   /** Modelo de negócio vindo do link de registo (`?modelo=distribuicao`). */
-  businessModel?: string;
+  businessModel?: string | undefined;
   savedAt: string;
 }
 

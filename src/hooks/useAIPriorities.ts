@@ -11,9 +11,9 @@ export interface AIPriority {
   description: string;
   reason: string;
   priority: 'high' | 'medium' | 'low';
-  entityId?: string;
-  entityType?: 'lead' | 'contact' | 'opportunity' | 'company' | 'ticket';
-  actionRoute?: string;
+  entityId?: string | undefined;
+  entityType?: 'lead' | 'contact' | 'opportunity' | 'company' | 'ticket' | undefined;
+  actionRoute?: string | undefined;
   status: 'pending' | 'completed' | 'deferred' | 'ignored';
 }
 
@@ -21,8 +21,8 @@ export interface AIInsights {
   greeting: string;
   daySummary: string;
   priorities: AIPriority[];
-  coachTip?: string;
-  motivationalNote?: string;
+  coachTip?: string | undefined;
+  motivationalNote?: string | undefined;
 }
 
 interface MeetingData {
@@ -30,8 +30,8 @@ interface MeetingData {
   title: string;
   start_time: string;
   end_time: string;
-  contact_name?: string;
-  company_name?: string;
+  contact_name?: string | undefined;
+  company_name?: string | undefined;
 }
 
 interface OpportunityData {
@@ -41,8 +41,8 @@ interface OpportunityData {
   stage: string;
   days_inactive: number;
   probability: number;
-  contact_name?: string;
-  company_name?: string;
+  contact_name?: string | undefined;
+  company_name?: string | undefined;
 }
 
 interface PerformanceData {
@@ -77,7 +77,7 @@ export function useAIPriorities() {
     setError(null);
 
     try {
-      const userName = user.user_metadata?.full_name?.split(' ')[0] || 'Utilizador';
+      const userName = user.user_metadata?.["full_name"]?.split(' ')[0] || 'Utilizador';
       const currentHour = new Date().getHours();
 
       const { data, error: fnError } = await supabase.functions.invoke('ai-member-priorities', {

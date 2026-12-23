@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useEnrichmentProcessor } from "@/contexts/EnrichmentProcessorContext";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { ModuleGuard } from "@/components/guards/ModuleGuard";
@@ -46,7 +46,7 @@ function LeadRow({ lead, onEnrich, isEnriching }: { lead: Lead; onEnrich: (lead:
   const emailVerified = (lead as any).email_verified;
 
   return (
-    <div className="group rounded-xl border border-border bg-card px-5 py-4 hover:border-primary/40 hover:shadow-sm transition-all">
+    <div className="group rounded-xl border border-border bg-card px-5 py-4 hover:border-primary/40 hover:shadow-xs transition-all">
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 mb-2">
@@ -82,7 +82,7 @@ function LeadRow({ lead, onEnrich, isEnriching }: { lead: Lead; onEnrich: (lead:
   );
 }
 
-function KPICard({ label, value, icon: Icon, tone }: { label: string; value: string | number; icon: any; tone?: "success" | "warning" | "primary" | "default" }) {
+function KPICard({ label, value, icon: Icon, tone }: { label: string; value: string | number; icon: any; tone?: "success" | "warning" | "primary" | "default" | undefined }) {
   const toneCls = {
     success: "text-emerald-600",
     warning: "text-amber-600",
@@ -90,7 +90,7 @@ function KPICard({ label, value, icon: Icon, tone }: { label: string; value: str
     default: "text-foreground",
   }[tone ?? "default"];
   return (
-    <div className="rounded-2xl border border-border bg-card px-5 py-4 shadow-sm">
+    <div className="rounded-2xl border border-border bg-card px-5 py-4 shadow-xs">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
@@ -102,7 +102,7 @@ function KPICard({ label, value, icon: Icon, tone }: { label: string; value: str
   );
 }
 
-function SettingRow({ title, description, checked, onChange, disabled }: { title: string; description: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+function SettingRow({ title, description, checked, onChange, disabled }: { title: string; description: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean | undefined }) {
   return (
     <div className="flex items-center justify-between gap-4 py-4 border-b border-border last:border-0">
       <div className="min-w-0">
@@ -194,7 +194,7 @@ export default function LeadEnricher() {
 
           {/* Batch progress */}
           {batchProgress && (
-            <div className="rounded-xl border border-border bg-card px-5 py-4 shadow-sm">
+            <div className="rounded-xl border border-border bg-card px-5 py-4 shadow-xs">
               <div className="flex items-center justify-between text-sm mb-2">
                 <span className="text-muted-foreground truncate">
                   {batchProgress.done < batchProgress.total ? `A enriquecer: ${batchProgress.current}` : "Concluído!"}
@@ -221,7 +221,7 @@ export default function LeadEnricher() {
           </div>
 
           {/* Tabs IX (underline) */}
-          <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+          <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
             <IXEntityTabs tabs={tabs} activeId={activeTab} onChange={setActiveTab} className="px-4 sm:px-6 bg-card" />
 
             <div className="p-5 sm:p-6">

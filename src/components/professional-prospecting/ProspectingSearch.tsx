@@ -24,7 +24,7 @@ export interface SearchPrefill {
 
 interface ProspectingSearchProps {
   onSearchComplete: (searchId: string) => void;
-  prefill?: SearchPrefill | null;
+  prefill?: SearchPrefill | null | undefined;
 }
 
 const PROFESSION_SUGGESTIONS = [
@@ -436,7 +436,7 @@ https://linkedin.com/in/ana-psicologa`}
         <CardContent className="space-y-4">
           <div className="space-y-3">
             <div className="flex gap-3">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
+              <div className="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
                 1
               </div>
               <div>
@@ -448,7 +448,7 @@ https://linkedin.com/in/ana-psicologa`}
             </div>
 
             <div className="flex gap-3">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
+              <div className="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
                 2
               </div>
               <div>
@@ -460,7 +460,7 @@ https://linkedin.com/in/ana-psicologa`}
             </div>
 
             <div className="flex gap-3">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
+              <div className="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
                 3
               </div>
               <div>
@@ -472,7 +472,7 @@ https://linkedin.com/in/ana-psicologa`}
             </div>
 
             <div className="flex gap-3">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
+              <div className="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
                 4
               </div>
               <div>

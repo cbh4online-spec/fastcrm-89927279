@@ -19,19 +19,19 @@ export interface VerticalTemplateRow {
   cta_secundario: string;
   ai_persona_nome: string;
   seo: { title: string; description: string; canonical: string };
-  testimonials?: { name: string; role: string; quote: string; avatar_url?: string; rating: number; post_url?: string }[];
-  video_section?: { url: string; caption?: string; autoplay?: boolean; muted?: boolean; loop?: boolean };
+  testimonials?: { name: string; role: string; quote: string; avatar_url?: string | undefined; rating: number; post_url?: string | undefined }[] | undefined;
+  video_section?: { url: string; caption?: string | undefined; autoplay?: boolean | undefined; muted?: boolean | undefined; loop?: boolean | undefined } | undefined;
   social_links?: {
-    facebook?: string;
-    instagram?: string;
-    linkedin?: string;
-    whatsapp?: string;
-    youtube?: string;
-    tiktok?: string;
-    twitter?: string;
-    website?: string;
-    publications?: { title: string; url: string }[];
-  };
+    facebook?: string | undefined;
+    instagram?: string | undefined;
+    linkedin?: string | undefined;
+    whatsapp?: string | undefined;
+    youtube?: string | undefined;
+    tiktok?: string | undefined;
+    twitter?: string | undefined;
+    website?: string | undefined;
+    publications?: { title: string; url: string }[] | undefined;
+  } | undefined;
   is_published: boolean;
   created_at: string;
   updated_at: string;
@@ -175,7 +175,7 @@ export function useEnsureVerticalTemplate(slug: string | undefined) {
         ai_persona_nome: cfg.ai_persona_nome,
         seo: cfg.seo,
         testimonials: cfg.testimonials || [],
-        video_section: cfg.video_section || null,
+        video_section: (cfg.video_section || null)!,
         is_published: true,
         created_by: null,
       };

@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Cpu, Plus, Search, Package, Camera, HardDrive, Radio, Shield, Cable, Box } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { SecurityEquipmentDialog } from "@/components/security/SecurityEquipmentDialog";
 
 const categoryIcons: Record<string, any> = {

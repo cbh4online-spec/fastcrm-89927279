@@ -4,7 +4,7 @@ export interface SlideOrderIssue {
   severity: 'error' | 'warning';
   code: string;
   message: string;
-  slideId?: string;
+  slideId?: string | undefined;
 }
 
 /**

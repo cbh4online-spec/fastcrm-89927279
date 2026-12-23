@@ -4,31 +4,31 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 
 export interface BlockStyles {
-  padding?: string;
-  paddingTop?: string;
-  paddingRight?: string;
-  paddingBottom?: string;
-  paddingLeft?: string;
-  margin?: string;
-  marginTop?: string;
-  marginRight?: string;
-  marginBottom?: string;
-  marginLeft?: string;
-  bgColor?: string;
-  textColor?: string;
-  fontSize?: string;
-  fontWeight?: string;
-  lineHeight?: string;
-  textAlign?: 'left' | 'center' | 'right' | 'justify';
-  borderWidth?: string;
-  borderColor?: string;
-  borderRadius?: string;
-  borderStyle?: string;
-  shadow?: 'none' | 'soft' | 'medium' | 'hard';
-  opacity?: string;
-  width?: string;
-  minHeight?: string;
-  gap?: string;
+  padding?: string | undefined;
+  paddingTop?: string | undefined;
+  paddingRight?: string | undefined;
+  paddingBottom?: string | undefined;
+  paddingLeft?: string | undefined;
+  margin?: string | undefined;
+  marginTop?: string | undefined;
+  marginRight?: string | undefined;
+  marginBottom?: string | undefined;
+  marginLeft?: string | undefined;
+  bgColor?: string | undefined;
+  textColor?: string | undefined;
+  fontSize?: string | undefined;
+  fontWeight?: string | undefined;
+  lineHeight?: string | undefined;
+  textAlign?: 'left' | 'center' | 'right' | 'justify' | undefined;
+  borderWidth?: string | undefined;
+  borderColor?: string | undefined;
+  borderRadius?: string | undefined;
+  borderStyle?: string | undefined;
+  shadow?: 'none' | 'soft' | 'medium' | 'hard' | undefined;
+  opacity?: string | undefined;
+  width?: string | undefined;
+  minHeight?: string | undefined;
+  gap?: string | undefined;
 }
 
 export type ContentBlockType = 'heading' | 'paragraph' | 'image' | 'quote' | 'divider' | 'list' | 'cta' | 'table' | 'columns' | 'spacer';
@@ -37,9 +37,9 @@ export interface ContentBlock {
   id: string;
   type: ContentBlockType;
   content: string;
-  children?: ContentBlock[];
+  children?: ContentBlock[] | undefined;
   styles: BlockStyles;
-  meta?: Record<string, unknown>;
+  meta?: Record<string, unknown> | undefined;
 }
 
 export type PageLayout = 'single' | 'two-col-50' | 'two-col-60-40' | 'two-col-40-60' | 'hero-image' | 'text-image-split' | 'three-col';
@@ -47,73 +47,73 @@ export type PageLayout = 'single' | 'two-col-50' | 'two-col-60-40' | 'two-col-40
 export interface EbookChapter {
   id: string;
   title: string;
-  description?: string;
+  description?: string | undefined;
   content: string;
-  sections?: string[];
-  cover_image?: string;
-  blocks?: ContentBlock[];
-  layout?: PageLayout;
-  layout_key?: string;
+  sections?: string[] | undefined;
+  cover_image?: string | undefined;
+  blocks?: ContentBlock[] | undefined;
+  layout?: PageLayout | undefined;
+  layout_key?: string | undefined;
   [key: string]: unknown;
 }
 
 export interface EbookContactPage {
-  email?: string;
-  phone?: string;
-  website?: string;
-  slogan?: string;
-  logo_url?: string;
-  social_links?: { label: string; url: string }[];
+  email?: string | undefined;
+  phone?: string | undefined;
+  website?: string | undefined;
+  slogan?: string | undefined;
+  logo_url?: string | undefined;
+  social_links?: { label: string; url: string }[] | undefined;
 }
 
 export interface Ebook {
   id: string;
   workspace_id: string;
   title: string;
-  subtitle?: string | null;
-  description?: string | null;
-  author_name?: string | null;
-  cover_url?: string | null;
+  subtitle?: string | null | undefined;
+  description?: string | null | undefined;
+  author_name?: string | null | undefined;
+  cover_url?: string | null | undefined;
   chapters: EbookChapter[];
-  metadata?: Record<string, unknown>;
-  pdf_storage_path?: string | null;
-  slug?: string | null;
+  metadata?: Record<string, unknown> | undefined;
+  pdf_storage_path?: string | null | undefined;
+  slug?: string | null | undefined;
   status: "draft" | "generating" | "ready_for_review" | "published" | "archived" | "generation_failed";
-  header_text?: string | null;
-  footer_text?: string | null;
-  contact_page?: EbookContactPage | null;
-  template_id?: string | null;
-  global_styles?: Record<string, unknown> | null;
-  lead_gate_enabled?: boolean;
-  lead_gate_trigger?: "never" | "always" | "after_pages";
-  lead_gate_after_pages?: number;
-  lead_gate_require_name?: boolean;
-  lead_gate_require_email?: boolean;
-  lead_gate_require_phone?: boolean;
-  lead_gate_title?: string | null;
-  lead_gate_description?: string | null;
-  lead_gate_subtitle?: string | null;
-  lead_gate_benefits?: string[] | null;
-  lead_gate_cta_label?: string | null;
-  welcome_email_enabled?: boolean;
-  welcome_email_subject?: string | null;
-  welcome_email_body?: string | null;
-  notify_manager_enabled?: boolean;
-  notify_manager_threshold_pct?: number;
-  consent_required?: boolean;
+  header_text?: string | null | undefined;
+  footer_text?: string | null | undefined;
+  contact_page?: EbookContactPage | null | undefined;
+  template_id?: string | null | undefined;
+  global_styles?: Record<string, unknown> | null | undefined;
+  lead_gate_enabled?: boolean | undefined;
+  lead_gate_trigger?: "never" | "always" | "after_pages" | undefined;
+  lead_gate_after_pages?: number | undefined;
+  lead_gate_require_name?: boolean | undefined;
+  lead_gate_require_email?: boolean | undefined;
+  lead_gate_require_phone?: boolean | undefined;
+  lead_gate_title?: string | null | undefined;
+  lead_gate_description?: string | null | undefined;
+  lead_gate_subtitle?: string | null | undefined;
+  lead_gate_benefits?: string[] | null | undefined;
+  lead_gate_cta_label?: string | null | undefined;
+  welcome_email_enabled?: boolean | undefined;
+  welcome_email_subject?: string | null | undefined;
+  welcome_email_body?: string | null | undefined;
+  notify_manager_enabled?: boolean | undefined;
+  notify_manager_threshold_pct?: number | undefined;
+  consent_required?: boolean | undefined;
   // Consent / RGPD
-  privacy_policy_url?: string | null;
-  consent_text?: string | null;
-  marketing_opt_in_enabled?: boolean;
-  marketing_opt_in_label?: string | null;
+  privacy_policy_url?: string | null | undefined;
+  consent_text?: string | null | undefined;
+  marketing_opt_in_enabled?: boolean | undefined;
+  marketing_opt_in_label?: string | null | undefined;
   // SEO
-  seo_title?: string | null;
-  seo_description?: string | null;
-  og_image_url?: string | null;
-  canonical_url?: string | null;
-  noindex?: boolean;
-  short_code?: string | null;
-  created_by?: string | null;
+  seo_title?: string | null | undefined;
+  seo_description?: string | null | undefined;
+  og_image_url?: string | null | undefined;
+  canonical_url?: string | null | undefined;
+  noindex?: boolean | undefined;
+  short_code?: string | null | undefined;
+  created_by?: string | null | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -161,7 +161,7 @@ export function useCreateEbook() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { title: string; subtitle?: string; description?: string; author_name?: string; chapters?: EbookChapter[]; template_id?: string; global_styles?: Record<string, unknown> }) => {
+    mutationFn: async (input: { title: string; subtitle?: string | undefined; description?: string | undefined; author_name?: string | undefined; chapters?: EbookChapter[] | undefined; template_id?: string | undefined; global_styles?: Record<string, unknown> | undefined }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const baseSlug = input.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
       const slug = `${baseSlug}-${Date.now().toString(36).slice(-5)}`;
@@ -175,8 +175,8 @@ export function useCreateEbook() {
         slug,
         created_by: user?.id,
       };
-      if (input.template_id) insertPayload.template_id = input.template_id;
-      if (input.global_styles) insertPayload.global_styles = input.global_styles;
+      if (input.template_id) insertPayload["template_id"] = input.template_id;
+      if (input.global_styles) insertPayload["global_styles"] = input.global_styles;
       const { data, error } = await (supabase as any).from("ebooks").insert(insertPayload).select().single();
       if (error) throw error;
       return data as Ebook;

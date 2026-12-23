@@ -16,7 +16,7 @@ export const PROSPECTING_IDENTITY_QUERY_KEY = "prospecting-identity-batch";
  */
 export function useProspectingIdentityBatch(
   items: ProspectingIdentityBatchItem[],
-  options: { client?: SupabaseClient<Database>; clientKey?: string | null; enabled?: boolean } = {},
+  options: { client?: SupabaseClient<Database> | undefined; clientKey?: string | null | undefined; enabled?: boolean | undefined } = {},
 ) {
   const client = options.client ?? supabase;
   const { currentWorkspace } = useWorkspace();

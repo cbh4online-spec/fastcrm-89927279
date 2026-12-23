@@ -13,28 +13,28 @@ export interface InboxTemplateConversation {
   lead?: {
     id: string;
     name: string;
-    email?: string | null;
-    phone?: string | null;
-    company_name?: string | null;
-  } | null;
+    email?: string | null | undefined;
+    phone?: string | null | undefined;
+    company_name?: string | null | undefined;
+  } | null | undefined;
   contact?: {
     id: string;
     name: string;
-    email?: string | null;
-    phone?: string | null;
+    email?: string | null | undefined;
+    phone?: string | null | undefined;
     /** Nome da empresa escrito na ficha do contacto. */
-    company?: string | null;
+    company?: string | null | undefined;
     /** Empresa a que o contacto está ligado (contacts.company_id). */
-    linked_company?: { id: string; name: string | null } | null;
-  } | null;
+    linked_company?: { id: string; name: string | null } | null | undefined;
+  } | null | undefined;
   /** Empresa ligada diretamente à conversa. */
-  company?: { id: string; name: string | null } | null;
+  company?: { id: string; name: string | null } | null | undefined;
 }
 
 export interface InboxTemplateUser {
   id: string;
-  email?: string | null;
-  user_metadata?: { full_name?: string | null } | null;
+  email?: string | null | undefined;
+  user_metadata?: { full_name?: string | null | undefined } | null | undefined;
 }
 
 const clean = (value: string | null | undefined): string | undefined => {
@@ -49,7 +49,7 @@ const clean = (value: string | null | undefined): string | undefined => {
  */
 export function resolveClientCompany(
   conversation: InboxTemplateConversation | null | undefined,
-): { id?: string; name: string } | undefined {
+): { id?: string | undefined; name: string } | undefined {
   if (!conversation) return undefined;
   const linked = clean(conversation.contact?.linked_company?.name);
   if (linked) return { id: conversation.contact?.linked_company?.id, name: linked };
@@ -65,7 +65,7 @@ export function resolveClientCompany(
 export function buildInboxTemplateContext(
   conversation: InboxTemplateConversation | null | undefined,
   user: InboxTemplateUser | null | undefined,
-  workspace: { name?: string | null } | null | undefined,
+  workspace: { name?: string | null | undefined } | null | undefined,
 ): VariableContext {
   const company = resolveClientCompany(conversation);
   return {
@@ -109,44 +109,44 @@ export function templateVariablesFromContext(context: VariableContext, base: Tem
 
   if (context.user) {
     const userName = context.user.full_name || "";
-    if (!vars.sender_name) vars.sender_name = userName;
-    if (!vars.responsavel_nome) vars.responsavel_nome = userName;
-    if (!vars.assigned_user) vars.assigned_user = userName;
-    if (!vars.sender_email && context.user.email) vars.sender_email = context.user.email;
+    if (!vars["sender_name"]) vars["sender_name"] = userName;
+    if (!vars["responsavel_nome"]) vars["responsavel_nome"] = userName;
+    if (!vars["assigned_user"]) vars["assigned_user"] = userName;
+    if (!vars["sender_email"] && context.user.email) vars["sender_email"] = context.user.email;
   }
 
   // Empresa do workspace (quem envia): nunca preenche `company_name`.
   if (context.workspace) {
     const wsName = context.workspace.name || "";
-    if (!vars.empresa_nome) vars.empresa_nome = wsName;
-    if (!vars.workspace_name) vars.workspace_name = wsName;
+    if (!vars["empresa_nome"]) vars["empresa_nome"] = wsName;
+    if (!vars["workspace_name"]) vars["workspace_name"] = wsName;
   }
 
   if (context.contact) {
     const contactName = context.contact.name || "";
-    if (!vars.nome_cliente) vars.nome_cliente = contactName;
-    if (!vars.primeiro_nome) vars.primeiro_nome = contactName.split(" ")[0];
-    if (!vars.first_name) vars.first_name = contactName.split(" ")[0];
-    if (!vars.company_name && context.contact.company) vars.company_name = context.contact.company;
-    const city = (context.contact as { city?: string }).city;
-    if (!vars.city && city) vars.city = city;
+    if (!vars["nome_cliente"]) vars["nome_cliente"] = contactName;
+    if (!vars["primeiro_nome"]) vars["primeiro_nome"] = contactName.split(" ")[0];
+    if (!vars["first_name"]) vars["first_name"] = contactName.split(" ")[0];
+    if (!vars["company_name"] && context.contact.company) vars["company_name"] = context.contact.company;
+    const city = (context.contact as { city?: string | undefined }).city;
+    if (!vars["city"] && city) vars["city"] = city;
   }
 
   if (context.lead) {
     const leadName = context.lead.name || "";
-    const lead = context.lead as { score?: number | string; stage?: string; value?: number | string };
-    if (!vars.nome_cliente) vars.nome_cliente = leadName;
-    if (!vars.primeiro_nome) vars.primeiro_nome = leadName.split(" ")[0];
-    if (!vars.first_name) vars.first_name = leadName.split(" ")[0];
-    if (!vars.lead_score && lead.score) vars.lead_score = String(lead.score);
-    if (!vars.pipeline_stage && lead.stage) vars.pipeline_stage = lead.stage;
-    if (!vars.potential_value && lead.value) vars.potential_value = String(lead.value);
+    const lead = context.lead as { score?: number | string | undefined; stage?: string | undefined; value?: number | string | undefined };
+    if (!vars["nome_cliente"]) vars["nome_cliente"] = leadName;
+    if (!vars["primeiro_nome"]) vars["primeiro_nome"] = leadName.split(" ")[0];
+    if (!vars["first_name"]) vars["first_name"] = leadName.split(" ")[0];
+    if (!vars["lead_score"] && lead.score) vars["lead_score"] = String(lead.score);
+    if (!vars["pipeline_stage"] && lead.stage) vars["pipeline_stage"] = lead.stage;
+    if (!vars["potential_value"] && lead.value) vars["potential_value"] = String(lead.value);
   }
 
   // Empresa do cliente.
   if (context.company) {
-    if (!vars.company_name && context.company.name) vars.company_name = context.company.name;
-    if (!vars.industry && context.company.industry) vars.industry = context.company.industry;
+    if (!vars["company_name"] && context.company.name) vars["company_name"] = context.company.name;
+    if (!vars["industry"] && context.company.industry) vars["industry"] = context.company.industry;
   }
 
   return vars;

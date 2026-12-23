@@ -16,16 +16,16 @@ export interface SaasCategory {
   created_at: string;
   updated_at: string;
   created_by: string | null;
-  module_count?: number;
+  module_count?: number | undefined;
 }
 
 export interface CreateSaasCategoryInput {
   name: string;
-  description?: string;
-  color?: string;
-  image_url?: string;
-  is_active?: boolean;
-  display_order?: number;
+  description?: string | undefined;
+  color?: string | undefined;
+  image_url?: string | undefined;
+  is_active?: boolean | undefined;
+  display_order?: number | undefined;
 }
 
 export interface UpdateSaasCategoryInput extends Partial<CreateSaasCategoryInput> {
@@ -84,7 +84,7 @@ export function useCreateSaasCategory() {
           ...input,
           workspace_id: currentWorkspace?.id,
           created_by: user?.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -111,7 +111,7 @@ export function useUpdateSaasCategory() {
         .update({
           ...input,
           updated_at: new Date().toISOString(),
-        })
+        } as never)
         .eq("id", id)
         .select()
         .single();
