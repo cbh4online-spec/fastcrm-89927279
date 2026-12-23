@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { Link } from "@/lib/router-compat";
 import { Sparkles, Radar, PlayCircle } from "lucide-react";
 import { FastCRMLogo } from "@/components/brand/FastCRMLogo";
-import heroImg from "@/assets/auth-hero.jpg";
+import heroImg from "@/assets/auth-hero.webp";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -62,7 +62,14 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
 
       {/* Montra */}
       <div className="hidden lg:block lg:w-[62%] relative overflow-hidden">
-        <img src={heroImg} alt="" width={1600} height={1200} className="absolute inset-0 h-full w-full object-cover" />
+        <img
+          src={heroImg}
+          alt=""
+          width={1280}
+          height={960}
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
         <div className="absolute inset-0 bg-[hsl(var(--auth-surface)/0.7)]" />
         <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--auth-surface))] via-transparent to-[hsl(var(--auth-surface)/0.6)]" />
 

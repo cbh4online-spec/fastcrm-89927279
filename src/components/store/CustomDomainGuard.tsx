@@ -1,10 +1,14 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, useLocation } from "@/lib/router-compat";
-import { supabase } from "@/integrations/supabase/client";
 import { PlatformStoreRedirect } from "@/components/store/PlatformStoreRedirect";
 import { usePublicStorePolicies } from "@/hooks/useStorePolicies";
 import { storeLegalLinks } from "@/lib/store/storePolicies";
-import { customDomainCandidates, isCustomDomainPathAllowed, isPlatformHost } from "@/lib/store/storeHost";
+import { customDomainStoreQuery } from "@/lib/store/storefrontReads";
+import {
+  isCustomDomainPathAllowed,
+  isPlatformHost,
+} from "@/lib/store/storeHost";
 
 type CustomDomainStore = { slug: string; workspaceId: string } | null;
 
@@ -15,9 +19,11 @@ type CustomDomainStore = { slug: string; workspaceId: string } | null;
  * No domínio da plataforma, uma loja com domínio próprio passa para lá (PlatformStoreRedirect). Se a procura falhar, não bloqueia (fail soft).
  */
 export function CustomDomainGuard({ children }: { children: ReactNode }) {
-  const hostname = typeof window !== "undefined" ? window.location.hostname : "";
+  const hostname =
+    typeof window !== "undefined" ? window.location.hostname : "";
   const platform = isPlatformHost(hostname);
   const { pathname } = useLocation();
+  const queryClient = useQueryClient();
   const [store, setStore] = useState<CustomDomainStore | undefined>(platform ? null : undefined);
 
   useEffect(() => {
@@ -25,17 +31,11 @@ export function CustomDomainGuard({ children }: { children: ReactNode }) {
     let cancelled = false;
     (async () => {
       try {
-        const { data } = await supabase
-          .from("public_store_settings")
-          .select("store_slug, workspace_id")
-          .in("custom_domain", customDomainCandidates(hostname))
-          .not("store_slug", "is", null)
-          .limit(1)
-          .maybeSingle();
-        const row = data as { store_slug?: string | null | undefined; workspace_id?: string | null | undefined } | null;
-        if (!cancelled) {
-          setStore(row?.store_slug && row.workspace_id ? { slug: row.store_slug, workspaceId: row.workspace_id } : null);
-        }
+        // A leitura já começou no arranque (prefetchStorefront): aqui espera-se por ela.
+        const row = await queryClient.fetchQuery(
+          customDomainStoreQuery(hostname),
+        );
+        if (!cancelled) setStore(row);
       } catch {
         if (!cancelled) setStore(null);
       }
@@ -43,7 +43,7 @@ export function CustomDomainGuard({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [hostname, platform]);
+  }, [hostname, platform, queryClient]);
 
   if (platform)
     return <PlatformStoreRedirect>{children}</PlatformStoreRedirect>;

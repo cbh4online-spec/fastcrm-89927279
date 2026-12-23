@@ -1,13 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "@/lib/router-compat";
-import { supabase } from "@/integrations/supabase/client";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import {
   browserNavigation,
   customDomainUrl,
   storeParamToRedirect,
 } from "@/lib/store/customDomainRedirect";
+import { publicStoreSettingsQuery } from "@/lib/store/storefrontReads";
 
 const MAX_WAIT_MS = 3000;
 
@@ -34,28 +34,18 @@ export function PlatformStoreRedirect({ children }: { children: ReactNode }) {
   const { workspaceId, isLoading: resolving } = useResolveStoreWorkspace(
     param ?? undefined,
   );
-  const { data: store, isLoading: loadingDomain } = useQuery({
-    queryKey: ["store-custom-domain", workspaceId],
+  // As definições públicas já foram pedidas no arranque (prefetchStorefront): sem leitura própria.
+  const { data: settings, isLoading: loadingDomain } = useQuery({
+    ...publicStoreSettingsQuery(workspaceId ?? ""),
     enabled: !!param && !!workspaceId,
     staleTime: 5 * 60 * 1000,
     retry: false,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("public_store_settings")
-        .select("store_slug, custom_domain")
-        .eq("workspace_id", workspaceId)
-        .maybeSingle();
-      if (error) throw error;
-      const row = data as {
-        store_slug?: string | null | undefined;
-        custom_domain?: string | null | undefined;
-      } | null;
-      return {
-        storeSlug: row?.store_slug ?? null,
-        customDomain: row?.custom_domain ?? null,
-      };
-    },
   });
+  const store = settings && {
+    storeSlug: (settings["store_slug"] as string | null | undefined) ?? null,
+    customDomain:
+      (settings["custom_domain"] as string | null | undefined) ?? null,
+  };
 
   const target = param && store ? customDomainUrl(address, store) : null;
   useEffect(() => {

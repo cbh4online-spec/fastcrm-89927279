@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { preloadedLazy } from "@/lib/preloadedLazy";
 import { ssrPageStub } from "@/lib/ssr-page-stub";
-import { lazy } from "react";
 
-const Inbox = lazy(() => (import.meta.env.SSR ? (ssrPageStub as never) : import("@/pages/Inbox")));
+const Inbox = preloadedLazy(() =>
+  import.meta.env.SSR ? (ssrPageStub as never) : import("@/pages/Inbox"),
+);
 
 function RouteComponent() {
-  return (
-    <Inbox />
-  );
+  return <Inbox />;
 }
 
 export const Route = createFileRoute("/_crm/dashboard/inbox/")({
