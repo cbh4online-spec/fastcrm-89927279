@@ -237,23 +237,24 @@ export function MetaConnectionsPage() {
 
       {connections.map((conn: any) => {
         const connAssets = connectionAssets(conn.id);
+        const assetViews = connAssets as unknown as MetaAssetView[];
         const isExpanded = expandedConn === conn.id;
         const badge = statusBadge[conn.status] || statusBadge["active"];
         const pageNames = new Map<string, string>(
-          connAssets
-            .filter((asset: MetaAssetView) => asset.asset_type === "page")
-            .map((asset: MetaAssetView): [string, string] => [
+          assetViews
+            .filter((asset) => asset.asset_type === "page")
+            .map((asset): [string, string] => [
               asset.asset_id_external,
               asset.asset_name,
             ]),
         );
         const pagesWithSelectedForms = new Set(
-          connAssets
+          assetViews
             .filter(
-              (asset: MetaAssetView) =>
+              (asset) =>
                 asset.asset_type === "lead_form" && asset.selected_for_use,
             )
-            .map((asset: MetaAssetView) => asset.metadata_json?.linked_page_id),
+            .map((asset) => asset.metadata_json?.linked_page_id),
         );
 
         return (
