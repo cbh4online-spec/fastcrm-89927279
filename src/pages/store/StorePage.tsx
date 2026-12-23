@@ -71,6 +71,7 @@ import {
   storeListPageCount,
   storeListPageUrl,
 } from "@/lib/store/storeListPage";
+import { readStoreBoot } from "@/lib/store/storeBoot";
 import { findMenuCategory } from "@/lib/store/categoryTree";
 import { useStoreTierPricing } from "@/hooks/useStoreTierPricing";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
@@ -134,7 +135,12 @@ export default function StorePage() {
   // A categoria vive no endereço (/categoria/<nome>) — fonte única, suporta links diretos e voltar/avançar.
   // Os endereços antigos (?category=<id>) são reencaminhados mais abaixo.
   const slugCategoryId = useMemo(() => {
-    if (!categorySlug || !categorySlugs) return undefined;
+    if (!categorySlug) return undefined;
+    if (!categorySlugs) {
+      // Enquanto as categorias não chegam, vale a que veio no HTML desta página.
+      const booted = readStoreBoot()?.category;
+      return booted?.slug === categorySlug ? booted.id : undefined;
+    }
     for (const [id, slug] of categorySlugs)
       if (slug === categorySlug) return id;
     return undefined;
@@ -364,10 +370,11 @@ export default function StorePage() {
   const templateDef = getTemplate(templateConfig.template);
   const isFurniture = templateDef.sections.length > 0;
   const isPreview = storefrontTemplate.isPreview;
-  const { layout: furnitureLayout } = useFurnitureLayout(
-    templateConfig,
-    isFurniture ? wsId : undefined,
-  );
+  const { layout: furnitureLayout, isLoading: roomsLoading } =
+    useFurnitureLayout(templateConfig, isFurniture ? wsId : undefined);
+  const showRoomsNav =
+    isFurniture &&
+    templateConfig.sections.some((s) => s.id === "rooms_nav" && s.visible);
 
   // Categoria que não existe ou deixou de estar visível: volta à página inicial da loja.
   if (categoryPending && (categorySlugs || storeNotFound)) {
@@ -481,19 +488,22 @@ export default function StorePage() {
             />
             <StoreCartDrawer workspaceSlug={wsSlug} />
 
-            {isFurniture &&
-              furnitureLayout &&
-              templateConfig.sections.some(
-                (s) => s.id === "rooms_nav" && s.visible,
-              ) && (
-                <FurnitureRoomNav
-                  rooms={furnitureLayout.rooms}
-                  selectedCategoryId={filters.categoryId}
-                  label={
-                    templateDef.wording === "rooms" ? "Divisões" : "Categorias"
-                  }
-                />
-              )}
+            {showRoomsNav && furnitureLayout && (
+              <FurnitureRoomNav
+                rooms={furnitureLayout.rooms}
+                selectedCategoryId={filters.categoryId}
+                label={
+                  templateDef.wording === "rooms" ? "Divisões" : "Categorias"
+                }
+              />
+            )}
+            {/* Guarda a altura da faixa: chega depois dos produtos e empurrava a página para baixo. */}
+            {showRoomsNav && !furnitureLayout && roomsLoading && (
+              <div
+                aria-hidden="true"
+                className="h-[47px] border-b bg-background"
+              />
+            )}
 
             {/* Com slides, nenhum título da página inicial diz o que é a loja: fica para leitores de ecrã e Google. */}
             {showHero && isFurniture && templateConfig.slides.length > 0 && (

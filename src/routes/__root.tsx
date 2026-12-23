@@ -8,6 +8,7 @@ import {
   Outlet,
   Scripts,
   createRootRouteWithContext,
+  useLocation,
   useRouter,
 } from "@tanstack/react-router";
 import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
@@ -21,6 +22,7 @@ import { ChunkErrorBoundary } from "@/components/ChunkErrorBoundary";
 import { SeoFallback } from "@/components/seo/SeoFallback";
 import { GTMProvider } from "@/modules/growth-seo/components/tracking/GTMProvider";
 import { MetaPixelLoader } from "@/modules/growth-seo/components/tracking/MetaPixelLoader";
+import { isStoreLocation } from "@/lib/store/storeMetaPixel";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import appCss from "../styles.css?url";
 
@@ -61,6 +63,24 @@ const SOFTWARE_APPLICATION_JSON_LD =
 // `p` repete a regra de isPlatformHost (supabase/functions/_shared/storeHost.ts).
 const GA_CONSENT_SCRIPT =
   "window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });\nwindow.__fcLoadGA = function () {\n  if (window.__fcGALoaded) return;\n  window.__fcGALoaded = true;\n  gtag('consent', 'update', { analytics_storage: 'granted' });\n  var s = document.createElement('script');\n  s.async = true;\n  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-RD0F71RQ18';\n  document.head.appendChild(s);\n  gtag('js', new Date());\n  gtag('config', 'G-RD0F71RQ18');\n};\ntry {\n  var m = /^\\/store\\/([^/]+)/.exec(location.pathname);\n  var r = document.querySelector('meta[name=\"store-root\"]');\n  if (!m && r && r.content) m = ['', r.content];\n  var c = JSON.parse(localStorage.getItem('store_cookie_consent' + (m ? ':' + m[1] : '')) || 'null');\n  var p = /^(www\\.)?fastcrm\\.metodopare\\.ai$|^localhost$|^127\\.0\\.0\\.1$|id-preview|lovableproject\\.com$|lovable\\.app$/.test(location.hostname);\n  if ((m || p) && c && c.analytics) window.__fcLoadGA();\n} catch (e) {}";
+
+/** Letra dos títulos do portal de cliente e do login. Nas lojas não se usa, e pedi-la atrasava a abertura. */
+const EDITORIAL_FONT_URL =
+  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap";
+
+function EditorialFont() {
+  const { pathname } = useLocation();
+  const needed = !isStoreLocation(window.location.hostname, pathname);
+  useEffect(() => {
+    if (!needed || document.querySelector(`link[href="${EDITORIAL_FONT_URL}"]`))
+      return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = EDITORIAL_FONT_URL;
+    document.head.appendChild(link);
+  }, [needed]);
+  return null;
+}
 
 const PageLoader = () => (
   <div className="flex items-center justify-center min-h-screen">
@@ -140,17 +160,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           sizes: "48x48",
         },
         { rel: "apple-touch-icon", href: "/favicon-192.png" },
-        // Editorial display font for client portal hero
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        {
-          rel: "preconnect",
-          href: "https://fonts.gstatic.com",
-          crossOrigin: "anonymous",
-        },
-        {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap",
-        },
       ],
       scripts: [
         { type: "application/ld+json", children: SOFTWARE_APPLICATION_JSON_LD },
@@ -220,6 +229,7 @@ function RootComponent() {
               <NuqsAdapter>
                 <GTMProvider containerId="GTM-WLVH4TJJ">
                   <MetaPixelLoader />
+                  <EditorialFont />
                   <ChunkErrorBoundary>
                     <Suspense fallback={<PageLoader />}>
                       <CustomDomainGuard>

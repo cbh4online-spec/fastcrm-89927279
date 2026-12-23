@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
-import { firstSlideImage, storefrontFromPath } from "./storefrontReads";
+import { firstSlideImage } from "./storeBoot";
+import { storefrontFromPath } from "./storefrontReads";
 
 describe("storefrontFromPath", () => {
   it("lê a loja do endereço e distingue a página inicial", () => {
