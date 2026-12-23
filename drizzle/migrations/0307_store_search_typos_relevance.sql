@@ -164,7 +164,9 @@ SELECT f.id, coalesce(f.ref_rank, 1000
              WHEN f.name_n ~ rx OR f.refs ~ rx THEN 3
              WHEN f.other_n ~ ('\m(' || rx || ')') THEN 2 ELSE 0 END
         + CASE WHEN f.category_n ~ ('^(' || rx || ')') THEN 5 ELSE 0 END
-        + CASE WHEN f.name_n ~ ('^(' || rx || ')') THEN 2 ELSE 0 END)
+        + CASE WHEN f.name_n ~ ('^(' || rx || ')') THEN 2 ELSE 0 END
+        -- Palavra inteira: «domo» mostra câmaras domo antes de domótica.
+        + CASE WHEN f.head_n ~ ('\m(' || rx || ')s?\M') THEN 1 ELSE 0 END)
       FROM unnest(p_patterns) rx), 0)::integer
     - CASE WHEN p_phrase <> '' AND strpos(f.name_n, p_phrase) > 0 THEN 4 ELSE 0 END)
 FROM found f
