@@ -56,6 +56,13 @@ export interface StoreProduct {
   /** products.metadata->store_availability: Em stock / Por encomenda / Indisponível e prazo. */
   store_availability?: unknown;
   stock_reserved?: number | null | undefined;
+  brand?: string | null | undefined;
+  /** Conteúdo da ficha, só na página do produto (ver resolveStoreProductContent). */
+  main_benefits?: string[] | null | undefined;
+  features?: string[] | null | undefined;
+  target_audience?: string | null | undefined;
+  problem_solved?: string | null | undefined;
+  use_cases?: string[] | null | undefined;
   /** Slug público usado no URL da loja (SEO). */
   store_slug?: string | null | undefined;
   workspace_id: string;
@@ -778,7 +785,7 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const STORE_PRODUCT_COLUMNS =
-  "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents, brand, mpn, gtin, barcode";
+  "id, store_slug, name, product_type, category, base_price, tax_included, tax_rate_estimate_pct, currency, billing_type, short_description, commercial_description, images, primary_image_index, benefits, sku, stock_status, stock_quantity, stock_reserved, track_stock, store_featured, store_sort_order, store_category_id, specifications, demo_video_url, workspace_id, created_at, product_condition, price_on_request, compare_at_price, promo_start_at, promo_end_at, promo_label, lowest_price_30d, metadata, seo_title, seo_description, schema_type, canonical_url, package_contents, brand, mpn, gtin, barcode, main_benefits, features, target_audience, problem_solved, use_cases";
 
 /** Endereço atual de um produto a partir de um endereço anterior; null quando não há. */
 async function currentStoreSlug(
