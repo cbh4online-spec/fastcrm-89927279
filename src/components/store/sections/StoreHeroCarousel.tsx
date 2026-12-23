@@ -1,3 +1,4 @@
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "@/lib/router-compat";
@@ -146,7 +147,7 @@ export function StoreHeroCarousel({ products, workspaceSlug, storeName, storeDes
                   <div className="relative group">
                     <div className="absolute -inset-4 bg-primary/5 rounded-[2rem] blur-2xl group-hover:bg-primary/10 transition-colors duration-500" />
                     <Link to={`/store/${workspaceSlug}/product/${(activeProduct as any).store_slug || activeProduct.id}`}>
-                      <img
+                      <StoreCardImage
                         src={heroImage}
                         alt={activeProduct.name}
                         className="relative w-72 h-72 md:w-80 md:h-80 lg:w-[380px] lg:h-[380px] object-cover rounded-3xl shadow-2xl ring-1 ring-border/30 transition-transform duration-500 group-hover:scale-[1.02]"

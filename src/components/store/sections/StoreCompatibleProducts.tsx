@@ -1,3 +1,4 @@
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useQuery } from "@tanstack/react-query";
@@ -83,7 +84,7 @@ export function StoreCompatibleProducts({ productId, workspaceId, workspaceSlug 
               <div key={p.id} className="shrink-0 w-44 group">
                 <div className="h-44 w-44 rounded-lg overflow-hidden bg-muted border transition-shadow group-hover:shadow-md relative">
                   {img ? (
-                    <img src={img} alt={p.name} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
+                    <StoreCardImage src={img} alt={p.name} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
                   ) : (
                     <div className="h-full w-full flex items-center justify-center">
                       <Package className="h-10 w-10 text-muted-foreground/20" />

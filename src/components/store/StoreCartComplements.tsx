@@ -1,3 +1,4 @@
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -49,7 +50,7 @@ export function StoreCartComplements({
           <li key={product.id} className="flex items-center gap-3 rounded-lg border p-2">
             <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-muted">
               {product.image ? (
-                <img src={product.image} alt={product.name} className="h-full w-full object-cover" loading="lazy" />
+                <StoreCardImage src={product.image} alt={product.name} className="h-full w-full object-cover" loading="lazy" />
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
                   <Package className="h-5 w-5 text-muted-foreground/30" />

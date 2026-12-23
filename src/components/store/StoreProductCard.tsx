@@ -1,3 +1,4 @@
+import { StoreCardImage } from "@/components/store/StoreCardImage";
 import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useCallback } from "react";
@@ -49,6 +50,8 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
   const { addItem: addToCompare, removeItem: removeFromCompare, isInCompare, isFull: compareFull } = useStoreCompare();
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [wasHovered, setWasHovered] = useState(false);
+  const [secondReady, setSecondReady] = useState(false);
   const isC2CListing = Boolean((product as any)._isC2C);
   const productHref = getStorefrontItemPath(workspaceSlug, product as any);
   const productWorkspaceId = product.workspace_id || workspaceId;
@@ -58,6 +61,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
   // Prefetch product data on hover for instant PDP navigation
   const handleMouseEnter = useCallback(() => {
     setIsHovered(true);
+    setWasHovered(true);
 
     if (isC2CListing) return;
 
@@ -167,29 +171,30 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
           <div className="relative aspect-square overflow-hidden bg-muted">
             {imageUrl ? (
               <div className="relative h-full w-full">
-                <img
+                <StoreCardImage
                    src={imageUrl}
                    alt={product.name}
                    width={400}
                    height={400}
                    className={cn(
                      "absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-110",
-                     isHovered && secondImageUrl ? "opacity-0" : "opacity-100"
+                     isHovered && secondReady ? "opacity-0" : "opacity-100"
                    )}
                    loading="lazy"
                    decoding="async"
                  />
-                {secondImageUrl && (
+                {/* Só depois de passar o rato: senão cada cartão descarregava duas fotografias. */}
+                {secondImageUrl && wasHovered && (
                   <img
                      src={secondImageUrl}
+                     onLoad={() => setSecondReady(true)}
                      alt={product.name}
                      width={400}
                      height={400}
                      className={cn(
                        "absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-110",
-                       isHovered ? "opacity-100" : "opacity-0"
+                       isHovered && secondReady ? "opacity-100" : "opacity-0"
                      )}
-                     loading="lazy"
                      decoding="async"
                    />
                 )}
