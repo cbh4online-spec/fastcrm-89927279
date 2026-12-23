@@ -4,14 +4,34 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { Sparkles, User, Zap, X, ExternalLink, Mail, Phone, Tag, Target, Calendar, UserPlus, MessageSquare, Loader2, Check, FileText, RefreshCw } from "lucide-react";
+import {
+  Sparkles,
+  User,
+  Zap,
+  X,
+  ExternalLink,
+  Mail,
+  Phone,
+  Tag,
+  Target,
+  Calendar,
+  UserPlus,
+  MessageSquare,
+  Loader2,
+  Check,
+  FileText,
+  RefreshCw,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useConversation, useAssignConversation } from "@/hooks/useConversations";
+import {
+  useConversation,
+  useAssignConversation,
+} from "@/hooks/useConversations";
 import { useMessages } from "@/hooks/useMessages";
 import { useLead, useUpdateLead } from "@/hooks/useLeads";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -79,7 +99,12 @@ function ConversationSummaryTab({
     return (
       <div className="text-center py-6 space-y-2">
         <p className="text-xs text-destructive">{error}</p>
-        <Button variant="outline" size="sm" className="text-xs h-7" onClick={refresh}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="text-xs h-7"
+          onClick={refresh}
+        >
           <RefreshCw className="w-3 h-3 mr-1" /> Tentar novamente
         </Button>
       </div>
@@ -98,8 +123,15 @@ function ConversationSummaryTab({
     <div className="space-y-4">
       {/* Status */}
       <div className="flex items-center justify-between">
-        <Badge variant="secondary" className="text-xs">{summary.status}</Badge>
-        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={refresh}>
+        <Badge variant="secondary" className="text-xs">
+          {summary.status}
+        </Badge>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-6 w-6"
+          onClick={refresh}
+        >
           <RefreshCw className="w-3 h-3" />
         </Button>
       </div>
@@ -122,7 +154,11 @@ function ConversationSummaryTab({
   );
 }
 
-export function InboxContextPanel({ conversationId, onClose, onInsertReply }: InboxContextPanelProps) {
+export function InboxContextPanel({
+  conversationId,
+  onClose,
+  onInsertReply,
+}: InboxContextPanelProps) {
   const { user } = useAuth();
   const { currentWorkspace } = useWorkspace();
   const { workspaceClient } = useWorkspaceInstance();
@@ -164,28 +200,45 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) throw error;
-      return (data ?? []) as Array<{ id: string; content: string; created_at: string }>;
+      return (data ?? []) as Array<{
+        id: string;
+        content: string;
+        created_at: string;
+      }>;
     },
   });
 
-  const leadOpportunities = opportunities?.filter(o => o.lead_id === lead?.id) || [];
-  const totalValue = leadOpportunities.reduce((acc, o) => acc + (o.value || 0), 0);
+  const leadOpportunities =
+    opportunities?.filter((o) => o.lead_id === lead?.id) || [];
+  const totalValue = leadOpportunities.reduce(
+    (acc, o) => acc + (o.value || 0),
+    0,
+  );
   const displayName = lead?.name || contact?.name || "Desconhecido";
   const displayEmail = lead?.email || contact?.email;
   const displayPhone = lead?.phone || contact?.phone;
   const displayTags = lead?.tags || contact?.tags || [];
   const avatarUrl = (lead as any)?.avatar_url || (contact as any)?.avatar_url;
 
-  const getInitials = (name: string) => name.split(" ").map(n => n[0]).slice(0, 2).join("").toUpperCase();
+  const getInitials = (name: string) =>
+    name
+      .split(" ")
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
 
   const handleAssign = (userId: string | null) => {
     if (!conversationId) return;
     assignConversation.mutate(
       { conversationId, assignTo: userId },
       {
-        onSuccess: () => toast.success(userId ? "Utilizador atribuído" : "Atribuição removida"),
+        onSuccess: () =>
+          toast.success(
+            userId ? "Utilizador atribuído" : "Atribuição removida",
+          ),
         onError: () => toast.error("Erro ao atribuir"),
-      }
+      },
     );
   };
 
@@ -197,10 +250,15 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
       if (lead) {
         await updateLead.mutateAsync({ id: lead.id, tags });
       } else if (contact) {
-        const { error } = await workspaceClient.from("contacts").update({ tags }).eq("id", contact.id);
+        const { error } = await workspaceClient
+          .from("contacts")
+          .update({ tags })
+          .eq("id", contact.id);
         if (error) throw error;
         queryClient.invalidateQueries({ queryKey: ["contact", contact.id] });
-        queryClient.invalidateQueries({ queryKey: ["contacts", currentWorkspace?.id] });
+        queryClient.invalidateQueries({
+          queryKey: ["contacts", currentWorkspace?.id],
+        });
       }
     } catch {
       toast.error("Não foi possível guardar as etiquetas");
@@ -213,21 +271,21 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
     if (!conversationId || !noteText.trim() || !currentWorkspace) return;
     setSavingNote(true);
     try {
-      const { error } = await workspaceClient
-        .from("entity_notes")
-        .insert({
-          entity_type: "conversation",
-          entity_id: conversationId,
-          content: noteText.trim(),
-          created_by: user?.id || null,
-          workspace_id: currentWorkspace.id,
-          note_type: "text",
-        });
+      const { error } = await workspaceClient.from("entity_notes").insert({
+        entity_type: "conversation",
+        entity_id: conversationId,
+        content: noteText.trim(),
+        created_by: user?.id || null,
+        workspace_id: currentWorkspace.id,
+        note_type: "text",
+      });
       if (error) throw error;
       toast.success("Nota adicionada");
       setNoteText("");
       setShowNote(false);
-      queryClient.invalidateQueries({ queryKey: ["conversation-notes", conversationId] });
+      queryClient.invalidateQueries({
+        queryKey: ["conversation-notes", conversationId],
+      });
     } catch {
       toast.error("Erro ao guardar nota");
     } finally {
@@ -256,14 +314,22 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
           </Avatar>
           <span className="text-sm font-medium truncate">{displayName}</span>
         </div>
-        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7"
+          onClick={onClose}
+        >
           <X className="w-4 h-4" />
         </Button>
       </div>
 
       {/* Tabs */}
       <Tabs defaultValue="ai" className="flex-1 flex flex-col min-h-0">
-        <TabsList className="w-full grid grid-cols-4 h-9 mx-3 mt-2" style={{ width: "calc(100% - 1.5rem)" }}>
+        <TabsList
+          className="w-full grid grid-cols-4 h-9 mx-3 mt-2"
+          style={{ width: "calc(100% - 1.5rem)" }}
+        >
           <TabsTrigger value="ai" className="text-xs gap-1">
             <Sparkles className="w-3 h-3" />
             AI
@@ -291,7 +357,9 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
                 <CrmExtractionPanel
                   conversationId={conversationId}
                   workspaceId={conversation?.workspace_id}
-                  isGroup={isGroupConversation(conversation as Parameters<typeof isGroupConversation>[0])}
+                  isGroup={isGroupConversation(
+                    conversation as Parameters<typeof isGroupConversation>[0],
+                  )}
                   messages={messages as PanelMessage[] | undefined}
                 />
               )}
@@ -309,14 +377,21 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
                       priority: prefill.priority,
                       conversation_id: conversationId || "",
                     });
-                    window.open(`/dashboard/tasks/new?${params.toString()}`, "_blank");
+                    window.open(
+                      `/dashboard/tasks/new?${params.toString()}`,
+                      "_blank",
+                    );
                   }}
                   onCreateTicket={(prefill) => {
-                    const p = prefill?.priority as "low" | "medium" | "high" | "critical" | undefined;
+                    const p = prefill?.priority as
+                      "low" | "medium" | "high" | "critical" | undefined;
                     setTicketPrefill({
                       title: prefill?.title ?? "Pedido de suporte",
                       description: prefill?.description ?? "",
-                      priority: p && ["low","medium","high","critical"].includes(p) ? p : "medium",
+                      priority:
+                        p && ["low", "medium", "high", "critical"].includes(p)
+                          ? p
+                          : "medium",
                     });
                     setShowCreateTicket(true);
                   }}
@@ -325,19 +400,26 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
                       q: productName,
                       conversation_id: conversationId || "",
                     });
-                    window.open(`/dashboard/products?${params.toString()}`, "_blank");
+                    window.open(
+                      `/dashboard/products?${params.toString()}`,
+                      "_blank",
+                    );
                   }}
                 />
               )}
               {messages && messages.length > 0 ? (
                 <ConversationIntelligencePanel
                   messages={messages}
-                  leadData={lead ? {
-                    name: lead.name,
-                    email: lead.email || undefined,
-                    phone: lead.phone || undefined,
-                    status: lead.status,
-                  } : undefined}
+                  leadData={
+                    lead
+                      ? {
+                          name: lead.name,
+                          email: lead.email || undefined,
+                          phone: lead.phone || undefined,
+                          status: lead.status,
+                        }
+                      : undefined
+                  }
                   channel={conversation?.channel}
                   lastMessageAt={conversation?.last_message_at || undefined}
                   onInsertReply={onInsertReply}
@@ -398,9 +480,14 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
               {totalValue > 0 && (
                 <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
                   <p className="text-lg font-semibold text-primary">
-                    {new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(totalValue)}
+                    {new Intl.NumberFormat("pt-PT", {
+                      style: "currency",
+                      currency: "EUR",
+                    }).format(totalValue)}
                   </p>
-                  <p className="text-xs text-muted-foreground">Valor total · {leadOpportunities.length} oportunidade(s)</p>
+                  <p className="text-xs text-muted-foreground">
+                    Valor total · {leadOpportunities.length} oportunidade(s)
+                  </p>
                 </div>
               )}
 
@@ -411,7 +498,10 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
                     <Tag className="w-3 h-3" /> Etiquetas
                     {savingTags && <Loader2 className="w-3 h-3 animate-spin" />}
                   </span>
-                  <InlineHeaderTags tags={displayTags} onTagsChange={handleTagsChange} />
+                  <InlineHeaderTags
+                    tags={displayTags}
+                    onTagsChange={handleTagsChange}
+                  />
                 </div>
               )}
 
@@ -419,14 +509,28 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
               {conversation?.last_message_at && (
                 <div className="text-xs text-muted-foreground flex items-center gap-1.5">
                   <Calendar className="w-3 h-3" />
-                  Último contacto: {formatDistanceToNow(new Date(conversation.last_message_at), { addSuffix: true, locale: pt })}
+                  Último contacto:{" "}
+                  {formatDistanceToNow(new Date(conversation.last_message_at), {
+                    addSuffix: true,
+                    locale: pt,
+                  })}
                 </div>
               )}
 
               {/* Profile Link */}
               {(lead || contact) && (
-                <Link to={lead ? `/dashboard/leads/${lead.id}` : `/dashboard/contacts/${contact?.id}`}>
-                  <Button variant="outline" size="sm" className="w-full h-8 text-xs">
+                <Link
+                  to={
+                    lead
+                      ? `/dashboard/leads/${lead.id}`
+                      : `/dashboard/contacts/${contact?.id}`
+                  }
+                >
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full h-8 text-xs"
+                  >
                     <ExternalLink className="w-3 h-3 mr-1.5" />
                     Ver Perfil Completo
                   </Button>
@@ -436,8 +540,15 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
               {/* Activity Log */}
               {lead && (
                 <div className="pt-2">
-                  <h4 className="text-xs font-medium text-muted-foreground mb-2">Histórico</h4>
-                  <UnifiedActivityLog entityType="lead" entityId={lead.id} compact limit={5} />
+                  <h4 className="text-xs font-medium text-muted-foreground mb-2">
+                    Histórico
+                  </h4>
+                  <UnifiedActivityLog
+                    entityType="lead"
+                    entityId={lead.id}
+                    compact
+                    limit={5}
+                  />
                 </div>
               )}
             </div>
@@ -448,7 +559,9 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
         <TabsContent value="actions" className="flex-1 m-0 overflow-hidden">
           <ScrollArea className="h-full">
             <div className="p-3 space-y-2">
-              {conversation?.channel === "whatsapp" && <WascriptContactToolsGate phone={displayPhone} />}
+              {conversation?.channel === "whatsapp" && (
+                <WascriptContactToolsGate phone={displayPhone} />
+              )}
               <Button
                 variant="outline"
                 size="sm"
@@ -481,17 +594,24 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
                   >
                     <UserPlus className="w-4 h-4 mr-2" />
                     {conversation?.assigned_to
-                      ? `Atribuído: ${agents?.find(a => a.user_id === conversation.assigned_to)?.profile?.full_name || "..."}`
+                      ? `Atribuído: ${agents?.find((a) => a.user_id === conversation.assigned_to)?.profile?.full_name || "..."}`
                       : "Atribuir Utilizador"}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-56">
                   <DropdownMenuItem onClick={() => handleAssign(null)}>
-                    <span className="text-muted-foreground">Sem atribuição</span>
+                    <span className="text-muted-foreground">
+                      Sem atribuição
+                    </span>
                   </DropdownMenuItem>
                   {agents?.map((agent) => (
-                    <DropdownMenuItem key={agent.user_id} onClick={() => handleAssign(agent.user_id)}>
-                      {agent.profile?.full_name || agent.profile?.email || agent.user_id.slice(0, 8)}
+                    <DropdownMenuItem
+                      key={agent.user_id}
+                      onClick={() => handleAssign(agent.user_id)}
+                    >
+                      {agent.profile?.full_name ||
+                        agent.profile?.email ||
+                        agent.user_id.slice(0, 8)}
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>
@@ -505,12 +625,22 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
                 disabled={!conversationId}
                 onClick={async () => {
                   if (!conversationId || !currentWorkspace) return;
-                  const { supabase } = await import("@/integrations/supabase/client");
+                  const { supabase } =
+                    await import("@/integrations/supabase/client");
                   const { generateRequestId } = await import("@/lib/requestId");
                   const correlationId = generateRequestId();
-                  const { error } = await supabase.functions.invoke("kernel-run-actions", {
-                    body: { workspace_id: currentWorkspace.id, action_key: "CREATE_TASK", entity_kind: "conversation", entity_id: conversationId, correlation_id: correlationId },
-                  });
+                  const { error } = await supabase.functions.invoke(
+                    "kernel-run-actions",
+                    {
+                      body: {
+                        workspace_id: currentWorkspace.id,
+                        action_key: "CREATE_TASK",
+                        entity_kind: "conversation",
+                        entity_id: conversationId,
+                        correlation_id: correlationId,
+                      },
+                    },
+                  );
                   if (error) toast.error("Erro ao criar tarefa");
                   else toast.success("Tarefa criada via Kernel");
                 }}
@@ -525,12 +655,22 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
                 disabled={!conversationId}
                 onClick={async () => {
                   if (!conversationId || !currentWorkspace) return;
-                  const { supabase } = await import("@/integrations/supabase/client");
+                  const { supabase } =
+                    await import("@/integrations/supabase/client");
                   const { generateRequestId } = await import("@/lib/requestId");
                   const correlationId = generateRequestId();
-                  const { error } = await supabase.functions.invoke("kernel-run-actions", {
-                    body: { workspace_id: currentWorkspace.id, action_key: "RUN_AI_AGENT_JOB", entity_kind: "conversation", entity_id: conversationId, correlation_id: correlationId },
-                  });
+                  const { error } = await supabase.functions.invoke(
+                    "kernel-run-actions",
+                    {
+                      body: {
+                        workspace_id: currentWorkspace.id,
+                        action_key: "RUN_AI_AGENT_JOB",
+                        entity_kind: "conversation",
+                        entity_id: conversationId,
+                        correlation_id: correlationId,
+                      },
+                    },
+                  );
                   if (error) toast.error("Erro ao executar agente");
                   else toast.success("Agente AI executado via Kernel");
                 }}
@@ -563,7 +703,11 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
                     onClick={handleSaveNote}
                     disabled={!noteText.trim() || savingNote}
                   >
-                    {savingNote ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <Check className="w-3 h-3 mr-1" />}
+                    {savingNote ? (
+                      <Loader2 className="w-3 h-3 animate-spin mr-1" />
+                    ) : (
+                      <Check className="w-3 h-3 mr-1" />
+                    )}
                     Guardar Nota
                   </Button>
                 </div>
@@ -571,21 +715,36 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
 
               {/* Notas internas já guardadas */}
               <div className="pt-2 space-y-1.5">
-                <h4 className="text-xs font-medium text-muted-foreground">Notas internas</h4>
+                <h4 className="text-xs font-medium text-muted-foreground">
+                  Notas internas
+                </h4>
                 {notesQuery.isLoading ? (
                   <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                    <Loader2 className="w-3 h-3 animate-spin" /> A carregar notas...
+                    <Loader2 className="w-3 h-3 animate-spin" /> A carregar
+                    notas...
                   </p>
                 ) : notesQuery.isError ? (
-                  <p className="text-xs text-destructive">Não foi possível carregar as notas.</p>
+                  <p className="text-xs text-destructive">
+                    Não foi possível carregar as notas.
+                  </p>
                 ) : (notesQuery.data ?? []).length === 0 ? (
-                  <p className="text-xs text-muted-foreground">Ainda não há notas nesta conversa.</p>
+                  <p className="text-xs text-muted-foreground">
+                    Ainda não há notas nesta conversa.
+                  </p>
                 ) : (
                   notesQuery.data!.map((note) => (
-                    <div key={note.id} className="rounded-md border border-border bg-muted/30 p-2">
-                      <p className="text-xs whitespace-pre-wrap break-words">{note.content}</p>
+                    <div
+                      key={note.id}
+                      className="rounded-md border border-border bg-muted/30 p-2"
+                    >
+                      <p className="text-xs whitespace-pre-wrap break-words">
+                        {note.content}
+                      </p>
                       <p className="mt-1 text-[10px] text-muted-foreground">
-                        {formatDistanceToNow(new Date(note.created_at), { addSuffix: true, locale: pt })}
+                        {formatDistanceToNow(new Date(note.created_at), {
+                          addSuffix: true,
+                          locale: pt,
+                        })}
                       </p>
                     </div>
                   ))

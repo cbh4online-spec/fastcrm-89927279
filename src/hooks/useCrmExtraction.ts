@@ -125,17 +125,15 @@ export function useSaveCrmExtractionSettings(
   return useMutation({
     mutationFn: async (patch: Partial<CrmExtractionSettings>) => {
       const { data: u } = await supabase.auth.getUser();
-      const { error } = await db
-        .from("crm_extraction_settings")
-        .upsert(
-          {
-            workspace_id: workspaceId,
-            ...patch,
-            updated_by: u.user?.id ?? null,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "workspace_id" },
-        );
+      const { error } = await db.from("crm_extraction_settings").upsert(
+        {
+          workspace_id: workspaceId,
+          ...patch,
+          updated_by: u.user?.id ?? null,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "workspace_id" },
+      );
       if (error)
         throw new Error(
           "Só gestores e administradores podem alterar estas definições.",
