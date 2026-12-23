@@ -1819,14 +1819,14 @@ function nextQueueSlot(input) {
   const taken = input.taken.map((iso) => new Date(iso).getTime()).filter((ms) => !Number.isNaN(ms)).sort((a, b) => a - b);
   const perDay = /* @__PURE__ */ new Map();
   for (const ms of taken) {
-    const day = queueLisbonDay(new Date(ms));
-    perDay.set(day, (perDay.get(day) ?? 0) + 1);
+    const day2 = queueLisbonDay(new Date(ms));
+    perDay.set(day2, (perDay.get(day2) ?? 0) + 1);
   }
   let candidate = clampToSendingHours(new Date(startMs)).getTime();
   for (let i = 0; i < taken.length + QUEUE_MAX_AHEAD_DAYS + 5; i++) {
-    const day = queueLisbonDay(new Date(candidate));
-    if ((perDay.get(day) ?? 0) >= dailyLimit) {
-      candidate = lisbonHourToUtc(nextDay(day), QUEUE_FIRST_HOUR).getTime();
+    const day2 = queueLisbonDay(new Date(candidate));
+    if ((perDay.get(day2) ?? 0) >= dailyLimit) {
+      candidate = lisbonHourToUtc(nextDay(day2), QUEUE_FIRST_HOUR).getTime();
       continue;
     }
     const clash = taken.find((ms) => Math.abs(ms - candidate) < gapMs);
@@ -2668,13 +2668,543 @@ var archive_leads_default = defineTool31({
   }
 });
 
+// src/lib/mcp/tools/list-email-campaigns.ts
+import { defineTool as defineTool32 } from "npm:@lovable.dev/mcp-js@0.25.1";
+import { z as z34 } from "npm:zod@^3.25.76";
+
+// src/lib/mcp/emailTracking.ts
+var TRACKING_FILTERS = [
+  "todos",
+  "entregue",
+  "abriu",
+  "clicou",
+  "abriu_sem_resposta",
+  "clicou_sem_resposta",
+  "nao_abriu",
+  "respondeu",
+  "bounce",
+  "queixa",
+  "cancelou"
+];
+var minIso = (a, b) => !a ? b : !b ? a : a < b ? a : b;
+var maxIso = (a, b) => !a ? b : !b ? a : a > b ? a : b;
+function buildTracking(recipients, events) {
+  const byRecipient = /* @__PURE__ */ new Map();
+  for (const e of events) {
+    if (!e.recipient_id) continue;
+    const list2 = byRecipient.get(e.recipient_id) ?? [];
+    list2.push(e);
+    byRecipient.set(e.recipient_id, list2);
+  }
+  return recipients.map((r) => {
+    const evs = (byRecipient.get(r.id) ?? []).slice().sort((a, b) => a.occurred_at.localeCompare(b.occurred_at));
+    let firstOpen = null;
+    let lastOpen = null;
+    let openCount = 0;
+    let clickCount = 0;
+    let firstClick = null;
+    let lastClickUrl = null;
+    const urls = [];
+    let delivered = r.delivered_at;
+    let complained = null;
+    let unsubscribed = null;
+    let bounced = r.bounced_at;
+    for (const e of evs) {
+      switch (e.event_type) {
+        case "opened":
+          openCount++;
+          firstOpen = minIso(firstOpen, e.occurred_at);
+          lastOpen = maxIso(lastOpen, e.occurred_at);
+          break;
+        case "clicked":
+          clickCount++;
+          firstClick = minIso(firstClick, e.occurred_at);
+          if (e.link_url) {
+            lastClickUrl = e.link_url;
+            if (!urls.includes(e.link_url)) urls.push(e.link_url);
+          }
+          break;
+        case "delivered":
+          delivered = minIso(delivered, e.occurred_at);
+          break;
+        case "complained":
+          complained = minIso(complained, e.occurred_at);
+          break;
+        case "unsubscribed":
+          unsubscribed = minIso(unsubscribed, e.occurred_at);
+          break;
+        case "bounced":
+          bounced = minIso(bounced, e.occurred_at);
+          break;
+      }
+    }
+    if (!openCount && r.opened_at) {
+      openCount = 1;
+      firstOpen = r.opened_at;
+      lastOpen = r.opened_at;
+    } else if (r.opened_at) {
+      lastOpen = maxIso(lastOpen, r.opened_at);
+    }
+    if (!clickCount && r.clicked_at) {
+      clickCount = 1;
+      firstClick = r.clicked_at;
+    }
+    if (!firstOpen && firstClick) firstOpen = firstClick;
+    if (r.status === "complained")
+      complained = complained ?? r.clicked_at ?? r.opened_at ?? r.delivered_at ?? r.sent_at;
+    if (r.status === "unsubscribed") unsubscribed = unsubscribed ?? r.sent_at;
+    return {
+      recipient_id: r.id,
+      lead_id: r.lead_id,
+      contact_id: r.contact_id,
+      nome: r.name,
+      email: r.email,
+      telefone: null,
+      estado: r.status,
+      sent_at: r.sent_at,
+      delivered_at: delivered,
+      first_opened_at: firstOpen,
+      last_opened_at: lastOpen,
+      open_count: openCount,
+      click_count: clickCount,
+      clicked_urls: urls,
+      last_clicked_url: lastClickUrl,
+      bounced_at: bounced,
+      bounce_type: r.bounce_type,
+      complained_at: complained,
+      unsubscribed_at: unsubscribed,
+      replied_at: null,
+      replied_channel: null
+    };
+  });
+}
+function matchesFilter(t, f) {
+  const opened = !!t.first_opened_at;
+  const clicked = t.click_count > 0;
+  switch (f) {
+    case "todos":
+      return true;
+    case "entregue":
+      return !!t.delivered_at;
+    case "abriu":
+      return opened;
+    case "clicou":
+      return clicked;
+    case "abriu_sem_resposta":
+      return opened && !t.replied_at;
+    case "clicou_sem_resposta":
+      return clicked && !t.replied_at;
+    case "nao_abriu":
+      return !opened && !t.bounced_at;
+    case "respondeu":
+      return !!t.replied_at;
+    case "bounce":
+      return !!t.bounced_at;
+    case "queixa":
+      return !!t.complained_at;
+    case "cancelou":
+      return !!t.unsubscribed_at;
+  }
+}
+function summarize(rows) {
+  return {
+    destinatarios: rows.length,
+    entregues: rows.filter((r) => matchesFilter(r, "entregue")).length,
+    abriram: rows.filter((r) => matchesFilter(r, "abriu")).length,
+    clicaram: rows.filter((r) => matchesFilter(r, "clicou")).length,
+    responderam: rows.filter((r) => matchesFilter(r, "respondeu")).length,
+    abriram_sem_resposta: rows.filter(
+      (r) => matchesFilter(r, "abriu_sem_resposta")
+    ).length,
+    bounces: rows.filter((r) => matchesFilter(r, "bounce")).length,
+    queixas: rows.filter((r) => matchesFilter(r, "queixa")).length,
+    cancelamentos: rows.filter((r) => matchesFilter(r, "cancelou")).length
+  };
+}
+function sortByActivity(rows) {
+  const key = (r) => maxIso(r.last_opened_at, r.replied_at) ?? "";
+  return rows.slice().sort((a, b) => {
+    const ka = key(a);
+    const kb = key(b);
+    if (ka !== kb) return ka < kb ? 1 : -1;
+    return a.email.localeCompare(b.email) || a.recipient_id.localeCompare(b.recipient_id);
+  });
+}
+function phoneTail(phone) {
+  const d = (phone ?? "").replace(/\D/g, "");
+  return d.length >= 9 ? d.slice(-9) : null;
+}
+function lisbonOffsetMinutes(at) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Lisbon",
+    hour12: false,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  }).formatToParts(at);
+  const get = (t) => Number(parts.find((p) => p.type === t)?.value);
+  const asUtc = Date.UTC(
+    get("year"),
+    get("month") - 1,
+    get("day"),
+    get("hour") % 24,
+    get("minute"),
+    get("second")
+  );
+  return Math.round((asUtc - at.getTime()) / 6e4);
+}
+function lisbonDayStartIso(day2) {
+  const guess = /* @__PURE__ */ new Date(`${day2}T00:00:00Z`);
+  return new Date(
+    guess.getTime() - lisbonOffsetMinutes(guess) * 6e4
+  ).toISOString();
+}
+function lisbonDayEndExclusiveIso(day2) {
+  const next = /* @__PURE__ */ new Date(`${day2}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return lisbonDayStartIso(next.toISOString().slice(0, 10));
+}
+function chunk(items, size) {
+  const out = [];
+  for (let i = 0; i < items.length; i += size)
+    out.push(items.slice(i, i + size));
+  return out;
+}
+
+// src/lib/mcp/tools/list-email-campaigns.ts
+var day = z34.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data no formato AAAA-MM-DD.");
+var list_email_campaigns_default = defineTool32({
+  name: "list_email_campaigns",
+  title: "Listar campanhas de email",
+  description: "Lista as campanhas de email do m\xF3dulo Marketing (enviadas pelo Resend), das mais recentes para as mais antigas, com totais por destinat\xE1rio \xFAnico: entregues, abriram, clicaram, bounces, queixas e cancelamentos. Inclui tamb\xE9m os contadores do painel (que somam eventos repetidos). S\xF3 de leitura. Para o detalhe por destinat\xE1rio use get_email_campaign_tracking.",
+  inputSchema: {
+    workspace_id: z34.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    sent_from: day.optional().describe(
+      "S\xF3 campanhas enviadas a partir deste dia (AAAA-MM-DD, hora de Lisboa)."
+    ),
+    sent_to: day.optional().describe(
+      "S\xF3 campanhas enviadas at\xE9 este dia, inclusive (AAAA-MM-DD, hora de Lisboa)."
+    ),
+    status: z34.enum(["draft", "scheduled", "sending", "sent", "paused", "cancelled"]).optional().describe("Estado da campanha."),
+    limit: z34.number().int().min(1).max(100).default(25).describe("Resultados por p\xE1gina (m\xE1ximo 100)."),
+    offset: z34.number().int().min(0).max(1e5).default(0).describe("Quantas campanhas saltar (pagina\xE7\xE3o).")
+  },
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  handler: async ({ workspace_id, sent_from, sent_to, status, limit = 25, offset = 0 }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    if (sent_from && sent_to && sent_from > sent_to)
+      return errorResult("sent_from n\xE3o pode ser posterior a sent_to.");
+    const t0 = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWs = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))
+        return errorResult("Sem acesso a este workspace.");
+      auditWs = workspace_id;
+      let q = supabase.from("marketing_campaigns").select(
+        "id, name, subject, status, reply_to, segment_id, scheduled_at, started_at, completed_at, total_recipients, sent_count, delivered_count, opened_count, clicked_count, bounced_count, complained_count, unsubscribed_count, created_at",
+        { count: "exact" }
+      ).eq("workspace_id", workspace_id).order("started_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).order("id", { ascending: true }).range(offset, offset + limit - 1);
+      if (status) q = q.eq("status", status);
+      if (sent_from) q = q.gte("started_at", lisbonDayStartIso(sent_from));
+      if (sent_to) q = q.lt("started_at", lisbonDayEndExclusiveIso(sent_to));
+      const { data, error, count } = await q;
+      if (error) return errorResult("N\xE3o foi poss\xEDvel ler as campanhas.");
+      const campaigns = data ?? [];
+      const segIds = [
+        ...new Set(
+          campaigns.map((c) => c.segment_id).filter((id) => !!id)
+        )
+      ];
+      const segNames = /* @__PURE__ */ new Map();
+      if (segIds.length) {
+        const { data: segs } = await supabase.from("marketing_segments").select("id, name").eq("workspace_id", workspace_id).in("id", segIds);
+        for (const s of segs ?? []) segNames.set(s.id, s.name);
+      }
+      const recipientsByCampaign = /* @__PURE__ */ new Map();
+      for (const ids of chunk(
+        campaigns.map((c) => c.id),
+        20
+      )) {
+        for (let from = 0; from < 5e4; from += 1e3) {
+          const { data: recs, error: rErr } = await supabase.from("marketing_recipients").select(
+            "id, campaign_id, lead_id, contact_id, email, name, status, sent_at, delivered_at, opened_at, clicked_at, bounced_at, bounce_type"
+          ).eq("workspace_id", workspace_id).in("campaign_id", ids).order("id", { ascending: true }).range(from, from + 999);
+          if (rErr)
+            return errorResult(
+              "N\xE3o foi poss\xEDvel ler os destinat\xE1rios das campanhas."
+            );
+          for (const r of recs ?? []) {
+            const list2 = recipientsByCampaign.get(r.campaign_id) ?? [];
+            list2.push(r);
+            recipientsByCampaign.set(r.campaign_id, list2);
+          }
+          if ((recs ?? []).length < 1e3) break;
+        }
+      }
+      const items = campaigns.map((c) => {
+        const totals = summarize(
+          buildTracking(recipientsByCampaign.get(c.id) ?? [], [])
+        );
+        return {
+          id: c.id,
+          nome: c.name,
+          assunto: c.subject,
+          estado: c.status,
+          segmento: c.segment_id ? { id: c.segment_id, nome: segNames.get(c.segment_id) ?? null } : null,
+          responder_para: c.reply_to ?? null,
+          scheduled_at: c.scheduled_at ?? null,
+          sent_at: c.started_at ?? null,
+          completed_at: c.completed_at ?? null,
+          totais: {
+            destinatarios: totals.destinatarios,
+            entregues: totals.entregues,
+            abriram: totals.abriram,
+            clicaram: totals.clicaram,
+            bounces: totals.bounces,
+            queixas: totals.queixas,
+            cancelamentos: totals.cancelamentos
+          },
+          contadores_painel: {
+            total_recipients: c.total_recipients ?? 0,
+            sent: c.sent_count ?? 0,
+            delivered: c.delivered_count ?? 0,
+            opened: c.opened_count ?? 0,
+            clicked: c.clicked_count ?? 0,
+            bounced: c.bounced_count ?? 0,
+            complained: c.complained_count ?? 0,
+            unsubscribed: c.unsubscribed_count ?? 0
+          }
+        };
+      });
+      ok = true;
+      const total = count ?? items.length;
+      const next = offset + items.length < total ? offset + items.length : null;
+      return jsonResult({
+        total,
+        offset,
+        count: items.length,
+        next_offset: next,
+        campaigns: items
+      });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel ler as campanhas.");
+    } finally {
+      await auditCall(supabase, ctx, "list_email_campaigns", auditWs, t0, ok);
+    }
+  }
+});
+
+// src/lib/mcp/tools/get-email-campaign-tracking.ts
+import { defineTool as defineTool33 } from "npm:@lovable.dev/mcp-js@0.25.1";
+import { z as z35 } from "npm:zod@^3.25.76";
+var MAX_ROWS = 2e4;
+var get_email_campaign_tracking_default = defineTool33({
+  name: "get_email_campaign_tracking",
+  title: "Tracking de uma campanha de email",
+  description: "Mostra, por destinat\xE1rio, o tracking de uma campanha de email do m\xF3dulo Marketing (Resend): entrega, aberturas (primeira, \xFAltima, n\xFAmero), cliques com URL, bounces, queixas, cancelamentos e se a pessoa respondeu. Uma resposta \xE9 uma mensagem recebida no CRM (email ou WhatsApp) depois do envio; respostas que n\xE3o entram no CRM n\xE3o aparecem. Filtros: todos, entregue, abriu, clicou, abriu_sem_resposta, clicou_sem_resposta, nao_abriu, respondeu, bounce, queixa, cancelou. Inclui o resumo da campanha inteira. S\xF3 de leitura.",
+  inputSchema: {
+    workspace_id: z35.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    campaign_id: z35.string().uuid().describe("ID da campanha (ver list_email_campaigns)."),
+    filtro: z35.enum(TRACKING_FILTERS).default("todos").describe("Que destinat\xE1rios devolver."),
+    incluir_respostas: z35.boolean().default(true).describe(
+      "Verificar respostas recebidas no CRM (email e WhatsApp) depois do envio."
+    ),
+    limit: z35.number().int().min(1).max(200).default(50).describe("Resultados por p\xE1gina (m\xE1ximo 200)."),
+    offset: z35.number().int().min(0).max(1e5).default(0).describe("Quantos destinat\xE1rios saltar (pagina\xE7\xE3o).")
+  },
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  handler: async ({
+    workspace_id,
+    campaign_id,
+    filtro = "todos",
+    incluir_respostas = true,
+    limit = 50,
+    offset = 0
+  }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const t0 = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWs = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))
+        return errorResult("Sem acesso a este workspace.");
+      auditWs = workspace_id;
+      const { data: campaign, error: cErr } = await supabase.from("marketing_campaigns").select("id, name, subject, status, started_at, completed_at").eq("workspace_id", workspace_id).eq("id", campaign_id).maybeSingle();
+      if (cErr) return errorResult("N\xE3o foi poss\xEDvel ler a campanha.");
+      if (!campaign)
+        return errorResult("Campanha n\xE3o encontrada neste workspace.");
+      const recipients = [];
+      for (let from = 0; from < MAX_ROWS; from += 1e3) {
+        const { data, error } = await supabase.from("marketing_recipients").select(
+          "id, lead_id, contact_id, email, name, status, sent_at, delivered_at, opened_at, clicked_at, bounced_at, bounce_type"
+        ).eq("workspace_id", workspace_id).eq("campaign_id", campaign_id).order("id", { ascending: true }).range(from, from + 999);
+        if (error) return errorResult("N\xE3o foi poss\xEDvel ler os destinat\xE1rios.");
+        recipients.push(...data ?? []);
+        if ((data ?? []).length < 1e3) break;
+      }
+      const events = [];
+      for (let from = 0; from < MAX_ROWS * 5; from += 1e3) {
+        const { data, error } = await supabase.from("marketing_events").select("id, recipient_id, event_type, link_url, occurred_at").eq("workspace_id", workspace_id).eq("campaign_id", campaign_id).order("id", { ascending: true }).range(from, from + 999);
+        if (error)
+          return errorResult("N\xE3o foi poss\xEDvel ler os eventos da campanha.");
+        events.push(...data ?? []);
+        if ((data ?? []).length < 1e3) break;
+      }
+      const rows = buildTracking(recipients, events);
+      const leadIds = [
+        ...new Set(
+          rows.map((r) => r.lead_id).filter((id) => !!id)
+        )
+      ];
+      const contactIds = [
+        ...new Set(
+          rows.map((r) => r.contact_id).filter((id) => !!id)
+        )
+      ];
+      const leads = /* @__PURE__ */ new Map();
+      const contacts = /* @__PURE__ */ new Map();
+      for (const ids of chunk(leadIds, 150)) {
+        const { data } = await supabase.from("leads").select("id, name, phone").eq("workspace_id", workspace_id).in("id", ids);
+        for (const l of data ?? [])
+          leads.set(l.id, { name: l.name ?? null, phone: l.phone ?? null });
+      }
+      for (const ids of chunk(contactIds, 150)) {
+        const { data } = await supabase.from("contacts").select("id, name, phone").eq("workspace_id", workspace_id).in("id", ids);
+        for (const c of data ?? [])
+          contacts.set(c.id, { name: c.name ?? null, phone: c.phone ?? null });
+      }
+      for (const r of rows) {
+        const l = r.lead_id ? leads.get(r.lead_id) : void 0;
+        const c = r.contact_id ? contacts.get(r.contact_id) : void 0;
+        r.nome = r.nome ?? l?.name ?? c?.name ?? null;
+        r.telefone = l?.phone ?? c?.phone ?? null;
+      }
+      let respostasVerificadas = false;
+      if (incluir_respostas && rows.length) {
+        const since = rows.reduce(
+          (m, r) => r.sent_at && (!m || r.sent_at < m) ? r.sent_at : m,
+          null
+        ) ?? campaign.started_at ?? null;
+        const convLead = /* @__PURE__ */ new Map();
+        const convTail = /* @__PURE__ */ new Map();
+        const convChannel = /* @__PURE__ */ new Map();
+        for (const ids of chunk(leadIds, 150)) {
+          const { data } = await supabase.from("conversations").select("id, lead_id, channel").eq("workspace_id", workspace_id).in("lead_id", ids);
+          for (const cv of data ?? []) {
+            if (cv.lead_id) convLead.set(cv.id, cv.lead_id);
+            convChannel.set(cv.id, cv.channel);
+          }
+        }
+        const tails = [
+          ...new Set(
+            rows.map((r) => phoneTail(r.telefone)).filter((t) => !!t)
+          )
+        ];
+        for (const group of chunk(tails, 40)) {
+          const { data } = await supabase.from("conversations").select("id, channel, external_thread_id").eq("workspace_id", workspace_id).eq("channel", "whatsapp").or(group.map((t) => `external_thread_id.ilike.%${t}%`).join(","));
+          for (const cv of data ?? []) {
+            const tail = group.find(
+              (t) => (cv.external_thread_id ?? "").includes(t)
+            );
+            if (tail) convTail.set(cv.id, tail);
+            convChannel.set(cv.id, cv.channel);
+          }
+        }
+        const convIds = [...convChannel.keys()];
+        const inbound = [];
+        for (const ids of chunk(convIds, 150)) {
+          let q = supabase.from("messages").select("conversation_id, sent_at").eq("workspace_id", workspace_id).eq("direction", "inbound").in("conversation_id", ids).order("sent_at", { ascending: true }).limit(5e3);
+          if (since) q = q.gte("sent_at", since);
+          const { data } = await q;
+          inbound.push(
+            ...data ?? []
+          );
+        }
+        for (const r of rows) {
+          const tail = phoneTail(r.telefone);
+          const after = r.sent_at ?? since;
+          let best = null;
+          for (const m of inbound) {
+            const matchesLead = r.lead_id && convLead.get(m.conversation_id) === r.lead_id;
+            const matchesPhone = tail && convTail.get(m.conversation_id) === tail;
+            if (!matchesLead && !matchesPhone) continue;
+            if (after && m.sent_at < after) continue;
+            if (!best || m.sent_at < best.at)
+              best = {
+                at: m.sent_at,
+                channel: convChannel.get(m.conversation_id) ?? "desconhecido"
+              };
+          }
+          if (best) {
+            r.replied_at = best.at;
+            r.replied_channel = best.channel;
+          }
+        }
+        respostasVerificadas = true;
+      }
+      const filtered = sortByActivity(
+        rows.filter((r) => matchesFilter(r, filtro))
+      );
+      const page = filtered.slice(offset, offset + limit);
+      const next = offset + page.length < filtered.length ? offset + page.length : null;
+      ok = true;
+      return jsonResult({
+        campaign: {
+          id: campaign.id,
+          nome: campaign.name,
+          assunto: campaign.subject,
+          estado: campaign.status,
+          sent_at: campaign.started_at ?? null,
+          completed_at: campaign.completed_at ?? null
+        },
+        resumo: summarize(rows),
+        filtro_aplicado: filtro,
+        respostas_verificadas: respostasVerificadas,
+        nota_respostas: "Resposta = mensagem recebida no CRM (email ou WhatsApp) depois do envio. Respostas que n\xE3o entram no CRM n\xE3o s\xE3o contadas.",
+        total: filtered.length,
+        offset,
+        count: page.length,
+        next_offset: next,
+        recipients: page
+      });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel ler o tracking da campanha.");
+    } finally {
+      await auditCall(
+        supabase,
+        ctx,
+        "get_email_campaign_tracking",
+        auditWs,
+        t0,
+        ok
+      );
+    }
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "eumnfkccyvlyoyjchiwe";
 var mcp_default = defineMcp({
   name: "fastcrm-mcp",
   title: "FastCRM",
-  version: "0.9.0",
-  instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. O conector nunca envia WhatsApp diretamente: pode p\xF4r mensagens de texto em fila (`queue_whatsapp_message`) para uma lead, um contacto ou um grupo, e como resposta a uma mensagem concreta (`reply_to_message_id`), s\xF3 depois de o utilizador aprovar o texto e o destinat\xE1rio, e \xE9 o FastCRM aberto na sess\xE3o do utilizador que as envia, entre as 8h00 e as 22h00 de Lisboa, com intervalo entre mensagens e m\xE1ximo di\xE1rio; pode ver e cancelar a fila e listar as conversas \xE0 espera de resposta (`list_whatsapp_awaiting_reply`). Pode ver a agenda e marcar reuni\xF5es ou demonstra\xE7\xF5es (`create_appointment`), registar o resultado de um contacto com uma lead e arquivar leads (nunca apagar), sempre depois de o utilizador aprovar. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado. Pode consultar sequ\xEAncias de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequ\xEAncias; nenhuma destas a\xE7\xF5es envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens (cada mensagem traz o `message_id` a usar numa resposta). Pode configurar o envio autom\xE1tico de WhatsApp das sequ\xEAncias de tarefas (texto e modo de cada passo, limite di\xE1rio e intervalo entre mensagens) e registar oposi\xE7\xF5es a WhatsApp; os envios autom\xE1ticos saem s\xF3 pelo FastCRM aberto na sess\xE3o de um membro, nunca por esta via, e param sozinhos quando a pessoa responde ou se op\xF5e.",
+  version: "0.10.0",
+  instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. O conector nunca envia WhatsApp diretamente: pode p\xF4r mensagens de texto em fila (`queue_whatsapp_message`) para uma lead, um contacto ou um grupo, e como resposta a uma mensagem concreta (`reply_to_message_id`), s\xF3 depois de o utilizador aprovar o texto e o destinat\xE1rio, e \xE9 o FastCRM aberto na sess\xE3o do utilizador que as envia, entre as 8h00 e as 22h00 de Lisboa, com intervalo entre mensagens e m\xE1ximo di\xE1rio; pode ver e cancelar a fila e listar as conversas \xE0 espera de resposta (`list_whatsapp_awaiting_reply`). Pode ver a agenda e marcar reuni\xF5es ou demonstra\xE7\xF5es (`create_appointment`), registar o resultado de um contacto com uma lead e arquivar leads (nunca apagar), sempre depois de o utilizador aprovar. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado. Pode consultar sequ\xEAncias de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequ\xEAncias; nenhuma destas a\xE7\xF5es envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens (cada mensagem traz o `message_id` a usar numa resposta). Pode configurar o envio autom\xE1tico de WhatsApp das sequ\xEAncias de tarefas (texto e modo de cada passo, limite di\xE1rio e intervalo entre mensagens) e registar oposi\xE7\xF5es a WhatsApp; os envios autom\xE1ticos saem s\xF3 pelo FastCRM aberto na sess\xE3o de um membro, nunca por esta via, e param sozinhos quando a pessoa responde ou se op\xF5e. Pode listar as campanhas de email do Marketing e ler o tracking por destinat\xE1rio (aberturas, cliques, bounces, cancelamentos e respostas), s\xF3 em leitura.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -2710,7 +3240,9 @@ var mcp_default = defineMcp({
     list_calendar_events_default,
     create_appointment_default,
     record_lead_outcome_default,
-    archive_leads_default
+    archive_leads_default,
+    list_email_campaigns_default,
+    get_email_campaign_tracking_default
   ]
 });
 
