@@ -370,10 +370,11 @@ export default function StorePage() {
   const templateDef = getTemplate(templateConfig.template);
   const isFurniture = templateDef.sections.length > 0;
   const isPreview = storefrontTemplate.isPreview;
-  const { layout: furnitureLayout } = useFurnitureLayout(
-    templateConfig,
-    isFurniture ? wsId : undefined,
-  );
+  const { layout: furnitureLayout, isLoading: roomsLoading } =
+    useFurnitureLayout(templateConfig, isFurniture ? wsId : undefined);
+  const showRoomsNav =
+    isFurniture &&
+    templateConfig.sections.some((s) => s.id === "rooms_nav" && s.visible);
 
   // Categoria que não existe ou deixou de estar visível: volta à página inicial da loja.
   if (categoryPending && (categorySlugs || storeNotFound)) {
@@ -487,19 +488,22 @@ export default function StorePage() {
             />
             <StoreCartDrawer workspaceSlug={wsSlug} />
 
-            {isFurniture &&
-              furnitureLayout &&
-              templateConfig.sections.some(
-                (s) => s.id === "rooms_nav" && s.visible,
-              ) && (
-                <FurnitureRoomNav
-                  rooms={furnitureLayout.rooms}
-                  selectedCategoryId={filters.categoryId}
-                  label={
-                    templateDef.wording === "rooms" ? "Divisões" : "Categorias"
-                  }
-                />
-              )}
+            {showRoomsNav && furnitureLayout && (
+              <FurnitureRoomNav
+                rooms={furnitureLayout.rooms}
+                selectedCategoryId={filters.categoryId}
+                label={
+                  templateDef.wording === "rooms" ? "Divisões" : "Categorias"
+                }
+              />
+            )}
+            {/* Guarda a altura da faixa: chega depois dos produtos e empurrava a página para baixo. */}
+            {showRoomsNav && !furnitureLayout && roomsLoading && (
+              <div
+                aria-hidden="true"
+                className="h-[47px] border-b bg-background"
+              />
+            )}
 
             {/* Com slides, nenhum título da página inicial diz o que é a loja: fica para leitores de ecrã e Google. */}
             {showHero && isFurniture && templateConfig.slides.length > 0 && (
