@@ -497,6 +497,7 @@ import { Route as CrmDashboardHrSchedulesIndexRouteImport } from './routes/_crm/
 import { Route as CrmDashboardHrSettingsIndexRouteImport } from './routes/_crm/dashboard/hr/settings/index'
 import { Route as CrmDashboardHrTimeTrackingIndexRouteImport } from './routes/_crm/dashboard/hr/time-tracking/index'
 import { Route as CrmDashboardImportsSaftIndexRouteImport } from './routes/_crm/dashboard/imports/saft/index'
+import { Route as CrmDashboardInboxEmailsValidarIndexRouteImport } from './routes/_crm/dashboard/inbox/emails-validar/index'
 import { Route as CrmDashboardInboxOpsIndexRouteImport } from './routes/_crm/dashboard/inbox/ops/index'
 import { Route as CrmDashboardInboxSnippetsIndexRouteImport } from './routes/_crm/dashboard/inbox/snippets/index'
 import { Route as CrmDashboardInstagramLooterTabIndexRouteImport } from './routes/_crm/dashboard/instagram-looter/$tab/index'
@@ -3477,6 +3478,12 @@ const CrmDashboardImportsSaftIndexRoute =
     path: '/dashboard/imports/saft/',
     getParentRoute: () => CrmRouteRoute,
   } as any)
+const CrmDashboardInboxEmailsValidarIndexRoute =
+  CrmDashboardInboxEmailsValidarIndexRouteImport.update({
+    id: '/dashboard/inbox/emails-validar/',
+    path: '/dashboard/inbox/emails-validar/',
+    getParentRoute: () => CrmRouteRoute,
+  } as any)
 const CrmDashboardInboxOpsIndexRoute =
   CrmDashboardInboxOpsIndexRouteImport.update({
     id: '/dashboard/inbox/ops/',
@@ -5320,6 +5327,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/hr/settings/': typeof CrmDashboardHrSettingsIndexRoute
   '/dashboard/hr/time-tracking/': typeof CrmDashboardHrTimeTrackingIndexRoute
   '/dashboard/imports/saft/': typeof CrmDashboardImportsSaftIndexRoute
+  '/dashboard/inbox/emails-validar/': typeof CrmDashboardInboxEmailsValidarIndexRoute
   '/dashboard/inbox/ops/': typeof CrmDashboardInboxOpsIndexRoute
   '/dashboard/inbox/snippets/': typeof CrmDashboardInboxSnippetsIndexRoute
   '/dashboard/instagram-looter/$tab/': typeof CrmDashboardInstagramLooterTabIndexRoute
@@ -6028,6 +6036,7 @@ export interface FileRoutesByTo {
   '/dashboard/hr/settings': typeof CrmDashboardHrSettingsIndexRoute
   '/dashboard/hr/time-tracking': typeof CrmDashboardHrTimeTrackingIndexRoute
   '/dashboard/imports/saft': typeof CrmDashboardImportsSaftIndexRoute
+  '/dashboard/inbox/emails-validar': typeof CrmDashboardInboxEmailsValidarIndexRoute
   '/dashboard/inbox/ops': typeof CrmDashboardInboxOpsIndexRoute
   '/dashboard/inbox/snippets': typeof CrmDashboardInboxSnippetsIndexRoute
   '/dashboard/instagram-looter/$tab': typeof CrmDashboardInstagramLooterTabIndexRoute
@@ -6745,6 +6754,7 @@ export interface FileRoutesById {
   '/_crm/dashboard/hr/settings/': typeof CrmDashboardHrSettingsIndexRoute
   '/_crm/dashboard/hr/time-tracking/': typeof CrmDashboardHrTimeTrackingIndexRoute
   '/_crm/dashboard/imports/saft/': typeof CrmDashboardImportsSaftIndexRoute
+  '/_crm/dashboard/inbox/emails-validar/': typeof CrmDashboardInboxEmailsValidarIndexRoute
   '/_crm/dashboard/inbox/ops/': typeof CrmDashboardInboxOpsIndexRoute
   '/_crm/dashboard/inbox/snippets/': typeof CrmDashboardInboxSnippetsIndexRoute
   '/_crm/dashboard/instagram-looter/$tab/': typeof CrmDashboardInstagramLooterTabIndexRoute
@@ -7459,6 +7469,7 @@ export interface FileRouteTypes {
     | '/dashboard/hr/settings/'
     | '/dashboard/hr/time-tracking/'
     | '/dashboard/imports/saft/'
+    | '/dashboard/inbox/emails-validar/'
     | '/dashboard/inbox/ops/'
     | '/dashboard/inbox/snippets/'
     | '/dashboard/instagram-looter/$tab/'
@@ -8167,6 +8178,7 @@ export interface FileRouteTypes {
     | '/dashboard/hr/settings'
     | '/dashboard/hr/time-tracking'
     | '/dashboard/imports/saft'
+    | '/dashboard/inbox/emails-validar'
     | '/dashboard/inbox/ops'
     | '/dashboard/inbox/snippets'
     | '/dashboard/instagram-looter/$tab'
@@ -8883,6 +8895,7 @@ export interface FileRouteTypes {
     | '/_crm/dashboard/hr/settings/'
     | '/_crm/dashboard/hr/time-tracking/'
     | '/_crm/dashboard/imports/saft/'
+    | '/_crm/dashboard/inbox/emails-validar/'
     | '/_crm/dashboard/inbox/ops/'
     | '/_crm/dashboard/inbox/snippets/'
     | '/_crm/dashboard/instagram-looter/$tab/'
@@ -12603,6 +12616,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CrmDashboardImportsSaftIndexRouteImport
       parentRoute: typeof CrmRouteRoute
     }
+    '/_crm/dashboard/inbox/emails-validar/': {
+      id: '/_crm/dashboard/inbox/emails-validar/'
+      path: '/dashboard/inbox/emails-validar'
+      fullPath: '/dashboard/inbox/emails-validar/'
+      preLoaderRoute: typeof CrmDashboardInboxEmailsValidarIndexRouteImport
+      parentRoute: typeof CrmRouteRoute
+    }
     '/_crm/dashboard/inbox/ops/': {
       id: '/_crm/dashboard/inbox/ops/'
       path: '/dashboard/inbox/ops'
@@ -14539,6 +14559,7 @@ interface CrmRouteRouteChildren {
   CrmDashboardHrSettingsIndexRoute: typeof CrmDashboardHrSettingsIndexRoute
   CrmDashboardHrTimeTrackingIndexRoute: typeof CrmDashboardHrTimeTrackingIndexRoute
   CrmDashboardImportsSaftIndexRoute: typeof CrmDashboardImportsSaftIndexRoute
+  CrmDashboardInboxEmailsValidarIndexRoute: typeof CrmDashboardInboxEmailsValidarIndexRoute
   CrmDashboardInboxOpsIndexRoute: typeof CrmDashboardInboxOpsIndexRoute
   CrmDashboardInboxSnippetsIndexRoute: typeof CrmDashboardInboxSnippetsIndexRoute
   CrmDashboardInstagramLooterTabIndexRoute: typeof CrmDashboardInstagramLooterTabIndexRoute
@@ -15135,6 +15156,8 @@ const CrmRouteRouteChildren: CrmRouteRouteChildren = {
   CrmDashboardHrSettingsIndexRoute: CrmDashboardHrSettingsIndexRoute,
   CrmDashboardHrTimeTrackingIndexRoute: CrmDashboardHrTimeTrackingIndexRoute,
   CrmDashboardImportsSaftIndexRoute: CrmDashboardImportsSaftIndexRoute,
+  CrmDashboardInboxEmailsValidarIndexRoute:
+    CrmDashboardInboxEmailsValidarIndexRoute,
   CrmDashboardInboxOpsIndexRoute: CrmDashboardInboxOpsIndexRoute,
   CrmDashboardInboxSnippetsIndexRoute: CrmDashboardInboxSnippetsIndexRoute,
   CrmDashboardInstagramLooterTabIndexRoute:

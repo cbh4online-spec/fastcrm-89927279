@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
-import { EMAIL_REVIEW_TABLE, type EmailReviewStatus } from "@/lib/email/reviewQueue";
+import {
+  EMAIL_REVIEW_TABLE,
+  type EmailReviewStatus,
+} from "@/lib/email/reviewQueue";
 
 export interface EmailToValidate {
   id: string;

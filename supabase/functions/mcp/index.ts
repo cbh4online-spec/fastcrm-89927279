@@ -2594,13 +2594,281 @@ var archive_leads_default = defineTool31({
   }
 });
 
+// src/lib/mcp/tools/queue-email.ts
+import { defineTool as defineTool32 } from "npm:@lovable.dev/mcp-js@0.25.1";
+import { z as z34 } from "npm:zod@^3.25.76";
+
+// src/lib/email/reviewQueue.ts
+var EMAIL_REVIEW_TABLE = "email_review_queue";
+var EMAIL_REVIEW_SOURCE_MCP = "mcp";
+var EMAIL_SUBJECT_MAX = 200;
+var EMAIL_BODY_MAX = 1e4;
+var EMAIL_RE = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]{2,}$/;
+function normalizeEmail(value) {
+  const email = (value ?? "").trim().toLowerCase();
+  return EMAIL_RE.test(email) ? email : null;
+}
+function hasUnfilledPlaceholder(text2) {
+  return /\{\{[^}]*\}\}|\{[A-Za-z_][\w ]*\}|\[[A-ZÀ-Ú_ ]{3,}\]/.test(text2);
+}
+function validateEmailDraft({
+  subject,
+  body
+}) {
+  const s = subject.trim();
+  const b = body.trim();
+  if (!s) return "O assunto \xE9 obrigat\xF3rio.";
+  if (s.length > EMAIL_SUBJECT_MAX)
+    return `O assunto n\xE3o pode ter mais de ${EMAIL_SUBJECT_MAX} caracteres.`;
+  if (/[\r\n]/.test(s)) return "O assunto n\xE3o pode ter quebras de linha.";
+  if (!b) return "O texto do email \xE9 obrigat\xF3rio.";
+  if (b.length > EMAIL_BODY_MAX)
+    return `O texto n\xE3o pode ter mais de ${EMAIL_BODY_MAX} caracteres.`;
+  if (hasUnfilledPlaceholder(s) || hasUnfilledPlaceholder(b))
+    return "O email tem campos por preencher.";
+  return null;
+}
+
+// src/lib/mcp/tools/queue-email.ts
+var queue_email_default = defineTool32({
+  name: "queue_email",
+  title: "P\xF4r email na lista \xABEmails para validar\xBB",
+  description: "Guarda um email (assunto e texto simples) para uma lead ou contacto existente na lista \xABEmails para validar\xBB do FastCRM. O conector nunca envia emails: o utilizador abre a lista, rev\xEA, pode editar e carrega em \xABAprovar e enviar\xBB, e o email sai pela caixa de correio ligada ao workspace. O destinat\xE1rio \xE9 sempre o email que est\xE1 na ficha. Texto final, sem campos por preencher. Com task_id, essa tarefa \xE9 conclu\xEDda quando o utilizador enviar o email. Repetir o mesmo assunto para o mesmo destinat\xE1rio n\xE3o cria um segundo rascunho.",
+  inputSchema: {
+    workspace_id: z34.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    lead_id: z34.string().uuid().optional().describe("ID da lead (ver list_leads)."),
+    contact_id: z34.string().uuid().optional().describe("ID do contacto (alternativa a lead_id)."),
+    subject: z34.string().trim().min(1).max(EMAIL_SUBJECT_MAX).describe("Assunto do email."),
+    body: z34.string().trim().min(1).max(EMAIL_BODY_MAX).describe(
+      "Texto final do email, em texto simples, com par\xE1grafos separados por linha em branco."
+    ),
+    task_id: z34.string().uuid().optional().describe(
+      "Tarefa pendente deste registo a concluir quando o email for enviado."
+    )
+  },
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  handler: async (input, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    const userId = ctx.getUserId();
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, input.workspace_id, userId))
+        return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = input.workspace_id;
+      if (!!input.lead_id === !!input.contact_id)
+        return errorResult("Indique lead_id ou contact_id (s\xF3 um dos dois).");
+      const invalid = validateEmailDraft({
+        subject: input.subject,
+        body: input.body
+      });
+      if (invalid) return errorResult(invalid);
+      const sb = supabase;
+      const targetTable = input.lead_id ? "leads" : "contacts";
+      const targetId = input.lead_id ?? input.contact_id;
+      const target = await sb.from(targetTable).select("id, name, email").eq("id", targetId).eq("workspace_id", input.workspace_id).maybeSingle();
+      if (target.error) return errorResult("N\xE3o foi poss\xEDvel ler a ficha.");
+      if (!target.data)
+        return errorResult("Ficha n\xE3o encontrada neste workspace.");
+      const toEmail = normalizeEmail(target.data.email);
+      if (!toEmail)
+        return errorResult(
+          "Esta ficha n\xE3o tem um email v\xE1lido. Acrescente o email na ficha antes de preparar o email."
+        );
+      const suppressed = await sb.from("suppressed_emails").select("id").eq("email", toEmail).limit(1);
+      if (!suppressed.error && (suppressed.data?.length ?? 0) > 0) {
+        return errorResult(
+          "Este endere\xE7o pediu para n\xE3o receber emails. Nada foi guardado."
+        );
+      }
+      if (input.task_id) {
+        const task = await sb.from("tasks").select("id, status, related_id").eq("id", input.task_id).eq("workspace_id", input.workspace_id).maybeSingle();
+        if (task.error || !task.data)
+          return errorResult("Tarefa n\xE3o encontrada neste workspace.");
+        if (task.data.status !== "pending")
+          return errorResult("A tarefa indicada j\xE1 n\xE3o est\xE1 pendente.");
+        if (task.data.related_id !== targetId)
+          return errorResult("A tarefa indicada n\xE3o pertence a esta ficha.");
+      }
+      const subject = input.subject.trim();
+      const inserted = await sb.from(EMAIL_REVIEW_TABLE).insert({
+        workspace_id: input.workspace_id,
+        lead_id: input.lead_id ?? null,
+        contact_id: input.contact_id ?? null,
+        task_id: input.task_id ?? null,
+        to_email: toEmail,
+        subject,
+        body: input.body.trim(),
+        status: "pending",
+        source: EMAIL_REVIEW_SOURCE_MCP,
+        created_by: userId
+      }).select("id, status, created_at").single();
+      if (inserted.error) {
+        if (inserted.error.code === "23505") {
+          const existing = await sb.from(EMAIL_REVIEW_TABLE).select("id, status, created_at").eq("workspace_id", input.workspace_id).eq("to_email", toEmail).eq("subject", subject).in("status", ["pending", "sending"]).limit(1).maybeSingle();
+          if (existing.data) {
+            ok = true;
+            return jsonResult({
+              queued: false,
+              already_queued: true,
+              email: { ...existing.data, to_name: target.data.name, subject },
+              sent: false
+            });
+          }
+        }
+        return errorResult("N\xE3o foi poss\xEDvel guardar o email para validar.");
+      }
+      ok = true;
+      return jsonResult({
+        queued: true,
+        already_queued: false,
+        sent: false,
+        email: { ...inserted.data, to_name: target.data.name, subject },
+        next_step: "O utilizador rev\xEA e envia em FastCRM \u2192 Caixa de Entrada \u2192 Emails para validar (/dashboard/inbox/emails-validar)."
+      });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel guardar o email para validar.");
+    } finally {
+      await auditCall(
+        supabase,
+        ctx,
+        "queue_email",
+        auditWorkspace,
+        startedAt,
+        ok
+      );
+    }
+  }
+});
+
+// src/lib/mcp/tools/list-queued-emails.ts
+import { defineTool as defineTool33 } from "npm:@lovable.dev/mcp-js@0.25.1";
+import { z as z35 } from "npm:zod@^3.25.76";
+var list_queued_emails_default = defineTool33({
+  name: "list_queued_emails",
+  title: "Listar emails para validar",
+  description: "Lista os emails da lista \xABEmails para validar\xBB do workspace (por validar, enviados, falhados ou cancelados), dos mais recentes para os mais antigos, sem o texto do email. S\xF3 leitura.",
+  inputSchema: {
+    workspace_id: z35.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    status: z35.enum(["pending", "sending", "sent", "failed", "cancelled"]).optional().describe("Estado. Predefini\xE7\xE3o: pending (por validar)."),
+    limit: z35.number().int().min(1).max(100).default(30).describe("N\xFAmero m\xE1ximo de resultados.")
+  },
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  handler: async ({ workspace_id, status, limit }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))
+        return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = workspace_id;
+      const { data, error } = await supabase.from(EMAIL_REVIEW_TABLE).select(
+        "id, lead_id, contact_id, task_id, subject, status, sent_at, last_error, created_at"
+      ).eq("workspace_id", workspace_id).eq("status", status ?? "pending").order("created_at", { ascending: false }).limit(limit ?? 30);
+      if (error)
+        return errorResult(
+          "N\xE3o foi poss\xEDvel ler a lista de emails para validar."
+        );
+      ok = true;
+      return jsonResult({ count: data?.length ?? 0, emails: data ?? [] });
+    } catch {
+      return errorResult(
+        "N\xE3o foi poss\xEDvel ler a lista de emails para validar."
+      );
+    } finally {
+      await auditCall(
+        supabase,
+        ctx,
+        "list_queued_emails",
+        auditWorkspace,
+        startedAt,
+        ok
+      );
+    }
+  }
+});
+
+// src/lib/mcp/tools/cancel-queued-email.ts
+import { defineTool as defineTool34 } from "npm:@lovable.dev/mcp-js@0.25.1";
+import { z as z36 } from "npm:zod@^3.25.76";
+var cancel_queued_email_default = defineTool34({
+  name: "cancel_queued_email",
+  title: "Cancelar email por validar",
+  description: "Cancela um email da lista \xABEmails para validar\xBB que ainda n\xE3o foi enviado. Um email j\xE1 enviado ou a ser enviado n\xE3o pode ser cancelado. Nada \xE9 apagado: o registo fica como cancelado.",
+  inputSchema: {
+    workspace_id: z36.string().uuid().describe("ID do workspace (ver list_workspaces)."),
+    queued_email_id: z36.string().uuid().describe("ID do email (ver list_queued_emails).")
+  },
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  handler: async ({ workspace_id, queued_email_id }, ctx) => {
+    if (!ctx.isAuthenticated()) return unauthenticated();
+    const startedAt = Date.now();
+    const supabase = supabaseForUser(ctx);
+    let ok = false;
+    let auditWorkspace = null;
+    try {
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))
+        return errorResult("Sem acesso a este workspace.");
+      auditWorkspace = workspace_id;
+      const table = () => supabase.from(EMAIL_REVIEW_TABLE);
+      const { data, error } = await table().update({
+        status: "cancelled",
+        last_error: "Cancelado pelo utilizador atrav\xE9s do conector."
+      }).eq("id", queued_email_id).eq("workspace_id", workspace_id).in("status", ["pending", "failed"]).select("id");
+      if (error) return errorResult("N\xE3o foi poss\xEDvel cancelar o email.");
+      if (!data?.length) {
+        const current = await table().select("status").eq("id", queued_email_id).eq("workspace_id", workspace_id).maybeSingle();
+        if (current.data?.status === "cancelled") {
+          ok = true;
+          return jsonResult({ cancelled: true, already_cancelled: true });
+        }
+        return errorResult(
+          "Este email j\xE1 n\xE3o pode ser cancelado: j\xE1 foi enviado, est\xE1 a ser enviado ou n\xE3o existe neste workspace."
+        );
+      }
+      ok = true;
+      return jsonResult({ cancelled: true, already_cancelled: false });
+    } catch {
+      return errorResult("N\xE3o foi poss\xEDvel cancelar o email.");
+    } finally {
+      await auditCall(
+        supabase,
+        ctx,
+        "cancel_queued_email",
+        auditWorkspace,
+        startedAt,
+        ok
+      );
+    }
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "eumnfkccyvlyoyjchiwe";
 var mcp_default = defineMcp({
   name: "fastcrm-mcp",
   title: "FastCRM",
-  version: "0.9.0",
-  instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. O conector nunca envia WhatsApp diretamente: pode p\xF4r mensagens de texto em fila (`queue_whatsapp_message`) para uma lead, um contacto ou um grupo, e como resposta a uma mensagem concreta (`reply_to_message_id`), s\xF3 depois de o utilizador aprovar o texto e o destinat\xE1rio, e \xE9 o FastCRM aberto na sess\xE3o do utilizador que as envia, entre as 8h00 e as 22h00 de Lisboa, com intervalo entre mensagens e m\xE1ximo di\xE1rio; pode ver e cancelar a fila e listar as conversas \xE0 espera de resposta (`list_whatsapp_awaiting_reply`). Pode ver a agenda e marcar reuni\xF5es ou demonstra\xE7\xF5es (`create_appointment`), registar o resultado de um contacto com uma lead e arquivar leads (nunca apagar), sempre depois de o utilizador aprovar. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado. Pode consultar sequ\xEAncias de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequ\xEAncias; nenhuma destas a\xE7\xF5es envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens (cada mensagem traz o `message_id` a usar numa resposta). Pode configurar o envio autom\xE1tico de WhatsApp das sequ\xEAncias de tarefas (texto e modo de cada passo, limite di\xE1rio e intervalo entre mensagens) e registar oposi\xE7\xF5es a WhatsApp; os envios autom\xE1ticos saem s\xF3 pelo FastCRM aberto na sess\xE3o de um membro, nunca por esta via, e param sozinhos quando a pessoa responde ou se op\xF5e.",
+  version: "0.10.0",
+  instructions: "Ferramentas do FastCRM. Comece sempre por `list_workspaces` para obter o `workspace_id` do utilizador; todas as outras ferramentas exigem esse ID. Pode procurar contactos e empresas, listar leads, oportunidades e faturas, ver um resumo do pipeline, as suas tarefas abertas e pesquisar o cat\xE1logo p\xFAblico, criar leads e tarefas, e ler conversas do WhatsApp Pro. O conector nunca envia WhatsApp diretamente: pode p\xF4r mensagens de texto em fila (`queue_whatsapp_message`) para uma lead, um contacto ou um grupo, e como resposta a uma mensagem concreta (`reply_to_message_id`), s\xF3 depois de o utilizador aprovar o texto e o destinat\xE1rio, e \xE9 o FastCRM aberto na sess\xE3o do utilizador que as envia, entre as 8h00 e as 22h00 de Lisboa, com intervalo entre mensagens e m\xE1ximo di\xE1rio; pode ver e cancelar a fila e listar as conversas \xE0 espera de resposta (`list_whatsapp_awaiting_reply`). Pode ver a agenda e marcar reuni\xF5es ou demonstra\xE7\xF5es (`create_appointment`), registar o resultado de um contacto com uma lead e arquivar leads (nunca apagar), sempre depois de o utilizador aprovar. Os dados devolvidos respeitam as permiss\xF5es do utilizador autenticado. Pode consultar sequ\xEAncias de tarefas, inscrever leads, contactos, empresas e oportunidades, concluir tarefas e parar sequ\xEAncias; nenhuma destas a\xE7\xF5es envia mensagens. Pode listar grupos WhatsApp e ler as suas mensagens (cada mensagem traz o `message_id` a usar numa resposta). Pode configurar o envio autom\xE1tico de WhatsApp das sequ\xEAncias de tarefas (texto e modo de cada passo, limite di\xE1rio e intervalo entre mensagens) e registar oposi\xE7\xF5es a WhatsApp; os envios autom\xE1ticos saem s\xF3 pelo FastCRM aberto na sess\xE3o de um membro, nunca por esta via, e param sozinhos quando a pessoa responde ou se op\xF5e. O conector nunca envia emails: pode guardar um email para uma lead ou contacto na lista \xABEmails para validar\xBB (`queue_email`), ver essa lista e cancelar um email ainda por enviar; \xE9 o utilizador que rev\xEA e envia no FastCRM, pela caixa de correio ligada ao workspace.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -2636,7 +2904,10 @@ var mcp_default = defineMcp({
     list_calendar_events_default,
     create_appointment_default,
     record_lead_outcome_default,
-    archive_leads_default
+    archive_leads_default,
+    queue_email_default,
+    list_queued_emails_default,
+    cancel_queued_email_default
   ]
 });
 
