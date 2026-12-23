@@ -30,11 +30,14 @@ export default function StaticLandingRedirect() {
         document.write(html);
         document.close();
         if (hash) {
-          requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+          requestAnimationFrame(() =>
+            document.getElementById(hash.slice(1))?.scrollIntoView(),
+          );
         }
       })
       .catch(() => {
-        if (!cancelled) window.location.replace(`${STATIC_LANDING_FILE}${search}${hash}`);
+        if (!cancelled)
+          window.location.replace(`${STATIC_LANDING_FILE}${search}${hash}`);
       });
     return () => {
       cancelled = true;
