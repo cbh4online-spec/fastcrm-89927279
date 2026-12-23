@@ -91,7 +91,7 @@ export function useRestrictMetaLeadForms() {
 
       const { data, error } = await supabase
         .from("meta_assets")
-        // A coluna só entra nos tipos gerados depois de a migração 0307 ser aplicada.
+        // A coluna só entra nos tipos gerados depois de a migração 0310 ser aplicada.
         .update({
           restrict_lead_forms: restrict,
           updated_at: new Date().toISOString(),

@@ -14,6 +14,7 @@ import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 const HISTORY_KEY = "store-search-history";
 const MAX_HISTORY = 5;
 const MIN_CHARS = 2;
+const MAX_SUGGESTIONS = 6;
 
 function getSearchHistory(): string[] {
   try {
@@ -52,9 +53,10 @@ export function StoreSearchAutocomplete({ workspaceSlug, onSearch, onClose }: St
   const { data: suggestions = [] } = useStoreProducts({
     workspaceId: showSuggestions ? workspaceId : undefined,
     search: showSuggestions ? debouncedQuery : undefined,
+    limit: MAX_SUGGESTIONS + 1, // um a mais, só para saber se há mais resultados
   });
 
-  const limitedSuggestions = suggestions.slice(0, 6);
+  const limitedSuggestions = suggestions.slice(0, MAX_SUGGESTIONS);
 
   const runSearch = useCallback(
     (term: string) => {
@@ -198,12 +200,12 @@ export function StoreSearchAutocomplete({ workspaceSlug, onSearch, onClose }: St
                     </button>
                   );
                 })}
-                {suggestions.length > 6 && (
+                {suggestions.length > MAX_SUGGESTIONS && (
                   <button
                     onClick={handleSubmit as any}
                     className="w-full text-center text-xs text-primary py-2 hover:underline"
                   >
-                    Ver todos os {suggestions.length} resultados
+                    Ver todos os resultados
                   </button>
                 )}
               </div>
