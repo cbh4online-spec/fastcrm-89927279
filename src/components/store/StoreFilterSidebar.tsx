@@ -192,7 +192,11 @@ function CategoryTreeList({
               </button>
             )}
           </div>
-          {open && <div className="mt-0.5 space-y-0.5">{renderLevel(cat.children!, depth + 1)}</div>}
+          {open && (
+            <div className="mt-0.5 space-y-0.5">
+              {renderLevel(cat.children!, depth + 1)}
+            </div>
+          )}
         </div>
       );
     });
