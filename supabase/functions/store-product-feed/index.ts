@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
   const pub = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
   const { data: settings } = await sb
     .from("store_settings")
-    .select("workspace_id, store_name, store_description, custom_domain, hide_out_of_stock")
+    .select("workspace_id, store_name, store_description, custom_domain, hide_out_of_stock, product_page_config")
     .eq("store_slug", slug)
     .maybeSingle();
   if (!settings) return json({ error: "store not found" }, 404);

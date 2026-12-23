@@ -63,6 +63,13 @@ import {
   countFacetValues,
 } from "@/lib/store/attributeFacets";
 import { storeCategoryPath } from "@/lib/store/storeCategoryPath";
+import {
+  parseStoreListPage,
+  STORE_LIST_PAGE_PARAM,
+  STORE_LIST_PAGE_SIZE,
+  storeListPageCount,
+  storeListPageUrl,
+} from "@/lib/store/storeListPage";
 import { findMenuCategory } from "@/lib/store/categoryTree";
 import { useStoreTierPricing } from "@/hooks/useStoreTierPricing";
 import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
@@ -255,6 +262,16 @@ export default function StorePage() {
     [filters.brands, categoryBrandFacets],
   );
 
+  // Página da lista no endereço (/categoria/x?page=2). Com pesquisa, filtros ou outra ordem começa sempre do início.
+  const isPlainList =
+    !!categorySlug &&
+    !search &&
+    !filters.sortBy &&
+    countActiveFilters(filters) <= 1;
+  const listPage = isPlainList
+    ? parseStoreListPage(searchParams.get(STORE_LIST_PAGE_PARAM))
+    : 1;
+
   const {
     data: infiniteData,
     isLoading,
@@ -270,6 +287,7 @@ export default function StorePage() {
     maxPrice: filters.maxPrice,
     brands: brandVariants,
     attributes: filters.attributes,
+    startAt: (listPage - 1) * STORE_LIST_PAGE_SIZE,
   });
 
   const allStoreProducts = useMemo(
@@ -281,7 +299,7 @@ export default function StorePage() {
   // «Carregar mais», senão o carregamento automático empurrava sempre o texto para baixo.
   const { data: categoryContent, isLoading: categoryContentLoading } =
     useStoreCategoryContent(wsId, selectedCategory?.id);
-  const showCategoryContent = !!categoryContent && !search;
+  const showCategoryContent = !!categoryContent && !search && listPage === 1;
   const sentinelRef = useInfiniteScroll({
     hasNextPage:
       !!hasNextPage && !showCategoryContent && !categoryContentLoading,
@@ -320,6 +338,12 @@ export default function StorePage() {
     );
   }, [allProducts, filters, reviewStats, salesCounts]);
 
+  const listPages = storeListPageCount(infiniteData?.pages[0]?.total ?? 0);
+  const listPageHref = (page: number) =>
+    isPlainList && page >= 1 && page <= listPages
+      ? storeListPageUrl(storeCategoryPath(wsSlug, categorySlug!), page)
+      : undefined;
+
   const storeName = storeSettings?.store_name || "Loja";
   const activeFilterCount = countActiveFilters(filters);
   const showHero = !search && activeFilterCount === 0;
@@ -347,6 +371,10 @@ export default function StorePage() {
   // Categoria que não existe ou deixou de estar visível: volta à página inicial da loja.
   if (categoryPending && (categorySlugs || storeNotFound)) {
     return <Navigate to={`/store/${encodeURIComponent(wsSlug)}`} replace />;
+  }
+  // Página da lista que já não existe (a categoria encolheu): volta à primeira.
+  if (infiniteData && listPage > listPages) {
+    return <Navigate to={listPageHref(1)!} replace />;
   }
   // Endereço antigo (?category=<id>) de uma categoria com endereço próprio.
   if (!categorySlug && urlCategoryId && categorySlugs?.has(urlCategoryId)) {
@@ -400,6 +428,7 @@ export default function StorePage() {
                         wsSlug,
                         categorySlugs.get(selectedCategory.id)!,
                       ),
+                      page: listPage,
                       subcategories: (selectedCategory.children ?? []).map(
                         (c) => c.name,
                       ),
@@ -541,6 +570,10 @@ export default function StorePage() {
               hasNextPage={!!hasNextPage}
               isFetchingNextPage={isFetchingNextPage}
               fetchNextPage={fetchNextPage}
+              previousPageHref={
+                listPage > 1 ? listPageHref(listPage - 1) : undefined
+              }
+              nextPageHref={listPageHref(listPage + 1)}
             />
 
             {showCategoryContent && selectedCategory && (

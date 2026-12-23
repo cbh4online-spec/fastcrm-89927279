@@ -1,4 +1,5 @@
 import { storeCategoryPath } from "@/lib/store/storeCategoryPath";
+import { STORE_LIST_PAGE_PARAM } from "@/lib/store/storeListPage";
 
 /** Sincronização da categoria do catálogo com ?category= (preserva q e restantes parâmetros). */
 export function readCategoryParam(params: URLSearchParams): string | undefined {
@@ -13,6 +14,8 @@ export function withCategoryParam(
   const next = new URLSearchParams(params);
   if (categoryId) next.set("category", categoryId);
   else next.delete("category");
+  // A página da lista (?page=2) é só da categoria onde se estava.
+  next.delete(STORE_LIST_PAGE_PARAM);
   return next;
 }
 

@@ -22,6 +22,8 @@ export interface FeedStoreSettings {
   store_description?: string | null;
   custom_domain: string | null;
   hide_out_of_stock: boolean | null;
+  /** short_addresses: true quando o Worker do domínio próprio tem STORE_SLUG (endereços sem /store/<loja>). */
+  product_page_config?: unknown;
 }
 
 export interface FeedProduct {
@@ -187,7 +189,11 @@ export function buildProductFeedXml(params: {
 }): { xml: string; itemCount: number } {
   const { slug, settings, products, categories, shippingMethods } = params;
   const domain = (settings.custom_domain || DEFAULT_STORE_DOMAIN).replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase();
-  const storeUrl = `https://${domain}/store/${slug}`;
+  // O mesmo endereço que a loja, o canonical e o sitemap usam, para o Google e o Meta não passarem por um 301.
+  const config = settings.product_page_config;
+  const isShort =
+    !!settings.custom_domain && !!config && typeof config === "object" && (config as Record<string, unknown>)["short_addresses"] === true;
+  const storeUrl = isShort ? `https://${domain}` : `https://${domain}/store/${slug}`;
 
   // Categoria oculta da loja online (ou por baixo de uma oculta) não vai para o feed como product_type
   const visibleCats = visibleCategoryIds(categories, settings.workspace_id);
