@@ -17,7 +17,7 @@ interface Props {
   workspaceId: string | null | undefined;
 }
 
-export function useStoreCommunity(
+function useStoreCommunity(
   workspaceId: string | null | undefined,
   location: CommunityLocation,
 ): CommunityConfig | null {

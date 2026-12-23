@@ -11,7 +11,15 @@
  * Categorias ocultas (ou por baixo de uma oculta) nunca aparecem: a árvore vem de
  * `buildStoreNavTree`, que aplica a regra única de visibilidade.
  */
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Link, useSearchParams } from "@/lib/router-compat";
 import {
   ChevronDown,

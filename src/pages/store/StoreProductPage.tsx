@@ -1674,7 +1674,9 @@ export default function StoreProductPage() {
 
                 {/* 6. Convite para a comunidade, fora da caixa de compra */}
                 <StoreCommunityInvite
-                  workspaceId={(product as any).workspace_id}
+                  workspaceId={
+                    (product as { workspace_id?: string }).workspace_id
+                  }
                   location="product_page"
                 />
               </motion.div>
