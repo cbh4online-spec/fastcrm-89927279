@@ -144,6 +144,7 @@ type VariantSearchMatch = { product_id: string; sku: string | null };
 async function searchStoreProductIds(
   workspaceId: string | undefined,
   term: string,
+  limit: number | null = null,
 ): Promise<string[] | null> {
   if (!workspaceId || !term) return null;
   try {
@@ -154,11 +155,11 @@ async function searchStoreProductIds(
           {
             p_workspace_id: workspaceId,
             p_term: term,
-            p_limit: null,
+            p_limit: limit,
           },
           withCount ? { count: "exact" } : undefined,
         ),
-      { key: (row) => row.product_id },
+      { key: (row) => row.product_id, tail: false },
     );
     return (data as Array<{ product_id?: unknown }>)
       .map((row) => row.product_id)
@@ -166,6 +167,18 @@ async function searchStoreProductIds(
   } catch {
     return null;
   }
+}
+
+/** IDs e referências de variantes da pesquisa, pedidos em paralelo. */
+function readStoreSearch(
+  workspaceId: string | undefined,
+  term: string,
+  limit: number | null = null,
+) {
+  return Promise.all([
+    searchStoreProductIds(workspaceId, term, limit),
+    findVariantReferences(workspaceId, term),
+  ]);
 }
 
 function sortBySearchRank<T extends { id: string }>(
@@ -295,13 +308,19 @@ export function useStoreProducts({
     ],
     queryFn: async () => {
       const normalizedSearch = normalizeStorefrontSearchTerm(search);
-      const variantMatches = await findVariantReferences(
+      // Sem outros filtros, os primeiros resultados chegam: o servidor já os devolve por relevância.
+      const onlySearch =
+        !categoryId &&
+        !category &&
+        !featured &&
+        minPrice === undefined &&
+        maxPrice === undefined &&
+        !sortBy;
+      const [rankedIds, variantMatches] = await readStoreSearch(
         workspaceId,
         normalizedSearch,
+        onlySearch && limit ? limit : null,
       );
-      const rankedIds = normalizedSearch
-        ? await searchStoreProductIds(workspaceId, normalizedSearch)
-        : null;
       if (rankedIds && rankedIds.length === 0) return [];
       const tagMatchIds = rankedIds
         ? []
@@ -370,8 +389,9 @@ export function useStoreProducts({
       const blockSize = stopAt === Infinity ? 100 : Math.max(limit! * 2, 20);
       for (const ids of rankedIds ? chunk(rankedIds, blockSize) : [null]) {
         if (rows.length >= stopAt) break;
-        const result = await fetchAllRows<StoreProduct>((withCount) =>
-          buildQuery(ids, withCount),
+        const result = await fetchAllRows<StoreProduct>(
+          (withCount) => buildQuery(ids, withCount),
+          { tail: !ids },
         );
         rows.push(...result.rows);
       }
@@ -520,13 +540,16 @@ export function useInfiniteStoreProducts({
     ],
     queryFn: async ({ pageParam }) => {
       const normalizedSearch = normalizeStorefrontSearchTerm(search);
-      const variantMatches = await findVariantReferences(
-        workspaceId,
-        normalizedSearch,
-      );
-      const rankedIds = normalizedSearch
-        ? await searchStoreProductIds(workspaceId, normalizedSearch)
-        : null;
+      // Em cache: as páginas seguintes, os filtros e a ordenação não repetem a pesquisa.
+      const [rankedIds, variantMatches] = normalizedSearch
+        ? await queryClient.fetchQuery({
+            queryKey: ["store-search", workspaceId, normalizedSearch],
+            // Uma falha (null) não fica em cache.
+            staleTime: (query) =>
+              query.state.data?.[0] ? CATALOGUE_INDEX_STALE_MS : 0,
+            queryFn: () => readStoreSearch(workspaceId, normalizedSearch),
+          })
+        : ([null, []] as [string[] | null, VariantSearchMatch[]]);
       // Etiquetas: só no filtro antigo (a pesquisa nova já as inclui).
       const tagMatchIds = rankedIds
         ? []
@@ -585,13 +608,17 @@ export function useInfiniteStoreProducts({
         !brands?.length &&
         !withAttributes &&
         (!sortBy || sortBy === "name");
-      const idx = unfiltered
-        ? await queryClient.fetchQuery(catalogueIndexQuery(workspaceId!))
-        : await readFilteredIndex(
-            queryClient,
-            [...filterKey, withAttributes, !!rankedIds],
-            readIndex,
-          );
+      // Só pesquisa, por relevância: os IDs do servidor já são a lista completa e ordenada.
+      const searchOnly = unfiltered && !!rankedIds && !sortBy;
+      const idx = searchOnly
+        ? []
+        : unfiltered
+          ? await queryClient.fetchQuery(catalogueIndexQuery(workspaceId!))
+          : await readFilteredIndex(
+              queryClient,
+              [...filterKey, withAttributes, !!rankedIds],
+              readIndex,
+            );
       const matchingIds = rankedIds ? new Set(rankedIds) : null;
       let ordered = matchingIds
         ? idx.filter((p) => matchingIds.has(p.id))
@@ -607,8 +634,10 @@ export function useInfiniteStoreProducts({
           ? sortBySearchRank(ordered, rankedIds)
           : sortRecommended(ordered);
 
+      const orderedIds = searchOnly ? rankedIds : ordered.map((p) => p.id);
+
       const from = pageParam * PAGE_SIZE;
-      const pageIds = ordered.slice(from, from + PAGE_SIZE).map((p) => p.id);
+      const pageIds = orderedIds.slice(from, from + PAGE_SIZE);
       let items: StoreProduct[] = [];
       if (pageIds.length) {
         const { data, error } = await base(FULL_SELECT).in("id", pageIds);
@@ -624,8 +653,8 @@ export function useInfiniteStoreProducts({
         items: withDisplayTitles(
           addMatchedReferences(items, normalizedSearch, variantMatches),
         ),
-        total: ordered.length,
-        hasMore: from + PAGE_SIZE < ordered.length,
+        total: orderedIds.length,
+        hasMore: from + PAGE_SIZE < orderedIds.length,
       };
     },
     initialPageParam: firstPage,

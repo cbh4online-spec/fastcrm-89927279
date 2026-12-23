@@ -21,6 +21,11 @@ export interface FetchAllRowsOptions<T> {
   concurrency?: number | undefined;
   /** Chave para descartar repetidos. Por omissão `id`. `null` desliga. */
   key?: ((row: T) => string) | null | undefined;
+  /**
+   * `false` dispensa o pedido final que procura linhas acrescentadas durante a leitura.
+   * Para leituras públicas da loja, onde esse pedido só atrasa a resposta.
+   */
+  tail?: boolean | undefined;
 }
 
 export interface FetchAllRowsResult<T> {
@@ -68,7 +73,7 @@ export async function fetchAllRows<T = Record<string, unknown>>(
     }
     offset = all.length;
     // Linhas acrescentadas entre o primeiro pedido e os seguintes.
-    while (offset >= total && firstRows.length > 0) {
+    while (options.tail !== false && offset >= total && firstRows.length > 0) {
       const rows = await readTail<T>(build, offset, step);
       if (rows.length === 0) break;
       all.push(...rows);
