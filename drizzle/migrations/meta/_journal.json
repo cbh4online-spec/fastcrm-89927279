@@ -2150,6 +2150,13 @@
       "when": 1797984000001,
       "tag": "0306_run_pending_0305_schema_reload",
       "breakpoints": true
+    },
+    {
+      "idx": 307,
+      "version": "7",
+      "when": 1797984000002,
+      "tag": "0307_store_search_typos_relevance",
+      "breakpoints": true
     }
   ]
 }
